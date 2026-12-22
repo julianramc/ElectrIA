@@ -1,9 +1,34 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
 import type { Estado, Ref, Resultado } from '../../calc/resultado';
+import { useCambios } from './movimiento';
 
 /** Número como se escribe en Colombia: 1.234,5. */
 export const numero = (n: number, decimales = 2) =>
   n.toLocaleString('es-CO', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+
+/** Lee lo que se escribe en un campo: 12,5 o 12.5. NaN si no se entiende. "1.234" también da NaN:
+ * puede ser mil doscientos treinta y cuatro o uno coma dos, y aquí no se adivina. */
+export function leerNumero(texto: string): number {
+  const t = texto.trim();
+  if (!/^-?\d+([.,]\d+)?$/.test(t) || /^-?[1-9]\d{0,2}\.\d{3}$/.test(t)) return NaN;
+  return Number(t.replace(',', '.'));
+}
+
+function Cifra({ c }: { c: string }) {
+  const cambios = useCambios(c);
+  return <span key={cambios} className={cambios ? 'ed-destello' : undefined}>{c}</span>;
+}
+
+/** Un número en el que solo se mueven las cifras que cambiaron: suben si creció y bajan si disminuyó.
+ * Nunca muestra valores intermedios. */
+function Cifras({ valor, decimales }: { valor: number; decimales?: number }) {
+  const antes = useRef(valor);
+  const sentido = useRef(1);
+  if (antes.current !== valor) { sentido.current = valor > antes.current ? 1 : -1; antes.current = valor; }
+  const texto = [...numero(valor, decimales)];
+  // La clave cuenta desde la derecha: 9,50 → 10,50 conserva los decimales quietos.
+  return <span style={{ '--ed-sentido': sentido.current } as CSSProperties}>{texto.map((c, i) => <Cifra key={texto.length - i} c={c} />)}</span>;
+}
 
 const SELLO: Record<Estado, { texto: string; trazo: string }> = {
   cumple: { texto: 'Cumple', trazo: 'M3 8.5 6.5 12 13 4.5' },
@@ -14,9 +39,10 @@ const SELLO: Record<Estado, { texto: string; trazo: string }> = {
 /** El veredicto, con palabra e ícono: nunca depende solo del color. */
 export function Sello({ estado }: { estado: Estado }) {
   const s = SELLO[estado];
+  const cambios = useCambios(estado);
   return (
-    <span className="ed-sello" data-estado={estado}>
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d={s.trazo} /></svg>
+    <span key={cambios} className={cambios ? 'ed-sello ed-sello-cae' : 'ed-sello'} data-estado={estado}>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d={s.trazo} pathLength={1} /></svg>
       {s.texto}
     </span>
   );
@@ -87,10 +113,6 @@ export function TarjetaCalculo({ titulo, children, principal, estado, limite, re
   const id = useId();
   const { valor, unidad, decimales } = principal;
   const hay = valor !== null && Number.isFinite(valor);
-  // El destello marca un valor que cambió; no sale al abrir la tarjeta.
-  const [visto, setVisto] = useState(valor);
-  const [cambios, setCambios] = useState(0);
-  if (!Object.is(visto, valor)) { setVisto(valor); setCambios(cambios + 1); }
   return (
     <section className="ed-tarjeta" aria-labelledby={id}>
       <header className="ed-tarjeta-titulo">
@@ -103,7 +125,7 @@ export function TarjetaCalculo({ titulo, children, principal, estado, limite, re
           <span className="ed-etiqueta">{principal.etiqueta}</span>
           <output className="ed-principal">
             {hay
-              ? <span key={cambios} className={cambios ? 'ed-destello' : undefined}>{numero(valor, decimales)} <small>{unidad}</small></span>
+              ? <><Cifras valor={valor} decimales={decimales} /> <small>{unidad}</small></>
               : <span className="ed-sin-dato">Faltan datos</span>}
           </output>
           {hay && limite && <MedidorLimite {...limite} />}
@@ -136,15 +158,62 @@ export function TarjetaCalculo({ titulo, children, principal, estado, limite, re
   );
 }
 
-/** Campo numérico con su unidad, para las entradas de una tarjeta. Entrega el texto tal cual se escribe. */
+/** Campo numérico con su unidad, para las entradas de una tarjeta. Entrega el texto tal cual se escribe (leerNumero lo convierte). */
 export function CampoNumero({ etiqueta, unidad, valor, onCambio }: { etiqueta: string; unidad: string; valor: string; onCambio: (v: string) => void }) {
+  const id = useId();
+  const mal = valor.trim() !== '' && Number.isNaN(leerNumero(valor));
   return (
     <label className="ed-campo">
       <span className="ed-etiqueta">{etiqueta}</span>
       <span className="ed-campo-caja">
-        <input className="ed-numero" inputMode="decimal" value={valor} onChange={(e) => onCambio(e.target.value)} />
+        <input className="ed-numero" inputMode="decimal" value={valor} aria-invalid={mal || undefined} aria-describedby={mal ? id : undefined} onChange={(e) => onCambio(e.target.value)} />
         <span aria-hidden="true">{unidad}</span>
       </span>
+      {mal && <span id={id} className="ed-campo-error">Usa coma para los decimales y no pongas puntos de miles: 1234,5</span>}
     </label>
+  );
+}
+
+export function Boton({ principal, className, ...resto }: ButtonHTMLAttributes<HTMLButtonElement> & { principal?: boolean }) {
+  return <button type="button" className={`ed-boton${principal ? ' ed-boton-principal' : ''}${className ? ` ${className}` : ''}`} {...resto} />;
+}
+
+/** Elegir una entre pocas opciones. onCambio trae el punto de la pantalla donde está la opción elegida. */
+export function Selector<T extends string>({ etiqueta, opciones, valor, onCambio }: { etiqueta: string; opciones: readonly { id: T; texto: string }[]; valor: T; onCambio: (v: T, x: number, y: number) => void }) {
+  const nombre = useId();
+  const i = opciones.findIndex((o) => o.id === valor);
+  return (
+    <div className="ed-selector" role="radiogroup" aria-label={etiqueta} style={{ '--ed-n': opciones.length, '--ed-i': i } as CSSProperties}>
+      {i >= 0 && <span className="ed-selector-marca" aria-hidden="true" />}
+      {opciones.map((o) => (
+        <label key={o.id}>
+          <input type="radio" name={nombre} checked={o.id === valor} onChange={(e) => {
+            const c = e.target.parentElement!.getBoundingClientRect();
+            onCambio(o.id, c.left + c.width / 2, c.top + c.height / 2);
+          }} />
+          <span>{o.texto}</span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
+/** Panel que se abre encima sin salir del cálculo: a la derecha en PC, desde abajo en el celular.
+ * Se cierra con Escape, con el botón o tocando afuera, y devuelve el foco a donde estaba. */
+export function PanelLateral({ titulo, abierto, onCerrar, children }: { titulo: string; abierto: boolean; onCerrar: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  useEffect(() => {
+    const d = ref.current!;
+    if (abierto && !d.open) d.showModal();
+    if (!abierto && d.open) d.close();
+  }, [abierto]);
+  return (
+    <dialog ref={ref} className="ed-panel" aria-labelledby={id} onClose={onCerrar} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
+      <div className="ed-panel-contenido">
+        <header><h2 id={id}>{titulo}</h2><Boton onClick={() => ref.current!.close()}>Cerrar</Boton></header>
+        {children}
+      </div>
+    </dialog>
   );
 }

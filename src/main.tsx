@@ -9,8 +9,12 @@ import { applyPalette, applyTheme } from './theme/theme';
 import { watchForErrors } from './util/errorLog';
 
 // ?lvds-export: the hidden window of the command line's export (electron/headlessExport.cjs), not the app.
-if (new URLSearchParams(window.location.search).has('lvds-export')) {
+const params = new URLSearchParams(window.location.search);
+if (params.has('lvds-export')) {
   import('./headless/rendererExport').then((m) => m.install());
+} else if (params.has('estilo') || /\/estilo\/?$/.test(window.location.pathname)) {
+  // La página de estilo: /estilo en desarrollo, ?estilo donde el servidor no conoce esa ruta.
+  import('./ui/estilo/Estilo').then(({ Estilo }) => ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><Estilo /></React.StrictMode>));
 } else {
   watchForErrors();
   // Before the first paint, so a light-theme user never sees a dark flash.

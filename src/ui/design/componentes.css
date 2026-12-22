@@ -9,17 +9,24 @@
 
 .ed-sello { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 3px 10px 3px 7px; border: 1.5px solid; border-radius: 4px; color: var(--ed-estado); font: 600 13px/1.4 var(--ed-letra-texto); white-space: nowrap; }
 .ed-sello svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* Cambió el veredicto: el sello cae sobre la tarjeta y su ícono se traza. */
+.ed-sello-cae { animation: ed-caer var(--ed-medio) var(--ed-frena); }
+.ed-sello-cae path { stroke-dasharray: 1; animation: ed-trazar var(--ed-medio) 90ms ease-out backwards; }
+@keyframes ed-caer { from { opacity: 0; scale: 1.35; } }
+@keyframes ed-trazar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 .ed-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border: 1px solid var(--ed-borde); border-radius: 4px; background: none; color: var(--ed-info); font: 500 13px/1.3 var(--ed-letra-texto); text-align: left; }
-button.ed-chip { border-color: var(--ed-borde-campo); cursor: pointer; }
+button.ed-chip { border-color: var(--ed-borde-campo); cursor: pointer; transition: border-color var(--ed-corto), scale var(--ed-corto) var(--ed-frena); }
 button.ed-chip:hover { border-color: var(--ed-info); }
+button.ed-chip:active, .ed-boton:active { scale: .97; }
 
 .ed-medidor { display: grid; gap: 6px; font: 400 13px/1.4 var(--ed-letra-texto); color: var(--ed-texto-suave); }
 .ed-medidor-textos { display: flex; justify-content: space-between; gap: 12px; }
 .ed-medidor-textos .ed-numero { color: var(--ed-texto); white-space: nowrap; }
 .ed-medidor-barra { position: relative; height: 10px; margin: 4px 0; background: var(--ed-superficie-2); }
-.ed-medidor-valor { position: absolute; inset: 0 auto 0 0; background: var(--ed-estado, var(--ed-texto-suave)); transition: width var(--ed-transicion); }
-.ed-medidor-limite { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--ed-texto); box-shadow: 0 0 0 2px var(--ed-superficie-1); }
+.ed-medidor-valor { position: absolute; inset: 0 auto 0 0; background: var(--ed-estado, var(--ed-texto-suave)); transition: width var(--ed-largo) var(--ed-frena), background-color var(--ed-medio); animation: ed-llenar 700ms var(--ed-frena); }
+@keyframes ed-llenar { from { width: 0; } }
+.ed-medidor-limite { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--ed-texto); box-shadow: 0 0 0 2px var(--ed-superficie-1); transition: left var(--ed-largo) var(--ed-frena); }
 .ed-medidor-pie { font-size: 12px; }
 
 .ed-tarjeta { container-type: inline-size; min-width: 0; border: 1px solid var(--ed-borde); border-radius: 8px; background: var(--ed-superficie-1); color: var(--ed-texto); font: 400 15px/1.5 var(--ed-letra-texto); }
@@ -32,7 +39,8 @@ button.ed-chip:hover { border-color: var(--ed-info); }
 .ed-principal { font-size: 40px; font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; word-spacing: -0.3em; overflow-wrap: anywhere; }
 .ed-principal small { font-size: 0.5em; letter-spacing: 0; color: var(--ed-texto-suave); }
 .ed-sin-dato { word-spacing: 0; font: 400 18px/2.4 var(--ed-letra-texto); letter-spacing: 0; color: var(--ed-texto-suave); }
-.ed-destello { animation: ed-destello 700ms ease-out; }
+.ed-destello { position: relative; animation: ed-cifra var(--ed-medio) var(--ed-frena), ed-destello 900ms ease-out; }
+@keyframes ed-cifra { from { top: calc(var(--ed-sentido, 1) * .45em); opacity: 0; } }
 @keyframes ed-destello { from { color: var(--ed-acento); } }
 @container (min-width: 520px) {
   .ed-tarjeta-cuerpo { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 32px; }
@@ -47,15 +55,69 @@ button.ed-chip:hover { border-color: var(--ed-info); }
 
 .ed-advertencias { margin: 0 20px 16px; padding: 0 0 0 18px; }
 .ed-pasos { border-top: 1px solid var(--ed-borde); padding: 0 20px; }
-.ed-pasos summary { display: list-item; padding: 11px 0; cursor: pointer; font-weight: 500; }
+.ed-pasos summary { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 500; }
+.ed-pasos summary::-webkit-details-marker { display: none; }
+.ed-pasos summary::before { content: ''; width: 7px; height: 7px; margin: 0 2px; border: solid var(--ed-texto-suave); border-width: 0 2px 2px 0; rotate: -45deg; transition: rotate var(--ed-medio) var(--ed-frena); }
+.ed-pasos[open] summary::before { rotate: 45deg; }
+/* Abre a su altura real (Chromium 131 en adelante); en uno anterior abre de una vez. */
+.ed-pasos { interpolate-size: allow-keywords; }
+.ed-pasos::details-content { height: 0; opacity: 0; overflow: clip; transition: height var(--ed-largo) var(--ed-frena), opacity var(--ed-medio), content-visibility var(--ed-largo) allow-discrete; }
+.ed-pasos[open]::details-content { height: auto; opacity: 1; }
 .ed-pasos ol { display: grid; gap: 16px; margin: 4px 0 20px; padding-left: 22px; }
 .ed-pasos li > * { display: block; }
-.ed-pasos code { color: var(--ed-texto-suave); font-size: 14px; overflow-wrap: anywhere; }
+.ed-pasos code { padding: 0; background: none; color: var(--ed-texto-suave); font-size: 14px; overflow-wrap: anywhere; }
 .ed-pasos .ed-paso-valor { color: var(--ed-texto); }
 .ed-tarjeta-normas { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--ed-borde); }
 
 @media (pointer: coarse) { button.ed-chip { min-height: 44px; } }
+.ed-campo-caja { transition: border-color var(--ed-corto); }
+.ed-campo-caja:has([aria-invalid]) { border-color: var(--ed-no-cumple); }
+.ed-campo input[aria-invalid] { box-shadow: none; }
+.ed-campo-error { color: var(--ed-no-cumple); font: 400 13px/1.4 var(--ed-letra-texto); }
+
+.ed-boton { min-height: 44px; padding: 0 16px; border: 1px solid var(--ed-borde-campo); border-radius: 6px; background: none; color: var(--ed-texto); font: 500 15px/1.2 var(--ed-letra-texto); cursor: pointer; transition: border-color var(--ed-corto), background-color var(--ed-corto), scale var(--ed-corto) var(--ed-frena); }
+.ed-boton:hover { border-color: var(--ed-texto-suave); background: var(--ed-superficie-2); }
+.ed-boton-principal, .ed-boton-principal:hover { border-color: var(--ed-acento); background: var(--ed-acento); color: var(--ed-sobre-acento); }
+.ed-boton-principal:hover { background: color-mix(in srgb, var(--ed-acento) 88%, var(--ed-texto)); }
+
+.ed-selector { position: relative; display: grid; grid-template-columns: repeat(var(--ed-n), minmax(0, 1fr)); padding: 3px; border: 1px solid var(--ed-borde-campo); border-radius: 6px; background: var(--ed-superficie-1); font: 500 14px/1.2 var(--ed-letra-texto); }
+.ed-selector-marca { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--ed-n)); border-radius: 4px; background: var(--ed-acento); transform: translateX(calc(var(--ed-i) * 100%)); transition: transform var(--ed-medio) var(--ed-frena); }
+.ed-selector label { position: relative; display: grid; place-items: center; min-height: 38px; padding: 0 12px; color: var(--ed-texto-suave); cursor: pointer; }
+.ed-selector input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ed-selector label > span { transition: color var(--ed-corto); }
+.ed-selector label:hover { color: var(--ed-texto); }
+.ed-selector label:has(:checked) { color: var(--ed-sobre-acento); }
+.ed-selector label:has(:focus-visible) { outline: 2px solid var(--ed-acento); outline-offset: 5px; border-radius: 2px; }
+
+.ed-panel { position: fixed; inset: 0 0 0 auto; width: min(460px, 100%); max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; border-left: 1px solid var(--ed-borde); background: var(--ed-superficie-1); color: var(--ed-texto); font: 400 15px/1.5 var(--ed-letra-texto); overscroll-behavior: contain; translate: 100% 0; transition: translate var(--ed-medio) var(--ed-frena), overlay var(--ed-medio) allow-discrete, display var(--ed-medio) allow-discrete; }
+.ed-panel[open] { translate: 0 0; transition-duration: var(--ed-largo); }
+.ed-panel::backdrop { background: color-mix(in srgb, black 55%, transparent); opacity: 0; transition: opacity var(--ed-medio), overlay var(--ed-medio) allow-discrete, display var(--ed-medio) allow-discrete; }
+.ed-panel[open]::backdrop { opacity: 1; }
+@starting-style {
+  .ed-panel[open] { translate: 100% 0; }
+  .ed-panel[open]::backdrop { opacity: 0; }
+}
+.ed-panel-contenido { display: grid; gap: 20px; align-content: start; min-height: 100%; padding: 20px; }
+.ed-panel header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ed-panel h2 { margin: 0; font: 600 20px/1.3 var(--ed-letra-titulo); }
+@media (max-width: 600px) {
+  .ed-panel { inset: auto 0 0; width: 100%; height: auto; max-height: 85dvh; border: 0; border-top: 1px solid var(--ed-borde); border-radius: 14px 14px 0 0; translate: 0 100%; }
+  .ed-panel-contenido { min-height: 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  @starting-style { .ed-panel[open] { translate: 0 100%; } }
+}
+
+.ed-conductores { display: grid; gap: 14px; margin: 0; }
+.ed-conductores > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); align-items: center; gap: 4px 16px; font: 400 15px/1.4 var(--ed-letra-texto); }
+.ed-conductores dt { color: var(--ed-texto-suave); }
+.ed-conductores dd { display: grid; gap: 6px; margin: 0; }
+.ed-hilo { display: block; height: 10px; border-radius: 5px; background: var(--ed-hilo); box-shadow: 0 0 0 1px var(--ed-borde-campo); transform-origin: 0 50%; animation: ed-tender 520ms calc(var(--ed-orden) * 45ms) var(--ed-frena) backwards; }
+@keyframes ed-tender { from { transform: scaleX(0); } }
+
+/* Cambio de modo: revelarDesde() mueve el recorte; la pantalla sigue recibiendo toques. */
+.ed-revelando::view-transition { pointer-events: none; }
+.ed-revelando::view-transition-old(root), .ed-revelando::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.ed-revelando * { transition: none !important; }
+
 @media (prefers-reduced-motion: reduce) {
-  .ed-destello { animation: none; }
-  .ed-medidor-valor { transition: none; }
+  [class^="ed-"], [class^="ed-"] *, [class^="ed-"]::before, .ed-pasos::details-content, .ed-panel::backdrop { animation: none !important; transition: none !important; }
 }

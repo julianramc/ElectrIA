@@ -52,7 +52,12 @@
   --ed-letra-titulo: 'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
   --ed-letra-texto: 'Inter Variable', system-ui, sans-serif;
   --ed-letra-numero: 'JetBrains Mono Variable', ui-monospace, monospace;
-  --ed-transicion: 180ms;
+
+  /* Movimiento: casi todo el recorrido pasa en el primer tercio, así que responde de inmediato y frena suave. */
+  --ed-corto: 160ms;
+  --ed-medio: 280ms;
+  --ed-largo: 440ms;
+  --ed-frena: cubic-bezier(.16, 1, .3, 1);
 
   /* Color físico del conductor (src/norms/tables/retie-3-5-a.json). No cambia con el modo:
      se dibuja siempre con contorno, porque el negro y el blanco se pierden en algún fondo. */

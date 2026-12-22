@@ -5,7 +5,7 @@ import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import tabla from '../../norms/tables/retie-3-5-a.json';
-import { ChipNorma, MedidorLimite, Sello, TarjetaCalculo, numero, type TarjetaCalculoProps } from './componentes';
+import { CampoNumero, ChipNorma, MedidorLimite, PanelLateral, Selector, Sello, TarjetaCalculo, leerNumero, numero, type TarjetaCalculoProps } from './componentes';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const leer = (f: string) => readFileSync(join(__dirname, f), 'utf8');
@@ -47,6 +47,8 @@ describe('tokens de ElectrIA', () => {
     const css = leer('componentes.css');
     expect(css.match(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/gi)).toBeNull();
     const definidos = new Set([...(tokens + css).matchAll(/(--ed-[\w-]+)\s*:/g)].map((m) => m[1]));
+    // También las que pone cada componente: style={{ '--ed-n': … }}.
+    for (const f of ['componentes.tsx', 'Conductores.tsx']) for (const m of leer(f).matchAll(/'(--ed-[\w-]+)':/g)) definidos.add(m[1]);
     expect([...css.matchAll(/var\((--ed-[\w-]+)/g)].map((m) => m[1]).filter((v) => !definidos.has(v))).toEqual([]);
   });
 
@@ -104,6 +106,14 @@ describe('componentes', () => {
     expect([numero(1234.5), numero(0.126, 1), numero(-20, 0)]).toEqual(['1.234,50', '0,1', '-20']);
   });
 
+  it('lee la coma decimal y no adivina los puntos de miles', () => {
+    expect(['12,5', '12.5', ' 8 ', '0.125', '-3', '1234,5'].map(leerNumero)).toEqual([12.5, 12.5, 8, 0.125, -3, 1234.5]);
+    for (const t of ['', '1.234', '1.234,5', '12a', '1,2,3', ',']) expect(leerNumero(t), t).toBeNaN();
+    ver(<CampoNumero etiqueta="Corriente" unidad="A" valor="1.234" onCambio={() => {}} />);
+    expect(caja.querySelector('input')!.getAttribute('aria-invalid')).toBe('true');
+    expect(caja.textContent).toContain('Usa coma');
+  });
+
   it('dice el veredicto con palabras', () => {
     ver(<><Sello estado="cumple" /><Sello estado="revisar" /><Sello estado="no-cumple" /></>);
     expect([...caja.children].map((e) => e.textContent)).toEqual(['Cumple', 'Revisar', 'No cumple']);
@@ -147,5 +157,37 @@ describe('componentes', () => {
     expect(caja.querySelector('.ed-destello')).toBeNull();
     ver(<TarjetaCalculo {...base} principal={{ ...base.principal, valor: 10 }} />);
     expect(caja.querySelector('.ed-destello')).not.toBeNull();
+  });
+
+  it('mueve solo las cifras que cambiaron y deja el número final completo', () => {
+    const con = (valor: number) => ver(<TarjetaCalculo {...base} principal={{ ...base.principal, valor }} />);
+    con(12.34);
+    con(12.84);
+    expect([...caja.querySelectorAll('.ed-destello')].map((e) => e.textContent)).toEqual(['8']);
+    expect(caja.querySelector('output')!.textContent).toBe('12,84 A');
+    con(9.84);
+    expect(caja.querySelector('output')!.textContent).toBe('9,84 A');
+  });
+
+  it('elige una opción del selector', () => {
+    const cambio = vi.fn();
+    ver(<Selector etiqueta="Modo" opciones={[{ id: 'a', texto: 'Uno' }, { id: 'b', texto: 'Dos' }]} valor="a" onCambio={cambio} />);
+    act(() => (caja.querySelectorAll('input')[1]).click());
+    expect(cambio.mock.calls[0][0]).toBe('b');
+  });
+
+  it('abre y cierra el panel, y avisa al cerrarse', () => {
+    const p = HTMLDialogElement.prototype;
+    // jsdom no trae showModal ni close.
+    p.showModal = function () { this.open = true; };
+    p.close = function () { this.open = false; this.dispatchEvent(new Event('close')); };
+    const cerrar = vi.fn();
+    const con = (abierto: boolean) => ver(<PanelLateral titulo="Norma" abierto={abierto} onCerrar={cerrar}>texto</PanelLateral>);
+    con(false);
+    expect(caja.querySelector('dialog')!.open).toBe(false);
+    con(true);
+    expect(caja.querySelector('dialog')!.open).toBe(true);
+    act(() => caja.querySelector('button')!.click());
+    expect(cerrar).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,19 +1,19 @@
 # CONTINUAR: estado de ElectrIA
 
-Actualizado: 22 dic 2026 · Rama: `fase-0-3-diseno` · Base: LV Design Studio v2.559.0
+Actualizado: 22 dic 2026 · Rama: `fase-0-4-estilo` · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 0.4, página `/estilo`.** La 0.3 está hecha en su rama, pendiente de unir a `main`.
+**Siguiente tarea: 0.5, `tools/ingest`.** La 0.4 está hecha en su rama, pendiente de unir a `main`.
 
 ## Estado de las pruebas
 
 Windows 11, Node 24.18.0, npm 11.16.0, Python 3.14.6.
 
-| Comando | Al clonar | Después de la 0.3 |
+| Comando | Al clonar | Después de la 0.4 |
 | --- | --- | --- |
 | `npm ci` | Pasa; avisa de 10 vulnerabilidades (6 altas, 4 moderadas), sin revisar | Sin cambios |
 | `npm run typecheck` | Pasa | Pasa |
 | `npm run lint` | Falla | **Pasa** |
-| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **7 fallan (4 de Windows, 3 por tiempo), 8.350 pasan, 25 omitidas** |
+| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **10 fallan (4 de Windows, 6 por tiempo), 8.356 pasan, 25 omitidas** |
 | `npm run test:pdf` y `npm run test:electron` | Pasan (37 y 14) | Pasan (37 y 14) |
 | Empaquetar para Windows | Sin medir | Pasa, medido en la 0.1: `release/win-unpacked/ElectrIA.exe` |
 
@@ -28,8 +28,8 @@ Windows 11, Node 24.18.0, npm 11.16.0, Python 3.14.6.
    - `src/headless/live.test.ts`: espera una ruta `/tmp/...sock`.
 2. **Límite de 5 s, solo con el equipo cargado.** Cuáles y cuántas varía en cada corrida. Pasan al correr su archivo
    aparte. Vistas hasta ahora: `src/database/catalog.test.ts`, `src/components/SldExportDialog.test.tsx`,
-   `src/headless/safeFiles.test.ts` ("a listing reads at most 1000 files"), `src/calc/loadAssessmentProgress.test.ts` y
-   `src/theme/tokens.test.ts`.
+   `src/headless/safeFiles.test.ts` ("a listing reads at most 1000 files"), `src/calc/loadAssessmentProgress.test.ts`,
+   `src/theme/tokens.test.ts` y `src/model/cadViewPlan.test.ts`.
 
 Ningún fallo apunta a un error en las fórmulas. Cualquier otro fallo, o uno por tiempo que no pase aparte, es nuevo y hay que investigarlo.
 
@@ -101,9 +101,13 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   - Las pantallas heredadas siguen con `src/theme/tokens.css`: ninguna usa todavía los componentes nuevos.
   - `src/norms/tables/retie-3-5-a.json` trae los colores de conductores c.a.; una prueba la compara con el PDF si existe
     `NORMAS_DIR`. Falta la 3.5.b (c.c.), para el módulo solar.
-  - Falta el panel que abre el artículo al tocar un chip: necesita la base de la 0.5.
-- [ ] **0.4 (siguiente)** Página `/estilo` con todos los componentes, en oscuro y claro, a 390 px y 1440 px.
-- [ ] **0.5** `tools/ingest`: leer los PDF de `NORMAS_DIR`, cortar por artículo y guardar una base SQLite local con
+  - `PanelLateral` ya abre desde un chip; falta mostrar el artículo, que necesita la base de la 0.5.
+- [x] **0.4** Página de estilo: `npm run dev` y abrir `http://localhost:5173/estilo` (en la web publicada, `?estilo`). Muestra
+  todos los componentes en oscuro, claro y AMOLED, revisados a 390 px y 1440 px.
+  - Movimiento: tiempos y curva en `tokens.css`, `useCambios` y `revelarDesde` en `movimiento.ts`. Nada se anima sin
+    motivo, no se muestran valores intermedios y todo se apaga con "reducir movimiento".
+  - La fluidez no se ha medido en un celular real.
+- [ ] **0.5 (siguiente)** `tools/ingest`: leer los PDF de `NORMAS_DIR`, cortar por artículo y guardar una base SQLite local con
   búsqueda de texto. Empezar solo con el RETIE (4 libros y anexos).
 - [ ] **0.6** Prueba que falle si un PDF de normas entra al repositorio. La parte del `.gitignore` ya está hecha. La
   prueba debe permitir los 45 PDF propios de `docs/pdf-phase*/` y `output/pdf/`.
