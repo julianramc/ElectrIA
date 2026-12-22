@@ -1,3 +1,4 @@
+import { fasesTexto } from '../calc/sistema';
 import { cableDataStatus, type CableSource } from '../calc/cableTable';
 import { resistanceFactor, type Status } from '../calc/electrical';
 import { checkReferences } from '../model/integrity';
@@ -35,7 +36,8 @@ const COUNT_TEXT: Record<CableSource, string> = {
   reference: 'app reference values (approximate, not manufacturer-verified)',
   fallback: 'missing from cable library, app reference values used',
   user: 'user-entered without a manufacturer / reference document',
-  manufacturer: 'manufacturer data'
+  manufacturer: 'manufacturer data',
+  norma: 'valores de la NTC 2050'
 };
 const when = (ms: number) => `${fmtDate(ms)}, ${fmtTime(ms)}`;
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -62,7 +64,7 @@ export function buildCalcRecord(project: Project, i: CalcRecordInput): CalcRecor
     { label: 'Calculation basis', lines: ["Methods per Codes and standards → Calculation basis and each study's Method notes.", 'Standard editions: not verified against a specific edition'] },
     {
       label: 'Key assumptions', list: true, lines: [
-        `${project.voltageV} V, 3-phase + N, ${project.frequencyHz} Hz, TN-S · design ambient ${project.ambientC} °C · voltage drop limit ${project.vdLimitPct} % source to load`,
+        `${project.voltageV} V, ${fasesTexto(project)}, ${project.frequencyHz} Hz, TN-S · design ambient ${project.ambientC} °C · voltage drop limit ${project.vdLimitPct} % source to load`,
         project.vdTempC === undefined ? 'Cable resistance at operating temperature 1.2 × R20 (not set for the project)' : `Cable resistance for voltage drop at ${project.vdTempC} °C = R20 × ${resistanceFactor(project.vdTempC).toFixed(3)}; for fault levels 1.2 × R20`,
         `Fault levels: maximum Ik″ with c max = 1.05 and cable R at 20 °C, ${mvNetworkText(project) ?? 'MV network infinite'}, transformer correction KT not applied — simplified, preliminary, not a full IEC 60909 study`
       ], strong: ['simplified, preliminary, not a full IEC 60909 study']

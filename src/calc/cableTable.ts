@@ -1,5 +1,8 @@
 import { supplyIncomerFeeder, type Feeder, type Project } from '../types';
 import { forgetNetworks } from './network';
+import { enColombia } from './perfilActivo';
+import { cablesCo, calibreDe } from './co/cables';
+import { factorAmbiente, tierraEquipos } from './co/ampacidad';
 import { AL_R20_OHM_PER_KM, familyRatingA, DEFAULT_FAMILY, familyKey, familyLabel, feederFamily, familyOfType, isDefaultFamily, maxTempOf, singleCoreXOhmPerKm, type CableFamily } from './cableFamily';
 
 // Reference data for copper, XLPE-insulated, steel-wire-armoured (SWA) cable,
@@ -49,13 +52,15 @@ export const REFERENCE_METHOD_RATINGS: Partial<Record<Exclude<InstallMethod, 'E'
  * - reference: the app's built-in approximate values (or a Cables.xlsx row still holding them unchanged)
  * - user: a Cables.xlsx row edited without naming a manufacturer and reference document
  * - manufacturer: a Cables.xlsx row naming its manufacturer and reference document
- * - fallback: the size is missing from Cables.xlsx, so the built-in reference value was used. */
-export type CableSource = 'reference' | 'user' | 'manufacturer' | 'fallback';
+ * - fallback: the size is missing from Cables.xlsx, so the built-in reference value was used.
+ * - norma: calibre AWG o kcmil de la NTC 2050 (proyectos con perfil Colombia). */
+export type CableSource = 'reference' | 'user' | 'manufacturer' | 'fallback' | 'norma';
 export const CABLE_SOURCE_TEXT: Record<CableSource, string> = {
   reference: 'app reference value (approximate, not manufacturer-verified)',
   user: 'user-entered in Cables.xlsx (no manufacturer / reference document given)',
   manufacturer: 'manufacturer data (Cables.xlsx)',
-  fallback: 'not in Cables.xlsx; app reference value used instead (approximate)'
+  fallback: 'not in Cables.xlsx; app reference value used instead (approximate)',
+  norma: 'valor de la NTC 2050 (tablas 8, 9 y 310.15(B)(16))'
 };
 
 /** Built-in reference data; replaced by Cables.xlsx when that has rows. */
@@ -98,9 +103,14 @@ const AMBIENT_POINTS_PVC = ambientPoints(70, 8);
  * above 70 °C — see ambientCheck. */
 export const AMBIENT_RANGE_C = { min: AMBIENT_POINTS[0][0], max: AMBIENT_POINTS[AMBIENT_POINTS.length - 1][0] } as const;
 
+/** Ambient correction factor of the open project's profile. Colombia: la tabla de la NTC 2050, sin pasar de 1 porque
+ * la ampacidad de esa tabla ya es la de los terminales. */
+export const ambientCorrectionFactor = (ambientC: number, family?: CableFamily): number =>
+  enColombia() ? Math.min(1, factorAmbiente(ambientC)) : iecAmbientFactor(ambientC, family);
+
 /** Ambient correction factor, interpolated in the table. Not a number in →
  * NaN out (never a made-up 1.0), so a missing ambient fails every rating check. */
-export function ambientCorrectionFactor(ambientC: number, family?: CableFamily): number {
+export function iecAmbientFactor(ambientC: number, family?: CableFamily): number {
   if (!Number.isFinite(ambientC)) return NaN;
   const pvc = maxTempOf(family) === 70;
   const pts = pvc ? AMBIENT_POINTS_PVC : AMBIENT_POINTS;
@@ -123,6 +133,7 @@ export function ambientCorrectionFactor(ambientC: number, family?: CableFamily):
  * using it means: 'bad' when the factor would be optimistic or there is no
  * number, 'warn' when it is held at the (conservative) 25 °C value. */
 export function ambientCheck(ambientC: number): { status: 'ok' | 'warn' | 'bad'; problem?: string } {
+  if (enColombia()) return Number.isNaN(factorAmbiente(ambientC)) ? { status: 'bad', problem: 'La temperatura ambiente de diseño debe ser un número de hasta 70 °C: la NTC 2050 no da factor para más' } : { status: 'ok' };
   const { min, max } = AMBIENT_RANGE_C;
   if (!Number.isFinite(ambientC)) return { status: 'bad', problem: 'Design ambient temperature is not a number — cable ratings cannot be derated' };
   if (ambientC > max) return { status: 'bad', problem: `Design ambient ${ambientC} °C is above the ${max} °C the derating table covers — the ${max} °C factor would overstate the cable rating` };
@@ -138,6 +149,7 @@ const builtInFamily = new Map<string, CableSpec | null>();
 /** Cable data in use: the database's Cables.xlsx when it has valid rows,
  * otherwise the built-in reference table. Sorted by size. */
 export function cables(): CableSpec[] {
+  if (enColombia()) return withOwn(cablesCo('cobre'));
   return merged;
 }
 
@@ -146,10 +158,33 @@ let projectRows: CableSpec[] = [];
 let projectSource: CableSpec[] | undefined;
 let merged: CableSpec[] = REFERENCE_CABLE_TABLE;
 const projectOwnRows = () => projectRows.filter((r) => isDefaultFamily(r.family));
-const mergeRows = () => {
+const withOwn = (base: CableSpec[]): CableSpec[] => {
   const own = projectOwnRows();
-  merged = own.length ? [...active.filter((c) => !own.some((o) => o.csaMm2 === c.csaMm2)), ...own].sort((a, b) => a.csaMm2 - b.csaMm2) : active;
+  return own.length ? [...base.filter((c) => !own.some((o) => o.csaMm2 === c.csaMm2)), ...own].sort((a, b) => a.csaMm2 - b.csaMm2) : base;
 };
+/** Las secciones para una lista, con la que ya tiene el circuito aunque no sea de la tabla: así nunca se muestra otra. */
+export const sizesWith = (...actuales: (number | undefined)[]): number[] =>
+  [...new Set([...cables().map((c) => c.csaMm2), ...actuales.filter((v): v is number => !!v)])].sort((a, b) => a - b);
+/** Como sizeText, sin espacio antes de mm²: así se escribe en los planos. */
+export const sizeTight = (csaMm2: number): string => sizeText(csaMm2).replace(' mm²', 'mm²');
+/** Como sizeText, para columnas que ya dicen mm²: "12 AWG" o "4". */
+export const sizeCell = (csaMm2: number): string => sizeText(csaMm2).replace(' mm²', '');
+/** La sección en una celda de hoja: el número de siempre en IEC, el calibre en Colombia. */
+export const sizeValue = (csaMm2: number): string | number => (enColombia() ? sizeCell(csaMm2) : csaMm2);
+/** Lo que se escribe en esa celda: "12 AWG", "12" o "250 kcmil" en Colombia; mm² en IEC. null si no es de la tabla. */
+export function parseSize(texto: string): number | null {
+  const t = texto.trim();
+  const calibre = enColombia() ? t.replace(/\s*(awg|kcmil|mcm)$/i, '') : undefined;
+  const n = Number(t.replace(',', '.'));
+  return (cables().find((c) => calibre !== undefined && calibreDe(c.csaMm2)?.calibre === calibre) ?? cables().find((c) => c.csaMm2 === n))?.csaMm2 ?? null;
+}
+const mergeRows = () => { merged = withOwn(active); };
+
+/** Una sección como se nombra en el perfil abierto: "12 AWG" en Colombia; "4 mm²" en IEC o si no es un calibre. */
+export function sizeText(csaMm2: number): string {
+  const c = enColombia() ? calibreDe(csaMm2) : undefined;
+  return c ? `${c.calibre} ${c.unidad}` : `${csaMm2} mm²`;
+}
 
 const finPos = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
 const METHOD_IDS = ['E', 'C', 'B1', 'B2', 'A1', 'A2', 'D1', 'D2'];
@@ -250,6 +285,8 @@ const projectRowOf = (csaMm2: number, family?: CableFamily) =>
 
 /** The database's data for a size (Cables.xlsx, else the built-in values), without the project's own rows. */
 function databaseCable(csaMm2: number, family: CableFamily = DEFAULT_FAMILY): { spec: CableSpec; source: CableSource } | null {
+  const ntc = enColombia() ? cablesCo(family.conductor === 'al' ? 'aluminio' : 'cobre').find((c) => c.csaMm2 === csaMm2) : undefined;
+  if (ntc) return { spec: ntc, source: 'norma' };
   if (!isDefaultFamily(family)) {
     const own = familyRows.get(familyKey(family))?.find((c) => c.csaMm2 === csaMm2);
     if (own) return { spec: own, source: own.manufacturer?.trim() && own.referenceDoc?.trim() ? 'manufacturer' : 'user' };
@@ -290,6 +327,7 @@ export function methodRating(csaMm2: number, method: InstallMethod, family?: Cab
     return d && a !== undefined && Number.isFinite(a) && a > 0 ? { a, source: d.source } : null;
   }
   const d = databaseCable(csaMm2, family) ?? r;
+  if (d.source === 'norma') return { a: d.spec.ampacityA, source: 'norma' }; // la tabla cubre canalización, cable y tierra
   if (method === 'E') return { a: d.spec.ampacityA, source: d.source };
   const own = d.source === 'fallback' ? undefined : d.spec.methodRatings?.[method];
   if (own !== undefined && Number.isFinite(own) && own > 0) return { a: own, source: d.source === 'manufacturer' ? 'manufacturer' : usingReferenceCables() ? 'reference' : 'user' };
@@ -376,6 +414,8 @@ export function cableDataFindings(project: CableUse & Pick<Project, 'strictCable
   if (famNoRating.length) out.push({ status: 'bad', text: `Cable data required: no current rating for ${famNoRating.map(familyText).join(', ')} — add the rows (Conductor, Insulation, Form) in Cables.xlsx` });
   const onDefault = typesOnDefaultData(project);
   if (onDefault.length) out.push({ status: 'warn', text: `Cable data by type is off: ${onDefault.join(', ')} cables are calculated with copper / XLPE / multicore data — turn it on in Project settings` });
+  const noAwg = enColombia() ? sizes.filter((x) => x.source !== 'norma' && !calibreDe(x.csaMm2)).map((x) => `${x.csaMm2}`) : [];
+  if (noAwg.length) out.push({ status: 'warn', text: `Conductores: ${noAwg.join(', ')} mm² no son calibres AWG ni kcmil. Se conservan y se calculan con datos IEC; elige el calibre equivalente` });
   if (strict) {
     const famUnverified = [...new Set(families.filter((x) => x.source && x.source !== 'manufacturer').map((x) => `${x.csaMm2} mm² ${x.label}`))];
     if (famUnverified.length) out.push({ status: 'bad', text: `Cable data: ${famUnverified.join(', ')} without manufacturer data (manufacturer and reference document in Cables.xlsx) — required for final design` });
@@ -388,10 +428,12 @@ export function cableDataFindings(project: CableUse & Pick<Project, 'strictCable
 /** Protective conductor size from IEC 60364-5-54 Table 54.2 (same material
  * as the line conductor): S ≤ 16 → S; 16 < S ≤ 35 → 16; S > 35 → S/2,
  * rounded up to the next standard size. */
-export function defaultCpcMm2(phaseMm2: number): number {
+export function defaultCpcMm2(phaseMm2: number, breakerA?: number, family?: CableFamily): number {
+  // Colombia: por la protección del circuito (NTC 2050, Tabla 250.122); sin protección, igual a la fase.
+  if (enColombia()) return (breakerA && tierraEquipos({ proteccion_A: breakerA, seccionFase_mm2: phaseMm2, material: family?.conductor === 'al' ? 'aluminio' : 'cobre' }).valor.seccion_mm2) || phaseMm2;
   if (phaseMm2 <= 16) return phaseMm2;
   if (phaseMm2 <= 35) return 16;
   return cables().find((c) => c.csaMm2 >= phaseMm2 / 2)?.csaMm2 ?? phaseMm2;
 }
 
-export const cpcOf = (f: Feeder) => f.cpcMm2 ?? defaultCpcMm2(f.cableCsaMm2);
+export const cpcOf = (f: Feeder) => f.cpcMm2 ?? defaultCpcMm2(f.cableCsaMm2, f.breakerRatingA);

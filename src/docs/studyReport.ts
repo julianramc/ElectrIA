@@ -1,3 +1,4 @@
+import { fasesTexto } from '../calc/sistema';
 import { pageTitleBlock } from './sldSheet';
 import { factorsText } from '../calc/installation';
 import { tapBoostPct } from '../calc/transformerVoltage';
@@ -1028,7 +1029,7 @@ export function planReport(project: Project, scope: Scope, sections: Section[], 
 function singleStudyHead(project: Project, scope: Scope, doc: ReturnType<typeof reportDoc>): string {
   const cell = (v?: string, span = 1) => `<td${span > 1 ? ` colspan="${span}"` : ''}${v?.trim() ? '' : ' class="sig"'}>${esc(v?.trim() ?? '')}</td>`;
   return `<div class="head">
-    <div><div class="k">LV electrical</div><h1>${esc(doc.title)}</h1><p>${esc(doc.projectName)}${doc.location ? ` · ${esc(doc.location)}` : ''} · Scope: ${esc(scopeText(project, scope))} · System: ${esc(`${systemVoltageText(project)}, 3-phase + N, ${project.frequencyHz} Hz, TN-S`)}</p></div>
+    <div><div class="k">LV electrical</div><h1>${esc(doc.title)}</h1><p>${esc(doc.projectName)}${doc.location ? ` · ${esc(doc.location)}` : ''} · Scope: ${esc(scopeText(project, scope))} · System: ${esc(`${systemVoltageText(project)}, ${fasesTexto(project)}, ${project.frequencyHz} Hz, TN-S`)}</p></div>
     <table class="doc">
       <tr><th>Doc no.</th>${cell(doc.docNo)}<th>Rev</th>${cell(doc.revision)}</tr>
       <tr><th>Date</th>${cell(doc.date, 3)}</tr>
@@ -1114,7 +1115,7 @@ export function buildStudyReportHtml(project: Project, scope: Scope, sections: S
   }
 
   const cover = coverPageHtml(doc, [
-    ['Scope', scopeText(project, scope)], ['Studies', active.map((s) => s.title).join('; ')], ['System', `${systemVoltageText(project)}, 3-phase + N, ${project.frequencyHz} Hz, TN-S`]
+    ['Scope', scopeText(project, scope)], ['Studies', active.map((s) => s.title).join('; ')], ['System', `${systemVoltageText(project)}, ${fasesTexto(project)}, ${project.frequencyHz} Hz, TN-S`]
   ], `<p class="note">Calculations cover the whole network; this report shows the part in scope. ${esc(CALC_DISCLAIMER)} Results must be checked by a qualified engineer before submission.${cableDataNotice(project) ? ` <b>${esc(cableDataNotice(project))}</b>` : ''}</p>`);
   const tableNo = { n: 0 };
   const basisHtml = basis.map((b, i) => `

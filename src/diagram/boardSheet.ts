@@ -1,3 +1,4 @@
+import { sizeText } from '../calc/cableTable';
 import type { Board, Feeder, Project } from '../types';
 import { incomerDeviceOf, PANEL_SECTIONS } from '../types';
 import type { FeederResult } from '../calc/electrical';
@@ -71,7 +72,7 @@ function switchSym(x: number, y: number, kind: 'breaker' | 'acb' | 'isolator' | 
 }
 const kindOf = (f: Feeder) => (f.device === 'ISOL' ? 'isolator' : f.device === 'ACB' || deviceKind(f) === 'ACB' ? 'acb' : 'breaker');
 const deviceText = (f: Feeder) => `${f.breakerRatingA} A ${devicePoles(f)} ${deviceKind(f)}`;
-const cableText = (project: Project, f: Feeder) => `${runsOf(f) > 1 ? `${runsOf(f)}×` : ''}${f.cores}C×${f.cableCsaMm2} mm² CU/${cableTypeOf(project, f).code}`;
+const cableText = (project: Project, f: Feeder) => `${runsOf(f) > 1 ? `${runsOf(f)}×` : ''}${f.cores}C×${sizeText(f.cableCsaMm2)} CU/${cableTypeOf(project, f).code}`;
 /** The earth path, split over two summary lines when long, and the incomer CPC's I²t check. */
 function earthRows(e: BoardEarth): [string, string][] {
   const [path, sheet] = e.text.split(' · sheet ');
@@ -189,7 +190,7 @@ export function boardSheetSvg(project: Project, board: Board, results: FeederRes
     out.push(tx(x + 8, 188 + o, deviceText(f), { size: 10 }));
     out.push(tx(x + 8, 201 + o, `${f.breakerIcuKa ? `${f.breakerIcuKa} kA` : ''}${f.rcdMa ? ` · ${f.rcdMa} mA RCD` : ''}`, { size: 10 }));
     // Cable on two short lines, so it stays within its own column.
-    out.push(tx(x + 8, 222 + o, `${runsOf(f) > 1 ? `${runsOf(f)}×` : ''}${f.cores}C×${f.cableCsaMm2} mm²`, { size: 10 }), tx(x + 8, 235 + o, cut(`CU/${cableTypeOf(project, f).code} · ${f.lengthM} m`, 18), { size: 10 }));
+    out.push(tx(x + 8, 222 + o, `${runsOf(f) > 1 ? `${runsOf(f)}×` : ''}${f.cores}C×${sizeText(f.cableCsaMm2)}`, { size: 10 }), tx(x + 8, 235 + o, cut(`CU/${cableTypeOf(project, f).code} · ${f.lengthM} m`, 18), { size: 10 }));
     out.push(`<rect x="${x - SP / 2 + 8}" y="${BOX_Y_}" width="${SP - 16}" height="${BOX_H}" fill="none" stroke="#000" stroke-width="1"/>`);
     out.push(tx(x, BOX_Y_ + 16, circuitRef(f) ?? f.id, { anchor: 'middle', bold: true, size: 10.5 }));
     out.push(tx(x, BOX_Y_ + 30, cut(f.room || f.name || '—', 17), { anchor: 'middle', size: 10 }));

@@ -1,5 +1,5 @@
 import { boardLocation } from '../model/levels';
-import { cables } from '../calc/cableTable';
+import { cables, parseSize, sizeCell, sizeValue } from '../calc/cableTable';
 import { builtUpAreaOf } from '../calc/building';
 import { breakerTypeOf, cpcOf } from '../calc/earthing';
 import { calculatedLevelCell, runsOf } from '../calc/electrical';
@@ -120,7 +120,7 @@ export function buildMdSheet(project: Project, boardId: string, opts?: MdSheetOp
   const grouped = groupBoardWays(project, boardId);
   const df = panelDf(project, board);
   const { title, metering } = mdFormOf(project, board);
-  const sizes = cables().map((c) => String(c.csaMm2));
+  const sizes = cables().map((c) => sizeCell(c.csaMm2));
   const ratings = breakerRatings().map(String);
 
   const keys: MdColKey[] = ['name', 'sptp', 'ACB', 'MCCB', 'ISOL', 'fault', 'cores', 'type', 'size', 'ecc', 'length', 'R', 'Y', 'B', 'tcl', 'mdl', ...(metering ? ['1-PH', '3-PH', 'CT'] as const : []), 'remarks'];
@@ -131,7 +131,7 @@ export function buildMdSheet(project: Project, boardId: string, opts?: MdSheetOp
     R: 'R-PH kW', Y: 'Y-PH kW', B: 'B-PH kW', tcl: 'TOTAL CONNECTED /INSTALLED LOAD (TCL) Kw', mdl: 'MAXIMUM DEMAND/ OPERATIONAL LOAD (MDL) Kw',
     '1-PH': '1-PH (1)', '3-PH': '3-PH (2)', CT: 'LV/HV-CT (3)', remarks: 'REMARKS'
   };
-  const widths: Partial<Record<MdColKey, number>> = { name: 190, type: 104, remarks: 150, tcl: 84, mdl: 84, cores: 64, length: 64 };
+  const widths: Partial<Record<MdColKey, number>> = { ...(project.perfil === 'co' && { ecc: 92, size: 96 }), name: 190, type: 104, remarks: 150, tcl: 84, mdl: 84, cores: 64, length: 64 };
 
   const rows: MdRow[] = [{ type: 'incomer', feeder: incomer }, { type: 'label' }];
   for (const entry of grouped.ways) {
@@ -156,8 +156,8 @@ export function buildMdSheet(project: Project, boardId: string, opts?: MdSheetOp
     line[at('fault')] = f.breakerIcuKa;
     line[at('cores')] = `${f.cores}C`;
     line[at('type')] = f.cableType ?? DEFAULT_CABLE_TYPE;
-    line[at('size')] = runsOf(f) > 1 ? `${runsOf(f)}x${f.cableCsaMm2}` : f.cableCsaMm2;
-    line[at('ecc')] = cpcOf(f);
+    line[at('size')] = runsOf(f) > 1 ? `${runsOf(f)}x${sizeCell(f.cableCsaMm2)}` : sizeValue(f.cableCsaMm2);
+    line[at('ecc')] = sizeValue(cpcOf(f));
     line[at('length')] = f.lengthM;
   };
 
@@ -364,7 +364,6 @@ export function applyMdEdits(project: Project, sheet: MdSheet, edits: SheetEdit[
   let supply = sheet.board.supply ? { ...sheet.board.supply } : undefined;
   let supplyTouched = false;
   const cell = (e: SheetEdit) => cellName(e.x, e.y);
-  const sizes = new Set(cables().map((c) => c.csaMm2));
   const wayPatch = new Map<string, SparePatch>();
 
   for (const e of edits) {
@@ -437,8 +436,8 @@ export function applyMdEdits(project: Project, sheet: MdSheet, edits: SheetEdit[
       // "2x240" = two 240 mm² cables in parallel
       const runs = k === 'size' ? v.match(/^(\d+)\s*[x×]\s*(.+)$/) : null;
       if (runs) patch.parallel = Number(runs[1]) > 1 ? Number(runs[1]) : undefined;
-      const n = parsePositive(runs ? runs[2] : v);
-      if (n === null || !sizes.has(n)) { bad('a cable size from the cable table'); continue; }
+      const n = parseSize(runs ? runs[2] : v);
+      if (n === null) { bad('a cable size from the cable table'); continue; }
       if (k === 'size') patch.cableCsaMm2 = n;
       else patch.cpcMm2 = n;
     } else if (k === 'length') {

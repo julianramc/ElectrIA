@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { ambientCorrectionFactor, getCable } from '../calc/cableTable';
+import { ambientCorrectionFactor, getCable, sizeText } from '../calc/cableTable';
 import {
   awgLabel, awgToMm2, cableCandidates, cableFor, cableSizes, currentFromPower, energy, faultAtCableEnd, faultFromTransformer, HP_KW, kcmilToMm2, mm2ToAwg,
   motor, nextBreaker, ohm, pfCorrection, powerFromCurrent, transformer, triangle, pfcBank, startingDip, TX_RATINGS_KVA, voltageDrop, type Phases, type PowerUnit, type Triangle
@@ -388,7 +388,7 @@ export default function QuickCalcs({ project }: { project: Project }) {
       <p className="qc-note">Pick breakers whose breaking capacity (Icu / Ics) is above the fault level where they are installed. The dashed lines mark common ratings.</p>
       <Steps lines={[
         `At the start: ${fmt(fRes.startKA, 1)} kA`,
-        `Z cable = ${csa} mm²${runs > 1 ? ` × ${runs} runs` : ''}, ${fmt(L)} m, R at 20 °C`,
+        `Z cable = ${sizeText(csa)}${runs > 1 ? ` × ${runs} runs` : ''}, ${fmt(L)} m, R at 20 °C`,
         `At ${fmt(L)} m: ${fmt(fRes.endKA, 1)} kA (${fmt((1 - fRes.endKA / fRes.startKA) * 100, 0)} % lower)`
       ]} />
     </>;

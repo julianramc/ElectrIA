@@ -1,3 +1,4 @@
+import { sizeText } from '../calc/cableTable';
 import { izText, type FeederResult } from '../calc/electrical';
 import { useState } from 'react';
 import { STATUS_TEXT } from '../calc/statusText';
@@ -46,7 +47,7 @@ export default function SidePanel({ results, selected }: { results: FeederResult
           {tab === 'cable' && (
             <dl className="kv">
               <dt>Cable</dt>
-              <dd>{r.feeder.cableCsaMm2} mm², {r.feeder.cores}-core</dd>
+              <dd>{sizeText(r.feeder.cableCsaMm2)}, {r.feeder.cores}-core</dd>
               <dt>Length</dt>
               <dd>{r.feeder.lengthM} m</dd>
               <dt>Cable rating Iz</dt>

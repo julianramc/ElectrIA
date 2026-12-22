@@ -1,7 +1,7 @@
 import { txSizeOptions } from '../model/transformers';
 import { useId, useState } from 'react';
 import { ask } from './ConfirmDialog';
-import { INSTALL_METHODS, cables, type InstallMethod } from '../calc/cableTable';
+import { INSTALL_METHODS, type InstallMethod, sizesWith, sizeText } from '../calc/cableTable';
 import { DEFAULT_TRANSFORMER_XR, GENERATOR_XD_SUBTRANSIENT_PCT, GENERATOR_XD_TRANSIENT_DEFAULT_PCT, GENERATOR_XR, INVERTER_FAULT_MULTIPLE, assumedSourceFaultKa, gridSourceOf, levelKaText, supplySourceLevel } from '../calc/electrical';
 import { supplyAllowedA } from '../calc/summary';
 import { fmtFixed } from '../util/format';
@@ -65,9 +65,8 @@ export default function SupplyFields({ project, board, onChange, shortCircuit }:
       <input type="number" aria-label={label} step={step} min="0" placeholder={placeholder} value={inc?.[key] || ''} onChange={(e) => onChange(setIncomerValue(board, key, numOrU(e.target.value)))} />
     </label>
   );
-  const withCurrent = (v?: number) => [...new Set([...cables().map((c) => c.csaMm2), ...(v ? [v] : [])])].sort((a, b) => a - b);
-  const sizes = withCurrent(inc?.cableCsaMm2);
-  const cpcSizes = withCurrent(inc?.cpcMm2);
+  const sizes = sizesWith(inc?.cableCsaMm2);
+  const cpcSizes = sizesWith(inc?.cpcMm2);
 
   const level = supplySourceLevel(project, board);
   const kind = s.kind ?? 'utility';
@@ -106,7 +105,7 @@ export default function SupplyFields({ project, board, onChange, shortCircuit }:
         <label>Size (mm²)
           <select aria-label="Size (mm²)" value={inc?.cableCsaMm2 || ''} onChange={(e) => onChange(setIncomerValue(board, 'cableCsaMm2', numOrU(e.target.value)))}>
             <option value="">—</option>
-            {sizes.map((c) => <option key={c} value={c}>{c} mm²</option>)}
+            {sizes.map((c) => <option key={c} value={c}>{sizeText(c)}</option>)}
           </select>
         </label>
         {incNum('Length (m)', 'lengthM', 1)}
@@ -122,7 +121,7 @@ export default function SupplyFields({ project, board, onChange, shortCircuit }:
         <label>Protective conductor (mm²)
           <select aria-label="Protective conductor (mm²)" value={inc?.cpcMm2 ?? ''} onChange={(e) => onChange(setIncomerValue(board, 'cpcMm2', numOrU(e.target.value)))}>
             <option value="">by the standard</option>
-            {cpcSizes.map((c) => <option key={c} value={c}>{c} mm²</option>)}
+            {cpcSizes.map((c) => <option key={c} value={c}>{sizeText(c)}</option>)}
           </select>
         </label>
         <label>Installation

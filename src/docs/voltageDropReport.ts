@@ -1,3 +1,4 @@
+import { fasesTexto } from '../calc/sistema';
 import { groupByPanel, motorStartVdLimit, type VdRow } from '../calc/voltageDrop';
 import { REPORT_STATUS_TEXT, STATUS_TEXT, type ReportStatus } from '../calc/statusText';
 import { cableLengthM, conductorText, resistanceFactor } from '../calc/electrical';
@@ -166,7 +167,7 @@ ${allItems}
 
 <h2>Design basis</h2>
 <table class="grid"><tbody>
-  <tr><th>System</th><td>${esc(systemVoltageText(project))}, 3-phase + N, ${project.frequencyHz} Hz · limit ${esc(limitText)}${hasMotors ? ` · motor starting limit ${motorStartVdLimit()} % source to motor` : ''}</td></tr>
+  <tr><th>System</th><td>${esc(systemVoltageText(project))}, ${fasesTexto(project)}, ${project.frequencyHz} Hz · limit ${esc(limitText)}${hasMotors ? ` · motor starting limit ${motorStartVdLimit()} % source to motor` : ''}</td></tr>
   <tr><th>Method</th><td>Vd = mV/A/m × Ib × L ÷ 1000, with mV/A/m = k × (R·cos φ + X·sin φ); ${multiV ? "k = √3 for 3-phase (% of each board's line voltage), 2 for single-phase (% of phase voltage)" : `k = √3 for 3-phase (% of ${project.voltageV} V), 2 for single-phase (% of ${(project.voltageV / Math.sqrt(3)).toFixed(0)} V)`}. R at ${project.vdTempC === undefined ? 'operating temperature (1.2 × R20' : `${project.vdTempC} °C (R20 × ${resistanceFactor(project.vdTempC).toFixed(3)}`}, IEC 60228).${hasMotors ? ` Motor starting: upstream drop + cable drop × starting-current multiple (limit ${motorStartVdLimit()} %).` : ''}${hasInlineTx ? ' In-line transformers: regulation ε = (S ÷ Sn) · (uR·cos φ + uX·sin φ) less tap boost.' : ''}${hasBusduct ? ' Busducts: manufacturer R (× 1.2) and X per metre.' : ''}${hasAl ? ' Aluminium cables use aluminium conductor resistance.' : ''}${risers.length ? " Busbar risers: section-by-section drop from each section's diversified P and Q, plus upstream drop." : ''}</td></tr>
   <tr><th>Scope</th><td>Panel-to-panel and equipment cables. ${project.vdFinalCircuits ? "Each DB's worst final circuit is included (marked)." : 'Final circuits below each DB are not included;'} a DB's load is taken from its load schedule. Total Vd = drop from the source to the From panel + this cable.</td></tr>
 </tbody></table>

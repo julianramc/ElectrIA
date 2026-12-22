@@ -14,6 +14,8 @@ const TRES: readonly Fase[] = ['R', 'Y', 'B'];
 const DOS: readonly Fase[] = ['R', 'Y'];
 
 export const esTrifilar = (p: ConSistema): boolean => p.supplySystem === '1f3h';
+/** Las fases de la red como las escriben los reportes heredados. */
+export const fasesTexto = (p: ConSistema, trifasico = '3-phase + N'): string => (esTrifilar(p) ? '1-phase, 3-wire' : trifasico);
 export const fasesDe = (p: ConSistema): readonly Fase[] => (esTrifilar(p) ? DOS : TRES);
 
 /** Tensión fase-neutro a partir de la tensión entre fases. */

@@ -1,3 +1,4 @@
+import { sizeText } from '../calc/cableTable';
 import { txSizeOptions } from '../model/transformers';
 import { useMemo, useState } from 'react';
 import { form4SizeText } from '../calc/form4';
@@ -69,7 +70,7 @@ export default function BoardPanel({
   const head = main ?? (isMain ? board : undefined);
   const headData = head ? fedFromOfBoard(head) : undefined;
   const headMode = head && headData !== 'transformer' && headHeld === head.id && !head.sourceKva ? 'transformer' : headData;
-  const incomerCable = board.supply?.incomer && board.supply.incomer.cableCsaMm2 > 0 && board.supply.incomer.lengthM > 0 ? `${board.supply.incomer.cableCsaMm2} mm² × ${board.supply.incomer.lengthM} m` : '—';
+  const incomerCable = board.supply?.incomer && board.supply.incomer.cableCsaMm2 > 0 && board.supply.incomer.lengthM > 0 ? `${sizeText(board.supply.incomer.cableCsaMm2)} × ${board.supply.incomer.lengthM} m` : '—';
   const firstIncomer = fedFromOfBoard(board) === 'transformer' ? 'Transformer secondary' : incomerCable;
 
   return (
@@ -126,7 +127,7 @@ export default function BoardPanel({
             )}
             <dl className="kv">
               <dt>{tapOff ? 'Tap-off cable' : 'Incoming feeder'}</dt>
-              <dd>{s.incomer ? <><button className="linkish" onClick={() => onSelectFeeder(s.incomer!.id)}>{s.incomer.id}</button> · {tapOff?.cableText ?? `${s.incomer.cableCsaMm2} mm² × ${s.incomer.lengthM} m`}</> : isMain ? firstIncomer : '—'}</dd>
+              <dd>{s.incomer ? <><button className="linkish" onClick={() => onSelectFeeder(s.incomer!.id)}>{s.incomer.id}</button> · {tapOff?.cableText ?? `${sizeText(s.incomer.cableCsaMm2)} × ${s.incomer.lengthM} m`}</> : isMain ? firstIncomer : '—'}</dd>
               <dt>Fault level Ik″</dt>
               <dd>{txt.fault(s.faultKA)} kA{s.faultAssumed ? ' (assumed source)' : ''}</dd>
               <dt>Voltage drop</dt>
@@ -164,7 +165,7 @@ export default function BoardPanel({
                 <dt>Breaker</dt>
                 <dd>{s.incomer.breakerRatingA} A, Icu {s.incomer.breakerIcuKa} kA</dd>
                 <dt>Incoming cable</dt>
-                <dd>{s.incomer.cableCsaMm2} mm² × {s.incomer.lengthM} m</dd>
+                <dd>{sizeText(s.incomer.cableCsaMm2)} × {s.incomer.lengthM} m</dd>
                 {incomerResult && (
                   <>
                     <dt>Ib ≤ In ≤ Iz</dt>

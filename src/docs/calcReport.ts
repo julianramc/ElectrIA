@@ -1,3 +1,4 @@
+import { fasesTexto } from '../calc/sistema';
 import { evaluateProject, resistanceFactor, type Status } from '../calc/electrical';
 import { systemVoltageText } from '../calc/boardVoltage';
 import { evaluateEarthingAll } from '../calc/earthing';
@@ -152,7 +153,7 @@ export function buildReportHtml(project: Project, calcOf: Project = project): st
 
   const cableTypes = [...new Set(project.feeders.map((x) => x.cableType || DEFAULT_CABLE_TYPE))];
   const basis = [
-    ['System', `${systemVoltageText(project)}, 3-phase + N, ${project.frequencyHz} Hz, TN-S`],
+    ['System', `${systemVoltageText(project)}, ${fasesTexto(project)}, ${project.frequencyHz} Hz, TN-S`],
     ['Design ambient temperature', `${project.ambientC} °C`],
     ['Voltage drop limit (source to load)', `${project.vdLimitPct} %`],
     ['Cable', `Copper; ${cableTypes.join(', ')}; rated per IEC 60364-5-52 installation method`],
@@ -167,7 +168,7 @@ export function buildReportHtml(project: Project, calcOf: Project = project): st
   });
   const cover = coverPageHtml(doc, [
     ['Scope', `Whole installation (${project.boards.length} boards)`],
-    ['System', `${systemVoltageText(project)}, 3-phase + N, ${project.frequencyHz} Hz, TN-S`]
+    ['System', `${systemVoltageText(project)}, ${fasesTexto(project)}, ${project.frequencyHz} Hz, TN-S`]
   ], `<p class="note">${esc(CALC_DISCLAIMER)} Results must be checked by a qualified engineer before use.${cableDataNotice(project) ? ` <b>${esc(cableDataNotice(project))}</b>` : ''}</p>`);
 
   const body = `${PLAIN_CSS}${CALC_CSS}

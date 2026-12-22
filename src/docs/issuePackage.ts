@@ -1,3 +1,4 @@
+import { fasesTexto } from '../calc/sistema';
 import { REPORT_STATUS_TEXT, type ReportStatus } from '../calc/statusText';
 import type { Project, ReportIssueStatus } from '../types';
 import { currentRevision } from '../model/revisions';
@@ -224,7 +225,7 @@ export function packageCoverHtml(project: Project, m: PackageMeta, parts: Packag
     <tr><th>Client</th><td>${valueOrMissing(doc.client)}</td><th>Revision</th><td>${valueOrMissing(revText)}</td></tr>
     <tr><th>Consultant</th><td>${valueOrMissing(doc.consultant)}</td><th>Date</th><td>${esc(doc.date)}</td></tr>
     ${doc.location || doc.projectNo ? `<tr><th>Plot / area</th><td>${doc.location ? esc(doc.location) : '—'}</td><th>Project no.</th><td>${valueOrMissing(doc.projectNo)}</td></tr>` : ''}
-    <tr><th>System</th><td>${project.voltageV} V, 3-phase + N, ${project.frequencyHz} Hz</td><th>Snapshot</th><td><span class="snap">${esc(m.snapshot)}</span> · ${esc(when)}</td></tr>
+    <tr><th>System</th><td>${project.voltageV} V, ${fasesTexto(project)}, ${project.frequencyHz} Hz</td><th>Snapshot</th><td><span class="snap">${esc(m.snapshot)}</span> · ${esc(when)}</td></tr>
   </tbody></table>
   <h2>Revision history</h2>
   ${revisionHistoryHtml(doc)}

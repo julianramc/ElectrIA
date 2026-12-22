@@ -1,4 +1,5 @@
 import { setProjectCables } from '../calc/cableTable';
+import { setPerfil } from '../calc/perfilActivo';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -61,6 +62,7 @@ export function parseProject(text: string, name: string): Project {
   const p = checkProjectShape(raw, name);
   if (isFutureSchema(p)) throw new Error(`${name} was saved by a newer version of ElectrIA. Update the app to read it.`);
   const migrated = migrateProject(p, name);
+  setPerfil(migrated.perfil);
   setProjectCables(migrated.cableRows); // the project's own cable rows, before the database's
   return migrated;
 }

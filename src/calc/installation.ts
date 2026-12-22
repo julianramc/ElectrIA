@@ -1,7 +1,9 @@
-import { ambientCorrectionFactor, cablesInUse, INSTALL_METHODS, isBuried, methodOf, methodRating, type CableSource, type InstallMethod } from './cableTable';
+import { iecAmbientFactor, cablesInUse, INSTALL_METHODS, isBuried, methodOf, methodRating, type CableSource, type InstallMethod } from './cableTable';
 import { bunchedFactor } from './cableTray';
 import { buriedGroupFactor, GROUND_TEMP_RANGE_C, groundTempFactor, SOIL_RANGE_KMW, soilFactor } from './containment';
 import type { Feeder, Project } from '../types';
+import { ampacidadConductor } from './co/ampacidad';
+import { calibreDe } from './co/cables';
 import { familyLabel, isDefaultFamily, type CableFamily } from './cableFamily';
 
 /** A cable's current rating Iz for its installation method (IEC 60364-5-52):
@@ -38,6 +40,19 @@ export const methodLabel = (m: InstallMethod) => INSTALL_METHODS.find((x) => x.i
 /** Iz of a cable size laid by `method`, with `runs` in parallel. `trayFactor`: grouping from a tray route (method E). */
 export function ratingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 'soilResistivityKmW'>, csaMm2: number, method: InstallMethod, runs: number, trayFactor?: number, defaultGroup?: (runs: number) => number, family?: CableFamily): RatingBasis {
   const rating = methodRating(csaMm2, method, family);
+  const calibre = rating?.source === 'norma' ? calibreDe(csaMm2)?.calibre : undefined;
+  if (calibre) {
+    // NTC 2050: una sola tabla para canalización, cable y tierra. Las corridas en paralelo se cuentan en la misma canalización.
+    const ambiente_C = isBuried(method) ? project.groundTempC ?? project.ambientC : project.ambientC;
+    const { valor, advertencias } = ampacidadConductor({ calibre, material: family?.conductor === 'al' ? 'aluminio' : 'cobre', ambiente_C, portadores: 3 * runs });
+    // En una ruta de bandeja vale el menor de los dos agrupamientos.
+    const grupo = Math.min(valor.factorAgrupamiento, trayFactor ?? 1), bandeja = grupo < valor.factorAgrupamiento;
+    const factors = valor.porTerminales && !bandeja
+      ? [{ label: 'terminales del equipo', value: 1 }]
+      : [{ label: `ambiente ${ambiente_C} °C`, value: valor.factorAmbiente }, { label: bandeja ? 'agrupamiento en la bandeja' : `agrupamiento, ${3 * runs} conductores`, value: grupo }];
+    if (valor.ampacidad_A === null) return { method, factors, runs, iz: NaN, missing: advertencias[0] };
+    return { method, baseA: valor.base_A!, source: 'norma', factors, runs, iz: valor.base_A! * factors.reduce((p, f) => p * f.value, 1) * runs };
+  }
   const factors: RatingFactor[] = [];
   if (isBuried(method)) {
     const ducts = method === 'D1';
@@ -45,7 +60,7 @@ export function ratingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 
     factors.push({ label: `ground ${t} °C`, value: groundTempFactor(t) }, { label: `soil ${rho} K·m/W`, value: soilFactor(rho, ducts) });
     factors.push({ label: `grouping, ${runs} ${ducts ? 'in ducts' : 'in the ground'}`, value: buriedGroupFactor(runs, ducts) });
   } else {
-    factors.push({ label: `ambient ${project.ambientC} °C`, value: ambientCorrectionFactor(project.ambientC, family) });
+    factors.push({ label: `ambient ${project.ambientC} °C`, value: iecAmbientFactor(project.ambientC, family) });
     if (method === 'E') factors.push({ label: trayFactor !== undefined ? 'grouping on the tray route' : `grouping, ${runs} on a tray`, value: trayFactor ?? (defaultGroup ? defaultGroup(runs) : 1) });
     else factors.push({ label: `grouping, ${runs} bunched`, value: bunchedFactor(runs) });
   }
@@ -66,7 +81,8 @@ export const factorsText = (b: RatingBasis) => b.factors.map((f) => (Number.isFi
 /** Ground conditions the buried circuits use: 'bad' when a value is not a number or outside the tables,
  * 'warn' when the IEC reference is used because the project gives none. */
 export function groundChecks(project: Project): { status: 'warn' | 'bad'; text: string }[] {
-  if (!cablesInUse(project).some((f) => isBuried(methodOf(f)))) return [];
+  // En Colombia la tabla no pide resistividad y, sin temperatura del suelo, se usa la del ambiente.
+  if (project.perfil === 'co' || !cablesInUse(project).some((f) => isBuried(methodOf(f)))) return [];
   const out: { status: 'warn' | 'bad'; text: string }[] = [];
   const check = (v: number | undefined, ref: number, name: string, unit: string, min: number, max: number) => {
     if (v === undefined) out.push({ status: 'warn', text: `Buried cables: ${name} not set — the IEC reference ${ref} ${unit} is used (Project settings)` });

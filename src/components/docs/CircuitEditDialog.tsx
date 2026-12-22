@@ -2,7 +2,7 @@ import { Modal } from '../ui';
 import { ask } from '../ConfirmDialog';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { POINT_TYPES, type Board, type CircuitLoadItem, type Feeder, type PointType, type Project } from '../../types';
-import { cables } from '../../calc/cableTable';
+import { sizesWith, sizeCell, sizeText } from '../../calc/cableTable';
 import { defaultCpcMm2, disconnectionLabel } from '../../calc/earthing';
 import { izText } from '../../calc/electrical';
 import { STATUS_TEXT } from '../../calc/statusText';
@@ -131,7 +131,7 @@ export default function CircuitEditDialog({
       <h3>Edit circuit: {circuitRef}</h3>
       <p className="m ce-sum">
         {board.id} · phase <b className={`ph-${f.phase === 'RYB' ? 'ryb' : (f.phase ?? '').toLowerCase()}`}>{f.phase}</b> · <b>{Math.round(totalW)} W</b>
-        {pv && <> · MCB <b>{pv.feeder.breakerRatingA} A</b> · <b>{pv.feeder.cableCsaMm2} mm²</b> · <b className={pv.status}>{STATUS_TEXT[pv.status]}</b></>}
+        {pv && <> · MCB <b>{pv.feeder.breakerRatingA} A</b> · <b>{sizeText(pv.feeder.cableCsaMm2)}</b> · <b className={pv.status}>{STATUS_TEXT[pv.status]}</b></>}
         {' '}· changes apply on Save.
       </p>
       <div className="tabs ptabs" role="tablist">
@@ -228,13 +228,13 @@ export default function CircuitEditDialog({
             </label>
             <label>CCT wire mm²
               <select data-field="wire" value={wire} disabled={!manual} onChange={(e) => setWire(+e.target.value)}>
-                {cables().map((c) => <option key={c.csaMm2} value={c.csaMm2}>{c.csaMm2}</option>)}
+                {sizesWith(wire).map((c) => <option key={c} value={c}>{sizeCell(c)}</option>)}
               </select>
             </label>
             <label>ECC mm²
               <select data-field="ecc" value={ecc ?? ''} disabled={!manual} onChange={(e) => setEcc(e.target.value === '' ? undefined : +e.target.value)}>
-                <option value="">{defaultCpcMm2(wire)} (default)</option>
-                {cables().filter((c) => c.csaMm2 <= wire).map((c) => <option key={c.csaMm2} value={c.csaMm2}>{c.csaMm2}</option>)}
+                <option value="">{sizeCell(defaultCpcMm2(wire, mcb))} (default)</option>
+                {sizesWith(ecc).filter((c) => c <= wire || c === ecc).map((c) => <option key={c} value={c}>{sizeCell(c)}</option>)}
               </select>
             </label>
           </div>

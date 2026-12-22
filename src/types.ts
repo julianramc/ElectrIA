@@ -898,6 +898,12 @@ export interface CadLengthSettings {
   allowancePct?: number; // circuit wiring allowance; default 10
 }
 
+/** Lo que cambia con el perfil de normas. */
+export interface AjustesPerfil {
+  voltageV: number; supplySystem?: '1f3h'; frequencyHz: number; ambientC: number; vdLimitPct: number; vdTempC?: number;
+  minWireLightingMm2?: number; minWirePowerMm2?: number;
+}
+
 export interface Project {
   /** Stable identity: survives renaming, copying elsewhere and moving files (set on first open / creation). */
   id?: string;
@@ -954,6 +960,10 @@ export interface Project {
   voltageV: number; // phase-phase, e.g. 415
   /** Sistema de la red (src/calc/sistema.ts): ausente = trifásico; '1f3h' = monofásico trifilar 120/240 V. */
   supplySystem?: '1f3h';
+  /** Perfil de normas: 'co' = Colombia (NTC 2050, calibres AWG, 60 Hz). Ausente = IEC. Se cambia con cambiarPerfil (src/model/perfil.ts). */
+  perfil?: 'co';
+  /** Los ajustes que tenía el proyecto en el otro perfil, para devolverlos al volver a él. */
+  perfilGuardado?: AjustesPerfil;
   frequencyHz: number;
   ambientC: number;
   vdLimitPct: number;

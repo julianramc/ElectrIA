@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BOARD_KINDS, type Board, type BoardKind, type Feeder, type Project } from '../types';
-import { cables } from '../calc/cableTable';
+import { sizesWith, sizeText } from '../calc/cableTable';
 import { Modal } from './ui';
 
 export default function BoardForm({
@@ -72,11 +72,9 @@ export default function BoardForm({
             <option value={2}>2 (single-phase)</option>
           </select>
         </label>
-        <label>Cable size (mm²)
+        <label>Cable size
           <select value={cableCsaMm2} onChange={(e) => setCableCsaMm2(+e.target.value)}>
-            {cables().map((c) => (
-              <option key={c.csaMm2} value={c.csaMm2}>{c.csaMm2} mm²</option>
-            ))}
+            {sizesWith(cableCsaMm2).map((c) => <option key={c} value={c}>{sizeText(c)}</option>)}
           </select>
         </label>
         <label>Breaker rating (A)<input type="number" value={breakerRatingA} onChange={(e) => setBreakerRatingA(+e.target.value)} /></label>

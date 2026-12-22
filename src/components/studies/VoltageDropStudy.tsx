@@ -1,7 +1,7 @@
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { Fragment, useMemo, useState } from 'react';
 import type { Project } from '../../types';
-import { cables } from '../../calc/cableTable';
+import { sizesWith, sizeText } from '../../calc/cableTable';
 import { cableSizeText } from '../../calc/electrical';
 import { boardsInSupplyOrder } from '../../calc/summary';
 import { addVdCable, editVdCable, groupByPanel, motorStartVdLimit, suggestCable, vdCandidates, vdDropTooltip, vdFormula, vdPath, vdRow, worstFinalCircuits, type VdEdit, type VdRow } from '../../calc/voltageDrop';
@@ -75,7 +75,7 @@ export default function VoltageDropStudy({ project, calcProject = project, stale
   const tempC = project.vdTempC;
   const scopeName = scopeLabel(project, scope);
   // Read every render: the cable table can change with the database, which is not a dependency React sees.
-  const cableSizes = cables().map((c) => ({ value: String(c.csaMm2), label: `${c.csaMm2} mm²` }));
+  const cableSizes = sizesWith(...project.feeders.map((f) => f.cableCsaMm2)).map((c) => ({ value: String(c), label: sizeText(c) }));
 
   const setSelection = (ids: Set<string>) =>
     onChange({ ...project, vdSelection: candidates.filter((f) => ids.has(f.id)).map((f) => f.id) });
@@ -265,7 +265,7 @@ export default function VoltageDropStudy({ project, calcProject = project, stale
                       <td className={r.startPct !== undefined && r.startPct > motorStartVdLimit() ? 'bad' : ''} title={r.startPct !== undefined ? `Drop while starting (running drop × starting current), limit ${motorStartVdLimit()} %` : undefined}>{startText(r)}</td>
                       <StatusCell status={r.status} />
                       {fc ? <td>{r.feeder.remarks ?? ''}</td> : <EditCell kind="text" value={r.feeder.remarks ?? ''} display={r.feeder.remarks ?? ''} className="vd-remarks" onCommit={(v) => edit(r.feeder.id, { remarks: v })} />}
-                      <td>{fix ? <button className="chip vd-fix" title={`${fix.csaMm2} mm² gives ${txt.pct(fix.totalPct)} % — click to apply (updates the SLD and schedules)`} onClick={(e) => { e.stopPropagation(); edit(r.feeder.id, { cableCsaMm2: fix.csaMm2 }); onStatus(`${r.feeder.id}: ${r.feeder.cableCsaMm2} → ${fix.csaMm2} mm² — Run (F5) to update the results`); }}>→ {fix.csaMm2} mm² <span className="m">{txt.pct(fix.totalPct)} %</span></button> : r.status !== 'ok' && !fc ? <span className="m" title="Even the largest size fails: add parallel runs or shorten the route">runs / route</span> : null}</td>
+                      <td>{fix ? <button className="chip vd-fix" title={`${sizeText(fix.csaMm2)} gives ${txt.pct(fix.totalPct)} % — click to apply (updates the SLD and schedules)`} onClick={(e) => { e.stopPropagation(); edit(r.feeder.id, { cableCsaMm2: fix.csaMm2 }); onStatus(`${r.feeder.id}: ${sizeText(r.feeder.cableCsaMm2)} → ${sizeText(fix.csaMm2)} — Run (F5) to update the results`); }}>→ {sizeText(fix.csaMm2)} <span className="m">{txt.pct(fix.totalPct)} %</span></button> : r.status !== 'ok' && !fc ? <span className="m" title="Even the largest size fails: add parallel runs or shorten the route">runs / route</span> : null}</td>
                       <td><button className="icon-btn" title="Show the calculation" onClick={(e) => { e.stopPropagation(); setFormulaId(formulaId === r.feeder.id ? null : r.feeder.id); }}>ƒ</button></td>
                     </tr>
                     {formulaId === r.feeder.id && <tr className="vd-formula"><td colSpan={VD_HEADERS.length + 2}>{vdFormula(calcProject, r)}</td></tr>}

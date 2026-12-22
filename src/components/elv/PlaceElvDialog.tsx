@@ -1,3 +1,4 @@
+import { sizeText } from '../../calc/cableTable';
 import { useState } from 'react';
 import { placeElvLoads, type ElvPlaced } from '../../calc/elvPlace';
 import type { Project } from '../../types';
@@ -21,7 +22,7 @@ export default function PlaceElvDialog({ project, me, onApply, onClose }: {
     const i = preview!.plan.add.findIndex((c) => c.load.id === loadId);
     const f = i < 0 ? undefined : preview!.project.feeders.find((x) => x.id === preview!.added[i]);
     if (!f) return '—';
-    return `${f.cores === 2 ? `1-ph, ${f.phase ?? ''}` : '3-ph'} · ${f.cableCsaMm2} mm² · ${f.breakerRatingA} A`;
+    return `${f.cores === 2 ? `1-ph, ${f.phase ?? ''}` : '3-ph'} · ${sizeText(f.cableCsaMm2)} · ${f.breakerRatingA} A`;
   };
   const pick = (loadId: string, boardId: string) => {
     const { [loadId]: _old, ...rest } = boards;

@@ -1,5 +1,5 @@
 import { STATUS_TEXT } from '../calc/statusText';
-import { cables } from '../calc/cableTable';
+import { cables, parseSize, sizeCell, sizeValue } from '../calc/cableTable';
 import { cpcOf } from '../calc/earthing';
 import { elcbSectionsOf, hasNoRcd, isRcbo, itemizedTypes, normalizeLoadItems, pointColumns, pointWattsFor, SINGLE_PHASES } from '../calc/loadSchedule';
 import { breakerRatings } from '../calc/sizing';
@@ -59,7 +59,7 @@ export function buildDbSheet(project: Project, boardId: string): DbSheet {
   const points = pointColumns(project, board);
   const watts = pointWattsFor(board);
   const ratings = [...new Set([...breakerRatings().filter((a) => a <= 125), ...circuitRows.map((r) => r.f.breakerRatingA)])].sort((a, b) => a - b);
-  const sizes = cables().map((c) => String(c.csaMm2));
+  const sizes = cables().map((c) => sizeCell(c.csaMm2));
 
   const cols: SheetCol[] = [
     { key: 'incomer', title: 'RATING OF INCOMER', width: 46, input: false },
@@ -67,8 +67,8 @@ export function buildDbSheet(project: Project, boardId: string): DbSheet {
     { key: 'sl', title: 'SL NO.', width: 38, input: false },
     { key: 'ref', title: 'CIR NO.', width: 46, input: false },
     { key: 'mcb', title: 'MCB RAT. IN AMPS', width: 56, input: true, source: ratings.map(String) },
-    { key: 'wire', title: 'CCT WIRE SIZE (mm²)', width: 56, input: true, source: sizes },
-    { key: 'ecc', title: 'ECC WIRE SIZE (mm²)', width: 56, input: true, source: sizes },
+    { key: 'wire', title: 'CCT WIRE SIZE (mm²)', width: project.perfil === 'co' ? 84 : 56, input: true, source: sizes },
+    { key: 'ecc', title: 'ECC WIRE SIZE (mm²)', width: project.perfil === 'co' ? 84 : 56, input: true, source: sizes },
     { key: 'room', title: 'ROOM / AREA', width: 170, input: true },
     ...points.map((p): SheetCol => ({ key: `pt:${p.value}`, title: p.label, width: 48, input: true })),
     { key: 'wpu', title: 'WATTS / UNIT', width: 70, input: false },
@@ -149,8 +149,8 @@ export function buildDbSheet(project: Project, boardId: string): DbSheet {
     line[at('sl')] = r.sl;
     line[at('ref')] = r.ref;
     line[at('mcb')] = f.breakerRatingA;
-    line[at('wire')] = f.cableCsaMm2;
-    line[at('ecc')] = cpcOf(f);
+    line[at('wire')] = sizeValue(f.cableCsaMm2);
+    line[at('ecc')] = sizeValue(cpcOf(f));
     line[at('room')] = f.room ?? f.name ?? '';
     for (const p of points) line[at(`pt:${p.value}`)] = f.points?.[p.value] || '';
     // Mixed items show each item's own watts, e.g. "10 / 20" for 6 × L1 10 W + 4 × L2 20 W.
@@ -340,9 +340,8 @@ export function applySheetEdits(project: Project, sheet: DbSheet, edits: SheetEd
     else if (key === 'remarks') patch.remarks = v.trim() || undefined;
     else if (key === 'mcb' || key === 'wire' || key === 'length' || key === 'ecc') {
       if (key === 'ecc' && v.trim() === '') { patch.cpcMm2 = undefined; perRow.set(e.y, patch); continue; }
-      const n = parsePositive(v);
-      const ok = n !== null && (key === 'length' || key === 'mcb' || cables().some((c) => c.csaMm2 === n));
-      if (!ok) { rejected.push(`${cell(e)}: "${v}" is not a valid ${key === 'mcb' ? 'MCB rating' : key === 'length' ? 'length' : 'cable size'}`); continue; }
+      const n = key === 'wire' || key === 'ecc' ? parseSize(v) : parsePositive(v);
+      if (n === null) { rejected.push(`${cell(e)}: "${v}" is not a valid ${key === 'mcb' ? 'MCB rating' : key === 'length' ? 'length' : 'cable size'}`); continue; }
       if (key === 'mcb') patch.breakerRatingA = n;
       if (key === 'wire') patch.cableCsaMm2 = n;
       if (key === 'ecc') patch.cpcMm2 = n;

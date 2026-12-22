@@ -1,3 +1,4 @@
+import { fasesTexto } from '../calc/sistema';
 import { evaluateFeeder, type Status } from '../calc/electrical';
 import { boardVoltageV } from '../calc/boardVoltage';
 import { boardLocation } from '../model/levels';
@@ -138,7 +139,7 @@ export function scheduleTable(project: Project, boardId: string): SheetTable {
     [...blank(6), `MAXIMUM DEMAND (W)${others.length ? `, incl. ${others.length} other way(s)` : ''}`, ...columns.map(() => ''), kw(phaseW.R), kw(phaseW.Y), kw(phaseW.B), `${kw(phaseW.R + phaseW.Y + phaseW.B)} W · imbalance ${imbalance.toFixed(0)} %`]
   ];
   return {
-    title: `LOAD DISTRIBUTION SCHEDULE — ${board.id} (3-phase, ${boardVoltageV(project, board.id)} V)`,
+    title: `LOAD DISTRIBUTION SCHEDULE — ${board.id} (${fasesTexto(project, '3-phase')}, ${boardVoltageV(project, board.id)} V)`,
     lines: [
       `DB: ${board.id} — ${board.name} · FED FROM: ${board.upstreamId ?? '—'} · INCOMER: ${incomerLabel(board, incomer) || '—'} · LOCATION: ${boardLocation(project, board)}`,
       incomerCableText(project, incomer),

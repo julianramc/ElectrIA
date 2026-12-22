@@ -1,3 +1,4 @@
+import { fasesTexto } from '../calc/sistema';
 import { AlignmentType, BorderStyle, Document, Footer, Header, HeadingLevel, ImageRun, Packer, PageNumber, PageOrientation, Paragraph, ShadingType, Table, TableCell, TableOfContents, TableRow, TextRun, WidthType } from 'docx';
 import { cableDataNotice } from '../calc/cableTable';
 import { CALC_DISCLAIMER, REPORT_STATUS_TEXT, type ReportStatus } from '../calc/statusText';
@@ -87,7 +88,7 @@ export function buildStudyDocx(project: Project, scope: Scope, sections: Section
   out.push(P(doc.projectName, { color: '5B6B82' }), new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun({ text: doc.title })] }));
   kvT([['Project', doc.projectName], ['Project no.', missing(doc.projectNo)], ['Client', missing(doc.client)], ['Consultant', missing(doc.consultant)], ['Contractor', missing(doc.contractor)],
     ...(doc.location ? [['Plot / area', doc.location] as [string, Cell]] : []), ['Scope', scopeText(project, scope)], ['Studies', active.map((x) => x.title).join('; ')],
-    ['System', `${project.voltageV} V, 3-phase + N, ${project.frequencyHz} Hz, TN-S`], ['Document no.', missing(doc.docNo)], ['Revision', missing(revText)], ['Date', doc.date], ['Issue status', missing(doc.issueStatus)]]);
+    ['System', `${project.voltageV} V, ${fasesTexto(project)}, ${project.frequencyHz} Hz, TN-S`], ['Document no.', missing(doc.docNo)], ['Revision', missing(revText)], ['Date', doc.date], ['Issue status', missing(doc.issueStatus)]]);
   h3('Revision history');
   out.push(doc.revisions.length ? table(['Rev.', 'Date', 'Description', 'By'], [...doc.revisions].reverse().slice(0, 4).map((r) => [r.id, r.date, r.description, missing(r.by)])) : P('No revision has been issued for this project. This report is an unissued draft.', { color: COLOR.warn }));
   h3('Prepared, checked and approved');

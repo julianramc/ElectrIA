@@ -7,6 +7,8 @@ import { isMotor, motorStartDipPct, runningKva, startingKva } from './motor';
 import { generatorFor } from '../database/catalog';
 import { settingsOf, type Board, type BreakerType, type Feeder, type Project } from '../types';
 import { forgetNetworks } from './network';
+import { enColombia } from './perfilActivo';
+import { INTERRUPTORES_A } from './co/ampacidad';
 import { combinationAllowed, isLimitRemark, limitsApply, minBreakerA, projectLimitsOf, sizedUpRemark, sizingLimitsOf } from './authorityLimits';
 
 const SQRT3 = Math.sqrt(3);
@@ -17,8 +19,8 @@ export const STANDARD_ICU_KA = [6, 10, 15, 25, 36, 50, 65, 70, 85, 100];
 let breakerList = STANDARD_BREAKER_A;
 let icuList = STANDARD_ICU_KA;
 
-/** Breaker ratings the sizing may choose from (Breakers.xlsx, else standard). */
-export const breakerRatings = () => breakerList;
+/** Breaker ratings the sizing may choose from (Breakers.xlsx, else standard; Colombia: los normalizados de la NTC 2050). */
+export const breakerRatings = (): number[] => (enColombia() ? INTERRUPTORES_A : breakerList);
 /** Icu steps the sizing may choose from (Breakers.xlsx Icu column, else standard). */
 export const icuSteps = () => icuList;
 

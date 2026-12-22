@@ -1,3 +1,4 @@
+import { sizeText } from '../calc/cableTable';
 import { nextBreaker, pfCorrection, type CableCandidate, type Phases, type Triangle } from '../calc/quick';
 import { fmtUpTo as fmt } from '../util/format';
 
@@ -67,7 +68,7 @@ export function CandidatesTable({ rows, cores, requiredA, vdLimitPct }: { rows: 
         <tbody>
           {rows.map((r) => (
             <tr key={r.csaMm2} className={r.chosen ? 'chosen' : undefined}>
-              <td>{r.runs > 1 ? `${r.runs} × ` : ''}{cores}C × {r.csaMm2} mm²</td>
+              <td>{r.runs > 1 ? `${r.runs} × ` : ''}{cores}C × {sizeText(r.csaMm2)}</td>
               <td>{fmt(r.iz, 0)} A</td>
               <td>{mark(r.izOk)}</td>
               <td>{fmt(r.vdPct)} %</td>

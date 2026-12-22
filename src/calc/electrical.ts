@@ -1,7 +1,7 @@
 import { boardVoltageV, breakerSideRatio, feederVoltageV } from './boardVoltage';
 import { boardDiversity, boardOf, feedersOn, memoized, networkOf, withNetwork } from './network';
 import { recordedPQ } from '../model/existing';
-import { ambientCorrectionFactor, cables, getCable, methodOf, resolveCable } from './cableTable';
+import { ambientCorrectionFactor, cables, getCable, methodOf, resolveCable, sizeText } from './cableTable';
 import { busductPerKm, busductZ } from './busduct';
 import { alphaOf, COPPER_ALPHA, feederFamily, isDefaultFamily, type CableFamily } from './cableFamily';
 import { isMotor, runningKva, starterOf } from './motor';
@@ -74,14 +74,14 @@ export const runsOf = (f: Pick<Feeder, 'parallel'>) => Math.max(1, Math.round(f.
 
 /** Cable as written on drawings and schedules, e.g. "2 × 4C × 240 mm²". */
 export const cableSizeText = (f: Pick<Feeder, 'parallel' | 'cores' | 'cableCsaMm2'>) =>
-  `${runsOf(f) > 1 ? `${runsOf(f)} × ` : ''}${f.cores}C × ${f.cableCsaMm2} mm²`;
+  `${runsOf(f) > 1 ? `${runsOf(f)} × ` : ''}${f.cores}C × ${sizeText(f.cableCsaMm2)}`;
 
 /** What a voltage drop row runs through: the cable, a busduct, or an in-line transformer (plus its cable). */
 export const conductorText = (
   f: Pick<Feeder, 'parallel' | 'cores' | 'cableCsaMm2' | 'busduct' | 'inlineTx'> & { lengthM?: number }
 ) => {
   if (f.busduct) return f.busduct.ratingA ? `Busduct ${f.busduct.ratingA} A` : 'Busduct';
-  const cable = `${runsOf(f) > 1 ? `${runsOf(f)} × ` : ''}${f.cores}C × ${f.cableCsaMm2} mm²`;
+  const cable = cableSizeText(f);
   if (f.inlineTx) {
     const t = f.inlineTx;
     const tx = `Tx ${t.sourceKva} kVA${t.sourceImpedancePct ? `, ${t.sourceImpedancePct}% Z` : ''}`;

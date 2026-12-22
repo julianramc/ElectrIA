@@ -15,7 +15,7 @@ import type { FeederResult } from '../calc/electrical';
 import { circuitRef } from '../calc/loadSchedule';
 import { runsOf } from '../calc/electrical';
 import { txKv } from '../calc/hvSupply';
-import { cpcOf } from '../calc/cableTable';
+import { cpcOf, sizeTight } from '../calc/cableTable';
 import { cableTypeOf } from '../model/cableTypes';
 import { deviceKind, devicePoles } from '../diagram/deviceText';
 import { nextPhase, phaseTag } from '../model/phases';
@@ -351,9 +351,9 @@ export default function SingleLineDiagram({
               const t = project ? cableTypeOf(project, f) : undefined;
               // One fact per line, so nothing runs into the next circuit's column.
               const lines = [
-                `${runsOf(f) > 1 ? `${runsOf(f)} × ` : ''}${f.cores}C × ${f.cableCsaMm2}mm² · ${f.lengthM} m`,
+                `${runsOf(f) > 1 ? `${runsOf(f)} × ` : ''}${f.cores}C × ${sizeTight(f.cableCsaMm2)} · ${f.lengthM} m`,
                 ...(t ? [`CU/${t.code}`] : []),
-                ...(t?.armoured ? [`+1C ${cpcOf(f)}mm² ECC`] : []),
+                ...(t?.armoured ? [`+1C ${sizeTight(cpcOf(f))} ECC`] : []),
                 `Vd ${fmtFixed(r.vdTotalPct, 1)}% total`
               ];
               return lines.map((l, k) => (

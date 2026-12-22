@@ -1,3 +1,4 @@
+import { fasesTexto } from '../calc/sistema';
 import { calculatedSourceText, type Status } from '../calc/electrical';
 import { systemSummary } from '../calc/summary';
 import { boardVoltageV } from '../calc/boardVoltage';
@@ -161,7 +162,7 @@ export function buildDesignBasis(project: Project, studies: { key: StudyReportKi
   const transformersText = mains.filter((m) => m.sourceKva).map((m) =>
     `${m.txRef ?? m.id}: ${m.sourceKva} kVA, ${m.sourceImpedancePct ?? NOT_DEFINED} % Z, ${m.vectorGroup ?? 'Dyn11 (app default)'}, ${boardVoltageV(project, m.id)} V secondary`);
   const distribution = [
-    `${project.voltageV} V, 3-phase + N, ${project.frequencyHz} Hz, TN-S (the earthing arrangement the calculations assume).`,
+    `${project.voltageV} V, ${fasesTexto(project)}, ${project.frequencyHz} Hz, TN-S (the earthing arrangement the calculations assume).`,
     ...arrangement,
     ...(project.ties ?? []).map((t) => `Bus coupler ${t.id}: ${t.a} ↔ ${t.b}, ${t.ratingA} A, ${t.closed ? 'normally closed — transformers in parallel' : 'normally open'}.`)
   ];

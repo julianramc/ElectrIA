@@ -1,3 +1,4 @@
+import { sizeText } from '../calc/cableTable';
 import { useState } from 'react';
 import { REPORT_STATUS_TEXT, STATUS_TEXT } from '../calc/statusText';
 import { izText, type FeederResult } from '../calc/electrical';
@@ -63,7 +64,7 @@ export default function ResultsTable({
         return (
           <>
             <td>{f.id}</td>
-            <td>{f.cableCsaMm2} mm²</td>
+            <td>{sizeText(f.cableCsaMm2)}</td>
             <td className="num">{f.lengthM} m</td>
             <td className="num">{txt.current(r.ib)}</td>
             <td className="num">{txt.pct(r.vdPct)}</td>

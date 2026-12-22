@@ -1,3 +1,4 @@
+import { sizeText } from '../calc/cableTable';
 import { useMemo } from 'react';
 import { boardVdPanel, vdTableRows, type VdFigures, type VdRow } from '../calc/voltageDrop';
 import { txt } from '../util/format';
@@ -5,7 +6,7 @@ import type { Project } from '../types';
 
 /** The columns of the table under the SLD's Voltage drop tab, as text for one cable (also what the tests read). */
 export function vdRowCells(r: VdRow): string[] {
-  return [r.feeder.id, `${r.from.id} → ${r.toName}`, txt.current(r.ib), `${r.feeder.cableCsaMm2} mm²`, String(r.feeder.lengthM), txt.pct(r.vdPct), txt.pct(r.totalPct), r.status === 'bad' ? '✕' : '✓'];
+  return [r.feeder.id, `${r.from.id} → ${r.toName}`, txt.current(r.ib), `${sizeText(r.feeder.cableCsaMm2)}`, String(r.feeder.lengthM), txt.pct(r.vdPct), txt.pct(r.totalPct), r.status === 'bad' ? '✕' : '✓'];
 }
 
 const HEADERS = ['Cable', 'From → to', 'Ib (A)', 'Size', 'Length (m)', 'Own (%)', 'Total (%)', 'Limit'];

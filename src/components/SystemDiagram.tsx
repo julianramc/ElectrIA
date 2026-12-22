@@ -29,7 +29,7 @@ import { cpcOf } from '../calc/cableTable';
 import LoadIcon from './LoadIcon';
 import type { Annotations, ResultLayers } from '../diagram/annotations';
 import { addsWay, canDrop, canMove, type DropTarget, type MoveItem, type PaletteItem } from '../model/sldEdit';
-import { cables } from '../calc/cableTable';
+import { sizesWith, sizeText, sizeTight } from '../calc/cableTable';
 import { upsLoadingPct } from '../calc/sizing';
 import { isMotor, starterInfo, starterOf } from '../calc/motor';
 import { sldDevices } from '../diagram/sldDevices';
@@ -607,7 +607,7 @@ export default function SystemDiagram({
     return [
       ...(vdView.du && total !== undefined ? [{ text: `ΔU ${fmtFixed(total, 2)} %`, cls: vdCls(total, fig.limitPct) }] : []),
       ...(vdView.worst && w ? [
-        { text: `${w.feeder.id} worst final · ${w.feeder.cableCsaMm2} mm² · ${w.feeder.lengthM} m · ${fmtFixed(w.ib, 0)} A · ${fmtFixed(w.vdPct, 2)} %`, cls: 'm' },
+        { text: `${w.feeder.id} worst final · ${sizeText(w.feeder.cableCsaMm2)} · ${w.feeder.lengthM} m · ${fmtFixed(w.ib, 0)} A · ${fmtFixed(w.vdPct, 2)} %`, cls: 'm' },
         ...(w.totalPct > w.limitPct ? [{ text: `Total ${fmtFixed(w.totalPct, 2)} % > ${+w.limitPct.toFixed(2)} % ✕`, cls: 'bad' }] : [{ text: `Total ${fmtFixed(w.totalPct, 2)} %`, cls: vdCls(w.totalPct, w.limitPct) }])
       ] : [])
     ];
@@ -1107,7 +1107,7 @@ export default function SystemDiagram({
   const saveCable = () => {
     if (!cableEdit || !onPatchFeeder || !lengthOk(cableEdit.length)) return;
     // Only sizes from the cable table and 2/3/4 cores: anything else would break every calculation.
-    if (!cables().some((c) => c.csaMm2 === Number(cableEdit.size)) || !['2', '3', '4'].includes(cableEdit.cores)) return;
+    if (!sizesWith(project.feeders.find((f) => f.id === cableEdit.id)?.cableCsaMm2).includes(Number(cableEdit.size)) || !['2', '3', '4'].includes(cableEdit.cores)) return;
     onPatchFeeder(cableEdit.id, { cableCsaMm2: Number(cableEdit.size), cores: Number(cableEdit.cores) as 2 | 3 | 4, lengthM: Number(cableEdit.length.trim().replace(',', '.')), parallel: Number(cableEdit.runs) > 1 ? Number(cableEdit.runs) : undefined, cableType: cableEdit.type || undefined });
     setCableEdit(null);
   };
@@ -1992,7 +1992,7 @@ export default function SystemDiagram({
               >
                 {onPatchFeeder && <title>Click to change the cable</title>}
                 {vdView ? `${f.id} · ${cableSizeText(f)} · ${f.lengthM} m` : cableRefs || dewa ? cable[0]
-                  : <>{runsOf(f) > 1 ? `${runsOf(f)}×` : ''}{f.cores}C × {f.cableCsaMm2}mm²{(() => { const c = labelCode(project, f); return c ? ` ${c}` : ''; })()} · {f.lengthM}m</>}
+                  : <>{runsOf(f) > 1 ? `${runsOf(f)}×` : ''}{f.cores}C × {sizeTight(f.cableCsaMm2)}{(() => { const c = labelCode(project, f); return c ? ` ${c}` : ''; })()} · {f.lengthM}m</>}
                 {fireRatedWarning(project, f) && <tspan className="res warn"> ⚠ FR</tspan>}
               </text>
               {vdView?.du && vdRowOf(f.id) && (() => {
@@ -2260,7 +2260,7 @@ export default function SystemDiagram({
                     {showCable && (
                       <>
                         <text x={t.x + 7} y={tapY + 38} className={dewa ? 'acc-t' : 'm'} style={dewa ? { fontSize: 9 } : undefined} data-tap-cable={f.id}>
-                          {cableRefs || dewa ? `${cable[0]}${cableRefs && showTyp ? ' · TYP.' : ''}` : `${runsOf(f) > 1 ? `${runsOf(f)}×` : ''}${f.cores}C × ${f.cableCsaMm2}mm² · ${f.lengthM}m${showTyp ? ' · TYP.' : ''}`}
+                          {cableRefs || dewa ? `${cable[0]}${cableRefs && showTyp ? ' · TYP.' : ''}` : `${runsOf(f) > 1 ? `${runsOf(f)}×` : ''}${f.cores}C × ${sizeTight(f.cableCsaMm2)} · ${f.lengthM}m${showTyp ? ' · TYP.' : ''}`}
                         </text>
                         {dewa && !cableRefs && <text x={t.x + 7} y={tapY + 48} className="acc-t" style={{ fontSize: 9 }} data-tap-cable-sub={f.id}>{`${cable[1]}${showTyp ? ' · TYP.' : ''}`}</text>}
                       </>
@@ -2802,7 +2802,7 @@ export default function SystemDiagram({
           <div className={`hover-card ${r.status}`} style={{ left, top, width: W }} {...keep}>
             <div className="hc-head"><b>{f.id}</b> <span className="m">{f.name}</span><span className={`hc-st ${r.status}`}>{STATUS_TEXT[r.status]}</span></div>
             <dl className="hc-kv">
-              <dt>Cable</dt><dd>{runsOf(f) > 1 ? `${runsOf(f)}× ` : ''}{f.cores}C {f.cableCsaMm2} mm² · {f.lengthM} m</dd>
+              <dt>Cable</dt><dd>{runsOf(f) > 1 ? `${runsOf(f)}× ` : ''}{f.cores}C {sizeText(f.cableCsaMm2)} · {f.lengthM} m</dd>
               <dt>Ib / In / Iz</dt><dd className={r.protectionStatus === 'bad' || r.ampacityStatus === 'bad' ? 'bad' : ''}>{txt.current(r.breakerIb ?? r.ib)} / {f.breakerRatingA} / {izText(r.ampacity)} A</dd>
               <dt>Voltage drop</dt><dd className={r.vdStatus}>{txt.pct(r.vdPct)} % cable · {txt.pct(r.vdTotalPct)} % total</dd>
               <dt>Fault / Icu</dt><dd className={r.icuStatus === 'ok' ? '' : r.icuStatus}>{txt.fault(r.breakerFaultKA)} kA / {f.breakerIcuKa} kA</dd>
@@ -2873,7 +2873,7 @@ export default function SystemDiagram({
           <b>{cableEdit.id} cable</b>
           <label>Size
             <select value={cableEdit.size} onChange={(e) => setCableEdit({ ...cableEdit, size: e.target.value })}>
-              {cables().map((c) => <option key={c.csaMm2} value={c.csaMm2}>{c.csaMm2} mm²</option>)}
+              {sizesWith(Number(cableEdit.size)).map((c) => <option key={c} value={c}>{sizeText(c)}</option>)}
             </select>
           </label>
           <label>Runs in parallel

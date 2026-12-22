@@ -1,3 +1,4 @@
+import { sizeText } from '../calc/cableTable';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Board, Project } from '../types';
@@ -191,7 +192,7 @@ export default function BoardSheetView({ project, board, results, selected, onSe
                   <td><b className={tag ? `ph-${tag.toLowerCase()}` : 'warn'}>{circuitRef(f) ?? f.id}</b></td>
                   <td>{f.feedsBoardId ? <button className="linkish" onClick={(e) => { e.stopPropagation(); onBoard(f.feedsBoardId!); }}>{f.room || f.name || ''} → {f.feedsBoardId}</button> : f.room || f.name || '—'}</td>
                   <td>{f.breakerRatingA} A {devicePoles(f)} {deviceKind(f)}</td>
-                  <td>{f.cores}C × {f.cableCsaMm2} mm²</td>
+                  <td>{f.cores}C × {sizeText(f.cableCsaMm2)}</td>
                   <td className="num">{f.lengthM}</td>
                   {PH.map((p) => <td key={p} className="num">{k[p] > 0.005 ? txt.power(k[p]) : '—'}</td>)}
                   <td className="num">{txt.current(r.breakerIb ?? r.ib)}</td>

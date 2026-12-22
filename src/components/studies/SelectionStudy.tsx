@@ -1,3 +1,4 @@
+import { sizeText } from '../../calc/cableTable';
 import { useMemo, useState } from 'react';
 import type { Project } from '../../types';
 import { evaluateFeeder } from '../../calc/electrical';
@@ -61,8 +62,8 @@ export default function SelectionStudy({ project, onChange, focus, onClearFocus 
                 <td>{diff(`${f.breakerRatingA} A ${breakerTypeOf(f)}`, rec.breakerRatingA && `${rec.breakerRatingA} A ${rec.breakerType}`)}</td>
                 <td>{f.breakerIcuKa} kA</td>
                 <td>{diff(`${f.breakerIcuKa} kA`, rec.breakerIcuKa && `${rec.breakerIcuKa} kA`)}</td>
-                <td>{f.cableCsaMm2} mm²</td>
-                <td>{diff(`${f.cableCsaMm2} mm²`, rec.cableCsaMm2 && `${rec.cableCsaMm2} mm²`)}</td>
+                <td>{sizeText(f.cableCsaMm2)}</td>
+                <td>{diff(`${sizeText(f.cableCsaMm2)}`, rec.cableCsaMm2 && `${sizeText(rec.cableCsaMm2)}`)}</td>
                 <td>
                   {rec.note ? (
                     <span className="warn">{rec.note}</span>

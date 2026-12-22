@@ -1,3 +1,4 @@
+import { sizeText } from '../calc/cableTable';
 import { runsOf, type FeederResult } from '../calc/electrical';
 import { cableTypeOf, cableTypeDef } from '../model/cableTypes';
 import type { Project } from '../types';
@@ -63,7 +64,7 @@ export default function BoqTable({ results, projectName, project }: { results: F
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
-                <td>{r.id}</td><td>{r.name}</td><td className={r.fireRated ? 'fr-cell' : undefined}>{r.type}</td><td>{r.runs > 1 ? `${r.runs} × ` : ''}{r.cableCsaMm2} mm²</td><td>{r.lengthM} m</td>
+                <td>{r.id}</td><td>{r.name}</td><td className={r.fireRated ? 'fr-cell' : undefined}>{r.type}</td><td>{r.runs > 1 ? `${r.runs} × ` : ''}{sizeText(r.cableCsaMm2)}</td><td>{r.lengthM} m</td>
                 <td>{r.cableRate}/m</td><td>{money(r.cableCost)}</td>
                 <td>{r.breakerRatingA} A</td><td>{money(r.breakerCost)}</td>
                 <td><b>{money(r.total)}</b></td>

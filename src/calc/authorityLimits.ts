@@ -109,6 +109,7 @@ export const dewaTableFor = (f: TableFeeder) => tableFor(DEWA_LIMITS, f);
  * get DEWA's when the reference is DEWA (or builds on it by name), or when
  * none is applied (the app's DEWA defaults). */
 export function projectLimitsOf(project: Project): CableLimitSet | undefined {
+  if (project.perfil === 'co') return undefined; // la NTC 2050 no usa estos topes: los cubre la ampacidad (240.4(D))
   const ref = project.designReference;
   if (ref?.cableLimits) return ref.cableLimits;
   const dewa = !ref || ref.id === 'builtin-dewa' || /\bDEWA\b/i.test(ref.name);

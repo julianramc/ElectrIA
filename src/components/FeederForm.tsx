@@ -18,7 +18,7 @@ function libraryLoadType(item: LibraryLoad): LoadType | undefined {
   if (c === 'motor' || c === 'pump' || item.column === 'pump') return 'motor';
   return item.category ? 'general' : undefined;
 }
-import { cables, INSTALL_METHODS, isBuried, methodOf, type InstallMethod } from '../calc/cableTable';
+import { INSTALL_METHODS, isBuried, methodOf, type InstallMethod, sizesWith, sizeText } from '../calc/cableTable';
 import { factorsText, REFERENCE_GROUND_C, REFERENCE_SOIL_KMW } from '../calc/installation';
 import { designCurrentA, feederRating, incomerBasis, izEvaluator, selectCable, upstreamVoltageDropPct, vdEvaluator, voltageDropPct } from '../calc/electrical';
 import { Modal } from './ui';
@@ -102,7 +102,7 @@ export default function FeederForm({
     const budgetNote = upstream > 0 ? ` (${upstream.toFixed(2)}% already used upstream, ${budget.toFixed(2)}% left)` : '';
     if (size) {
       set('cableCsaMm2', size);
-      setSuggestion(`Ib ≈ ${txt.current(ib)} A, In = ${f.breakerRatingA} A → ${size} mm² gives Iz ≥ In and meets the ${project.vdLimitPct}% total voltage-drop limit at ${f.lengthM} m${budgetNote}.`);
+      setSuggestion(`Ib ≈ ${txt.current(ib)} A, In = ${f.breakerRatingA} A → ${sizeText(size)} gives Iz ≥ In and meets the ${project.vdLimitPct}% total voltage-drop limit at ${f.lengthM} m${budgetNote}.`);
     } else {
       setSuggestion(`Ib ≈ ${txt.current(ib)} A, In = ${f.breakerRatingA} A — no cable up to 300 mm² gives Iz ≥ In within the voltage-drop budget${budgetNote}. Consider a shorter run, a smaller breaker, or a higher limit.`);
     }
@@ -125,7 +125,7 @@ export default function FeederForm({
       <h3>{isNew ? 'Add feeder' : `Edit feeder: ${initial!.id}`}</h3>
       <div className="feeder-sum" aria-live="polite">
         {!sc && <span><b>{txt.current(ib)} A</b> design</span>}
-        <span>{f.parallel && f.parallel > 1 ? `${f.parallel} × ` : ''}{f.cores}C × {f.cableCsaMm2} mm² · {f.lengthM} m</span>
+        <span>{f.parallel && f.parallel > 1 ? `${f.parallel} × ` : ''}{f.cores}C × {sizeText(f.cableCsaMm2)} · {f.lengthM} m</span>
         {!study && (<span>{f.breakerRatingA} A {breakerTypeOf(f) === 'MCCB' || breakerTypeOf(f) === 'ACB' ? breakerTypeOf(f) : `MCB ${breakerTypeOf(f)}`} · {f.breakerIcuKa} kA</span>)}
         {!sc && (<span className={vdTotal > project.vdLimitPct ? 'bad' : vdTotal > project.vdLimitPct * 0.85 ? 'warn' : 'ok'}>ΔV {vdTotal.toFixed(2)} % <span className="m">of {project.vdLimitPct} %</span></span>)}
         {!study && ib > f.breakerRatingA && <span className="bad">Ib above the breaker</span>}
@@ -252,11 +252,9 @@ export default function FeederForm({
           );
         })() : (
           <>
-        <label>Cable size (mm²)
+        <label>Cable size
           <select value={f.cableCsaMm2} onChange={(e) => set('cableCsaMm2', +e.target.value)}>
-            {cables().map((c) => (
-              <option key={c.csaMm2} value={c.csaMm2}>{c.csaMm2} mm²</option>
-            ))}
+            {sizesWith(f.cableCsaMm2).map((c) => <option key={c} value={c}>{sizeText(c)}</option>)}
           </select>
         </label>
         <label>Runs in parallel
@@ -272,7 +270,7 @@ export default function FeederForm({
           </select>
           {(() => {
             const r = feederRating(project, f);
-            const ground = isBuried(r.method) ? `Ground ${project.groundTempC ?? REFERENCE_GROUND_C} °C · soil ${project.soilResistivityKmW ?? REFERENCE_SOIL_KMW} K·m/W (Project settings). ` : '';
+            const ground = isBuried(r.method) && project.perfil !== 'co' ? `Ground ${project.groundTempC ?? REFERENCE_GROUND_C} °C · soil ${project.soilResistivityKmW ?? REFERENCE_SOIL_KMW} K·m/W (Project settings). ` : '';
             return r.missing
               ? <small className="warn">{ground}DATA REQUIRED — {r.missing}</small>
               : <small>{ground}{f.busduct ? `Iz = busduct rating = ${txt.current(r.iz)} A` : <>Iz = {r.baseA} A × {factorsText(r)}{r.runs > 1 ? ` × ${r.runs} runs` : ''} = {txt.current(r.iz)} A</>}</small>;
@@ -285,12 +283,10 @@ export default function FeederForm({
           </select>
           {!study && needsFireRated(project, f) && !cableTypeOf(project, f).fireRated && <small className="warn">Life safety circuit — fire-rated cable expected</small>}
         </label>
-        {!study && <label>Protective conductor (mm²)
+        {!study && <label>Protective conductor
           <select value={f.cpcMm2 ?? ''} onChange={(e) => set('cpcMm2', e.target.value === '' ? undefined : +e.target.value)}>
-            <option value="">Auto — {defaultCpcMm2(f.cableCsaMm2)} mm² (IEC 60364-5-54)</option>
-            {cables().filter((c) => c.csaMm2 <= f.cableCsaMm2).map((c) => (
-              <option key={c.csaMm2} value={c.csaMm2}>{c.csaMm2} mm²</option>
-            ))}
+            <option value="">Auto — {sizeText(defaultCpcMm2(f.cableCsaMm2, f.breakerRatingA))} ({project.perfil === 'co' ? 'NTC 2050, 250.122' : 'IEC 60364-5-54'})</option>
+            {sizesWith(f.cpcMm2).filter((c) => c <= f.cableCsaMm2 || c === f.cpcMm2).map((c) => <option key={c} value={c}>{sizeText(c)}</option>)}
           </select>
         </label>}
       </div>

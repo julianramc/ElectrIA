@@ -1,3 +1,4 @@
+import { sizeText } from '../calc/cableTable';
 import type { Project } from '../types';
 import { plainNotes } from './legendLayout';
 import type { DrawnFurniture } from './dbRiserDrawing';
@@ -365,7 +366,7 @@ export function earthFloorDrawing(project: Project, buildingId: string, opts: Ea
       const rows = [['Level', 'Panel', 'Fed from', 'Incoming feeder', 'PE conductor', 'Earth bar connected to']];
       for (const b of f.boards) {
         const fd = b.feeder;
-        rows.push([lv(f), b.board.id, b.board.upstreamId ?? '—', fd ? `${fd.cores}C ${fd.cableCsaMm2} mm² · ${fd.lengthM} m` : '—', b.cpcMm2 ? `1C ${b.cpcMm2} mm² Cu G/Y` : '—', b.toBoard ? `${b.toBoard} earth bar` : f.febs.find((x) => x.riser === b.riser)?.tag ?? f.feb]);
+        rows.push([lv(f), b.board.id, b.board.upstreamId ?? '—', fd ? `${fd.cores}C ${sizeText(fd.cableCsaMm2)} · ${fd.lengthM} m` : '—', b.cpcMm2 ? `1C ${sizeText(b.cpcMm2)} Cu G/Y` : '—', b.toBoard ? `${b.toBoard} earth bar` : f.febs.find((x) => x.riser === b.riser)?.tag ?? f.feb]);
       }
       y = table(out, 40, y, [0.08, 0.16, 0.16, 0.2, 0.16, 0.24].map((x) => x * (W - 80)), rows) + 10;
     } else {

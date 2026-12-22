@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { supplyChain } from '../../model/transformers';
 import { Keyboard, ListPlus, Scale, ShieldCheck, Square, SquareDashed, Trash2, X } from 'lucide-react';
 import { RCD_TYPES, type Board, type Feeder, type Phase, type PointType, type Project, type RcdType } from '../../types';
-import { cables } from '../../calc/cableTable';
+import { sizesWith, sizeCell } from '../../calc/cableTable';
 import { defaultCpcMm2 } from '../../calc/earthing';
 import { breakerRatings } from '../../calc/sizing';
 import { RCBO_KIND_TEXT, type RcboKind, elcbGroups, itemizedTypes, loadItemsText, missingWatts, oddElcbCircuits, pointColumns, pointLabel, pointWattsFor, isScheduleCircuit, rcbosOf, circuitCategory, type ElcbGroup } from '../../calc/loadSchedule';
@@ -698,13 +698,13 @@ export default function LoadScheduleView({
                         </td>
                         <td>
                           <select data-cell={cell(f.id, 'wire')} value={f.cableCsaMm2} onChange={(e) => patch(f.id, { cableCsaMm2: +e.target.value })}>
-                            {cables().map((c) => <option key={c.csaMm2} value={c.csaMm2}>{c.csaMm2}</option>)}
+                            {sizesWith(f.cableCsaMm2).map((c) => <option key={c} value={c}>{sizeCell(c)}</option>)}
                           </select>
                         </td>
                         <td>
                           <select data-cell={cell(f.id, 'ecc')} value={f.cpcMm2 ?? ''} onChange={(e) => patch(f.id, { cpcMm2: e.target.value === '' ? undefined : +e.target.value })} title="Protective (earth) conductor">
-                            <option value="">{defaultCpcMm2(f.cableCsaMm2)}</option>
-                            {cables().filter((c) => c.csaMm2 <= f.cableCsaMm2).map((c) => <option key={c.csaMm2} value={c.csaMm2}>{c.csaMm2}*</option>)}
+                            <option value="">{sizeCell(defaultCpcMm2(f.cableCsaMm2, f.breakerRatingA))}</option>
+                            {sizesWith(f.cpcMm2).filter((c) => c <= f.cableCsaMm2 || c === f.cpcMm2).map((c) => <option key={c} value={c}>{sizeCell(c)}*</option>)}
                           </select>
                         </td>
                         <td><input className="room" data-cell={cell(f.id, 'room')} value={f.room ?? ''} placeholder="Room" onChange={(e) => patch(f.id, { room: e.target.value })} /></td>

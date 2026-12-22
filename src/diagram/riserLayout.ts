@@ -1,3 +1,4 @@
+import { sizeText } from '../calc/cableTable';
 import type { Board, Project } from '../types';
 import { boardsInSupplyOrder, boardSummary } from '../calc/summary';
 import { floorList, type Floor } from '../model/levels';
@@ -294,7 +295,7 @@ export function riserLayout(project: Project, buildingId: string): RiserLayout {
   const feederTo = (child: Board) => project.feeders.find((f) => f.feedsBoardId === child.id);
   const cableText = (child: Board) => {
     const f = feederTo(child);
-    return f ? `${runsOf(f) > 1 ? `${runsOf(f)}× ` : ''}${f.cores}C ${f.cableCsaMm2} mm² · ${f.lengthM} m` : '';
+    return f ? `${runsOf(f) > 1 ? `${runsOf(f)}× ` : ''}${f.cores}C ${sizeText(f.cableCsaMm2)} · ${f.lengthM} m` : '';
   };
 
   const walk = (parent: RiserNode) => {

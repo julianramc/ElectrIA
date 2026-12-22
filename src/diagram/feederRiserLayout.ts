@@ -1,3 +1,4 @@
+import { sizeText } from '../calc/cableTable';
 import type { Board, Feeder, Project } from '../types';
 import { boardsInSupplyOrder, boardTotals } from '../calc/summary';
 import { floorList, levelKey } from '../model/levels';
@@ -50,7 +51,7 @@ export interface FeederRiserLayout {
 
 const kw = (v: number) => `${fmtFixed(v, v < 10 ? 2 : 1)} kW`;
 const deviceText = (f: Feeder | undefined) => (f ? [`${f.breakerRatingA} A ${devicePoles(f)}`, `${deviceKind(f)}${f.breakerIcuKa ? ` ${f.breakerIcuKa} kA` : ''}`] : []);
-const cableText = (f: Feeder | undefined) => (f ? `${runsOf(f) > 1 ? `${runsOf(f)}× ` : ''}${f.cores}C ${f.cableCsaMm2} mm² · ${f.lengthM} m` : '');
+const cableText = (f: Feeder | undefined) => (f ? `${runsOf(f) > 1 ? `${runsOf(f)}× ` : ''}${f.cores}C ${sizeText(f.cableCsaMm2)} · ${f.lengthM} m` : '');
 const INCOMER_TEXT: Record<string, string> = { MCCB: 'MCCB', 'MCCB-NA': 'MCCB (NA)', ISOL: 'Isolator', ACB: 'ACB' };
 
 export function feederRiserLayout(project: Project, buildingId: string): FeederRiserLayout {

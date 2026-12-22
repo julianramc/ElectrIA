@@ -1,7 +1,7 @@
 import type { Board, Feeder, Project, SpareWay } from '../types';
 import { incomerDeviceOf } from '../types';
 import { cableTypeOf, needsFireRated } from '../model/cableTypes';
-import { cpcOf } from '../calc/cableTable';
+import { cpcOf, sizeTight } from '../calc/cableTable';
 
 import { faultWithUnits, impedanceToBoard, runsOf, sourceAssumed } from '../calc/electrical';
 import { atsLines, atsOf, isInterlocked } from '../model/changeover';
@@ -54,8 +54,8 @@ export const fireRatedWarning = (project: Project, f: Feeder) => needsFireRated(
 export function cableLines(project: Project, f: Feeder, cableRefs = false): [string, string] {
   const t = cableTypeOf(project, f), runs = runsOf(f) > 1 ? `${runsOf(f)}×` : '';
   return cableRefs
-    ? [`${runs}${f.cores}C ${f.cableCsaMm2}mm²${t.fireRated ? ' *' : ''}`, `${f.lengthM}m`]
-    : [`${runs}${f.cores}C ${f.cableCsaMm2}mm² CU/${t.code}`, `${t.armoured ? `+1C ${cpcOf(f)}mm² ECC · ` : ''}${f.lengthM}m`];
+    ? [`${runs}${f.cores}C ${sizeTight(f.cableCsaMm2)}${t.fireRated ? ' *' : ''}`, `${f.lengthM}m`]
+    : [`${runs}${f.cores}C ${sizeTight(f.cableCsaMm2)} CU/${t.code}`, `${t.armoured ? `+1C ${sizeTight(cpcOf(f))} ECC · ` : ''}${f.lengthM}m`];
 }
 
 /** How far right of its line a way's labels reach: breaker, breaking capacity, cable and isolator (results are left
