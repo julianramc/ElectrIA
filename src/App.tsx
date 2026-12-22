@@ -1,4 +1,8 @@
 import { setProjectCables } from './calc/cableTable';
+import { setPerfil } from './calc/perfilActivo';
+import { fasesTexto } from './calc/sistema';
+import { estudioDisponible } from './model/perfil';
+import { EstudioNoDisponible } from './components/PerfilNormas';
 import { pickProject } from './model/projectStore';
 import { autoCheckpoint } from './model/checkpoints';
 import { chooseProjectFile, downloadProjectFile } from './util/webApp';
@@ -261,6 +265,7 @@ export default function App() {
   const [opening] = useState(() => normalised(sampleProject));
   const history = useHistory<Project>(opening);
   const project = history.value;
+  setPerfil(project.perfil);
   setProjectCables(project.cableRows); // the project's own cable rows, before the database's (same list = no change)
   const setHistory = history.set;
   const setProject: typeof history.set = useCallback((value, opts) => setHistory((prev) => {
@@ -1484,7 +1489,7 @@ export default function App() {
     for (const sh of setOf(project).sheets) {
       out.push({ id: `s:${sh.id}`, group: 'Drawing sheets', label: sh.number, hint: sh.title, run: () => { setSheetTab(sh.id); setView('drawings'); } }); // opens it in Design CAD → Sheets
     }
-    for (const [v, label] of PALETTE_PAGES) out.push({ id: `p:${v}`, group: 'Pages', label, run: () => setView(v) });
+    for (const [v, label] of PALETTE_PAGES) if (estudioDisponible(project, v)) out.push({ id: `p:${v}`, group: 'Pages', label, run: () => setView(v) });
     return out;
   }
 
@@ -2343,7 +2348,8 @@ export default function App() {
                 onStatus={setStatus}
               />
             )}
-            {view === 'engines' && (
+            {!estudioDisponible(project, view) && <EstudioNoDisponible onAjustes={() => setShowSettings(true)} />}
+            {view === 'engines' && estudioDisponible(project, view) && (
               <>
                 <section className="stage"><h3>Load flow — engine comparison</h3></section>
                 <EngineCompare project={project} />
@@ -2355,7 +2361,7 @@ export default function App() {
             {/* Pages that also change the design act on the live project, so
                 they only apply changes while their results are up to date. */}
             {view === 'selection' && <SelectionStudy project={calcProject} focus={focus} onClearFocus={() => setFocus(null)} onChange={staleKeys.length ? blocked : setProject} />}
-            {view === 'coordination' && <CoordinationStudy project={calcProject} board={board?.id} onBoard={setActiveBoardId} />}
+            {view === 'coordination' && estudioDisponible(project, view) && <CoordinationStudy project={calcProject} board={board?.id} onBoard={setActiveBoardId} />}
             {view === 'sizing' && <TransformerGeneratorStudy project={project} onStatus={setStatus} onOpen={(v, kva) => { if (v === 'panels') setEmgKva(kva); setView(v); }} onChange={(p) => setProject(p, { step: true })} />}
             {(view === 'drawings' || view === 'drawing-register') && (
               <CadSheets project={project} calcProject={calcProject} results={allResults} annotations={annotations} run={run} sheetId={sheetTab} tab={drawingsTab} ui={sheetUi}
@@ -2407,7 +2413,7 @@ export default function App() {
             {view === 'building' && <BuildingView project={project} onChange={(p) => setProject(p, { step: true })} onStatus={setStatus} onOpen={(v) => setView(v)} />}
             {view === 'load-assessment' && <LoadAssessmentView project={project} onChange={(p) => setProject(p, { step: true })} onStatus={setStatus} onOpen={(v) => { if (v === 'database') setDbTab('spaceDensities'); setView(v); }} />}
             {view === 'busbar' && <BusbarStudy project={project} onChange={(p) => setProject(p, { step: true })} onStatus={setStatus} />}
-            {view === 'pfc' && <PfcStudy project={project} onChange={(p) => setProject(p, { step: true })} onStatus={setStatus} />}
+            {view === 'pfc' && estudioDisponible(project, view) && <PfcStudy project={project} onChange={(p) => setProject(p, { step: true })} onStatus={setStatus} />}
             {view === 'cable-schedule' && <CableScheduleView project={calcProject} focus={focus} onClearFocus={() => setFocus(null)} onStatus={setStatus} />}
             {view === 'equipment' && <EquipmentScheduleView project={calcProject} onStatus={setStatus} />}
             {view === 'report' && <ReportView project={calcProject} stale={staleKeys.length > 0} onRun={runNow} onStatus={setStatus}
@@ -2437,7 +2443,7 @@ export default function App() {
             {view === 'enclosure' && <EnclosureSizing key={board?.id} project={project} boardId={board?.id} onChange={(p) => setProject(p, { step: true })} onStatus={setStatus} />}
             {view === 'substation-area' && <SubstationAreaView project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} />}
             {view === 'ups' && <UpsStudy project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} />}
-            {view === 'solar' && <SolarStudy project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} />}
+            {view === 'solar' && estudioDisponible(project, view) && <SolarStudy project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} />}
             {view === 'lightning' && <LightningStudy project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} />}
             {view === 'sheets' && <SheetsPage openSheetId={sheetToOpen} project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} onUndo={history.undo} />}
             {view === 'specification' && <SpecPage project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} onUndo={history.undo} />}
@@ -2495,7 +2501,7 @@ export default function App() {
       </div>
 
       {!home && <div className="foot">
-        <span>Base: {project.voltageV} V, 3-phase, {project.frequencyHz} Hz</span>
+        <span>Base: {project.voltageV} V, {fasesTexto(project, '3-phase')}, {project.frequencyHz} Hz</span>
         <span>Ambient: {project.ambientC} °C</span>
         <span>Vd limit: {project.vdLimitPct}%</span>
         <span className="sp" />
@@ -2711,7 +2717,7 @@ export default function App() {
         <ProjectSettings
           project={project}
           // Minimum wire sizes may have changed: re-size every auto-sized schedule circuit.
-          onSave={(p) => { setProject(p.boards.reduce((q, b) => refreshBoard(q, b.id), p)); setShowSettings(false); }}
+          onSave={(p) => { setPerfil(p.perfil); setProject(p.boards.reduce((q, b) => refreshBoard(q, b.id), p)); setShowSettings(false); }}
           onClose={() => setShowSettings(false)}
           onKeepCopy={keepStudyCopy}
         />

@@ -13,10 +13,15 @@ import { motorsRun } from '../calc/electrical';
 import { LV_VOLTAGES_V } from '../calc/transformerVoltage';
 import { canTurnIntoFull, isStudyProject, SEVERAL_VOLTAGES_NOTE } from '../model/shortCircuitMode';
 import TurnIntoFullDialog from './TurnIntoFullDialog';
+import PerfilNormas from './PerfilNormas';
+import { cablesCo, calibreDe } from '../calc/co/cables';
 
 type SettingsTab = 'system' | 'targets' | 'forms' | 'schedule';
 const SETTINGS_TABS: [SettingsTab, string][] = [['system', 'System & limits'], ['targets', 'Sizing targets'], ['forms', 'Submission forms'], ['schedule', 'Load schedule']];
 const WIRES = [1.5, 2.5, 4, 6, 10];
+/** Mínimos para elegir según el perfil que se está editando (aún sin guardar), con el valor actual aunque no sea de la lista. */
+const wiresFor = (p: Project, now: number) => [...new Set([...(p.perfil === 'co' ? cablesCo('cobre').slice(0, 5).map((c) => c.csaMm2) : WIRES), now])].sort((a, b) => a - b);
+const wireText = (p: Project, w: number) => { const c = p.perfil === 'co' ? calibreDe(w) : undefined; return c ? `${c.calibre} ${c.unidad}` : String(w); };
 const ELCB_MA = [10, 30, 100, 300];
 
 /** Project-wide design basis: system voltage, frequency, ambient, voltage
@@ -73,7 +78,8 @@ export default function ProjectSettings({ project, onSave, onClose, onKeepCopy }
       <div className="feeder-tab-body settings-body">
       {tab === 'system' && (
         <div className="grid2">
-        <label>System voltage (V, phase-phase)
+        <div style={{ gridColumn: '1 / -1' }}><PerfilNormas proyecto={p} onCambio={setP} /></div>
+        {p.perfil !== 'co' && <><label>System voltage (V, phase-phase)
           <select value={p.voltageV} onChange={(e) => set('voltageV', +e.target.value)}>
             {[...new Set([380, 400, 415, 440, 480, ...LV_VOLTAGES_V, p.voltageV])].sort((x, y) => x - y).map((v) => <option key={v} value={v}>{v} V</option>)}
           </select>
@@ -83,10 +89,10 @@ export default function ProjectSettings({ project, onSave, onClose, onKeepCopy }
             <option value={50}>50 Hz</option>
             <option value={60}>60 Hz</option>
           </select>
-        </label>
+        </label></>}
         <label>Design ambient (°C)<input type="number" min="20" max="70" value={p.ambientC} onChange={(e) => set('ambientC', num(e.target.value, p.ambientC))} /></label>
-        <label title="Buried cables (installation D1 / D2). Blank = IEC reference 20 °C, flagged in To do">Ground temperature, buried cables (°C)<input type="number" step="1" min="10" max="50" placeholder="20 (IEC reference)" value={p.groundTempC ?? ''} onChange={(e) => set('groundTempC', e.target.value === '' ? undefined : +e.target.value)} /></label>
-        <label title="Buried cables (installation D1 / D2). Blank = IEC reference 2.5 K·m/W, flagged in To do">Soil thermal resistivity (K·m/W)<input type="number" step="0.1" min="0.5" max="3" placeholder="2.5 (IEC reference)" value={p.soilResistivityKmW ?? ''} onChange={(e) => set('soilResistivityKmW', e.target.value === '' ? undefined : +e.target.value)} /></label>
+        <label title="Buried cables (installation D1 / D2). Blank = IEC reference 20 °C, flagged in To do">Ground temperature, buried cables (°C)<input type="number" step="1" min="10" max="50" placeholder={p.perfil === 'co' ? `${p.ambientC} (ambiente)` : '20 (IEC reference)'} value={p.groundTempC ?? ''} onChange={(e) => set('groundTempC', e.target.value === '' ? undefined : +e.target.value)} /></label>
+        {p.perfil !== 'co' && <label title="Buried cables (installation D1 / D2). Blank = IEC reference 2.5 K·m/W, flagged in To do">Soil thermal resistivity (K·m/W)<input type="number" step="0.1" min="0.5" max="3" placeholder="2.5 (IEC reference)" value={p.soilResistivityKmW ?? ''} onChange={(e) => set('soilResistivityKmW', e.target.value === '' ? undefined : +e.target.value)} /></label>}
         <label>Voltage drop limit, source to load (%)<input type="number" step="0.5" min="1" max="10" value={p.vdLimitPct} onChange={(e) => set('vdLimitPct', num(e.target.value, p.vdLimitPct))} /></label>
         <label title="Motor starting study: the largest dip at a motor's terminals while it starts. Blank = 15 %">Motor starting dip limit, motor terminals (%)<input type="number" step="0.5" min="1" max="30" placeholder="15" value={p.motorStartTerminalLimitPct ?? ''} onChange={(e) => set('motorStartTerminalLimitPct', e.target.value === '' ? undefined : +e.target.value)} /></label>
         <label title="Motor starting study: the largest dip at a busbar while a motor starts, what the other loads on it see. Blank = 10 %">Motor starting dip limit, busbar (%)<input type="number" step="0.5" min="1" max="30" placeholder="10" value={p.motorStartBusbarLimitPct ?? ''} onChange={(e) => set('motorStartBusbarLimitPct', e.target.value === '' ? undefined : +e.target.value)} /></label>
@@ -161,7 +167,7 @@ export default function ProjectSettings({ project, onSave, onClose, onKeepCopy }
         <div className="grid2">
         <label>Lighting circuits — min wire (mm²)
           <select value={study.minWireLightingMm2} onChange={(e) => setStudy('minWireLightingMm2', +e.target.value)}>
-            {WIRES.map((w) => <option key={w} value={w}>{w}</option>)}
+            {wiresFor(p, study.minWireLightingMm2).map((w) => <option key={w} value={w}>{wireText(p, w)}</option>)}
           </select>
           {source('minWireLightingMm2')}
         </label>
@@ -173,7 +179,7 @@ export default function ProjectSettings({ project, onSave, onClose, onKeepCopy }
         </label>
         <label>Power circuits — min wire (mm²)
           <select value={study.minWirePowerMm2} onChange={(e) => setStudy('minWirePowerMm2', +e.target.value)}>
-            {WIRES.map((w) => <option key={w} value={w}>{w}</option>)}
+            {wiresFor(p, study.minWirePowerMm2).map((w) => <option key={w} value={w}>{wireText(p, w)}</option>)}
           </select>
           {source('minWirePowerMm2')}
         </label>

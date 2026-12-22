@@ -60,3 +60,30 @@ describe('Project settings: transformer size list', () => {
     expect(onSave.mock.calls[0][0].txGen).toMatchObject({ sizeList: 'market' });
   });
 });
+
+describe('Ajustes del proyecto: perfil de normas', () => {
+  const opcion = (t: string) => [...document.querySelectorAll('.ed-selector label')].find((l) => l.textContent === t)!.querySelector('input')!;
+  const guardar = () => act(() => { [...document.querySelectorAll('button')].find((b) => /^Save/.test(b.textContent ?? ''))!.click(); });
+
+  it('Colombia fija 60 Hz y el sistema elegido, y deja guardados los ajustes IEC', () => {
+    const onSave = vi.fn();
+    act(() => root.render(<ProjectSettings project={newProject('Casa')} onSave={onSave} onClose={() => {}} />));
+    expect(opcion('IEC').checked).toBe(true);
+    act(() => opcion('Colombia').click());
+    expect(document.body.textContent).toContain('recuperas 415 V, 50 Hz y 45 °C');
+    expect(document.body.textContent).not.toContain('System voltage');
+    act(() => opcion('120/208').click());
+    guardar();
+    expect(onSave.mock.calls[0][0]).toMatchObject({ perfil: 'co', voltageV: 208, frequencyHz: 60, perfilGuardado: { voltageV: 415, frequencyHz: 50 } });
+  });
+
+  it('ir a Colombia y volver antes de guardar no cambia nada', () => {
+    const onSave = vi.fn(), p = { ...newProject('Torre'), voltageV: 400, ambientC: 48 };
+    act(() => root.render(<ProjectSettings project={p} onSave={onSave} onClose={() => {}} />));
+    act(() => opcion('Colombia').click());
+    act(() => opcion('IEC').click());
+    guardar();
+    const { perfilGuardado: _, ...resto } = onSave.mock.calls[0][0];
+    expect(JSON.parse(JSON.stringify(resto))).toEqual(JSON.parse(JSON.stringify(p)));
+  });
+});

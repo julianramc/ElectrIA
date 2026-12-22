@@ -1,9 +1,12 @@
 # CONTINUAR: estado de ElectrIA
 
-Actualizado: 22 dic 2026 · Rama: `fase-1-2b-motor-residencial` · Base: LV Design Studio v2.559.0
+Actualizado: 22 dic 2026 · Rama: `fase-1-3-selector-perfil` · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 1.3, selector de perfil.** La 1.2 y la 1.2b están hechas, pendientes de unir a `main`
-(`fase-1-2b-motor-residencial` contiene las dos).
+**Siguiente tarea: 1.4, pantallas del flujo en español.** La 1.2, la 1.2b y la 1.3 están hechas, pendientes de unir a `main`
+(`fase-1-3-selector-perfil` contiene las tres).
+
+**Por confirmar con la NTC 2050 impresa:** tablas 9 (página 963), 310.15(B)(16) (191), 310.15(B)(2)(a) (188),
+310.15(B)(3)(a) (189), 240.6(A) (109) y 250.122 (154). Hasta entonces la app avisa en los ajustes del proyecto.
 
 Subir a GitHub y compilar allá el APK quedó aplazado hasta que la app tenga algo útil que instalar (decisión del 22 dic 2026).
 Antes de subir, resolver "Pendiente de decisión".
@@ -12,12 +15,12 @@ Antes de subir, resolver "Pendiente de decisión".
 
 Windows 11, Node 24.18.0, npm 11.16.0, Python 3.14.6.
 
-| Comando | Al clonar | Después de la 1.2b |
+| Comando | Al clonar | Después de la 1.3 |
 | --- | --- | --- |
 | `npm ci` | Pasa; avisa de 10 vulnerabilidades (6 altas, 4 moderadas), sin revisar | Sin cambios |
 | `npm run typecheck` | Pasa | Pasa |
 | `npm run lint` | Falla | **Pasa** |
-| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **4 fallan (las de Windows), 8.412 pasan, 25 omitidas** |
+| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **4 fallan (las de Windows), 8.445 pasan, 25 omitidas** |
 | `npm run test:pdf` y `npm run test:electron` | Pasan (37 y 14) | Pasan (37 y 14) |
 | Empaquetar para Windows | Sin medir | Pasa, medido en la 0.1: `release/win-unpacked/ElectrIA.exe` |
 
@@ -134,11 +137,11 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
 ## Fase 1: perfil Colombia
 
 - [x] **1.1** `src/calc/co/perfil.ts`: 60 Hz, 120/240 V monofásico trifilar, 120/208 V y 277/480 V trifásicos, 13,2 y 44 kV.
-  Una prueba lo compara con el RETIE (Libro 3, Título 9, página 30). Ninguna pantalla lo usa todavía.
+  Una prueba lo compara con el RETIE (Libro 3, Título 9, página 30). Lo usa el selector de perfil (1.3).
   - El motor heredado solo conocía redes trifásicas: se adaptó en la 1.2b.
 - [x] **1.2** `src/norms/tables/ntc-2050-conductores.json`: 30 calibres, de 18 AWG a 2.000 kcmil, con la resistencia en
   continua (tabla 8) y la R y X en alterna a 60 Hz (tabla 9, 21 calibres). `src/calc/co/conductores.ts` da R y X corregidas
-  por temperatura. Ningún cálculo del motor la usa todavía: eso es la 1.3.
+  por temperatura. El motor la usa con el perfil Colombia (1.3).
   - **Tabla 8 confirmada** por Julián el 22 dic 2026: envió la tabla completa, con diámetros y áreas, y los 216 valores
     guardados coinciden. **Tabla 9 pendiente:** envió R y X de 8 calibres y coinciden, pero con las secciones de la 8, así que
     pudo no salir de la página. Al confirmarla, poner `confirmado: true` en `tablas.ca`; mientras tanto el resultado lo advierte.
@@ -152,11 +155,25 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   - Adaptado: corriente, selección de conductor, caída (con el neutro del alimentador), balance, corriente de neutro.
   - **Sin adaptar (`SIN_ADAPTAR`):** cortocircuito, lazo de tierra, arranque de motores, flujo desbalanceado, plantas,
     por unidad, factor de potencia, solar y OpenDSS. El cortocircuito sale vacío y sus chequeos "sin verificar"; la lista de
-    pendientes del proyecto lo avisa. La 1.3 no debe ofrecer esos estudios en una red trifilar.
+    pendientes del proyecto lo avisa.
   - Para el cortocircuito falta modelar el devanado partido del transformador, con una fuente para sus factores.
-  - Los conductores siguen saliendo de la tabla IEC en mm² hasta que la 1.3 conecte la tabla AWG.
-- [ ] **1.3** Selector de perfil por proyecto (Colombia o IEC). Punto de entrada: `src/model/designReference.ts`, que ya
-  aplica referencias por país (DEWA, IEC 60364, BS 7671).
+- [x] **1.3** Selector de perfil en los ajustes del proyecto (`src/components/PerfilNormas.tsx`): Colombia o IEC y, en Colombia,
+  120/240, 120/208 o 277/480 V con los colores del RETIE. Los proyectos nuevos siguen naciendo en IEC: elegirlo al crear
+  es de la 1.4.
+  - `perfil: 'co'` en el proyecto; ausente = IEC, sin cambios. `src/model/perfil.ts` guarda los ajustes del otro perfil y los
+    devuelve al regresar. Una prueba hace ida y vuelta con 9 proyectos y compara todos los circuitos.
+  - `src/calc/perfilActivo.ts` es el perfil del proyecto abierto, un estado global como el de `setProjectCables`. Todo código
+    que abra un proyecto debe llamar a `setPerfil`.
+  - Conductores (`src/calc/co/cables.ts`): 21 calibres, 14 AWG a 1.000 kcmil, con la mayor R y X entre los tres tipos de tubería.
+  - Ampacidad (`src/calc/co/ampacidad.ts`): columna de 75 °C corregida, con tope en los terminales (110.14(C)): 60 °C hasta
+    1 AWG y 75 °C desde 1/0. Eso ya cumple 240.4(D). La protección no puede pasar de la ampacidad: no se usa la
+    holgura de 240.4(B).
+  - Las corridas en paralelo se cuentan en la misma canalización. Si cada una va en su tubo, el calibre sale sobrado:
+    falta un dato para indicarlo.
+  - Tierra de equipos por la protección (250.122). No aplica el aumento por caída de tensión de 250.122(B).
+  - Un circuito en mm² fijado a mano se conserva, se calcula con datos IEC y sale un aviso en la lista de pendientes.
+  - En 120/240 V, flujo de carga, coordinación, factor de potencia y solar muestran un aviso en vez del estudio.
+  - Falta: encabezados "mm²" y secciones sin calibre en reportes y otras pantallas (1.4).
 - [ ] **1.4** Pantallas del flujo en español (crear proyecto, tableros, circuitos, unifilar), con el diseño de `src/ui/design/`.
 - [ ] **1.5** Herramientas de bolsillo como Tarjeta de cálculo.
 - [ ] **1.6** Vivienda de ejemplo a 120/240 V con 8 circuitos, en `ejemplos/`.
