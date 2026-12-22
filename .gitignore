@@ -30,3 +30,20 @@ api-token
 
 # Local offline model venv and raw outputs
 tools/assistant-model/.venv
+
+# ElectrIA: normas técnicas y datos locales, nunca en el repositorio.
+# Los PDF de normas se leen desde la ruta de la variable NORMAS_DIR.
+normas/
+datos/
+# Todo PDF queda fuera, salvo los que genera el propio proyecto en estas carpetas.
+*.[pP][dD][fF]
+!/tests/**/*.pdf
+!/output/**/*.pdf
+!/docs/pdf-phase*/**/*.pdf
+# Nombres de normas: quedan fuera incluso dentro de las carpetas permitidas.
+[nN][cC][- ][rR][aAsS][0-9]*.[pP][dD][fF]
+[rR][aAsS][0-9]*-[0-9]*.[pP][dD][fF]
+[gG][mM]-[0-9]*.[pP][dD][fF]
+[nN][tT][cC][-_ ]*.[pP][dD][fF]
+*[rR][eE][tT][iI][eE]*.[pP][dD][fF]
+*[rR]esolucion*.[pP][dD][fF]
