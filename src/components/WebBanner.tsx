@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CircleCheck, Download, MonitorDown, RefreshCw, X } from 'lucide-react';
-import { DOWNLOAD_URL, useWebApp } from '../util/webApp';
+import { DOWNLOAD_URL, isPhoneApp, useWebApp } from '../util/webApp';
 
 /** The web version's strip: what it is, Install app (when the browser
  * offers it), offline readiness, Reload when a newer version is ready,
@@ -8,7 +8,7 @@ import { DOWNLOAD_URL, useWebApp } from '../util/webApp';
 export default function WebBanner() {
   const { offline, canInstall, installed, install, newVersion } = useWebApp();
   const [hidden, setHidden] = useState(() => { try { return sessionStorage.getItem('lvds.webBanner') === 'hidden'; } catch { return false; } });
-  if (hidden && newVersion === null) return null;
+  if (isPhoneApp() || (hidden && newVersion === null)) return null;
   return (
     <div className="web-banner" role="note">
       <span>

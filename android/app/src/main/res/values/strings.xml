@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ElectrIA</string>
+    <string name="title_activity_main">ElectrIA</string>
+    <string name="package_name">co.electria.app</string>
+    <string name="custom_url_scheme">co.electria.app</string>
+</resources>

@@ -1,21 +1,21 @@
 # CONTINUAR: estado de ElectrIA
 
-Actualizado: 22 dic 2026 · Rama: `fase-0-1-renombrar` · Base: LV Design Studio v2.559.0
+Actualizado: 22 dic 2026 · Rama: `fase-0-2-capacitor` · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 0.2, Capacitor y workflow del APK.** La 0.1 está hecha en su rama, pendiente de unir a `main`.
+**Siguiente tarea: 0.3, sistema de diseño.** La 0.2 está hecha en su rama, pendiente de unir a `main`.
 
 ## Estado de las pruebas
 
 Windows 11, Node 24.18.0, npm 11.16.0, Python 3.14.6.
 
-| Comando | Al clonar | Después de la 0.1 |
+| Comando | Al clonar | Después de la 0.2 |
 | --- | --- | --- |
 | `npm ci` | Pasa; avisa de 10 vulnerabilidades (6 altas, 4 moderadas), sin revisar | Sin cambios |
 | `npm run typecheck` | Pasa | Pasa |
 | `npm run lint` | Falla | **Pasa** |
-| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **5 fallan, 8.323 pasan, 25 omitidas** |
-| `npm run test:pdf` y `npm run test:electron` | Pasan (37 y 14) | Pasan (37 y 14) |
-| Empaquetar para Windows | Sin medir | Pasa: `release/win-unpacked/ElectrIA.exe` |
+| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **5 fallan, 8.330 pasan, 25 omitidas** |
+| `npm run test:pdf` y `npm run test:electron` | Pasan (37 y 14) | Pasan (37 y 14), medidas en la 0.1 |
+| Empaquetar para Windows | Sin medir | Pasa, medido en la 0.1: `release/win-unpacked/ElectrIA.exe` |
 
 `npm test` se corrió en tres partes simultáneas (`--shard=1/3`, `2/3` y `3/3`), que juntas cubren la suite completa.
 
@@ -36,6 +36,16 @@ Ningún fallo apunta a un error en las fórmulas. Cualquier otro fallo es nuevo 
 
 Git en Windows convertía los archivos a CRLF y eso rompía 21 pruebas y el lint. `.gitattributes` fija LF, salvo en
 8 planos DXF y `LICENSE-APACHE`, que se conservan como vienen del proyecto original.
+
+### Pendientes de Android
+
+- **Exportar archivos no funciona (importante).** "Download file" muestra "Downloaded" pero no crea nada, porque Android
+  ignora ese tipo de descarga. Lo mismo se espera de los PDF, Excel y Word. Solución propuesta: `@capacitor/filesystem`
+  y `@capacitor/share` detrás de `src/util/files.ts` y `downloadProjectFile` (`src/util/webApp.ts`).
+- **Firma.** Cada APK de Actions trae una clave de depuración distinta: para instalar uno nuevo hay que desinstalar el
+  anterior, y con él se borran los proyectos. Hace falta una clave fija antes de usarlo en serio.
+- **Barras del sistema.** Salen blancas sobre la app oscura; ajustarlas con los tokens de la 0.3.
+- **Copia de seguridad.** `allowBackup` está activo: Android puede guardar los proyectos en la cuenta de Google.
 
 ### Pendiente de decisión
 
@@ -63,8 +73,9 @@ Git en Windows convertía los archivos a CRLF y eso rompía 21 pruebas y el lint
 | `electron/` | Escritorio: ventana, archivos, PDF, base en Excel y puente seguro con la interfaz |
 | `engines/python/` | Ayudante opcional: OpenDSS y pandapower, JSON por stdin y stdout |
 | `engines/cad-reader/` | Lector DWG/DXF en Rust, compilado a WebAssembly |
+| `android/` | App Android (Capacitor): empaqueta la web de `dist/` |
 | `tests/`, `scripts/` | Pruebas de PDF, Electron y rendimiento; controles de CI |
-| `.github/workflows/` | `ci.yml` (seguridad y pruebas), `beta-release.yml` (instaladores), `pages.yml` (web) |
+| `.github/workflows/` | `ci.yml` (seguridad y pruebas), `android-apk.yml` (APK), `beta-release.yml` (instaladores), `pages.yml` (web) |
 
 Para ubicar un módulo: `docs/architecture/00-index.md` y luego solo el documento de ese módulo.
 Las reglas originales de LV Design Studio se leen con `git show upstream/main:AGENTS.md`.
@@ -78,9 +89,12 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
     el historial de novedades, los planos de muestra, los manuales en PDF, el video y las licencias.
   - Los Excel exportados con el nombre anterior siguen recuperando sus fórmulas (hay prueba).
   - Los enlaces ya apuntan a `julianramc/electria`, que no existe hasta el paso 5 del plan.
-- [ ] **0.2 (siguiente)** Agregar Capacitor y un workflow que compile un APK arm64 de depuración y lo suba como artefacto
-  (a mano y en cada PR).
-- [ ] **0.3** Sistema de diseño: tokens de color oscuro y claro, fuentes locales (Space Grotesk, Inter, JetBrains Mono)
+- [x] **0.2** App Android con Capacitor 9.2 (`android/`, `capacitor.config.json`) y workflow `android-apk.yml`, a mano y
+  en cada PR. El APK compila en el PC y se probó en un emulador con Android 14 en modo avión: abre, carga y calcula el
+  ejemplo, y conserva un proyecto guardado al cerrar la app.
+  - Falta correr el workflow en GitHub (necesita el repositorio del paso 5) e instalar en un celular real.
+  - Compilar en el PC: `npm run android:sync` y luego, en `android/`, `./gradlew assembleDebug`.
+- [ ] **0.3 (siguiente)** Sistema de diseño: tokens de color oscuro y claro, fuentes locales (Space Grotesk, Inter, JetBrains Mono)
   y los componentes Tarjeta de cálculo, Chip de norma, Medidor de límite y Sello.
 - [ ] **0.4** Página `/estilo` con todos los componentes, en oscuro y claro, a 390 px y 1440 px.
 - [ ] **0.5** `tools/ingest`: leer los PDF de `NORMAS_DIR`, cortar por artículo y guardar una base SQLite local con

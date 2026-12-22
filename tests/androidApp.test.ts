@@ -1,0 +1,43 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import pkg from '../package.json';
+
+const read = (f: string) => readFileSync(f, 'utf8');
+const workflow = read('.github/workflows/android-apk.yml');
+const gradle = read('android/app/build.gradle');
+
+describe('Android app', () => {
+  it('has the same id as the desktop app, and carries the web build', () => {
+    const cap = JSON.parse(read('capacitor.config.json'));
+    expect(cap).toMatchObject({ appId: 'co.electria.app', appName: 'ElectrIA', webDir: 'dist' });
+    expect(pkg.build.appId).toBe(cap.appId);
+    expect(gradle).toContain('applicationId "co.electria.app"');
+  });
+
+  it('takes its version from package.json and packs native code for arm64 only', () => {
+    expect(gradle).toContain("new groovy.json.JsonSlurper().parse(file('../../package.json')).version");
+    expect(gradle).toContain("abiFilters 'arm64-v8a'");
+  });
+
+  it('keeps no picture of the Capacitor template as splash screen', () => {
+    expect(existsSync('android/app/src/main/res/drawable/splash.png')).toBe(false);
+    expect(existsSync('android/app/src/main/res/drawable/splash.xml')).toBe(true);
+  });
+});
+
+describe('Android APK workflow', () => {
+  it('runs by hand and on every pull request, with read-only access and no secrets', () => {
+    expect(workflow).toMatch(/\non:\n {2}workflow_dispatch:\n {2}pull_request:\n/);
+    expect(workflow).toMatch(/\npermissions:\n {2}contents: read\n/);
+    expect(workflow).not.toContain('pull_request_target');
+    expect(workflow).not.toContain('secrets.');
+    expect(workflow).not.toMatch(/: write/);
+  });
+
+  it('builds the web app before copying it into the APK, and uploads the debug APK', () => {
+    const at = ['npm ci', 'npm run build', 'npx cap sync android', './gradlew assembleDebug', 'actions/upload-artifact@'].map((s) => workflow.indexOf(s));
+    expect(at.every((i) => i > 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    expect(workflow).toContain('if-no-files-found: error');
+  });
+});

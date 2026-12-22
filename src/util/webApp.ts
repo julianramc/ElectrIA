@@ -7,6 +7,8 @@ import { safeFileName } from './files';
  * no cloud storage. */
 
 export const isWebVersion = () => typeof window !== 'undefined' && !window.lvds;
+/** The Android app (Capacitor): the web version packed in an APK, with every file inside it. */
+export const isPhoneApp = () => typeof window !== 'undefined' && !!(window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
 
 /** Where the desktop app is downloaded (set at build time: VITE_DOWNLOAD_URL). */
 export const DOWNLOAD_URL: string = (import.meta.env.VITE_DOWNLOAD_URL as string | undefined) ?? '';
@@ -47,8 +49,9 @@ export function useWebApp(): { offline: OfflineState; canInstall: boolean; insta
     return () => { listeners.delete(f); };
   }, []);
   useEffect(() => {
-    // Only the built web version over http(s): not the dev server, not the desktop app.
-    if (!isWebVersion() || !('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || import.meta.env.DEV) return;
+    // Only the built web version over http(s): not the dev server, not the desktop app, not the Android app
+    // (its files are in the APK; a kept copy could show an older build after an update).
+    if (!isWebVersion() || isPhoneApp() || !('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || import.meta.env.DEV) return;
     setOffline('preparing');
     const sw = navigator.serviceWorker;
     // Ask the service worker in charge which build it keeps: at start, and when a newer one takes over.

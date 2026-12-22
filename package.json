@@ -50,11 +50,14 @@
     "test:electron": "vitest run -c tests/electron/vitest.config.ts",
     "test:pdf:update": "UPDATE_BASELINES=1 vitest run -c tests/pdf/vitest.config.ts tests/pdf/visual.pdf.ts",
     "build:cli": "vite build -c vite.cli.config.ts",
+    "android:sync": "npm run build && cap sync android",
     "build:cad": "bash scripts/build-cad.sh",
     "samples:start-levels": "node scripts/make-start-samples.mjs",
     "lvds": "node dist-cli/lvds.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
     "@modelcontextprotocol/sdk": "^1.32.1",
     "@xmldom/xmldom": "^0.8.15",
     "docx": "^9.8.1",
@@ -68,6 +71,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "@eslint/js": "^9.39.5",
     "@types/pngjs": "^6.0.5",
     "@types/react": "^18.3.3",

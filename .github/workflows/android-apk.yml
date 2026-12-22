@@ -1,0 +1,52 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+  pull_request:
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # A debug APK to try on a phone (arm64). Signed with the throwaway debug key of the runner, so a new one
+  # does not install over the last: Android asks to remove the app first, and its projects go with it.
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - name: Build the web app
+        run: npm run build
+      - name: Copy it into the Android project
+        run: npx cap sync android
+      - name: Build the APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Check the package
+        run: |
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$aapt2" dump badging "$apk" | tee badging.txt | head -3
+          grep -q "package: name='co.electria.app'" badging.txt
+          unzip -l "$apk" | grep -q assets/public/index.html
+          mkdir -p apk && cp "$apk" "apk/ElectrIA-$(node -p "require('./package.json').version")-arm64-debug.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ElectrIA-APK
+          path: apk/*.apk
+          if-no-files-found: error
+          retention-days: 14
