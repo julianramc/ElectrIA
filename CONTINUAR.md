@@ -1,42 +1,43 @@
 # CONTINUAR: estado de ElectrIA
 
-Actualizado: 22 dic 2026 · Rama: `fase-0-arranque` · Base: LV Design Studio v2.559.0
+Actualizado: 22 dic 2026 · Rama: `main` · Base: LV Design Studio v2.559.0
 
 **Siguiente tarea: 0.1, renombrar la app a ElectrIA.**
 
-## Estado de las pruebas (línea base, sin cambios en la app)
+## Estado de las pruebas (sin cambios en la app)
 
 Windows 11, Node 24.18.0, npm 11.16.0, Python 3.14.6.
 
-| Comando | Resultado |
-| --- | --- |
-| `npm ci` | Pasa. Avisa de 10 vulnerabilidades (6 altas, 4 moderadas), sin revisar |
-| `npm run typecheck` | Pasa |
-| `npm run lint` | **Falla** en `check:public-site` por finales de línea; ESLint y `check:manual` pasan |
-| `npm test` | **27 fallan**, 8.300 pasan, 25 omitidas (774 archivos, 22 con fallos) |
+| Comando | Al clonar | Con `.gitattributes` |
+| --- | --- | --- |
+| `npm ci` | Pasa; avisa de 10 vulnerabilidades (6 altas, 4 moderadas), sin revisar | Sin cambios |
+| `npm run typecheck` | Pasa | Pasa |
+| `npm run lint` | Falla | **Pasa** |
+| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **7 fallan, 8.320 pasan, 25 omitidas** |
 
 `npm test` se corrió en tres partes simultáneas (`--shard=1/3`, `2/3` y `3/3`), que juntas cubren la suite completa.
 
-### Por qué fallan
+### Fallos conocidos
 
-1. **Finales de línea: 21 pruebas y el lint.** Git en Windows (`core.autocrlf=true`) convirtió los archivos a CRLF
-   al clonar, y estas pruebas comparan texto exacto con LF. En un clon temporal con LF, el lint pasa y la suite da
-   8.322 en verde, 5 fallos y 25 omitidas.
-2. **Diferencias de Windows: 4 pruebas.** Esperan comportamiento de Linux o macOS (señales, enlaces, rutas `/tmp`):
+1. **Diferencias de Windows: 4 pruebas, fallan siempre.** Esperan comportamiento de Linux o macOS:
    - `src/model/limits.test.ts`: espera `SIGKILL` y recibe `SIGTERM`.
    - `src/model/safeFs.test.ts`: un enlace plantado no produce `EEXIST`. Es un control de seguridad: revisar.
    - `src/headless/safeFiles.test.ts`: escribe sobre el nombre de un enlace plantado. También es de seguridad: revisar.
    - `src/headless/live.test.ts`: espera una ruta `/tmp/...sock`.
-3. **Límite de 5 s: 2 pruebas.** `src/database/catalog.test.ts` y `src/components/SldExportDialog.test.tsx` se pasan
-   del tiempo con el equipo cargado. Ambas pasaron al repetirlas aparte.
+2. **Límite de 5 s: 3 pruebas, solo con el equipo cargado.** Pasan al correr su archivo aparte:
+   `src/database/catalog.test.ts`, `src/components/SldExportDialog.test.tsx` y, en `src/headless/safeFiles.test.ts`,
+   "a listing reads at most 1000 files".
 
-Ningún fallo apunta a un error en las fórmulas.
+Ningún fallo apunta a un error en las fórmulas. Cualquier otro fallo es nuevo y hay que investigarlo.
+
+### Finales de línea (resuelto)
+
+Git en Windows convertía los archivos a CRLF y eso rompía 21 pruebas y el lint. `.gitattributes` fija LF, salvo en
+8 planos DXF y `LICENSE-APACHE`, que se conservan como vienen del proyecto original.
 
 ### Pendiente de decisión
 
-- **Finales de línea.** Propuesta: agregar un `.gitattributes` con `* text=auto eol=lf` y volver a extraer los archivos,
-  antes de la 0.1. Sin eso, en Windows no se distingue un fallo nuevo de los 21 conocidos.
-- **`tools/ingest` y Python.** Los motores Python opcionales declaran probado de 3.9 a 3.12 y el PC tiene 3.14.
+- **Versión de Python.** Los motores Python opcionales declaran probado de 3.9 a 3.12 y el PC tiene 3.14.
 
 ## Normas
 
@@ -65,7 +66,7 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
 
 ## Fase 0: cimientos
 
-- [x] **Arranque:** línea base, `AGENTS.md`, `CLAUDE.md`, `CONTINUAR.md` y `.gitignore`.
+- [x] **Arranque:** línea base, `AGENTS.md`, `CLAUDE.md`, `CONTINUAR.md`, `.gitignore` y `.gitattributes`.
 - [ ] **0.1 (siguiente)** Renombrar la app a ElectrIA: nombre, íconos provisionales y package id `co.electria.app`,
   sin romper el perfil IEC. El nombre actual aparece en unos 93 archivos, incluidas pruebas; el formato `.lvds` y los
   avisos de licencia se conservan.
