@@ -1,0 +1,7 @@
+# Texto siempre con LF, también en Windows: varias pruebas comparan archivos byte a byte.
+* text=auto eol=lf
+# Se conservan tal como vienen de LV Design Studio (tienen CRLF).
+/docs/samples/*.dxf -text
+/electron/samples/*.dxf -text
+/tests/fixtures/cad/*.dxf -text
+LICENSE-APACHE -text
