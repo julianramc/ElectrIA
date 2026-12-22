@@ -1,0 +1,21 @@
+{
+  "norma": "RETIE",
+  "edicion": "Resolución 40284 del 23 de junio de 2026",
+  "libro": 3,
+  "tabla": "3.5.a",
+  "pagina": 26,
+  "titulo": "Código de colores para conductores c.a.",
+  "leyenda": "Una lista vacía significa \"No aplica\" en la tabla. fases es null cuando la tabla no fija colores propios: ver nota.",
+  "sistemas": [
+    {"id": "1f-120", "sistema": "1Φ", "tension_V": "120", "conductores": "1 fase, 2 hilos", "fases": null, "neutro": ["blanco"], "tierraProteccion": ["desnudo", "verde"], "tierraAislada": ["verde", "verde/amarillo"], "nota": "Color de la fase o negro"},
+    {"id": "1f-240-120", "sistema": "1Φ", "tension_V": "480/240/120", "conductores": "2 fases, 3 hilos", "fases": null, "neutro": ["blanco"], "tierraProteccion": ["desnudo", "verde"], "tierraAislada": ["verde", "verde/amarillo"], "nota": "Color de las fases o 1 negro"},
+    {"id": "3fy-208-120", "sistema": "3ΦY", "tension_V": "208/120", "conductores": "3 fases, 4 hilos", "fases": ["amarillo", "azul", "rojo"], "neutro": ["blanco"], "tierraProteccion": ["desnudo", "verde"], "tierraAislada": ["verde", "verde/amarillo"]},
+    {"id": "3fd-240", "sistema": "3ΦΔ", "tension_V": "240", "conductores": "3 fases, 3 hilos", "fases": ["negro", "azul", "rojo"], "neutro": [], "tierraProteccion": ["desnudo", "verde"], "tierraAislada": []},
+    {"id": "3fd-240-208-120", "sistema": "3ΦΔ-", "tension_V": "240/208/120", "conductores": "3 fases, 4 hilos", "fases": ["negro", "naranja", "azul"], "neutro": ["blanco"], "tierraProteccion": ["desnudo", "verde"], "tierraAislada": ["verde", "verde/amarillo"]},
+    {"id": "3fy-380-220", "sistema": "3ΦY", "tension_V": "380/220", "conductores": "3 fases, 4 hilos", "fases": ["cafe", "negro", "amarillo"], "neutro": ["blanco"], "tierraProteccion": ["desnudo", "verde"], "tierraAislada": ["verde", "verde/amarillo"]},
+    {"id": "3fy-480-277", "sistema": "3ΦY", "tension_V": "480/277", "conductores": "3 fases, 4 hilos", "fases": ["cafe", "naranja", "amarillo"], "neutro": ["blanco", "gris"], "tierraProteccion": ["desnudo", "verde"], "tierraAislada": []},
+    {"id": "3fd-480-440", "sistema": "3ΦΔ", "tension_V": "480-440", "conductores": "3 fases, 3 hilos", "fases": ["cafe", "naranja", "amarillo"], "neutro": [], "tierraProteccion": ["desnudo", "verde"], "tierraAislada": []},
+    {"id": "3fd-mt", "sistema": "3ΦΔ", "tension_V": "Más de 1.000", "conductores": "3 fases", "fases": ["violeta", "cafe", "rojo"], "neutro": [], "tierraProteccion": ["desnudo", "verde"], "tierraAislada": []},
+    {"id": "3fy-mt", "sistema": "3ΦY", "tension_V": "Más de 1.000", "conductores": "3 fases", "fases": ["amarillo", "violeta", "rojo"], "neutro": [], "tierraProteccion": [], "tierraAislada": []}
+  ]
+}

@@ -19,6 +19,8 @@ Both licences cover the code, not the name **"LV Design Studio"** or its logo. C
 
 ## Third-party software
 
+The fonts **Space Grotesk**, **Inter** and **JetBrains Mono** are included unmodified (Latin and Greek subsets from Fontsource) under the SIL Open Font License 1.1. Their copyright notices and licence text are in `public/licencias-fuentes.txt`, which every build carries.
+
 The Android app is packed with **Capacitor** (https://github.com/ionic-team/capacitor), MIT, and Google's **AndroidX** libraries, Apache-2.0.
 
 LV Design Studio is built with open-source libraries under their own licences (MIT, ISC, Apache-2.0 — for example React, Electron, ExcelJS, pdf-lib, docx, JSZip, Lucide icons, Vite, TypeScript). Their licence texts are included with them in `node_modules`. The installed app has no `node_modules`: the libraries are compiled into it, and their licence texts are in `third-party-licences.md` in its `dist` and `dist-electron` folders (inside `app.asar`), written by each build. Windows and Linux packages also have Electron's and Chromium's licence files next to the app. The Mac app has them inside it, in `Contents/Resources`, with the Chromium list gzipped.

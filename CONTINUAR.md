@@ -1,19 +1,19 @@
 # CONTINUAR: estado de ElectrIA
 
-Actualizado: 22 dic 2026 · Rama: `fase-0-2b-exportar-android` · Base: LV Design Studio v2.559.0
+Actualizado: 22 dic 2026 · Rama: `fase-0-3-diseno` · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 0.3, sistema de diseño.** La exportación en Android está arreglada en su rama, pendiente de unir a `main`.
+**Siguiente tarea: 0.4, página `/estilo`.** La 0.3 está hecha en su rama, pendiente de unir a `main`.
 
 ## Estado de las pruebas
 
 Windows 11, Node 24.18.0, npm 11.16.0, Python 3.14.6.
 
-| Comando | Al clonar | Después de la 0.2b |
+| Comando | Al clonar | Después de la 0.3 |
 | --- | --- | --- |
 | `npm ci` | Pasa; avisa de 10 vulnerabilidades (6 altas, 4 moderadas), sin revisar | Sin cambios |
 | `npm run typecheck` | Pasa | Pasa |
 | `npm run lint` | Falla | **Pasa** |
-| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **9 fallan (4 de Windows, 5 por tiempo), 8.333 pasan, 25 omitidas** |
+| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **7 fallan (4 de Windows, 3 por tiempo), 8.350 pasan, 25 omitidas** |
 | `npm run test:pdf` y `npm run test:electron` | Pasan (37 y 14) | Pasan (37 y 14) |
 | Empaquetar para Windows | Sin medir | Pasa, medido en la 0.1: `release/win-unpacked/ElectrIA.exe` |
 
@@ -42,7 +42,7 @@ Git en Windows convertía los archivos a CRLF y eso rompía 21 pruebas y el lint
 
 - **Firma.** Cada APK de Actions trae una clave de depuración distinta: para instalar uno nuevo hay que desinstalar el
   anterior, y con él se borran los proyectos. Hace falta una clave fija antes de usarlo en serio.
-- **Barras del sistema.** Salen blancas sobre la app oscura; ajustarlas con los tokens de la 0.3.
+- **Barras del sistema.** Salen blancas sobre la app oscura; ajustarlas cuando las pantallas pasen a los tokens `--ed-`.
 - **Copia de seguridad.** `allowBackup` está activo: Android puede guardar los proyectos en la cuenta de Google.
 
 ### Pendiente de decisión
@@ -96,9 +96,13 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   `src/util/phone.ts`) abre "Guardar como" y el diálogo de impresión del sistema; `FileChooser.java` deja elegir `.lvds`
   y otras extensiones que Android no conoce. Probado en el emulador: guardar, cancelar, 6 MB, reabrir el proyecto y PDF.
   - Los PDF en Android salen sin los marcadores ni el pie de página que agrega la app de escritorio, igual que en la web.
-- [ ] **0.3 (siguiente)** Sistema de diseño: tokens de color oscuro y claro, fuentes locales (Space Grotesk, Inter, JetBrains Mono)
-  y los componentes Tarjeta de cálculo, Chip de norma, Medidor de límite y Sello.
-- [ ] **0.4** Página `/estilo` con todos los componentes, en oscuro y claro, a 390 px y 1440 px.
+- [x] **0.3** Sistema de diseño en `src/ui/design/`: tokens `--ed-` (oscuro, claro y AMOLED), tres fuentes locales, y
+  `TarjetaCalculo`, `ChipNorma`, `MedidorLimite`, `Sello` y `CampoNumero`. `src/calc/resultado.ts` define `Resultado<T>`.
+  - Las pantallas heredadas siguen con `src/theme/tokens.css`: ninguna usa todavía los componentes nuevos.
+  - `src/norms/tables/retie-3-5-a.json` trae los colores de conductores c.a.; una prueba la compara con el PDF si existe
+    `NORMAS_DIR`. Falta la 3.5.b (c.c.), para el módulo solar.
+  - Falta el panel que abre el artículo al tocar un chip: necesita la base de la 0.5.
+- [ ] **0.4 (siguiente)** Página `/estilo` con todos los componentes, en oscuro y claro, a 390 px y 1440 px.
 - [ ] **0.5** `tools/ingest`: leer los PDF de `NORMAS_DIR`, cortar por artículo y guardar una base SQLite local con
   búsqueda de texto. Empezar solo con el RETIE (4 libros y anexos).
 - [ ] **0.6** Prueba que falle si un PDF de normas entra al repositorio. La parte del `.gitignore` ya está hecha. La

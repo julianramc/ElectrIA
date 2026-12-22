@@ -1,0 +1,61 @@
+/* Componentes de ElectrIA. Solo tokens --ed-: ningún color suelto. */
+
+.ed-numero, .ed-principal, .ed-pasos code { font-family: var(--ed-letra-numero); font-variant-numeric: tabular-nums; }
+.ed-etiqueta { font: 500 13px/1.4 var(--ed-letra-texto); color: var(--ed-texto-suave); }
+
+[data-estado="cumple"] { --ed-estado: var(--ed-cumple); }
+[data-estado="revisar"] { --ed-estado: var(--ed-revisar); }
+[data-estado="no-cumple"] { --ed-estado: var(--ed-no-cumple); }
+
+.ed-sello { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 3px 10px 3px 7px; border: 1.5px solid; border-radius: 4px; color: var(--ed-estado); font: 600 13px/1.4 var(--ed-letra-texto); white-space: nowrap; }
+.ed-sello svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.ed-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border: 1px solid var(--ed-borde); border-radius: 4px; background: none; color: var(--ed-info); font: 500 13px/1.3 var(--ed-letra-texto); text-align: left; }
+button.ed-chip { border-color: var(--ed-borde-campo); cursor: pointer; }
+button.ed-chip:hover { border-color: var(--ed-info); }
+
+.ed-medidor { display: grid; gap: 6px; font: 400 13px/1.4 var(--ed-letra-texto); color: var(--ed-texto-suave); }
+.ed-medidor-textos { display: flex; justify-content: space-between; gap: 12px; }
+.ed-medidor-textos .ed-numero { color: var(--ed-texto); white-space: nowrap; }
+.ed-medidor-barra { position: relative; height: 10px; margin: 4px 0; background: var(--ed-superficie-2); }
+.ed-medidor-valor { position: absolute; inset: 0 auto 0 0; background: var(--ed-estado, var(--ed-texto-suave)); transition: width var(--ed-transicion); }
+.ed-medidor-limite { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--ed-texto); box-shadow: 0 0 0 2px var(--ed-superficie-1); }
+.ed-medidor-pie { font-size: 12px; }
+
+.ed-tarjeta { container-type: inline-size; min-width: 0; border: 1px solid var(--ed-borde); border-radius: 8px; background: var(--ed-superficie-1); color: var(--ed-texto); font: 400 15px/1.5 var(--ed-letra-texto); }
+.ed-tarjeta-titulo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding: 16px 20px 0; }
+.ed-tarjeta-titulo h3 { margin: 0; color: inherit; font: 600 18px/1.3 var(--ed-letra-titulo); }
+.ed-tarjeta-cuerpo { display: grid; gap: 20px; padding: 16px 20px 20px; }
+.ed-tarjeta-entradas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; min-width: 0; }
+.ed-tarjeta-resultado { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.ed-tarjeta-resultado .ed-medidor { margin-top: 12px; }
+.ed-principal { font-size: 40px; font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; word-spacing: -0.3em; overflow-wrap: anywhere; }
+.ed-principal small { font-size: 0.5em; letter-spacing: 0; color: var(--ed-texto-suave); }
+.ed-sin-dato { word-spacing: 0; font: 400 18px/2.4 var(--ed-letra-texto); letter-spacing: 0; color: var(--ed-texto-suave); }
+.ed-destello { animation: ed-destello 700ms ease-out; }
+@keyframes ed-destello { from { color: var(--ed-acento); } }
+@container (min-width: 520px) {
+  .ed-tarjeta-cuerpo { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 32px; }
+}
+
+.ed-campo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.ed-campo-caja { display: flex; align-items: center; min-height: 44px; border: 1px solid var(--ed-borde-campo); border-radius: 6px; background: var(--ed-superficie-2); color: var(--ed-texto-suave); }
+.ed-campo-caja > span { padding-right: 12px; }
+.ed-campo input { flex: 1; min-width: 0; height: 42px; padding: 0 12px; border: 0; background: none; color: var(--ed-texto); font-size: 16px; }
+.ed-campo input:focus { outline: 0; }
+.ed-campo-caja:focus-within, .ed-chip:focus-visible, .ed-pasos summary:focus-visible { outline: 2px solid var(--ed-acento); outline-offset: 1px; }
+
+.ed-advertencias { margin: 0 20px 16px; padding: 0 0 0 18px; }
+.ed-pasos { border-top: 1px solid var(--ed-borde); padding: 0 20px; }
+.ed-pasos summary { display: list-item; padding: 11px 0; cursor: pointer; font-weight: 500; }
+.ed-pasos ol { display: grid; gap: 16px; margin: 4px 0 20px; padding-left: 22px; }
+.ed-pasos li > * { display: block; }
+.ed-pasos code { color: var(--ed-texto-suave); font-size: 14px; overflow-wrap: anywhere; }
+.ed-pasos .ed-paso-valor { color: var(--ed-texto); }
+.ed-tarjeta-normas { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--ed-borde); }
+
+@media (pointer: coarse) { button.ed-chip { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) {
+  .ed-destello { animation: none; }
+  .ed-medidor-valor { transition: none; }
+}

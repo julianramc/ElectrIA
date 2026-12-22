@@ -1,0 +1,70 @@
+/* ElectrIA: tokens del sistema de diseño ("sala de control").
+ *
+ * Todo componente nuevo toma de aquí sus colores, letras y medidas. Llevan el prefijo --ed- para
+ * convivir con los de las pantallas heredadas (src/theme/tokens.css) hasta que se migren.
+ * El modo sigue al de la app (data-theme en <html>); data-tema fija uno en un bloque.
+ *
+ * no-cumple sobre superficie-2 en oscuro queda en 4,4:1: ahí solo sirve para trazos, no para texto.
+ */
+
+:root, [data-tema="oscuro"], [data-tema="amoled"] {
+  --ed-fondo: #0E1116;
+  --ed-superficie-1: #161B22; /* tarjetas y paneles */
+  --ed-superficie-2: #1F2630; /* campos y tablas */
+  --ed-borde: #2D3643;
+  --ed-borde-campo: #6B7889;  /* al menos 3:1: borde de lo que se toca */
+  --ed-texto: #E6EAF0;
+  --ed-texto-suave: #9AA4B2;
+  --ed-acento: #FFB020;
+  --ed-sobre-acento: #161B22;
+  --ed-cumple: #2FBF71;
+  --ed-revisar: #F5A524;
+  --ed-no-cumple: #F0524F;
+  --ed-info: #4C9AFF;
+  color-scheme: dark;
+}
+
+/* Pantallas AMOLED: los fondos se apagan; lo demás es el modo oscuro. */
+[data-tema="amoled"] {
+  --ed-fondo: #000000;
+  --ed-superficie-1: #0B0E12;
+  --ed-superficie-2: #161B22;
+}
+
+:root[data-theme="light"], [data-tema="claro"] {
+  --ed-fondo: #F4F6F9;
+  --ed-superficie-1: #FFFFFF;
+  --ed-superficie-2: #E9EDF2;
+  --ed-borde: #C9D0DA;
+  --ed-borde-campo: #6B7685;
+  --ed-texto: #151A21;
+  --ed-texto-suave: #4D5866;
+  --ed-acento: #8A5600;
+  --ed-sobre-acento: #FFFFFF;
+  --ed-cumple: #146C3C;
+  --ed-revisar: #855200;
+  --ed-no-cumple: #B3261E;
+  --ed-info: #0B57C2;
+  color-scheme: light;
+}
+
+:root {
+  --ed-letra-titulo: 'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
+  --ed-letra-texto: 'Inter Variable', system-ui, sans-serif;
+  --ed-letra-numero: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --ed-transicion: 180ms;
+
+  /* Color físico del conductor (src/norms/tables/retie-3-5-a.json). No cambia con el modo:
+     se dibuja siempre con contorno, porque el negro y el blanco se pierden en algún fondo. */
+  --ed-conductor-amarillo: #F7D117;
+  --ed-conductor-azul: #1F6FEB;
+  --ed-conductor-rojo: #D92D20;
+  --ed-conductor-negro: #111111;
+  --ed-conductor-naranja: #F27A1A;
+  --ed-conductor-cafe: #7B4A2B;
+  --ed-conductor-violeta: #7D3FC4;
+  --ed-conductor-blanco: #FFFFFF;
+  --ed-conductor-gris: #8C939C;
+  --ed-conductor-verde: #1E9E4A;
+  --ed-conductor-desnudo: #B87333;
+}
