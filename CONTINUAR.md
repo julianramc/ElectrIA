@@ -1,19 +1,22 @@
 # CONTINUAR: estado de ElectrIA
 
-Actualizado: 22 dic 2026 · Rama: `fase-0-6-sin-normas` · Base: LV Design Studio v2.559.0
+Actualizado: 22 dic 2026 · Rama: `fase-1-1-perfil-colombia` · Base: LV Design Studio v2.559.0
 
-**Siguiente: paso 5 del plan, subir a GitHub.** Resolver antes "Pendiente de decisión". La 0.6 está hecha en su rama, pendiente de unir a `main`.
+**Siguiente tarea: 1.2, tabla de conductores.** La 1.1 está hecha en su rama, pendiente de unir a `main`.
+
+Subir a GitHub y compilar allá el APK quedó aplazado hasta que la app tenga algo útil que instalar (decisión del 22 dic 2026).
+Antes de subir, resolver "Pendiente de decisión".
 
 ## Estado de las pruebas
 
 Windows 11, Node 24.18.0, npm 11.16.0, Python 3.14.6.
 
-| Comando | Al clonar | Después de la 0.6 |
+| Comando | Al clonar | Después de la 1.1 |
 | --- | --- | --- |
 | `npm ci` | Pasa; avisa de 10 vulnerabilidades (6 altas, 4 moderadas), sin revisar | Sin cambios |
 | `npm run typecheck` | Pasa | Pasa |
 | `npm run lint` | Falla | **Pasa** |
-| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **5 fallan (4 de Windows, 1 por tiempo), 8.382 pasan, 25 omitidas** |
+| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **4 fallan (las de Windows), 8.388 pasan, 25 omitidas** |
 | `npm run test:pdf` y `npm run test:electron` | Pasan (37 y 14) | Pasan (37 y 14) |
 | Empaquetar para Windows | Sin medir | Pasa, medido en la 0.1: `release/win-unpacked/ElectrIA.exe` |
 
@@ -125,4 +128,20 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   - Correrlo antes de cada `git push`: en GitHub la CI avisa cuando el archivo ya está publicado.
 
 **La fase cierra cuando** el APK compila en Actions e instala en un Android real, `/estilo` está aprobada y buscar
-"puesta a tierra" en la base del RETIE devuelve artículos con número y página.
+"puesta a tierra" en la base del RETIE devuelve artículos con número y página. Falta solo lo del APK, aplazado.
+
+## Fase 1: perfil Colombia
+
+- [x] **1.1** `src/calc/co/perfil.ts`: 60 Hz, 120/240 V monofásico trifilar, 120/208 V y 277/480 V trifásicos, 13,2 y 44 kV.
+  Una prueba lo compara con el RETIE (Libro 3, Título 9, página 30). Ninguna pantalla lo usa todavía.
+  - **El motor heredado solo conoce redes trifásicas:** saca la tensión fase-neutro como U/√3 (`electrical.ts`,
+    `loadSchedule.ts`, `unbalancedFlow.ts`, `phaseNeutral.ts`, `solar.ts`…). En 120/240 V daría 139 V en vez de 120 V.
+    `sirveMotorTrifasico()` dice qué sistemas puede calcular. Hay que adaptarlo antes de la 1.6, que es una vivienda a
+    120/240 V; la 1.3 no debe ofrecer ese sistema mientras tanto.
+- [ ] **1.2 (siguiente)** Tabla de conductores AWG y kcmil en `src/norms/tables/`. Fuente: NTC 2050, segunda actualización
+  (2020), capítulo 9, tablas 8 y 9, páginas 963 y 964 del PDF. Solo valores numéricos, sin texto de la norma.
+- [ ] **1.3** Selector de perfil por proyecto (Colombia o IEC). Punto de entrada: `src/model/designReference.ts`, que ya
+  aplica referencias por país (DEWA, IEC 60364, BS 7671).
+- [ ] **1.4** Pantallas del flujo en español (crear proyecto, tableros, circuitos, unifilar), con el diseño de `src/ui/design/`.
+- [ ] **1.5** Herramientas de bolsillo como Tarjeta de cálculo.
+- [ ] **1.6** Vivienda de ejemplo a 120/240 V con 8 circuitos, en `ejemplos/`.
