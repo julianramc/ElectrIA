@@ -1,4 +1,5 @@
 import { boardPhaseKw, isScheduleCircuit, nextFreeSlot, SINGLE_PHASES, type PhaseKw } from '../calc/loadSchedule';
+import { fasesDe, faseUnica } from '../calc/sistema';
 import type { Feeder, Phase, Project } from '../types';
 import { balanceInsideElcbs } from './schedule';
 
@@ -22,13 +23,13 @@ export function phaseTag(f: Feeder): Phase | '' {
 export function feederPhaseKw(project: Project, f: Feeder): PhaseKw {
   if (f.feedsBoardId) return boardPhaseKw(project, f.feedsBoardId, new Set([f.boardId]));
   const kw = f.loadKw * f.demandFactor;
-  const tag = phaseTag(f);
-  if (tag && tag !== 'RYB') return { R: 0, Y: 0, B: 0, [tag]: kw };
-  return { R: kw / 3, Y: kw / 3, B: kw / 3 };
+  const una = faseUnica(project, f), fases = fasesDe(project), out: PhaseKw = { R: 0, Y: 0, B: 0 };
+  for (const ph of una ? [una] : fases) out[ph] = una ? kw : kw / fases.length;
+  return out;
 }
 
-/** The phase after this one, for a click on the tag: R → Y → B → R (unset → R). */
-export const nextPhase = (p: Phase | ''): 'R' | 'Y' | 'B' => (p === 'R' ? 'Y' : p === 'Y' ? 'B' : 'R');
+/** The phase after this one, for a click on the tag: R → Y → B → R (unset → R). Trifilar: R → Y → R. */
+export const nextPhase = (p: Phase | '', project: Pick<Project, 'supplySystem'> = {}): 'R' | 'Y' | 'B' => { const f = fasesDe(project); return f[(f.indexOf(p as 'R') + 1) % f.length]; };
 
 /** Moves a single-phase circuit to another phase. A load-schedule circuit
  * takes the first free way on that phase and is renamed to its new reference
@@ -57,7 +58,7 @@ export function balanceBoardPhases(project: Project, boardId: string): Project {
   for (const f of own) if (!free.includes(f)) { const k = feederPhaseKw(p, f); for (const ph of SINGLE_PHASES) load[ph] += k[ph]; }
   const set = new Map<string, 'R' | 'Y' | 'B'>();
   for (const f of free) {
-    const ph = [...SINGLE_PHASES].sort((a, b) => load[a] - load[b])[0];
+    const ph = [...fasesDe(p)].sort((a, b) => load[a] - load[b])[0];
     load[ph] += f.loadKw * f.demandFactor;
     set.set(f.id, ph);
   }

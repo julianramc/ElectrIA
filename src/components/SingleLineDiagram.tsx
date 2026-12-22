@@ -378,7 +378,7 @@ export default function SingleLineDiagram({
                     return (
                       <g className={`ph-tag ${tag ? `ph-${tag.toLowerCase()}` : 'unset'}${single ? ' click' : ''}`}
                         onClick={single ? (e) => { e.stopPropagation(); onPhase(f.id); } : undefined}>
-                        <title>{single ? `Phase ${tag || 'not set'} — click to move to ${nextPhase(tag)}` : '3-phase circuit'}</title>
+                        <title>{single ? `Phase ${tag || 'not set'} — click to move to ${nextPhase(tag, project)}` : '3-phase circuit'}</title>
                         <rect x={right - w} y={top + 6} width={w} height={17} rx="4" />
                         <text x={right - w / 2} y={top + 18} textAnchor="middle" className="b">{tag || 'PH ?'}</text>
                       </g>

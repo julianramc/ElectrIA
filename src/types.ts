@@ -952,6 +952,8 @@ export interface Project {
   origin?: { copiedFromId?: string; copiedFromName?: string; copiedAt: string; kind: 'save-as' | 'duplicate' };
   name: string;
   voltageV: number; // phase-phase, e.g. 415
+  /** Sistema de la red (src/calc/sistema.ts): ausente = trifásico; '1f3h' = monofásico trifilar 120/240 V. */
+  supplySystem?: '1f3h';
   frequencyHz: number;
   ambientC: number;
   vdLimitPct: number;

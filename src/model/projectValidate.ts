@@ -1,3 +1,4 @@
+import { esTrifilar, SIN_ADAPTAR } from '../calc/sistema';
 import { cables, projectCableIssues } from '../calc/cableTable';
 import { POINT_TYPES, SOURCE_KINDS, type Project } from '../types';
 import type { MainView } from '../views';
@@ -49,6 +50,11 @@ export function projectInputIssues(p: Project): InputIssue[] {
   if (!fin(p.vdLimitPct) || p.vdLimitPct <= 0) proj.push(`voltage drop limit ${show(p.vdLimitPct)} % (must be above 0)`);
   if (p.vdTempC !== undefined && !fin(p.vdTempC)) proj.push(`conductor temperature ${show(p.vdTempC)} °C (not a number)`);
   if (proj.length) out.push({ status: 'bad', text: `Project settings: ${proj.join('; ')}` });
+  if (esTrifilar(p)) {
+    out.push({ status: 'warn', text: `Red 120/240 V trifilar: se calculan corrientes, conductores, caída de tensión y balance de fases. Aún no están adaptados: ${SIN_ADAPTAR}.` });
+    const enB = p.feeders.filter((f) => f.phase === 'B').map((f) => f.id);
+    if (enB.length) out.push({ status: 'bad', text: `La red 120/240 V trifilar solo tiene las fases R e Y. Cambia la fase de: ${enB.join(', ')}` });
+  }
   const cableRows = projectCableIssues(p.cableRows);
   if (cableRows.length) out.push({ status: 'bad', text: `Project cable rows (not used): ${cableRows.join('; ')}` });
 

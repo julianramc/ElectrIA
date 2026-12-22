@@ -1,6 +1,7 @@
 import { boardDiversity, boardOf, feedersOn, memoized } from './network';
 import { recordedPQ } from '../model/existing';
 import { switchedOnBoard } from './capSwitching';
+import { esTrifilar, entreFases, faseNeutro_V, fasesDe, faseUnica } from './sistema';
 import { hasRules, resolveRule, type RuleContext } from '../model/designRules';
 import { DEFAULT_POINT_WATTS, LIGHTING_POINTS, POINT_TYPES, pointTemplateOf, settingsOf, type Board, type BoardElcb, type CircuitLoadItem, type Feeder, type LoadType, type Phase, type PointType, type Project, type RcdType } from '../types';
 
@@ -191,15 +192,19 @@ function boardPhasePQOf(project: Project, boardId: string, seen: Set<string>, co
   const board = boardOf(project, boardId);
   const rec = !covered && board ? recordedPQ(project, board) : undefined;
   const cov = covered || !!rec?.covers;
-  const out: PhasePQ = { R: { p: (rec?.p ?? 0) / 3, q: (rec?.q ?? 0) / 3 }, Y: { p: (rec?.p ?? 0) / 3, q: (rec?.q ?? 0) / 3 }, B: { p: (rec?.p ?? 0) / 3, q: (rec?.q ?? 0) / 3 } };
+  const fases = fasesDe(project), n = fases.length;
+  const out: PhasePQ = { R: { p: 0, q: 0 }, Y: { p: 0, q: 0 }, B: { p: 0, q: 0 } };
+  for (const ph of fases) out[ph] = { p: (rec?.p ?? 0) / n, q: (rec?.q ?? 0) / n };
   const put = (f: Feeder, p: number, q: number) => {
-    if (f.cores === 2 && f.phase && f.phase !== 'RYB') { out[f.phase].p += p; out[f.phase].q += q; return; }
-    for (const ph of ['R', 'Y', 'B'] as const) { out[ph].p += p / 3; out[ph].q += q / 3; }
+    const una = faseUnica(project, f);
+    if (una) { out[una].p += p; out[una].q += q; return; }
+    for (const ph of fases) { out[ph].p += p / n; out[ph].q += q / n; }
   };
   const caps: Feeder[] = [];
   for (const f of feedersOn(project, boardId)) {
     if (f.feedsBoardId) {
       const sub = boardPhasePQ(project, f.feedsBoardId, seen, cov, loadsOnly);
+      if (esTrifilar(project) && !entreFases(project, f)) { put(f, sub.R.p + sub.Y.p, sub.R.q + sub.Y.q); continue; }
       for (const ph of ['R', 'Y', 'B'] as const) { out[ph].p += sub[ph].p; out[ph].q += sub[ph].q; }
       continue;
     }
@@ -227,30 +232,32 @@ function boardPhasePQOf(project: Project, boardId: string, seen: Set<string>, co
  * circuits (PV, battery, wind) are not load and are left out. */
 export function boardPhaseKw(project: Project, boardId: string, seen = new Set<string>(), covered = false): PhaseKw {
   const out: PhaseKw = { R: 0, Y: 0, B: 0 };
+  const fases = fasesDe(project), n = fases.length;
+  const put = (f: Feeder, kw: number) => {
+    const una = faseUnica(project, f);
+    if (una) out[una] += kw;
+    else for (const ph of fases) out[ph] += kw / n;
+  };
   if (seen.has(boardId)) return out;
   seen.add(boardId);
   // A recorded maximum demand (existing installation): balanced, and it covers the existing load below.
   const board = project.boards.find((b) => b.id === boardId);
   const rec = !covered && board ? recordedPQ(project, board) : undefined;
   const cov = covered || !!rec?.covers;
-  if (rec) { out.R += rec.p / 3; out.Y += rec.p / 3; out.B += rec.p / 3; }
+  if (rec) for (const ph of fases) out[ph] += rec.p / n;
   for (const f of project.feeders.filter((x) => x.boardId === boardId)) {
     if (cov && f.existing && !f.feedsBoardId) continue;
     if (f.generation && !f.feedsBoardId) continue;
     if (f.feedsBoardId) {
       const sub = boardPhaseKw(project, f.feedsBoardId, seen, cov);
+      if (esTrifilar(project) && !entreFases(project, f)) { put(f, sub.R + sub.Y); continue; }
       out.R += sub.R;
       out.Y += sub.Y;
       out.B += sub.B;
       continue;
     }
     const kw = f.loadKw * f.demandFactor;
-    if (f.cores === 2 && f.phase && f.phase !== 'RYB') out[f.phase] += kw;
-    else {
-      out.R += kw / 3;
-      out.Y += kw / 3;
-      out.B += kw / 3;
-    }
+    put(f, kw);
   }
   return out;
 }
@@ -279,10 +286,10 @@ export function nextFreeSlot(project: Project, boardId: string, phase?: Phase): 
   }
   for (let way = 1; way < 1000; way++) {
     if (phase === 'RYB') {
-      if (SINGLE_PHASES.every((p) => !used.has(`${p}${way}`))) return { phase, way };
+      if (fasesDe(project).every((p) => !used.has(`${p}${way}`))) return { phase, way };
       continue;
     }
-    for (const p of phase ? [phase] : SINGLE_PHASES) if (!used.has(`${p}${way}`)) return { phase: p, way };
+    for (const p of phase ? [phase] : fasesDe(project)) if (!used.has(`${p}${way}`)) return { phase: p, way };
   }
   throw new Error('No free way');
 }
@@ -404,7 +411,7 @@ export function elcbGroups(project: Project, board: Board): ElcbGroup[] {
   const all = scheduleCircuits(project, board.id);
   const circuits = all.filter((f) => !isRcbo(f) && !hasNoRcd(f));
   const lastWay = Math.max(0, ...all.map((f) => f.way!), ...(board.spareWays ?? []).map((sp) => sp.way ?? 0));
-  const u0 = project.voltageV / Math.sqrt(3);
+  const u0 = faseNeutro_V(project, project.voltageV), fases = fasesDe(project);
   const groups: ElcbGroup[] = [];
   for (const sec of elcbSectionsOf(project, board, lastWay)) {
     const cs = circuits.filter((f) => sec.ways.includes(f.way!));
@@ -419,7 +426,7 @@ export function elcbGroups(project: Project, board: Board): ElcbGroup[] {
       const kw = f.loadKw * f.demandFactor;
       const pf = Math.min(Math.max(f.powerFactor, 0.01), 1);
       const kvar = kw * Math.tan(Math.acos(pf));
-      if (f.phase === 'RYB') SINGLE_PHASES.forEach((p) => { phaseKw[p] += kw / 3; phaseKvar[p] += kvar / 3; });
+      if (f.phase === 'RYB') fases.forEach((p) => { phaseKw[p] += kw / fases.length; phaseKvar[p] += kvar / fases.length; });
       else {
         const phase = f.phase as 'R' | 'Y' | 'B';
         phaseKw[phase] += kw;

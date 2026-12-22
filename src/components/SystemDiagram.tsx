@@ -584,7 +584,7 @@ export default function SystemDiagram({
     const t: (Tag | false)[] = [
       layers.current && a.currentA !== undefined && { text: `${fmtFixed(a.currentA, 0)} A`, cls: 'r-cur' },
       layers.vd && a.vdTotalPct !== undefined && { text: `ΔV ${fmtFixed(a.vdTotalPct, 2)}%`, cls: a.vdStatus ?? '' },
-      layers.fault && a.faultKA !== undefined && { text: `Ik ${a.faultKA.toFixed(1)} kA`, cls: 'r-fault' },
+      layers.fault && a.faultKA !== undefined && { text: `Ik ${fmtFixed(a.faultKA, 1)} kA`, cls: 'r-fault' },
       layers.fault && icuShort(id),
       layers.pf && a.pf !== undefined && { text: `PF ${a.pf.toFixed(2)}`, cls: 'r-pf' },
       layers.loading && a.loadingPct !== undefined && { text: `${fmtFixed(a.loadingPct, 0)}% of In`, cls: a.loadingStatus ?? '' }
@@ -643,7 +643,7 @@ export default function SystemDiagram({
     if (!a || !layers) return [];
     const t: (Tag | false)[] = [
       layers.voltage && a.voltageV !== undefined && { text: `${a.voltageV.toFixed(0)} V · ${a.voltagePct!.toFixed(1)}%`, cls: a.voltageStatus ?? '' },
-      layers.fault && a.faultKA !== undefined && { text: `Ik″ ${a.faultKA.toFixed(1)} kA`, cls: 'r-fault' },
+      layers.fault && a.faultKA !== undefined && { text: `Ik″ ${fmtFixed(a.faultKA, 1)} kA`, cls: 'r-fault' },
       layers.fault && a.ipKA !== undefined && { text: `ip ${a.ipKA.toFixed(1)} kA`, cls: 'r-fault' },
       layers.pf && a.pf !== undefined && { text: `PF ${a.pf.toFixed(2)}`, cls: 'r-pf' }
     ];

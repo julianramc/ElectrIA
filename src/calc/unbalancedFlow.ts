@@ -1,6 +1,7 @@
 import type { Board, Feeder, Project } from '../types';
 import { withNetwork } from './network';
 import { boardPhasePQ } from './loadSchedule';
+import { esTrifilar } from './sistema';
 import { boardsInSupplyOrder } from './summary';
 import { getCable } from './cableTable';
 import { feederFamily } from './cableFamily';
@@ -102,10 +103,10 @@ function flow(project: Project, maxIterations: number): UnbalancedFlow {
   const demand = new Map<string, Three>();
   for (const b of order) { const pq = boardPhasePQ(project, b.id, new Set(), false, true); demand.set(b.id, { R: c(pq.R.p * 1000, pq.R.q * 1000), Y: c(pq.Y.p * 1000, pq.Y.q * 1000), B: c(pq.B.p * 1000, pq.B.q * 1000) }); }
 
-  // Which boards the flow reaches, each with its root (main board).
+  // Which boards the flow reaches, each with its root (main board). Este flujo es solo trifásico: en una red trifilar, ninguno.
   const root = new Map<string, Board>();
   for (const b of order) {
-    if (!b.upstreamId) { if (b.sourceKva && b.sourceImpedancePct) root.set(b.id, b); continue; }
+    if (!b.upstreamId) { if (b.sourceKva && b.sourceImpedancePct && !esTrifilar(project)) root.set(b.id, b); continue; }
     const r = root.get(b.upstreamId);
     if (r && incomer.has(b.id)) root.set(b.id, r);
   }

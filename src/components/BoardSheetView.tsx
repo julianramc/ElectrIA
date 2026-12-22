@@ -70,7 +70,7 @@ export default function BoardSheetView({ project, board, results, selected, onSe
   const cyclePhase = (id: string) => {
     const f = project.feeders.find((x) => x.id === id);
     if (!f) return;
-    const to = nextPhase(phaseTag(f));
+    const to = nextPhase(phaseTag(f), project);
     const r = setCircuitPhase(project, id, to);
     if (r.project === project) return onStatus(`${id}: no free way on ${to}`);
     pendingSelect.current = r.id;

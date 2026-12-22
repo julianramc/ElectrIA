@@ -10,8 +10,7 @@ import { boardsInSupplyOrder, loadTypeOf } from './summary';
 import { isMotor, starterInfo, starterOf } from './motor';
 import { LOAD_TYPES, type Board, type Feeder, type Project } from '../types';
 import { fmtFixed } from '../util/format';
-
-const SQRT3 = Math.sqrt(3);
+import { baseCaida, esTrifilar } from './sistema';
 
 /** One cable in the voltage drop calculation: from a panel to a panel
  * (MDB → SMDB → DB) or to equipment (motor, AHU, isolator…). */
@@ -79,7 +78,7 @@ export function vdRow(project: Project, f: Feeder): VdRow {
   const vdA = inc ? inc.vd.a : ib;
   const vdPf = inc ? inc.vd.pf : pf;
   const sin = inc ? inc.vd.sin : Math.sqrt(Math.max(0, 1 - pf * pf));
-  const threePhase = f.cores >= 3;
+  const threePhase = f.cores >= 3 && !esTrifilar(project);
   // Ω/km equals mV per A per m; 3-phase: √3·Z against the line voltage,
   // single-phase: phase + neutral (2·Z) against the phase voltage.
   const family = feederFamily(project, f);
@@ -87,9 +86,8 @@ export function vdRow(project: Project, f: Feeder): VdRow {
   const rOhmPerKm = bd?.r ?? rOperatingOhmPerKm(f.cableCsaMm2, project.vdTempC, family);
   const xOhmPerKm = bd?.x ?? getCable(f.cableCsaMm2, family).xOhmPerKm;
   const z = (rOhmPerKm * vdPf + xOhmPerKm * sin) / (bd ? 1 : runsOf(f));
-  const mvPerAm = (threePhase ? SQRT3 : 2) * z;
-  const boardV = validVoltageV(feederVoltageV(project, f));
-  const baseV = threePhase ? boardV : boardV / SQRT3;
+  const { factor, base_V: baseV } = baseCaida(project, f, validVoltageV(feederVoltageV(project, f)));
+  const mvPerAm = factor * z;
   const cableVdV = (mvPerAm * vdA * cableLengthM(f.lengthM)) / 1000;
   const txPct = f.inlineTx ? inlineTxDropPct(project, f) : 0;
   const vdPct = (cableVdV / baseV) * 100 + txPct;
@@ -259,9 +257,7 @@ export function vdFormula(project: Project, r: VdRow): string {
   const runs = runsOf(r.feeder);
   const b = r.vdBasis;
   const a = b ? b.a : r.ib, pf = b ? b.pf : r.pf, sin = b ? b.sin : Math.sqrt(Math.max(0, 1 - r.pf * r.pf));
-  const k = r.threePhase ? '√3' : '2';
-  const boardV = feederVoltageV(project, r.feeder);
-  const base = r.threePhase ? boardV : boardV / SQRT3;
+  const { texto: k, base_V: base } = baseCaida(project, r.feeder, feederVoltageV(project, r.feeder));
   const basis = b
     ? `Incomer, from the downstream P and Q: drop on phase ${b.phase} (${fmtFixed(a, 1)} A, PF ${pf.toFixed(3)}${b.leading ? ' leading' : ''})${b.phase !== b.currentPhase ? `; the current ${fmtFixed(r.ib, 1)} A is on phase ${b.currentPhase}` : ''}. `
     : '';

@@ -9,6 +9,7 @@ import { elcbGroups, hasNoRcd, isScheduleCircuit, rcbosOf } from './loadSchedule
 import { lvSupplied, supplyFaultKa, supplyIncomerFeeder, supplyXr, type Board, type BreakerType, type Feeder, type Project } from '../types';
 import { fmtFixed } from '../util/format';
 import { minImpedanceToBoard } from './minFault';
+import { esTrifilar, FALTA_CORTO, faseNeutro_V } from './sistema';
 
 const SQRT3 = Math.sqrt(3);
 
@@ -66,9 +67,9 @@ export interface DisconnectionBasis {
  * distribution circuits and other final circuits. Unknown purpose is treated as socket-outlets (stricter).
  * The project rule strictFinalDisconnection (0.4 s for every final circuit to 63 A) is a disclosed override.
  * TT systems and other U0 bands are not modelled. */
-export function disconnectionBasis(f: Feeder, project?: Pick<Project, 'voltageV' | 'strictFinalDisconnection'> & Partial<Pick<Project, 'boards'>>): DisconnectionBasis {
+export function disconnectionBasis(f: Feeder, project?: Pick<Project, 'voltageV' | 'supplySystem' | 'strictFinalDisconnection'> & Partial<Pick<Project, 'boards'>>): DisconnectionBasis {
   const purpose = circuitPurposeOf(f);
-  const u0 = project ? boardVoltageV(project, f.boardId) / SQRT3 : 230;
+  const u0 = project ? faseNeutro_V(project, boardVoltageV(project, f.boardId)) : 230;
   const supported = u0 > 120 && u0 <= 250;
   const where = `TN, U0 ${u0.toFixed(0)} V`;
   if (f.feedsBoardId) return { requiredS: 5, purpose, supported, basis: `Distribution circuit: 5 s (${where})` };
@@ -83,7 +84,7 @@ export function disconnectionBasis(f: Feeder, project?: Pick<Project, 'voltageV'
 export const sensitivityMarginOf = (project: Pick<Project, 'sensitivityMargin'>): number =>
   project.sensitivityMargin !== undefined && project.sensitivityMargin > 1 ? project.sensitivityMargin : 1;
 
-export function requiredDisconnectionS(f: Feeder, project?: Pick<Project, 'voltageV' | 'strictFinalDisconnection'> & Partial<Pick<Project, 'boards'>>): number {
+export function requiredDisconnectionS(f: Feeder, project?: Pick<Project, 'voltageV' | 'supplySystem' | 'strictFinalDisconnection'> & Partial<Pick<Project, 'boards'>>): number {
   return disconnectionBasis(f, project).requiredS;
 }
 
@@ -152,6 +153,7 @@ export const opensEarthLoop = (vectorGroup: string | undefined): boolean => {
 export function earthLoopPath(project: Project, boardId: string, seen = new Set<string>()): { z: Impedance; missing?: string; estimated?: string; subTransient?: boolean } {
   const board = boardOf(project, boardId);
   if (!board) return { z: { r: 0, x: 0 }, missing: `board ${boardId} not found` };
+  if (esTrifilar(project)) return { z: { r: 0, x: 0 }, missing: FALTA_CORTO };
   if (seen.has(boardId)) return { z: { r: 0, x: 0 }, missing: `the supply path loops back to ${boardId}` };
   seen.add(boardId);
   if (!board.upstreamId) {
@@ -190,7 +192,7 @@ export function earthLoopPath(project: Project, boardId: string, seen = new Set<
  * has a standby set. `assumed`: X′d is not typed. */
 export function standbyLoopPath(project: Project, boardId: string, seen = new Set<string>()): { z: Impedance; text: string; assumed: boolean; missing?: string } | undefined {
   const board = boardOf(project, boardId);
-  if (!board || seen.has(boardId)) return undefined;
+  if (!board || seen.has(boardId) || esTrifilar(project)) return undefined;
   seen.add(boardId);
   const own = standbyMinSource(project, board);
   if (own) return own;
@@ -217,7 +219,7 @@ export function earthFaultAtA(project: Project, boardId: string, f?: Feeder, fra
   if (path.missing) return undefined;
   const c = f ? cableLoop(project, f) : { r: 0, x: 0 };
   const zs = Math.hypot(path.z.r + c.r * fraction, path.z.x + c.x * fraction);
-  return zs > 0 ? (C_MIN * boardVoltageV(project, boardId)) / SQRT3 / zs : undefined;
+  return zs > 0 ? (C_MIN * boardVoltageV(project, boardId)) / (esTrifilar(project) ? 2 : SQRT3) / zs : undefined;
 }
 
 export interface EarthingResult {
@@ -302,7 +304,7 @@ export function phaseAdiabaticOf(project: Project, f: Feeder): PhaseAdiabatic | 
 }
 
 export function evaluateEarthing(project: Project, f: Feeder, standby?: ReturnType<typeof standbyLoopPath>): EarthingResult {
-  const u0 = boardVoltageV(project, f.boardId) / SQRT3;
+  const u0 = faseNeutro_V(project, boardVoltageV(project, f.boardId));
   // On the standby set alone the loop is the set's (X′d typed or assumed), not the supply's.
   const { z: ze, missing: sourceMissing, estimated: sourceEstimated, subTransient } = standby
     ? { z: standby.z, missing: standby.missing, estimated: undefined, subTransient: standby.assumed }

@@ -1,7 +1,8 @@
-import { circuitCategory, circuitRef, circuitWatts, dominantLoadType, elcbSections, elcbSectionsOf, minWireMm2, nextFreeSlot, normalizeLoadItems, pointsWithItems, scheduleCircuits, SINGLE_PHASES } from '../calc/loadSchedule';
+import { circuitCategory, circuitRef, circuitWatts, dominantLoadType, elcbSections, elcbSectionsOf, minWireMm2, nextFreeSlot, normalizeLoadItems, pointsWithItems, scheduleCircuits } from '../calc/loadSchedule';
 import { applyRecommendation, recommend } from '../calc/sizing';
 import type { Board, Feeder, Phase, Project } from '../types';
 import { reslotSpares } from './spareWays';
+import { fasesDe } from '../calc/sistema';
 
 /** Feeder id for a schedule circuit: board + circuit reference, e.g. DB-GF1-R3. */
 const circuitId = (boardId: string, phase: Phase, way: number) => `${boardId}-${phase}${way}`;
@@ -116,6 +117,7 @@ export function refreshBoard(project: Project, boardId: string): Project {
  * Circuit ids are renamed to match their new references. Spares and spaces
  * then take the free slots after the circuits. */
 export function balancePhases(project: Project, boardId: string): Project {
+  const fases = fasesDe(project);
   const board = project.boards.find((b) => b.id === boardId);
   const hand = (board?.elcbs ?? []).filter((h) => !h.incomer); // the ELCB at the incomer covers whatever way a circuit takes
   const covered = (w: number) => hand.some((h) => h.fromWay <= w && w <= h.toWay);
@@ -124,7 +126,7 @@ export function balancePhases(project: Project, boardId: string): Project {
   const kw = (f: Feeder) => f.loadKw * f.demandFactor;
   const load = { R: 0, Y: 0, B: 0 };
   for (const f of all.filter((x) => covered(x.way!))) {
-    if (f.phase === 'RYB') SINGLE_PHASES.forEach((p) => (load[p] += kw(f) / 3));
+    if (f.phase === 'RYB') fases.forEach((p) => (load[p] += kw(f) / fases.length));
     else load[f.phase as 'R' | 'Y' | 'B'] += kw(f);
   }
   // The ways circuits may take (not under a hand ELCB), and where each automatic ELCB section starts in that list.
@@ -144,18 +146,18 @@ export function balancePhases(project: Project, boardId: string): Project {
     const single = inCat.filter((f) => f.phase !== 'RYB').sort((a, b) => kw(b) - kw(a));
     three.forEach((f, i) => {
       renamed.set(f.id, { ...f, phase: 'RYB', way: freeWays[cur + i] });
-      SINGLE_PHASES.forEach((p) => (load[p] += kw(f) / 3));
+      fases.forEach((p) => (load[p] += kw(f) / fases.length));
     });
     const byPhase: Record<'R' | 'Y' | 'B', Feeder[]> = { R: [], Y: [], B: [] };
     for (const f of single) {
       // Lightest phase; ties go to the phase with fewer circuits so ways fill evenly.
-      const p = [...SINGLE_PHASES].sort((a, b) => load[a] - load[b] || byPhase[a].length - byPhase[b].length)[0];
+      const p = [...fases].sort((a, b) => load[a] - load[b] || byPhase[a].length - byPhase[b].length)[0];
       load[p] += kw(f);
       byPhase[p].push(f);
     }
     const first = cur + three.length;
-    for (const p of SINGLE_PHASES) byPhase[p].forEach((f, i) => renamed.set(f.id, { ...f, phase: p, way: freeWays[first + i] }));
-    const used = three.length + Math.max(...SINGLE_PHASES.map((p) => byPhase[p].length));
+    for (const p of fases) byPhase[p].forEach((f, i) => renamed.set(f.id, { ...f, phase: p, way: freeWays[first + i] }));
+    const used = three.length + Math.max(...fases.map((p) => byPhase[p].length));
     cur = nextStart(cur + used); // next section starts on an ELCB boundary
   }
 
@@ -172,6 +174,7 @@ export function balancePhases(project: Project, boardId: string): Project {
  * and spaces take the slots left in their ELCB. A run of ways with no ELCB is balanced the same way, on its own.
  * Circuit ids are renamed to match their new references. */
 export function balanceInsideElcbs(project: Project, boardId: string): Project {
+  const fases = fasesDe(project);
   const board = project.boards.find((b) => b.id === boardId);
   if (!board) return project;
   const circuits = scheduleCircuits(project, boardId);
@@ -193,7 +196,7 @@ export function balanceInsideElcbs(project: Project, boardId: string): Project {
   }
   const kw = (f: Feeder) => f.loadKw * f.demandFactor;
   const load = { R: 0, Y: 0, B: 0 };
-  for (const f of circuits) if (f.phase === 'RYB') SINGLE_PHASES.forEach((p) => (load[p] += kw(f) / 3));
+  for (const f of circuits) if (f.phase === 'RYB') fases.forEach((p) => (load[p] += kw(f) / fases.length));
   const circuitAt = new Map<string, { phase: Phase; way: number }>();
   const spareAt = new Map<string, { phase: Phase; way: number }>();
   for (const ways of blocks) {
@@ -203,14 +206,14 @@ export function balanceInsideElcbs(project: Project, boardId: string): Project {
     const byPhase: Record<'R' | 'Y' | 'B', Feeder[]> = { R: [], Y: [], B: [] };
     for (const f of circuits.filter((x) => x.phase !== 'RYB' && inBlock(x.way)).sort((a, b) => kw(b) - kw(a))) {
       // Lightest phase with a slot left in this ELCB; ties go to the phase with fewer circuits so ways fill evenly.
-      const p = SINGLE_PHASES.filter((x) => byPhase[x].length < open.length).sort((a, b) => load[a] - load[b] || byPhase[a].length - byPhase[b].length)[0];
+      const p = fases.filter((x) => byPhase[x].length < open.length).sort((a, b) => load[a] - load[b] || byPhase[a].length - byPhase[b].length)[0];
       if (!p) break;
       load[p] += kw(f);
       byPhase[p].push(f);
     }
-    for (const p of SINGLE_PHASES) byPhase[p].forEach((f, i) => circuitAt.set(f.id, { phase: p, way: open[i] }));
-    const free = open.flatMap((w, i) => SINGLE_PHASES.filter((p) => byPhase[p].length <= i).map((p) => ({ phase: p as Phase, way: w })));
-    const order = (ph: Phase) => SINGLE_PHASES.indexOf(ph as 'R');
+    for (const p of fases) byPhase[p].forEach((f, i) => circuitAt.set(f.id, { phase: p, way: open[i] }));
+    const free = open.flatMap((w, i) => fases.filter((p) => byPhase[p].length <= i).map((p) => ({ phase: p as Phase, way: w })));
+    const order = (ph: Phase) => fases.indexOf(ph as 'R');
     spares.filter((x) => x.phase !== 'RYB' && inBlock(x.way)).sort((a, b) => a.way! - b.way! || order(a.phase) - order(b.phase))
       .forEach((x, i) => { if (free[i]) spareAt.set(x.id, free[i]); });
   }

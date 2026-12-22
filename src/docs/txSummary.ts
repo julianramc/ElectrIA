@@ -1,3 +1,4 @@
+import { factorPotencia } from '../calc/sistema';
 import { calculatedLevelCell, faultWithUnits, impedanceToBoard } from '../calc/electrical';
 import { boardLocation } from '../model/levels';
 import { supplyAuthorityOf } from '../model/designReference';
@@ -17,7 +18,6 @@ import { typicalImpedancePct } from '../calc/sizeLists';
  * feeds and their CT ratios; totals, diversity, maximum demand and the TCL
  * of duty equipment (standby units left out). */
 
-const SQRT3 = Math.sqrt(3);
 /** Standard CT primaries (A), secondary 5 A. */
 export const CT_PRIMARIES = [50, 75, 100, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1500, 1600, 2000, 2400, 2500, 3000, 3200, 4000, 5000];
 export const ctFor = (amps: number) => `${CT_PRIMARIES.find((c) => c >= amps - 1e-9) ?? CT_PRIMARIES[CT_PRIMARIES.length - 1]}/5A`;
@@ -66,7 +66,7 @@ const ctText = (cts: Record<string, number>) =>
 export function breakerSetting(project: Project, b: Board, ratingA?: number): number | undefined {
   if (b.supply?.irSetting) return b.supply.irSetting;
   if (!b.sourceKva || !ratingA) return undefined;
-  const flc = (b.sourceKva * 1000) / (SQRT3 * boardVoltageV(project, b.id));
+  const flc = (b.sourceKva * 1000) / (factorPotencia(project) * boardVoltageV(project, b.id));
   const s = Math.ceil((flc / ratingA) / 0.05 - 1e-9) * 0.05;
   return s < 1 ? Math.max(0.4, +s.toFixed(2)) : undefined;
 }

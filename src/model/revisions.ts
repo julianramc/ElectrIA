@@ -146,7 +146,7 @@ export const BOARD_FIELDS: Fields<Board> = [
 
 /** Single project settings. */
 export const PROJECT_FIELDS: Fields<Snapshot> = [
-  ['name', 'Project name'], ['voltageV', 'Voltage (V)'], ['frequencyHz', 'Frequency (Hz)'], ['ambientC', 'Ambient (°C)'], ['vdLimitPct', 'VD limit (%)'],
+  ['name', 'Project name'], ['voltageV', 'Voltage (V)'], ['supplySystem', 'Sistema de la red'], ['frequencyHz', 'Frequency (Hz)'], ['ambientC', 'Ambient (°C)'], ['vdLimitPct', 'VD limit (%)'],
   ['purpose', 'Project purpose'], ['pointTemplate', 'Schedule columns'], ['studySettings', 'Design settings'], ['designReference', 'Design reference'], ['designRules', 'Design rules'], ['standards', 'Project standards'], ['vdTempC', 'Cable temperature for voltage drop (°C)'],
   ['strictFinalDisconnection', 'Strict final-circuit disconnection'], ['panelDiversityInIb', 'Panel diversity in the incomer current'], ['sensitivityMargin', 'Earth fault trip margin'], ['strictCableData', 'Require manufacturer cable data'], ['cableDataByType', 'Cable data by type'], ['cableRows', 'Project cable rows'], ['baseMva', 'Per-unit base power (MVA)'], ['vdRiseLightLoadPct', 'PV rise case: light load (% of full)'], ['tapOffCableWarnM', 'Tap-off cable warning length (m)'], ['earthRiserAllowanceM', 'Earth riser cable allowance per bar (m)'], ['motorStartTerminalLimitPct', 'Motor start dip limit, terminals (%)'], ['motorStartBusbarLimitPct', 'Motor start dip limit, busbar (%)'], ['groundTempC', 'Ground temperature (°C)'], ['soilResistivityKmW', 'Soil thermal resistivity (K·m/W)'], ['vdFinalCircuits', 'Voltage drop: include final circuits'], ['status', 'Status'], ['stage', 'Design stage'], ['archivedAt', 'Archived']
 ];

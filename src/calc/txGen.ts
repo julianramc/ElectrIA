@@ -1,3 +1,4 @@
+import { factorPotencia } from './sistema';
 import type { Board, Feeder, Project } from '../types';
 import { lvSupplied, settingsOf } from '../types';
 import { boardsInSupplyOrder, boardTotals } from './summary';
@@ -38,7 +39,6 @@ export const TXGEN_DEFAULTS: TxGenPlan = { txBoards: [], sizeList: 'dewa', n1: [
 export const txGenPlanOf = (p: Project): TxGenPlan => ({ ...TXGEN_DEFAULTS, ...p.txGen, genBoards: { ...p.txGen?.genBoards } });
 
 export const DEWA_TRANSFORMER_KVA = DEWA_TX_KVA;
-const SQRT3 = Math.sqrt(3);
 const nextStd = (list: number[], v: number) => list.find((x) => x >= v - 1e-9);
 /** The plan's size list, with the earlier 'iec' read as it behaved: the catalogue when it has sizes, else the market standard sizes. */
 export const txGenSizeList = (plan: TxGenPlan): TxSizeList => (plan.sizeList === 'iec' ? (catalogueTxKva().length ? 'catalogue' : 'market') : plan.sizeList);
@@ -87,7 +87,7 @@ export interface TxRow {
 /** `parallelWith`: the other transformers on the busbar through closed couplers, which add to the fault. */
 export function transformerChecks(project: Project, board: Board, kva: number, demandKva: number, pf: number, impedancePct = typicalImpedancePct(kva), parallelWith: Impedance[] = []): TxChecks {
   const xr = board.sourceXr ?? DEFAULT_TRANSFORMER_XR;
-  const flcA = (kva * 1000) / (SQRT3 * project.voltageV);
+  const flcA = (kva * 1000) / (factorPotencia(project) * project.voltageV);
   const acbA = nextStd(STANDARD_BREAKER_A, flcA) ?? STANDARD_BREAKER_A[STANDARD_BREAKER_A.length - 1];
   const own = transformerImpedance(kva, impedancePct, project.voltageV, xr);
   const zt = parallelWith.length ? parallelZ([own, ...parallelWith]) : own;
@@ -268,7 +268,7 @@ export function sizeGeneratorByBoards(project: Project, plan: TxGenPlan = txGenP
   const recommendedKva = any ? choice.kva : undefined;
   const baseKva = m ? Math.max(0, demandKva - m.runningKva) : 0;
   const installed = project.boards.filter((b) => b.standby).reduce((a, b) => a + b.standby!.kva, 0) || undefined;
-  const flcA = recommendedKva ? (recommendedKva * 1000) / (SQRT3 * project.voltageV) : undefined;
+  const flcA = recommendedKva ? (recommendedKva * 1000) / (factorPotencia(project) * project.voltageV) : undefined;
   return {
     picks, circuits, demandKw: p, demandKvar: q, demandKva, runningDesignKva, startDesignKva,
     recommendedKva, recommendedKw: recommendedKva ? choice.kw : undefined,

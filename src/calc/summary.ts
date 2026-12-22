@@ -4,8 +4,8 @@ import { lvSupplied, settingsOf, type Board, type Feeder, type LoadType, type Pr
 import { switchedOnBoard } from './capSwitching';
 import { boardDiversity, boardOf, feedersOn, memoized, perProject } from './network';
 import { recordedPQ } from '../model/existing';
-
-const SQRT3 = Math.sqrt(3);
+import { boardPhasePQ } from './loadSchedule';
+import { esTrifilar, factorPotencia, faseNeutro_V } from './sistema';
 
 export function loadTypeOf(f: Feeder): LoadType {
   return f.loadType ?? (f.generation ? 'pv' : 'general');
@@ -114,14 +114,16 @@ export function boardRatedA(board: Board): number | undefined {
 export function supplyAllowedA(project: Project, board: Board): number | undefined {
   if (!lvSupplied(board)) return undefined;
   if (board.supply!.allowedA! > 0) return board.supply!.allowedA;
-  return supplySourceLevel(project, board).basis === 'calculated' ? (board.supply!.ratedKva! * 1000) / (SQRT3 * boardVoltageV(project, board.id)) : undefined;
+  return supplySourceLevel(project, board).basis === 'calculated' ? (board.supply!.ratedKva! * 1000) / (factorPotencia(project) * boardVoltageV(project, board.id)) : undefined;
 }
 
 export function boardSummary(project: Project, board: Board): BoardSummary {
   const totals = boardTotals(project, board.id);
   const demandKva = Math.hypot(totals.demandKw, totals.demandKvar);
   const boardV = boardVoltageV(project, board.id);
-  const currentA = (demandKva * 1000) / (SQRT3 * boardV);
+  // Trifilar: la fase más cargada, que en una casa puede llevar mucho más que el promedio.
+  const pq = esTrifilar(project) ? boardPhasePQ(project, board.id, new Set(), false, true) : undefined;
+  const currentA = pq ? (Math.max(Math.hypot(pq.R.p, pq.R.q), Math.hypot(pq.Y.p, pq.Y.q)) * 1000) / faseNeutro_V(project, boardV) : (demandKva * 1000) / (factorPotencia(project) * boardV);
   const ratedA = boardRatedA(board);
   const loadingPct = ratedA ? (currentA / ratedA) * 100 : undefined;
   const voltagePct = 100 - upstreamVoltageDropPct(project, board.id);
@@ -187,7 +189,7 @@ export function systemSummary(project: Project): SystemSummary {
     ...totals,
     demandKva,
     powerFactor: demandKva > 0 ? totals.demandKw / demandKva : 1,
-    currentA: (demandKva * 1000) / (SQRT3 * project.voltageV),
+    currentA: (demandKva * 1000) / (factorPotencia(project) * project.voltageV),
     transformerKva,
     transformerLoadingPct,
     transformerLoadingStatus: transformerLoadingPct === undefined ? undefined : loadingStatus(transformerLoadingPct)

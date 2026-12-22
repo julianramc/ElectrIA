@@ -1,8 +1,9 @@
 # CONTINUAR: estado de ElectrIA
 
-Actualizado: 22 dic 2026 · Rama: `fase-1-1-perfil-colombia` · Base: LV Design Studio v2.559.0
+Actualizado: 22 dic 2026 · Rama: `fase-1-2b-motor-residencial` · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 1.2, tabla de conductores.** La 1.1 está hecha en su rama, pendiente de unir a `main`.
+**Siguiente tarea: 1.3, selector de perfil.** La 1.2 y la 1.2b están hechas, pendientes de unir a `main`
+(`fase-1-2b-motor-residencial` contiene las dos).
 
 Subir a GitHub y compilar allá el APK quedó aplazado hasta que la app tenga algo útil que instalar (decisión del 22 dic 2026).
 Antes de subir, resolver "Pendiente de decisión".
@@ -11,12 +12,12 @@ Antes de subir, resolver "Pendiente de decisión".
 
 Windows 11, Node 24.18.0, npm 11.16.0, Python 3.14.6.
 
-| Comando | Al clonar | Después de la 1.1 |
+| Comando | Al clonar | Después de la 1.2b |
 | --- | --- | --- |
 | `npm ci` | Pasa; avisa de 10 vulnerabilidades (6 altas, 4 moderadas), sin revisar | Sin cambios |
 | `npm run typecheck` | Pasa | Pasa |
 | `npm run lint` | Falla | **Pasa** |
-| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **4 fallan (las de Windows), 8.388 pasan, 25 omitidas** |
+| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **4 fallan (las de Windows), 8.408 pasan, 25 omitidas** |
 | `npm run test:pdf` y `npm run test:electron` | Pasan (37 y 14) | Pasan (37 y 14) |
 | Empaquetar para Windows | Sin medir | Pasa, medido en la 0.1: `release/win-unpacked/ElectrIA.exe` |
 
@@ -134,10 +135,7 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
 
 - [x] **1.1** `src/calc/co/perfil.ts`: 60 Hz, 120/240 V monofásico trifilar, 120/208 V y 277/480 V trifásicos, 13,2 y 44 kV.
   Una prueba lo compara con el RETIE (Libro 3, Título 9, página 30). Ninguna pantalla lo usa todavía.
-  - **El motor heredado solo conoce redes trifásicas:** saca la tensión fase-neutro como U/√3 (`electrical.ts`,
-    `loadSchedule.ts`, `unbalancedFlow.ts`, `phaseNeutral.ts`, `solar.ts`…). En 120/240 V daría 139 V en vez de 120 V.
-    `sirveMotorTrifasico()` dice qué sistemas puede calcular. Hay que adaptarlo antes de la 1.6, que es una vivienda a
-    120/240 V; la 1.3 no debe ofrecer ese sistema mientras tanto.
+  - El motor heredado solo conocía redes trifásicas: se adaptó en la 1.2b.
 - [x] **1.2** `src/norms/tables/ntc-2050-conductores.json`: 30 calibres, de 18 AWG a 2.000 kcmil, con la resistencia en
   continua (tabla 8) y la R y X en alterna a 60 Hz (tabla 9, 21 calibres). `src/calc/co/conductores.ts` da R y X corregidas
   por temperatura. Ningún cálculo del motor la usa todavía: eso es la 1.3.
@@ -145,6 +143,15 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
     Al confirmarlos, poner `confirmado: true` en el JSON; mientras tanto cada resultado lo advierte.
   - La tabla 9 trae 3,03 mm² en 12 AWG, una errata (son 3,31): la sección sale de la tabla 8.
   - En 10 AWG de cobre la tabla 9 redondea a 3,9 Ω/km, menos que en continua (4,07). El resultado lo advierte.
+- [x] **1.2b** Motor para uso residencial (tarea agregada al plan). `supplySystem: '1f3h'` en el proyecto = monofásico
+  trifilar 120/240 V; ausente = trifásico, sin cambios. Las reglas están en `src/calc/sistema.ts`.
+  - Un circuito de 2 conductores en fase R o Y va a 120 V; con fase RYB, o de 3 conductores, a 240 V. La fase B no existe.
+  - Adaptado: corriente, selección de conductor, caída (con el neutro del alimentador), balance, corriente de neutro.
+  - **Sin adaptar (`SIN_ADAPTAR`):** cortocircuito, lazo de tierra, arranque de motores, flujo desbalanceado, plantas,
+    por unidad, factor de potencia, solar y OpenDSS. El cortocircuito sale vacío y sus chequeos "sin verificar"; la lista de
+    pendientes del proyecto lo avisa. La 1.3 no debe ofrecer esos estudios en una red trifilar.
+  - Para el cortocircuito falta modelar el devanado partido del transformador, con una fuente para sus factores.
+  - Los conductores siguen saliendo de la tabla IEC en mm² hasta que la 1.3 conecte la tabla AWG.
 - [ ] **1.3** Selector de perfil por proyecto (Colombia o IEC). Punto de entrada: `src/model/designReference.ts`, que ya
   aplica referencias por país (DEWA, IEC 60364, BS 7671).
 - [ ] **1.4** Pantallas del flujo en español (crear proyecto, tableros, circuitos, unifilar), con el diseño de `src/ui/design/`.

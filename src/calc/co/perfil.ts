@@ -48,8 +48,7 @@ export const PERFIL_CO = { frecuencia_Hz: FRECUENCIA_HZ, sistemasBt: SISTEMAS_BT
 
 export const sistemaBt = (id: SistemaBtId): SistemaBt => SISTEMAS_BT.find((s) => s.id === id)!;
 
-/** Si los estudios de red heredados (electrical.ts, network/) sirven para este sistema. Suponen una red trifásica y sacan
- * la tensión fase-neutro como U / √3: en 120/240 V darían 139 V en vez de 120 V. Mientras no se adapten, un proyecto en
- * un sistema que no cumple esto no puede usar esos estudios. */
+/** Si TODOS los estudios heredados sirven para este sistema. El trifilar tiene corrientes, conductores, caída y balance
+ * (src/calc/sistema.ts), pero los de SIN_ADAPTAR siguen suponiendo una red trifásica: el selector no debe ofrecerlos. */
 export const sirveMotorTrifasico = (s: Pick<SistemaBt, 'fases' | 'tensionFaseFase_V' | 'tensionFaseNeutro_V'>): boolean =>
   s.fases === 3 && Math.abs(s.tensionFaseFase_V / Math.sqrt(3) / s.tensionFaseNeutro_V - 1) < 0.01;

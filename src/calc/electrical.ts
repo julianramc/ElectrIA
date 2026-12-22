@@ -15,6 +15,7 @@ import { fmtFixed } from '../util/format';
 import { checkLimits, type LimitCheck } from './authorityLimits';
 import { buswayTapOf } from './busway';
 import { txTag } from '../model/transformers';
+import { baseCaida, entreFases, esTrifilar, factorPotencia, faseNeutro_V, faseUnica, type BaseCaida } from './sistema';
 
 const SQRT3 = Math.sqrt(3);
 
@@ -120,13 +121,13 @@ export function boardDemandKw(project: Project, boardId: string, path = new Set<
  * formula when the board's phases are balanced. */
 export function designCurrentA(feeder: Feeder, project: Project): number {
   if (feeder.feedsBoardId) return incomerBasis(feeder, project).current.a;
-  const v = validVoltageV(boardVoltageV(project, feeder.boardId)), u0 = v / SQRT3;
+  const v = validVoltageV(boardVoltageV(project, feeder.boardId)), u0 = faseNeutro_V(project, v);
   // Capacitor bank: I = Q ÷ (√3 · U), from its kvar rating.
-  if (feeder.kvar) return (validLoadKw(feeder.kvar) * 1000) / (SQRT3 * v);
+  if (feeder.kvar) return (validLoadKw(feeder.kvar) * 1000) / (factorPotencia(project) * v);
   const demandKw = validLoadKw(feeder.loadKw) * validLoadKw(feeder.demandFactor);
   const pf = validPowerFactor(feeder.powerFactor);
-  return feeder.cores >= 3
-    ? (demandKw * 1000) / (SQRT3 * v * pf)
+  return feeder.cores >= 3 || entreFases(project, feeder)
+    ? (demandKw * 1000) / (factorPotencia(project) * v * pf)
     : (demandKw * 1000) / (u0 * pf);
 }
 
@@ -139,11 +140,18 @@ export interface PhaseBasis { phase: 'R' | 'Y' | 'B'; a: number; pf: number; sin
  * L × (R·P + X·Q) ÷ (U0 · runs), chosen on its own (it can differ from the current phase).
  * This is a phase-conductor approximation, not a neutral-displacement / unbalanced load flow. */
 export function incomerBasis(feeder: Feeder, project: Project, csaMm2 = feeder.cableCsaMm2, runs = runsOf(feeder)): { phases: PhasePQ; current: PhaseBasis; vd: PhaseBasis & { pct: number }; totalP: number; totalQ: number } {
-  const u0 = validVoltageV(feederVoltageV(project, feeder)) / SQRT3;
-  const phases = boardPhasePQ(project, feeder.feedsBoardId!);
+  const u0 = faseNeutro_V(project, validVoltageV(feederVoltageV(project, feeder)));
+  const trifilar = esTrifilar(project);
+  // Trifilar con alimentador de 2 conductores: todo el tablero cuelga de una sola fase.
+  const enUna = (pq: PhasePQ): PhasePQ => {
+    if (!trifilar || entreFases(project, feeder)) return pq;
+    const cero = { p: 0, q: 0 };
+    return { R: cero, Y: cero, B: cero, [faseUnica(project, feeder) ?? 'R']: { p: pq.R.p + pq.Y.p, q: pq.R.q + pq.Y.q } };
+  };
+  const phases = enUna(boardPhasePQ(project, feeder.feedsBoardId!));
   // The drop is worked at full load with generation off (PV at night, battery idle): a generation circuit is not a load, and its
   // export only lowers the drop. The current keeps generation counted, as cable sizing always has.
-  const loads = boardPhasePQ(project, feeder.feedsBoardId!, new Set(), false, true);
+  const loads = enUna(boardPhasePQ(project, feeder.feedsBoardId!, new Set(), false, true));
   const basisOf = (pq: PhasePQ) => (ph: 'R' | 'Y' | 'B'): PhaseBasis => {
     const { p, q } = pq[ph];
     const s = Math.hypot(p, q);
@@ -158,7 +166,13 @@ export function incomerBasis(feeder: Feeder, project: Project, csaMm2 = feeder.c
   const r = bd?.r ?? rOperatingOhmPerKm(csaMm2, project.vdTempC, family), x = bd?.x ?? getCable(csaMm2, family).xOhmPerKm;
   const km = cableLengthM(feeder.lengthM) / 1000;
   let vd: PhaseBasis & { pct: number };
-  if (feeder.cores >= 3) {
+  if (trifilar && entreFases(project, feeder)) {
+    // Fase y neutro: el neutro lleva la diferencia entre las dos fases, I_N = I_1 − I_2, así que la caída de la fase 1 es
+    // Z · (I_1 + I_N) = Z · (2·I_1 − I_2), contra U0 y con el neutro del mismo calibre. `a` es esa corriente equivalente.
+    const lazo = (ph: 'R' | 'Y', otra: 'R' | 'Y'): PhaseBasis =>
+      basisOf({ ...loads, [ph]: { p: 2 * loads[ph].p - loads[otra].p, q: 2 * loads[ph].q - loads[otra].q } })(ph);
+    vd = [lazo('R', 'Y'), lazo('Y', 'R')].map((b) => ({ ...b, pct: ((km * (r * b.p + x * b.q) * 1000) / u0 / runsU / u0) * 100 })).reduce((m, b) => (b.pct > m.pct ? b : m));
+  } else if (feeder.cores >= 3) {
     // Each phase conductor: ΔV = L × (R·Ip + X·Iq) ÷ runs, against U0 (equals √3·I·Z ÷ U when balanced).
     const pct = (b: PhaseBasis) => (km * (r * (b.p * 1000) / u0 + x * (b.q * 1000) / u0) / runsU / u0) * 100;
     vd = vdAll.map((b) => ({ ...b, pct: pct(b) })).reduce((m, b) => (b.pct > m.pct ? b : m));
@@ -174,7 +188,7 @@ export function incomerBasis(feeder: Feeder, project: Project, csaMm2 = feeder.c
  * cable family (e.g. aluminium, single-core, PVC) or a busduct; undefined for default copper non-incomer cables. */
 export const vdEvaluator = (feeder: Feeder, project: Project): ((csaMm2: number, runs: number) => number) | undefined => {
   const family = feederFamily(project, feeder);
-  if (!feeder.feedsBoardId && isDefaultFamily(family) && !feeder.busduct) return undefined;
+  if (!feeder.feedsBoardId && isDefaultFamily(family) && !feeder.busduct && !esTrifilar(project)) return undefined;
   return (csa, runs) => (!feeder.busduct && !resolveCable(csa, family) ? NaN : feederVdPctAt(feeder, project, csa, runs));
 };
 
@@ -183,7 +197,8 @@ export const vdEvaluator = (feeder: Feeder, project: Project): ((csaMm2: number,
 export function feederVdPctAt(feeder: Feeder, project: Project, csaMm2: number, runs: number): number {
   if (feeder.feedsBoardId) return incomerBasis(feeder, project, csaMm2, runs).vd.pct;
   const bd = busductPerKm(feeder, 'op');
-  return vdPctFor(designCurrentA(feeder, project), csaMm2, feeder.lengthM, feeder.cores, feeder.powerFactor, boardVoltageV(project, feeder.boardId), bd ? 1 : runs, project.vdTempC, feederFamily(project, feeder), bd);
+  const v = boardVoltageV(project, feeder.boardId);
+  return vdPctFor(designCurrentA(feeder, project), csaMm2, feeder.lengthM, feeder.cores, feeder.powerFactor, v, bd ? 1 : runs, project.vdTempC, feederFamily(project, feeder), bd, baseCaida(project, feeder, validVoltageV(v)));
 }
 
 /** Cable current rating after ambient temperature and grouping derating.
@@ -212,7 +227,7 @@ export const trayFactorOf = (project: Project, feeder: Feeder) => trayGrouping(p
 /** Voltage drop as a percentage of nominal: 3-phase circuits use
  * √3·I·Z against the line-to-line voltage; single-phase circuits use the
  * phase + neutral loop (2·I·Z) against the phase-to-neutral voltage. */
-function vdPctFor(ib: number, csaMm2: number, lengthM: number, cores: 2 | 3 | 4, cosPhi: number, voltageV: number, runs = 1, tempC?: number, family?: CableFamily, busduct?: { r: number; x: number }): number {
+function vdPctFor(ib: number, csaMm2: number, lengthM: number, cores: 2 | 3 | 4, cosPhi: number, voltageV: number, runs = 1, tempC?: number, family?: CableFamily, busduct?: { r: number; x: number }, sistema?: BaseCaida): number {
   const cur = Number.isFinite(ib) && ib >= 0 ? ib : NaN;
   const pf = validPowerFactor(cosPhi);
   const v = validVoltageV(voltageV);
@@ -220,8 +235,8 @@ function vdPctFor(ib: number, csaMm2: number, lengthM: number, cores: 2 | 3 | 4,
   const xOhmPerKm = (busduct?.x ?? getCable(csaMm2, family).xOhmPerKm) / runs;
   const sinPhi = Math.sqrt(Math.max(0, 1 - pf * pf));
   const threePhase = cores >= 3;
-  const multiplier = threePhase ? SQRT3 : 2;
-  const baseV = threePhase ? v : v / SQRT3;
+  const multiplier = sistema?.factor ?? (threePhase ? SQRT3 : 2);
+  const baseV = sistema?.base_V ?? (threePhase ? v : v / SQRT3);
   const vdVolts = (multiplier * cur * cableLengthM(lengthM) * (rOhmPerKm * pf + xOhmPerKm * sinPhi)) / 1000;
   return (vdVolts / baseV) * 100;
 }
@@ -735,12 +750,16 @@ export function calculatedLevelCell(project: Pick<Project, 'voltageV'> & Partial
   return { cell: `${ka} (calc.)`, remark: `Ik″ ${ka} kA calculated${level.text ? `: ${level.text}` : ''}` };
 }
 
+/** Red trifilar: la impedancia de la fuente aún no se modela (devanado partido), así que no hay cortocircuito que mostrar. */
+const SIN_CORTO: Impedance = { r: NaN, x: NaN };
+
 /** Impedance from the source (transformer) up to and including a board's
  * busbar, walking up the board hierarchy: main board -> transformer only;
  * any downstream board -> its parent's impedance plus its incomer cable. */
 export function impedanceToBoard(project: Project, boardId: string, seen = new Set<string>()): Impedance {
   const board = boardOf(project, boardId);
   const fallback = PLACEHOLDER_SOURCE_Z;
+  if (esTrifilar(project)) return SIN_CORTO;
   if (!board || seen.has(boardId)) return fallback;
   seen.add(boardId);
   return memoized(project, `zUp:${boardId}`, () => {
@@ -917,7 +936,7 @@ const hasLocalSources = (project: Project): boolean =>
   memoized(project, 'localSources', () => project.boards.some((b) => b.standby?.parallel && positiveNum(b.standby.kva)) || (motorsRun(project) && project.feeders.some((f) => isMotor(f) && starterOf(f) !== 'VFD')) || project.feeders.some((f) => windMachine(f) && invertersOn(project, f.boardId)));
 
 /** The supply path alone to a board's busbar (no source at or below the board itself). */
-const supplyPathZ = (project: Project, board: Board, seen: Set<string>): Impedance => memoized(project, `zSupply:${board.id}`, () => impedanceToBoardOf(project, board, seen));
+const supplyPathZ = (project: Project, board: Board, seen: Set<string>): Impedance => esTrifilar(project) ? SIN_CORTO : memoized(project, `zSupply:${board.id}`, () => impedanceToBoardOf(project, board, seen));
 
 /** An impedance seen from the busbar of board `to`, given at the busbar of board `from`: scaled by the square of the voltage ratio
  * (an ideal transformer between them). Unchanged when both boards are at one voltage, which is every project without board voltages. */
@@ -1020,6 +1039,7 @@ export function faultBranches(project: Project, boardId: string, except?: string
  * chain has neither transformer data nor a supply fault level (or the chain is broken). Its fault-level checks
  * are then not verified. */
 export function sourceAssumed(project: Project, boardId: string): boolean {
+  if (esTrifilar(project)) return true;
   return memoized(project, `srcAssumed:${boardId}`, () => {
     const seen = new Set<string>();
     for (let b = boardOf(project, boardId); b && !seen.has(b.id); b = b.upstreamId ? boardOf(project, b.upstreamId) : undefined) {

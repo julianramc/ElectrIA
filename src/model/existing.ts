@@ -1,3 +1,4 @@
+import { factorPotencia } from '../calc/sistema';
 import type { Board, OtherBuilding, Project } from '../types';
 import { fmtDate, fmtFixed } from '../util/format';
 
@@ -25,7 +26,7 @@ export const otherKva = (o: OtherBuilding) => Math.max(o.allocatedKva ?? 0, o.re
 export function recordedKva(project: Project, b: Board): number | undefined {
   const e = b.existing;
   if (!e) return undefined;
-  const kva = e.recordedKva ?? (e.recordedA ? (Math.sqrt(3) * project.voltageV * e.recordedA) / 1000 : undefined);
+  const kva = e.recordedKva ?? (e.recordedA ? (factorPotencia(project) * project.voltageV * e.recordedA) / 1000 : undefined);
   if (!kva || kva <= 0) return undefined;
   return kva * (1 + (e.marginPct ?? 0) / 100);
 }

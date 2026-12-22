@@ -1,3 +1,4 @@
+import { esTrifilar, FALTA_CORTO } from './sistema';
 import { C_MAX, C_MIN, OPEN_SUPPLY_Z, cableImpedance, generatorMinSource, inlineTxImpedance, mainSourceImpedance, mvInverterShares, referredZ, runsOf, supplyImpedance, supplySourceLevel, type Impedance } from './electrical';
 import { busductZ } from './busduct';
 import { boardVoltageV } from './boardVoltage';
@@ -29,6 +30,7 @@ const add = (a: Impedance, b: Impedance): Impedance => ({ r: a.r + b.r, x: a.x +
 export function minImpedanceToBoard(project: Project, boardId: string, seen = new Set<string>()): { z: Impedance; missing?: string } {
   const board = boardOf(project, boardId);
   if (!board) return { z: { r: 0, x: 0 }, missing: `board ${boardId} not found` };
+  if (esTrifilar(project)) return { z: { r: 0, x: 0 }, missing: FALTA_CORTO };
   if (seen.has(boardId)) return { z: { r: 0, x: 0 }, missing: `the supply path loops back to ${boardId}` };
   seen.add(boardId);
   return memoized(project, `zMin:${boardId}`, () => pathOf(project, board, seen));

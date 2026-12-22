@@ -8,6 +8,7 @@ import { cableLengthM, inlineTxUrUx, rOperatingOhmPerKm, runsOf, upstreamVoltage
 import { subtree } from './pfc';
 import { boardsInSupplyOrder } from './summary';
 import { worstFinalCircuits } from './voltageDrop';
+import { entreFases, esTrifilar } from './sistema';
 import { lvSupplied, supplyIncomerFeeder, type Feeder, type Project } from '../types';
 
 const SQRT3 = Math.sqrt(3);
@@ -82,6 +83,7 @@ function cablePct(project: Project, cable: Feeder, p: number, q: number): number
   const km = (bd ? cable.lengthM : cableLengthM(cable.lengthM)) / 1000;
   const u = cable.boardId ? feederVoltageV(project, cable) : boardVoltageV(project, cable.feedsBoardId ?? '');
   const ohmW = ((r * p + x * q) * 1000 * km) / (bd ? 1 : runsOf(cable));
+  if (esTrifilar(project)) return entreFases(project, cable) ? (100 * 2 * ohmW) / (u * u) : (100 * 2 * ohmW) / ((u / 2) ** 2);
   return cable.cores >= 3 ? (100 * ohmW) / (u * u) : (100 * 2 * ohmW) / ((u / SQRT3) ** 2);
 }
 

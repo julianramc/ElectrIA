@@ -1,3 +1,4 @@
+import { esTrifilar } from '../../calc/sistema';
 import { DEFAULT_TRANSFORMER_XR, GENERATOR_XR, boardDemandKw, resistanceFactor, rOperatingOhmPerKm, runsOf, supplySourceLevel } from '../../calc/electrical';
 import { boardVoltageV, feederVoltageV } from '../../calc/boardVoltage';
 import { cablesSource } from '../../calc/cableTable';
@@ -67,6 +68,10 @@ function txPercent(kva: number, zPct: number, xrIn: number | undefined, pkKw: nu
  * directly in OpenDSS (or loaded through DSS C-API) to cross-check the
  * built-in engine's results. */
 export function exportDss(project: Project): DssExport {
+  if (esTrifilar(project)) {
+    const aviso = 'La exportación a OpenDSS todavía no admite redes monofásicas trifilares 120/240 V.';
+    return { script: `! ${aviso}\n`, warnings: [aviso] };
+  }
   const warnings: string[] = [];
   const kvLL = project.voltageV / 1000;
   const kvOf = (boardId: string) => boardVoltageV(project, boardId) / 1000; // a board's own level, else the project's

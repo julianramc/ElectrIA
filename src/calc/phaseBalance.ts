@@ -3,6 +3,7 @@ import { boardVoltageV } from './boardVoltage';
 import { boardPhasePQ } from './loadSchedule';
 import { subtree } from './pfc';
 import type { Status } from './electrical';
+import { entreFases, esTrifilar, faseNeutro_V, fasesDe, faseUnica } from './sistema';
 
 /** Phase balance of each board from the demand allocated to R / Y / B — a
  * step before an unbalanced load flow, not one. Basis and limits:
@@ -36,8 +37,8 @@ const ANGLE = { R: 0, Y: (-2 * Math.PI) / 3, B: (2 * Math.PI) / 3 } as const;
 
 export function phaseBalance(project: Project, boardId: string): PhaseBalance {
   const pq = boardPhasePQ(project, boardId, new Set(), false, true);
-  const u0 = boardVoltageV(project, boardId) / Math.sqrt(3);
-  const phases = ['R', 'Y', 'B'] as const;
+  const u0 = faseNeutro_V(project, boardVoltageV(project, boardId));
+  const phases = fasesDe(project), angulo = esTrifilar(project) ? { R: 0, Y: Math.PI, B: 0 } : ANGLE;
   const currentA = { R: 0, Y: 0, B: 0 }, kw = { R: 0, Y: 0, B: 0 };
   let nx = 0, ny = 0;
   for (const ph of phases) {
@@ -45,13 +46,13 @@ export function phaseBalance(project: Project, boardId: string): PhaseBalance {
     const i = (Math.hypot(p, q) * 1000) / u0;
     currentA[ph] = i;
     kw[ph] = p;
-    const a = ANGLE[ph] - Math.atan2(q, p); // current lags its voltage by the load angle
+    const a = angulo[ph] - Math.atan2(q, p); // current lags its voltage by the load angle
     nx += i * Math.cos(a); ny += i * Math.sin(a);
   }
-  const averageA = (currentA.R + currentA.Y + currentA.B) / 3;
+  const averageA = (currentA.R + currentA.Y + currentA.B) / phases.length;
   const unbalancePct = averageA > 0 ? (Math.max(...phases.map((ph) => Math.abs(currentA[ph] - averageA))) / averageA) * 100 : 0;
   const ids = subtree(project, boardId);
-  const unassigned = project.feeders.filter((f) => ids.has(f.boardId) && !f.feedsBoardId && f.cores === 2 && (!f.phase || f.phase === 'RYB'));
+  const unassigned = project.feeders.filter((f) => ids.has(f.boardId) && !f.feedsBoardId && f.cores === 2 && !faseUnica(project, f) && !entreFases(project, f));
   const status: Status = unbalancePct > PHASE_UNBALANCE_CHECK_PCT + 1e-9 || unassigned.length ? 'warn' : 'ok';
   return { boardId, currentA, kw, neutralA: Math.hypot(nx, ny), averageA, unbalancePct, unassigned, status };
 }
