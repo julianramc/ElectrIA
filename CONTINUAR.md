@@ -1,19 +1,19 @@
 # CONTINUAR: estado de ElectrIA
 
-Actualizado: 22 dic 2026 · Rama: `fase-0-4-estilo` · Base: LV Design Studio v2.559.0
+Actualizado: 22 dic 2026 · Rama: `fase-0-5-ingesta` · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 0.5, `tools/ingest`.** La 0.4 está hecha en su rama, pendiente de unir a `main`.
+**Siguiente tarea: 0.6, prueba contra PDF de normas en el repo.** La 0.5 está hecha en su rama, pendiente de unir a `main`.
 
 ## Estado de las pruebas
 
 Windows 11, Node 24.18.0, npm 11.16.0, Python 3.14.6.
 
-| Comando | Al clonar | Después de la 0.4 |
+| Comando | Al clonar | Después de la 0.5 |
 | --- | --- | --- |
 | `npm ci` | Pasa; avisa de 10 vulnerabilidades (6 altas, 4 moderadas), sin revisar | Sin cambios |
 | `npm run typecheck` | Pasa | Pasa |
 | `npm run lint` | Falla | **Pasa** |
-| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **10 fallan (4 de Windows, 6 por tiempo), 8.356 pasan, 25 omitidas** |
+| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **5 fallan (4 de Windows, 1 por tiempo), 8.376 pasan, 25 omitidas** |
 | `npm run test:pdf` y `npm run test:electron` | Pasan (37 y 14) | Pasan (37 y 14) |
 | Empaquetar para Windows | Sin medir | Pasa, medido en la 0.1: `release/win-unpacked/ElectrIA.exe` |
 
@@ -56,7 +56,7 @@ Git en Windows convertía los archivos a CRLF y eso rompía 21 pruebas y el lint
 
 - `NORMAS_DIR` existe y su carpeta es accesible: **260 PDF** y 3 `.txt`, sin subcarpetas.
 - El plan contaba 244 PDF; después se agregaron las guías GM, los anexos y la CREG 174.
-- `RA8-002.pdf` sigue sin renombrar al formato `NC-RA8-002...`; hace falta antes de la 0.5.
+- `RA8-002.pdf` sigue sin renombrar al formato `NC-RA8-002...`; hace falta antes de ingerir las normas EPM.
 
 ## Mapa del proyecto
 
@@ -72,6 +72,7 @@ Git en Windows convertía los archivos a CRLF y eso rompía 21 pruebas y el lint
 | `engines/python/` | Ayudante opcional: OpenDSS y pandapower, JSON por stdin y stdout |
 | `engines/cad-reader/` | Lector DWG/DXF en Rust, compilado a WebAssembly |
 | `android/` | App Android (Capacitor): empaqueta la web de `dist/` |
+| `tools/ingest/` | Lee los PDF de normas y arma la base local de búsqueda en `datos/` |
 | `tests/`, `scripts/` | Pruebas de PDF, Electron y rendimiento; controles de CI |
 | `.github/workflows/` | `ci.yml` (seguridad y pruebas), `android-apk.yml` (APK), `beta-release.yml` (instaladores), `pages.yml` (web) |
 
@@ -107,9 +108,18 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   - Movimiento: tiempos y curva en `tokens.css`, `useCambios` y `revelarDesde` en `movimiento.ts`. Nada se anima sin
     motivo, no se muestran valores intermedios y todo se apaga con "reducir movimiento".
   - La fluidez no se ha medido en un celular real.
-- [ ] **0.5 (siguiente)** `tools/ingest`: leer los PDF de `NORMAS_DIR`, cortar por artículo y guardar una base SQLite local con
-  búsqueda de texto. Empezar solo con el RETIE (4 libros y anexos).
-- [ ] **0.6** Prueba que falle si un PDF de normas entra al repositorio. La parte del `.gitignore` ya está hecha. La
+- [x] **0.5** `tools/ingest`: `npm run normas:ingest` arma `datos/normas.sqlite` (10 s) y
+  `npm run normas:buscar -- "puesta a tierra"` responde con numeral, título, página y extracto (`--json` para otros programas).
+  - RETIE completo: 534 artículos de los 4 libros y los 5 anexos. Corta por el índice interno del PDF y se detiene, sin
+    tocar la base anterior, si un título no coincide con lo impreso. Las pruebas comparan las páginas con la tabla de
+    contenido de cada libro.
+  - Al repetir la ingesta dice qué artículos son nuevos, cambiaron o se quitaron.
+  - El RETIE repite el numeral 2.3.26.1.1 (páginas 77 y 79): se guardan los dos.
+  - **Las tablas y fórmulas quedan como texto corrido, sin filas ni columnas.** No tomar valores de ahí: se pasan a mano
+    a `src/norms/tables/` con su prueba. Las figuras no se extraen.
+  - Falta el articulado de la resolución (vigencia y transición, 7 páginas): no está en los PDF de los libros, solo en
+    `Resolucion-40284-23-06-2026-compilada.txt`.
+- [ ] **0.6 (siguiente)** Prueba que falle si un PDF de normas entra al repositorio. La parte del `.gitignore` ya está hecha. La
   prueba debe permitir los 45 PDF propios de `docs/pdf-phase*/` y `output/pdf/`.
 
 **La fase cierra cuando** el APK compila en Actions e instala en un Android real, `/estilo` está aprobada y buscar

@@ -65,5 +65,5 @@ export default tseslint.config(
     }
   },
   { files: ['electron/**/*.cjs', 'tests/**/*.cjs', 'scripts/**/*.{js,cjs,mjs}'], languageOptions: { sourceType: 'commonjs', globals: { ...globals.node } }, rules: { '@typescript-eslint/no-require-imports': 'off', 'no-redeclare': ['error', { builtinGlobals: false }] } },
-  { files: ['tools/**/*.ts'], languageOptions: { globals: { ...globals.node } } }
+  { files: ['tools/**/*.{ts,mjs}'], languageOptions: { globals: { ...globals.node } } }
 );
