@@ -1,0 +1,30 @@
+{
+  "norma": "NTC 2050",
+  "edicion": "Segunda actualización, 2020",
+  "tablas": {
+    "interruptores": {"tabla": "240.6(A)", "pagina": 109, "paginaPdf": 110, "confirmado": false},
+    "tierraEquipos": {"tabla": "250.122", "pagina": 154, "paginaPdf": 155, "confirmado": false}
+  },
+  "interruptores_A": [15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 110, 125, 150, 175, 200, 225, 250, 300, 350, 400, 450, 500, 600, 700, 800, 1000, 1200, 1600, 2000, 2500, 3000, 4000, 5000, 6000],
+  "tierraEquipos": [
+    {"hasta_A": 15, "cobre": "14", "aluminio": "12"},
+    {"hasta_A": 20, "cobre": "12", "aluminio": "10"},
+    {"hasta_A": 60, "cobre": "10", "aluminio": "8"},
+    {"hasta_A": 100, "cobre": "8", "aluminio": "6"},
+    {"hasta_A": 200, "cobre": "6", "aluminio": "4"},
+    {"hasta_A": 300, "cobre": "4", "aluminio": "2"},
+    {"hasta_A": 400, "cobre": "3", "aluminio": "1"},
+    {"hasta_A": 500, "cobre": "2", "aluminio": "1/0"},
+    {"hasta_A": 600, "cobre": "1", "aluminio": "2/0"},
+    {"hasta_A": 800, "cobre": "1/0", "aluminio": "3/0"},
+    {"hasta_A": 1000, "cobre": "2/0", "aluminio": "4/0"},
+    {"hasta_A": 1200, "cobre": "3/0", "aluminio": "250"},
+    {"hasta_A": 1600, "cobre": "4/0", "aluminio": "350"},
+    {"hasta_A": 2000, "cobre": "250", "aluminio": "400"},
+    {"hasta_A": 2500, "cobre": "350", "aluminio": "600"},
+    {"hasta_A": 3000, "cobre": "400", "aluminio": "600"},
+    {"hasta_A": 4000, "cobre": "500", "aluminio": "750"},
+    {"hasta_A": 5000, "cobre": "700", "aluminio": "1200"},
+    {"hasta_A": 6000, "cobre": "800", "aluminio": "1200"}
+  ]
+}
