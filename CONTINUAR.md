@@ -1,20 +1,20 @@
 # CONTINUAR: estado de ElectrIA
 
-Actualizado: 22 dic 2026 · Rama: `fase-0-2-capacitor` · Base: LV Design Studio v2.559.0
+Actualizado: 22 dic 2026 · Rama: `fase-0-2b-exportar-android` · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 0.3, sistema de diseño.** La 0.2 está hecha en su rama, pendiente de unir a `main`.
+**Siguiente tarea: 0.3, sistema de diseño.** La exportación en Android está arreglada en su rama, pendiente de unir a `main`.
 
 ## Estado de las pruebas
 
 Windows 11, Node 24.18.0, npm 11.16.0, Python 3.14.6.
 
-| Comando | Al clonar | Después de la 0.2 |
+| Comando | Al clonar | Después de la 0.2b |
 | --- | --- | --- |
 | `npm ci` | Pasa; avisa de 10 vulnerabilidades (6 altas, 4 moderadas), sin revisar | Sin cambios |
 | `npm run typecheck` | Pasa | Pasa |
 | `npm run lint` | Falla | **Pasa** |
-| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **5 fallan, 8.330 pasan, 25 omitidas** |
-| `npm run test:pdf` y `npm run test:electron` | Pasan (37 y 14) | Pasan (37 y 14), medidas en la 0.1 |
+| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **9 fallan (4 de Windows, 5 por tiempo), 8.333 pasan, 25 omitidas** |
+| `npm run test:pdf` y `npm run test:electron` | Pasan (37 y 14) | Pasan (37 y 14) |
 | Empaquetar para Windows | Sin medir | Pasa, medido en la 0.1: `release/win-unpacked/ElectrIA.exe` |
 
 `npm test` se corrió en tres partes simultáneas (`--shard=1/3`, `2/3` y `3/3`), que juntas cubren la suite completa.
@@ -26,11 +26,12 @@ Windows 11, Node 24.18.0, npm 11.16.0, Python 3.14.6.
    - `src/model/safeFs.test.ts`: un enlace plantado no produce `EEXIST`. Es un control de seguridad: revisar.
    - `src/headless/safeFiles.test.ts`: escribe sobre el nombre de un enlace plantado. También es de seguridad: revisar.
    - `src/headless/live.test.ts`: espera una ruta `/tmp/...sock`.
-2. **Límite de 5 s: 3 pruebas, solo con el equipo cargado.** Cuántas fallan varía. Pasan al correr su archivo aparte:
-   `src/database/catalog.test.ts`, `src/components/SldExportDialog.test.tsx` y, en `src/headless/safeFiles.test.ts`,
-   "a listing reads at most 1000 files".
+2. **Límite de 5 s, solo con el equipo cargado.** Cuáles y cuántas varía en cada corrida. Pasan al correr su archivo
+   aparte. Vistas hasta ahora: `src/database/catalog.test.ts`, `src/components/SldExportDialog.test.tsx`,
+   `src/headless/safeFiles.test.ts` ("a listing reads at most 1000 files"), `src/calc/loadAssessmentProgress.test.ts` y
+   `src/theme/tokens.test.ts`.
 
-Ningún fallo apunta a un error en las fórmulas. Cualquier otro fallo es nuevo y hay que investigarlo.
+Ningún fallo apunta a un error en las fórmulas. Cualquier otro fallo, o uno por tiempo que no pase aparte, es nuevo y hay que investigarlo.
 
 ### Finales de línea (resuelto)
 
@@ -39,9 +40,6 @@ Git en Windows convertía los archivos a CRLF y eso rompía 21 pruebas y el lint
 
 ### Pendientes de Android
 
-- **Exportar archivos no funciona (importante).** "Download file" muestra "Downloaded" pero no crea nada, porque Android
-  ignora ese tipo de descarga. Lo mismo se espera de los PDF, Excel y Word. Solución propuesta: `@capacitor/filesystem`
-  y `@capacitor/share` detrás de `src/util/files.ts` y `downloadProjectFile` (`src/util/webApp.ts`).
 - **Firma.** Cada APK de Actions trae una clave de depuración distinta: para instalar uno nuevo hay que desinstalar el
   anterior, y con él se borran los proyectos. Hace falta una clave fija antes de usarlo en serio.
 - **Barras del sistema.** Salen blancas sobre la app oscura; ajustarlas con los tokens de la 0.3.
@@ -94,6 +92,10 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   ejemplo, y conserva un proyecto guardado al cerrar la app.
   - Falta correr el workflow en GitHub (necesita el repositorio del paso 5) e instalar en un celular real.
   - Compilar en el PC: `npm run android:sync` y luego, en `android/`, `./gradlew assembleDebug`.
+- [x] **0.2b** Exportar y abrir archivos en Android. Un plugin propio (`ElectriaFilesPlugin.java`, usado por
+  `src/util/phone.ts`) abre "Guardar como" y el diálogo de impresión del sistema; `FileChooser.java` deja elegir `.lvds`
+  y otras extensiones que Android no conoce. Probado en el emulador: guardar, cancelar, 6 MB, reabrir el proyecto y PDF.
+  - Los PDF en Android salen sin los marcadores ni el pie de página que agrega la app de escritorio, igual que en la web.
 - [ ] **0.3 (siguiente)** Sistema de diseño: tokens de color oscuro y claro, fuentes locales (Space Grotesk, Inter, JetBrains Mono)
   y los componentes Tarjeta de cálculo, Chip de norma, Medidor de límite y Sello.
 - [ ] **0.4** Página `/estilo` con todos los componentes, en oscuro y claro, a 390 px y 1440 px.

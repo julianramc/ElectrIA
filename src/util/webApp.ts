@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import type { Project } from '../types';
 import { safeFileName } from './files';
+import { isPhoneApp, saveOnPhone } from './phone';
 
 /** The web version (not the desktop app): offline preparation, "Install
  * app", and project files the user keeps on their own computer — there is
  * no cloud storage. */
 
 export const isWebVersion = () => typeof window !== 'undefined' && !window.lvds;
-/** The Android app (Capacitor): the web version packed in an APK, with every file inside it. */
-export const isPhoneApp = () => typeof window !== 'undefined' && !!(window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
+export { isPhoneApp };
 
 /** Where the desktop app is downloaded (set at build time: VITE_DOWNLOAD_URL). */
 export const DOWNLOAD_URL: string = (import.meta.env.VITE_DOWNLOAD_URL as string | undefined) ?? '';
@@ -78,17 +78,24 @@ export function useWebApp(): { offline: OfflineState; canInstall: boolean; insta
   };
 }
 
-/** Download the project as a file (the same .lvds the desktop app opens). */
-export function downloadProjectFile(project: Project): string {
-  const blob = new Blob([JSON.stringify({ ...project, format: 'lvds.project' }, null, 2)], { type: 'application/json' });
+/** The project as a file to keep (the same .lvds the desktop app opens): a browser download, or Android's "save as"
+ * screen. The message to show; null when the user went back without saving. */
+export async function downloadProjectFile(project: Project): Promise<string | null> {
+  const text = JSON.stringify({ ...project, format: 'lvds.project' }, null, 2);
+  const name = `${safeFileName(project.name || 'project')}.lvds`;
+  const about = `keep it safe; open it here or in the desktop app. ${backupContents(project)}`;
+  if (isPhoneApp()) {
+    const saved = await saveOnPhone(name, text);
+    return saved === null ? null : `Saved ${saved} — ${about}`;
+  }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `${safeFileName(project.name || 'project')}.lvds`;
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  a.download = name;
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  return `Downloaded ${a.download} — keep it safe; open it here or in the desktop app. ${backupContents(project)}`;
+  return `Downloaded ${name} — ${about}`;
 }
 
 /** Choose a project file from this computer. */

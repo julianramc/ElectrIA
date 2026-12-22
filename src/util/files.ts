@@ -1,6 +1,7 @@
 import type { Project } from '../types';
 import { choiceAfterSave, outputRole, saveTarget, type OutputKey, type SaveValues } from '../model/outputRoles';
 import { rememberChoice, rememberedChoice, rememberedFolder } from '../model/projectFolderPlan';
+import { isPhoneApp, printOnPhone, saveOnPhone } from './phone';
 
 const hasBridge = () => typeof window !== 'undefined' && !!window.lvds?.files;
 
@@ -25,6 +26,16 @@ function cell(v: unknown): string {
 export function toCsv(headers: string[], rows: unknown[][]): string {
   // BOM so Excel opens UTF-8 (mm², Ω, ≤) correctly.
   return '﻿' + [headers, ...rows].map((r) => r.map(cell).join(',')).join('\r\n');
+}
+
+/** A save without the desktop app: Android's "save as" screen, or a browser download. Null when the user went back. */
+async function saveOutside(name: string, content: string | Uint8Array, type: string): Promise<{ message: string; name: string } | null> {
+  if (isPhoneApp()) {
+    const saved = await saveOnPhone(name, content);
+    return saved === null ? null : { message: `Saved ${saved}`, name: saved };
+  }
+  browserDownload(name, content as BlobPart, type);
+  return { message: `Downloaded ${name}`, name };
 }
 
 function browserDownload(name: string, content: BlobPart, type: string) {
@@ -83,8 +94,7 @@ export async function placeFor(defaultName: string, ext: string, ctx: SaveContex
 export async function saveText(defaultName: string, content: string, filterName: string, ext: string, ctx?: SaveContext): Promise<string | null> {
   const place = await placeFor(defaultName, ext, ctx);
   if (!hasBridge()) {
-    browserDownload(place.name, content, 'text/plain;charset=utf-8');
-    return `Downloaded ${place.name}`;
+    return (await saveOutside(place.name, content, 'text/plain;charset=utf-8'))?.message ?? null;
   }
   const saved = await window.lvds.files.saveText({ defaultName: place.name, content, filterName, extensions: [ext], ...(place.defaultDir ? { defaultDir: place.defaultDir } : {}) });
   place.after(saved);
@@ -101,8 +111,7 @@ export async function saveBinaryAt(defaultName: string, bytes: Uint8Array, filte
   const save = typeof window !== 'undefined' ? window.lvds?.files?.saveBinary : undefined;
   const place = await placeFor(defaultName, ext, ctx, !save);
   if (!save) {
-    browserDownload(place.name, bytes as BlobPart, mime);
-    return { message: `Downloaded ${place.name}`, name: place.name };
+    return saveOutside(place.name, bytes, mime);
   }
   const saved = await save({ defaultName: place.name, bytes, filterName, extensions: [ext], ...(place.defaultDir ? { defaultDir: place.defaultDir } : {}) });
   place.after(saved);
@@ -165,6 +174,8 @@ export async function renderPdf(html: string, page: PdfPage = {}, fallbackTitle 
   return finishPdf(doc, { title: htmlTitle(html) || fallbackTitle, author, bookmarks, frame: hasCssPages ? undefined : frame, stamp: hasCssPages ? false : undefined });
 }
 
+const PRINT_OPENED = 'Opened the print dialog — choose “Save as PDF”';
+
 /** Prints an HTML document from a hidden frame (the browser's print dialog, where
  * "Save as PDF" is offered). A frame, not a new window: exports finish after async
  * work, when the browser no longer counts the click and blocks pop-ups. */
@@ -183,13 +194,19 @@ function printInFrame(html: string): string {
   };
   frame.srcdoc = html;
   document.body.appendChild(frame);
-  return 'Opened the print dialog — choose “Save as PDF”';
+  return PRINT_OPENED;
 }
 
 /** Renders a self-contained HTML document to PDF. In the desktop app this
- * uses Electron's printToPDF; in a browser it opens the print dialog. */
+ * uses Electron's printToPDF; in a browser or on Android it opens the print dialog. */
 export async function savePdf(defaultName: string, html: string, page?: PdfPage, ctx?: SaveContext): Promise<string | null> {
-  if (!hasBridge()) return printInFrame(pdfPageSetup(html, page).html);
+  if (!hasBridge()) {
+    const setup = pdfPageSetup(html, page);
+    if (!isPhoneApp()) return printInFrame(setup.html);
+    const { pageSize = 'A4', landscape } = setup.page;
+    await printOnPhone(setup.html, defaultName.replace(/[.]pdf$/i, ''), pageSize.split(' ')[0], landscape ?? false);
+    return PRINT_OPENED;
+  }
   const bytes = await renderPdf(html, page, defaultName.replace(/[.]pdf$/i, ''));
   if (bytes) return saveBinary(defaultName, bytes, 'PDF', 'pdf', 'application/pdf', ctx);
   const place = await placeFor(defaultName, 'pdf', ctx);
