@@ -138,8 +138,13 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
     `loadSchedule.ts`, `unbalancedFlow.ts`, `phaseNeutral.ts`, `solar.ts`…). En 120/240 V daría 139 V en vez de 120 V.
     `sirveMotorTrifasico()` dice qué sistemas puede calcular. Hay que adaptarlo antes de la 1.6, que es una vivienda a
     120/240 V; la 1.3 no debe ofrecer ese sistema mientras tanto.
-- [ ] **1.2 (siguiente)** Tabla de conductores AWG y kcmil en `src/norms/tables/`. Fuente: NTC 2050, segunda actualización
-  (2020), capítulo 9, tablas 8 y 9, páginas 963 y 964 del PDF. Solo valores numéricos, sin texto de la norma.
+- [x] **1.2** `src/norms/tables/ntc-2050-conductores.json`: 30 calibres, de 18 AWG a 2.000 kcmil, con la resistencia en
+  continua (tabla 8) y la R y X en alterna a 60 Hz (tabla 9, 21 calibres). `src/calc/co/conductores.ts` da R y X corregidas
+  por temperatura. Ningún cálculo del motor la usa todavía: eso es la 1.3.
+  - **Falta que Julián confirme los valores contra su copia.** Las tablas son imágenes en el PDF y se leyeron a la vista.
+    Al confirmarlos, poner `confirmado: true` en el JSON; mientras tanto cada resultado lo advierte.
+  - La tabla 9 trae 3,03 mm² en 12 AWG, una errata (son 3,31): la sección sale de la tabla 8.
+  - En 10 AWG de cobre la tabla 9 redondea a 3,9 Ω/km, menos que en continua (4,07). El resultado lo advierte.
 - [ ] **1.3** Selector de perfil por proyecto (Colombia o IEC). Punto de entrada: `src/model/designReference.ts`, que ya
   aplica referencias por país (DEWA, IEC 60364, BS 7671).
 - [ ] **1.4** Pantallas del flujo en español (crear proyecto, tableros, circuitos, unifilar), con el diseño de `src/ui/design/`.
