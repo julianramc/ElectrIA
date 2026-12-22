@@ -139,9 +139,9 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
 - [x] **1.2** `src/norms/tables/ntc-2050-conductores.json`: 30 calibres, de 18 AWG a 2.000 kcmil, con la resistencia en
   continua (tabla 8) y la R y X en alterna a 60 Hz (tabla 9, 21 calibres). `src/calc/co/conductores.ts` da R y X corregidas
   por temperatura. Ningún cálculo del motor la usa todavía: eso es la 1.3.
-  - **Falta que Julián confirme los valores contra su copia.** Las tablas son imágenes en el PDF y se leyeron a la vista.
-    Julián envió R y X de 8 calibres (14 a 1/0, cobre en PVC) y coinciden, pero con las secciones de la tabla 8, no las que
-    imprime la 9: falta verificar que salieran de la página. Al confirmarlos, poner `confirmado: true` en el JSON; mientras tanto cada resultado lo advierte.
+  - **Tabla 8 confirmada** por Julián el 22 dic 2026: envió la tabla completa, con diámetros y áreas, y los 216 valores
+    guardados coinciden. **Tabla 9 pendiente:** envió R y X de 8 calibres y coinciden, pero con las secciones de la 8, así que
+    pudo no salir de la página. Al confirmarla, poner `confirmado: true` en `tablas.ca`; mientras tanto el resultado lo advierte.
   - La tabla 9 trae 3,03 mm² en 12 AWG, una errata (son 3,31): la sección sale de la tabla 8.
   - En 10 AWG de cobre la tabla 9 redondea a 3,9 Ω/km, menos que en continua (4,07). El resultado lo advierte.
   - `src/norms/tables/ntc-2050-210-24.json` (página 64, valores enviados por Julián y comparados con el PDF) y

@@ -2,12 +2,11 @@
   "norma": "NTC 2050",
   "edicion": "Segunda actualización, 2020",
   "capitulo": "9",
-  "tablas": {"cc": {"tabla": "8", "pagina": 962, "paginaPdf": 963}, "ca": {"tabla": "9", "pagina": 963, "paginaPdf": 964}},
+  "tablas": {"cc": {"tabla": "8", "pagina": 962, "paginaPdf": 963, "confirmado": true}, "ca": {"tabla": "9", "pagina": 963, "paginaPdf": 964, "confirmado": false}},
   "temperatura_C": 75,
   "frecuencia_Hz": 60,
   "unidad": "ohm/km",
   "alfa75": {"cobre": 0.00323, "aluminio": 0.0033},
-  "confirmado": false,
   "calibres": [
     {"calibre": "18", "unidad": "AWG", "seccion_mm2": 0.823, "area_kcmil": 1.62, "cc": [{"hilos": 1, "cobre": 25.5, "cobreRecubierto": 26.5, "aluminio": 42.0}, {"hilos": 7, "cobre": 26.1, "cobreRecubierto": 27.7, "aluminio": 42.8}], "ca": null},
     {"calibre": "16", "unidad": "AWG", "seccion_mm2": 1.31, "area_kcmil": 2.58, "cc": [{"hilos": 1, "cobre": 16.0, "cobreRecubierto": 16.7, "aluminio": 26.4}, {"hilos": 7, "cobre": 16.4, "cobreRecubierto": 17.3, "aluminio": 26.9}], "ca": null},

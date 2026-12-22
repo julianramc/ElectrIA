@@ -53,7 +53,7 @@ Resultado<{ resistencia_ohm_km: number | null; reactancia_ohm_km: number | null 
   const es = (n: number) => n.toLocaleString('es-CO', { maximumFractionDigits: 5 });
   const advertencias: string[] = [];
   if (r75 < rcc) advertencias.push(`La Tabla 9 redondea ${calibre} ${c.unidad} a ${es(r75)} Ω/km, por debajo de su resistencia en continua (${es(rcc)} Ω/km). La caída real puede ser un ${Math.ceil((rcc / r75 - 1) * 100)} % mayor.`);
-  if (!tabla.confirmado) advertencias.push('Valores leídos de la imagen de la norma, pendientes de confirmar contra la copia impresa.');
+  if (!tabla.tablas.ca.confirmado) advertencias.push('Valores leídos de la imagen de la norma, pendientes de confirmar contra la copia impresa.');
   return {
     valor: { resistencia_ohm_km: r, reactancia_ohm_km: x },
     pasos: [
