@@ -64,7 +64,7 @@ export default function StandardLoadsDialog({ rows, onDone, onClose }: {
           })}
         </tbody>
       </table>
-      {!write && <p className="m">Adding to Loads.xlsx needs the LV Design Studio desktop app.</p>}
+      {!write && <p className="m">Adding to Loads.xlsx needs the ElectrIA desktop app.</p>}
       {note && <p className="m">{note}</p>}
       <div className="modal-actions">
         <span className="sp" />

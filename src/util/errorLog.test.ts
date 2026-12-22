@@ -93,7 +93,7 @@ describe('an entry as text', () => {
   it('has all that is needed to trace it, once', () => {
     const entry = logError('page', new Error('Cable size missing'), '\n    at CableTable');
     const text = errorText(entry);
-    expect(text).toContain(`LV Design Studio ${__APP_VERSION__} (web)`);
+    expect(text).toContain(`ElectrIA ${__APP_VERSION__} (web)`);
     expect(text).toContain(entry.at);
     expect(text).toContain('page');
     expect(text.match(/Cable size missing/g)).toHaveLength(1); // the stack starts with the message

@@ -99,7 +99,7 @@ jobs:
       - name: Validate packaged application
         run: |
           node scripts/check-package.mjs release/win-unpacked
-          $installer = "release/LV-Design-Studio-$env:VERSION-win-x64.exe"
+          $installer = "release/ElectrIA-$env:VERSION-win-x64.exe"
           if (-not (Test-Path $installer -PathType Leaf)) { throw "Windows installer is missing" }
           if ((Get-AuthenticodeSignature $installer).Status -ne 'NotSigned') { throw "Windows beta must be unsigned" }
       # The packaged lvds command and MCP server, run by the app as Node. The Windows launcher (build/lvds/lvds.cmd)
@@ -110,7 +110,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: beta-windows-${{ needs.prepare.outputs.version }}
-          path: release/LV-Design-Studio-${{ needs.prepare.outputs.version }}-win-x64.exe
+          path: release/ElectrIA-${{ needs.prepare.outputs.version }}-win-x64.exe
           if-no-files-found: error
           retention-days: 7
 
@@ -140,17 +140,17 @@ jobs:
       - name: Validate packaged application
         run: |
           set -euo pipefail
-          node scripts/check-package.mjs "release/mac-arm64/LV Design Studio.app"
-          node scripts/check-packaged-lvds.mjs "release/mac-arm64/LV Design Studio.app"
-          test -f "release/LV-Design-Studio-$VERSION-mac-arm64.dmg"
-          if codesign --verify --deep --strict "release/mac-arm64/LV Design Studio.app" >/dev/null 2>&1; then
+          node scripts/check-package.mjs "release/mac-arm64/ElectrIA.app"
+          node scripts/check-packaged-lvds.mjs "release/mac-arm64/ElectrIA.app"
+          test -f "release/ElectrIA-$VERSION-mac-arm64.dmg"
+          if codesign --verify --deep --strict "release/mac-arm64/ElectrIA.app" >/dev/null 2>&1; then
             echo "macOS beta must be unsigned" >&2
             exit 1
           fi
       - uses: actions/upload-artifact@v4
         with:
           name: beta-macos-${{ needs.prepare.outputs.version }}
-          path: release/LV-Design-Studio-${{ needs.prepare.outputs.version }}-mac-arm64.dmg
+          path: release/ElectrIA-${{ needs.prepare.outputs.version }}-mac-arm64.dmg
           if-no-files-found: error
           retention-days: 7
 
@@ -190,12 +190,12 @@ jobs:
             exit 1
           fi
           gh release create "$tag" \
-            "release-assets/LV-Design-Studio-$VERSION-win-x64.exe" \
-            "release-assets/LV-Design-Studio-$VERSION-mac-arm64.dmg" \
+            "release-assets/ElectrIA-$VERSION-win-x64.exe" \
+            "release-assets/ElectrIA-$VERSION-mac-arm64.dmg" \
             release-assets/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" \
             --target "$SOURCE_SHA" \
-            --title "LV Design Studio $VERSION (unsigned beta)" \
+            --title "ElectrIA $VERSION (unsigned beta)" \
             --notes-file "$RUNNER_TEMP/release-notes.md" \
             --prerelease \
             --latest=false

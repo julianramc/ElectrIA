@@ -62,7 +62,7 @@ describe('every PDF document is black and white', () => {
       expect(html, `${name}: row break hygiene`).toContain('break-inside: avoid');
     }
     const clutter = [
-      /Project ID/i, /file format version/i, /LV Design Studio/i, /built-in calculation engine/i,
+      /Project ID/i, /file format version/i, /ElectrIA/i, /built-in calculation engine/i,
       /\(Project → Brief\)/, /\(Reports → Study reports → Output\)/, /\(Revisions → Issue revision\)/,
       /\(BOM \/ Cost → Revisions\)/, /\(Design → Load assessment\)/, /\(1 Concept →/,
       /\(Rules\.xlsx\)/, /Cables\.xlsx/, /PVsyst/, /Nothing in scope\./, /No comments recorded\./

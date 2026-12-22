@@ -53,7 +53,7 @@ export default function FormatsPanel({ project, sheets, onAddSheets, onProject, 
   const exportFormat = async (format: ScheduleFormat) => {
     setBusy(true);
     try {
-      const message = await saveText(`${safeFileName(format.name)}.${SCHEDULE_FORMAT_FILE_EXT}`, scheduleFormatFileText(format), 'LV Design Studio schedule format', SCHEDULE_FORMAT_FILE_EXT, { output: 'scheduleFormatPackage' });
+      const message = await saveText(`${safeFileName(format.name)}.${SCHEDULE_FORMAT_FILE_EXT}`, scheduleFormatFileText(format), 'ElectrIA schedule format', SCHEDULE_FORMAT_FILE_EXT, { output: 'scheduleFormatPackage' });
       if (message) onStatus?.(message);
     } catch (error) { onStatus?.(error instanceof Error ? error.message : String(error)); }
     finally { setBusy(false); }

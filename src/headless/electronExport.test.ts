@@ -138,9 +138,9 @@ describe('installed app', () => {
   it('is looked for where each installer puts it', () => {
     const win = installedApps('win32', { LOCALAPPDATA: 'C:\\Users\\me\\AppData\\Local', ProgramFiles: 'C:\\Program Files' }, 'C:\\Users\\me').map((p) => p.split(path.sep).join('\\'));
     // The Windows installer's own folder for one user carries the product name.
-    expect(win[0]).toBe('C:\\Users\\me\\AppData\\Local\\Programs\\LV Design Studio\\LV Design Studio.exe');
-    expect(win).toContain('C:\\Program Files\\LV Design Studio\\LV Design Studio.exe');
-    expect(installedApps('darwin', {}, '/Users/me')).toEqual(['/Applications/LV Design Studio.app', '/Users/me/Applications/LV Design Studio.app'].map((a) => path.join(a, 'Contents', 'MacOS', 'LV Design Studio')));
+    expect(win[0]).toBe('C:\\Users\\me\\AppData\\Local\\Programs\\ElectrIA\\ElectrIA.exe');
+    expect(win).toContain('C:\\Program Files\\ElectrIA\\ElectrIA.exe');
+    expect(installedApps('darwin', {}, '/Users/me')).toEqual(['/Applications/ElectrIA.app', '/Users/me/Applications/ElectrIA.app'].map((a) => path.join(a, 'Contents', 'MacOS', 'ElectrIA')));
     expect(installedApps('linux', {}, '/home/me')).toEqual([]);
   });
 
@@ -149,8 +149,8 @@ describe('installed app', () => {
     // The layout of a package: the program, and app.asar in its resources.
     const install = (name: string, files: Record<string, unknown>) => {
       const dir = path.join(root, name);
-      const exe = process.platform === 'darwin' ? path.join(dir, 'LV Design Studio.app', 'Contents', 'MacOS', 'LV Design Studio') : path.join(dir, 'lv-design-studio');
-      const resources = process.platform === 'darwin' ? path.join(dir, 'LV Design Studio.app', 'Contents', 'Resources') : path.join(dir, 'resources');
+      const exe = process.platform === 'darwin' ? path.join(dir, 'ElectrIA.app', 'Contents', 'MacOS', 'ElectrIA') : path.join(dir, 'electria');
+      const resources = process.platform === 'darwin' ? path.join(dir, 'ElectrIA.app', 'Contents', 'Resources') : path.join(dir, 'resources');
       fs.mkdirSync(path.dirname(exe), { recursive: true });
       fs.mkdirSync(resources, { recursive: true });
       fs.writeFileSync(exe, '');

@@ -47,13 +47,16 @@ function borderOf(c: ExcelJS.Cell): string {
   return (['top', 'right', 'bottom', 'left'] as const).map((side) => { const st = b[side]?.style; return st ? (THICK.has(st) ? side[0].toUpperCase() : side[0]) : ''; }).join('');
 }
 /** The first line of the note that carries an app formula in a saved file; the formula follows on the next line. */
-export const APP_FORMULA_NOTE = 'LV Design Studio formula:';
+export const APP_FORMULA_NOTE = 'ElectrIA formula:';
+/** The same line in files saved before the app was renamed: still read, never written. */
+const FORMER_FORMULA_NOTE = 'LV Design Studio formula:';
 /** The app formula a cell's note carries, if any. */
 function appFormula(c: ExcelJS.Cell): string | undefined {
   const n = c.note as unknown;
   const t = typeof n === 'string' ? n : (n as { texts?: { text: string }[] } | undefined)?.texts?.map((r) => r.text).join('') ?? '';
-  if (!t.startsWith(APP_FORMULA_NOTE)) return undefined;
-  const f = t.slice(APP_FORMULA_NOTE.length).trim();
+  const head = [APP_FORMULA_NOTE, FORMER_FORMULA_NOTE].find((h) => t.startsWith(h));
+  if (!head) return undefined;
+  const f = t.slice(head.length).trim();
   return f.startsWith('=') && f.length > 1 ? f : undefined;
 }
 const EXCEL_ERRORS = new Set(['#DIV/0!', '#NAME?', '#VALUE!', '#REF!', '#N/A']);
@@ -183,7 +186,7 @@ export function reportText(fileName: string, r: XlsxReport): string {
  * a linked sheet (a schedule) gets the paper of its format, fitted to the page width, with its heading rows repeated on every printed page. */
 export function buildXlsx(sheets: Sheet[]): ExcelJS.Workbook {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'LV Design Studio';
+  wb.creator = 'ElectrIA';
   const used = new Set<string>();
   for (const s of sheets) {
     const base = s.name.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31);

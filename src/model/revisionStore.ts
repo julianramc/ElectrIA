@@ -107,7 +107,7 @@ export function unpackRevisions<T>(project: T): T {
   let items: unknown[] = [];
   if (revisionStore !== undefined) {
     if (!isObj(revisionStore) || !Array.isArray(revisionStore.items)) throw damaged('its store is not a list');
-    if (typeof revisionStore.format === 'number' && revisionStore.format > FORMAT) throw new Error('This project was saved by a newer version of LV Design Studio. Update the app to read it.');
+    if (typeof revisionStore.format === 'number' && revisionStore.format > FORMAT) throw new Error('This project was saved by a newer version of ElectrIA. Update the app to read it.');
     items = revisionStore.items;
   }
   const itemOf = (n: unknown): unknown => {
@@ -118,7 +118,7 @@ export function unpackRevisions<T>(project: T): T {
   if (!Array.isArray(rawRevisions)) throw damaged('its revisions are not a list');
   const revisions = rawRevisions.map((rev) => {
     if (!isObj(rev) || !isPacked(rev.snapshot)) return rev;
-    if (rev.snapshot.$packed > FORMAT) throw new Error('This project was saved by a newer version of LV Design Studio. Update the app to read it.');
+    if (rev.snapshot.$packed > FORMAT) throw new Error('This project was saved by a newer version of ElectrIA. Update the app to read it.');
     const snapshot: Rec = {};
     for (const [key, p] of Object.entries(rev.snapshot.sections)) {
       if (!Array.isArray(p)) throw damaged(`section ${key}`);

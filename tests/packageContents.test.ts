@@ -60,7 +60,7 @@ describe('package filter', () => {
     if (process.platform !== 'win32') expect(statSync(join(root, 'build/lvds/lvds')).mode & 0o111).not.toBe(0);
     // Both launchers run lvds.mjs with the app as Node, so no window opens and no separate Node is needed.
     for (const launcher of ['build/lvds/lvds', 'build/lvds/lvds.cmd']) expect(read(launcher), launcher).toContain('ELECTRON_RUN_AS_NODE=1');
-    expect(read('build/lvds/lvds.cmd')).toContain('"%~dp0..\\..\\LV Design Studio.exe" "%~dp0lvds.mjs" %*');
+    expect(read('build/lvds/lvds.cmd')).toContain('"%~dp0..\\..\\ElectrIA.exe" "%~dp0lvds.mjs" %*');
   });
 
   it('keeps the compiled libraries in dependencies, so the audit of what ships (scripts/check-audit.mjs) still covers them', () => {
@@ -146,19 +146,19 @@ describe.skipIf(process.platform === 'win32')('the lvds launcher of the package 
   const started = (launcher: string, ...args: string[]) => execFileSync(launcher, args, { encoding: 'utf8' }).trim().split('\n');
 
   it('on a Mac runs lvds.mjs with the app in Contents/MacOS, as Node', () => {
-    inPackage('LV Design Studio.app/Contents/MacOS/LV Design Studio', 'LV Design Studio.app/Contents/Resources', (dir, launcher) => {
-      expect(started(launcher, 'check', 'My project')).toEqual(['node=1', `arg=${join(dir, 'LV Design Studio.app/Contents/Resources/lvds/lvds.mjs')}`, 'arg=check', 'arg=My project']);
+    inPackage('ElectrIA.app/Contents/MacOS/ElectrIA', 'ElectrIA.app/Contents/Resources', (dir, launcher) => {
+      expect(started(launcher, 'check', 'My project')).toEqual(['node=1', `arg=${join(dir, 'ElectrIA.app/Contents/Resources/lvds/lvds.mjs')}`, 'arg=check', 'arg=My project']);
     });
   });
 
   it('on Linux runs it with the program beside resources', () => {
-    inPackage('lv-design-studio', 'resources', (dir, launcher) => {
+    inPackage('electria', 'resources', (dir, launcher) => {
       expect(started(launcher, 'mcp')).toEqual(['node=1', `arg=${join(dir, 'resources/lvds/lvds.mjs')}`, 'arg=mcp']);
     });
   });
 
   it('works through a link to it', () => {
-    inPackage('lv-design-studio', 'resources', (dir, launcher) => {
+    inPackage('electria', 'resources', (dir, launcher) => {
       mkdirSync(join(dir, 'bin'));
       symlinkSync(launcher, join(dir, 'bin', 'lvds'));
       symlinkSync('lvds', join(dir, 'bin', 'lvds2'));
@@ -168,15 +168,15 @@ describe.skipIf(process.platform === 'win32')('the lvds launcher of the package 
 
   it('says so when the app is not beside it', () => {
     inPackage('', 'resources', (_dir, launcher) => {
-      expect(() => execFileSync(launcher, ['version'], { encoding: 'utf8', stdio: 'pipe' })).toThrow(/LV Design Studio was not found/);
+      expect(() => execFileSync(launcher, ['version'], { encoding: 'utf8', stdio: 'pipe' })).toThrow(/ElectrIA was not found/);
     });
   });
 });
 
 describe('scripts/check-packaged-lvds.mjs', () => {
   const tools = Array.from({ length: 21 }, (_, i) => ({ name: `tool_${i}`, annotations: { readOnlyHint: true } }));
-  const config = { mcpServers: { 'lv-design-studio': { command: '/app/LV Design Studio', args: ['/app/resources/lvds/lvds.mjs', 'mcp'], env: { ELECTRON_RUN_AS_NODE: '1' } } } };
-  const clean = () => ({ version: '2.151', expected: '2.151', config, session: { server: { name: 'lv-design-studio', version: '2.151' }, tools, projects: { content: [{ type: 'text', text: '[]' }] } } });
+  const config = { mcpServers: { 'electria': { command: '/app/ElectrIA', args: ['/app/resources/lvds/lvds.mjs', 'mcp'], env: { ELECTRON_RUN_AS_NODE: '1' } } } };
+  const clean = () => ({ version: '2.151', expected: '2.151', config, session: { server: { name: 'electria', version: '2.151' }, tools, projects: { content: [{ type: 'text', text: '[]' }] } } });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each test breaks one field of a good answer
   const problems = (change: (p: any) => void) => {
     const p = clean();
@@ -189,7 +189,7 @@ describe('scripts/check-packaged-lvds.mjs', () => {
   });
 
   it('finds the launcher of each kind of package', () => {
-    expect(launcherOf('release/mac-arm64/LV Design Studio.app', 'darwin')).toBe(join('release/mac-arm64/LV Design Studio.app', 'Contents/Resources', 'lvds', 'lvds'));
+    expect(launcherOf('release/mac-arm64/ElectrIA.app', 'darwin')).toBe(join('release/mac-arm64/ElectrIA.app', 'Contents/Resources', 'lvds', 'lvds'));
     expect(launcherOf('release/linux-unpacked', 'linux')).toBe(join('release/linux-unpacked', 'resources', 'lvds', 'lvds'));
     expect(launcherOf('release/win-unpacked', 'win32')).toBe(join('release/win-unpacked', 'resources', 'lvds', 'lvds.cmd'));
   });
@@ -201,7 +201,7 @@ describe('scripts/check-packaged-lvds.mjs', () => {
   it('finds another version, missing settings, too few tools, a change tool without --write and a failed call', () => {
     expect(problems((p) => { p.version = '2.146'; })).toContain('lvds version says "2.146", package.json means 2.151');
     expect(problems((p) => { p.config = {}; p.session = undefined; })).toContain('did not print the settings of the MCP server');
-    expect(problems((p) => { p.session.server.version = '2.146'; })).toContain('not lv-design-studio 2.151');
+    expect(problems((p) => { p.session.server.version = '2.146'; })).toContain('not electria 2.151');
     expect(problems((p) => { p.session.tools = tools.slice(0, 3); })).toContain('lists 3 tools');
     expect(problems((p) => { p.session.tools = [...tools, { name: 'add_panel', annotations: { readOnlyHint: false } }]; })).toContain('offers tools that change a project: add_panel');
     expect(problems((p) => { p.session.projects = { isError: true, content: [{ type: 'text', text: 'no folder' }] }; })).toContain('list_projects failed');
@@ -213,14 +213,14 @@ describe('scripts/check-packaged-lvds.mjs', () => {
       // A stand-in server: one JSON message per line, as the MCP stdio transport sends them.
       writeFileSync(join(dir, 'server.mjs'), `
         import { createInterface } from 'node:readline';
-        const answers = { initialize: { serverInfo: { name: 'lv-design-studio', version: process.env.SHOWN } }, 'tools/list': { tools: [{ name: 'list_projects' }] }, 'tools/call': { content: [{ type: 'text', text: '[]' }] } };
+        const answers = { initialize: { serverInfo: { name: 'electria', version: process.env.SHOWN } }, 'tools/list': { tools: [{ name: 'list_projects' }] }, 'tools/call': { content: [{ type: 'text', text: '[]' }] } };
         createInterface({ input: process.stdin }).on('line', (line) => {
           const m = JSON.parse(line);
           if (m.id) console.log(JSON.stringify({ jsonrpc: '2.0', id: m.id, result: answers[m.method] }));
         });
       `);
       const session = await mcpSession({ command: process.execPath, args: [join(dir, 'server.mjs')], env: { ...process.env, SHOWN: '2.151' } });
-      expect(session).toEqual({ server: { name: 'lv-design-studio', version: '2.151' }, tools: [{ name: 'list_projects' }], projects: { content: [{ type: 'text', text: '[]' }] } });
+      expect(session).toEqual({ server: { name: 'electria', version: '2.151' }, tools: [{ name: 'list_projects' }], projects: { content: [{ type: 'text', text: '[]' }] } });
       writeFileSync(join(dir, 'stops.mjs'), 'console.error("no projects folder"); process.exit(3);');
       await expect(mcpSession({ command: process.execPath, args: [join(dir, 'stops.mjs')], env: process.env })).rejects.toThrow(/stopped \(exit 3\) no projects folder/);
     } finally {

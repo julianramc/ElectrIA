@@ -103,7 +103,7 @@ export const TOOLS: Tool[] = [
   {
     name: 'list_projects',
     title: 'List projects',
-    description: 'The project files in the LV Design Studio projects folder, newest first: file, name, panels, circuits, status and latest revision.',
+    description: 'The project files in the ElectrIA projects folder, newest first: file, name, panels, circuits, status and latest revision.',
     input: {},
     run: (_a, ctx) => ({ folder: ctx.folder, projects: listProjects(ctx.folder, ctx.anywhere) })
   },

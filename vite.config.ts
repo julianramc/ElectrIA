@@ -46,11 +46,11 @@ const pwa = (): Plugin => ({
     // The page's own script: an open page whose script differs is an older build (the web banner offers Reload).
     const entry = Object.values(bundle).find((c) => c.type === 'chunk' && c.isEntry)?.fileName ?? '';
     this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: JSON.stringify({
-      name: 'LV Design Studio', short_name: 'LV Design', description: 'Low-voltage power design: SLD, calculations, schedules and reports',
+      name: 'ElectrIA', short_name: 'ElectrIA', description: 'Low-voltage power design: SLD, calculations, schedules and reports',
       start_url: './', scope: './', display: 'standalone', background_color: '#15171A', theme_color: '#1D2024',
       icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml' }]
     }, null, 2) });
-    this.emitFile({ type: 'asset', fileName: 'sw.js', source: `// LV Design Studio — offline copy of build ${version}
+    this.emitFile({ type: 'asset', fileName: 'sw.js', source: `// ElectrIA — offline copy of build ${version}
 const CACHE = 'lvds-${version}';
 const FILES = ${JSON.stringify(files)};
 // A page left open keeps running the build it started with and loads its pages as they are opened, and those files leave the server when a new build goes live: the last few builds stay here for it.

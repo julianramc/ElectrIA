@@ -27,7 +27,7 @@ describe('issue package', () => {
     expect(s).toContain('E-001');
     expect(s).toContain(`snapshot ${meta.snapshot}`);
     expect(APP_VERSION).toBe(displayVersion(pkg.version));
-    expect(s).not.toContain('LV Design Studio');
+    expect(s).not.toContain('ElectrIA');
   });
 
   it('unresolved checks list every non-passing cell, fails first, none of them passes', () => {
@@ -52,7 +52,7 @@ describe('issue package', () => {
     const sections = sectionsFor();
     const html = packageCoverHtml(sampleProject, { ...meta, preparedBy: 'A. Eng', checkedBy: 'B. Chk', approvedBy: 'C. App' }, [{ title: 'Project summary', pages: 2 }, { title: 'Electrical studies', pages: 10 }, { title: 'Load schedule — DB-GF1', pages: 1 }], 2, sections);
     expect(html).toContain(meta.snapshot);
-    expect(html).not.toContain('LV Design Studio');
+    expect(html).not.toContain('ElectrIA');
     expect(html).not.toContain('Calculation engine');
     expect(html).toContain('counter(pages)');
     expect(html).toMatch(/Project summary<\/td><td class="num">3–4</);

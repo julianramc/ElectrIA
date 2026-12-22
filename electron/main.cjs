@@ -37,7 +37,7 @@ const isAppOrigin = trust.appOriginTest({ isDev, devOrigin: DEV_ORIGIN });
 // point at a Google Drive / OneDrive / Dropbox sync folder.
 const settingsPath = path.join(app.getPath('userData'), 'settings.json');
 
-const DEFAULT_PROJECTS = () => path.join(os.homedir(), 'LV Design Studio Projects');
+const DEFAULT_PROJECTS = () => path.join(os.homedir(), 'ElectrIA Projects');
 /** Settings, with every field checked: a folder or program path is an absolute path, else it is left out
  * (a damaged settings file falls back to the defaults rather than crashing on a wrong type). */
 function readSettings() {
@@ -213,9 +213,9 @@ let liveSeq = 0;
 const live = liveLink.createLiveLink({
   dir: app.getPath('userData'),
   ask: (method, params) => new Promise((resolve, reject) => {
-    if (!win || win.isDestroyed()) { reject(new Error('LV Design Studio has no window open.')); return; }
+    if (!win || win.isDestroyed()) { reject(new Error('ElectrIA has no window open.')); return; }
     const id = ++liveSeq;
-    const timer = setTimeout(() => { liveAsks.delete(id); reject(new Error('LV Design Studio did not answer in time.')); }, liveLink.ANSWER_MS);
+    const timer = setTimeout(() => { liveAsks.delete(id); reject(new Error('ElectrIA did not answer in time.')); }, liveLink.ANSWER_MS);
     liveAsks.set(id, { resolve, reject, timer });
     win.webContents.send('live:request', { id, method, params });
   }),
@@ -231,7 +231,7 @@ handle('live:answer', (_evt, a) => {
   if (a.ok === true) {
     try { check.liveAnswer(a.result); } catch (e) { ask.reject(e); return; }
     ask.resolve(a.result);
-  } else ask.reject(new Error(typeof a.error === 'string' ? a.error.slice(0, 500) : 'LV Design Studio could not answer.'));
+  } else ask.reject(new Error(typeof a.error === 'string' ? a.error.slice(0, 500) : 'ElectrIA could not answer.'));
 });
 app.on('will-quit', () => { live.stop().catch(() => {}); });
 
@@ -345,7 +345,7 @@ handle('projects:save', (_evt, args) => {
 /** Open project…: pick a .lvds (or older .json) project anywhere (projectFiles.pickedProject). */
 handle('projects:pick', async (evt) => {
   const folder = ensureProjectsFolder();
-  const result = await dialog.showOpenDialog(ownerOf(evt), { title: 'Open project', defaultPath: folder, filters: [{ name: 'LV Design Studio project', extensions: ['lvds', 'json'] }], properties: ['openFile'] });
+  const result = await dialog.showOpenDialog(ownerOf(evt), { title: 'Open project', defaultPath: folder, filters: [{ name: 'ElectrIA project', extensions: ['lvds', 'json'] }], properties: ['openFile'] });
   if (result.canceled || result.filePaths.length === 0) return null;
   return projectFiles.pickedProject(folder, result.filePaths[0]);
 });
@@ -444,7 +444,7 @@ handle('files:overwriteBinary', async (_evt, args) => {
 });
 
 // ---- IPC: drawings (DWG / DXF) for Design CAD, which reads them with its own engine in the window ----
-// Plans opened from Finder / Explorer ("Open with LV Design Studio", or dropped on the app icon) wait here until the
+// Plans opened from Finder / Explorer ("Open with ElectrIA", or dropped on the app icon) wait here until the
 // window takes them: macOS sends open-file (also before the app is ready), Windows passes the path on the command line.
 const pendingPlans = [];
 const isPlanFile = (file) => typeof file === 'string' && path.isAbsolute(file) && /\.(dwg|dxf)$/i.test(file);

@@ -83,7 +83,7 @@ function writeDrawnWork(file: string, bytes: Buffer): void {
 
 /** Why the project cannot be written now, or undefined. */
 export function writeBlocked(project: Project, file: string, readText: string): string | undefined {
-  if (unsavedCopyInApp(project.id)) return `${path.basename(file)} is open in LV Design Studio with unsaved changes. Save (or discard) them in the app first, then try again.`;
+  if (unsavedCopyInApp(project.id)) return `${path.basename(file)} is open in ElectrIA with unsaved changes. Save (or discard) them in the app first, then try again.`;
   let now: Buffer | undefined;
   try { now = readFileLimited(file, MAX_PROJECT_BYTES, true); } catch { return `${path.basename(file)} can no longer be read.`; }
   if (!now || sha(now.toString('utf-8')) !== sha(readText)) return `${path.basename(file)} changed while this was being prepared (saved from the app or a sync). Run it again on the current file.`;

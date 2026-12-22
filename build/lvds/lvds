@@ -8,7 +8,7 @@ while [ -L "$self" ]; do   # started through a link, such as one in /usr/local/b
   case $link in /*) self=$link ;; *) self=$(dirname "$self")/$link ;; esac
 done
 here=$(cd "$(dirname "$self")" && pwd)
-app="$here/../../MacOS/LV Design Studio"              # macOS: <app>/Contents/Resources/lvds
-[ -x "$app" ] || app="$here/../../lv-design-studio"   # Linux: <app folder>/resources/lvds
-if [ ! -x "$app" ]; then echo "lvds: LV Design Studio was not found beside $here" >&2; exit 2; fi
+app="$here/../../MacOS/ElectrIA"              # macOS: <app>/Contents/Resources/lvds
+[ -x "$app" ] || app="$here/../../electria"   # Linux: <app folder>/resources/lvds
+if [ ! -x "$app" ]; then echo "lvds: ElectrIA was not found beside $here" >&2; exit 2; fi
 ELECTRON_RUN_AS_NODE=1 exec "$app" "$here/lvds.mjs" "$@"

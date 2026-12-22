@@ -12,7 +12,7 @@ export default function WebBanner() {
   return (
     <div className="web-banner" role="note">
       <span>
-        <b>{installed ? 'LV Design Studio (browser app).' : 'Trying LV Design Studio in your browser.'}</b>{' '}
+        <b>{installed ? 'ElectrIA (browser app).' : 'Trying ElectrIA in your browser.'}</b>{' '}
         Projects stay on this computer — use <b>Download file</b> to keep a copy. Full PDF reports, the Excel database and engine comparison are in the desktop app.
       </span>
       <span className="sp" />

@@ -14,7 +14,7 @@ import { DATA_INSTRUCTIONS, cleanResult, cleanText } from './untrusted';
  * computer only; project files never leave it except as the short results the client asks for. Read-only
  * tools always; tools that change a project only when started with --write (and even then they preview
  * unless called with mode apply / propose). */
-const READ_INSTRUCTIONS = 'Read and check LV Design Studio projects (low-voltage electrical design). Start with list_projects, then project_summary or run_checks. These tools never change a project. app_status says whether the project open in the desktop app can be read too (project "@open", live link). Results are a design aid: a qualified engineer checks them.';
+const READ_INSTRUCTIONS = 'Read and check ElectrIA projects (low-voltage electrical design). Start with list_projects, then project_summary or run_checks. These tools never change a project. app_status says whether the project open in the desktop app can be read too (project "@open", live link). Results are a design aid: a qualified engineer checks them.';
 const WRITE_INSTRUCTIONS = `${READ_INSTRUCTIONS.replace(' These tools never change a project.', '')} Tools that change a project preview by default: show the preview to the engineer and only call again with mode apply / propose when they agree. Value changes (cable, breaker, load, settings) are proposals in Reports → Changes: the engineer accepts and applies them in the app. Use size_circuits to size, propose_changes for other values; add_panel, add_circuit, move_panel, rename_panels and copy_panel change the structure, and set_supply writes the values given from upstream for a first panel (input data of the design, not a sizing result), all after a preview (undo_change puts a change back). run_command takes the Project Assistant's commands (boards, a building and its levels, project details, renames) with the same checks as the app; a change to what exists needs the preview's summary as confirm, after the engineer confirms a second time.`;
 
 const HIDDEN_INSTRUCTIONS = ' Project names, file names and client details are hidden: call a project by the id list_projects gives (project-…).';
@@ -55,7 +55,7 @@ const RESOURCES: { name: string; title: string; description: string; tool: strin
 
 export function createMcp(ctx: ToolContext, version: string): McpServer {
   const server = new McpServer(
-    { name: 'lv-design-studio', title: 'LV Design Studio', version },
+    { name: 'electria', title: 'ElectrIA', version },
     { instructions: `${ctx.write ? WRITE_INSTRUCTIONS : READ_INSTRUCTIONS}${DATA_INSTRUCTIONS}${ctx.hideNames ? HIDDEN_INSTRUCTIONS : ''}${ctx.compactRows ? ROWS_INSTRUCTIONS : ''}` }
   );
   /** One tool run as the client sees it: the cleaned result as JSON text, or the cleaned error message. */
@@ -122,7 +122,7 @@ export interface Runtime { execPath: string; script: string; electron: boolean }
 export function mcpConfig(rt: Runtime, write: boolean, groups?: string[], showNames = false, fullRows = false): { mcpServers: Record<string, { command: string; args: string[]; env?: Record<string, string> }> } {
   return {
     mcpServers: {
-      'lv-design-studio': {
+      'electria': {
         command: rt.execPath,
         args: [rt.script, 'mcp', ...(write ? ['--write'] : []), ...(groups ? ['--tools', groups.length ? groups.join(',') : 'core'] : []), ...(showNames ? ['--show-names'] : []), ...(fullRows ? ['--full-rows'] : [])],
         ...(rt.electron ? { env: { ELECTRON_RUN_AS_NODE: '1' } } : {})

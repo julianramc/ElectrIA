@@ -196,7 +196,7 @@ export function buildStudyDocx(project: Project, scope: Scope, sections: Section
   const small = (text: string) => new TextRun({ text, size: 14, color: '5B6B82' });
   const headText = frame.headerLeft ? `${frame.headerLeft}   ·   ${frame.headerRight}` : frame.headerRight;
   return new Document({
-    creator: meta.preparedBy ?? 'LV Design Studio',
+    creator: meta.preparedBy ?? 'ElectrIA',
     title: meta.title,
     features: { updateFields: true },
     styles: { default: { document: { run: { font: 'Arial', size: 20 } } } },

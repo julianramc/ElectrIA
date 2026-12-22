@@ -90,6 +90,6 @@ describe('MCP server', () => {
   it('mcp-config carries --full-rows', async () => {
     const out: string[] = [];
     await main(['mcp-config', '--full-rows'], '1.0', { out: (s) => out.push(s), err: () => undefined }, { execPath: '/usr/local/bin/node', script: '/x/lvds.mjs', electron: false });
-    expect(JSON.parse(out.join('')).mcpServers['lv-design-studio'].args).toEqual(['/x/lvds.mjs', 'mcp', '--full-rows']);
+    expect(JSON.parse(out.join('')).mcpServers['electria'].args).toEqual(['/x/lvds.mjs', 'mcp', '--full-rows']);
   });
 });

@@ -108,7 +108,7 @@ describe('the native project file (.lvds)', () => {
     writeFileSync(join(away, 'notes.lvds'), JSON.stringify({ hello: 'not a project' })); writeFileSync(join(away, 'broken.lvds'), '{nope');
     expect(pf.pickedProject(folder, join(folder, 'villa.lvds'))).toEqual({ file: 'villa.lvds' });
     expect(pf.pickedProject(folder, join(away, 'tower.lvds'))).toMatchObject({ data: { name: 'Tower' }, from: join(away, 'tower.lvds') });
-    expect(() => pf.pickedProject(folder, join(away, 'notes.lvds'))).toThrow('notes.lvds is not an LV Design Studio project.');
+    expect(() => pf.pickedProject(folder, join(away, 'notes.lvds'))).toThrow('notes.lvds is not an ElectrIA project.');
     expect(() => pf.pickedProject(folder, join(away, 'broken.lvds'))).toThrow(/broken\.lvds could not be read as a project/);
   });
   it('lists .lvds and older .json projects together', () => {

@@ -24,7 +24,7 @@ const place = require('../../electron/windowPlace.cjs') as {
   centredIn: (b: { x: number; y: number; width: number; height: number }, a: { x: number; y: number; width: number; height: number }) => { x: number; y: number; width: number; height: number };
 };
 
-const ENTRY = '/Applications/LV Design Studio.app/Contents/Resources/app.asar/dist/index.html';
+const ENTRY = '/Applications/ElectrIA.app/Contents/Resources/app.asar/dist/index.html';
 const ENTRY_URL = pathToFileURL(ENTRY).href;
 const DEV = 'http://127.0.0.1:5173';
 

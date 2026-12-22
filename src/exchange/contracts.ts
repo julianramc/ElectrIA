@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** Exchange packages between LV Design Studio and other programs, contract version 1: room schedules from CAD / BIM,
+/** Exchange packages between ElectrIA and other programs, contract version 1: room schedules from CAD / BIM,
  * luminaire schedules (DIALux) and upstream loads (ELV). SI units at the boundary: m², W, kW, V. A package is only a
  * proposal until the engineer accepts it (inbox.ts). The JSON Schema files in contracts/ are generated from these
  * definitions (contracts.test.ts), so programs in other languages read the same rules. */

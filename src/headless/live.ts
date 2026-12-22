@@ -16,8 +16,8 @@ const WAIT_MS = 25000;
 /** The largest answer read: a project file's limit plus room for the wrapping. */
 const MAX_ANSWER_BYTES = 51 * 1024 * 1024;
 
-export const LIVE_OFF = 'The live link is off. In LV Design Studio (the desktop app) open Profile & preferences → Appearance & saving and turn on "Let an AI program read the project open in this window", or use the saved project files.';
-const NOT_RUNNING = 'LV Design Studio is not running with the live link on. Open the desktop app, or use the saved project files.';
+export const LIVE_OFF = 'The live link is off. In ElectrIA (the desktop app) open Profile & preferences → Appearance & saving and turn on "Let an AI program read the project open in this window", or use the saved project files.';
+const NOT_RUNNING = 'ElectrIA is not running with the live link on. Open the desktop app, or use the saved project files.';
 
 interface LiveInfo { path: string; key: string }
 
@@ -50,21 +50,21 @@ export function askApp(method: 'status' | 'project' | 'calculate' | 'goto', para
       conn.destroy();
       if (err) reject(err); else resolve(value);
     };
-    const timer = setTimeout(() => finish(new Error('LV Design Studio did not answer in time.')), WAIT_MS);
+    const timer = setTimeout(() => finish(new Error('ElectrIA did not answer in time.')), WAIT_MS);
     conn.setEncoding('utf-8');
     conn.on('connect', () => conn.write(`${JSON.stringify({ key: info.key, id: 1, method, params })}\n`));
     conn.on('data', (chunk: Buffer | string) => {
       buf += String(chunk);
-      if (buf.length > MAX_ANSWER_BYTES) { finish(new Error('The answer from LV Design Studio is too large.')); return; }
+      if (buf.length > MAX_ANSWER_BYTES) { finish(new Error('The answer from ElectrIA is too large.')); return; }
       const nl = buf.indexOf('\n');
       if (nl < 0) return;
       let msg: { ok?: unknown; result?: unknown; error?: unknown };
-      try { msg = JSON.parse(buf.slice(0, nl)); } catch { finish(new Error('LV Design Studio sent an answer that could not be read.')); return; }
+      try { msg = JSON.parse(buf.slice(0, nl)); } catch { finish(new Error('ElectrIA sent an answer that could not be read.')); return; }
       if (msg.ok === true) finish(undefined, msg.result);
-      else finish(new Error(typeof msg.error === 'string' ? msg.error.slice(0, 500) : 'LV Design Studio could not answer.'));
+      else finish(new Error(typeof msg.error === 'string' ? msg.error.slice(0, 500) : 'ElectrIA could not answer.'));
     });
-    conn.on('error', (e: NodeJS.ErrnoException) => finish(new Error(['ENOENT', 'ECONNREFUSED', 'EPIPE'].includes(e.code ?? '') ? NOT_RUNNING : `Could not reach LV Design Studio (${e.code ?? e.message}).`)));
-    conn.on('close', () => finish(new Error('LV Design Studio closed the link before answering.')));
+    conn.on('error', (e: NodeJS.ErrnoException) => finish(new Error(['ENOENT', 'ECONNREFUSED', 'EPIPE'].includes(e.code ?? '') ? NOT_RUNNING : `Could not reach ElectrIA (${e.code ?? e.message}).`)));
+    conn.on('close', () => finish(new Error('ElectrIA closed the link before answering.')));
   });
 }
 
@@ -85,7 +85,7 @@ const recent = new Map<string, { at: number; p: Promise<{ project: Project; file
 
 async function readLive(dir?: string): Promise<{ project: Project; file: string }> {
   const r = await askApp('project', {}, dir) as { project?: unknown; file?: unknown } | undefined;
-  if (!r || typeof r !== 'object' || !r.project) throw new Error('LV Design Studio sent no project.');
+  if (!r || typeof r !== 'object' || !r.project) throw new Error('ElectrIA sent no project.');
   const file = typeof r.file === 'string' && r.file ? path.basename(r.file) : LIVE_REF;
   return { project: parseProject(JSON.stringify(r.project), 'The open project'), file };
 }

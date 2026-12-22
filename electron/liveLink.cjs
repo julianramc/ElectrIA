@@ -87,7 +87,7 @@ function createLiveLink({ dir, ask, onClients = () => {}, platform = process.pla
         let timer;
         Promise.race([
           Promise.resolve().then(() => ask(req.method, req.params)),
-          new Promise((_r, reject) => { timer = setTimeout(() => reject(new Error('LV Design Studio did not answer in time.')), ANSWER_MS); })
+          new Promise((_r, reject) => { timer = setTimeout(() => reject(new Error('ElectrIA did not answer in time.')), ANSWER_MS); })
         ]).then((result) => reply({ id, ok: true, result }), (e) => reply({ id, ok: false, error: String((e && e.message) || e) }))
           .finally(() => clearTimeout(timer));
       }

@@ -87,7 +87,7 @@ describe('An SLD tab in its own window', () => {
     expect(tab('System diagram').getAttribute('aria-selected')).toBe('true');
     await moveOut('System diagram');
     expect(window.open).toHaveBeenCalledWith('', 'lvds-detached-sld', expect.any(String));
-    expect(other.document.title).toMatch(/^System diagram — .+ — LV Design Studio$/);
+    expect(other.document.title).toMatch(/^System diagram — .+ — ElectrIA$/);
     expect(tabs(other.document).map((b) => b.textContent)).toEqual(['System diagram']);
     expect(other.document.querySelector('.dtw-dock')?.textContent).toBe('Put back in main window');
     expect(other.document.querySelector('.sld-bar')).not.toBeNull();

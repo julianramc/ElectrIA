@@ -68,7 +68,7 @@ export function createApi(ctx: ToolContext, version: string, token: string): htt
     if (!tokenMatches(bearer(req.headers.authorization), token)) return send(res, 401, { error: 'Missing or wrong API token. Send Authorization: Bearer <token> (see "lvds help serve").' }, { 'WWW-Authenticate': 'Bearer' });
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
     const tools = offeredTools(ctx);
-    if (url.pathname === '/api' || url.pathname === '/api/') return send(res, 200, { name: 'LV Design Studio local API', version, readOnly: !ctx.write, tools: '/api/tools' });
+    if (url.pathname === '/api' || url.pathname === '/api/') return send(res, 200, { name: 'ElectrIA local API', version, readOnly: !ctx.write, tools: '/api/tools' });
     if (url.pathname === '/api/tools' && req.method === 'GET') {
       return send(res, 200, tools.map((t) => ({ name: t.name, title: t.title, description: t.description, changesProject: !!t.writes, input: z.toJSONSchema(z.object(t.input), { io: 'input' }) })));
     }

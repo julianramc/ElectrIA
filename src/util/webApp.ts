@@ -99,7 +99,7 @@ export function chooseProjectFile(): Promise<{ project: Project; name: string } 
       if (!f) return resolve(null);
       try {
         const p = JSON.parse(await f.text()) as Project;
-        if (!p || !Array.isArray(p.boards) || !Array.isArray(p.feeders)) throw new Error(`${f.name} is not an LV Design Studio project`);
+        if (!p || !Array.isArray(p.boards) || !Array.isArray(p.feeders)) throw new Error(`${f.name} is not an ElectrIA project`);
         resolve({ project: p, name: f.name });
       } catch (e) { reject(e); }
     };

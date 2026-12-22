@@ -1,5 +1,7 @@
 # Notice
 
+**ElectrIA** is a modified version of LV Design Studio, by Palanisami Govindasamy. It has its own name and icon, and it is not made, endorsed or supported by the original author. The original notice follows unchanged and still applies to that code.
+
 Copyright (c) 2026 Palanisami Govindasamy (https://github.com/Pdhruv15/LV-Design-Studio)
 
 LV Design Studio is dual-licensed under either of

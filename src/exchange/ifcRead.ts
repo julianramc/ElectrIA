@@ -222,7 +222,7 @@ export function ifcRoomsPackage(model: IfcModel, o: { file: string; sha256: (tex
   if (!items.length) throw new Error(model.spaces.length ? 'The IFC spaces have no floor areas: export the model with base quantities.' : 'The IFC model has no spaces (rooms).');
   const pkg: RoomsPackage = {
     schema: EXCHANGE_SCHEMA, version: EXCHANGE_VERSION, kind: 'rooms',
-    source: { app: 'ifc', file: o.file.slice(0, 260), tool: `LV Design Studio IFC reader (${model.schema})`.slice(0, 120) },
+    source: { app: 'ifc', file: o.file.slice(0, 260), tool: `ElectrIA IFC reader (${model.schema})`.slice(0, 120) },
     exportedAt: isoStamp(model.timeStamp, o.fallbackTime ?? '1970-01-01T00:00:00Z'), items
   };
   return { ...pkg, sha256: o.sha256(hashedText(pkg)) };

@@ -2,7 +2,7 @@
 // What a built desktop package holds, read from its files; the app is not started. Fails when files the app never
 // uses are back or a file it needs is missing. Only a real package shows what electron-builder does with the
 // settings in package.json; tests/packageContents.test.ts checks the settings themselves.
-//   node scripts/check-package.mjs "release/mac-arm64/LV Design Studio.app"
+//   node scripts/check-package.mjs "release/mac-arm64/ElectrIA.app"
 //   node scripts/check-package.mjs release/win-unpacked
 
 import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs';

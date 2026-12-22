@@ -39,7 +39,7 @@ function cellValue(v) {
 
 async function createWorkbook(file, book, seedRows) {
   const wb = workbook();
-  wb.creator = 'LV Design Studio';
+  wb.creator = 'ElectrIA';
   const ws = wb.addWorksheet(book.sheet, { views: [{ state: 'frozen', ySplit: 1 }] });
   ws.columns = book.columns.map((c) => ({ header: c.header, key: c.key, width: c.width }));
   const header = ws.getRow(1);
@@ -61,7 +61,7 @@ async function createWorkbook(file, book, seedRows) {
 
   const about = wb.addWorksheet('Read me');
   about.columns = [{ width: 28 }, { width: 10 }, { width: 90 }];
-  about.addRow([`${book.file} — LV Design Studio database`]).font = { bold: true, size: 13 };
+  about.addRow([`${book.file} — ElectrIA database`]).font = { bold: true, size: 13 };
   for (const line of book.about) about.addRow([line]);
   about.addRow([]);
   const h = about.addRow(['Column', 'Required', 'Meaning / allowed values']);

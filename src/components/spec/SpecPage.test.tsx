@@ -259,7 +259,7 @@ describe('Specification page', () => {
       expect(sectionButton('From file')).toBeTruthy();
       const before = changes;
       await open('notes.lvspec', 'not a specification');
-      expect(status[status.length - 1]).toBe('notes.lvspec: not a specification saved by LV Design Studio');
+      expect(status[status.length - 1]).toBe('notes.lvspec: not a specification saved by ElectrIA');
       expect(changes).toBe(before);
     });
   });

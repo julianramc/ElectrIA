@@ -3,7 +3,7 @@
 // window opens): its version, the settings `lvds mcp-config` prints, and an MCP server started from those settings
 // the way an AI program starts it. scripts/check-package.mjs checks that the files are there; this shows they run.
 // The projects folder is an empty temporary one: no project of the user is read.
-//   node scripts/check-packaged-lvds.mjs "release/mac-arm64/LV Design Studio.app"
+//   node scripts/check-packaged-lvds.mjs "release/mac-arm64/ElectrIA.app"
 //   node scripts/check-packaged-lvds.mjs release/linux-unpacked
 //   node scripts/check-packaged-lvds.mjs release/win-unpacked
 
@@ -66,10 +66,10 @@ export async function mcpSession({ command, args, env }, timeoutMs = 30_000) {
 export function lvdsProblems({ version, expected, config, session }) {
   const problems = [];
   if (version !== expected) problems.push(`lvds version says "${version}", package.json means ${expected}`);
-  const entry = config?.mcpServers?.['lv-design-studio'];
+  const entry = config?.mcpServers?.['electria'];
   if (!entry || entry.args?.[1] !== 'mcp') problems.push(`lvds mcp-config did not print the settings of the MCP server: ${JSON.stringify(config).slice(0, 200)}`);
   if (!session) return problems;
-  if (session.server?.name !== 'lv-design-studio' || session.server?.version !== expected) problems.push(`The MCP server calls itself ${JSON.stringify(session.server)}, not lv-design-studio ${expected}`);
+  if (session.server?.name !== 'electria' || session.server?.version !== expected) problems.push(`The MCP server calls itself ${JSON.stringify(session.server)}, not electria ${expected}`);
   if (session.tools.length < 15) problems.push(`The MCP server lists ${session.tools.length} tools; at least 15 read-only ones are expected`);
   const changing = session.tools.filter((t) => t.annotations?.readOnlyHint !== true).map((t) => t.name);
   if (changing.length) problems.push(`Without --write the MCP server offers tools that change a project: ${changing.join(', ')}`);
@@ -92,7 +92,7 @@ async function main() {
   try {
     const version = lvds('version');
     const config = JSON.parse(lvds('mcp-config'));
-    const entry = config?.mcpServers?.['lv-design-studio'];
+    const entry = config?.mcpServers?.['electria'];
     const session = entry ? await mcpSession({ command: entry.command, args: entry.args, env: { ...env, ...entry.env } }) : undefined;
     problems = lvdsProblems({ version, expected, config, session });
     if (!problems.length) console.log(`Packaged lvds in ${target}: version ${version}, MCP server with ${session.tools.length} read-only tools.`);

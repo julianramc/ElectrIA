@@ -555,7 +555,7 @@ export default function App() {
     dbHandlers.current.initDatabase();
     return window.lvds.database.onChange((raw) => dbHandlers.current.receiveDatabase(raw));
   }, []);
-  // A drawing opened from Finder / Explorer ("Open with LV Design Studio"): opened in Design CAD.
+  // A drawing opened from Finder / Explorer ("Open with ElectrIA"): opened in Design CAD.
   const cadRef = useRef(cadS);
   cadRef.current = cadS;
   const setViewRef = useRef<(v: MainView) => void>(() => {});
@@ -858,7 +858,7 @@ export default function App() {
   useEffect(() => setCrashKeeper(() => keepUnsavedWork(live.current)), []);
 
   useEffect(() => {
-    document.title = `${dirty ? '● ' : ''}${project.name} — LV Design Studio v${__APP_VERSION__}`;
+    document.title = `${dirty ? '● ' : ''}${project.name} — ElectrIA v${__APP_VERSION__}`;
   }, [dirty, project.name]);
 
   // Back in the window: did the open project's file change meanwhile (another computer, a sync, another program)?
@@ -1060,7 +1060,7 @@ export default function App() {
     setConflict(null);
     setSaveState({ kind: 'idle' });
     const drawnWorkMissing = planLinkOf(p); // its drawn work file could not be read (model/planPackage)
-    setReadOnly(isFutureSchema(p) ? 'This project was saved by a newer version of LV Design Studio, so it is open read-only.' : drawnWorkMissing ? planMissingNote(drawnWorkMissing) : null);
+    setReadOnly(isFutureSchema(p) ? 'This project was saved by a newer version of ElectrIA, so it is open read-only.' : drawnWorkMissing ? planMissingNote(drawnWorkMissing) : null);
     setRun(runCalculations(opened)); // results for the project as opened
     // Presets saved with the project join this computer's presets.
     if (p.feederPresets?.length) {
@@ -2076,7 +2076,7 @@ export default function App() {
         <div className="brand">
           <img className="brand-mark" src="icon.svg" alt="" />
           <div>
-            LV Design Studio <span className="app-ver">v{__APP_VERSION__}</span>
+            ElectrIA <span className="app-ver">v{__APP_VERSION__}</span>
             <small>Low-voltage power design suite</small>
           </div>
         </div>
@@ -2133,7 +2133,7 @@ export default function App() {
         a={cadWin ? { ...ribbonA(view), cad: { ...ribbonA(view).cad!, out: true, onFocusWindow: () => cadWin.focus() } } : ribbonA(view)}
       />}
       {sldWin && board && (
-        <DetachedWindow kind="sld" win={sldWin.win} title={`${SLD_TAB_LABEL[sldWin.mode]} — ${project.name} — LV Design Studio`} onClosed={putSldBack}>
+        <DetachedWindow kind="sld" win={sldWin.win} title={`${SLD_TAB_LABEL[sldWin.mode]} — ${project.name} — ElectrIA`} onClosed={putSldBack}>
           <main className="mid dtw-main">
             <ErrorBoundary level="page" resetKey={`${project.id} ${board.id} sld-window`}>
               <section className="stage">
@@ -2148,7 +2148,7 @@ export default function App() {
         </DetachedWindow>
       )}
       {planWin && (
-        <DetachedWindow kind="cadplan" win={planWin} title={`${planS.view?.file ?? 'Design CAD'} — ${project.name} — LV Design Studio`} onClosed={putPlansBack}>
+        <DetachedWindow kind="cadplan" win={planWin} title={`${planS.view?.file ?? 'Design CAD'} — ${project.name} — ElectrIA`} onClosed={putPlansBack}>
           <Ribbon only="cad" tab="cad" onTab={() => {}} a={ribbonA('cad', planS)} />
           <main className="mid dtw-main">
             <ErrorBoundary level="page" resetKey={`${project.id} cad-plan-window`}>
@@ -2158,7 +2158,7 @@ export default function App() {
         </DetachedWindow>
       )}
       {cadWin && (
-        <DetachedWindow kind="cad" win={cadWin} title={`Design CAD — ${project.name} — LV Design Studio`} onClosed={putCadBack}>
+        <DetachedWindow kind="cad" win={cadWin} title={`Design CAD — ${project.name} — ElectrIA`} onClosed={putCadBack}>
           <Ribbon only="cad" tab="cad" onTab={() => {}} a={ribbonA('cad')} />
           <main className="mid dtw-main">
             <ErrorBoundary level="page" resetKey={`${project.id} cad-window`}>

@@ -170,7 +170,7 @@ function pickedProject(folder, full) {
   if (path.dirname(path.resolve(full)) === path.resolve(folder)) return { file: name };
   let data;
   try { data = readJsonLimited(full, LIMITS.projectBytes, name, { follow: true }); } catch (e) { throw new Error(`${name} could not be read as a project (${e.message}).`); }
-  if (!data || typeof data !== 'object' || !Array.isArray(data.boards) || !Array.isArray(data.feeders)) throw new Error(`${name} is not an LV Design Studio project.`);
+  if (!data || typeof data !== 'object' || !Array.isArray(data.boards) || !Array.isArray(data.feeders)) throw new Error(`${name} is not an ElectrIA project.`);
   const link = planLinkOf(data);
   const plan = link && readPlanFor(path.dirname(path.resolve(full)), name, link);
   return plan ? { data, from: full, plan } : { data, from: full };

@@ -73,7 +73,7 @@ export const exportLibrary = (): LibraryFile => ({ kind: 'lvds-enclosure-library
 /** Reads a library file; same ids are replaced, new ones added. Built-in ids are never overwritten. */
 export function importLibrary(text: string): { catalogues: number; devices: number } {
   const f = JSON.parse(text) as Partial<LibraryFile>;
-  if (f.kind !== 'lvds-enclosure-library' || !Array.isArray(f.catalogues)) throw new Error('Not an LV Design Studio enclosure library file');
+  if (f.kind !== 'lvds-enclosure-library' || !Array.isArray(f.catalogues)) throw new Error('Not an ElectrIA enclosure library file');
   const cats = f.catalogues.filter((c) => !isBuiltin(c) && Array.isArray(c.configs) && Array.isArray(c.rules));
   const devs = Array.isArray(f.devices) ? f.devices.filter((d) => d && typeof d.modules === 'number') : [];
   const mine = userCatalogues().filter((c) => !cats.some((x) => x.id === c.id));

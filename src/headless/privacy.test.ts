@@ -136,10 +136,10 @@ describe('command line', () => {
   };
   it('mcp-config: names hidden unless --show-names', async () => {
     const hidden = await run(['mcp-config']);
-    expect(JSON.parse(hidden.out).mcpServers['lv-design-studio'].args).toEqual(['/x/lvds.mjs', 'mcp']);
+    expect(JSON.parse(hidden.out).mcpServers['electria'].args).toEqual(['/x/lvds.mjs', 'mcp']);
     expect(hidden.err).toMatch(/hidden from the AI program/);
     const shown = await run(['mcp-config', '--write', '--show-names']);
-    expect(JSON.parse(shown.out).mcpServers['lv-design-studio'].args).toEqual(['/x/lvds.mjs', 'mcp', '--write', '--show-names']);
+    expect(JSON.parse(shown.out).mcpServers['electria'].args).toEqual(['/x/lvds.mjs', 'mcp', '--write', '--show-names']);
     expect(shown.err).toMatch(/are sent to the AI program/);
   });
 });

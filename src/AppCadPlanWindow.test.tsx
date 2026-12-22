@@ -147,7 +147,7 @@ describe('A drawing in its own window', () => {
     await act(async () => (button('Move to new window', menu) as HTMLButtonElement).click());
     await until('the drawing in the other window', () => tabs(other.document).length === 1);
     expect(window.open).toHaveBeenCalledWith('', 'lvds-detached-cadplan', expect.any(String));
-    expect(other.document.title).toMatch(/^plan1\.dwg — .+ — LV Design Studio$/);
+    expect(other.document.title).toMatch(/^plan1\.dwg — .+ — ElectrIA$/);
     expect(tabs(other.document)).toEqual(['plan1.dwg']);
     expect(tabs()).toEqual(['sample-villa-gf.dxf']);
     expect(planRibbon).not.toBeNull();

@@ -73,7 +73,7 @@ const sameFile = (a: PackageSource, b: PackageSource) => a.app === b.app && lowe
 export function readPackage(raw: unknown, sha256: (text: string) => string): ReadResult {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, errors: [{ message: 'This is not an exchange package (a JSON object is expected).' }] };
   const head = raw as { schema?: unknown; version?: unknown };
-  if (head.schema !== EXCHANGE_SCHEMA) return { ok: false, errors: [{ field: 'schema', message: `This is not an LV Design Studio exchange package (schema must be "${EXCHANGE_SCHEMA}").` }] };
+  if (head.schema !== EXCHANGE_SCHEMA) return { ok: false, errors: [{ field: 'schema', message: `This is not an ElectrIA exchange package (schema must be "${EXCHANGE_SCHEMA}").` }] };
   if (head.version !== EXCHANGE_VERSION) {
     const newer = typeof head.version === 'number' && head.version > EXCHANGE_VERSION;
     return { ok: false, errors: [{ field: 'version', message: newer ? `The package uses contract version ${head.version}; this app reads version ${EXCHANGE_VERSION}. Update the app.` : `Unknown contract version ${String(head.version)}; this app reads version ${EXCHANGE_VERSION}.` }] };

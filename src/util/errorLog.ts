@@ -24,7 +24,7 @@ export function readErrorLog(): ErrorEntry[] {
 /** An entry as text, for copying and for the log file. */
 export function errorText(e: ErrorEntry): string {
   return [
-    `LV Design Studio ${e.version} (${window.lvds ? 'desktop' : 'web'}) · ${e.at} · ${e.kind}`,
+    `ElectrIA ${e.version} (${window.lvds ? 'desktop' : 'web'}) · ${e.at} · ${e.kind}`,
     ...(e.stack?.includes(e.message) ? [] : [e.message]),
     ...(e.stack ? [e.stack] : []),
     ...(e.where ? [`In:${e.where}`] : []),

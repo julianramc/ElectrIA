@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
  * (as the app does with unsaved work). A page really stuck in a loop answers nothing, so nothing short of ending it works. */
 
 const electron = createRequire(import.meta.url)('electron') as unknown as string;
-const STOPPED = 'LV Design Studio stopped', HUNG = 'LV Design Studio is not responding';
+const STOPPED = 'ElectrIA stopped', HUNG = 'ElectrIA is not responding';
 let work: string;
 let r: { crash: Page; busy: Page & { whileBusy: string[] }; hang: Page & { stuck: boolean }; nextCrash: Page; closed: { asked: string[] }; quits: number; blocked: number; logged: boolean; refused: boolean };
 type Page = { asked: string[]; title: string; isNew: boolean };
@@ -61,6 +61,6 @@ describe('the window watch on a real window', () => {
     expect(order.every((at) => at >= 0)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(log.lastIndexOf('the page stopped')).toBeGreaterThan(order[3]);
-    expect(log).toContain('LV Design Studio test (desktop window)');
+    expect(log).toContain('ElectrIA test (desktop window)');
   });
 });

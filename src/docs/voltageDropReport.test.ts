@@ -56,7 +56,7 @@ describe('voltage drop report page 1', () => {
     expect(panelHead('MDB-1')).not.toContain('Motor start (%)');
     expect(panelHead('SMDB-GF')).not.toContain('Motor start (%)');
     expect(panelHead('MCC-1')).toContain('Motor start (%)');
-    expect(html).not.toContain('LV Design Studio');
+    expect(html).not.toContain('ElectrIA');
   });
 
   it('shows 10 cables needing attention on page 1 and lists every one after the summary', () => {

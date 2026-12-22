@@ -27,8 +27,8 @@ describe('beta release metadata', () => {
 
   it('uses deterministic installer names for the two supported beta platforms', () => {
     expect(names).toEqual({
-      windows: `LV-Design-Studio-${version}-win-x64.exe`,
-      macos: `LV-Design-Studio-${version}-mac-arm64.dmg`,
+      windows: `ElectrIA-${version}-win-x64.exe`,
+      macos: `ElectrIA-${version}-mac-arm64.dmg`,
       checksums: 'SHA256SUMS.txt'
     });
   });

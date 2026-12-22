@@ -18,18 +18,18 @@ function appRoot(): string | undefined {
   let dir: string;
   try { dir = path.dirname(fileURLToPath(import.meta.url)); } catch { return undefined; }
   for (let i = 0; i < 4; i++, dir = path.dirname(dir)) {
-    try { if (JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf-8')).name === 'lv-design-studio') return dir; } catch { /* up */ }
+    try { if (JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf-8')).name === 'electria') return dir; } catch { /* up */ }
   }
   return undefined;
 }
 
 /** Installed app executables, per platform. On Windows the installer's own folder for one user is
- * Programs\LV Design Studio (the installer lets the user choose the folder; a one-click installer would use the package name). */
+ * Programs\ElectrIA (the installer lets the user choose the folder; a one-click installer would use the package name). */
 export function installedApps(platform = process.platform, env: Record<string, string | undefined> = process.env, home = os.homedir()): string[] {
-  if (platform === 'darwin') return ['/Applications/LV Design Studio.app', path.join(home, 'Applications', 'LV Design Studio.app')].map((a) => path.join(a, 'Contents', 'MacOS', 'LV Design Studio'));
+  if (platform === 'darwin') return ['/Applications/ElectrIA.app', path.join(home, 'Applications', 'ElectrIA.app')].map((a) => path.join(a, 'Contents', 'MacOS', 'ElectrIA'));
   if (platform === 'win32') {
     const programs = path.join(env.LOCALAPPDATA ?? path.join(home, 'AppData', 'Local'), 'Programs');
-    return [path.join(programs, 'LV Design Studio', 'LV Design Studio.exe'), path.join(programs, 'lv-design-studio', 'LV Design Studio.exe'), path.join(env.ProgramFiles ?? 'C:\\Program Files', 'LV Design Studio', 'LV Design Studio.exe')];
+    return [path.join(programs, 'ElectrIA', 'ElectrIA.exe'), path.join(programs, 'electria', 'ElectrIA.exe'), path.join(env.ProgramFiles ?? 'C:\\Program Files', 'ElectrIA', 'ElectrIA.exe')];
   }
   return [];
 }
@@ -79,7 +79,7 @@ export function findRenderer(): Renderer | { missing: string } {
   }
   const app = hostApp() ?? installedApps().find((exe) => fs.existsSync(exe) && asarHasHeadlessExport(asarOf(exe)));
   if (app) return { command: app, args: ['--lvds-headless-export'], where: `the installed app (${app})` };
-  return { missing: 'it needs Electron: run lvds from the LV Design Studio source folder after "npm install" and "npm run build", or install a version of LV Design Studio that has this export' };
+  return { missing: 'it needs Electron: run lvds from the ElectrIA source folder after "npm install" and "npm run build", or install a version of ElectrIA that has this export' };
 }
 
 /** Runs one job in Electron and returns its files. */

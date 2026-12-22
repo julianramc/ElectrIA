@@ -56,8 +56,8 @@ describe('portable project backup', () => {
     await expect(readBackup(await tamper((z) => z.file('project.json', JSON.stringify({ ...project, name: 'Changed' }))))).rejects.toThrow('project.json in the backup is damaged');
     await expect(readBackup(await tamper((z) => z.remove('project.json')))).rejects.toThrow('missing project.json');
     const manifest = JSON.parse(await (await JSZip.loadAsync(good)).file('manifest.json')!.async('string'));
-    await expect(readBackup(await tamper((z) => z.file('manifest.json', JSON.stringify({ ...manifest, formatVersion: 2, appVersion: '9.0' }))))).rejects.toThrow('newer LV Design Studio (9.0)');
-    await expect(readBackup(await tamper((z) => z.file('manifest.json', JSON.stringify({ ...manifest, format: 'other' }))))).rejects.toThrow('not an LV Design Studio backup');
+    await expect(readBackup(await tamper((z) => z.file('manifest.json', JSON.stringify({ ...manifest, formatVersion: 2, appVersion: '9.0' }))))).rejects.toThrow('newer ElectrIA (9.0)');
+    await expect(readBackup(await tamper((z) => z.file('manifest.json', JSON.stringify({ ...manifest, format: 'other' }))))).rejects.toThrow('not an ElectrIA backup');
   });
 
   it('drops checkpoints that belong to another project', async () => {
@@ -86,8 +86,8 @@ describe('portable project backup', () => {
       return z.generateAsync({ type: 'uint8array' });
     };
     await expect(readBackup(await zipWith([{ path: 'project.json', text: '{corrupt' }]))).rejects.toThrow('project.json in the backup is not readable');
-    await expect(readBackup(await zipWith([{ path: 'project.json', text: JSON.stringify({ name: 'Empty' }) }]))).rejects.toThrow('holds no LV Design Studio project');
-    await expect(readBackup(await zipWith([]))).rejects.toThrow('holds no LV Design Studio project');
+    await expect(readBackup(await zipWith([{ path: 'project.json', text: JSON.stringify({ name: 'Empty' }) }]))).rejects.toThrow('holds no ElectrIA project');
+    await expect(readBackup(await zipWith([]))).rejects.toThrow('holds no ElectrIA project');
   });
 });
 

@@ -219,13 +219,13 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
   };
   const saveSpecFile = async () => {
     const name = `${safeFileName(project.name)} — ${safeFileName(doc.title)}.${SPEC_FILE_EXT}`;
-    try { const path = await saveText(name, specFileText(doc), 'LV Design Studio specification', SPEC_FILE_EXT, { output: 'specFile' }); if (path !== null) onStatus?.(`Specification saved as a file: ${path || name}`); }
+    try { const path = await saveText(name, specFileText(doc), 'ElectrIA specification', SPEC_FILE_EXT, { output: 'specFile' }); if (path !== null) onStatus?.(`Specification saved as a file: ${path || name}`); }
     catch (e) { onStatus?.(`Save failed: ${String((e as Error)?.message ?? e)}`); }
   };
   const openSpecFile = async (file: File | undefined) => {
     if (!file) return;
     const next = specFromFileText(await file.text());
-    if (!next) { onStatus?.(`${file.name}: not a specification saved by LV Design Studio`); return; }
+    if (!next) { onStatus?.(`${file.name}: not a specification saved by ElectrIA`); return; }
     save(next); setSectionId(next.sections[0].id); setClauseId(null);
     onStatus?.(`Specification opened from ${file.name}: ${next.sections.length} section${next.sections.length === 1 ? '' : 's'} (undo to return to the one before)`);
   };

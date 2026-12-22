@@ -238,7 +238,7 @@ describe('Sheets — saving an Excel file', () => {
     const amps = sheetValues(s).C1.value as number;
     expect(amps).toBeCloseTo(16.98, 2);
     expect(ws.getCell('C1').value).toBe(amps);
-    expect(ws.getCell('C1').note).toBe('LV Design Studio formula:\n=AMPS(A1,B1)');
+    expect(ws.getCell('C1').note).toBe('ElectrIA formula:\n=AMPS(A1,B1)');
     expect(ws.getCell('D1').value).toBe(20);
     expect(ws.getCell('E1').value).toEqual({ formula: 'C1*2', result: amps * 2 }); // Excel works this one out from C1's value
     expect(ws.getCell('F1').value).toEqual({ error: '#N/A' }); // 7 mm² is not a cable size
@@ -249,12 +249,20 @@ describe('Sheets — saving an Excel file', () => {
     expect(back.report.formulas).toBe(5);
   });
 
+  it('a workbook saved under the former app name still gives back its app formulas', async () => {
+    const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('S');
+    ws.getCell('A1').value = 16.98;
+    ws.getCell('A1').note = 'LV Design Studio formula:\n=AMPS(10,0.85)';
+    const back = (await readXlsx((await wb.xlsx.writeBuffer()) as ArrayBuffer, 'old.xlsx')).sheets[0];
+    expect(back.cells).toEqual({ A1: '=AMPS(10,0.85)' });
+  });
+
   it('a note that only looks like an app formula is not read as one', async () => {
     const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('S');
     ws.getCell('A1').value = 12;
     ws.getCell('A1').note = 'Checked on site';
     ws.getCell('A2').value = 5;
-    ws.getCell('A2').note = 'LV Design Studio formula:\nnot a formula';
+    ws.getCell('A2').note = 'ElectrIA formula:\nnot a formula';
     const back = (await readXlsx((await wb.xlsx.writeBuffer()) as ArrayBuffer, 'x.xlsx')).sheets[0];
     expect(back.cells).toEqual({ A1: '12', A2: '5' });
   });

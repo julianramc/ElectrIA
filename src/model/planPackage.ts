@@ -176,10 +176,10 @@ export async function splitPlan(project: Project): Promise<{ project: Project; p
 /** Checks a manifest read from a file: its format and version, and that it is complete. */
 export function readManifest(v: unknown): PlanManifest {
   if (isObj(v) && v.format === PLAN_FORMAT && typeof v.version === 'number' && v.version > PLAN_VERSION) {
-    throw new PlanError('The drawn work was saved by a newer version of LV Design Studio. Update the app to open it.');
+    throw new PlanError('The drawn work was saved by a newer version of ElectrIA. Update the app to open it.');
   }
   const r = planManifest.safeParse(v);
-  if (!r.success) throw new PlanError('The drawn work file is not a drawing file of LV Design Studio, or it is damaged.');
+  if (!r.success) throw new PlanError('The drawn work file is not a drawing file of ElectrIA, or it is damaged.');
   return r.data;
 }
 
@@ -196,8 +196,8 @@ export function mergePlan(project: Project, plan: PlanFiles): Project {
     const text = p ? plan.parts[p.path] : undefined;
     if (text === undefined) throw new PlanError('Part of the drawn work is missing from its file.');
     let raw: unknown;
-    try { raw = JSON.parse(text); } catch { throw new PlanError('The drawn work file is not a drawing file of LV Design Studio, or it is damaged.'); }
-    if (!isObj(raw)) throw new PlanError('The drawn work file is not a drawing file of LV Design Studio, or it is damaged.');
+    try { raw = JSON.parse(text); } catch { throw new PlanError('The drawn work file is not a drawing file of ElectrIA, or it is damaged.'); }
+    if (!isObj(raw)) throw new PlanError('The drawn work file is not a drawing file of ElectrIA, or it is damaged.');
     o = raw;
     parsed.set(h, o);
     return o;
@@ -248,17 +248,17 @@ export function planZip(plan: PlanFiles): Promise<Uint8Array> {
 /** Reads a .lvplan file. Throws PlanError when it is not one, is damaged, or was written by a newer version. */
 export async function readPlanZip(bytes: Uint8Array | ArrayBuffer): Promise<PlanFiles> {
   let zip: JSZip;
-  try { zip = await JSZip.loadAsync(bytes); } catch { throw new PlanError('The drawn work file is not a drawing file of LV Design Studio, or it is damaged.'); }
+  try { zip = await JSZip.loadAsync(bytes); } catch { throw new PlanError('The drawn work file is not a drawing file of ElectrIA, or it is damaged.'); }
   const m = zip.file('manifest.json');
-  if (!m) throw new PlanError('The drawn work file is not a drawing file of LV Design Studio, or it is damaged.');
+  if (!m) throw new PlanError('The drawn work file is not a drawing file of ElectrIA, or it is damaged.');
   let raw: unknown;
-  try { raw = JSON.parse(await m.async('string')); } catch { throw new PlanError('The drawn work file is not a drawing file of LV Design Studio, or it is damaged.'); }
+  try { raw = JSON.parse(await m.async('string')); } catch { throw new PlanError('The drawn work file is not a drawing file of ElectrIA, or it is damaged.'); }
   const manifest = readManifest(raw);
   const parts: Record<string, string> = {};
   for (const { path } of Object.values(manifest.parts)) {
     const f = zip.file(path);
     if (!f) throw new PlanError('Part of the drawn work is missing from its file.');
-    try { parts[path] = await f.async('string'); } catch { throw new PlanError('The drawn work file is not a drawing file of LV Design Studio, or it is damaged.'); }
+    try { parts[path] = await f.async('string'); } catch { throw new PlanError('The drawn work file is not a drawing file of ElectrIA, or it is damaged.'); }
   }
   return { manifest, parts };
 }

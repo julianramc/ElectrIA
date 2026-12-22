@@ -19,13 +19,13 @@ import { confine, findFile, MAX_PROJECT_BYTES, readFileLimited, readFileWithin }
 const MAX_LISTED = 1000;
 const MAX_LISTED_BYTES = 256 * 1024 * 1024;
 
-/** The desktop app's data folder (Electron userData of "LV Design Studio"), per platform. LVDS_APP_DATA overrides it (tests). */
+/** The desktop app's data folder (Electron userData of "ElectrIA"), per platform. LVDS_APP_DATA overrides it (tests). */
 export function appDataDir(): string {
   if (process.env.LVDS_APP_DATA) return path.resolve(process.env.LVDS_APP_DATA);
   const home = os.homedir();
-  if (process.platform === 'darwin') return path.join(home, 'Library', 'Application Support', 'LV Design Studio');
-  if (process.platform === 'win32') return path.join(process.env.APPDATA ?? path.join(home, 'AppData', 'Roaming'), 'LV Design Studio');
-  return path.join(process.env.XDG_CONFIG_HOME ?? path.join(home, '.config'), 'LV Design Studio');
+  if (process.platform === 'darwin') return path.join(home, 'Library', 'Application Support', 'ElectrIA');
+  if (process.platform === 'win32') return path.join(process.env.APPDATA ?? path.join(home, 'AppData', 'Roaming'), 'ElectrIA');
+  return path.join(process.env.XDG_CONFIG_HOME ?? path.join(home, '.config'), 'ElectrIA');
 }
 /** An error message without this computer's folders: the projects folder and the home folder are named, not shown. */
 export function redactPaths(message: string, folder: string): string {
@@ -51,7 +51,7 @@ export function projectsFolder(): string {
     const s = JSON.parse(fs.readFileSync(appSettingsPath(), 'utf-8')) as { projectsFolder?: unknown };
     if (typeof s.projectsFolder === 'string' && s.projectsFolder) return s.projectsFolder;
   } catch { /* no settings yet: the default */ }
-  return path.join(os.homedir(), 'LV Design Studio Projects');
+  return path.join(os.homedir(), 'ElectrIA Projects');
 }
 
 /** A project from the text of its file: checked like the app checks it on opening, and brought up to the current format (in memory only). */
@@ -59,7 +59,7 @@ export function parseProject(text: string, name: string): Project {
   let raw: unknown;
   try { raw = JSON.parse(text); } catch (e) { throw new Error(`${name} could not be read as a project (${(e as Error).message}).`); }
   const p = checkProjectShape(raw, name);
-  if (isFutureSchema(p)) throw new Error(`${name} was saved by a newer version of LV Design Studio. Update the app to read it.`);
+  if (isFutureSchema(p)) throw new Error(`${name} was saved by a newer version of ElectrIA. Update the app to read it.`);
   const migrated = migrateProject(p, name);
   setProjectCables(migrated.cableRows); // the project's own cable rows, before the database's
   return migrated;

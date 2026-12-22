@@ -77,7 +77,7 @@ export function exportDss(project: Project): DssExport {
   const feederName = (id: string) => feederNames.get(id) ?? dssName(id);
 
   out.push(
-    `! LV Design Studio — OpenDSS export`,
+    `! ElectrIA — OpenDSS export`,
     `! Project: ${dssComment(project.name)}`,
     `! Exported: ${new Date().toISOString()}`,
     `!`,

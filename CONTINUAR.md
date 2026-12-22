@@ -1,19 +1,21 @@
 # CONTINUAR: estado de ElectrIA
 
-Actualizado: 22 dic 2026 · Rama: `main` · Base: LV Design Studio v2.559.0
+Actualizado: 22 dic 2026 · Rama: `fase-0-1-renombrar` · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 0.1, renombrar la app a ElectrIA.**
+**Siguiente tarea: 0.2, Capacitor y workflow del APK.** La 0.1 está hecha en su rama, pendiente de unir a `main`.
 
-## Estado de las pruebas (sin cambios en la app)
+## Estado de las pruebas
 
 Windows 11, Node 24.18.0, npm 11.16.0, Python 3.14.6.
 
-| Comando | Al clonar | Con `.gitattributes` |
+| Comando | Al clonar | Después de la 0.1 |
 | --- | --- | --- |
 | `npm ci` | Pasa; avisa de 10 vulnerabilidades (6 altas, 4 moderadas), sin revisar | Sin cambios |
 | `npm run typecheck` | Pasa | Pasa |
 | `npm run lint` | Falla | **Pasa** |
-| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **7 fallan, 8.320 pasan, 25 omitidas** |
+| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **5 fallan, 8.323 pasan, 25 omitidas** |
+| `npm run test:pdf` y `npm run test:electron` | Pasan (37 y 14) | Pasan (37 y 14) |
+| Empaquetar para Windows | Sin medir | Pasa: `release/win-unpacked/ElectrIA.exe` |
 
 `npm test` se corrió en tres partes simultáneas (`--shard=1/3`, `2/3` y `3/3`), que juntas cubren la suite completa.
 
@@ -24,7 +26,7 @@ Windows 11, Node 24.18.0, npm 11.16.0, Python 3.14.6.
    - `src/model/safeFs.test.ts`: un enlace plantado no produce `EEXIST`. Es un control de seguridad: revisar.
    - `src/headless/safeFiles.test.ts`: escribe sobre el nombre de un enlace plantado. También es de seguridad: revisar.
    - `src/headless/live.test.ts`: espera una ruta `/tmp/...sock`.
-2. **Límite de 5 s: 3 pruebas, solo con el equipo cargado.** Pasan al correr su archivo aparte:
+2. **Límite de 5 s: 3 pruebas, solo con el equipo cargado.** Cuántas fallan varía. Pasan al correr su archivo aparte:
    `src/database/catalog.test.ts`, `src/components/SldExportDialog.test.tsx` y, en `src/headless/safeFiles.test.ts`,
    "a listing reads at most 1000 files".
 
@@ -37,6 +39,9 @@ Git en Windows convertía los archivos a CRLF y eso rompía 21 pruebas y el lint
 
 ### Pendiente de decisión
 
+- **Versión.** Sigue en 2.559.0, la de LV Design Studio. Falta decidir desde qué número arranca ElectrIA.
+- **Página web.** `pages.yml` publica la web en cada cambio a `main`. Sus capturas, video y textos son del proyecto
+  original: revisarlos o desactivar ese workflow antes de subir a GitHub.
 - **Versión de Python.** Los motores Python opcionales declaran probado de 3.9 a 3.12 y el PC tiene 3.14.
 
 ## Normas
@@ -67,10 +72,13 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
 ## Fase 0: cimientos
 
 - [x] **Arranque:** línea base, `AGENTS.md`, `CLAUDE.md`, `CONTINUAR.md`, `.gitignore` y `.gitattributes`.
-- [ ] **0.1 (siguiente)** Renombrar la app a ElectrIA: nombre, íconos provisionales y package id `co.electria.app`,
-  sin romper el perfil IEC. El nombre actual aparece en unos 93 archivos, incluidas pruebas; el formato `.lvds` y los
-  avisos de licencia se conservan.
-- [ ] **0.2** Agregar Capacitor y un workflow que compile un APK arm64 de depuración y lo suba como artefacto
+- [x] **0.1** App renombrada a ElectrIA: nombre, ícono provisional, `co.electria.app`, instaladores, carpeta
+  `ElectrIA Projects`, servidor MCP `electria`, avisos de actualización, README y páginas web.
+  - Se conservan a propósito: la extensión `.lvds`, el comando `lvds`, los `$id` de `contracts/`, el formato de presets,
+    el historial de novedades, los planos de muestra, los manuales en PDF, el video y las licencias.
+  - Los Excel exportados con el nombre anterior siguen recuperando sus fórmulas (hay prueba).
+  - Los enlaces ya apuntan a `julianramc/electria`, que no existe hasta el paso 5 del plan.
+- [ ] **0.2 (siguiente)** Agregar Capacitor y un workflow que compile un APK arm64 de depuración y lo suba como artefacto
   (a mano y en cada PR).
 - [ ] **0.3** Sistema de diseño: tokens de color oscuro y claro, fuentes locales (Space Grotesk, Inter, JetBrains Mono)
   y los componentes Tarjeta de cálculo, Chip de norma, Medidor de límite y Sello.

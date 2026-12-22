@@ -1,16 +1,16 @@
 {
-  "name": "lv-design-studio",
-  "productName": "LV Design Studio",
+  "name": "electria",
+  "productName": "ElectrIA",
   "version": "2.559.0",
   "license": "(MIT OR Apache-2.0)",
   "description": "Open-source offline low-voltage electrical design and calculation desktop app",
-  "homepage": "https://pdhruv15.github.io/LV-Design-Studio/",
+  "homepage": "https://julianramc.github.io/electria/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Pdhruv15/LV-Design-Studio.git"
+    "url": "git+https://github.com/julianramc/electria.git"
   },
   "bugs": {
-    "url": "https://github.com/Pdhruv15/LV-Design-Studio/issues"
+    "url": "https://github.com/julianramc/electria/issues"
   },
   "keywords": [
     "electrical-engineering",
@@ -103,7 +103,7 @@
     "tar@^7.5.7": "8.0.5"
   },
   "build": {
-    "appId": "com.lvdesignstudio.app",
+    "appId": "co.electria.app",
     "icon": "build/icon.png",
     "files": [
       "dist/**/*",
@@ -125,8 +125,8 @@
     "fileAssociations": [
       {
         "ext": "lvds",
-        "name": "LV Design Studio project",
-        "description": "LV Design Studio project",
+        "name": "ElectrIA project",
+        "description": "ElectrIA project",
         "role": "Editor"
       },
       {
@@ -187,9 +187,12 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true
     },
-    "artifactName": "LV-Design-Studio-${version}-${os}-${arch}.${ext}"
+    "artifactName": "ElectrIA-${version}-${os}-${arch}.${ext}"
   },
-  "author": "Palanisami",
+  "author": "julianramc",
+  "contributors": [
+    "Palanisami Govindasamy (LV Design Studio)"
+  ],
   "bin": {
     "lvds": "dist-cli/lvds.mjs"
   }

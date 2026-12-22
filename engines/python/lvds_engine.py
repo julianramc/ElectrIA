@@ -1,4 +1,4 @@
-"""LV Design Studio — external calculation engines (OpenDSS, pandapower).
+"""ElectrIA — external calculation engines (OpenDSS, pandapower).
 
 Started by the Electron main process. Reads one JSON request on stdin and
 writes one JSON response on stdout:

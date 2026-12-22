@@ -57,7 +57,7 @@ const infoRows = (p: Project): [string, string][] => [
 
 export function buildRegisterWorkbook(p: Project, set: DrawingSet, sizes: [string, string][] = []): ExcelJS.Workbook {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'LV Design Studio';
+  wb.creator = 'ElectrIA';
   const d = p.drawing ?? {};
   const rev = currentRevision(p);
   const company = d.company ?? p.info?.consultant ?? '';
@@ -93,7 +93,7 @@ export function buildRegisterWorkbook(p: Project, set: DrawingSet, sizes: [strin
 
 export function buildTransmittalWorkbook(p: Project, issue: DrawingIssue): ExcelJS.Workbook {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'LV Design Studio';
+  wb.creator = 'ElectrIA';
   const ws = wb.addWorksheet(issue.id);
   const company = p.drawing?.company ?? p.info?.consultant ?? '';
   const head = ['#', 'Drawing no.', 'Title', 'Rev', 'Copies'];

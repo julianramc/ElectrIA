@@ -96,8 +96,8 @@ describe('portable schedule-format file', () => {
 
   it('rejects unrelated, broken, newer and structurally invalid files', () => {
     expect(() => scheduleFormatFromFileText('{no')).toThrow('not valid JSON');
-    expect(() => scheduleFormatFromFileText(JSON.stringify({ format: 'other', version: 1 }))).toThrow('not an LV Design Studio schedule format');
-    expect(() => scheduleFormatFromFileText(JSON.stringify({ format: SCHEDULE_FORMAT_FILE, version: 99, scheduleFormat: fmt('a', 'A') }))).toThrow('newer LV Design Studio');
+    expect(() => scheduleFormatFromFileText(JSON.stringify({ format: 'other', version: 1 }))).toThrow('not an ElectrIA schedule format');
+    expect(() => scheduleFormatFromFileText(JSON.stringify({ format: SCHEDULE_FORMAT_FILE, version: 99, scheduleFormat: fmt('a', 'A') }))).toThrow('newer ElectrIA');
     expect(() => scheduleFormatFromFileText(JSON.stringify({ format: SCHEDULE_FORMAT_FILE, version: 1, scheduleFormat: { ...fmt('a', 'A'), sheet: newSheet() } }))).toThrow('incomplete or damaged');
     expect(() => scheduleFormatFromFileText(JSON.stringify({ format: SCHEDULE_FORMAT_FILE, version: 1, scheduleFormat: { ...fmt('a', 'A'), sheet: { ...tpl(), link: { ...tpl().link!, firstRow: 9999 } } } }))).toThrow('incomplete or damaged');
   });

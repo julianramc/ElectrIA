@@ -1,11 +1,11 @@
 <!-- PUBLIC-PRODUCT:START — generated from docs/public-site/product.json by scripts/public-site.mjs -->
-# LV Design Studio
+# ElectrIA
 
-An open-source, offline-first workspace for single-line diagrams, load schedules, electrical calculations, drawings and reports. Projects remain under the engineer's control as local files.
+An open-source, offline-first workspace for single-line diagrams, load schedules, electrical calculations, drawings and reports. Projects remain under the engineer's control as local files. Based on LV Design Studio.
 
-[Try the browser app](https://pdhruv15.github.io/LV-Design-Studio/)
-· [About the project](https://pdhruv15.github.io/LV-Design-Studio/about/)
-· [Download an unsigned beta](https://pdhruv15.github.io/LV-Design-Studio/download/)
+[Try the browser app](https://julianramc.github.io/electria/)
+· [About the project](https://julianramc.github.io/electria/about/)
+· [Download an unsigned beta](https://julianramc.github.io/electria/download/)
 · [Calculation methods and limits](docs/engineering/calculation-methods.md)
 · [Privacy and project data](docs/privacy.md)
 
@@ -67,7 +67,7 @@ from the dev server: never distribute them; ship the packaged app.
 
 ## Saving projects to Google Drive
 
-On first run the app creates `~/LV Design Studio Projects`. Click the
+On first run the app creates `~/ElectrIA Projects`. Click the
 **Folder** button on the ribbon's **Project** tab and point it at a folder
 inside your Google Drive desktop-sync folder (e.g.
 `~/Google Drive/My Drive/LV Projects`). Every "Save" writes a `.lvds`
@@ -251,8 +251,8 @@ runs it, so no window opens and no Node is needed:
 
 | System | Command |
 | --- | --- |
-| macOS | `"/Applications/LV Design Studio.app/Contents/Resources/lvds/lvds" help` |
-| Windows | `"%LOCALAPPDATA%\Programs\LV Design Studio\resources\lvds\lvds.cmd" help` |
+| macOS | `"/Applications/ElectrIA.app/Contents/Resources/lvds/lvds" help` |
+| Windows | `"%LOCALAPPDATA%\Programs\ElectrIA\resources\lvds\lvds.cmd" help` |
 
 On Windows the path starts at the folder you installed to, if you chose
 another one. The Linux AppImage holds the files too, but not at a fixed path:
@@ -275,7 +275,7 @@ It prints the `mcpServers` entry most MCP clients take, with the paths filled
 in. From the installed app that is the app itself run as Node:
 `{"mcpServers": {"lv-design-studio": {"command": "<the app>", "args": ["<its resources>/lvds/lvds.mjs", "mcp"], "env": {"ELECTRON_RUN_AS_NODE": "1"}}}}`.
 From the source folder it is
-`{"command": "node", "args": ["/path/to/LV-Design-Studio/dist-cli/lvds.mjs", "mcp"]}`.
+`{"command": "node", "args": ["/path/to/electria/dist-cli/lvds.mjs", "mcp"]}`.
 Through MCP and the API, only files inside the projects folder can be opened.
 
 **Local API.** `lvds serve` (default port 8765) answers on `http://127.0.0.1`
@@ -429,6 +429,6 @@ for what is kept, a checklist before sharing, and the rules for contributors.
 
 ## Licence
 
-LV Design Studio is **open source**, dual-licensed under the [MIT License](LICENSE-MIT) or the [Apache License 2.0](LICENSE-APACHE), at your option. You may use, copy, change, distribute, sublicense and sell it, including in commercial and closed-source products — just keep the copyright and licence notice. The Apache 2.0 option also gives an explicit patent licence. See [NOTICE.md](NOTICE.md).
+ElectrIA, based on LV Design Studio, is **open source**, dual-licensed under the [MIT License](LICENSE-MIT) or the [Apache License 2.0](LICENSE-APACHE), at your option. You may use, copy, change, distribute, sublicense and sell it, including in commercial and closed-source products — just keep the copyright and licence notice. The Apache 2.0 option also gives an explicit patent licence. See [NOTICE.md](NOTICE.md).
 
 Unless you state otherwise, any contribution you submit for inclusion is dual-licensed as above, without any additional terms.

@@ -74,7 +74,7 @@ describe('the way from the page to the log file', () => {
 });
 
 describe('a window that dies or stops answering (electron/errorLog.cjs)', () => {
-  const STOPPED = 'LV Design Studio stopped', HUNG = 'LV Design Studio is not responding';
+  const STOPPED = 'ElectrIA stopped', HUNG = 'ElectrIA is not responding';
 
   function watched(...answers: number[]) {
     const wc = Object.assign(new EventEmitter(), { reload: vi.fn(), forcefullyCrashRenderer: vi.fn() });
@@ -102,7 +102,7 @@ describe('a window that dies or stops answering (electron/errorLog.cjs)', () => 
   it('a crash is logged, with why, and asks', async () => {
     const w = watched(0);
     await w.emit('render-process-gone', ...crash('oom'));
-    expect(w.log.mock.calls[0][0]).toMatch(/LV Design Studio 2\.029 .* the page stopped: oom \(exit code 11\)/);
+    expect(w.log.mock.calls[0][0]).toMatch(/ElectrIA 2\.029 .* the page stopped: oom \(exit code 11\)/);
     expect(w.asked.map((a) => a.title)).toEqual([STOPPED]);
     expect(w.asked[0].buttons).toEqual(['Reload', 'Quit']);
   });

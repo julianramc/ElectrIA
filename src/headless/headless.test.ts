@@ -229,8 +229,8 @@ describe('local API', () => {
 });
 
 describe('MCP settings for the engineer\'s own AI program', () => {
-  const node = { execPath: '/usr/local/bin/node', script: '/src/LV-Design-Studio/dist-cli/lvds.mjs', electron: false };
-  const app = { execPath: '/Applications/LV Design Studio.app/Contents/MacOS/LV Design Studio', script: '/Applications/LV Design Studio.app/Contents/Resources/lvds/lvds.mjs', electron: true };
+  const node = { execPath: '/usr/local/bin/node', script: '/src/ElectrIA/dist-cli/lvds.mjs', electron: false };
+  const app = { execPath: '/Applications/ElectrIA.app/Contents/MacOS/ElectrIA', script: '/Applications/ElectrIA.app/Contents/Resources/lvds/lvds.mjs', electron: true };
   const run = async (argv: string[], runtime = node) => {
     const out: string[] = [], err: string[] = [];
     const code = await main(argv, '1.0', { out: (s) => out.push(s), err: (s) => err.push(s) }, runtime);
@@ -240,10 +240,10 @@ describe('MCP settings for the engineer\'s own AI program', () => {
   it('prints the entry that starts this copy of lvds, read only unless --write', async () => {
     const r = await run(['mcp-config']);
     expect(r.code).toBe(0);
-    expect(JSON.parse(r.out)).toEqual({ mcpServers: { 'lv-design-studio': { command: node.execPath, args: [node.script, 'mcp'] } } });
+    expect(JSON.parse(r.out)).toEqual({ mcpServers: { 'electria': { command: node.execPath, args: [node.script, 'mcp'] } } });
     expect(r.err).toMatch(/read only/);
     const w = await run(['mcp-config', '--write']);
-    expect(JSON.parse(w.out).mcpServers['lv-design-studio'].args).toEqual([node.script, 'mcp', '--write']);
+    expect(JSON.parse(w.out).mcpServers['electria'].args).toEqual([node.script, 'mcp', '--write']);
     expect(w.err).toMatch(/preview first/);
   });
 
@@ -270,16 +270,16 @@ describe('MCP settings for the engineer\'s own AI program', () => {
     expect(parseGroups(' CAD, export ,cad')).toEqual(['cad', 'export']);
     expect(() => parseGroups('cad,drawings')).toThrow(/Unknown tool group "drawings"/);
     const r = await run(['mcp-config', '--write', '--tools', 'cad,export']);
-    expect(JSON.parse(r.out).mcpServers['lv-design-studio'].args).toEqual([node.script, 'mcp', '--write', '--tools', 'cad,export']);
-    expect(JSON.parse((await run(['mcp-config', '--tools', 'core'])).out).mcpServers['lv-design-studio'].args).toEqual([node.script, 'mcp', '--tools', 'core']);
+    expect(JSON.parse(r.out).mcpServers['electria'].args).toEqual([node.script, 'mcp', '--write', '--tools', 'cad,export']);
+    expect(JSON.parse((await run(['mcp-config', '--tools', 'core'])).out).mcpServers['electria'].args).toEqual([node.script, 'mcp', '--tools', 'core']);
     const bad = await run(['mcp-config', '--tools', 'everything']);
     expect(bad.code).toBe(2);
     expect(bad.err).toMatch(/Unknown tool group/);
   });
 
   it('in the installed app, the app itself runs it as Node: no window, no separate Node', async () => {
-    expect(mcpConfig(app, false).mcpServers['lv-design-studio']).toEqual({ command: app.execPath, args: [app.script, 'mcp'], env: { ELECTRON_RUN_AS_NODE: '1' } });
-    expect(mcpConfig(node, false).mcpServers['lv-design-studio']).not.toHaveProperty('env');
+    expect(mcpConfig(app, false).mcpServers['electria']).toEqual({ command: app.execPath, args: [app.script, 'mcp'], env: { ELECTRON_RUN_AS_NODE: '1' } });
+    expect(mcpConfig(node, false).mcpServers['electria']).not.toHaveProperty('env');
   });
 
   it('names no AI product: the engineer brings their own', async () => {
@@ -293,7 +293,7 @@ describe('MCP settings for the engineer\'s own AI program', () => {
     const [a, b] = InMemoryTransport.createLinkedPair();
     const client = new Client({ name: 'test', version: '1.0' });
     await Promise.all([createMcp({ ...ctx, write: true }, '1.0').connect(a), client.connect(b)]);
-    expect(client.getInstructions()).toMatch(/LV Design Studio/);
+    expect(client.getInstructions()).toMatch(/ElectrIA/);
     const { tools } = await client.listTools();
     expect(tools.length).toBeGreaterThan(40);
     expect(client.getInstructions() + JSON.stringify(tools)).not.toMatch(words);

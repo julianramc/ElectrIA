@@ -87,7 +87,7 @@ describe('calculation report page 1', () => {
     expect(html).toContain('counter(pages)');
     expect(html).toContain('Calculation report');
     expect(html).toContain('CR-001');
-    expect(html).not.toContain('LV Design Studio');
+    expect(html).not.toContain('ElectrIA');
     expect(html).not.toContain('Ground (buried cables)');
   });
 
@@ -98,7 +98,7 @@ describe('calculation report page 1', () => {
     const run = runCalculations(sampleProject);
     const dashHtml = buildDashboardHtml(sampleProject, buildDashboard(sampleProject, run));
     expect(dashHtml).not.toContain('<div class="v">—</div>');
-    expect(dashHtml).not.toContain('LV Design Studio');
+    expect(dashHtml).not.toContain('ElectrIA');
 
     const subHtml = buildSubmissionRegisterHtml({ ...sampleProject, submissions: [{ id: 'S-1', kind: 'Report', title: 'Calc', docs: [], to: 'Authority', purpose: 'For approval', date: '2026-10-15', status: 'submitted', comments: [] }] }, '2026-10-15');
     expect(subHtml).not.toContain('No comments recorded');

@@ -109,7 +109,7 @@ function usage(t: Tool): string {
 
 function help(version: string): string {
   return [
-    `LV Design Studio command line ${version}`,
+    `ElectrIA command line ${version}`,
     '',
     'Read and check:',
     ...allTools().filter((t) => !t.writes && t.name !== 'list_changes' && t.name !== 'list_exports').map(usage),
@@ -181,7 +181,7 @@ export async function main(argv: string[], version: string, io: { out: (s: strin
   if (cmd === 'mcp') { await startMcp({ ...ctx, anywhere: false, write: a.write, groups, hideNames: !a.showNames, compactRows: !a.fullRows }, version); return -1; }
   if (cmd === 'mcp-config') {
     io.out(JSON.stringify(mcpConfig(runtime, a.write, groups, a.showNames, a.fullRows), null, 2));
-    io.err(`Paste this into the MCP settings of your AI program. It starts LV Design Studio's MCP server on this computer (${a.write ? 'read and change: change tools preview first' : 'read only; add --write to also offer the tools that change a project'}). ${a.showNames ? 'Project names and client details are sent to the AI program.' : 'Project names, parties and addresses are hidden from the AI program; add --show-names to send them (e.g. for a local model).'}`);
+    io.err(`Paste this into the MCP settings of your AI program. It starts ElectrIA's MCP server on this computer (${a.write ? 'read and change: change tools preview first' : 'read only; add --write to also offer the tools that change a project'}). ${a.showNames ? 'Project names and client details are sent to the AI program.' : 'Project names, parties and addresses are hidden from the AI program; add --show-names to send them (e.g. for a local model).'}`);
     return 0;
   }
   if (cmd === 'serve') {
@@ -190,7 +190,7 @@ export async function main(argv: string[], version: string, io: { out: (s: strin
     const stop = () => server.close(() => process.exit(0));
     process.once('SIGINT', stop);
     process.once('SIGTERM', stop);
-    io.err(`LV Design Studio local API (${a.write ? 'read and change' : 'read only'}): http://127.0.0.1:${port}/api/tools  — projects folder ${ctx.folder}.`);
+    io.err(`ElectrIA local API (${a.write ? 'read and change' : 'read only'}): http://127.0.0.1:${port}/api/tools  — projects folder ${ctx.folder}.`);
     io.err(tokenFile ? `Token (send as Authorization: Bearer <token>): in ${tokenFile}` : 'Token: the one in LVDS_API_TOKEN.');
     io.err('Ctrl+C to stop. "lvds help serve" for an example.');
     return -1;

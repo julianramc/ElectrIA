@@ -53,8 +53,8 @@ describe('public website source', () => {
     const html = renderAbout(product);
     expect(html).toContain('<h2>Get involved</h2>');
     expect(html).toContain(`<a class="card-link" href="${product.getInvolved.linkedin}">Follow on LinkedIn</a>`);
-    expect(html).toContain('href="https://github.com/Pdhruv15/LV-Design-Studio/issues/new">Open an issue<svg');
-    expect(html).toContain('href="https://github.com/Pdhruv15/LV-Design-Studio">View the source<svg');
+    expect(html).toContain('href="https://github.com/julianramc/electria/issues/new">Open an issue<svg');
+    expect(html).toContain('href="https://github.com/julianramc/electria">View the source<svg');
     const withLinkedin = (linkedin: unknown) => ({ ...product, getInvolved: { ...product.getInvolved, linkedin } });
     for (const bad of ['https://example.test/in/someone/', 'http://www.linkedin.com/in/someone/', 'https://www.linkedin.com/in/someone/?x=1', 'https://www.linkedin.com/in/a"onclick="x/', 'javascript:alert(1)', undefined]) {
       expect(() => renderAbout(withLinkedin(bad))).toThrow('getInvolved linkedin is invalid');
@@ -94,8 +94,8 @@ describe('public website source', () => {
 
   it('constructs installer links from fixed repository paths, not release-provided URLs or text', () => {
     const html = renderDownload(readProduct(), { ...beta, releaseNotes: '<img src=x onerror=alert(1)>', arbitraryUrl: 'https://example.test/evil.exe' });
-    expect(html).toContain(`https://github.com/Pdhruv15/LV-Design-Studio/releases/download/v${version}/${names.windows}`);
-    expect(html).toContain(`https://github.com/Pdhruv15/LV-Design-Studio/releases/download/v${version}/${names.macos}`);
+    expect(html).toContain(`https://github.com/julianramc/electria/releases/download/v${version}/${names.windows}`);
+    expect(html).toContain(`https://github.com/julianramc/electria/releases/download/v${version}/${names.macos}`);
     expect(html).not.toContain('example.test');
     expect(html).not.toContain('onerror');
     expect(html).toContain('Do not use the beta for production issue work.');

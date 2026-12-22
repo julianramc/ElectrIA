@@ -148,9 +148,9 @@ export function scheduleFormatFromFileText(text: string): ScheduleFormat {
   if (new TextEncoder().encode(text).byteLength > MAX_SCHEDULE_FORMAT_FILE_BYTES) throw new Error('The schedule-format file is larger than 2 MB.');
   let file: unknown;
   try { file = JSON.parse(text); } catch { throw new Error('The file is not valid JSON.'); }
-  if (!obj(file) || file.format !== SCHEDULE_FORMAT_FILE) throw new Error('The file is not an LV Design Studio schedule format.');
+  if (!obj(file) || file.format !== SCHEDULE_FORMAT_FILE) throw new Error('The file is not an ElectrIA schedule format.');
   if (typeof file.version !== 'number' || !Number.isInteger(file.version) || file.version < 1) throw new Error('The schedule-format file version is invalid.');
-  if (file.version > SCHEDULE_FORMAT_FILE_VERSION) throw new Error('The schedule format was made by a newer LV Design Studio version.');
+  if (file.version > SCHEDULE_FORMAT_FILE_VERSION) throw new Error('The schedule format was made by a newer ElectrIA version.');
   if (!isFormat(file.scheduleFormat)) throw new Error('The schedule-format file is incomplete or damaged.');
   return portable(file.scheduleFormat);
 }

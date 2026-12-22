@@ -42,8 +42,8 @@ export async function bcfExport(p: Project, comments = p.reviewComments ?? []): 
     const g = topicGuid(p, c);
     const desc = [c.finding, c.criterion && `Criterion: ${c.criterion}`, c.requiredAction && `Required action: ${c.requiredAction}`, c.ref && `Refers to ${c.ref.kind} ${c.ref.id}`, c.sheet && `Sheet ${c.sheet}`].filter(Boolean).join('\n');
     const title = `${c.id}: ${c.finding.split('\n')[0]}`.slice(0, 200);
-    const notes = notesOf(p, c).map((n) => `<Comment Guid="${n.guid}">${el('Date', n.date)}${el('Author', n.author || 'LV Design Studio')}${el('Comment', n.text)}<Topic Guid="${g}"/></Comment>`).join('');
-    zip.file(`${g}/markup.bcf`, `<?xml version="1.0" encoding="UTF-8"?>\n<Markup><Topic Guid="${g}" TopicType="${esc(c.kind ?? 'finding')}" TopicStatus="${esc(STATUS_LABEL[c.status])}">${el('Title', title)}${el('Priority', SEVERITY_LABEL[c.severity])}${el('Labels', CATEGORY_LABEL[c.category])}${el('CreationDate', c.createdAt)}${el('CreationAuthor', c.raisedBy || 'LV Design Studio')}${el('AssignedTo', c.assignedTo)}${el('Description', desc)}</Topic>${notes}</Markup>\n`);
+    const notes = notesOf(p, c).map((n) => `<Comment Guid="${n.guid}">${el('Date', n.date)}${el('Author', n.author || 'ElectrIA')}${el('Comment', n.text)}<Topic Guid="${g}"/></Comment>`).join('');
+    zip.file(`${g}/markup.bcf`, `<?xml version="1.0" encoding="UTF-8"?>\n<Markup><Topic Guid="${g}" TopicType="${esc(c.kind ?? 'finding')}" TopicStatus="${esc(STATUS_LABEL[c.status])}">${el('Title', title)}${el('Priority', SEVERITY_LABEL[c.severity])}${el('Labels', CATEGORY_LABEL[c.category])}${el('CreationDate', c.createdAt)}${el('CreationAuthor', c.raisedBy || 'ElectrIA')}${el('AssignedTo', c.assignedTo)}${el('Description', desc)}</Topic>${notes}</Markup>\n`);
   }
   return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
 }
