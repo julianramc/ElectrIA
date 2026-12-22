@@ -17,7 +17,7 @@ Windows 11, Node 24.18.0, npm 11.16.0, Python 3.14.6.
 | `npm ci` | Pasa; avisa de 10 vulnerabilidades (6 altas, 4 moderadas), sin revisar | Sin cambios |
 | `npm run typecheck` | Pasa | Pasa |
 | `npm run lint` | Falla | **Pasa** |
-| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **4 fallan (las de Windows), 8.408 pasan, 25 omitidas** |
+| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **4 fallan (las de Windows), 8.412 pasan, 25 omitidas** |
 | `npm run test:pdf` y `npm run test:electron` | Pasan (37 y 14) | Pasan (37 y 14) |
 | Empaquetar para Windows | Sin medir | Pasa, medido en la 0.1: `release/win-unpacked/ElectrIA.exe` |
 
@@ -140,9 +140,12 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   continua (tabla 8) y la R y X en alterna a 60 Hz (tabla 9, 21 calibres). `src/calc/co/conductores.ts` da R y X corregidas
   por temperatura. Ningún cálculo del motor la usa todavía: eso es la 1.3.
   - **Falta que Julián confirme los valores contra su copia.** Las tablas son imágenes en el PDF y se leyeron a la vista.
-    Al confirmarlos, poner `confirmado: true` en el JSON; mientras tanto cada resultado lo advierte.
+    Julián envió R y X de 8 calibres (14 a 1/0, cobre en PVC) y coinciden, pero con las secciones de la tabla 8, no las que
+    imprime la 9: falta verificar que salieran de la página. Al confirmarlos, poner `confirmado: true` en el JSON; mientras tanto cada resultado lo advierte.
   - La tabla 9 trae 3,03 mm² en 12 AWG, una errata (son 3,31): la sección sale de la tabla 8.
   - En 10 AWG de cobre la tabla 9 redondea a 3,9 Ω/km, menos que en continua (4,07). El resultado lo advierte.
+  - `src/norms/tables/ntc-2050-210-24.json` (página 64, valores enviados por Julián y comparados con el PDF) y
+    `src/calc/co/ramal.ts`: calibre mínimo, carga y tomacorriente de ramales de 15 a 50 A, en cobre. Para la 1.6.
 - [x] **1.2b** Motor para uso residencial (tarea agregada al plan). `supplySystem: '1f3h'` en el proyecto = monofásico
   trifilar 120/240 V; ausente = trifásico, sin cambios. Las reglas están en `src/calc/sistema.ts`.
   - Un circuito de 2 conductores en fase R o Y va a 120 V; con fase RYB, o de 3 conductores, a 240 V. La fase B no existe.

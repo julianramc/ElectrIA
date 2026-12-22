@@ -1,0 +1,15 @@
+{
+  "norma": "NTC 2050",
+  "edicion": "Segunda actualización, 2020",
+  "tabla": "210.24",
+  "pagina": 64,
+  "paginaPdf": 65,
+  "material": "cobre",
+  "circuitos": [
+    {"proteccion_A": 15, "calibreMinimo": "14", "derivacionMinima": "14", "tomacorrientes_A": [15], "cargaMaxima_A": 15},
+    {"proteccion_A": 20, "calibreMinimo": "12", "derivacionMinima": "14", "tomacorrientes_A": [15, 20], "cargaMaxima_A": 20},
+    {"proteccion_A": 30, "calibreMinimo": "10", "derivacionMinima": "14", "tomacorrientes_A": [30], "cargaMaxima_A": 30},
+    {"proteccion_A": 40, "calibreMinimo": "8", "derivacionMinima": "12", "tomacorrientes_A": [40, 50], "cargaMaxima_A": 40},
+    {"proteccion_A": 50, "calibreMinimo": "6", "derivacionMinima": "12", "tomacorrientes_A": [50], "cargaMaxima_A": 50}
+  ]
+}
