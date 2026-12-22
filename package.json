@@ -40,6 +40,7 @@
     "test:watch": "vitest",
     "update-app": "bash scripts/update-app.sh",
     "check:privacy": "node scripts/check-privacy.mjs",
+    "check:normas": "node scripts/check-normas.mjs",
     "check:manual": "node scripts/check-manual.mjs",
     "check:public-site": "node scripts/public-site.mjs check",
     "sync:public-site": "node scripts/public-site.mjs sync-readme",

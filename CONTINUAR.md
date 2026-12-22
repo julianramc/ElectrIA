@@ -1,19 +1,19 @@
 # CONTINUAR: estado de ElectrIA
 
-Actualizado: 22 dic 2026 · Rama: `fase-0-5-ingesta` · Base: LV Design Studio v2.559.0
+Actualizado: 22 dic 2026 · Rama: `fase-0-6-sin-normas` · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 0.6, prueba contra PDF de normas en el repo.** La 0.5 está hecha en su rama, pendiente de unir a `main`.
+**Siguiente: paso 5 del plan, subir a GitHub.** Resolver antes "Pendiente de decisión". La 0.6 está hecha en su rama, pendiente de unir a `main`.
 
 ## Estado de las pruebas
 
 Windows 11, Node 24.18.0, npm 11.16.0, Python 3.14.6.
 
-| Comando | Al clonar | Después de la 0.5 |
+| Comando | Al clonar | Después de la 0.6 |
 | --- | --- | --- |
 | `npm ci` | Pasa; avisa de 10 vulnerabilidades (6 altas, 4 moderadas), sin revisar | Sin cambios |
 | `npm run typecheck` | Pasa | Pasa |
 | `npm run lint` | Falla | **Pasa** |
-| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **5 fallan (4 de Windows, 1 por tiempo), 8.376 pasan, 25 omitidas** |
+| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **5 fallan (4 de Windows, 1 por tiempo), 8.382 pasan, 25 omitidas** |
 | `npm run test:pdf` y `npm run test:electron` | Pasan (37 y 14) | Pasan (37 y 14) |
 | Empaquetar para Windows | Sin medir | Pasa, medido en la 0.1: `release/win-unpacked/ElectrIA.exe` |
 
@@ -119,8 +119,10 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
     a `src/norms/tables/` con su prueba. Las figuras no se extraen.
   - Falta el articulado de la resolución (vigencia y transición, 7 páginas): no está en los PDF de los libros, solo en
     `Resolucion-40284-23-06-2026-compilada.txt`.
-- [ ] **0.6 (siguiente)** Prueba que falle si un PDF de normas entra al repositorio. La parte del `.gitignore` ya está hecha. La
-  prueba debe permitir los 45 PDF propios de `docs/pdf-phase*/` y `output/pdf/`.
+- [x] **0.6** `scripts/check-normas.mjs` (`npm run check:normas`, en `npm test` y en la CI): falla si hay un PDF o una base
+  SQLite en lo que git va a guardar o en el historial. Mira el contenido, no el nombre, y solo admite los 46 archivos de
+  `security/pdf-permitidos.json`, por huella. No detecta texto de una norma copiado a mano en otro archivo.
+  - Correrlo antes de cada `git push`: en GitHub la CI avisa cuando el archivo ya está publicado.
 
 **La fase cierra cuando** el APK compila en Actions e instala en un Android real, `/estilo` está aprobada y buscar
 "puesta a tierra" en la base del RETIE devuelve artículos con número y página.

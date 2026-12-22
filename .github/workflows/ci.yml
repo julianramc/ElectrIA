@@ -33,6 +33,9 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: node scripts/check-privacy.mjs ${BASE_SHA:+--commits "$BASE_SHA..HEAD"}
+      # Ningún PDF de normas, ni en el historial. Lista de PDF propios: security/pdf-permitidos.json.
+      - name: Control de normas
+        run: node scripts/check-normas.mjs
       # gitleaks from its GitHub release, checked against the SHA-256 published with it (pinned here).
       - name: Secret scan (gitleaks)
         env:
