@@ -1,3 +1,5 @@
+import { phaseBalance } from '../calc/phaseBalance';
+import { tr } from '../idioma';
 import { cuadroCsv, cuadroHtml, cuadroTabla } from './cuadroCargas';
 import { nombreCircuito, posiciones } from '../calc/co/tablero';
 import { fasesDe, fasesTexto } from '../calc/sistema';
@@ -25,7 +27,7 @@ const esc = (v: unknown) =>
 export function incomerDeviceText(board: Board, incomer: Feeder | undefined): string {
   const dev = incomerDeviceOf(board);
   if (dev === 'MCCB-NA') return 'MCCB (NA)';
-  if (dev === 'ISOL') return 'ISOLATOR';
+  if (dev === 'ISOL') return tr('ISOLATOR');
   return dev ?? (incomer ? breakerTypeOf(incomer) : '');
 }
 
@@ -123,7 +125,9 @@ function loadScheduleRowsOf(project: Project, boardId: string) {
   const scheduled = new Set(circuits.map((f) => f.id));
   const others = project.feeders.filter((f) => f.boardId === boardId && !scheduled.has(f.id));
   const phaseW = boardPhaseKw(project, boardId);
-  return { board, incomer, groups, rows, entries, phaseW, connectedW, others, imbalance: imbalancePct(phaseW, project) };
+  return { board, incomer, groups, rows, entries, phaseW, connectedW, others,
+    // En Colombia, la misma cifra que la hoja del tablero: mayor desviación ÷ promedio de las corrientes de fase.
+    imbalance: project.perfil === 'co' ? phaseBalance(project, boardId).unbalancePct : imbalancePct(phaseW, project) };
 }
 
 /** The DB's load schedule as a table for its board sheet (src/docs/sheetTable.ts): the same rows as the schedule

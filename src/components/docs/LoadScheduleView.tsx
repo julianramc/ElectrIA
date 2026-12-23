@@ -1,3 +1,5 @@
+import { PHASE_UNBALANCE_CHECK_PCT } from '../../calc/phaseBalance';
+import { circuitosPorDiferencial } from '../../calc/perfilActivo';
 import { Fragment } from 'react';
 import { letraFase, nombreCircuito } from '../../calc/co/tablero';
 import { fasesDe } from '../../calc/sistema';
@@ -289,7 +291,7 @@ export default function LoadScheduleView({
       onStatus(e instanceof Error ? e.message : String(e));
     }
   };
-  const newSize = board.elcbGroupSize ?? 6;
+  const newSize = board.elcbGroupSize ?? circuitosPorDiferencial();
   const newChoice = newElcbsChoice(board);
   const hasIncomerElcb = !!board.elcbs?.some((e) => e.incomer);
   const removeElcb = (g: ElcbGroup) => {
@@ -476,7 +478,7 @@ export default function LoadScheduleView({
             <span><span className="m">{tr('DB No.')}</span> <b>{board.id}</b></span>
             <span><span className="m">{tr('Fed from')}</span> <b>{board.upstreamId ?? tr('Transformer')}</b></span>
             <label><span className="m">{tr('Location')}</span> <input value={board.location ?? ''} onChange={(e) => setBoard({ location: e.target.value || undefined })} /></label>
-            <span><span className="m">{tr('Incomer')}</span> <b>{data.incomer ? tr`${data.incomer.breakerRatingA} A TP&N` : board.ratedCurrentA ? `${board.ratedCurrentA} A` : '—'}</b></span>
+            <span><span className="m">{tr('Incomer')}</span> <b>{data.incomer ? (co ? `${fases.length} × ${data.incomer.breakerRatingA} A` : tr`${data.incomer.breakerRatingA} A TP&N`) : board.ratedCurrentA ? `${board.ratedCurrentA} A` : '—'}</b></span>
             <label title={hasIncomerElcb
               ? tr('ELCB-1 at the incomer already covers every way, so the sizes are greyed. RCBO on every circuit gives circuits added from now on an RCBO below it. To cut ELCB-1 into ELCBs over ways, use Re-group all ELCBs…')
               : tr('What circuits added from now on get: an ELCB of this size for ways that have none yet, or an RCBO. The ELCBs and devices already on this DB stay as they are; to change them all, use Re-group all ELCBs…')}><span className="m">{tr('New ELCBs')}</span>
@@ -581,7 +583,7 @@ export default function LoadScheduleView({
             <span className="sp" />
             <span>
               {tr('Phase load (W): ')}{fases.map((p, i) => <Fragment key={p}>{i > 0 && ' · '}<EtiquetaFase project={project} fase={p}>{letraFase(project, p)} {fmtFixed(data.phaseW[p] * 1000, 0)}</EtiquetaFase></Fragment>)}{tr(' · imbalance ')}
-              <b className={data.imbalance > 20 ? 'warn' : 'ok'}>{data.imbalance.toFixed(0)}%</b>
+              <b className={data.imbalance > (co ? PHASE_UNBALANCE_CHECK_PCT : 20) ? 'warn' : 'ok'}>{data.imbalance.toFixed(co ? 1 : 0)}{co ? ' %' : '%'}</b>
             </span>
             <span className="m gx-hint" aria-label={tr('Excel keys')} title={tr('Arrows / Enter move · Shift+arrows or drag select · Ctrl/⌘ C copy · Ctrl/⌘ V paste from Excel · Ctrl/⌘ D fill down · Delete clears the selection · New rows go in the next free way (R1 → Y1 → B1 → R2 …); a 3-phase circuit or spare takes a whole way.')}><Keyboard size={16} /></span>
           </div>
@@ -651,7 +653,7 @@ export default function LoadScheduleView({
                     const c = elcbCells[i];
                     const cg = c?.group;
                     const mixed = !!cg && cg.category === 'mixed';
-                    const covers = !cg ? '' : cg.ways.length === 1 && cg.circuits.length === 1 && cg.circuits[0].phase === 'RYB' ? tr('this circuit') : tr`${cg.ways.length * 3} circuits`;
+                    const covers = !cg ? '' : cg.ways.length === 1 && cg.circuits.length === 1 && cg.circuits[0].phase === 'RYB' ? tr('this circuit') : tr`${cg.ways.length * fases.length} circuits`;
                     const elcbTd = !c ? null : c.rcbo ? (
                       <td className="elcb">{c.rcbo.name}<br />{c.rcbo.label}<br /><span className="m">{tr('this circuit')}</span></td>
                     ) : c.none ? (

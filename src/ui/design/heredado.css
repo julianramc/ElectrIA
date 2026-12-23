@@ -33,6 +33,29 @@
   :root[data-palette="electria"] :is(.ribbon-tabs, .ribbon-tools, .ribbon-subtabs) { scrollbar-width: none; }
   :root[data-palette="electria"] :is(.rd-tabs, .ribbon-subtabs) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   :root[data-palette="electria"] :is(.rd-tabs, .ribbon-subtabs) > * { flex: none; white-space: nowrap; }
+
+  /* Una sola fila arriba: el nombre se va, las acciones se deslizan. */
+  :root[data-palette="electria"] .top { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-height: 52px; padding-block: 6px; }
+  :root[data-palette="electria"] .top > * { flex: none; }
+  :root[data-palette="electria"] .app-root:not(.home) .top :is(.brand > div, .crumb .saved, .crumb > span, .crumb > button:not(.crumb-project), kbd) { display: none; }
+  :root[data-palette="electria"] .crumb .crumb-project b { display: block; max-width: 38vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :root[data-palette="electria"] .web-banner { flex-wrap: nowrap; padding-block: 4px; }
+  :root[data-palette="electria"] .web-banner > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :root[data-palette="electria"] .ribbon-caption { display: none; }
+  :root[data-palette="electria"] .ribbon-tools button { min-height: 48px; }
+
+  /* Unifilar: el dibujo es lo primero y ocupa la pantalla; la lista de tableros y las propiedades van debajo. */
+  :root[data-palette="electria"] .app:has([data-doc-id="sld-workspace"]) > .tree { order: 2; }
+  :root[data-palette="electria"] .app:has([data-doc-id="sld-workspace"]) > .side { order: 3; }
+  :root[data-palette="electria"] [data-doc-id="sld-workspace"] { padding: 8px; }
+  :root[data-palette="electria"] .sld-tabs, :root[data-palette="electria"] .sld-tabs > *, :root[data-palette="electria"] .sld-bar { flex-wrap: nowrap; max-width: 100%; }
+  :root[data-palette="electria"] .sld-tabs, :root[data-palette="electria"] .sld-bar { overflow-x: auto; scrollbar-width: none; }
+  :root[data-palette="electria"] :is(.sld-tabs, .sld-tabs > *, .sld-bar) > * { flex: none; white-space: nowrap; }
+  :root[data-palette="electria"] .stage-head > div { min-width: 0; max-width: 100%; }
+  :root[data-palette="electria"] [data-doc-id="sld-workspace"] .sysdiag { height: 62dvh !important; min-height: 340px; }
+  :root[data-palette="electria"] .sysdiag-tools { left: 8px; overflow-x: auto; scrollbar-width: none; }
+  :root[data-palette="electria"] .sysdiag-tools > *, :root[data-palette="electria"] .sysdiag-tools .chip { flex: none; white-space: nowrap; }
+  :root[data-palette="electria"] .sysdiag-tools .sd-group:last-child { order: -1; }
 }
 
 /* Fase con la muestra de su conductor (RETIE, Tabla 3.5.a). El contorno separa el negro y el blanco del fondo. */

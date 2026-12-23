@@ -1,3 +1,4 @@
+import { circuitosPorDiferencial } from '../../calc/perfilActivo';
 import { tr } from '../../idioma';
 import { useMemo, useState } from 'react';
 import { Modal } from '../ui';
@@ -16,7 +17,7 @@ export default function RegroupDialog({ project, board, onApply, onClose }: {
   onApply: (o: RegroupOptions) => void;
   onClose: () => void;
 }) {
-  const [choice, setChoice] = useState<ElcbSize | ElcbScheme>(board.elcbs?.some((e) => e.incomer) ? 'incomer' : board.rcboEveryCircuit ? 'rcbo' : (board.elcbGroupSize ?? 6) as ElcbSize);
+  const [choice, setChoice] = useState<ElcbSize | ElcbScheme>(board.elcbs?.some((e) => e.incomer) ? 'incomer' : board.rcboEveryCircuit ? 'rcbo' : (board.elcbGroupSize ?? circuitosPorDiferencial()) as ElcbSize);
   const [keepApart, setKeepApart] = useState(board.elcbKeepApart ?? true);
   const [keepRcbos, setKeepRcbos] = useState(true);
   const scheme = typeof choice === 'string' ? choice : undefined;

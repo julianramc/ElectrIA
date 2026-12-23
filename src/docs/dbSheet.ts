@@ -1,3 +1,4 @@
+import { circuitosPorDiferencial } from '../calc/perfilActivo';
 import { letraFase, nombreCircuito } from '../calc/co/tablero';
 import { polosDeRed } from '../calc/sistema';
 import { tr } from '../idioma';
@@ -208,7 +209,7 @@ export function buildDbSheet(project: Project, boardId: string): DbSheet {
       if (end - y > 1) merges[`${colName(at('elcb'))}${y + 1}`] = [1, end - y];
       y = end;
     }
-  } else if ((board.elcbGroupSize ?? 6) > 0) { // unset is the default 6 circuits, as on the schedule and the PDF
+  } else if ((board.elcbGroupSize ?? circuitosPorDiferencial()) > 0) { // unset is the default 6 circuits, as on the schedule and the PDF
     const ysByGroup = new Map<number, number[]>();
     rows.forEach((row, y) => {
       const way = row.type === 'circuit' ? row.feeder.way! : row.type === 'slot' ? row.way : row.type === 'spare' ? row.spare.way! : 0;

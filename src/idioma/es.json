@@ -3798,5 +3798,16 @@
 "ECC": "Tierra",
 "mixed!": "¡mezclado!",
 "lighting": "alumbrado",
-"power": "fuerza"
+"power": "fuerza",
+"No LV earth pits for {0} in the earthing plan · sheet {1}": "{0} no tiene electrodos de tierra en el plano de puesta a tierra · hoja {1}",
+"not tested": "sin medir",
+"FAIL": "NO CUMPLE",
+"{0} earth bar": "barraje de tierra de {0}",
+"Via incomer CPC to": "Por el conductor de tierra de la acometida hasta",
+"Via incomer CPC to {0}, then to": "Por el conductor de tierra de la acometida hasta {0} y luego a",
+"{0}{1} → pits {2} ({3}) · sheet {4}": "{0}{1} → electrodos {2} ({3}) · hoja {4}",
+"{0}{1} → pit {2} ({3}) · sheet {4}": "{0}{1} → electrodo {2} ({3}) · hoja {4}",
+"CHECK": "REVISAR",
+"CPC {0}{1} mm² Cu · I²t needs {2} mm² — {3}": "Conductor de tierra {0}{1} mm² Cu · por I²t necesita {2} mm²: {3}",
+"Incomer to {0}": "Acometida de {0}"
 }

@@ -7,7 +7,9 @@ import { addCircuit, updateCircuit } from '../model/schedule';
 import { newProject, type Project } from '../types';
 import { cuadroCargas } from './cuadroCargas';
 import { buildFormWorkbook } from './formWorkbook';
-import { buildLoadScheduleHtml, loadScheduleCsv } from './loadScheduleDoc';
+import { buildLoadScheduleHtml, loadScheduleCsv, loadScheduleRows } from './loadScheduleDoc';
+import { phaseBalance } from '../calc/phaseBalance';
+import { viviendaEjemplo } from '../data/viviendaEjemplo';
 
 setPerfil('co');
 afterAll(() => setPerfil(undefined));
@@ -69,4 +71,11 @@ describe('cuadro de cargas en Colombia', () => {
     expect(t.columnas.map((x) => x.titulo)).toContain('Fase C (W)');
     expect(t.filas[0][0]).toBe('1-3-5');
   });
+});
+
+// El cuadro y la hoja del tablero deben dar el mismo desbalance (definición NEMA MG 1: mayor desviación ÷ promedio).
+it('el desbalance del cuadro es el mismo de la hoja del tablero', () => {
+  setPerfil('co');
+  const p = viviendaEjemplo();
+  expect(loadScheduleRows(p, 'TD-1').imbalance).toBeCloseTo(phaseBalance(p, 'TD-1').unbalancePct, 9);
 });

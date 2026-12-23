@@ -27,6 +27,9 @@ export interface CuadroCargas {
   notas: string[];
 }
 
+/** El único aviso del circuito es que no se conoce la corriente de falla de la red. Se dice una vez, en las notas. */
+const soloFaltaFalla = (r: ReturnType<typeof evaluateFeeder>) => r.icuStatus === 'warn' && [r.vdStatus, r.ampacityStatus, r.protectionStatus, r.limits?.status ?? 'ok'].every((s) => s === 'ok') && r.loadingPct <= 85;
+
 const entero = (v: number) => Math.round(v);
 const decimal = (v: number, d: number) => Number(v.toFixed(d));
 
@@ -54,7 +57,7 @@ function armar(project: Project, boardId: string): CuadroCargas {
       ref, f.room || f.name || '', ...puntos.map((c) => f.points?.[c.value] || ''), entero(circuitWatts(f, board) || 0), ...fases.map((p) => (ph[p] === '' ? '' : Number(ph[p]))),
       n === 1 ? neutro_V : tension_V, decimal(r.ib, 1), `${n || 1} × ${f.breakerRatingA}`, dif ? `${dif} mA` : e.group ? `Grupo ${e.group.index}` : '',
       `${activos} × ${sizeText(f.cableCsaMm2)}`, sizeText(cpcOf(f)), f.lengthM, decimal(r.vdTotalPct, 2),
-      [remarksText(f), e.row.status === 'bad' ? 'No cumple: revisar' : e.row.status === 'warn' ? 'Revisar' : ''].filter(Boolean).join('; ')
+      [remarksText(f), e.row.status === 'bad' ? 'No cumple: revisar' : e.row.status === 'warn' && (e.row.belowMin || !soloFaltaFalla(r)) ? 'Revisar' : ''].filter(Boolean).join('; ')
     ];
   });
   const cola = (t: string, total: number, por: (f: 'R' | 'Y' | 'B') => number, nota = ''): (string | number)[] =>
@@ -78,6 +81,7 @@ function armar(project: Project, boardId: string): CuadroCargas {
       cola('Demanda máxima', suma(phaseW) * 1000, (p) => phaseW[p] * 1000, others.length ? `Incluye ${others.map((f) => f.feedsBoardId ?? f.id).join(', ')}` : '')
     ],
     notas: [
+      ...(entries.some((e) => e.type === 'circuit' && evaluateFeeder(project, e.row.f).icuStatus === 'warn') ? ['Capacidad de interrupción sin verificar: falta la corriente de falla que entrega el operador de red.'] : []),
       ...(puntos.length ? [`Vatios por punto: ${puntos.map((c) => `${c.label} ${wattUnitText(project, board, c.value)}`).join(', ')}.`] : []),
       ...(red ? [`Colores de conductores (${REF_COLORES.norma}, ${REF_COLORES.numeral}): ${fases.map((p) => `fase ${letraFase(project, p)} ${color(red.fases[p]!)}`).join(', ')}, neutro ${red.neutro}, tierra ${red.tierra} o desnuda.${red.nota ? ` ${red.nota}` : ''}`] : []),
       `Los números de circuito son las posiciones del tablero: impares a la izquierda, pares a la derecha. Fases ${letrasFase(project, 'RYB').split('').join(', ')}.`

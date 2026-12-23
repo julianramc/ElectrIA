@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Project } from '../types';
 import type { Status } from '../calc/electrical';
 import { evaluateEarthing } from '../calc/earthing';
@@ -43,22 +44,22 @@ export function boardEarth(project: Project, board: Board, L: EarthLayout = eart
   const ids = item ? L.pits.filter((p) => p.itemKey === item.key).map((p) => p.id) : [];
   const sheet = earthSheetNo(project);
   let text: string, status: BoardEarth['status'] = 'none';
-  if (!item || !ids.length) text = `No LV earth pits for ${main.id} in the earthing plan · sheet ${sheet}`;
+  if (!item || !ids.length) text = tr`No LV earth pits for ${main.id} in the earthing plan · sheet ${sheet}`;
   else {
     const limit = kindInfo(item.kind).limitOhm;
     const net = L.nets.find((n) => n.pits.includes(ids[0]));
-    const result = net?.effectiveOhm === undefined ? 'not tested' : `${net.effectiveOhm.toFixed(2)} Ω ${net.ok ? '≤' : '>'} ${limit} Ω${net.ok ? '' : ' FAIL'}`;
+    const result = net?.effectiveOhm === undefined ? tr('not tested') : `${net.effectiveOhm.toFixed(2)} Ω ${net.ok ? '≤' : '>'} ${limit} Ω${net.ok ? '' : tr(' FAIL')}`;
     status = net?.effectiveOhm === undefined ? 'untested' : net.ok ? 'pass' : 'fail';
-    const bar = own ? `${board.id} earth bar` : `${main.id} MET`;
-    const via = board.id === main.id || own ? '' : board.upstreamId === main.id ? 'Via incomer CPC to ' : `Via incomer CPC to ${board.upstreamId}, then to `;
-    text = `${via}${bar} → pit${ids.length > 1 ? 's' : ''} ${ids.join(', ')} (${result}) · sheet ${sheet}`;
+    const bar = own ? tr`${board.id} earth bar` : `${main.id} MET`;
+    const via = board.id === main.id || own ? '' : board.upstreamId === main.id ? tr('Via incomer CPC to ') : tr`Via incomer CPC to ${board.upstreamId}, then to `;
+    text = ids.length > 1 ? tr`${via}${bar} → pits ${ids.join(', ')} (${result}) · sheet ${sheet}` : tr`${via}${bar} → pit ${ids.join(', ')} (${result}) · sheet ${sheet}`;
   }
   const incomer = board.upstreamId ? project.feeders.find((f) => f.feedsBoardId === board.id && f.boardId === board.upstreamId) : undefined;
   if (!incomer) return { text, status };
   const e = evaluateEarthing(project, incomer);
-  const verdict = e.adiabatic === 'ok' ? 'OK' : e.adiabatic === 'warn' ? 'CHECK' : 'FAIL';
+  const verdict = e.adiabatic === 'ok' ? 'OK' : e.adiabatic === 'warn' ? tr('CHECK') : tr('FAIL');
   return {
     text, status,
-    conductor: { text: `CPC ${e.runs > 1 ? `${e.runs} × ` : ''}${cpcOf(incomer)} mm² Cu · I²t needs ${(e.runs > 1 ? e.adiabaticMinMm2 : e.adiabaticWholeMm2).toFixed(1)} mm² — ${verdict}`, status: e.adiabatic }
+    conductor: { text: tr`CPC ${e.runs > 1 ? `${e.runs} × ` : ''}${cpcOf(incomer)} mm² Cu · I²t needs ${(e.runs > 1 ? e.adiabaticMinMm2 : e.adiabaticWholeMm2).toFixed(1)} mm² — ${verdict}`, status: e.adiabatic }
   };
 }

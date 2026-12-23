@@ -1,3 +1,4 @@
+import { circuitosPorDiferencial } from './perfilActivo';
 import { tr } from '../idioma';
 import { boardDiversity, boardOf, feedersOn, memoized } from './network';
 import { recordedPQ } from '../model/existing';
@@ -312,7 +313,7 @@ export function elcbSections(board: Board, lastWay: number, kindOf?: (way: numbe
   const incomer = board.elcbs?.find((h) => h.incomer);
   if (incomer) return [{ index: 1, ways: span(1, Math.max(lastWay, 1)), elcb: incomer }];
   const hand = [...(board.elcbs ?? [])].sort((a, b) => a.fromWay - b.fromWay);
-  const per = (board.elcbGroupSize ?? 6) / 3;
+  const per = (board.elcbGroupSize ?? circuitosPorDiferencial()) / 3;
   const last = Math.max(lastWay, ...hand.map((h) => h.toWay));
   const out: { index: number; ways: number[]; elcb?: BoardElcb }[] = [];
   let way = 1;

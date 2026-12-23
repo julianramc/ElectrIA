@@ -93,7 +93,7 @@ export function incomerTexts(project: Project, b: Board): { device: string; icu?
   const inc = project.feeders.find((f) => f.feedsBoardId === b.id && f.boardId === b.upstreamId);
   const rating = inc?.breakerRatingA ?? b.ratedCurrentA;
   const poles = !inc || inc.cores >= 3 || entreFases(project, inc) ? polosDeRed(project) : 'SP';
-  const device = `${rating ? `${rating} A ` : ''}${poles} ${dev === 'MCCB-NA' ? tr('MCCB (NA)') : dev === 'ISOL' ? 'ISOLATOR' : dev}`;
+  const device = `${rating ? `${rating} A ` : ''}${poles} ${dev === 'MCCB-NA' ? tr('MCCB (NA)') : dev === 'ISOL' ? tr('ISOLATOR') : dev}`;
   if (!inc?.breakerIcuKa) return { device, low: false };
   const isc = faultWithUnits(project, b.id, impedanceToBoard(project, b.id)).ikKa;
   // An assumed source (placeholder fault level) is no ground for calling the Icu too low.

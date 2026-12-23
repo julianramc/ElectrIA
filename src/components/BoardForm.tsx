@@ -1,7 +1,8 @@
+import { esTrifilar } from '../calc/sistema';
 import { tr } from '../idioma';
 import { useState } from 'react';
 import { BOARD_KINDS, type Board, type BoardKind, type Feeder, type Project } from '../types';
-import { sizesWith, sizeText } from '../calc/cableTable';
+import { cables, sizesWith, sizeText } from '../calc/cableTable';
 import { Modal } from './ui';
 
 export default function BoardForm({
@@ -18,24 +19,25 @@ export default function BoardForm({
   onSave: (board: Board, incomer: Feeder) => void;
   onClose: () => void;
 }) {
+  const co = project.perfil === 'co', trifilar = esTrifilar(project);
   const [boardId, setBoardId] = useState('');
   const [boardName, setBoardName] = useState('');
   const [upstreamId, setUpstreamId] = useState(parentBoardId);
   const [kind, setKind] = useState<BoardKind>(preset?.kind ?? 'DB');
-  const [ratedCurrentA, setRatedCurrentA] = useState(preset?.ratingA ?? 250);
+  const [ratedCurrentA, setRatedCurrentA] = useState(preset?.ratingA ?? (co ? 125 : 250));
   const [incomerId, setIncomerId] = useState('');
   const [lengthM, setLengthM] = useState(30);
-  const [cableCsaMm2, setCableCsaMm2] = useState(95);
-  const [cores, setCores] = useState<2 | 3 | 4>(4);
-  const [breakerRatingA, setBreakerRatingA] = useState(preset?.ratingA ?? 250);
-  const [breakerIcuKa, setBreakerIcuKa] = useState(36);
+  const [cableCsaMm2, setCableCsaMm2] = useState(co ? cables().map((c) => c.csaMm2).reduce((a, b) => (Math.abs(b - 53.49) < Math.abs(a - 53.49) ? b : a)) : 95);
+  const [cores, setCores] = useState<2 | 3 | 4>(trifilar ? 3 : 4);
+  const [breakerRatingA, setBreakerRatingA] = useState(preset?.ratingA ?? (co ? 125 : 250));
+  const [breakerIcuKa, setBreakerIcuKa] = useState(co ? 10 : 36);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!boardId.trim() || !boardName.trim() || !incomerId.trim()) return;
     const board: Board = { id: boardId, name: boardName, upstreamId, kind, ratedCurrentA };
     const incomer: Feeder = {
-      id: incomerId, boardId: upstreamId, name: `Incomer to ${boardName}`,
+      id: incomerId, boardId: upstreamId, name: tr`Incomer to ${boardName}`,
       loadKw: 0, demandFactor: 1, powerFactor: 0.85, lengthM, cableCsaMm2, cores,
       breakerRatingA, breakerIcuKa, feedsBoardId: boardId
     };
@@ -68,8 +70,8 @@ export default function BoardForm({
         <label>{tr('Cable length (m)')}<input type="number" value={lengthM} onChange={(e) => setLengthM(+e.target.value)} /></label>
         <label>{tr('Cores')}
           <select value={cores} onChange={(e) => setCores(+e.target.value as 2 | 3 | 4)}>
-            <option value={4}>{tr('4 (3-phase)')}</option>
-            <option value={3}>3</option>
+            {!trifilar && <option value={4}>{tr('4 (3-phase)')}</option>}
+            <option value={3}>{trifilar ? '3 (dos fases y neutro)' : '3'}</option>
             <option value={2}>{tr('2 (single-phase)')}</option>
           </select>
         </label>

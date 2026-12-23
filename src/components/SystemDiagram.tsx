@@ -980,8 +980,10 @@ export default function SystemDiagram({
     if (!resizable || opened.current === project.id || !el?.clientWidth || !el.clientHeight) return;
     if (!fullScreen && !height && autoHeight === undefined) return;
     opened.current = project.id;
-    setVb(openingView(W, H, el.clientWidth, el.clientHeight, layout.roots[0]?.x));
-  }, [resizable, project.id, fullScreen, height, autoHeight, W, H, layout.roots, setVb]);
+    // Un dibujo pequeño, o cualquiera en el teléfono, abre completo: se entiende antes de acercarse.
+    const completo = Math.min(el.clientWidth / W, el.clientHeight / H);
+    setVb(project.perfil === 'co' && (completo > 0.5 || el.clientWidth < 600) ? { x: 0, y: 0, w: W, h: H } : openingView(W, H, el.clientWidth, el.clientHeight, layout.roots[0]?.x));
+  }, [resizable, project.id, project.perfil, fullScreen, height, autoHeight, W, H, layout.roots, setVb]);
 
   // Show: a newly shown part is drawn fitted. This runs before the centring below, so a board picked outside the part
   // (which shows that board's part) is still centred on.
@@ -1493,7 +1495,7 @@ export default function SystemDiagram({
           <div className="sd-group" role="group" aria-label={tr('Drawing')}>
             <span className="sd-cap">{tr('Drawing')}</span>
             {onDrawing && <button className="chip" onClick={() => onDrawing({ symbols: iec ? 'simple' : 'iec' })} title={iec ? tr('IEC 60617 symbols — click for simple icons') : tr('Simple icons — click for IEC 60617 symbols')}>{iec ? 'IEC' : tr('Icons')}</button>}
-            {onDrawing && <button className={`chip${dewa ? ' on' : ''}`} aria-pressed={dewa} onClick={() => onDrawing({ sldStyle: dewa ? 'standard' : undefined })} title={tr('DEWA submission style: a frame around each panel with its summary (LOC, TCL, DF, MDL), way numbers and DEWA wording')}>{tr('DEWA')}</button>}
+            {onDrawing && project.perfil !== 'co' && <button className={`chip${dewa ? ' on' : ''}`} aria-pressed={dewa} onClick={() => onDrawing({ sldStyle: dewa ? 'standard' : undefined })} title={tr('DEWA submission style: a frame around each panel with its summary (LOC, TCL, DF, MDL), way numbers and DEWA wording')}>{tr('DEWA')}</button>}
             {onDrawing && <button className={`chip${project.drawing?.cableLabels === 'ref' ? ' on' : ''}`} aria-pressed={project.drawing?.cableLabels === 'ref'} onClick={() => onDrawing({ cableLabels: project.drawing?.cableLabels === 'ref' ? undefined : 'ref' })} title={tr('Cable text as reference numbers (CABLE SCHEDULE legend). Off: full description on screen; drawing sheets switch to numbers by themselves when crowded.')}>{tr('Cable no.')}</button>}
             {lod && <button className={`chip${detail === 'all' ? ' on' : ''}`} onClick={toggleDetail} aria-pressed={detail === 'all'}
               title={detail === 'auto' ? tr('Text follows the zoom: names only when zoomed out, ratings and cables closer in. Click to always show all text.') : tr('All text shown at every zoom. Click to let the text follow the zoom.')}>

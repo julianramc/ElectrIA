@@ -17,6 +17,7 @@ import { Feeder, Board, Project, Rmu, newProject } from './types';
 import { choiceReady, copyProjectFileToFolder, createChosenFolders, folderDisk, projectFolderOf, type FolderChoice } from './components/projectFolderActions';
 import { folderBuildings, folderVars } from './model/projectFolderPlan';
 import { sampleProject } from './data/sampleProject';
+import { viviendaEjemplo } from './data/viviendaEjemplo';
 import { evaluateProject, type Status } from './calc/electrical';
 import { boardIncomerLabel } from './docs/loadScheduleDoc';
 import { panelSummary } from './docs/mdSheet';
@@ -2495,7 +2496,7 @@ export default function App() {
                 trash={trashList}
                 onRestore={restoreFromTrash}
                 onEmptyTrash={emptyTheTrash}
-                onSample={() => guard(tr('opening the sample'), () => loadIntoApp(JSON.parse(JSON.stringify(sampleProject)), undefined, tr('Sample project — explore freely; Save keeps your own copy')))}
+                onSample={() => guard(tr('opening the sample'), () => loadIntoApp(viviendaEjemplo(), undefined, tr('Sample project — explore freely; Save keeps your own copy')))}
               />
             )}
             {view === 'boq' && (

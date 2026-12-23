@@ -1,3 +1,4 @@
+import { circuitosPorDiferencial } from '../calc/perfilActivo';
 import { elcbGroups, isScheduleCircuit, rcbosOf, scheduleCircuits, type ElcbGroup, type RcboKind } from '../calc/loadSchedule';
 import type { BoardElcb, Project, RcdType } from '../types';
 import { balancePhases, refreshBoard } from './schedule';
@@ -215,7 +216,7 @@ export type NewElcbsChoice = ElcbSize | 'rcbo' | 'incomer';
 export function newElcbsChoice(board: { elcbGroupSize?: ElcbSize; rcboEveryCircuit?: boolean; elcbs?: { incomer?: true }[] }): NewElcbsChoice {
   if (board.rcboEveryCircuit) return 'rcbo';
   if (board.elcbs?.some((e) => e.incomer)) return 'incomer';
-  return board.elcbGroupSize ?? 6;
+  return board.elcbGroupSize ?? circuitosPorDiferencial();
 }
 
 /** A whole-board scheme in place of ELCBs of one size: one ELCB at the incomer, or an RCBO on every circuit. */
