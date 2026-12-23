@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import type { Project } from '../types';
@@ -54,14 +55,14 @@ export default function MvRmusView({ project, onChange, onStatus, onShowOnSld, l
   }
   function sameRatings(y: number | null = active) {
     const m = rmuAt(y);
-    if (!m) { onStatus('Select an RMU row first'); return; }
+    if (!m) { onStatus(tr('Select an RMU row first')); return; }
     run(sameRatingsForAllRmus(project, m.name));
   }
   async function pasteClipboard() {
     try {
       const text = await navigator.clipboard.readText();
-      if (!grid.current?.cmds.paste(text)) onStatus('Paste: click a cell on the grid first');
-    } catch { onStatus('Paste: press Ctrl/⌘ V on the grid'); }
+      if (!grid.current?.cmds.paste(text)) onStatus(tr('Paste: click a cell on the grid first'));
+    } catch { onStatus(tr('Paste: press Ctrl/⌘ V on the grid')); }
   }
 
   /** Double-click: the Edit RMU window of the row. */
@@ -80,15 +81,15 @@ export default function MvRmusView({ project, onChange, onStatus, onShowOnSld, l
     grid.current?.cmds.select({ y: at[0], x: at[1] });
     const { name, fedBy } = m;
     setMenu({ x: e.clientX, y: e.clientY, title: name, items: [
-      { label: 'Edit RMU…', onClick: () => dialogs.open({ kind: 'rmu', name }) },
-      { label: 'Add transformer', onClick: () => run(addTransformerOnRmu(project, name)) },
-      ...(fedBy && onShowOnSld ? [{ label: 'Show on SLD', onClick: () => onShowOnSld(fedBy) }] : []),
+      { label: tr('Edit RMU…'), onClick: () => dialogs.open({ kind: 'rmu', name }) },
+      { label: tr('Add transformer'), onClick: () => run(addTransformerOnRmu(project, name)) },
+      ...(fedBy && onShowOnSld ? [{ label: tr('Show on SLD'), onClick: () => onShowOnSld(fedBy) }] : []),
       'separator',
-      { label: 'Copy', shortcut: '⌘C', onClick: () => { if (!grid.current?.cmds.copy()) onStatus('Copy: select cells first'); } },
-      { label: 'Paste', shortcut: '⌘V', onClick: () => void pasteClipboard() },
-      { label: 'Fill down', shortcut: '⌘D', onClick: () => grid.current?.cmds.fillDown() },
+      { label: tr('Copy'), shortcut: '⌘C', onClick: () => { if (!grid.current?.cmds.copy()) onStatus(tr('Copy: select cells first')); } },
+      { label: tr('Paste'), shortcut: '⌘V', onClick: () => void pasteClipboard() },
+      { label: tr('Fill down'), shortcut: '⌘D', onClick: () => grid.current?.cmds.fillDown() },
       'separator',
-      { label: 'Delete RMU…', danger: true, disabled: !!fedBy, title: fedBy ? `${name} feeds ${fedBy}: it cannot be deleted` : undefined, onClick: () => dialogs.open({ kind: 'delete-rmu', name }) }
+      { label: tr('Delete RMU…'), danger: true, disabled: !!fedBy, title: fedBy ? tr`${name} feeds ${fedBy}: it cannot be deleted` : undefined, onClick: () => dialogs.open({ kind: 'delete-rmu', name }) }
     ] });
   }
 
@@ -96,14 +97,14 @@ export default function MvRmusView({ project, onChange, onStatus, onShowOnSld, l
   const act = rmuAt(active);
   useMvRibbon(onRibbon, {
     row: act?.name,
-    rowBlock: act?.fedBy ? `${act.name} feeds ${act.fedBy}: it cannot be deleted` : undefined,
-    add: { label: 'Add RMU', title: "Add an RMU — or type its name in the blank row at the end of the grid" }
+    rowBlock: act?.fedBy ? tr`${act.name} feeds ${act.fedBy}: it cannot be deleted` : undefined,
+    add: { label: tr('Add RMU'), title: tr('Add an RMU — or type its name in the blank row at the end of the grid') }
   }, {
     onAdd: () => addRmuRow(),
     onFillDown: () => grid.current?.cmds.fillDown(),
     onEditRow: () => { if (act) dialogs.open({ kind: 'rmu', name: act.name }); },
     onDeleteRow: () => { if (act && !act.fedBy) dialogs.open({ kind: 'delete-rmu', name: act.name }); },
-    onCopy: () => { if (!grid.current?.cmds.copy()) onStatus('Copy: select cells first'); },
+    onCopy: () => { if (!grid.current?.cmds.copy()) onStatus(tr('Copy: select cells first')); },
     onPaste: () => void pasteClipboard()
   });
 
@@ -117,7 +118,7 @@ export default function MvRmusView({ project, onChange, onStatus, onShowOnSld, l
     const m = rmuAt(y);
     if (!m) return null;
     return (
-      <button className="icon-btn" aria-label={`Delete RMU ${m.name}`} title={m.fedBy ? `${m.name} feeds ${m.fedBy}: it cannot be deleted` : `Delete RMU ${m.name}…`} disabled={!!m.fedBy} onClick={() => dialogs.open({ kind: 'delete-rmu', name: m.name })}>
+      <button className="icon-btn" aria-label={tr`Delete RMU ${m.name}`} title={m.fedBy ? tr`${m.name} feeds ${m.fedBy}: it cannot be deleted` : tr`Delete RMU ${m.name}…`} disabled={!!m.fedBy} onClick={() => dialogs.open({ kind: 'delete-rmu', name: m.name })}>
         <Trash2 size={14} />
       </button>
     );
@@ -127,10 +128,10 @@ export default function MvRmusView({ project, onChange, onStatus, onShowOnSld, l
     <div className="md-form" onContextMenu={rowMenu}>
       <MvFormHead project={project} form={sheet.form} />
       <div className="ls-actions">
-        <button className="chip" onClick={addRmuRow} title="Or type the new RMU's name in the blank row at the end of the grid"><Plus size={14} /> Add RMU</button>
-        <button className="chip" onClick={() => sameRatings()} disabled={!rmuAt(active)} title={rmuAt(active) ? `Give every RMU the ratings of ${rmuAt(active)!.name}: kV, busbar A, kA · s, insulation, tee-off device and fuse` : 'Select an RMU row first'}>Same ratings for all RMUs</button>
+        <button className="chip" onClick={addRmuRow} title={tr('Or type the new RMU\'s name in the blank row at the end of the grid')}><Plus size={14} />{tr(' Add RMU')}</button>
+        <button className="chip" onClick={() => sameRatings()} disabled={!rmuAt(active)} title={rmuAt(active) ? tr`Give every RMU the ratings of ${rmuAt(active)!.name}: kV, busbar A, kA · s, insulation, tee-off device and fuse` : tr('Select an RMU row first')}>{tr('Same ratings for all RMUs')}</button>
       </div>
-      {foot.rmus === 0 && <p className="m">No RMUs yet. Type a name in the blank row, or choose Add RMU.</p>}
+      {foot.rmus === 0 && <p className="m">{tr('No RMUs yet. Type a name in the blank row, or choose Add RMU.')}</p>}
       <ClassicGrid
         model={sheet}
         handle={grid}
@@ -147,8 +148,8 @@ export default function MvRmusView({ project, onChange, onStatus, onShowOnSld, l
       />
       <div className="md-foot">
         <div className="md-demand">
-          <span className="m">Fault kA from the grid source's fault level at each RMU · ring current with one leg out = the whole loop's MV current on one cable</span>
-          {onSettings && <button className="chip" onClick={onSettings}>Edit form details…</button>}
+          <span className="m">{tr('Fault kA from the grid source\'s fault level at each RMU · ring current with one leg out = the whole loop\'s MV current on one cable')}</span>
+          {onSettings && <button className="chip" onClick={onSettings}>{tr('Edit form details…')}</button>}
         </div>
       </div>
       {menu && <MvMenu x={menu.x} y={menu.y} title={menu.title} items={menu.items} onClose={() => setMenu(undefined)} />}

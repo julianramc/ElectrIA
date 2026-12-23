@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { MvLoop, Project } from '../types';
 import { rmuWays } from '../calc/hvSupply';
 import { mvFirmKva, mvSourcesOf } from '../calc/mvSources';
@@ -56,7 +57,7 @@ const ratioText = (project: Project, boardId: string): string => {
 
 /** The text of the loop's label row: "LOOP 1 — 11 kV · 3C × 240 mm² · 400 A". */
 export function loopLabel(loop?: MvLoop): string {
-  if (!loop) return 'NO LOOP';
+  if (!loop) return tr('NO LOOP');
   const parts = [loop.kv ? `${loop.kv} kV` : '', loop.cable?.trim() ?? '', loop.ratedA ? `${loop.ratedA} A` : ''].filter(Boolean);
   return `${loop.name.toUpperCase()}${parts.length ? ` — ${parts.join(' · ')}` : ''}`;
 }
@@ -68,8 +69,8 @@ function standbyText(project: Project): string | undefined {
   if (!sets) return undefined;
   const firm = gens.reduce((t, g) => t + mvFirmKva(g), 0);
   const one = gens.length === 1 ? gens[0] : undefined;
-  const what = one ? `${sets} × ${fmt(one.kva, 0)} kVA genset${sets === 1 ? '' : 's'}${one.nPlusOne ? ', N+1' : ''}` : `${plural(sets, 'genset')}`;
-  return `${what}, firm ${fmt(firm, 0)} kVA`;
+  const what = one ? tr`${sets} × ${fmt(one.kva, 0)} kVA genset${sets === 1 ? '' : 's'}${one.nPlusOne ? ', N+1' : ''}` : `${plural(sets, 'genset')}`;
+  return tr`${what}, firm ${fmt(firm, 0)} kVA`;
 }
 
 export type MvForm = MvSubstationSheet['form'];
@@ -86,7 +87,7 @@ export function mvFormOf(project: Project, title: string): MvForm {
     consultant: info.consultant ?? '',
     plotNo: info.plotNo ?? '',
     location: '',
-    supplyLine: grid ? `${grid.kv} kV SUPPLY · SOURCE: ${(grid.name ?? '').toUpperCase()}` : 'MV SUPPLY'
+    supplyLine: grid ? tr`${grid.kv} kV SUPPLY · SOURCE: ${(grid.name ?? '').toUpperCase()}` : tr('MV SUPPLY')
   };
 }
 
@@ -213,7 +214,7 @@ export function buildMvSubstationSheet(project: Project, opts: MvSubstationSheet
   if (!collapsed) push({ type: 'blank' }, line());
 
   const ratings = txSizeOptions(project).map(String);
-  const titles = ['NAME', 'RING ORDER', 'RMU', 'CONFIG', 'WAY', 'TAG', 'RATING kVA', 'RATIO kV', 'FEEDS (LV MAIN BOARD)', 'MD kVA', 'LOADING', 'INSTALLED kVA', 'FIRM N−1 kVA', 'DEMAND kVA', 'LOADING', 'N−1 LOADING', 'MV CURRENT A', 'STATUS'];
+  const titles = ['NAME', tr('RING ORDER'), 'RMU', 'CONFIG', 'WAY', 'TAG', tr('RATING kVA'), tr('RATIO kV'), tr('FEEDS (LV MAIN BOARD)'), tr('MD kVA'), 'LOADING', tr('INSTALLED kVA'), tr('FIRM N−1 kVA'), tr('DEMAND kVA'), 'LOADING', tr('N−1 LOADING'), tr('MV CURRENT A'), 'STATUS'];
   const widths = [130, 74, 80, 64, 44, 64, 78, 80, 150, 74, 70, 84, 84, 78, 70, 78, 80, 90];
   const left = new Set([0, 2, 8, 17]);
   const ringList = Array.from({ length: maxM }, (_, i) => String(i + 1));
@@ -240,7 +241,7 @@ export function buildMvSubstationSheet(project: Project, opts: MvSubstationSheet
   totals[13] = kva(tot.demandKva);
   totals[14] = pctText(tot.loadingPct);
   totals[16] = ampsText(tot.mvCurrentA);
-  totals[17] = warnings ? `${warnings} to check` : '✓';
+  totals[17] = warnings ? tr`${warnings} to check` : '✓';
 
   return {
     cols: titles.map((title, x) => ({
@@ -249,7 +250,7 @@ export function buildMvSubstationSheet(project: Project, opts: MvSubstationSheet
     })),
     data: lines,
     merges,
-    groups: [{ title: 'SUBSTATION', colspan: 2 }, { title: 'RING MAIN UNIT', colspan: 2 }, { title: 'TRANSFORMER', colspan: 4 }, { title: 'LOAD', colspan: 3 }, { title: 'SUBSTATION TOTAL', colspan: 6 }, { title: '', colspan: 1 }],
+    groups: [{ title: 'SUBSTATION', colspan: 2 }, { title: tr('RING MAIN UNIT'), colspan: 2 }, { title: 'TRANSFORMER', colspan: 4 }, { title: 'LOAD', colspan: 3 }, { title: tr('SUBSTATION TOTAL'), colspan: 6 }, { title: '', colspan: 1 }],
     totals,
     styles,
     editable,
@@ -259,7 +260,7 @@ export function buildMvSubstationSheet(project: Project, opts: MvSubstationSheet
       merges, collapsed, opts.loop ?? null, ringList, ratings
     ]),
     rows, collapsed, sections,
-    form: mvFormOf(project, 'SCHEDULE OF MV SUBSTATIONS, TRANSFORMERS & RMUs'),
+    form: mvFormOf(project, tr('SCHEDULE OF MV SUBSTATIONS, TRANSFORMERS & RMUs')),
     foot: { installedKva: tot.installedKva, demandKva: tot.demandKva, loadingPct: tot.loadingPct, mvCurrentA: tot.mvCurrentA, limitPct, standby: standbyText(project) }
   };
 }
@@ -282,7 +283,7 @@ export function applyMvSubstationEdits(project: Project, sheet: MvSubstationShee
     if (row.type === 'blank') {
       if (!v) continue;
       const r = createSubstation(p, v);
-      if (r.problem) rejected.push(r.problem); else { p = r.project; messages.push(`${r.name} added (undo with ⌘Z)`); }
+      if (r.problem) rejected.push(r.problem); else { p = r.project; messages.push(tr`${r.name} added (undo with ⌘Z)`); }
       continue;
     }
     if (row.type !== 'tx') continue;
@@ -292,38 +293,38 @@ export function applyMvSubstationEdits(project: Project, sheet: MvSubstationShee
       if (!v || v === sub) continue;
       const r = renameSubstation(p, sub, v);
       if (r.problem) rejected.push(r.problem);
-      else { p = r.project; subName.set(key(s.name), v); messages.push(`Renamed ${sub} to ${v} (undo with ⌘Z)`); }
+      else { p = r.project; subName.set(key(s.name), v); messages.push(tr`Renamed ${sub} to ${v} (undo with ⌘Z)`); }
     } else if (e.x === 1) {
       const k = Number(/^\s*(\d+)/.exec(v)?.[1]);
       const sec = sheet.sections.find((c) => c.names.includes(s.name));
       if (!sec || !Number.isInteger(k)) continue;
       const m = sec.names.length;
-      if (k < 1 || k > m) { rejected.push(`${sub}: ring order is 1 to ${m} in ${sec.label.split(' — ')[0]}`); continue; }
+      if (k < 1 || k > m) { rejected.push(tr`${sub}: ring order is 1 to ${m} in ${sec.label.split(' — ')[0]}`); continue; }
       if (k === sec.names.indexOf(s.name) + 1) continue;
       const next = moveSubstationAmong(p, sub, sec.names.map((n) => nameOf(subName, n)), k);
-      if (next === p) rejected.push(`${sub} is on another ring than ${sec.names[k - 1]}: it cannot move there`);
-      else { p = next; messages.push(`${sub} is now ${k} of ${m} in ${sec.label.split(' — ')[0]} (undo with ⌘Z)`); }
+      if (next === p) rejected.push(tr`${sub} is on another ring than ${sec.names[k - 1]}: it cannot move there`);
+      else { p = next; messages.push(tr`${sub} is now ${k} of ${m} in ${sec.label.split(' — ')[0]} (undo with ⌘Z)`); }
     } else if (e.x === 2 && row.rmu.name) {
       const from = nameOf(rmuName, row.rmu.name);
       if (!v || v === from) continue;
       const r = renameRmu(p, from, v);
       if (r.problem) rejected.push(r.problem);
-      else { p = r.project; rmuName.set(key(row.rmu.name), v); messages.push(`Renamed ${from} to ${v} (undo with ⌘Z)`); }
+      else { p = r.project; rmuName.set(key(row.rmu.name), v); messages.push(tr`Renamed ${from} to ${v} (undo with ⌘Z)`); }
     } else if (e.x === 3 && row.rmu.name) {
       const name = nameOf(rmuName, row.rmu.name);
       const config = v.toUpperCase();
       if (!config || config === row.rmu.config) continue;
-      if (!MV_CONFIGS.includes(config)) { rejected.push(`${v} is not an RMU configuration`); continue; }
+      if (!MV_CONFIGS.includes(config)) { rejected.push(tr`${v} is not an RMU configuration`); continue; }
       const takes = rmuWays(config).tOff;
       if (takes < row.rmu.used) { rejected.push(`${name} has ${plural(row.rmu.used, 'transformer')}: ${config} takes ${takes}`); continue; }
       p = rmuConfig(p, name, config).project;
-      messages.push(`${name} is now ${config} (undo with ⌘Z)`);
+      messages.push(tr`${name} is now ${config} (undo with ⌘Z)`);
     } else if (e.x === 6 && row.tx) {
       const n = Number(v.replace(/,/g, ''));
-      if (!Number.isFinite(n) || n <= 0 || v === '') { rejected.push('Enter a rating in kVA'); continue; }
+      if (!Number.isFinite(n) || n <= 0 || v === '') { rejected.push(tr('Enter a rating in kVA')); continue; }
       if (n === row.tx.kva) continue;
       p = setTransformer(p, row.tx.boardId, n);
-      messages.push(`${row.tx.tag ?? row.tx.boardId} is now ${fmt(n, 0)} kVA (undo with ⌘Z)`);
+      messages.push(tr`${row.tx.tag ?? row.tx.boardId} is now ${fmt(n, 0)} kVA (undo with ⌘Z)`);
     }
   }
   return { project: p, rejected, messages };

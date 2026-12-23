@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import type { Project } from '../types';
@@ -63,21 +64,21 @@ export default function MvSubstationsView({ project, onChange, onStatus, onOpenS
 
   function insert(y: number | null = active) {
     const r = rowAt(y);
-    if (r?.type !== 'tx' || (!r.tx && !r.rmu.name)) { onStatus('Select a transformer row first'); return; }
+    if (r?.type !== 'tx' || (!r.tx && !r.rmu.name)) { onStatus(tr('Select a transformer row first')); return; }
     const out = r.tx ? insertTransformerBelow(project, r.tx.boardId) : addTransformerOnRmu(project, r.rmu.name!);
     if (out.project !== project) onChange(out.project);
     onStatus(out.message);
   }
   function addRmuHere() {
     const r = rowAt(active);
-    if (r?.type !== 'tx' || !r.sub.named) { onStatus('Select a substation row first'); return; }
+    if (r?.type !== 'tx' || !r.sub.named) { onStatus(tr('Select a substation row first')); return; }
     const out = addRmu(project, r.sub.name);
     if (out.project !== project) onChange(out.project);
     onStatus(out.message);
   }
   function addLoop() {
     const r = addMvLoop(project);
-    apply(r.project, `${r.loop.name} added (undo with ⌘Z)`);
+    apply(r.project, tr`${r.loop.name} added (undo with ⌘Z)`);
   }
   function addSubstationRow() {
     const y = sheet.rows.findIndex((r) => r.type === 'blank');
@@ -91,8 +92,8 @@ export default function MvSubstationsView({ project, onChange, onStatus, onOpenS
   async function pasteClipboard() {
     try {
       const text = await navigator.clipboard.readText();
-      if (!grid.current?.cmds.paste(text)) onStatus('Paste: click a cell on the grid first');
-    } catch { onStatus('Paste: press Ctrl/⌘ V on the grid'); }
+      if (!grid.current?.cmds.paste(text)) onStatus(tr('Paste: click a cell on the grid first'));
+    } catch { onStatus(tr('Paste: press Ctrl/⌘ V on the grid')); }
   }
 
   /** Double-click: the window of the cell's own part of the row (substation, RMU or transformer). */
@@ -116,21 +117,21 @@ export default function MvSubstationsView({ project, onChange, onStatus, onOpenS
     const id = tx?.boardId;
     const canInsert = !!id || !!rmu.name;
     const items: MvMenuItem[] = [
-      { label: 'Edit substation…', disabled: !sub.named, onClick: () => dialogs.open({ kind: 'substation', name: sub.name }) },
-      { label: 'Edit transformer…', disabled: !id, onClick: () => id && dialogs.open({ kind: 'transformer', id }) },
-      { label: 'Edit RMU…', disabled: !rmu.name, onClick: () => rmu.name && dialogs.open({ kind: 'rmu', name: rmu.name }) },
+      { label: tr('Edit substation…'), disabled: !sub.named, onClick: () => dialogs.open({ kind: 'substation', name: sub.name }) },
+      { label: tr('Edit transformer…'), disabled: !id, onClick: () => id && dialogs.open({ kind: 'transformer', id }) },
+      { label: tr('Edit RMU…'), disabled: !rmu.name, onClick: () => rmu.name && dialogs.open({ kind: 'rmu', name: rmu.name }) },
       'separator',
-      { label: 'Insert transformer below', shortcut: '⌘↵', disabled: !canInsert, onClick: () => insert(at[0]) },
-      { label: 'Duplicate transformer', disabled: !id, onClick: () => insert(at[0]) },
+      { label: tr('Insert transformer below'), shortcut: '⌘↵', disabled: !canInsert, onClick: () => insert(at[0]) },
+      { label: tr('Duplicate transformer'), disabled: !id, onClick: () => insert(at[0]) },
       'separator',
-      { label: 'Copy', shortcut: '⌘C', onClick: () => { if (!grid.current?.cmds.copy()) onStatus('Copy: select cells first'); } },
-      { label: 'Paste', shortcut: '⌘V', onClick: () => void pasteClipboard() },
-      { label: 'Fill down', shortcut: '⌘D', onClick: () => grid.current?.cmds.fillDown() },
+      { label: tr('Copy'), shortcut: '⌘C', onClick: () => { if (!grid.current?.cmds.copy()) onStatus(tr('Copy: select cells first')); } },
+      { label: tr('Paste'), shortcut: '⌘V', onClick: () => void pasteClipboard() },
+      { label: tr('Fill down'), shortcut: '⌘D', onClick: () => grid.current?.cmds.fillDown() },
       ...(id && (onOpenSchedule || onShowOnSld) ? ['separator' as const] : []),
-      ...(id && onOpenSchedule ? [{ label: 'Open load schedule', onClick: () => onOpenSchedule(id) }] : []),
-      ...(id && onShowOnSld ? [{ label: 'Show on SLD', onClick: () => onShowOnSld(id) }] : []),
+      ...(id && onOpenSchedule ? [{ label: tr('Open load schedule'), onClick: () => onOpenSchedule(id) }] : []),
+      ...(id && onShowOnSld ? [{ label: tr('Show on SLD'), onClick: () => onShowOnSld(id) }] : []),
       'separator',
-      { label: 'Remove transformer…', danger: true, disabled: !id, onClick: () => id && dialogs.open({ kind: 'remove-tx', id }) }
+      { label: tr('Remove transformer…'), danger: true, disabled: !id, onClick: () => id && dialogs.open({ kind: 'remove-tx', id }) }
     ];
     setMenu({ x: e.clientX, y: e.clientY, title: tx ? `${tx.tag ?? tx.boardId} · ${tx.boardId}` : rmu.name ?? sub.name, items });
   }
@@ -145,14 +146,14 @@ export default function MvSubstationsView({ project, onChange, onStatus, onOpenS
   const actId = act?.tx?.boardId;
   useMvRibbon(onRibbon, {
     row: act ? (act.tx ? `${act.tx.tag ?? act.tx.boardId} · ${act.tx.boardId}` : act.rmu.name ?? act.sub.name) : undefined,
-    editBlock: act && !act.sub.named && !actId && !act.rmu.name ? 'This row has nothing to edit yet' : undefined,
-    rowBlock: act && !actId ? 'This row has no transformer to remove' : undefined,
-    add: { label: 'Add substation', title: "Add a substation — type its name in the blank row at the end of the grid; the arrow beside it for a transformer, RMU or loop",
+    editBlock: act && !act.sub.named && !actId && !act.rmu.name ? tr('This row has nothing to edit yet') : undefined,
+    rowBlock: act && !actId ? tr('This row has no transformer to remove') : undefined,
+    add: { label: tr('Add substation'), title: tr('Add a substation — type its name in the blank row at the end of the grid; the arrow beside it for a transformer, RMU or loop'),
       menu: [
-        { label: 'Substation', title: "Type the new substation's name in the blank row at the end of the grid", kind: 'substation' },
-        { label: 'Transformer', title: 'Insert a transformer below the selected row (Ctrl+Enter)', kind: 'transformer' },
-        { label: 'RMU', title: "Add an RMU to the selected row's substation", kind: 'rmu' },
-        { label: 'Loop', title: 'Add an MV ring loop', kind: 'loop' }
+        { label: tr('Substation'), title: tr('Type the new substation\'s name in the blank row at the end of the grid'), kind: 'substation' },
+        { label: tr('Transformer'), title: tr('Insert a transformer below the selected row (Ctrl+Enter)'), kind: 'transformer' },
+        { label: 'RMU', title: tr('Add an RMU to the selected row\'s substation'), kind: 'rmu' },
+        { label: tr('Loop'), title: tr('Add an MV ring loop'), kind: 'loop' }
       ] }
   }, {
     onAdd: (k) => { if (k === 'transformer') insert(); else if (k === 'rmu') addRmuHere(); else if (k === 'loop') addLoop(); else addSubstationRow(); },
@@ -164,7 +165,7 @@ export default function MvSubstationsView({ project, onChange, onStatus, onOpenS
       else if (act.rmu.name) dialogs.open({ kind: 'rmu', name: act.rmu.name });
     },
     onDeleteRow: () => { if (actId) dialogs.open({ kind: 'remove-tx', id: actId }); },
-    onCopy: () => { if (!grid.current?.cmds.copy()) onStatus('Copy: select cells first'); },
+    onCopy: () => { if (!grid.current?.cmds.copy()) onStatus(tr('Copy: select cells first')); },
     onPaste: () => void pasteClipboard()
   });
 
@@ -187,7 +188,7 @@ export default function MvSubstationsView({ project, onChange, onStatus, onOpenS
     if (r?.type !== 'tx' || !r.tx) return null;
     const id = r.tx.boardId;
     return (
-      <button className="icon-btn" aria-label={`Remove transformer ${r.tx.tag ?? id}`} title={`Remove transformer ${r.tx.tag ?? id}…`} onClick={() => dialogs.open({ kind: 'remove-tx', id })}>
+      <button className="icon-btn" aria-label={tr`Remove transformer ${r.tx.tag ?? id}`} title={tr`Remove transformer ${r.tx.tag ?? id}…`} onClick={() => dialogs.open({ kind: 'remove-tx', id })}>
         <Trash2 size={14} />
       </button>
     );
@@ -197,15 +198,15 @@ export default function MvSubstationsView({ project, onChange, onStatus, onOpenS
     <div className="md-form" ref={host} onContextMenu={rowMenu} onKeyDownCapture={rowKey}>
       <MvFormHead project={project} form={f} />
       <div className="ls-actions">
-        <button className="chip" onClick={addSubstationRow} title="Type the new substation's name in the blank row at the end of the grid"><Plus size={14} /> Add substation</button>
+        <button className="chip" onClick={addSubstationRow} title={tr('Type the new substation\'s name in the blank row at the end of the grid')}><Plus size={14} />{tr(' Add substation')}</button>
         <span className="seg">
-          <button onClick={() => insert()} title="Ctrl+Enter on a selected row"><Plus size={14} /> Transformer</button>
-          <button onClick={addRmuHere}><Plus size={14} /> RMU</button>
-          <button onClick={addLoop}><Plus size={14} /> Loop</button>
+          <button onClick={() => insert()} title={tr('Ctrl+Enter on a selected row')}><Plus size={14} />{tr(' Transformer')}</button>
+          <button onClick={addRmuHere}><Plus size={14} />{tr(' RMU')}</button>
+          <button onClick={addLoop}><Plus size={14} />{tr(' Loop')}</button>
         </span>
-        <label className="m"><input type="checkbox" checked={collapsed} onChange={(e) => setCollapsed(e.target.checked)} /> Collapse to substations</label>
-        <button className="chip" onClick={sizeAll} title="Set every transformer that has a single size needed to it">Size all transformers</button>
-        {focus && onShowAll && <button type="button" className="chip" title={`${focus} is picked in the tree`} onClick={onShowAll}>Show all</button>}
+        <label className="m"><input type="checkbox" checked={collapsed} onChange={(e) => setCollapsed(e.target.checked)} />{tr(' Collapse to substations')}</label>
+        <button className="chip" onClick={sizeAll} title={tr('Set every transformer that has a single size needed to it')}>{tr('Size all transformers')}</button>
+        {focus && onShowAll && <button type="button" className="chip" title={tr`${focus} is picked in the tree`} onClick={onShowAll}>{tr('Show all')}</button>}
       </div>
       <ClassicGrid
         model={sheet}
@@ -223,15 +224,15 @@ export default function MvSubstationsView({ project, onChange, onStatus, onOpenS
       />
       <div className="md-foot">
         <div className="md-demand">
-          <span>INSTALLED: <b>{fmt(foot.installedKva, 0)} kVA</b></span>
-          <span>MAX. DEMAND: <b>{fmt(foot.demandKva, 0)} kVA</b></span>
-          <span>LOADING: <b>{foot.loadingPct === undefined ? '—' : `${fmt(foot.loadingPct, 1)} %`}</b> (limit {foot.limitPct}%)</span>
-          <span>MV CURRENT: <b>{foot.mvCurrentA === undefined ? '—' : `${fmt(foot.mvCurrentA, 1)} A`}</b></span>
-          {foot.standby && <span>STANDBY: <b>{foot.standby}</b></span>}
+          <span>{tr('INSTALLED: ')}<b>{tr`${fmt(foot.installedKva, 0)} kVA`}</b></span>
+          <span>{tr('MAX. DEMAND: ')}<b>{tr`${fmt(foot.demandKva, 0)} kVA`}</b></span>
+          <span>{tr('LOADING: ')}<b>{foot.loadingPct === undefined ? '—' : `${fmt(foot.loadingPct, 1)} %`}</b>{tr` (limit ${foot.limitPct}%)`}</span>
+          <span>{tr('MV CURRENT: ')}<b>{foot.mvCurrentA === undefined ? '—' : `${fmt(foot.mvCurrentA, 1)} A`}</b></span>
+          {foot.standby && <span>{tr('STANDBY: ')}<b>{foot.standby}</b></span>}
         </div>
         <div className="md-demand">
-          <span className="m">N−1 = largest unit out · up to 3 transformers per RMU (RRTTT) · a 4th starts a second RMU in the same substation</span>
-          {onSettings && <button className="chip" onClick={onSettings}>Edit form details…</button>}
+          <span className="m">{tr('N−1 = largest unit out · up to 3 transformers per RMU (RRTTT) · a 4th starts a second RMU in the same substation')}</span>
+          {onSettings && <button className="chip" onClick={onSettings}>{tr('Edit form details…')}</button>}
         </div>
       </div>
       {menu && <MvMenu x={menu.x} y={menu.y} title={menu.title} items={menu.items} onClose={() => setMenu(undefined)} />}

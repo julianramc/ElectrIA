@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Feeder, Project } from '../types';
 import { boardsInSupplyOrder, boardSummary, boardTotals } from '../calc/summary';
 import { earthingLayout } from './earthingPlan';
@@ -127,7 +128,7 @@ export const furnitureOf = (set: DrawingSet, s?: Pick<DrawingSheet, 'furniture'>
 /** The smallest drawing scale (mm per px) a sheet accepts: its smallest text height over the SLD's 9 px tag text. */
 export const minMmPerPx = (f: SheetFurniture) => +((f.minTextMm ?? MIN_TEXT_MM[0]) / 9).toFixed(4);
 
-export const SHEET_STATUSES = ['FOR CONCEPT REVIEW', 'FOR SCHEMATIC REVIEW', 'FOR APPROVAL', 'FOR AUTHORITY SUBMISSION', 'FOR TENDER', 'FOR CONSTRUCTION', 'AS-BUILT', 'PRELIMINARY'];
+export const SHEET_STATUSES = [tr('FOR CONCEPT REVIEW'), tr('FOR SCHEMATIC REVIEW'), tr('FOR APPROVAL'), tr('FOR AUTHORITY SUBMISSION'), tr('FOR TENDER'), tr('FOR CONSTRUCTION'), tr('AS-BUILT'), tr('PRELIMINARY')];
 
 /** The papers offered on a sheet, with what each is called. */
 export const PAPERS: { size: SheetSize; label: string }[] = [{ size: 'A4', label: 'A4 landscape' }, { size: 'A3', label: 'A3 landscape' }, { size: 'A3 portrait', label: 'A3 portrait' }, { size: 'A2', label: 'A2 landscape' }, { size: 'A1', label: 'A1 landscape' }];

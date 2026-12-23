@@ -109,7 +109,7 @@ function quantityEffects(a: Project, b: Project, affectedFeeders: Set<string>, l
     const quote = list?.rates[key] ?? fallbackPriceEntry(key);
     const rate = (typeof quote?.rate === 'number' && quote.rate >= 0 ? quote.rate : 0) + (typeof quote?.labour === 'number' && quote.labour >= 0 ? quote.labour : 0);
     const priced = !!quote && (quote.rate !== undefined || quote.labour !== undefined);
-    const cable = /^(cable|wire|cpc|tray)/.test(key) || /cable|conductor|wiring/i.test(it.description);
+    const cable = /^(cable|wire|cpc|tray)/.test(key) || /cable|conductor|wiring|alambrado/i.test(it.description);
     const cost: QuantityEffect['cost'] = cable && unmeasured ? 'Not determined' : priced ? delta * rate : 'Unpriced';
     out.push({ key, description: it.description, unit: it.unit, from, to, delta, cost, note: cost === 'Not determined' ? 'A circuit’s route length is a placeholder or not entered, so the quantity effect is not determined.' : cost === 'Unpriced' ? 'No rate for this item.' : fallbackPriceEntry(key) && !list?.rates[key] ? 'At the built-in typical rate: an estimate, not a quotation.' : undefined });
   }

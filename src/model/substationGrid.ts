@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { rmuRecord, rmuWays } from '../calc/hvSupply';
 import { substationSchedule, type SubstationScheduleRow, type SubstationScheduleTx } from '../calc/substationSchedule';
@@ -83,11 +84,11 @@ export function ratingText(txs: Pick<SubstationScheduleTx, 'kva' | 'units'>[]): 
 
 /** The reason in words for a substation's status cell. */
 export function statusOf(r: SubstationScheduleRow, limitPct: number): { text: string; reason: string } {
-  if (r.loadingPct !== undefined && r.loadingPct > limitPct) return { text: 'over limit', reason: `Loading ${r.loadingPct.toFixed(1)} % is over the ${limitPct} % limit` };
-  if (r.n1LoadingPct !== undefined && r.n1LoadingPct > 100) return { text: 'N−1 over', reason: `With the largest unit out the demand is ${r.n1LoadingPct.toFixed(1)} % of what is left` };
-  if (r.firmKva === undefined && r.installedKva > 0) return { text: 'single unit', reason: 'One unit: no N−1 cover' };
-  if (r.loadingPct === undefined) return { text: '—', reason: 'No transformer rating or demand yet' };
-  return { text: '✓', reason: 'Within the loading limit and N−1' };
+  if (r.loadingPct !== undefined && r.loadingPct > limitPct) return { text: tr('over limit'), reason: tr`Loading ${r.loadingPct.toFixed(1)} % is over the ${limitPct} % limit` };
+  if (r.n1LoadingPct !== undefined && r.n1LoadingPct > 100) return { text: tr('N−1 over'), reason: tr`With the largest unit out the demand is ${r.n1LoadingPct.toFixed(1)} % of what is left` };
+  if (r.firmKva === undefined && r.installedKva > 0) return { text: tr('single unit'), reason: tr('One unit: no N−1 cover') };
+  if (r.loadingPct === undefined) return { text: '—', reason: tr('No transformer rating or demand yet') };
+  return { text: '✓', reason: tr('Within the loading limit and N−1') };
 }
 
 /** A new transformer below this one: on the same RMU, which grows RRT → RRTT → RRTTT; when that RMU is full (RRTTT,
@@ -96,7 +97,7 @@ export function statusOf(r: SubstationScheduleRow, limitPct: number): { text: st
 export function insertTransformerBelow(project: Project, boardId: string): DropResult {
   const b = project.boards.find((x) => x.id === boardId);
   const rmu = clean(b?.rmu);
-  if (!b || !rmu) return { project, message: 'Put this transformer on an RMU first' };
+  if (!b || !rmu) return { project, message: tr('Put this transformer on an RMU first') };
   let p = project;
   let on = rmu;
   let r = addTransformerOnRmu(p, on);
@@ -110,7 +111,7 @@ export function insertTransformerBelow(project: Project, boardId: string): DropR
     if (loop) p = assignRmuLoop(p, on, loop);
     r = addTransformerOnRmu(p, on);
     if (r.project === p) return { project, message: r.message };
-    extra = ` · ${rmu} is full, so on a new RMU ${on}`;
+    extra = tr` · ${rmu} is full, so on a new RMU ${on}`;
   }
   const id = r.select?.id;
   let next = r.project;
@@ -125,7 +126,7 @@ export function insertTransformerBelow(project: Project, boardId: string): DropR
 export function createSubstation(project: Project, name: string): { project: Project; name?: string; problem?: string } {
   const t = name.trim();
   if (!t) return { project };
-  if (substationRows(project).some((r) => key(r.name) === key(t))) return { project, problem: `${t} is already a substation` };
+  if (substationRows(project).some((r) => key(r.name) === key(t))) return { project, problem: tr`${t} is already a substation` };
   const a = addSubstation(project);
   const r = renameSubstation(a.project, a.name, t);
   return r.problem ? { project, problem: r.problem } : { project: r.project, name: t };

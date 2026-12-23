@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Project } from '../types';
 import { Page } from './ui';
@@ -48,7 +49,7 @@ export default function MvSidePage({ project, onChange, onCreate, onStatus, rmu,
   const units = s.total.transformers;
   const rmus = new Set([...(project.rmus ?? []).map((r) => r.name), ...project.boards.map((b) => b.rmu?.trim()).filter(Boolean)]).size;
   const named = s.rows.filter((r) => r.named).length;
-  const tabs: [Tab, string, number?][] = [['subs', 'Substations', named], ['tx', 'Transformers', units], ['rmus', 'RMUs', rmus], ['grid', 'Grid & generators']];
+  const tabs: [Tab, string, number?][] = [['subs', tr('Substations'), named], ['tx', tr('Transformers'), units], ['rmus', 'RMUs', rmus], ['grid', tr('Grid & generators')]];
   // Loop buttons of the Substations tab: how many substations each loop holds, and the ones on no loop.
   const loops = project.mvLoops ?? [];
   const grid = useMemo(() => substationGrid(project), [project]);
@@ -61,17 +62,17 @@ export default function MvSidePage({ project, onChange, onCreate, onStatus, rmu,
   const noLoopCount = tab === 'rmus' ? rmuSecs.find((x) => !x.loop)?.names.length ?? 0 : noLoop;
   const chip = (id: string | undefined, label: string) => <button key={id ?? 'all'} type="button" className={`chip${shownLoop === id ? ' on' : ''}`} onClick={() => setLoop(id)}>{label}</button>;
   return (
-    <Page title="MV side" intro="Substations, the MV supply, generators, transformers and RMUs. The LV side stays on the SLD and the load schedules.">
+    <Page title={tr('MV side')} intro="Substations, the MV supply, generators, transformers and RMUs. The LV side stays on the SLD and the load schedules.">
       <div className="ls-nav">
-        <div className="seg form-tabs" role="tablist" aria-label="MV side">
+        <div className="seg form-tabs" role="tablist" aria-label={tr('MV side')}>
           {tabs.map(([id, label, n]) => <button key={id} type="button" role="tab" id={`mv-tab-${id}`} aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}{n !== undefined && <> <span className="m">({n})</span></>}</button>)}
         </div>
         {(tab === 'subs' || tab === 'rmus') && <>
           <span className="ls-nav-sep" aria-hidden />
           <div className="ls-panels">
-            {chip(undefined, 'All loops')}
+            {chip(undefined, tr('All loops'))}
             {loops.map((l) => chip(l.id, `${l.name} (${loopCount(l.id)})`))}
-            {loops.length > 0 && noLoopCount > 0 && chip('', `No loop (${noLoopCount})`)}
+            {loops.length > 0 && noLoopCount > 0 && chip('', tr`No loop (${noLoopCount})`)}
           </div>
         </>}
       </div>

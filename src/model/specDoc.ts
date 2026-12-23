@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { AIR_METHODS } from '../calc/lightningProtection';
 import type { Project } from '../types';
 import { earthingSystemOf } from './earthingPlan';
@@ -72,10 +73,10 @@ export function specStamp(doc: SpecDoc | undefined, p: Project): string {
 export type SpecPartyKey = 'client' | 'consultant' | 'mainContractor' | 'mepContractor';
 /** The parties of the document, and where the project already holds each (Project information). */
 export const SPEC_PARTIES: { key: SpecPartyKey; label: string; from: (p: Project) => string | undefined }[] = [
-  { key: 'client', label: 'Client', from: (p) => p.info?.owner },
-  { key: 'consultant', label: 'Consultant', from: (p) => p.info?.consultant?.trim() || p.drawing?.company },
-  { key: 'mainContractor', label: 'Main contractor', from: (p) => p.info?.contractor },
-  { key: 'mepContractor', label: 'MEP contractor', from: () => undefined }
+  { key: 'client', label: tr('Client'), from: (p) => p.info?.owner },
+  { key: 'consultant', label: tr('Consultant'), from: (p) => p.info?.consultant?.trim() || p.drawing?.company },
+  { key: 'mainContractor', label: tr('Main contractor'), from: (p) => p.info?.contractor },
+  { key: 'mepContractor', label: tr('MEP contractor'), from: () => undefined }
 ];
 
 export interface SpecField { key: string; label: string; group: string; value?: string }
@@ -88,28 +89,28 @@ export function specFields(p: Project, doc: SpecDoc | undefined = p.spec): SpecF
   const lp = p.lightning;
   const info = doc?.info;
   return [
-    { key: 'doc.title', label: 'Document title', group: 'Document', value: t(doc?.title) },
-    { key: 'doc.number', label: 'Document number', group: 'Document', value: t(info?.number) },
-    { key: 'doc.status', label: 'Document status', group: 'Document', value: t(info?.status) },
-    ...SPEC_PARTIES.map((x) => ({ key: `party.${x.key}`, label: x.label, group: 'Parties', value: t(info?.[x.key]) ?? t(x.from(p)) })),
-    ...(info?.details ?? []).filter((d) => d.name.trim()).map((d) => ({ key: `detail.${d.id}`, label: d.name.trim(), group: 'Additional details', value: t(d.value) })),
-    { key: 'project.issue', label: 'Revision and date', group: 'Project', value: t(specStamp(doc, p)) },
-    { key: 'project.name', label: 'Project name', group: 'Project', value: t(p.name) },
-    { key: 'project.revision', label: 'Revision', group: 'Project', value: t(currentRevision(p)?.id) },
-    { key: 'project.voltage', label: 'System voltage', group: 'Project', value: n(p.voltageV, 'V') },
-    { key: 'project.frequency', label: 'Frequency', group: 'Project', value: n(p.frequencyHz, 'Hz') },
-    { key: 'main.id', label: 'Main board', group: 'Main switchboard', value: t(main?.id) },
-    { key: 'main.rated', label: 'Rated current', group: 'Main switchboard', value: n(main?.ratedCurrentA, 'A') },
-    { key: 'main.icw', label: 'Short-time withstand (1 s)', group: 'Main switchboard', value: n(main?.busbarIcwKa, 'kA') },
-    { key: 'main.busbar', label: 'Busbar material', group: 'Main switchboard', value: t(main?.busbarMaterial) },
-    { key: 'main.ip', label: 'Degree of protection', group: 'Main switchboard', value: t(main?.ipRating) },
-    { key: 'main.location', label: 'Location', group: 'Main switchboard', value: t(main?.location) },
-    { key: 'main.transformer', label: 'Transformer rating', group: 'Main switchboard', value: n(main?.sourceKva, 'kVA') },
-    { key: 'boards.count', label: 'Number of boards', group: 'Distribution', value: p.boards.length ? String(p.boards.length) : undefined },
-    { key: 'earthing.system', label: 'Earthing system', group: 'Earthing', value: p.earthingPlan ? earthingSystemOf(p.earthingPlan.system).name : undefined },
-    { key: 'earthing.conductor', label: 'Earth conductor', group: 'Earthing', value: p.earthingPlan ? n(p.earthingPlan.conductorMm2 ?? 70, 'mm²') : undefined }, // 70: the schematic's own default
-    { key: 'lightning.class', label: 'Lightning protection class', group: 'Lightning protection', value: lp?.lpsClass ? `Class ${lp.lpsClass}` : undefined },
-    { key: 'lightning.method', label: 'Air termination method', group: 'Lightning protection', value: lp ? AIR_METHODS.find((m) => m.id === lp.method)?.label : undefined }
+    { key: 'doc.title', label: tr('Document title'), group: tr('Document'), value: t(doc?.title) },
+    { key: 'doc.number', label: tr('Document number'), group: tr('Document'), value: t(info?.number) },
+    { key: 'doc.status', label: tr('Document status'), group: tr('Document'), value: t(info?.status) },
+    ...SPEC_PARTIES.map((x) => ({ key: `party.${x.key}`, label: x.label, group: tr('Parties'), value: t(info?.[x.key]) ?? t(x.from(p)) })),
+    ...(info?.details ?? []).filter((d) => d.name.trim()).map((d) => ({ key: `detail.${d.id}`, label: d.name.trim(), group: tr('Additional details'), value: t(d.value) })),
+    { key: 'project.issue', label: tr('Revision and date'), group: tr('Project'), value: t(specStamp(doc, p)) },
+    { key: 'project.name', label: tr('Project name'), group: tr('Project'), value: t(p.name) },
+    { key: 'project.revision', label: tr('Revision'), group: tr('Project'), value: t(currentRevision(p)?.id) },
+    { key: 'project.voltage', label: tr('System voltage'), group: tr('Project'), value: n(p.voltageV, 'V') },
+    { key: 'project.frequency', label: tr('Frequency'), group: tr('Project'), value: n(p.frequencyHz, 'Hz') },
+    { key: 'main.id', label: tr('Main board'), group: tr('Main switchboard'), value: t(main?.id) },
+    { key: 'main.rated', label: tr('Rated current'), group: tr('Main switchboard'), value: n(main?.ratedCurrentA, 'A') },
+    { key: 'main.icw', label: tr('Short-time withstand (1 s)'), group: tr('Main switchboard'), value: n(main?.busbarIcwKa, 'kA') },
+    { key: 'main.busbar', label: tr('Busbar material'), group: tr('Main switchboard'), value: t(main?.busbarMaterial) },
+    { key: 'main.ip', label: tr('Degree of protection'), group: tr('Main switchboard'), value: t(main?.ipRating) },
+    { key: 'main.location', label: tr('Location'), group: tr('Main switchboard'), value: t(main?.location) },
+    { key: 'main.transformer', label: tr('Transformer rating'), group: tr('Main switchboard'), value: n(main?.sourceKva, 'kVA') },
+    { key: 'boards.count', label: tr('Number of boards'), group: tr('Distribution'), value: p.boards.length ? String(p.boards.length) : undefined },
+    { key: 'earthing.system', label: tr('Earthing system'), group: tr('Earthing'), value: p.earthingPlan ? earthingSystemOf(p.earthingPlan.system).name : undefined },
+    { key: 'earthing.conductor', label: tr('Earth conductor'), group: tr('Earthing'), value: p.earthingPlan ? n(p.earthingPlan.conductorMm2 ?? 70, 'mm²') : undefined }, // 70: the schematic's own default
+    { key: 'lightning.class', label: tr('Lightning protection class'), group: tr('Lightning protection'), value: lp?.lpsClass ? `Class ${lp.lpsClass}` : undefined },
+    { key: 'lightning.method', label: tr('Air termination method'), group: tr('Lightning protection'), value: lp ? AIR_METHODS.find((m) => m.id === lp.method)?.label : undefined }
   ];
 }
 
@@ -174,24 +175,24 @@ export function specView(doc: SpecDoc, p: Project): SpecView {
       } else ref = cl.kind === 'table' && cl.table ? `Table ${tn + 1}` : cl.kind === 'image' && cl.image ? `Figure ${fn + 1}` : clauseNo;
       const runs = runsOf(cl.text, fields);
       for (const x of runs) if ('field' in x && x.value === undefined) missing.push({ sectionNo: no, clauseNo: ref, key: x.field, label: x.label });
-      const block = cl.kind === 'table' && cl.table ? { label: `Table ${++tn}`, table: { rows: cl.table.rows, header: cl.table.header ?? true } }
-        : cl.kind === 'image' && cl.image ? { label: `Figure ${++fn}`, image: { ...cl.image, widthPct: Math.min(100, Math.max(10, cl.image.widthPct ?? 60)) } } : {};
+      const block = cl.kind === 'table' && cl.table ? { label: tr`Table ${++tn}`, table: { rows: cl.table.rows, header: cl.table.header ?? true } }
+        : cl.kind === 'image' && cl.image ? { label: tr`Figure ${++fn}`, image: { ...cl.image, widthPct: Math.min(100, Math.max(10, cl.image.widthPct ?? 60)) } } : {};
       return { id: cl.id, kind: cl.kind, no: num, ref, level, breakBefore: !!cl.breakBefore, runs, ...block };
     });
-    blocks.push({ id: sec.id, no, title: sec.title, heading: sec.appendix ? `Appendix ${no} — ${sec.title}` : `${no} ${sec.title}`, appendix: !!sec.appendix, lines });
+    blocks.push({ id: sec.id, no, title: sec.title, heading: sec.appendix ? tr`Appendix ${no} — ${sec.title}` : `${no} ${sec.title}`, appendix: !!sec.appendix, lines });
   }
   return { blocks, missing };
 }
 /** The caption of a table or picture as printed: "Table 1 — caption", or the label alone. */
 export const captionText = (l: SpecLine): string => { const c = lineText(l).trim(); return c ? `${l.label} — ${c}` : l.label ?? ''; };
 /** A line as plain text, fields filled in (DATA REQUIRED where the project has no value). */
-export const lineText = (l: Pick<SpecLine, 'runs'>): string => l.runs.map((r) => ('text' in r ? r.text : r.value ?? `DATA REQUIRED: ${r.label}`)).join('');
+export const lineText = (l: Pick<SpecLine, 'runs'>): string => l.runs.map((r) => ('text' in r ? r.text : r.value ?? tr`DATA REQUIRED: ${r.label}`)).join('');
 
 // ---- document information and page setup
 
 export const SPEC_SETUP: Required<Omit<SpecSetup, 'logo' | 'watermark' | 'cover' | 'contents'>> = {
   paper: 'A4', landscape: false, marginsMm: { top: 22, right: 16, bottom: 20, left: 18 },
-  header: ['{{project.name}}', '', '{{doc.title}}'], footer: ['{{project.issue}}', '', 'Page {{page}} of {{pages}}'], logoPlace: 'none'
+  header: ['{{project.name}}', '', '{{doc.title}}'], footer: ['{{project.issue}}', '', tr('Page {{page}} of {{pages}}')], logoPlace: 'none'
 };
 export const SPEC_PAPER_MM: Record<SpecPaper, [number, number]> = { A4: [210, 297], A3: [297, 420] };
 export interface SpecPage extends Required<Omit<SpecSetup, 'logo' | 'watermark' | 'cover' | 'contents'>> { logo?: string; watermark?: string; cover: Required<Omit<SpecCover, 'note'>> & { note?: string }; contents: Required<SpecContents> }
@@ -220,7 +221,7 @@ export function slotRuns(text: string, doc: SpecDoc, p: Project): SlotRun[] {
   for (const m of text.matchAll(FIELD)) {
     say(text.slice(at, m.index));
     if (m[1] === 'page' || m[1] === 'pages') out.push({ page: m[1] });
-    else { const f = fields.get(m[1]); say(f?.value ?? `DATA REQUIRED: ${f?.label ?? m[1]}`); }
+    else { const f = fields.get(m[1]); say(f?.value ?? tr`DATA REQUIRED: ${f?.label ?? m[1]}`); }
     at = m.index! + m[0].length;
   }
   say(text.slice(at));
@@ -240,7 +241,7 @@ export interface SpecEntry { id: string; no: string; title: string; level: 1 | 2
 export const specAnchor = (id: string, clause?: string): string => `spec_${id}${clause ? `_${clause}` : ''}`;
 export function specContents(v: SpecView, headings: boolean): SpecEntry[] {
   return v.blocks.flatMap((b) => [
-    { id: specAnchor(b.id), no: b.no, title: b.appendix ? `Appendix — ${b.title}` : b.title, level: 1 as const },
+    { id: specAnchor(b.id), no: b.no, title: b.appendix ? tr`Appendix — ${b.title}` : b.title, level: 1 as const },
     ...(headings ? b.lines.filter((l) => l.kind === 'heading').map((l) => ({ id: specAnchor(b.id, l.id), no: l.no, title: lineText(l), level: 2 as const })) : [])
   ]);
 }
@@ -321,65 +322,65 @@ export function moveClause(doc: SpecDoc, sectionId: string, clauseId: string, by
 type Starter = [title: string, included: boolean, lines: [SpecKind, string][]];
 /** Plain starter wording for the engineer to edit into the office's own. Written for this app; not text of a standard. */
 const STARTER: Starter[] = [
-  ['General requirements', true, [
-    ['heading', 'Scope'],
-    ['clause', 'This specification covers the electrical installation for {{project.name}}. It is to be read with the drawings, the schedules and the other sections of the contract documents.'],
-    ['clause', 'The installation shall be complete and working. Anything needed for that, whether or not it is named here, shall be included.'],
-    ['heading', 'System'],
-    ['clause', 'The supply is {{project.voltage}}, three phase and neutral, {{project.frequency}}.'],
-    ['clause', 'Equipment and materials shall be new, of a current design, and suitable for the conditions on site.'],
-    ['heading', 'Submissions'],
-    ['clause', 'Before ordering, the contractor shall submit for review the technical data, shop drawings and calculations for each item in this specification.']
+  [tr('General requirements'), true, [
+    ['heading', tr('Scope')],
+    ['clause', tr('This specification covers the electrical installation for {{project.name}}. It is to be read with the drawings, the schedules and the other sections of the contract documents.')],
+    ['clause', tr('The installation shall be complete and working. Anything needed for that, whether or not it is named here, shall be included.')],
+    ['heading', tr('System')],
+    ['clause', tr('The supply is {{project.voltage}}, three phase and neutral, {{project.frequency}}.')],
+    ['clause', tr('Equipment and materials shall be new, of a current design, and suitable for the conditions on site.')],
+    ['heading', tr('Submissions')],
+    ['clause', tr('Before ordering, the contractor shall submit for review the technical data, shop drawings and calculations for each item in this specification.')]
   ]],
-  ['LV switchboards', true, [
-    ['heading', 'Scope'],
-    ['clause', 'This section covers the design, manufacture, testing, delivery and installation of the main LV switchboard {{main.id}} and the other switchboards in the board schedule.'],
-    ['heading', 'Ratings'],
-    ['clause', 'The main switchboard shall be rated {{main.rated}} at {{project.voltage}}, {{project.frequency}}.'],
-    ['clause', 'The rated short-time withstand current shall be not less than {{main.icw}} for 1 s, to suit the fault level at the board.'],
-    ['clause', 'The degree of protection shall be {{main.ip}} and the busbars shall be {{main.busbar}}.'],
-    ['heading', 'Testing'],
-    ['clause', 'Each switchboard shall be tested at the works before delivery and again on site after installation. Test records shall be submitted.']
+  [tr('LV switchboards'), true, [
+    ['heading', tr('Scope')],
+    ['clause', tr('This section covers the design, manufacture, testing, delivery and installation of the main LV switchboard {{main.id}} and the other switchboards in the board schedule.')],
+    ['heading', tr('Ratings')],
+    ['clause', tr('The main switchboard shall be rated {{main.rated}} at {{project.voltage}}, {{project.frequency}}.')],
+    ['clause', tr('The rated short-time withstand current shall be not less than {{main.icw}} for 1 s, to suit the fault level at the board.')],
+    ['clause', tr('The degree of protection shall be {{main.ip}} and the busbars shall be {{main.busbar}}.')],
+    ['heading', tr('Testing')],
+    ['clause', tr('Each switchboard shall be tested at the works before delivery and again on site after installation. Test records shall be submitted.')]
   ]],
-  ['Distribution boards', true, [
-    ['clause', 'Distribution boards shall be as the board schedule and the load schedules, {{boards.count}} boards in all including the main switchboard.'],
-    ['clause', 'Each board shall have a circuit chart fixed inside the door, typed, and matching the as-built load schedule.']
+  [tr('Distribution boards'), true, [
+    ['clause', tr('Distribution boards shall be as the board schedule and the load schedules, {{boards.count}} boards in all including the main switchboard.')],
+    ['clause', tr('Each board shall have a circuit chart fixed inside the door, typed, and matching the as-built load schedule.')]
   ]],
-  ['Cables and wiring', true, [
-    ['clause', 'Cables shall be of the types and sizes in the cable schedule. Sizes are the minimum; the contractor shall confirm them for the routes and installation methods used.'],
-    ['clause', 'Each cable shall be in one length between its terminations, with no joints unless agreed in writing.'],
-    ['clause', 'Every cable shall be labelled at both ends with the reference in the cable schedule.']
+  [tr('Cables and wiring'), true, [
+    ['clause', tr('Cables shall be of the types and sizes in the cable schedule. Sizes are the minimum; the contractor shall confirm them for the routes and installation methods used.')],
+    ['clause', tr('Each cable shall be in one length between its terminations, with no joints unless agreed in writing.')],
+    ['clause', tr('Every cable shall be labelled at both ends with the reference in the cable schedule.')]
   ]],
-  ['Cable containment', true, [
-    ['clause', 'Cable trays, ladders and trunking shall be as the containment drawings and the tray schedule, with spare capacity as shown.'],
-    ['clause', 'Containment shall be earthed and electrically continuous along its length.']
+  [tr('Cable containment'), true, [
+    ['clause', tr('Cable trays, ladders and trunking shall be as the containment drawings and the tray schedule, with spare capacity as shown.')],
+    ['clause', tr('Containment shall be earthed and electrically continuous along its length.')]
   ]],
-  ['Earthing and lightning protection', true, [
-    ['heading', 'Earthing'],
-    ['clause', 'The earthing system shall be as the earthing schematic: {{earthing.system}}. Main earth conductors shall be {{earthing.conductor}} copper.'],
-    ['clause', 'Each earth pit shall be tested, and its measured resistance recorded against its reference on the earthing schematic.'],
-    ['heading', 'Lightning protection'],
-    ['clause', 'The lightning protection system shall be {{lightning.class}}, with an air termination of this type: {{lightning.method}}.'],
-    ['clause', 'Down conductors, test joints and earth pits shall be as the lightning protection layout.']
+  [tr('Earthing and lightning protection'), true, [
+    ['heading', tr('Earthing')],
+    ['clause', tr('The earthing system shall be as the earthing schematic: {{earthing.system}}. Main earth conductors shall be {{earthing.conductor}} copper.')],
+    ['clause', tr('Each earth pit shall be tested, and its measured resistance recorded against its reference on the earthing schematic.')],
+    ['heading', tr('Lightning protection')],
+    ['clause', tr('The lightning protection system shall be {{lightning.class}}, with an air termination of this type: {{lightning.method}}.')],
+    ['clause', tr('Down conductors, test joints and earth pits shall be as the lightning protection layout.')]
   ]],
-  ['Lighting and emergency lighting', true, [
-    ['clause', 'Luminaires shall be as the luminaire schedule. Samples shall be submitted for review before ordering.'],
-    ['clause', 'Emergency lighting shall light the escape routes, open areas and exit signs shown on the drawings, and shall be tested for its full rated duration.']
+  [tr('Lighting and emergency lighting'), true, [
+    ['clause', tr('Luminaires shall be as the luminaire schedule. Samples shall be submitted for review before ordering.')],
+    ['clause', tr('Emergency lighting shall light the escape routes, open areas and exit signs shown on the drawings, and shall be tested for its full rated duration.')]
   ]],
-  ['Fire alarm', false, [
-    ['clause', 'The fire alarm system shall be as the fire alarm schematic and device schedule, and shall be approved by the authority before handover.']
+  [tr('Fire alarm'), false, [
+    ['clause', tr('The fire alarm system shall be as the fire alarm schematic and device schedule, and shall be approved by the authority before handover.')]
   ]],
-  ['CCTV and access control', false, [
-    ['clause', 'CCTV cameras, recorders and access control devices shall be as the ELV schedules.']
+  [tr('CCTV and access control'), false, [
+    ['clause', tr('CCTV cameras, recorders and access control devices shall be as the ELV schedules.')]
   ]],
-  ['Structured cabling', false, [
-    ['clause', 'Structured cabling shall be as the ELV schedules, tested end to end, with test results submitted.']
+  [tr('Structured cabling'), false, [
+    ['clause', tr('Structured cabling shall be as the ELV schedules, tested end to end, with test results submitted.')]
   ]]
 ];
 export function starterSpec(): SpecDoc {
   let c = 0;
   return {
-    title: 'Electrical specification',
+    title: tr('Electrical specification'),
     sections: STARTER.map(([title, included, lines], i) => ({ id: `S${i + 1}`, title, included, clauses: lines.map(([kind, text]) => ({ id: `C${++c}`, kind, text })) }))
   };
 }

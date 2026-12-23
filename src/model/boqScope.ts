@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { validVat, type PricedBom, type PricedItem } from './priceList';
 import { isScheduleCircuit } from '../calc/loadSchedule';
@@ -34,19 +35,19 @@ export const SCOPE_CHECKS: { id: string; title: string; fitOut: boolean; newInst
 const actionText: Record<BoqAction, string> = { new: 'New', retain: 'Existing retained', relocate: 'Relocate', remove: 'Remove', replace: 'Replace' };
 const partyText: Record<BoqResponsibility, string> = { contractor: 'contractor', client: 'client', others: 'others' };
 const scopePatterns: Record<string, RegExp> = {
-  lighting: /luminaire|lighting (?:point|switch|control)/i,
-  emergency: /emergency (?:luminaire|light)|exit sign/i,
-  'wiring-devices': /socket|fused connection|switch|final connection/i,
-  'conduit-boxes': /conduit|trunking|back box|junction box/i,
-  'mechanical-interfaces': /mechanical|local isolator|BMS interface|plant installation/i,
-  elv: /data|fire alarm|CCTV|access control|structured cabling/i,
-  testing: /test|commission|authority|inspection/i,
-  documentation: /as-built|manual|handover|label|training/i,
-  'existing-work': /existing|relocat|remov|disconnect/i,
-  'site-conditions': /survey|shutdown|temporary|access|scaffolding/i,
-  civil: /penetration|fire stop|core drill|excavat|trench|duct bank|making good|make good/i,
-  earthing: /earth|bonding|\bCPC\b/i,
-  plant: /generator|transformer|UPS|inverter|plant|PV|solar|EV charger/i
+  lighting: /luminaire|lighting (?:point|switch|control)|luminaria|alumbrado/i,
+  emergency: /emergency (?:luminaire|light)|exit sign|emergencia|aviso de salida/i,
+  'wiring-devices': /socket|fused connection|switch|final connection|toma|interruptor de alumbrado|conexión final/i,
+  'conduit-boxes': /conduit|trunking|back box|junction box|tubería conduit|canaleta|caja de (?:paso|empalme)/i,
+  'mechanical-interfaces': /mechanical|local isolator|BMS interface|plant installation|equipos? mecánicos?|seccionador local|interfaz (?:con el )?BMS/i,
+  elv: /data|fire alarm|CCTV|access control|structured cabling|datos|alarma de incendio|control de acceso|cableado estructurado/i,
+  testing: /test|commission|authority|inspection|prueba|puesta en servicio|inspección/i,
+  documentation: /as-built|manual|handover|label|training|planos definitivos|entrega|capacitación/i,
+  'existing-work': /existing|relocat|remov|disconnect|existente|reubica|retir|desconecta/i,
+  'site-conditions': /survey|shutdown|temporary|access|scaffolding|levantamiento|corte programado|provisional|andamio/i,
+  civil: /penetration|fire stop|core drill|excavat|trench|duct bank|making good|make good|pases|sello cortafuego|excavación|zanja|resane/i,
+  earthing: /earth|bonding|\bCPC\b|puesta a tierra|equipotencial/i,
+  plant: /generator|transformer|UPS|inverter|plant|PV|solar|EV charger|generador|transformador|planta|cargador/i
 };
 
 /** Key-aware classification avoids mistaking descriptions of excluded work for quantities. */
@@ -65,7 +66,7 @@ function coversScope(it: PricedItem, id: string): boolean {
   if (id === 'earthing' && it.section === 'I') return true;
   if (id === 'plant' && /^(tx|gen|ups|cap|pv|inverter):/.test(it.key)) return true;
   if (id === 'mechanical-interfaces' && it.key.startsWith('iso:')) return true;
-  if (!it.manualId && !it.key.startsWith('manual:') && it.quantitySource !== 'Manual quantity') return false;
+  if (!it.manualId && !it.key.startsWith('manual:') && it.quantitySource !== tr('Manual quantity')) return false;
   const text = `${it.description} ${it.evidence ?? ''}`;
   if (id === 'conduit-boxes' && /conduit.*(?:measured separately|by others|excluded)/i.test(text)) return false;
   return scopePatterns[id]?.test(text) ?? false;
@@ -138,7 +139,7 @@ export function boqReview(project: Project, bom: PricedBom): { id: string; messa
       add(`scope-quantity:${check.id}`, `${check.title}: marked included, but no matching positive-quantity BOQ line was found. Add measured items or confirm the package coverage; selecting scope does not create quantities.`);
     }
   }
-  if (custom?.includeSchedulePoints && !bom.items.some((it) => it.quantitySource === 'Load schedule point counts')) {
+  if (custom?.includeSchedulePoints && !bom.items.some((it) => it.quantitySource === tr('Load schedule point counts'))) {
     add('schedule-points', 'Schedule point quantities are enabled, but no measured point items were found. Confirm the point schedule.');
   }
   if (custom?.includeSchedulePoints) {

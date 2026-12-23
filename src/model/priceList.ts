@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { pushLibrary } from '../database/librarySync';
 import type { BomItem, BomSection } from '../calc/bom';
 import { BOM_SECTIONS } from '../calc/bom';
@@ -20,7 +21,7 @@ export interface PriceList {
   rates: Record<string, PriceEntry>;
 }
 
-export const newPriceList = (name = 'My rates'): PriceList => ({
+export const newPriceList = (name = tr('My rates')): PriceList => ({
   id: `pl-${Date.now().toString(36)}`, name, date: new Date().toISOString().slice(0, 10), currency: CURRENCY, markupPct: 0, rates: {}
 });
 
@@ -207,7 +208,7 @@ function applyScope(raw: BomItem, scope: BoqLineScope, quote: PriceEntry | undef
   const unitCost = (supplyCharge && validRate(rate) ? rate : 0) + (installCharge && validRate(quote?.labour) ? quote.labour : 0);
   const qtyValid = Number.isFinite(raw.qty) && raw.qty >= 0;
   const omitted = !supplyCharge && !installCharge;
-  const note = excluded ? 'By others' : action === 'retain' ? 'Existing retained; no new supply or installation charge.' : omitted ? 'Supply and installation by others.' : undefined;
+  const note = excluded ? tr('By others') : action === 'retain' ? tr('Existing retained; no new supply or installation charge.') : omitted ? tr('Supply and installation by others.') : undefined;
   return {
     ...raw, action, supplyBy, installBy, supplyCharge, installCharge, rate, labour,
     supplyRateMissing, installRateMissing, missingRate,
@@ -227,10 +228,10 @@ export function priceBom(items: BomItem[], list?: PriceList, custom?: BoqCustom)
     const extra = { designQty: o?.qty !== undefined && o.qty !== design ? design : undefined, changed: o?.designQty !== undefined && o.designQty !== design };
     const e = list?.rates[raw.key];
     const fb = e ? undefined : fallbackPriceEntry(raw.key);
-    return { ...applyScope({ ...it, quantitySource: o?.qty !== undefined ? `${raw.quantitySource ?? 'Design model'}; BOQ quantity override` : raw.quantitySource }, o ?? {}, e ?? fb, e ? 'list' : fb ? 'typical' : 'missing', o?.excluded), ...extra, ...lineMakes(raw.key, custom?.makes, o) };
+    return { ...applyScope({ ...it, quantitySource: o?.qty !== undefined ? `${raw.quantitySource ?? tr('Design model')}; BOQ quantity override` : raw.quantitySource }, o ?? {}, e ?? fb, e ? 'list' : fb ? 'typical' : 'missing', o?.excluded), ...extra, ...lineMakes(raw.key, custom?.makes, o) };
   });
   for (const m of custom?.manual ?? []) {
-    const scoped = applyScope({ key: `manual:${m.id}`, section: m.section, description: m.description, unit: m.unit, qty: m.qty, where: [], quantitySource: 'Manual quantity' }, m, { rate: m.rate, labour: m.labour }, 'manual');
+    const scoped = applyScope({ key: `manual:${m.id}`, section: m.section, description: m.description, unit: m.unit, qty: m.qty, where: [], quantitySource: tr('Manual quantity') }, m, { rate: m.rate, labour: m.labour }, 'manual');
     priced.push({ ...scoped, manualId: m.id, note: [m.note, scoped.note].filter(Boolean).join(' · ') || undefined, ...lineMakes(scoped.key, custom?.makes, m) });
   }
   // Evaluate against the unsuppressed snapshot so package chains are order-independent.
@@ -240,7 +241,7 @@ export function priceBom(items: BomItem[], list?: PriceList, custom?: BoqCustom)
     if (!parent) continue;
     const it = priced[i];
     priced[i] = { ...it, amount: 0, source: 'excluded', missingRate: false, supplyRateMissing: false, installRateMissing: false,
-      supplyCharge: false, installCharge: false, note: [it.note, `Included in package: ${parent.description}`].filter(Boolean).join(' · ') };
+      supplyCharge: false, installCharge: false, note: [it.note, tr`Included in package: ${parent.description}`].filter(Boolean).join(' · ') };
   }
   const titles = sectionTitles(custom);
   const order = [...Object.keys(titles), ...new Set(priced.map((x) => x.section).filter((s) => !(s in titles)))];
@@ -267,40 +268,40 @@ export function validVat(pct: number | undefined): number { return pct !== undef
 
 /** Ready-made extra scope lines (one click to add). */
 export const EXTRAS: ({ section: string; description: string; unit: string; qty: number } & BoqLineScope)[] = [
-  { section: 'J', description: 'Luminaire: type and product to schedule', unit: 'no', qty: 0 },
-  { section: 'J', description: 'Lighting switch / dimmer / occupancy sensor: type to schedule', unit: 'no', qty: 0 },
-  { section: 'J', description: 'Socket outlet / switched fused connection unit: type to schedule', unit: 'no', qty: 0 },
-  { section: 'J', description: 'Emergency luminaire: type and autonomy to schedule', unit: 'no', qty: 0 },
-  { section: 'J', description: 'Exit sign: type and autonomy to schedule', unit: 'no', qty: 0 },
-  { section: 'K', description: 'Testing and commissioning of the LV installation, with test certificates', unit: 'LS', qty: 1 },
-  { section: 'K', description: 'Utility inspection, meter application and authority fees', unit: 'LS', qty: 1 },
-  { section: 'K', description: 'Insulation resistance and earth loop impedance tests of all circuits', unit: 'LS', qty: 1 },
-  { section: 'K', description: 'As-built drawings (SLD, layouts, schedules), 3 hard copies + soft copy', unit: 'set', qty: 1 },
-  { section: 'K', description: 'Operation and maintenance manuals', unit: 'set', qty: 1 },
-  { section: 'K', description: 'Training of the client\'s maintenance staff', unit: 'LS', qty: 1 },
-  { section: 'L', description: 'Cable pulling labour for main feeders', unit: 'LS', qty: 1 },
-  { section: 'L', description: 'Scaffolding and access equipment', unit: 'LS', qty: 1 },
-  { section: 'L', description: 'Core drilling and fire stopping of wall / slab penetrations', unit: 'no', qty: 0 },
-  { section: 'L', description: 'Excavation, sand bedding, cable tiles and backfill for buried cables', unit: 'm', qty: 0 },
-  { section: 'L', description: 'Cable trench / duct bank with draw pits', unit: 'm', qty: 0 },
-  { section: 'L', description: 'Conduit / local trunking: measured route, fittings basis to confirm', unit: 'm', qty: 0 },
-  { section: 'L', description: 'Back box / junction box: type to schedule', unit: 'no', qty: 0 },
-  { section: 'M', description: 'Provisional sum for authority requirements', unit: 'PS', qty: 1 },
-  { section: 'M', description: 'Contingency', unit: 'LS', qty: 1 },
-  { section: 'N', description: 'Existing installation survey and reusable-asset verification', unit: 'LS', qty: 1 },
-  { section: 'N', description: 'Controlled shutdown / occupied-site access', unit: 'no', qty: 0, action: 'relocate' },
-  { section: 'N', description: 'Temporary electrical supply and protection', unit: 'LS', qty: 1 },
-  { section: 'N', description: 'Disconnect and remove existing electrical point / equipment', unit: 'no', qty: 0, action: 'remove' },
-  { section: 'N', description: 'Relocate existing electrical point / equipment', unit: 'no', qty: 0, action: 'relocate' },
-  { section: 'N', description: 'Make good after removal / relocation: area and finish to confirm', unit: 'm²', qty: 0, action: 'relocate' },
-  { section: 'O', description: 'Mechanical equipment local isolator / final connection: type to schedule', unit: 'no', qty: 0 },
-  { section: 'O', description: 'Mechanical equipment controls / BMS interface: scope to confirm', unit: 'no', qty: 0 },
-  { section: 'O', description: 'Client-supplied plant installation / electrical interface', unit: 'no', qty: 0, supplyBy: 'client' },
-  { section: 'P', description: 'Data / structured cabling point: specification to schedule', unit: 'no', qty: 0 },
-  { section: 'P', description: 'Fire alarm device / interface: specification to schedule', unit: 'no', qty: 0 },
-  { section: 'P', description: 'CCTV / access control point: specification to schedule', unit: 'no', qty: 0 }
+  { section: 'J', description: tr('Luminaire: type and product to schedule'), unit: 'no', qty: 0 },
+  { section: 'J', description: tr('Lighting switch / dimmer / occupancy sensor: type to schedule'), unit: 'no', qty: 0 },
+  { section: 'J', description: tr('Socket outlet / switched fused connection unit: type to schedule'), unit: 'no', qty: 0 },
+  { section: 'J', description: tr('Emergency luminaire: type and autonomy to schedule'), unit: 'no', qty: 0 },
+  { section: 'J', description: tr('Exit sign: type and autonomy to schedule'), unit: 'no', qty: 0 },
+  { section: 'K', description: tr('Testing and commissioning of the LV installation, with test certificates'), unit: 'LS', qty: 1 },
+  { section: 'K', description: tr('Utility inspection, meter application and authority fees'), unit: 'LS', qty: 1 },
+  { section: 'K', description: tr('Insulation resistance and earth loop impedance tests of all circuits'), unit: 'LS', qty: 1 },
+  { section: 'K', description: tr('As-built drawings (SLD, layouts, schedules), 3 hard copies + soft copy'), unit: 'set', qty: 1 },
+  { section: 'K', description: tr('Operation and maintenance manuals'), unit: 'set', qty: 1 },
+  { section: 'K', description: tr('Training of the client\'s maintenance staff'), unit: 'LS', qty: 1 },
+  { section: 'L', description: tr('Cable pulling labour for main feeders'), unit: 'LS', qty: 1 },
+  { section: 'L', description: tr('Scaffolding and access equipment'), unit: 'LS', qty: 1 },
+  { section: 'L', description: tr('Core drilling and fire stopping of wall / slab penetrations'), unit: 'no', qty: 0 },
+  { section: 'L', description: tr('Excavation, sand bedding, cable tiles and backfill for buried cables'), unit: 'm', qty: 0 },
+  { section: 'L', description: tr('Cable trench / duct bank with draw pits'), unit: 'm', qty: 0 },
+  { section: 'L', description: tr('Conduit / local trunking: measured route, fittings basis to confirm'), unit: 'm', qty: 0 },
+  { section: 'L', description: tr('Back box / junction box: type to schedule'), unit: 'no', qty: 0 },
+  { section: 'M', description: tr('Provisional sum for authority requirements'), unit: 'PS', qty: 1 },
+  { section: 'M', description: tr('Contingency'), unit: 'LS', qty: 1 },
+  { section: 'N', description: tr('Existing installation survey and reusable-asset verification'), unit: 'LS', qty: 1 },
+  { section: 'N', description: tr('Controlled shutdown / occupied-site access'), unit: 'no', qty: 0, action: 'relocate' },
+  { section: 'N', description: tr('Temporary electrical supply and protection'), unit: 'LS', qty: 1 },
+  { section: 'N', description: tr('Disconnect and remove existing electrical point / equipment'), unit: 'no', qty: 0, action: 'remove' },
+  { section: 'N', description: tr('Relocate existing electrical point / equipment'), unit: 'no', qty: 0, action: 'relocate' },
+  { section: 'N', description: tr('Make good after removal / relocation: area and finish to confirm'), unit: 'm²', qty: 0, action: 'relocate' },
+  { section: 'O', description: tr('Mechanical equipment local isolator / final connection: type to schedule'), unit: 'no', qty: 0 },
+  { section: 'O', description: tr('Mechanical equipment controls / BMS interface: scope to confirm'), unit: 'no', qty: 0 },
+  { section: 'O', description: tr('Client-supplied plant installation / electrical interface'), unit: 'no', qty: 0, supplyBy: 'client' },
+  { section: 'P', description: tr('Data / structured cabling point: specification to schedule'), unit: 'no', qty: 0 },
+  { section: 'P', description: tr('Fire alarm device / interface: specification to schedule'), unit: 'no', qty: 0 },
+  { section: 'P', description: tr('CCTV / access control point: specification to schedule'), unit: 'no', qty: 0 }
 ];
-export const EXTRA_SECTIONS: Record<string, string> = { J: 'Lighting, emergency lighting and wiring devices', K: 'Testing, commissioning and documentation', L: 'Installation works', M: 'Provisional sums', N: 'Existing installation and fit-out works', O: 'Plant and mechanical interfaces', P: 'Optional ELV systems' };
+export const EXTRA_SECTIONS: Record<string, string> = { J: tr('Lighting, emergency lighting and wiring devices'), K: tr('Testing, commissioning and documentation'), L: tr('Installation works'), M: tr('Provisional sums'), N: tr('Existing installation and fit-out works'), O: tr('Plant and mechanical interfaces'), P: tr('Optional ELV systems') };
 
 /** Change between two BOMs (e.g. revision A and now), priced with the same list. */
 export interface BomChange { key: string; section: BomSection; description: string; unit: string; before: number; after: number; delta: number; cost: number }
@@ -333,12 +334,12 @@ export function pricingBasis(bom: PricedBom, list?: PriceList): PricingBasis {
     qtyChanged: n((x) => x.designQty !== undefined), designMoved: bom.changed
   };
   const lines = [
-    list ? `${b.list} item(s) priced from ${list.name}${list.date ? ` (${fmtDate(list.date)})` : ''}.` : 'No price list selected.',
-    ...(b.typical ? [`${b.typical} item(s) at built-in typical rates — illustrative, replace with quoted rates.`] : []),
-    ...(b.manual ? [`${b.manual} item(s) with rates entered by hand.`] : []),
+    list ? tr`${b.list} item(s) priced from ${list.name}${list.date ? ` (${fmtDate(list.date)})` : ''}.` : tr('No price list selected.'),
+    ...(b.typical ? [tr`${b.typical} item(s) at built-in typical rates — illustrative, replace with quoted rates.`] : []),
+    ...(b.manual ? [tr`${b.manual} item(s) with rates entered by hand.`] : []),
     ...(b.missing ? [`${b.missing} item(s) have an unquoted supply or installation charge — the total is incomplete; known charges remain included.`] : []),
-    ...(b.excluded ? [`${b.excluded} item(s) retained, by others or included in priced packages (not separately charged).`] : []),
-    ...(b.qtyChanged ? [`${b.qtyChanged} quantity(ies) changed from the design${b.designMoved ? `; ${b.designMoved} of them where the design has moved since — review` : ''}.`] : [])
+    ...(b.excluded ? [tr`${b.excluded} item(s) retained, by others or included in priced packages (not separately charged).`] : []),
+    ...(b.qtyChanged ? [tr`${b.qtyChanged} quantity(ies) changed from the design${b.designMoved ? tr`; ${b.designMoved} of them where the design has moved since — review` : ''}.`] : [])
   ];
   return { ...b, lines };
 }
