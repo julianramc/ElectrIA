@@ -1,3 +1,4 @@
+import { nombreCircuito, viaDeNombre } from '../calc/co/tablero';
 import { isScheduleCircuit, scheduleCircuits, SINGLE_PHASES } from '../calc/loadSchedule';
 import { cellAt, cellName } from '../calc/sheetFormula';
 import { addPanel, buildPanel, connectPanel, panelKindOf, PANEL_PREFIXES } from '../model/addPanel';
@@ -17,6 +18,7 @@ export interface PushResult { project: Project; sheet: Sheet; added: number; upd
 type Target = NonNullable<ReturnType<typeof pushTarget>>;
 type Out = ({ key: string } | undefined)[];
 
+const FASE_CO: Record<string, Phase> = { A: 'R', B: 'Y', C: 'B', AB: 'RYB', ABC: 'RYB', '2F': 'RYB', '3F': 'RYB' };
 const PHASE_TEXT: Record<string, Phase> = { R: 'R', Y: 'Y', B: 'B', RYB: 'RYB', '3PH': 'RYB', TP: 'RYB', '3': 'RYB' };
 const INCOMER = /^(main\s+)?incom(er|ing)\b/i, LABEL = /^out\s?going\b/i, SPARE = /^spare\b/i, SPACE = /^space\b/i;
 const positive = (t: string | undefined) => { const n = Number((t ?? '').trim().replace(',', '.')); return Number.isFinite(n) && n > 0 ? n : undefined; };
@@ -81,10 +83,10 @@ function pushDb(project: Project, sheet: Sheet, link: SheetLink, target: Target,
   const rows = Array.from({ length: n }, (_, i) => {
     const r = l.firstRow + i, typed: Record<string, string> = {};
     for (const [c, f] of Object.entries(l.columns)) if (typedFields.has(f) && textAt(c, r) !== '') typed[c] = textAt(c, r);
-    const ref = /^(RYB|[RYB])\s*-?\s*(\d+)$/i.exec(textAt(letterOf('row.ref'), r)), desc = typed[letterOf('row.room') ?? ''] ?? '';
+    const slot = viaDeNombre(project, textAt(letterOf('row.ref'), r)), desc = typed[letterOf('row.room') ?? ''] ?? '';
     const loaded = Object.entries(typed).some(([c, t]) => l.columns[c] === 'row.watts' || l.columns[c].startsWith('row.points.') ? positive(t) !== undefined : false);
     const spare = loaded ? undefined : SPARE.test(desc) ? 'spare' as const : SPACE.test(desc) ? 'space' as const : undefined;
-    return { r, typed, spare, slot: ref ? { phase: ref[1].toUpperCase() as Phase, way: Number(ref[2]) } : undefined, phase: PHASE_TEXT[textAt(letterOf('row.phase'), r).toUpperCase()] };
+    return { r, typed, spare, slot, phase: (project.perfil === 'co' ? FASE_CO : PHASE_TEXT)[textAt(letterOf('row.phase'), r).toUpperCase()] };
   });
 
   const out: Out = Array(n).fill(undefined), rejected: string[] = [], touched = new Set<string>();
@@ -100,7 +102,7 @@ function pushDb(project: Project, sheet: Sheet, link: SheetLink, target: Target,
       let q = p, id = (slot ? mine.find((w) => w.phase === slot.phase && w.way === slot.way) : mine.find((w) => w.way && !touched.has(`spare:${w.id}`)))?.id;
       const fresh = !id;
       if (!id) {
-        if (slot && slotUsed(p, boardId, slot)) { fail(`Row ${r}: ${slot.phase}${slot.way} is already used on ${boardId}`); continue; }
+        if (slot && slotUsed(p, boardId, slot)) { fail(`Row ${r}: ${nombreCircuito(project, slot.phase, slot.way)} is already used on ${boardId}`); continue; }
         try {
           const a = addSpareWay(p, boardId, spare, slot?.phase ?? phase);
           if (!a.id) { fail(`Row ${r}: ${a.message}`); continue; }
@@ -109,7 +111,7 @@ function pushDb(project: Project, sheet: Sheet, link: SheetLink, target: Target,
         } catch { fail(`Row ${r}: no free way on ${boardId}`); continue; }
       }
       const key = `spare:${id}`;
-      if (touched.has(key)) { fail(`Row ${r}: ${slot ? `${slot.phase}${slot.way}` : 'that spare'} is already used by another row`); continue; }
+      if (touched.has(key)) { fail(`Row ${r}: ${slot ? `${nombreCircuito(project, slot.phase, slot.way)}` : 'that spare'} is already used by another row`); continue; }
       const tbl = kit.build(q, boardId), y = tbl.rows.findIndex((x) => rowKey(x) === key);
       // Only the values whose column the table lets this row take: the word SPARE in the description is not one.
       const takes = Object.fromEntries(Object.entries(typed).filter(([c]) => { const x = tbl.sheetCols.findIndex((k) => k.key === columnOf(l.columns[c])); return x >= 0 && y >= 0 && (isItemizedCell(tbl, y, x) || isEditable(tbl, y, x)); }));
@@ -125,10 +127,10 @@ function pushDb(project: Project, sheet: Sheet, link: SheetLink, target: Target,
     if (!slot) {
       const desc = (typed[letterOf('row.room') ?? ''] ?? '').toLowerCase(), same = desc ? circuits.filter((f) => !touched.has(keyOf(f)) && (f.room || f.name || '').trim().toLowerCase() === desc) : [];
       if (same.length === 1) existing = same[0];
-    } else if (!existing && slotUsed(p, boardId, slot)) { fail(`Row ${r}: ${slot.phase}${slot.way} is already used on ${boardId}`); continue; }
+    } else if (!existing && slotUsed(p, boardId, slot)) { fail(`Row ${r}: ${nombreCircuito(project, slot.phase, slot.way)} is already used on ${boardId}`); continue; }
     if (existing) {
       const key = keyOf(existing);
-      if (touched.has(key)) { fail(`Row ${r}: ${existing.phase}${existing.way} is already used by another row`); continue; }
+      if (touched.has(key)) { fail(`Row ${r}: ${nombreCircuito(project, existing.phase, existing.way)} is already used by another row`); continue; }
       const tbl = kit.build(p, boardId), prep = kit.prepare(p, tbl, key, typed, cellOf, reject);
       if (bad.length) { fail(...bad); continue; }
       p = kit.commit(p, tbl, prep.good);

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { CadLengthSettings, Feeder, Project } from '../types';
 
 /** A cable route measured on the CAD floor plan, in drawing units. */
@@ -11,9 +12,9 @@ const UNIT_M: Record<NonNullable<CadLengthSettings['units']>, number> = { mm: 0.
 export function metresPerUnit(insunits: number | undefined, settings: CadLengthSettings | undefined): { factor: number; source: string } {
   const byCode: Record<number, [number, string]> = { 1: [0.0254, 'inches'], 2: [0.3048, 'feet'], 4: [0.001, 'mm'], 5: [0.01, 'cm'], 6: [1, 'm'] };
   const known = insunits !== undefined ? byCode[insunits] : undefined;
-  if (known) return { factor: known[0], source: `drawing in ${known[1]}` };
+  if (known) return { factor: known[0], source: tr`drawing in ${known[1]}` };
   const units = settings?.units ?? CAD_LENGTH_DEFAULTS.units;
-  return { factor: UNIT_M[units], source: `drawing units not set; taken as ${units}` };
+  return { factor: UNIT_M[units], source: tr`drawing units not set; taken as ${units}` };
 }
 
 export interface CadLengthProposal {
@@ -77,5 +78,5 @@ export function applyCadLengths(project: Project, accepted: CadLengthProposal[])
 
 /** "48.2 m route + 6 m vertical + 3 m terminations, +5 % = 61 m" */
 export function lengthBreakdown(p: CadLengthProposal): string {
-  return `${p.routeM} m route + ${p.verticalM} m vertical + ${p.terminationM} m terminations, +${p.wastePct} % = ${p.proposedM} m`;
+  return tr`${p.routeM} m route + ${p.verticalM} m vertical + ${p.terminationM} m terminations, +${p.wastePct} % = ${p.proposedM} m`;
 }

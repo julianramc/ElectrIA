@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { Component, useState, type ErrorInfo, type ReactNode } from 'react';
 import type { CrashKept } from '../model/projectStore';
 import { errorText, logError, type ErrorEntry } from '../util/errorLog';
@@ -15,15 +16,15 @@ function keepUnsaved(): Promise<CrashKept> {
 
 function CopyDetails({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
-  return <button className="chip" onClick={() => void navigator.clipboard?.writeText(text).then(() => setCopied(true), () => setCopied(false))}>{copied ? 'Copied' : 'Copy details'}</button>;
+  return <button className="chip" onClick={() => void navigator.clipboard?.writeText(text).then(() => setCopied(true), () => setCopied(false))}>{copied ? tr('Copied') : tr('Copy details')}</button>;
 }
-const Details = ({ text }: { text: string }) => <details className="crash-details"><summary>Details</summary><pre>{text}</pre></details>;
+const Details = ({ text }: { text: string }) => <details className="crash-details"><summary>{tr('Details')}</summary><pre>{text}</pre></details>;
 
 const KEPT_TEXT: Record<CrashKept, string> = {
-  kept: 'Your unsaved work has been kept. After reloading, choose Restore it in the bar at the top.',
-  waiting: 'A recovery copy of this project is already waiting. After reloading, choose Restore it in the bar at the top.',
-  nothing: 'There were no unsaved changes.',
-  failed: 'Changes since your last save or recovery copy could not be kept.'
+  kept: tr('Your unsaved work has been kept. After reloading, choose Restore it in the bar at the top.'),
+  waiting: tr('A recovery copy of this project is already waiting. After reloading, choose Restore it in the bar at the top.'),
+  nothing: tr('There were no unsaved changes.'),
+  failed: tr('Changes since your last save or recovery copy could not be kept.')
 };
 
 /** The whole app has stopped: nothing else can be clicked, so this is all there is on screen. */
@@ -31,11 +32,11 @@ export function CrashScreen({ text, kept }: { text: string; kept: CrashKept | nu
   return (
     <div className="crash-screen" role="alert">
       <div className="crash-box">
-        <h1>Something went wrong</h1>
-        <p>ElectrIA hit an error and needs to reload. The details are saved on this computer.</p>
-        <p>{kept ? KEPT_TEXT[kept] : 'Keeping your unsaved work…'}</p>
+        <h1>{tr('Something went wrong')}</h1>
+        <p>{tr('ElectrIA hit an error and needs to reload. The details are saved on this computer.')}</p>
+        <p>{kept ? KEPT_TEXT[kept] : tr('Keeping your unsaved work…')}</p>
         <div className="crash-actions">
-          <button className="chip primary" disabled={!kept} onClick={() => location.reload()}>Reload</button>
+          <button className="chip primary" disabled={!kept} onClick={() => location.reload()}>{tr('Reload')}</button>
           <CopyDetails text={text} />
         </div>
         <Details text={text} />
@@ -48,10 +49,10 @@ export function CrashScreen({ text, kept }: { text: string; kept: CrashKept | nu
 export function PageError({ text, onRetry }: { text: string; onRetry: () => void }) {
   return (
     <div className="page-not-loaded" role="alert">
-      <h3>This page hit an error</h3>
-      <p>The rest of the app still works, so you can go to another page and save your project. The details are saved on this computer.</p>
+      <h3>{tr('This page hit an error')}</h3>
+      <p>{tr('The rest of the app still works, so you can go to another page and save your project. The details are saved on this computer.')}</p>
       <div className="crash-actions">
-        <button className="chip primary" onClick={onRetry}>Try again</button>
+        <button className="chip primary" onClick={onRetry}>{tr('Try again')}</button>
         <CopyDetails text={text} />
       </div>
       <Details text={text} />

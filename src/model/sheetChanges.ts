@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Feeder, Project } from '../types';
 import { layoutSystem } from '../diagram/layout';
 import { boardTotals } from '../calc/summary';
@@ -20,7 +21,7 @@ const BOARD_DRAWN = new Set(['name', 'kind', 'upstreamId', 'ratedCurrentA', 'sou
   'instruments', 'incomerDevice', 'earthing', 'rmu', 'spd', 'pmu', 'existing', 'form4', 'spareWays', 'elcbs', 'elcbRatingA', 'elcbSensitivityMa', 'elcbGroupSize', 'elcbKeepApart', 'rcboEveryCircuit']);
 const FEEDER_LABELS = FEEDER_FIELDS.filter(([k]) => FEEDER_DRAWN.has(k)) as [string, string][];
 /** A DB drawn as one box shows its circuit count and connected load. */
-const BOARD_LABELS = [...BOARD_FIELDS.filter(([k]) => BOARD_DRAWN.has(k)), ['circuits', 'Circuits'], ['connectedKw', 'Connected load (kW)']] as [string, string][];
+const BOARD_LABELS = [...BOARD_FIELDS.filter(([k]) => BOARD_DRAWN.has(k)), ['circuits', tr('Circuits')], ['connectedKw', tr('Connected load (kW)')]] as [string, string][];
 
 /** Numbers to 3 decimals, so a recalculated load doesn't differ in its last digit. */
 const tidy = (v: unknown): unknown => (typeof v === 'number' ? +v.toFixed(3) : Array.isArray(v) ? v.map(tidy) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, tidy(x)])) : v);
@@ -85,7 +86,7 @@ export function sheetChanges(p: Project, set: DrawingSet, s: DrawingSheet): Item
 }
 
 /** One line for an item's change: "Cable (mm²) 25 → 35; Breaker (A) 200 → 250", "new", "taken off". */
-export const changeText = (c: ItemChange) => (c.change === 'added' ? 'new' : c.change === 'removed' ? 'taken off the sheet' : c.fields.map((f) => `${f.field} ${f.from} → ${f.to}`).join('; '));
+export const changeText = (c: ItemChange) => (c.change === 'added' ? 'new' : c.change === 'removed' ? tr('taken off the sheet') : c.fields.map((f) => `${f.field} ${f.from} → ${f.to}`).join('; '));
 
 /** The sheet with a cloud at `rev` round each chosen item (a panel, or one circuit); items already clouded at that
  * revision are not clouded twice. */

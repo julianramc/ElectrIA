@@ -10,15 +10,16 @@
  * the method that needs it — nothing is assumed. Flat roof, plan geometry, metres. Not covered: separation
  * distance and detailing. The preliminary risk assessment is in lightningRisk.ts. */
 
+import { tr } from '../idioma';
 import type { RiskInputs } from './lightningRisk';
 
 export type LpsClass = 'I' | 'II' | 'III' | 'IV';
 export type AirMethod = 'mesh' | 'angle' | 'sphere' | 'ese';
 export const AIR_METHODS: { id: AirMethod; label: string; reference: string }[] = [
-  { id: 'mesh', label: 'Mesh on flat roof', reference: 'IEC 62305-3' },
-  { id: 'angle', label: 'Vertical rods — protection angle', reference: 'IEC 62305-3' },
-  { id: 'sphere', label: 'Vertical rods — rolling sphere', reference: 'IEC 62305-3' },
-  { id: 'ese', label: 'ESE air terminal', reference: 'NFC 17-102' }
+  { id: 'mesh', label: tr('Mesh on flat roof'), reference: 'IEC 62305-3' },
+  { id: 'angle', label: tr('Vertical rods — protection angle'), reference: 'IEC 62305-3' },
+  { id: 'sphere', label: tr('Vertical rods — rolling sphere'), reference: 'IEC 62305-3' },
+  { id: 'ese', label: tr('ESE air terminal'), reference: 'NFC 17-102' }
 ];
 
 export interface LpsInputs {
@@ -106,7 +107,7 @@ const pos = (v: number | undefined): v is number => v !== undefined && Number.is
 const steps = (lengthM: number, stepM: number) => Math.max(1, Math.ceil(lengthM / stepM - 1e-9));
 
 function need(method: AirMethod, missing: string[]): AirResult {
-  return { method, status: 'data', missing, terminals: 0, roofConductorM: 0, working: `DATA REQUIRED: ${missing.join(', ')}` };
+  return { method, status: 'data', missing, terminals: 0, roofConductorM: 0, working: tr`DATA REQUIRED: ${missing.join(', ')}` };
 }
 
 /** Rods on a rectangular grid of squares no larger than `sideM`, one at every node including the roof edge. */
@@ -123,12 +124,12 @@ function mesh(i: LpsInputs, perimeterM: number): AirResult {
   const insideM = along * i.widthM + across * i.lengthM;
   return {
     method: 'mesh', status: 'ok', missing: [], terminals: 0, radiusM: i.meshM, meshRuns: along + across, bays: [along + 1, across + 1], roofConductorM: r2(perimeterM + insideM),
-    working: `Roof edge ${r2(perimeterM)} m + ${along} runs of ${r2(i.widthM)} m + ${across} runs of ${r2(i.lengthM)} m, no mesh larger than ${r2(i.meshM)} m`
+    working: tr`Roof edge ${r2(perimeterM)} m + ${along} runs of ${r2(i.widthM)} m + ${across} runs of ${r2(i.lengthM)} m, no mesh larger than ${r2(i.meshM)} m`
   };
 }
 
 function angle(i: LpsInputs): AirResult {
-  const missing = [!pos(i.rodHeightM) && 'rod height', !(pos(i.angleDeg) && i.angleDeg < 90) && 'protection angle (under 90°)'].filter((m): m is string => !!m);
+  const missing = [!pos(i.rodHeightM) && 'rod height', !(pos(i.angleDeg) && i.angleDeg < 90) && tr('protection angle (under 90°)')].filter((m): m is string => !!m);
   if (missing.length) return need('angle', missing);
   const radius = i.rodHeightM! * Math.tan((i.angleDeg! * Math.PI) / 180);
   // A circle of that radius covers a square of side r·√2, so rods at the centres of such squares cover the roof.
@@ -136,15 +137,15 @@ function angle(i: LpsInputs): AirResult {
   return {
     method: 'angle', status: 'ok', missing: [], terminals: nx * ny, radiusM: r2(radius), gridM: [r2(i.lengthM / nx), r2(i.widthM / ny)], bays: [nx, ny],
     roofConductorM: r2(ny * i.lengthM + nx * i.widthM),
-    working: `Radius at roof level = h · tan α = ${r2(i.rodHeightM!)} × tan ${r2(i.angleDeg!)}° = ${r2(radius)} m; one rod at the centre of each ${r2(i.lengthM / nx)} × ${r2(i.widthM / ny)} m bay`
+    working: tr`Radius at roof level = h · tan α = ${r2(i.rodHeightM!)} × tan ${r2(i.angleDeg!)}° = ${r2(radius)} m; one rod at the centre of each ${r2(i.lengthM / nx)} × ${r2(i.widthM / ny)} m bay`
   };
 }
 
 function sphere(i: LpsInputs): AirResult {
-  const missing = [!pos(i.rodHeightM) && 'rod height', !pos(i.sphereRadiusM) && 'rolling sphere radius'].filter((m): m is string => !!m);
+  const missing = [!pos(i.rodHeightM) && 'rod height', !pos(i.sphereRadiusM) && tr('rolling sphere radius')].filter((m): m is string => !!m);
   if (missing.length) return need('sphere', missing);
   const r = i.sphereRadiusM!, h = i.rodHeightM!;
-  if (h >= r) return { ...need('sphere', ['rod height below the sphere radius']), working: 'Rod height must be less than the rolling sphere radius' };
+  if (h >= r) return { ...need('sphere', [tr('rod height below the sphere radius')]), working: tr('Rod height must be less than the rolling sphere radius') };
   // A sphere resting on the tips of four rods sags r − √(r² − (d/2)²) at the centre of the bay, d its diagonal.
   // It stays off the roof while that sag is no more than the rod height: d ≤ 2·√(2rh − h²).
   const diagonal = 2 * Math.sqrt(2 * r * h - h * h);
@@ -152,7 +153,7 @@ function sphere(i: LpsInputs): AirResult {
   return {
     method: 'sphere', status: 'ok', missing: [], terminals: g.count, radiusM: r2(diagonal / 2), gridM: g.grid, bays: [g.nx, g.ny],
     roofConductorM: r2(gridConductorM(i.lengthM, i.widthM, g.nx, g.ny)),
-    working: `Largest bay diagonal = 2 · √(2rh − h²) = 2 × √(2 × ${r2(r)} × ${r2(h)} − ${r2(h)}²) = ${r2(diagonal)} m; rods on a ${g.grid[0]} × ${g.grid[1]} m grid`
+    working: tr`Largest bay diagonal = 2 · √(2rh − h²) = 2 × √(2 × ${r2(r)} × ${r2(h)} − ${r2(h)}²) = ${r2(diagonal)} m; rods on a ${g.grid[0]} × ${g.grid[1]} m grid`
   };
 }
 
@@ -166,26 +167,26 @@ export function eseRadiusM(tipHeightM: number, sphereRadiusM: number, deltaTUs: 
 }
 
 function ese(i: LpsInputs, halfDiagonalM: number): AirResult {
-  const missing = [!(pos(i.eseMastM) && i.eseMastM >= 2) && 'terminal height (2 m or more)', !pos(i.sphereRadiusM) && 'rolling sphere radius',
-    !pos(i.eseDeltaTUs) && 'advance time ΔT'].filter((m): m is string => !!m);
+  const missing = [!(pos(i.eseMastM) && i.eseMastM >= 2) && tr('terminal height (2 m or more)'), !pos(i.sphereRadiusM) && tr('rolling sphere radius'),
+    !pos(i.eseDeltaTUs) && tr('advance time ΔT')].filter((m): m is string => !!m);
   if (missing.length) return need('ese', missing);
   const rp = eseRadiusM(i.eseMastM!, i.sphereRadiusM!, i.eseDeltaTUs!);
-  if (!(rp > 0)) return need('ese', ['terminal height below the rolling sphere radius']);
+  if (!(rp > 0)) return need('ese', [tr('terminal height below the rolling sphere radius')]);
   const one = rp >= halfDiagonalM;
   const nx = one ? 1 : steps(i.lengthM, rp * Math.SQRT2), ny = one ? 1 : steps(i.widthM, rp * Math.SQRT2);
   return {
     method: 'ese', status: 'warn', missing: [], terminals: nx * ny, radiusM: r2(rp), gridM: one ? undefined : [r2(i.lengthM / nx), r2(i.widthM / ny)], bays: [nx, ny],
     roofConductorM: 0,
-    working: `Rp = √(2rh − h² + ΔL(2r + ΔL)) with r ${r2(i.sphereRadiusM!)} m, h ${r2(i.eseMastM!)} m, ΔL ${r2(i.eseDeltaTUs!)} m = ${r2(rp)} m; the roof's far corner is ${r2(halfDiagonalM)} m from its centre`,
-    note: 'NFC 17-102 method, not an IEC 62305 method: confirm that the authority accepts it'
+    working: tr`Rp = √(2rh − h² + ΔL(2r + ΔL)) with r ${r2(i.sphereRadiusM!)} m, h ${r2(i.eseMastM!)} m, ΔL ${r2(i.eseDeltaTUs!)} m = ${r2(rp)} m; the roof's far corner is ${r2(halfDiagonalM)} m from its centre`,
+    note: tr('NFC 17-102 method, not an IEC 62305 method: confirm that the authority accepts it')
   };
 }
 
 export function lightningProtection(i: LpsInputs): LpsResult {
   const empty: AirResult = need(i.method, ['building size']);
   if (![i.lengthM, i.widthM, i.heightM].every(pos)) {
-    return { invalid: 'Building length, width and height must be more than zero', perimeterM: 0, roofAreaM2: 0, halfDiagonalM: 0, methods: [], selected: empty,
-      downConductors: 0, downConductorM: 0, earthPits: 0, ringConductorM: 0, testJoints: 0, checks: [{ status: 'bad', text: 'Building size not set' }] };
+    return { invalid: tr('Building length, width and height must be more than zero'), perimeterM: 0, roofAreaM2: 0, halfDiagonalM: 0, methods: [], selected: empty,
+      downConductors: 0, downConductorM: 0, earthPits: 0, ringConductorM: 0, testJoints: 0, checks: [{ status: 'bad', text: tr('Building size not set') }] };
   }
   const perimeterM = 2 * (i.lengthM + i.widthM);
   const halfDiagonalM = Math.hypot(i.lengthM, i.widthM) / 2;
@@ -193,20 +194,20 @@ export function lightningProtection(i: LpsInputs): LpsResult {
   const selected = methods.find((m) => m.method === i.method)!;
 
   const checks: LpsResult['checks'] = [];
-  checks.push(i.lpsClass ? { status: 'ok', text: `Protection class ${i.lpsClass} entered` } : { status: 'bad', text: 'Protection class not entered' });
-  checks.push(i.riskRef?.trim() ? { status: 'ok', text: `Risk assessment reference: ${i.riskRef.trim()}` } : { status: 'warn', text: 'No risk assessment reference given for the protection class' });
-  checks.push(selected.status === 'data' ? { status: 'bad', text: `Air termination: DATA REQUIRED — ${selected.missing.join(', ')}` }
-    : { status: selected.note ? 'warn' : 'ok', text: selected.note ?? 'Air termination covers the whole roof' });
+  checks.push(i.lpsClass ? { status: 'ok', text: tr`Protection class ${i.lpsClass} entered` } : { status: 'bad', text: tr('Protection class not entered') });
+  checks.push(i.riskRef?.trim() ? { status: 'ok', text: tr`Risk assessment reference: ${i.riskRef.trim()}` } : { status: 'warn', text: tr('No risk assessment reference given for the protection class') });
+  checks.push(selected.status === 'data' ? { status: 'bad', text: tr`Air termination: DATA REQUIRED — ${selected.missing.join(', ')}` }
+    : { status: selected.note ? 'warn' : 'ok', text: selected.note ?? tr('Air termination covers the whole roof') });
 
   let downConductors = 0;
   if (selected.status !== 'data') {
     if (i.method === 'ese') {
       if (pos(i.eseDownPerTerminal)) downConductors = selected.terminals * Math.ceil(i.eseDownPerTerminal);
-      else checks.push({ status: 'bad', text: 'Down conductors: DATA REQUIRED — down conductors for each ESE terminal' });
+      else checks.push({ status: 'bad', text: tr('Down conductors: DATA REQUIRED — down conductors for each ESE terminal') });
     } else if (pos(i.downSpacingM)) downConductors = Math.max(2, steps(perimeterM, i.downSpacingM));
-    else checks.push({ status: 'bad', text: 'Down conductors: DATA REQUIRED — down conductor spacing' });
+    else checks.push({ status: 'bad', text: tr('Down conductors: DATA REQUIRED — down conductor spacing') });
   }
-  if (downConductors) checks.push({ status: 'ok', text: `${downConductors} down conductors, ${r2(perimeterM / downConductors)} m apart round the perimeter` });
+  if (downConductors) checks.push({ status: 'ok', text: tr`${downConductors} down conductors, ${r2(perimeterM / downConductors)} m apart round the perimeter` });
 
   return {
     perimeterM: r2(perimeterM), roofAreaM2: r2(i.lengthM * i.widthM), halfDiagonalM: r2(halfDiagonalM), methods, selected,
@@ -219,9 +220,9 @@ export function lightningProtection(i: LpsInputs): LpsResult {
 export function airResultText(a: AirResult): string {
   const n = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 2 });
   if (a.status === 'data') return '—';
-  if (a.method === 'mesh') return `${a.meshRuns} runs · ${n(a.roofConductorM)} m of roof conductor`;
-  if (a.method === 'ese') return `Rp ${n(a.radiusM!)} m · ${a.terminals} terminal${a.terminals === 1 ? '' : 's'}`;
-  return `${a.terminals} rod${a.terminals === 1 ? '' : 's'} on a ${n(a.gridM![0])} × ${n(a.gridM![1])} m grid`;
+  if (a.method === 'mesh') return tr`${a.meshRuns} runs · ${n(a.roofConductorM)} m of roof conductor`;
+  if (a.method === 'ese') return tr`Rp ${n(a.radiusM!)} m · ${a.terminals} terminal${a.terminals === 1 ? '' : 's'}`;
+  return tr`${a.terminals} rod${a.terminals === 1 ? '' : 's'} on a ${n(a.gridM![0])} × ${n(a.gridM![1])} m grid`;
 }
 
 /** Where things sit on the roof plan (metres from one corner), for the concept layout: mesh lines inside the
@@ -254,16 +255,16 @@ export function lightningBoqLines(i: LpsInputs): { key: string; description: str
   const r = lightningProtection(i);
   if (r.invalid || r.selected.status === 'data') return [];
   const n = (v: number | undefined) => (v ?? 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
-  const a = r.selected, pre = 'Lightning protection —';
+  const a = r.selected, pre = tr('Lightning protection —');
   const terminal = a.method === 'ese'
-    ? { key: `lps:ese:${i.eseMastM}:${i.eseDeltaTUs}`, description: `${pre} ESE air terminal, ΔT ${n(i.eseDeltaTUs)} µs, on a ${n(i.eseMastM)} m mast` }
-    : { key: `lps:rod:${i.rodHeightM}`, description: `${pre} air terminal rod, ${n(i.rodHeightM)} m, with base` };
+    ? { key: `lps:ese:${i.eseMastM}:${i.eseDeltaTUs}`, description: tr`${pre} ESE air terminal, ΔT ${n(i.eseDeltaTUs)} µs, on a ${n(i.eseMastM)} m mast` }
+    : { key: `lps:rod:${i.rodHeightM}`, description: tr`${pre} air terminal rod, ${n(i.rodHeightM)} m, with base` };
   return [
-    { key: 'lps:roof', description: `${pre} roof conductor (air termination network) with fixings; size to specification`, unit: 'm' as const, qty: a.roofConductorM },
+    { key: 'lps:roof', description: tr`${pre} roof conductor (air termination network) with fixings; size to specification`, unit: 'm' as const, qty: a.roofConductorM },
     { ...terminal, unit: 'no' as const, qty: a.terminals },
-    { key: 'lps:down', description: `${pre} down conductor with fixings; size to specification`, unit: 'm' as const, qty: r.downConductorM },
-    { key: 'lps:joint', description: `${pre} test joint`, unit: 'no' as const, qty: r.testJoints },
-    { key: 'lps:pit', description: `${pre} earth pit: earth electrode with inspection pit and cover, tested`, unit: 'no' as const, qty: r.earthPits },
-    { key: 'lps:ring', description: `${pre} ring earth conductor round the building; size to specification`, unit: 'm' as const, qty: r.ringConductorM }
+    { key: 'lps:down', description: tr`${pre} down conductor with fixings; size to specification`, unit: 'm' as const, qty: r.downConductorM },
+    { key: 'lps:joint', description: tr`${pre} test joint`, unit: 'no' as const, qty: r.testJoints },
+    { key: 'lps:pit', description: tr`${pre} earth pit: earth electrode with inspection pit and cover, tested`, unit: 'no' as const, qty: r.earthPits },
+    { key: 'lps:ring', description: tr`${pre} ring earth conductor round the building; size to specification`, unit: 'm' as const, qty: r.ringConductorM }
   ].filter((l) => l.qty > 0);
 }

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Feeder, Project, SpareWay } from '../types';
 import { isDbBoard, spareWaysOf } from '../model/spareWays';
 import { isScheduleCircuit } from '../calc/loadSchedule';
@@ -222,7 +223,7 @@ export function layoutSystem(project: Project, extraY = 0, opts: LayoutOptions =
   const riserWayReach = (g: RiserWayGroup) => Math.max(
     10 + textWidth(`${g.breakerRatingA ? `${g.breakerRatingA} A ` : ''}TP ${g.breakerDevice}`, 11, true),
     g.faultKa !== undefined ? 10 + textWidth(`${g.faultKa} kA`, 10) : 0,
-    10 + textWidth(`Feed · ${g.feedM} m`, 9)
+    10 + textWidth(tr`Feed · ${g.feedM} m`, 9)
   );
 
   /** Places a board and everything below it from `left`; returns the board and where the next one may start. */

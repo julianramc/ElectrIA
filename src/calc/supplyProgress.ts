@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { settingsOf } from '../types';
 import { assess } from './loadAssessment';
@@ -19,7 +20,7 @@ export interface SupplyRow {
 }
 
 const f0 = (n: number) => n.toLocaleString('en-US');
-const sizesText = (kvas: number[]) => kvas.every((k) => k === kvas[0]) ? `${kvas.length} × ${f0(kvas[0])} kVA` : `${kvas.map(f0).join(' + ')} kVA`;
+const sizesText = (kvas: number[]) => kvas.every((k) => k === kvas[0]) ? tr`${kvas.length} × ${f0(kvas[0])} kVA` : tr`${kvas.map(f0).join(' + ')} kVA`;
 const pct = (demand: number, kva: number) => kva > 0 ? (demand / kva) * 100 : 0;
 
 /** The transformers as the load assessment gives them, as the space plan arranges them and as the network has them. Rows that have nothing are left out. */
@@ -68,7 +69,7 @@ export function supplyProgress(project: Project, withStudy = false): SupplyRow[]
 export interface GeneratorRow { key: 'assessment' | 'study' | 'network'; essentialKw?: number; neededKva?: number; setText: string; differs: boolean }
 export interface GeneratorProgress { rows: GeneratorRow[]; /** Essential kW that are still stand-in feeders made from the load assessment or the space plan. */ standInKw: number; standInFeeders: number }
 
-const NO_FIT = 'no standard set fits';
+const NO_FIT = tr('no standard set fits');
 
 /** The standby generator as the load assessment gives it, as this study sizes it and as the network has it. */
 export function generatorProgress(project: Project): GeneratorProgress {
@@ -76,7 +77,7 @@ export function generatorProgress(project: Project): GeneratorProgress {
   const a = project.loadAssessment;
   const r = a ? assess(a) : undefined;
   if (r && r.generatorKvaRequired > 0) {
-    const setText = r.generatorKva ? `${r.generatorCount > 1 ? `${r.generatorCount} × ` : ''}${f0(r.generatorKva)} kVA` : NO_FIT;
+    const setText = r.generatorKva ? tr`${r.generatorCount > 1 ? `${r.generatorCount} × ` : ''}${f0(r.generatorKva)} kVA` : NO_FIT;
     rows.push({ key: 'assessment', essentialKw: r.generatorKw, neededKva: r.generatorKvaRequired, setText, differs: false });
   }
   let installed: number | undefined;
@@ -84,12 +85,12 @@ export function generatorProgress(project: Project): GeneratorProgress {
     const g = sizeGeneratorByBoards(project, txGenPlanOf(project));
     installed = g.installedKva;
     if (g.demandKva > 0) {
-      const setText = g.recommendedKva ? `${f0(g.recommendedKva)} kVA` : NO_FIT;
+      const setText = g.recommendedKva ? tr`${f0(g.recommendedKva)} kVA` : NO_FIT;
       rows.push({ key: 'study', essentialKw: g.demandKw, neededKva: Math.max(g.runningDesignKva, g.startDesignKva), setText, differs: rows.length > 0 && setText !== rows[0].setText });
     }
   } catch { /* an incomplete project has no study figures yet */ }
   if (rows.length) {
-    const setText = installed ? `${f0(installed)} kVA` : 'none on the SLD';
+    const setText = installed ? tr`${f0(installed)} kVA` : tr('none on the SLD');
     const compare = rows.find((x) => x.key === 'study') ?? rows[0];
     rows.push({ key: 'network', setText, differs: !installed || setText !== compare.setText });
   }

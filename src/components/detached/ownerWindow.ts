@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { createContext, useContext } from 'react';
 
 // Design CAD can run in its own window. Code under src/components/cad, Ribbon, MenuButton and ui must reach
@@ -18,7 +19,7 @@ function isOf<T extends Node>(x: unknown, name: string): x is T {
   return !!c && n instanceof c;
 }
 export const isNode = (x: unknown): x is Node => !!x && typeof x === 'object' && typeof (x as Node).nodeType === 'number' && typeof (x as Node).nodeName === 'string';
-export const isEl = (x: unknown): x is Element => isOf<Element>(x, 'Element');
+export const isEl = (x: unknown): x is Element => isOf<Element>(x, tr('Element'));
 export const isHtmlEl = (x: unknown): x is HTMLElement => isOf<HTMLElement>(x, 'HTMLElement');
 export const isInput = (x: unknown): x is HTMLInputElement => isOf<HTMLInputElement>(x, 'HTMLInputElement');
 export const isTextArea = (x: unknown): x is HTMLTextAreaElement => isOf<HTMLTextAreaElement>(x, 'HTMLTextAreaElement');

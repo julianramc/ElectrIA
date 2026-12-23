@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { pushLibrary } from '../database/librarySync';
 import type { Project } from '../types';
 import { MAX_COLS, MAX_ROWS, SHEET_PAPERS, type Sheet } from './sheets';
@@ -61,9 +62,9 @@ export function saveFormats(list: ScheduleFormat[]): void {
 /** Why a format name is not accepted (the format `exceptId` is not counted as another). */
 export function formatNameError(name: string, list: ScheduleFormat[], exceptId?: string): string | undefined {
   const t = name.trim();
-  if (!t) return 'Give the format a name.';
-  if (t.length > 60) return 'Keep the name to 60 characters.';
-  if (list.some((f) => f.id !== exceptId && f.name.trim().toLowerCase() === t.toLowerCase())) return 'Another format has this name.';
+  if (!t) return tr('Give the format a name.');
+  if (t.length > 60) return tr('Keep the name to 60 characters.');
+  if (list.some((f) => f.id !== exceptId && f.name.trim().toLowerCase() === t.toLowerCase())) return tr('Another format has this name.');
   return undefined;
 }
 
@@ -145,13 +146,13 @@ export function scheduleFormatFileText(format: ScheduleFormat, at = new Date()):
 
 /** Reads one portable format. Imported packages are output-only until the user deliberately enables linked editing. */
 export function scheduleFormatFromFileText(text: string): ScheduleFormat {
-  if (new TextEncoder().encode(text).byteLength > MAX_SCHEDULE_FORMAT_FILE_BYTES) throw new Error('The schedule-format file is larger than 2 MB.');
+  if (new TextEncoder().encode(text).byteLength > MAX_SCHEDULE_FORMAT_FILE_BYTES) throw new Error(tr('The schedule-format file is larger than 2 MB.'));
   let file: unknown;
-  try { file = JSON.parse(text); } catch { throw new Error('The file is not valid JSON.'); }
-  if (!obj(file) || file.format !== SCHEDULE_FORMAT_FILE) throw new Error('The file is not an ElectrIA schedule format.');
-  if (typeof file.version !== 'number' || !Number.isInteger(file.version) || file.version < 1) throw new Error('The schedule-format file version is invalid.');
-  if (file.version > SCHEDULE_FORMAT_FILE_VERSION) throw new Error('The schedule format was made by a newer ElectrIA version.');
-  if (!isFormat(file.scheduleFormat)) throw new Error('The schedule-format file is incomplete or damaged.');
+  try { file = JSON.parse(text); } catch { throw new Error(tr('The file is not valid JSON.')); }
+  if (!obj(file) || file.format !== SCHEDULE_FORMAT_FILE) throw new Error(tr('The file is not an ElectrIA schedule format.'));
+  if (typeof file.version !== 'number' || !Number.isInteger(file.version) || file.version < 1) throw new Error(tr('The schedule-format file version is invalid.'));
+  if (file.version > SCHEDULE_FORMAT_FILE_VERSION) throw new Error(tr('The schedule format was made by a newer ElectrIA version.'));
+  if (!isFormat(file.scheduleFormat)) throw new Error(tr('The schedule-format file is incomplete or damaged.'));
   return portable(file.scheduleFormat);
 }
 

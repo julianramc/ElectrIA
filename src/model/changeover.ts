@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Project } from '../types';
 import { breakerRatings, icuSteps } from '../calc/sizing';
 import { faultCurrentKA, impedanceToBoard, standbyMaxZ } from '../calc/electrical';
@@ -69,7 +70,7 @@ export function atsOf(project: Project, b: Board): AtsDetail | undefined {
 }
 
 /** "ATS 250 A 4P", then the detail lines under it. */
-export const atsLines = (a: AtsDetail) => [`ATS${a.ratingA ? ` ${a.ratingA} A` : ''} 4P`, 'SWITCHED NEUTRAL', `${a.transition === 'closed' ? 'CLOSED' : 'OPEN'} TRANSITION`, a.category];
+export const atsLines = (a: AtsDetail) => [tr`ATS${a.ratingA ? ` ${a.ratingA} A` : ''} 4P`, tr('SWITCHED NEUTRAL'), `${a.transition === 'closed' ? 'CLOSED' : 'OPEN'} TRANSITION`, a.category];
 
 /** "800A" / "4P, 50KA, SET@0.85" / "ACB (DOT)" as on DEWA drawings. */
 export function breakerLines(k: IncomerBreaker): string[] {

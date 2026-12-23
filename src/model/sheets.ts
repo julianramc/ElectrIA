@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { cellAt, cellName, colIndex, colName, evaluateSheet, shiftFormula, type CellResult, type CellValue } from '../calc/sheetFormula';
 
 /** The built-in sheets (Sheets page): what a sheet holds and the edits the page makes to it. Every edit returns a
@@ -54,7 +55,7 @@ export interface SheetLink {
 }
 export interface SheetBook { sheets: Sheet[] }
 /** The papers the PDF of a sheet can be printed on, by the names the app shows. */
-export const SHEET_PAPERS = [{ key: 'A4', label: 'A4 landscape' }, { key: 'A4 portrait', label: 'A4 portrait' }, { key: 'A3', label: 'A3 landscape' }, { key: 'A3 portrait', label: 'A3 portrait' }] as const;
+export const SHEET_PAPERS = [{ key: 'A4', label: tr('A4 landscape') }, { key: 'A4 portrait', label: tr('A4 portrait') }, { key: 'A3', label: tr('A3 landscape') }, { key: 'A3 portrait', label: tr('A3 portrait') }] as const;
 export type SheetPaper = (typeof SHEET_PAPERS)[number]['key'];
 /** The sheet on another paper. A4 landscape, the paper of a sheet that names none, is not kept. */
 export function withPaper(sheet: Sheet, paper: SheetPaper): Sheet {
@@ -91,10 +92,10 @@ export function newSheet(existing: Sheet[] = [], name?: string): Sheet {
 /** A sheet name as the tab shows it: trimmed, 31 characters at most (Excel's limit), not one another sheet has. */
 export function sheetNameError(name: string, others: Sheet[]): string | undefined {
   const t = name.trim();
-  if (!t) return 'Give the sheet a name';
-  if (t.length > 31) return 'A sheet name is 31 characters at most';
-  if (/[\\/?*[\]:]/.test(t)) return 'A sheet name cannot have \\ / ? * [ ] :';
-  if (others.some((s) => s.name.toLowerCase() === t.toLowerCase())) return 'Another sheet has this name';
+  if (!t) return tr('Give the sheet a name');
+  if (t.length > 31) return tr('A sheet name is 31 characters at most');
+  if (/[\\/?*[\]:]/.test(t)) return tr('A sheet name cannot have \\ / ? * [ ] :');
+  if (others.some((s) => s.name.toLowerCase() === t.toLowerCase())) return tr('Another sheet has this name');
   return undefined;
 }
 

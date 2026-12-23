@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { applyAllRecommendations, applyRecommendation, recommend } from '../calc/sizing';
 import { reconcilePlanLoads } from '../calc/loadAssessmentLumps';
 import { areaLoad } from '../calc/spacePlan';
@@ -84,7 +85,7 @@ export function planToSld(project: Project, plan: SpacePlan): PlanToSld {
       loadKw: +l.connectedKw.toFixed(2), demandFactor: l.demandFactor, powerFactor: plan.settings.powerFactor,
       lengthM: 30, cableCsaMm2: 16, cores: 4, breakerRatingA: 63, breakerIcuKa: 25,
       loadType: USE_LOAD_TYPE[a.use] ?? 'general',
-      remarks: a.areaM2 ? `${a.areaM2} m² × ${l.wPerM2} W/m² (planned)` : 'Specific load (planned)'
+      remarks: a.areaM2 ? `${a.areaM2} m² × ${l.wPerM2} W/m² (planned)` : tr('Specific load (planned)')
     });
     loads++;
   }
@@ -215,7 +216,7 @@ export function updateSupply(project: Project, plan: SpacePlan): SupplyUpdate {
         loadKw: +part.kw.toFixed(2), demandFactor, powerFactor: plan.settings.powerFactor,
         lengthM: lengthOf.get(part.tag) ?? 30, cableCsaMm2: 16, cores: 4, breakerRatingA: 63, breakerIcuKa: 25,
         loadType: USE_LOAD_TYPE[a.use] ?? 'general', fromRoom: part.tag, ...(part.essential ? { essential: true } : {}),
-        remarks: a.areaM2 ? `${a.areaM2} m² × ${l.wPerM2} W/m² (planned)` : 'Specific load (planned)'
+        remarks: a.areaM2 ? `${a.areaM2} m² × ${l.wPerM2} W/m² (planned)` : tr('Specific load (planned)')
       });
       toSize.add(id);
     }

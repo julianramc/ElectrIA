@@ -2,6 +2,7 @@
  * Only folder names are read (electron/folderScan.cjs on the desktop, the browser's folder picker on the
  * web); files are counted, never opened or listed. Everything else here is pure. */
 
+import { tr } from '../idioma';
 import { matchScore } from './folderMatch';
 import { ROLE_CATALOGUE, roleById } from './folderRoles';
 import { detectNumbering, type FolderNode, type FolderNumbering, type FolderTemplate } from './folderTemplates';
@@ -92,7 +93,7 @@ export function rootPattern(name: string): { number: string; short: string; patt
 export function templateName(name: string): string {
   const s = [...name].map((c) => (c < ' ' ? ' ' : c)).join('')
     .replace(/[<>:"/\\|?*&#%]/g, '-').replace(/\{/g, '(').replace(/\}/g, ')').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '');
-  return !s || s === '.' || s === '..' ? 'Folder' : /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\..*)?$/i.test(s) ? `${s}_` : s;
+  return !s || s === '.' || s === '..' ? tr('Folder') : /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\..*)?$/i.test(s) ? `${s}_` : s;
 }
 
 /** One folder of the scan, in tree order. `path` joins the names with "/" and is the row's key. */

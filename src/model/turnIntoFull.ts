@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Feeder, Project } from '../types';
 import { faultPointResult } from '../calc/faultPoints';
 import { scBoardFault, scNeedsSolver } from '../calc/scFromSld';
@@ -11,8 +12,8 @@ import { txTag } from './transformers';
 
 /** Ribbon tabs a quick study hides, in ribbon order (the Documents tab stays, narrowed, as the Short circuit tab). */
 const HIDDEN_TABS: { id: string; label: string }[] = [
-  { id: 'schedule', label: 'Load schedule' }, { id: 'cad', label: 'Design CAD' }, { id: 'sheets', label: 'Sheets' }, { id: 'spec', label: 'Specification' },
-  { id: 'stages', label: 'Stages' }, { id: 'reports', label: 'Documents' }, { id: 'cost', label: 'BOM / Cost' }, { id: 'standards', label: 'Standards' }
+  { id: 'schedule', label: tr('Load schedule') }, { id: 'cad', label: tr('Design CAD') }, { id: 'sheets', label: tr('Sheets') }, { id: 'spec', label: tr('Specification') },
+  { id: 'stages', label: tr('Stages') }, { id: 'reports', label: tr('Documents') }, { id: 'cost', label: tr('BOM / Cost') }, { id: 'standards', label: tr('Standards') }
 ];
 const COMES_BACK_FIELDS = ['ratings', 'devices', 'loads', 'location'];
 
@@ -100,7 +101,7 @@ export function faultDutyRows(p: Project): FaultDutyRow[] {
     const kind = incomerKind(b);
     const first = !b.upstreamId;
     const row: FaultDutyRow = {
-      item: `${b.id} incomer`, where: first ? `${txTag(p, b.id) ?? 'Source'} → ${b.id}` : `end of ${via?.id ?? b.upstreamId}`,
+      item: `${b.id} incomer`, where: first ? `${txTag(p, b.id) ?? tr('Source')} → ${b.id}` : tr`end of ${via?.id ?? b.upstreamId}`,
       kind, role: 'incomer', boardId: b.id, blank: !hasSupplyDevice(b) && incomerBlank(b, kind)
     };
     if (own) {
@@ -156,7 +157,7 @@ export function busbarDuty(p: Project): { boardId: string; icwKa?: number; blank
   return p.boards.map((b) => ({ boardId: b.id, icwKa: busbarFault(p, b.id)?.ikKa, blank: b.busbarIcwKa === undefined }));
 }
 
-const list = (a: string[], max = 6) => (a.length > max ? `${a.slice(0, max).join(', ')} and ${a.length - max} more` : a.join(', '));
+const list = (a: string[], max = 6) => (a.length > max ? tr`${a.slice(0, max).join(', ')} and ${a.length - max} more` : a.join(', '));
 
 /** Boards with no load typed on any circuit of their own. */
 export const boardsWithoutLoads = (p: Project): Board[] =>
@@ -164,13 +165,13 @@ export const boardsWithoutLoads = (p: Project): Board[] =>
 
 export function turnIntoFullPreview(p: Project): TurnIntoFullPreview {
   const rows = faultDutyRows(p);
-  const sources = [...(p.gridSources ?? []).map((g) => g.name || 'Source'), ...(p.rmus ?? []).map((r) => r.name), ...p.boards.filter((b) => b.sourceKva).map((b) => txTag(p, b.id) ?? b.id),
+  const sources = [...(p.gridSources ?? []).map((g) => g.name || tr('Source')), ...(p.rmus ?? []).map((r) => r.name), ...p.boards.filter((b) => b.sourceKva).map((b) => txTag(p, b.id) ?? b.id),
     ...(p.boards.some((b) => b.standby) ? ['generator'] : []), ...(p.feeders.some((f) => f.loadType === 'motor') ? ['motor group'] : [])];
   const cables = p.feeders.filter((f) => f.feedsBoardId).map((f) => f.id);
   const marks = (p.faultPoints ?? []).map((x) => x.id);
   const kept = [
-    sources.length ? list(sources) : '', p.boards.length ? `${list(p.boards.map((b) => b.id))} and their voltages` : '',
-    cables.length ? `${list(cables)}: type, size, length, runs` : '', marks.length ? `${marks.length > 1 ? `${marks[0]}–${marks[marks.length - 1]}` : marks[0]} and the fault report` : ''
+    sources.length ? list(sources) : '', p.boards.length ? tr`${list(p.boards.map((b) => b.id))} and their voltages` : '',
+    cables.length ? `${list(cables)}: type, size, length, runs` : '', marks.length ? tr`${marks.length > 1 ? `${marks[0]}–${marks[marks.length - 1]}` : marks[0]} and the fault report` : ''
   ].filter(Boolean);
   return {
     kept,
@@ -242,7 +243,7 @@ export function switchgearTodos(p: Project): SwitchgearTodo[] {
       ? !!p.feeders.find((f) => f.id === r.feederId)?.breakerSuggested
       : !!boardOf(p, r.boardId)?.incomerBreaker?.suggested;
     if (!r.blank && !suggested) continue;
-    const duty = r.kind === 'Isolator' ? `Icw ≥ ${kA(r.icwKa ?? 0)} kA · Icm ≥ ${kA(r.icmKa)} kA` : `Icu ≥ ${kA(r.icuKa ?? 0)} kA · Icm ≥ ${kA(r.icmKa)} kA`;
+    const duty = r.kind === 'Isolator' ? tr`Icw ≥ ${kA(r.icwKa ?? 0)} kA · Icm ≥ ${kA(r.icmKa)} kA` : tr`Icu ≥ ${kA(r.icuKa ?? 0)} kA · Icm ≥ ${kA(r.icmKa)} kA`;
     out.push({ item: r.item, boardId: r.boardId, feederId: r.feederId, part: r.role, needs: `${r.kind} · ${duty}`, suggested });
   }
   return out;

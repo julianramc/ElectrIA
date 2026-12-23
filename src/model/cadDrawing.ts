@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { CadBlock } from './cadLoads';
 import type { CadLayerStats, CadPlan } from './cadPlaces';
 import type { CadTrayPlan } from './cadTrays';
@@ -173,6 +174,6 @@ export function traysFromDrawing(d: CadDrawing): CadTrayPlan {
 /** Parses the reader's JSON answer: the drawing, or the reader's own error. */
 export function parseReaderAnswer(json: string): CadDrawing {
   const answer = JSON.parse(json) as { ok: true; drawing: CadDrawing } | { ok: false; error: string };
-  if (!answer.ok) throw new Error(`The drawing could not be read: ${answer.error}`);
+  if (!answer.ok) throw new Error(tr`The drawing could not be read: ${answer.error}`);
   return answer.drawing;
 }

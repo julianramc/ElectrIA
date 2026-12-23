@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Feeder, Project } from '../types';
 import { boardAndDescendants } from './edit';
 import { findFloor, floorList, type Floor } from './levels';
@@ -55,10 +56,10 @@ export function planBranchCopies(project: Project, branch: Branch, targets: { fl
   const boardIds = new Set(project.boards.map((b) => b.id));
   const building = (id?: string) => project.building?.buildings.find((b) => b.id === id);
   const copies: BranchCopy[] = [];
-  if (!targets.length) checks.push({ level: 'bad', text: 'Choose at least one floor' });
+  if (!targets.length) checks.push({ level: 'bad', text: tr('Choose at least one floor') });
   for (const t of targets) {
-    if (!boardIds.has(t.parentId)) { checks.push({ level: 'bad', text: `${t.parentId} is not a board in the project` }); continue; }
-    if (boardAndDescendants(project, branch.rootId).has(t.parentId) && project.boards.some((b) => b.id === branch.rootId)) { checks.push({ level: 'bad', text: `${t.parentId} is inside the branch being copied` }); continue; }
+    if (!boardIds.has(t.parentId)) { checks.push({ level: 'bad', text: tr`${t.parentId} is not a board in the project` }); continue; }
+    if (boardAndDescendants(project, branch.rootId).has(t.parentId) && project.boards.some((b) => b.id === branch.rootId)) { checks.push({ level: 'bad', text: tr`${t.parentId} is inside the branch being copied` }); continue; }
     const to = t.floor ? levelRef(t.floor.tag) : branch.token ?? '';
     const ids = (n?: number) => {
       const suffix = n ? `-${n}` : '';
@@ -77,7 +78,7 @@ export function planBranchCopies(project: Project, branch: Branch, targets: { fl
     let map = ids();
     const clash = (m: typeof map) => [...m.b.values(), ...m.f.values()].some((id) => taken.has(id)) || new Set([...m.b.values(), ...m.f.values()]).size !== m.b.size + m.f.size;
     for (let k = 2; clash(map) && k < 100; k++) { n = k; map = ids(k); }
-    if (clash(map)) { checks.push({ level: 'bad', text: `No free name for the copy on ${to || t.parentId}` }); continue; }
+    if (clash(map)) { checks.push({ level: 'bad', text: tr`No free name for the copy on ${to || t.parentId}` }); continue; }
     for (const id of [...map.b.values(), ...map.f.values()]) taken.add(id);
     const rename = (s: string | undefined) => swapWords(s, branch.token, to);
     const boards: Board[] = branch.boards.map((b) => {
@@ -102,16 +103,16 @@ export function planBranchCopies(project: Project, branch: Branch, targets: { fl
     copies.push({ floor: t.floor, parentId: t.parentId, boards, feeders, ...(n ? { numbered: n } : {}) });
   }
   const numbered = copies.filter((c) => c.numbered);
-  if (numbered.length) checks.push({ level: 'warn', text: `${numbered.length} cop${numbered.length > 1 ? 'ies' : 'y'} numbered to keep names unique (${numbered.slice(0, 4).map((c) => c.boards[0].id).join(', ')})` });
-  if (!branch.token && targets.some((t) => t.floor)) checks.push({ level: 'warn', text: 'The branch ids have no level reference to swap — copies are numbered instead' });
-  if (branch.incomer && targets.some((t) => t.floor)) checks.push({ level: 'warn', text: 'Incomer lengths recalculated from the riser for each floor — check them' });
-  if (copies.length) checks.push({ level: 'ok', text: `${copies.length} cop${copies.length > 1 ? 'ies' : 'y'}, every id unique` });
+  if (numbered.length) checks.push({ level: 'warn', text: tr`${numbered.length} cop${numbered.length > 1 ? tr('ies') : 'y'} numbered to keep names unique (${numbered.slice(0, 4).map((c) => c.boards[0].id).join(', ')})` });
+  if (!branch.token && targets.some((t) => t.floor)) checks.push({ level: 'warn', text: tr('The branch ids have no level reference to swap — copies are numbered instead') });
+  if (branch.incomer && targets.some((t) => t.floor)) checks.push({ level: 'warn', text: tr('Incomer lengths recalculated from the riser for each floor — check them') });
+  if (copies.length) checks.push({ level: 'ok', text: tr`${copies.length} cop${copies.length > 1 ? tr('ies') : 'y'}, every id unique` });
   return { copies, checks, ok: !checks.some((c) => c.level === 'bad') && copies.length > 0 };
 }
 
 /** The project with the copies added (one change — one undo). */
 export function applyBranchCopies(project: Project, plan: BranchPlan): Project {
-  if (!plan.ok) throw new Error('The plan has errors — fix them before creating');
+  if (!plan.ok) throw new Error(tr('The plan has errors — fix them before creating'));
   return { ...project, boards: [...project.boards, ...plan.copies.flatMap((c) => c.boards)], feeders: [...project.feeders, ...plan.copies.flatMap((c) => c.feeders)] };
 }
 
@@ -142,5 +143,5 @@ export function assemblyFrom(project: Project, rootId: string, name: string, not
 export function branchSummary(b: Branch): string {
   const kinds = b.boards.filter((x) => x.id !== b.rootId).reduce<Record<string, number>>((m, x) => ({ ...m, [x.kind ?? 'DB']: (m[x.kind ?? 'DB'] ?? 0) + 1 }), {});
   const circuits = b.feeders.filter((f) => !f.feedsBoardId).length;
-  return `${b.rootId}${Object.keys(kinds).length ? ` + ${Object.entries(kinds).map(([k, n]) => `${n} ${k}`).join(', ')}` : ''} · ${circuits} circuit${circuits === 1 ? '' : 's'}`;
+  return tr`${b.rootId}${Object.keys(kinds).length ? ` + ${Object.entries(kinds).map(([k, n]) => `${n} ${k}`).join(', ')}` : ''} · ${circuits} circuit${circuits === 1 ? '' : 's'}`;
 }

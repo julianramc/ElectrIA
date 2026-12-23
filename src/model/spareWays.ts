@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { nextFreeSlot } from '../calc/loadSchedule';
 import type { Board, Feeder, Phase, Project, SpareWay } from '../types';
 
@@ -43,7 +44,7 @@ export interface SpareResult { project: Project; message: string; id?: string }
  * whole free way); on a feeder panel at the end, TP unless a phase is given. */
 export function addSpareWay(project: Project, boardId: string, kind: SpareWay['kind'], phase?: Phase): SpareResult {
   const board = project.boards.find((b) => b.id === boardId);
-  if (!board) return { project, message: `${boardId} is no longer in the project` };
+  if (!board) return { project, message: tr`${boardId} is no longer in the project` };
   const list = spareWaysOf(board);
   let n = list.length + 1;
   while (list.some((s) => s.id === `sp${n}`)) n++;
@@ -51,8 +52,8 @@ export function addSpareWay(project: Project, boardId: string, kind: SpareWay['k
   const slot = db ? nextFreeSlot(project, boardId, phase) : { phase: phase ?? 'RYB', way: undefined };
   const s: SpareWay = { id: `sp${n}`, kind, phase: slot.phase, ...(slot.way ? { way: slot.way } : {}), ...defaults(project, board, slot.phase) };
   const where = db ? ` as ${spareRef(s)}` : '';
-  const what = kind === 'spare' ? `a spare ${s.ratingA} A ${s.phase === 'RYB' ? 'TP' : 'SP'} breaker` : `a ${s.phase === 'RYB' ? 'TP' : 'SP'} space`;
-  return { project: withSpares(project, boardId, [...list, s]), message: `Added ${what} to ${boardId}${where}`, id: s.id };
+  const what = kind === 'spare' ? tr`a spare ${s.ratingA} A ${s.phase === 'RYB' ? tr('TP') : tr('SP')} breaker` : `a ${s.phase === 'RYB' ? 'TP' : 'SP'} space`;
+  return { project: withSpares(project, boardId, [...list, s]), message: tr`Added ${what} to ${boardId}${where}`, id: s.id };
 }
 
 export type SparePatch = Partial<Pick<SpareWay, 'ratingA' | 'device' | 'icuKa' | 'remarks' | 'phase'>>;
@@ -78,8 +79,8 @@ export function placeSpareWay(project: Project, boardId: string, id: string, pha
 export function deleteSpareWay(project: Project, boardId: string, id: string): SpareResult {
   const board = project.boards.find((b) => b.id === boardId);
   const s = board && spareWaysOf(board).find((x) => x.id === id);
-  if (!board || !s) return { project, message: 'That spare / space is no longer on the board' };
-  return { project: withSpares(project, boardId, spareWaysOf(board).filter((x) => x.id !== id)), message: `Deleted ${spareLabel(s).toLowerCase()} ${spareRef(s) || ''} from ${boardId}`.replace(/\s+from/, ' from') };
+  if (!board || !s) return { project, message: tr('That spare / space is no longer on the board') };
+  return { project: withSpares(project, boardId, spareWaysOf(board).filter((x) => x.id !== id)), message: tr`Deleted ${spareLabel(s).toLowerCase()} ${spareRef(s) || ''} from ${boardId}`.replace(/\s+from/, ' from') };
 }
 
 /** After the circuits are renumbered (Balance phases): the spares and spaces

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { buildingInfoOf } from '../calc/building';
 import { updateCircuit } from './schedule';
 import { circuitRef } from '../calc/loadSchedule';
@@ -56,9 +57,9 @@ export interface CadAccessory {
 export type EmergencyKind = 'fitting' | 'exit-sign' | 'direction-sign';
 /** Plan symbols of the emergency lights and signs (lighting points with `emergency` set). */
 export const EMERGENCY_ITEMS: Record<EmergencyKind, { label: string; symbol: { shape: string; text: string } }> = {
-  fitting: { label: 'Emergency light', symbol: { shape: 'circle', text: 'E' } },
-  'exit-sign': { label: 'Exit sign', symbol: { shape: 'rect', text: 'EX' } },
-  'direction-sign': { label: 'Direction sign', symbol: { shape: 'rect', text: 'DS' } }
+  fitting: { label: tr('Emergency light'), symbol: { shape: 'circle', text: 'E' } },
+  'exit-sign': { label: tr('Exit sign'), symbol: { shape: 'rect', text: 'EX' } },
+  'direction-sign': { label: tr('Direction sign'), symbol: { shape: 'rect', text: 'DS' } }
 };
 
 /** The devices the CAD palette offers (ELV ones come from the ELV side with `kind: { elv }`). */
@@ -73,25 +74,25 @@ export const PALETTE_GROUPS = ['Lighting', 'Sockets', 'Switches', 'Equipment', '
 const acc = (type: string, group: string, circuit?: true): PaletteItem => ({ id: type, label: PLAN_SYMBOLS[type].label, group, kind: { acc: type, ...(circuit ? { circuit } : {}) }, symbol: { shape: 'circle', text: '', plan: type } });
 
 export const LV_PALETTE: PaletteItem[] = [
-  { id: 'ltg', label: 'Light', group: 'Lighting', kind: { lv: 'ltg' }, symbol: { shape: 'cross', text: '', icon: 'light' } },
-  { id: 'cfan', label: 'Ceiling fan', group: 'Lighting', kind: { lv: 'cfan' }, symbol: { shape: 'circle', text: 'F', icon: 'ceiling-fan' } },
-  { id: 'exfan', label: 'Exhaust fan', group: 'Lighting', kind: { lv: 'exfan' }, symbol: { shape: 'circle', text: 'EF', plan: 'exhaust-fan' } },
-  { id: 's13', label: 'Socket 13 A', group: 'Sockets', kind: { lv: 's13' }, symbol: { shape: 'rect', text: '', plan: 'socket' } },
-  { id: 's13t', label: 'Twin socket', group: 'Sockets', kind: { lv: 's13t' }, symbol: { shape: 'twin', text: '', plan: 'socket-twin' } },
-  { id: 's13-floor', label: 'Floor socket', group: 'Sockets', variant: 'floor', kind: { lv: 's13' }, symbol: { shape: 'rect', text: 'FL', plan: 'socket-floor' } },
-  { id: 's13-ceiling', label: 'Socket above ceiling', group: 'Sockets', variant: 'ceiling', kind: { lv: 's13' }, symbol: { shape: 'rect', text: 'C', plan: 'socket-ceiling' } },
-  { id: 'shaver', label: 'Shaver outlet', group: 'Sockets', kind: { lv: 'shaver' }, symbol: { shape: 'rect', text: 'SH', plan: 'shaver' } },
-  { id: 's15', label: 'Power outlet 15 A', group: 'Sockets', kind: { lv: 's15' }, symbol: { shape: 'rect', text: '15', plan: 'power-outlet', tag: '15 A' } },
-  { id: 'sac', label: 'Split A/C', group: 'Equipment', kind: { lv: 'sac' }, symbol: { shape: 'square', text: 'AC', icon: 'split-ac' } },
-  { id: 'wh', label: 'Water heater', group: 'Equipment', kind: { lv: 'wh' }, symbol: { shape: 'square', text: 'WH', icon: 'water-heater' } },
-  { id: 'hd', label: 'Hand dryer', group: 'Equipment', kind: { lv: 'hd' }, symbol: { shape: 'rect', text: 'HD', plan: 'hand-dryer' } },
+  { id: 'ltg', label: tr('Light'), group: 'Lighting', kind: { lv: 'ltg' }, symbol: { shape: 'cross', text: '', icon: 'light' } },
+  { id: 'cfan', label: tr('Ceiling fan'), group: 'Lighting', kind: { lv: 'cfan' }, symbol: { shape: 'circle', text: 'F', icon: 'ceiling-fan' } },
+  { id: 'exfan', label: tr('Exhaust fan'), group: 'Lighting', kind: { lv: 'exfan' }, symbol: { shape: 'circle', text: 'EF', plan: 'exhaust-fan' } },
+  { id: 's13', label: tr('Socket 13 A'), group: 'Sockets', kind: { lv: 's13' }, symbol: { shape: 'rect', text: '', plan: 'socket' } },
+  { id: 's13t', label: tr('Twin socket'), group: 'Sockets', kind: { lv: 's13t' }, symbol: { shape: 'twin', text: '', plan: 'socket-twin' } },
+  { id: 's13-floor', label: tr('Floor socket'), group: 'Sockets', variant: 'floor', kind: { lv: 's13' }, symbol: { shape: 'rect', text: 'FL', plan: 'socket-floor' } },
+  { id: 's13-ceiling', label: tr('Socket above ceiling'), group: 'Sockets', variant: 'ceiling', kind: { lv: 's13' }, symbol: { shape: 'rect', text: 'C', plan: 'socket-ceiling' } },
+  { id: 'shaver', label: tr('Shaver outlet'), group: 'Sockets', kind: { lv: 'shaver' }, symbol: { shape: 'rect', text: 'SH', plan: 'shaver' } },
+  { id: 's15', label: tr('Power outlet 15 A'), group: 'Sockets', kind: { lv: 's15' }, symbol: { shape: 'rect', text: '15', plan: 'power-outlet', tag: '15 A' } },
+  { id: 'sac', label: tr('Split A/C'), group: 'Equipment', kind: { lv: 'sac' }, symbol: { shape: 'square', text: 'AC', icon: 'split-ac' } },
+  { id: 'wh', label: tr('Water heater'), group: 'Equipment', kind: { lv: 'wh' }, symbol: { shape: 'square', text: 'WH', icon: 'water-heater' } },
+  { id: 'hd', label: tr('Hand dryer'), group: 'Equipment', kind: { lv: 'hd' }, symbol: { shape: 'rect', text: 'HD', plan: 'hand-dryer' } },
   { id: 'db', label: 'DB', group: 'Boards', kind: { board: true }, symbol: { shape: 'rect', text: 'DB', icon: 'p-db' } },
-  { id: 'isol', label: 'Isolator', group: 'Boards', kind: { lv: 'isol' }, symbol: { shape: 'rect', text: 'IS', plan: 'isolator' } },
-  { id: 'isol-fused', label: 'Fused isolator', group: 'Boards', variant: 'fused', kind: { lv: 'isol' }, symbol: { shape: 'rect', text: 'FS', plan: 'fused-isolator' } },
+  { id: 'isol', label: tr('Isolator'), group: 'Boards', kind: { lv: 'isol' }, symbol: { shape: 'rect', text: 'IS', plan: 'isolator' } },
+  { id: 'isol-fused', label: tr('Fused isolator'), group: 'Boards', variant: 'fused', kind: { lv: 'isol' }, symbol: { shape: 'rect', text: 'FS', plan: 'fused-isolator' } },
   // No-load accessories: a switch may name the circuit it controls.
-  ...SWITCH_TYPES.map((t) => acc(t, 'Switches', true)),
-  acc('cb-box', 'Boards', true),
-  ...['junction-box', 'pull-box', 'junction-box-ceiling'].map((t) => acc(t, 'Boxes'))
+  ...SWITCH_TYPES.map((t) => acc(t, tr('Switches'), true)),
+  acc('cb-box', tr('Boards'), true),
+  ...['junction-box', 'pull-box', 'junction-box-ceiling'].map((t) => acc(t, tr('Boxes')))
 ];
 
 /** The palette item of a point type as fitted (its variant, else the plain one). */
@@ -147,7 +148,7 @@ const withCount = (p: Project, feederId: string, type: PointType, delta: number)
 
 /** Places an LV point on a circuit: added to the plan and counted on the circuit. */
 export function placeLvPoint(p: Project, level: LevelRef, type: PointType, feederId: string, x: number, y: number, emergency?: EmergencyKind, luminaire?: PointLuminaire, rot?: number, variant?: PointVariant): { project: Project; id: string } {
-  if (!p.feeders.some((f) => f.id === feederId)) throw new Error('Choose the circuit the point is on.');
+  if (!p.feeders.some((f) => f.id === feederId)) throw new Error(tr('Choose the circuit the point is on.'));
   const id = `P${nextLvId(p)}`;
   const point: LvPoint = { id, type, feederId, buildingId: level.building, levelId: level.level, x, y, ...(emergency ? { emergency } : {}), ...(luminaire ? { luminaire } : {}), ...(rightAngle(rot) ? { rot: rightAngle(rot) } : {}), ...(variant ? { variant } : {}) };
   return { project: withCount({ ...p, lvPoints: [...(p.lvPoints ?? []), point] }, feederId, type, 1), id };
@@ -176,7 +177,7 @@ export function removeLvPoint(p: Project, id: string): Project {
 const nextAccId = (p: Project) => (p.cadAccessories ?? []).reduce((m, d) => Math.max(m, Number(/^A(\d+)$/.exec(d.id)?.[1] ?? 0)), p.cadAccessorySeq ?? 0) + 1;
 /** Places an accessory (a switch, a box): on the plan only, no circuit count. A circuit that is not the project's is not kept. */
 export function placeAccessory(p: Project, level: LevelRef, type: string, x: number, y: number, more: { feederId?: string; rot?: number } = {}): { project: Project; id: string } {
-  if (!PLAN_SYMBOLS[type]) throw new Error('Choose the accessory to place.');
+  if (!PLAN_SYMBOLS[type]) throw new Error(tr('Choose the accessory to place.'));
   const id = `A${nextAccId(p)}`, feederId = more.feederId && p.feeders.some((f) => f.id === more.feederId) ? more.feederId : undefined;
   const item: CadAccessory = { id, type, buildingId: level.building, levelId: level.level, x, y, ...(rightAngle(more.rot) ? { rot: rightAngle(more.rot) } : {}), ...(feederId ? { feederId } : {}) };
   return { project: { ...p, cadAccessories: [...(p.cadAccessories ?? []), item] }, id };
@@ -211,7 +212,7 @@ export function placedOn(p: Project, level: LevelRef): PlacedItem[] {
   const lv = (p.lvPoints ?? []).filter((d) => d.buildingId === level.building && d.levelId === level.level).map((d): PlacedItem => {
     const f = p.feeders.find((x) => x.id === d.feederId);
     const item = d.emergency ? EMERGENCY_ITEMS[d.emergency] : lvItemOf(d.type, d.variant);
-    return { key: `lv:${d.id}`, id: d.id, what: 'lv', x: d.x, y: d.y, label: item?.label ?? d.type, detail: f ? circuitLabel(p, f) : 'circuit removed', symbol: item?.symbol ?? { shape: 'circle', text: '?' }, room: roomName(d.x, d.y), ...(d.rot ? { rot: d.rot } : {}) };
+    return { key: `lv:${d.id}`, id: d.id, what: 'lv', x: d.x, y: d.y, label: item?.label ?? d.type, detail: f ? circuitLabel(p, f) : tr('circuit removed'), symbol: item?.symbol ?? { shape: 'circle', text: '?' }, room: roomName(d.x, d.y), ...(d.rot ? { rot: d.rot } : {}) };
   });
   const boards = p.boards.filter((b) => b.planPoint && b.level?.building === level.building && b.level?.level === level.level).map((b): PlacedItem => ({
     key: `board:${b.id}`, id: b.id, what: 'board', x: b.planPoint!.x, y: b.planPoint!.y, label: b.id, detail: b.name, symbol: { shape: 'rect', text: 'DB', plan: boardSymbolOf(p, b) }, room: b.location
@@ -225,19 +226,19 @@ export function placedOn(p: Project, level: LevelRef): PlacedItem[] {
 
 /** Places an LV palette item (a point on a circuit, or a board) at a point. */
 export function placeItem(p: Project, item: PaletteItem, level: LevelRef, x: number, y: number, target: { feederId?: string; boardId?: string; rot?: number }): { project: Project; message: string } {
-  if ('elv' in item.kind) throw new Error('ELV devices are placed through the ELV placement.');
+  if ('elv' in item.kind) throw new Error(tr('ELV devices are placed through the ELV placement.'));
   if ('lv' in item.kind) {
     const { project } = placeLvPoint(p, level, item.kind.lv, target.feederId ?? '', x, y, undefined, undefined, item.symbol.plan ? target.rot : undefined, item.variant);
     const f = project.feeders.find((q) => q.id === target.feederId)!;
     const n = f.points?.[item.kind.lv] ?? 0, max = pointMax(item.kind.lv);
-    return { project, message: `${item.label} placed on ${circuitLabel(project, f)} — ${max === undefined ? n : `${n} of ${max}`} on the circuit` };
+    return { project, message: tr`${item.label} placed on ${circuitLabel(project, f)} — ${max === undefined ? n : tr`${n} of ${max}`} on the circuit` };
   }
   if ('acc' in item.kind) {
     const { project } = placeAccessory(p, level, item.kind.acc, x, y, { rot: target.rot, ...(item.kind.circuit ? { feederId: target.feederId } : {}) });
-    return { project, message: `${item.label} placed` };
+    return { project, message: tr`${item.label} placed` };
   }
-  if (!target.boardId) throw new Error('Choose the board to place.');
-  return { project: placeBoard(p, target.boardId, level, x, y), message: `${target.boardId} placed on the plan` };
+  if (!target.boardId) throw new Error(tr('Choose the board to place.'));
+  return { project: placeBoard(p, target.boardId, level, x, y), message: tr`${target.boardId} placed on the plan` };
 }
 
 /** Moves or removes a placed LV point or board. */

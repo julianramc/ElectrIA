@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { MvLoop, Project, Rmu } from '../types';
 import { RMU_CONFIGS } from '../types';
 import { gridFaultKa, rmuChecks, rmuRecord, rmuSource, rmuTeeOffs, rmuWays, type RmuCheck } from '../calc/hvSupply';
@@ -42,14 +43,14 @@ export interface MvRmuSheet extends SheetModel {
 
 const COLS = 17;
 export const RMU_AMPS = [400, 630, 800];
-export const RMU_KA_S = ['16 kA · 1 s', '20 kA · 1 s', '20 kA · 3 s', '25 kA · 1 s', '25 kA · 3 s'];
+export const RMU_KA_S = ['16 kA · 1 s', tr('20 kA · 1 s'), tr('20 kA · 3 s'), tr('25 kA · 1 s'), tr('25 kA · 3 s')];
 /** Standard MV fuse ratings (A). */
 export const RMU_FUSES = [6.3, 10, 16, 20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200];
 const calcCols = [7, 8, 10, 14, 15, 16];
 const labelOf = <T extends string>(list: readonly { value: T; label: string }[], v?: T) => list.find((o) => o.value === v)?.label ?? '';
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
-const kAsText = (r?: Rmu) => (r?.ikKa ? `${fmtUpTo(r.ikKa, 1)} kA · ${r.ikDurationS ?? 1} s` : '');
+const kAsText = (r?: Rmu) => (r?.ikKa ? tr`${fmtUpTo(r.ikKa, 1)} kA · ${r.ikDurationS ?? 1} s` : '');
 const key = (s: string) => s.trim().toLowerCase();
 
 /** The RMU names of the project (boards' `rmu` and `project.rmus`), as the checks list them. */
@@ -77,8 +78,8 @@ export function rmuSections(project: Project): { sections: MvRmuSection[]; ring:
 
 /** The first bad then the first warn of an RMU's own checks and its loop's, in a few words. */
 function statusOf(checks: RmuCheck[], loopChecks: LoopCheck[], loop?: LoopSummary): { text: string; severity: MvRmuLine['severity'] } {
-  const own: Record<string, string> = { 'Tee-off ways': 'too many tee-offs used', 'Rated voltage': 'kV below the supply', 'Short-time rating': 'kA rating below the fault' };
-  const ofLoop = (c: LoopCheck) => (/^No normally open/.test(c.text) ? `no N/O in ${loop?.name ?? 'the loop'}` : /^N−1 loop current/.test(c.text) ? (c.status === 'bad' ? 'one leg out over cable' : 'one leg out near cable A') : c.text);
+  const own: Record<string, string> = { 'Tee-off ways': tr('too many tee-offs used'), 'Rated voltage': tr('kV below the supply'), 'Short-time rating': tr('kA rating below the fault') };
+  const ofLoop = (c: LoopCheck) => (/^No normally open/.test(c.text) ? tr`no N/O in ${loop?.name ?? tr('the loop')}` : /^N−1 loop current/.test(c.text) ? (c.status === 'bad' ? tr('one leg out over cable') : tr('one leg out near cable A')) : c.text);
   const all = [...checks.map((c) => ({ status: c.status, text: own[c.label] ?? c.text })), ...loopChecks.map((c) => ({ status: c.status, text: ofLoop(c) }))];
   const bad = all.find((c) => c.status === 'bad'), warn = all.find((c) => c.status === 'warn');
   if (bad) return { text: bad.text, severity: 'bad' };
@@ -144,7 +145,7 @@ export function buildMvRmuSheet(project: Project, opts: MvRmuSheetOptions = {}):
       l[9] = canNop ? r?.normallyOpen ?? '—' : '—';
       l[10] = `${used} of ${takes}`;
       l[11] = labelOf(RMU_TOFFS, r?.tOff);
-      l[12] = r?.tOff === 'fuse' ? (r.fuseA ? String(r.fuseA) : '') : r?.tOff === 'vcb' ? (r.relay ? [r.relay.curve, r.relay.pickupA ? `${r.relay.pickupA} A` : ''].filter(Boolean).join(' ') || 'relay set' : 'relay not set') : '—';
+      l[12] = r?.tOff === 'fuse' ? (r.fuseA ? String(r.fuseA) : '') : r?.tOff === 'vcb' ? (r.relay ? [r.relay.curve, r.relay.pickupA ? `${r.relay.pickupA} A` : ''].filter(Boolean).join(' ') || 'relay set' : tr('relay not set')) : '—';
       l[13] = labelOf(RMU_OWNERS, r?.owner);
       l[14] = ik || r?.ikKa ? `${ik ? fmt(ik, 1) : '—'} / ${r?.ikKa ? fmtUpTo(r.ikKa, 1) : '—'}` : '—';
       l[15] = sum && sum.fullLoopCurrentA > 0 ? `${fmt(sum.fullLoopCurrentA, 1)} / ${sum.ratedA ?? '—'}` : '—';
@@ -170,9 +171,9 @@ export function buildMvRmuSheet(project: Project, opts: MvRmuSheetOptions = {}):
   totals[0] = 'TOTAL';
   totals[1] = plural(names.length, 'RMU');
   totals[10] = `${totalUsed} of ${totalTeeOffs}`;
-  totals[16] = allChecks ? `${allChecks} to check` : '✓';
+  totals[16] = allChecks ? tr`${allChecks} to check` : '✓';
 
-  const titles = ['NAME', 'SUBSTATION', 'CONFIG', 'kV', 'BUSBAR A', 'kA · s', 'INSULATION', 'RING IN', 'RING OUT', 'N/O', 'USED', 'DEVICE', 'FUSE A / RELAY', 'OWNER', 'FAULT kA / RATED', 'RING A ONE LEG OUT / CABLE', 'STATUS'];
+  const titles = ['NAME', 'SUBSTATION', 'CONFIG', 'kV', tr('BUSBAR A'), tr('kA · s'), 'INSULATION', tr('RING IN'), tr('RING OUT'), 'N/O', 'USED', 'DEVICE', tr('FUSE A / RELAY'), 'OWNER', tr('FAULT kA / RATED'), tr('RING A ONE LEG OUT / CABLE'), 'STATUS'];
   const widths = [90, 96, 80, 48, 72, 96, 84, 110, 110, 56, 66, 140, 100, 100, 112, 150, 210];
   const left = new Set([0, 1, 7, 8, 11, 13, 16]);
   const sources: Record<number, string[]> = {
@@ -192,14 +193,14 @@ export function buildMvRmuSheet(project: Project, opts: MvRmuSheetOptions = {}):
     return x === 12 && m.tOff === 'fuse';
   };
 
-  const form = mvFormOf(project, 'SCHEDULE OF RING MAIN UNITS');
+  const form = mvFormOf(project, tr('SCHEDULE OF RING MAIN UNITS'));
   form.supplyLine = [`${fmtUpTo(project.gridSources?.[0]?.kv ?? loops[0]?.kv ?? 11, 1)} kV`, loops.length ? plural(loops.length, 'loop').toUpperCase() : '', plural(names.length, 'RMU')].filter(Boolean).join(' · ');
 
   return {
     cols: titles.map((title, x) => ({ title, width: widths[x], input: true, align: left.has(x) ? 'left' : 'center', source: sources[x] })),
     data: lines,
     merges,
-    groups: [{ title: 'RING MAIN UNIT', colspan: 3 }, { title: 'RATINGS', colspan: 4 }, { title: 'RING', colspan: 3 }, { title: 'TEE-OFFS', colspan: 4 }, { title: 'CHECKS', colspan: 3 }],
+    groups: [{ title: tr('RING MAIN UNIT'), colspan: 3 }, { title: 'RATINGS', colspan: 4 }, { title: 'RING', colspan: 3 }, { title: 'TEE-OFFS', colspan: 4 }, { title: 'CHECKS', colspan: 3 }],
     totals,
     styles,
     editable,
@@ -247,16 +248,16 @@ export function applyMvRmuEdits(project: Project, sheet: MvRmuSheet, edits: Shee
     switch (e.x) {
       case 0: patch.name = v; break;
       case 1: patch.substation = v === '—' ? undefined : v || undefined; break;
-      case 2: patch.config = v.toUpperCase(); if (!RMU_CONFIGS.includes(patch.config)) problem = `${v} is not an RMU configuration`; break;
+      case 2: patch.config = v.toUpperCase(); if (!RMU_CONFIGS.includes(patch.config)) problem = tr`${v} is not an RMU configuration`; break;
       case 3: {
         const n = v === '' || v === '—' ? undefined : Number(v);
-        if (n !== undefined && !(RMU_RATED_KVS as readonly number[]).includes(n)) problem = `Rated voltage is ${RMU_RATED_KVS.join(', ')} kV`;
+        if (n !== undefined && !(RMU_RATED_KVS as readonly number[]).includes(n)) problem = tr`Rated voltage is ${RMU_RATED_KVS.join(', ')} kV`;
         patch.ratedKv = n;
         break;
       }
       case 4: {
         const n = v === '' || v === '—' ? undefined : Number(v.replace(/\s*A$/i, '').replace(',', '.'));
-        if (n !== undefined && !(n > 0)) problem = 'Busbar current must be more than 0';
+        if (n !== undefined && !(n > 0)) problem = tr('Busbar current must be more than 0');
         patch.ratedA = n;
         break;
       }
@@ -265,28 +266,28 @@ export function applyMvRmuEdits(project: Project, sheet: MvRmuSheet, edits: Shee
         const m = /^(\d+(?:[.,]\d+)?)\s*(?:kA)?\s*(?:[·x×*/-]\s*(\d+(?:\.\d+)?)\s*s?)?$/i.exec(v);
         const ka = m ? Number(m[1].replace(',', '.')) : NaN;
         const dur = m?.[2] === undefined ? undefined : Number(m[2]);
-        if (!m || !(ka > 0)) problem = 'Enter the short-time rating as 20 kA · 1 s';
-        else if (dur !== undefined && dur !== 1 && dur !== 3) problem = 'Short-time duration is 1 s or 3 s';
+        if (!m || !(ka > 0)) problem = tr('Enter the short-time rating as 20 kA · 1 s');
+        else if (dur !== undefined && dur !== 1 && dur !== 3) problem = tr('Short-time duration is 1 s or 3 s');
         else { patch.ikKa = ka; if (dur !== undefined) patch.ikDurationS = dur as 1 | 3; }
         break;
       }
-      case 6: { const o = pick(RMU_INSULATIONS, v); if (o.bad) problem = `${v} is not an insulation type`; patch.insulation = o.value; break; }
-      case 9: { const w = v.toUpperCase(); if (w && w !== '—' && w !== 'R1' && w !== 'R2') problem = 'Normally open is R1, R2 or —'; patch.normallyOpen = w === 'R1' || w === 'R2' ? w : undefined; break; }
-      case 11: { const o = pick(RMU_TOFFS, v); if (o.bad) problem = `${v} is not a tee-off device`; patch.tOff = o.value; break; }
+      case 6: { const o = pick(RMU_INSULATIONS, v); if (o.bad) problem = tr`${v} is not an insulation type`; patch.insulation = o.value; break; }
+      case 9: { const w = v.toUpperCase(); if (w && w !== '—' && w !== 'R1' && w !== 'R2') problem = tr('Normally open is R1, R2 or —'); patch.normallyOpen = w === 'R1' || w === 'R2' ? w : undefined; break; }
+      case 11: { const o = pick(RMU_TOFFS, v); if (o.bad) problem = tr`${v} is not a tee-off device`; patch.tOff = o.value; break; }
       case 12: {
         const n = v === '' ? undefined : Number(v.replace(/\s*A$/i, '').replace(',', '.'));
-        if (n !== undefined && !(n > 0)) problem = 'Fuse rating must be more than 0';
+        if (n !== undefined && !(n > 0)) problem = tr('Fuse rating must be more than 0');
         patch.fuseA = n;
         break;
       }
-      case 13: { const o = pick(RMU_OWNERS, v); if (o.bad) problem = `${v} is not an owner`; patch.owner = o.value; break; }
+      case 13: { const o = pick(RMU_OWNERS, v); if (o.bad) problem = tr`${v} is not an owner`; patch.owner = o.value; break; }
       default: continue;
     }
     if (problem) { rejected.push(`${name}: ${problem}`); continue; }
     const r = saveRmu(p, name, { ...rmuInitialDraft(p, name), ...patch });
     if (r.problem) { rejected.push(r.problem); continue; }
     if (r.name !== name) renamed.set(key(row.rmu.name), r.name);
-    if (r.project !== p) { p = r.project; messages.push(r.name !== name ? `Renamed ${name} to ${r.name} (undo with ⌘Z)` : `Updated ${r.name} (undo with ⌘Z)`); }
+    if (r.project !== p) { p = r.project; messages.push(r.name !== name ? tr`Renamed ${name} to ${r.name} (undo with ⌘Z)` : tr`Updated ${r.name} (undo with ⌘Z)`); }
   }
   return { project: p, rejected, messages };
 }

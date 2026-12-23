@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Feeder, LoadType, Project } from '../types';
 import { applyTransformers, mainBoards, planTransformers, withTransformer } from '../model/transformers';
 import { applyRecommendation, boardDemandKva, recommend } from './sizing';
@@ -22,9 +23,9 @@ export function assessmentFeeders(a: LoadAssessment): LaFeederItem[] {
   for (const c of assess(a).categories) {
     if (c.key === 'life') {
       const f = a.factors;
-      out.push({ key: 'fire', label: 'Fire pump (electric)', kw: f.firePumpKw, demandFactor: 1, loadType: 'fire-pump', essential: true });
-      out.push({ key: 'jockey', label: 'Jockey pump', kw: f.jockeyKw, demandFactor: 1, loadType: 'motor', essential: true });
-      if (a.floors > 4) for (const n of [1, 2]) out.push({ key: `stair${n}`, label: `Stair pressurisation fan ${n}`, kw: f.stairFanKw, demandFactor: 1, loadType: 'motor', essential: true });
+      out.push({ key: 'fire', label: tr('Fire pump (electric)'), kw: f.firePumpKw, demandFactor: 1, loadType: 'fire-pump', essential: true });
+      out.push({ key: 'jockey', label: tr('Jockey pump'), kw: f.jockeyKw, demandFactor: 1, loadType: 'motor', essential: true });
+      if (a.floors > 4) for (const n of [1, 2]) out.push({ key: `stair${n}`, label: tr`Stair pressurisation fan ${n}`, kw: f.stairFanKw, demandFactor: 1, loadType: 'motor', essential: true });
       continue;
     }
     const custom = c.key.startsWith('custom:');
@@ -33,7 +34,7 @@ export function assessmentFeeders(a: LoadAssessment): LaFeederItem[] {
     const share = Math.min(1, Math.max(0, c.generatorShare));
     const normal = c.connectedKw * (1 - share), ess = c.connectedKw * share;
     if (normal > 1e-6) out.push({ key, label: c.label, kw: round(normal), demandFactor: c.diversity, loadType, ...(c.powerFactor ? { powerFactor: c.powerFactor } : {}) });
-    if (ess > 1e-6) out.push({ key: share < 1 ? `${key}-e` : key, label: share < 1 ? `${c.label} (essential)` : c.label, kw: round(ess), demandFactor: c.diversity, loadType, essential: true, ...(c.powerFactor ? { powerFactor: c.powerFactor } : {}) });
+    if (ess > 1e-6) out.push({ key: share < 1 ? `${key}-e` : key, label: share < 1 ? tr`${c.label} (essential)` : c.label, kw: round(ess), demandFactor: c.diversity, loadType, essential: true, ...(c.powerFactor ? { powerFactor: c.powerFactor } : {}) });
   }
   return out.filter((x) => x.kw > 0);
 }
@@ -97,7 +98,7 @@ export function createMdbFromAssessment(project: Project, a: LoadAssessment, boa
     p = { ...p, boards: p.boards.map((b) => (ids.includes(b.id) ? withTransformer(b, kva, voltage) : b)) };
     if (ids.length < n) {
       const plan = planTransformers(p, Array.from({ length: n - ids.length }, () => ({ kva: kva ?? 0 })), false);
-      p = applyTransformers(p, { ...plan, boards: plan.boards.map((b) => ({ ...withTransformer(b, kva, voltage), name: 'Main Distribution Board', generated: LA_MDB })) });
+      p = applyTransformers(p, { ...plan, boards: plan.boards.map((b) => ({ ...withTransformer(b, kva, voltage), name: tr('Main Distribution Board'), generated: LA_MDB })) });
       createdIds = plan.boards.map((b) => b.id);
       ids = [...ids, ...createdIds];
     }

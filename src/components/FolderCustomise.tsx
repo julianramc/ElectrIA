@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import {
   addHere, changePlan, customiseCounts, customisePaths, customiseRows, noOverrides, renamedOldPaths, renameHere, roleHere, roleOff,
@@ -41,11 +42,11 @@ function useOnDisk(disk: FolderDisk | undefined, root: string | undefined, paths
 }
 
 function statusText(r: CustomiseRow, known: boolean): ReactNode {
-  if (r.status === 'hidden') return <span className="m">hidden here</span>;
-  if (r.status === 'unticked') return <span className="m">unticked</span>;
-  if (r.renamedFrom !== undefined) return <span className="warn">renamed here</span>;
-  const base = !known ? '' : r.status === 'present' ? '✓ present' : '＋ to create';
-  return r.added ? (base ? `${base} · added here` : 'added here') : base;
+  if (r.status === 'hidden') return <span className="m">{tr('hidden here')}</span>;
+  if (r.status === 'unticked') return <span className="m">{tr('unticked')}</span>;
+  if (r.renamedFrom !== undefined) return <span className="warn">{tr('renamed here')}</span>;
+  const base = !known ? '' : r.status === 'present' ? '✓ present' : tr('＋ to create');
+  return r.added ? (base ? tr`${base} · added here` : tr('added here')) : base;
 }
 
 /** Overview → Project folder → Customise… (spec C6): this project's own folders. The changes are kept in
@@ -132,8 +133,8 @@ export function FolderCustomiseDialog({ project, root, unticked, made, disk, cli
       // The changes are in the template now: the project takes the new version with no changes of its own.
       setBase({ templateId: saved.id, version: saved.version, template: saved });
       setOv(emptyOverrides());
-      setNote(`Saved into “${saved.name}”. This project now uses it as it is.`);
-    } else setNote(`Saved “${saved.name}”. This project still uses “${t.name}”; use Change template… to switch it.`);
+      setNote(tr`Saved into “${saved.name}”. This project now uses it as it is.`);
+    } else setNote(tr`Saved “${saved.name}”. This project still uses “${t.name}”; use Change template… to switch it.`);
   };
 
   const missing = customisePaths(rows).filter((p) => !disk$.present.has(p));
@@ -142,11 +143,11 @@ export function FolderCustomiseDialog({ project, root, unticked, made, disk, cli
     setBusy(true);
     try {
       const folder = withOverrides(base, ov);
-      let status = noOverrides(ov) ? 'The project folder follows its template.' : 'The project folder changes are saved in this project.';
+      let status = noOverrides(ov) ? tr('The project folder follows its template.') : tr('The project folder changes are saved in this project.');
       if (disk && root && create) {
         const r = await disk.create(root, missing);
         rememberFolder(project.id, { root: r.root, unticked: [...unticked], buildings });
-        status = `Created ${plural(r.created + (r.rootMade ? 1 : 0), 'folder')} in ${r.root}.${r.failed.length ? ` ${plural(r.failed.length, 'folder')} could not be made: ${r.failed[0].reason}` : ''}`;
+        status = tr`Created ${plural(r.created + (r.rootMade ? 1 : 0), 'folder')} in ${r.root}.${r.failed.length ? tr` ${plural(r.failed.length, 'folder')} could not be made: ${r.failed[0].reason}` : ''}`;
       }
       onDone({ ...project, folder }, status);
     } catch (e) { setError(message(e)); setBusy(false); }
@@ -163,33 +164,33 @@ export function FolderCustomiseDialog({ project, root, unticked, made, disk, cli
   return (
     <Modal onClose={onClose} className="modal prefs wide" closeOnBackdrop={false} onSubmit={(e) => { e.preventDefault(); if (!busy && !renaming) void submit(); }}>
       <div className="ft">
-        <div className="ft-head"><h3>Customise project folder: {project.name}</h3><span className="sp" /><span className="m">Template: {t.name} v{base.version}</span></div>
-        <div className="ft-actions" role="toolbar" aria-label="Folder tools">
-          <button type="button" className="chip" disabled={!!row && hiddenAt(parentOf(row.id))} onClick={() => add(false)}>+ Folder</button>
-          <button type="button" className="chip" disabled={!row || row.status === 'hidden'} onClick={() => add(true)}>+ Subfolder</button>
-          <button type="button" className="chip" disabled={!row || row.status === 'hidden'} onClick={() => row && setRenaming(row.id)}>Rename</button>
+        <div className="ft-head"><h3>{tr`Customise project folder: ${project.name}`}</h3><span className="sp" /><span className="m">{tr`Template: ${t.name} v${base.version}`}</span></div>
+        <div className="ft-actions" role="toolbar" aria-label={tr('Folder tools')}>
+          <button type="button" className="chip" disabled={!!row && hiddenAt(parentOf(row.id))} onClick={() => add(false)}>{tr('+ Folder')}</button>
+          <button type="button" className="chip" disabled={!row || row.status === 'hidden'} onClick={() => add(true)}>{tr('+ Subfolder')}</button>
+          <button type="button" className="chip" disabled={!row || row.status === 'hidden'} onClick={() => row && setRenaming(row.id)}>{tr('Rename')}</button>
           <button type="button" className="chip" disabled={!row || (row.status === 'hidden' && !row.added && !ov.hide.includes(row.id))} onClick={() => { if (row) setOv(toggleHide(t, ov, row.id)); }}>
-            {row?.status === 'hidden' ? 'Show for this project' : 'Hide for this project'}
+            {row?.status === 'hidden' ? tr('Show for this project') : tr('Hide for this project')}
           </button>
-          <button type="button" className="chip" aria-pressed={roles} disabled={!row || row.status === 'hidden'} onClick={() => setRoles(!roles)}>Role…</button>
+          <button type="button" className="chip" aria-pressed={roles} disabled={!row || row.status === 'hidden'} onClick={() => setRoles(!roles)}>{tr('Role…')}</button>
         </div>
         {roles && row && row.status !== 'hidden' && (
-          <div className="ft-field">Roles of {row.name}: outputs saved here in this project
+          <div className="ft-field">{tr`Roles of ${row.name}: outputs saved here in this project`}
             <div className="ft-roles">
               {row.roles.map((r) => (
                 <span key={r} className="ft-tag role">{roleLabel(r)}
-                  <button type="button" aria-label={`Remove the role ${r}`} onClick={() => setOv(roleOff(t, ov, r, row.id))}>×</button>
+                  <button type="button" aria-label={tr`Remove the role ${r}`} onClick={() => setOv(roleOff(t, ov, r, row.id))}>×</button>
                 </span>
               ))}
-              {!row.roles.length && <span className="m">None</span>}
+              {!row.roles.length && <span className="m">{tr('None')}</span>}
             </div>
-            <select aria-label="Add a role" value="" onChange={(e) => { if (e.target.value) setOv(roleHere(t, ov, e.target.value, row.id)); }}>
-              <option value="">Add a role…</option>
+            <select aria-label={tr('Add a role')} value="" onChange={(e) => { if (e.target.value) setOv(roleHere(t, ov, e.target.value, row.id)); }}>
+              <option value="">{tr('Add a role…')}</option>
               {GROUPS.map((g) => (
                 <optgroup key={g} label={g}>
                   {ROLE_CATALOGUE.filter((r) => r.group === g && !row.roles.includes(r.id)).map((r) => {
                     const at = rows.find((x) => x.status !== 'hidden' && x.roles.includes(r.id));
-                    return <option key={r.id} value={r.id}>{r.label}{at ? ` (move here from ${at.name})` : ''}</option>;
+                    return <option key={r.id} value={r.id}>{r.label}{at ? tr` (move here from ${at.name})` : ''}</option>;
                   })}
                 </optgroup>
               ))}
@@ -197,71 +198,71 @@ export function FolderCustomiseDialog({ project, root, unticked, made, disk, cli
           </div>
         )}
         <div className="ft-cols edit">
-          <div className="ft-tree" role="tree" aria-label="Folders of this project">
+          <div className="ft-tree" role="tree" aria-label={tr('Folders of this project')}>
             <div className="ft-row root"><span className="ft-name">{root ? root.replace(/^.*[\\/]/, '') : t.root}</span></div>
             {rows.map((r) => (
               <div key={r.id} role="treeitem" aria-selected={sel === r.id} className={`ft-row edit${sel === r.id ? ' sel' : ''}${r.status === 'hidden' || r.status === 'unticked' ? ' off' : ''}`}
                 style={{ paddingLeft: 8 + (r.depth + 1) * 18 }} onClick={() => setSel(r.id)} onDoubleClick={() => { if (r.status !== 'hidden') setRenaming(r.id); }}>
                 {renaming === r.id
-                  ? <input className="ft-rename" aria-label="Folder name" defaultValue={r.name} maxLength={120} autoFocus onFocus={(e) => e.currentTarget.select()} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => renameKey(e, r.id)} onBlur={(e) => commitRename(r.id, e.currentTarget.value)} />
+                  ? <input className="ft-rename" aria-label={tr('Folder name')} defaultValue={r.name} maxLength={120} autoFocus onFocus={(e) => e.currentTarget.select()} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => renameKey(e, r.id)} onBlur={(e) => commitRename(r.id, e.currentTarget.value)} />
                   : <span className="ft-name">{r.status === 'hidden' ? <s>{r.name}</s> : r.name}</span>}
                 {!!r.roles.length && <span className="ft-tag role" title={r.roles.map(roleLabel).join(', ')}>{r.roles.length > 2 ? `${r.roles[0]} +${r.roles.length - 1}` : r.roles.join(', ')}</span>}
                 <span className="sp" />
                 <span>{statusText(r, disk$.known)}</span>
               </div>
             ))}
-            {!rows.length && <p className="m">This template has no folders. Use + Folder.</p>}
+            {!rows.length && <p className="m">{tr('This template has no folders. Use + Folder.')}</p>}
           </div>
           <div className="ft-insp">
-            <div className="ft-sec">{disk$.known ? 'On disk' : 'Folders'}</div>
+            <div className="ft-sec">{disk$.known ? tr('On disk') : tr('Folders')}</div>
             <dl className="ft-summary">
-              {disk$.known ? <><dt>Present</dt><dd>{counts.present}</dd><dt>To create</dt><dd>{counts.create}</dd></> : <><dt>Folders</dt><dd>{counts.present + counts.create}</dd></>}
-              <dt>Hidden for this project</dt><dd>{counts.hidden}</dd>
-              <dt>Added here</dt><dd>{counts.added}</dd>
+              {disk$.known ? <><dt>{tr('Present')}</dt><dd>{counts.present}</dd><dt>{tr('To create')}</dt><dd>{counts.create}</dd></> : <><dt>{tr('Folders')}</dt><dd>{counts.present + counts.create}</dd></>}
+              <dt>{tr('Hidden for this project')}</dt><dd>{counts.hidden}</dd>
+              <dt>{tr('Added here')}</dt><dd>{counts.added}</dd>
             </dl>
             {olds.length > 0 && (
               <>
-                <div className="ft-sec">Renamed here</div>
+                <div className="ft-sec">{tr('Renamed here')}</div>
                 {olds.map((o) => (
                   <div key={o.id}>
-                    <p className="m" style={{ margin: '0 0 2px' }}>“{o.from}” → “{o.to}”. The new folder is created. The old one is left as it is:</p>
-                    {o.paths.map((p) => <p key={p} className="ft-path"><code>{root?.includes('\\') ? p.replace(/\//g, '\\') : p}</code>{disk$.present.has(p) ? ` (${files(disk$.counts.get(p)) || 'on disk'})` : ''}</p>)}
+                    <p className="m" style={{ margin: '0 0 2px' }}>{tr`“${o.from}” → “${o.to}”. The new folder is created. The old one is left as it is:`}</p>
+                    {o.paths.map((p) => <p key={p} className="ft-path"><code>{root?.includes('\\') ? p.replace(/\//g, '\\') : p}</code>{disk$.present.has(p) ? ` (${files(disk$.counts.get(p)) || tr('on disk')})` : ''}</p>)}
                   </div>
                 ))}
               </>
             )}
             {hasEach && (
               <>
-                <div className="ft-sec">{t.repeat?.source === 'phases' ? 'Phases' : 'Buildings'}</div>
+                <div className="ft-sec">{t.repeat?.source === 'phases' ? tr('Phases') : tr('Buildings')}</div>
                 {units.map((u) => {
                   const shown = (p: string) => (root?.includes('\\') ? p.replace(/\//g, '\\') : p);
                   if (u.renamedFrom) {
                     return (
                       <div key={u.unit.code}>
-                        <p className="m" style={{ margin: '0 0 2px' }}>“{u.renamedFrom.path}” → “{u.path}”: the building was renamed. Its new folders are created. The old one is left as it is:</p>
-                        <p className="ft-path"><code>{shown(u.renamedFrom.path)}</code>{disk$.present.has(u.renamedFrom.path) ? ` (${files(disk$.counts.get(u.renamedFrom.path)) || 'on disk'})` : ''}</p>
+                        <p className="m" style={{ margin: '0 0 2px' }}>{tr`“${u.renamedFrom.path}” → “${u.path}”: the building was renamed. Its new folders are created. The old one is left as it is:`}</p>
+                        <p className="ft-path"><code>{shown(u.renamedFrom.path)}</code>{disk$.present.has(u.renamedFrom.path) ? ` (${files(disk$.counts.get(u.renamedFrom.path)) || tr('on disk')})` : ''}</p>
                       </div>
                     );
                   }
                   const fresh = disk$.known && !disk$.present.has(u.path);
-                  return <p key={u.unit.code} className="ft-path">{fresh ? `＋ ${u.path}: ${plural(u.count, 'folder')} to create` : disk$.known ? `✓ ${u.path}` : `${u.path}: ${plural(u.count, 'folder')}`}</p>;
+                  return <p key={u.unit.code} className="ft-path">{fresh ? tr`＋ ${u.path}: ${plural(u.count, 'folder')} to create` : disk$.known ? `✓ ${u.path}` : `${u.path}: ${plural(u.count, 'folder')}`}</p>;
                 })}
-                {!units.length && <p className="m" style={{ margin: 0 }}>{t.repeat?.source === 'phases' ? 'This template has no phases yet.' : 'No buildings yet: add them in Building information.'}</p>}
-                <p className="m" style={{ margin: 0 }}>{t.repeat?.source === 'phases' ? 'Each phase of the template gets its own folders.' : 'When a building is added, its folders are offered here.'}</p>
+                {!units.length && <p className="m" style={{ margin: 0 }}>{t.repeat?.source === 'phases' ? tr('This template has no phases yet.') : tr('No buildings yet: add them in Building information.')}</p>}
+                <p className="m" style={{ margin: 0 }}>{t.repeat?.source === 'phases' ? tr('Each phase of the template gets its own folders.') : tr('When a building is added, its folders are offered here.')}</p>
               </>
             )}
-            <div className="ft-sec">Project only</div>
-            <p className="m" style={{ margin: 0 }}>These changes are saved in this project. The office template is not changed.</p>
+            <div className="ft-sec">{tr('Project only')}</div>
+            <p className="m" style={{ margin: 0 }}>{tr('These changes are saved in this project. The office template is not changed.')}</p>
             {saveBack === 'ask' && ownTemplate
               ? (
                 <div className="ft-actions">
-                  <button type="button" className="chip" onClick={() => setEditing({ t: duplicateTemplate(templateWithOverrides(t, ov), allTemplates(state).map((x) => x.name)), into: false })}>As a new template…</button>
-                  <button type="button" className="chip" onClick={() => setEditing({ t: { ...ownTemplate, folders: templateWithOverrides(t, ov).folders }, into: true })}>Into “{ownTemplate.name}”…</button>
-                  <button type="button" className="chip" onClick={() => setSaveBack(null)}>Cancel</button>
+                  <button type="button" className="chip" onClick={() => setEditing({ t: duplicateTemplate(templateWithOverrides(t, ov), allTemplates(state).map((x) => x.name)), into: false })}>{tr('As a new template…')}</button>
+                  <button type="button" className="chip" onClick={() => setEditing({ t: { ...ownTemplate, folders: templateWithOverrides(t, ov).folders }, into: true })}>{tr`Into “${ownTemplate.name}”…`}</button>
+                  <button type="button" className="chip" onClick={() => setSaveBack(null)}>{tr('Cancel')}</button>
                 </div>
               )
-              : <button type="button" className="chip" disabled={!state.loaded} onClick={startSaveBack}>Save these changes back to the template…</button>}
-            <button type="button" className="chip" disabled={noOverrides(ov)} onClick={() => { setOv(emptyOverrides()); setRenaming(null); }}>Reset to template</button>
+              : <button type="button" className="chip" disabled={!state.loaded} onClick={startSaveBack}>{tr('Save these changes back to the template…')}</button>}
+            <button type="button" className="chip" disabled={noOverrides(ov)} onClick={() => { setOv(emptyOverrides()); setRenaming(null); }}>{tr('Reset to template')}</button>
             {note && <p className="m" role="status">{note}</p>}
           </div>
         </div>
@@ -269,8 +270,8 @@ export function FolderCustomiseDialog({ project, root, unticked, made, disk, cli
       </div>
       <div className="modal-actions">
         <span className="sp" />
-        <button type="button" className="chip" onClick={onClose}>Cancel</button>
-        <button type="submit" className="chip primary" disabled={busy || !!renaming}>{create ? `Create ${plural(create, 'folder')}` : 'Save changes'}</button>
+        <button type="button" className="chip" onClick={onClose}>{tr('Cancel')}</button>
+        <button type="submit" className="chip primary" disabled={busy || !!renaming}>{create ? tr`Create ${plural(create, 'folder')}` : tr('Save changes')}</button>
       </div>
     </Modal>
   );
@@ -310,89 +311,88 @@ export function ChangeTemplateDialog({ project, root, unticked, disk, client, on
   const keptCount = plan ? new Set(plan.diff.keep.map((f) => f.path)).size : 0;
   const untouchedCount = plan ? new Set(plan.diff.untouched.map((f) => f.path)).size : 0;
   const fileTotal = untouched.reduce((s, p) => s + Math.max(0, disk$.counts.get(p) ?? 0), 0);
-  const label = { create: <span className="ok">＋ to create</span>, keep: <span>= kept</span>, untouched: <span className="m">○ not in the new template, left as is</span> };
+  const label = { create: <span className="ok">{tr('＋ to create')}</span>, keep: <span>{tr('= kept')}</span>, untouched: <span className="m">{tr('○ not in the new template, left as is')}</span> };
   const apply = async () => {
     if (!plan) return;
     setBusy(true);
     try {
-      let status = `The project now uses “${plan.folder.template.name}”.`;
+      let status = tr`The project now uses “${plan.folder.template.name}”.`;
       if (disk && root) {
         const r = await disk.create(root, createPaths);
         rememberFolder(project.id, { root: r.root, unticked: nextUnticked, buildings: nextBuildings });
-        status += ` Created ${plural(r.created + (r.rootMade ? 1 : 0), 'folder')} in ${r.root}.${r.failed.length ? ` ${plural(r.failed.length, 'folder')} could not be made: ${r.failed[0].reason}` : ''}`;
+        status += tr` Created ${plural(r.created + (r.rootMade ? 1 : 0), 'folder')} in ${r.root}.${r.failed.length ? tr` ${plural(r.failed.length, 'folder')} could not be made: ${r.failed[0].reason}` : ''}`;
       }
-      if (plan.dropped.length) status += ` ${plural(plan.dropped.length, 'project change')} no longer applied and ${plan.dropped.length === 1 ? 'was' : 'were'} dropped.`;
+      if (plan.dropped.length) status += tr` ${plural(plan.dropped.length, 'project change')} no longer applied and ${plan.dropped.length === 1 ? tr('was') : tr('were')} dropped.`;
       onDone({ ...project, folder: plan.folder }, status);
     } catch (e) { setError(message(e)); setBusy(false); }
   };
 
   return (
     <Modal onClose={onClose} className="modal prefs wide" closeOnBackdrop={false} onSubmit={(e) => { e.preventDefault(); if (plan && !busy) void apply(); }}>
-      <h3>Change folder template: {project.name}</h3>
+      <h3>{tr`Change folder template: ${project.name}`}</h3>
       <div className="grid2">
-        <label>From<input value={`${folder.template.name} v${folder.version}`} readOnly /></label>
-        <label>To
+        <label>{tr('From')}<input value={`${folder.template.name} v${folder.version}`} readOnly /></label>
+        <label>{tr('To')}
           <select value={next?.id ?? ''} onChange={(e) => setToId(e.target.value)}>
             {others.map((x) => <option key={x.id} value={x.id}>{x.name}{x.builtIn ? '' : ` (v${x.version})`}</option>)}
           </select>
         </label>
       </div>
-      {!plan && <p className="m">There is no other folder template to change to.</p>}
+      {!plan && <p className="m">{tr('There is no other folder template to change to.')}</p>}
       {plan && (
         <>
           <div className="ft-table">
             <table>
-              <thead><tr><th>Folder</th><th style={{ width: '38%' }}>Change</th><th>Note</th></tr></thead>
+              <thead><tr><th>{tr('Folder')}</th><th style={{ width: '38%' }}>{tr('Change')}</th><th>{tr('Note')}</th></tr></thead>
               <tbody>
                 {plan.rows.map((r) => (
                   <tr key={`${r.kind}:${r.path}`}>
                     <td><code>{r.path}</code></td>
                     <td>{label[r.kind]}</td>
                     <td className="m">{r.kind === 'keep'
-                      ? (r.remapped.length ? `role remapped from ${[...new Set(r.remapped.map((m) => m.from))].join(', ')}` : '')
+                      ? (r.remapped.length ? tr`role remapped from ${[...new Set(r.remapped.map((m) => m.from))].join(', ')}` : '')
                       : r.kind === 'untouched' ? files(disk$.counts.get(r.path)) || (r.inside ? plural(r.inside, 'subfolder') : '')
                         : r.inside ? plural(r.inside, 'subfolder') : ''}</td>
                   </tr>
                 ))}
-                {!plan.rows.length && <tr><td colSpan={3} className="m">No folders.</td></tr>}
+                {!plan.rows.length && <tr><td colSpan={3} className="m">{tr('No folders.')}</td></tr>}
               </tbody>
             </table>
           </div>
           <div className="ft-actions">
-            <span>＋ {createPaths.length} to create</span>
-            <span>· = {keptCount} kept{remapped ? ` (${remapped} role remapped)` : ''}</span>
-            <span>· ○ {untouchedCount} left untouched{fileTotal ? ` (${plural(fileTotal, 'file')})` : ''}</span>
+            <span>{tr`＋ ${createPaths.length} to create`}</span>
+            <span>{tr`· = ${keptCount} kept${remapped ? tr` (${remapped} role remapped)` : ''}`}</span>
+            <span>{tr`· ○ ${untouchedCount} left untouched${fileTotal ? ` (${plural(fileTotal, 'file')})` : ''}`}</span>
             <span className="sp" />
-            <label className="row"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Show where old files would go (list only)</label>
+            <label className="row"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />{tr(' Show where old files would go (list only)')}</label>
           </div>
           {show && (
             <div className="ft-table">
               <table>
-                <thead><tr><th>Output</th><th>Saved in now</th><th>Would go to</th></tr></thead>
+                <thead><tr><th>{tr('Output')}</th><th>{tr('Saved in now')}</th><th>{tr('Would go to')}</th></tr></thead>
                 <tbody>
-                  {whereFilesGo(plan.diff).map((m) => <tr key={m.role}><td>{roleLabel(m.role)}</td><td><code>{m.from}</code></td><td>{m.to ? <code>{m.to}</code> : <span className="m">ask where to save</span>}</td></tr>)}
-                  {!whereFilesGo(plan.diff).length && <tr><td colSpan={3} className="m">Every output keeps its folder.</td></tr>}
+                  {whereFilesGo(plan.diff).map((m) => <tr key={m.role}><td>{roleLabel(m.role)}</td><td><code>{m.from}</code></td><td>{m.to ? <code>{m.to}</code> : <span className="m">{tr('ask where to save')}</span>}</td></tr>)}
+                  {!whereFilesGo(plan.diff).length && <tr><td colSpan={3} className="m">{tr('Every output keeps its folder.')}</td></tr>}
                 </tbody>
               </table>
             </div>
           )}
           {!!overrideCount(folder.overrides) && (
             <div>
-              <b>Overrides</b>
+              <b>{tr('Overrides')}</b>
               <p className="m" style={{ margin: '4px 0 0' }}>
-                {overrideCount(plan.kept)} still {overrideCount(plan.kept) === 1 ? 'applies' : 'apply'}.
-                {plan.dropped.length ? ` ${plan.dropped.length} no longer ${plan.dropped.length === 1 ? 'applies and is' : 'apply and are'} dropped: ${plan.dropped.join('; ')}.` : ''}
+                {tr`${overrideCount(plan.kept)} still ${overrideCount(plan.kept) === 1 ? tr('applies') : tr('apply')}.${plan.dropped.length ? tr` ${plan.dropped.length} no longer ${plan.dropped.length === 1 ? tr('applies and is') : tr('apply and are')} dropped: ${plan.dropped.join('; ')}.` : ''}`}
               </p>
             </div>
           )}
-          <p className="m" style={{ margin: 0 }}>Apply only creates folders. No folder or file is moved, renamed or deleted.</p>
+          <p className="m" style={{ margin: 0 }}>{tr('Apply only creates folders. No folder or file is moved, renamed or deleted.')}</p>
         </>
       )}
       {(error || disk$.error) && <p className="bad" role="alert">{error || disk$.error}</p>}
       <div className="modal-actions">
         <span className="sp" />
-        <button type="button" className="chip" onClick={onClose}>Cancel</button>
-        <button type="submit" className="chip primary" disabled={!plan || busy}>{disk && root ? `Apply: create ${plural(createPaths.length, 'folder')}` : 'Apply'}</button>
+        <button type="button" className="chip" onClick={onClose}>{tr('Cancel')}</button>
+        <button type="submit" className="chip primary" disabled={!plan || busy}>{disk && root ? tr`Apply: create ${plural(createPaths.length, 'folder')}` : tr('Apply')}</button>
       </div>
     </Modal>
   );

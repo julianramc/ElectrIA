@@ -1,10 +1,17 @@
+import { PHASE_UNBALANCE_CHECK_PCT } from '../../calc/phaseBalance';
+import { circuitosPorDiferencial } from '../../calc/perfilActivo';
+import { Fragment } from 'react';
+import { letraFase, nombreCircuito } from '../../calc/co/tablero';
+import { fasesDe } from '../../calc/sistema';
+import { EtiquetaFase } from '../FaseRed';
+import { tr } from '../../idioma';
 import { ask } from '../ConfirmDialog';
 import { panelCategoryOf } from '../../docs/sheetLink';
 import { projectFormat } from '../../model/scheduleFormats';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { supplyChain } from '../../model/transformers';
 import { Keyboard, ListPlus, Scale, ShieldCheck, Square, SquareDashed, Trash2, X } from 'lucide-react';
-import { RCD_TYPES, type Board, type Feeder, type Phase, type PointType, type Project, type RcdType } from '../../types';
+import { RCD_TYPES, type Board, type Feeder, type Phase, type PointType, type Project, type RcdType, type SpareWay } from '../../types';
 import { sizesWith, sizeCell } from '../../calc/cableTable';
 import { defaultCpcMm2 } from '../../calc/earthing';
 import { breakerRatings } from '../../calc/sizing';
@@ -38,7 +45,7 @@ import { addBoardElcb, editElcbAt, ELCB_SIZES, newElcbsChoice, regroupElcbs, set
 import ElcbCellMenu, { ElcbSizes, elcbWaysText } from './ElcbCellMenu';
 import RegroupDialog from './RegroupDialog';
 import TemplateExportDialog from './TemplateExportDialog';
-import { addSpareWay, deleteSpareWay, spareLabel, spareRef, updateSpareWay } from '../../model/spareWays';
+import { addSpareWay, deleteSpareWay, spareLabel, updateSpareWay } from '../../model/spareWays';
 import { convertSpareWay } from '../../model/wayConversion';
 import { fmtFixed, txt } from '../../util/format';
 import type { RibbonActions } from '../Ribbon';
@@ -78,6 +85,8 @@ export default function LoadScheduleView({
   const board = project.boards.find((b) => b.id === boardId) ?? project.boards[0];
   const data = useMemo(() => loadScheduleRows(project, board.id), [project, board.id]);
   const watts = pointWattsFor(board);
+  const fases = fasesDe(project), co = project.perfil === 'co';
+  const refVia = (w: SpareWay) => nombreCircuito(project, w.phase, w.way) ?? '';
   const otherFeeders = project.feeders.filter((f) => f.boardId === board.id && !isScheduleCircuit(f));
   const missing = missingWatts(project, board);
   const settings = settingsOf(project);
@@ -95,7 +104,7 @@ export default function LoadScheduleView({
   const cmds = useExcelGrid(grid, (edits) => {
     const { project: next, rejected } = applySheetEdits(project, dbs, edits);
     if (next !== project) onChange(next);
-    if (rejected.length) onStatus(`Not applied — ${rejected.slice(0, 3).join('; ')}${rejected.length > 3 ? ` (+${rejected.length - 3} more)` : ''}`);
+    if (rejected.length) onStatus(tr`Not applied — ${rejected.slice(0, 3).join('; ')}${rejected.length > 3 ? tr` (+${rejected.length - 3} more)` : ''}`);
   }, (p) => setActive((q) => (q?.y === p?.y && q?.x === p?.x ? q : p)));
   const activeRow = (() => {
     const r = active ? dbs.rows[active.y] : undefined;
@@ -130,10 +139,10 @@ export default function LoadScheduleView({
     setExporting(true);
     try {
       const bytes = await workbookBytes(buildFormWorkbook(project, scope));
-      const m = await saveBinary(`${safeFileName(name)}.xlsx`, bytes, 'Excel workbook', 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'loadSchedule', project });
+      const m = await saveBinary(`${safeFileName(name)}.xlsx`, bytes, tr('Excel workbook'), 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'loadSchedule', project });
       if (m) onStatus(m);
     } catch (e) {
-      onStatus(`Excel export failed: ${e instanceof Error ? e.message : String(e)}`);
+      onStatus(tr`Excel export failed: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
       setExporting(false);
     }
@@ -146,16 +155,16 @@ export default function LoadScheduleView({
       const m = await savePdf(`${safeFileName(name)}.pdf`, workbookHtml(project, buildFormWorkbook(project, scope), name), { pageSize: 'A4', landscape: true, cssPages: true }, { output: 'loadSchedule', project });
       if (m) onStatus(m);
     } catch (e) {
-      onStatus(`PDF export failed: ${e instanceof Error ? e.message : String(e)}`);
+      onStatus(tr`PDF export failed: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
       setExporting(false);
     }
   }
 
   /** The form on screen as a workbook scope and file name. */
-  const formScope = (): [WorkbookScope, string] => form === 'riser' ? [{ forms: ['riser'] }, `${project.name} bus bar risers`]
-    : form === 'tx' ? [{ forms: ['tx'] }, `${project.name} TCL summary at transformer level`]
-    : [{ boardIds: [board.id], forms: [form] }, `${project.name} ${board.id} ${form === 'md' ? 'connected load MD' : 'load schedule'}`];
+  const formScope = (): [WorkbookScope, string] => form === 'riser' ? [{ forms: ['riser'] }, tr`${project.name} bus bar risers`]
+    : form === 'tx' ? [{ forms: ['tx'] }, tr`${project.name} TCL summary at transformer level`]
+    : [{ boardIds: [board.id], forms: [form] }, `${project.name} ${board.id} ${form === 'md' ? tr('connected load MD') : 'load schedule'}`];
 
   // Check: the circuit shown in the bar above the grid, and a jump to another board waiting for it to be on screen.
   const [bar, setBar] = useState<{ board: string; id: string } | null>(null);
@@ -175,7 +184,7 @@ export default function LoadScheduleView({
   const check = () => {
     if (problems.length) { showProblem(problems[((current ? problems.indexOf(current) : -1) + 1) % problems.length]); return; }
     const to = nextProblemBoard(project, board.id, order);
-    if (!to) { onStatus('Every circuit in every schedule is within limits'); return; }
+    if (!to) { onStatus(tr('Every circuit in every schedule is within limits')); return; }
     jump.current = to;
     setTxForm(false);
     setPick({ board: to, form: 'db' });
@@ -198,7 +207,7 @@ export default function LoadScheduleView({
     try {
       const r = duplicateCircuit(project, activeRow.f.id);
       onChange(r.project, { step: true });
-      onStatus(`Circuit ${circuitRef(r.project.feeders.find((f) => f.id === r.id)!)} added as a copy of ${activeRow.ref}`);
+      onStatus(tr`Circuit ${circuitRef(r.project.feeders.find((f) => f.id === r.id)!)} added as a copy of ${activeRow.ref}`);
     } catch (e) {
       onStatus(e instanceof Error ? e.message : String(e));
     }
@@ -238,9 +247,9 @@ export default function LoadScheduleView({
     }
   };
   const convertWay = async (sp: NonNullable<Board['spareWays']>[number]) => {
-    const label = `${spareLabel(sp).toLowerCase()} ${spareRef(sp)}`;
-    const kept = sp.kind === 'spare' ? 'keep its fitted breaker' : 'add the breaker planned for this space';
-    if (!(await ask(`Convert ${label} to a circuit? It will ${kept} and start with no load until you enter its points.`))) return;
+    const label = `${spareLabel(sp).toLowerCase()} ${refVia(sp)}`;
+    const kept = sp.kind === 'spare' ? tr('keep its fitted breaker') : tr('add the breaker planned for this space');
+    if (!(await ask(tr`Convert ${label} to a circuit? It will ${kept} and start with no load until you enter its points.`))) return;
     const r = convertSpareWay(project, board.id, sp.id);
     if (r.project !== project) onChange(r.project, { step: true });
     onStatus(r.message);
@@ -257,7 +266,7 @@ export default function LoadScheduleView({
   const odd = useMemo(() => oddElcbCircuits(data.groups), [data]);
   const oddTitle = (f: Feeder, g: ElcbGroup) => {
     const mine = circuitCategory(f), other = mine === 'power' ? 'lighting' : 'power';
-    return `Only ${mine} circuit on ELCB-${g.index}: an RCBO in place of its MCB leaves ELCB-${g.index} with ${other} circuits only`;
+    return tr`Only ${mine} circuit on ELCB-${g.index}: an RCBO in place of its MCB leaves ELCB-${g.index} with ${other} circuits only`;
   };
   const makeOddRcbo = (f: Feeder, ref: string, g: ElcbGroup) => {
     try {
@@ -266,7 +275,7 @@ export default function LoadScheduleView({
       const b = next.boards.find((x) => x.id === board.id)!;
       const rc = rcbosOf(next, b).find((x) => x.circuit.id === f.id)!;
       const ng = elcbGroups(next, b).find((x) => x.ways[0] === g.ways[0]);
-      onStatus(`${ref}: RCBO ${rc.ratingA} A ${rc.sensitivityMa} mA in place of the MCB${ng ? `; ELCB-${ng.index} is now ${ng.label} (${ng.category})` : ''}`);
+      onStatus(tr`${ref}: RCBO ${rc.ratingA} A ${rc.sensitivityMa} mA in place of the MCB${ng ? tr`; ELCB-${ng.index} is now ${ng.label} (${ng.category})` : ''}`);
     } catch (e) {
       onStatus(e instanceof Error ? e.message : String(e));
     }
@@ -282,12 +291,12 @@ export default function LoadScheduleView({
       onStatus(e instanceof Error ? e.message : String(e));
     }
   };
-  const newSize = board.elcbGroupSize ?? 6;
+  const newSize = board.elcbGroupSize ?? circuitosPorDiferencial();
   const newChoice = newElcbsChoice(board);
   const hasIncomerElcb = !!board.elcbs?.some((e) => e.incomer);
   const removeElcb = (g: ElcbGroup) => {
     onChange(removeElcbAt(project, board.id, g.ways[0]), { step: true });
-    onStatus(`ELCB-${g.index} removed: ${elcbWaysText(g.ways)} take the New ELCBs size (${newSize ? `${newSize} circuits` : 'no ELCB'})`);
+    onStatus(tr`ELCB-${g.index} removed: ${elcbWaysText(g.ways)} take the New ELCBs size (${newSize ? tr`${newSize} circuits` : tr('no ELCB')})`);
   };
   const placeRcbo = (kind: RcboKind = 'rcbo') => {
     if (!activeRow) return;
@@ -295,8 +304,8 @@ export default function LoadScheduleView({
       const next = setRcbo(project, activeRow.f.id, true, undefined, kind);
       onChange(next, { step: true });
       const r = rcbosOf(next, next.boards.find((b) => b.id === board.id)!).find((x) => x.circuit.id === activeRow.f.id)!;
-      const what = kind === 'addon' ? `RCD add-on block ${r.label} on its MCB (${r.name})` : `${RCBO_KIND_TEXT[kind]} ${r.label} in place of the MCB (${r.name})`;
-      onStatus(`${activeRow.ref}: ${what}${activeRow.group ? `; it leaves ELCB-${activeRow.group.index}` : ''}`);
+      const what = kind === 'addon' ? tr`RCD add-on block ${r.label} on its MCB (${r.name})` : tr`${RCBO_KIND_TEXT[kind]} ${r.label} in place of the MCB (${r.name})`;
+      onStatus(`${activeRow.ref}: ${what}${activeRow.group ? tr`; it leaves ELCB-${activeRow.group.index}` : ''}`);
     } catch (e) {
       onStatus(e instanceof Error ? e.message : String(e));
     }
@@ -306,14 +315,14 @@ export default function LoadScheduleView({
       if (target.kind === 'rcbo') {
         onChange(setRcbo(project, target.feederId, true, v.sensitivityMa, undefined, v.rcdType ?? null), { step: true });
         const f = project.feeders.find((x) => x.id === target.feederId);
-        onStatus(`${f ? circuitRef(f) : ''}: RCBO earth leakage ${v.sensitivityMa ? `${v.sensitivityMa} mA` : 'Auto'}`);
+        onStatus(tr`${f ? circuitRef(f) : ''}: RCBO earth leakage ${v.sensitivityMa ? tr`${v.sensitivityMa} mA` : tr('Auto')}`);
         return undefined;
       }
       if (target.kind === 'none') {
         const f = project.feeders.find((x) => x.id === target.feederId);
         const was = f && data.rows.find((x) => x.f.id === f.id)?.group;
         onChange(setNoRcd(project, target.feederId, v.reason), { step: true });
-        onStatus(`${f ? circuitRef(f) : ''}: no RCD (${v.reason})${was ? `; it leaves ELCB-${was.index}` : ''}. Its earth fault check rests on the MCB alone`);
+        onStatus(tr`${f ? circuitRef(f) : ''}: no RCD (${v.reason})${was ? tr`; it leaves ELCB-${was.index}` : ''}. Its earth fault check rests on the MCB alone`);
         return undefined;
       }
       const body = { fromWay: v.fromWay, toWay: v.toWay, poles: v.poles === 3 ? 3 as const : undefined, ratingA: v.ratingA, sensitivityMa: v.sensitivityMa, rcdType: v.rcdType, sType: v.sType };
@@ -328,26 +337,26 @@ export default function LoadScheduleView({
   const removeRcbo = () => {
     if (!activeRow?.rcbo) return;
     onChange(setRcbo(project, activeRow.f.id, false), { step: true });
-    onStatus(`${activeRow.rcbo.name} removed: ${activeRow.ref} has its MCB again and is back on the ELCB`);
+    onStatus(tr`${activeRow.rcbo.name} removed: ${activeRow.ref} has its MCB again and is back on the ELCB`);
   };
   const backOnElcb = () => {
     if (!activeRow?.none) return;
     onChange(setNoRcd(project, activeRow.f.id), { step: true });
-    onStatus(`${activeRow.ref} is back on its ELCB`);
+    onStatus(tr`${activeRow.ref} is back on its ELCB`);
   };
   const regroup = (o: Parameters<typeof regroupElcbs>[2]) => {
     onChange(regroupElcbs(project, board.id, o), { step: true });
-    onStatus(`${board.id}: ELCBs re-grouped${o.scheme === 'incomer' ? ': one ELCB at the incomer' : o.scheme === 'rcbo' ? ': an RCBO on every circuit' : o.size ? ` into ${o.size} circuits each` : ': no ELCB'}`);
+    onStatus(tr`${board.id}: ELCBs re-grouped${o.scheme === 'incomer' ? tr(': one ELCB at the incomer') : o.scheme === 'rcbo' ? tr(': an RCBO on every circuit') : o.size ? tr` into ${o.size} circuits each` : tr(': no ELCB')}`);
   };
   const removeCircuit = async (r: { f: { id: string }; ref: string }) => {
-    if (await ask(`Delete circuit ${r.ref}?`)) onChange(deleteCircuit(project, r.f.id));
+    if (await ask(tr`Delete circuit ${r.ref}?`)) onChange(deleteCircuit(project, r.f.id));
   };
   /** Paste from the ribbon: the system clipboard through the grid's own paste. */
   const pasteClipboard = async () => {
-    const told = 'Paste: press Ctrl/⌘ V on the schedule';
+    const told = tr('Paste: press Ctrl/⌘ V on the schedule');
     try {
       const text = await navigator.clipboard.readText();
-      if (!(form === 'md' ? mdTools.current?.paste(text) : cmds.paste(text))) onStatus('Paste: click a cell on the schedule first');
+      if (!(form === 'md' ? mdTools.current?.paste(text) : cmds.paste(text))) onStatus(tr('Paste: click a cell on the schedule first'));
     } catch {
       onStatus(told);
     }
@@ -355,16 +364,16 @@ export default function LoadScheduleView({
   const exportKind = async (kind: 'excel' | 'pdf' | 'csv' | 'pack' | 'template' | 'myPdf' | 'myPdfAll' | 'myXlsx' | 'myXlsxAll') => {
     if (kind === 'myPdf' || kind === 'myPdfAll' || kind === 'myXlsx' || kind === 'myXlsxAll') {
       const one = kind === 'myPdf' || kind === 'myXlsx', mine = one ? formatSheetOf(project, board.id) : undefined, sheets = one ? (mine ? [mine] : []) : formatSheetsOf(project);
-      if (!sheets.length) { onStatus(one ? 'Choose a format for this panel in Sheets → My formats first.' : 'No panel of this project has a format yet: choose them in Sheets → My formats.'); return; }
+      if (!sheets.length) { onStatus(one ? tr('Choose a format for this panel in Sheets → My formats first.') : tr('No panel of this project has a format yet: choose them in Sheets → My formats.')); return; }
       const excel = kind === 'myXlsx' || kind === 'myXlsxAll', file = one ? `${safeFileName(board.id)}-schedule-my-format` : `${safeFileName(project.name)}-schedules-my-format`;
-      const m = excel ? await saveBinary(`${file}.xlsx`, new Uint8Array(await (await import('../../docs/sheetXlsx')).buildXlsx(sheets).xlsx.writeBuffer()), 'Excel workbook', 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'loadSchedule', project, values: one ? { Board: board.id } : undefined }) : await savePdf(`${file}.pdf`, sheetsHtml(sheets, one ? `${project.name} — ${board.id}` : project.name), { cssPages: true }, { output: 'loadSchedule', project, values: one ? { Board: board.id } : undefined }); // each sheet on its own paper
+      const m = excel ? await saveBinary(`${file}.xlsx`, new Uint8Array(await (await import('../../docs/sheetXlsx')).buildXlsx(sheets).xlsx.writeBuffer()), tr('Excel workbook'), 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'loadSchedule', project, values: one ? { Board: board.id } : undefined }) : await savePdf(`${file}.pdf`, sheetsHtml(sheets, one ? `${project.name} — ${board.id}` : project.name), { cssPages: true }, { output: 'loadSchedule', project, values: one ? { Board: board.id } : undefined }); // each sheet on its own paper
       if (m) onStatus(one ? m : `${m} — ${sheets.length} panels`);
       return;
     }
     if (kind === 'excel') await exportExcel(...formScope());
-    else if (kind === 'pack') await exportExcel({}, `${project.name} submission forms`);
+    else if (kind === 'pack') await exportExcel({}, tr`${project.name} submission forms`);
     else if (kind === 'template') setTemplateOpen(true);
-    else if (kind === 'csv') { const c = loadScheduleCsv(project, board.id); const m = await saveCsv(`${project.name} ${board.id} load schedule`, c.headers, c.rows, { output: 'loadSchedule', project, values: { Board: board.id } }); if (m) onStatus(m); }
+    else if (kind === 'csv') { const c = loadScheduleCsv(project, board.id); const m = await saveCsv(tr`${project.name} ${board.id} load schedule`, c.headers, c.rows, { output: 'loadSchedule', project, values: { Board: board.id } }); if (m) onStatus(m); }
     else if (form === 'db') { const m = await savePdf(`${safeFileName(board.id)}-load-schedule.pdf`, buildLoadScheduleHtml(project, board.id), { pageSize: 'A4', landscape: true, cssPages: true }, { output: 'loadSchedule', project, values: { Board: board.id } }); if (m) onStatus(m); }
     else await exportFormPdf(...formScope());
   };
@@ -405,30 +414,30 @@ export default function LoadScheduleView({
   return (
     <Page
       docId="load-schedule-page"
-      title={form === 'riser' ? 'Bus bar riser — connected load / max. demand' : form === 'tx' ? 'Summary of the TCL at transformer level' : form === 'md' ? 'Connected load, maximum demand & kWh metering' : 'Load distribution schedule'}
-      info={form === 'riser' ? <p>For high-rise buildings: the busbar riser from the MDB and each floor’s tap-off to its SMDB / DB, with connected load per phase, TCL, D.F, MD and kWh meters.</p> : form === 'tx' ? <p>Authority summary of every transformer: main breaker and setting, fault duty, connected load per phase, TCL, demand factor, MDL and the kWh meters it feeds. Loads and meters come from the MD forms and load schedules below each transformer.</p> : form === 'md'
-        ? <p>Authority form for a meter cabinet, MDB, SMDB or MCC: its incomer and every outgoing feeder. Connected load per phase, TCL and MDL come from everything below each feeder, down to the DB load schedules. Type ratings, cable type, meters and remarks in the white cells.</p>
+      title={form === 'riser' ? tr('Bus bar riser — connected load / max. demand') : form === 'tx' ? tr('Summary of the TCL at transformer level') : form === 'md' ? tr('Connected load, maximum demand & kWh metering') : tr('Load distribution schedule')}
+      info={form === 'riser' ? <p>{tr('For high-rise buildings: the busbar riser from the MDB and each floor’s tap-off to its SMDB / DB, with connected load per phase, TCL, D.F, MD and kWh meters.')}</p> : form === 'tx' ? <p>{tr('Authority summary of every transformer: main breaker and setting, fault duty, connected load per phase, TCL, demand factor, MDL and the kWh meters it feeds. Loads and meters come from the MD forms and load schedules below each transformer.')}</p> : form === 'md'
+        ? <p>{tr('Authority form for a meter cabinet, MDB, SMDB or MCC: its incomer and every outgoing feeder. Connected load per phase, TCL and MDL come from everything below each feeder, down to the DB load schedules. Type ratings, cable type, meters and remarks in the white cells.')}</p>
         : <>
-        <p>Enter circuits here or on the SLD — both edit the same data. Circuit references are phase + way (R1, Y1, B1, R2…; RYB = 3-phase). Load per circuit = points × WATT/UNIT (your input).</p>
-        <p>Lighting circuits (LTG / fans only): min {settings.minWireLightingMm2} mm², {settings.elcbLightingMa} mA ELCB; power circuits: min {settings.minWirePowerMm2} mm², {settings.elcbPowerMa} mA ELCB — change these in Project settings.</p>
-        <p>MCB and wire are sized from the load, voltage drop and earth fault; a size chosen by hand is kept.</p>
+        <p>{co ? tr('Escribe los circuitos aquí o en el unifilar: son los mismos datos. Cada circuito lleva su posición en el tablero (1, 3, 5 a la izquierda; 2, 4, 6 a la derecha); los de varios polos, todas las suyas (1-3). Carga por circuito = puntos × vatios por unidad.') : tr('Enter circuits here or on the SLD — both edit the same data. Circuit references are phase + way (R1, Y1, B1, R2…; RYB = 3-phase). Load per circuit = points × WATT/UNIT (your input).')}</p>
+        <p>{tr`Lighting circuits (LTG / fans only): min ${settings.minWireLightingMm2} mm², ${settings.elcbLightingMa} mA ELCB; power circuits: min ${settings.minWirePowerMm2} mm², ${settings.elcbPowerMa} mA ELCB — change these in Project settings.`}</p>
+        <p>{tr('MCB and wire are sized from the load, voltage drop and earth fault; a size chosen by hand is kept.')}</p>
       </>}
-      head={<span className="m ls-supply" title="Where this board's supply comes from">Supply {supplyChain(project, board.id).join(' → ')}</span>}
+      head={<span className="m ls-supply" title={tr('Where this board\'s supply comes from')}>{tr`Supply ${supplyChain(project, board.id).join(' → ')}`}</span>}
       actions={
         <>
-          {form !== 'tx' && form !== 'riser' && <select className="chip" value={board.id} onChange={(e) => onBoard(e.target.value)} aria-label="DB">
+          {form !== 'tx' && form !== 'riser' && <select className="chip" value={board.id} onChange={(e) => onBoard(e.target.value)} aria-label={tr('DB')}>
             {project.boards.map((b) => <option key={b.id} value={b.id}>{b.id} — {b.name}</option>)}
           </select>}
         </>
       }
     >
       <div className="ls-nav">
-        <div className="seg form-tabs" role="tablist" aria-label="Schedules" data-doc-id="load-schedule-groups">
-          <button role="tab" aria-selected={form === 'tx'} className={form === 'tx' ? 'on' : ''} title="Summary of the TCL at transformer level — every transformer of the project" onClick={() => setTxForm('tx')}>TCL summary</button>
+        <div className="seg form-tabs" role="tablist" aria-label={tr('Schedules')} data-doc-id="load-schedule-groups">
+          <button role="tab" aria-selected={form === 'tx'} className={form === 'tx' ? 'on' : ''} title={tr('Summary of the TCL at transformer level — every transformer of the project')} onClick={() => setTxForm('tx')}>{tr('TCL summary')}</button>
           {SCHEDULE_GROUPS.flatMap(({ key, label }) => {
             const tab = groups[key].length ? [<button key={key} role="tab" aria-selected={!txForm && group === key} className={!txForm && group === key ? 'on' : ''} onClick={() => openGroup(key)}>{label} <span className="m">({groups[key].length})</span></button>] : [];
             // The busbar riser follows the main LV panels.
-            return key === 'mdb' && project.busRisers?.length ? [...tab, <button key="riser" role="tab" aria-selected={form === 'riser'} className={form === 'riser' ? 'on' : ''} title="Bus bar riser — connected load / max. demand of each tap-off (high-rise)" onClick={() => setTxForm('riser')}>Busbar riser</button>] : tab;
+            return key === 'mdb' && project.busRisers?.length ? [...tab, <button key="riser" role="tab" aria-selected={form === 'riser'} className={form === 'riser' ? 'on' : ''} title={tr('Bus bar riser — connected load / max. demand of each tap-off (high-rise)')} onClick={() => setTxForm('riser')}>{tr('Busbar riser')}</button>] : tab;
           })}
         </div>
         {!txForm && (
@@ -437,8 +446,8 @@ export default function LoadScheduleView({
             <LsPanelRow project={project} tab={group} boards={groups[group]} board={board} incomplete={incompleteSchedules(project)} onBoard={onBoard}>
               {data.rows.length > 0 && mdAvailable && (
                 <span className="seg ls-form">
-                  <button className={form === 'db' ? 'on' : ''} onClick={() => setPick({ board: board.id, form: 'db' })}>Load schedule</button>
-                  <button className={form === 'md' ? 'on' : ''} onClick={() => setPick({ board: board.id, form: 'md' })}>Connected load &amp; MD</button>
+                  <button className={form === 'db' ? 'on' : ''} onClick={() => setPick({ board: board.id, form: 'db' })}>{tr('Load schedule')}</button>
+                  <button className={form === 'md' ? 'on' : ''} onClick={() => setPick({ board: board.id, form: 'md' })}>{tr('Connected load & MD')}</button>
                 </span>
               )}
             </LsPanelRow>
@@ -448,8 +457,8 @@ export default function LoadScheduleView({
           const c = dbChecks(project).find((x) => x.boardId === board.id);
           if (!c) return null;
           return (
-            <span className={`ls-rooms ${c.status}`} title={`From Building information: the rooms this board serves and their room types' W/m². Serves ${c.rooms.length} room${c.rooms.length === 1 ? '' : 's'} (${c.rooms.map((x) => x.room.name).slice(0, 3).join(', ')}${c.rooms.length > 3 ? '…' : ''}), ${txt.size(c.areaM2)} m²: expected ${txt.power(c.expectedKw)} kW from the room types, designed ${txt.power(c.scheduledKw)} kW (${c.wPerM2.toFixed(1)} W/m²)${c.status === 'warn' ? ' — check' : ' — OK'}`}>
-              Serves {c.rooms.length} room{c.rooms.length === 1 ? '' : 's'}{c.status === 'warn' ? ' — check' : ' — OK'}
+            <span className={`ls-rooms ${c.status}`} title={tr`From Building information: the rooms this board serves and their room types' W/m². Serves ${c.rooms.length} room${c.rooms.length === 1 ? '' : 's'} (${c.rooms.map((x) => x.room.name).slice(0, 3).join(', ')}${c.rooms.length > 3 ? '…' : ''}), ${txt.size(c.areaM2)} m²: expected ${txt.power(c.expectedKw)} kW from the room types, designed ${txt.power(c.scheduledKw)} kW (${c.wPerM2.toFixed(1)} W/m²)${c.status === 'warn' ? tr(' — check') : tr(' — OK')}`}>
+              {tr`Serves ${c.rooms.length} room${c.rooms.length === 1 ? '' : 's'}${c.status === 'warn' ? tr(' — check') : tr(' — OK')}`}
             </span>
           );
         })()}
@@ -465,130 +474,129 @@ export default function LoadScheduleView({
       ) : (
         <>
           <div className="ls-head">
-            <span><span className="m">Project</span> <b>{project.name}</b></span>
-            <span><span className="m">DB No.</span> <b>{board.id}</b></span>
-            <span><span className="m">Fed from</span> <b>{board.upstreamId ?? 'Transformer'}</b></span>
-            <label><span className="m">Location</span> <input value={board.location ?? ''} onChange={(e) => setBoard({ location: e.target.value || undefined })} /></label>
-            <span><span className="m">Incomer</span> <b>{data.incomer ? `${data.incomer.breakerRatingA} A TP&N` : board.ratedCurrentA ? `${board.ratedCurrentA} A` : '—'}</b></span>
+            <span><span className="m">{tr('Project')}</span> <b>{project.name}</b></span>
+            <span><span className="m">{tr('DB No.')}</span> <b>{board.id}</b></span>
+            <span><span className="m">{tr('Fed from')}</span> <b>{board.upstreamId ?? tr('Transformer')}</b></span>
+            <label><span className="m">{tr('Location')}</span> <input value={board.location ?? ''} onChange={(e) => setBoard({ location: e.target.value || undefined })} /></label>
+            <span><span className="m">{tr('Incomer')}</span> <b>{data.incomer ? (co ? `${fases.length} × ${data.incomer.breakerRatingA} A` : tr`${data.incomer.breakerRatingA} A TP&N`) : board.ratedCurrentA ? `${board.ratedCurrentA} A` : '—'}</b></span>
             <label title={hasIncomerElcb
-              ? 'ELCB-1 at the incomer already covers every way, so the sizes are greyed. RCBO on every circuit gives circuits added from now on an RCBO below it. To cut ELCB-1 into ELCBs over ways, use Re-group all ELCBs…'
-              : 'What circuits added from now on get: an ELCB of this size for ways that have none yet, or an RCBO. The ELCBs and devices already on this DB stay as they are; to change them all, use Re-group all ELCBs…'}><span className="m">New ELCBs</span>
+              ? tr('ELCB-1 at the incomer already covers every way, so the sizes are greyed. RCBO on every circuit gives circuits added from now on an RCBO below it. To cut ELCB-1 into ELCBs over ways, use Re-group all ELCBs…')
+              : tr('What circuits added from now on get: an ELCB of this size for ways that have none yet, or an RCBO. The ELCBs and devices already on this DB stay as they are; to change them all, use Re-group all ELCBs…')}><span className="m">{tr('New ELCBs')}</span>
               <select value={String(newChoice)} onChange={(e) => {
                 const v = e.target.value;
                 // Back to the incomer ELCB alone: new circuits get no RCBO of their own again.
                 if (v === 'incomer') onChange(setNewElcbSize(project, board.id, 0), { step: true });
                 else onChange(v === 'rcbo' ? setNewRcbos(project, board.id) : setNewElcbSize(project, board.id, +v as ElcbSize), { step: true });
               }}>
-                {hasIncomerElcb && <option value="incomer">ELCB-1 at the incomer</option>}
-                {ELCB_SIZES.map((n) => <option key={n} value={n} disabled={hasIncomerElcb}>{n} circuits ({n / 3} way{n > 3 ? 's' : ''})</option>)}
-                <option value="rcbo">RCBO on every circuit</option>
-                <option value={0} disabled={hasIncomerElcb}>No ELCB</option>
+                {hasIncomerElcb && <option value="incomer">{tr('ELCB-1 at the incomer')}</option>}
+                {ELCB_SIZES.map((n) => <option key={n} value={n} disabled={hasIncomerElcb}>{tr`${n} circuits (${n / 3} way${n > 3 ? 's' : ''})`}</option>)}
+                <option value="rcbo">{tr('RCBO on every circuit')}</option>
+                <option value={0} disabled={hasIncomerElcb}>{tr('No ELCB')}</option>
               </select>
             </label>
-            <button className="chip" title="Cut the whole DB again into ELCBs of one size, after showing what changes" onClick={() => setRegroupOpen(true)}>Re-group all ELCBs…</button>
-            <label><span className="m">Sensitivity</span>
+            <button className="chip" title={tr('Cut the whole DB again into ELCBs of one size, after showing what changes')} onClick={() => setRegroupOpen(true)}>{tr('Re-group all ELCBs…')}</button>
+            <label><span className="m">{tr('Sensitivity')}</span>
               <select value={board.elcbSensitivityMa ?? ''} onChange={(e) => setBoard({ elcbSensitivityMa: e.target.value === '' ? undefined : +e.target.value })}>
-                <option value="">Auto (lighting {settings.elcbLightingMa} / power {settings.elcbPowerMa} mA)</option>
-                {[30, 100, 300].map((m) => <option key={m} value={m}>All {m} mA</option>)}
+                <option value="">{tr`Auto (lighting ${settings.elcbLightingMa} / power ${settings.elcbPowerMa} mA)`}</option>
+                {[30, 100, 300].map((m) => <option key={m} value={m}>{tr`All ${m} mA`}</option>)}
               </select>
             </label>
-            <label title="RCD type of the ELCBs and RCBOs that have none of their own. Auto: Type A, or B for an EV charger, 3-phase drive or PV named in the remarks, F for a 1-phase drive; printed only when it is not A"><span className="m">RCD type</span>
+            <label title={tr('RCD type of the ELCBs and RCBOs that have none of their own. Auto: Type A, or B for an EV charger, 3-phase drive or PV named in the remarks, F for a 1-phase drive; printed only when it is not A')}><span className="m">{tr('RCD type')}</span>
               <select value={board.rcdType ?? ''} onChange={(e) => setBoard({ rcdType: (e.target.value || undefined) as RcdType | undefined })}>
-                <option value="">Auto (A; B for EV, drives, PV)</option>
-                {RCD_TYPES.map((t) => <option key={t.value} value={t.value}>All {t.label}</option>)}
+                <option value="">{tr('Auto (A; B for EV, drives, PV)')}</option>
+                {RCD_TYPES.map((t) => <option key={t.value} value={t.value}>{tr`All ${t.label}`}</option>)}
               </select>
             </label>
           </div>
 
           {missing.length > 0 && (
             <p className="ls-missing warn">
-              Enter WATT / UNIT for: {missing.map((t) => pointLabel(board, t, project)).join(', ')} — circuits using them count as 0 W until you do.
+              {tr`Enter WATT / UNIT for: ${missing.map((t) => pointLabel(board, t, project)).join(', ')} — circuits using them count as 0 W until you do.`}
             </p>
           )}
           <div className="ls-actions">
-            <span className="m ls-add-lbl">Add</span>
-            <button className="chip primary" title={`Add a circuit in the next free way of ${board.id}`} onClick={() => add()}><ListPlus size={15} /> 1-phase circuit</button>
-            <button className="chip" title={`Add a 3-phase circuit (RYB) to ${board.id}`} onClick={() => add('RYB')}><ListPlus size={15} /> 3-phase circuit</button>
+            <span className="m ls-add-lbl">{tr('Add')}</span>
+            <button className="chip primary" title={tr`Add a circuit in the next free way of ${board.id}`} onClick={() => add()}><ListPlus size={15} />{tr(' 1-phase circuit')}</button>
+            <button className="chip" title={tr`Add a 3-phase circuit (RYB) to ${board.id}`} onClick={() => add('RYB')}><ListPlus size={15} />{tr(' 3-phase circuit')}</button>
             <span className="ls-sep" aria-hidden />
-            <MenuButton label={<><ShieldCheck size={15} /> ELCB / RCD</>} title="Earth leakage protection: the selected circuit's ELCB, an ELCB over ways, or a 1-phase RCBO in place of a circuit's MCB">
+            <MenuButton label={<><ShieldCheck size={15} />{tr(' ELCB / RCD')}</>} title={tr('Earth leakage protection: the selected circuit\'s ELCB, an ELCB over ways, or a 1-phase RCBO in place of a circuit\'s MCB')}>
               {(close) => (
                 <>
                   {activeGroup && (
                     <>
-                      <div className="mp-h">ELCB-{activeGroup.index} · {elcbWaysText(activeGroup.ways)} · size</div>
+                      <div className="mp-h">{tr`ELCB-${activeGroup.index} · ${elcbWaysText(activeGroup.ways)} · size`}</div>
                       {!activeGroup.incomer && <ElcbSizes group={activeGroup} onPick={(n) => { close(); resize(activeGroup, n); }} />}
-                      <button onClick={() => { close(); editElcb(activeGroup); }}>Edit ELCB-{activeGroup.index}…</button>
-                      <button title="Its ways take the New ELCBs size" onClick={() => { close(); removeElcb(activeGroup); }}>Remove ELCB-{activeGroup.index}</button>
+                      <button onClick={() => { close(); editElcb(activeGroup); }}>{tr`Edit ELCB-${activeGroup.index}…`}</button>
+                      <button title={tr('Its ways take the New ELCBs size')} onClick={() => { close(); removeElcb(activeGroup); }}>{tr`Remove ELCB-${activeGroup.index}`}</button>
                       <hr />
                     </>
                   )}
-                  <div className="mp-h">Earth leakage protection</div>
-                  <button title="An ELCB over whole ways (R, Y and B of each way); ELCBs already there give those ways up" onClick={() => { close(); setElcbDlg({ kind: 'elcb', from: activeRow?.f.way ?? 1, to: activeRow?.f.way ?? 1 }); }}>3-phase ELCB (4P, TP&amp;N) over ways…</button>
+                  <div className="mp-h">{tr('Earth leakage protection')}</div>
+                  <button title={tr('An ELCB over whole ways (R, Y and B of each way); ELCBs already there give those ways up')} onClick={() => { close(); setElcbDlg({ kind: 'elcb', from: activeRow?.f.way ?? 1, to: activeRow?.f.way ?? 1 }); }}>{tr('3-phase ELCB (4P, TP&N) over ways…')}</button>
                   {activeRow && activeRow.f.phase === 'RYB' && !(activeGroup && activeGroup.ways.length === 1)
-                    ? <button title="An ELCB over the way of this 3-phase circuit; the ELCB it is under gives that way up" onClick={() => { close(); setElcbDlg({ kind: 'elcb', from: activeRow.f.way!, to: activeRow.f.way! }); }}>3-phase ELCB for {activeRow.ref} only</button>
-                    : <button disabled title="Select a 3-phase circuit that does not have an ELCB of its own yet">3-phase ELCB for the selected 3-phase circuit</button>}
+                    ? <button title={tr('An ELCB over the way of this 3-phase circuit; the ELCB it is under gives that way up')} onClick={() => { close(); setElcbDlg({ kind: 'elcb', from: activeRow.f.way!, to: activeRow.f.way! }); }}>{tr`3-phase ELCB for ${activeRow.ref} only`}</button>
+                    : <button disabled title={tr('Select a 3-phase circuit that does not have an ELCB of its own yet')}>{tr('3-phase ELCB for the selected 3-phase circuit')}</button>}
                   {activeRow && activeRow.rcbo?.kind !== 'rcbo'
-                    ? <button title={`The circuit's breaker becomes an RCBO (MCB and earth leakage in one, ${activeRow.f.phase === 'RYB' ? '4P' : '2P'}); it leaves the ELCB of its ways`} onClick={() => { close(); placeRcbo(); }}>RCBO for {activeRow.ref} ({activeRow.f.phase === 'RYB' ? '4P' : '2P'})</button>
-                    : <button disabled title="Select a circuit that is not an RCBO yet first">RCBO for the selected circuit</button>}
+                    ? <button title={tr`The circuit's breaker becomes an RCBO (MCB and earth leakage in one, ${activeRow.f.phase === 'RYB' ? '4P' : '2P'}); it leaves the ELCB of its ways`} onClick={() => { close(); placeRcbo(); }}>{tr`RCBO for ${activeRow.ref} (${activeRow.f.phase === 'RYB' ? '4P' : '2P'})`}</button>
+                    : <button disabled title={tr('Select a circuit that is not an RCBO yet first')}>{tr('RCBO for the selected circuit')}</button>}
                   {activeRow && activeRow.f.phase !== 'RYB' && activeRow.rcbo?.kind !== 'afdd'
-                    ? <button title="An RCBO with arc fault detection (IEC 62606) in place of the MCB; it leaves the ELCB of its ways" onClick={() => { close(); placeRcbo('afdd'); }}>AFDD + RCBO for {activeRow.ref}</button>
-                    : <button disabled title="Select a 1-phase circuit that has no AFDD + RCBO yet first">AFDD + RCBO for the selected 1-phase circuit</button>}
+                    ? <button title={tr('An RCBO with arc fault detection (IEC 62606) in place of the MCB; it leaves the ELCB of its ways')} onClick={() => { close(); placeRcbo('afdd'); }}>{tr`AFDD + RCBO for ${activeRow.ref}`}</button>
+                    : <button disabled title={tr('Select a 1-phase circuit that has no AFDD + RCBO yet first')}>{tr('AFDD + RCBO for the selected 1-phase circuit')}</button>}
                   {activeRow && activeRow.rcbo?.kind !== 'addon'
-                    ? <button title="The MCB stays and an RCD add-on block is clipped to it, for ratings or curves where no RCBO is made; it leaves the ELCB of its ways" onClick={() => { close(); placeRcbo('addon'); }}>MCB + RCD add-on block for {activeRow.ref}</button>
-                    : <button disabled title="Select a circuit that has no RCD add-on block yet first">MCB + RCD add-on block for the selected circuit</button>}
+                    ? <button title={tr('The MCB stays and an RCD add-on block is clipped to it, for ratings or curves where no RCBO is made; it leaves the ELCB of its ways')} onClick={() => { close(); placeRcbo('addon'); }}>{tr`MCB + RCD add-on block for ${activeRow.ref}`}</button>
+                    : <button disabled title={tr('Select a circuit that has no RCD add-on block yet first')}>{tr('MCB + RCD add-on block for the selected circuit')}</button>}
                   {activeRow && !activeRow.none
-                    ? <button title="No earth leakage device on purpose (fire alarm panel, life safety); asks the reason" onClick={() => { close(); setElcbDlg({ kind: 'none', feederId: activeRow.f.id }); }}>No RCD for {activeRow.ref}…</button>
-                    : !activeRow && <button disabled title="Select a circuit first">No RCD for the selected circuit…</button>}
+                    ? <button title={tr('No earth leakage device on purpose (fire alarm panel, life safety); asks the reason')} onClick={() => { close(); setElcbDlg({ kind: 'none', feederId: activeRow.f.id }); }}>{tr`No RCD for ${activeRow.ref}…`}</button>
+                    : !activeRow && <button disabled title={tr('Select a circuit first')}>{tr('No RCD for the selected circuit…')}</button>}
                   {activeRow?.rcbo && (
                     <>
                       <hr />
-                      <button onClick={() => { close(); setElcbDlg({ kind: 'rcbo', feederId: activeRow.f.id }); }}>Edit {activeRow.rcbo.name}…</button>
-                      <button onClick={() => { close(); removeRcbo(); }}>Remove {activeRow.rcbo.name}</button>
+                      <button onClick={() => { close(); setElcbDlg({ kind: 'rcbo', feederId: activeRow.f.id }); }}>{tr`Edit ${activeRow.rcbo.name}…`}</button>
+                      <button onClick={() => { close(); removeRcbo(); }}>{tr`Remove ${activeRow.rcbo.name}`}</button>
                     </>
                   )}
                   {activeRow?.none && (
                     <>
                       <hr />
-                      <button onClick={() => { close(); setElcbDlg({ kind: 'none', feederId: activeRow.f.id }); }}>Edit the No RCD reason…</button>
-                      <button onClick={() => { close(); backOnElcb(); }}>Put {activeRow.ref} back on its ELCB</button>
+                      <button onClick={() => { close(); setElcbDlg({ kind: 'none', feederId: activeRow.f.id }); }}>{tr('Edit the No RCD reason…')}</button>
+                      <button onClick={() => { close(); backOnElcb(); }}>{tr`Put ${activeRow.ref} back on its ELCB`}</button>
                     </>
                   )}
                   <hr />
-                  <button title="Cut the whole DB again into ELCBs of one size, after showing what changes" onClick={() => { close(); setRegroupOpen(true); }}>Re-group all ELCBs…</button>
+                  <button title={tr('Cut the whole DB again into ELCBs of one size, after showing what changes')} onClick={() => { close(); setRegroupOpen(true); }}>{tr('Re-group all ELCBs…')}</button>
                 </>
               )}
             </MenuButton>
             <span className="ls-sep" aria-hidden />
-            <button className="chip" title="A 1-phase way with a breaker fitted and nothing connected" onClick={() => addSpare('spare')}><SquareDashed size={15} /> Spare 1-phase</button>
-            <button className="chip" title="A 3-phase way with a breaker fitted and nothing connected" onClick={() => addSpare('spare', 'three')}><SquareDashed size={15} /> Spare 3-phase</button>
-            <MenuButton label={<><Square size={15} /> Space</>} title="An empty way kept for a future breaker">
+            <button className="chip" title={tr('A 1-phase way with a breaker fitted and nothing connected')} onClick={() => addSpare('spare')}><SquareDashed size={15} />{tr(' Spare 1-phase')}</button>
+            <button className="chip" title={tr('A 3-phase way with a breaker fitted and nothing connected')} onClick={() => addSpare('spare', 'three')}><SquareDashed size={15} />{tr(' Spare 3-phase')}</button>
+            <MenuButton label={<><Square size={15} />{tr(' Space')}</>} title={tr('An empty way kept for a future breaker')}>
               {(close) => (
                 <>
-                  <button title="A 1-phase empty way kept for a future breaker" onClick={() => { close(); addSpare('space'); }}>1-phase space</button>
-                  <button title="A 3-phase empty way kept for a future breaker" onClick={() => { close(); addSpare('space', 'three'); }}>3-phase space</button>
+                  <button title={tr('A 1-phase empty way kept for a future breaker')} onClick={() => { close(); addSpare('space'); }}>{tr('1-phase space')}</button>
+                  <button title={tr('A 3-phase empty way kept for a future breaker')} onClick={() => { close(); addSpare('space', 'three'); }}>{tr('3-phase space')}</button>
                 </>
               )}
             </MenuButton>
             <span className="ls-sep" aria-hidden />
-            <button className="chip" title="Spread the 1-phase circuits over R / Y / B inside each ELCB, so every ELCB keeps its circuits; circuits that move are renumbered" disabled={!canBalance} onClick={() => now.balance()}><Scale size={15} /> Balance phases</button>
+            <button className="chip" title={tr('Spread the 1-phase circuits over R / Y / B inside each ELCB, so every ELCB keeps its circuits; circuits that move are renumbered')} disabled={!canBalance} onClick={() => now.balance()}><Scale size={15} />{tr(' Balance phases')}</button>
             <span className="sp" />
             <span>
-              Phase load (W): <b className="ph-r">R {fmtFixed(data.phaseW.R * 1000, 0)}</b> · <b className="ph-y">Y {fmtFixed(data.phaseW.Y * 1000, 0)}</b> ·{' '}
-              <b className="ph-b">B {fmtFixed(data.phaseW.B * 1000, 0)}</b> · imbalance{' '}
-              <b className={data.imbalance > 20 ? 'warn' : 'ok'}>{data.imbalance.toFixed(0)}%</b>
+              {tr('Phase load (W): ')}{fases.map((p, i) => <Fragment key={p}>{i > 0 && ' · '}<EtiquetaFase project={project} fase={p}>{letraFase(project, p)} {fmtFixed(data.phaseW[p] * 1000, 0)}</EtiquetaFase></Fragment>)}{tr(' · imbalance ')}
+              <b className={data.imbalance > (co ? PHASE_UNBALANCE_CHECK_PCT : 20) ? 'warn' : 'ok'}>{data.imbalance.toFixed(co ? 1 : 0)}{co ? ' %' : '%'}</b>
             </span>
-            <span className="m gx-hint" aria-label="Excel keys" title="Arrows / Enter move · Shift+arrows or drag select · Ctrl/⌘ C copy · Ctrl/⌘ V paste from Excel · Ctrl/⌘ D fill down · Delete clears the selection · New rows go in the next free way (R1 → Y1 → B1 → R2 …); a 3-phase circuit or spare takes a whole way."><Keyboard size={16} /></span>
+            <span className="m gx-hint" aria-label={tr('Excel keys')} title={tr('Arrows / Enter move · Shift+arrows or drag select · Ctrl/⌘ C copy · Ctrl/⌘ V paste from Excel · Ctrl/⌘ D fill down · Delete clears the selection · New rows go in the next free way (R1 → Y1 → B1 → R2 …); a 3-phase circuit or spare takes a whole way.')}><Keyboard size={16} /></span>
           </div>
 
           {current && why && (
-            <div className="ls-missing warn" role="status" aria-label="Circuit to check">
-              <span className="m">Problem {problems.indexOf(current) + 1} of {problems.length} · {board.id}</span>{' '}
+            <div className="ls-missing warn" role="status" aria-label={tr('Circuit to check')}>
+              <span className="m">{tr`Problem ${problems.indexOf(current) + 1} of ${problems.length} · ${board.id}`}</span>{' '}
               <b>{current.ref}{current.f.room ? ` · ${current.f.room}` : ''}</b>{' '}
               <span className={current.status}>{STATUS_LABEL[current.status]}</span>
               {why.reasons.length > 0 && <> — {why.reasons.join('; ')}</>}{' '}
               {why.fixes.map((x) => <button key={x.label} className="chip" onClick={() => applyFix(current, x)}>{x.label}</button>)}{' '}
-              <button className="chip" onClick={check}>Next problem</button>{' '}
-              <button className="icon-btn" title="Close" aria-label="Close" onClick={() => setBar(null)}><X size={14} /></button>
+              <button className="chip" onClick={check}>{tr('Next problem')}</button>{' '}
+              <button className="icon-btn" title={tr('Close')} aria-label={tr('Close')} onClick={() => setBar(null)}><X size={14} /></button>
             </div>
           )}
           {(
@@ -596,31 +604,31 @@ export default function LoadScheduleView({
               <table className="ls">
                 <thead>
                   <tr>
-                    <th rowSpan={2}>ELCB</th><th rowSpan={2}>Sl.</th><th rowSpan={2}>Cir No.</th><th rowSpan={2}>MCB (A)</th>
-                    <th rowSpan={2}>CCT wire mm²</th><th rowSpan={2}>ECC mm²</th><th rowSpan={2}>Room / area</th>
-                    <th colSpan={columns.length}>Connected loads / points</th>
-                    <th colSpan={3} className="shade">Load per circuit (W)</th>
-                    <th rowSpan={2} title="Not on the authority form — used only for voltage drop and earth-fault checks">Length (m)<br /><span className="m">calc only</span></th><th rowSpan={2}>Check</th><th rowSpan={2}>Remarks</th><th rowSpan={2}></th>
+                    <th rowSpan={2}>{tr('ELCB')}</th><th rowSpan={2}>{tr('Sl.')}</th><th rowSpan={2}>{tr('Cir No.')}</th><th rowSpan={2}>{tr('MCB (A)')}</th>
+                    <th rowSpan={2}>{project.perfil === 'co' ? tr('CCT wire') : tr('CCT wire mm²')}</th><th rowSpan={2}>{project.perfil === 'co' ? tr('ECC') : tr('ECC mm²')}</th><th rowSpan={2}>{tr('Room / area')}</th>
+                    <th colSpan={columns.length}>{tr('Connected loads / points')}</th>
+                    <th colSpan={fases.length} className="shade">{tr('Load per circuit (W)')}</th>
+                    <th rowSpan={2} title={tr('Not on the authority form — used only for voltage drop and earth-fault checks')}>{tr('Length (m)')}<br /><span className="m">{tr('calc only')}</span></th><th rowSpan={2}>{tr('Check')}</th><th rowSpan={2}>{tr('Remarks')}</th><th rowSpan={2}></th>
                   </tr>
                   <tr>
                     {columns.map((t) => (
                       <th key={t.value} title={t.title} className="pt">
                         {t.value.startsWith('spare') ? (
-                          <input className="hdr-in" value={pointLabel(board, t.value, project)} onChange={(e) => setBoard({ spareNames: { ...board.spareNames, [t.value]: e.target.value } })} aria-label={`${t.title} heading`} />
+                          <input className="hdr-in" value={pointLabel(board, t.value, project)} onChange={(e) => setBoard({ spareNames: { ...board.spareNames, [t.value]: e.target.value } })} aria-label={tr`${t.title} heading`} />
                         ) : t.label}
                       </th>
                     ))}
-                    <th className="shade">R</th><th className="shade">Y</th><th className="shade">B</th>
+                    {fases.map((p) => <th key={p} className="shade"><EtiquetaFase project={project} fase={p} /></th>)}
                   </tr>
                   <tr className="watt-row">
-                    <td colSpan={7}><b>WATT / UNIT</b></td>
+                    <td colSpan={7}><b>{tr('WATT / UNIT')}</b></td>
                     {columns.map((t) => (
-                      <td key={t.value} className={missing.includes(t.value) ? 'missing' : ''} title={board.pointItems?.[t.value] ? `From library: ${board.pointItems[t.value]}` : undefined}>
+                      <td key={t.value} className={missing.includes(t.value) ? 'missing' : ''} title={board.pointItems?.[t.value] ? tr`From library: ${board.pointItems[t.value]}` : undefined}>
                         {/* Typing a value unlinks the column from the library. */}
-                        <input inputMode="numeric" data-cell={cellKey(rowOf.get('__watts') ?? 0, colOf(`pt:${t.value}`))} value={watts[t.value] || ''} placeholder="W" aria-label={`${t.title} watts per point`}
+                        <input inputMode="numeric" data-cell={cellKey(rowOf.get('__watts') ?? 0, colOf(`pt:${t.value}`))} value={watts[t.value] || ''} placeholder="W" aria-label={tr`${t.title} watts per point`}
                           onChange={(e) => setBoard({ pointWatts: { ...board.pointWatts, [t.value]: num(e.target.value) }, pointItems: { ...board.pointItems, [t.value]: undefined } }, true)} />
                         {db.loads.length > 0 && (
-                          <select className={`lib-pick ${board.pointItems?.[t.value] ? 'linked' : ''}`} value={board.pointItems?.[t.value] ?? ''} aria-label={`${t.title} from library`}
+                          <select className={`lib-pick ${board.pointItems?.[t.value] ? 'linked' : ''}`} value={board.pointItems?.[t.value] ?? ''} aria-label={tr`${t.title} from library`}
                             onChange={(e) => {
                               const item = db.loads.find((l) => l.name === e.target.value);
                               setBoard(item
@@ -633,27 +641,27 @@ export default function LoadScheduleView({
                         )}
                       </td>
                     ))}
-                    <td colSpan={3} className="shade" /><td colSpan={4} />
+                    <td colSpan={fases.length} className="shade" /><td colSpan={4} />
                   </tr>
                 </thead>
                 <tbody>
                   {data.entries.length === 0 && (
-                    <tr><td colSpan={7 + columns.length + 7} className="m">No circuits yet — use 1-phase circuit or 3-phase circuit above to start this DB's schedule.</td></tr>
+                    <tr><td colSpan={7 + columns.length + fases.length + 4} className="m">{tr('No circuits yet — use 1-phase circuit or 3-phase circuit above to start this DB\'s schedule.')}</td></tr>
                   )}
                   {data.entries.map((e, i) => {
                     const g = e.group;
                     const c = elcbCells[i];
                     const cg = c?.group;
                     const mixed = !!cg && cg.category === 'mixed';
-                    const covers = !cg ? '' : cg.ways.length === 1 && cg.circuits.length === 1 && cg.circuits[0].phase === 'RYB' ? 'this circuit' : `${cg.ways.length * 3} circuits`;
+                    const covers = !cg ? '' : cg.ways.length === 1 && cg.circuits.length === 1 && cg.circuits[0].phase === 'RYB' ? tr('this circuit') : tr`${cg.ways.length * fases.length} circuits`;
                     const elcbTd = !c ? null : c.rcbo ? (
-                      <td className="elcb">{c.rcbo.name}<br />{c.rcbo.label}<br /><span className="m">this circuit</span></td>
+                      <td className="elcb">{c.rcbo.name}<br />{c.rcbo.label}<br /><span className="m">{tr('this circuit')}</span></td>
                     ) : c.none ? (
-                      <td className="elcb" title="No earth leakage device on purpose: the earth fault check rests on the MCB alone">No RCD<br /><span className="m">{c.none}</span></td>
+                      <td className="elcb" title={tr('No earth leakage device on purpose: the earth fault check rests on the MCB alone')}>{tr('No RCD')}<br /><span className="m">{c.none}</span></td>
                     ) : cg ? (
                       <td rowSpan={c.span} className={`elcb ${mixed ? 'warn' : ''}`} onClick={(ev) => setCellMenu({ index: cg.index, at: ev.currentTarget.getBoundingClientRect() })}
-                        title={`${mixed ? 'Lighting and power share this ELCB — Re-group all ELCBs… with “Keep lighting and power circuits apart” separates them. ' : ''}Click to change ELCB-${cg.index} (${elcbWaysText(cg.ways)})`}>
-                        ELCB-{cg.index}<br />{cg.label}<br /><span className="m">{covers} · {mixed ? 'mixed!' : cg.category}</span>
+                        title={tr`${mixed ? tr('Lighting and power share this ELCB — Re-group all ELCBs… with “Keep lighting and power circuits apart” separates them. ') : ''}Click to change ELCB-${cg.index} (${elcbWaysText(cg.ways)})`}>
+                        {tr`ELCB-${cg.index}`}<br />{cg.label}<br /><span className="m">{covers} · {mixed ? tr('mixed!') : tr(cg.category)}</span>
                       </td>
                     ) : <td />;
                     if (e.type === 'spare') {
@@ -662,21 +670,21 @@ export default function LoadScheduleView({
                         <tr key={`sp:${sp.id}`} className={`ls-spare${g && g.index % 2 === 0 ? ' alt' : ''}`}>
                           {elcbTd}
                           <td>{e.sl}</td>
-                          <td><b className={`ph-${sp.phase === 'RYB' ? 'ryb' : sp.phase.toLowerCase()}`}>{spareRef(sp)}</b></td>
+                          <td><EtiquetaFase project={project} fase={sp.phase}>{refVia(sp)}</EtiquetaFase></td>
                           <td>{sp.kind === 'spare' ? (
-                            <GridSelect value={sp.ratingA} aria-label={`${spareRef(sp)} spare MCB`} options={mcbOptions(sp.ratingA)} onPick={(a) => onChange(updateSpareWay(project, board.id, sp.id, { ratingA: a }))} />
+                            <GridSelect value={sp.ratingA} aria-label={tr`${refVia(sp)} spare MCB`} options={mcbOptions(sp.ratingA)} onPick={(a) => onChange(updateSpareWay(project, board.id, sp.id, { ratingA: a }))} />
                           ) : <span className="m">—</span>}</td>
                           <td /><td />
                           <td><b>{spareLabel(sp)}</b></td>
                           {columns.map((t) => <td key={t.value} />)}
-                          <td className="shade" /><td className="shade" /><td className="shade" />
+                          {fases.map((p) => <td key={p} className="shade" />)}
                           <td /><td />
-                          <td><input className="room" value={sp.remarks ?? ''} onChange={(ev) => onChange(updateSpareWay(project, board.id, sp.id, { remarks: ev.target.value || undefined }))} aria-label={`${spareRef(sp)} remarks`} /></td>
+                          <td><input className="room" value={sp.remarks ?? ''} onChange={(ev) => onChange(updateSpareWay(project, board.id, sp.id, { remarks: ev.target.value || undefined }))} aria-label={tr`${refVia(sp)} remarks`} /></td>
                           <td>
-                            <button className="icon-btn" aria-label={`Convert ${spareLabel(sp).toLowerCase()} ${spareRef(sp)} to circuit`} title={`Convert ${spareLabel(sp).toLowerCase()} ${spareRef(sp)} to circuit`} onClick={() => void convertWay(sp)}>
+                            <button className="icon-btn" aria-label={tr`Convert ${spareLabel(sp).toLowerCase()} ${refVia(sp)} to circuit`} title={tr`Convert ${spareLabel(sp).toLowerCase()} ${refVia(sp)} to circuit`} onClick={() => void convertWay(sp)}>
                               <ListPlus size={14} />
                             </button>
-                            <button className="icon-btn" title={`Delete ${spareLabel(sp).toLowerCase()} ${spareRef(sp)}`} onClick={async () => (await ask(`Delete ${spareLabel(sp).toLowerCase()} ${spareRef(sp)}?`)) && onChange(deleteSpareWay(project, board.id, sp.id).project)}>
+                            <button className="icon-btn" title={tr`Delete ${spareLabel(sp).toLowerCase()} ${refVia(sp)}`} onClick={async () => (await ask(tr`Delete ${spareLabel(sp).toLowerCase()} ${refVia(sp)}?`)) && onChange(deleteSpareWay(project, board.id, sp.id).project)}>
                               <Trash2 size={14} />
                             </button>
                           </td>
@@ -686,15 +694,15 @@ export default function LoadScheduleView({
                     const r = e.row;
                     const f = r.f;
                     return (
-                      <tr key={f.id} className={g && g.index % 2 === 0 ? 'alt' : ''} title="Double-click to edit this circuit" onDoubleClick={(ev) => openEdit(ev, f.id)}>
+                      <tr key={f.id} className={g && g.index % 2 === 0 ? 'alt' : ''} title={tr('Double-click to edit this circuit')} onDoubleClick={(ev) => openEdit(ev, f.id)}>
                         {elcbTd}
                         <td data-cell={cell(f.id, 'sl')}>{r.sl}</td>
                         <td>
-                          <b className={`ph-${f.phase === 'RYB' ? 'ryb' : f.phase!.toLowerCase()}`}>{r.ref}</b>
-                          <span className={`cat cat-${r.category}`} title={r.category === 'lighting' ? 'Lighting circuit' : 'Power circuit'}>{r.category === 'lighting' ? 'L' : 'P'}</span>
+                          <EtiquetaFase project={project} fase={f.phase}>{r.ref}</EtiquetaFase>
+                          <span className={`cat cat-${r.category}`} title={r.category === 'lighting' ? tr('Lighting circuit') : tr('Power circuit')}>{r.category === 'lighting' ? 'L' : 'P'}</span>
                         </td>
                         <td>
-                          <GridSelect data-cell={cell(f.id, 'mcb')} aria-label={`${r.ref} MCB`} value={f.breakerRatingA} options={mcbOptions(f.breakerRatingA)} onPick={(a) => patch(f.id, { breakerRatingA: a })} />
+                          <GridSelect data-cell={cell(f.id, 'mcb')} aria-label={tr`${r.ref} MCB`} value={f.breakerRatingA} options={mcbOptions(f.breakerRatingA)} onPick={(a) => patch(f.id, { breakerRatingA: a })} />
                         </td>
                         <td>
                           <select data-cell={cell(f.id, 'wire')} value={f.cableCsaMm2} onChange={(e) => patch(f.id, { cableCsaMm2: +e.target.value })}>
@@ -702,16 +710,16 @@ export default function LoadScheduleView({
                           </select>
                         </td>
                         <td>
-                          <select data-cell={cell(f.id, 'ecc')} value={f.cpcMm2 ?? ''} onChange={(e) => patch(f.id, { cpcMm2: e.target.value === '' ? undefined : +e.target.value })} title="Protective (earth) conductor">
+                          <select data-cell={cell(f.id, 'ecc')} value={f.cpcMm2 ?? ''} onChange={(e) => patch(f.id, { cpcMm2: e.target.value === '' ? undefined : +e.target.value })} title={tr('Protective (earth) conductor')}>
                             <option value="">{sizeCell(defaultCpcMm2(f.cableCsaMm2, f.breakerRatingA))}</option>
                             {sizesWith(f.cpcMm2).filter((c) => c <= f.cableCsaMm2 || c === f.cpcMm2).map((c) => <option key={c} value={c}>{sizeCell(c)}*</option>)}
                           </select>
                         </td>
-                        <td><input className="room" data-cell={cell(f.id, 'room')} value={f.room ?? ''} placeholder="Room" onChange={(e) => patch(f.id, { room: e.target.value })} /></td>
+                        <td><input className="room" data-cell={cell(f.id, 'room')} value={f.room ?? ''} placeholder={tr('Room')} onChange={(e) => patch(f.id, { room: e.target.value })} /></td>
                         {columns.map((t) => itemizedTypes(f).has(t.value) ? (
                           // Mixed load items: the count is their sum, edited in the circuit dialog.
-                          <td key={t.value} className="itemized" title={`${loadItemsText(f, t.value)} — double-click to edit the load items`}>
-                            <input readOnly className="pt-in" data-cell={cell(f.id, `pt:${t.value}`)} value={f.points?.[t.value as PointType] || ''} aria-label={`${r.ref} ${t.title} (load items)`} />
+                          <td key={t.value} className="itemized" title={tr`${loadItemsText(f, t.value)} — double-click to edit the load items`}>
+                            <input readOnly className="pt-in" data-cell={cell(f.id, `pt:${t.value}`)} value={f.points?.[t.value as PointType] || ''} aria-label={tr`${r.ref} ${t.title} (load items)`} />
                           </td>
                         ) : (
                           <td key={t.value}>
@@ -719,17 +727,17 @@ export default function LoadScheduleView({
                               onChange={(e) => patch(f.id, { points: { ...f.points, [t.value]: num(e.target.value) } })} />
                           </td>
                         ))}
-                        <td className="shade" data-cell={cell(f.id, 'R')}>{r.ph.R}</td><td className="shade" data-cell={cell(f.id, 'Y')}>{r.ph.Y}</td><td className="shade" data-cell={cell(f.id, 'B')}>{r.ph.B}</td>
+                        {fases.map((p) => <td key={p} className="shade" data-cell={cell(f.id, p)}>{r.ph[p]}</td>)}
                         <td><input inputMode="decimal" className="pt-in" key={f.lengthM} data-cell={cell(f.id, 'length')} defaultValue={f.lengthM}
                           onBlur={(e) => { const v = Number(e.target.value.replace(',', '.')); if (v > 0 && v !== f.lengthM) patch(f.id, { lengthM: v }); else e.target.value = String(f.lengthM); }}
-                          aria-label={`${r.ref} length`} /></td>
-                        <td className={r.status} title={r.belowMin ? `Wire below the ${r.minWire} mm² minimum for ${r.category} circuits` : odd.has(f.id) ? oddTitle(f, odd.get(f.id)!) : undefined}>
+                          aria-label={tr`${r.ref} length`} /></td>
+                        <td className={r.status} title={r.belowMin ? tr`Wire below the ${r.minWire} mm² minimum for ${r.category} circuits` : odd.has(f.id) ? oddTitle(f, odd.get(f.id)!) : undefined}>
                           {r.belowMin ? `< ${r.minWire} mm²` : STATUS_LABEL[r.status]}
-                          {odd.has(f.id) && <>{' '}<button className="chip" title={oddTitle(f, odd.get(f.id)!)} onClick={() => makeOddRcbo(f, r.ref, odd.get(f.id)!)}>Make RCBO</button></>}
+                          {odd.has(f.id) && <>{' '}<button className="chip" title={oddTitle(f, odd.get(f.id)!)} onClick={() => makeOddRcbo(f, r.ref, odd.get(f.id)!)}>{tr('Make RCBO')}</button></>}
                         </td>
-                        <td><input className="room" data-cell={cell(f.id, 'remarks')} value={f.remarks ?? ''} onChange={(e) => patch(f.id, { remarks: e.target.value || undefined })} aria-label={`${r.ref} remarks`} /></td>
+                        <td><input className="room" data-cell={cell(f.id, 'remarks')} value={f.remarks ?? ''} onChange={(e) => patch(f.id, { remarks: e.target.value || undefined })} aria-label={tr`${r.ref} remarks`} /></td>
                         <td>
-                          <button className="icon-btn" title={`Delete ${r.ref}`} onClick={async () => (await ask(`Delete circuit ${r.ref}?`)) && onChange(deleteCircuit(project, f.id))}>
+                          <button className="icon-btn" title={tr`Delete ${r.ref}`} onClick={async () => (await ask(tr`Delete circuit ${r.ref}?`)) && onChange(deleteCircuit(project, f.id))}>
                             <Trash2 size={14} />
                           </button>
                         </td>
@@ -737,10 +745,8 @@ export default function LoadScheduleView({
                     );
                   })}
                   <tr className="total">
-                    <td colSpan={7 + columns.length} style={{ textAlign: 'right' }}>TOTAL (W)</td>
-                    <td className="shade">{fmtFixed(data.phaseW.R * 1000, 0)}</td>
-                    <td className="shade">{fmtFixed(data.phaseW.Y * 1000, 0)}</td>
-                    <td className="shade">{fmtFixed(data.phaseW.B * 1000, 0)}</td>
+                    <td colSpan={7 + columns.length} style={{ textAlign: 'right' }}>{tr('TOTAL (W)')}</td>
+                    {fases.map((p) => <td key={p} className="shade">{fmtFixed(data.phaseW[p] * 1000, 0)}</td>)}
                     <td colSpan={4} />
                   </tr>
                 </tbody>
@@ -761,9 +767,8 @@ export default function LoadScheduleView({
               onClose={() => setEditing(null)} />
           )}
           <p className="m note">
-            ECC: the plain number is the IEC 60364-5-54 default; a starred size was chosen by hand ({data.rows.filter((r) => r.f.cpcMm2 !== undefined).length} set).
-            {' '}Length isn't on the authority form or its PDF — it's only used for the voltage drop and earth-fault checks (default 20 m).
-            {otherFeeders.length > 0 && ` Also on this board (not schedule circuits): ${otherFeeders.map((f) => f.id).join(', ')}.`}
+            {tr`ECC: the plain number is the IEC 60364-5-54 default; a starred size was chosen by hand (${data.rows.filter((r) => r.f.cpcMm2 !== undefined).length} set). Length isn't on the authority form or its PDF — it's only used for the voltage drop and earth-fault checks (default 20 m).`}
+            {otherFeeders.length > 0 && tr` Also on this board (not schedule circuits): ${otherFeeders.map((f) => f.id).join(', ')}.`}
           </p>
         </>
       )}

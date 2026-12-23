@@ -1,3 +1,5 @@
+import { esTrifilar } from '../calc/sistema';
+import { tr } from '../idioma';
 import { selectCable } from '../calc/electrical';
 import { applyRecommendation, recommend } from '../calc/sizing';
 import { fedFromOf } from './designReference';
@@ -18,10 +20,10 @@ const uniqueId = (p: Project, base: string) => { const t = taken(p); for (let n 
  * breaker at the panel's rating and a cable sized by the app; without one the panel is a main board with its own supply.
  * Throws when the id is empty or taken, or the parent is not in the project. */
 export function buildPanel(p: Project, id: string, kind: BoardKind, parentId?: string, a: NewPanel = {}): { project: Project; board: Board; incomer?: Feeder } {
-  if (!id.trim()) throw new Error('The id is empty.');
-  if (taken(p).has(id)) throw new Error(`${id} already exists in the project.`);
+  if (!id.trim()) throw new Error(tr('The id is empty.'));
+  if (taken(p).has(id)) throw new Error(tr`${id} already exists in the project.`);
   const parent = parentId ? p.boards.find((b) => b.id === parentId) : undefined;
-  if (parentId && !parent) throw new Error(`${parentId} is not in the project.`);
+  if (parentId && !parent) throw new Error(tr`${parentId} is not in the project.`);
   const board: Board = {
     id, name: a.name ?? id, kind, ratedCurrentA: a.ratedA ?? BOARD_RATING[kind],
     ...(parent ? { upstreamId: parent.id } : { supply: { ...fedFromOf(p) } }),
@@ -35,10 +37,12 @@ export function buildPanel(p: Project, id: string, kind: BoardKind, parentId?: s
 /** The incomer feeder of a panel that is in the project, on its parent: breaker at the panel's rating, cable sized by the app. */
 function addIncomer(p: Project, board: Board, parent: Board, lengthM: number): { project: Project; incomer: Feeder } {
   const id = board.id, rating = board.ratedCurrentA!;
+  // Dos fases y neutro en la red trifilar de 120/240 V.
+  const hilos = esTrifilar(p) ? 3 : 4;
   const inc0: Feeder = {
-    id: taken(p).has(`INC-${id}`) ? uniqueId(p, `INC-${id}`) : `INC-${id}`, boardId: parent.id, feedsBoardId: id, name: `Incomer to ${board.name}`,
-    loadKw: 0, demandFactor: 1, powerFactor: 0.85, lengthM, cores: 4, breakerRatingA: rating, breakerIcuKa: 36,
-    cableCsaMm2: selectCable(rating, lengthM, p.voltageV, 4, 0.85, p.ambientC, 100, rating) ?? 300,
+    id: taken(p).has(`INC-${id}`) ? uniqueId(p, `INC-${id}`) : `INC-${id}`, boardId: parent.id, feedsBoardId: id, name: tr`Incomer to ${board.name}`,
+    loadKw: 0, demandFactor: 1, powerFactor: 0.85, lengthM, cores: hilos, breakerRatingA: rating, breakerIcuKa: 36,
+    cableCsaMm2: selectCable(rating, lengthM, p.voltageV, hilos, 0.85, p.ambientC, 100, rating) ?? 300,
     breakerType: rating > 1600 ? 'ACB' : rating > 63 ? 'MCCB' : 'C'
   };
   const withBoard = { ...p, feeders: [...p.feeders, inc0] };
@@ -51,11 +55,11 @@ function addIncomer(p: Project, board: Board, parent: Board, lengthM: number): {
  * the parent is the board or below it. */
 export function connectPanel(p: Project, id: string, parentId: string, a: { ratedA?: number; lengthM?: number } = {}): Project {
   const board = p.boards.find((b) => b.id === id), parent = p.boards.find((b) => b.id === parentId);
-  if (!board) throw new Error(`${id} is not in the project.`);
-  if (!parent) throw new Error(`${parentId} is not in the project.`);
-  if (board.upstreamId) throw new Error(`${id} is already fed from ${board.upstreamId}.`);
-  if (board.sourceKva !== undefined) throw new Error(`${id} has its own supply.`);
-  if (id === parentId || below(p, id).has(parentId)) throw new Error(`${parentId} is ${id} or below it.`);
+  if (!board) throw new Error(tr`${id} is not in the project.`);
+  if (!parent) throw new Error(tr`${parentId} is not in the project.`);
+  if (board.upstreamId) throw new Error(tr`${id} is already fed from ${board.upstreamId}.`);
+  if (board.sourceKva !== undefined) throw new Error(tr`${id} has its own supply.`);
+  if (id === parentId || below(p, id).has(parentId)) throw new Error(tr`${parentId} is ${id} or below it.`);
   const { supply: _s, ...rest } = board;
   const next: Board = { ...rest, upstreamId: parent.id, ratedCurrentA: a.ratedA ?? board.ratedCurrentA ?? BOARD_RATING[board.kind ?? 'SMDB'] };
   return addIncomer({ ...p, boards: p.boards.map((b) => (b.id === id ? next : b)) }, next, parent, a.lengthM ?? 30).project;
@@ -70,6 +74,9 @@ export const PANEL_PREFIXES = PREFIXES.map(([x]) => x);
  * MCCB-2 and DEWA are not panels. */
 export function panelKindOf(id: string): BoardKind | undefined {
   const u = id.trim().toUpperCase();
+  // En Colombia: tablero general, intermedio (subtablero) y de distribución.
+  const co = /^T([GSD])(?![A-Z])/.exec(u)?.[1];
+  if (co) return co === 'G' ? 'MDB' : co === 'S' ? 'SMDB' : 'DB';
   return PREFIXES.find(([x]) => u.startsWith(x) && !/[A-Z]/.test(u[x.length] ?? ''))?.[1];
 }
 

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useMemo } from 'react';
 import type { MotorStartFigures, MotorStartRow } from '../calc/motorStarting';
 import { starterInfo } from '../calc/motor';
@@ -11,7 +12,7 @@ export function msRowCells(r: MotorStartRow): string[] {
   ];
 }
 
-const HEADERS = ['Motor', 'Board', 'kW', 'Starter', 'Ist (A)', 'Start on', 'Busbar dip (%)', 'Terminals dip (%)', 'Limit busbar / terminals (%)', 'Result'];
+const HEADERS = [tr('Motor'), tr('Board'), 'kW', tr('Starter'), tr('Ist (A)'), tr('Start on'), tr('Busbar dip (%)'), tr('Terminals dip (%)'), tr('Limit busbar / terminals (%)'), tr('Result')];
 const NUM = [2, 4, 6, 7];
 
 /** Each motor on each source it can start on, alone with the others running, the worst terminal dip first; a click on a row selects
@@ -29,7 +30,7 @@ export function MotorStartingTable({ figures, selectedFeederId, onSelectFeeder }
           <tr>{HEADERS.map((h, i) => <th key={h} className={NUM.includes(i) ? 'num' : undefined}>{h}</th>)}</tr>
         </thead>
         <tbody>
-          {!rows.length && <tr><td colSpan={HEADERS.length} className="m">No motors yet: drop a motor on a busbar on the SLD.</td></tr>}
+          {!rows.length && <tr><td colSpan={HEADERS.length} className="m">{tr('No motors yet: drop a motor on a busbar on the SLD.')}</td></tr>}
           {rows.map((r) => {
             const c = msRowCells(r);
             return (

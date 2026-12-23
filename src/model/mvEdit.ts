@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { MvSource, Project } from '../types';
 import { rmuRecord } from '../calc/hvSupply';
 import { updateMvSource, nextMvSourceId } from './hvSupply';
@@ -47,24 +48,24 @@ export function substationDraftOf(project: Project, name: string): SubstationDra
 export function applySubstationDraft(project: Project, from: string, draft: SubstationDraft): EditResult {
   const before = substationDraftOf(project, from);
   const to = draft.name.trim();
-  if (!to) return { project, message: '', problem: 'Enter a name for the substation' };
+  if (!to) return { project, message: '', problem: tr('Enter a name for the substation') };
   let p = project;
   const said: string[] = [];
   if (to !== before.name.trim()) {
     const r = renameSubstation(p, from, to);
     if (r.problem) return { project, message: '', problem: r.problem };
     p = r.project;
-    said.push(`Renamed ${before.name} to ${to}`);
+    said.push(tr`Renamed ${before.name} to ${to}`);
   }
   if ((draft.loopId ?? '') !== (before.loopId ?? '')) {
     p = assignSubstationLoop(p, to, draft.loopId || undefined);
-    said.push(`${to} is on ${(project.mvLoops ?? []).find((l) => l.id === draft.loopId)?.name ?? 'no loop'}`);
+    said.push(tr`${to} is on ${(project.mvLoops ?? []).find((l) => l.id === draft.loopId)?.name ?? tr('no loop')}`);
   }
   if (draft.building.trim() !== before.building.trim()) {
     p = updateSubstation(p, to, { building: draft.building });
     said.push(`${to} room / building: ${draft.building.trim() || 'none'}`);
   }
-  return { project: p, message: said.length ? `${said.join(' · ')} (undo with ⌘Z)` : '' };
+  return { project: p, message: said.length ? tr`${said.join(' · ')} (undo with ⌘Z)` : '' };
 }
 
 // ---- Transformer ---------------------------------------------------------------------------------------------------
@@ -91,17 +92,17 @@ export function txDraftOf(project: Project, id: string): TxDraft | undefined {
  * impedance goes on after it. An RMU that is full, or a number out of range, refuses the whole save. */
 export function applyTxDraft(project: Project, id: string, draft: TxDraft): EditResult {
   const was = txDraftOf(project, id);
-  if (!was) return { project, message: '', problem: `No board ${id}` };
+  if (!was) return { project, message: '', problem: tr`No board ${id}` };
   const bad = (m: string): EditResult => ({ project, message: '', problem: m });
-  if (!within(draft.kva, TX_RULES.kva) || !draft.kva) return bad('Rating must be more than 0 kVA');
-  if (!within(draft.zPct, TX_RULES.zPct)) return bad('Impedance must be 0.5 to 20 %');
-  if (!within(draft.xr, TX_RULES.xr)) return bad('X/R must be more than 0');
-  if (!within(draft.tapPct, TX_RULES.tapPct)) return bad('Tap must be −15 to 15 %');
-  if (!within(draft.primaryKv, TX_RULES.primaryKv)) return bad('Primary voltage must be more than 0 kV');
+  if (!within(draft.kva, TX_RULES.kva) || !draft.kva) return bad(tr('Rating must be more than 0 kVA'));
+  if (!within(draft.zPct, TX_RULES.zPct)) return bad(tr('Impedance must be 0.5 to 20 %'));
+  if (!within(draft.xr, TX_RULES.xr)) return bad(tr('X/R must be more than 0'));
+  if (!within(draft.tapPct, TX_RULES.tapPct)) return bad(tr('Tap must be −15 to 15 %'));
+  if (!within(draft.primaryKv, TX_RULES.primaryKv)) return bad(tr('Primary voltage must be more than 0 kV'));
   const tag = txTag(project, id) ?? id;
   let p = project;
   const said: string[] = [];
-  if (draft.kva !== was.kva) { p = setTransformer(p, id, draft.kva); said.push(`${tag} is ${draft.kva} kVA`); }
+  if (draft.kva !== was.kva) { p = setTransformer(p, id, draft.kva); said.push(tr`${tag} is ${draft.kva} kVA`); }
   const rmuChanged = draft.rmu !== was.rmu;
   if (rmuChanged) {
     const r = txRmu(p, id, draft.rmu);
@@ -125,14 +126,14 @@ export function applyTxDraft(project: Project, id: string, draft: TxDraft): Edit
     }) };
     if (!said.length) said.push(`${tag} updated`);
   }
-  return { project: p, message: said.length ? `${said.join(' · ')} (undo with ⌘Z)` : '' };
+  return { project: p, message: said.length ? tr`${said.join(' · ')} (undo with ⌘Z)` : '' };
 }
 
 /** Take the transformer off a main board and off its RMU; the board and its load schedule stay. */
 export function removeTransformer(project: Project, id: string): EditResult {
-  if (!mainBoards(project).some((b) => b.id === id)) return { project, message: '', problem: `No main board ${id}` };
+  if (!mainBoards(project).some((b) => b.id === id)) return { project, message: '', problem: tr`No main board ${id}` };
   const tag = txTag(project, id) ?? id;
-  return { project: setRmu(setTransformer(project, id, undefined), id, undefined), message: `Removed ${tag} from ${id}; the board and its load schedule stay (undo with ⌘Z)` };
+  return { project: setRmu(setTransformer(project, id, undefined), id, undefined), message: tr`Removed ${tag} from ${id}; the board and its load schedule stay (undo with ⌘Z)` };
 }
 
 // ---- Generator and other MV sources --------------------------------------------------------------------------------
@@ -158,15 +159,15 @@ export function genDraftOf(s: MvSource): GenDraft {
 /** Every field of a generator (or other MV source) window in one project. */
 export function applyGenDraft(project: Project, id: string, draft: GenDraft): EditResult {
   const src = (project.mvSources ?? []).find((s) => s.id === id);
-  if (!src) return { project, message: '', problem: `No MV source ${id}` };
+  if (!src) return { project, message: '', problem: tr`No MV source ${id}` };
   const bad = (m: string): EditResult => ({ project, message: '', problem: m });
-  if (!draft.name.trim()) return bad('Enter a name');
-  if (!within(draft.kva, GEN_RULES.kva) || !draft.kva) return bad('Rating must be more than 0 kVA');
-  if (!within(draft.units, GEN_RULES.units) || !Number.isInteger(draft.units)) return bad('Sets must be a whole number, 1 or more');
-  if (!within(draft.xdPct, GEN_RULES.xdPct) || !within(draft.xdTransientPct, GEN_RULES.xdPct)) return bad('Reactance must be more than 0 and up to 100 %');
-  if (!within(draft.xr, GEN_RULES.xr)) return bad('X/R must be more than 0');
+  if (!draft.name.trim()) return bad(tr('Enter a name'));
+  if (!within(draft.kva, GEN_RULES.kva) || !draft.kva) return bad(tr('Rating must be more than 0 kVA'));
+  if (!within(draft.units, GEN_RULES.units) || !Number.isInteger(draft.units)) return bad(tr('Sets must be a whole number, 1 or more'));
+  if (!within(draft.xdPct, GEN_RULES.xdPct) || !within(draft.xdTransientPct, GEN_RULES.xdPct)) return bad(tr('Reactance must be more than 0 and up to 100 %'));
+  if (!within(draft.xr, GEN_RULES.xr)) return bad(tr('X/R must be more than 0'));
   const su = draft.stepUp;
-  if (su && (!within(su.kva, GEN_RULES.kva) || !su.kva || !within(su.zPct, GEN_RULES.zPct) || !su.zPct || !within(su.xr, GEN_RULES.xr) || !within(su.lvKv, GEN_RULES.lvKv) || !su.lvKv)) return bad('Step-up transformer: enter kVA, Z % (up to 30) and LV kV above 0');
+  if (su && (!within(su.kva, GEN_RULES.kva) || !su.kva || !within(su.zPct, GEN_RULES.zPct) || !su.zPct || !within(su.xr, GEN_RULES.xr) || !within(su.lvKv, GEN_RULES.lvKv) || !su.lvKv)) return bad(tr('Step-up transformer: enter kVA, Z % (up to 30) and LV kV above 0'));
   const rotating = src.kind === 'generator';
   const patch: Partial<MvSource> = {
     name: draft.name.trim(), kva: draft.kva, units: draft.units > 1 ? draft.units : undefined, section: draft.section === 'B' ? 'B' : undefined,
@@ -174,25 +175,25 @@ export function applyGenDraft(project: Project, id: string, draft: GenDraft): Ed
     ...(rotating ? { nPlusOne: draft.nPlusOne || undefined, xdPct: draft.xdPct, xdTransientPct: draft.xdTransientPct, xr: draft.xr } : {})
   };
   const p = updateMvSource(project, id, patch);
-  return { project: p, message: `Updated ${patch.name} (undo with ⌘Z)` };
+  return { project: p, message: tr`Updated ${patch.name} (undo with ⌘Z)` };
 }
 
 /** A copy of an MV source with a new id and the name "<name> copy" (a number after it when that is taken). */
 export function duplicateMvSource(project: Project, id: string): EditResult & { id?: string } {
   const src = (project.mvSources ?? []).find((s) => s.id === id);
-  if (!src) return { project, message: '', problem: `No MV source ${id}` };
+  if (!src) return { project, message: '', problem: tr`No MV source ${id}` };
   const names = new Set((project.mvSources ?? []).map((s) => s.name));
   let name = `${src.name} copy`;
   for (let n = 2; names.has(name); n++) name = `${src.name} copy ${n}`;
   const copy: MvSource = { ...src, id: nextMvSourceId(project), name };
   const list = project.mvSources!;
   const at = list.findIndex((s) => s.id === id);
-  return { project: { ...project, mvSources: [...list.slice(0, at + 1), copy, ...list.slice(at + 1)] }, id: copy.id, message: `Added ${name} (undo with ⌘Z)` };
+  return { project: { ...project, mvSources: [...list.slice(0, at + 1), copy, ...list.slice(at + 1)] }, id: copy.id, message: tr`Added ${name} (undo with ⌘Z)` };
 }
 
 /** Out of service / back in service. */
 export function toggleMvSourceOff(project: Project, id: string): EditResult {
   const src = (project.mvSources ?? []).find((s) => s.id === id);
-  if (!src) return { project, message: '', problem: `No MV source ${id}` };
-  return { project: updateMvSource(project, id, { off: src.off ? undefined : true }), message: `${src.name} is ${src.off ? 'in' : 'out of'} service (undo with ⌘Z)` };
+  if (!src) return { project, message: '', problem: tr`No MV source ${id}` };
+  return { project: updateMvSource(project, id, { off: src.off ? undefined : true }), message: tr`${src.name} is ${src.off ? tr('in') : tr('out of')} service (undo with ⌘Z)` };
 }

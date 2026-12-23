@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { ExportBar, Modal } from './ui';
 import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
@@ -42,7 +43,7 @@ export default function SldExportDialog({ project, onSave, onStatus, onClose, st
 
   async function run(kind: 'pdf' | 'dxf' | 'dwg' | 'svg') {
     const cur = currentSvg(liveDoc);
-    if (!cur) return onStatus('Open the system diagram first');
+    if (!cur) return onStatus(tr('Open the system diagram first'));
     onSave(d);
     setBusy(kind);
     try {
@@ -52,14 +53,14 @@ export default function SldExportDialog({ project, onSave, onStatus, onClose, st
       if (kind === 'pdf') {
         m = await savePdf(`${name}.pdf`, buildSldSheetHtml(p, cur.svg, d.sheet ?? 'A3', one), { cssPages: true, selfNumbered: true }, { output: 'drawingPdf', project });
       } else if (kind === 'svg') {
-        m = await saveText(`${name}.svg`, cur.svg, 'SVG image', 'svg', { output: 'drawingCad', project });
+        m = await saveText(`${name}.svg`, cur.svg, tr('SVG image'), 'svg', { output: 'drawingCad', project });
       } else {
         const files = namedDxfFiles(name, buildSheetDxfPages(p, cur.svg, d.sheet ?? 'A3', one));
         // DWG: the same sheets, each DXF saved as DWG by the CAD engine.
         const dwg = kind === 'dwg' ? await Promise.all(files.map(async (f) => ({ name: f.name.replace(/\.dxf$/i, '.dwg'), data: await dxfToDwg(f.data) }))) : null;
         if (files.length === 1) {
-          m = dwg ? await saveBinary(dwg[0].name, dwg[0].data, 'DWG drawing (2018 format)', 'dwg', 'application/acad', { output: 'drawingCad', project })
-            : await saveText(files[0].name, files[0].data, 'DXF drawing (R12)', 'dxf', { output: 'drawingCad', project });
+          m = dwg ? await saveBinary(dwg[0].name, dwg[0].data, tr('DWG drawing (2018 format)'), 'dwg', 'application/acad', { output: 'drawingCad', project })
+            : await saveText(files[0].name, files[0].data, tr('DXF drawing (R12)'), 'dxf', { output: 'drawingCad', project });
         } else {
           const zip = new (await import('jszip')).default();
           (dwg ?? files).forEach((f) => zip.file(f.name, f.data));
@@ -70,7 +71,7 @@ export default function SldExportDialog({ project, onSave, onStatus, onClose, st
       }
       if (m) onStatus(m);
     } catch (e) {
-      onStatus(`Export failed: ${e instanceof Error ? e.message : String(e)}`);
+      onStatus(tr`Export failed: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
       setBusy('');
     }
@@ -78,31 +79,31 @@ export default function SldExportDialog({ project, onSave, onStatus, onClose, st
 
   return (
     <Modal onClose={onClose} className="modal">
-      <h3>Export SLD drawing</h3>
-      {stale && <p className="warn export-note"><TriangleAlert size={13} aria-hidden /> The result labels on the diagram are out of date — press Run (F5) first if the drawing shows results.</p>}
-      <p className="m">The drawing shows the diagram as it is on screen — result labels, colours and generator mode included. Title block details are saved with the project.</p>
+      <h3>{tr('Export SLD drawing')}</h3>
+      {stale && <p className="warn export-note"><TriangleAlert size={13} aria-hidden />{tr(' The result labels on the diagram are out of date — press Run (F5) first if the drawing shows results.')}</p>}
+      <p className="m">{tr('The drawing shows the diagram as it is on screen — result labels, colours and generator mode included. Title block details are saved with the project.')}</p>
       <div className="grid2">
-        <label style={{ gridColumn: '1 / -1' }}>Company / consultant<input value={d.company ?? ''} placeholder={project.info?.consultant ?? ''} onChange={(e) => set('company', e.target.value)} /></label>
-        <label style={{ gridColumn: '1 / -1' }}>Drawing title<input value={d.title ?? ''} placeholder={DEFAULT_DRAWING_TITLE} onChange={(e) => set('title', e.target.value)} /></label>
-        <label>Drawing no.<input value={d.number ?? ''} placeholder="e.g. E-SLD-001" onChange={(e) => set('number', e.target.value)} /></label>
-        <label>Sheet
+        <label style={{ gridColumn: '1 / -1' }}>{tr('Company / consultant')}<input value={d.company ?? ''} placeholder={project.info?.consultant ?? ''} onChange={(e) => set('company', e.target.value)} /></label>
+        <label style={{ gridColumn: '1 / -1' }}>{tr('Drawing title')}<input value={d.title ?? ''} placeholder={DEFAULT_DRAWING_TITLE} onChange={(e) => set('title', e.target.value)} /></label>
+        <label>{tr('Drawing no.')}<input value={d.number ?? ''} placeholder={tr('e.g. E-SLD-001')} onChange={(e) => set('number', e.target.value)} /></label>
+        <label>{tr('Sheet')}
           <select value={d.sheet ?? 'A3'} onChange={(e) => set('sheet', e.target.value)}>
-            <option value="A4">A4 landscape</option>
-            <option value="A3">A3 landscape</option>
-            <option value="A2">A2 landscape</option>
-            <option value="A1">A1 landscape</option>
+            <option value="A4">{tr('A4 landscape')}</option>
+            <option value="A3">{tr('A3 landscape')}</option>
+            <option value="A2">{tr('A2 landscape')}</option>
+            <option value="A1">{tr('A1 landscape')}</option>
           </select>
         </label>
-        <label>Drawn<input value={d.drawnBy ?? ''} onChange={(e) => set('drawnBy', e.target.value)} /></label>
-        <label>Checked<input value={d.checkedBy ?? ''} onChange={(e) => set('checkedBy', e.target.value)} /></label>
-        <label>Approved<input value={d.approvedBy ?? ''} onChange={(e) => set('approvedBy', e.target.value)} /></label>
+        <label>{tr('Drawn')}<input value={d.drawnBy ?? ''} onChange={(e) => set('drawnBy', e.target.value)} /></label>
+        <label>{tr('Checked')}<input value={d.checkedBy ?? ''} onChange={(e) => set('checkedBy', e.target.value)} /></label>
+        <label>{tr('Approved')}<input value={d.approvedBy ?? ''} onChange={(e) => set('approvedBy', e.target.value)} /></label>
       </div>
-      <ExportBar scope={`System diagram${part ? ` — ${part}` : ''} · ${d.sheet ?? 'A3'} landscape · as on screen`} revision={<span title="From Documents → Revisions">{t.revision} · {t.date}</span>}
-        lead={<button className="chip" onClick={() => { onSave(d); onClose(); }}>Save details</button>}>
-        <button className="chip" disabled={!!busy} onClick={() => run('svg')}>{busy === 'svg' ? 'Exporting…' : 'SVG'}</button>
-        <button className="chip" disabled={!!busy} onClick={() => run('dxf')} title="R12 DXF at the selected paper size, with editable layers and title block. Additional notes and schedules are included as continuation sheets in a ZIP.">{busy === 'dxf' ? 'Exporting…' : `DXF ${d.sheet ?? 'A3'} (CAD)`}</button>
-        <button className="chip" disabled={!!busy} onClick={() => run('dwg')} title="2018-format DWG with the same sheets, layers and title block as the DXF. Continuation sheets are included in a ZIP.">{busy === 'dwg' ? 'Exporting…' : 'DWG'}</button>
-        <button className="chip primary" disabled={!!busy} onClick={() => run('pdf')}>{busy === 'pdf' ? 'Exporting…' : `PDF ${d.sheet ?? 'A3'}`}</button>
+      <ExportBar scope={tr`System diagram${part ? ` — ${part}` : ''} · ${d.sheet ?? 'A3'} landscape · as on screen`} revision={<span title={tr('From Documents → Revisions')}>{t.revision} · {t.date}</span>}
+        lead={<button className="chip" onClick={() => { onSave(d); onClose(); }}>{tr('Save details')}</button>}>
+        <button className="chip" disabled={!!busy} onClick={() => run('svg')}>{busy === 'svg' ? tr('Exporting…') : 'SVG'}</button>
+        <button className="chip" disabled={!!busy} onClick={() => run('dxf')} title={tr('R12 DXF at the selected paper size, with editable layers and title block. Additional notes and schedules are included as continuation sheets in a ZIP.')}>{busy === 'dxf' ? tr('Exporting…') : tr`DXF ${d.sheet ?? 'A3'} (CAD)`}</button>
+        <button className="chip" disabled={!!busy} onClick={() => run('dwg')} title={tr('2018-format DWG with the same sheets, layers and title block as the DXF. Continuation sheets are included in a ZIP.')}>{busy === 'dwg' ? tr('Exporting…') : 'DWG'}</button>
+        <button className="chip primary" disabled={!!busy} onClick={() => run('pdf')}>{busy === 'pdf' ? tr('Exporting…') : tr`PDF ${d.sheet ?? 'A3'}`}</button>
       </ExportBar>
     </Modal>
   );

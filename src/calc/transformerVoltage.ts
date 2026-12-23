@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Project } from '../types';
 import { boardVoltageV } from './boardVoltage';
 import { gridSourceOf } from './electrical';
@@ -6,7 +7,7 @@ import { gridSourceOf } from './electrical';
 export const MV_VOLTAGES_KV = [3.3, 6.6, 11, 13.8, 22, 33];
 export const LV_VOLTAGES_V = [208, 380, 400, 415, 433, 480, 690];
 export const TAP_STEPS_PCT = [-5, -2.5, 0, 2.5, 5];
-export const VECTOR_GROUPS = ['Dyn11', 'Dyn5', 'YNd11', 'Yyn0', 'Dzn0'];
+export const VECTOR_GROUPS = ['Dyn11', tr('Dyn5'), 'YNd11', tr('Yyn0'), tr('Dzn0')];
 
 /** Primary voltage of a main board's transformer, kV: its own value, else its grid source's, else 11. */
 export function transformerPrimaryKv(project: Project, board: Board): number {

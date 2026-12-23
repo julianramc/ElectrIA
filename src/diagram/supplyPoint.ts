@@ -1,3 +1,5 @@
+import { esTrifilar } from '../calc/sistema';
+import { tr } from '../idioma';
 import type { Board, Project, SourceKind } from '../types';
 import { SOURCE_KINDS, supplyFaultKa, supplyIncomerFeeder } from '../types';
 import { cableSizeText, levelKaText, supplySourceLevel } from '../calc/electrical';
@@ -43,7 +45,7 @@ export interface SupplyPoint {
 
 /** The supply point of a first board without a transformer; undefined for a transformer and for a board with a board
  * above it. `dewa`: the authority-style wording of the source block. No supplier's name is ever assumed. */
-export function supplyPoint(project: Pick<Project, 'voltageV'>, b: Board, dewa: boolean): SupplyPoint | undefined {
+export function supplyPoint(project: Pick<Project, 'voltageV'> & Partial<Pick<Project, 'supplySystem'>>, b: Board, dewa: boolean): SupplyPoint | undefined {
   const mode = supplyMode(b);
   if (!mode || mode === 'transformer') return undefined;
   const s = b.supply;
@@ -53,23 +55,23 @@ export function supplyPoint(project: Pick<Project, 'voltageV'>, b: Board, dewa: 
   const given = supplyFaultKa(b);
   const level = supplySourceLevel(project, b);
   const kaText = levelKaText(level.ka);
-  const fault = given ? `Ik″ ${given} kA given` : `Ik″ ${kaText} kA ${level.basis}`;
+  const fault = given ? tr`Ik″ ${given} kA given` : esTrifilar(project) ? tr('Ik″ not given') : tr`Ik″ ${kaText} kA ${tr(level.basis)}`;
   // What a calculated level rests on ("250 kVA · X″d 15 %"), the line after the fault line.
   const basis = level.basis === 'calculated' && level.text ? level.text : '';
   if (mode === 'unset') {
-    return { mode, kind: 'utility', title: 'Supply not set', lines: [fault, 'checks: not verified'], brief: [fault], meter: false, tooltip: 'Supply not set — double-click to edit' };
+    return { mode, kind: 'utility', title: tr('Supply not set'), lines: [fault, tr('checks: not verified')], brief: [fault], meter: false, tooltip: tr('Supply not set — double-click to edit') };
   }
-  const used = [s?.vdUsedPct !== undefined ? `Drop used ${s.vdUsedPct} %` : '', s?.zeOhm ? `Ze ${s.zeOhm} Ω` : ''].filter(Boolean).join(' · ');
+  const used = [s?.vdUsedPct !== undefined ? tr`Drop used ${s.vdUsedPct} %` : '', s?.zeOhm ? `Ze ${s.zeOhm} Ω` : ''].filter(Boolean).join(' · ');
   const inc = supplyIncomerFeeder(b);
   const cable = inc ? `${cableSizeText(inc)} · ${inc.lengthM} m` : '';
   const ref = named(s?.ref) ? `Ref. ${named(s?.ref)}` : '';
   const tail = (...xs: string[]) => xs.filter(Boolean);
   if (mode === 'board') {
     const device = s?.ratingA ? `${`${s.ratingA} A ${s.device ?? ''}`.trim()}${name ? ` at ${name}` : ''}${s.meter ? ` · ${s.meter} meter` : ''}` : '';
-    const lines = tail('not in this project', fault, basis, used, device, cable, ref);
-    return { mode, kind, title: name ? `From ${name}` : 'From a board not named', name, lines, brief: tail(fault, cable || device), meter: false, refLine: ref || undefined, tooltip: `Fed from ${name ?? 'a board'} outside this project — double-click to edit` };
+    const lines = tail(tr('not in this project'), fault, basis, used, device, cable, ref);
+    return { mode, kind, title: name ? tr`From ${name}` : tr('From a board not named'), name, lines, brief: tail(fault, cable || device), meter: false, refLine: ref || undefined, tooltip: tr`Fed from ${name ?? tr('a board')} outside this project — double-click to edit` };
   }
-  const title = kind === 'utility' ? (name ? `${name} supply` : 'Source') : name ?? 'Source';
+  const title = kind === 'utility' ? (name ? tr`${name} supply` : tr('Source')) : name ?? tr('Source');
   // A source that is not a utility has no meter cabinet unless a meter type is typed (a blank kind counts as a utility).
   const meter = kind === 'utility' || !!s?.meter;
   let lines: string[], device: string;
@@ -86,8 +88,8 @@ export function supplyPoint(project: Pick<Project, 'voltageV'>, b: Board, dewa: 
     // The fault level already stands on the device line when it is given and there is one.
     const faultLine = !given || !device ? fault : '';
     // "Cable by" is a supplier's wording: not for an own source (generator, PV, wind, battery) that has a meter.
-    const by = kind !== 'utility' ? '' : name ? `CABLE BY ${name} · FED FROM ${name}` : 'CABLE BY THE SUPPLIER';
-    lines = tail(`METER CABINET${ct ? ` · CTM ${ct}` : ''}`, device, faultLine, faultLine && basis, used, cable || by, ref);
+    const by = kind !== 'utility' ? '' : name ? tr`CABLE BY ${name} · FED FROM ${name}` : tr('CABLE BY THE SUPPLIER');
+    lines = tail(tr`METER CABINET${ct ? tr` · CTM ${ct}` : ''}`, device, faultLine, faultLine && basis, used, cable || by, ref);
   }
-  return { mode, kind, title, name, lines, brief: tail(fault, cable || device), meter, refLine: ref || undefined, tooltip: `${title} — double-click to edit` };
+  return { mode, kind, title, name, lines, brief: tail(fault, cable || device), meter, refLine: ref || undefined, tooltip: tr`${title} — double-click to edit` };
 }

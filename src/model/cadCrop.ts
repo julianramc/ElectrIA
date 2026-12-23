@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { SketchItem } from '../types';
 import { HATCH_START } from './cadAnnotate';
 import { patternByName, specFromLines, type HatchSpec } from './cadHatch';
@@ -169,20 +170,20 @@ function plineCurves(v: V3[], closed: boolean): Curve[] {
 function boundaryEdges(b: CropBoundary, tol: number): Curve[] | string {
   let edges: Curve[];
   if (b.kind === 'circle') {
-    if (!(b.r > tol)) return 'The circle has no size.';
+    if (!(b.r > tol)) return tr('The circle has no size.');
     edges = [{ k: 'a', c: b.c, r: b.r, s: 0, w: TAU }];
   } else {
     let v: V3[] = b.kind === 'polygon' ? b.pts.map(([x, y]): V3 => [x, y, 0]) : b.pts;
     v = v.filter((p, i) => i === 0 || dist([p[0], p[1]], [v[i - 1][0], v[i - 1][1]]) > tol);
     const closes = v.length > 1 && dist([v[0][0], v[0][1]], [v[v.length - 1][0], v[v.length - 1][1]]) <= tol;
-    if (b.kind === 'pline' && !b.closed && !closes) return 'That outline is not closed. Pick a closed polyline, circle or room.';
+    if (b.kind === 'pline' && !b.closed && !closes) return tr('That outline is not closed. Pick a closed polyline, circle or room.');
     if (closes) v = v.slice(0, -1);
     edges = plineCurves(v, true);
-    if (edges.length < 2 || (edges.length === 2 && edges.every((e) => e.k === 's'))) return 'The outline needs three corners or more.';
+    if (edges.length < 2 || (edges.length === 2 && edges.every((e) => e.k === 's'))) return tr('The outline needs three corners or more.');
   }
   // All corners on one straight line (and no arcs): no area, rather than crossing itself.
   const ps = edges.map((e) => at(e, 0));
-  if (edges.every((e) => e.k === 's') && ps.every((p) => Math.abs(cross(sub2(ps[1], ps[0]), sub2(p, ps[0]))) <= tol * Math.max(dist(ps[1], ps[0]), tol))) return 'The outline has no area.';
+  if (edges.every((e) => e.k === 's') && ps.every((p) => Math.abs(cross(sub2(ps[1], ps[0]), sub2(p, ps[0]))) <= tol * Math.max(dist(ps[1], ps[0]), tol))) return tr('The outline has no area.');
   // Self-intersecting: two edges meeting anywhere but the corner they share.
   for (let i = 0; i < edges.length; i++) {
     for (let j = i + 1; j < edges.length; j++) {
@@ -190,11 +191,11 @@ function boundaryEdges(b: CropBoundary, tol: number): Curve[] | string {
       for (const [u, v] of meets(edges[i], edges[j], tol)) {
         const shared = (next && u * lengthOf(edges[i]) >= lengthOf(edges[i]) - tol && v * lengthOf(edges[j]) <= tol)
           || (wrap && u * lengthOf(edges[i]) <= tol && v * lengthOf(edges[j]) >= lengthOf(edges[j]) - tol);
-        if (!shared) return 'The outline crosses itself. Draw it without crossings.';
+        if (!shared) return tr('The outline crosses itself. Draw it without crossings.');
       }
     }
   }
-  if (Math.abs(loopArea(edges)) <= tol * tol) return 'The outline has no area.';
+  if (Math.abs(loopArea(edges)) <= tol * tol) return tr('The outline has no area.');
   return edges;
 }
 /** The signed area of a closed loop (anticlockwise positive), arcs included. */
@@ -462,7 +463,7 @@ export function cropPieces(pieces: CadPiece[], boundary: CropBoundary, side: Cro
   if (typeof edges === 'string') return { error: edges };
   const skipped: string[] = [];
   const items = pieces.flatMap((p) => cropPiece(p, edges, side === 'inside', tol, skipped, hatchOf));
-  return { items, kept: items.length, skipped, ...(items.length ? {} : { note: `Nothing of it is ${side} the outline.` }) };
+  return { items, kept: items.length, skipped, ...(items.length ? {} : { note: tr`Nothing of it is ${side} the outline.` }) };
 }
 
 /** Drawn items as pieces, for cropping them like a block. */
@@ -507,7 +508,7 @@ export function cropItems(items: SketchItem[], boundary: CropBoundary, side: Cro
       return { ...rest, ...g };
     });
   });
-  return { items: out, kept: out.length, skipped, ...(out.length ? {} : { note: `Nothing of it is ${side} the outline.` }) };
+  return { items: out, kept: out.length, skipped, ...(out.length ? {} : { note: tr`Nothing of it is ${side} the outline.` }) };
 }
 
 /** A closed drawn item, or an exploded closed object, as a crop boundary (CROP → Object); undefined when it is not one. */
@@ -528,7 +529,7 @@ export function boundaryOfPiece(p: CadPiece): CropBoundary | undefined {
 export function cropNote(r: CropResult): string {
   const n = r.kept ?? 0, counts = new Map<string, number>();
   for (const s of r.skipped ?? []) counts.set(s, (counts.get(s) ?? 0) + 1);
-  const why: Record<string, string> = { hatch: 'crossing the outline, not kept', dimension: 'crossing the outline, not kept', point: 'not kept (no point object in drawn items)' };
+  const why: Record<string, string> = { hatch: tr('crossing the outline, not kept'), dimension: tr('crossing the outline, not kept'), point: tr('not kept (no point object in drawn items)') };
   const extra = [...counts].map(([k, c]) => `${c} ${k}${c === 1 ? '' : k.endsWith('h') ? 'es' : 's'} ${why[k]}`);
-  return [`${n} piece${n === 1 ? '' : 's'} kept`, ...extra].join(' · ');
+  return [tr`${n} piece${n === 1 ? '' : 's'} kept`, ...extra].join(' · ');
 }

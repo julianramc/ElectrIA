@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { C_MAX, C_MV, DEFAULT_GRID_XR, DEFAULT_TRANSFORMER_XR, GENERATOR_XD_SUBTRANSIENT_PCT, GENERATOR_XD_TRANSIENT_DEFAULT_PCT, GENERATOR_XR, MOTOR_LOCKED_ROTOR_MULTIPLE, MOTOR_RX, cableImpedance, generatorKg, generatorMaxZ, generatorMinZ, gridFaultMvaMin, gridImpedance, gridImpedanceMin, inverterZ, transformerZ, type Impedance } from './electrical';
 import { DEFAULT_BASE_MVA, peakFactor, puBase, type PuValue } from './perUnit';
 import type { CableFamily } from './cableFamily';
@@ -62,11 +63,11 @@ export function busVoltagesKv(sketch: ScSketch): BusVoltages {
   const reach = (id: string, v: number, via: string) => {
     if (!ids.has(id)) return;
     const have = kv.get(id);
-    if (have === undefined) { kv.set(id, v); queue.push(id); } else if (Math.abs(have - v) > 1e-9 * Math.max(have, v)) warnings.push(`Bus ${name(id)} is reached at two different voltages (${n(have, 3)} kV and ${n(v, 3)} kV, ${via}).`);
+    if (have === undefined) { kv.set(id, v); queue.push(id); } else if (Math.abs(have - v) > 1e-9 * Math.max(have, v)) warnings.push(tr`Bus ${name(id)} is reached at two different voltages (${n(have, 3)} kV and ${n(v, 3)} kV, ${via}).`);
   };
   for (const s of sketch.sources) {
-    if (!ids.has(s.busId)) { warnings.push(`Source ${s.id} is on a bus that does not exist.`); continue; }
-    if (!pos(s.kv)) { warnings.push(`Source ${s.id} has no valid voltage.`); continue; }
+    if (!ids.has(s.busId)) { warnings.push(tr`Source ${s.id} is on a bus that does not exist.`); continue; }
+    if (!pos(s.kv)) { warnings.push(tr`Source ${s.id} has no valid voltage.`); continue; }
     reach(s.busId, s.kv, `source ${s.id}`);
   }
   for (const g of sketch.generators) if (pos(g.kv)) reach(g.busId, g.kv, `generator ${g.name || g.id}`);
@@ -79,15 +80,15 @@ export function busVoltagesKv(sketch: ScSketch): BusVoltages {
     for (const t of sketch.transformers) {
       if (!pos(t.primaryKv) || !pos(t.secondaryKv)) continue;
       if (t.fromBusId === id) {
-        if (Math.abs(t.primaryKv - v) > 0.01 * v) warnings.push(`Transformer ${t.name || t.id} has a primary of ${n(t.primaryKv, 3)} kV on a ${n(v, 3)} kV bus.`);
+        if (Math.abs(t.primaryKv - v) > 0.01 * v) warnings.push(tr`Transformer ${t.name || t.id} has a primary of ${n(t.primaryKv, 3)} kV on a ${n(v, 3)} kV bus.`);
         reach(t.toBusId, t.secondaryKv, `transformer ${t.name || t.id}`);
       } else if (t.toBusId === id) {
-        if (Math.abs(t.secondaryKv - v) > 0.01 * v) warnings.push(`Transformer ${t.name || t.id} has a secondary of ${n(t.secondaryKv, 3)} kV on a ${n(v, 3)} kV bus.`);
+        if (Math.abs(t.secondaryKv - v) > 0.01 * v) warnings.push(tr`Transformer ${t.name || t.id} has a secondary of ${n(t.secondaryKv, 3)} kV on a ${n(v, 3)} kV bus.`);
         reach(t.fromBusId, t.primaryKv, `transformer ${t.name || t.id}`);
       }
     }
   }
-  for (const b of sketch.buses) if (!kv.has(b.id)) warnings.push(`Bus ${b.name || b.id} has no voltage: it is not connected to a source.`);
+  for (const b of sketch.buses) if (!kv.has(b.id)) warnings.push(tr`Bus ${b.name || b.id} has no voltage: it is not connected to a source.`);
   return { kv, warnings };
 }
 
@@ -114,7 +115,7 @@ function build(sketch: ScSketch, mode: ScMode): Network {
 
   for (const s of sketch.sources) {
     const base = baseAt(s.busId), mva = pos(s.faultMva) ? s.faultMva : pos(s.faultKa) && pos(s.kv) ? SQRT3 * s.kv * s.faultKa : undefined;
-    if (!base || !mva) { if (bus(s.busId) !== undefined && pos(s.kv)) warnings.push(`Source ${s.id} has no fault level.`); continue; }
+    if (!base || !mva) { if (bus(s.busId) !== undefined && pos(s.kv)) warnings.push(tr`Source ${s.id} has no fault level.`); continue; }
     const g = { id: s.id, name: s.id, kv: s.kv, faultMva: mva, faultMvaMin: s.faultMvaMin, faultKaMin: s.faultKaMin, xr: s.xr };
     if (mode === 'min' && s.zMinOhm) {
       const pu = asPu(s.zMinOhm, base.zOhm);
@@ -131,19 +132,19 @@ function build(sketch: ScSketch, mode: ScMode): Network {
   }
   for (const t of sketch.transformers) {
     const a = bus(t.fromBusId), b = bus(t.toBusId);
-    if (a === undefined || b === undefined || !pos(t.kva) || !pos(t.zPct)) { warnings.push(`Transformer ${t.name || t.id} is incomplete (buses, kVA and Z % are needed).`); continue; }
+    if (a === undefined || b === undefined || !pos(t.kva) || !pos(t.zPct)) { warnings.push(tr`Transformer ${t.name || t.id} is incomplete (buses, kVA and Z % are needed).`); continue; }
     const secKv = pos(t.secondaryKv) ? t.secondaryKv : kv.get(t.toBusId);
-    if (!pos(secKv)) { warnings.push(`Transformer ${t.name || t.id} has no voltage.`); continue; }
+    if (!pos(secKv)) { warnings.push(tr`Transformer ${t.name || t.id} has no voltage.`); continue; }
     // Tap is ignored for fault levels, as in the board-by-board study.
     const z = transformerZ(t.kva, t.zPct, secKv * 1000, pos(t.xr) ? t.xr : undefined, pos(t.pkKw) ? t.pkKw : undefined, mode);
     const pu = asPu(z, puBase(baseMva, secKv).zOhm);
-    element({ id: t.id, kind: 'transformer', name: t.name || t.id, data: `${n(t.kva)} kVA, ${n(t.zPct)} %, ${n(t.primaryKv, 3)} / ${n(secKv, 3)} kV, ${pos(t.pkKw) ? `Pk ${n(t.pkKw)} kW` : `X/R ${n(pos(t.xr) ? t.xr : DEFAULT_TRANSFORMER_XR)}`}`, baseKv: secKv }, pu);
+    element({ id: t.id, kind: 'transformer', name: t.name || t.id, data: `${n(t.kva)} kVA, ${n(t.zPct)} %, ${n(t.primaryKv, 3)} / ${n(secKv, 3)} kV, ${pos(t.pkKw) ? tr`Pk ${n(t.pkKw)} kW` : `X/R ${n(pos(t.xr) ? t.xr : DEFAULT_TRANSFORMER_XR)}`}`, baseKv: secKv }, pu);
     net.branches.push({ a, b, z: pu });
   }
   for (const g of sketch.generators) {
     if (mode === 'min' && g.minOff) continue;
     const base = baseAt(g.busId);
-    if (!base || !pos(g.kva)) { if (bus(g.busId) !== undefined) warnings.push(`Generator ${g.name || g.id} is incomplete or on a bus without voltage.`); continue; }
+    if (!base || !pos(g.kva)) { if (bus(g.busId) !== undefined) warnings.push(tr`Generator ${g.name || g.id} is incomplete or on a bus without voltage.`); continue; }
     const v = base.kv * 1000, xr = pos(g.xr) ? g.xr : GENERATOR_XR, ra = pos(g.raPct) ? g.raPct : undefined;
     let z: Impedance, text: string;
     if (mode === 'min' && pos(g.sustainedMultiple)) {
@@ -164,18 +165,18 @@ function build(sketch: ScSketch, mode: ScMode): Network {
   for (const i of sketch.inverters ?? []) {
     if (mode === 'min' && !i.minOn) continue;
     const base = baseAt(i.busId);
-    if (!base || !pos(i.kva) || !pos(i.k)) { if (bus(i.busId) !== undefined) warnings.push(`Inverter ${i.name || i.id} is incomplete or on a bus without voltage.`); continue; }
+    if (!base || !pos(i.kva) || !pos(i.k)) { if (bus(i.busId) !== undefined) warnings.push(tr`Inverter ${i.name || i.id} is incomplete or on a bus without voltage.`); continue; }
     const v = base.kv * 1000, machine = pos(i.xdPct);
     const c = mode === 'min' ? (isLv(base.kv) ? C_MIN_LV : C_MIN_MV) : (isLv(base.kv) ? C_MAX : C_MV);
     const z = machine ? generatorMinZ(i.kva, v, GENERATOR_XR, i.xdPct!) : inverterZ(i.kva, v, i.k, c);
     const pu = asPu(z, base.zOhm);
-    element({ id: i.id, kind: 'inverter', name: i.name || i.id, data: `${n(i.kva)} kVA, ${machine ? `X″d ${n(i.xdPct!)} %` : `current source ${n(i.k)} × rated`}`, baseKv: base.kv }, pu);
+    element({ id: i.id, kind: 'inverter', name: i.name || i.id, data: `${n(i.kva)} kVA, ${machine ? `X″d ${n(i.xdPct!)} %` : tr`current source ${n(i.k)} × rated`}`, baseKv: base.kv }, pu);
     if (machine) shunt(i.busId, pu); // a converter unit is a current source: added after the solve, not part of the network
   }
   if (mode === 'max') {
     for (const m of sketch.motors) {
       const base = baseAt(m.busId);
-      if (!base || !pos(m.kw)) { if (bus(m.busId) !== undefined && !(m.kw === 0)) warnings.push(`Motors ${m.id} are incomplete or on a bus without voltage.`); continue; }
+      if (!base || !pos(m.kw)) { if (bus(m.busId) !== undefined && !(m.kw === 0)) warnings.push(tr`Motors ${m.id} are incomplete or on a bus without voltage.`); continue; }
       const kva = m.kw / SC_MOTOR_PF, v = base.kv * 1000;
       const zm = (v * v) / (MOTOR_LOCKED_ROTOR_MULTIPLE * kva * 1000), x = zm / Math.sqrt(1 + MOTOR_RX * MOTOR_RX);
       const pu = asPu({ r: x * MOTOR_RX, x }, base.zOhm);
@@ -185,15 +186,15 @@ function build(sketch: ScSketch, mode: ScMode): Network {
   }
   for (const c of sketch.cables) {
     const a = bus(c.fromBusId), b = bus(c.toBusId);
-    if (a === undefined || b === undefined) { warnings.push(`Cable ${c.id} is on a bus that does not exist.`); continue; }
-    if (!pos(c.csaMm2) || !(Number.isFinite(c.lengthM) && c.lengthM >= 0) || (c.runs !== undefined && !pos(c.runs))) { warnings.push(`Cable ${c.id} has an invalid size, length or number of runs.`); continue; }
+    if (a === undefined || b === undefined) { warnings.push(tr`Cable ${c.id} is on a bus that does not exist.`); continue; }
+    if (!pos(c.csaMm2) || !(Number.isFinite(c.lengthM) && c.lengthM >= 0) || (c.runs !== undefined && !pos(c.runs))) { warnings.push(tr`Cable ${c.id} has an invalid size, length or number of runs.`); continue; }
     const base = baseAt(c.fromBusId) ?? baseAt(c.toBusId);
     if (!base) continue; // no voltage: reported with the bus
     let z: Impedance;
     const bz = busductZ(c, mode === 'min' ? 'min' : 'max'); // a busduct: its own R and X, the minimum-case R already factored
     if (bz) z = bz;
     else {
-      try { z = cableImpedance(c.csaMm2, c.lengthM, c.runs ?? 1, c.family); } catch { warnings.push(`Cable ${c.id}: no cable data for ${c.csaMm2} mm².`); continue; }
+      try { z = cableImpedance(c.csaMm2, c.lengthM, c.runs ?? 1, c.family); } catch { warnings.push(tr`Cable ${c.id}: no cable data for ${c.csaMm2} mm².`); continue; }
       if (mode === 'min') z = { r: z.r * K_THETA_MIN, x: z.x };
     }
     const zPer = asPu(z, base.zOhm);
@@ -316,7 +317,7 @@ export function solveSketch(sketch: ScSketch): ScSolution {
   };
   const result = (nodeIdx: number, id: string, name: string, place: string): ScResult | undefined => {
     const kv = max.nodes[nodeIdx].kv, zx = zMax[nodeIdx], zn = zMin[nodeIdx];
-    if (!(kv > 0)) { warnings.push(`${name}: no result, no source reaches it.`); return undefined; }
+    if (!(kv > 0)) { warnings.push(tr`${name}: no result, no source reaches it.`); return undefined; }
     const ibase = max.baseMva / (SQRT3 * kv), cMax = isLv(kv) ? C_MAX : C_MV, cMin = isLv(kv) ? C_MIN_LV : C_MIN_MV;
     if (!zx || !zn) {
       const alive = units.filter((u) => comp(u.node) === comp(nodeIdx));
@@ -324,7 +325,7 @@ export function solveSketch(sketch: ScSketch): ScSolution {
         const sum = alive.reduce((a, u) => a + kaAt(u, kv), 0), sumMin = alive.filter((u) => u.minOn).reduce((a, u) => a + kaAt(u, kv), 0);
         return { id, name, place, kv, zPu: NaN, rPu: NaN, xPu: NaN, xr: NaN, ikMaxKa: sum, ipKa: Math.SQRT2 * sum, ikMinKa: sumMin > 0 ? sumMin : NaN };
       }
-      warnings.push(`${name}: no result, no source reaches it.`); return undefined;
+      warnings.push(tr`${name}: no result, no source reaches it.`); return undefined;
     }
     const ikV = (cMax * ibase) / zx.z, kappa = peakFactor(zx.r, zx.x), sum = add(tMax, zMax, nodeIdx, kv, false), sumMin = add(tMin, zMin, nodeIdx, kv, true);
     return { id, name, place, kv, zPu: zx.z, rPu: zx.r, xPu: zx.x, xr: zx.r > 0 ? zx.x / zx.r : Infinity, ikMaxKa: ikV + sum, ipKa: kappa * Math.SQRT2 * ikV + Math.SQRT2 * sum, ikMinKa: (cMin * ibase) / zn.z + sumMin };
@@ -337,16 +338,16 @@ export function solveSketch(sketch: ScSketch): ScSolution {
     const nm = f.name || f.id;
     if (f.cableId) {
       const c = sketch.cables.find((x) => x.id === f.cableId);
-      if (!c) { warnings.push(`Fault point ${nm} is on a cable that does not exist.`); continue; }
+      if (!c) { warnings.push(tr`Fault point ${nm} is on a cable that does not exist.`); continue; }
       const d = f.distanceM ?? 0;
-      if (!(Number.isFinite(d) && d >= 0 && d <= c.lengthM)) { warnings.push(`Fault point ${nm} is not on its cable (distance ${d} m of ${c.lengthM} m).`); continue; }
+      if (!(Number.isFinite(d) && d >= 0 && d <= c.lengthM)) { warnings.push(tr`Fault point ${nm} is not on its cable (distance ${d} m of ${c.lengthM} m).`); continue; }
       if (d === 0) k = max.busNode.get(c.fromBusId); else if (d >= c.lengthM) k = max.busNode.get(c.toBusId);
       else k = max.cableNode.get(c.id)?.find((e) => e.fpId === f.id)?.node;
       place = `Cable ${c.id}, ${n(d)} m from ${sketch.buses.find((b) => b.id === c.fromBusId)?.name || c.fromBusId}`;
     } else if (f.busId) {
       k = max.busNode.get(f.busId); place = `Bus ${sketch.buses.find((b) => b.id === f.busId)?.name || f.busId}`;
     }
-    if (k === undefined) { warnings.push(`Fault point ${nm} is not on a bus or cable.`); continue; }
+    if (k === undefined) { warnings.push(tr`Fault point ${nm} is not on a bus or cable.`); continue; }
     const r = result(k, f.id, nm, place);
     if (r) faultPoints.push(r);
   }

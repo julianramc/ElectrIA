@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { INK, SNAP, SNAP_NAMES, type CadView } from '../../engines/cad/cadEngine';
 import type { ErasedParts } from '../../model/cadErased';
@@ -889,7 +890,7 @@ export default function CadCanvas({ view, hidden, layersOn, toggles, gridDots = 
       if (ds.windowFill) { ctx.globalAlpha = 0.12; ctx.fillStyle = ctx.strokeStyle; ctx.fillRect(Math.min(box.x, box.x2), Math.min(box.y, box.y2), Math.abs(box.x2 - box.x), Math.abs(box.y2 - box.y)); ctx.globalAlpha = 1; }
       ctx.strokeRect(Math.min(box.x, box.x2) + 0.5, Math.min(box.y, box.y2) + 0.5, Math.abs(box.x2 - box.x), Math.abs(box.y2 - box.y));
       ctx.setLineDash([]);
-      tag(box.x2 + 12, box.y2 + 10, crossing ? 'Crossing' : 'Window');
+      tag(box.x2 + 12, box.y2 + 10, crossing ? tr('Crossing') : tr('Window'));
     }
     // Grips; the one under the pick box (no command, or objects wanted) in the hover colour, and the box locks onto it.
     const underGrip = at && modeRef.current !== 'point' && mouse.current ? gripUnder(mouse.current[0], mouse.current[1]) : -1;
@@ -1050,7 +1051,7 @@ export default function CadCanvas({ view, hidden, layersOn, toggles, gridDots = 
     // A 2 px marker over a 4 px outline in the canvas colour.
     if (ds.cursorOutline) { ctx.strokeStyle = colour('--cad-bg', BG); ctx.lineWidth = 4; ctx.stroke(); }
     ctx.strokeStyle = colour('--cad-snap', '#37d67a'); ctx.lineWidth = 2; ctx.stroke();
-    if (ds.snapTip) tag(mx + 12, my + 10, SNAP_NAMES[snap.kind] ?? '');
+    if (ds.snapTip) tag(mx + 12, my + 10, tr(SNAP_NAMES[snap.kind] ?? ''));
   }
   /** The grip under the pick box at a screen point (the nearest), or -1. */
   function gripUnder(x: number, y: number, v = tRef.current) {
@@ -1101,10 +1102,10 @@ export default function CadCanvas({ view, hidden, layersOn, toggles, gridDots = 
     if (snap) at = snap.p;
     else {
       // Object snap tracking, then polar tracking from the last point, then the snap spacing (a snap point wins all).
-      const tr = toggles.otrack && acquired.current.length ? otrack(acquired.current, raw, ds.trackAllPolar ? angles : [0, 90, 180, 270], 1 / v.scale) : null;
-      const pl = !tr && toggles.polar && from ? polarTrack(from, raw, angles, 1 / v.scale) : null;
-      if (tr) { at = tr.at; guide = { from: tr.from, label: 'Tracking' }; }
-      else if (pl) { at = pl.at; guide = { from: [from!], label: `Polar ${+pl.angle.toFixed(2)}°` }; }
+      const trk = toggles.otrack && acquired.current.length ? otrack(acquired.current, raw, ds.trackAllPolar ? angles : [0, 90, 180, 270], 1 / v.scale) : null;
+      const pl = !trk && toggles.polar && from ? polarTrack(from, raw, angles, 1 / v.scale) : null;
+      if (trk) { at = trk.at; guide = { from: trk.from, label: tr('Tracking') }; }
+      else if (pl) { at = pl.at; guide = { from: [from!], label: tr`Polar ${+pl.angle.toFixed(2)}°` }; }
       else if (toggles.snap) {
         const sx = ds.snapX * unitsPerMm, sy = (ds.snapY || ds.snapX) * unitsPerMm, g = gridStep(v.scale);
         at = sx > 0 ? snapToSpacing(raw, sx, sy) : [Math.round(raw[0] / g) * g, Math.round(raw[1] / g) * g];
@@ -1230,7 +1231,7 @@ export default function CadCanvas({ view, hidden, layersOn, toggles, gridDots = 
         ref={over}
         className="cad-layer cad-over"
         style={{ width: size.w, height: size.h, cursor: hand }}
-        aria-label="Drawing"
+        aria-label={tr('Drawing')}
         onWheel={(e) => {
           const [sx, sy] = local(e);
           // A mouse wheel and a pinch zoom; two fingers on a trackpad pan.

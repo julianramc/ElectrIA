@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project, SketchItem } from '../types';
 import { cableBuildText, feederBuild } from './cableRefs';
 import { CAD_LENGTH_DEFAULTS, cableLengthM } from './cadLengths';
@@ -62,23 +63,23 @@ export function lengthSum(project: Project, items: SketchItem[], factor: number)
 /** The history lines of a sum: one per group, then the total. */
 export function sumLines(sum: LengthSum, unitsLabel: string): string[] {
   const out = sum.groups.map((g) => {
-    if (g.kind === 'tray') return `LENSUM  ${g.name} (${g.layer}): ${plural(g.count, 'run')}, ${one(g.drawnM)} m`;
+    if (g.kind === 'tray') return tr`LENSUM  ${g.name} (${g.layer}): ${plural(g.count, 'run')}, ${one(g.drawnM)} m`;
     if (g.kind === 'route') {
-      return g.cableM === undefined ? `LENSUM  ${g.name} (${g.layer}): route ${one(g.drawnM)} m`
-        : `LENSUM  ${g.name} (${g.layer}): route ${one(g.routeM!)} m + vertical ${one(g.verticalM!)} m + terminations ${one(g.terminationM!)} m, + ${g.wastePct} % waste = cable ${g.cableM} m`;
+      return g.cableM === undefined ? tr`LENSUM  ${g.name} (${g.layer}): route ${one(g.drawnM)} m`
+        : tr`LENSUM  ${g.name} (${g.layer}): route ${one(g.routeM!)} m + vertical ${one(g.verticalM!)} m + terminations ${one(g.terminationM!)} m, + ${g.wastePct} % waste = cable ${g.cableM} m`;
     }
     return `LENSUM  ${g.name}: ${plural(g.count, 'line')}, ${one(g.drawnM)} m`;
   });
-  out.push(`LENSUM  ${one(sum.totalM)} m drawn in all (drawing units: ${unitsLabel})`);
+  out.push(tr`LENSUM  ${one(sum.totalM)} m drawn in all (drawing units: ${unitsLabel})`);
   return out;
 }
 
-export const SUM_HEAD = ['Run', 'Layer', 'Drawn m', 'Cable m'];
+export const SUM_HEAD = [tr('Run'), tr('Layer'), tr('Drawn m'), tr('Cable m')];
 /** The table of a sum: Run, Layer, Drawn m, Cable m, and a Total row (the cable total is the routes' cable lengths). */
 export function sumRows(sum: LengthSum): string[][] {
   const cable = sum.groups.filter((g) => g.cableM !== undefined);
   const rows = sum.groups.map((g) => [g.name, g.layer, one(g.drawnM), g.cableM === undefined ? '' : String(g.cableM)]);
-  rows.push(['Total', '', one(sum.totalM), cable.length ? String(cable.reduce((t, g) => t + g.cableM!, 0)) : '—']);
+  rows.push([tr('Total'), '', one(sum.totalM), cable.length ? String(cable.reduce((t, g) => t + g.cableM!, 0)) : '—']);
   return rows;
 }
 
@@ -198,13 +199,13 @@ export function deviceTypeName(type: string): string {
   return lv?.label ?? ELV_PALETTE.find((x) => x.id === type)?.label ?? type;
 }
 
-export const COUNT_HEAD = ['Item', 'Count'];
+export const COUNT_HEAD = [tr('Item'), tr('Count')];
 /** The rows of a count: each name with its count, the most first (then by name), and a Total row. */
 export function countRows(names: readonly string[]): string[][] {
   const n = new Map<string, number>();
   for (const k of names) n.set(k, (n.get(k) ?? 0) + 1);
   const rows = [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, c]) => [k, String(c)]);
-  rows.push(['Total', String(names.length)]);
+  rows.push([tr('Total'), String(names.length)]);
   return rows;
 }
 /** "E-LIGHT 12, E-POWER 9": the layers of the objects counted, by name. */

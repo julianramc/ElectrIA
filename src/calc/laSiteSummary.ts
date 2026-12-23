@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { LaResult, LoadAssessment } from './loadAssessment';
 import { groupLetter, groupUnits, rowFigures, summarize, type LaGroup } from './loadGroups';
 
@@ -51,17 +52,17 @@ const num = (v: number, d: number) => String(+v.toFixed(d));
 
 /** The summary as tab-separated text, so it pastes into Excel as a table (the group lines, the total and the site rows). */
 export function siteSummaryTsv(x: SiteSummary): string {
-  const head = ['Ref', 'Group', 'Kind', 'Quantity', 'Connected kW', 'Power factor', 'Connected kVA', 'Demand factor', 'Demanded kVA', 'Diversity factor', 'Diversified kVA', 'Essential %', 'Essential kVA', 'Share of site', 'Remarks'];
+  const head = [tr('Ref'), tr('Group'), tr('Kind'), tr('Quantity'), tr('Connected kW'), tr('Power factor'), tr('Connected kVA'), tr('Demand factor'), tr('Demanded kVA'), tr('Diversity factor'), tr('Diversified kVA'), 'Essential %', tr('Essential kVA'), tr('Share of site'), tr('Remarks')];
   const row = (ref: string, name: string, kind: string, q: string, l: Omit<SiteLine, 'groupId' | 'ref' | 'name' | 'kind' | 'quantity' | 'remarks'>, rem: string) =>
     [ref, name, kind, q, num(l.kw, 1), num(l.pf, 2), num(l.kva, 1), num(l.uf, 2), num(l.demandKva, 1), num(l.df, 2), num(l.diversifiedKva, 1), num(l.essentialPct * 100, 0) + ' %', num(l.essentialKva, 1), num(l.share * 100, 0) + ' %', rem];
   const tail = (label: string, value: string, unit = '') => [label, '', '', '', '', '', '', '', '', '', value, unit];
   const rows = [
-    ...x.lines.map((l) => row(l.ref, l.name, l.kind === 'units' ? 'Units' : 'Services', String(l.quantity), l, l.remarks)),
-    row('Σ', 'All groups', '', '', x.total, ''),
-    tail('Site coincidence factor', num(x.coincidence, 2)), tail('Spare / future growth', num(x.sparePct, 1), '%'),
-    tail('Site maximum demand', num(x.mdKva, 1), 'kVA'), tail('Site maximum demand', num(x.mdKw, 1), 'kW'), tail('Site power factor', num(x.pf, 2)),
-    tail(`Rated current at ${num(x.voltage, 0)} V`, num(x.currentA, 0), 'A'), tail('Essential load (generator basis)', num(x.essentialKva, 1), 'kVA'),
-    tail(`Generator required (× ${num(x.genMargin, 2)})`, num(x.generatorKva, 1), 'kVA')
+    ...x.lines.map((l) => row(l.ref, l.name, l.kind === 'units' ? tr('Units') : tr('Services'), String(l.quantity), l, l.remarks)),
+    row('Σ', tr('All groups'), '', '', x.total, ''),
+    tail(tr('Site coincidence factor'), num(x.coincidence, 2)), tail(tr('Spare / future growth'), num(x.sparePct, 1), '%'),
+    tail(tr('Site maximum demand'), num(x.mdKva, 1), 'kVA'), tail(tr('Site maximum demand'), num(x.mdKw, 1), 'kW'), tail(tr('Site power factor'), num(x.pf, 2)),
+    tail(tr`Rated current at ${num(x.voltage, 0)} V`, num(x.currentA, 0), 'A'), tail(tr('Essential load (generator basis)'), num(x.essentialKva, 1), 'kVA'),
+    tail(tr`Generator required (× ${num(x.genMargin, 2)})`, num(x.generatorKva, 1), 'kVA')
   ];
   return [head, ...rows].map((r) => r.join('\t')).join('\n');
 }

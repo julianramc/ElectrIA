@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Feeder, Project } from '../types';
 import { isScheduleCircuit } from '../calc/loadSchedule';
 import { removeDanglingReferences } from './integrity';
@@ -17,7 +18,7 @@ export interface FeederEditResult {
 
 /** Adds an outgoing feeder (a general load, sized by the app) at the end of the panel. */
 export function addOutgoingFeeder(project: Project, boardId: string): FeederEditResult {
-  if (!project.boards.some((b) => b.id === boardId)) return { project, message: `${boardId} is no longer in the project` };
+  if (!project.boards.some((b) => b.id === boardId)) return { project, message: tr`${boardId} is no longer in the project` };
   const r = applyDrop(project, { kind: 'load', preset: 'general' }, { type: 'bus', boardId });
   return { project: r.project, message: r.message, id: r.select?.type === 'feeder' ? r.select.id : undefined };
 }
@@ -27,13 +28,13 @@ export function addOutgoingFeeder(project: Project, boardId: string): FeederEdit
  * DB schedule circuit (Duplicate on the load schedule), are refused. */
 export function duplicateOutgoingFeeder(project: Project, feederId: string): FeederEditResult {
   const src = project.feeders.find((x) => x.id === feederId);
-  if (!src) return { project, message: `${feederId} is no longer in the project` };
-  if (src.feedsBoardId) return { project, message: `${src.id} supplies ${src.feedsBoardId} — copy the board on the SLD tab` };
-  if (isScheduleCircuit(src)) return { project, message: `${src.id} is a circuit of a DB load schedule — use Duplicate on the DB load schedule` };
+  if (!src) return { project, message: tr`${feederId} is no longer in the project` };
+  if (src.feedsBoardId) return { project, message: tr`${src.id} supplies ${src.feedsBoardId} — copy the board on the SLD tab` };
+  if (isScheduleCircuit(src)) return { project, message: tr`${src.id} is a circuit of a DB load schedule — use Duplicate on the DB load schedule` };
   const added = addOutgoingFeeder(project, src.boardId);
   if (!added.id) return { project, message: added.message };
   const copy: Feeder = { ...src, id: added.id, uid: undefined, trayRoute: undefined, cadVerticalM: undefined, lengthToCheck: undefined, elvLoad: undefined, feedsBoardId: undefined };
-  return { project: { ...added.project, feeders: added.project.feeders.map((x) => (x.id === added.id ? copy : x)) }, message: `Added ${added.id} as a copy of ${src.id}`, id: added.id };
+  return { project: { ...added.project, feeders: added.project.feeders.map((x) => (x.id === added.id ? copy : x)) }, message: tr`Added ${added.id} as a copy of ${src.id}`, id: added.id };
 }
 
 /** Why an outgoing feeder can't be deleted from the form, or undefined when
@@ -45,17 +46,17 @@ export function feederDeleteBlock(project: Project, feederId: string): string | 
   const fed = project.boards.find((b) => b.id === f.feedsBoardId);
   if (!fed) return undefined;
   const below = project.boards.filter((b) => b.upstreamId === fed.id).length;
-  return `${f.id} supplies ${fed.id}${below ? ` and the ${below} panel${below === 1 ? '' : 's'} fed from it` : ''} — deleting the feeder would leave ${fed.id} with no supply. Delete ${fed.id} on the SLD instead (that removes its feeder too), or move it to another panel first.`;
+  return tr`${f.id} supplies ${fed.id}${below ? tr` and the ${below} panel${below === 1 ? '' : 's'} fed from it` : ''} — deleting the feeder would leave ${fed.id} with no supply. Delete ${fed.id} on the SLD instead (that removes its feeder too), or move it to another panel first.`;
 }
 
 /** Deletes an outgoing feeder, unless it supplies a panel (see feederDeleteBlock). */
 export function deleteOutgoingFeeder(project: Project, feederId: string): FeederEditResult {
   const f = project.feeders.find((x) => x.id === feederId);
-  if (!f) return { project, message: `${feederId} is no longer in the project` };
+  if (!f) return { project, message: tr`${feederId} is no longer in the project` };
   const block = feederDeleteBlock(project, feederId);
   if (block) return { project, message: block };
   return {
     project: removeDanglingReferences({ ...project, feeders: project.feeders.filter((x) => x.id !== feederId) }),
-    message: `Deleted ${f.id}${f.name && f.name !== f.id ? ` (${f.name})` : ''} from ${f.boardId}`
+    message: tr`Deleted ${f.id}${f.name && f.name !== f.id ? ` (${f.name})` : ''} from ${f.boardId}`
   };
 }

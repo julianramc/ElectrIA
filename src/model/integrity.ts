@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 
 /** A reference inside the project that points at something that does not exist (a panel, circuit, sheet or
@@ -10,20 +11,20 @@ export interface RefIssue { where: string; ref: string; problem: string; /** The
 export function checkReferences(p: Project): RefIssue[] {
   const out: RefIssue[] = [];
   const boards = new Set(p.boards.map((b) => b.id)), feeders = new Set(p.feeders.map((f) => f.id));
-  const need = (set: Set<string>, ref: string | undefined, where: string, what: string, view?: RefIssue['view']) => { if (ref && !set.has(ref)) out.push({ where, ref, problem: `${what} does not exist`, view }); };
+  const need = (set: Set<string>, ref: string | undefined, where: string, what: string, view?: RefIssue['view']) => { if (ref && !set.has(ref)) out.push({ where, ref, problem: tr`${what} does not exist`, view }); };
 
   for (const b of p.boards) {
-    need(boards, b.upstreamId, `Panel ${b.id}`, 'Panel it is fed from');
+    need(boards, b.upstreamId, `Panel ${b.id}`, tr('Panel it is fed from'));
     // A loop in the supply chain: following "fed from" must end at a main board.
     let x: string | undefined = b.id, n = 0;
     while (x && n++ <= p.boards.length) x = p.boards.find((y) => y.id === x)?.upstreamId;
-    if (x) out.push({ where: `Panel ${b.id}`, ref: b.id, problem: 'is fed in a loop' });
+    if (x) out.push({ where: `Panel ${b.id}`, ref: b.id, problem: tr('is fed in a loop') });
   }
   // The same through the circuits: a circuit that feeds the panel it is on, or a chain of sub-board circuits
   // that comes back to where it started (the panels' "fed from" can be fine while the circuits loop).
   const feeds = new Map<string, string[]>();
   for (const f of p.feeders) if (f.feedsBoardId) {
-    if (f.feedsBoardId === f.boardId) out.push({ where: `Circuit ${f.id}`, ref: f.boardId, problem: 'feeds the panel it is on' });
+    if (f.feedsBoardId === f.boardId) out.push({ where: `Circuit ${f.id}`, ref: f.boardId, problem: tr('feeds the panel it is on') });
     else feeds.set(f.boardId, [...(feeds.get(f.boardId) ?? []), f.feedsBoardId]);
   }
   const state = new Map<string, 1 | 2>(); // 1 on the current path, 2 done
@@ -31,52 +32,52 @@ export function checkReferences(p: Project): RefIssue[] {
   const walk = (id: string, path: string[]) => {
     state.set(id, 1);
     for (const next of feeds.get(id) ?? []) {
-      if (state.get(next) === 1) { const loop = path.slice(path.indexOf(next)); if (!loop.some((x) => inLoop.has(x))) { loop.forEach((x) => inLoop.add(x)); out.push({ where: `Panel ${next}`, ref: next, problem: `is fed in a loop through its circuits (${[...loop, next].join(' → ')})` }); } }
+      if (state.get(next) === 1) { const loop = path.slice(path.indexOf(next)); if (!loop.some((x) => inLoop.has(x))) { loop.forEach((x) => inLoop.add(x)); out.push({ where: `Panel ${next}`, ref: next, problem: tr`is fed in a loop through its circuits (${[...loop, next].join(' → ')})` }); } }
       else if (!state.has(next)) walk(next, [...path, next]);
     }
     state.set(id, 2);
   };
   for (const id of feeds.keys()) if (!state.has(id)) walk(id, [id]);
   const ids = new Set<string>();
-  for (const b of p.boards) { if (ids.has(b.id)) out.push({ where: `Panel ${b.id}`, ref: b.id, problem: 'has the same name as another panel' }); ids.add(b.id); }
+  for (const b of p.boards) { if (ids.has(b.id)) out.push({ where: `Panel ${b.id}`, ref: b.id, problem: tr('has the same name as another panel') }); ids.add(b.id); }
   const fids = new Set<string>();
-  for (const f of p.feeders) { if (fids.has(f.id)) out.push({ where: `Circuit ${f.id}`, ref: f.id, problem: 'has the same id as another circuit' }); fids.add(f.id); }
+  for (const f of p.feeders) { if (fids.has(f.id)) out.push({ where: `Circuit ${f.id}`, ref: f.id, problem: tr('has the same id as another circuit') }); fids.add(f.id); }
 
   const compIds = new Set((p.components ?? []).map((c) => c.id));
   for (const f of p.feeders) {
-    need(boards, f.boardId, `Circuit ${f.id}`, 'Panel it is on');
-    need(boards, f.feedsBoardId, `Circuit ${f.id}`, 'Panel it feeds');
-    need(compIds, f.componentId, `Circuit ${f.id}`, 'Own component it was made from');
+    need(boards, f.boardId, `Circuit ${f.id}`, tr('Panel it is on'));
+    need(boards, f.feedsBoardId, `Circuit ${f.id}`, tr('Panel it feeds'));
+    need(compIds, f.componentId, `Circuit ${f.id}`, tr('Own component it was made from'));
   }
-  for (const t of p.ties ?? []) { need(boards, t.a, `Bus coupler ${t.id}`, 'Panel A'); need(boards, t.b, `Bus coupler ${t.id}`, 'Panel B'); }
-  for (const u of p.upsSystems ?? []) need(boards, u.boardId, `UPS ${u.name || u.id}`, 'UPS panel', 'ups');
-  for (const r of p.busRisers ?? []) need(boards, r.sourceBoardId, `Busbar riser ${r.name || r.id}`, 'Source panel', 'busbar');
+  for (const t of p.ties ?? []) { need(boards, t.a, tr`Bus coupler ${t.id}`, tr('Panel A')); need(boards, t.b, tr`Bus coupler ${t.id}`, tr('Panel B')); }
+  for (const u of p.upsSystems ?? []) need(boards, u.boardId, `UPS ${u.name || u.id}`, tr('UPS panel'), 'ups');
+  for (const r of p.busRisers ?? []) need(boards, r.sourceBoardId, tr`Busbar riser ${r.name || r.id}`, tr('Source panel'), 'busbar');
   const grids = new Set((p.gridSources ?? []).map((g) => g.id));
   const mvSrcs = new Set((p.mvSources ?? []).map((s) => s.id));
   const loops = new Set((p.mvLoops ?? []).map((l) => l.id));
   for (const l of p.mvLoops ?? []) {
-    need(grids, l.sourceId, `MV loop ${l.name || l.id}`, 'Grid source');
-    need(mvSrcs, l.mvSourceId, `MV loop ${l.name || l.id}`, 'MV source');
-    need(boards, l.txBoardId, `MV loop ${l.name || l.id}`, 'Transformer board');
+    need(grids, l.sourceId, tr`MV loop ${l.name || l.id}`, tr('Grid source'));
+    need(mvSrcs, l.mvSourceId, tr`MV loop ${l.name || l.id}`, tr('MV source'));
+    need(boards, l.txBoardId, tr`MV loop ${l.name || l.id}`, tr('Transformer board'));
   }
   for (const r of p.rmus ?? []) {
-    need(grids, r.sourceId, `RMU ${r.name}`, 'Grid source');
-    need(loops, r.loopId, `RMU ${r.name}`, 'MV loop');
+    need(grids, r.sourceId, `RMU ${r.name}`, tr('Grid source'));
+    need(loops, r.loopId, `RMU ${r.name}`, tr('MV loop'));
   }
-  for (const s of p.mvSources ?? []) need(grids, s.gridSourceId, `MV source ${s.name || s.id}`, 'Grid source');
-  for (const id of p.studyReport?.boards ?? []) need(boards, id, 'Study report', 'Selected panel');
-  for (const id of p.pfc?.boards ?? []) need(boards, id, 'Power factor plan', 'Panel', 'pfc');
-  for (const id of p.txGen?.txBoards ?? []) need(boards, id, 'Transformer plan', 'Panel', 'sizing');
-  for (const id of p.txGen?.n1 ?? []) need(boards, id, 'Transformer plan (two transformers)', 'Panel', 'sizing');
-  for (const id of p.vdSelection ?? []) need(feeders, id, 'Voltage drop selection', 'Circuit', 'voltage-drop');
+  for (const s of p.mvSources ?? []) need(grids, s.gridSourceId, tr`MV source ${s.name || s.id}`, tr('Grid source'));
+  for (const id of p.studyReport?.boards ?? []) need(boards, id, tr('Study report'), tr('Selected panel'));
+  for (const id of p.pfc?.boards ?? []) need(boards, id, tr('Power factor plan'), tr('Panel'), 'pfc');
+  for (const id of p.txGen?.txBoards ?? []) need(boards, id, tr('Transformer plan'), tr('Panel'), 'sizing');
+  for (const id of p.txGen?.n1 ?? []) need(boards, id, tr('Transformer plan (two transformers)'), tr('Panel'), 'sizing');
+  for (const id of p.vdSelection ?? []) need(feeders, id, tr('Voltage drop selection'), tr('Circuit'), 'voltage-drop');
 
   const buildingIds = new Set((p.building?.buildings ?? []).map((b) => b.id));
   for (const s of p.drawingSet?.sheets ?? []) {
     const where = `Sheet ${s.number || s.id}`;
-    for (const id of s.boards) need(boards, id, where, 'Panel on the sheet');
-    for (const c of s.clouds ?? []) { for (const id of c.boards) need(boards, id, `${where} revision cloud`, 'Panel'); for (const id of c.feeders ?? []) need(feeders, id, `${where} revision cloud`, 'Circuit'); }
-    for (const a of s.arrows ?? []) { if (a.target.startsWith('f:')) need(feeders, a.target.slice(2), `${where} callout`, 'Circuit'); else need(boards, a.target, `${where} callout`, 'Panel'); }
-    if (s.kind === 'riser' || s.kind === 'earthRiser' || s.kind === 'earthFloor' || s.kind === 'plan') need(buildingIds, s.buildingId, where, 'Building');
+    for (const id of s.boards) need(boards, id, where, tr('Panel on the sheet'));
+    for (const c of s.clouds ?? []) { for (const id of c.boards) need(boards, id, tr`${where} revision cloud`, tr('Panel')); for (const id of c.feeders ?? []) need(feeders, id, tr`${where} revision cloud`, tr('Circuit')); }
+    for (const a of s.arrows ?? []) { if (a.target.startsWith('f:')) need(feeders, a.target.slice(2), `${where} callout`, tr('Circuit')); else need(boards, a.target, `${where} callout`, tr('Panel')); }
+    if (s.kind === 'riser' || s.kind === 'earthRiser' || s.kind === 'earthFloor' || s.kind === 'plan') need(buildingIds, s.buildingId, where, tr('Building'));
   }
   return out;
 }

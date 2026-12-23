@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project, SketchItem } from '../types';
 import { colourCss } from './cadColours';
 
@@ -9,13 +10,13 @@ import { colourCss } from './cadColours';
 export type LinetypeId = 'continuous' | 'dashed' | 'hidden' | 'center' | 'dot' | 'phantom' | 'dashdot';
 /** Dash patterns in paper mm (dash, gap, …), at the linetype scale. */
 export const LINETYPES: Record<LinetypeId, { label: string; dash: number[] }> = {
-  continuous: { label: 'Continuous', dash: [] },
-  dashed: { label: 'Dashed', dash: [6, 3] },
-  hidden: { label: 'Hidden', dash: [3, 1.5] },
-  center: { label: 'Center', dash: [12, 3, 2, 3] },
-  dot: { label: 'Dot', dash: [0.5, 2] },
-  dashdot: { label: 'Dash dot', dash: [6, 2, 0.5, 2] },
-  phantom: { label: 'Phantom', dash: [12, 2, 3, 2, 3, 2] }
+  continuous: { label: tr('Continuous'), dash: [] },
+  dashed: { label: tr('Dashed'), dash: [6, 3] },
+  hidden: { label: tr('Hidden'), dash: [3, 1.5] },
+  center: { label: tr('Center'), dash: [12, 3, 2, 3] },
+  dot: { label: tr('Dot'), dash: [0.5, 2] },
+  dashdot: { label: tr('Dash dot'), dash: [6, 2, 0.5, 2] },
+  phantom: { label: tr('Phantom'), dash: [12, 2, 3, 2, 3, 2] }
 };
 export const LINETYPE_IDS = Object.keys(LINETYPES) as LinetypeId[];
 /** Lineweights (mm); 0 = Default. */

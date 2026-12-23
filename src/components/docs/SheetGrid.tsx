@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useEffect, useRef, useState } from 'react';
 import type { Project } from '../../types';
 import type { CalcRun } from '../../calc/runs';
@@ -53,9 +54,9 @@ export default function SheetGrid({ project, set, sheets, run, selected, canDrag
   return (
     <div>
       <div className="sg-bar">
-        <span className="m">{canDrag ? 'Drag a sheet to change the order — automatic numbers follow.' : 'Clear the filters and sort to drag sheets into a new order.'}</span>
+        <span className="m">{canDrag ? tr('Drag a sheet to change the order — automatic numbers follow.') : tr('Clear the filters and sort to drag sheets into a new order.')}</span>
         <span className="sp" />
-        <button className="chip" onClick={() => { setThumbs({}); setStamp(stamp + 1); }}>Redraw thumbnails</button>
+        <button className="chip" onClick={() => { setThumbs({}); setStamp(stamp + 1); }}>{tr('Redraw thumbnails')}</button>
       </div>
       <div className="sg-grid">
         {sheets.map((s) => {
@@ -73,22 +74,22 @@ export default function SheetGrid({ project, set, sheets, run, selected, canDrag
               onDrop={(e) => { e.preventDefault(); if (drag && drag !== s.id) onMove(index(drag), index(s.id)); setDrag(null); setOver(null); }}
               onDragEnd={() => { setDrag(null); setOver(null); }}
             >
-              <div className="sg-thumb" style={{ height: mm.h * 3.78 * scale }} onClick={() => t && onPreview(s, t)} title={t ? 'Open the preview' : ''}>
+              <div className="sg-thumb" style={{ height: mm.h * 3.78 * scale }} onClick={() => t && onPreview(s, t)} title={t ? tr('Open the preview') : ''}>
                 {t
                   ? <iframe title={s.number} srcDoc={t.html} sandbox="" tabIndex={-1} style={{ width: mm.w * 3.78, height: mm.h * 3.78, transform: `scale(${scale})` }} />
-                  : <span className="m">{drawable(s) ? 'Drawing…' : 'No panels'}</span>}
-                <span className="sg-badge" style={{ background: statusColor(status) }}>{status || 'NO STATUS'}</span>
+                  : <span className="m">{drawable(s) ? tr('Drawing…') : tr('No panels')}</span>}
+                <span className="sg-badge" style={{ background: statusColor(status) }}>{status || tr('NO STATUS')}</span>
                 {t && <span className="sg-size">{t.size}</span>}
               </div>
               <div className="sg-meta">
-                <input type="checkbox" checked={selected.has(s.id)} onChange={() => onToggle(s.id)} aria-label={`Select ${s.number}`} />
-                <span style={{ flex: 1 }}><b>{s.number}</b>  <span className="m">Rev {sheetRev(s, projectRev) || '—'}</span><br />{s.title}</span>
-                {onEdit && <button className="chip" onClick={() => onEdit(s)}>Edit</button>}
+                <input type="checkbox" checked={selected.has(s.id)} onChange={() => onToggle(s.id)} aria-label={tr`Select ${s.number}`} />
+                <span style={{ flex: 1 }}><b>{s.number}</b>  <span className="m">{tr`Rev ${sheetRev(s, projectRev) || '—'}`}</span><br />{s.title}</span>
+                {onEdit && <button className="chip" onClick={() => onEdit(s)}>{tr('Edit')}</button>}
               </div>
             </div>
           );
         })}
-        {!sheets.length && <p className="m">No sheets match.</p>}
+        {!sheets.length && <p className="m">{tr('No sheets match.')}</p>}
       </div>
     </div>
   );

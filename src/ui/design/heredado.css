@@ -1,0 +1,66 @@
+/* Las pantallas heredadas con la letra y el movimiento de ElectrIA. Solo con la paleta "electria": al exportar,
+ * withPrintTheme quita ese atributo y los dibujos salen igual que siempre. */
+
+:root[data-palette="electria"] body { font-family: var(--ed-letra-texto); }
+:root[data-palette="electria"] :is(h1, h2, h3, h4) { font-family: var(--ed-letra-titulo); letter-spacing: -.005em; }
+:root[data-palette="electria"] * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+
+/* Inter es más ancha que la letra anterior: en las celdas se recupera ese espacio para que el número no se corte. */
+:root[data-palette="electria"] td select { padding-inline: 2px 0; letter-spacing: -.02em; }
+
+/* Lo que se toca responde: color al pasar, un leve hundimiento al presionar. */
+:root[data-palette="electria"] :is(button, .chip, select, input, textarea) {
+  transition: background-color var(--ed-corto), border-color var(--ed-corto), color var(--ed-corto), box-shadow var(--ed-corto), scale var(--ed-corto) var(--ed-frena);
+}
+:root[data-palette="electria"] :is(.chip, .ribbon-tools button, .ribbon-tabs button):active:not(:disabled) { scale: .97; }
+:root[data-palette="electria"] tbody tr { transition: background-color var(--ed-corto); }
+
+/* Los diálogos suben a su sitio mientras se oscurece el fondo; los menús se despliegan desde arriba. */
+:root[data-palette="electria"] .modal-backdrop { animation: ed-aclarar var(--ed-medio) both; }
+:root[data-palette="electria"] .modal-backdrop > .modal { animation: ed-subir var(--ed-largo) var(--ed-frena) backwards; }
+:root[data-palette="electria"] .feeder-tab-body > * { animation: ed-aclarar var(--ed-medio) backwards; }
+@keyframes ed-aclarar { from { opacity: 0; } }
+@keyframes ed-subir { from { opacity: 0; translate: 0 16px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-palette="electria"] :is(button, .chip, select, input, textarea, tbody tr) { transition: none; }
+  :root[data-palette="electria"] :is(.chip, .ribbon-tools button, .ribbon-tabs button):active:not(:disabled) { scale: none; }
+  :root[data-palette="electria"] :is(.modal-backdrop, .modal-backdrop > .modal, .feeder-tab-body > *) { animation: none; }
+}
+
+/* En el teléfono: las barras se deslizan sin mostrar su control y nada empuja la página hacia un lado. */
+@media (max-width: 600px) {
+  :root[data-palette="electria"] :is(.ribbon-tabs, .ribbon-tools, .ribbon-subtabs) { scrollbar-width: none; }
+  :root[data-palette="electria"] :is(.rd-tabs, .ribbon-subtabs) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  :root[data-palette="electria"] :is(.rd-tabs, .ribbon-subtabs) > * { flex: none; white-space: nowrap; }
+
+  /* Una sola fila arriba: el nombre se va, las acciones se deslizan. */
+  :root[data-palette="electria"] .top { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-height: 52px; padding-block: 6px; }
+  :root[data-palette="electria"] .top > * { flex: none; }
+  :root[data-palette="electria"] .app-root:not(.home) .top :is(.brand > div, .crumb .saved, .crumb > span, .crumb > button:not(.crumb-project), kbd) { display: none; }
+  :root[data-palette="electria"] .crumb .crumb-project b { display: block; max-width: 38vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :root[data-palette="electria"] .web-banner { flex-wrap: nowrap; padding-block: 4px; }
+  :root[data-palette="electria"] .web-banner > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :root[data-palette="electria"] .ribbon-caption { display: none; }
+  :root[data-palette="electria"] .ribbon-tools button { min-height: 48px; }
+
+  /* Unifilar: el dibujo es lo primero y ocupa la pantalla; la lista de tableros y las propiedades van debajo. */
+  :root[data-palette="electria"] .app:has([data-doc-id="sld-workspace"]) > .tree { order: 2; }
+  :root[data-palette="electria"] .app:has([data-doc-id="sld-workspace"]) > .side { order: 3; }
+  :root[data-palette="electria"] [data-doc-id="sld-workspace"] { padding: 8px; }
+  :root[data-palette="electria"] .sld-tabs, :root[data-palette="electria"] .sld-tabs > *, :root[data-palette="electria"] .sld-bar { flex-wrap: nowrap; max-width: 100%; }
+  :root[data-palette="electria"] .sld-tabs, :root[data-palette="electria"] .sld-bar { overflow-x: auto; scrollbar-width: none; }
+  :root[data-palette="electria"] :is(.sld-tabs, .sld-tabs > *, .sld-bar) > * { flex: none; white-space: nowrap; }
+  :root[data-palette="electria"] .stage-head > div { min-width: 0; max-width: 100%; }
+  :root[data-palette="electria"] [data-doc-id="sld-workspace"] .sysdiag { height: 62dvh !important; min-height: 340px; }
+  :root[data-palette="electria"] .sysdiag-tools { left: 8px; overflow-x: auto; scrollbar-width: none; }
+  :root[data-palette="electria"] .sysdiag-tools > *, :root[data-palette="electria"] .sysdiag-tools .chip { flex: none; white-space: nowrap; }
+  :root[data-palette="electria"] .sysdiag-tools .sd-group:last-child { order: -1; }
+}
+
+/* Fase con la muestra de su conductor (RETIE, Tabla 3.5.a). El contorno separa el negro y el blanco del fondo. */
+.ed-fase { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.ed-fase-hilos { display: inline-flex; gap: 2px; }
+.ed-fase-hilos i { width: 5px; height: 13px; border-radius: 2px; box-shadow: 0 0 0 1px var(--mut); }
+svg .marca-borde { stroke: var(--mut); stroke-width: 4; }
+svg .ph-tag.co { color: var(--tx); }

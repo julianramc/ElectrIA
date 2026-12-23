@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { emPerCapOf, SCREEN_FONT } from '../../model/cadTextScreen';
 
@@ -30,7 +31,7 @@ export default function CadTextEdit({ left, top, h, w, rot, value, onChange, onC
   // The font as the drawing's: its capitals the text's height.
   const px = Math.max(8, Math.min(h * emPerCapOf(SCREEN_FONT), 200));
   return (
-    <input ref={ref} className="cad-edtext" aria-label="Edit text" value={value} autoComplete="off" spellCheck={false}
+    <input ref={ref} className="cad-edtext" aria-label={tr('Edit text')} value={value} autoComplete="off" spellCheck={false}
       style={{ left, top, height: px, width: Math.max(w, px * 2), fontSize: px, transform: `translateY(-100%) rotate(${-rot}rad)` }}
       onChange={(e) => onChange(e.target.value)} onKeyDown={key} onBlur={() => end(true)} onMouseDown={(e) => e.stopPropagation()} onContextMenu={(e) => e.preventDefault()} />
   );

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { FileLayout, FileViewport } from '../engines/cad/cadEngine';
 
 /** A drawing file's own paper-space layouts (Layout1, A1 Lighting…) in Design CAD: their tab ids, their paper, and where
@@ -41,7 +42,7 @@ export function paperOf(l: Pick<FileLayout, 'paper' | 'margins' | 'at' | 'mm_per
 export function fileLayoutTitle(l: FileLayout, mmPerDrawingUnit = 1): string {
   const p = paperOf(l), vps = l.viewports.filter((v) => v.on);
   const scales = [...new Set(vps.map((v) => viewportScale(v, l.mm_per_unit, mmPerDrawingUnit)).filter(Boolean))];
-  return `${Math.round(p.w)} × ${Math.round(p.h)} mm${p.known ? '' : ' (paper not set up: A3 shown)'} · ${vps.length ? `${vps.length} viewport${vps.length === 1 ? '' : 's'}${scales.length ? ` at ${scales.join(', ')}` : ''}` : 'no viewports'}`;
+  return tr`${Math.round(p.w)} × ${Math.round(p.h)} mm${p.known ? '' : tr(' (paper not set up: A3 shown)')} · ${vps.length ? tr`${vps.length} viewport${vps.length === 1 ? '' : 's'}${scales.length ? tr` at ${scales.join(', ')}` : ''}` : tr('no viewports')}`;
 }
 
 /** A viewport's model view: model point → paper-space point, and its scale as paper-space units per drawing unit. */

@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { X } from 'lucide-react';
 import { ask } from '../ConfirmDialog';
 import { useMemo, useState } from 'react';
@@ -48,8 +49,8 @@ export default function BuildingView({ project, onChange, onStatus, onOpen }: { 
   const exportSummary = async (kind: 'pdf' | 'xlsx') => {
     const ids = info.buildings.map((x) => x.id);
     const m = kind === 'pdf'
-      ? await savePdf(`${safeFileName(project.name)} - building summary.pdf`, buildingSummaryHtml(project, ids), { pageSize: 'A4', cssPages: true }, { output: 'buildingSummary', project })
-      : await saveBinary(`${safeFileName(project.name)} - building summary.xlsx`, await workbookBytes(buildingSummaryWorkbook(project, ids)), 'Excel', 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'buildingSummary', project });
+      ? await savePdf(tr`${safeFileName(project.name)} - building summary.pdf`, buildingSummaryHtml(project, ids), { pageSize: 'A4', cssPages: true }, { output: 'buildingSummary', project })
+      : await saveBinary(tr`${safeFileName(project.name)} - building summary.xlsx`, await workbookBytes(buildingSummaryWorkbook(project, ids)), tr('Excel'), 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'buildingSummary', project });
     if (m) onStatus(m);
   };
   const types = roomTypesOf(info);
@@ -72,7 +73,7 @@ export default function BuildingView({ project, onChange, onStatus, onOpen }: { 
   const addBuilding = () => {
     let n = info.buildings.length + 1;
     while (info.buildings.some((x) => x.id === `BLD${n}`)) n++;
-    const nb = newBuilding(`BLD${n}`, info.buildings.length ? `Building ${n}` : project.name);
+    const nb = newBuilding(`BLD${n}`, info.buildings.length ? tr`Building ${n}` : project.name);
     set({ ...info, buildings: [...info.buildings, nb] });
     setSel(nb.id);
   };
@@ -80,7 +81,7 @@ export default function BuildingView({ project, onChange, onStatus, onOpen }: { 
     if (!b) return;
     let n = b.levels.length + 1;
     while (b.levels.some((l) => l.id === `${b.id}-L${n}`)) n++;
-    const l: BuildingLevel = { id: `${b.id}-L${n}`, name: kind === 'basement' ? `B${b.levels.filter((x) => x.kind === 'basement').length + 1}` : kind === 'typical' ? 'Typical floors' : LEVEL_KINDS.find((k) => k.value === kind)!.label, kind, heightM: kind === 'basement' ? 3.5 : 3.6, count: kind === 'typical' ? 10 : undefined };
+    const l: BuildingLevel = { id: `${b.id}-L${n}`, name: kind === 'basement' ? `B${b.levels.filter((x) => x.kind === 'basement').length + 1}` : kind === 'typical' ? tr('Typical floors') : LEVEL_KINDS.find((k) => k.value === kind)!.label, kind, heightM: kind === 'basement' ? 3.5 : 3.6, count: kind === 'typical' ? 10 : undefined };
     // Basements go at the bottom, the roof at the top, others below the roof.
     const levels = kind === 'basement' ? [l, ...b.levels] : kind === 'roof' ? [...b.levels, l] : (() => { const i = b.levels.findIndex((x) => x.kind === 'roof'); return i < 0 ? [...b.levels, l] : [...b.levels.slice(0, i), l, ...b.levels.slice(i)]; })();
     setB({ levels });
@@ -98,15 +99,15 @@ export default function BuildingView({ project, onChange, onStatus, onOpen }: { 
     if (!b) return;
     const levelId = levelFilter || b.levels.find((l) => l.kind === 'typical')?.id || b.levels[0]?.id;
     if (!levelId) return;
-    set({ ...info, rooms: [...info.rooms, { id: nextRoomId(info.rooms), buildingId: b.id, levelId, name: 'Room', type: types[0]?.id ?? 'office', areaM2: 50 }] });
+    set({ ...info, rooms: [...info.rooms, { id: nextRoomId(info.rooms), buildingId: b.id, levelId, name: tr('Room'), type: types[0]?.id ?? 'office', areaM2: 50 }] });
   };
   function importRooms() {
     if (!b || !paste) return;
     const r = roomsFromTable(info, b.id, paste);
-    if (!r.added) { onStatus('No rooms found — columns: Level, Room, Type, Area (m²), Count, DB'); return; }
+    if (!r.added) { onStatus(tr('No rooms found — columns: Level, Room, Type, Area (m²), Count, DB')); return; }
     set(r.info);
     setPaste(null);
-    onStatus(`Added ${r.added} rooms${r.newLevels.length ? `, new levels: ${r.newLevels.join(', ')}` : ''}${r.newTypes.length ? ` — new room types (set their W/m²): ${r.newTypes.join(', ')}` : ''}`);
+    onStatus(tr`Added ${r.added} rooms${r.newLevels.length ? tr`, new levels: ${r.newLevels.join(', ')}` : ''}${r.newTypes.length ? tr` — new room types (set their W/m²): ${r.newTypes.join(', ')}` : ''}`);
     if (r.newTypes.length) setShowTypes(true);
   }
 
@@ -115,22 +116,22 @@ export default function BuildingView({ project, onChange, onStatus, onOpen }: { 
 
   return (
     <Page
-      title="Building information"
-      intro="The architectural data, entered once: buildings, levels (typical floors counted as many times as they repeat), rooms with their type and area, and the DB serving them. Used by Space planning, the busbar riser, the authority forms (built-up area) and the check of each DB against its rooms."
+      title={tr('Building information')}
+      intro={tr('The architectural data, entered once: buildings, levels (typical floors counted as many times as they repeat), rooms with their type and area, and the DB serving them. Used by Space planning, the busbar riser, the authority forms (built-up area) and the check of each DB against its rooms.')}
       actions={<>
-        <button className="chip" onClick={addBuilding}>+ Building</button>
-        <button className="chip" onClick={() => setDialog('reuse')} title="Start from one of your building presets, or copy buildings from a past project">From preset / past project…</button>
-        {b && <button className="chip" onClick={() => setDialog('save-preset')} title="Keep this building's levels, flats, rooms and room types for the next project">Save as preset…</button>}
-        {b && <button className="chip" onClick={() => setPaste('')} title="Paste the architect's area schedule from Excel">Paste rooms from Excel</button>}
-        <button className="chip" onClick={() => setShowTypes(!showTypes)}>Room types</button>
-        {b && <button className="chip" onClick={() => setDialog('services')} title="Lifts, pumps, fans, façade lighting, EV chargers…">Common services…</button>}
-        {b && <button className="chip primary" onClick={() => setDialog('generate')} title="DBs and load schedules from the rooms and flats">Generate DBs…</button>}
-        {b && <button className="chip" onClick={() => exportSummary('pdf')}>Summary PDF</button>}
-        {b && <button className="chip" onClick={() => exportSummary('xlsx')}>Summary Excel</button>}
+        <button className="chip" onClick={addBuilding}>{tr('+ Building')}</button>
+        <button className="chip" onClick={() => setDialog('reuse')} title={tr('Start from one of your building presets, or copy buildings from a past project')}>{tr('From preset / past project…')}</button>
+        {b && <button className="chip" onClick={() => setDialog('save-preset')} title={tr('Keep this building\'s levels, flats, rooms and room types for the next project')}>{tr('Save as preset…')}</button>}
+        {b && <button className="chip" onClick={() => setPaste('')} title={tr('Paste the architect\'s area schedule from Excel')}>{tr('Paste rooms from Excel')}</button>}
+        <button className="chip" onClick={() => setShowTypes(!showTypes)}>{tr('Room types')}</button>
+        {b && <button className="chip" onClick={() => setDialog('services')} title={tr('Lifts, pumps, fans, façade lighting, EV chargers…')}>{tr('Common services…')}</button>}
+        {b && <button className="chip primary" onClick={() => setDialog('generate')} title={tr('DBs and load schedules from the rooms and flats')}>{tr('Generate DBs…')}</button>}
+        {b && <button className="chip" onClick={() => exportSummary('pdf')}>{tr('Summary PDF')}</button>}
+        {b && <button className="chip" onClick={() => exportSummary('xlsx')}>{tr('Summary Excel')}</button>}
       </>}
     >
       {!b ? (
-        <div className="card"><p>No building yet. Add one, then its levels and rooms — or paste the architect’s area schedule, or start from a preset or a past project.</p><div className="bi-actions" style={{ marginTop: 0 }}><button className="chip primary" onClick={addBuilding}>Add a building</button><button className="chip" onClick={() => setDialog('reuse')}>From preset / past project…</button></div></div>
+        <div className="card"><p>{tr('No building yet. Add one, then its levels and rooms — or paste the architect’s area schedule, or start from a preset or a past project.')}</p><div className="bi-actions" style={{ marginTop: 0 }}><button className="chip primary" onClick={addBuilding}>{tr('Add a building')}</button><button className="chip" onClick={() => setDialog('reuse')}>{tr('From preset / past project…')}</button></div></div>
       ) : (
         <>
           {info.buildings.length > 1 && (
@@ -138,52 +139,52 @@ export default function BuildingView({ project, onChange, onStatus, onOpen }: { 
           )}
           <section className="card bi-head">
             <div className="bi-grid">
-              <label>Building<TextCell value={b.name} onSet={(v) => setB({ name: v })} width={200} /></label>
-              <label>Use<input className="bi-text" defaultValue={b.use ?? ''} key={b.use ?? ''} placeholder="e.g. Residential tower" onBlur={(e) => setB({ use: e.target.value || undefined })} /></label>
-              <label>Plot area (m²)<Cell value={b.plotAreaM2} onSet={(v) => setB({ plotAreaM2: v })} width={110} /></label>
-              <label>GFA (m²)<Cell value={b.gfaM2} onSet={(v) => setB({ gfaM2: v })} placeholder={sum ? f0(sum.gfaFromLevels) : ''} width={110} /></label>
-              <label>Built-up area (m²)<Cell value={b.buaM2} onSet={(v) => setB({ buaM2: v })} placeholder={sum ? `= GFA ${f0(sum.gfaM2)}` : ''} width={110} /></label>
+              <label>{tr('Building')}<TextCell value={b.name} onSet={(v) => setB({ name: v })} width={200} /></label>
+              <label>{tr('Use')}<input className="bi-text" defaultValue={b.use ?? ''} key={b.use ?? ''} placeholder={tr('e.g. Residential tower')} onBlur={(e) => setB({ use: e.target.value || undefined })} /></label>
+              <label>{tr('Plot area (m²)')}<Cell value={b.plotAreaM2} onSet={(v) => setB({ plotAreaM2: v })} width={110} /></label>
+              <label>{tr('GFA (m²)')}<Cell value={b.gfaM2} onSet={(v) => setB({ gfaM2: v })} placeholder={sum ? f0(sum.gfaFromLevels) : ''} width={110} /></label>
+              <label>{tr('Built-up area (m²)')}<Cell value={b.buaM2} onSet={(v) => setB({ buaM2: v })} placeholder={sum ? tr`= GFA ${f0(sum.gfaM2)}` : ''} width={110} /></label>
             </div>
             <div className="bi-grid bi-riser">
-              <label title="The board the building's DBs and services are fed from">Riser fed from
+              <label title={tr('The board the building\'s DBs and services are fed from')}>{tr('Riser fed from')}
                 <select className="bi-sel" value={b.riser?.fromBoardId ?? ''} onChange={(e) => setB({ riser: { ...b.riser, fromBoardId: e.target.value || undefined } })}>
                   <option value="">—</option>{project.boards.filter((x) => (x.kind ?? (x.upstreamId ? 'DB' : 'MDB')) !== 'DB').map((x) => <option key={x.id} value={x.id}>{x.id}</option>)}
                 </select>
               </label>
-              <label title="Cable route at the source: board to the riser (m)">Board → riser (m)<Cell value={b.riser?.horizontalM} onSet={(v) => setB({ riser: { ...b.riser, horizontalM: v } })} placeholder="15" width={80} /></label>
-              <label title="On each floor: riser to the DB (m)">Riser → DB (m)<Cell value={b.riser?.perDbM} onSet={(v) => setB({ riser: { ...b.riser, perDbM: v } })} placeholder="10" width={80} /></label>
-              <button className="chip" style={{ alignSelf: 'end' }} title="Incomer length = board → riser + floor level + riser → DB, for the generated DBs" onClick={() => { const r = applyRiserLengths(project, b.id); onChange(r.project); onStatus(r.changed ? `${r.changed} incomer lengths updated from the riser — Run (F5)` : 'Incomer lengths already match the riser'); }}>Apply riser lengths</button>
+              <label title={tr('Cable route at the source: board to the riser (m)')}>{tr('Board → riser (m)')}<Cell value={b.riser?.horizontalM} onSet={(v) => setB({ riser: { ...b.riser, horizontalM: v } })} placeholder="15" width={80} /></label>
+              <label title={tr('On each floor: riser to the DB (m)')}>{tr('Riser → DB (m)')}<Cell value={b.riser?.perDbM} onSet={(v) => setB({ riser: { ...b.riser, perDbM: v } })} placeholder="10" width={80} /></label>
+              <button className="chip" style={{ alignSelf: 'end' }} title={tr('Incomer length = board → riser + floor level + riser → DB, for the generated DBs')} onClick={() => { const r = applyRiserLengths(project, b.id); onChange(r.project); onStatus(r.changed ? tr`${r.changed} incomer lengths updated from the riser — Run (F5)` : tr('Incomer lengths already match the riser')); }}>{tr('Apply riser lengths')}</button>
             </div>
             {sum && (
               <div className="bi-kpis">
-                <span><b>{sum.description || '—'}</b> <span className="m">{sum.floors} floors{sum.basements ? ` (${sum.basements} below ground)` : ''}</span></span>
-                <span>GFA {sum.gfaM2 ? <b>{txt.size(sum.gfaM2)} m²</b> : <span className="m">— enter the gross area per floor, or the GFA</span>}{b.gfaM2 !== undefined && sum.gfaFromLevels ? <span className="m"> (levels: {txt.size(sum.gfaFromLevels)})</span> : null}</span>
-                <span>Height <b>{txt.fixed(sum.heightM, 1)} m</b></span>
-                <span>Rooms <b>{txt.size(sum.roomsM2)} m²</b></span>
-                <span>Load <b>{txt.power(sum.connectedKw)} kW</b> connected · <b>{txt.power(sum.demandKw)} kW</b> demand{sum.gfaM2 ? <span className="m"> · {txt.fixed((sum.demandKw * 1000) / sum.gfaM2, 1)} W/m² GFA</span> : null}</span>
-                {designed.dbs > 0 && <span title="Total of the DBs designed for this building's floors and flats">Designed <b>{txt.power(designed.kw)} kW</b> connected <span className="m">on {designed.dbs} DBs{designed.flats ? ` · ${designed.flats} flats` : ''}</span></span>}
+                <span><b>{sum.description || '—'}</b> <span className="m">{tr`${sum.floors} floors${sum.basements ? tr` (${sum.basements} below ground)` : ''}`}</span></span>
+                <span>{tr('GFA ')}{sum.gfaM2 ? <b>{txt.size(sum.gfaM2)} m²</b> : <span className="m">{tr('— enter the gross area per floor, or the GFA')}</span>}{b.gfaM2 !== undefined && sum.gfaFromLevels ? <span className="m">{tr` (levels: ${txt.size(sum.gfaFromLevels)})`}</span> : null}</span>
+                <span>{tr('Height ')}<b>{txt.fixed(sum.heightM, 1)} m</b></span>
+                <span>{tr('Rooms ')}<b>{txt.size(sum.roomsM2)} m²</b></span>
+                <span>{tr('Load ')}<b>{tr`${txt.power(sum.connectedKw)} kW`}</b>{tr(' connected · ')}<b>{tr`${txt.power(sum.demandKw)} kW`}</b>{tr(' demand')}{sum.gfaM2 ? <span className="m">{tr` · ${txt.fixed((sum.demandKw * 1000) / sum.gfaM2, 1)} W/m² GFA`}</span> : null}</span>
+                {designed.dbs > 0 && <span title={tr('Total of the DBs designed for this building\'s floors and flats')}>{tr('Designed ')}<b>{tr`${txt.power(designed.kw)} kW`}</b>{tr(' connected ')}<span className="m">{tr`on ${designed.dbs} DBs${designed.flats ? tr` · ${designed.flats} flats` : ''}`}</span></span>}
               </div>
             )}
             <AssessmentLine project={project} use={b.use} onChange={onChange} onStatus={onStatus} onOpen={onOpen && (() => onOpen('load-assessment'))} />
             <button className="linkish bad" style={{ marginLeft: 0, alignSelf: 'flex-start' }} onClick={async () => {
-              if (!(await ask(`Delete ${b.name} and its ${info.rooms.filter((r) => r.buildingId === b.id).length} rooms?`))) return;
+              if (!(await ask(tr`Delete ${b.name} and its ${info.rooms.filter((r) => r.buildingId === b.id).length} rooms?`))) return;
               set({ ...info, buildings: info.buildings.filter((x) => x.id !== b.id), rooms: info.rooms.filter((r) => r.buildingId !== b.id) });
               setSel('');
-            }}>Delete this building</button>
+            }}>{tr('Delete this building')}</button>
           </section>
-          <ConceptToDesignTable project={project} heading={<h3 className="section-title flush">Concept to design <span className="m">— the assessment, the rooms and the load schedules side by side</span></h3>} />
+          <ConceptToDesignTable project={project} heading={<h3 className="section-title flush">{tr('Concept to design ')}<span className="m">{tr('— the assessment, the rooms and the load schedules side by side')}</span></h3>} />
 
-          <h3 className="section-title flush">Levels <span className="m">(bottom to top)</span></h3>
+          <h3 className="section-title flush">{tr('Levels ')}<span className="m">{tr('(bottom to top)')}</span></h3>
           <table className="bi-table">
-            <thead><tr><th /><th>Level</th><th>Kind</th><th>Floors</th><th>Floor height (m)</th><th>Gross area / floor (m²)</th><th>Level (m)</th><th>Rooms</th><th>Flats / floor</th><th>Rooms area</th><th>Demand</th><th /></tr></thead>
+            <thead><tr><th /><th>{tr('Level')}</th><th>{tr('Kind')}</th><th>{tr('Floors')}</th><th>{tr('Floor height (m)')}</th><th>{tr('Gross area / floor (m²)')}</th><th>{tr('Level (m)')}</th><th>{tr('Rooms')}</th><th>{tr('Flats / floor')}</th><th>{tr('Rooms area')}</th><th>{tr('Demand')}</th><th /></tr></thead>
             <tbody>
               {sum?.levels.map((li, i) => {
                 const l = li.level;
                 return (
                   <tr key={l.id} className={levelFilter === l.id ? 'on' : ''}>
                     <td className="bi-move">
-                      <button className="icon-btn" disabled={i === 0} onClick={() => moveLevel(l.id, -1)} title="Down">▼</button>
-                      <button className="icon-btn" disabled={i === b.levels.length - 1} onClick={() => moveLevel(l.id, 1)} title="Up">▲</button>
+                      <button className="icon-btn" disabled={i === 0} onClick={() => moveLevel(l.id, -1)} title={tr('Down')}>▼</button>
+                      <button className="icon-btn" disabled={i === b.levels.length - 1} onClick={() => moveLevel(l.id, 1)} title={tr('Up')}>▲</button>
                     </td>
                     <td><TextCell value={l.name} onSet={(v) => setLevel(l.id, { name: v })} /></td>
                     <td>
@@ -196,29 +197,29 @@ export default function BuildingView({ project, onChange, onStatus, onOpen }: { 
                     <td><Cell value={l.grossM2} onSet={(v) => setLevel(l.id, { grossM2: v })} width={90} /></td>
                     <td className="m">{li.elevationM >= 0 ? '+' : ''}{f1(li.elevationM)}{li.count > 1 ? ` … +${f1(li.elevationM + l.heightM * (li.count - 1))}` : ''}</td>
                     <td><button className="linkish" style={{ marginLeft: 0 }} onClick={() => setLevelFilter(levelFilter === l.id ? '' : l.id)}>{info.rooms.filter((r) => r.levelId === l.id).length}</button></td>
-                    <td><button className="linkish" style={{ marginLeft: 0 }} onClick={() => setUnitsFor(l.id)} title="Flats / tenants on each of these floors">{l.units?.length ? l.units.map((u) => `${u.count} × ${info.unitTypes?.find((t) => t.id === u.unitTypeId)?.name ?? '?'}`).join(', ') : '+ flats'}</button></td>
+                    <td><button className="linkish" style={{ marginLeft: 0 }} onClick={() => setUnitsFor(l.id)} title={tr('Flats / tenants on each of these floors')}>{l.units?.length ? l.units.map((u) => `${u.count} × ${info.unitTypes?.find((t) => t.id === u.unitTypeId)?.name ?? '?'}`).join(', ') : tr('+ flats')}</button></td>
                     <td>{li.roomsM2 ? `${txt.size(li.roomsM2)} m²` : '—'}</td>
-                    <td>{li.demandKw ? <>{txt.power(li.demandKw)} kW{li.count > 1 ? <span className="m"> ({txt.power(li.perFloorDemandKw)}/floor)</span> : null}</> : '—'}</td>
-                    <td><button className="icon-btn" title="Remove the level and its rooms" onClick={async () => {
+                    <td>{li.demandKw ? <>{tr`${txt.power(li.demandKw)} kW`}{li.count > 1 ? <span className="m">{tr` (${txt.power(li.perFloorDemandKw)}/floor)`}</span> : null}</> : '—'}</td>
+                    <td><button className="icon-btn" title={tr('Remove the level and its rooms')} onClick={async () => {
                       const n = info.rooms.filter((r) => r.levelId === l.id).length;
-                      if (n && !(await ask(`Remove ${l.name} and its ${n} rooms?`))) return;
+                      if (n && !(await ask(tr`Remove ${l.name} and its ${n} rooms?`))) return;
                       set({ ...info, buildings: info.buildings.map((x) => (x.id === b.id ? { ...x, levels: x.levels.filter((y) => y.id !== l.id) } : x)), rooms: info.rooms.filter((r) => r.levelId !== l.id) });
-                    }} aria-label="Remove the level and its rooms"><X size={14} aria-hidden /></button></td>
+                    }} aria-label={tr('Remove the level and its rooms')}><X size={14} aria-hidden /></button></td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
           <div className="bi-actions">
-            <span className="m">Add:</span>
+            <span className="m">{tr('Add:')}</span>
             {LEVEL_KINDS.map((k) => <button key={k.value} className="chip" onClick={() => addLevel(k.value)}>{k.label}</button>)}
           </div>
 
           <h3 className="section-title flush">
-            Rooms {levelFilter && <span className="m">on {levelName(levelFilter)} · <button className="linkish" onClick={() => setLevelFilter('')}>all levels</button></span>}
+            {tr('Rooms ')}{levelFilter && <span className="m">{tr`on ${levelName(levelFilter)} · `}<button className="linkish" onClick={() => setLevelFilter('')}>{tr('all levels')}</button></span>}
           </h3>
           <table className="bi-table">
-            <thead><tr><th>Level</th><th>Room</th><th>Type</th><th>Area (m²)</th><th>Same rooms</th><th>Total</th><th>Served by</th><th>Connected</th><th>Demand</th><th /></tr></thead>
+            <thead><tr><th>{tr('Level')}</th><th>{tr('Room')}</th><th>{tr('Type')}</th><th>{tr('Area (m²)')}</th><th>{tr('Same rooms')}</th><th>{tr('Total')}</th><th>{tr('Served by')}</th><th>{tr('Connected')}</th><th>{tr('Demand')}</th><th /></tr></thead>
             <tbody>
               {rooms.map((r) => {
                 const x = roomLoad(info, r);
@@ -233,7 +234,7 @@ export default function BuildingView({ project, onChange, onStatus, onOpen }: { 
                     <td>
                       <select className="bi-sel" value={r.type} onChange={(e) => setRoom(r.id, { type: e.target.value })}>
                         {types.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-                        {!types.some((t) => t.id === r.type) && <option value={r.type}>{r.type} (unknown)</option>}
+                        {!types.some((t) => t.id === r.type) && <option value={r.type}>{tr`${r.type} (unknown)`}</option>}
                       </select>
                     </td>
                     <td><Cell value={r.areaM2} onSet={(v) => v && setRoom(r.id, { areaM2: v })} width={80} /></td>
@@ -245,65 +246,65 @@ export default function BuildingView({ project, onChange, onStatus, onOpen }: { 
                         {project.boards.map((pb) => <option key={pb.id} value={pb.id}>{pb.id}</option>)}
                       </select>
                     </td>
-                    <td>{txt.power(x.connectedKw)} kW <span className="m">{x.type ? `${x.type.wPerM2} W/m²` : ''}</span></td>
-                    <td>{txt.power(x.demandKw)} kW</td>
-                    <td><button className="icon-btn" title="Remove" onClick={() => set({ ...info, rooms: info.rooms.filter((y) => y.id !== r.id) })} aria-label="Remove"><X size={14} aria-hidden /></button></td>
+                    <td>{tr`${txt.power(x.connectedKw)} kW `}<span className="m">{x.type ? `${x.type.wPerM2} W/m²` : ''}</span></td>
+                    <td>{tr`${txt.power(x.demandKw)} kW`}</td>
+                    <td><button className="icon-btn" title={tr('Remove')} onClick={() => set({ ...info, rooms: info.rooms.filter((y) => y.id !== r.id) })} aria-label={tr('Remove')}><X size={14} aria-hidden /></button></td>
                   </tr>
                 );
               })}
-              {!rooms.length && <tr><td colSpan={10} className="m">No rooms{levelFilter ? ' on this level' : ''} yet — add them, or paste the area schedule from Excel.</td></tr>}
+              {!rooms.length && <tr><td colSpan={10} className="m">{tr`No rooms${levelFilter ? tr(' on this level') : ''} yet — add them, or paste the area schedule from Excel.`}</td></tr>}
             </tbody>
           </table>
-          <div className="bi-actions"><button className="chip" onClick={addRoom}>+ Room</button></div>
+          <div className="bi-actions"><button className="chip" onClick={addRoom}>{tr('+ Room')}</button></div>
 
           <UnitTypesCard info={info} onChange={set} onStatus={onStatus} />
 
-          <h3 className="section-title flush">Load density <span className="m">— per floor, rooms against benchmarks, flats</span></h3>
+          <h3 className="section-title flush">{tr('Load density ')}<span className="m">{tr('— per floor, rooms against benchmarks, flats')}</span></h3>
           <DensityPanel project={project} b={b} />
         </>
       )}
 
       {checks.length > 0 && (
         <>
-          <h3 className="section-title flush">DBs against the rooms they serve</h3>
+          <h3 className="section-title flush">{tr('DBs against the rooms they serve')}</h3>
           <table className="bi-table">
-            <thead><tr><th>DB</th><th>Rooms</th><th>Area</th><th>Expected (room types)</th><th>Designed (load schedule)</th><th>Designed W/m²</th><th>Result</th></tr></thead>
+            <thead><tr><th>{tr('DB')}</th><th>{tr('Rooms')}</th><th>{tr('Area')}</th><th>{tr('Expected (room types)')}</th><th>{tr('Designed (load schedule)')}</th><th>{tr('Designed W/m²')}</th><th>{tr('Result')}</th></tr></thead>
             <tbody>
               {checks.map((c) => (
                 <tr key={c.boardId}>
                   <td><b>{c.boardId}</b></td>
                   <td className="m">{c.rooms.map((x) => x.room.name).slice(0, 4).join(', ')}{c.rooms.length > 4 ? ` +${c.rooms.length - 4}` : ''}</td>
                   <td>{txt.size(c.areaM2)} m²</td>
-                  <td>{txt.power(c.expectedKw)} kW</td>
-                  <td>{txt.power(c.scheduledKw)} kW</td>
+                  <td>{tr`${txt.power(c.expectedKw)} kW`}</td>
+                  <td>{tr`${txt.power(c.scheduledKw)} kW`}</td>
                   <td>{txt.fixed(c.wPerM2, 1)}</td>
-                  <td className={c.status}>{c.ratio === undefined ? '—' : c.status === 'ok' ? `OK (${txt.loading(c.ratio * 100)} %)` : `Check — ${txt.loading(c.ratio * 100)} % of expected`}</td>
+                  <td className={c.status}>{c.ratio === undefined ? '—' : c.status === 'ok' ? tr`OK (${txt.loading(c.ratio * 100)} %)` : tr`Check — ${txt.loading(c.ratio * 100)} % of expected`}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="m">Within ± 30 % is fine; outside it, check the load schedule or the room types’ W/m².</p>
+          <p className="m">{tr('Within ± 30 % is fine; outside it, check the load schedule or the room types’ W/m².')}</p>
         </>
       )}
 
       {showTypes && (
         <section className="card bi-types">
           <div className="bi-actions" style={{ marginTop: 0 }}>
-            <b>Room types</b>
-            <span className="m">{info.roomTypes ? 'this project’s' : 'placeholder values — replace with yours'}</span>
+            <b>{tr('Room types')}</b>
+            <span className="m">{info.roomTypes ? tr('this project’s') : tr('placeholder values — replace with yours')}</span>
             <span className="sp" />
-            <button className="chip" onClick={() => { const i = types.length + 1; setTypes([...types, { id: `type${i}`, label: `Type ${i}`, wPerM2: 20, demandFactor: 0.8 }]); }}>+ Type</button>
-            <button className="chip" title="Write these room types to RoomTypes.xlsx (database) — new projects start with them" onClick={async () => {
+            <button className="chip" onClick={() => { const i = types.length + 1; setTypes([...types, { id: `type${i}`, label: tr`Type ${i}`, wPerM2: 20, demandFactor: 0.8 }]); }}>{tr('+ Type')}</button>
+            <button className="chip" title={tr('Write these room types to RoomTypes.xlsx (database) — new projects start with them')} onClick={async () => {
               if (window.lvds?.database.write) {
                 await window.lvds.database.write('roomTypes', types.map((t) => { const r = rulesOf(t); return { id: t.id, label: t.label, wPerM2: t.wPerM2, demandFactor: t.demandFactor, lux: t.lux ?? '', ltgM2PerPoint: r.ltgM2PerPoint ?? '', s13M2PerPoint: r.s13M2PerPoint ?? '', acM2PerUnit: r.acM2PerUnit ?? '', acKwPerUnit: r.acKwPerUnit ?? '', wh: r.wh ?? '', cooker: r.cooker ?? '', exfan: r.exfan ?? '', lpdMax: lpdOf(t) ?? '', benchWPerM2: benchOf(t) ?? '', laSpace: t.laSpace ?? '' }; }));
-                onStatus('Saved to RoomTypes.xlsx (database) — backup in Backups/');
-              } else onStatus(saveRoomTypeLibrary(types) ? 'Saved as your room type library on this computer' : 'Could not store the library');
-            }}>Save as my library</button>
-            <button className="chip" title="Load the room types from RoomTypes.xlsx (database)" onClick={() => { const lib = catalog().roomTypes.length ? catalog().roomTypes : loadRoomTypeLibrary(); if (!lib?.length) onStatus('No room type library yet — Save as my library, or fill RoomTypes.xlsx'); else { setTypes(lib); onStatus(`Loaded ${lib.length} room types from your library`); } }}>Use my library</button>
-            {info.roomTypes && <button className="chip" onClick={() => set({ ...info, roomTypes: undefined })}>Placeholders</button>}
+                onStatus(tr('Saved to RoomTypes.xlsx (database) — backup in Backups/'));
+              } else onStatus(saveRoomTypeLibrary(types) ? tr('Saved as your room type library on this computer') : tr('Could not store the library'));
+            }}>{tr('Save as my library')}</button>
+            <button className="chip" title={tr('Load the room types from RoomTypes.xlsx (database)')} onClick={() => { const lib = catalog().roomTypes.length ? catalog().roomTypes : loadRoomTypeLibrary(); if (!lib?.length) onStatus(tr('No room type library yet — Save as my library, or fill RoomTypes.xlsx')); else { setTypes(lib); onStatus(tr`Loaded ${lib.length} room types from your library`); } }}>{tr('Use my library')}</button>
+            {info.roomTypes && <button className="chip" onClick={() => set({ ...info, roomTypes: undefined })}>{tr('Placeholders')}</button>}
           </div>
           <table className="bi-table">
-            <thead><tr><th>Type</th><th>W/m²</th><th>Demand factor</th><th>Lux</th><th>Rooms</th><th title="Which space of the load assessment the rooms of this type count as">Assessment space</th><th title="Of that space, in the density standard">Lighting / power / cooling W/m²</th><th /></tr></thead>
+            <thead><tr><th>{tr('Type')}</th><th>W/m²</th><th>{tr('Demand factor')}</th><th>{tr('Lux')}</th><th>{tr('Rooms')}</th><th title={tr('Which space of the load assessment the rooms of this type count as')}>{tr('Assessment space')}</th><th title={tr('Of that space, in the density standard')}>{tr('Lighting / power / cooling W/m²')}</th><th /></tr></thead>
             <tbody>
               {types.map((t) => (
                 <tr key={t.id}>
@@ -313,26 +314,26 @@ export default function BuildingView({ project, onChange, onStatus, onOpen }: { 
                   <td><Cell value={t.lux} onSet={(v) => setTypes(types.map((x) => (x.id === t.id ? { ...x, lux: v } : x)))} width={70} /></td>
                   <td>{info.rooms.filter((r) => r.type === t.id).length}</td>
                   <td>
-                    <select className="bi-sel" value={t.laSpace ?? ''} onChange={(e) => setTypes(types.map((x) => (x.id === t.id ? { ...x, laSpace: e.target.value || undefined } : x)))} aria-label={`Assessment space of ${t.label}`}>
-                      <option value="">By name</option>
+                    <select className="bi-sel" value={t.laSpace ?? ''} onChange={(e) => setTypes(types.map((x) => (x.id === t.id ? { ...x, laSpace: e.target.value || undefined } : x)))} aria-label={tr`Assessment space of ${t.label}`}>
+                      <option value="">{tr('By name')}</option>
                       {laSpaceIds.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-                      <option value={CAR_PARK_SPACE}>Basement car park</option>
-                      {t.laSpace && t.laSpace !== CAR_PARK_SPACE && !laSpaceIds.some((s) => s.id === t.laSpace) && <option value={t.laSpace}>{t.laSpace} (not in the standard)</option>}
+                      <option value={CAR_PARK_SPACE}>{tr('Basement car park')}</option>
+                      {t.laSpace && t.laSpace !== CAR_PARK_SPACE && !laSpaceIds.some((s) => s.id === t.laSpace) && <option value={t.laSpace}>{tr`${t.laSpace} (not in the standard)`}</option>}
                     </select>
                   </td>
                   <td className="m">{(() => {
-                    if (t.laSpace === CAR_PARK_SPACE || (!t.laSpace && t.id === 'parking')) return 'car park: lighting and fans';
+                    if (t.laSpace === CAR_PARK_SPACE || (!t.laSpace && t.id === 'parking')) return tr('car park: lighting and fans');
                     const s = spaceOfRoomType(t, t.id, stdSpaces);
-                    return s ? `${s.label}: ${s.ltg} / ${s.pwr} / ${s.clg}${s.dwelling ? ' · dwelling' : ''}` : 'no space: a row of its own';
+                    return s ? `${s.label}: ${s.ltg} / ${s.pwr} / ${s.clg}${s.dwelling ? ' · dwelling' : ''}` : tr('no space: a row of its own');
                   })()}</td>
-                  <td>{!info.rooms.some((r) => r.type === t.id) && <button className="icon-btn" title="Remove" onClick={() => setTypes(types.filter((x) => x.id !== t.id))} aria-label="Remove"><X size={14} aria-hidden /></button>}</td>
+                  <td>{!info.rooms.some((r) => r.type === t.id) && <button className="icon-btn" title={tr('Remove')} onClick={() => setTypes(types.filter((x) => x.id !== t.id))} aria-label={tr('Remove')}><X size={14} aria-hidden /></button>}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <h4 style={{ margin: '12px 0 6px' }}>Load schedule rules <span className="m">— used by Generate DBs and the density check</span></h4>
+          <h4 style={{ margin: '12px 0 6px' }}>{tr('Load schedule rules ')}<span className="m">{tr('— used by Generate DBs and the density check')}</span></h4>
           <RoomRulesTable types={types} onChange={setTypes} />
-          {!info.roomTypes && <p className="m">The {DEFAULT_ROOM_TYPES.length} starting types are placeholders, not authority figures — edit them for your practice and “Save as my library”.</p>}
+          {!info.roomTypes && <p className="m">{tr`The ${DEFAULT_ROOM_TYPES.length} starting types are placeholders, not authority figures — edit them for your practice and “Save as my library”.`}</p>}
         </section>
       )}
 
@@ -343,13 +344,13 @@ export default function BuildingView({ project, onChange, onStatus, onOpen }: { 
       {unitsFor && b && <LevelUnitsDialog info={info} b={b} levelId={unitsFor} onClose={() => setUnitsFor(null)} onSave={(u) => { setLevel(unitsFor, { units: u.length ? u : undefined }); setUnitsFor(null); }} />}
       {paste !== null && (
         <Modal onClose={() => setPaste(null)} className="modal" style={{ maxWidth: 680 }}>
-          <h3>Paste rooms into {b?.name}</h3>
-          <p className="m">Copy the area schedule from Excel with these columns, in this order: <b>Level · Room · Type · Area (m²) · Count · DB</b> (Count and DB optional). A header row is skipped. New levels and room types are added.</p>
-          <textarea className="bi-paste" autoFocus value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={'Typical floors\t2BR apartment\tApartment\t120\t6\tDB-TYP\nGround\tLobby\tLobby / corridor\t350\t\tSMDB-GF'} />
+          <h3>{tr`Paste rooms into ${b?.name}`}</h3>
+          <p className="m">{tr('Copy the area schedule from Excel with these columns, in this order: ')}<b>{tr('Level · Room · Type · Area (m²) · Count · DB')}</b>{tr(' (Count and DB optional). A header row is skipped. New levels and room types are added.')}</p>
+          <textarea className="bi-paste" autoFocus value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={tr('Typical floors	2BR apartment	Apartment	120	6	DB-TYP\nGround	Lobby	Lobby / corridor	350		SMDB-GF')} />
           <div className="modal-actions">
             <span className="sp" />
-            <button className="chip" onClick={() => setPaste(null)}>Cancel</button>
-            <button className="chip primary" disabled={!paste.trim()} onClick={importRooms}>Add rooms</button>
+            <button className="chip" onClick={() => setPaste(null)}>{tr('Cancel')}</button>
+            <button className="chip primary" disabled={!paste.trim()} onClick={importRooms}>{tr('Add rooms')}</button>
           </div>
         </Modal>
       )}

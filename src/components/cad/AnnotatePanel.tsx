@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import type { AnnoSettings, HatchSpec } from '../../model/cadAnnotate';
 import { defOf, dotsOnly, hatchDots, hatchStrokes, mirroredY, placedLines, type PlacedLine } from '../../model/cadHatch';
 
@@ -19,7 +20,7 @@ export function HatchSwatch({ spec, className = 'cad-bk-thumb' }: { spec: HatchS
     for (const l of hatchStrokes(g, box, 1, 400, 1).lines) d += `M${l.a[0].toFixed(1)} ${l.a[1].toFixed(1)}L${l.b[0].toFixed(1)} ${l.b[1].toFixed(1)}`;
   }
   return (
-    <svg className={className} viewBox="0 0 64 48" role="img" aria-label="Hatch pattern swatch">
+    <svg className={className} viewBox="0 0 64 48" role="img" aria-label={tr('Hatch pattern swatch')}>
       {def.solid && <rect width="64" height="48" fill="currentColor" fillOpacity="0.3" />}
       {d && <path d={d} fill="none" stroke="currentColor" strokeWidth="0.6" />}
       {dots && <path d={dots} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />}
@@ -33,9 +34,9 @@ export function AnnoPanel({ title, cmd, help, anno, onAnno }: { title: string; c
     <>
       <h4>{title} <span className="m">{cmd}</span></h4>
       <div className="cad-devform">
-        <label>Text height (paper mm)<input aria-label="Text height" type="number" step="0.5" min="1" value={anno.textMm} onChange={(e) => onAnno({ ...anno, textMm: Number(e.target.value) || 2.5 })} /></label>
-        <label>For plans at<select aria-label="Annotation scale" value={anno.scale} onChange={(e) => onAnno({ ...anno, scale: Number(e.target.value) })}>{SCALES.map((k) => <option key={k} value={k}>1:{k}</option>)}</select></label>
-        <span className="m">{help} Text is {(anno.textMm * anno.scale / 1000).toFixed(2)} m high on the plan, so it prints {anno.textMm} mm at 1:{anno.scale}.</span>
+        <label>{tr('Text height (paper mm)')}<input aria-label={tr('Text height')} type="number" step="0.5" min="1" value={anno.textMm} onChange={(e) => onAnno({ ...anno, textMm: Number(e.target.value) || 2.5 })} /></label>
+        <label>{tr('For plans at')}<select aria-label={tr('Annotation scale')} value={anno.scale} onChange={(e) => onAnno({ ...anno, scale: Number(e.target.value) })}>{SCALES.map((k) => <option key={k} value={k}>1:{k}</option>)}</select></label>
+        <span className="m">{tr`${help} Text is ${(anno.textMm * anno.scale / 1000).toFixed(2)} m high on the plan, so it prints ${anno.textMm} mm at 1:${anno.scale}.`}</span>
       </div>
     </>
   );

@@ -1,3 +1,7 @@
+import { circuitosPorDiferencial } from '../calc/perfilActivo';
+import { letraFase, nombreCircuito } from '../calc/co/tablero';
+import { polosDeRed } from '../calc/sistema';
+import { tr } from '../idioma';
 import { STATUS_TEXT } from '../calc/statusText';
 import { cables, parseSize, sizeCell, sizeValue } from '../calc/cableTable';
 import { cpcOf } from '../calc/earthing';
@@ -5,7 +9,7 @@ import { elcbSectionsOf, hasNoRcd, isRcbo, itemizedTypes, normalizeLoadItems, po
 import { breakerRatings } from '../calc/sizing';
 import { addCircuit, refreshBoard, updateCircuit, type CircuitPatch } from '../model/schedule';
 import type { Board, Feeder, Phase, PointType, Project, SpareWay } from '../types';
-import { dbSpares, spareLabel, spareRef, updateSpareWay } from '../model/spareWays';
+import { dbSpares, spareLabel, updateSpareWay } from '../model/spareWays';
 import { incomerCableText, incomerDeviceText, loadScheduleRows } from './loadScheduleDoc';
 import { cellName, colName, parseCount, parsePositive, STYLE, statusColor, type SheetEdit, type SheetModel } from './sheet';
 
@@ -62,21 +66,21 @@ export function buildDbSheet(project: Project, boardId: string): DbSheet {
   const sizes = cables().map((c) => sizeCell(c.csaMm2));
 
   const cols: SheetCol[] = [
-    { key: 'incomer', title: 'RATING OF INCOMER', width: 46, input: false },
-    { key: 'elcb', title: 'RATING OF ELCB', width: 74, input: false },
-    { key: 'sl', title: 'SL NO.', width: 38, input: false },
-    { key: 'ref', title: 'CIR NO.', width: 46, input: false },
-    { key: 'mcb', title: 'MCB RAT. IN AMPS', width: 56, input: true, source: ratings.map(String) },
-    { key: 'wire', title: 'CCT WIRE SIZE (mm²)', width: project.perfil === 'co' ? 84 : 56, input: true, source: sizes },
-    { key: 'ecc', title: 'ECC WIRE SIZE (mm²)', width: project.perfil === 'co' ? 84 : 56, input: true, source: sizes },
-    { key: 'room', title: 'ROOM / AREA', width: 170, input: true },
+    { key: 'incomer', title: tr('RATING OF INCOMER'), width: 46, input: false },
+    { key: 'elcb', title: tr('RATING OF ELCB'), width: 74, input: false },
+    { key: 'sl', title: tr('SL NO.'), width: 38, input: false },
+    { key: 'ref', title: tr('CIR NO.'), width: 46, input: false },
+    { key: 'mcb', title: tr('MCB RAT. IN AMPS'), width: 56, input: true, source: ratings.map(String) },
+    { key: 'wire', title: project.perfil === 'co' ? tr('CCT WIRE SIZE') : tr('CCT WIRE SIZE (mm²)'), width: project.perfil === 'co' ? 84 : 56, input: true, source: sizes },
+    { key: 'ecc', title: project.perfil === 'co' ? tr('ECC WIRE SIZE') : tr('ECC WIRE SIZE (mm²)'), width: project.perfil === 'co' ? 84 : 56, input: true, source: sizes },
+    { key: 'room', title: tr('ROOM / AREA'), width: 170, input: true },
     ...points.map((p): SheetCol => ({ key: `pt:${p.value}`, title: p.label, width: 48, input: true })),
-    { key: 'wpu', title: 'WATTS / UNIT', width: 70, input: false },
-    { key: 'R', title: 'R', width: 56, input: false },
-    { key: 'Y', title: 'Y', width: 56, input: false },
-    { key: 'B', title: 'B', width: 56, input: false },
+    { key: 'wpu', title: tr('WATTS / UNIT'), width: 70, input: false },
+    { key: 'R', title: letraFase(project, 'R'), width: 56, input: false },
+    { key: 'Y', title: letraFase(project, 'Y'), width: 56, input: false },
+    { key: 'B', title: letraFase(project, 'B'), width: 56, input: false },
     { key: 'remarks', title: 'REMARKS', width: 140, input: true },
-    { key: 'length', title: 'LENGTH (m)', width: 58, input: true, appOnly: true },
+    { key: 'length', title: tr('LENGTH (m)'), width: 58, input: true, appOnly: true },
     { key: 'check', title: 'CHECK', width: 64, input: false, appOnly: true }
   ];
   const at = (k: SheetColKey) => cols.findIndex((c) => c.key === k);
@@ -131,12 +135,12 @@ export function buildDbSheet(project: Project, boardId: string): DbSheet {
       return line;
     }
     if (row.type === 'slot') {
-      line[at('ref')] = `${row.phase}${row.way}`;
+      line[at('ref')] = nombreCircuito(project, row.phase, row.way) ?? `${row.phase}${row.way}`;
       return line;
     }
     if (row.type === 'spare') {
       const s = row.spare;
-      line[at('ref')] = spareRef(s);
+      line[at('ref')] = nombreCircuito(project, s.phase, s.way) ?? '';
       if (s.kind === 'spare') line[at('mcb')] = s.ratingA;
       line[at('room')] = spareLabel(s);
       line[at('remarks')] = s.remarks ?? '';
@@ -170,7 +174,7 @@ export function buildDbSheet(project: Project, boardId: string): DbSheet {
 
   // DEWA form: the incomer device as drawn on the SLD; poles from the supply (SP for a 2-core supply).
   const incomerText = incomer
-    ? `${incomer.breakerRatingA}A ${incomer.cores >= 3 ? 'TP' : 'SP'} ${incomerDeviceText(board, incomer)}`
+    ? `${incomer.breakerRatingA}A ${incomer.cores >= 3 ? polosDeRed(project) : tr('SP')} ${incomerDeviceText(board, incomer)}`
     : board.ratedCurrentA ? `${board.ratedCurrentA}A ${incomerDeviceText(board, undefined)}`.trim() : '';
   const first = 1;
   const count = rows.length - first;
@@ -193,7 +197,7 @@ export function buildDbSheet(project: Project, boardId: string): DbSheet {
       const r = circuitRows.find((x) => `rcbo:${x.f.id}` === key)?.rcbo;
       if (r) return `${r.name} ${r.label}`;
       const none = circuitRows.find((x) => `none:${x.f.id}` === key)?.none;
-      if (none) return `No RCD (${none})`;
+      if (none) return tr`No RCD (${none})`;
       const g = key.startsWith('elcb:') ? elcbs.find((x) => x.index === Number(key.slice(5))) : undefined;
       return g ? `ELCB-${g.index} ${g.label}` : '';
     };
@@ -205,7 +209,7 @@ export function buildDbSheet(project: Project, boardId: string): DbSheet {
       if (end - y > 1) merges[`${colName(at('elcb'))}${y + 1}`] = [1, end - y];
       y = end;
     }
-  } else if ((board.elcbGroupSize ?? 6) > 0) { // unset is the default 6 circuits, as on the schedule and the PDF
+  } else if ((board.elcbGroupSize ?? circuitosPorDiferencial()) > 0) { // unset is the default 6 circuits, as on the schedule and the PDF
     const ysByGroup = new Map<number, number[]>();
     rows.forEach((row, y) => {
       const way = row.type === 'circuit' ? row.feeder.way! : row.type === 'slot' ? row.way : row.type === 'spare' ? row.spare.way! : 0;
@@ -226,7 +230,7 @@ export function buildDbSheet(project: Project, boardId: string): DbSheet {
   }
 
   const totals = cols.map(() => '');
-  totals[at('wpu')] = 'MAX. DEMAND (kW)';
+  totals[at('wpu')] = tr('MAX. DEMAND (kW)');
   totals[at('R')] = fmtKw(phaseW.R * 1000);
   totals[at('Y')] = fmtKw(phaseW.Y * 1000);
   totals[at('B')] = fmtKw(phaseW.B * 1000);
@@ -236,11 +240,11 @@ export function buildDbSheet(project: Project, boardId: string): DbSheet {
 
   const groups = [
     { title: '', colspan: at('room') + 1 },
-    { title: 'CONNECTED LOAD / POINTS', colspan: points.length },
+    { title: tr('CONNECTED LOAD / POINTS'), colspan: points.length },
     { title: '', colspan: 1 },
-    { title: 'LOAD / CIRCUIT (WATTS)', colspan: 3 },
+    { title: tr('LOAD / CIRCUIT (WATTS)'), colspan: 3 },
     { title: '', colspan: 1 },
-    { title: 'CHECKS (not on form)', colspan: 2 }
+    { title: tr('CHECKS (not on form)'), colspan: 2 }
   ];
 
   const shape = JSON.stringify([
@@ -317,7 +321,7 @@ export function applySheetEdits(project: Project, sheet: DbSheet, edits: SheetEd
     if (isItemizedCell(sheet, e.y, e.x)) {
       const row = sheet.rows[e.y] as Extract<SheetRow, { type: 'circuit' }>;
       const t = sheet.sheetCols[e.x].key.slice(3) as PointType;
-      if (parseCount(String(e.value ?? '')) !== (row.feeder.points?.[t] ?? 0)) rejected.push(`${cell(e)}: mixed load items — change them in the circuit dialog (double-click the row)`);
+      if (parseCount(String(e.value ?? '')) !== (row.feeder.points?.[t] ?? 0)) rejected.push(tr`${cell(e)}: mixed load items — change them in the circuit dialog (double-click the row)`);
       continue;
     }
     if (!isEditable(sheet, e.y, e.x)) continue;
@@ -326,7 +330,7 @@ export function applySheetEdits(project: Project, sheet: DbSheet, edits: SheetEd
     const v = String(e.value ?? '');
     if (row.type === 'watts') {
       const n = parseCount(v);
-      if (n === null) { rejected.push(`${cell(e)}: "${v}" is not a number of watts`); continue; }
+      if (n === null) { rejected.push(tr`${cell(e)}: "${v}" is not a number of watts`); continue; }
       wattsPatch = { ...wattsPatch, [key.slice(3) as PointType]: n };
       continue;
     }
@@ -334,14 +338,14 @@ export function applySheetEdits(project: Project, sheet: DbSheet, edits: SheetEd
     const patch = perRow.get(e.y) ?? {};
     if (key.startsWith('pt:')) {
       const n = parseCount(v);
-      if (n === null) { rejected.push(`${cell(e)}: "${v}" — points must be a whole number`); continue; }
+      if (n === null) { rejected.push(tr`${cell(e)}: "${v}" — points must be a whole number`); continue; }
       patch.points = { ...(patch.points ?? base?.points), [key.slice(3)]: n };
     } else if (key === 'room') patch.room = v.trim();
     else if (key === 'remarks') patch.remarks = v.trim() || undefined;
     else if (key === 'mcb' || key === 'wire' || key === 'length' || key === 'ecc') {
       if (key === 'ecc' && v.trim() === '') { patch.cpcMm2 = undefined; perRow.set(e.y, patch); continue; }
       const n = key === 'wire' || key === 'ecc' ? parseSize(v) : parsePositive(v);
-      if (n === null) { rejected.push(`${cell(e)}: "${v}" is not a valid ${key === 'mcb' ? 'MCB rating' : key === 'length' ? 'length' : 'cable size'}`); continue; }
+      if (n === null) { rejected.push(tr`${cell(e)}: "${v}" is not a valid ${key === 'mcb' ? tr('MCB rating') : key === 'length' ? tr('length') : tr('cable size')}`); continue; }
       if (key === 'mcb') patch.breakerRatingA = n;
       if (key === 'wire') patch.cableCsaMm2 = n;
       if (key === 'ecc') patch.cpcMm2 = n;

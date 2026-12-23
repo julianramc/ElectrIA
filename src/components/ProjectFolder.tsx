@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { applyOverrides, countFolders, FOLDER_LIMITS, type FolderBuilding, type FolderNode, type FolderVars, type FolderWhen, type ProjectFolder } from '../model/folderTemplates';
 import { allTemplates, type TemplatesClient, type TemplatesState } from '../model/folderTemplatesClient';
@@ -23,7 +24,7 @@ function TickTree({ nodes, unticked, onToggle, level = 0, parentOff = false }: {
         <label className={`ft-row tick${off || parentOff ? ' off' : ''}`} style={{ paddingLeft: 8 + level * 18 }}>
           <input type="checkbox" checked={!off} disabled={parentOff} onChange={(e) => onToggle(n, e.target.checked)} />
           <span className="ft-name">{n.name}</span>
-          {n.when === 'building:each' && <span className="ft-tag when">each building</span>}
+          {n.when === 'building:each' && <span className="ft-tag when">{tr('each building')}</span>}
           {n.when && n.when !== 'always' && n.when !== 'building:each' && <span className="ft-tag when">{n.when}</span>}
         </label>
         {!!n.children?.length && <TickTree nodes={n.children} unticked={unticked} onToggle={onToggle} level={level + 1} parentOff={off || parentOff} />}
@@ -58,36 +59,36 @@ export function FolderChoiceForm({ state, value, onChange, vars, flags, building
   return (
     <div className="ft pf-form">
       <div className="grid2">
-        <label>Folder template
+        <label>{tr('Folder template')}
           <select value={value.template.id} disabled={lockTemplate} onChange={(e) => { const t = all.find((x) => x.id === e.target.value); if (t) onChange({ ...value, template: t, name: suggestedRootName(t, vars), unticked: offByDefault(t.folders, flags) }); }}>
-            {all.map((t) => <option key={t.id} value={t.id}>{t.name}{t.builtIn ? '' : ' (yours)'}</option>)}
-            {!all.some((t) => t.id === value.template.id) && <option value={value.template.id}>{value.template.name} (this project's copy)</option>}
+            {all.map((t) => <option key={t.id} value={t.id}>{t.name}{t.builtIn ? '' : tr(' (yours)')}</option>)}
+            {!all.some((t) => t.id === value.template.id) && <option value={value.template.id}>{tr`${value.template.name} (this project's copy)`}</option>}
           </select>
         </label>
-        <label>Folder name
+        <label>{tr('Folder name')}
           <input value={value.name} maxLength={120} onChange={(e) => onChange({ ...value, name: e.target.value })} onBlur={(e) => onChange({ ...value, name: cleanFolderName(e.target.value) })} onKeyDown={noSubmit} />
         </label>
         {disk && (
-          <label style={{ gridColumn: '1 / -1' }}>Location
+          <label style={{ gridColumn: '1 / -1' }}>{tr('Location')}
             <span className="pf-loc">
-              <input value={value.parent} placeholder="Choose where the project folder goes" onChange={(e) => onChange({ ...value, parent: e.target.value })} onKeyDown={noSubmit} />
-              <button type="button" className="chip" onClick={async () => { const p = await disk.chooseParent(value.parent || undefined); if (p) onChange({ ...value, parent: p }); }}>Browse…</button>
+              <input value={value.parent} placeholder={tr('Choose where the project folder goes')} onChange={(e) => onChange({ ...value, parent: e.target.value })} onKeyDown={noSubmit} />
+              <button type="button" className="chip" onClick={async () => { const p = await disk.chooseParent(value.parent || undefined); if (p) onChange({ ...value, parent: p }); }}>{tr('Browse…')}</button>
             </span>
           </label>
         )}
       </div>
       {root && <p className="m ft-path">{root}</p>}
-      <div className="ft-tree pf-tree" aria-label="Folders to create">
+      <div className="ft-tree pf-tree" aria-label={tr('Folders to create')}>
         <TickTree nodes={tree} unticked={off} onToggle={toggle} />
-        {!tree.length && <p className="m">This template has no folders.</p>}
+        {!tree.length && <p className="m">{tr('This template has no folders.')}</p>}
       </div>
       <p className="m" role="status">
         {disk
-          ? `${plural(plan.paths.length, 'folder')} will be created. Nothing existing is moved or deleted.`
-          : `${plural(plan.paths.length, 'folder')} in this structure. The web version cannot make folders on your computer: it gives you the empty folders as a ZIP file.`}
-        {hasBuildingFolders && !buildings.length ? ' Folders marked "each building" are made once the project has buildings.' : ''}
+          ? tr`${plural(plan.paths.length, 'folder')} will be created. Nothing existing is moved or deleted.`
+          : tr`${plural(plan.paths.length, 'folder')} in this structure. The web version cannot make folders on your computer: it gives you the empty folders as a ZIP file.`}
+        {hasBuildingFolders && !buildings.length ? tr(' Folders marked "each building" are made once the project has buildings.') : ''}
       </p>
-      {plan.tooLong.length > 0 && <p className="warn">{plural(plan.tooLong.length, 'folder')} would have a path longer than {FOLDER_LIMITS.maxPathChars} characters here, for example {plan.tooLong[0]}. Choose a shorter location or folder name.</p>}
+      {plan.tooLong.length > 0 && <p className="warn">{tr`${plural(plan.tooLong.length, 'folder')} would have a path longer than ${FOLDER_LIMITS.maxPathChars} characters here, for example ${plan.tooLong[0]}. Choose a shorter location or folder name.`}</p>}
     </div>
   );
 }
@@ -127,22 +128,22 @@ export function ProjectFolderDialog({ project, onDone, onClose, client, disk = f
       else {
         const { paths } = planFolders(choice.template, folder.overrides, vars, buildings, choice.unticked);
         const name = cleanFolderName(choice.name);
-        const saved = await saveBinary(`${name}.zip`, await folderZip(name, paths), 'ZIP file', 'zip', 'application/zip', { output: 'folderZip' });
+        const saved = await saveBinary(`${name}.zip`, await folderZip(name, paths), tr('ZIP file'), 'zip', 'application/zip', { output: 'folderZip' });
         rememberFolder(project.id, undefined);
-        status = saved ? `Saved the folder structure as ${saved}. Unzip it where the project should live.` : 'Folder structure not saved.';
+        status = saved ? tr`Saved the folder structure as ${saved}. Unzip it where the project should live.` : tr('Folder structure not saved.');
       }
       onDone({ ...project, folder }, status);
     } catch (e) { setError(message(e)); setBusy(false); }
   };
   return (
     <Modal onClose={onClose} className="modal prefs wide" closeOnBackdrop={false} onSubmit={(e) => { e.preventDefault(); if (choiceReady(choice, disk) && !busy) void submit(); }}>
-      <h3>Project folder</h3>
+      <h3>{tr('Project folder')}</h3>
       <FolderChoiceForm state={state} value={choice} onChange={setChoice} vars={vars} flags={flags} buildings={buildings} overrides={had?.overrides} disk={disk} lockTemplate={!!had} />
       {error && <p className="bad" role="alert">{error}</p>}
       <div className="modal-actions">
         <span className="sp" />
-        <button type="button" className="chip" onClick={onClose}>Cancel</button>
-        <button type="submit" className="chip primary" disabled={busy || !choiceReady(choice, disk)}>{disk ? 'Create folders' : 'Download as ZIP'}</button>
+        <button type="button" className="chip" onClick={onClose}>{tr('Cancel')}</button>
+        <button type="submit" className="chip primary" disabled={busy || !choiceReady(choice, disk)}>{disk ? tr('Create folders') : tr('Download as ZIP')}</button>
       </div>
     </Modal>
   );
@@ -176,47 +177,47 @@ export function ProjectFolderCard({ project, onChangeProject, onStatus, client, 
     if (!disk || !mem || !status) return;
     try {
       const r = await disk.create(mem.root, status.missing);
-      onStatus(`Created ${plural(r.created + (r.rootMade ? 1 : 0), 'folder')} in ${r.root}.${r.failed.length ? ` ${plural(r.failed.length, 'folder')} could not be made: ${r.failed[0].reason}` : ''}`);
+      onStatus(tr`Created ${plural(r.created + (r.rootMade ? 1 : 0), 'folder')} in ${r.root}.${r.failed.length ? tr` ${plural(r.failed.length, 'folder')} could not be made: ${r.failed[0].reason}` : ''}`);
       setTick((t) => t + 1);
     } catch (e) { setError(message(e)); }
   };
   const open = async () => { if (disk && mem) { const err = await disk.open(mem.root).catch(message); if (err) setError(err); } };
   const folderTools = onChangeProject && folder && (
     <>
-      <button type="button" className="chip" onClick={() => setOther('customise')}>Customise…</button>
-      <button type="button" className="chip" onClick={() => setOther('change')}>Change template…</button>
+      <button type="button" className="chip" onClick={() => setOther('customise')}>{tr('Customise…')}</button>
+      <button type="button" className="chip" onClick={() => setOther('change')}>{tr('Change template…')}</button>
     </>
   );
 
   return (
     <section className="card dash-brief pf-card">
-      <h4>Project folder{folder && <span className="m"> — {folder.template.name} · {plural(countFolders(applyOverrides(folder.template, folder.overrides)), 'folder')} in the template</span>}
+      <h4>{tr('Project folder')}{folder && <span className="m">{tr` — ${folder.template.name} · ${plural(countFolders(applyOverrides(folder.template, folder.overrides)), 'folder')} in the template`}</span>}
         {onChangeProject && !(folder && mem && disk) && (
           <button className="chip" style={{ float: 'right' }} onClick={() => setDialog(true)}>
-            {!folder ? 'Create project folder…' : disk ? 'Choose the folder on this computer…' : 'Download as ZIP…'}
+            {!folder ? tr('Create project folder…') : disk ? tr('Choose the folder on this computer…') : tr('Download as ZIP…')}
           </button>
         )}
       </h4>
-      {!folder && <p className="m">No project folder. Create one from a folder template to keep this job's inputs, calculations, drawings and submissions in one place. Nothing existing is moved or deleted.</p>}
-      {folder && !disk && <p className="m">The web version cannot make folders on your computer. Download the empty folder structure as a ZIP file and unzip it where the project should live.</p>}
-      {folder && disk && !mem && <p className="m">This project uses the folder template “{folder.template.name}”, but its folder has not been chosen on this computer yet.</p>}
+      {!folder && <p className="m">{tr('No project folder. Create one from a folder template to keep this job\'s inputs, calculations, drawings and submissions in one place. Nothing existing is moved or deleted.')}</p>}
+      {folder && !disk && <p className="m">{tr('The web version cannot make folders on your computer. Download the empty folder structure as a ZIP file and unzip it where the project should live.')}</p>}
+      {folder && disk && !mem && <p className="m">{tr`This project uses the folder template “${folder.template.name}”, but its folder has not been chosen on this computer yet.`}</p>}
       {folderTools && !(disk && mem) && <div className="ft-actions">{folderTools}</div>}
       {folder && disk && mem && (
         <>
-          <p className="ft-path">{mem.root} <button type="button" className="chip" onClick={open}>Open</button></p>
-          {status && !status.exists && <p className="warn">This folder is not on this computer. <button type="button" className="linkish" onClick={() => setDialog(true)}>Choose the folder…</button></p>}
+          <p className="ft-path">{mem.root} <button type="button" className="chip" onClick={open}>{tr('Open')}</button></p>
+          {status && !status.exists && <p className="warn">{tr('This folder is not on this computer. ')}<button type="button" className="linkish" onClick={() => setDialog(true)}>{tr('Choose the folder…')}</button></p>}
           {status?.exists && (
             <>
               <p className={status.missing.length ? 'warn' : 'ok'}>
-                {status.missing.length ? `${status.present.length} of ${paths.length} folders present · ${plural(status.missing.length, 'folder')} missing: ${status.missing.slice(0, 3).join(', ')}${status.missing.length > 3 ? '…' : ''}` : `All ${paths.length} folders present`}
+                {status.missing.length ? tr`${status.present.length} of ${paths.length} folders present · ${plural(status.missing.length, 'folder')} missing: ${status.missing.slice(0, 3).join(', ')}${status.missing.length > 3 ? '…' : ''}` : tr`All ${paths.length} folders present`}
               </p>
-              {status.looseCount > 0 && <p className="m">{plural(status.looseCount, 'file')} in the project folder itself, not in a subfolder: {status.looseFiles.slice(0, 3).join(', ')}{status.looseCount > 3 ? '…' : ''}. They are left where they are.</p>}
+              {status.looseCount > 0 && <p className="m">{tr`${plural(status.looseCount, 'file')} in the project folder itself, not in a subfolder: ${status.looseFiles.slice(0, 3).join(', ')}${status.looseCount > 3 ? '…' : ''}. They are left where they are.`}</p>}
             </>
           )}
           <div className="ft-actions">
-            {!!status?.exists && status.missing.length > 0 && <button type="button" className="chip primary" onClick={createMissing}>Create missing folders</button>}
-            <button type="button" className="chip" onClick={() => setTick((t) => t + 1)}>Check again</button>
-            {onChangeProject && <button type="button" className="chip" onClick={() => setDialog(true)}>Change folder or ticks…</button>}
+            {!!status?.exists && status.missing.length > 0 && <button type="button" className="chip primary" onClick={createMissing}>{tr('Create missing folders')}</button>}
+            <button type="button" className="chip" onClick={() => setTick((t) => t + 1)}>{tr('Check again')}</button>
+            {onChangeProject && <button type="button" className="chip" onClick={() => setDialog(true)}>{tr('Change folder or ticks…')}</button>}
             {folderTools}
           </div>
         </>

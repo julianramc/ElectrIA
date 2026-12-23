@@ -1,10 +1,12 @@
+import { tr } from '../idioma';
+import { letrasFase, nombreCircuito } from '../calc/co/tablero';
 import { breakerTypeOf, cpcOf, rcdOf } from '../calc/earthing';
 import { designCurrentA, runsOf, voltageDropPct } from '../calc/electrical';
 import { pointColumns, wattUnitText } from '../calc/loadSchedule';
 import { cableTypeOf } from '../model/cableTypes';
 import { boardLocation } from '../model/levels';
 import { revisionStamp } from '../model/revisions';
-import { spareLabel, spareRef } from '../model/spareWays';
+import { spareLabel } from '../model/spareWays';
 import { POINT_TYPES, type Project } from '../types';
 import { fmtDate } from '../util/format';
 import { elcbColumn, elcbText, incomerCableText, incomerLabel, loadScheduleRows, remarksText } from './loadScheduleDoc';
@@ -17,63 +19,63 @@ export type Fields = Record<string, Value>;
 
 /** The placeholders, for the template guide and the checks. */
 export const TEMPLATE_FIELDS: { key: string; about: string }[] = [
-  { key: 'project.name', about: 'Project name' },
-  { key: 'project.voltage', about: 'System voltage, V' },
-  { key: 'project.frequency', about: 'Frequency, Hz' },
-  { key: 'project.revision', about: 'Revision stamp' },
-  { key: 'project.reference', about: 'Design reference applied (name and version)' },
-  { key: 'project.number', about: 'Project number' },
-  { key: 'project.owner', about: 'Owner / client' },
-  { key: 'project.consultant', about: 'Consultant' },
-  { key: 'project.contractor', about: 'Contractor' },
-  { key: 'project.plotNo', about: 'Plot number' },
-  { key: 'project.area', about: 'Project area / location' },
-  { key: 'project.tel', about: 'Telephone' },
+  { key: 'project.name', about: tr('Project name') },
+  { key: 'project.voltage', about: tr('System voltage, V') },
+  { key: 'project.frequency', about: tr('Frequency, Hz') },
+  { key: 'project.revision', about: tr('Revision stamp') },
+  { key: 'project.reference', about: tr('Design reference applied (name and version)') },
+  { key: 'project.number', about: tr('Project number') },
+  { key: 'project.owner', about: tr('Owner / client') },
+  { key: 'project.consultant', about: tr('Consultant') },
+  { key: 'project.contractor', about: tr('Contractor') },
+  { key: 'project.plotNo', about: tr('Plot number') },
+  { key: 'project.area', about: tr('Project area / location') },
+  { key: 'project.tel', about: tr('Telephone') },
   { key: 'project.fax', about: 'Fax' },
-  { key: 'project.completion', about: 'Planned completion date' },
-  { key: 'date', about: 'Export date (dd/mm/yyyy)' },
+  { key: 'project.completion', about: tr('Planned completion date') },
+  { key: 'date', about: tr('Export date (dd/mm/yyyy)') },
   { key: 'board.id', about: 'DB number' },
   { key: 'board.name', about: 'DB name' },
-  { key: 'board.location', about: 'Location of the DB' },
-  { key: 'board.fedFrom', about: 'Board it is fed from' },
-  { key: 'board.incomer', about: 'Incomer, e.g. 63 A ISOLATOR TP+N' },
-  { key: 'board.incomerCable', about: 'Incoming cable line' },
-  { key: 'total.R / total.Y / total.B / total.all', about: 'Connected load, W' },
-  { key: 'md.R / md.Y / md.B / md.all', about: 'Maximum demand after demand factors, W' },
-  { key: 'panel.connectedLoadW', about: 'Total connected load, W' },
-  { key: 'panel.maximumDemandW', about: 'Total maximum demand, W' },
-  { key: 'imbalance', about: 'Phase imbalance, %' },
-  { key: 'wattUnit.<point>', about: 'WATT / UNIT of a point column, e.g. wattUnit.ltg' },
-  { key: 'label.<point>', about: 'Heading of a point column, e.g. label.ltg → LTG' },
-  { key: 'row.sl', about: 'Serial number' },
-  { key: 'row.ref', about: 'Circuit reference, e.g. R1' },
-  { key: 'row.phase', about: 'Phase: R, Y or B, RYB for a three-phase circuit' },
+  { key: 'board.location', about: tr('Location of the DB') },
+  { key: 'board.fedFrom', about: tr('Board it is fed from') },
+  { key: 'board.incomer', about: tr('Incomer, e.g. 63 A ISOLATOR TP+N') },
+  { key: 'board.incomerCable', about: tr('Incoming cable line') },
+  { key: 'total.R / total.Y / total.B / total.all', about: tr('Connected load, W') },
+  { key: 'md.R / md.Y / md.B / md.all', about: tr('Maximum demand after demand factors, W') },
+  { key: 'panel.connectedLoadW', about: tr('Total connected load, W') },
+  { key: 'panel.maximumDemandW', about: tr('Total maximum demand, W') },
+  { key: 'imbalance', about: tr('Phase imbalance, %') },
+  { key: 'wattUnit.<point>', about: tr('WATT / UNIT of a point column, e.g. wattUnit.ltg') },
+  { key: 'label.<point>', about: tr('Heading of a point column, e.g. label.ltg → LTG') },
+  { key: 'row.sl', about: tr('Serial number') },
+  { key: 'row.ref', about: tr('Circuit reference, e.g. R1') },
+  { key: 'row.phase', about: tr('Phase: R, Y or B, RYB for a three-phase circuit') },
   { key: 'row.mcb', about: 'MCB rating, A' },
-  { key: 'row.wire', about: 'Circuit wire, mm²' },
-  { key: 'row.ecc', about: 'Earth wire, mm²' },
-  { key: 'row.length', about: 'Circuit length, m (used for the voltage drop check)' },
-  { key: 'row.room', about: 'Room / area (SPARE / SPACE for spares)' },
-  { key: 'row.description', about: 'Circuit description / room / area' },
-  { key: 'row.points.<point>', about: 'Number of points, e.g. row.points.ltg' },
-  { key: 'row.R / row.Y / row.B', about: 'Load per phase, W' },
-  { key: 'row.watts', about: 'Circuit load, W' },
-  { key: 'row.demandFactor', about: 'Circuit demand factor' },
-  { key: 'row.demandWatts', about: 'Circuit maximum-demand load, W' },
-  { key: 'row.powerFactor', about: 'Circuit power factor' },
-  { key: 'row.designCurrent', about: 'Circuit design current, A' },
-  { key: 'row.breakerType', about: 'Breaker device / curve' },
-  { key: 'row.breakerIcu', about: 'Breaker breaking capacity, kA' },
-  { key: 'row.cableType', about: 'Cable construction' },
-  { key: 'row.cores', about: 'Cable cores' },
-  { key: 'row.runs', about: 'Parallel cable runs' },
-  { key: 'row.installMethod', about: 'Cable installation method' },
-  { key: 'row.rcdMa', about: 'RCD / ELCB sensitivity, mA' },
-  { key: 'row.rcbo', about: 'Own earth leakage device: Yes (RCBO), AFDD + RCBO, MCB + RCD add-on, or blank' },
-  { key: 'row.voltageDrop', about: 'Circuit cable voltage drop, %' },
-  { key: 'row.elcb', about: 'ELCB label, on the first row of its group only' },
-  { key: 'row.elcbGroup', about: 'ELCB label, on every row of the group' },
-  { key: 'row.remarks', about: 'Remarks and mixed load items' },
-  { key: 'row.status', about: '"check" or "fails check" where the circuit needs attention' }
+  { key: 'row.wire', about: tr('Circuit wire, mm²') },
+  { key: 'row.ecc', about: tr('Earth wire, mm²') },
+  { key: 'row.length', about: tr('Circuit length, m (used for the voltage drop check)') },
+  { key: 'row.room', about: tr('Room / area (SPARE / SPACE for spares)') },
+  { key: 'row.description', about: tr('Circuit description / room / area') },
+  { key: 'row.points.<point>', about: tr('Number of points, e.g. row.points.ltg') },
+  { key: 'row.R / row.Y / row.B', about: tr('Load per phase, W') },
+  { key: 'row.watts', about: tr('Circuit load, W') },
+  { key: 'row.demandFactor', about: tr('Circuit demand factor') },
+  { key: 'row.demandWatts', about: tr('Circuit maximum-demand load, W') },
+  { key: 'row.powerFactor', about: tr('Circuit power factor') },
+  { key: 'row.designCurrent', about: tr('Circuit design current, A') },
+  { key: 'row.breakerType', about: tr('Breaker device / curve') },
+  { key: 'row.breakerIcu', about: tr('Breaker breaking capacity, kA') },
+  { key: 'row.cableType', about: tr('Cable construction') },
+  { key: 'row.cores', about: tr('Cable cores') },
+  { key: 'row.runs', about: tr('Parallel cable runs') },
+  { key: 'row.installMethod', about: tr('Cable installation method') },
+  { key: 'row.rcdMa', about: tr('RCD / ELCB sensitivity, mA') },
+  { key: 'row.rcbo', about: tr('Own earth leakage device: Yes (RCBO), AFDD + RCBO, MCB + RCD add-on, or blank') },
+  { key: 'row.voltageDrop', about: tr('Circuit cable voltage drop, %') },
+  { key: 'row.elcb', about: tr('ELCB label, on the first row of its group only') },
+  { key: 'row.elcbGroup', about: tr('ELCB label, on every row of the group') },
+  { key: 'row.remarks', about: tr('Remarks and mixed load items') },
+  { key: 'row.status', about: tr('"check" or "fails check" where the circuit needs attention') }
 ];
 
 const num = (v: number) => Math.round(v);
@@ -115,7 +117,7 @@ export function templateData(project: Project, boardId: string, at = new Date())
     if (e.type === 'spare') {
       const sp = e.spare;
       return {
-        ...common, ...points, 'row.ref': spareRef(sp), 'row.phase': sp.phase, 'row.mcb': sp.kind === 'spare' ? sp.ratingA ?? '' : '', 'row.wire': '', 'row.ecc': '', 'row.length': '',
+        ...common, ...points, 'row.ref': nombreCircuito(project, sp.phase, sp.way) ?? '', 'row.phase': letrasFase(project, sp.phase), 'row.mcb': sp.kind === 'spare' ? sp.ratingA ?? '' : '', 'row.wire': '', 'row.ecc': '', 'row.length': '',
         'row.room': spareLabel(sp), 'row.description': spareLabel(sp), 'row.R': '', 'row.Y': '', 'row.B': '', 'row.watts': '', 'row.demandFactor': '', 'row.demandWatts': '',
         'row.powerFactor': '', 'row.designCurrent': '', 'row.breakerType': '', 'row.breakerIcu': sp.icuKa ?? '', 'row.cableType': '', 'row.cores': '', 'row.runs': '',
         'row.installMethod': '', 'row.rcdMa': '', 'row.rcbo': '', 'row.voltageDrop': '', 'row.remarks': sp.remarks ?? '', 'row.status': ''
@@ -123,12 +125,12 @@ export function templateData(project: Project, boardId: string, at = new Date())
     }
     const r = e.row;
     return {
-      ...common, ...points, 'row.ref': r.ref, 'row.phase': r.f.phase ?? '', 'row.mcb': r.f.breakerRatingA, 'row.wire': r.f.cableCsaMm2, 'row.ecc': cpcOf(r.f), 'row.length': r.f.lengthM,
+      ...common, ...points, 'row.ref': r.ref, 'row.phase': letrasFase(project, r.f.phase), 'row.mcb': r.f.breakerRatingA, 'row.wire': r.f.cableCsaMm2, 'row.ecc': cpcOf(r.f), 'row.length': r.f.lengthM,
       'row.room': r.f.room || r.f.name, 'row.description': r.f.room || r.f.name, 'row.R': r.ph.R, 'row.Y': r.ph.Y, 'row.B': r.ph.B, 'row.watts': num(r.watts),
       'row.demandFactor': r.f.demandFactor, 'row.demandWatts': num(r.watts * r.f.demandFactor), 'row.powerFactor': r.f.powerFactor,
       'row.designCurrent': Math.round(designCurrentA(r.f, project) * 100) / 100, 'row.breakerType': breakerTypeOf(r.f), 'row.breakerIcu': r.f.breakerIcuKa,
       'row.cableType': cableTypeOf(project, r.f).value, 'row.cores': r.f.cores, 'row.runs': runsOf(r.f), 'row.installMethod': r.f.installMethod ?? 'E',
-      'row.rcdMa': rcdOf(project, r.f) ?? '', 'row.rcbo': !r.f.rcbo ? '' : r.f.rcboKind === 'afdd' ? 'AFDD + RCBO' : r.f.rcboKind === 'addon' ? 'MCB + RCD add-on' : 'Yes', 'row.voltageDrop': Math.round(voltageDropPct(r.f, project) * 100) / 100,
+      'row.rcdMa': rcdOf(project, r.f) ?? '', 'row.rcbo': !r.f.rcbo ? '' : r.f.rcboKind === 'afdd' ? 'AFDD + RCBO' : r.f.rcboKind === 'addon' ? tr('MCB + RCD add-on') : 'Yes', 'row.voltageDrop': Math.round(voltageDropPct(r.f, project) * 100) / 100,
       'row.remarks': remarksText(r.f),
       'row.status': r.status === 'bad' ? 'fails check' : r.status === 'warn' ? 'check' : ''
     };

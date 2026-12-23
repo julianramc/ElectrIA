@@ -1,3 +1,5 @@
+import { tr } from '../idioma';
+import { esTrifilar } from './sistema';
 import { factorPotencia } from './sistema';
 import type { Board, Feeder, Project } from '../types';
 import { lvSupplied, settingsOf } from '../types';
@@ -157,14 +159,14 @@ export function sizeTransformers(project: Project, plan: TxGenPlan = txGenPlanOf
         ownQ += f.kvar ? -(switched.get(f.id) ?? 0) : kw * Math.tan(Math.acos(Math.min(Math.max(f.powerFactor, 0.01), 1)));
       }
     }
-    if (ownP || ownQ) breakdown.push({ id: b.id, label: 'Loads on the MDB itself', kva: Math.hypot(ownP, ownQ) });
+    if (ownP || ownQ) breakdown.push({ id: b.id, label: tr('Loads on the MDB itself'), kva: Math.hypot(ownP, ownQ) });
     return {
       board: b, demandKw: p, demandKvar: q, pfcKvar: cap, demandKva, pf, designKva, n1: plan.n1.includes(b.id), split,
       recommendedKva, installedKva, loadingPct: installedKva ? (demandKva / installedKva) * 100 : undefined,
       // The installed source (one rating on the main board) against the design demand. The split is a
       // proposal for new transformers, never a count of installed ones.
       adequate: installedKva ? installedKva >= designKva - 1e-6 : undefined,
-      checks: checkKva ? transformerChecks(project, b, checkKva, demandKva / split, pf, checkKva === installedKva && b.sourceImpedancePct ? b.sourceImpedancePct : typicalImpedancePct(checkKva), parallelWith) : undefined,
+      checks: checkKva && !esTrifilar(project) ? transformerChecks(project, b, checkKva, demandKva / split, pf, checkKva === installedKva && b.sourceImpedancePct ? b.sourceImpedancePct : typicalImpedancePct(checkKva), parallelWith) : undefined,
       outage, breakdown: breakdown.sort((x, y) => y.kva - x.kva)
     };
   });
@@ -308,7 +310,7 @@ export function txGenLink(project: Project): TxGenLink | undefined {
   const rows: TxGenLinkRow[] = [
     mk('growth', a ? `${a.supply.sparePct} %` : none, sp ? `${sp.settings.growthPct} %` : none, `${s.futureGrowthPct} %`),
     mk('loading', a ? `${a.supply.maxLoadingPct} %` : none, sp ? `${sp.settings.maxLoadingPct} %` : none, `${s.transformerMaxLoadingPct} %`),
-    mk('sizes', a ? (a.supply.txSizes?.length ? 'a typed list' : listLabel(laSizeList(a.supply))) : none, sp ? listLabel(sp.settings.sizeList ?? 'dewa') : none, listLabel(txGenSizeList(plan))),
+    mk('sizes', a ? (a.supply.txSizes?.length ? tr('a typed list') : listLabel(laSizeList(a.supply))) : none, sp ? listLabel(sp.settings.sizeList ?? 'dewa') : none, listLabel(txGenSizeList(plan))),
     { key: 'generator', assessment: a ? `× ${a.supply.genMargin}` : none, plan: none, study: `${s.generatorMaxLoadingPct} % loading`, differs: !!a && Math.abs(a.supply.genMargin - 100 / s.generatorMaxLoadingPct) > 0.01 }
   ];
   const differs = rows.some((r) => r.differs);

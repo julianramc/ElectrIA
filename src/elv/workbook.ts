@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type ExcelJS from 'exceljs';
 import type { Project } from '../types';
 import { remarkOf, type ScheduleTable } from './outputs';
@@ -29,7 +30,7 @@ export async function elvWorkbook(project: Project, tables: ScheduleTable[], sta
         c.style = { font: { name: FONT, size: 9, bold: !!o.bold }, border: { ...BORDER }, alignment: { vertical: 'middle', horizontal: t.columns[i - 1]?.num ? 'right' : 'left', wrapText: true } };
       }
     };
-    put([...t.columns.map((c) => c.label), 'Remarks'], { bold: true });
+    put([...t.columns.map((c) => c.label), tr('Remarks')], { bold: true });
     for (const r of t.rows) put([...r.cells, r.kind === 'sum' ? '' : remarkOf(project, t.id, r.key)], { bold: !!r.kind });
     ws.addRow([]);
     for (const n of t.notes) { const r = ws.addRow([n]); r.getCell(1).font = { name: FONT, size: 8 }; ws.mergeCells(r.number, 1, r.number, cols); }

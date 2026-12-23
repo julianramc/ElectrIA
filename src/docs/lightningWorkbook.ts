@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import ExcelJS from 'exceljs';
 import { AIR_METHODS, lightningProtection, type LpsInputs } from '../calc/lightningProtection';
 import { revisionStamp } from '../model/revisions';
@@ -25,29 +26,29 @@ export function buildLightningWorkbook(project: Project): ExcelJS.Workbook {
 
   const inp = wb.addWorksheet('Inputs');
   inp.columns = [{ width: 44 }, { width: 28 }, { width: 10 }];
-  inp.addRow(['Lightning protection — concept calculation']).font = { bold: true, size: 14 };
+  inp.addRow([tr('Lightning protection — concept calculation')]).font = { bold: true, size: 14 };
   inp.addRow([project.name, revisionStamp(project)]);
   inp.addRow([]);
-  inp.addRow(['Input (entered by the engineer)', 'Value', 'Unit']).font = { bold: true };
+  inp.addRow([tr('Input (entered by the engineer)'), tr('Value'), tr('Unit')]).font = { bold: true };
   const num = (v: number | undefined) => (v !== undefined && Number.isFinite(v) && v > 0 ? v : null);
   const rows: [string, string | number | null, string][] = [
-    ['Building length', num(i.lengthM), 'm'], ['Building width', num(i.widthM), 'm'], ['Building height', num(i.heightM), 'm'],
-    ['Protection class', i.lpsClass ?? null, ''], ['Risk assessment reference', i.riskRef?.trim() || null, ''],
-    ['Air termination method', AIR_METHODS.find((m) => m.id === i.method)!.label, ''],
-    ['Mesh size', num(i.meshM), 'm'], ['Rolling sphere radius', num(i.sphereRadiusM), 'm'], ['Down conductor spacing', num(i.downSpacingM), 'm'],
-    ['Rod height above the roof', num(i.rodHeightM), 'm'], ['Protection angle', num(i.angleDeg), '°'],
-    ['ESE terminal height above the roof', num(i.eseMastM), 'm'], ['ESE advance time ΔT', num(i.eseDeltaTUs), 'µs'],
-    ['Down conductors for each ESE terminal', num(i.eseDownPerTerminal), ''], ['Earth pit at each down conductor', i.earthPitPerDown ? 'Yes' : 'No', '']
+    [tr('Building length'), num(i.lengthM), 'm'], [tr('Building width'), num(i.widthM), 'm'], [tr('Building height'), num(i.heightM), 'm'],
+    [tr('Protection class'), i.lpsClass ?? null, ''], [tr('Risk assessment reference'), i.riskRef?.trim() || null, ''],
+    [tr('Air termination method'), AIR_METHODS.find((m) => m.id === i.method)!.label, ''],
+    [tr('Mesh size'), num(i.meshM), 'm'], [tr('Rolling sphere radius'), num(i.sphereRadiusM), 'm'], [tr('Down conductor spacing'), num(i.downSpacingM), 'm'],
+    [tr('Rod height above the roof'), num(i.rodHeightM), 'm'], [tr('Protection angle'), num(i.angleDeg), '°'],
+    [tr('ESE terminal height above the roof'), num(i.eseMastM), 'm'], [tr('ESE advance time ΔT'), num(i.eseDeltaTUs), 'µs'],
+    [tr('Down conductors for each ESE terminal'), num(i.eseDownPerTerminal), ''], [tr('Earth pit at each down conductor'), i.earthPitPerDown ? 'Yes' : 'No', '']
   ];
   for (const row of rows) inp.addRow(row);
   inp.addRow([]);
   for (const t of LPS_NOTES) inp.addRow([t]).getCell(1).alignment = { wrapText: true, vertical: 'top' };
 
-  const calc = wb.addWorksheet('Calculation');
+  const calc = wb.addWorksheet(tr('Calculation'));
   calc.columns = [{ width: 44 }, { width: 18 }, { width: 8 }, { width: 70 }];
-  calc.addRow(['Lightning protection — calculation']).font = { bold: true, size: 14 };
+  calc.addRow([tr('Lightning protection — calculation')]).font = { bold: true, size: 14 };
   calc.addRow([]);
-  calc.addRow(['Result', 'Value', 'Unit', 'Formula']).font = { bold: true };
+  calc.addRow([tr('Result'), tr('Value'), tr('Unit'), tr('Formula')]).font = { bold: true };
   const m = (id: LpsInputs['method']) => r.methods.find((x) => x.method === id);
   const ok = (id: LpsInputs['method']) => !r.invalid && m(id)?.status !== 'data';
   const dr = 'DATA REQUIRED';
@@ -59,42 +60,42 @@ export function buildLightningWorkbook(project: Project): ExcelJS.Workbook {
   };
   const head = (t: string) => { calc.addRow([]); calc.addRow([t]).font = { bold: true }; at += 2; };
 
-  head('Building');
-  const per = line('Perimeter', need(['length', 'width'], `2*(${b('length')}+${b('width')})`), r.invalid ? dr : r.perimeterM, 'm', '2 × (length + width)');
-  line('Roof area', need(['length', 'width'], `${b('length')}*${b('width')}`), r.invalid ? dr : r.roofAreaM2, 'm²', 'length × width');
-  const half = line('Roof centre to far corner', need(['length', 'width'], `SQRT(${b('length')}^2+${b('width')}^2)/2`), r.invalid ? dr : r.halfDiagonalM, 'm', '√(length² + width²) ÷ 2');
+  head(tr('Building'));
+  const per = line(tr('Perimeter'), need(['length', 'width'], `2*(${b('length')}+${b('width')})`), r.invalid ? dr : r.perimeterM, 'm', '2 × (length + width)');
+  line(tr('Roof area'), need(['length', 'width'], `${b('length')}*${b('width')}`), r.invalid ? dr : r.roofAreaM2, 'm²', 'length × width');
+  const half = line(tr('Roof centre to far corner'), need(['length', 'width'], `SQRT(${b('length')}^2+${b('width')}^2)/2`), r.invalid ? dr : r.halfDiagonalM, 'm', '√(length² + width²) ÷ 2');
 
-  head('Mesh on flat roof');
+  head(tr('Mesh on flat roof'));
   const mesh = m('mesh');
-  const runsL = line('Runs across the length', need(['length', 'mesh'], `ROUNDUP(${b('length')}/${b('mesh')},0)-1`), ok('mesh') ? mesh!.bays![0] - 1 : dr, 'no.', 'length ÷ mesh size, rounded up, less one');
-  const runsW = line('Runs across the width', need(['width', 'mesh'], `ROUNDUP(${b('width')}/${b('mesh')},0)-1`), ok('mesh') ? mesh!.bays![1] - 1 : dr, 'no.', 'width ÷ mesh size, rounded up, less one');
-  line('Roof conductor', guard(`${per}+${runsL}*${b('width')}+${runsW}*${b('length')}`), ok('mesh') ? mesh!.roofConductorM : dr, 'm', 'roof edge + runs');
+  const runsL = line(tr('Runs across the length'), need(['length', 'mesh'], `ROUNDUP(${b('length')}/${b('mesh')},0)-1`), ok('mesh') ? mesh!.bays![0] - 1 : dr, 'no.', tr('length ÷ mesh size, rounded up, less one'));
+  const runsW = line(tr('Runs across the width'), need(['width', 'mesh'], `ROUNDUP(${b('width')}/${b('mesh')},0)-1`), ok('mesh') ? mesh!.bays![1] - 1 : dr, 'no.', tr('width ÷ mesh size, rounded up, less one'));
+  line(tr('Roof conductor'), guard(`${per}+${runsL}*${b('width')}+${runsW}*${b('length')}`), ok('mesh') ? mesh!.roofConductorM : dr, 'm', tr('roof edge + runs'));
 
-  head('Vertical rods — protection angle');
+  head(tr('Vertical rods — protection angle'));
   const ang = m('angle');
-  const ra = line('Radius protected at roof level', need(['rod', 'angle'], `${b('rod')}*TAN(RADIANS(${b('angle')}))`), ok('angle') ? ang!.radiusM! : dr, 'm', 'rod height × tan(protection angle)');
-  line('Rods', need(['length', 'width'], `ROUNDUP(${b('length')}/(${ra}*SQRT(2)),0)*ROUNDUP(${b('width')}/(${ra}*SQRT(2)),0)`), ok('angle') ? ang!.terminals : dr, 'no.', 'one rod per bay no larger than radius × √2');
+  const ra = line(tr('Radius protected at roof level'), need(['rod', 'angle'], `${b('rod')}*TAN(RADIANS(${b('angle')}))`), ok('angle') ? ang!.radiusM! : dr, 'm', tr('rod height × tan(protection angle)'));
+  line(tr('Rods'), need(['length', 'width'], `ROUNDUP(${b('length')}/(${ra}*SQRT(2)),0)*ROUNDUP(${b('width')}/(${ra}*SQRT(2)),0)`), ok('angle') ? ang!.terminals : dr, 'no.', tr('one rod per bay no larger than radius × √2'));
 
-  head('Vertical rods — rolling sphere');
+  head(tr('Vertical rods — rolling sphere'));
   const sph = m('sphere');
-  const dia = line('Largest bay diagonal', need(['sphere', 'rod'], `2*SQRT(2*${b('sphere')}*${b('rod')}-${b('rod')}^2)`), ok('sphere') ? r2(2 * Math.sqrt(2 * i.sphereRadiusM! * i.rodHeightM! - i.rodHeightM! ** 2)) : dr, 'm', '2 × √(2 × sphere radius × rod height − rod height²)');
-  line('Rods', need(['length', 'width'], `(ROUNDUP(${b('length')}/(${dia}/SQRT(2)),0)+1)*(ROUNDUP(${b('width')}/(${dia}/SQRT(2)),0)+1)`), ok('sphere') ? sph!.terminals : dr, 'no.', 'a rod at every node of a grid no larger than diagonal ÷ √2');
+  const dia = line(tr('Largest bay diagonal'), need(['sphere', 'rod'], `2*SQRT(2*${b('sphere')}*${b('rod')}-${b('rod')}^2)`), ok('sphere') ? r2(2 * Math.sqrt(2 * i.sphereRadiusM! * i.rodHeightM! - i.rodHeightM! ** 2)) : dr, 'm', tr('2 × √(2 × sphere radius × rod height − rod height²)'));
+  line(tr('Rods'), need(['length', 'width'], `(ROUNDUP(${b('length')}/(${dia}/SQRT(2)),0)+1)*(ROUNDUP(${b('width')}/(${dia}/SQRT(2)),0)+1)`), ok('sphere') ? sph!.terminals : dr, 'no.', tr('a rod at every node of a grid no larger than diagonal ÷ √2'));
 
-  head('ESE air terminal (NFC 17-102 method)');
+  head(tr('ESE air terminal (NFC 17-102 method)'));
   const es = m('ese');
   const at5 = `SQRT(2*${b('sphere')}*5-25+${b('eseDt')}*(2*${b('sphere')}+${b('eseDt')}))`;
-  const rp = line('Protection radius Rp', need(['sphere', 'eseH', 'eseDt'], `IF(${b('eseH')}<2,NA(),IF(${b('eseH')}>=5,SQRT(2*${b('sphere')}*${b('eseH')}-${b('eseH')}^2+${b('eseDt')}*(2*${b('sphere')}+${b('eseDt')})),${b('eseH')}*${at5}/5))`),
-    ok('ese') ? es!.radiusM! : dr, 'm', '√(2rh − h² + ΔL(2r + ΔL)), ΔL = ΔT × 1 m/µs; in proportion to h below 5 m; not below 2 m');
-  const eseN = line('Terminals', guard(`IF(${rp}>=${half},1,ROUNDUP(${b('length')}/(${rp}*SQRT(2)),0)*ROUNDUP(${b('width')}/(${rp}*SQRT(2)),0))`), ok('ese') ? es!.terminals : dr, 'no.', 'one if Rp reaches the far corner, else one per bay no larger than Rp × √2');
+  const rp = line(tr('Protection radius Rp'), need(['sphere', 'eseH', 'eseDt'], `IF(${b('eseH')}<2,NA(),IF(${b('eseH')}>=5,SQRT(2*${b('sphere')}*${b('eseH')}-${b('eseH')}^2+${b('eseDt')}*(2*${b('sphere')}+${b('eseDt')})),${b('eseH')}*${at5}/5))`),
+    ok('ese') ? es!.radiusM! : dr, 'm', tr('√(2rh − h² + ΔL(2r + ΔL)), ΔL = ΔT × 1 m/µs; in proportion to h below 5 m; not below 2 m'));
+  const eseN = line(tr('Terminals'), guard(`IF(${rp}>=${half},1,ROUNDUP(${b('length')}/(${rp}*SQRT(2)),0)*ROUNDUP(${b('width')}/(${rp}*SQRT(2)),0))`), ok('ese') ? es!.terminals : dr, 'no.', tr('one if Rp reaches the far corner, else one per bay no larger than Rp × √2'));
 
-  head('Down conductors and earth pits (selected method)');
+  head(tr('Down conductors and earth pits (selected method)'));
   const isEse = `${b('method')}="${AIR_METHODS.find((x) => x.id === 'ese')!.label}"`;
-  const downs = line('Down conductors', `IF(${isEse},${need(['eseDown'], `${eseN}*ROUNDUP(${b('eseDown')},0)`)},${need(['spacing'], `MAX(2,ROUNDUP(${per}/${b('spacing')},0))`)})`, r.downConductors || dr, 'no.',
-    'perimeter ÷ spacing, rounded up, at least 2; ESE: terminals × down conductors for each');
-  line('Down conductor length', need(['height'], `${downs}*${b('height')}`), r.downConductors ? r.downConductorM : dr, 'm', 'down conductors × building height');
-  line('Test joints', guard(`${downs}+0`), r.downConductors || dr, 'no.', 'one in each down conductor');
-  line('Earth pits', guard(`IF(${b('pit')}="Yes",${downs}+0,0)`), r.downConductors ? r.earthPits : dr, 'no.', 'one at each down conductor when chosen');
-  line('Ring earth conductor', guard(`IF(ISNUMBER(${downs}),${per}+0,NA())`), r.downConductors ? r.ringConductorM : dr, 'm', 'building perimeter');
+  const downs = line(tr('Down conductors'), `IF(${isEse},${need(['eseDown'], `${eseN}*ROUNDUP(${b('eseDown')},0)`)},${need(['spacing'], `MAX(2,ROUNDUP(${per}/${b('spacing')},0))`)})`, r.downConductors || dr, 'no.',
+    tr('perimeter ÷ spacing, rounded up, at least 2; ESE: terminals × down conductors for each'));
+  line(tr('Down conductor length'), need(['height'], `${downs}*${b('height')}`), r.downConductors ? r.downConductorM : dr, 'm', tr('down conductors × building height'));
+  line(tr('Test joints'), guard(`${downs}+0`), r.downConductors || dr, 'no.', 'one in each down conductor');
+  line(tr('Earth pits'), guard(`IF(${b('pit')}="Yes",${downs}+0,0)`), r.downConductors ? r.earthPits : dr, 'no.', 'one at each down conductor when chosen');
+  line(tr('Ring earth conductor'), guard(`IF(ISNUMBER(${downs}),${per}+0,NA())`), r.downConductors ? r.ringConductorM : dr, 'm', tr('building perimeter'));
   if (riskStarted(i.risk)) addRiskSheet(wb, project, i);
   return wb;
 }
@@ -106,44 +107,44 @@ const RK = { days: 5, ratio: 6, density: 7, length: 8, width: 9, height: 10, are
  * each protection class and the minimum. The building size follows the Inputs sheet. */
 function addRiskSheet(wb: ExcelJS.Workbook, project: Project, i: LpsInputs) {
   const k = studyRiskInputs(i), risk = lightningRisk(k), dr = 'DATA REQUIRED';
-  const ws = wb.addWorksheet('Risk assessment');
+  const ws = wb.addWorksheet(tr('Risk assessment'));
   ws.columns = [{ width: 44 }, { width: 18 }, { width: 24 }, { width: 70 }];
-  ws.addRow(['Lightning risk assessment — preliminary']).font = { bold: true, size: 14 };
+  ws.addRow([tr('Lightning risk assessment — preliminary')]).font = { bold: true, size: 14 };
   ws.addRow([project.name, revisionStamp(project)]);
   ws.addRow([]);
-  ws.addRow(['Input (entered by the engineer)', 'Value', 'Unit']).font = { bold: true };
+  ws.addRow([tr('Input (entered by the engineer)'), tr('Value'), tr('Unit')]).font = { bold: true };
   const v = (x: number | undefined) => (x !== undefined && Number.isFinite(x) ? x : null);
   const c = (key: keyof typeof RK) => `$B$${RK[key]}`;
   const blank = (...keys: (keyof typeof RK)[]) => `OR(${keys.map((x) => `${c(x)}=""`).join(',')})`;
   const size = (key: 'length' | 'width' | 'height', x: number) => (k.shape === 'rectangle' ? { formula: `IF(${b(key)}="","",${b(key)})`, result: x > 0 ? x : '' } : null);
   const inputs: [string, ExcelJS.CellValue, string][] = [
-    ['Thunderstorm days', v(k.thunderDays), 'days/yr'], ['Strike point ratio', v(k.strikeRatio), ''], ['Measured strike density (optional)', v(k.strikeDensity), '/km²/yr'],
-    ['Building length', size('length', i.lengthM), 'm'], ['Building width', size('width', i.widthM), 'm'], ['Building height', size('height', i.heightM), 'm'],
-    ['Collection area, entered (optional)', k.shape === 'rectangle' ? null : v(risk.collectionAreaM2), 'm²'],
-    ['Location factor', v(k.locationFactor), ''], ['Fire risk factor', v(k.fireRisk), ''], ['Fire provisions factor', v(k.fireProvisions), ''],
-    ['Special hazard factor', v(k.specialHazard), ''], ['Typical loss', v(k.typicalLoss), ''], ['Tolerable risk', v(k.tolerableRisk), '/yr'],
-    ['Sensitivity: strike density multiplier', v(k.sensitivity), ''],
-    ...RISK_LEVELS.map((l): [string, ExcelJS.CellValue, string] => [`Damage probability — ${l === 'none' ? 'no protection' : riskLevelLabel(l)}`, v(k.damageProbability?.[l]), ''])
+    [tr('Thunderstorm days'), v(k.thunderDays), 'days/yr'], [tr('Strike point ratio'), v(k.strikeRatio), ''], [tr('Measured strike density (optional)'), v(k.strikeDensity), '/km²/yr'],
+    [tr('Building length'), size('length', i.lengthM), 'm'], [tr('Building width'), size('width', i.widthM), 'm'], [tr('Building height'), size('height', i.heightM), 'm'],
+    [tr('Collection area, entered (optional)'), k.shape === 'rectangle' ? null : v(risk.collectionAreaM2), 'm²'],
+    [tr('Location factor'), v(k.locationFactor), ''], [tr('Fire risk factor'), v(k.fireRisk), ''], [tr('Fire provisions factor'), v(k.fireProvisions), ''],
+    [tr('Special hazard factor'), v(k.specialHazard), ''], [tr('Typical loss'), v(k.typicalLoss), ''], [tr('Tolerable risk'), v(k.tolerableRisk), '/yr'],
+    [tr('Sensitivity: strike density multiplier'), v(k.sensitivity), ''],
+    ...RISK_LEVELS.map((l): [string, ExcelJS.CellValue, string] => [tr`Damage probability — ${l === 'none' ? 'no protection' : riskLevelLabel(l)}`, v(k.damageProbability?.[l]), ''])
   ];
   for (const row of inputs) ws.addRow(row);
   ws.addRow([]);
-  ws.addRow(['Result', 'Value', 'Unit', 'Formula']).font = { bold: true };
+  ws.addRow([tr('Result'), tr('Value'), tr('Unit'), tr('Formula')]).font = { bold: true };
   let at = RK.p0 + RISK_LEVELS.length + 1;
   const line = (label: string, formula: string, result: number | string | undefined, unit: string, basis: string) => {
     ws.addRow([label, { formula, result: result ?? dr }, unit, basis]);
     return `$B$${++at}`;
   };
-  const density = line('Strike point density', `IF(${c('density')}<>"",${c('density')},IF(${blank('days', 'ratio')},"${dr}",0.1*${c('days')}*${c('ratio')}))`, risk.strikeDensity, '/km²/yr', 'measured value, or 0.1 × thunderstorm days × ratio');
-  const area = line('Collection area', `IF(${c('area')}<>"",${c('area')},IF(${blank('length', 'width', 'height')},"${dr}",${c('length')}*${c('width')}+6*${c('height')}*(${c('length')}+${c('width')})+9*PI()*${c('height')}^2))`, risk.collectionAreaM2, 'm²', 'entered value, or L × W + 6 × H × (L + W) + 9 × π × H²');
-  const strikes = line('Direct strikes on building', guard(`IF(${c('location')}="",NA(),${density}*${area}*${c('location')}*0.000001)`), risk.strikesPerYear, '/yr', 'density × area × location factor × 10⁻⁶');
-  line('Years between strikes', guard(`1/${strikes}`), risk.yearsBetweenStrikes, 'years', '1 ÷ strikes a year');
-  const loss = line('Loss from physical damage', `IF(${blank('fire', 'provisions', 'hazard', 'loss')},"${dr}",${c('fire')}*${c('provisions')}*${c('hazard')}*${c('loss')})`, risk.loss, '', 'fire risk × fire provisions × special hazard × typical loss');
-  line('Largest damage probability allowed', guard(`IF(${c('tolerable')}="",NA(),${c('tolerable')}/(${strikes}*${loss}))`), risk.maxDamageProbability, '', 'tolerable risk ÷ (strikes × loss)');
+  const density = line(tr('Strike point density'), `IF(${c('density')}<>"",${c('density')},IF(${blank('days', 'ratio')},"${dr}",0.1*${c('days')}*${c('ratio')}))`, risk.strikeDensity, '/km²/yr', tr('measured value, or 0.1 × thunderstorm days × ratio'));
+  const area = line(tr('Collection area'), `IF(${c('area')}<>"",${c('area')},IF(${blank('length', 'width', 'height')},"${dr}",${c('length')}*${c('width')}+6*${c('height')}*(${c('length')}+${c('width')})+9*PI()*${c('height')}^2))`, risk.collectionAreaM2, 'm²', tr('entered value, or L × W + 6 × H × (L + W) + 9 × π × H²'));
+  const strikes = line(tr('Direct strikes on building'), guard(`IF(${c('location')}="",NA(),${density}*${area}*${c('location')}*0.000001)`), risk.strikesPerYear, '/yr', tr('density × area × location factor × 10⁻⁶'));
+  line(tr('Years between strikes'), guard(`1/${strikes}`), risk.yearsBetweenStrikes, 'years', tr('1 ÷ strikes a year'));
+  const loss = line(tr('Loss from physical damage'), `IF(${blank('fire', 'provisions', 'hazard', 'loss')},"${dr}",${c('fire')}*${c('provisions')}*${c('hazard')}*${c('loss')})`, risk.loss, '', tr('fire risk × fire provisions × special hazard × typical loss'));
+  line(tr('Largest damage probability allowed'), guard(`IF(${c('tolerable')}="",NA(),${c('tolerable')}/(${strikes}*${loss}))`), risk.maxDamageProbability, '', tr('tolerable risk ÷ (strikes × loss)'));
   ws.addRow([]);
   // With other risk components counted, their figure for each level comes from the app (not a live formula) and
   // the verdict is on the total.
   const others = risk.included.length > 0;
-  ws.addRow(others ? ['Protection', 'Physical damage, strike on the building', 'Other components (from the app)', 'Total risk per year', 'Against the tolerable risk'] : ['Protection', 'Risk per year', 'Against the tolerable risk']).font = { bold: true };
+  ws.addRow(others ? [tr('Protection'), tr('Physical damage, strike on the building'), tr('Other components (from the app)'), tr('Total risk per year'), tr('Against the tolerable risk')] : [tr('Protection'), tr('Risk per year'), tr('Against the tolerable risk')]).font = { bold: true };
   at += 2;
   const verdicts = RISK_LEVELS.map((l, n) => {
     const p = `$B$${RK.p0 + n}`, row = risk.rows[n], r = at + 1, verdict = row.risk === undefined ? dr : row.ok ? 'OK' : 'Exceeds';
@@ -161,7 +162,7 @@ function addRiskSheet(wb: ExcelJS.Workbook, project: Project, i: LpsInputs) {
   // The first level that passes; a level before it with no figure leaves the minimum unknown.
   const least = verdicts.reduceRight((rest, cell, n) => `IF(${cell}="OK","${riskLevelLabel(RISK_LEVELS[n])}",IF(${cell}="${dr}","${dr}",${rest}))`, '"More than Class I"');
   ws.addRow([]);
-  ws.addRow(['Minimum protection', { formula: least, result: !risk.minimum ? dr : risk.minimum === 'insufficient' ? 'More than Class I' : riskLevelLabel(risk.minimum) }]).font = { bold: true };
+  ws.addRow([tr('Minimum protection'), { formula: least, result: !risk.minimum ? dr : risk.minimum === 'insufficient' ? 'More than Class I' : riskLevelLabel(risk.minimum) }]).font = { bold: true };
   ws.addRow([]);
   for (const t of [RISK_NOTE, riskScope(k)]) ws.addRow([t]).getCell(1).alignment = { wrapText: true, vertical: 'top' };
 }

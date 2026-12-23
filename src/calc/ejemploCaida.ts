@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Estado, Resultado } from './resultado';
 import { voltageDrop } from './quick';
 
@@ -15,11 +16,11 @@ export function ejemploCaida(corriente_A: number, longitud_m: number): Resultado
     valor,
     estado,
     pasos: [
-      { nombre: 'Caída por amperio y metro', formula: 'z = 2 · (R · cos φ + X · sen φ)', valor: r.mvPerAm, unidad: 'mV/(A·m)' },
-      { nombre: 'Caída en voltios', formula: 'ΔV = z · I · L / 1000', valor: r.volts, unidad: 'V' },
-      { nombre: 'Caída porcentual', formula: 'ΔV% = ΔV / V · 100', valor: r.pct, unidad: '%' }
+      { nombre: tr('Caída por amperio y metro'), formula: 'z = 2 · (R · cos φ + X · sen φ)', valor: r.mvPerAm, unidad: 'mV/(A·m)' },
+      { nombre: tr('Caída en voltios'), formula: 'ΔV = z · I · L / 1000', valor: r.volts, unidad: 'V' },
+      { nombre: tr('Caída porcentual'), formula: 'ΔV% = ΔV / V · 100', valor: r.pct, unidad: '%' }
     ],
-    advertencias: estado === 'no-cumple' ? ['La caída supera el límite. Sube el calibre o acorta el tramo.'] : [],
+    advertencias: estado === 'no-cumple' ? [tr('La caída supera el límite. Sube el calibre o acorta el tramo.')] : [],
     referencias: []
   };
 }

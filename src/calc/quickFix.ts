@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Feeder, Project } from '../types';
 import { evaluateFeeder, runsOf, type FeederResult, type Status } from './electrical';
 import { cables } from './cableTable';
@@ -21,13 +22,13 @@ export function patchStatus(r: FeederResult): Status {
 /** Why a circuit fails, in words. */
 export function failReasons(project: Project, r: FeederResult): string[] {
   const f = r.feeder, out: string[] = [], ibB = r.breakerIb ?? r.ib, ratio = r.breakerRatio ?? 1;
-  if (r.rating.missing) out.push(`Cable data required: ${r.rating.missing}`);
-  else if (r.ampacityStatus === 'bad') out.push(`Cable too small: Iz ${fmtFixed(r.ampacity, 1)} A < Ib ${fmtFixed(r.ib, 1)} A`);
-  if (ibB > f.breakerRatingA) out.push(`Breaker too small: Ib ${fmtFixed(ibB, 1)} A > In ${f.breakerRatingA} A`);
-  else if (r.protectionStatus === 'bad' && !r.rating.missing) out.push(`Cable not protected: In ${ratio === 1 ? f.breakerRatingA : fmtFixed(f.breakerRatingA / ratio, 1)} A > Iz ${fmtFixed(r.ampacity, 1)} A`);
-  if (r.vdStatus !== 'ok') out.push(`Voltage drop ${fmtFixed(r.vdTotalPct, 2)} % (limit ${project.vdLimitPct} %)`);
-  if (r.icuStatus === 'bad') out.push(`Breaking capacity: Icu ${f.breakerIcuKa} kA < fault ${fmtFixed(r.breakerFaultKA, 2)} kA`);
-  else if (r.faultAssumed) out.push('Breaking capacity not verified: source fault level assumed');
+  if (r.rating.missing) out.push(tr`Cable data required: ${r.rating.missing}`);
+  else if (r.ampacityStatus === 'bad') out.push(tr`Cable too small: Iz ${fmtFixed(r.ampacity, 1)} A < Ib ${fmtFixed(r.ib, 1)} A`);
+  if (ibB > f.breakerRatingA) out.push(tr`Breaker too small: Ib ${fmtFixed(ibB, 1)} A > In ${f.breakerRatingA} A`);
+  else if (r.protectionStatus === 'bad' && !r.rating.missing) out.push(tr`Cable not protected: In ${ratio === 1 ? f.breakerRatingA : fmtFixed(f.breakerRatingA / ratio, 1)} A > Iz ${fmtFixed(r.ampacity, 1)} A`);
+  if (r.vdStatus !== 'ok') out.push(tr`Voltage drop ${fmtFixed(r.vdTotalPct, 2)} % (limit ${project.vdLimitPct} %)`);
+  if (r.icuStatus === 'bad') out.push(tr`Breaking capacity: Icu ${f.breakerIcuKa} kA < fault ${fmtFixed(r.breakerFaultKA, 2)} kA`);
+  else if (r.faultAssumed) out.push(tr('Breaking capacity not verified: source fault level assumed'));
   if (r.limits?.status === 'bad') out.push(r.limits.message);
   return out;
 }
@@ -46,10 +47,10 @@ export function quickFixes(project: Project, f: Feeder): QuickFix[] {
   if (ibB > f.breakerRatingA) {
     const In = breakerRatings().find((a) => a >= ibB);
     if (In) {
-      const a = tryPatch(`Breaker ${In} A`, { breakerRatingA: In });
+      const a = tryPatch(tr`Breaker ${In} A`, { breakerRatingA: In });
       if (patchStatus(a) !== 'ok') {
         const c = cables().find((c) => c.csaMm2 > f.cableCsaMm2 && patchStatus(evaluateFeeder(project, { ...f, breakerRatingA: In, cableCsaMm2: c.csaMm2, cpcMm2: undefined })) === 'ok');
-        if (c) tryPatch(`Breaker ${In} A + cable ${c.csaMm2} mm²`, { breakerRatingA: In, cableCsaMm2: c.csaMm2, cpcMm2: undefined });
+        if (c) tryPatch(tr`Breaker ${In} A + cable ${c.csaMm2} mm²`, { breakerRatingA: In, cableCsaMm2: c.csaMm2, cpcMm2: undefined });
       }
     }
   }
@@ -57,14 +58,14 @@ export function quickFixes(project: Project, f: Feeder): QuickFix[] {
   if (ibB <= f.breakerRatingA && (f.breakerRatingA / ratio > now.ampacity || now.limits?.status === 'bad')) {
     const In = [...breakerRatings()].reverse().find((a) => a >= ibB && a / ratio <= now.ampacity && a < f.breakerRatingA &&
       evaluateFeeder(project, { ...f, breakerRatingA: a }).limits?.status !== 'bad');
-    if (In) tryPatch(`Breaker ${In} A`, { breakerRatingA: In });
+    if (In) tryPatch(tr`Breaker ${In} A`, { breakerRatingA: In });
   }
   // Cable: the smallest larger size that passes (current, protection, voltage drop).
   const bigger = cables().find((c) => c.csaMm2 > f.cableCsaMm2 && patchStatus(evaluateFeeder(project, { ...f, cableCsaMm2: c.csaMm2, cpcMm2: undefined })) === 'ok');
-  if (bigger) tryPatch(`Cable ${bigger.csaMm2} mm²`, { cableCsaMm2: bigger.csaMm2, cpcMm2: undefined });
+  if (bigger) tryPatch(tr`Cable ${bigger.csaMm2} mm²`, { cableCsaMm2: bigger.csaMm2, cpcMm2: undefined });
   // A parallel run (large cables, long runs).
-  if (f.cableCsaMm2 >= 95 || now.vdStatus !== 'ok') tryPatch(`${runsOf(f) + 1} cables in parallel`, { parallel: runsOf(f) + 1 });
+  if (f.cableCsaMm2 >= 95 || now.vdStatus !== 'ok') tryPatch(tr`${runsOf(f) + 1} cables in parallel`, { parallel: runsOf(f) + 1 });
   // Breaking capacity: the next Icu at or above the fault level (never for an assumed fault level).
-  if (now.icuStatus === 'bad') { const icu = icuSteps().find((k) => k >= now.breakerFaultKA); if (icu) tryPatch(`Breaker Icu ${icu} kA`, { breakerIcuKa: icu }); }
+  if (now.icuStatus === 'bad') { const icu = icuSteps().find((k) => k >= now.breakerFaultKA); if (icu) tryPatch(tr`Breaker Icu ${icu} kA`, { breakerIcuKa: icu }); }
   return out.sort((a, b) => rank[patchStatus(a.after)] - rank[patchStatus(b.after)]).slice(0, 4);
 }

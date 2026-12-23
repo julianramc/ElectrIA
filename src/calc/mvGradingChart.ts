@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { settingsOf, type Board, type MvRelay, type Project } from '../types';
 import { fuseTimeS, lvBreakerTimeAtS, relayTimeS, type MvGradingChain } from './mvGrading';
 
@@ -34,7 +35,7 @@ const T_MIN = 0.01;
 const T_MAX = 1000;
 const pos = (v: number | undefined): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
 const fmtA = (v: number): string => Math.round(v).toLocaleString('en-US');
-const kvText = (kv: number): string => `${+kv.toFixed(3)} kV`;
+const kvText = (kv: number): string => tr`${+kv.toFixed(3)} kV`;
 
 function hasPhaseRelay(r: MvRelay | undefined): r is MvRelay {
   return !!r && (pos(r.pickupA) || pos(r.highSetA));
@@ -86,34 +87,34 @@ export function mvGradingChart(project: Project, chain: MvGradingChain): Grading
   const curves: GradingCurve[] = [];
 
   const lv = lvBreakerCurve(board, ratio, topA);
-  if (lv.length) curves.push({ label: `${board.id} main breaker (referred to ${kvText(tx.mvKv)})`, dash: '6 3', width: 1, points: lv });
+  if (lv.length) curves.push({ label: tr`${board.id} main breaker (referred to ${kvText(tx.mvKv)})`, dash: '6 3', width: 1, points: lv });
 
   const relayCurve = (r: MvRelay) => {
     const from = pos(r.pickupA) ? r.pickupA * 1.02 : r.highSetA!;
     return trace((a) => relayTimeS(r, a), currents(from, topA, pos(r.highSetA) ? [r.highSetA] : []));
   };
   if (rmu.tOff === 'vcb' && hasPhaseRelay(rmu.relay)) {
-    curves.push({ label: `${rmu.name} tee-off relay`, dash: '', width: 1.8, points: relayCurve(rmu.relay) });
+    curves.push({ label: tr`${rmu.name} tee-off relay`, dash: '', width: 1.8, points: relayCurve(rmu.relay) });
   } else if (rmu.tOff === 'fuse' && (pos(rmu.fuseA) || (rmu.fusePoints?.length ?? 0) >= 2)) {
     const pts = rmu.fusePoints ?? [];
     const from = pts.length >= 2 ? Math.min(...pts.map((p) => p.a)) : 2.001 * (rmu.fuseA ?? 0);
-    curves.push({ label: `${rmu.name} tee-off fuse${pos(rmu.fuseA) ? ` ${fmtA(rmu.fuseA)} A` : ''}`, dash: '', width: 1.8, points: trace((a) => fuseTimeS(rmu.fuseA ?? 0, a, rmu.fusePoints), currents(from, topA)) });
+    curves.push({ label: tr`${rmu.name} tee-off fuse${pos(rmu.fuseA) ? ` ${fmtA(rmu.fuseA)} A` : ''}`, dash: '', width: 1.8, points: trace((a) => fuseTimeS(rmu.fuseA ?? 0, a, rmu.fusePoints), currents(from, topA)) });
   }
-  if (grid && hasPhaseRelay(grid.incomerRelay)) curves.push({ label: 'MV incomer relay', dash: '8 3 2 3', width: 1, points: relayCurve(grid.incomerRelay) });
-  if (grid && hasPhaseRelay(grid.upstreamRelay)) curves.push({ label: `${grid.name} upstream relay (operator's setting)`, dash: '2 2', width: 1, points: relayCurve(grid.upstreamRelay) });
+  if (grid && hasPhaseRelay(grid.incomerRelay)) curves.push({ label: tr('MV incomer relay'), dash: '8 3 2 3', width: 1, points: relayCurve(grid.incomerRelay) });
+  if (grid && hasPhaseRelay(grid.upstreamRelay)) curves.push({ label: tr`${grid.name} upstream relay (operator's setting)`, dash: '2 2', width: 1, points: relayCurve(grid.upstreamRelay) });
 
   const markers: GradingMarker[] = [];
   if (pos(tx.flcMvA)) {
-    markers.push({ label: `Inrush ${+settings.inrushMultiple.toFixed(1)} × FLC, ${+settings.inrushTimeS.toFixed(2)} s`, a: settings.inrushMultiple * tx.flcMvA, s: settings.inrushTimeS, shape: 'circle' });
+    markers.push({ label: tr`Inrush ${+settings.inrushMultiple.toFixed(1)} × FLC, ${+settings.inrushTimeS.toFixed(2)} s`, a: settings.inrushMultiple * tx.flcMvA, s: settings.inrushTimeS, shape: 'circle' });
   }
-  if (pos(faults.lvMaxKaAtMv)) markers.push({ label: 'Transformer withstand 2 s', a: faults.lvMaxKaAtMv * 1000, s: 2, shape: 'square' });
+  if (pos(faults.lvMaxKaAtMv)) markers.push({ label: tr('Transformer withstand 2 s'), a: faults.lvMaxKaAtMv * 1000, s: 2, shape: 'square' });
 
   const faultLines: GradingFaultLine[] = [];
-  if (pos(faults.lvMaxKaAtMv)) faultLines.push({ label: `LV busbar fault ${faults.lvMaxKaAtMv.toFixed(2)} kA (at ${kvText(tx.mvKv)})`, a: faults.lvMaxKaAtMv * 1000 });
-  if (pos(faults.mvBusMaxKa)) faultLines.push({ label: `MV bus fault ${faults.mvBusMaxKa.toFixed(2)} kA`, a: faults.mvBusMaxKa * 1000 });
+  if (pos(faults.lvMaxKaAtMv)) faultLines.push({ label: tr`LV busbar fault ${faults.lvMaxKaAtMv.toFixed(2)} kA (at ${kvText(tx.mvKv)})`, a: faults.lvMaxKaAtMv * 1000 });
+  if (pos(faults.mvBusMaxKa)) faultLines.push({ label: tr`MV bus fault ${faults.mvBusMaxKa.toFixed(2)} kA`, a: faults.mvBusMaxKa * 1000 });
 
   return {
-    title: `${rmu.name} → ${fmtA(tx.kva)} kVA ${tx.vector} → ${board.id}`,
+    title: tr`${rmu.name} → ${fmtA(tx.kva)} kVA ${tx.vector} → ${board.id}`,
     mvKv: tx.mvKv,
     curves: curves.filter((c) => c.points.length >= 2),
     markers,
@@ -134,7 +135,7 @@ export function gradingChartSvg(chart: GradingChart): string {
   const y = (s: number) => B - ((Math.log10(Math.min(Math.max(s, T_MIN), T_MAX)) + 2) / 5) * (B - T);
   const f1 = (v: number) => v.toFixed(1);
   const parts: string[] = [];
-  parts.push(`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="currentColor" stroke="none" role="img" aria-label="${esc(`Grading curves ${chart.title}`)}">`);
+  parts.push(`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="currentColor" stroke="none" role="img" aria-label="${esc(tr`Grading curves ${chart.title}`)}">`);
   for (let d = d0; d <= d1; d++) {
     parts.push(`<line x1="${f1(x(10 ** d))}" y1="${T}" x2="${f1(x(10 ** d))}" y2="${B}" stroke="currentColor" stroke-opacity=".45" stroke-width=".6"/>`);
     parts.push(`<text x="${f1(x(10 ** d))}" y="${B + 16}" text-anchor="middle">${(10 ** d).toLocaleString('en-US', { maximumFractionDigits: 2 })}</text>`);
@@ -156,7 +157,7 @@ export function gradingChartSvg(chart: GradingChart): string {
   }
   for (const c of chart.curves) {
     const dpts = c.points.map((p) => `${f1(x(p.a))},${f1(y(p.s))}`).join(' ');
-    parts.push(`<polyline points="${dpts}" fill="none" stroke="currentColor" stroke-width="${c.width}"${c.dash ? ` stroke-dasharray="${c.dash}"` : ''}/>`);
+    parts.push(`<polyline points="${dpts}" fill="none" stroke="currentColor" stroke-width="${c.width}"${c.dash ? tr` stroke-dasharray="${c.dash}"` : ''}/>`);
   }
   for (const m of chart.markers) {
     const mx = x(m.a), my = y(m.s);

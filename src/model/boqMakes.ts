@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { pushLibrary } from '../database/librarySync';
 
 /** Approved makes, specification references and preambles of a BOQ. The office
@@ -19,31 +20,31 @@ export const MAX_MAKES = 3;
 /** Equipment categories, by BOQ line-key prefix (the part before the first ":"). */
 export interface MakeCategory { id: string; section: string; label: string; prefixes: string[] }
 export const MAKE_CATEGORIES: MakeCategory[] = [
-  { id: 'switchboard', section: 'A', label: 'Switchboards and distribution boards', prefixes: ['panel', 'enc-extra'] },
+  { id: 'switchboard', section: 'A', label: tr('Switchboards and distribution boards'), prefixes: ['panel', 'enc-extra'] },
   { id: 'acb', section: 'B', label: 'ACB', prefixes: ['acb', 'acb-il'] },
   { id: 'mccb', section: 'B', label: 'MCCB', prefixes: ['mccb'] },
-  { id: 'mcb', section: 'B', label: 'MCB / RCBO / RCCB', prefixes: ['mcb', 'rccb', 'rcd'] },
-  { id: 'isolator', section: 'B', label: 'Isolators and switch-disconnectors', prefixes: ['iso', 'switch-isol'] },
-  { id: 'ats', section: 'B', label: 'Automatic transfer switches', prefixes: ['ats'] },
-  { id: 'relay', section: 'B', label: 'Protection relays', prefixes: ['relay'] },
-  { id: 'spd', section: 'B', label: 'Surge protection devices', prefixes: ['spd'] },
-  { id: 'meter', section: 'C', label: 'Meters and instruments', prefixes: ['kwh', 'ct', 'pmu', 'ammeter-ss', 'voltmeter-ss', 'pfr', 'lamps-ryb'] },
-  { id: 'transformer', section: 'D', label: 'Transformers', prefixes: ['tx'] },
-  { id: 'rmu', section: 'D', label: 'Ring main units', prefixes: ['rmu'] },
-  { id: 'generator', section: 'D', label: 'Generators', prefixes: ['gen'] },
+  { id: 'mcb', section: 'B', label: tr('MCB / RCBO / RCCB'), prefixes: ['mcb', 'rccb', 'rcd'] },
+  { id: 'isolator', section: 'B', label: tr('Isolators and switch-disconnectors'), prefixes: ['iso', 'switch-isol'] },
+  { id: 'ats', section: 'B', label: tr('Automatic transfer switches'), prefixes: ['ats'] },
+  { id: 'relay', section: 'B', label: tr('Protection relays'), prefixes: ['relay'] },
+  { id: 'spd', section: 'B', label: tr('Surge protection devices'), prefixes: ['spd'] },
+  { id: 'meter', section: 'C', label: tr('Meters and instruments'), prefixes: ['kwh', 'ct', 'pmu', 'ammeter-ss', 'voltmeter-ss', 'pfr', 'lamps-ryb'] },
+  { id: 'transformer', section: 'D', label: tr('Transformers'), prefixes: ['tx'] },
+  { id: 'rmu', section: 'D', label: tr('Ring main units'), prefixes: ['rmu'] },
+  { id: 'generator', section: 'D', label: tr('Generators'), prefixes: ['gen'] },
   { id: 'ups', section: 'D', label: 'UPS', prefixes: ['ups'] },
-  { id: 'capacitor', section: 'D', label: 'Capacitor banks', prefixes: ['cap'] },
-  { id: 'ev', section: 'D', label: 'EV chargers', prefixes: ['ev-charger'] },
-  { id: 'pv-module', section: 'D', label: 'Solar PV modules', prefixes: ['pv-module'] },
-  { id: 'pv-inverter', section: 'D', label: 'Solar PV inverters', prefixes: ['pv-inverter'] },
-  { id: 'pv-bos', section: 'D', label: 'Solar PV mounting, DC cable and protection', prefixes: ['pv-mount', 'pv-dc-cable', 'pv-connector', 'pv-dc-isol', 'pv-dc-spd', 'pv-ac-isol'] },
-  { id: 'cable', section: 'E', label: 'LV cables and wiring', prefixes: ['cable', 'wire-conductor', 'cpc', 'ecc'] },
-  { id: 'accessory', section: 'F', label: 'Cable glands and lugs', prefixes: ['gland', 'lug'] },
-  { id: 'busway', section: 'G', label: 'Busbar trunking', prefixes: ['busway', 'busway-el', 'busway-end', 'busway-feed', 'busway-fix', 'busway-tap'] },
-  { id: 'tray', section: 'H', label: 'Cable tray and fittings', prefixes: ['tray', 'tray-bend', 'tray-cover', 'tray-cpl', 'tray-red', 'tray-riser', 'tray-sup', 'tray-tee'] },
-  { id: 'earthing', section: 'I', label: 'Earthing materials', prefixes: ['earth-body', 'earth-feb', 'earth-link', 'earth-lv-cable', 'earth-panel-cpc', 'earth-pit', 'earth-riser-cable', 'met'] },
-  { id: 'luminaire', section: 'J', label: 'Luminaires (types L1…)', prefixes: ['luminaire'] },
-  { id: 'emergency', section: 'J', label: 'Emergency lighting and signs', prefixes: ['em'] }
+  { id: 'capacitor', section: 'D', label: tr('Capacitor banks'), prefixes: ['cap'] },
+  { id: 'ev', section: 'D', label: tr('EV chargers'), prefixes: ['ev-charger'] },
+  { id: 'pv-module', section: 'D', label: tr('Solar PV modules'), prefixes: ['pv-module'] },
+  { id: 'pv-inverter', section: 'D', label: tr('Solar PV inverters'), prefixes: ['pv-inverter'] },
+  { id: 'pv-bos', section: 'D', label: tr('Solar PV mounting, DC cable and protection'), prefixes: ['pv-mount', 'pv-dc-cable', 'pv-connector', 'pv-dc-isol', 'pv-dc-spd', 'pv-ac-isol'] },
+  { id: 'cable', section: 'E', label: tr('LV cables and wiring'), prefixes: ['cable', 'wire-conductor', 'cpc', 'ecc'] },
+  { id: 'accessory', section: 'F', label: tr('Cable glands and lugs'), prefixes: ['gland', 'lug'] },
+  { id: 'busway', section: 'G', label: tr('Busbar trunking'), prefixes: ['busway', 'busway-el', 'busway-end', 'busway-feed', 'busway-fix', 'busway-tap'] },
+  { id: 'tray', section: 'H', label: tr('Cable tray and fittings'), prefixes: ['tray', 'tray-bend', 'tray-cover', 'tray-cpl', 'tray-red', 'tray-riser', 'tray-sup', 'tray-tee'] },
+  { id: 'earthing', section: 'I', label: tr('Earthing materials'), prefixes: ['earth-body', 'earth-feb', 'earth-link', 'earth-lv-cable', 'earth-panel-cpc', 'earth-pit', 'earth-riser-cable', 'met'] },
+  { id: 'luminaire', section: 'J', label: tr('Luminaires (types L1…)'), prefixes: ['luminaire'] },
+  { id: 'emergency', section: 'J', label: tr('Emergency lighting and signs'), prefixes: ['em'] }
 ];
 
 const BY_PREFIX = new Map(MAKE_CATEGORIES.flatMap((c) => c.prefixes.map((p) => [p, c.id] as const)));
@@ -70,7 +71,7 @@ export function cleanMakes(makes: readonly (string | undefined)[] | undefined): 
 /** "A / B / C or approved equal" — empty when there are no makes. */
 export function makesText(makes: readonly string[], orEqual = true): string {
   const m = cleanMakes(makes);
-  return m.length ? `${m.join(' / ')}${orEqual ? ' or approved equal' : ''}` : '';
+  return m.length ? `${m.join(' / ')}${orEqual ? tr(' or approved equal') : ''}` : '';
 }
 
 export interface LineMakes { makes?: string; specRef?: string }
@@ -91,19 +92,19 @@ export function preambleOf(list: BoqMakeList | undefined, section: string): stri
 
 /** Generic starting preambles: standards-based wording to adapt to the project specification. */
 export const DEFAULT_PREAMBLES: Record<string, string> = {
-  general: 'Rates shall include supply, delivery to site, installation, testing and commissioning, and all labour, plant and sundry materials, unless the line states supply only or installation only.\n'
-    + 'Equipment shall be from the approved makes listed against each item, or an approved equal accepted in writing by the Engineer.\n'
-    + 'Work shall comply with the project specification and the local authority regulations. Quantities are measured net from the drawings; the contractor shall allow for wastage.',
-  A: 'Switchboards and distribution boards shall be type-tested assemblies to IEC 61439-1/-2, with the form of separation, IP rating and short-circuit rating scheduled. Rates include busbars, internal wiring, labels and spare ways shown.',
-  B: 'Circuit breakers shall comply with IEC 60947-2 (ACB, MCCB) or IEC 60898-1 / IEC 61009-1 (MCB, RCBO), with ratings and breaking capacity not less than those scheduled.',
-  C: 'Meters and instruments shall be of the accuracy class scheduled and approved by the supply authority where used for billing.',
-  E: 'Cables shall comply with the relevant IEC 60502-1 / BS standards and be measured along the route from the drawings. Rates include fixing, terminations at both ends and testing.',
-  F: 'Glands and lugs shall suit the cable type and size; rates include fixing and crimping with the correct tooling.',
-  H: 'Cable tray and fittings shall be hot-dip galvanised to the specification unless stated otherwise. Rates include supports, couplers, earth continuity and fixings.',
-  I: 'Earthing shall comply with IEC 60364-5-54 / BS 7671. Rates include connections, test links, labels and test results.'
+  general: tr('Rates shall include supply, delivery to site, installation, testing and commissioning, and all labour, plant and sundry materials, unless the line states supply only or installation only.\n')
+    + tr('Equipment shall be from the approved makes listed against each item, or an approved equal accepted in writing by the Engineer.\n')
+    + tr('Work shall comply with the project specification and the local authority regulations. Quantities are measured net from the drawings; the contractor shall allow for wastage.'),
+  A: tr('Switchboards and distribution boards shall be type-tested assemblies to IEC 61439-1/-2, with the form of separation, IP rating and short-circuit rating scheduled. Rates include busbars, internal wiring, labels and spare ways shown.'),
+  B: tr('Circuit breakers shall comply with IEC 60947-2 (ACB, MCCB) or IEC 60898-1 / IEC 61009-1 (MCB, RCBO), with ratings and breaking capacity not less than those scheduled.'),
+  C: tr('Meters and instruments shall be of the accuracy class scheduled and approved by the supply authority where used for billing.'),
+  E: tr('Cables shall comply with the relevant IEC 60502-1 / BS standards and be measured along the route from the drawings. Rates include fixing, terminations at both ends and testing.'),
+  F: tr('Glands and lugs shall suit the cable type and size; rates include fixing and crimping with the correct tooling.'),
+  H: tr('Cable tray and fittings shall be hot-dip galvanised to the specification unless stated otherwise. Rates include supports, couplers, earth continuity and fixings.'),
+  I: tr('Earthing shall comply with IEC 60364-5-54 / BS 7671. Rates include connections, test links, labels and test results.')
 };
 
-export const newMakeList = (name = 'Office makes'): BoqMakeList => ({
+export const newMakeList = (name = tr('Office makes')): BoqMakeList => ({
   id: `mk-${Date.now().toString(36)}`, name, date: new Date().toISOString().slice(0, 10), orEqual: true, categories: {}, preambles: { ...DEFAULT_PREAMBLES }
 });
 

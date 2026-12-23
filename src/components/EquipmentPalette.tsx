@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { ask } from './ConfirmDialog';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
@@ -29,7 +30,7 @@ function presetIcon(p: FeederPreset): LucideIcon {
 }
 const iconOf = (i: PaletteItem): LucideIcon => (i.kind === 'preset' ? presetIcon(i.preset) : undefined) ?? ICON[itemKey(i)] ?? (i.kind === 'board' ? PanelTop : i.kind === 'device' ? ShieldCheck : i.kind === 'library' ? Database : Zap);
 
-const presetEntry = (p: FeederPreset): PaletteEntry => ({ item: { kind: 'preset', preset: p }, label: p.name, title: `${presetParts(p)} — drop on a busbar; breaker and cable are sized` });
+const presetEntry = (p: FeederPreset): PaletteEntry => ({ item: { kind: 'preset', preset: p }, label: p.name, title: tr`${presetParts(p)} — drop on a busbar; breaker and cable are sized` });
 
 /** This viewer's palette preferences (side, pin, favourites, recent). */
 function useStored<T>(key: string, initial: T): [T, (v: T) => void] {
@@ -41,19 +42,19 @@ function useStored<T>(key: string, initial: T): [T, (v: T) => void] {
 
 /** Palette categories: one list open at a time, each one or more PALETTE groups. */
 const CATS: { id: string; label: string; groups: string[]; sym?: string; icon?: LucideIcon }[] = [
-  { id: 'supply', label: 'Supply', groups: ['Supply'], sym: 'transformer' },
-  { id: 'boards', label: 'Boards', groups: ['Distribution boards', 'Package panels'], sym: 'board:MDB' },
-  { id: 'protection', label: 'Protection', groups: ['Protection'], sym: 'device:MCCB' },
-  { id: 'metering', label: 'Metering', groups: ['Metering & accessories'], sym: 'acc:meter' },
-  { id: 'cable', label: 'Cable', groups: ['Cable', 'Cable types'], sym: 'cable' },
-  { id: 'starters', label: 'Starters', groups: ['Motor starters'], sym: 'load:motor' },
-  { id: 'loads', label: 'Loads', groups: ['Loads'], sym: 'load:general' },
-  { id: 'presets', label: 'Presets', groups: ['Feeder presets'], icon: Layers },
-  { id: 'mine', label: 'My presets', groups: ['My presets'], icon: Bookmark },
-  { id: 'components', label: 'Components', groups: ['My components'], icon: Box },
-  { id: 'equipment', label: 'My equipment', groups: ['My equipment'], icon: Database }
+  { id: 'supply', label: tr('Supply'), groups: [tr('Supply')], sym: 'transformer' },
+  { id: 'boards', label: tr('Boards'), groups: [tr('Distribution boards'), tr('Package panels')], sym: 'board:MDB' },
+  { id: 'protection', label: tr('Protection'), groups: [tr('Protection')], sym: 'device:MCCB' },
+  { id: 'metering', label: tr('Metering'), groups: [tr('Metering & accessories')], sym: 'acc:meter' },
+  { id: 'cable', label: tr('Cable'), groups: [tr('Cable'), tr('Cable types')], sym: 'cable' },
+  { id: 'starters', label: tr('Starters'), groups: [tr('Motor starters')], sym: 'load:motor' },
+  { id: 'loads', label: tr('Loads'), groups: [tr('Loads')], sym: 'load:general' },
+  { id: 'presets', label: tr('Presets'), groups: [tr('Feeder presets')], icon: Layers },
+  { id: 'mine', label: tr('My presets'), groups: [tr('My presets')], icon: Bookmark },
+  { id: 'components', label: tr('Components'), groups: [tr('My components')], icon: Box },
+  { id: 'equipment', label: tr('My equipment'), groups: [tr('My equipment')], icon: Database }
 ];
-const WHERE: Record<DropTarget['type'], string> = { bus: 'Busbar', feeder: 'Feeder', canvas: 'Canvas', rmu: 'RMU', tx: 'Transformer', mvswb: 'MV switchboard' };
+const WHERE: Record<DropTarget['type'], string> = { bus: tr('Busbar'), feeder: tr('Feeder'), canvas: tr('Canvas'), rmu: 'RMU', tx: tr('Transformer'), mvswb: tr('MV switchboard') };
 const STRIP = 8;
 
 /** Equipment library for building the SLD, a thin strip beside the
@@ -132,11 +133,11 @@ export default function EquipmentPalette({ docked, shortCircuit, voltageDrop, mo
   }, [armed, ow]);
 
   const groups = useMemo(() => [
-    { group: 'Feeder presets', entries: BUILT_IN_PRESETS.map(presetEntry) },
-    { group: 'My presets', entries: presets.map(presetEntry) },
-    { group: 'My components', entries: components.map((p) => ({ item: { kind: 'preset' as const, preset: p }, label: p.name, title: `${p.name} — your component: drop on a busbar; breaker and cable are sized` })) },
+    { group: tr('Feeder presets'), entries: BUILT_IN_PRESETS.map(presetEntry) },
+    { group: tr('My presets'), entries: presets.map(presetEntry) },
+    { group: tr('My components'), entries: components.map((p) => ({ item: { kind: 'preset' as const, preset: p }, label: p.name, title: tr`${p.name} — your component: drop on a busbar; breaker and cable are sized` })) },
     ...PALETTE,
-    ...(library.length ? [{ group: 'My equipment', entries: library }] : [])
+    ...(library.length ? [{ group: tr('My equipment'), entries: library }] : [])
   ].map((g) => (accepts ? { ...g, entries: g.entries.filter((e) => accepts(e.item)) } : g))
     .map((g) => (shortCircuit ? { ...g, entries: g.entries.filter((e) => scStripItem(e.item)) } : voltageDrop ? { ...g, entries: g.entries.filter((e) => vdStripItem(e.item)) } : motorStarting ? { ...g, entries: g.entries.filter((e) => msStripItem(e.item)) } : { ...g, entries: g.entries.filter((e) => !STUDY_ONLY_ITEMS[itemKey(e.item)]) }))
     .filter((g) => !(shortCircuit || voltageDrop || motorStarting) || g.entries.length > 0), [presets, library, components, accepts, shortCircuit, voltageDrop, motorStarting]);
@@ -229,16 +230,16 @@ export default function EquipmentPalette({ docked, shortCircuit, voltageDrop, mo
   const favBtn = (key: string) => {
     const fav = favs.includes(key);
     return (
-      <button className={`icon-btn fav${fav ? ' on' : ''}`} title={fav ? 'Remove from favourites' : 'Add to favourites'} onClick={(e) => { e.stopPropagation(); setFavs(fav ? favs.filter((k) => k !== key) : [...favs, key]); }}>
+      <button className={`icon-btn fav${fav ? ' on' : ''}`} title={fav ? tr('Remove from favourites') : tr('Add to favourites')} onClick={(e) => { e.stopPropagation(); setFavs(fav ? favs.filter((k) => k !== key) : [...favs, key]); }}>
         <Star size={12} fill={fav ? 'currentColor' : 'none'} />
       </button>
     );
   };
   const qtyStep = onQty && (
     <span className="palette-q" onClick={(e) => e.stopPropagation()}>
-      <button className="icon-btn" aria-label="One fewer" disabled={qty <= 1} onClick={() => onQty(Math.max(1, qty - 1))}>−</button>
+      <button className="icon-btn" aria-label={tr('One fewer')} disabled={qty <= 1} onClick={() => onQty(Math.max(1, qty - 1))}>−</button>
       × {qty}
-      <button className="icon-btn" aria-label="One more" disabled={qty >= 50} onClick={() => onQty(Math.min(50, qty + 1))}>+</button>
+      <button className="icon-btn" aria-label={tr('One more')} disabled={qty >= 50} onClick={() => onQty(Math.min(50, qty + 1))}>+</button>
     </span>
   );
   const dots = (item: PaletteItem) => (
@@ -287,21 +288,21 @@ export default function EquipmentPalette({ docked, shortCircuit, voltageDrop, mo
           )}
         </span>
         <span className="palette-acts">
-          <button className={`icon-btn${details === key ? ' on' : ''}`} title="Details: PF, phase, cable length and other defaults" aria-expanded={details === key} onClick={(e) => { e.stopPropagation(); setDetails(details === key ? null : key); }}><Info size={12} /></button>
+          <button className={`icon-btn${details === key ? ' on' : ''}`} title={tr('Details: PF, phase, cable length and other defaults')} aria-expanded={details === key} onClick={(e) => { e.stopPropagation(); setDetails(details === key ? null : key); }}><Info size={12} /></button>
           {item.preset.id.startsWith('cmp-') && onEditComponent && (
             <>
-              <button className="icon-btn" title="Edit this component (updates every copy)" onClick={(e) => { e.stopPropagation(); onEditComponent(item.preset.id.slice(4)); }}><Pencil size={12} /></button>
-              {onDeleteComponent && <button className="icon-btn" title="Delete the component" onClick={async (e) => { e.stopPropagation(); if (await ask(`Delete the component “${label}”? Copies on the SLD stay as ordinary loads.`)) onDeleteComponent(item.preset.id.slice(4)); }} aria-label={`Delete the component ${label}`}><X size={12} aria-hidden /></button>}
+              <button className="icon-btn" title={tr('Edit this component (updates every copy)')} onClick={(e) => { e.stopPropagation(); onEditComponent(item.preset.id.slice(4)); }}><Pencil size={12} /></button>
+              {onDeleteComponent && <button className="icon-btn" title={tr('Delete the component')} onClick={async (e) => { e.stopPropagation(); if (await ask(tr`Delete the component “${label}”? Copies on the SLD stay as ordinary loads.`)) onDeleteComponent(item.preset.id.slice(4)); }} aria-label={tr`Delete the component ${label}`}><X size={12} aria-hidden /></button>}
             </>
           )}
           {!item.preset.id.startsWith('cmp-') && onEditPreset && (
             mine
-              ? <button className="icon-btn" title="Edit this preset" onClick={(e) => { e.stopPropagation(); onEditPreset(item.preset, 'edit'); }}><Pencil size={12} /></button>
-              : <button className="icon-btn" title="Copy to My presets and edit" onClick={(e) => { e.stopPropagation(); onEditPreset(item.preset, 'copy'); }}><Copy size={12} /></button>
+              ? <button className="icon-btn" title={tr('Edit this preset')} onClick={(e) => { e.stopPropagation(); onEditPreset(item.preset, 'edit'); }}><Pencil size={12} /></button>
+              : <button className="icon-btn" title={tr('Copy to My presets and edit')} onClick={(e) => { e.stopPropagation(); onEditPreset(item.preset, 'copy'); }}><Copy size={12} /></button>
           )}
-          {mine && onEditPreset && <button className="icon-btn" title="Duplicate" onClick={(e) => { e.stopPropagation(); onEditPreset(item.preset, 'copy'); }}><Copy size={12} /></button>}
+          {mine && onEditPreset && <button className="icon-btn" title={tr('Duplicate')} onClick={(e) => { e.stopPropagation(); onEditPreset(item.preset, 'copy'); }}><Copy size={12} /></button>}
           {mine && onDeletePreset && (
-            <button className="icon-btn" title={`Delete the preset “${label}”`} onClick={async (e) => { e.stopPropagation(); if (await ask(`Delete the preset “${label}”?`)) onDeletePreset(item.preset.id); }} aria-label={`Delete the preset ${label}`}><X size={12} aria-hidden /></button>
+            <button className="icon-btn" title={tr`Delete the preset “${label}”`} onClick={async (e) => { e.stopPropagation(); if (await ask(tr`Delete the preset “${label}”?`)) onDeletePreset(item.preset.id); }} aria-label={tr`Delete the preset ${label}`}><X size={12} aria-hidden /></button>
           )}
           {favBtn(key)}
         </span>
@@ -314,7 +315,7 @@ export default function EquipmentPalette({ docked, shortCircuit, voltageDrop, mo
       <b>{tip.entry.label}</b>
       <span>{tip.entry.title}</span>
       <span className="palette-where">{(['bus', 'feeder', 'canvas'] as const).map((t) => <span key={t} className={dropsOn(tip.entry.item).includes(t) ? 'yes' : ''}>{WHERE[t]}</span>)}</span>
-      <span className="m">Drag it there, or click it then click the drawing. Shift-click: × 3.</span>
+      <span className="m">{tr('Drag it there, or click it then click the drawing. Shift-click: × 3.')}</span>
     </div>
   );
 
@@ -325,10 +326,10 @@ export default function EquipmentPalette({ docked, shortCircuit, voltageDrop, mo
     const mineCat = !found && cat?.id === 'mine';
     const compCat = !found && cat?.id === 'components';
     return (
-      <section className={`eq-dock${dragging ? ' dragging' : ''}`} aria-label="Equipment library" data-doc-id="sld-equipment">
-        <input className="palette-search" type="search" aria-label="Search the equipment library" placeholder="Search… (AHU, RCD, SMDB)" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && query) { e.stopPropagation(); setQuery(''); } }} />
+      <section className={`eq-dock${dragging ? ' dragging' : ''}`} aria-label={tr('Equipment library')} data-doc-id="sld-equipment">
+        <input className="palette-search" type="search" aria-label={tr('Search the equipment library')} placeholder={tr('Search… (AHU, RCD, SMDB)')} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && query) { e.stopPropagation(); setQuery(''); } }} />
         {strip.length > 0 && (
-          <div className="eq-dock-recent" aria-label="Favourites and recently used">
+          <div className="eq-dock-recent" aria-label={tr('Favourites and recently used')}>
             {strip.map((entry) => {
               const key = itemKey(entry.item);
               return (
@@ -341,7 +342,7 @@ export default function EquipmentPalette({ docked, shortCircuit, voltageDrop, mo
           </div>
         )}
         {!found && (
-          <div className="eq-dock-cats" role="tablist" aria-label="Equipment categories">
+          <div className="eq-dock-cats" role="tablist" aria-label={tr('Equipment categories')}>
             {cats.map((c) => {
               const Icon = c.icon;
               return (
@@ -355,12 +356,12 @@ export default function EquipmentPalette({ docked, shortCircuit, voltageDrop, mo
           </div>
         )}
         <div className="eq-lhead">
-          <span className="eq-ltitle">{found ? `Results for “${query.trim()}”` : cat?.label}</span><span className="m palette-count">{list.length}</span>
-          {compCat && onEditComponent && <button className="icon-btn" title="New component" onClick={() => onEditComponent(null)}><Plus size={13} /></button>}
+          <span className="eq-ltitle">{found ? tr`Results for “${query.trim()}”` : cat?.label}</span><span className="m palette-count">{list.length}</span>
+          {compCat && onEditComponent && <button className="icon-btn" title={tr('New component')} onClick={() => onEditComponent(null)}><Plus size={13} /></button>}
           {mineCat && <>
-            {onEditPreset && <button className="icon-btn" title="New preset" onClick={() => onEditPreset(null, 'edit')}><Plus size={13} /></button>}
-            {onExportPresets && presets.length > 0 && <button className="icon-btn" title="Export my presets to a file (share with the team)" onClick={onExportPresets}><Download size={13} /></button>}
-            {onImportPresets && <button className="icon-btn" title="Import presets from a file" onClick={() => fileRef.current?.click()}><Upload size={13} /></button>}
+            {onEditPreset && <button className="icon-btn" title={tr('New preset')} onClick={() => onEditPreset(null, 'edit')}><Plus size={13} /></button>}
+            {onExportPresets && presets.length > 0 && <button className="icon-btn" title={tr('Export my presets to a file (share with the team)')} onClick={onExportPresets}><Download size={13} /></button>}
+            {onImportPresets && <button className="icon-btn" title={tr('Import presets from a file')} onClick={() => fileRef.current?.click()}><Upload size={13} /></button>}
             <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={async (e) => {
               const f = e.target.files?.[0];
               if (f && onImportPresets) onImportPresets(await f.text());
@@ -368,17 +369,17 @@ export default function EquipmentPalette({ docked, shortCircuit, voltageDrop, mo
             }} />
           </>}
         </div>
-        {compCat && !list.length && <p className="m palette-tip">Click + to make your own equipment with inputs, formulas and an SLD label.</p>}
-        {mineCat && !list.length && <p className="m palette-tip">Select a feeder and “Save as preset”, click + or import a file.</p>}
-        {found && !list.length && <p className="m palette-tip">Nothing matches.</p>}
+        {compCat && !list.length && <p className="m palette-tip">{tr('Click + to make your own equipment with inputs, formulas and an SLD label.')}</p>}
+        {mineCat && !list.length && <p className="m palette-tip">{tr('Select a feeder and “Save as preset”, click + or import a file.')}</p>}
+        {found && !list.length && <p className="m palette-tip">{tr('Nothing matches.')}</p>}
         <div className="eq-rows">{list.map((e) => (e.item.kind === 'preset' ? card(e) : row(e)))}</div>
-        <p className="m palette-legend"><span><i className="bus" />busbar</span><span><i className="feeder" />feeder</span><span><i className="canvas" />canvas</span><span className="sp">drag, or click then click</span></p>
+        <p className="m palette-legend"><span><i className="bus" />{tr('busbar')}</span><span><i className="feeder" />{tr('feeder')}</span><span><i className="canvas" />{tr('canvas')}</span><span className="sp">{tr('drag, or click then click')}</span></p>
         {armed && (
           <div className="eq-placing" role="status">
             {symbol(armed, 16)}
-            <span>{byKey.get(itemKey(armed))?.label ?? 'Item'}</span>
+            <span>{byKey.get(itemKey(armed))?.label ?? tr('Item')}</span>
             {qtyStep}
-            <button type="button" className="icon-btn" title="Cancel (Esc)" onClick={() => { setArmedItem(null); onHint(''); }}>Esc</button>
+            <button type="button" className="icon-btn" title={tr('Cancel (Esc)')} onClick={() => { setArmedItem(null); onHint(''); }}>{tr('Esc')}</button>
           </div>
         )}
         {tipCard}
@@ -388,18 +389,18 @@ export default function EquipmentPalette({ docked, shortCircuit, voltageDrop, mo
 
   if (!open) {
     return (
-      <aside className={`eq-strip closed${side === 'right' ? ' right' : ''}`} aria-label="Equipment library">
-        <button type="button" className="chip" title="Show the equipment strip" aria-label="Show the equipment strip" onClick={showHide}>{left ? <PanelLeftOpen size={16} /> : <PanelRightOpen size={16} />}</button>
+      <aside className={`eq-strip closed${side === 'right' ? ' right' : ''}`} aria-label={tr('Equipment library')}>
+        <button type="button" className="chip" title={tr('Show the equipment strip')} aria-label={tr('Show the equipment strip')} onClick={showHide}>{left ? <PanelLeftOpen size={16} /> : <PanelRightOpen size={16} />}</button>
       </aside>
     );
   }
   return (
-    <aside ref={asideRef} className={`eq-strip${side === 'right' ? ' right' : ''}`} aria-label="Equipment library" data-doc-id="sld-equipment" onKeyDown={listKeys}>
+    <aside ref={asideRef} className={`eq-strip${side === 'right' ? ' right' : ''}`} aria-label={tr('Equipment library')} data-doc-id="sld-equipment" onKeyDown={listKeys}>
       <div className="eq-rail">
-        <button type="button" className={`eq-btn${openList === 'search' ? ' open' : ''}`} aria-label="Search the equipment library" title="Search the equipment library" aria-expanded={openList === 'search'} onClick={() => toggle('search')}><Search size={18} strokeWidth={1.6} aria-hidden /></button>
+        <button type="button" className={`eq-btn${openList === 'search' ? ' open' : ''}`} aria-label={tr('Search the equipment library')} title={tr('Search the equipment library')} aria-expanded={openList === 'search'} onClick={() => toggle('search')}><Search size={18} strokeWidth={1.6} aria-hidden /></button>
         <span className="eq-dv" />
         {strip.length > 0 && <>
-          <div className="eq-recent" aria-label="Favourites and recently used">
+          <div className="eq-recent" aria-label={tr('Favourites and recently used')}>
             {strip.map((entry) => {
               const key = itemKey(entry.item);
               return (
@@ -412,7 +413,7 @@ export default function EquipmentPalette({ docked, shortCircuit, voltageDrop, mo
           </div>
           <span className="eq-dv" />
         </>}
-        <div className="eq-cats" role="group" aria-label="Equipment categories">
+        <div className="eq-cats" role="group" aria-label={tr('Equipment categories')}>
           {cats.map((c) => {
             const Icon = c.icon;
             const n = entriesOf(c).length;
@@ -425,44 +426,44 @@ export default function EquipmentPalette({ docked, shortCircuit, voltageDrop, mo
           })}
         </div>
         <span className="eq-sp" />
-        <button type="button" className="eq-btn eq-foot" title={left ? 'Move the strip to the right of the drawing' : 'Move the strip to the left of the drawing'} aria-label={left ? 'Move the strip to the right of the drawing' : 'Move the strip to the left of the drawing'} onClick={() => setSide(left ? 'right' : 'left')}><ArrowLeftRight size={16} aria-hidden /></button>
-        <button type="button" className="eq-btn eq-foot" title="Hide the equipment strip" aria-label="Hide the equipment strip" onClick={showHide}>{left ? <PanelLeftClose size={16} /> : <PanelRightClose size={16} />}</button>
+        <button type="button" className="eq-btn eq-foot" title={left ? tr('Move the strip to the right of the drawing') : tr('Move the strip to the left of the drawing')} aria-label={left ? tr('Move the strip to the right of the drawing') : tr('Move the strip to the left of the drawing')} onClick={() => setSide(left ? 'right' : 'left')}><ArrowLeftRight size={16} aria-hidden /></button>
+        <button type="button" className="eq-btn eq-foot" title={tr('Hide the equipment strip')} aria-label={tr('Hide the equipment strip')} onClick={showHide}>{left ? <PanelLeftClose size={16} /> : <PanelRightClose size={16} />}</button>
       </div>
       {openList && (
-        <div className={`eq-list${wide ? ' wide' : ''}${dragging ? ' dragging' : ''}`} role="group" aria-label={openList === 'search' ? 'Search results' : `${openCat.label} list`}>
+        <div className={`eq-list${wide ? ' wide' : ''}${dragging ? ' dragging' : ''}`} role="group" aria-label={openList === 'search' ? tr('Search results') : tr`${openCat.label} list`}>
           <div className="eq-lhead">
             {openList === 'search'
-              ? <input className="palette-search" type="search" autoFocus aria-label="Search the equipment library" placeholder="Search… (AHU, RCD, SMDB)" value={query} onChange={(e) => setQuery(e.target.value)} />
+              ? <input className="palette-search" type="search" autoFocus aria-label={tr('Search the equipment library')} placeholder={tr('Search… (AHU, RCD, SMDB)')} value={query} onChange={(e) => setQuery(e.target.value)} />
               : <><span className="eq-ltitle">{openCat.label}</span><span className="m palette-count">{shown.length}</span></>}
-            {isComp && onEditComponent && <button className="icon-btn" title="New component" onClick={() => onEditComponent(null)}><Plus size={13} /></button>}
+            {isComp && onEditComponent && <button className="icon-btn" title={tr('New component')} onClick={() => onEditComponent(null)}><Plus size={13} /></button>}
             {isMine && <>
-              {onEditPreset && <button className="icon-btn" title="New preset" onClick={() => onEditPreset(null, 'edit')}><Plus size={13} /></button>}
-              {onExportPresets && presets.length > 0 && <button className="icon-btn" title="Export my presets to a file (share with the team)" onClick={onExportPresets}><Download size={13} /></button>}
-              {onImportPresets && <button className="icon-btn" title="Import presets from a file" onClick={() => fileRef.current?.click()}><Upload size={13} /></button>}
+              {onEditPreset && <button className="icon-btn" title={tr('New preset')} onClick={() => onEditPreset(null, 'edit')}><Plus size={13} /></button>}
+              {onExportPresets && presets.length > 0 && <button className="icon-btn" title={tr('Export my presets to a file (share with the team)')} onClick={onExportPresets}><Download size={13} /></button>}
+              {onImportPresets && <button className="icon-btn" title={tr('Import presets from a file')} onClick={() => fileRef.current?.click()}><Upload size={13} /></button>}
               <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={async (e) => {
                 const f = e.target.files?.[0];
                 if (f && onImportPresets) onImportPresets(await f.text());
                 e.target.value = '';
               }} />
             </>}
-            <button type="button" className={`icon-btn${pin ? ' on' : ''}`} aria-pressed={pin} title={pin ? 'Unpin: the list closes after a pick' : 'Pin: keep the list open after a pick'} onClick={() => setPin(!pin)}>{pin ? <PinOff size={13} /> : <Pin size={13} />}</button>
-            <button type="button" className="icon-btn" title="Close the list (Esc)" aria-label="Close the list" onClick={() => setList(null)}><X size={13} aria-hidden /></button>
+            <button type="button" className={`icon-btn${pin ? ' on' : ''}`} aria-pressed={pin} title={pin ? tr('Unpin: the list closes after a pick') : tr('Pin: keep the list open after a pick')} onClick={() => setPin(!pin)}>{pin ? <PinOff size={13} /> : <Pin size={13} />}</button>
+            <button type="button" className="icon-btn" title={tr('Close the list (Esc)')} aria-label={tr('Close the list')} onClick={() => setList(null)}><X size={13} aria-hidden /></button>
           </div>
-          {openList === 'search' && q && <div className="eq-ghead">Results for “{query.trim()}” · {shown.length}</div>}
-          {openList === 'search' && !q && <p className="m palette-tip">Type to search every category.</p>}
-          {isComp && !shown.length && <p className="m palette-tip">Click + to make your own equipment with inputs, formulas and an SLD label.</p>}
-          {isMine && !shown.length && <p className="m palette-tip">Select a feeder and “Save as preset”, click + or import a file.</p>}
-          {openList === 'search' && q && !shown.length && <p className="m palette-tip">Nothing matches.</p>}
+          {openList === 'search' && q && <div className="eq-ghead">{tr`Results for “${query.trim()}” · ${shown.length}`}</div>}
+          {openList === 'search' && !q && <p className="m palette-tip">{tr('Type to search every category.')}</p>}
+          {isComp && !shown.length && <p className="m palette-tip">{tr('Click + to make your own equipment with inputs, formulas and an SLD label.')}</p>}
+          {isMine && !shown.length && <p className="m palette-tip">{tr('Select a feeder and “Save as preset”, click + or import a file.')}</p>}
+          {openList === 'search' && q && !shown.length && <p className="m palette-tip">{tr('Nothing matches.')}</p>}
           <div className="eq-rows">{shown.map((e) => (e.item.kind === 'preset' ? card(e) : row(e)))}</div>
-          <p className="m palette-legend"><span><i className="bus" />busbar</span><span><i className="feeder" />feeder</span><span><i className="canvas" />canvas</span><span className="sp">drag, or click then click</span></p>
+          <p className="m palette-legend"><span><i className="bus" />{tr('busbar')}</span><span><i className="feeder" />{tr('feeder')}</span><span><i className="canvas" />{tr('canvas')}</span><span className="sp">{tr('drag, or click then click')}</span></p>
         </div>
       )}
       {armed && !openList && (
         <div className="eq-placing" role="status">
           {symbol(armed, 16)}
-          <span>{byKey.get(itemKey(armed))?.label ?? 'Item'}</span>
+          <span>{byKey.get(itemKey(armed))?.label ?? tr('Item')}</span>
           {qtyStep}
-          <button type="button" className="icon-btn" title="Cancel (Esc)" onClick={() => { setArmedItem(null); onHint(''); }}>Esc</button>
+          <button type="button" className="icon-btn" title={tr('Cancel (Esc)')} onClick={() => { setArmedItem(null); onHint(''); }}>{tr('Esc')}</button>
         </div>
       )}
       {tip && (
@@ -470,13 +471,13 @@ export default function EquipmentPalette({ docked, shortCircuit, voltageDrop, mo
           <b>{tip.entry.label}</b>
           <span>{tip.entry.title}</span>
           <span className="palette-where">{(['bus', 'feeder', 'canvas'] as const).map((t) => <span key={t} className={dropsOn(tip.entry.item).includes(t) ? 'yes' : ''}>{WHERE[t]}</span>)}</span>
-          <span className="m">Drag it there, or click it then click the drawing. Shift-click: × 3.</span>
+          <span className="m">{tr('Drag it there, or click it then click the drawing. Shift-click: × 3.')}</span>
         </div>
       )}
       {catTip && (
         <div className="palette-tipcard" role="tooltip" style={{ left: catTip.x, top: catTip.y }}>
           <b>{catTip.label} · {catTip.n}</b>
-          <span className="m">Click to open the list</span>
+          <span className="m">{tr('Click to open the list')}</span>
         </div>
       )}
     </aside>

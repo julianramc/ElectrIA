@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Feeder, SketchItem } from '../types';
 import { attdefsOf, attrValue, blockDefOf, type CadBlockDef } from './cadBlocks';
 
@@ -8,7 +9,7 @@ import { attdefsOf, attrValue, blockDefOf, type CadBlockDef } from './cadBlocks'
 /** One row of the attributes table: the insert's block, the tag and its value, the insert's layer and place (metres),
  * and the feeder a CIRCUIT value names, when asked for and found. */
 export interface AttributeRow { block: string; tag: string; value: string; layer: string; x: number; y: number; feeder?: string }
-export const ATTRIBUTE_HEAD = ['Block', 'Tag', 'Value', 'Layer', 'X (m)', 'Y (m)'];
+export const ATTRIBUTE_HEAD = [tr('Block'), tr('Tag'), tr('Value'), tr('Layer'), 'X (m)', 'Y (m)'];
 
 /** The tags whose values name a circuit (any case): matched to a feeder by its id or its name. */
 const CIRCUIT_TAGS = new Set(['CIRCUIT', 'CCT', 'CKT']);
@@ -39,7 +40,7 @@ const csvCell = (v: string | number) => { const s = typeof v === 'number' ? v.to
 /** The table as CSV (a header row; the Feeder column when any row has one). */
 export function attributesCsv(rows: AttributeRow[]): string {
   const withFeeder = rows.some((r) => r.feeder !== undefined);
-  const head = withFeeder ? [...ATTRIBUTE_HEAD, 'Feeder'] : ATTRIBUTE_HEAD;
+  const head = withFeeder ? [...ATTRIBUTE_HEAD, tr('Feeder')] : ATTRIBUTE_HEAD;
   return [head.join(','), ...rows.map((r) => [r.block, r.tag, r.value, r.layer, r.x, r.y, ...(withFeeder ? [r.feeder ?? ''] : [])].map(csvCell).join(','))].join('\r\n') + '\r\n';
 }
 /** A tag as a block keeps it: upper case, no spaces or the characters a block name refuses. */

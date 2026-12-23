@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CadText, CadView, FileLayout } from '../../engines/cad/cadEngine';
 import { paperOf, viewportMap } from '../../model/fileLayouts';
@@ -223,7 +224,7 @@ export function CadFilePaper({ layout, model, layersOn, design, onDblClick, onCo
     setDrag(null);
   };
   return (
-    <div ref={host} className="cad-filepaper" role="img" aria-label={`Layout ${layout.name}: ${Math.round(paper.w)} × ${Math.round(paper.h)} mm paper, ${layout.viewports.length} viewport${layout.viewports.length === 1 ? '' : 's'}`}
+    <div ref={host} className="cad-filepaper" role="img" aria-label={tr`Layout ${layout.name}: ${Math.round(paper.w)} × ${Math.round(paper.h)} mm paper, ${layout.viewports.length} viewport${layout.viewports.length === 1 ? '' : 's'}`}
       onWheel={(e) => {
         const step = wheel?.step ?? 1.2, f = (e.deltaY < 0) !== !!wheel?.reverse ? step : 1 / step;
         // In the viewport worked in, the wheel zooms its view (not when locked); elsewhere, the paper.
@@ -301,7 +302,7 @@ export function CadFilePaper({ layout, model, layersOn, design, onDblClick, onCo
           } : undefined}>
           {layout.viewports.map((v, i) => {
             if (!v.on) return null;
-            const [l, b, w, h] = drag?.i === i ? drag.box : frameOf(v), on = edit.sel === i, inside = edit.ms === i, name = `Viewport ${i + 1}`;
+            const [l, b, w, h] = drag?.i === i ? drag.box : frameOf(v), on = edit.sel === i, inside = edit.ms === i, name = tr`Viewport ${i + 1}`;
             const grab = (how: 'move' | 'nw' | 'ne' | 'sw' | 'se') => (e: React.PointerEvent) => {
               if (edit.mv || edit.outline) return;
               e.stopPropagation(); e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -309,13 +310,13 @@ export function CadFilePaper({ layout, model, layersOn, design, onDblClick, onCo
             };
             return (
               <div key={i} className={`cad-vp${on ? ' on' : ''}${inside ? ' ms' : ''}`} aria-label={name} style={{ left: view.x + l * view.k, top: view.y - (b + h) * view.k, width: w * view.k, height: h * view.k }}>
-                {!inside && (['t', 'b', 'l', 'r'] as const).map((k) => <span key={k} className={`cad-vp-edge ${k}`} onPointerDown={grab('move')} onPointerMove={dragTo} onPointerUp={endDrag} title={`${name}${v.locked ? ' · locked' : ''}${v.clip ? ' · clipped' : ''} — drag to move, double-click inside to work in it`} />)}
+                {!inside && (['t', 'b', 'l', 'r'] as const).map((k) => <span key={k} className={`cad-vp-edge ${k}`} onPointerDown={grab('move')} onPointerMove={dragTo} onPointerUp={endDrag} title={tr`${name}${v.locked ? tr(' · locked') : ''}${v.clip ? tr(' · clipped') : ''} — drag to move, double-click inside to work in it`} />)}
                 {on && !inside && (['nw', 'ne', 'sw', 'se'] as const).map((k) => <span key={k} className={`cad-vp-grip ${k}`} onPointerDown={grab(k)} onPointerMove={dragTo} onPointerUp={endDrag} />)}
               </div>
             );
           })}
           {edit.outline && (
-            <svg aria-label="Outline being picked" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
+            <svg aria-label={tr('Outline being picked')} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
               {(() => {
                 const px = (p: Pt) => `${view.x + p[0] * view.k},${view.y - p[1] * view.k}`, line = hover ? [...edit.outline, hover] : edit.outline;
                 return (

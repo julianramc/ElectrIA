@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useEffect, useState } from 'react';
 
 /** Printers for Design CAD → Output: the computer's own (desktop app only), and the one plots go to on this computer.
@@ -21,4 +22,4 @@ const KEY = 'lvds.plotPrinter';
 export function plotPrinter(): string { try { return localStorage.getItem(KEY) ?? PDF_PRINTER; } catch { return PDF_PRINTER; } }
 export function setPlotPrinter(name: string): void { try { if (name) localStorage.setItem(KEY, name); else localStorage.removeItem(KEY); } catch { /* preference only */ } }
 /** A printer's name as shown: the system's display name, else the name; PDF for the built-in. */
-export const printerLabel = (name: string, list: PrinterInfo[]): string => (name ? list.find((p) => p.name === name)?.displayName ?? name : 'PDF (built in)');
+export const printerLabel = (name: string, list: PrinterInfo[]): string => (name ? list.find((p) => p.name === name)?.displayName ?? name : tr('PDF (built in)'));

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { DEFAULT_CABLE_TYPE, type Feeder, type Project } from '../types';
 import { cableTypeDef, cableTypeOf } from './cableTypes';
 import { defaultCpcMm2, cpcOf } from '../calc/cableTable';
@@ -30,7 +31,7 @@ export function cableBuildText(c: CableBuild): string {
   const d = cableTypeDef(c.type);
   const ins = c.type === 'XLPE/PVC/SWA' || c.type === 'XLPE/SWA/PVC' ? SWA : d.value;
   const main = `${c.runs > 1 ? `${c.runs}x` : ''}${c.cores}C ${c.csa}mm² Cu ${ins}`;
-  return c.ecc ? `${main} + 1C ${c.ecc}mm² Cu/PVC G/Y AS ECC` : main;
+  return c.ecc ? tr`${main} + 1C ${c.ecc}mm² Cu/PVC G/Y AS ECC` : main;
 }
 
 /** The built-in list (written into CableSchedule.xlsx when it's created):
@@ -39,8 +40,8 @@ export function cableBuildText(c: CableBuild): string {
  * The workbook, once it has rows, is the list. */
 const iec = (cores: number) => (csa: number): CableBuild => ({ runs: 1, cores, csa, type: SWA, ecc: defaultCpcMm2(csa) });
 export const BUILT_IN_CABLES: { ref: number; build: CableBuild; note?: string }[] = [
-  ...[...MULTI_4C.map(iec(4)), ...MULTI_3C.map(iec(3)), ...MULTI_2C.map(iec(2))].map((build, i) => ({ ref: i + 1, build, note: 'IEC 60364-5-54 ECC' })),
-  { ref: 27, build: { runs: 1, cores: 4, csa: 150, type: SWA, ecc: 70 }, note: 'DEWA accepted ECC' }
+  ...[...MULTI_4C.map(iec(4)), ...MULTI_3C.map(iec(3)), ...MULTI_2C.map(iec(2))].map((build, i) => ({ ref: i + 1, build, note: tr('IEC 60364-5-54 ECC') })),
+  { ref: 27, build: { runs: 1, cores: 4, csa: 150, type: SWA, ecc: 70 }, note: tr('DEWA accepted ECC') }
 ];
 const BUILT_IN_REFS: CableRef[] = BUILT_IN_CABLES.map((c) => ({ ref: c.ref, key: cableKey(c.build), text: cableBuildText(c.build), standard: true }));
 
@@ -105,4 +106,4 @@ export function cableRefsUsed(p: Project, feeders: Feeder[] = p.feeders): (Cable
   return all.filter((r) => used.has(r.ref)).sort((a, b) => a.ref - b.ref).map((r) => ({ ...r, fireRated: used.get(r.ref)! }));
 }
 
-export const FIRE_NOTE = 'All cables marked “ * ” on the schematic diagram shall be fire rated (FP400 or equal approved) of the size given in the above schedule.';
+export const FIRE_NOTE = tr('All cables marked “ * ” on the schematic diagram shall be fire rated (FP400 or equal approved) of the size given in the above schedule.');

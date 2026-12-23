@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { settingsOf } from '../types';
 import type { Status } from './electrical';
@@ -88,7 +89,7 @@ export function substationSchedule(project: Project): SubstationSchedule {
   const rows = substationRows(project).map((s) => build(s.name, true, s.rmus.map((m) => (m.config ? `${m.name} · ${m.config}` : m.name)), s.transformers));
   const placed = new Set(rows.flatMap((r) => r.transformers.map((t) => t.boardId)));
   const loose = mainBoards(project).filter((b) => b.sourceKva && !placed.has(b.id)).map((b) => b.id);
-  if (loose.length) rows.push(build('No substation', false, [], loose));
+  if (loose.length) rows.push(build(tr('No substation'), false, [], loose));
 
   const sum = (f: (r: SubstationScheduleRow) => number) => rows.reduce((s, r) => s + f(r), 0);
   const installedKva = sum((r) => r.installedKva);

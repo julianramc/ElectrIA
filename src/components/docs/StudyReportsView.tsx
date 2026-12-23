@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { X } from 'lucide-react';
 import { ask } from '../ConfirmDialog';
 import { useMemo, useState } from 'react';
@@ -113,7 +114,7 @@ export default function StudyReportsView({ project, me, run, stale, onRun, onCha
     [calc, reportMeta, scope, sections, data, stale, basisOpt.designBasis, basisOpt.results]);
   const ic = issueCounts(issues);
   /** Errors are never hidden: exporting with any asks first. */
-  const confirmIssues = async () => !ic.error || (await ask(`The pre-export check found ${ic.error} error(s) and ${ic.warning} warning(s) — see the Pre-export check tab.\n\nExport anyway?`));
+  const confirmIssues = async () => !ic.error || (await ask(tr`The pre-export check found ${ic.error} error(s) and ${ic.warning} warning(s) — see the Pre-export check tab.\n\nExport anyway?`));
   const depth = (id: string) => {
     let d = 0;
     let b = project.boards.find((x) => x.id === id);
@@ -126,7 +127,7 @@ export default function StudyReportsView({ project, me, run, stale, onRun, onCha
   const mode = scopeMode(setup);
   const noBoards = scope.boards.length === 0;
   const blocked = !run || stale.length > 0 || noBoards;
-  const blockedWhy = !run ? 'Run the calculations first (F5)' : stale.length ? 'Results are out of date — Run (F5)' : noBoards ? 'Tick at least one board, or choose Whole installation' : undefined;
+  const blockedWhy = !run ? tr('Run the calculations first (F5)') : stale.length ? tr('Results are out of date — Run (F5)') : noBoards ? tr('Tick at least one board, or choose Whole installation') : undefined;
 
   async function exportPdf() {
     if (!data || !sections.length) return;
@@ -145,18 +146,18 @@ export default function StudyReportsView({ project, me, run, stale, onRun, onCha
           const m = await savePdf(`${base} - ${safeFileName(s.title + scopeTag)}.pdf`, buildStudyReportHtml(project, scope, [s], m1, slds, basisOpt), { cssPages: true, selfNumbered: true }, { output: 'studyReport', project });
           if (m) saved++;
         }
-        onStatus(`Saved ${saved} of ${sections.length} study reports`);
-        if (saved) offerSubmission({ kind: 'Report', title: title || 'Study reports', purpose: 'For approval', docs: sections.map((s) => ({ number: setup.docNo ?? '', title: s.title, rev: currentRevision(project)?.id ?? '' })) });
+        onStatus(tr`Saved ${saved} of ${sections.length} study reports`);
+        if (saved) offerSubmission({ kind: 'Report', title: title || tr('Study reports'), purpose: tr('For approval'), docs: sections.map((s) => ({ number: setup.docNo ?? '', title: s.title, rev: currentRevision(project)?.id ?? '' })) });
       } else {
         const single = sections.length === 1;
         const page = single
           ? { cssPages: true, selfNumbered: true }
           : { cssPages: true, frame: pageFrame(reportDoc(project, meta)), paginate: (pages: Record<string, number>) => buildStudyReportHtml(project, scope, sections, meta, slds, { ...basisOpt, pages }) };
         const m = await savePdf(`${base} - ${safeFileName(title + scopeTag)}.pdf`, buildStudyReportHtml(project, scope, sections, meta, slds, { ...basisOpt, pages: {} }), page, { output: 'studyReport', project });
-        if (m) { onStatus(m); offerSubmission({ kind: 'Report', title: title || 'Study report', purpose: 'For approval', docs: [{ number: setup.docNo ?? '', title: title || 'Study report', rev: currentRevision(project)?.id ?? '' }] }); }
+        if (m) { onStatus(m); offerSubmission({ kind: 'Report', title: title || tr('Study report'), purpose: tr('For approval'), docs: [{ number: setup.docNo ?? '', title: title || tr('Study report'), rev: currentRevision(project)?.id ?? '' }] }); }
       }
     } catch (e) {
-      onStatus(`Export failed: ${e instanceof Error ? e.message : String(e)}`);
+      onStatus(tr`Export failed: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
       setBusy('');
     }
@@ -168,10 +169,10 @@ export default function StudyReportsView({ project, me, run, stale, onRun, onCha
     setBusy('xlsx');
     try {
       const bytes = await workbookBytes(buildStudyWorkbook(calc, scope, sections, { title, docNo: setup.docNo, preparedBy: setup.preparedBy, checkedBy: setup.checkedBy }));
-      const m = await saveBinary(`${safeFileName(`${project.name} ${title}`)}.xlsx`, bytes, 'Excel workbook', 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'studyReport', project });
+      const m = await saveBinary(`${safeFileName(`${project.name} ${title}`)}.xlsx`, bytes, tr('Excel workbook'), 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'studyReport', project });
       if (m) onStatus(m);
     } catch (e) {
-      onStatus(`Excel export failed: ${e instanceof Error ? e.message : String(e)}`);
+      onStatus(tr`Excel export failed: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
       setBusy('');
     }
@@ -183,10 +184,10 @@ export default function StudyReportsView({ project, me, run, stale, onRun, onCha
     setBusy('docx');
     try {
       const doc = buildStudyDocx(calc, scope, sections, reportMeta, basisOpt);
-      const m = await saveBinary(`${safeFileName(`${project.name} ${title}`)}.docx`, await docxBytes(doc), 'Word document', 'docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', { output: 'studyReport', project });
+      const m = await saveBinary(`${safeFileName(`${project.name} ${title}`)}.docx`, await docxBytes(doc), tr('Word document'), 'docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', { output: 'studyReport', project });
       if (m) onStatus(m);
     } catch (e) {
-      onStatus(`Word export failed: ${e instanceof Error ? e.message : String(e)}`);
+      onStatus(tr`Word export failed: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
       setBusy('');
     }
@@ -203,7 +204,7 @@ export default function StudyReportsView({ project, me, run, stale, onRun, onCha
     const snap = run; // frozen here: later edits can't mix into this package
     if (!(await confirmIssues())) return;
     if (!snap || !data || !sections.length) return;
-    if (!toBytes) { onStatus('The issue package is made by the desktop app — download it, or use Export PDF here (opens the print dialog)'); return; }
+    if (!toBytes) { onStatus(tr('The issue package is made by the desktop app — download it, or use Export PDF here (opens the print dialog)')); return; }
     setBusy('pack');
     try {
       const p = snap.project;
@@ -220,7 +221,7 @@ export default function StudyReportsView({ project, me, run, stale, onRun, onCha
       const report = (pages: Record<string, number>) => buildStudyReportHtml(p, snapScope, snapSections, meta, slds, { ...basisOpt, data: snapData, pages });
       const reportPage = single ? { cssPages: true, selfNumbered: true } : { cssPages: true, frame: pageFrame(reportDoc(p, meta)), paginate: report };
       parts.push((await renderPdf(report({}), reportPage, title))!);
-      const titles = ['Project summary', title];
+      const titles = [tr('Project summary'), title];
       // The drawing set from the same frozen run: register and every sheet, as Export set makes them.
       const drawings = setup.packageDrawings !== false
         ? await (await import('./sheetRender')).drawingSetPdfParts(p, setOf(p), snap, toBytes)
@@ -241,12 +242,12 @@ export default function StudyReportsView({ project, me, run, stale, onRun, onCha
         coverPages = n;
         cover = await toBytes({ html: packageCoverHtml(p, pm, list, coverPages, snapSections), cssPages: true });
       }
-      const bytes = await mergePdfs([cover, ...parts], packageStamp(p, pm), ['Issue package — contents and open items', ...titles]);
-      const m = await saveBinary(`${safeFileName(`${project.name} ${setup.docNo ?? ''} issue package ${pm.snapshot}`.trim())}.pdf`, bytes, 'PDF', 'pdf', 'application/pdf', { output: 'issuePackage', project });
+      const bytes = await mergePdfs([cover, ...parts], packageStamp(p, pm), [tr('Issue package — contents and open items'), ...titles]);
+      const m = await saveBinary(`${safeFileName(tr`${project.name} ${setup.docNo ?? ''} issue package ${pm.snapshot}`.trim())}.pdf`, bytes, 'PDF', 'pdf', 'application/pdf', { output: 'issuePackage', project });
       const open = unresolvedChecks(snapSections).length;
-      if (m) onStatus(`${m} — snapshot ${pm.snapshot}: cover, summary, ${snapSections.length} stud${snapSections.length > 1 ? 'ies' : 'y'}, ${drawings.sheets ? `${drawings.sheets} drawing${drawings.sheets === 1 ? '' : 's'}${drawings.register ? ' + register' : ''}, ` : ''}${schedules.length} panel schedule${schedules.length === 1 ? '' : 's'} · ${open} unresolved check${open === 1 ? '' : 's'} listed`);
+      if (m) onStatus(tr`${m} — snapshot ${pm.snapshot}: cover, summary, ${snapSections.length} stud${snapSections.length > 1 ? tr('ies') : 'y'}, ${drawings.sheets ? tr`${drawings.sheets} drawing${drawings.sheets === 1 ? '' : 's'}${drawings.register ? tr(' + register') : ''}, ` : ''}${schedules.length} panel schedule${schedules.length === 1 ? '' : 's'} · ${open} unresolved check${open === 1 ? '' : 's'} listed`);
     } catch (e) {
-      onStatus(`Issue package failed: ${e instanceof Error ? e.message : String(e)}`);
+      onStatus(tr`Issue package failed: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
       setBusy('');
     }
@@ -257,7 +258,7 @@ export default function StudyReportsView({ project, me, run, stale, onRun, onCha
     const preset: StudyReportPreset = { ...setup, id: `p-${Date.now().toString(36)}`, name };
     onChange({ ...project, studyReportPresets: [...presets.filter((p) => p.name !== name), preset] });
     setPresetName('');
-    onStatus(`Saved "${name}"`);
+    onStatus(tr`Saved "${name}"`);
   }
 
   const tab = (tabPicked === 'sld' && !(previewKey && setup.sld && run)) || (tabPicked === 'contents' && !sections.length) || (tabPicked === 'preview' && !(data && sections.length)) ? 'studies' : tabPicked;
@@ -267,31 +268,31 @@ export default function StudyReportsView({ project, me, run, stale, onRun, onCha
 
   return (
     <Page
-      title="Study reports"
-      intro="Reports for a submission: choose the scope (whole installation or selected boards) and the studies, then export. Calculations always cover the whole network; the report shows only the part you chose."
+      title={tr('Study reports')}
+      intro={tr('Reports for a submission: choose the scope (whole installation or selected boards) and the studies, then export. Calculations always cover the whole network; the report shows only the part you chose.')}
     >
       <ExportBar
-        scope={<>{scope.all ? 'Whole installation' : scope.roots.map((b) => b.id).join(', ')} · {sections.length} stud{sections.length === 1 ? 'y' : 'ies'}{setup.sld ? ' · with SLD' : ''}</>}
+        scope={<>{tr`${scope.all ? tr('Whole installation') : scope.roots.map((b) => b.id).join(', ')} · ${sections.length} stud${sections.length === 1 ? 'y' : tr('ies')}${setup.sld ? tr(' · with SLD') : ''}`}</>}
         revision={revisionStamp(project)}
-        blocked={blockedWhy ?? (!sections.length ? 'Choose at least one study on the Studies tab.' : undefined)}>
-        <button className="chip" disabled={blocked || !sections.length || !!busy} onClick={exportExcel} title={blockedWhy ?? 'Excel: the result tables of each study (no SLDs, no method text)'}>{busy === 'xlsx' ? 'Exporting…' : 'Excel'}</button>
-        <button className="chip" disabled={blocked || !sections.length || !!busy} onClick={exportWord} title={blockedWhy ?? 'Word (.docx): editable report — method, summary and tables (no SLDs)'}>{busy === 'docx' ? 'Exporting…' : 'Word'}</button>
-        <button className="chip" disabled={blocked || !sections.length || !!busy} onClick={exportPack} title={blockedWhy ?? 'One PDF from the last calculation run: cover + project summary + this report with SLDs + every available panel schedule in scope, including MCC and EMCC MD forms; snapshot ID on every page'}>{busy === 'pack' ? 'Building…' : window.lvds?.files?.pdfBytes ? 'Issue package (PDF)' : 'Issue package · desktop app'}</button>
-        <button className="chip primary" disabled={blocked || !sections.length || !!busy} onClick={exportPdf} title={blockedWhy ?? `PDF: method, summary and tables of each study${setup.sld ? ', with an SLD of the chosen boards showing its results' : ''}`}>
-          {busy === 'pdf' ? 'Exporting…' : setup.separate && sections.length > 1 ? `Export ${sections.length} PDFs` : 'Export PDF'}
+        blocked={blockedWhy ?? (!sections.length ? tr('Choose at least one study on the Studies tab.') : undefined)}>
+        <button className="chip" disabled={blocked || !sections.length || !!busy} onClick={exportExcel} title={blockedWhy ?? tr('Excel: the result tables of each study (no SLDs, no method text)')}>{busy === 'xlsx' ? tr('Exporting…') : tr('Excel')}</button>
+        <button className="chip" disabled={blocked || !sections.length || !!busy} onClick={exportWord} title={blockedWhy ?? tr('Word (.docx): editable report — method, summary and tables (no SLDs)')}>{busy === 'docx' ? tr('Exporting…') : tr('Word')}</button>
+        <button className="chip" disabled={blocked || !sections.length || !!busy} onClick={exportPack} title={blockedWhy ?? tr('One PDF from the last calculation run: cover + project summary + this report with SLDs + every available panel schedule in scope, including MCC and EMCC MD forms; snapshot ID on every page')}>{busy === 'pack' ? tr('Building…') : window.lvds?.files?.pdfBytes ? tr('Issue package (PDF)') : tr('Issue package · desktop app')}</button>
+        <button className="chip primary" disabled={blocked || !sections.length || !!busy} onClick={exportPdf} title={blockedWhy ?? tr`PDF: method, summary and tables of each study${setup.sld ? tr(', with an SLD of the chosen boards showing its results') : ''}`}>
+          {busy === 'pdf' ? tr('Exporting…') : setup.separate && sections.length > 1 ? tr`Export ${sections.length} PDFs` : tr('Export PDF')}
         </button>
       </ExportBar>
       {stale.length > 0 && <StaleBanner stale={stale} onRun={onRun} what="the report" />}
 
       <div className="tabs sr-tabs" role="tablist">
         {([
-          ['boards', '1 · Boards', noBoards ? 'none ticked' : mode === 'all' ? 'whole installation' : `${scope.ids.size} board(s)`],
-          ['studies', '2 · Studies', `${setup.studies.length} of ${STUDIES.length}`],
-          ['output', '3 · Output', setup.separate && sections.length > 1 ? `${sections.length} PDFs` : 'PDF'],
-          ...(previewKey && setup.sld && run ? [['sld', 'SLD preview', '']] : []),
-          ...(sections.length ? [['contents', 'Report contents', `${sections.length} section(s)`]] : []),
-          ['checks', 'Pre-export check', ic.error ? `${ic.error} error(s)` : ic.warning ? `${ic.warning} warning(s)` : 'clear'],
-          ...(data && sections.length ? [['preview', 'Preview', '']] : [])
+          ['boards', tr('1 · Boards'), noBoards ? tr('none ticked') : mode === 'all' ? tr('whole installation') : tr`${scope.ids.size} board(s)`],
+          ['studies', tr('2 · Studies'), tr`${setup.studies.length} of ${STUDIES.length}`],
+          ['output', tr('3 · Output'), setup.separate && sections.length > 1 ? tr`${sections.length} PDFs` : 'PDF'],
+          ...(previewKey && setup.sld && run ? [['sld', tr('SLD preview'), '']] : []),
+          ...(sections.length ? [['contents', tr('Report contents'), tr`${sections.length} section(s)`]] : []),
+          ['checks', tr('Pre-export check'), ic.error ? tr`${ic.error} error(s)` : ic.warning ? tr`${ic.warning} warning(s)` : 'clear'],
+          ...(data && sections.length ? [['preview', tr('Preview'), '']] : [])
         ] as [typeof tabPicked, string, string][]).map(([k, label, sub]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
             {label}{sub && <span className={`m sr-tab-sub${(k === 'boards' && noBoards) || (k === 'checks' && ic.error) ? ' warn' : ''}`}> · {sub}</span>}
@@ -301,20 +302,20 @@ export default function StudyReportsView({ project, me, run, stale, onRun, onCha
 
       <div className="sr-pane">
         {tab === 'boards' && <section className="sr-box">
-          <div className="seg sr-mode" role="radiogroup" aria-label="Report scope">
-            <button role="radio" aria-checked={mode === 'all'} className={mode === 'all' ? 'on' : ''} onClick={() => set({ mode: 'all' })}>Whole installation</button>
-            <button role="radio" aria-checked={mode === 'selected'} className={mode === 'selected' ? 'on' : ''} onClick={() => set({ mode: 'selected' })}>Selected boards</button>
+          <div className="seg sr-mode" role="radiogroup" aria-label={tr('Report scope')}>
+            <button role="radio" aria-checked={mode === 'all'} className={mode === 'all' ? 'on' : ''} onClick={() => set({ mode: 'all' })}>{tr('Whole installation')}</button>
+            <button role="radio" aria-checked={mode === 'selected'} className={mode === 'selected' ? 'on' : ''} onClick={() => set({ mode: 'selected' })}>{tr('Selected boards')}</button>
           </div>
           {boards.filter((b) => !b.upstreamId).length > 1 && (
             <div className="sr-quick">
               {boards.filter((b) => !b.upstreamId).map((b) => (
-                <button key={b.id} className="chip" onClick={() => set({ mode: 'selected', boards: [b.id], downstream: true })}>{b.id} and downstream</button>
+                <button key={b.id} className="chip" onClick={() => set({ mode: 'selected', boards: [b.id], downstream: true })}>{tr`${b.id} and downstream`}</button>
               ))}
             </div>
           )}
-          {mode === 'selected' && <label className="sr-check"><input type="checkbox" checked={setup.downstream} onChange={(e) => set({ downstream: e.target.checked })} /> Include everything below the chosen boards</label>}
+          {mode === 'selected' && <label className="sr-check"><input type="checkbox" checked={setup.downstream} onChange={(e) => set({ downstream: e.target.checked })} />{tr(' Include everything below the chosen boards')}</label>}
           {mode === 'selected' && missingBoards(project, setup.boards).length > 0 && (
-            <p className="warn">{missingBoards(project, setup.boards).length} chosen board(s) no longer exist: {missingBoards(project, setup.boards).join(', ')}. <button className="linkish" onClick={() => set({ boards: setup.boards.filter((id) => project.boards.some((b) => b.id === id)) })}>Remove them</button></p>
+            <p className="warn">{tr`${missingBoards(project, setup.boards).length} chosen board(s) no longer exist: ${missingBoards(project, setup.boards).join(', ')}. `}<button className="linkish" onClick={() => set({ boards: setup.boards.filter((id) => project.boards.some((b) => b.id === id)) })}>{tr('Remove them')}</button></p>
           )}
           {mode === 'selected' && <div className="sr-tree">
             {boards.map((b) => {
@@ -328,20 +329,20 @@ export default function StudyReportsView({ project, me, run, stale, onRun, onCha
               );
             })}
           </div>}
-          <p className={noBoards ? 'warn' : 'm'}>{noBoards ? 'No board ticked — tick at least one board, or choose Whole installation.' : `In the report: ${scopeText(calc, scope)}`}</p>
-          <p className="m">{scope.feeders.length + scope.incomers.length} circuits{scope.finals.length ? ` + ${scope.finals.length} final circuits (cable and earthing studies)` : ''}.</p>
+          <p className={noBoards ? 'warn' : 'm'}>{noBoards ? tr('No board ticked — tick at least one board, or choose Whole installation.') : tr`In the report: ${scopeText(calc, scope)}`}</p>
+          <p className="m">{tr`${scope.feeders.length + scope.incomers.length} circuits${scope.finals.length ? tr` + ${scope.finals.length} final circuits (cable and earthing studies)` : ''}.`}</p>
         </section>}
 
         {tab === 'studies' && <section className="sr-box sr-types">
-          <h4 className="sr-sub">Report type <span className="m">— sets the sections below; tick sections on or off to customise</span></h4>
+          <h4 className="sr-sub">{tr('Report type ')}<span className="m">{tr('— sets the sections below; tick sections on or off to customise')}</span></h4>
           <div className="sr-type-list">
             {REPORT_TYPES.map((t) => (
               <button key={t.key} className={`chip${matchingType(setup) === t.key ? ' on' : ''}`} title={t.description} onClick={() => set(applyReportType(t.key))}>{t.label}</button>
             ))}
-            {!matchingType(setup) && <span className="m">Custom selection</span>}
+            {!matchingType(setup) && <span className="m">{tr('Custom selection')}</span>}
           </div>
           {matchingType(setup) === 'authority' && (
-            <label className="sr-check"><input type="checkbox" checked={setup.studies.includes('lf')} onChange={() => toggleStudy('lf')} /> Include voltage drop calculations <span className="m">(usually only for larger jobs with several LV panels)</span></label>
+            <label className="sr-check"><input type="checkbox" checked={setup.studies.includes('lf')} onChange={() => toggleStudy('lf')} />{tr(' Include voltage drop calculations ')}<span className="m">{tr('(usually only for larger jobs with several LV panels)')}</span></label>
           )}
         </section>}
         {tab === 'studies' && <section className="sr-box sr-studies">
@@ -356,64 +357,64 @@ export default function StudyReportsView({ project, me, run, stale, onRun, onCha
                   <b>{s.label}</b>
                   {sec && sec.statuses.length > 0 && (
                     <em className="sr-counts">
-                      <span className="ok">{sec.statuses.length - bad - warn} pass</span>
-                      {warn > 0 && <span className="warn"> · {warn} warning</span>}
-                      {bad > 0 && <span className="bad"> · {bad} exceed</span>}
+                      <span className="ok">{tr`${sec.statuses.length - bad - warn} pass`}</span>
+                      {warn > 0 && <span className="warn">{tr` · ${warn} warning`}</span>}
+                      {bad > 0 && <span className="bad">{tr` · ${bad} exceed`}</span>}
                     </em>
                   )}
-                  <small>{s.description}{s.sld || s.description.includes('(tables only)') ? '' : ' (tables only)'}</small>
+                  <small>{s.description}{s.sld || s.description.includes('(tables only)') ? '' : tr(' (tables only)')}</small>
                 </span>
               </label>
             );
           })}
-          {!setup.studies.length && <p className="m">Tick at least one study.</p>}
+          {!setup.studies.length && <p className="m">{tr('Tick at least one study.')}</p>}
         </section>}
 
         {tab === 'output' && <section className="sr-box">
-          <label className="sr-check"><input type="checkbox" checked={setup.sld} onChange={(e) => set({ sld: e.target.checked })} /> SLD of the chosen boards with each study's results (A3 page)</label>
-          <label className="sr-check"><input type="checkbox" checked={setup.designBasis !== false} onChange={(e) => set({ designBasis: e.target.checked })} /> Executive summary and design basis (scope, system description, codes and standards, design criteria, and the load assessment when added from its page) before the studies</label>
-          <label className="sr-check"><input type="checkbox" checked={setup.resultsSummary !== false} onChange={(e) => set({ resultsSummary: e.target.checked })} /> Results and compliance summaries (equipment, load, cables, charts, design checks) after the studies</label>
-          <label className="sr-check"><input type="checkbox" checked={setup.separate} onChange={(e) => set({ separate: e.target.checked })} /> A separate PDF for each study</label>
-          <label className="sr-check"><input type="checkbox" checked={setup.packageDrawings !== false} onChange={(e) => set({ packageDrawings: e.target.checked })} /> Issue package: the drawing set (register and every sheet of Documents → Drawings, from the same calculation run)</label>
+          <label className="sr-check"><input type="checkbox" checked={setup.sld} onChange={(e) => set({ sld: e.target.checked })} />{tr(' SLD of the chosen boards with each study\'s results (A3 page)')}</label>
+          <label className="sr-check"><input type="checkbox" checked={setup.designBasis !== false} onChange={(e) => set({ designBasis: e.target.checked })} />{tr(' Executive summary and design basis (scope, system description, codes and standards, design criteria, and the load assessment when added from its page) before the studies')}</label>
+          <label className="sr-check"><input type="checkbox" checked={setup.resultsSummary !== false} onChange={(e) => set({ resultsSummary: e.target.checked })} />{tr(' Results and compliance summaries (equipment, load, cables, charts, design checks) after the studies')}</label>
+          <label className="sr-check"><input type="checkbox" checked={setup.separate} onChange={(e) => set({ separate: e.target.checked })} />{tr(' A separate PDF for each study')}</label>
+          <label className="sr-check"><input type="checkbox" checked={setup.packageDrawings !== false} onChange={(e) => set({ packageDrawings: e.target.checked })} />{tr(' Issue package: the drawing set (register and every sheet of Documents → Drawings, from the same calculation run)')}</label>
           <div className="sr-fields">
-            {text('title', 'Report title', defaultTitle(setup.studies, matchingType(setup)))}
-            {text('docNo', 'Document no.', 'e.g. E-CALC-003')}
-            {text('projectNo', 'Project no.')}
-            {text('preparedBy', 'Prepared by')}
-            {text('checkedBy', 'Checked by')}
-            {text('approvedBy', 'Approved by')}
-            <label>Issue status<select value={setup.issueStatus ?? ''} onChange={(e) => set({ issueStatus: (e.target.value || undefined) as StudyReportSetup['issueStatus'] })}>
-              <option value="">Not defined</option>
-              {ISSUE_STATUSES.map((x) => <option key={x} value={x}>{x}</option>)}
+            {text('title', tr('Report title'), defaultTitle(setup.studies, matchingType(setup)))}
+            {text('docNo', tr('Document no.'), tr('e.g. E-CALC-003'))}
+            {text('projectNo', tr('Project no.'))}
+            {text('preparedBy', tr('Prepared by'))}
+            {text('checkedBy', tr('Checked by'))}
+            {text('approvedBy', tr('Approved by'))}
+            <label>{tr('Issue status')}<select value={setup.issueStatus ?? ''} onChange={(e) => set({ issueStatus: (e.target.value || undefined) as StudyReportSetup['issueStatus'] })}>
+              <option value="">{tr('Not defined')}</option>
+              {ISSUE_STATUSES.map((x) => <option key={x} value={x}>{tr(x)}</option>)}
             </select></label>
           </div>
           {(() => {
             const gaps = missingFields(reportDoc(project, { title, docNo: setup.docNo, projectNo: setup.projectNo || projectNumber(project) || undefined, preparedBy: setup.preparedBy, checkedBy: setup.checkedBy, approvedBy: setup.approvedBy, issueStatus: setup.issueStatus }));
-            return gaps.length ? <p className="warn">Shown as "Not defined" in the report: {gaps.join(', ')}. Client, consultant and contractor come from the project information; the revision from Revisions.</p> : null;
+            return gaps.length ? <p className="warn">{tr`Shown as "Not defined" in the report: ${gaps.join(', ')}. Client, consultant and contractor come from the project information; the revision from Revisions.`}</p> : null;
           })()}
-          <label className="sr-standards">Project standards and specifications <span className="m">(one per line; listed under Codes and standards — none are assumed)</span>
-            <textarea rows={4} key={(project.standards ?? []).join('\n')} defaultValue={(project.standards ?? []).join('\n')} placeholder={'e.g. Supply authority regulations for electrical installations\nProject specification Section 26 05 00'}
+          <label className="sr-standards">{tr('Project standards and specifications ')}<span className="m">{tr('(one per line; listed under Codes and standards — none are assumed)')}</span>
+            <textarea rows={4} key={(project.standards ?? []).join('\n')} defaultValue={(project.standards ?? []).join('\n')} placeholder={tr('e.g. Supply authority regulations for electrical installations\nProject specification Section 26 05 00')}
               onBlur={(e) => { const v = e.target.value.split('\n').map((x) => x.trim()).filter(Boolean); if (v.join('\n') !== (project.standards ?? []).join('\n')) onChange({ ...project, standards: v.length ? v : undefined }); }} /></label>
-          <h4 className="sr-sub">Saved report sets</h4>
+          <h4 className="sr-sub">{tr('Saved report sets')}</h4>
           <div className="sr-presets">
             {presets.map((p) => (
               <span key={p.id} className="sr-preset">
-                <button className="chip" title={`${p.studies.map((k) => studyInfo(k).label).join(', ')} — ${(p.mode ?? (p.boards.length ? 'selected' : 'all')) === 'all' ? 'whole installation' : p.boards.join(', ')}`} onClick={() => {
+                <button className="chip" title={`${p.studies.map((k) => studyInfo(k).label).join(', ')} — ${(p.mode ?? (p.boards.length ? 'selected' : 'all')) === 'all' ? tr('whole installation') : p.boards.join(', ')}`} onClick={() => {
                   const { id: _i, name: _n, ...rest } = p;
                   const gone = missingBoards(project, rest.boards);
                   const kept = rest.boards.filter((id) => !gone.includes(id));
                   // A set made for chosen boards stays a "selected boards" report — never silently the whole installation.
                   set({ ...rest, mode: rest.mode ?? (rest.boards.length ? 'selected' : 'all'), boards: kept });
-                  onStatus(gone.length ? `Loaded "${p.name}" — ${gone.length} board(s) no longer exist and were left out: ${gone.join(', ')}${kept.length ? '' : '. Tick the boards again.'}` : `Loaded "${p.name}"`);
+                  onStatus(gone.length ? tr`Loaded "${p.name}" — ${gone.length} board(s) no longer exist and were left out: ${gone.join(', ')}${kept.length ? '' : '. Tick the boards again.'}` : tr`Loaded "${p.name}"`);
                 }}>{p.name}</button>
-                <button className="icon-btn" title={`Delete "${p.name}"`} onClick={() => onChange({ ...project, studyReportPresets: presets.filter((x) => x.id !== p.id) })} aria-label={`Delete "${p.name}"`}><X size={14} aria-hidden /></button>
+                <button className="icon-btn" title={tr`Delete "${p.name}"`} onClick={() => onChange({ ...project, studyReportPresets: presets.filter((x) => x.id !== p.id) })} aria-label={tr`Delete "${p.name}"`}><X size={14} aria-hidden /></button>
               </span>
             ))}
-            {!presets.length && <span className="m">Save this choice of boards and studies to repeat it for the next revision.</span>}
+            {!presets.length && <span className="m">{tr('Save this choice of boards and studies to repeat it for the next revision.')}</span>}
           </div>
           <div className="sr-save">
-            <input value={presetName} placeholder="Name, e.g. Building A — short circuit" onChange={(e) => setPresetName(e.target.value)} />
-            <button className="chip" onClick={savePreset}>Save set</button>
+            <input value={presetName} placeholder={tr('Name, e.g. Building A — short circuit')} onChange={(e) => setPresetName(e.target.value)} />
+            <button className="chip" onClick={savePreset}>{tr('Save set')}</button>
           </div>
         </section>}
       </div>
@@ -446,21 +447,21 @@ export default function StudyReportsView({ project, me, run, stale, onRun, onCha
 
       {tab === 'checks' && (
         <section className="sr-box sr-checks">
-          <p className="m">Checked before every export. Errors ask for confirmation; nothing is hidden or changed in the report.</p>
-          {issues.length ? <table className="schedule"><thead><tr><th>Level</th><th>Area</th><th>Issue</th></tr></thead><tbody>
+          <p className="m">{tr('Checked before every export. Errors ask for confirmation; nothing is hidden or changed in the report.')}</p>
+          {issues.length ? <table className="schedule"><thead><tr><th>{tr('Level')}</th><th>{tr('Area')}</th><th>{tr('Issue')}</th></tr></thead><tbody>
             {issues.map((x, i) => <tr key={i}><td className={x.level === 'error' ? 'bad' : x.level === 'warning' ? 'warn' : 'm'}>{x.level.toUpperCase()}</td><td>{x.area}</td><td>{x.message}</td></tr>)}
-          </tbody></table> : <p className="ok">No issues found.</p>}
+          </tbody></table> : <p className="ok">{tr('No issues found.')}</p>}
         </section>
       )}
       {tab === 'preview' && data && sections.length > 0 && (
         <section className="sr-preview">
-          <p className="m">The report as it will print (single line diagrams are added on export; page header, footer and numbers are added to the PDF).</p>
-          <PaperPreview title="Report preview" html={buildStudyReportHtml(calc, scope, sections, reportMeta, {}, basisOpt)} />
+          <p className="m">{tr('The report as it will print (single line diagrams are added on export; page header, footer and numbers are added to the PDF).')}</p>
+          <PaperPreview title={tr('Report preview')} html={buildStudyReportHtml(calc, scope, sections, reportMeta, {}, basisOpt)} />
         </section>
       )}
       {tab === 'contents' && sections.length > 0 && (
         <>
-          <h3 className="section-title"><label className="row m sr-issues"><input type="checkbox" checked={issuesOnly} onChange={(e) => setIssuesOnly(e.target.checked)} /> Issues only</label></h3>
+          <h3 className="section-title"><label className="row m sr-issues"><input type="checkbox" checked={issuesOnly} onChange={(e) => setIssuesOnly(e.target.checked)} />{tr(' Issues only')}</label></h3>
           <div className="sr-contents">
             {sections.map((s, i) => (
               <details key={s.key} open={i === 0}>
@@ -472,9 +473,9 @@ export default function StudyReportsView({ project, me, run, stale, onRun, onCha
                       <thead><tr>{t.headers.map((h) => <th key={h}>{h}</th>)}</tr></thead>
                       <tbody>
                         {(issuesOnly ? t.rows.filter(isIssue) : t.rows).slice(0, 40).map((r, y) => <tr key={y}>{r.map((c, x) => (typeof c === 'object' && 's' in c ? <td key={x} className={c.s}>{c.v}</td> : <td key={x}>{String(c)}</td>))}</tr>)}
-                        {(issuesOnly ? t.rows.filter(isIssue) : t.rows).length > 40 && <tr><td colSpan={t.headers.length} className="m">Showing 40 of {(issuesOnly ? t.rows.filter(isIssue) : t.rows).length} rows here — every row is in the exports.</td></tr>}
-                        {issuesOnly && t.rows.length > 0 && !t.rows.some(isIssue) && <tr><td colSpan={t.headers.length} className="m">No issues in this table</td></tr>}
-                        {!t.rows.length && <tr><td colSpan={t.headers.length} className="m">Nothing in scope</td></tr>}
+                        {(issuesOnly ? t.rows.filter(isIssue) : t.rows).length > 40 && <tr><td colSpan={t.headers.length} className="m">{tr`Showing 40 of ${(issuesOnly ? t.rows.filter(isIssue) : t.rows).length} rows here — every row is in the exports.`}</td></tr>}
+                        {issuesOnly && t.rows.length > 0 && !t.rows.some(isIssue) && <tr><td colSpan={t.headers.length} className="m">{tr('No issues in this table')}</td></tr>}
+                        {!t.rows.length && <tr><td colSpan={t.headers.length} className="m">{tr('Nothing in scope')}</td></tr>}
                       </tbody>
                     </table>
                   </div>

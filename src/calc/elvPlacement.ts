@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { buildingInfoOf } from './building';
 import { applyRecommendation, recommend } from './sizing';
 import type { LoadItem } from '../exchange/contracts';
@@ -60,7 +61,7 @@ function locate(project: Project, load: LoadItem): { buildingId?: string; levelI
 function chooseBoard(project: Project, load: LoadItem): Omit<PlannedCircuit, 'link' | 'load'> {
   const { buildingId, levelId, floor } = locate(project, load);
   const info = buildingInfoOf(project);
-  if (!buildingId) return { why: info.buildings.length > 1 ? 'its rooms are in more than one building, or it names no rooms' : 'no building in Building information' };
+  if (!buildingId) return { why: info.buildings.length > 1 ? tr('its rooms are in more than one building, or it names no rooms') : tr('no building in Building information') };
   const single = info.buildings.length === 1;
   const inBuilding = project.boards.filter((b) => (b.level ? b.level.building === buildingId : single));
   const essential = load.supply === 'essential';
@@ -75,22 +76,22 @@ function chooseBoard(project: Project, load: LoadItem): Omit<PlannedCircuit, 'li
     const pool = essential && hasEssential ? onLevel.filter(ess) : onLevel;
     if (pool.length) {
       const b = [...pool].sort((x, y) => serves(y) - serves(x) || Number(!isDb(x)) - Number(!isDb(y)))[0];
-      return { boardId: b.id, why: `${serves(b) ? `serves ${serves(b)} of its rooms` : 'a board on its floor'}${essential && ess(b) ? ', essential side' : ''}`, ...(essential && !hasEssential ? { noEssentialBoard: true } : {}) };
+      return { boardId: b.id, why: `${serves(b) ? tr`serves ${serves(b)} of its rooms` : tr('a board on its floor')}${essential && ess(b) ? tr(', essential side') : ''}`, ...(essential && !hasEssential ? { noEssentialBoard: true } : {}) };
     }
   }
   // Building supply, or no suitable board on the floor: the building's main board (essential side for essential loads).
   const pool = essential && hasEssential ? inBuilding.filter(ess) : inBuilding;
   const main = pool.find((b) => b.kind && MAIN_KINDS.includes(b.kind)) ?? pool.find((b) => b.kind && ESSENTIAL_KINDS.includes(b.kind)) ?? pool.find((b) => !b.upstreamId) ?? pool[0];
-  if (!main) return { why: 'no board in its building' };
+  if (!main) return { why: tr('no board in its building') };
   return {
-    boardId: main.id, why: `${levelId ? 'no board on its floor; ' : ''}the building's main board${essential && ess(main) ? ', essential side' : ''}`,
+    boardId: main.id, why: tr`${levelId ? tr('no board on its floor; ') : ''}the building's main board${essential && ess(main) ? tr(', essential side') : ''}`,
     ...(levelId && !onLevel.length ? { noFloorBoard: true } : {}), ...(essential && !hasEssential ? { noEssentialBoard: true } : {})
   };
 }
 
 /** What placing the accepted ELV loads would do. `boards` names a board for a load (by load ID), instead of the rule. */
 export function planElvPlacement(project: Project, boards: Record<string, string> = {}): ElvPlacementPlan {
-  for (const [id, b] of Object.entries(boards)) if (!project.boards.some((x) => x.id === b)) throw new Error(`No board "${b}" (given for load ${id}).`);
+  for (const [id, b] of Object.entries(boards)) if (!project.boards.some((x) => x.id === b)) throw new Error(tr`No board "${b}" (given for load ${id}).`);
   const loads = acceptedElvLoads(project);
   const linked = new Map(project.feeders.filter((f) => f.elvLoad).map((f) => [f.elvLoad!, f]));
   const plan: ElvPlacementPlan = { add: [], unplaced: [], kwChanges: [], same: [], removed: [], placeholders: [], notices: [] };
@@ -102,7 +103,7 @@ export function planElvPlacement(project: Project, boards: Record<string, string
       continue;
     }
     const given = boards[load.id];
-    const chosen = given ? { boardId: given, why: 'board given by the engineer' } : chooseBoard(project, load);
+    const chosen = given ? { boardId: given, why: tr('board given by the engineer') } : chooseBoard(project, load);
     (chosen.boardId ? plan.add : plan.unplaced).push({ link, load, ...chosen });
   }
   const current = new Set(loads.map((l) => l.link));
@@ -112,15 +113,15 @@ export function planElvPlacement(project: Project, boards: Record<string, string
   return plan;
 }
 
-const listed = (ids: string[]) => (ids.length > 6 ? `${ids.slice(0, 6).join(', ')} and ${ids.length - 6} more` : ids.join(', '));
+const listed = (ids: string[]) => (ids.length > 6 ? tr`${ids.slice(0, 6).join(', ')} and ${ids.length - 6} more` : ids.join(', '));
 
 /** Where the rules had to fall back, said once for all the loads it applies to. */
 function placementNotices(add: PlannedCircuit[]): string[] {
   const noFloor = add.filter((c) => c.noFloorBoard), noEss = add.filter((c) => c.noEssentialBoard);
   const n = noFloor.length, m = noEss.length;
   return [
-    ...(n ? [`${n} floor suppl${n === 1 ? 'y goes' : 'ies go'} to the building's main board because ${n === 1 ? 'its floor has' : 'their floors have'} no board (${listed(noFloor.map((c) => c.load.id))}). Set the DB that serves the rooms, or choose the board.`] : []),
-    ...(m ? [`${m} essential load${m === 1 ? ' goes' : 's go'} on a normal board: the building has no essential (generator) board (${listed(noEss.map((c) => c.load.id))}). ${m === 1 ? 'Its circuit is' : 'Their circuits are'} marked essential; add an essential board, or choose the board.`] : [])
+    ...(n ? [tr`${n} floor suppl${n === 1 ? tr('y goes') : tr('ies go')} to the building's main board because ${n === 1 ? tr('its floor has') : tr('their floors have')} no board (${listed(noFloor.map((c) => c.load.id))}). Set the DB that serves the rooms, or choose the board.`] : []),
+    ...(m ? [`${m} essential load${m === 1 ? ' goes' : 's go'} on a normal board: the building has no essential (generator) board (${listed(noEss.map((c) => c.load.id))}). ${m === 1 ? tr('Its circuit is') : tr('Their circuits are')} marked essential; add an essential board, or choose the board.`] : [])
   ];
 }
 

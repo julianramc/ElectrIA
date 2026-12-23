@@ -1,3 +1,5 @@
+import { enEspanol, tr } from '../idioma';
+import { leerOrden } from '../assistant/espanol';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { CalcRun } from '../calc/runs';
 import { applyHierarchy } from '../model/hierarchy';
@@ -15,18 +17,18 @@ const TAG_IN_ASK_RE = /[A-Z]{2,5}-[A-Z0-9-]+/g;
 const TAG_IN_TEXT_RE = /[A-Za-z]{1,6}(?:-[A-Za-z0-9]+)+/g;
 
 const SETUP_EXAMPLES = [
-  '1 MDB feeding 3 SMDBs',
-  'Building A with basement, ground, 1st to 3rd floor and roof',
-  'Use the consultant job folder',
-  'Rename SMDBs by level',
+  tr('1 MDB feeding 3 SMDBs'),
+  tr('Building A with basement, ground, 1st to 3rd floor and roof'),
+  tr('Use the consultant job folder'),
+  tr('Rename SMDBs by level'),
 ] as const;
 
 const RENAME_PREVIEW_LIMIT = 50;
-const TYPED_UNDO_RE = /^(?:please\s+)?undo(?:\s+(?:that|it|last(?:\s+(?:action|step|change))?))?[.!?]*$/i;
+const TYPED_UNDO_RE = /^(?:please\s+)?undo(?:\s+(?:that|it|last(?:\s+(?:action|step|change))?))?[.!?]*$|^(?:por favor,?\s+)?(?:deshaz|deshacer|deshazlo)(?:\s+(?:eso|lo\s+[uú]ltimo|el\s+[uú]ltimo\s+(?:paso|cambio)))?[.!?]*$/i;
 
 const ASK_EXAMPLES = [
-  'What is failing?',
-  'Boards over 80% loaded',
+  tr('What is failing?'),
+  tr('Boards over 80% loaded'),
 ] as const;
 
 export interface AssistantPanelProps {
@@ -74,13 +76,13 @@ function boardKindName(kind: Board['kind']): string {
   switch (kind) {
     case 'MDB':
     case 'LV-MDB':
-      return 'Main distribution board';
+      return tr('Main distribution board');
     case 'SMDB':
-      return 'Sub-main board';
+      return tr('Sub-main board');
     case 'DB':
-      return 'Distribution board';
+      return tr('Distribution board');
     default:
-      return kind ?? 'Board';
+      return kind ?? tr('Board');
   }
 }
 
@@ -208,7 +210,7 @@ export default function AssistantPanel({
       if (!target) {
         setExchanges((prev) => [
           ...prev.slice(-(MAX_EXCHANGES - 1)),
-          { id, input: text, reply: { kind: 'text', text: 'Nothing to undo.' } },
+          { id, input: text, reply: { kind: 'text', text: tr('Nothing to undo.') } },
         ]);
         setDraft('');
         return;
@@ -218,7 +220,7 @@ export default function AssistantPanel({
       pendingUndoCapture.current = { id, before: curProject };
       const msg =
         target.appliedMessage ??
-        (target.reply.kind === 'setup' && 'summary' in target.reply.preview ? target.reply.preview.summary : 'Last action');
+        (target.reply.kind === 'setup' && 'summary' in target.reply.preview ? target.reply.preview.summary : tr('Last action'));
       const targetId = target.id;
       setExchanges((prev) => [
         ...prev.slice(-(MAX_EXCHANGES - 1)).map((ex) =>
@@ -230,7 +232,7 @@ export default function AssistantPanel({
       return;
     }
 
-    const r = readCommand(text);
+    const r = enEspanol() ? leerOrden(text) : readCommand(text);
     let reply: Reply;
     let status: Exchange['status'];
 
@@ -400,7 +402,7 @@ export default function AssistantPanel({
     if (!fresh || fresh.kind !== 'boards') return;
     const next = applyHierarchy(project, fresh.plan);
     const addedIds = fresh.plan.boards.map((b) => b.id);
-    const message = `Created ${fresh.plan.boards.length} panels and ${fresh.plan.feeders.length} incomers by the assistant — loads and sizing pending. One Undo removes this batch.`;
+    const message = tr`Created ${fresh.plan.boards.length} panels and ${fresh.plan.feeders.length} incomers by the assistant — loads and sizing pending. One Undo removes this batch.`;
     onApply(next, message, addedIds);
     recordApply(ex.id, { kind: 'setup', command, preview: fresh }, message);
   };
@@ -426,7 +428,7 @@ export default function AssistantPanel({
     const tpl = builtInTemplate(fresh.templateId);
     if (!tpl) return;
     const next: Project = { ...project, folder: projectFolderOf(tpl) };
-    const message = `Job folder template set: ${tpl.name}. Make the folders from Overview › Project folder.`;
+    const message = tr`Job folder template set: ${tpl.name}. Make the folders from Overview › Project folder.`;
     onApply(next, message);
     recordApply(ex.id, { kind: 'setup', command, preview: fresh }, message);
   };
@@ -440,7 +442,7 @@ export default function AssistantPanel({
     if (!fresh || fresh.kind !== 'rename' || !fresh.next || fresh.problems.length > 0) return;
     const count = fresh.pairs.length;
     const noun = count === 1 ? 'panel' : 'panels';
-    const message = `Renamed ${count} ${noun} by the assistant`;
+    const message = tr`Renamed ${count} ${noun} by the assistant`;
     onApply(fresh.next, message, undefined);
     recordApply(ex.id, { kind: 'setup', command, preview: fresh }, message);
   };
@@ -452,7 +454,7 @@ export default function AssistantPanel({
   ) => {
     const fresh = refreshAndCheck(ex, command, preview);
     if (!fresh || fresh.kind !== 'change') return;
-    const message = `${fresh.summary} (by the assistant)`;
+    const message = tr`${fresh.summary} (by the assistant)`;
     onApply(fresh.next, message, undefined);
     recordApply(ex.id, { kind: 'setup', command, preview: fresh }, message);
   };
@@ -516,10 +518,10 @@ export default function AssistantPanel({
 
   const renderUndoneCard = (ex: Exchange, message: string) => (
     <div className="asst-card">
-      <p className="asst-note">Undone: {undoneText(message)}.</p>
+      <p className="asst-note">{tr`Undone: ${undoneText(message)}.`}</p>
       {canRedo(ex) && (
         <div className="asst-actions">
-          <button type="button" className="chip sm" onClick={() => handleRedo(ex)}>Redo</button>
+          <button type="button" className="chip sm" onClick={() => handleRedo(ex)}>{tr('Redo')}</button>
         </div>
       )}
     </div>
@@ -532,9 +534,9 @@ export default function AssistantPanel({
     alreadyHasFolder?: boolean,
     updatedNotice?: boolean,
   ) => {
-    const staleAction = preview.kind === 'rename' || preview.kind === 'change' ? 'Continue' : 'Create';
+    const staleAction = preview.kind === 'rename' || preview.kind === 'change' ? tr('Continue') : tr('Create');
     const staleNotice = updatedNotice ? (
-      <p className="asst-note">The project changed, so the preview was updated. Check it and press {staleAction} again.</p>
+      <p className="asst-note">{tr`The project changed, so the preview was updated. Check it and press ${staleAction} again.`}</p>
     ) : null;
 
     if (preview.kind === 'boards') {
@@ -550,25 +552,25 @@ export default function AssistantPanel({
       if (ex.status === 'applied') {
         return (
           <div className="asst-card">
-            <div className="asst-card-title">Created {count} {noun}</div>
+            <div className="asst-card-title">{tr`Created ${count} ${noun}`}</div>
             <p className="asst-note">{ex.appliedMessage ?? preview.summary}</p>
             <div className="asst-actions">
               {canUndo(ex) && (
-                <button type="button" className="chip sm" onClick={() => handleUndo(ex)}>Undo</button>
+                <button type="button" className="chip sm" onClick={() => handleUndo(ex)}>{tr('Undo')}</button>
               )}
               {firstBoard && (
                 <button type="button" className="chip sm" onClick={() => onOpenBoard(firstBoard.id)}>
-                  Open {firstBoard.id}
+                  {tr`Open ${firstBoard.id}`}
                 </button>
               )}
             </div>
-            {undoBlocked(ex) && <p className="asst-note">Undo the newer step first</p>}
+            {undoBlocked(ex) && <p className="asst-note">{tr('Undo the newer step first')}</p>}
             <div className="asst-next">
-              <div className="asst-ex-title">Next, by you</div>
+              <div className="asst-ex-title">{tr('Next, by you')}</div>
               <ul>
-                {firstMdb && <li>Set the supply on {firstMdb.id}</li>}
-                <li>Add loads in each board&apos;s schedule</li>
-                <li>Run calculations to size cables and breakers</li>
+                {firstMdb && <li>{tr`Set the supply on ${firstMdb.id}`}</li>}
+                <li>{tr('Add loads in each board\'s schedule')}</li>
+                <li>{tr('Run calculations to size cables and breakers')}</li>
               </ul>
             </div>
           </div>
@@ -576,7 +578,7 @@ export default function AssistantPanel({
       }
 
       if (ex.status === 'cancelled') {
-        return <div className="asst-card"><p className="asst-note">Cancelled.</p></div>;
+        return <div className="asst-card"><p className="asst-note">{tr('Cancelled.')}</p></div>;
       }
 
       const rows = indentedBoards(preview.plan.boards);
@@ -585,7 +587,7 @@ export default function AssistantPanel({
       return (
         <div className="asst-card">
           {staleNotice}
-          <div className="asst-card-title">Ready to create {count} {noun}</div>
+          <div className="asst-card-title">{tr`Ready to create ${count} ${noun}`}</div>
           <div className="asst-tree">
             {rows.map(({ board, depth }) => (
               <div key={board.id} className="asst-tree-row" style={{ paddingLeft: depth * 14 }}>
@@ -597,16 +599,16 @@ export default function AssistantPanel({
           {warns.map((w, i) => (
             <p key={i} className="asst-note">{w.text}</p>
           ))}
-          <p className="asst-note">Cable and breaker sizes stay as placeholders.</p>
+          <p className="asst-note">{tr('Cable and breaker sizes stay as placeholders.')}</p>
           <button type="button" className="linkish asst-link" onClick={onOpenBuildHierarchy}>
-            Edit names and connections in Build hierarchy
+            {tr('Edit names and connections in Build hierarchy')}
           </button>
           <div className="asst-actions">
             <button type="button" className="chip primary sm" onClick={() => applyBoards(ex, command, preview)}>
-              Create {count} {noun}
+              {tr`Create ${count} ${noun}`}
             </button>
             <button type="button" className="chip sm" onClick={() => markExchange(ex.id, { status: 'cancelled' })}>
-              Cancel
+              {tr('Cancel')}
             </button>
           </div>
         </div>
@@ -624,27 +626,27 @@ export default function AssistantPanel({
       if (ex.status === 'applied') {
         return (
           <div className="asst-card">
-            <div className="asst-card-title">Renamed {count} {noun}</div>
+            <div className="asst-card-title">{tr`Renamed ${count} ${noun}`}</div>
             <p className="asst-note">{ex.appliedMessage ?? preview.summary}</p>
             {canUndo(ex) && (
               <div className="asst-actions">
-                <button type="button" className="chip sm" onClick={() => handleUndo(ex)}>Undo</button>
+                <button type="button" className="chip sm" onClick={() => handleUndo(ex)}>{tr('Undo')}</button>
               </div>
             )}
-            {undoBlocked(ex) && <p className="asst-note">Undo the newer step first</p>}
+            {undoBlocked(ex) && <p className="asst-note">{tr('Undo the newer step first')}</p>}
           </div>
         );
       }
 
       if (ex.status === 'cancelled') {
-        return <div className="asst-card"><p className="asst-note">Cancelled.</p></div>;
+        return <div className="asst-card"><p className="asst-note">{tr('Cancelled.')}</p></div>;
       }
 
       if (ex.status === 'confirm') {
         return (
           <div className="asst-card">
-            <p className="asst-note">Step 2 of 2</p>
-            <p>Rename {count} {noun}? This can be undone.</p>
+            <p className="asst-note">{tr('Step 2 of 2')}</p>
+            <p>{tr`Rename ${count} ${noun}? This can be undone.`}</p>
             <div className="asst-actions">
               <button
                 type="button"
@@ -652,10 +654,10 @@ export default function AssistantPanel({
                 disabled={preview.problems.length > 0 || !preview.next}
                 onClick={() => applyRename(ex, command, preview)}
               >
-                Rename {count} {noun}
+                {tr`Rename ${count} ${noun}`}
               </button>
               <button type="button" className="chip sm" onClick={() => cancelRename(ex)}>
-                Cancel
+                {tr('Cancel')}
               </button>
             </div>
           </div>
@@ -668,8 +670,8 @@ export default function AssistantPanel({
       return (
         <div className="asst-card">
           {staleNotice}
-          <p className="asst-note">Step 1 of 2</p>
-          <div className="asst-card-title">Ready to rename {count} {noun}</div>
+          <p className="asst-note">{tr('Step 1 of 2')}</p>
+          <div className="asst-card-title">{tr`Ready to rename ${count} ${noun}`}</div>
           <div className="asst-tree">
             {shownPairs.map((p) => (
               <div key={p.from} className="asst-tree-row">
@@ -678,11 +680,10 @@ export default function AssistantPanel({
               </div>
             ))}
           </div>
-          {remaining > 0 && <p className="asst-more">+{remaining} more</p>}
+          {remaining > 0 && <p className="asst-more">{tr`+${remaining} more`}</p>}
           {preview.skipped > 0 && (
             <p className="asst-note">
-              {preview.skipped} {preview.skipped === 1 ? 'panel has' : 'panels have'} no level and{' '}
-              {preview.skipped === 1 ? 'keeps its name' : 'keep their names'}.
+              {tr`${preview.skipped} ${preview.skipped === 1 ? tr('panel has') : tr('panels have')} no level and ${preview.skipped === 1 ? tr('keeps its name') : tr('keep their names')}.`}
             </p>
           )}
           {preview.problems.map((p, i) => (
@@ -695,10 +696,10 @@ export default function AssistantPanel({
               disabled={preview.problems.length > 0 || !preview.next}
               onClick={() => markExchange(ex.id, { status: 'confirm' })}
             >
-              Continue
+              {tr('Continue')}
             </button>
             <button type="button" className="chip sm" onClick={() => cancelRename(ex)}>
-              Cancel
+              {tr('Cancel')}
             </button>
           </div>
         </div>
@@ -715,27 +716,27 @@ export default function AssistantPanel({
             <p>{ex.appliedMessage ?? preview.summary}</p>
             {canUndo(ex) && (
               <div className="asst-actions">
-                <button type="button" className="chip sm" onClick={() => handleUndo(ex)}>Undo</button>
+                <button type="button" className="chip sm" onClick={() => handleUndo(ex)}>{tr('Undo')}</button>
               </div>
             )}
-            {undoBlocked(ex) && <p className="asst-note">Undo the newer step first</p>}
+            {undoBlocked(ex) && <p className="asst-note">{tr('Undo the newer step first')}</p>}
           </div>
         );
       }
       if (ex.status === 'cancelled') {
-        return <div className="asst-card"><p className="asst-note">Cancelled.</p></div>;
+        return <div className="asst-card"><p className="asst-note">{tr('Cancelled.')}</p></div>;
       }
       if (ex.status === 'confirm') {
         return (
           <div className="asst-card">
-            <p className="asst-note">Step 2 of 2</p>
+            <p className="asst-note">{tr('Step 2 of 2')}</p>
             <p>{preview.confirm}</p>
             <div className="asst-actions">
               <button type="button" className="chip primary sm" onClick={() => applyChange(ex, command, preview)}>
                 {preview.verb}
               </button>
               <button type="button" className="chip sm" onClick={() => cancelRename(ex)}>
-                Cancel
+                {tr('Cancel')}
               </button>
             </div>
           </div>
@@ -744,14 +745,14 @@ export default function AssistantPanel({
       return (
         <div className="asst-card">
           {staleNotice}
-          <p className="asst-note">Step 1 of 2</p>
+          <p className="asst-note">{tr('Step 1 of 2')}</p>
           <p>{preview.summary}</p>
           <div className="asst-actions">
             <button type="button" className="chip primary sm" onClick={() => markExchange(ex.id, { status: 'confirm' })}>
-              Continue
+              {tr('Continue')}
             </button>
             <button type="button" className="chip sm" onClick={() => cancelRename(ex)}>
-              Cancel
+              {tr('Cancel')}
             </button>
           </div>
         </div>
@@ -768,15 +769,15 @@ export default function AssistantPanel({
             <p>{ex.appliedMessage ?? preview.summary}</p>
             {canUndo(ex) && (
               <div className="asst-actions">
-                <button type="button" className="chip sm" onClick={() => handleUndo(ex)}>Undo</button>
+                <button type="button" className="chip sm" onClick={() => handleUndo(ex)}>{tr('Undo')}</button>
               </div>
             )}
-            {undoBlocked(ex) && <p className="asst-note">Undo the newer step first</p>}
+            {undoBlocked(ex) && <p className="asst-note">{tr('Undo the newer step first')}</p>}
           </div>
         );
       }
       if (ex.status === 'cancelled') {
-        return <div className="asst-card"><p className="asst-note">Cancelled.</p></div>;
+        return <div className="asst-card"><p className="asst-note">{tr('Cancelled.')}</p></div>;
       }
       return (
         <div className="asst-card">
@@ -784,10 +785,10 @@ export default function AssistantPanel({
           <p>{preview.summary}</p>
           <div className="asst-actions">
             <button type="button" className="chip primary sm" onClick={() => applyNextProject(ex, command, preview)}>
-              Create
+              {tr('Create')}
             </button>
             <button type="button" className="chip sm" onClick={() => markExchange(ex.id, { status: 'cancelled' })}>
-              Cancel
+              {tr('Cancel')}
             </button>
           </div>
         </div>
@@ -799,7 +800,7 @@ export default function AssistantPanel({
         return (
           <div className="asst-card">
             {staleNotice}
-            <p className="asst-note">This project already has a job folder.</p>
+            <p className="asst-note">{tr('This project already has a job folder.')}</p>
           </div>
         );
       }
@@ -812,15 +813,15 @@ export default function AssistantPanel({
             <p>{ex.appliedMessage ?? preview.summary}</p>
             {canUndo(ex) && (
               <div className="asst-actions">
-                <button type="button" className="chip sm" onClick={() => handleUndo(ex)}>Undo</button>
+                <button type="button" className="chip sm" onClick={() => handleUndo(ex)}>{tr('Undo')}</button>
               </div>
             )}
-            {undoBlocked(ex) && <p className="asst-note">Undo the newer step first</p>}
+            {undoBlocked(ex) && <p className="asst-note">{tr('Undo the newer step first')}</p>}
           </div>
         );
       }
       if (ex.status === 'cancelled') {
-        return <div className="asst-card"><p className="asst-note">Cancelled.</p></div>;
+        return <div className="asst-card"><p className="asst-note">{tr('Cancelled.')}</p></div>;
       }
       return (
         <div className="asst-card">
@@ -828,10 +829,10 @@ export default function AssistantPanel({
           <p>{preview.summary}</p>
           <div className="asst-actions">
             <button type="button" className="chip primary sm" onClick={() => applyJobFolder(ex, command, preview)}>
-              Set up
+              {tr('Set up')}
             </button>
             <button type="button" className="chip sm" onClick={() => markExchange(ex.id, { status: 'cancelled' })}>
-              Cancel
+              {tr('Cancel')}
             </button>
           </div>
         </div>
@@ -858,7 +859,7 @@ export default function AssistantPanel({
                   </button>
                 ))}
               </div>
-              <p className="asst-note">Or type the board&apos;s name.</p>
+              <p className="asst-note">{tr('Or type the board\'s name.')}</p>
             </>
           )}
         </div>
@@ -879,7 +880,7 @@ export default function AssistantPanel({
       case 'setup':
         return renderSetupReply(ex, reply.command, reply.preview, reply.alreadyHasFolder, reply.updatedNotice);
       case 'no-run':
-        return <div className="asst-card"><p className="asst-note">No calculation results yet. Press Run (F5) first.</p></div>;
+        return <div className="asst-card"><p className="asst-note">{tr('No calculation results yet. Press Run (F5) first.')}</p></div>;
       case 'answer': {
         const { answer } = reply;
         return (
@@ -908,16 +909,16 @@ export default function AssistantPanel({
                 )}
               </div>
             )}
-            {answer.more > 0 && <p className="asst-more">and {answer.more} more</p>}
+            {answer.more > 0 && <p className="asst-more">{tr`and ${answer.more} more`}</p>}
           </div>
         );
       }
       case 'goto-opened':
-        return <div className="asst-card"><p>Opened {reply.label}</p></div>;
+        return <div className="asst-card"><p>{tr`Opened ${reply.label}`}</p></div>;
       case 'goto-choices':
         return (
           <div className="asst-card">
-            <div className="asst-card-title">Choose where to go</div>
+            <div className="asst-card-title">{tr('Choose where to go')}</div>
             <div className="asst-rows">
               {reply.choices.map((ch) => (
                 <button
@@ -940,7 +941,7 @@ export default function AssistantPanel({
             {reply.editBoardId && (
               <div className="asst-actions">
                 <button type="button" className="chip sm" onClick={() => onEditBoard(reply.editBoardId!)}>
-                  Open {reply.editBoardId} properties
+                  {tr`Open ${reply.editBoardId} properties`}
                 </button>
               </div>
             )}
@@ -948,7 +949,7 @@ export default function AssistantPanel({
         );
       case 'undone':
         if (ex.status === 'applied') {
-          return <div className="asst-card"><p className="asst-note">Redone: {undoneText(reply.message)}.</p></div>;
+          return <div className="asst-card"><p className="asst-note">{tr`Redone: ${undoneText(reply.message)}.`}</p></div>;
         }
         return renderUndoneCard(ex, reply.message);
       case 'text':
@@ -959,7 +960,7 @@ export default function AssistantPanel({
   return (
     <aside
       className="asst"
-      aria-label="Assistant"
+      aria-label={tr('Assistant')}
       onKeyDown={(e) => {
         if (e.defaultPrevented) return;
         if (e.key === 'Escape') {
@@ -970,20 +971,20 @@ export default function AssistantPanel({
     >
       <div className="asst-head">
         <div className="asst-head-row">
-          <h2 className="asst-title">Assistant</h2>
-          <span className="asst-badge">Offline · rules</span>
+          <h2 className="asst-title">{tr('Assistant')}</h2>
+          <span className="asst-badge">{tr('Offline · rules')}</span>
           <span className="sp" />
-          <button type="button" className="asst-close" aria-label="Close assistant" onClick={onClose}>×</button>
+          <button type="button" className="asst-close" aria-label={tr('Close assistant')} onClick={onClose}>×</button>
         </div>
         <p className="asst-intro">
-          Sets up boards, levels, project details and the job folder, and answers questions about this project. Nothing changes until you press Create.
+          {tr('Sets up boards, levels, project details and the job folder, and answers questions about this project. Nothing changes until you press Create.')}
         </p>
       </div>
 
       <div className="asst-body" ref={bodyRef}>
         {exchanges.length === 0 ? (
           <div className="asst-empty">
-            <div className="asst-ex-title">Also at setup</div>
+            <div className="asst-ex-title">{tr('Also at setup')}</div>
             <div className="asst-ex-list">
               {SETUP_EXAMPLES.map((ex) => (
                 <button key={ex} type="button" className="asst-ex" onClick={() => fillExample(ex)}>
@@ -991,7 +992,7 @@ export default function AssistantPanel({
                 </button>
               ))}
             </div>
-            <div className="asst-ex-title">Try asking</div>
+            <div className="asst-ex-title">{tr('Try asking')}</div>
             <div className="asst-ex-list">
               {ASK_EXAMPLES.map((ex) => (
                 <button key={ex} type="button" className="asst-ex" onClick={() => fillExample(ex)}>
@@ -1017,7 +1018,7 @@ export default function AssistantPanel({
           submit(draft);
         }}
       >
-        <label className="asst-label" htmlFor={inputId}>Setup command or question</label>
+        <label className="asst-label" htmlFor={inputId}>{tr('Setup command or question')}</label>
         <input
           id={inputId}
           ref={inputRef}
@@ -1025,9 +1026,9 @@ export default function AssistantPanel({
           type="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="e.g. 1 MDB feeding 3 SMDBs"
+          placeholder={tr('e.g. 1 MDB feeding 3 SMDBs')}
         />
-        <p className="asst-privacy">Runs on this computer. Reads only what you type.</p>
+        <p className="asst-privacy">{tr('Runs on this computer. Reads only what you type.')}</p>
       </form>
     </aside>
   );

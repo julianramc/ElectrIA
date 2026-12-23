@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useEffect, useRef, useState, type ComponentProps, type RefObject } from 'react';
 import { commandList, matchingCommands, promptOptions, promptParts, spaceEnters, type SpaceMode } from './cadPrompt';
 import CadMenu from './CadMenu';
@@ -30,7 +31,7 @@ export default function CadCommandLine({ history, live, cmd, setCmd, inputRef, t
   const matches = space !== 'command' || back >= 0 ? [] : matchingCommands(cmd, 8, aliases);
   const said = history[history.length - 1];
   const before = (s: string) => s.replace(/^Command:\s*/, '').split(' <')[0];
-  const last = said !== undefined && live && live !== said && before(said) === before(live) ? `${said.startsWith('Command: ') ? 'Command: ' : ''}${live}` : said;
+  const last = said !== undefined && live && live !== said && before(said) === before(live) ? `${said.startsWith('Command: ') ? tr('Command: ') : ''}${live}` : said;
   // The taller history opens at its newest line.
   const logRef = useRef<HTMLDivElement>(null);
   useEffect(() => { if (log === 'history' && logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight; }, [log, history.length]);
@@ -44,15 +45,15 @@ export default function CadCommandLine({ history, live, cmd, setCmd, inputRef, t
   return (
     <div className="cad-cmdbox">
       {log && (
-        <div ref={logRef} className="cad-log" role="log" aria-label={log === 'help' ? 'Command list (F1)' : 'Command history (F2)'}>
-          <button className="cad-log-x" aria-label="Close" onClick={() => onLog(null)}>×</button>
+        <div ref={logRef} className="cad-log" role="log" aria-label={log === 'help' ? tr('Command list (F1)') : tr('Command history (F2)')}>
+          <button className="cad-log-x" aria-label={tr('Close')} onClick={() => onLog(null)}>×</button>
           {log === 'help'
             ? commandList(aliases).map((c) => <div key={c.aliases}><b>{c.aliases}</b>  {c.desc}</div>)
             : history.map((h, i) => <div key={i}>{h}</div>)}
         </div>
       )}
       {matches.length > 0 && (
-        <div className="cad-ac" role="listbox" aria-label="Matching commands">
+        <div className="cad-ac" role="listbox" aria-label={tr('Matching commands')}>
           {matches.map((x, i) => (
             <button key={x.alias} type="button" role="option" aria-selected={i === hi} onMouseDown={(e) => e.preventDefault()} onClick={() => submit(x.alias)}>
               <span>{x.alias}</span><small>{x.cmd.desc}</small>
@@ -60,15 +61,15 @@ export default function CadCommandLine({ history, live, cmd, setCmd, inputRef, t
           ))}
         </div>
       )}
-      <div className="cad-hist-prev" aria-label="Earlier messages">
+      <div className="cad-hist-prev" aria-label={tr('Earlier messages')}>
         {history.slice(-4, -1).map((h, i) => <div key={history.length - 4 + i}>{h}</div>)}
       </div>
       <form className="cad-cmd" onSubmit={(e) => { e.preventDefault(); submit(hi >= 0 && matches[hi] ? matches[hi].alias : cmd); }}>
-        <span className="m cad-hist">{last === undefined ? 'Command: type OPEN, DI, AREA… or use the CAD ribbon' : promptParts(last).map((p, i) => ('option' in p
+        <span className="m cad-hist">{last === undefined ? tr('Command: type OPEN, DI, AREA… or use the CAD ribbon') : promptParts(last).map((p, i) => ('option' in p
           ? <button key={i} type="button" className="cad-opt" title={`${p.option} (${p.key})`} onMouseDown={(e) => e.preventDefault()} onClick={() => submit(p.key)}>{p.option}</button>
           : <span key={i}>{p.text}</span>))}</span>
         <span>›</span>
-        <input ref={inputRef} aria-label="Command" value={cmd} placeholder="Type a command" autoComplete="off" spellCheck={false}
+        <input ref={inputRef} aria-label={tr('Command')} value={cmd} placeholder={tr('Type a command')} autoComplete="off" spellCheck={false}
           onChange={(e) => { setCmd(e.target.value); setHi(-1); setBack(-1); }}
           onKeyDown={(e) => {
             // Space ends the input as Enter does (the command picked in the list, if one is), once per press.
@@ -84,5 +85,5 @@ export default function CadCommandLine({ history, live, cmd, setCmd, inputRef, t
 
 /** The right-click menu on the drawing (CadMenu.tsx; cadContextMenu.ts builds its entries). */
 export function CadPromptMenu(props: Omit<ComponentProps<typeof CadMenu>, 'label'> & { label?: string }) {
-  return <CadMenu label="Command menu" {...props} />;
+  return <CadMenu label={tr('Command menu')} {...props} />;
 }

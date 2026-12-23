@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { MvLoop, MvLoopFeedKind, Project } from '../types';
 import { mvSourcesOf } from '../calc/mvSources';
 import { MV_SOURCE_KINDS } from '../model/hvSupply';
@@ -32,14 +33,14 @@ export function loopFeedChoices(project: Project, loop?: MvLoop): FeedChoice[] {
   const grids = project.gridSources ?? [];
   const none = { sourceId: undefined, mvSourceId: undefined, txBoardId: undefined, section: undefined };
   const gridChoices = (suffix: string, kind: 'grid' | 'mv-switchboard'): FeedChoice[] => (grids.length ? grids : [undefined]).map((g, i) => ({
-    label: g ? `${g.name}${suffix}` : `Utility grid${suffix}`,
+    label: g ? `${g.name}${suffix}` : tr`Utility grid${suffix}`,
     patch: { ...none, feedKind: kind, ...(i > 0 && g ? { sourceId: g.id } : {}), ...(kind === 'mv-switchboard' ? { section: loop?.section ?? 'A' } : {}) }
   }));
   return [
     ...gridChoices('', 'grid'),
-    ...gridChoices(' · MV switchboard', 'mv-switchboard'),
+    ...gridChoices(tr(' · MV switchboard'), 'mv-switchboard'),
     ...mvSourcesOf(project).map((s) => ({ label: `${s.name} (${MV_SOURCE_KINDS.find((k) => k.value === s.kind)?.label ?? s.kind})`, patch: { ...none, feedKind: 'mv-source' as const, mvSourceId: s.id } })),
-    ...mainBoards(project).filter((b) => b.sourceKva).map((b) => ({ label: `${b.id} (${b.sourceKva} kVA)`, patch: { ...none, feedKind: 'transformer' as const, txBoardId: b.id } }))
+    ...mainBoards(project).filter((b) => b.sourceKva).map((b) => ({ label: tr`${b.id} (${b.sourceKva} kVA)`, patch: { ...none, feedKind: 'transformer' as const, txBoardId: b.id } }))
   ];
 }
 
@@ -59,11 +60,11 @@ function feedLabelOf(project: Project, loop: MvLoop, choices: FeedChoice[]): str
 
 /** The first bad then the first warn of a loop's checks in a few words, else a tick. */
 function statusOf(checks: LoopCheck[]): { text: string; severity: MvLoopLine['severity'] } {
-  const short = (c: LoopCheck) => (/^No normally open/.test(c.text) ? 'no N/O'
-    : /^\d+ normally open/.test(c.text) ? 'more than one N/O'
-      : /^N−1 loop current/.test(c.text) ? (c.status === 'bad' ? 'one leg out over cable' : 'one leg out near cable rating')
-        : /^Select an MV source/.test(c.text) ? 'no source chosen'
-          : /^Select a transformer/.test(c.text) ? 'no transformer chosen' : c.text);
+  const short = (c: LoopCheck) => (/^No normally open/.test(c.text) ? tr('no N/O')
+    : /^\d+ normally open/.test(c.text) ? tr('more than one N/O')
+      : /^N−1 loop current/.test(c.text) ? (c.status === 'bad' ? tr('one leg out over cable') : tr('one leg out near cable rating'))
+        : /^Select an MV source/.test(c.text) ? tr('no source chosen')
+          : /^Select a transformer/.test(c.text) ? tr('no transformer chosen') : c.text);
   const bad = checks.find((c) => c.status === 'bad'), warn = checks.find((c) => c.status === 'warn');
   if (bad) return { text: short(bad), severity: 'bad' };
   if (warn) return { text: short(warn), severity: 'warn' };
@@ -108,7 +109,7 @@ export function buildMvLoopSheet(project: Project): MvLoopSheet {
   rows.push({ type: 'blank' });
   lines.push(line());
 
-  const titles = ['NAME', 'FED FROM', 'SECTION', 'kV', 'CABLE', 'RATED A', 'LENGTH m', 'RMUs', 'SUBSTATIONS', 'DEMAND kVA', 'BOTH LEGS', 'ONE LEG OUT', 'N/O AT', 'STATUS'];
+  const titles = ['NAME', tr('FED FROM'), 'SECTION', 'kV', 'CABLE', tr('RATED A'), tr('LENGTH m'), 'RMUs', 'SUBSTATIONS', tr('DEMAND kVA'), tr('BOTH LEGS'), tr('ONE LEG OUT'), tr('N/O AT'), 'STATUS'];
   const widths = [110, 170, 66, 56, 170, 70, 76, 56, 96, 90, 100, 90, 110, 200];
   const left = new Set([0, 1, 4, 12, 13]);
   const sources: Record<number, string[]> = { 1: ['—', ...choices.map((c) => c.label)], 2: ['A', 'B'] };
@@ -125,13 +126,13 @@ export function buildMvLoopSheet(project: Project): MvLoopSheet {
     cols: titles.map((title, x) => ({ title, width: widths[x], input: true, align: left.has(x) ? 'left' : 'center', source: sources[x] })),
     data: lines,
     merges: {},
-    groups: [{ title: 'LOOP', colspan: 4 }, { title: 'RING CABLE', colspan: 3 }, { title: 'ON THE LOOP', colspan: 3 }, { title: 'CURRENT A', colspan: 2 }, { title: '', colspan: 2 }],
+    groups: [{ title: 'LOOP', colspan: 4 }, { title: tr('RING CABLE'), colspan: 3 }, { title: tr('ON THE LOOP'), colspan: 3 }, { title: tr('CURRENT A'), colspan: 2 }, { title: '', colspan: 2 }],
     styles,
     editable,
     freezeColumns: 1,
     shape: JSON.stringify([rows.map((r) => (r.type === 'loop' ? `loop:${r.loop.loopId}:${r.loop.feed}` : 'blank')), choices.map((c) => c.label)]),
     rows,
-    form: mvFormOf(project, 'MV SOURCES AND LOOPS')
+    form: mvFormOf(project, tr('MV SOURCES AND LOOPS'))
   };
 }
 
@@ -149,7 +150,7 @@ export function applyMvLoopEdits(project: Project, sheet: MvLoopSheet, edits: Sh
       if (!v) continue;
       const r = addMvLoop(p, { name: v });
       p = r.project;
-      messages.push(`Added ${r.loop.name} (undo with ⌘Z)`);
+      messages.push(tr`Added ${r.loop.name} (undo with ⌘Z)`);
       continue;
     }
     const id = row.loop.loopId;
@@ -163,13 +164,13 @@ export function applyMvLoopEdits(project: Project, sheet: MvLoopSheet, edits: Sh
       case 1: {
         if (blank(v)) continue;
         const c = loopFeedChoices(p, lp).find((x) => key(x.label) === key(v));
-        if (!c) rejected.push(`${lp.name}: ${v} is not a source, MV switchboard or transformer of this project`); else patch = c.patch;
+        if (!c) rejected.push(tr`${lp.name}: ${v} is not a source, MV switchboard or transformer of this project`); else patch = c.patch;
         break;
       }
-      case 2: { const b = v.toUpperCase(); if (b === 'A' || b === 'B') patch = { section: b }; else rejected.push(`${lp.name}: section is A or B`); break; }
+      case 2: { const b = v.toUpperCase(); if (b === 'A' || b === 'B') patch = { section: b }; else rejected.push(tr`${lp.name}: section is A or B`); break; }
       case 3: case 5: case 6: {
         const n = blank(v) ? undefined : numOf(v, e.x === 3 ? /\s*kV$/i : e.x === 5 ? /\s*A$/i : /\s*m$/i);
-        if (n !== undefined && !(n > 0)) { rejected.push(`${lp.name}: ${sheet.cols[e.x].title} must be more than 0`); break; }
+        if (n !== undefined && !(n > 0)) { rejected.push(tr`${lp.name}: ${sheet.cols[e.x].title} must be more than 0`); break; }
         patch = e.x === 3 ? { kv: n } : e.x === 5 ? { ratedA: n } : { lengthM: n };
         break;
       }
@@ -178,7 +179,7 @@ export function applyMvLoopEdits(project: Project, sheet: MvLoopSheet, edits: Sh
     }
     if (patch) {
       p = updateMvLoop(p, id, patch);
-      messages.push(`Updated ${patch.name ?? lp.name} (undo with ⌘Z)`);
+      messages.push(tr`Updated ${patch.name ?? lp.name} (undo with ⌘Z)`);
     }
   }
   return { project: p, rejected, messages };

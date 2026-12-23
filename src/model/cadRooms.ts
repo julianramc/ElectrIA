@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { buildingInfoOf, nextRoomId, roomTypesOf } from '../calc/building';
 import { metresPerUnit } from './cadLengths';
 import { inside, type CadLayerStats, type CadPlan } from './cadPlaces';
@@ -6,14 +7,14 @@ import type { BuildingRoom, CadLayerMap, CadLayerRole, Project, RoomSource, Room
 type Pt = [number, number];
 
 export const LAYER_ROLES: { value: CadLayerRole; label: string }[] = [
-  { value: 'room', label: 'Room outline' },
-  { value: 'room-name', label: 'Room name' },
-  { value: 'wall', label: 'Wall' },
-  { value: 'tray', label: 'Cable tray' },
-  { value: 'route', label: 'Cable route' },
-  { value: 'fixture', label: 'Fixtures' },
-  { value: 'board', label: 'Boards' },
-  { value: 'ignore', label: 'Ignore' }
+  { value: 'room', label: tr('Room outline') },
+  { value: 'room-name', label: tr('Room name') },
+  { value: 'wall', label: tr('Wall') },
+  { value: 'tray', label: tr('Cable tray') },
+  { value: 'route', label: tr('Cable route') },
+  { value: 'fixture', label: tr('Fixtures') },
+  { value: 'board', label: tr('Boards') },
+  { value: 'ignore', label: tr('Ignore') }
 ];
 
 /** A first guess at what a layer is, from its name and what it holds (AIA-style names such as A-AREA, E-TRAY, and

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { VECTOR_GROUPS } from '../calc/transformerVoltage';
 import { boardSummary } from '../calc/summary';
@@ -29,9 +30,9 @@ export interface MvTransformerSheetOptions {
 
 const COLS = 17;
 const SECTIONS: { kind: TxGridKind; label: string }[] = [
-  { kind: 'step-down', label: 'STEP-DOWN — RMU TEE-OFFS TO LV MAIN BOARDS' },
-  { kind: 'step-up', label: 'STEP-UP — GENERATORS AND PV TO THE MV SWITCHBOARD' },
-  { kind: 'intake', label: 'INTAKE — HV/MV OR MV/MV' }
+  { kind: 'step-down', label: tr('STEP-DOWN — RMU TEE-OFFS TO LV MAIN BOARDS') },
+  { kind: 'step-up', label: tr('STEP-UP — GENERATORS AND PV TO THE MV SWITCHBOARD') },
+  { kind: 'intake', label: tr('INTAKE — HV/MV OR MV/MV') }
 ];
 const FIELD_OF_COL: Record<number, TxGridField> = { 4: 'kva', 7: 'vector', 8: 'zPct', 9: 'xr', 10: 'tapPct' };
 const calcCols = [2, 3, 5, 6, 11, 12, 13, 14, 15, 16];
@@ -93,7 +94,7 @@ export function buildMvTransformerSheet(project: Project, opts: MvTransformerShe
 
   const ratings = txSizeOptions(project).map(String);
   const vectors = [...VECTOR_GROUPS];
-  const titles = ['TAG', 'SUBSTATION', 'RMU · WAY', 'DIRECTION', 'kVA', 'UNITS', 'RATIO kV', 'VECTOR', 'Z %', 'X/R', 'TAP %', 'FEEDS', 'DEMAND kVA', 'LOADING', 'SIZE NEEDED kVA', 'LV FAULT kA', 'STATUS'];
+  const titles = ['TAG', 'SUBSTATION', tr('RMU · WAY'), 'DIRECTION', 'kVA', 'UNITS', tr('RATIO kV'), 'VECTOR', 'Z %', 'X/R', tr('TAP %'), 'FEEDS', tr('DEMAND kVA'), 'LOADING', tr('SIZE NEEDED kVA'), tr('LV FAULT kA'), 'STATUS'];
   const widths = [60, 110, 110, 110, 74, 54, 110, 70, 58, 58, 62, 150, 84, 74, 100, 84, 130];
   const left = new Set([0, 1, 2, 3, 11, 16]);
 
@@ -110,7 +111,7 @@ export function buildMvTransformerSheet(project: Project, opts: MvTransformerShe
   totals[12] = kvaText(tx.totals.demandKva);
   totals[13] = pctText(tx.totals.loadingPct);
   const toCheck = tx.rows.filter((r) => r.flags.length).length;
-  totals[16] = toCheck ? `${toCheck} to check` : '✓';
+  totals[16] = toCheck ? tr`${toCheck} to check` : '✓';
 
   const kvaOf = (k: TxGridKind) => tx.rows.filter((r) => r.kind === k).reduce((n, r) => n + (r.kva ?? 0) * r.units, 0);
   return {
@@ -127,7 +128,7 @@ export function buildMvTransformerSheet(project: Project, opts: MvTransformerShe
     freezeColumns: 1,
     shape: JSON.stringify([rows.map((r) => (r.type === 'label' ? `label:${r.kind}` : r.row.key)), merges, opts.kind ?? null, ratings, vectors]),
     rows, tx, assumedFault,
-    form: mvFormOf(project, 'SCHEDULE OF TRANSFORMERS'),
+    form: mvFormOf(project, tr('SCHEDULE OF TRANSFORMERS')),
     foot: { stepDown: { n: c['step-down'], kva: kvaOf('step-down') }, stepUp: { n: c['step-up'], kva: kvaOf('step-up') }, limitPct: tx.limitPct }
   };
 }

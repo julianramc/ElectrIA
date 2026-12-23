@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { ShadingType, AlignmentType, BorderStyle, Bookmark, Document, ImportedXmlComponent, LeaderType, PageReference, Footer, Header, HeadingLevel, ImageRun, Packer, PageNumber, PageOrientation, Paragraph, TabStopType, Table, TableCell, TableRow, TextRun, WidthType, type ParagraphChild } from 'docx';
 import { changeRows, deletedBySection, marksOf, specChanges } from '../model/specRevisions';
 import { slotRuns, specAnchor, specContents, specFields, specRevisionRows, specSetup, specStamp, specView, SPEC_PAPER_MM, type SpecDoc, type SpecLine, type SpecPage } from '../model/specDoc';
@@ -14,7 +15,7 @@ import { fmtDate } from '../util/format';
 const INDENT = 850; // twips: where clause text starts, the number hanging before it
 const STEP = 480; // twips: one level of indent (items a), b) … and i), ii) …)
 const runs = (l: SpecLine, more: { bold?: boolean; italics?: boolean; size?: number; shading?: { type: (typeof ShadingType)[keyof typeof ShadingType]; fill: string; color: string } } = {}) =>
-  l.runs.map((r) => ('text' in r ? new TextRun({ text: r.text, ...more }) : r.value !== undefined ? new TextRun({ text: r.value, ...more }) : new TextRun({ text: `DATA REQUIRED: ${r.label}`, bold: true, underline: {} })));
+  l.runs.map((r) => ('text' in r ? new TextRun({ text: r.text, ...more }) : r.value !== undefined ? new TextRun({ text: r.value, ...more }) : new TextRun({ text: tr`DATA REQUIRED: ${r.label}`, bold: true, underline: {} })));
 
 const TWIP = 1440 / 25.4; // twips per mm
 const NONE = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
@@ -77,7 +78,7 @@ export function buildSpecDocx(project: Project, doc: SpecDoc): Document {
       ...infoLines(specInfoRows(doc, project, { number: false, parties: c.parties, details: c.details }), 300)
     );
     if (revs.length) body.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [
-      new TableRow({ tableHeader: true, children: ['Rev', 'Date', 'Description', 'By'].map((x) => cell(x, true)) }),
+      new TableRow({ tableHeader: true, children: [tr('Rev'), tr('Date'), tr('Description'), tr('By')].map((x) => cell(x, true)) }),
       ...revs.map((r) => new TableRow({ children: [cell(r.id), cell(fmtDate(r.date)), cell(r.description), cell(r.by)] }))
     ] }));
     if (c.note) body.push(new Paragraph({ spacing: { before: 300 }, children: [new TextRun({ text: c.note, size: 18 })] }));
@@ -91,7 +92,7 @@ export function buildSpecDocx(project: Project, doc: SpecDoc): Document {
   }
   const entries = setup.contents.on ? specContents(v, setup.contents.headings) : [];
   if (entries.length) {
-    body.push(new Paragraph({ pageBreakBefore: setup.cover.on, children: [new TextRun({ text: 'Contents', bold: true, size: 26 })], spacing: { after: 120 } }));
+    body.push(new Paragraph({ pageBreakBefore: setup.cover.on, children: [new TextRun({ text: tr('Contents'), bold: true, size: 26 })], spacing: { after: 120 } }));
     // The page number is a Word field: Word fills it in when the file is opened (it asks to update the fields).
     for (const e of entries) body.push(new Paragraph({
       indent: { left: e.level === 2 ? INDENT : 0 }, tabStops: [{ type: TabStopType.LEFT, position: INDENT + (e.level === 2 ? INDENT : 0) }, { type: TabStopType.RIGHT, position: textWide, leader: LeaderType.DOT }],
@@ -99,7 +100,7 @@ export function buildSpecDocx(project: Project, doc: SpecDoc): Document {
     }));
   }
   if (missing.length) {
-    body.push(new Paragraph({ pageBreakBefore: setup.cover.on && !entries.length, spacing: { before: 300 }, children: [new TextRun({ text: 'DATA REQUIRED', bold: true }), new TextRun(` — the project has no value for: ${missing.map((x) => `${x.label} (${x.clauses.join(', ')})`).join('; ')}.`)] }));
+    body.push(new Paragraph({ pageBreakBefore: setup.cover.on && !entries.length, spacing: { before: 300 }, children: [new TextRun({ text: tr('DATA REQUIRED'), bold: true }), new TextRun(tr` — the project has no value for: ${missing.map((x) => `${x.label} (${x.clauses.join(', ')})`).join('; ')}.`)] }));
   }
   const marked = setup.contents.on && setup.contents.headings;
   // What changed against the revision before, shown as chosen: grey shading (highlight), a box round the line (Word
@@ -111,14 +112,14 @@ export function buildSpecDocx(project: Project, doc: SpecDoc): Document {
     const hit = on && changed;
     return { hit, run: hit && mk.highlight ? shade : {}, para: hit && mk.cloud ? { border: { top: edge, bottom: edge, left: edge, right: edge } } : {}, tail: hit && mk.triangle ? [new TextRun({ text: `  △${ch.rev}`, bold: true, size: 16 })] : [] };
   };
-  const struck = (sectionId: string, after: string) => { for (const l of gone?.get(sectionId)?.get(after) ?? []) body.push(new Paragraph({ indent: { left: INDENT + (l.level ?? 0) * STEP }, spacing: { after: 100 }, children: [new TextRun({ text: l.text.replace(/\{\{\s*([^}\s]+)\s*\}\}/g, (_, k: string) => fields.get(k) ?? k) || (l.kind === 'table' ? 'Table' : 'Picture'), strike: true }), ...(mk.triangle ? [new TextRun({ text: `  △${ch.rev}`, bold: true, size: 16 })] : [])] })); };
+  const struck = (sectionId: string, after: string) => { for (const l of gone?.get(sectionId)?.get(after) ?? []) body.push(new Paragraph({ indent: { left: INDENT + (l.level ?? 0) * STEP }, spacing: { after: 100 }, children: [new TextRun({ text: l.text.replace(/\{\{\s*([^}\s]+)\s*\}\}/g, (_, k: string) => fields.get(k) ?? k) || (l.kind === 'table' ? tr('Table') : tr('Picture')), strike: true }), ...(mk.triangle ? [new TextRun({ text: `  △${ch.rev}`, bold: true, size: 16 })] : [])] })); };
   if (on && mk.list) {
     const rows = changeRows(doc, v, ch, project), line = { style: BorderStyle.SINGLE, size: 4, color: '000000' }, box = { top: line, bottom: line, left: line, right: line };
     const cell = (text: string, bold = false) => new TableCell({ borders: box, margins: { top: 40, bottom: 40, left: 90, right: 90 }, children: [new Paragraph({ children: [new TextRun({ text, bold, size: 18 })] })] });
-    body.push(new Paragraph({ pageBreakBefore: true, spacing: { after: 80 }, children: [new TextRun({ text: `Changes in revision ${ch.rev}${ch.issued ? '' : ' (draft)'}`, bold: true, size: 26 })] }),
-      new Paragraph({ spacing: { after: 160 }, children: [new TextRun({ text: `Compared with revision ${ch.base}.`, size: 18 })] }));
-    if (rows.length) body.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [new TableRow({ tableHeader: true, children: ['Clause', 'Change', 'Text'].map((x) => cell(x, true)) }), ...rows.map((r) => new TableRow({ children: [cell(r.ref), cell(r.what), cell(r.text)] }))] }));
-    else body.push(new Paragraph({ children: [new TextRun('No changes.')] }));
+    body.push(new Paragraph({ pageBreakBefore: true, spacing: { after: 80 }, children: [new TextRun({ text: tr`Changes in revision ${ch.rev}${ch.issued ? '' : tr(' (draft)')}`, bold: true, size: 26 })] }),
+      new Paragraph({ spacing: { after: 160 }, children: [new TextRun({ text: tr`Compared with revision ${ch.base}.`, size: 18 })] }));
+    if (rows.length) body.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [new TableRow({ tableHeader: true, children: [tr('Clause'), tr('Change'), tr('Text')].map((x) => cell(x, true)) }), ...rows.map((r) => new TableRow({ children: [cell(r.ref), cell(r.what), cell(r.text)] }))] }));
+    else body.push(new Paragraph({ children: [new TextRun(tr('No changes.'))] }));
   }
   for (const b of v.blocks) {
     const fresh = ch.newSections.has(b.id), hm = marks(fresh || ch.titles.has(b.id));
@@ -157,10 +158,10 @@ export function buildSpecDocx(project: Project, doc: SpecDoc): Document {
     styles: {
       default: { document: { run: { font: 'Arial', size: 21 } } },
       paragraphStyles: [
-        { id: 'Title', name: 'Title', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { size: 40, bold: true, color: '000000' }, paragraph: { spacing: { after: 80 } } },
-        { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { size: 28, bold: true, color: '000000' }, paragraph: { spacing: { after: 160 } } },
-        { id: 'Heading3', name: 'Heading 3', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { size: 21, bold: true, color: '000000' }, paragraph: { spacing: { before: 140, after: 60 } } },
-        { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { size: 22, bold: true, color: '000000' }, paragraph: { spacing: { before: 200, after: 80 } } }
+        { id: 'Title', name: 'Title', basedOn: tr('Normal'), next: tr('Normal'), quickFormat: true, run: { size: 40, bold: true, color: '000000' }, paragraph: { spacing: { after: 80 } } },
+        { id: 'Heading1', name: 'Heading 1', basedOn: tr('Normal'), next: tr('Normal'), quickFormat: true, run: { size: 28, bold: true, color: '000000' }, paragraph: { spacing: { after: 160 } } },
+        { id: 'Heading3', name: 'Heading 3', basedOn: tr('Normal'), next: tr('Normal'), quickFormat: true, run: { size: 21, bold: true, color: '000000' }, paragraph: { spacing: { before: 140, after: 60 } } },
+        { id: 'Heading2', name: 'Heading 2', basedOn: tr('Normal'), next: tr('Normal'), quickFormat: true, run: { size: 22, bold: true, color: '000000' }, paragraph: { spacing: { before: 200, after: 80 } } }
       ]
     },
     sections: [{

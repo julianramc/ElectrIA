@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { X } from 'lucide-react';
 import { ask } from '../ConfirmDialog';
 import { useMemo, useRef, useState } from 'react';
@@ -56,7 +57,7 @@ export default function DesignReferencesView({ project, onApply, onStatus }: {
 
   const persist = (list: DesignReference[]) => { setRefs(list); saveUserReferences(list); };
   const select = async (id: string) => {
-    if (dirty && !(await ask('Discard your unsaved changes to this reference?'))) return;
+    if (dirty && !(await ask(tr('Discard your unsaved changes to this reference?')))) return;
     setDraft(null); setPreview(false); setAgreed(false); setSelId(id);
   };
   const edit = (patch: Partial<DesignReference>) => setDraft({ ...ref, ...patch });
@@ -74,7 +75,7 @@ export default function DesignReferencesView({ project, onApply, onStatus }: {
   const setEntry = (id: string, patch: Partial<RefEntry>) => edit({ entries: ref.entries.map((e) => (e.id === id ? { ...e, ...patch } : e)) });
 
   async function add(r: DesignReference, message: string) {
-    if (dirty && !(await ask('Discard your unsaved changes to this reference?'))) return;
+    if (dirty && !(await ask(tr('Discard your unsaved changes to this reference?')))) return;
     const list = [...refs, r];
     persist(list);
     setDraft(null); setPreview(false); setAgreed(false); setSelId(r.id);
@@ -85,18 +86,18 @@ export default function DesignReferencesView({ project, onApply, onStatus }: {
     const list = saveReference(refs, draft);
     persist(list);
     setDraft(null);
-    onStatus(`Saved ${draft.name} (version ${list.find((r) => r.id === draft.id)?.version})`);
+    onStatus(tr`Saved ${draft.name} (version ${list.find((r) => r.id === draft.id)?.version})`);
   }
   async function remove() {
-    if (readOnly || !(await ask(`Delete the reference "${saved.name}"? Projects that used it keep their values.`))) return;
+    if (readOnly || !(await ask(tr`Delete the reference "${saved.name}"? Projects that used it keep their values.`))) return;
     const list = refs.filter((r) => r.id !== saved.id);
     persist(list);
     setDraft(null); setSelId(list[0].id);
-    onStatus(`Deleted ${saved.name}`);
+    onStatus(tr`Deleted ${saved.name}`);
   }
   async function exportOne(list: DesignReference[], name: string) {
-    const defaultName = `${name.replace(/[^\w ()-]+/g, '').trim() || 'Design references'}.json`;
-    const m = await saveText(defaultName, exportReferences(list), 'Design references', 'json', { output: 'designReferences' });
+    const defaultName = `${name.replace(/[^\w ()-]+/g, '').trim() || tr('Design references')}.json`;
+    const m = await saveText(defaultName, exportReferences(list), tr('Design references'), 'json', { output: 'designReferences' });
     if (m) onStatus(m);
   }
   async function importFile(file: File) {
@@ -104,38 +105,38 @@ export default function DesignReferencesView({ project, onApply, onStatus }: {
     if (error) { onStatus(error); return; }
     persist([...refs, ...added]);
     setDraft(null); setSelId(added[0].id);
-    onStatus(`Imported ${added.length} reference${added.length > 1 ? 's' : ''}`);
+    onStatus(tr`Imported ${added.length} reference${added.length > 1 ? 's' : ''}`);
   }
   function apply() {
     if (change && !agreed) return;
     onApply(saved);
     setPreview(false); setAgreed(false);
-    onStatus(changes.length ? `Applied ${saved.name}: ${changes.length} value${changes.length > 1 ? 's' : ''} changed` : `${saved.name} recorded as this project's design reference`);
+    onStatus(changes.length ? tr`Applied ${saved.name}: ${changes.length} value${changes.length > 1 ? 's' : ''} changed` : tr`${saved.name} recorded as this project's design reference`);
   }
 
   const groups = REF_KINDS.map(([k, label]) => ({ label, items: refs.filter((r) => r.kind === k) })).filter((g) => g.items.length);
 
   return (
     <Page
-      title="Design references"
-      intro="Design values from an authority, a standard or your own practice, with their clauses — DEWA, IEC, BS 7671, ADDC, EtihadWE or your own. Built-in references are read only: duplicate one to customise it. Yours are saved in the LV Database folder and sync to every computer."
+      title={tr('Design references')}
+      intro={tr('Design values from an authority, a standard or your own practice, with their clauses — DEWA, IEC, BS 7671, ADDC, EtihadWE or your own. Built-in references are read only: duplicate one to customise it. Yours are saved in the LV Database folder and sync to every computer.')}
       actions={<>
-        <button className="chip" onClick={() => add(newReference(), 'New reference — fill in the values you need; blank values are not applied')}>+ New</button>
-        <button className="chip" onClick={() => fileRef.current?.click()}>Import</button>
-        <button className="chip" disabled={!refs.some((r) => !r.builtIn)} onClick={() => exportOne(refs.filter((r) => !r.builtIn), 'Design references')} title="All your references in one file">Export mine</button>
+        <button className="chip" onClick={() => add(newReference(), tr('New reference — fill in the values you need; blank values are not applied'))}>{tr('+ New')}</button>
+        <button className="chip" onClick={() => fileRef.current?.click()}>{tr('Import')}</button>
+        <button className="chip" disabled={!refs.some((r) => !r.builtIn)} onClick={() => exportOne(refs.filter((r) => !r.builtIn), tr('Design references'))} title={tr('All your references in one file')}>{tr('Export mine')}</button>
         <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importFile(f); }} />
       </>}
     >
       <section className="card u-mb-3">
         {project.designReference ? (
           <p className="u-flush">
-            This project uses <b>{project.designReference.name}</b> version {project.designReference.version}, applied {fmtDate(project.designReference.appliedAt)}.
-            {drift.length > 0 && <span className="warn"> {drift.length} value{drift.length > 1 ? 's' : ''} changed in the project since: {drift.map((k) => REF_FIELDS.find((f) => f.key === k)!.label).join(', ')}.</span>}
-            {applied.newer && <span className="warn"> The reference has been edited since (now version {applied.ref!.version}) — apply it again to update.</span>}
-            {applied.missing && <span className="m"> The reference is no longer in your library; the project keeps its values.</span>}
-            {projectAuthority(project, refs) && ' The authority is chosen when the project starts.'}
+            {tr('This project uses ')}<b>{project.designReference.name}</b>{tr` version ${project.designReference.version}, applied ${fmtDate(project.designReference.appliedAt)}.`}
+            {drift.length > 0 && <span className="warn">{tr` ${drift.length} value${drift.length > 1 ? 's' : ''} changed in the project since: ${drift.map((k) => REF_FIELDS.find((f) => f.key === k)!.label).join(', ')}.`}</span>}
+            {applied.newer && <span className="warn">{tr` The reference has been edited since (now version ${applied.ref!.version}) — apply it again to update.`}</span>}
+            {applied.missing && <span className="m">{tr(' The reference is no longer in your library; the project keeps its values.')}</span>}
+            {projectAuthority(project, refs) && tr(' The authority is chosen when the project starts.')}
           </p>
-        ) : <p className="m u-flush">This project has no design reference yet. Pick one below and apply it.</p>}
+        ) : <p className="m u-flush">{tr('This project has no design reference yet. Pick one below and apply it.')}</p>}
       </section>
 
       <div className="ref-grid">
@@ -148,7 +149,7 @@ export default function DesignReferencesView({ project, onApply, onStatus }: {
                   <tr key={r.id} className={r.id === saved.id ? 'sel' : ''} onClick={() => select(r.id)} style={{ cursor: 'pointer' }}>
                     <td>
                       {r.name}{r.id === project.designReference?.id && <span className="ok"> ✓</span>}
-                      <div className="m">{r.builtIn ? 'Built-in' : `v${r.version} · ${fmtDate(r.updatedAt)}`} · <span className={r.status === 'verified' ? 'ok' : 'warn'}>{r.status === 'verified' ? 'Verified' : 'To verify'}</span></div>
+                      <div className="m">{r.builtIn ? tr('Built-in') : `v${r.version} · ${fmtDate(r.updatedAt)}`} · <span className={r.status === 'verified' ? 'ok' : 'warn'}>{r.status === 'verified' ? tr('Verified') : tr('To verify')}</span></div>
                     </td>
                   </tr>
                 ))}
@@ -160,73 +161,73 @@ export default function DesignReferencesView({ project, onApply, onStatus }: {
         <div>
           <section className="card u-mb-3">
             <div className="stage-head">
-              <h4 className="u-flush">{ref.name || 'Unnamed reference'}</h4>
+              <h4 className="u-flush">{ref.name || tr('Unnamed reference')}</h4>
               <div className="row">
                 {dirty ? <>
-                  <button className="chip" onClick={() => setDraft(null)}>Discard</button>
-                  <button className="chip primary" disabled={issues.length > 0} onClick={save}>Save</button>
+                  <button className="chip" onClick={() => setDraft(null)}>{tr('Discard')}</button>
+                  <button className="chip primary" disabled={issues.length > 0} onClick={save}>{tr('Save')}</button>
                 </> : <>
-                  <button className="chip" onClick={() => add(duplicateReference(saved), `Copy of ${saved.name} — edit it and save`)}>Duplicate</button>
-                  <button className="chip" onClick={() => exportOne([saved], saved.name)}>Export</button>
-                  {!readOnly && <button className="chip" onClick={remove}>Delete</button>}
-                  <button className="chip primary" onClick={() => { setPreview(true); setAgreed(false); }}>{change ? 'Change authority…' : 'Apply to this project…'}</button>
+                  <button className="chip" onClick={() => add(duplicateReference(saved), tr`Copy of ${saved.name} — edit it and save`)}>{tr('Duplicate')}</button>
+                  <button className="chip" onClick={() => exportOne([saved], saved.name)}>{tr('Export')}</button>
+                  {!readOnly && <button className="chip" onClick={remove}>{tr('Delete')}</button>}
+                  <button className="chip primary" onClick={() => { setPreview(true); setAgreed(false); }}>{change ? tr('Change authority…') : tr('Apply to this project…')}</button>
                 </>}
               </div>
             </div>
-            {readOnly && <p className="m">Built-in — read only. Duplicate it to change values or add your own entries.</p>}
+            {readOnly && <p className="m">{tr('Built-in — read only. Duplicate it to change values or add your own entries.')}</p>}
             {issues.length > 0 && <ul className="warn">{issues.map((i) => <li key={i}>{i}</li>)}</ul>}
 
             {preview && !dirty && (
               <div className="card" style={{ margin: '8px 0' }}>
-                <h4 style={{ margin: '0 0 6px' }}>Apply {saved.name} to {project.name}</h4>
-                {change && <p className="warn">This project is under {change.from}. Changing to {change.to} sizes the circuits again; sizes set by hand stay.</p>}
+                <h4 style={{ margin: '0 0 6px' }}>{tr`Apply ${saved.name} to ${project.name}`}</h4>
+                {change && <p className="warn">{tr`This project is under ${change.from}. Changing to ${change.to} sizes the circuits again; sizes set by hand stay.`}</p>}
                 {changes.length ? (
-                  <table className="compact"><thead><tr><th>Setting</th><th className="num">Now</th><th className="num">After</th></tr></thead><tbody>
+                  <table className="compact"><thead><tr><th>{tr('Setting')}</th><th className="num">{tr('Now')}</th><th className="num">{tr('After')}</th></tr></thead><tbody>
                     {changes.map((c) => <tr key={c.key}><td>{c.label}</td><td className="num">{show(c.from, c.unit)}</td><td className="num"><b>{show(c.to, c.unit)}</b></td></tr>)}
                   </tbody></table>
-                ) : <p className="m">The project already has every value of this reference. Applying records it as the project's design reference.</p>}
-                {saved.status !== 'verified' && <p className="warn">This reference is marked “to verify”: check its values against the current regulations before submission.</p>}
-                {savedLimits && <p className="m">It also sets the project's cable / breaker limits{savedLimits.cableLimits ? ` (${savedLimits.cableLimits.tables.length} tables, from ${savedLimits.limitsFrom})` : ': this reference has none, so the project will have none'}.</p>}
-                {savedRules > 0 && <p className="m">It also sets {savedRules} rule row{savedRules > 1 ? 's' : ''} (see Rule rows below); the project's own rows are kept.</p>}
-                <p className="m">Blank values in the reference leave the project's own setting as it is. Run the studies again after applying.</p>
-                {change && <label className="row"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /> I want to change the authority</label>}
+                ) : <p className="m">{tr('The project already has every value of this reference. Applying records it as the project\'s design reference.')}</p>}
+                {saved.status !== 'verified' && <p className="warn">{tr('This reference is marked “to verify”: check its values against the current regulations before submission.')}</p>}
+                {savedLimits && <p className="m">{tr`It also sets the project's cable / breaker limits${savedLimits.cableLimits ? tr` (${savedLimits.cableLimits.tables.length} tables, from ${savedLimits.limitsFrom})` : tr(': this reference has none, so the project will have none')}.`}</p>}
+                {savedRules > 0 && <p className="m">{tr`It also sets ${savedRules} rule row${savedRules > 1 ? 's' : ''} (see Rule rows below); the project's own rows are kept.`}</p>}
+                <p className="m">{tr('Blank values in the reference leave the project\'s own setting as it is. Run the studies again after applying.')}</p>
+                {change && <label className="row"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />{tr(' I want to change the authority')}</label>}
                 <div className="row">
-                  <button className="chip" onClick={() => { setPreview(false); setAgreed(false); }}>Cancel</button>
-                  <button className="chip primary" disabled={!!change && !agreed} onClick={apply}>{change ? 'Change authority' : changes.length ? `Apply ${changes.length} change${changes.length > 1 ? 's' : ''}` : 'Record as the project reference'}</button>
+                  <button className="chip" onClick={() => { setPreview(false); setAgreed(false); }}>{tr('Cancel')}</button>
+                  <button className="chip primary" disabled={!!change && !agreed} onClick={apply}>{change ? tr('Change authority') : changes.length ? tr`Apply ${changes.length} change${changes.length > 1 ? 's' : ''}` : tr('Record as the project reference')}</button>
                 </div>
               </div>
             )}
 
             <div className="grid2">
-              <label>Name<input value={ref.name} disabled={readOnly} onChange={(e) => edit({ name: e.target.value })} /></label>
-              <label>Type
+              <label>{tr('Name')}<input value={ref.name} disabled={readOnly} onChange={(e) => edit({ name: e.target.value })} /></label>
+              <label>{tr('Type')}
                 <select value={ref.kind} disabled={readOnly} onChange={(e) => edit({ kind: e.target.value as DesignReference['kind'] })}>
                   {REF_KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                 </select>
               </label>
-              <label>Builds on
-                <select value={ref.extends ?? ''} disabled={readOnly} onChange={(e) => edit({ extends: e.target.value || undefined })} title="Values and rules left blank here come from this reference, including its later updates">
-                  <option value="">Nothing (stand-alone)</option>
-                  {bases.map((r) => <option key={r.id} value={r.id}>{r.name}{r.builtIn ? ' — built-in' : ''}</option>)}
+              <label>{tr('Builds on')}
+                <select value={ref.extends ?? ''} disabled={readOnly} onChange={(e) => edit({ extends: e.target.value || undefined })} title={tr('Values and rules left blank here come from this reference, including its later updates')}>
+                  <option value="">{tr('Nothing (stand-alone)')}</option>
+                  {bases.map((r) => <option key={r.id} value={r.id}>{r.name}{r.builtIn ? tr(' — built-in') : ''}</option>)}
                 </select>
               </label>
-              <label>Region<input value={ref.region ?? ''} disabled={readOnly} placeholder="e.g. Dubai, Abu Dhabi" onChange={(e) => edit({ region: e.target.value || undefined })} /></label>
-              <label>Edition / date<input value={ref.edition ?? ''} disabled={readOnly} placeholder="e.g. 2024 edition" onChange={(e) => edit({ edition: e.target.value || undefined })} /></label>
-              <label>Source document or link<input value={ref.source ?? ''} disabled={readOnly} onChange={(e) => edit({ source: e.target.value || undefined })} /></label>
-              <label>Status
+              <label>{tr('Region')}<input value={ref.region ?? ''} disabled={readOnly} placeholder={tr('e.g. Dubai, Abu Dhabi')} onChange={(e) => edit({ region: e.target.value || undefined })} /></label>
+              <label>{tr('Edition / date')}<input value={ref.edition ?? ''} disabled={readOnly} placeholder={tr('e.g. 2024 edition')} onChange={(e) => edit({ edition: e.target.value || undefined })} /></label>
+              <label>{tr('Source document or link')}<input value={ref.source ?? ''} disabled={readOnly} onChange={(e) => edit({ source: e.target.value || undefined })} /></label>
+              <label>{tr('Status')}
                 <select value={ref.status} disabled={readOnly} onChange={(e) => edit({ status: e.target.value as DesignReference['status'] })}>
                   {REF_STATUSES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                 </select>
               </label>
-              <label style={{ gridColumn: '1 / -1' }}>Notes<textarea className="param-try" style={{ minHeight: 48 }} value={ref.notes ?? ''} disabled={readOnly} onChange={(e) => edit({ notes: e.target.value || undefined })} /></label>
+              <label style={{ gridColumn: '1 / -1' }}>{tr('Notes')}<textarea className="param-try" style={{ minHeight: 48 }} value={ref.notes ?? ''} disabled={readOnly} onChange={(e) => edit({ notes: e.target.value || undefined })} /></label>
             </div>
           </section>
 
           <section className="card u-mb-3">
-            <h4 className="u-flush u-mb-2">Design values</h4>
-            <p className="m">Applied to the project's settings. Leave a value blank if this reference does not set it{ref.extends ? ': it then comes from the reference this one builds on' : ''}.</p>
+            <h4 className="u-flush u-mb-2">{tr('Design values')}</h4>
+            <p className="m">{tr`Applied to the project's settings. Leave a value blank if this reference does not set it${ref.extends ? tr(': it then comes from the reference this one builds on') : ''}.`}</p>
             <div className="ref-scroll">
-              <table className="compact"><thead><tr><th>Setting</th><th className="num">Value</th><th>Clause</th><th>Note</th><th>From</th><th className="num">This project</th></tr></thead><tbody>
+              <table className="compact"><thead><tr><th>{tr('Setting')}</th><th className="num">{tr('Value')}</th><th>{tr('Clause')}</th><th>{tr('Note')}</th><th>{tr('From')}</th><th className="num">{tr('This project')}</th></tr></thead><tbody>
                 {REF_FIELDS.map((f) => {
                   const v = ref.values[f.key];
                   const inh = !v ? resolved.values[f.key] : undefined;
@@ -240,7 +241,7 @@ export default function DesignReferencesView({ project, onApply, onStatus }: {
                       </td>
                       <td><input value={v?.clause ?? ''} disabled={readOnly || !v} style={{ width: 150 }} onChange={(e) => setValue(f.key, { clause: e.target.value })} /></td>
                       <td><input value={v?.note ?? ''} disabled={readOnly || !v} style={{ width: '100%', minWidth: 160 }} title={v?.note} onChange={(e) => setValue(f.key, { note: e.target.value })} /></td>
-                      <td className="m">{v ? (ref.extends ? 'Here' : '') : inh ? resolved.sources[f.key] : ''}</td>
+                      <td className="m">{v ? (ref.extends ? tr('Here') : '') : inh ? resolved.sources[f.key] : ''}</td>
                       <td className={`num${(v ?? inh) && cur !== (v ?? inh)!.value ? ' warn' : ''}`}>{show(cur, f.unit)}</td>
                     </tr>
                   );
@@ -250,21 +251,21 @@ export default function DesignReferencesView({ project, onApply, onStatus }: {
           </section>
 
           <section className="card u-mb-3">
-            <h4 className="u-flush u-mb-2">Rule rows</h4>
-            <p className="m">Values for particular circuits, applied to the project with the reference: the most specific row wins, e.g. 6 mm² for HVAC circuits from 2 kW. {inherited.length ? 'Rows from the reference this one builds on are shown greyed; a row here for the same circuits replaces one of them.' : ''}</p>
+            <h4 className="u-flush u-mb-2">{tr('Rule rows')}</h4>
+            <p className="m">{tr`Values for particular circuits, applied to the project with the reference: the most specific row wins, e.g. 6 mm² for HVAC circuits from 2 kW. ${inherited.length ? tr('Rows from the reference this one builds on are shown greyed; a row here for the same circuits replaces one of them.') : ''}`}</p>
             <RuleRows rows={ref.rules ?? []} fixed={inherited} readOnly={readOnly} onChange={(rules) => edit({ rules })}
-              empty={readOnly ? 'No rule rows: the design values above apply to every circuit.' : 'No rule rows yet: the design values above apply to every circuit.'} />
-            {!readOnly && <button className="chip" style={{ marginTop: 8 }} onClick={() => edit({ rules: [...(ref.rules ?? []), newRule()] })}>+ Rule</button>}
+              empty={readOnly ? tr('No rule rows: the design values above apply to every circuit.') : tr('No rule rows yet: the design values above apply to every circuit.')} />
+            {!readOnly && <button className="chip" style={{ marginTop: 8 }} onClick={() => edit({ rules: [...(ref.rules ?? []), newRule()] })}>{tr('+ Rule')}</button>}
           </section>
 
           <CableLimitsCard limits={resolved.cableLimits} own={!!ref.cableLimits} from={resolved.limitsFrom} base={baseLimits.limits} readOnly={readOnly}
             authority={authorityLabel(ref)} onChange={(cableLimits) => edit({ cableLimits })} />
 
           <section className="card">
-            <h4 className="u-flush u-mb-2">Reference entries</h4>
-            <p className="m">Your own look-up data: limits, rules, clauses, anything you check against. Not applied to the project.</p>
+            <h4 className="u-flush u-mb-2">{tr('Reference entries')}</h4>
+            <p className="m">{tr('Your own look-up data: limits, rules, clauses, anything you check against. Not applied to the project.')}</p>
             <div className="ref-scroll">
-              <table className="compact"><thead><tr><th>Topic</th><th>Value</th><th>Unit</th><th>Clause / reference</th><th>Note</th><th /></tr></thead><tbody>
+              <table className="compact"><thead><tr><th>{tr('Topic')}</th><th>{tr('Value')}</th><th>{tr('Unit')}</th><th>{tr('Clause / reference')}</th><th>{tr('Note')}</th><th /></tr></thead><tbody>
                 {ref.entries.map((e) => (
                   <tr key={e.id}>
                     <td><input value={e.topic} disabled={readOnly} style={{ width: '100%', minWidth: 180 }} onChange={(x) => setEntry(e.id, { topic: x.target.value })} /></td>
@@ -272,13 +273,13 @@ export default function DesignReferencesView({ project, onApply, onStatus }: {
                     <td><input value={e.unit ?? ''} disabled={readOnly} style={{ width: 50 }} onChange={(x) => setEntry(e.id, { unit: x.target.value || undefined })} /></td>
                     <td><input value={e.clause ?? ''} disabled={readOnly} style={{ width: 150 }} onChange={(x) => setEntry(e.id, { clause: x.target.value || undefined })} /></td>
                     <td><input value={e.note ?? ''} disabled={readOnly} style={{ width: '100%', minWidth: 140 }} onChange={(x) => setEntry(e.id, { note: x.target.value || undefined })} /></td>
-                    <td>{!readOnly && <button className="icon-btn" title="Remove" onClick={() => edit({ entries: ref.entries.filter((x) => x.id !== e.id) })} aria-label="Remove"><X size={14} aria-hidden /></button>}</td>
+                    <td>{!readOnly && <button className="icon-btn" title={tr('Remove')} onClick={() => edit({ entries: ref.entries.filter((x) => x.id !== e.id) })} aria-label={tr('Remove')}><X size={14} aria-hidden /></button>}</td>
                   </tr>
                 ))}
-                {!ref.entries.length && <tr><td colSpan={6} className="m">{readOnly ? 'No entries.' : 'Add rules you look up often, e.g. “Socket-outlets per circuit — 6”.'}</td></tr>}
+                {!ref.entries.length && <tr><td colSpan={6} className="m">{readOnly ? tr('No entries.') : tr('Add rules you look up often, e.g. “Socket-outlets per circuit — 6”.')}</td></tr>}
               </tbody></table>
             </div>
-            {!readOnly && <button className="chip" style={{ marginTop: 8 }} onClick={() => edit({ entries: [...ref.entries, { id: `e-${Date.now().toString(36)}`, topic: '', value: '' }] })}>+ Entry</button>}
+            {!readOnly && <button className="chip" style={{ marginTop: 8 }} onClick={() => edit({ entries: [...ref.entries, { id: `e-${Date.now().toString(36)}`, topic: '', value: '' }] })}>{tr('+ Entry')}</button>}
           </section>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { pushLibrary } from '../database/librarySync';
 import type { SpecClause, SpecDetail, SpecDoc, SpecSection, SpecSetup } from './specDoc';
 
@@ -15,7 +16,7 @@ export const SPEC_TEMPLATES_KEY = 'lvds.specTemplates';
 export const TEMPLATE_MAX_CHARS = 1_500_000;
 
 export type SpecTemplateKind = 'clauses' | 'section' | 'spec';
-export const TEMPLATE_KINDS: Record<SpecTemplateKind, string> = { clauses: 'Clauses', section: 'Section', spec: 'Whole specification' };
+export const TEMPLATE_KINDS: Record<SpecTemplateKind, string> = { clauses: tr('Clauses'), section: tr('Section'), spec: tr('Whole specification') };
 /** `sections`: the wording (for `clauses`, one unnamed section holding them). `details`: the engineer's own details
  * the wording uses, by name, so they can be matched or added where the template is used. `title`, `setup`: of a whole
  * specification. */
@@ -57,8 +58,8 @@ export function saveTemplates(list: SpecTemplate[]): boolean {
 /** Why a template name is not accepted. */
 export function templateNameError(name: string): string | undefined {
   const t = name.trim();
-  if (!t) return 'Give the template a name.';
-  if (t.length > 80) return 'Keep the name to 80 characters.';
+  if (!t) return tr('Give the template a name.');
+  if (t.length > 80) return tr('Keep the name to 80 characters.');
   return undefined;
 }
 
@@ -107,7 +108,7 @@ export const removeTemplate = (list: SpecTemplate[], id: string): SpecTemplate[]
 /** What a template holds, in words. */
 export function templateSummary(t: SpecTemplate): string {
   const n = t.sections.reduce((k, s) => k + s.clauses.length, 0), lines = `${n} line${n === 1 ? '' : 's'}`;
-  return t.kind === 'clauses' ? lines : `${t.sections.length} section${t.sections.length === 1 ? '' : 's'}, ${lines}`;
+  return t.kind === 'clauses' ? lines : tr`${t.sections.length} section${t.sections.length === 1 ? '' : 's'}, ${lines}`;
 }
 
 /** Puts a template into the document. Clauses go after the clause `clauseId` of the section `sectionId` (at its end

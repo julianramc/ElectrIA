@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Project } from '../types';
@@ -148,57 +149,57 @@ export default function EarthingView({ project, onChange, onSheets, embedded = f
       <tr key={`${p.id}-${p.measured ?? ''}-${p.date ?? ''}-${p.by ?? ''}`}>
         <td><b>{p.id}</b></td>
         <td>{it.equipment}<br /><span className="m">{k.label}</span></td>
-        <td className="num">{p.limitOhm !== undefined ? `≤ ${p.limitOhm}` : <span className="bad">DATA REQUIRED</span>}</td>
+        <td className="num">{p.limitOhm !== undefined ? `≤ ${p.limitOhm}` : <span className="bad">{tr('DATA REQUIRED')}</span>}</td>
         <td><input className="bi-num" style={{ width: 60 }} inputMode="decimal" placeholder="Ω" defaultValue={p.measured ?? ''} onBlur={(e) => test(p.id, { measured: e.target.value })} /></td>
         <td className="num">{net?.effectiveOhm !== undefined ? <span className={net.ok ? 'ok' : 'bad'}>{net.effectiveOhm.toFixed(2)}</span> : <span className="m">—</span>}</td>
         <td><input type="date" defaultValue={p.date ?? ''} onBlur={(e) => test(p.id, { date: e.target.value })} /></td>
-        <td><input style={{ width: 110 }} placeholder="name" defaultValue={p.by ?? ''} onBlur={(e) => test(p.id, { by: e.target.value })} /></td>
+        <td><input style={{ width: 110 }} placeholder={tr('name')} defaultValue={p.by ?? ''} onBlur={(e) => test(p.id, { by: e.target.value })} /></td>
         <td className={`earth-st ${st}`}>{STATUS_LABEL[st]}</td>
       </tr>
     );
   };
 
   const actions = (<>
-        <button className={`chip${drawer ? ' on' : ''}`} aria-pressed={drawer} onClick={() => setDrawer(!drawer)} title="Pits per equipment, electrode, conductor and bonding">Settings {drawer ? <ChevronLeft size={14} aria-hidden /> : <ChevronRight size={14} aria-hidden />}</button>
+        <button className={`chip${drawer ? ' on' : ''}`} aria-pressed={drawer} onClick={() => setDrawer(!drawer)} title={tr('Pits per equipment, electrode, conductor and bonding')}>{tr('Settings ')}{drawer ? <ChevronLeft size={14} aria-hidden /> : <ChevronRight size={14} aria-hidden />}</button>
         {onSheets && (
           <button className="chip" disabled={tab === 'riser' || tab === 'floor' ? !riserB : !L.pits.length}
-            title="Open this sheet in the drawing set (Design CAD → Sheet set): title block, clouds and notes, PDF / DXF / DWG (added to the set the first time)"
-            onClick={() => (tab === 'riser' || tab === 'floor' ? onSheets(tab === 'floor' ? 'earthFloor' : 'earthRiser', riserB?.id, part) : onSheets('earthing'))}>Sheets</button>
+            title={tr('Open this sheet in the drawing set (Design CAD → Sheet set): title block, clouds and notes, PDF / DXF / DWG (added to the set the first time)')}
+            onClick={() => (tab === 'riser' || tab === 'floor' ? onSheets(tab === 'floor' ? 'earthFloor' : 'earthRiser', riserB?.id, part) : onSheets('earthing'))}>{tr('Sheets')}</button>
         )}
       </>);
   const body = (
       <div className={`earth-ws${drawer ? ' with-drawer' : ''}`}>
         <div className="earth-main">
           <div className="earth-bar">
-            <div className="seg" role="tablist" aria-label="Earthing">
-              <button role="tab" aria-selected={tab === 'drawing'} className={tab === 'drawing' ? 'on' : ''} onClick={() => setTab('drawing')}>Drawing</button>
-              <button role="tab" aria-selected={tab === 'riser'} className={tab === 'riser' ? 'on' : ''} onClick={() => setTab('riser')} title="Earthing riser diagram: a floor earth bar with test links on every level, the earth cable bar to bar up the riser">Earth riser</button>
-              <button role="tab" aria-selected={tab === 'floor'} className={tab === 'floor' ? 'on' : ''} onClick={() => setTab('floor')} title="Floor earthing: each SMDB / DB earth bar to its floor earth bar with its CPC size">Floor earthing</button>
-              <button role="tab" aria-selected={tab === 'pits'} className={tab === 'pits' ? 'on' : ''} onClick={() => setTab('pits')}>Pits and tests <span className="m">{counts.tested}/{L.pits.length}</span></button>
-              <button role="tab" aria-selected={tab === 'checks'} className={tab === 'checks' ? 'on' : ''} onClick={() => setTab('checks')}>Checks{issues > 0 && <span className="earth-badge">{issues}</span>}</button>
+            <div className="seg" role="tablist" aria-label={tr('Earthing')}>
+              <button role="tab" aria-selected={tab === 'drawing'} className={tab === 'drawing' ? 'on' : ''} onClick={() => setTab('drawing')}>{tr('Drawing')}</button>
+              <button role="tab" aria-selected={tab === 'riser'} className={tab === 'riser' ? 'on' : ''} onClick={() => setTab('riser')} title={tr('Earthing riser diagram: a floor earth bar with test links on every level, the earth cable bar to bar up the riser')}>{tr('Earth riser')}</button>
+              <button role="tab" aria-selected={tab === 'floor'} className={tab === 'floor' ? 'on' : ''} onClick={() => setTab('floor')} title={tr('Floor earthing: each SMDB / DB earth bar to its floor earth bar with its CPC size')}>{tr('Floor earthing')}</button>
+              <button role="tab" aria-selected={tab === 'pits'} className={tab === 'pits' ? 'on' : ''} onClick={() => setTab('pits')}>{tr('Pits and tests ')}<span className="m">{counts.tested}/{L.pits.length}</span></button>
+              <button role="tab" aria-selected={tab === 'checks'} className={tab === 'checks' ? 'on' : ''} onClick={() => setTab('checks')}>{tr('Checks')}{issues > 0 && <span className="earth-badge">{issues}</span>}</button>
             </div>
-            <span className="m">{L.pits.length} pits · {counts.tested} tested{counts.fail > 0 && <> · <span className="bad">{counts.fail} over limit</span></>}</span>
+            <span className="m">{tr`${L.pits.length} pits · ${counts.tested} tested`}{counts.fail > 0 && <> · <span className="bad">{tr`${counts.fail} over limit`}</span></>}</span>
             <span className="sp" />
             {actions}
             {(tab === 'riser' || tab === 'floor') && buildings.length > 1 && (
-              <select className="chip" value={riserB?.id ?? ''} onChange={(e) => { pickRiser(e.target.value); setPartPick({ riser: 0, floor: 0 }); }} aria-label="Building">
+              <select className="chip" value={riserB?.id ?? ''} onChange={(e) => { pickRiser(e.target.value); setPartPick({ riser: 0, floor: 0 }); }} aria-label={tr('Building')}>
                 {buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
               </select>
             )}
             {tab === 'riser' && riserCount > 1 && (
-              <select className="chip" value={part} onChange={(e) => setPartPick({ ...partPick, riser: Number(e.target.value) })} aria-label="Riser sheet">
-                {Array.from({ length: riserCount }, (_, i) => <option key={i} value={i}>Sheet {i + 1} of {riserCount}</option>)}
+              <select className="chip" value={part} onChange={(e) => setPartPick({ ...partPick, riser: Number(e.target.value) })} aria-label={tr('Riser sheet')}>
+                {Array.from({ length: riserCount }, (_, i) => <option key={i} value={i}>{tr`Sheet ${i + 1} of ${riserCount}`}</option>)}
               </select>
             )}
             {tab === 'floor' && groups.length > 1 && (
-              <select className="chip" value={part} onChange={(e) => setPartPick({ ...partPick, floor: Number(e.target.value) })} aria-label="Floor">
+              <select className="chip" value={part} onChange={(e) => setPartPick({ ...partPick, floor: Number(e.target.value) })} aria-label={tr('Floor')}>
                 {groups.map((g, i) => <option key={i} value={i}>{g.label}</option>)}
               </select>
             )}
             {(tab === 'drawing' || tab === 'riser' || tab === 'floor') && <>
-              <button className="chip" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(0.5, +(z / 1.25).toFixed(2)))}>−</button>
-              <button className="chip" onClick={() => setZoom(1)}>Fit</button>
-              <button className="chip" aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(4, +(z * 1.25).toFixed(2)))}>+</button>
+              <button className="chip" aria-label={tr('Zoom out')} onClick={() => setZoom((z) => Math.max(0.5, +(z / 1.25).toFixed(2)))}>−</button>
+              <button className="chip" onClick={() => setZoom(1)}>{tr('Fit')}</button>
+              <button className="chip" aria-label={tr('Zoom in')} onClick={() => setZoom((z) => Math.min(4, +(z * 1.25).toFixed(2)))}>+</button>
             </>}
           </div>
 
@@ -208,18 +209,18 @@ export default function EarthingView({ project, onChange, onSheets, embedded = f
                 <ShadowSvg svg={svg} pitFill={pitFill} width={`${zoom * 100}%`} onPit={openPit} />
                 {editing && edit && (
                   <div className="earth-pop" style={{ left: edit.x, top: edit.y }} onClick={(e) => e.stopPropagation()} key={`${editing.id}-${edit.n}`}>
-                    <div className="earth-pop-h"><b>{editing.id}</b> <span className="m">{itemOf(editing.itemKey).equipment} · {kindInfo(editing.kind).label} · {editing.limitOhm !== undefined ? `≤ ${editing.limitOhm} Ω` : 'limit not entered'}</span>
-                      <button className="icon-btn" aria-label="Close" onClick={() => setEdit(null)}><X size={14} aria-hidden /></button></div>
-                    <label>Measured Ω<input autoFocus inputMode="decimal" defaultValue={editing.measured ?? ''} onBlur={(e) => test(editing.id, { measured: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} /></label>
-                    <label>Test date<input type="date" defaultValue={editing.date ?? ''} onBlur={(e) => test(editing.id, { date: e.target.value })} /></label>
-                    <label>Tested by<input defaultValue={editing.by ?? ''} placeholder="name" onBlur={(e) => test(editing.id, { by: e.target.value })} /></label>
+                    <div className="earth-pop-h"><b>{editing.id}</b> <span className="m">{itemOf(editing.itemKey).equipment} · {kindInfo(editing.kind).label} · {editing.limitOhm !== undefined ? `≤ ${editing.limitOhm} Ω` : tr('limit not entered')}</span>
+                      <button className="icon-btn" aria-label={tr('Close')} onClick={() => setEdit(null)}><X size={14} aria-hidden /></button></div>
+                    <label>{tr('Measured Ω')}<input autoFocus inputMode="decimal" defaultValue={editing.measured ?? ''} onBlur={(e) => test(editing.id, { measured: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} /></label>
+                    <label>{tr('Test date')}<input type="date" defaultValue={editing.date ?? ''} onBlur={(e) => test(editing.id, { date: e.target.value })} /></label>
+                    <label>{tr('Tested by')}<input defaultValue={editing.by ?? ''} placeholder={tr('name')} onBlur={(e) => test(editing.id, { by: e.target.value })} /></label>
                     <p className={`earth-st ${pitStatus(editing)}`}>{STATUS_LABEL[pitStatus(editing)]}</p>
                   </div>
                 )}
               </div>
-              <p className="m earth-key">Click a pit to record its test. Pit: <span className="earth-dot pass" /> pass · <span className="earth-dot fail" /> over its limit · <span className="earth-dot untested" /> not tested — screen only; the exported sheet is black and white.</p>
+              <p className="m earth-key">{tr('Click a pit to record its test. Pit: ')}<span className="earth-dot pass" />{tr(' pass · ')}<span className="earth-dot fail" />{tr(' over its limit · ')}<span className="earth-dot untested" />{tr(' not tested — screen only; the exported sheet is black and white.')}</p>
             </>
-          ) : <p className="m">No earth pits yet — add transformers or main boards first.</p>)}
+          ) : <p className="m">{tr('No earth pits yet — add transformers or main boards first.')}</p>)}
 
           {(tab === 'riser' || tab === 'floor') && (riserB ? (
             <>
@@ -227,18 +228,18 @@ export default function EarthingView({ project, onChange, onSheets, embedded = f
                 <ShadowSvg svg={riserSvg} width={`${zoom * 100}%`} onPit={() => {}} />
               </div>
               <p className="m earth-key">{tab === 'riser'
-                ? <>A floor earth bar on every level of the building, the earth cable bar to bar. Cable sizes, riser name and the layout for tall buildings (every level over several sheets, or typical floors grouped on one) are in Settings. Add it to the drawing set from Drawings → Add earthing riser diagram.</>
-                : <>Each panel on its Level (panel properties), earthed to its floor earth bar with its incoming CPC size. {plan.riserStyle === 'typical' ? 'Floors with the same panels share one sheet (typical).' : 'One sheet per floor with panels.'} Add them from Drawings → Add floor earthing sheets.</>}</p>
+                ? <>{tr('A floor earth bar on every level of the building, the earth cable bar to bar. Cable sizes, riser name and the layout for tall buildings (every level over several sheets, or typical floors grouped on one) are in Settings. Add it to the drawing set from Drawings → Add earthing riser diagram.')}</>
+                : <>{tr`Each panel on its Level (panel properties), earthed to its floor earth bar with its incoming CPC size. ${plan.riserStyle === 'typical' ? tr('Floors with the same panels share one sheet (typical).') : tr('One sheet per floor with panels.')} Add them from Drawings → Add floor earthing sheets.`}</>}</p>
             </>
-          ) : <p className="m">No buildings yet — add one in Building information and set each panel's Level.</p>)}
+          ) : <p className="m">{tr('No buildings yet — add one in Building information and set each panel\'s Level.')}</p>)}
 
           {tab === 'pits' && (
             <div className="earth-table">
               <table className="bi-table compact">
-                <thead><tr><th>Pit</th><th>Equipment / earth</th><th className="num">Limit Ω</th><th>Measured Ω</th><th className="num" title="Linked pits of the same kind in parallel — an estimate; the site test governs">Group Ω</th><th>Test date</th><th>Tested by</th><th>Result</th></tr></thead>
+                <thead><tr><th>{tr('Pit')}</th><th>{tr('Equipment / earth')}</th><th className="num">{tr('Limit Ω')}</th><th>{tr('Measured Ω')}</th><th className="num" title={tr('Linked pits of the same kind in parallel — an estimate; the site test governs')}>{tr('Group Ω')}</th><th>{tr('Test date')}</th><th>{tr('Tested by')}</th><th>{tr('Result')}</th></tr></thead>
                 <tbody>{L.pits.map(pitRow)}</tbody>
               </table>
-              <p className="m">Pit IDs are kept when equipment or pit counts change; retired IDs stay reserved for their test records. Group value = measured pits in parallel (an estimate; the site test governs).</p>
+              <p className="m">{tr('Pit IDs are kept when equipment or pit counts change; retired IDs stay reserved for their test records. Group value = measured pits in parallel (an estimate; the site test governs).')}</p>
             </div>
           )}
 
@@ -247,7 +248,7 @@ export default function EarthingView({ project, onChange, onSheets, embedded = f
               <ul className="bh-checks earth-checks">{L.checks.map((c, i) => <li key={i} className={c.level}>{c.level === 'ok' ? '✓' : c.level === 'warn' ? '!' : '✕'} {c.text}</li>)}</ul>
               {riserChecks.length > 0 && (
                 <>
-                  <h4>Earth riser</h4>
+                  <h4>{tr('Earth riser')}</h4>
                   <ul className="bh-checks earth-checks">{riserChecks.map((c, i) => <li key={i} className={c.status}>{c.status === 'ok' ? '✓' : c.status === 'warn' ? '!' : '✕'} {c.message}</li>)}</ul>
                 </>
               )}
@@ -256,34 +257,34 @@ export default function EarthingView({ project, onChange, onSheets, embedded = f
         </div>
 
         {drawer && (
-          <aside className="earth-drawer" aria-label="Earthing settings">
-            <h4>Earthing system</h4>
+          <aside className="earth-drawer" aria-label={tr('Earthing settings')}>
+            <h4>{tr('Earthing system')}</h4>
             <label className="earth-system"><select value={L.system.id} onChange={(e) => onChange(patchEarthing(project, (p) => ({ ...p, system: e.target.value === EARTHING_SYSTEMS[0].id ? undefined : e.target.value })))}>
               {EARTHING_SYSTEMS.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select><span className="m">{L.system.description}</span></label>
-            <h4>Pits per equipment</h4>
+            <h4>{tr('Pits per equipment')}</h4>
             <table className="bi-table compact">
-              <thead><tr><th>Equipment</th><th>Earth</th><th>Pits</th><th title="Link these pits with the others of the same kind">Linked</th></tr></thead>
+              <thead><tr><th>{tr('Equipment')}</th><th>{tr('Earth')}</th><th>{tr('Pits')}</th><th title={tr('Link these pits with the others of the same kind')}>{tr('Linked')}</th></tr></thead>
               <tbody>{L.items.map((it) => (
                 <tr key={it.key}>
                   <td>{it.equipment}<br /><span className="m">{it.point}</span></td>
                   <td>{kindInfo(it.kind).label.replace(' earth', '')}</td>
-                  <td><input className="bi-num" style={{ width: 46 }} inputMode="numeric" value={it.pits} onChange={(e) => setPits(it.key, it.defaultPits, e.target.value)} />{it.pits !== it.defaultPits && <span className="m"> (default {it.defaultPits})</span>}</td>
+                  <td><input className="bi-num" style={{ width: 46 }} inputMode="numeric" value={it.pits} onChange={(e) => setPits(it.key, it.defaultPits, e.target.value)} />{it.pits !== it.defaultPits && <span className="m">{tr` (default ${it.defaultPits})`}</span>}</td>
                   <td><input type="checkbox" checked={it.linked} onChange={(e) => setLinked(it.key, e.target.checked)} /></td>
                 </tr>
               ))}</tbody>
             </table>
             <div className="form-kv">
-              <label>Electrode<span className="pfcc-in"><input className="bi-num" style={{ width: 50 }} inputMode="decimal" value={L.electrodeM} onChange={(e) => onChange(patchEarthing(project, (p) => ({ ...p, electrodeM: Number(e.target.value) || undefined })))} /><span className="m">m Cu-bonded rod</span></span></label>
-              <label>Riser cable<span className="pfcc-in"><input className="bi-text" style={{ width: 190 }} key={plan.riserTape ?? ''} defaultValue={plan.riserTape ?? ''} placeholder={DEFAULT_RISER_TAPE} onBlur={(e) => { const v = e.target.value.trim() || undefined; if (v !== plan.riserTape) onChange(patchEarthing(project, (p) => ({ ...p, riserTape: v }))); }} /><span className="m">bar to bar{riserCheck?.status === 'bad' ? ` · needs ${riserCheck.suggestMm2} mm²` : riserCheck?.status === 'ok' ? ` · needs ${riserCheck.requiredMm2.toFixed(1)} mm²` : ''}</span>{riserCheck?.status === 'bad' && <button type="button" className="chip" onClick={() => onChange(patchEarthing(project, (p) => ({ ...p, riserTape: withEarthCableSize(p.riserTape?.trim() || DEFAULT_RISER_TAPE, riserCheck.suggestMm2) })))}>Use {riserCheck.suggestMm2} mm²</button>}</span></label>
-              <label title="Extra cable length allowance per floor earth bar in the BOQ (default 0.5 m)">Riser allowance<span className="pfcc-in"><input className="bi-num" style={{ width: 50 }} inputMode="decimal" key={project.earthRiserAllowanceM ?? ''} defaultValue={project.earthRiserAllowanceM ?? ''} placeholder={String(DEFAULT_EARTH_RISER_ALLOWANCE_M)} onBlur={(e) => { const s = e.target.value.trim(); const n = s === '' ? undefined : Number(s); const v = n !== undefined && Number.isFinite(n) && n >= 0 ? n : undefined; if (v !== project.earthRiserAllowanceM) onChange({ ...project, earthRiserAllowanceM: v }); }} /><span className="m">m / bar (BOQ)</span></span></label>
-              <label>LV room cable<span className="pfcc-in"><input className="bi-text" style={{ width: 190 }} key={plan.lvRoomCable ?? ''} defaultValue={plan.lvRoomCable ?? ''} placeholder={DEFAULT_LV_ROOM_CABLE} onBlur={(e) => { const v = e.target.value.trim() || undefined; if (v !== plan.lvRoomCable) onChange(patchEarthing(project, (p) => ({ ...p, lvRoomCable: v }))); }} /><span className="m">to the riser{lvRoomCheck?.status === 'bad' ? ` · needs ${lvRoomCheck.suggestMm2} mm²` : lvRoomCheck?.status === 'ok' ? ` · needs ${lvRoomCheck.requiredMm2.toFixed(1)} mm²` : ''}</span>{lvRoomCheck?.status === 'bad' && <button type="button" className="chip" onClick={() => onChange(patchEarthing(project, (p) => ({ ...p, lvRoomCable: withEarthCableSize(p.lvRoomCable?.trim() || DEFAULT_LV_ROOM_CABLE, lvRoomCheck.suggestMm2) })))}>Use {lvRoomCheck.suggestMm2} mm²</button>}</span></label>
-              <label>Riser name<span className="pfcc-in"><input className="bi-text" style={{ width: 70 }} key={plan.riserName ?? ''} defaultValue={plan.riserName ?? ''} placeholder={DEFAULT_RISER_NAME} onBlur={(e) => { const v = e.target.value.trim() || undefined; if (v !== plan.riserName) onChange(patchEarthing(project, (p) => ({ ...p, riserName: v }))); }} /><span className="m">bar tags EB-{plan.riserName || DEFAULT_RISER_NAME}-L03</span></span></label>
-              <label>Tall buildings<select value={plan.riserStyle ?? 'sheets'} onChange={(e) => onChange(patchEarthing(project, (p) => ({ ...p, riserStyle: e.target.value === 'typical' ? 'typical' : undefined })))}>
-                <option value="sheets">Every level, over several sheets</option>
-                <option value="typical">One sheet, typical floors grouped</option>
+              <label>{tr('Electrode')}<span className="pfcc-in"><input className="bi-num" style={{ width: 50 }} inputMode="decimal" value={L.electrodeM} onChange={(e) => onChange(patchEarthing(project, (p) => ({ ...p, electrodeM: Number(e.target.value) || undefined })))} /><span className="m">{tr('m Cu-bonded rod')}</span></span></label>
+              <label>{tr('Riser cable')}<span className="pfcc-in"><input className="bi-text" style={{ width: 190 }} key={plan.riserTape ?? ''} defaultValue={plan.riserTape ?? ''} placeholder={DEFAULT_RISER_TAPE} onBlur={(e) => { const v = e.target.value.trim() || undefined; if (v !== plan.riserTape) onChange(patchEarthing(project, (p) => ({ ...p, riserTape: v }))); }} /><span className="m">{tr`bar to bar${riserCheck?.status === 'bad' ? tr` · needs ${riserCheck.suggestMm2} mm²` : riserCheck?.status === 'ok' ? tr` · needs ${riserCheck.requiredMm2.toFixed(1)} mm²` : ''}`}</span>{riserCheck?.status === 'bad' && <button type="button" className="chip" onClick={() => onChange(patchEarthing(project, (p) => ({ ...p, riserTape: withEarthCableSize(p.riserTape?.trim() || DEFAULT_RISER_TAPE, riserCheck.suggestMm2) })))}>{tr`Use ${riserCheck.suggestMm2} mm²`}</button>}</span></label>
+              <label title={tr('Extra cable length allowance per floor earth bar in the BOQ (default 0.5 m)')}>{tr('Riser allowance')}<span className="pfcc-in"><input className="bi-num" style={{ width: 50 }} inputMode="decimal" key={project.earthRiserAllowanceM ?? ''} defaultValue={project.earthRiserAllowanceM ?? ''} placeholder={String(DEFAULT_EARTH_RISER_ALLOWANCE_M)} onBlur={(e) => { const s = e.target.value.trim(); const n = s === '' ? undefined : Number(s); const v = n !== undefined && Number.isFinite(n) && n >= 0 ? n : undefined; if (v !== project.earthRiserAllowanceM) onChange({ ...project, earthRiserAllowanceM: v }); }} /><span className="m">{tr('m / bar (BOQ)')}</span></span></label>
+              <label>{tr('LV room cable')}<span className="pfcc-in"><input className="bi-text" style={{ width: 190 }} key={plan.lvRoomCable ?? ''} defaultValue={plan.lvRoomCable ?? ''} placeholder={DEFAULT_LV_ROOM_CABLE} onBlur={(e) => { const v = e.target.value.trim() || undefined; if (v !== plan.lvRoomCable) onChange(patchEarthing(project, (p) => ({ ...p, lvRoomCable: v }))); }} /><span className="m">{tr`to the riser${lvRoomCheck?.status === 'bad' ? tr` · needs ${lvRoomCheck.suggestMm2} mm²` : lvRoomCheck?.status === 'ok' ? tr` · needs ${lvRoomCheck.requiredMm2.toFixed(1)} mm²` : ''}`}</span>{lvRoomCheck?.status === 'bad' && <button type="button" className="chip" onClick={() => onChange(patchEarthing(project, (p) => ({ ...p, lvRoomCable: withEarthCableSize(p.lvRoomCable?.trim() || DEFAULT_LV_ROOM_CABLE, lvRoomCheck.suggestMm2) })))}>{tr`Use ${lvRoomCheck.suggestMm2} mm²`}</button>}</span></label>
+              <label>{tr('Riser name')}<span className="pfcc-in"><input className="bi-text" style={{ width: 70 }} key={plan.riserName ?? ''} defaultValue={plan.riserName ?? ''} placeholder={DEFAULT_RISER_NAME} onBlur={(e) => { const v = e.target.value.trim() || undefined; if (v !== plan.riserName) onChange(patchEarthing(project, (p) => ({ ...p, riserName: v }))); }} /><span className="m">{tr`bar tags EB-${plan.riserName || DEFAULT_RISER_NAME}-L03`}</span></span></label>
+              <label>{tr('Tall buildings')}<select value={plan.riserStyle ?? 'sheets'} onChange={(e) => onChange(patchEarthing(project, (p) => ({ ...p, riserStyle: e.target.value === 'typical' ? 'typical' : undefined })))}>
+                <option value="sheets">{tr('Every level, over several sheets')}</option>
+                <option value="typical">{tr('One sheet, typical floors grouped')}</option>
               </select></label>
-              <label>Link conductor<span className="pfcc-in"><input className="bi-num" style={{ width: 50 }} inputMode="numeric" value={L.conductorMm2} onChange={(e) => onChange(patchEarthing(project, (p) => ({ ...p, conductorMm2: Number(e.target.value) || undefined })))} /><span className="m">mm² Cu</span></span></label>
+              <label>{tr('Link conductor')}<span className="pfcc-in"><input className="bi-num" style={{ width: 50 }} inputMode="numeric" value={L.conductorMm2} onChange={(e) => onChange(patchEarthing(project, (p) => ({ ...p, conductorMm2: Number(e.target.value) || undefined })))} /><span className="m">{tr('mm² Cu')}</span></span></label>
             </div>
             {riserB && (() => {
               const defs = risersOf(project, riserB.id), fls = floorList(project.building).filter((f) => f.buildingId === riserB.id);
@@ -296,34 +297,34 @@ export default function EarthingView({ project, onChange, onSheets, embedded = f
               );
               return (
                 <div className="earth-risers">
-                  <h4>Earth risers{buildings.length > 1 ? ` — ${riserB.name}` : ''}</h4>
+                  <h4>{tr`Earth risers${buildings.length > 1 ? ` — ${riserB.name}` : ''}`}</h4>
                   <table className="bi-table compact">
-                    <thead><tr><th>Riser</th><th>From level</th><th>To level</th><th /></tr></thead>
+                    <thead><tr><th>{tr('Riser')}</th><th>{tr('From level')}</th><th>{tr('To level')}</th><th /></tr></thead>
                     <tbody>{defs.map((d, i) => (
                       <tr key={d.id || 'default'}>
-                        <td><input className="bi-text" style={{ width: 64 }} key={d.name} defaultValue={d.name} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== d.name) edit(i, { name: v }); }} aria-label="Riser name" /></td>
-                        <td><select value={d.from ?? ''} onChange={(e) => edit(i, { from: e.target.value || undefined })} aria-label="From level">{lvl('Lowest')}</select></td>
-                        <td><select value={d.to ?? ''} onChange={(e) => edit(i, { to: e.target.value || undefined })} aria-label="To level">{lvl('Top')}</select></td>
-                        <td>{defs.length > 1 && <button className="chip" title="Remove this riser; its panels go to the first riser on their level" onClick={() => put(own().filter((_, k) => k !== i))}>✕</button>}</td>
+                        <td><input className="bi-text" style={{ width: 64 }} key={d.name} defaultValue={d.name} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== d.name) edit(i, { name: v }); }} aria-label={tr('Riser name')} /></td>
+                        <td><select value={d.from ?? ''} onChange={(e) => edit(i, { from: e.target.value || undefined })} aria-label={tr('From level')}>{lvl(tr('Lowest'))}</select></td>
+                        <td><select value={d.to ?? ''} onChange={(e) => edit(i, { to: e.target.value || undefined })} aria-label={tr('To level')}>{lvl(tr('Top'))}</select></td>
+                        <td>{defs.length > 1 && <button className="chip" title={tr('Remove this riser; its panels go to the first riser on their level')} onClick={() => put(own().filter((_, k) => k !== i))}>✕</button>}</td>
                       </tr>
                     ))}</tbody>
                   </table>
-                  <button className="chip" onClick={() => { const l = own(); put([...l, { id: newRiserId(project, l.map((x) => x.id)), buildingId: riserB.id, name: nextRiserName(l.map((x) => x.name)) }]); }}>+ Riser</button>
-                  <p className="m">Each riser has a floor earth bar on every level from its lowest to its highest. Pick a panel's riser in its properties (Location) — by default the first riser on its level.</p>
+                  <button className="chip" onClick={() => { const l = own(); put([...l, { id: newRiserId(project, l.map((x) => x.id)), buildingId: riserB.id, name: nextRiserName(l.map((x) => x.name)) }]); }}>{tr('+ Riser')}</button>
+                  <p className="m">{tr('Each riser has a floor earth bar on every level from its lowest to its highest. Pick a panel\'s riser in its properties (Location) — by default the first riser on its level.')}</p>
                 </div>
               );
             })()}
-            <label className="earth-bonding">Bonded to each main earth bar <span className="m">(one per line; shown on the schematic)</span>
+            <label className="earth-bonding">{tr('Bonded to each main earth bar ')}<span className="m">{tr('(one per line; shown on the schematic)')}</span>
               <textarea rows={4} key={L.bonding.join('\n')} defaultValue={L.bonding.join('\n')}
                 onBlur={(e) => { const v = e.target.value.split('\n').map((x) => x.trim()).filter(Boolean); if (v.join('\n') !== L.bonding.join('\n')) onChange(patchEarthing(project, (p) => ({ ...p, bonding: v.join('\n') === DEFAULT_BONDING.join('\n') ? undefined : v }))); }} /></label>
-            <p className="m">Defaults: RMU 2 body pits (its transformers' tanks connected to its earth bar) · transformer 1 neutral pit · main board 2 pits (one MDB) or 1 each (several). The SLD's earth pit detail follows these counts. Measured values: {Object.keys(plan.measured ?? {}).length}.</p>
+            <p className="m">{tr`Defaults: RMU 2 body pits (its transformers' tanks connected to its earth bar) · transformer 1 neutral pit · main board 2 pits (one MDB) or 1 each (several). The SLD's earth pit detail follows these counts. Measured values: ${Object.keys(plan.measured ?? {}).length}.`}</p>
           </aside>
         )}
       </div>
   );
   if (embedded) return <div className="earth-embedded">{body}</div>;
   return (
-    <Page title="Earthing schematic" intro="Earth pits of the RMUs, transformers, generators and main boards (usual practice). Earthing system: shared MV body earth — each RMU has 2 body-earth pits and the tank / body earth bars of the transformers it feeds (at most 2) connect to the RMU earth bar; each transformer has its own neutral pit. Body, neutral and LV earths are separate systems, each linked pit to pit. Lightning protection is not part of this schematic.">
+    <Page title={tr('Earthing schematic')} intro={tr('Earth pits of the RMUs, transformers, generators and main boards (usual practice). Earthing system: shared MV body earth — each RMU has 2 body-earth pits and the tank / body earth bars of the transformers it feeds (at most 2) connect to the RMU earth bar; each transformer has its own neutral pit. Body, neutral and LV earths are separate systems, each linked pit to pit. Lightning protection is not part of this schematic.')}>
       {body}
     </Page>
   );

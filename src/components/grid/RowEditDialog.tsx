@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { Modal } from '../ui';
 import { useEffect, useRef, useState } from 'react';
 import type { SheetEdit, SheetModel } from '../../docs/sheet';
@@ -22,10 +23,10 @@ export default function RowEditDialog({ model, y, focusX, hidden, onSave, onClos
   // Group title above each column, for labels like "kWh METER · 3-PH".
   const groupOf: string[] = [];
   for (const g of model.groups) for (let i = 0; i < g.colspan; i++) groupOf.push(g.title);
-  const label = (x: number) => [groupOf[x], model.cols[x].title].filter(Boolean).join(' · ') || `Column ${x + 1}`;
+  const label = (x: number) => [groupOf[x], model.cols[x].title].filter(Boolean).join(' · ') || tr`Column ${x + 1}`;
 
   const xs = row.map((_, x) => x).filter((x) => !hidden(y, x) && (model.editable(y, x) || text(x) !== ''));
-  const title = xs.map(text).find((v) => v && !/^\d+(\.\d+)?$/.test(v)) ?? `Row ${y + 1}`;
+  const title = xs.map(text).find((v) => v && !/^\d+(\.\d+)?$/.test(v)) ?? tr`Row ${y + 1}`;
 
   useEffect(() => {
     const el = form.current?.querySelector<HTMLElement>(`[data-x="${focusX}"]`) ?? form.current?.querySelector<HTMLElement>('[data-x]');
@@ -40,8 +41,8 @@ export default function RowEditDialog({ model, y, focusX, hidden, onSave, onClos
 
   return (
     <Modal onClose={onClose} className="modal row-edit" onSubmit={submit} boxRef={form}>
-      <h3>Edit: {title}</h3>
-      <p className="m">White fields are typed; the rest are calculated. Changes apply on Save.</p>
+      <h3>{tr`Edit: ${title}`}</h3>
+      <p className="m">{tr('White fields are typed; the rest are calculated. Changes apply on Save.')}</p>
       <div className="ce-grid">
         {xs.map((x) => {
           const col = model.cols[x];
@@ -63,8 +64,8 @@ export default function RowEditDialog({ model, y, focusX, hidden, onSave, onClos
         })}
       </div>
       <div className="modal-actions">
-        <button type="button" className="chip" onClick={onClose}>Cancel</button>
-        <button type="submit" className="chip primary">Save changes</button>
+        <button type="button" className="chip" onClick={onClose}>{tr('Cancel')}</button>
+        <button type="submit" className="chip primary">{tr('Save changes')}</button>
       </div>
     </Modal>
   );

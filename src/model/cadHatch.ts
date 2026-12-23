@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { dashArray, hatchLines, patternLength } from './cadDraw';
 
 /** Design CAD → Hatch patterns: each pattern is one or more families of parallel lines, as a .pat file or a DXF hatch
@@ -24,24 +25,24 @@ const L = (angle: number, base: Pt, offset: Pt, dashes: number[] = []): PatternL
 const R3 = Math.sqrt(3);
 
 export const HATCH_PATTERNS = {
-  solid: { label: 'Solid', short: 'Solid', lines: [], solid: true },
-  ansi31: { label: 'ANSI31 (45° lines)', short: 'Diagonal', lines: [L(45, [0, 0], [0, 1])] },
-  ansi37: { label: 'ANSI37 (cross 45°)', short: 'Cross', lines: [L(45, [0, 0], [0, 1]), L(135, [0, 0], [0, 1])] },
-  net: { label: 'Net (square grid)', short: 'Grid', lines: [L(0, [0, 0], [0, 1]), L(90, [0, 0], [0, 1])] },
-  dots: { label: 'Dots', short: 'Dots', lines: [L(0, [0, 0], [0, 1], [0, -1])], noAngle: true },
-  horizontal: { label: 'Lines 0° (horizontal)', short: 'Lines 0°', lines: [L(0, [0, 0], [0, 1])] },
-  vertical: { label: 'Lines 90° (vertical)', short: 'Lines 90°', lines: [L(90, [0, 0], [0, 1])] },
-  dash45: { label: 'Dashed 45° (removed or existing)', short: 'Dashed 45°', lines: [L(45, [0, 0], [0.5, 1], [1, -0.5])] },
-  steel: { label: 'Steel (double 45°)', short: 'Double 45°', lines: [L(45, [0, 0], [0, 1.5]), L(45, [-0.3 / Math.SQRT2, 0.3 / Math.SQRT2], [0, 1.5])] },
-  hazard: { label: 'Hazard (45° bands, no-go zones)', short: 'Bands', lines: [0, 0.15, 0.3].map((d) => L(45, [-d / Math.SQRT2, d / Math.SQRT2], [0, 1.5])) },
-  trench: { label: 'Dashed lines (cable trench)', short: 'Dashed 0°', lines: [L(0, [0, 0], [0.75, 1], [1, -0.5])] },
-  brick: { label: 'Brick', short: 'Brick', lines: [L(0, [0, 0], [0, 1]), L(90, [0, 0], [1, -1], [1, -1])] },
-  block: { label: 'Block work', short: 'Block', lines: [L(0, [0, 0], [0, 1]), L(90, [0, 0], [1, -1.5], [1, -1])] },
-  concrete: { label: 'Concrete', short: 'Concrete', lines: [L(50, [0, 0], [0.6, 1.5], [0.4, -1.6]), L(140, [0.3, 0.2], [0.5, 1.7], [0.3, -1.9]), L(20, [0.1, 0.6], [1.1, 1.3], [0, -2.2])] },
-  earth: { label: 'Earth', short: 'Earth', lines: [...[0, 0.15, 0.3].map((y) => L(0, [0, y], [0.5, 0.5], [0.5, -0.5])), ...[0.6, 0.75, 0.9].map((x) => L(90, [x, 0], [0.5, -0.5], [0.35, -0.65]))] },
-  gravel: { label: 'Gravel', short: 'Gravel', lines: [L(0, [0, 0], [0.5, 0.9], [0, -1.3]), L(30, [0.3, 0.4], [0.7, 1.1], [0, -0.9]), L(60, [0.6, 0.1], [0.9, 1.2], [0.2, -1.5])] },
-  sand: { label: 'Sand', short: 'Sand', lines: [L(0, [0, 0], [0.25, 0.5], [0, -0.6]), L(0, [0.3, 0.25], [0.35, 0.5], [0, -0.8])], noAngle: true },
-  insulation: { label: 'Insulation (zigzag)', short: 'Insulation', lines: [L(60, [0, 0], [0.5, -R3 / 2], [1, -1]), L(120, [0, 0], [-0.5, -R3 / 2], [1, -1])] }
+  solid: { label: tr('Solid'), short: tr('Solid'), lines: [], solid: true },
+  ansi31: { label: tr('ANSI31 (45° lines)'), short: tr('Diagonal'), lines: [L(45, [0, 0], [0, 1])] },
+  ansi37: { label: tr('ANSI37 (cross 45°)'), short: tr('Cross'), lines: [L(45, [0, 0], [0, 1]), L(135, [0, 0], [0, 1])] },
+  net: { label: tr('Net (square grid)'), short: tr('Grid'), lines: [L(0, [0, 0], [0, 1]), L(90, [0, 0], [0, 1])] },
+  dots: { label: tr('Dots'), short: tr('Dots'), lines: [L(0, [0, 0], [0, 1], [0, -1])], noAngle: true },
+  horizontal: { label: tr('Lines 0° (horizontal)'), short: 'Lines 0°', lines: [L(0, [0, 0], [0, 1])] },
+  vertical: { label: tr('Lines 90° (vertical)'), short: 'Lines 90°', lines: [L(90, [0, 0], [0, 1])] },
+  dash45: { label: tr('Dashed 45° (removed or existing)'), short: 'Dashed 45°', lines: [L(45, [0, 0], [0.5, 1], [1, -0.5])] },
+  steel: { label: tr('Steel (double 45°)'), short: 'Double 45°', lines: [L(45, [0, 0], [0, 1.5]), L(45, [-0.3 / Math.SQRT2, 0.3 / Math.SQRT2], [0, 1.5])] },
+  hazard: { label: tr('Hazard (45° bands, no-go zones)'), short: tr('Bands'), lines: [0, 0.15, 0.3].map((d) => L(45, [-d / Math.SQRT2, d / Math.SQRT2], [0, 1.5])) },
+  trench: { label: tr('Dashed lines (cable trench)'), short: 'Dashed 0°', lines: [L(0, [0, 0], [0.75, 1], [1, -0.5])] },
+  brick: { label: tr('Brick'), short: tr('Brick'), lines: [L(0, [0, 0], [0, 1]), L(90, [0, 0], [1, -1], [1, -1])] },
+  block: { label: tr('Block work'), short: tr('Block'), lines: [L(0, [0, 0], [0, 1]), L(90, [0, 0], [1, -1.5], [1, -1])] },
+  concrete: { label: tr('Concrete'), short: tr('Concrete'), lines: [L(50, [0, 0], [0.6, 1.5], [0.4, -1.6]), L(140, [0.3, 0.2], [0.5, 1.7], [0.3, -1.9]), L(20, [0.1, 0.6], [1.1, 1.3], [0, -2.2])] },
+  earth: { label: tr('Earth'), short: tr('Earth'), lines: [...[0, 0.15, 0.3].map((y) => L(0, [0, y], [0.5, 0.5], [0.5, -0.5])), ...[0.6, 0.75, 0.9].map((x) => L(90, [x, 0], [0.5, -0.5], [0.35, -0.65]))] },
+  gravel: { label: tr('Gravel'), short: tr('Gravel'), lines: [L(0, [0, 0], [0.5, 0.9], [0, -1.3]), L(30, [0.3, 0.4], [0.7, 1.1], [0, -0.9]), L(60, [0.6, 0.1], [0.9, 1.2], [0.2, -1.5])] },
+  sand: { label: tr('Sand'), short: tr('Sand'), lines: [L(0, [0, 0], [0.25, 0.5], [0, -0.6]), L(0, [0.3, 0.25], [0.35, 0.5], [0, -0.8])], noAngle: true },
+  insulation: { label: tr('Insulation (zigzag)'), short: tr('Insulation'), lines: [L(60, [0, 0], [0.5, -R3 / 2], [1, -1]), L(120, [0, 0], [-0.5, -R3 / 2], [1, -1])] }
 } satisfies Record<string, PatternDef>;
 
 export type HatchPattern = keyof typeof HATCH_PATTERNS;
@@ -94,14 +95,14 @@ function normalised(lines: PatternLine[]): { lines: PatternLine[]; step: number 
  * reported (with their line number) and that pattern left out. */
 export function parsePat(text: string): { patterns: CustomPattern[]; errors: string[] } {
   const patterns: CustomPattern[] = [], errors: string[] = [];
-  if (text.length > 2_000_000) return { patterns, errors: ['The file is larger than 2 MB: not a hatch pattern file.'] };
+  if (text.length > 2_000_000) return { patterns, errors: [tr('The file is larger than 2 MB: not a hatch pattern file.')] };
   let cur: { name: string; label?: string; lines: PatternLine[]; bad: boolean; at: number } | undefined;
   const flush = () => {
     if (!cur || cur.bad) return;
     if (cur.name.toUpperCase() === 'SOLID') { patterns.push({ name: cur.name, ...(cur.label ? { label: cur.label } : {}), lines: [], solid: true }); return; }
     const n = normalised(cur.lines);
-    if (!cur.lines.length || !n) { errors.push(`Line ${cur.at}: ${cur.name} has no pattern lines.`); return; }
-    if (cur.lines.length > MAX_LINES) { errors.push(`Line ${cur.at}: ${cur.name} has more than ${MAX_LINES} line families.`); return; }
+    if (!cur.lines.length || !n) { errors.push(tr`Line ${cur.at}: ${cur.name} has no pattern lines.`); return; }
+    if (cur.lines.length > MAX_LINES) { errors.push(tr`Line ${cur.at}: ${cur.name} has more than ${MAX_LINES} line families.`); return; }
     patterns.push({ name: cur.name, ...(cur.label ? { label: cur.label } : {}), lines: n.lines });
   };
   text.replace(/^\uFEFF/, '').split(/\r?\n/).forEach((raw, i) => {
@@ -111,16 +112,16 @@ export function parsePat(text: string): { patterns: CustomPattern[]; errors: str
       flush();
       const comma = line.indexOf(','), name = (comma < 0 ? line.slice(1) : line.slice(1, comma)).trim(), label = comma < 0 ? '' : line.slice(comma + 1).trim();
       const bad = !NAME.test(name) || patterns.some((p) => p.name.toUpperCase() === name.toUpperCase());
-      if (bad) errors.push(`Line ${at}: “${name.slice(0, 40)}” ${NAME.test(name) ? 'is in the file twice: the first is kept' : 'is not a pattern name (letters, digits, _ $ . - up to 31)'}.`);
+      if (bad) errors.push(`Line ${at}: “${name.slice(0, 40)}” ${NAME.test(name) ? tr('is in the file twice: the first is kept') : tr('is not a pattern name (letters, digits, _ $ . - up to 31)')}.`);
       cur = { name, ...(label ? { label: label.slice(0, 80) } : {}), lines: [], bad, at };
       return;
     }
-    if (!cur) { errors.push(`Line ${at}: a pattern line before any *NAME.`); return; }
+    if (!cur) { errors.push(tr`Line ${at}: a pattern line before any *NAME.`); return; }
     if (cur.bad) return;
     const v = line.split(',').map((s) => Number(s.trim()));
-    if (v.length < 5 || !finite(...v)) { errors.push(`Line ${at} (${cur.name}): not five numbers or more.`); cur.bad = true; return; }
-    if (v.length - 5 > MAX_DASHES) { errors.push(`Line ${at} (${cur.name}): more than ${MAX_DASHES} dashes.`); cur.bad = true; return; }
-    if (Math.abs(v[4]) < 1e-12 && cur.name.toUpperCase() !== 'SOLID') { errors.push(`Line ${at} (${cur.name}): no distance between its lines (delta-y 0).`); cur.bad = true; return; }
+    if (v.length < 5 || !finite(...v)) { errors.push(tr`Line ${at} (${cur.name}): not five numbers or more.`); cur.bad = true; return; }
+    if (v.length - 5 > MAX_DASHES) { errors.push(tr`Line ${at} (${cur.name}): more than ${MAX_DASHES} dashes.`); cur.bad = true; return; }
+    if (Math.abs(v[4]) < 1e-12 && cur.name.toUpperCase() !== 'SOLID') { errors.push(tr`Line ${at} (${cur.name}): no distance between its lines (delta-y 0).`); cur.bad = true; return; }
     cur.lines.push({ angle: v[0], base: [v[1], v[2]], offset: [v[3], v[4]], dashes: v.slice(5) });
   });
   flush();

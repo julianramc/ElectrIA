@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useDeferredValue, useMemo } from 'react';
 import type { Project } from '../types';
 import { draftSummary } from '../model/designBaseline';
@@ -15,14 +16,14 @@ export default function BaselineBar({ project, onCompare, onImpact }: { project:
   const contractor = project.brief?.role === 'contractor';
   return (
     <div className="baseline-bar" role="status">
-      <span><b>Baseline: Rev {r.id}</b> <span className="m">{fmtDate(r.date)}{r.description ? ` · ${r.description}` : ''}{s.chosen ? '' : ' · latest issued'}</span></span>
+      <span><b>{tr`Baseline: Rev ${r.id}`}</b> <span className="m">{fmtDate(r.date)}{r.description ? ` · ${r.description}` : ''}{s.chosen ? '' : tr(' · latest issued')}</span></span>
       <span className={s.designChanged ? 'warn' : 'm'}>
-        {deferred !== project ? 'Comparing…' : parts.length ? `Working draft: ${parts.join(' · ')} change${parts.length === 1 && Object.values(counts).reduce((a, b) => a + b, 0) === 1 ? '' : 's'}` : 'Working draft matches the baseline'}
+        {deferred !== project ? tr('Comparing…') : parts.length ? tr`Working draft: ${parts.join(' · ')} change${parts.length === 1 && Object.values(counts).reduce((a, b) => a + b, 0) === 1 ? '' : 's'}` : tr('Working draft matches the baseline')}
       </span>
-      {contractor && counts.engineering > 0 && <span className="warn">Engineering edits differ from the received design — record them as a proposed modification.</span>}
+      {contractor && counts.engineering > 0 && <span className="warn">{tr('Engineering edits differ from the received design — record them as a proposed modification.')}</span>}
       <span className="sp" />
-      {onImpact && <button className="chip" onClick={onImpact} title="What the draft touches: panels, studies to run again, drawings, schedules and BOQ quantities">Impact…</button>}
-      <button className="chip" onClick={onCompare} title="List every difference between the baseline and the working draft">Compare with baseline</button>
+      {onImpact && <button className="chip" onClick={onImpact} title={tr('What the draft touches: panels, studies to run again, drawings, schedules and BOQ quantities')}>{tr('Impact…')}</button>}
+      <button className="chip" onClick={onCompare} title={tr('List every difference between the baseline and the working draft')}>{tr('Compare with baseline')}</button>
     </div>
   );
 }

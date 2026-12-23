@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -6,7 +7,7 @@ import type { LucideIcon } from 'lucide-react';
  * approved mockup: 12 px inside a tool, 20 px each side of a group divider. Styles are scoped by the `prb-` prefix
  * and use the theme's colour variables. */
 
-export const LATER = 'Comes in a later stage';
+export const LATER = tr('Comes in a later stage');
 export const RIBBON_CSS = `
 .prb { border: 1px solid var(--line); border-radius: 9px; background: var(--panel); overflow: hidden; }
 .prb-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); padding: 0 12px; }

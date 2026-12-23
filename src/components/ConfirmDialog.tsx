@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { Modal } from './ui';
 
@@ -84,7 +85,7 @@ export function askForm(spec: AskFormSpec): Promise<Record<string, string> | nul
 export const askText = (title: string, field: Omit<AskField, 'key'> & { confirmLabel?: string; message?: ReactNode }) =>
   askForm({ title, message: field.message, confirmLabel: field.confirmLabel, fields: [{ ...field, key: 'v' }] }).then((r) => (r ? r.v : null));
 
-export function FormDialog({ title, message, fields, confirmLabel = 'Save', cancelLabel = 'Cancel', onAnswer }: AskFormSpec & { onAnswer: (values: Record<string, string> | null) => void }) {
+export function FormDialog({ title, message, fields, confirmLabel = tr('Save'), cancelLabel = tr('Cancel'), onAnswer }: AskFormSpec & { onAnswer: (values: Record<string, string> | null) => void }) {
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(fields.map((f) => [f.key, f.initial ?? f.options?.[0] ?? ''])));
   const [tried, setTried] = useState(false);
   const base = useId();
@@ -100,7 +101,7 @@ export function FormDialog({ title, message, fields, confirmLabel = 'Save', canc
       <h3 id={`${base}-t`}>{title}</h3>
       {message && <div className="confirm-msg">{message}</div>}
       {fields.map((f, i) => {
-        const err = tried && missing(f) ? 'Required' : undefined;
+        const err = tried && missing(f) ? tr('Required') : undefined;
         const id = `${base}-${f.key}`;
         const common = {
           id, value: values[f.key] ?? '', placeholder: f.placeholder, autoFocus: i === 0,
@@ -109,7 +110,7 @@ export function FormDialog({ title, message, fields, confirmLabel = 'Save', canc
         };
         return (
           <div key={f.key} className="form-field">
-            <label htmlFor={id}>{f.label}{!f.required && <span className="m"> (optional)</span>}</label>
+            <label htmlFor={id}>{f.label}{!f.required && <span className="m">{tr(' (optional)')}</span>}</label>
             {f.options
               ? <select id={id} value={values[f.key] ?? ''} autoFocus={i === 0} onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}>{f.options.map((o) => <option key={o} value={o}>{o}</option>)}</select>
               : f.multiline
@@ -127,7 +128,7 @@ export function FormDialog({ title, message, fields, confirmLabel = 'Save', canc
   );
 }
 
-export function ConfirmDialog({ title, message, confirmLabel = 'OK', cancelLabel = 'Cancel', danger, notice, onAnswer }: Ask & { onAnswer: (ok: boolean) => void }) {
+export function ConfirmDialog({ title, message, confirmLabel = 'OK', cancelLabel = tr('Cancel'), danger, notice, onAnswer }: Ask & { onAnswer: (ok: boolean) => void }) {
   return (
     <Modal onClose={() => onAnswer(false)} role="alertdialog" labelledBy="confirm-title" className="modal confirm-dialog">
       <h3 id="confirm-title">{title}</h3>

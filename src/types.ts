@@ -1,3 +1,4 @@
+import { tr } from './idioma';
 import { CURRENT_SCHEMA, newProjectId } from './model/projectMigrate';
 import { withUids } from './model/stableIds';
 import type { AppliedReference } from './model/designReference';
@@ -7,65 +8,65 @@ export type FeederStatus = 'ok' | 'warn' | 'bad';
 export type LoadType = 'general' | 'lighting' | 'sockets' | 'hvac' | 'motor' | 'fire-pump' | 'ev' | 'it' | 'pv' | 'capacitor';
 
 export const LOAD_TYPES: { value: LoadType; label: string }[] = [
-  { value: 'general', label: 'General' },
-  { value: 'lighting', label: 'Lighting' },
-  { value: 'sockets', label: 'Small power / sockets' },
+  { value: 'general', label: tr('General') },
+  { value: 'lighting', label: tr('Lighting') },
+  { value: 'sockets', label: tr('Small power / sockets') },
   { value: 'hvac', label: 'HVAC' },
-  { value: 'motor', label: 'Motor' },
-  { value: 'fire-pump', label: 'Fire pump' },
-  { value: 'ev', label: 'EV charging' },
-  { value: 'it', label: 'IT / data' },
-  { value: 'pv', label: 'Solar PV' },
-  { value: 'capacitor', label: 'Capacitor bank' }
+  { value: 'motor', label: tr('Motor') },
+  { value: 'fire-pump', label: tr('Fire pump') },
+  { value: 'ev', label: tr('EV charging') },
+  { value: 'it', label: tr('IT / data') },
+  { value: 'pv', label: tr('Solar PV') },
+  { value: 'capacitor', label: tr('Capacitor bank') }
 ];
 
 /** What feeds a first board's supply point; sets the symbol drawn on the SLD. */
 export type SourceKind = 'utility' | 'generator' | 'pv' | 'wind' | 'battery' | 'other';
 export const SOURCE_KINDS: { value: SourceKind; label: string }[] = [
-  { value: 'utility', label: 'Utility supply' },
-  { value: 'generator', label: 'Diesel generator' },
-  { value: 'pv', label: 'Solar PV' },
-  { value: 'wind', label: 'Wind' },
-  { value: 'battery', label: 'Battery storage' },
-  { value: 'other', label: 'Other' }
+  { value: 'utility', label: tr('Utility supply') },
+  { value: 'generator', label: tr('Diesel generator') },
+  { value: 'pv', label: tr('Solar PV') },
+  { value: 'wind', label: tr('Wind') },
+  { value: 'battery', label: tr('Battery storage') },
+  { value: 'other', label: tr('Other') }
 ];
 
 export type BreakerType = 'B' | 'C' | 'D' | 'MCCB' | 'ACB';
 
 export const BREAKER_TYPES: { value: BreakerType; label: string }[] = [
-  { value: 'B', label: 'MCB type B (Im 3–5 In)' },
-  { value: 'C', label: 'MCB type C (Im 5–10 In)' },
-  { value: 'D', label: 'MCB type D (Im 10–20 In)' },
-  { value: 'MCCB', label: 'MCCB (adjustable Im)' },
-  { value: 'ACB', label: 'ACB (adjustable Im)' }
+  { value: 'B', label: tr('MCB type B (Im 3–5 In)') },
+  { value: 'C', label: tr('MCB type C (Im 5–10 In)') },
+  { value: 'D', label: tr('MCB type D (Im 10–20 In)') },
+  { value: 'MCCB', label: tr('MCCB (adjustable Im)') },
+  { value: 'ACB', label: tr('ACB (adjustable Im)') }
 ];
 
 export type BoardKind = 'MC' | 'LV-ACB' | 'MDB' | 'LV-MDB' | 'SMDB' | 'ESMDB' | 'DB' | 'EDB' | 'MCC' | 'EMCC' | 'EMDB' | 'LV-EMDB' | 'FP' | 'UPS';
 
 export const BOARD_KINDS: { value: BoardKind; label: string }[] = [
-  { value: 'MC', label: 'Meter cabinet (authority supply)' },
-  { value: 'LV-ACB', label: 'LV ACB at the substation (main board remote)' },
-  { value: 'MDB', label: 'Main distribution board' },
-  { value: 'LV-MDB', label: 'LV main distribution board' },
-  { value: 'SMDB', label: 'Sub-main distribution board' },
-  { value: 'ESMDB', label: 'Emergency sub-main distribution board' },
-  { value: 'DB', label: 'Distribution board' },
-  { value: 'EDB', label: 'Emergency distribution board' },
-  { value: 'MCC', label: 'Motor control centre (package panel)' },
-  { value: 'EMCC', label: 'Emergency motor control centre (package panel)' },
-  { value: 'EMDB', label: 'Emergency main distribution board' },
-  { value: 'LV-EMDB', label: 'LV emergency main distribution board' },
-  { value: 'FP', label: 'Fire pump panel' },
-  { value: 'UPS', label: 'UPS output board' }
+  { value: 'MC', label: tr('Meter cabinet (authority supply)') },
+  { value: 'LV-ACB', label: tr('LV ACB at the substation (main board remote)') },
+  { value: 'MDB', label: tr('Main distribution board') },
+  { value: 'LV-MDB', label: tr('LV main distribution board') },
+  { value: 'SMDB', label: tr('Sub-main distribution board') },
+  { value: 'ESMDB', label: tr('Emergency sub-main distribution board') },
+  { value: 'DB', label: tr('Distribution board') },
+  { value: 'EDB', label: tr('Emergency distribution board') },
+  { value: 'MCC', label: tr('Motor control centre (package panel)') },
+  { value: 'EMCC', label: tr('Emergency motor control centre (package panel)') },
+  { value: 'EMDB', label: tr('Emergency main distribution board') },
+  { value: 'LV-EMDB', label: tr('LV emergency main distribution board') },
+  { value: 'FP', label: tr('Fire pump panel') },
+  { value: 'UPS', label: tr('UPS output board') }
 ];
 
 /** Panel sections drawn as labelled strips beside the busbar on the board sheet. */
 export type PanelSection = 'fireAlarm' | 'control' | 'bms' | 'metering';
 export const PANEL_SECTIONS: { value: PanelSection; label: string }[] = [
-  { value: 'fireAlarm', label: 'Fire alarm interface' },
-  { value: 'control', label: 'Control section' },
-  { value: 'bms', label: 'BMS section' },
-  { value: 'metering', label: 'Metering section' }
+  { value: 'fireAlarm', label: tr('Fire alarm interface') },
+  { value: 'control', label: tr('Control section') },
+  { value: 'bms', label: tr('BMS section') },
+  { value: 'metering', label: tr('Metering section') }
 ];
 
 /** Point types from the DEWA load distribution schedule, in form order. */
@@ -74,24 +75,24 @@ export type PointType =
   | 's13t' | 'fcu' | 'spur' | 'isol';
 
 export const POINT_TYPES: { value: PointType; label: string; title: string }[] = [
-  { value: 'ltg', label: 'LTG', title: 'Lighting point' },
-  { value: 'cfan', label: 'C.FAN', title: 'Ceiling fan' },
-  { value: 'exfan', label: 'EX.FAN', title: 'Exhaust fan' },
-  { value: 'shaver', label: 'SH.S/O', title: 'Shaver socket-outlet' },
-  { value: 's13', label: '13A S/O', title: '13 A socket-outlet' },
-  { value: 'wh', label: 'W/H', title: 'Water heater' },
-  { value: 'hd', label: 'H/D', title: 'Hand dryer' },
-  { value: 'cooker', label: 'COOKER', title: 'Cooker' },
-  { value: 's15', label: '15A S/O', title: '15 A socket-outlet' },
-  { value: 'wac', label: "'W' A/C", title: 'Window type A/C' },
-  { value: 'sac', label: "'S' A/C", title: 'Split type A/C' },
-  { value: 'pump', label: 'WAT.PUMP', title: 'Water pump' },
-  { value: 'spare1', label: 'OTHER 1', title: 'Other load (spare column)' },
-  { value: 'spare2', label: 'OTHER 2', title: 'Other load (spare column)' },
-  { value: 's13t', label: '13A T.S/O', title: '13 A twin socket-outlet' },
-  { value: 'fcu', label: 'FCU', title: 'Fan coil unit' },
-  { value: 'spur', label: 'SPUR O/L', title: 'Fused spur outlet' },
-  { value: 'isol', label: 'ISOL', title: 'Isolator (equipment connection)' }
+  { value: 'ltg', label: 'LTG', title: tr('Lighting point') },
+  { value: 'cfan', label: 'C.FAN', title: tr('Ceiling fan') },
+  { value: 'exfan', label: 'EX.FAN', title: tr('Exhaust fan') },
+  { value: 'shaver', label: 'SH.S/O', title: tr('Shaver socket-outlet') },
+  { value: 's13', label: '13A S/O', title: tr('13 A socket-outlet') },
+  { value: 'wh', label: 'W/H', title: tr('Water heater') },
+  { value: 'hd', label: 'H/D', title: tr('Hand dryer') },
+  { value: 'cooker', label: 'COOKER', title: tr('Cooker') },
+  { value: 's15', label: '15A S/O', title: tr('15 A socket-outlet') },
+  { value: 'wac', label: "'W' A/C", title: tr('Window type A/C') },
+  { value: 'sac', label: "'S' A/C", title: tr('Split type A/C') },
+  { value: 'pump', label: 'WAT.PUMP', title: tr('Water pump') },
+  { value: 'spare1', label: tr('OTHER 1'), title: tr('Other load (spare column)') },
+  { value: 'spare2', label: tr('OTHER 2'), title: tr('Other load (spare column)') },
+  { value: 's13t', label: '13A T.S/O', title: tr('13 A twin socket-outlet') },
+  { value: 'fcu', label: 'FCU', title: tr('Fan coil unit') },
+  { value: 'spur', label: tr('SPUR O/L'), title: tr('Fused spur outlet') },
+  { value: 'isol', label: 'ISOL', title: tr('Isolator (equipment connection)') }
 ];
 
 /** Point columns of a load schedule form, in order, with the form's own
@@ -115,6 +116,12 @@ export const POINT_TEMPLATES: PointTemplate[] = [
     id: 'dewa-standard',
     name: 'Standard (LTG, C.FAN … W A/C, S A/C, OTHER 1–2)',
     columns: ['ltg', 'cfan', 'exfan', 'shaver', 's13', 'wh', 'hd', 'cooker', 's15', 'wac', 'sac', 'pump', 'spare1', 'spare2']
+  },
+  {
+    id: 'co-vivienda',
+    name: 'Vivienda en Colombia (alumbrado, tomas de 15 A, calentador, estufa…)',
+    columns: ['ltg', 's15', 'wh', 'cooker', 'sac', 'wac', 'pump', 'cfan', 'exfan', 'spare1'],
+    labels: { ltg: 'ALUMBR.', s15: 'TOMA 15 A', wh: 'CALENT.', cooker: 'ESTUFA', sac: 'A/A MINI SPLIT', wac: 'A/A VENTANA', pump: 'BOMBA', cfan: 'VENT. TECHO', exfan: 'EXTRACTOR', spare1: 'OTRA' }
   }
 ];
 
@@ -157,16 +164,16 @@ export type StarterType = 'DOL' | 'SD' | 'SS' | 'VFD';
  * Type 2 (distribution boards), or a combined Type 1+2. */
 export type RelayType = 'ELR' | 'EFR' | 'UVR' | 'OVR';
 export const RELAY_TYPES: { value: RelayType; label: string }[] = [
-  { value: 'ELR', label: 'Earth leakage relay (ELR)' },
-  { value: 'EFR', label: 'Earth fault relay (EFR)' },
-  { value: 'UVR', label: 'Under-voltage relay (UVR)' },
-  { value: 'OVR', label: 'Over-voltage relay (OVR)' }
+  { value: 'ELR', label: tr('Earth leakage relay (ELR)') },
+  { value: 'EFR', label: tr('Earth fault relay (EFR)') },
+  { value: 'UVR', label: tr('Under-voltage relay (UVR)') },
+  { value: 'OVR', label: tr('Over-voltage relay (OVR)') }
 ];
 export type SpdType = 'T1' | 'T2' | 'T1+2';
 export const SPD_TYPES: { value: SpdType; label: string }[] = [
-  { value: 'T1', label: 'Type 1 (lightning current)' },
-  { value: 'T2', label: 'Type 2 (overvoltage)' },
-  { value: 'T1+2', label: 'Type 1+2 (combined)' }
+  { value: 'T1', label: tr('Type 1 (lightning current)') },
+  { value: 'T2', label: tr('Type 2 (overvoltage)') },
+  { value: 'T1+2', label: tr('Type 1+2 (combined)') }
 ];
 /** Earth leakage sensitivities (mA). */
 export const RCD_MA = [10, 30, 100, 300, 500];
@@ -174,20 +181,20 @@ export const RCD_MA = [10, 30, 100, 300, 500];
  * drives), B (+ smooth DC: EV chargers, 3-phase drives, PV inverters). Each covers the ones before it. */
 export type RcdType = 'AC' | 'A' | 'F' | 'B';
 export const RCD_TYPES: { value: RcdType; label: string }[] = [
-  { value: 'AC', label: 'Type AC (plain AC loads only)' },
-  { value: 'A', label: 'Type A (general circuits)' },
-  { value: 'F', label: 'Type F (1-phase drives, inverter units)' },
-  { value: 'B', label: 'Type B (EV chargers, 3-phase drives, PV)' }
+  { value: 'AC', label: tr('Type AC (plain AC loads only)') },
+  { value: 'A', label: tr('Type A (general circuits)') },
+  { value: 'F', label: tr('Type F (1-phase drives, inverter units)') },
+  { value: 'B', label: tr('Type B (EV chargers, 3-phase drives, PV)') }
 ];
 
 /** Switching device column of the connected load / MD form. */
 export type IncomerDevice = 'MCCB' | 'MCCB-NA' | 'ISOL' | 'ACB' | 'NONE';
 export const INCOMER_DEVICES: { value: IncomerDevice; label: string }[] = [
-  { value: 'MCCB', label: 'Breaker (automatic)' },
-  { value: 'MCCB-NA', label: 'Non-automatic breaker (isolating, no trip)' },
-  { value: 'ISOL', label: 'Isolator (switch-disconnector)' },
-  { value: 'ACB', label: 'ACB (withdrawable)' },
-  { value: 'NONE', label: 'Not shown' }
+  { value: 'MCCB', label: tr('Breaker (automatic)') },
+  { value: 'MCCB-NA', label: tr('Non-automatic breaker (isolating, no trip)') },
+  { value: 'ISOL', label: tr('Isolator (switch-disconnector)') },
+  { value: 'ACB', label: tr('ACB (withdrawable)') },
+  { value: 'NONE', label: tr('Not shown') }
 ];
 
 /** The incomer device drawn on a board: its own setting, else an isolator for a DB (DEWA form) and a
@@ -1144,14 +1151,14 @@ export interface Project {
 
 export type ProjectStatus = 'design' | 'review' | 'submitted' | 'comments' | 'approved' | 'ifc' | 'hold' | 'completed';
 export const PROJECT_STATUSES: { value: ProjectStatus; label: string }[] = [
-  { value: 'design', label: 'Design' },
-  { value: 'review', label: 'Internal review' },
-  { value: 'submitted', label: 'Submitted (authority / municipality)' },
-  { value: 'comments', label: 'Comments to address' },
-  { value: 'approved', label: 'Approved' },
-  { value: 'ifc', label: 'Issued for construction' },
-  { value: 'hold', label: 'On hold' },
-  { value: 'completed', label: 'Completed' }
+  { value: 'design', label: tr('Design') },
+  { value: 'review', label: tr('Internal review') },
+  { value: 'submitted', label: tr('Submitted (authority / municipality)') },
+  { value: 'comments', label: tr('Comments to address') },
+  { value: 'approved', label: tr('Approved') },
+  { value: 'ifc', label: tr('Issued for construction') },
+  { value: 'hold', label: tr('On hold') },
+  { value: 'completed', label: tr('Completed') }
 ];
 
 /** Architectural information, entered once and used by the calculations:
@@ -1599,7 +1606,7 @@ export function newProject(name: string): Project {
     pointTemplate: NEW_PROJECT_POINT_TEMPLATE,
     info: { mdDemandFactor: 0.8 },
     stage: { current: 'concept' },
-    boards: [{ id: 'MDB-1', name: 'Main Distribution Board', kind: 'MDB', sourceKva: 1000, sourceImpedancePct: 5, ratedCurrentA: 1600 }],
+    boards: [{ id: 'MDB-1', name: tr('Main Distribution Board'), kind: 'MDB', sourceKva: 1000, sourceImpedancePct: 5, ratedCurrentA: 1600 }],
     feeders: [],
     updatedAt: new Date().toISOString()
   });

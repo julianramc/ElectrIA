@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { isPath } from '../../model/cadEdit';
 import type { SketchItem } from '../../types';
 import { tidy, type CtxEntry, type CtxItem } from './cadContextMenu';
@@ -16,12 +17,12 @@ export function gripMenu(s: GripMenuState): CtxEntry[] {
   const g = (label: string, action: string, key?: string, icon?: CtxItem['icon']): CtxItem => ({ label, act: 'grip', arg: `${action}|${s.index}`, ...(key ? { key } : {}), ...(icon ? { icon } : {}) });
   const path = isPath(s.it), n = s.it.pts.length;
   return tidy([
-    g('Move from this point', 'move', 'M', 'move'), g('Copy from this point', 'copy', 'CO', 'copy'), ...(s.it.kind !== 'circle' ? [g('Rotate about this point', 'rotate', 'RO', 'rotate')] : []), g('Mirror through this point', 'mirror', 'MI', 'mirror'), '-',
-    ...(path && s.kind === 'mid' ? [g('Add vertex', 'add', undefined, 'plus')] : []),
-    ...(path && s.kind === 'point' && n > (s.it.closed ? 3 : 2) ? [g('Remove vertex', 'remove', undefined, 'minus')] : []),
-    ...(s.it.kind === 'pline' && n > 2 ? [g(s.it.closed ? 'Open' : 'Close', 'close')] : []), '-',
-    { label: 'Undo', key: 'Ctrl+Z', cmd: 'UNDO', icon: 'undo' },
-    { label: 'Exit', key: 'Esc', act: 'deselect', icon: 'cancel' }
+    g(tr('Move from this point'), 'move', 'M', 'move'), g(tr('Copy from this point'), 'copy', 'CO', 'copy'), ...(s.it.kind !== 'circle' ? [g(tr('Rotate about this point'), 'rotate', 'RO', 'rotate')] : []), g(tr('Mirror through this point'), 'mirror', 'MI', 'mirror'), '-',
+    ...(path && s.kind === 'mid' ? [g(tr('Add vertex'), 'add', undefined, 'plus')] : []),
+    ...(path && s.kind === 'point' && n > (s.it.closed ? 3 : 2) ? [g(tr('Remove vertex'), 'remove', undefined, 'minus')] : []),
+    ...(s.it.kind === 'pline' && n > 2 ? [g(s.it.closed ? tr('Open') : tr('Close'), 'close')] : []), '-',
+    { label: tr('Undo'), key: 'Ctrl+Z', cmd: 'UNDO', icon: 'undo' },
+    { label: tr('Exit'), key: 'Esc', act: 'deselect', icon: 'cancel' }
   ]);
 }
 

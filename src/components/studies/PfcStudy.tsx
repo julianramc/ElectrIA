@@ -1,3 +1,5 @@
+import { tipoTablero } from '../../idioma/tipoTablero';
+import { tr } from '../../idioma';
 import { useMemo, useState } from 'react';
 import type { Project } from '../../types';
 import { settingsOf } from '../../types';
@@ -15,9 +17,9 @@ import { txt } from '../../util/format';
 
 
 const HINT: Record<PfcStrategy, string> = {
-  central: 'One automatic bank at the main board corrects the whole installation — the usual choice, and what the utility looks at (PF at the intake).',
-  group: 'Banks at the boards you tick, e.g. a chiller SMDB or an MCC — they also unload those boards’ incomer cables. The main board takes what’s left.',
-  individual: 'Fixed capacitors at the larger motors / HVAC units, switched with them. The main board takes what’s left.'
+  central: tr('One automatic bank at the main board corrects the whole installation — the usual choice, and what the utility looks at (PF at the intake).'),
+  group: tr('Banks at the boards you tick, e.g. a chiller SMDB or an MCC — they also unload those boards’ incomer cables. The main board takes what’s left.'),
+  individual: tr('Fixed capacitors at the larger motors / HVAC units, switched with them. The main board takes what’s left.')
 };
 
 /** Power factor correction: choose where the banks go (central / group /
@@ -33,7 +35,7 @@ export default function PfcStudy({ project, onChange, onStatus }: { project: Pro
   const depth = (id: string) => { let d = 0, b = project.boards.find((x) => x.id === id); while (b?.upstreamId && d < 20) { d++; b = project.boards.find((x) => x.id === b!.upstreamId); } return d; };
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<'design' | 'calc'>(() => (project.boards.length ? 'design' : 'calc'));
-  const modeSwitch = <div className="seg">{([['design', 'From the design'], ['calc', 'Custom calculation']] as const).map(([k, l]) => <button key={k} className={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>)}</div>;
+  const modeSwitch = <div className="seg">{([['design', tr('From the design')], ['calc', tr('Custom calculation')]] as const).map(([k, l]) => <button key={k} className={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>)}</div>;
 
   const choice = plan.strategy === 'central' ? mains : boards;
   const ticked = (id: string) => (plan.strategy === 'central' && !plan.boards.length) || plan.boards.includes(id);
@@ -48,7 +50,7 @@ export default function PfcStudy({ project, onChange, onStatus }: { project: Pro
     const { project: next, added } = addPfcBanks(project, r, keys);
     if (!added.length) return;
     onChange(next);
-    onStatus?.(`Added to the SLD: ${added.join(', ')} — run the calculations (F5) to check them`);
+    onStatus?.(tr`Added to the SLD: ${added.join(', ')} — run the calculations (F5) to check them`);
   }
 
   async function exportSheet(kind: 'pdf' | 'xlsx') {
@@ -57,11 +59,11 @@ export default function PfcStudy({ project, onChange, onStatus }: { project: Pro
       const scope = scopeOf(project, { boards: [], downstream: true });
       const section = pfcSection(project, scope);
       const setup = setupOf(project);
-      const meta = { title: 'Power factor correction', docNo: setup.docNo, preparedBy: setup.preparedBy, checkedBy: setup.checkedBy };
-      const name = safeFileName(`${project.name} - Power factor correction`);
+      const meta = { title: tr('Power factor correction'), docNo: setup.docNo, preparedBy: setup.preparedBy, checkedBy: setup.checkedBy };
+      const name = safeFileName(tr`${project.name} - Power factor correction`);
       const m = kind === 'pdf'
         ? await savePdf(`${name}.pdf`, buildStudyReportHtml(project, scope, [section], meta), { cssPages: true }, { output: 'pfcReport', project })
-        : await saveBinary(`${name}.xlsx`, await workbookBytes(buildStudyWorkbook(project, scope, [section], meta)), 'Excel workbook', 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'pfcReport', project });
+        : await saveBinary(`${name}.xlsx`, await workbookBytes(buildStudyWorkbook(project, scope, [section], meta)), tr('Excel workbook'), 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'pfcReport', project });
       if (m) onStatus?.(m);
     } finally {
       setBusy(false);
@@ -70,7 +72,7 @@ export default function PfcStudy({ project, onChange, onStatus }: { project: Pro
 
   if (mode === 'calc') {
     return (
-      <Page title="Power factor correction" intro="A custom calculation, no design needed — e.g. an existing installation: enter what was measured (kW, kVA or V and A with the PF), the utility bill's kWh and kvarh, or a list of loads. The bank, its steps and detuning, the diagrams and the report update as you type." actions={modeSwitch}>
+      <Page title={tr('Power factor correction')} intro={tr('A custom calculation, no design needed — e.g. an existing installation: enter what was measured (kW, kVA or V and A with the PF), the utility bill\'s kWh and kvarh, or a list of loads. The bank, its steps and detuning, the diagrams and the report update as you type.')} actions={modeSwitch}>
         <PfcCalculator project={project} onChange={onChange} onStatus={(m) => onStatus?.(m)} />
       </Page>
     );
@@ -78,18 +80,18 @@ export default function PfcStudy({ project, onChange, onStatus }: { project: Pro
 
   return (
     <Page
-      title="Power factor correction"
-      intro="Choose where the capacitor banks go, and only those are sized. Banks are sized from the bottom up — a bank only covers what the banks below it don’t — and capacitors already on the SLD count."
+      title={tr('Power factor correction')}
+      intro={tr('Choose where the capacitor banks go, and only those are sized. Banks are sized from the bottom up — a bank only covers what the banks below it don’t — and capacitors already on the SLD count.')}
       actions={<>
         {modeSwitch}
-        <NumberSetting label="Target PF" value={target} step={0.01} min={0.8} max={1} onChange={(v) => onChange({ ...project, studySettings: { ...project.studySettings, pfTarget: v } })} />
-        <button className="chip" disabled={busy} onClick={() => exportSheet('pdf')}>PDF sheet</button>
-        <button className="chip" disabled={busy} onClick={() => exportSheet('xlsx')}>Excel</button>
+        <NumberSetting label={tr('Target PF')} value={target} step={0.01} min={0.8} max={1} onChange={(v) => onChange({ ...project, studySettings: { ...project.studySettings, pfTarget: v } })} />
+        <button className="chip" disabled={busy} onClick={() => exportSheet('pdf')}>{tr('PDF sheet')}</button>
+        <button className="chip" disabled={busy} onClick={() => exportSheet('xlsx')}>{tr('Excel')}</button>
       </>}
     >
       <div className="pfc-setup">
         <section className="card">
-          <h4>Where to correct</h4>
+          <h4>{tr('Where to correct')}</h4>
           <div className="pfc-strategies">
             {(Object.keys(STRATEGY_LABEL) as PfcStrategy[]).map((s) => (
               <label key={s} className={`pfc-strategy${plan.strategy === s ? ' on' : ''}`}>
@@ -103,53 +105,53 @@ export default function PfcStudy({ project, onChange, onStatus }: { project: Pro
           {plan.strategy !== 'individual' && (
             <>
               <div className="pfc-boards-head">
-                <b>{plan.strategy === 'central' ? 'Main boards to correct' : 'Boards that get a bank'}</b>
-                {plan.strategy === 'group' && plan.boards.length > 0 && <button className="linkish" onClick={() => setPlan({ boards: [] })}>clear</button>}
+                <b>{plan.strategy === 'central' ? tr('Main boards to correct') : tr('Boards that get a bank')}</b>
+                {plan.strategy === 'group' && plan.boards.length > 0 && <button className="linkish" onClick={() => setPlan({ boards: [] })}>{tr('clear')}</button>}
               </div>
               <div className="pfc-boards">
                 {choice.map((b) => (
                   <label key={b.id} className="row" style={{ paddingLeft: plan.strategy === 'group' ? depth(b.id) * 14 : 0 }}>
                     <input type="checkbox" checked={ticked(b.id)} onChange={(e) => tick(b.id, e.target.checked)} />
-                    {b.id} <span className="m">{b.kind}{b.name && b.name !== b.id ? ` · ${b.name}` : ''}</span>
+                    {b.id} <span className="m">{tipoTablero(b.kind)}{b.name && b.name !== b.id ? ` · ${b.name}` : ''}</span>
                   </label>
                 ))}
               </div>
-              {plan.strategy === 'group' && !plan.boards.length && <p className="warn">Tick the boards that should have their own bank.</p>}
+              {plan.strategy === 'group' && !plan.boards.length && <p className="warn">{tr('Tick the boards that should have their own bank.')}</p>}
             </>
           )}
           {plan.strategy === 'individual' && (
             <div className="settings">
-              <NumberSetting label="Motors / HVAC from" value={plan.minKw} min={0} suffix="kW" onChange={(v) => setPlan({ minKw: v })} />
+              <NumberSetting label={tr('Motors / HVAC from')} value={plan.minKw} min={0} suffix="kW" onChange={(v) => setPlan({ minKw: v })} />
             </div>
           )}
           {plan.strategy !== 'central' && (
-            <label className="row"><input type="checkbox" checked={plan.remainder} onChange={(e) => setPlan({ remainder: e.target.checked })} /> Also a bank at the main board for what’s left</label>
+            <label className="row"><input type="checkbox" checked={plan.remainder} onChange={(e) => setPlan({ remainder: e.target.checked })} />{tr(' Also a bank at the main board for what’s left')}</label>
           )}
         </section>
 
         <section className="card">
-          <h4>Bank design</h4>
+          <h4>{tr('Bank design')}</h4>
           <div className="pfc-design">
-            <label>Step size
+            <label>{tr('Step size')}
               <select value={plan.stepKvar} onChange={(e) => setPlan({ stepKvar: +e.target.value })}>
-                {PFC_STEPS.map((s) => <option key={s} value={s}>{s} kvar</option>)}
+                {PFC_STEPS.map((s) => <option key={s} value={s}>{tr`${s} kvar`}</option>)}
               </select>
             </label>
-            <label>Detuning reactor
+            <label>{tr('Detuning reactor')}
               <select value={String(plan.detuning)} onChange={(e) => setPlan({ detuning: (e.target.value === 'auto' ? 'auto' : +e.target.value) as Detuning })}>
-                <option value="auto">Automatic (7 % where non-linear load ≥ 25 %)</option>
-                <option value="0">None (standard capacitors)</option>
-                <option value="7">7 % (189 Hz) — VFDs, IT, LED</option>
-                <option value="14">14 % (134 Hz) — high 3rd harmonic</option>
+                <option value="auto">{tr('Automatic (7 % where non-linear load ≥ 25 %)')}</option>
+                <option value="0">{tr('None (standard capacitors)')}</option>
+                <option value="7">{tr('7 % (189 Hz) — VFDs, IT, LED')}</option>
+                <option value="14">{tr('14 % (134 Hz) — high 3rd harmonic')}</option>
               </select>
             </label>
-            <label>Light-load check at
+            <label>{tr('Light-load check at')}
               <select value={plan.lightLoadPct} onChange={(e) => setPlan({ lightLoadPct: +e.target.value })}>
-                {[20, 30, 40, 50].map((p) => <option key={p} value={p}>{p} % of demand</option>)}
+                {[20, 30, 40, 50].map((p) => <option key={p} value={p}>{tr`${p} % of demand`}</option>)}
               </select>
             </label>
           </div>
-          <p className="m">Board banks switch automatically in steps (APFC relay); individual capacitors are fixed. Capacitor voltage ≥ 1.05 × U ÷ (1 − p); breaker ≥ 1.43 × bank current.</p>
+          <p className="m">{tr('Board banks switch automatically in steps (APFC relay); individual capacitors are fixed. Capacitor voltage ≥ 1.05 × U ÷ (1 − p); breaker ≥ 1.43 × bank current.')}</p>
         </section>
       </div>
 
@@ -158,10 +160,10 @@ export default function PfcStudy({ project, onChange, onStatus }: { project: Pro
           <section key={m.boardId} className="card">
             <h4>{m.boardId}</h4>
             <div className="pfc-kpi">
-              <span>PF <b className={m.pfBefore < target ? 'warn' : 'ok'}>{m.pfBefore.toFixed(2)}</b> → <b className={m.pfAfter >= target - 1e-6 ? 'ok' : 'warn'}>{m.pfAfter.toFixed(3)}</b></span>
-              <span>{txt.plain(m.plannedKvar, 1)} kvar new{m.existingKvar ? ` · ${txt.plain(m.existingKvar, 1)} existing` : ''}</span>
-              <span>{txt.power(m.kvaBefore)} → {txt.power(m.kvaAfter)} kVA{m.releasedKva > 0.5 ? <> · frees <b>{txt.power(m.releasedKva)} kVA</b></> : null}</span>
-              {m.loadingBeforePct !== undefined && <span className="m">Transformer {m.transformerKva} kVA: {txt.loading(m.loadingBeforePct)} % → {txt.loading(m.loadingAfterPct!)} %</span>}
+              <span>{tr('PF ')}<b className={m.pfBefore < target ? 'warn' : 'ok'}>{m.pfBefore.toFixed(2)}</b> → <b className={m.pfAfter >= target - 1e-6 ? 'ok' : 'warn'}>{m.pfAfter.toFixed(3)}</b></span>
+              <span>{tr`${txt.plain(m.plannedKvar, 1)} kvar new${m.existingKvar ? tr` · ${txt.plain(m.existingKvar, 1)} existing` : ''}`}</span>
+              <span>{tr`${txt.power(m.kvaBefore)} → ${txt.power(m.kvaAfter)} kVA`}{m.releasedKva > 0.5 ? <>{tr(' · frees ')}<b>{tr`${txt.power(m.releasedKva)} kVA`}</b></> : null}</span>
+              {m.loadingBeforePct !== undefined && <span className="m">{tr('Transformer ')}{m.transformerKva}{tr` kVA: ${txt.loading(m.loadingBeforePct)} % → ${txt.loading(m.loadingAfterPct!)} %`}</span>}
             </div>
             {m.demandKw > 0 && <div className="pfcc-svg pfc-mini" dangerouslySetInnerHTML={{ __html: sanitizeSvg(powerTriangleSvg(triangleFrom(m.demandKw, m.pfBefore, m.pfAfter, target))) }} />}
           </section>
@@ -169,13 +171,13 @@ export default function PfcStudy({ project, onChange, onStatus }: { project: Pro
       </div>
 
       <div className="pfc-actions">
-        <b>{toAdd.length ? `${toAdd.length} bank${toAdd.length > 1 ? 's' : ''}, ${txt.plain(r.totalKvar, 1)} kvar` : 'No new capacitors needed'}</b>
-        {toAdd.length > 0 && <button className="chip primary" onClick={() => addToSld()}>Add all to the SLD</button>}
+        <b>{toAdd.length ? tr`${toAdd.length} bank${toAdd.length > 1 ? 's' : ''}, ${txt.plain(r.totalKvar, 1)} kvar` : tr('No new capacitors needed')}</b>
+        {toAdd.length > 0 && <button className="chip primary" onClick={() => addToSld()}>{tr('Add all to the SLD')}</button>}
       </div>
 
       <table className="pfc-table">
         <thead>
-          <tr><th>Location</th><th>Demand (kW)</th><th>Reactive (kvar)</th><th>Existing</th><th>Banks below</th><th>PF now</th><th>Required (kvar)</th><th>Bank</th><th>Detuning · cap. V</th><th>Breaker · cable</th><th>PF after</th><th>Current (A)</th><th /></tr>
+          <tr><th>{tr('Location')}</th><th>{tr('Demand (kW)')}</th><th>{tr('Reactive (kvar)')}</th><th>{tr('Existing')}</th><th>{tr('Banks below')}</th><th>{tr('PF now')}</th><th>{tr('Required (kvar)')}</th><th>{tr('Bank')}</th><th>{tr('Detuning · cap. V')}</th><th>{tr('Breaker · cable')}</th><th>{tr('PF after')}</th><th>{tr('Current (A)')}</th><th /></tr>
         </thead>
         <tbody>
           {r.rows.map((x) => (
@@ -183,7 +185,7 @@ export default function PfcStudy({ project, onChange, onStatus }: { project: Pro
               <td title={x.notes.join('\n')}>
                 {x.kind === 'load' ? <span className="m">↳ </span> : null}
                 {x.kind === 'load' ? x.label : <b>{x.label}</b>}
-                {x.remainder && <span className="m"> (what’s left)</span>}
+                {x.remainder && <span className="m">{tr(' (what’s left)')}</span>}
                 {x.notes.map((t) => <div key={t} className={`pfc-note${/leading|check harmonics/.test(t) ? ' warn' : ''}`}>{t}</div>)}
               </td>
               <td>{txt.power(x.demandKw)}</td>
@@ -192,21 +194,20 @@ export default function PfcStudy({ project, onChange, onStatus }: { project: Pro
               <td>{x.downstreamKvar ? `−${txt.plain(x.downstreamKvar, 1)}` : '—'}</td>
               <td className={x.pfBefore < target ? 'warn' : 'ok'}>{x.pfBefore.toFixed(2)}</td>
               <td>{txt.power(x.requiredKvar)}</td>
-              <td><b>{x.bankKvar ? (x.kind === 'load' ? `${txt.plain(x.bankKvar, 1)} kvar fixed` : `${txt.plain(x.bankKvar, 1)} kvar`) : 'Not needed'}</b>{x.steps > 1 && <div className="m">{x.steps} × {x.stepKvar} kvar</div>}</td>
-              <td>{x.bankKvar ? `${x.detunedPct ? `${x.detunedPct} %` : 'None'} · ${x.capVoltageV} V` : '—'}</td>
+              <td><b>{x.bankKvar ? (x.kind === 'load' ? tr`${txt.plain(x.bankKvar, 1)} kvar fixed` : tr`${txt.plain(x.bankKvar, 1)} kvar`) : tr('Not needed')}</b>{x.steps > 1 && <div className="m">{tr`${x.steps} × ${x.stepKvar} kvar`}</div>}</td>
+              <td>{x.bankKvar ? `${x.detunedPct ? `${x.detunedPct} %` : tr('None')} · ${x.capVoltageV} V` : '—'}</td>
               <td>{x.bankKvar ? <>{x.breakerA} A<div className="m">{x.cable}</div></> : '—'}</td>
               <td className={x.pfAfter >= target - 1e-6 || x.kind === 'load' ? 'ok' : 'warn'}>{x.pfAfter.toFixed(3)}</td>
               <td>{txt.current(x.currentBeforeA)} → {txt.current(x.currentAfterA)}</td>
-              <td>{x.bankKvar > 0 && <button className="chip" title="Add this bank to the SLD" onClick={() => addToSld([x.key])}>Add to SLD</button>}</td>
+              <td>{x.bankKvar > 0 && <button className="chip" title={tr('Add this bank to the SLD')} onClick={() => addToSld([x.key])}>{tr('Add to SLD')}</button>}</td>
             </tr>
           ))}
-          {!r.rows.length && <tr><td colSpan={13} className="m">No banks in this plan — tick a board above.</td></tr>}
+          {!r.rows.length && <tr><td colSpan={13} className="m">{tr('No banks in this plan — tick a board above.')}</td></tr>}
         </tbody>
       </table>
       {r.notCorrected.length > 0 && (
         <p className="m">
-          No bank of their own: {r.notCorrected.join(', ')}
-          {r.rows.some((x) => x.kind === 'board' && !project.boards.find((b) => b.id === x.boardId)?.upstreamId) ? ' — corrected at the main board.' : '.'}
+          {tr`No bank of their own: ${r.notCorrected.join(', ')}${r.rows.some((x) => x.kind === 'board' && !project.boards.find((b) => b.id === x.boardId)?.upstreamId) ? tr(' — corrected at the main board.') : '.'}`}
         </p>
       )}
     </Page>

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { C_MAX, feedsFault, impedanceToBoard, motorsRun } from './electrical';
 import { boardVoltageV } from './boardVoltage';
 import { faultPointResult } from './faultPoints';
@@ -20,10 +21,10 @@ const hasSet = (b: Board): boolean => !!b.standby && b.standby.kva > 0;
 /** What can run: the supply of each first board, each generator set (a standby set at a board) and the motors (when they count). */
 export function runningSources(p: Project): RunningSource[] {
   const out: RunningSource[] = [];
-  for (const b of p.boards) if (!b.upstreamId) out.push({ key: supplyKey(b.id), label: `Supply at ${b.id}`, kind: 'supply' });
-  for (const b of p.boards) if (hasSet(b)) out.push({ key: genKey(b.id), label: `Generator at ${b.id}${b.standby!.parallel ? ', in parallel' : ''}`, kind: 'generator' });
-  for (const b of p.boards) if (hasInverters(p, b)) out.push({ key: invKey(b.id), label: `PV / battery on ${b.id}`, kind: 'inverters' });
-  if (motorsRun(p) && p.feeders.some(isMotor)) out.push({ key: MOTORS_KEY, label: 'Motors', kind: 'motors' });
+  for (const b of p.boards) if (!b.upstreamId) out.push({ key: supplyKey(b.id), label: tr`Supply at ${b.id}`, kind: 'supply' });
+  for (const b of p.boards) if (hasSet(b)) out.push({ key: genKey(b.id), label: tr`Generator at ${b.id}${b.standby!.parallel ? tr(', in parallel') : ''}`, kind: 'generator' });
+  for (const b of p.boards) if (hasInverters(p, b)) out.push({ key: invKey(b.id), label: tr`PV / battery on ${b.id}`, kind: 'inverters' });
+  if (motorsRun(p) && p.feeders.some(isMotor)) out.push({ key: MOTORS_KEY, label: tr('Motors'), kind: 'motors' });
   return out;
 }
 
@@ -88,7 +89,7 @@ export function autoCases(p: Project): RunningCase[] {
     if (!weakest || ka < weakest.ka - 1e-9) weakest = { key: s.key, ka };
   }
   if (!weakest || (all.sources.length === 1 && all.sources[0] === weakest.key)) return [all];
-  return [all, { id: 'weakest', name: 'Weakest supply alone', sources: [weakest.key] }];
+  return [all, { id: 'weakest', name: tr('Weakest supply alone'), sources: [weakest.key] }];
 }
 
 /** The project's own cases, else the two automatic ones. */

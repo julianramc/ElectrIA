@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import type { DrawingSet } from '../model/drawingSet';
 import { plainNotes, stringLegendSvg, type LegendItem } from './legendLayout';
@@ -39,7 +40,7 @@ export const clearOfFlags = (flagXs: number[], w: number, right: number): number
   return from + w <= right ? from : 24;
 };
 const matchLine = (x1: number, x2: number, y: number) => ln(x1, y, x2, y, 1.6).replace('/>', ' stroke-dasharray="12 4 2 4"/>');
-const ampsText = (r: number[], each: boolean) => (!r.length ? '' : `${each ? 'each ' : ''}${r.length === 1 ? r[0] : `${r[0]}–${r[r.length - 1]}`} A`);
+const ampsText = (r: number[], each: boolean) => (!r.length ? '' : `${each ? tr('each ') : ''}${r.length === 1 ? r[0] : `${r[0]}–${r[r.length - 1]}`} A`);
 
 const LEFT = 110, RUN_W = 58, GROUP_GAP = 22, TIE_GAP = 104, AREA_MIN = 120, TOB_W = 44, BOX_GAP = 14, MIN_HEAD_W = 76, MIN_KID_W = 88, FEED_W = 44, GEN_DX = 124;
 const textW = (lines: string[], size = 9) => Math.max(0, ...lines.map((l) => l.length)) * size * 0.56 + 12;
@@ -180,8 +181,8 @@ function crossRefNote(project: Project, L: DbRiserLayout, buildingId: string, se
     .sort((a, b) => (a.part ?? 0) - (b.part ?? 0))
     .map((x) => x.number);
   const fmtRange = (nos: string[]) => (nos.length <= 2 ? nos.join(', ') : `${nos[0]}–${nos[nos.length - 1]}`);
-  const panelsPart = panelNos.length ? `Panel schedule sheets: ${fmtRange(panelNos)}` : 'Panel schedules: see panel schedule sheets';
-  const earthPart = earthNos.length ? `earth riser sheet${earthNos.length > 1 ? 's' : ''}: ${fmtRange(earthNos)}` : 'earthing: see earth riser sheet';
+  const panelsPart = panelNos.length ? tr`Panel schedule sheets: ${fmtRange(panelNos)}` : tr('Panel schedules: see panel schedule sheets');
+  const earthPart = earthNos.length ? tr`earth riser sheet${earthNos.length > 1 ? 's' : ''}: ${fmtRange(earthNos)}` : tr('earthing: see earth riser sheet');
   return `${panelsPart}; ${earthPart}.`;
 }
 /** A drawing whose legend items and notes the sheet may print in its column instead. */
@@ -191,7 +192,7 @@ export interface DrawnFurniture { legendItems?: LegendItem[]; notes?: string[] }
 export function dbRiserDrawing(project: Project, buildingId: string, opts: DbRiserOpts = {}, part = 0, given?: DbRiserLayout): { svg: string; w: number; h: number; pages: number } & DrawnFurniture {
   const L = given ?? dbRiserLayout(project, buildingId);
   if (L.empty) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 120" width="600" height="120" font-family="Arial" font-size="10" fill="#111"><rect width="600" height="120" fill="#fff"/>${text(20, 60, 'No panels on this building’s levels yet — set each panel’s Level.')}</svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 120" width="600" height="120" font-family="Arial" font-size="10" fill="#111"><rect width="600" height="120" fill="#fff"/>${text(20, 60, tr('No panels on this building’s levels yet — set each panel’s Level.'))}</svg>`;
     return { svg, w: 600, h: 120, pages: 1 };
   }
   const p = Math.min(Math.max(0, part), L.pages.length - 1), page = L.pages[p];
@@ -207,10 +208,10 @@ export function dbRiserDrawing(project: Project, buildingId: string, opts: DbRis
   const W = Math.max(right, 900) + 20;
 
   const lines: string[] = [], over: string[] = [], topFlags: number[] = [], botFlags: number[] = [];
-  lines.push(text(20, 26, `DB RISER — ${L.buildingName.toUpperCase()}${L.pages.length > 1 ? ` — SHEET ${p + 1} OF ${L.pages.length}` : ''}`, 'font-size="14" font-weight="bold"'));
-  lines.push(text(20, 43, 'Boards on each level. Identical floors share a row.', 'font-size="9"'));
-  lines.push(text(24, TOP - 8, 'Level', 'font-weight="bold"'));
-  for (const g of groups) lines.push(text(g.x1, TOP - 8, `From ${g.main.board.id}`, 'font-weight="bold"'));
+  lines.push(text(20, 26, tr`DB RISER — ${L.buildingName.toUpperCase()}${L.pages.length > 1 ? tr` — SHEET ${p + 1} OF ${L.pages.length}` : ''}`, 'font-size="14" font-weight="bold"'));
+  lines.push(text(20, 43, tr('Boards on each level. Identical floors share a row.'), 'font-size="9"'));
+  lines.push(text(24, TOP - 8, tr('Level'), 'font-weight="bold"'));
+  for (const g of groups) lines.push(text(g.x1, TOP - 8, tr`From ${g.main.board.id}`, 'font-weight="bold"'));
   lines.push(ln(20, TOP, W - 20, TOP, 0.5));
 
   // Level bands.
@@ -330,7 +331,7 @@ export function dbRiserDrawing(project: Project, buildingId: string, opts: DbRis
       }
       // Incomers: transformer, mains from another panel and generator, through the changeover.
       const inX = g.areaX + 12, genX = g.areaX + GEN_DX, top = encl.y2, srcY = top + 44;
-      const mainsLabel = main.mainsFrom ? `Mains from ${main.mainsFrom}` : '';
+      const mainsLabel = main.mainsFrom ? tr`Mains from ${main.mainsFrom}` : '';
       const source = (x: number, y: number) => {
         if (main.sourceKva) over.push(transformer(x, y + 4), text(x + 14, y, `TX-${main.board.id}`, 'font-size="9" font-weight="bold"'), text(x + 14, y + 11, `${main.sourceKva} kVA`, 'font-size="8"'));
       };
@@ -340,7 +341,7 @@ export function dbRiserDrawing(project: Project, buildingId: string, opts: DbRis
       };
       if (main.changeover === 'ATS') {
         const boxW = 92, bx = inX - 12, by = top + 12, cx = bx + boxW / 2, mx = bx + 16, gx = bx + boxW - 16;
-        over.push(ln(cx, busY, cx, by), box(bx, by, boxW, 20, `ATS ${main.changeoverA ? `${main.changeoverA} A ` : ''}4P`));
+        over.push(ln(cx, busY, cx, by), box(bx, by, boxW, 20, tr`ATS ${main.changeoverA ? `${main.changeoverA} A ` : ''}4P`));
         if (main.sourceKva) { over.push(ln(mx, by + 20, mx, srcY - 10)); source(mx, srcY); }
         else { lines.push(ln(mx, by + 20, mx, top + 62, 1.6)); over.push(text(mx + 4, top + 58, mainsLabel, 'font-size="8"')); }
         over.push(dashed(gx, by + 20, genX, by + 20), dashed(genX, by + 20, genX, srcY - 11));
@@ -373,7 +374,7 @@ export function dbRiserDrawing(project: Project, buildingId: string, opts: DbRis
           over.push(ln(g.x2 - 6, busY, nx + 6, busY, 1.6), `<rect x="${mx - 14}" y="${busY - 9}" width="28" height="18" fill="#fff" stroke="#111" stroke-width="1.2"/>`);
           over.push(t.closed ? ln(mx - 8, busY, mx + 8, busY, 1.4) : ln(mx - 8, busY + 4, mx + 8, busY - 4, 1.4));
           over.push(text(mx, busY - 14, t.id, 'text-anchor="middle" font-weight="bold"'), text(mx, busY + 21, `${t.ratingA} A · ${state}`, 'text-anchor="middle" font-size="8"'));
-        } else if (!(ix === here - 1 && L.mains[ix].row === main.row)) over.push(text(g.areaX, encl.y1 - 4, `Coupler ${t.id} to ${other} · ${t.ratingA} A · ${state}`, 'font-size="8"'));
+        } else if (!(ix === here - 1 && L.mains[ix].row === main.row)) over.push(text(g.areaX, encl.y1 - 4, tr`Coupler ${t.id} to ${other} · ${t.ratingA} A · ${state}`, 'font-size="8"'));
       }
     }
     for (const i of page) {
@@ -388,12 +389,12 @@ export function dbRiserDrawing(project: Project, buildingId: string, opts: DbRis
   // Match lines.
   if (hasAbove) {
     lines.push(matchLine(20, right, topMatch));
-    const t = `MATCH LINE ${p + 1} — CONTINUES ON ${noOf(p + 1)}`;
+    const t = tr`MATCH LINE ${p + 1} — CONTINUES ON ${noOf(p + 1)}`;
     lines.push(text(clearOfFlags(topFlags, textW([t]), right), topMatch - 6, t, 'font-size="9" font-weight="bold"'));
   }
   if (hasBelow) {
     lines.push(matchLine(20, right, botMatch));
-    const t = `MATCH LINE ${p} — CONTINUED FROM ${noOf(p - 1)}`;
+    const t = tr`MATCH LINE ${p} — CONTINUED FROM ${noOf(p - 1)}`;
     lines.push(text(clearOfFlags(botFlags, textW([t]), right), botMatch + 16, t, 'font-size="9" font-weight="bold"'));
   }
 
@@ -402,11 +403,11 @@ export function dbRiserDrawing(project: Project, buildingId: string, opts: DbRis
   const onPage = L.runs.filter((r) => r.rowMax >= rowLo && r.rowMin <= rowHi);
   if (onPage.length) {
     const cx = [20, 130, 230, 470, 620, 690];
-    ['Riser', 'From', 'Serves', 'Type', 'Vertical', 'Continuation'].forEach((t, i) => lines.push(text(cx[i] + 3, y, t, 'font-size="9" font-weight="bold"')));
+    [tr('Riser'), tr('From'), tr('Serves'), tr('Type'), tr('Vertical'), tr('Continuation')].forEach((t, i) => lines.push(text(cx[i] + 3, y, t, 'font-size="9" font-weight="bold"')));
     lines.push(ln(20, y + 5, W - 20, y + 5, 1));
     onPage.forEach((r, i) => {
       const serves = r.serves.length > 44 ? `${r.serves.slice(0, 43)}…` : r.serves;
-      const cont = !r.letter ? 'This sheet' : [r.rowMax > rowHi ? `${r.letter} → ${noOf(p + 1)}` : '', r.rowMin < rowLo ? `${r.letter} ← ${noOf(p - 1)}` : ''].filter(Boolean).join(', ') || r.letter;
+      const cont = !r.letter ? tr('This sheet') : [r.rowMax > rowHi ? `${r.letter} → ${noOf(p + 1)}` : '', r.rowMin < rowLo ? `${r.letter} ← ${noOf(p - 1)}` : ''].filter(Boolean).join(', ') || r.letter;
       [r.name, r.mainId, serves, r.type, `${r.verticalM.toFixed(0)} m`, cont].forEach((t, j) => lines.push(text(cx[j] + 3, y + 19 + i * 15, t, 'font-size="9"')));
     });
     y += 19 + onPage.length * 15 + 14;
@@ -418,13 +419,13 @@ export function dbRiserDrawing(project: Project, buildingId: string, opts: DbRis
     lines.push(text(20, y, sched.title, 'font-size="9" font-weight="bold"'));
     y += 14;
     const cols = [
-      { label: 'Floor', w: 92, right: false },
-      { label: 'Board', w: 280, right: false },
-      { label: 'Breaker', w: 100, right: false },
-      { label: 'Cable', w: 130, right: false },
-      { label: 'Length', w: 68, right: true },
-      { label: 'Vd at board', w: 72, right: true },
-      { label: 'Isc at board', w: 74, right: true }
+      { label: tr('Floor'), w: 92, right: false },
+      { label: tr('Board'), w: 280, right: false },
+      { label: tr('Breaker'), w: 100, right: false },
+      { label: tr('Cable'), w: 130, right: false },
+      { label: tr('Length'), w: 68, right: true },
+      { label: tr('Vd at board'), w: 72, right: true },
+      { label: tr('Isc at board'), w: 74, right: true }
     ];
     const colX: number[] = [];
     let cx = 20;
@@ -462,13 +463,13 @@ export function dbRiserDrawing(project: Project, buildingId: string, opts: DbRis
   }
 
   const notes = [
-    'Boxes give the board references: a typical row shows its first and last floors; a long list shortens to first … last.',
-    'A riser line that crosses a floor without a dot passes that floor and does not feed it.',
+    tr('Boxes give the board references: a typical row shows its first and last floors; a long list shortens to first … last.'),
+    tr('A riser line that crosses a floor without a dot passes that floor and does not feed it.'),
     crossRefNote(project, L, buildingId, opts.drawingSet),
-    ...(L.pages.length > 1 ? ['Flags with the same letter are the same riser on another sheet; the riser table gives the sheet.'] : []),
-    ...(L.notOnLevel.length ? [`No level in this building, drawn on the lowest level: ${L.notOnLevel.join(', ')}.`] : []),
-    ...(L.unplaced.length ? [`No level, not counted or drawn: ${L.unplaced.slice(0, 12).join(', ')}${L.unplaced.length > 12 ? ` and ${L.unplaced.length - 12} more` : ''}.`] : []),
-    ...(L.looseTapOffs.length ? [`Tap-offs with a load and no board, not drawn: ${L.looseTapOffs.join(', ')}.`] : [])
+    ...(L.pages.length > 1 ? [tr('Flags with the same letter are the same riser on another sheet; the riser table gives the sheet.')] : []),
+    ...(L.notOnLevel.length ? [tr`No level in this building, drawn on the lowest level: ${L.notOnLevel.join(', ')}.`] : []),
+    ...(L.unplaced.length ? [tr`No level, not counted or drawn: ${L.unplaced.slice(0, 12).join(', ')}${L.unplaced.length > 12 ? tr` and ${L.unplaced.length - 12} more` : ''}.`] : []),
+    ...(L.looseTapOffs.length ? [tr`Tap-offs with a load and no board, not drawn: ${L.looseTapOffs.join(', ')}.`] : [])
   ];
   if (opts.furniture !== 'column') {
     lines.push(text(20, y, 'NOTES', 'font-size="9" font-weight="bold"'));
@@ -510,25 +511,25 @@ function usedOn(L: DbRiserLayout, part: number): Set<string> {
 }
 
 const LEGEND: { key: string; label: string; draw: (x: number, y: number) => string }[] = [
-  { key: 'panel', label: 'Main panel with busbar', draw: (x, y) => `<rect x="${x - 16}" y="${y - 9}" width="32" height="18" fill="#fff" stroke="#111" stroke-width="1.2"/>${ln(x - 12, y, x + 12, y, 3)}` },
-  { key: 'breaker', label: 'Outgoing or incoming breaker', draw: (x, y) => ln(x, y - 10, x, y + 10) + breakerBox(x, y - 5) },
-  { key: 'board', label: 'Board with its reference', draw: (x, y) => box(x - 16, y - 9, 32, 18, '') },
-  { key: 'tob', label: 'Tap-off box (TOB), one for each tap-off', draw: (x, y) => `<rect x="${x - 14}" y="${y - 9}" width="28" height="18" fill="#fff" stroke="#111" stroke-width="1.2"/>${text(x, y + 3, 'TOB', 'text-anchor="middle" font-size="8" font-weight="bold"')}` },
-  { key: 'bus', label: 'Busbar riser', draw: (x, y) => ln(x - 16, y, x + 16, y, 3.2) },
-  { key: 'fr', label: 'Fire-rated cable riser', draw: (x, y) => ln(x - 16, y, x + 16, y, 3.2) },
-  { key: 'cable', label: 'Cable', draw: (x, y) => ln(x - 16, y, x + 16, y) },
-  { key: 'slash', label: 'Number of cables drawn as one line', draw: (x, y) => ln(x - 16, y, x + 16, y) + ln(x - 5, y + 5, x + 5, y - 5) + text(x + 7, y - 4, 'n×', 'font-size="8"') },
-  { key: 'dot', label: 'Connection to the riser', draw: (x, y) => ln(x - 16, y, x + 16, y, 3.2) + ln(x, y, x, y - 11) + dot(x, y) },
-  { key: 'end', label: 'End of a busbar or fire-rated riser', draw: (x, y) => ln(x, y + 10, x, y - 8, 3.2) + ln(x - 7, y - 8, x + 7, y - 8, 2) },
-  { key: 'omit', label: 'Floors omitted, the riser carries on', draw: (x, y) => ln(x, y - 11, x, y + 11, 3.2) + zigzag(x, y) },
-  { key: 'flag', label: 'Riser continues on another sheet', draw: (x, y) => ln(x, y + 12, x, y, 3.2) + flag(x, y + 8, 'A', true) },
-  { key: 'match', label: 'Match line between sheets', draw: (x, y) => matchLine(x - 16, x + 16, y) },
-  { key: 'tx', label: 'Transformer', draw: (x, y) => transformer(x, y) },
-  { key: 'gen', label: 'Standby generator', draw: (x, y) => generator(x, y) },
-  { key: 'standby', label: 'Generator feed', draw: (x, y) => dashed(x - 16, y, x + 16, y) },
-  { key: 'ats', label: 'Automatic transfer switch (ATS)', draw: (x, y) => `<rect x="${x - 15}" y="${y - 8}" width="30" height="16" fill="#fff" stroke="#111" stroke-width="1.2"/>${text(x, y + 3, 'ATS', 'text-anchor="middle" font-size="8" font-weight="bold"')}` },
-  { key: 'acb', label: 'Two ACBs, interlocked', draw: (x, y) => breakerBox(x - 14, y - 5) + breakerBox(x + 14, y - 5) + ln(x - 10, y, x + 10, y, 1).replace('/>', ' stroke-dasharray="2 2"/>') },
-  { key: 'coupler', label: 'Bus coupler (N.O. open, N.C. closed)', draw: (x, y) => ln(x - 18, y, x + 18, y, 1.6) + `<rect x="${x - 11}" y="${y - 8}" width="22" height="16" fill="#fff" stroke="#111" stroke-width="1.2"/>` + ln(x - 6, y + 3, x + 6, y - 3, 1.4) }
+  { key: 'panel', label: tr('Main panel with busbar'), draw: (x, y) => `<rect x="${x - 16}" y="${y - 9}" width="32" height="18" fill="#fff" stroke="#111" stroke-width="1.2"/>${ln(x - 12, y, x + 12, y, 3)}` },
+  { key: 'breaker', label: tr('Outgoing or incoming breaker'), draw: (x, y) => ln(x, y - 10, x, y + 10) + breakerBox(x, y - 5) },
+  { key: 'board', label: tr('Board with its reference'), draw: (x, y) => box(x - 16, y - 9, 32, 18, '') },
+  { key: 'tob', label: tr('Tap-off box (TOB), one for each tap-off'), draw: (x, y) => `<rect x="${x - 14}" y="${y - 9}" width="28" height="18" fill="#fff" stroke="#111" stroke-width="1.2"/>${text(x, y + 3, 'TOB', 'text-anchor="middle" font-size="8" font-weight="bold"')}` },
+  { key: 'bus', label: tr('Busbar riser'), draw: (x, y) => ln(x - 16, y, x + 16, y, 3.2) },
+  { key: 'fr', label: tr('Fire-rated cable riser'), draw: (x, y) => ln(x - 16, y, x + 16, y, 3.2) },
+  { key: 'cable', label: tr('Cable'), draw: (x, y) => ln(x - 16, y, x + 16, y) },
+  { key: 'slash', label: tr('Number of cables drawn as one line'), draw: (x, y) => ln(x - 16, y, x + 16, y) + ln(x - 5, y + 5, x + 5, y - 5) + text(x + 7, y - 4, 'n×', 'font-size="8"') },
+  { key: 'dot', label: tr('Connection to the riser'), draw: (x, y) => ln(x - 16, y, x + 16, y, 3.2) + ln(x, y, x, y - 11) + dot(x, y) },
+  { key: 'end', label: tr('End of a busbar or fire-rated riser'), draw: (x, y) => ln(x, y + 10, x, y - 8, 3.2) + ln(x - 7, y - 8, x + 7, y - 8, 2) },
+  { key: 'omit', label: tr('Floors omitted, the riser carries on'), draw: (x, y) => ln(x, y - 11, x, y + 11, 3.2) + zigzag(x, y) },
+  { key: 'flag', label: tr('Riser continues on another sheet'), draw: (x, y) => ln(x, y + 12, x, y, 3.2) + flag(x, y + 8, 'A', true) },
+  { key: 'match', label: tr('Match line between sheets'), draw: (x, y) => matchLine(x - 16, x + 16, y) },
+  { key: 'tx', label: tr('Transformer'), draw: (x, y) => transformer(x, y) },
+  { key: 'gen', label: tr('Standby generator'), draw: (x, y) => generator(x, y) },
+  { key: 'standby', label: tr('Generator feed'), draw: (x, y) => dashed(x - 16, y, x + 16, y) },
+  { key: 'ats', label: tr('Automatic transfer switch (ATS)'), draw: (x, y) => `<rect x="${x - 15}" y="${y - 8}" width="30" height="16" fill="#fff" stroke="#111" stroke-width="1.2"/>${text(x, y + 3, 'ATS', 'text-anchor="middle" font-size="8" font-weight="bold"')}` },
+  { key: 'acb', label: tr('Two ACBs, interlocked'), draw: (x, y) => breakerBox(x - 14, y - 5) + breakerBox(x + 14, y - 5) + ln(x - 10, y, x + 10, y, 1).replace('/>', ' stroke-dasharray="2 2"/>') },
+  { key: 'coupler', label: tr('Bus coupler (N.O. open, N.C. closed)'), draw: (x, y) => ln(x - 18, y, x + 18, y, 1.6) + `<rect x="${x - 11}" y="${y - 8}" width="22" height="16" fill="#fff" stroke="#111" stroke-width="1.2"/>` + ln(x - 6, y + 3, x + 6, y - 3, 1.4) }
 ];
 
 /** The legend of one sheet (printable SVG, in the sheet's side column): only what is drawn on it. */

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { removeDanglingReferences } from './integrity';
 
@@ -25,7 +26,7 @@ export function deleteBoard(project: Project, boardId: string): Project {
   const board = project.boards.find((b) => b.id === boardId);
   if (!board) return project;
   if (!board.upstreamId && project.boards.filter((b) => !b.upstreamId).length <= 1) {
-    throw new Error('A project needs at least one main board.');
+    throw new Error(tr('A project needs at least one main board.'));
   }
   const gone = boardAndDescendants(project, boardId);
   return removeDanglingReferences({

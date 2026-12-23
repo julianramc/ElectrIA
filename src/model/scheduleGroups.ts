@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Project } from '../types';
 import { boardsInSupplyOrder } from '../calc/summary';
 import { boardOf, feedersOn, perProject } from '../calc/network';
@@ -12,9 +13,9 @@ export const SCHEDULE_GROUPS: { key: ScheduleGroup; label: string }[] = [
   { key: 'mdb', label: 'MDB' },
   { key: 'smdb', label: 'SMDB' },
   { key: 'db', label: 'DB' },
-  { key: 'emg', label: 'Emergency' },
+  { key: 'emg', label: tr('Emergency') },
   { key: 'mcc', label: 'MCC' },
-  { key: 'other', label: 'Others' }
+  { key: 'other', label: tr('Others') }
 ];
 
 /** True for an explicitly emergency panel, or any panel below an EMDB. */

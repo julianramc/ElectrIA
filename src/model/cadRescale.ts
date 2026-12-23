@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { SketchItem } from '../types';
 import { ANNO } from './cadAnnotate';
 import { viewportScaleN, viewportWindow, type DrawingLayout } from './drawingLayouts';
@@ -120,7 +121,7 @@ export function layoutScaleOf(layouts: readonly DrawingLayout[], mmPerUnit: numb
 }
 /** Everything prints on one paper at one scale (the Paper and scale check). */
 export const paperScaleOf = (paper: string, scale: number): AnnoCtx['scaleOf'] => () => ({ scale, where: `paper ${paper}, 1:${scale}` });
-const mmText = (x: number) => `${+x.toFixed(2)} mm`;
+const mmText = (x: number) => tr`${+x.toFixed(2)} mm`;
 const quoted = (s: string) => `"${s.length > 24 ? `${s.slice(0, 23)}…` : s}"`;
 const labelOf = (it: SketchItem, mpu: number) => (it.kind === 'dim' ? `Dimension ${quoted(dimLabel(it, mpu))}` : quoted(plainText(it).replace(/\s+/g, ' ').trim()));
 const measured = (it: SketchItem) => it.kind === 'text' || it.kind === 'mtext' || (it.kind === 'dim' && it.h !== undefined);
@@ -156,11 +157,11 @@ function distToPoly(c: Pt, poly: Pt[]): number {
 export function annoFindings(items: readonly SketchItem[], ctx: AnnoCtx, minMm: number): AnnoFinding[] {
   const mpu = ctx.metresPerUnit, found: Omit<AnnoFinding, 'n'>[] = [];
   const printed = items.filter((it) => measured(it) && sizedOf(it)).flatMap((it) => { const s = ctx.scaleOf(it); return s ? [{ it, mm: printedMm(it.h!, mpu, s.scale), where: s.where }] : []; });
-  for (const { it, mm, where } of printed) if (mm < minMm - 1e-6) found.push({ id: it.id, ids: [it.id], kind: 'small', text: `${labelOf(it, mpu)} prints ${mmText(mm)} (${where})` });
-  for (const { it, mm, where } of printed) if (mm >= minMm - 1e-6 && !ISO_TEXT_MM.some((h) => Math.abs(h - mm) < 0.02)) found.push({ id: it.id, ids: [it.id], kind: 'iso', text: `${labelOf(it, mpu)} prints ${mmText(mm)}, not an ISO height (${where})` });
+  for (const { it, mm, where } of printed) if (mm < minMm - 1e-6) found.push({ id: it.id, ids: [it.id], kind: 'small', text: tr`${labelOf(it, mpu)} prints ${mmText(mm)} (${where})` });
+  for (const { it, mm, where } of printed) if (mm >= minMm - 1e-6 && !ISO_TEXT_MM.some((h) => Math.abs(h - mm) < 0.02)) found.push({ id: it.id, ids: [it.id], kind: 'iso', text: tr`${labelOf(it, mpu)} prints ${mmText(mm)}, not an ISO height (${where})` });
   const layers = new Map<string, { sizes: Set<number>; ids: string[] }>();
   for (const { it, mm } of printed) if (it.kind !== 'dim') { const g = layers.get(it.layer) ?? { sizes: new Set<number>(), ids: [] }; g.sizes.add(+mm.toFixed(2)); g.ids.push(it.id); layers.set(it.layer, g); }
-  for (const [layer, g] of layers) if (g.sizes.size > 1) found.push({ id: g.ids[0], ids: g.ids, kind: 'mixed', text: `Layer ${layer} has ${g.sizes.size} text heights: ${[...g.sizes].sort((a, b) => a - b).join(', ')} mm` });
+  for (const [layer, g] of layers) if (g.sizes.size > 1) found.push({ id: g.ids[0], ids: g.ids, kind: 'mixed', text: tr`Layer ${layer} has ${g.sizes.size} text heights: ${[...g.sizes].sort((a, b) => a - b).join(', ')} mm` });
   // Texts over texts (sorted along x, so only neighbours are compared) and over device symbols.
   const boxes = items.filter((it) => it.kind === 'text' && sizedOf(it)).map((it) => { const poly = textCorners(it), xs = poly.map((q) => q[0]), ys = poly.map((q) => q[1]); return { it, poly, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; }).sort((a, b) => a.x0 - b.x0);
   const hit = new Set<string>();
@@ -168,10 +169,10 @@ export function annoFindings(items: readonly SketchItem[], ctx: AnnoCtx, minMm: 
     const a = boxes[i], eps = 1e-4 * a.it.h!;
     for (let j = i + 1; j < boxes.length && boxes[j].x0 < a.x1; j += 1) {
       const b = boxes[j];
-      if (b.y0 < a.y1 && a.y0 < b.y1 && overlap(a.poly, b.poly, eps)) found.push({ id: a.it.id, ids: [a.it.id, b.it.id], kind: 'overlap', text: `${labelOf(a.it, mpu)} overlaps ${labelOf(b.it, mpu)}` });
+      if (b.y0 < a.y1 && a.y0 < b.y1 && overlap(a.poly, b.poly, eps)) found.push({ id: a.it.id, ids: [a.it.id, b.it.id], kind: 'overlap', text: tr`${labelOf(a.it, mpu)} overlaps ${labelOf(b.it, mpu)}` });
     }
     const d = ctx.devices?.find((v) => v.at[0] + v.r > a.x0 && v.at[0] - v.r < a.x1 && v.at[1] + v.r > a.y0 && v.at[1] - v.r < a.y1 && distToPoly(v.at, a.poly) < v.r - eps);
-    if (d && !hit.has(a.it.id)) { hit.add(a.it.id); found.push({ id: a.it.id, ids: [a.it.id], kind: 'overlap', text: `${labelOf(a.it, mpu)} overlaps a device symbol` }); }
+    if (d && !hit.has(a.it.id)) { hit.add(a.it.id); found.push({ id: a.it.id, ids: [a.it.id], kind: 'overlap', text: tr`${labelOf(a.it, mpu)} overlaps a device symbol` }); }
   }
   // Boxes were sorted by x: restore the order drawn within the overlaps.
   const order = new Map(items.map((it, i) => [it.id, i] as const));
@@ -180,7 +181,7 @@ export function annoFindings(items: readonly SketchItem[], ctx: AnnoCtx, minMm: 
   for (const it of items) {
     if (it.kind !== 'dim' || it.text === undefined || it.text.includes(MEASURED) || !(it.look || it.dimKind)) continue;
     const { text: _t, ...bare } = it;
-    rest.push({ id: it.id, ids: [it.id], kind: 'override', text: `Dimension text typed over: ${quoted(it.text)} (measures ${quoted(dimLabel(bare, mpu))})` });
+    rest.push({ id: it.id, ids: [it.id], kind: 'override', text: tr`Dimension text typed over: ${quoted(it.text)} (measures ${quoted(dimLabel(bare, mpu))})` });
   }
   const kinds: FindingKind[] = ['small', 'iso', 'mixed', 'overlap', 'override'];
   const all = [...rest, ...lap];

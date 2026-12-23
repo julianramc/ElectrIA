@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { ReactNode } from 'react';
 import { START_LEVELS, type StartChoice, type StartLevel } from '../model/startLevel';
 
@@ -18,7 +19,7 @@ const Label = ({ x, y, children, bold }: { x: number; y: number; children: React
   <text x={x} y={y} textAnchor="middle" fill="currentColor" stroke="none" fontSize={11} fontWeight={bold ? 600 : undefined}>{children}</text>
 );
 /** The board above the project, drawn as a pointed tab. */
-const FromBoard = ({ top }: { top: number }) => <><path d={`M69,${top} L179,${top} L179,${top + 18} L124,${top + 30} L69,${top + 18} Z`} /><Label x={124} y={top + 13} bold>FROM A BOARD</Label></>;
+const FromBoard = ({ top }: { top: number }) => <><path d={`M69,${top} L179,${top} L179,${top + 18} L124,${top + 30} L69,${top + 18} Z`} /><Label x={124} y={top + 13} bold>{tr('FROM A BOARD')}</Label></>;
 /** A transformer (two circles) at x, the upper one centred on y. */
 const Tx = ({ x, y, r, gap, dash }: { x: number; y: number; r: number; gap: number; dash?: boolean }) => <g {...(dash ? DASH : {})}><circle cx={x} cy={y} r={r} /><circle cx={x} cy={y + gap} r={r} /></g>;
 
@@ -35,13 +36,13 @@ function Drawing({ level, two }: { level: StartLevel; two: boolean }) {
       return (
         <>
           <FromBoard top={2} /><Ln x1={124} y1={32} x2={124} y2={44} /><Ln x1={40} y1={50} x2={210} y2={50} {...BUS} />
-          {[60, 124, 190].map((x) => <g key={x}><Ln x1={x} y1={50} x2={x} y2={66} /><rect x={x - 24} y={66} width={48} height={24} /><Label x={x} y={82}>DB</Label></g>)}
+          {[60, 124, 190].map((x) => <g key={x}><Ln x1={x} y1={50} x2={x} y2={66} /><rect x={x - 24} y={66} width={48} height={24} /><Label x={x} y={82}>{tr('DB')}</Label></g>)}
         </>
       );
     case 'source':
       return (
         <>
-          <circle cx={124} cy={18} r={14} /><Ln x1={124} y1={32} x2={124} y2={38} /><rect x={111} y={38} width={26} height={18} /><Label x={124} y={51}>kWh</Label>
+          <circle cx={124} cy={18} r={14} /><Ln x1={124} y1={32} x2={124} y2={38} /><rect x={111} y={38} width={26} height={18} /><Label x={124} y={51}>{tr('kWh')}</Label>
           <Ln x1={124} y1={56} x2={124} y2={64} /><Ln x1={50} y1={68} x2={200} y2={68} {...BUS} />{[70, 124, 180].map((x) => <Way key={x} x={x} bus={68} end={92} y={73} />)}
         </>
       );
@@ -61,7 +62,7 @@ function Drawing({ level, two }: { level: StartLevel; two: boolean }) {
       return (
         <>
           <circle cx={124} cy={10} r={8} /><Ln x1={124} y1={18} x2={124} y2={24} /><rect x={108} y={24} width={32} height={12} fill="var(--bg)" /><rect x={108} y={24} width={32} height={12} />
-          <text x={124} y={34} textAnchor="middle" fill="currentColor" stroke="none" fontSize={9}>RMU</text>
+          <text x={124} y={34} textAnchor="middle" fill="currentColor" stroke="none" fontSize={9}>{tr('RMU')}</text>
           <Ln x1={124} y1={36} x2={124} y2={42} /><Tx x={124} y={50} r={7} gap={9} /><Ln x1={124} y1={66} x2={124} y2={72} /><Ln x1={50} y1={76} x2={200} y2={76} {...BUS} />
           <FaultFlag x={150} y={36} bx={163} by={16} n="F1" /><FaultFlag x={160} y={76} bx={173} by={56} n="F2" /><Ln x1={70} y1={76} x2={70} y2={94} /><FaultFlag x={70} y={94} bx={111} by={74} n="F3" />
         </>
@@ -84,7 +85,7 @@ export function StartLevelPicker({ value, onChange }: { value: StartChoice; onCh
   const two = value.transformers === 2;
   return (
     <>
-      <div className="ft-cards" role="radiogroup" aria-label="Start the SLD from">
+      <div className="ft-cards" role="radiogroup" aria-label={tr('Start the SLD from')}>
         {START_LEVELS.map((l) => (
           <button key={l.id} type="button" role="radio" aria-checked={value.level === l.id} className={`ft-card${value.level === l.id ? ' sel' : ''}`}
             onClick={() => onChange(l.id === 'rmu' ? { level: 'rmu', transformers: value.transformers ?? 1 } : { level: l.id })}>
@@ -97,9 +98,9 @@ export function StartLevelPicker({ value, onChange }: { value: StartChoice; onCh
       {value.level === 'rmu' && (
         <div className="form-kv">
           <fieldset className="relays">
-            <legend>Transformers</legend>
-            <label className="row"><input type="radio" name="start-transformers" aria-label="1 — RMU RRT, one main board" checked={!two} onChange={() => onChange({ level: 'rmu', transformers: 1 })} /> 1 — RMU RRT, one main board</label>
-            <label className="row"><input type="radio" name="start-transformers" aria-label="2 — RMU RRTT, two main boards, bus coupler normally open" checked={two} onChange={() => onChange({ level: 'rmu', transformers: 2 })} /> 2 — RMU RRTT, two main boards, bus coupler normally open</label>
+            <legend>{tr('Transformers')}</legend>
+            <label className="row"><input type="radio" name="start-transformers" aria-label={tr('1 — RMU RRT, one main board')} checked={!two} onChange={() => onChange({ level: 'rmu', transformers: 1 })} />{tr(' 1 — RMU RRT, one main board')}</label>
+            <label className="row"><input type="radio" name="start-transformers" aria-label={tr('2 — RMU RRTT, two main boards, bus coupler normally open')} checked={two} onChange={() => onChange({ level: 'rmu', transformers: 2 })} />{tr(' 2 — RMU RRTT, two main boards, bus coupler normally open')}</label>
           </fieldset>
         </div>
       )}

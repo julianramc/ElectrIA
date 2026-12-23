@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { mvSourcesOf } from '../calc/mvSources';
 import { statusOf, substationGrid } from './substationGrid';
@@ -26,16 +27,16 @@ export function mvTree(project: Project): MvTreeNode[] {
   const loops = project.mvLoops ?? [];
   const grids = project.gridSources ?? [];
   const sources: { id: string; label: string; detail?: string }[] = grids.length
-    ? grids.map((g) => ({ id: g.id, label: g.name || g.id, detail: `${g.kv} kV` }))
-    : [{ id: 'none', label: 'MV supply' }];
+    ? grids.map((g) => ({ id: g.id, label: g.name || g.id, detail: tr`${g.kv} kV` }))
+    : [{ id: 'none', label: tr('MV supply') }];
   const firstId = sources[0].id;
   const sourceOf = (sourceId?: string) => (sourceId && sources.some((s) => s.id === sourceId) ? sourceId : firstId);
 
   const ssNode = (s: (typeof data.substations)[number]): MvTreeNode => {
     const st = statusOf(s.total, data.limitPct);
-    const status = st.text === '✓' ? 'ok' : st.text === '—' || st.text === 'single unit' ? 'warn' : 'bad';
+    const status = st.text === '✓' ? 'ok' : st.text === '—' || st.text === tr('single unit') ? 'warn' : 'bad';
     const txNode = (t: { boardId: string; tag?: string; kva?: number }): MvTreeNode => ({
-      id: `tx:${t.boardId}`, kind: 'tx', label: t.tag ?? t.boardId, detail: `${t.kva ? fmt(t.kva, 0) : '—'} kVA → ${t.boardId}`, ss: s.name, children: []
+      id: `tx:${t.boardId}`, kind: 'tx', label: t.tag ?? t.boardId, detail: tr`${t.kva ? fmt(t.kva, 0) : '—'} kVA → ${t.boardId}`, ss: s.name, children: []
     });
     const children: MvTreeNode[] = [];
     for (const m of s.rmus) {
@@ -43,7 +44,7 @@ export function mvTree(project: Project): MvTreeNode[] {
       else children.push(...m.txs.map(txNode));
     }
     const n = s.rmus.reduce((c, m) => c + m.txs.length, 0);
-    return { id: `ss:${s.name}`, kind: 'ss', label: s.name, detail: n ? `${n} tx` : undefined, status, ss: s.name, children };
+    return { id: `ss:${s.name}`, kind: 'ss', label: s.name, detail: n ? tr`${n} tx` : undefined, status, ss: s.name, children };
   };
 
   const named = data.substations.filter((s) => s.named);
@@ -53,7 +54,7 @@ export function mvTree(project: Project): MvTreeNode[] {
     }));
     if (sourceId === firstId) {
       const loose = named.filter((s) => !s.loopId || !loops.some((l) => l.id === s.loopId));
-      if (loose.length) out.push({ id: 'loop:none', kind: 'noloop', label: 'No loop', children: loose.map(ssNode) });
+      if (loose.length) out.push({ id: 'loop:none', kind: 'noloop', label: tr('No loop'), children: loose.map(ssNode) });
     }
     return out;
   };
@@ -62,8 +63,8 @@ export function mvTree(project: Project): MvTreeNode[] {
   const gens = mvSourcesOf(project);
   if (gens.length) {
     tree.push({
-      id: 'gens', kind: 'gens', label: 'Generators', detail: String(gens.length),
-      children: gens.map((g) => ({ id: `gen:${g.id}`, kind: 'gen', label: g.name, detail: `${fmt(g.kva, 0)} kVA × ${g.units ?? 1}${g.off ? ' · off' : ''}`, children: [] }))
+      id: 'gens', kind: 'gens', label: tr('Generators'), detail: String(gens.length),
+      children: gens.map((g) => ({ id: `gen:${g.id}`, kind: 'gen', label: g.name, detail: tr`${fmt(g.kva, 0)} kVA × ${g.units ?? 1}${g.off ? tr(' · off') : ''}`, children: [] }))
     });
   }
   return tree;

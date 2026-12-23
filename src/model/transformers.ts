@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, BusTie, Project, Rmu } from '../types';
 import { DEWA_TRANSFORMER_KVA, projectTxSizes, typicalImpedancePct } from '../calc/txGen';
 import { STANDARD_BREAKER_A } from '../calc/sizing';
@@ -48,7 +49,7 @@ export function supplyChain(project: Project, boardId: string): string[] {
   for (let b = byId.get(boardId); b && !seen.has(b.id); b = b.upstreamId ? byId.get(b.upstreamId) : undefined) { seen.add(b.id); path.unshift(b.id); }
   const main = byId.get(path[0]);
   const tag = main && txTag(project, main.id);
-  const source = main?.sourceKva ? `${tag} (${main.sourceKva} kVA)` : (main && supplyPoint(project, main, false)?.title) || 'Supply not set';
+  const source = main?.sourceKva ? `${tag} (${main.sourceKva} kVA)` : (main && supplyPoint(project, main, false)?.title) || tr('Supply not set');
   return [source, ...path];
 }
 
@@ -97,8 +98,8 @@ export const setRmu = (project: Project, mainId: string, rmu: string | undefined
 
 export function planTransformers(project: Project, specs: TxSpec[], ties: boolean, perRmu: 1 | 2 = 1, substation?: string): TxPlan {
   const problems: string[] = [];
-  if (!specs.length) problems.push('Enter at least one transformer');
-  if (specs.length > 15) problems.push('15 transformers at most');
+  if (!specs.length) problems.push(tr('Enter at least one transformer'));
+  if (specs.length > 15) problems.push(tr('15 transformers at most'));
   const M = prefixOf(project, 'MDB');
   const seq = sequence({ ...project, boards: project.boards }, M, specs.length);
   const rmuIds = nextRmus(project, Math.ceil(specs.length / perRmu));
@@ -110,7 +111,7 @@ export function planTransformers(project: Project, specs: TxSpec[], ties: boolea
   });
   const taken = new Set(project.boards.map((b) => b.id));
   const clash = boards.filter((b) => taken.has(b.id));
-  if (clash.length) problems.push(`Already in the project: ${clash.map((b) => b.id).join(', ')}`);
+  if (clash.length) problems.push(tr`Already in the project: ${clash.map((b) => b.id).join(', ')}`);
   const tieList: BusTie[] = [];
   if (ties) for (let i = 0; i + 1 < boards.length; i += 2) {
     const a = boards[i], b = boards[i + 1];

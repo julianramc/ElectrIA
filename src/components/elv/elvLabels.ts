@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { ELV_SYSTEMS, type ElvSystem } from '../../elv/defaults';
 import { devicesOf, ELV_DEVICES, reachM, type ElvDeviceType } from '../../elv/devices';
 
@@ -5,7 +6,7 @@ import { devicesOf, ELV_DEVICES, reachM, type ElvDeviceType } from '../../elv/de
  * load it (Design CAD loads it with elvPlan.ts). */
 
 export const SYSTEM_LABEL: Record<ElvSystem, string> = {
-  'fire-alarm': 'Fire alarm', cctv: 'CCTV', 'access-control': 'Access control', ict: 'Data and Wi-Fi', 'public-address': 'Public address'
+  'fire-alarm': tr('Fire alarm'), cctv: 'CCTV', 'access-control': tr('Access control'), ict: tr('Data and Wi-Fi'), 'public-address': tr('Public address')
 };
 export const SYSTEMS = ELV_SYSTEMS.map((id) => ({ id, label: SYSTEM_LABEL[id] }));
 export const devicesFor = (system: ElvSystem) => devicesOf(system);

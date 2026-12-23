@@ -1,3 +1,5 @@
+import { tr } from '../idioma';
+import { polosDeRed, fasesDe } from '../calc/sistema';
 import type { Feeder, MeterType, Project } from '../types';
 import { riserIncomerBreakerType, sizeRiser } from '../calc/busbar';
 import { STANDARD_ICU_KA } from '../calc/sizing';
@@ -61,15 +63,15 @@ export function buildRiserForm(project: Project, riserId: string): RiserForm | n
         for (const x of project.feeders) if (subtree(project, b.id).has(x.boardId) && x.kwhMeter) meters[x.kwhMeter]++;
         const df = panelDf(project, b);
         rows.push({
-          name: b.id, sptp: 'TP', acb: inc && deviceOf(inc) === 'ACB' ? inc.breakerRatingA : undefined, mccb: inc && deviceOf(inc) !== 'ACB' ? inc.breakerRatingA : fl.tapOffA,
+          name: b.id, sptp: polosDeRed(project), acb: inc && deviceOf(inc) === 'ACB' ? inc.breakerRatingA : undefined, mccb: inc && deviceOf(inc) !== 'ACB' ? inc.breakerRatingA : fl.tapOffA,
           faultKa: inc?.breakerIcuKa, cores: inc ? `${inc.cores}C` : undefined, type: inc?.cableType ?? (inc ? 'XLPE/SWA/PVC' : undefined), size: inc ? String(inc.cableCsaMm2) : undefined, ecc: inc ? cpcOf(inc) : undefined,
-          phases, tcl: sum(phases), df, md: sum(phases) * df, meters, remarks: count > 1 ? `Typical ×${count}` : undefined
+          phases, tcl: sum(phases), df, md: sum(phases) * df, meters, remarks: count > 1 ? tr`Typical ×${count}` : undefined
         });
       } else {
         const kw = fl.kw;
-        const phases = { R: kw / 3, Y: kw / 3, B: kw / 3 };
+        const n = fasesDe(project).length, phases = { R: kw / n, Y: kw / n, B: n === 3 ? kw / 3 : 0 };
         // the typed kW is already this floor's demand
-        rows.push({ name, sptp: 'TP', mccb: fl.tapOffA, phases, tcl: kw, df: 1, md: kw, meters: Z(), remarks: 'Load entered on the riser page' });
+        rows.push({ name, sptp: polosDeRed(project), mccb: fl.tapOffA, phases, tcl: kw, df: 1, md: kw, meters: Z(), remarks: tr('Load entered on the riser page') });
       }
     }
   }
@@ -85,10 +87,10 @@ export function buildRiserForm(project: Project, riserId: string): RiserForm | n
   return {
     ref: r.name, fedFrom: r.sourceBoardId ?? '',
     incomer: {
-      name: 'INCOMER', sptp: 'TP', acb: incType === 'ACB' ? res.feederBreakerA : undefined, mccb: incType !== 'ACB' ? res.feederBreakerA : undefined, faultKa: fault, phases, tcl, meters: Z(),
-      busway: res.type ? `${res.type.ratingA}A TPN+E DISTRIBUTED BUS RISER` : 'BUS RISER'
+      name: 'INCOMER', sptp: polosDeRed(project), acb: incType === 'ACB' ? res.feederBreakerA : undefined, mccb: incType !== 'ACB' ? res.feederBreakerA : undefined, faultKa: fault, phases, tcl, meters: Z(),
+      busway: res.type ? tr`${res.type.ratingA}A TPN+E DISTRIBUTED BUS RISER` : tr('BUS RISER')
     },
     rows, totals: { phases, tcl, md, meters }, df: tcl > 0 ? md / tcl : project.info?.mdDemandFactor ?? 0.8,
-    riserDiversity: diverse ? { value: res.diversity, label: res.diversityRule === 'typed' ? 'typed' : `IEC 61439, ${res.tapOffs} tap-offs`, beforeKw: sumMd } : undefined
+    riserDiversity: diverse ? { value: res.diversity, label: res.diversityRule === 'typed' ? 'typed' : tr`IEC 61439, ${res.tapOffs} tap-offs`, beforeKw: sumMd } : undefined
   };
 }

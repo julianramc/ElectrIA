@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useState } from 'react';
 import type { Project } from '../../types';
 import { childRows, countsLine, deviceRows, devicesOf, type ChildRow, type LevelNode, type LevelTree } from '../../model/levelTree';
@@ -47,16 +48,16 @@ export default function CadLevelTree(p: LevelTreeProps) {
     const inTab = !!n.file && p.isOpen(n.file);
     const canOpen = !!n.file && p.canOpen(n.file);
     const newer = p.newer?.(n);
-    const status = newer ? '! newer file in folder' : here || inTab ? 'open' : n.file ? (canOpen ? '' : 'Locate…') : 'open…';
+    const status = newer ? tr('! newer file in folder') : here || inTab ? 'open' : n.file ? (canOpen ? '' : tr('Locate…')) : 'open…';
     const unfolded = open.includes(`l:${n.key}`);
     return (
       <div key={n.key} role="listitem" className="cad-lt-lvl">
         <div className="cad-lt-head" onContextMenu={(e) => { e.preventDefault(); p.onContext(n, { x: e.clientX, y: e.clientY }); }}>
-          <button className="cad-lt-fold" aria-expanded={unfolded} aria-label={`What is on ${n.label}`} onClick={() => flip(`l:${n.key}`)}>{unfolded ? '▾' : '▸'}</button>
+          <button className="cad-lt-fold" aria-expanded={unfolded} aria-label={tr`What is on ${n.label}`} onClick={() => flip(`l:${n.key}`)}>{unfolded ? '▾' : '▸'}</button>
           <button className={`cad-lyr${n.file ? '' : ' off'}`} aria-current={here || undefined} disabled={p.busy || (here && !!n.file)}
-            title={n.file ? (canOpen ? `Open ${n.file}` : `${n.file}: its folder is not known on this computer. Click to find it`) : `Open a drawing as the plan of ${n.floor.name}`}
+            title={n.file ? (canOpen ? tr`Open ${n.file}` : tr`${n.file}: its folder is not known on this computer. Click to find it`) : tr`Open a drawing as the plan of ${n.floor.name}`}
             onClick={() => (n.file && !canOpen ? p.onLocate(n) : p.onOpen(n))}>
-            <b>{n.label}</b><span className="m cad-lt-el">{elevationText(n.elevationM)}</span>{n.file ?? 'no plan'}<span className="m" title={newer ? `${newer} is a newer revision of ${n.file}` : undefined}>{status}</span>
+            <b>{n.label}</b><span className="m cad-lt-el">{elevationText(n.elevationM)}</span>{n.file ?? tr('no plan')}<span className="m" title={newer ? tr`${newer} is a newer revision of ${n.file}` : undefined}>{status}</span>
           </button>
         </div>
         {unfolded && level(n, here)}
@@ -71,7 +72,7 @@ export default function CadLevelTree(p: LevelTreeProps) {
       <div className="cad-lt-sub">
         <button className="cad-lt-fold cad-lt-title" aria-expanded={on} onClick={() => flip(k)}>{on ? '▾' : '▸'} {title} ({rows.length})</button>
         {on && rows.map((r) => (
-          <button key={r.id} className="cad-lyr cad-lt-item" disabled={p.busy || !r.target} title={r.target ? `Show ${r.label} on the plan` : `${r.label} is not placed on a plan`}
+          <button key={r.id} className="cad-lyr cad-lt-item" disabled={p.busy || !r.target} title={r.target ? tr`Show ${r.label} on the plan` : tr`${r.label} is not placed on a plan`}
             onClick={() => r.target && p.onShow(n, r.target)}>{r.label}<span className="m">{r.detail}</span></button>
         ))}
       </div>
@@ -83,30 +84,30 @@ export default function CadLevelTree(p: LevelTreeProps) {
     const rows = childRows(p.project, n);
     return (
       <div className="cad-lt-in">
-        {line ? <div className="m cad-lt-counts">{line}</div> : <div className="m cad-lt-counts">Nothing on this level yet</div>}
-        {list(n, 'r', 'Rooms', rows.rooms)}
-        {list(n, 'b', 'Boards', rows.boards)}
+        {line ? <div className="m cad-lt-counts">{line}</div> : <div className="m cad-lt-counts">{tr('Nothing on this level yet')}</div>}
+        {list(n, 'r', tr('Rooms'), rows.rooms)}
+        {list(n, 'b', tr('Boards'), rows.boards)}
         {devicesOf(n.counts) > 0 && (
           <div className="cad-lt-sub">
-            <button className="cad-lt-fold cad-lt-title" aria-expanded={open.includes(`d:${n.key}`)} onClick={() => flip(`d:${n.key}`)}>{open.includes(`d:${n.key}`) ? '▾' : '▸'} Devices ({devicesOf(n.counts)})</button>
+            <button className="cad-lt-fold cad-lt-title" aria-expanded={open.includes(`d:${n.key}`)} onClick={() => flip(`d:${n.key}`)}>{tr`${open.includes(`d:${n.key}`) ? '▾' : '▸'} Devices (${devicesOf(n.counts)})`}</button>
             {open.includes(`d:${n.key}`) && deviceRows(n.counts).map(([k, c]) => <div key={k} className="cad-lyr cad-lt-item">{k}<span className="m">{c}</span></div>)}
           </div>
         )}
         {here && p.layouts.length > 0 && (
           <div className="cad-lt-sub">
-            <span className="m cad-lt-title">Sheets ({p.layouts.length})</span>
+            <span className="m cad-lt-title">{tr`Sheets (${p.layouts.length})`}</span>
             {p.layouts.map((l) => <button key={l.id} className="cad-lyr cad-lt-item" onClick={() => p.onLayout(l.id)}>{l.name}</button>)}
           </div>
         )}
         {here && (
-          <button className="cad-lyr cad-lt-item" onClick={() => p.onCheck(n)}>Check level{p.toLook !== undefined ? <span className="m">{p.toLook} to look at</span> : null}</button>
+          <button className="cad-lyr cad-lt-item" onClick={() => p.onCheck(n)}>{tr('Check level')}{p.toLook !== undefined ? <span className="m">{tr`${p.toLook} to look at`}</span> : null}</button>
         )}
       </div>
     );
   };
 
   return (
-    <div className="cad-layers" role="list" aria-label="Plans of this project">
+    <div className="cad-layers" role="list" aria-label={tr('Plans of this project')}>
       {p.tree.buildings.map((b) => {
         const folded = open.includes(`c:${b.id}`);
         return (

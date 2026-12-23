@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useMemo, useState } from 'react';
 import { RMU_CONFIGS, type Project, type Rmu } from '../types';
 import { rmuWays } from '../calc/hvSupply';
@@ -11,7 +12,7 @@ function parseOptionalPositive(text: string, label: string): { value?: number; e
   const s = text.trim();
   if (s === '') return { value: undefined };
   const n = Number(s);
-  if (!Number.isFinite(n) || n <= 0) return { error: `${label} must be more than 0` };
+  if (!Number.isFinite(n) || n <= 0) return { error: tr`${label} must be more than 0` };
   return { value: n };
 }
 
@@ -54,12 +55,12 @@ export default function RmuEditForm({
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!draft.name.trim()) { setError('Enter a name for the RMU'); return; }
-    const ratedA = parseOptionalPositive(ratedAText, 'Rated current');
+    if (!draft.name.trim()) { setError(tr('Enter a name for the RMU')); return; }
+    const ratedA = parseOptionalPositive(ratedAText, tr('Rated current'));
     if (ratedA.error) { setError(ratedA.error); return; }
-    const ikKa = parseOptionalPositive(ikKaText, 'Short-time rating');
+    const ikKa = parseOptionalPositive(ikKaText, tr('Short-time rating'));
     if (ikKa.error) { setError(ikKa.error); return; }
-    const fuseA = draft.tOff === 'fuse' ? parseOptionalPositive(fuseAText, 'Fuse rating') : { value: undefined };
+    const fuseA = draft.tOff === 'fuse' ? parseOptionalPositive(fuseAText, tr('Fuse rating')) : { value: undefined };
     if (fuseA.error) { setError(fuseA.error); return; }
 
     const problem = onSave({
@@ -75,12 +76,12 @@ export default function RmuEditForm({
 
   return (
     <Modal onClose={onClose} onSubmit={submit}>
-      <h3>Edit RMU: {rmuName}</h3>
-      <p className="m">{fedBoards.length ? `Feeds ${fedBoards.join(', ')}.` : 'Feeds no transformer yet.'}</p>
+      <h3>{tr`Edit RMU: ${rmuName}`}</h3>
+      <p className="m">{fedBoards.length ? tr`Feeds ${fedBoards.join(', ')}.` : tr('Feeds no transformer yet.')}</p>
       <div className="form-kv">
-        <h4 className="kv-head">Arrangement</h4>
+        <h4 className="kv-head">{tr('Arrangement')}</h4>
         <label>
-          Name
+          {tr('Name')}
           <input
             autoFocus
             value={draft.name}
@@ -88,7 +89,7 @@ export default function RmuEditForm({
           />
         </label>
         <label>
-          Configuration
+          {tr('Configuration')}
           <select
             value={draft.config ?? ''}
             onChange={(e) => {
@@ -103,14 +104,14 @@ export default function RmuEditForm({
               const few = rmuWays(c).tOff < used;
               return (
                 <option key={c} value={c} disabled={few && c !== initialConfig}>
-                  {few ? `${c} (too few tee-offs)` : c}
+                  {few ? tr`${c} (too few tee-offs)` : c}
                 </option>
               );
             })}
           </select>
         </label>
         <label>
-          Substation
+          {tr('Substation')}
           <select
             value={draft.substation ?? ''}
             onChange={(e) => { setDraft({ ...draft, substation: e.target.value || undefined }); setError(undefined); }}
@@ -121,7 +122,7 @@ export default function RmuEditForm({
         </label>
         {loops.length > 0 && (
           <label>
-            Loop
+            {tr('Loop')}
             <select
               value={draft.loopId ?? ''}
               onChange={(e) => { setDraft({ ...draft, loopId: e.target.value || undefined }); setError(undefined); }}
@@ -133,7 +134,7 @@ export default function RmuEditForm({
         )}
         {canNop && (
           <label>
-            Normally open
+            {tr('Normally open')}
             <select
               value={draft.normallyOpen ?? ''}
               onChange={(e) => { setDraft({ ...draft, normallyOpen: (e.target.value || undefined) as Rmu['normallyOpen'] }); setError(undefined); }}
@@ -144,9 +145,9 @@ export default function RmuEditForm({
           </label>
         )}
 
-        <h4 className="kv-head">Ratings &amp; protection</h4>
+        <h4 className="kv-head">{tr('Ratings & protection')}</h4>
         <label>
-          Rated voltage (kV)
+          {tr('Rated voltage (kV)')}
           <select
             value={draft.ratedKv ?? ''}
             onChange={(e) => { setDraft({ ...draft, ratedKv: e.target.value ? Number(e.target.value) : undefined }); setError(undefined); }}
@@ -156,25 +157,25 @@ export default function RmuEditForm({
           </select>
         </label>
         <label>
-          Rated current (A)
+          {tr('Rated current (A)')}
           <input
             inputMode="decimal"
-            placeholder="e.g. 630"
+            placeholder={tr('e.g. 630')}
             value={ratedAText}
             onChange={(e) => { setRatedAText(e.target.value); setError(undefined); }}
           />
         </label>
         <label>
-          Short-time rating Ik (kA)
+          {tr('Short-time rating Ik (kA)')}
           <input
             inputMode="decimal"
-            placeholder="e.g. 21"
+            placeholder={tr('e.g. 21')}
             value={ikKaText}
             onChange={(e) => { setIkKaText(e.target.value); setError(undefined); }}
           />
         </label>
         <label>
-          Short-time duration (s)
+          {tr('Short-time duration (s)')}
           <select
             value={draft.ikDurationS ?? ''}
             onChange={(e) => { setDraft({ ...draft, ikDurationS: e.target.value ? (Number(e.target.value) as 1 | 3) : undefined }); setError(undefined); }}
@@ -184,7 +185,7 @@ export default function RmuEditForm({
           </select>
         </label>
         <label>
-          Insulation
+          {tr('Insulation')}
           <select
             value={draft.insulation ?? ''}
             onChange={(e) => { setDraft({ ...draft, insulation: (e.target.value || undefined) as Rmu['insulation'] }); setError(undefined); }}
@@ -194,7 +195,7 @@ export default function RmuEditForm({
           </select>
         </label>
         <label>
-          Tee-off protection
+          {tr('Tee-off protection')}
           <select
             value={draft.tOff ?? ''}
             onChange={(e) => {
@@ -210,17 +211,17 @@ export default function RmuEditForm({
         </label>
         {draft.tOff === 'fuse' && (
           <label>
-            Fuse rating (A)
+            {tr('Fuse rating (A)')}
             <input
               inputMode="decimal"
-              placeholder="e.g. 100"
+              placeholder={tr('e.g. 100')}
               value={fuseAText}
               onChange={(e) => { setFuseAText(e.target.value); setError(undefined); }}
             />
           </label>
         )}
         <label>
-          Owner
+          {tr('Owner')}
           <select
             value={draft.owner ?? ''}
             onChange={(e) => { setDraft({ ...draft, owner: (e.target.value || undefined) as Rmu['owner'] }); setError(undefined); }}
@@ -233,8 +234,8 @@ export default function RmuEditForm({
       {error && <p className="bad" role="alert">{error}</p>}
       <div className="modal-actions">
         <span className="sp" />
-        <button type="button" className="chip" onClick={onClose}>Cancel</button>
-        <button type="submit" className="chip primary">Save changes</button>
+        <button type="button" className="chip" onClick={onClose}>{tr('Cancel')}</button>
+        <button type="submit" className="chip primary">{tr('Save changes')}</button>
       </div>
     </Modal>
   );

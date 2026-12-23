@@ -2,6 +2,7 @@ import type { Board, Feeder, Project } from '../types';
 import type { PhaseKw } from './loadSchedule';
 import { boardOf, feedersOn } from './network';
 import { recordedPQ } from '../model/existing';
+import { fasesDe } from './sistema';
 import { boardTotals } from './summary';
 
 /** Connected load and maximum demand of a panel (TCL, DF, MDL = TCL × DF) —
@@ -13,10 +14,17 @@ export const sum = (p: PhaseKw) => p.R + p.Y + p.B;
 
 /** Connected (installed) load of one feeder per phase, kW: nameplate load
  * with no demand factor; single-phase circuits on their own phase. */
-export function feederConnected(f: Feeder): PhaseKw {
+export function feederConnected(f: Feeder, project: Pick<Project, 'supplySystem'> = {}): PhaseKw {
   if (f.generation) return ZERO; // generation is not connected load
   if (f.cores === 2 && f.phase && f.phase !== 'RYB') return { ...ZERO, [f.phase]: f.loadKw };
-  return { R: f.loadKw / 3, Y: f.loadKw / 3, B: f.loadKw / 3 };
+  return repartir(project, f.loadKw);
+}
+
+/** Una carga en todas las fases de la red, por partes iguales: tres, o dos en la trifilar. */
+function repartir(project: Pick<Project, 'supplySystem'>, kw: number): PhaseKw {
+  const fases = fasesDe(project), out = { ...ZERO };
+  for (const f of fases) out[f] = kw / fases.length;
+  return out;
 }
 
 /** Connected load per phase of everything fed from a board, kW. A recorded
@@ -30,10 +38,10 @@ export function connectedPhaseKw(project: Project, boardId: string, seen = new S
   const board = boardOf(project, boardId);
   const rec = !covered && board ? recordedPQ(project, board) : undefined;
   const cov = covered || !!rec?.covers;
-  const recorded: PhaseKw = rec ? { R: rec.p / 3, Y: rec.p / 3, B: rec.p / 3 } : ZERO;
+  const recorded: PhaseKw = rec ? repartir(project, rec.p) : ZERO;
   return feedersOn(project, boardId)
     .filter((f) => !(cov && f.existing && !f.feedsBoardId))
-    .reduce((acc, f) => add(acc, f.feedsBoardId ? connectedPhaseKw(project, f.feedsBoardId, seen, cov) : feederConnected(f)), recorded);
+    .reduce((acc, f) => add(acc, f.feedsBoardId ? connectedPhaseKw(project, f.feedsBoardId, seen, cov) : feederConnected(f, project)), recorded);
 }
 
 /** The panel's own diversity factor: typed on the panel, else its own loads'

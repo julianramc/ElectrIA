@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { GENERIC_ODS } from '../data/cableBrands';
 
 // Cable families: the conductor metal, the insulation and how the cores lie.
@@ -16,9 +17,9 @@ export const familyKey = (f: CableFamily) => `${f.conductor}-${f.insulation}-${f
 export const DEFAULT_FAMILY_KEY = familyKey(DEFAULT_FAMILY);
 export const isDefaultFamily = (f: CableFamily | undefined) => !f || familyKey(f) === DEFAULT_FAMILY_KEY;
 
-const FORM_TEXT: Record<CableForm, string> = { multi: 'multicore', trefoil: 'single-core, trefoil', flat: 'single-core, flat' };
+const FORM_TEXT: Record<CableForm, string> = { multi: 'multicore', trefoil: tr('single-core, trefoil'), flat: tr('single-core, flat') };
 /** e.g. "Al/XLPE multicore". */
-export const familyLabel = (f: CableFamily) => `${f.conductor === 'al' ? 'Al' : 'Cu'}/${f.insulation === 'pvc' ? 'PVC' : 'XLPE'} ${FORM_TEXT[f.form]}`;
+export const familyLabel = (f: CableFamily) => `${f.conductor === 'al' ? tr('Al') : tr('Cu')}/${f.insulation === 'pvc' ? tr('PVC') : tr('XLPE')} ${FORM_TEXT[f.form]}`;
 
 /** The family of each cable type on the app's list (src/model/cableTypes.ts) that is not copper / XLPE / multicore.
  * Fire-rated, mineral and solar cable have no family data of their own and stay on the default. */

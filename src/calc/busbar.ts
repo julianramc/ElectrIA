@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { boardVoltageV } from './boardVoltage';
 import { summarizeBuilding } from './building';
@@ -66,7 +67,7 @@ export const TYPICAL_BUSBAR_DATA: BusbarData = {
  * the voltage drop and the earth fault loop; the maximum fault takes R20. */
 export const BUSWAY_R_OPERATING_FACTOR = 1.2;
 
-export const MATERIAL_LABEL: Record<BusMaterial, string> = { cu: 'Copper', al: 'Aluminium' };
+export const MATERIAL_LABEL: Record<BusMaterial, string> = { cu: tr('Copper'), al: tr('Aluminium') };
 export const TAPOFF_A = [32, 63, 100, 125, 160, 250, 315, 400, 630];
 
 export interface RiserFloor {
@@ -222,7 +223,7 @@ export function sizeRiser(project: Project, r: BusRiser, data: BusbarData = proj
       // the board's own demand power factor, signed: a leading board keeps its negative kvar
       kvar = t.demandKw > 1e-9 ? kw * (t.demandKvar / t.demandKw) : kw * Math.tan(Math.acos(0.9));
       // A D.F on the MD form below what the circuits draw would size the busway short: say so.
-      if (t.demandKw > kw * 1.02 + 0.1) demandNotes.push(`${board.id}: its circuits' demand ${fig.power(t.demandKw)} kW is above its MD-form maximum demand ${fig.power(kw)} kW — check the D.F on its MD form`);
+      if (t.demandKw > kw * 1.02 + 0.1) demandNotes.push(tr`${board.id}: its circuits' demand ${fig.power(t.demandKw)} kW is above its MD-form maximum demand ${fig.power(kw)} kW — check the D.F on its MD form`);
     }
     return { f, count, kw, kvar };
   });
@@ -269,7 +270,7 @@ export function sizeRiser(project: Project, r: BusRiser, data: BusbarData = proj
     const qq = levels.slice(from).reduce((a, y) => a + y.x.kvar, 0) * diversity;
     sections.push({ label, kind, lengthM, p: pp, q: qq, currentA: I(Math.hypot(pp, qq)), vdPct: drop(lengthM, pp, qq), floor, ...(boardId ? { boardId } : {}) });
   };
-  section(`Feed: ${r.sourceBoardId ?? 'board'} → riser foot`, 'concentrated', r.feedM, 0);
+  section(tr`Feed: ${r.sourceBoardId ?? tr('board')} → riser foot`, 'concentrated', r.feedM, 0);
   let prevH = 0, prevName = 'riser foot';
   levels.forEach((l, i) => {
     section(`${prevName} → ${l.name}`, i === 0 ? 'concentrated' : 'distributed', heights[i] - prevH, i, l.name, l.x.f.boardId);
@@ -289,7 +290,7 @@ export function sizeRiser(project: Project, r: BusRiser, data: BusbarData = proj
     const need = Math.max(a / 0.85, mccbA ?? 0);
     const tapOffA = nextStd(TAPOFF_A, need);
     if (tapOffA === undefined) {
-      tapOffNotes.push(`${x.f.name}: no tap-off unit in the list carries ${mccbA !== undefined && mccbA >= a / 0.85 ? mccbA : Math.round(a)} A (largest ${TAPOFF_A[TAPOFF_A.length - 1]} A) — feed it by cable or split it`);
+      tapOffNotes.push(tr`${x.f.name}: no tap-off unit in the list carries ${mccbA !== undefined && mccbA >= a / 0.85 ? mccbA : Math.round(a)} A (largest ${TAPOFF_A[TAPOFF_A.length - 1]} A) — feed it by cable or split it`);
     }
     return {
       floor: x.f, kw: x.kw, kvar: x.kvar, kva, currentA: a, tapOffA, mccbA,
@@ -299,16 +300,16 @@ export function sizeRiser(project: Project, r: BusRiser, data: BusbarData = proj
   const vertical = heights.length ? heights[heights.length - 1] + 1 : 0; // + 1 m above the top tap-off
   const lengthM = r.feedM + vertical;
   const notes: string[] = [];
-  if (!type) notes.push(`Above the largest ${MATERIAL_LABEL[r.material].toLowerCase()} rating in the data — two risers, or split the floors`);
-  if (icwAssumed) notes.push(`Icw ${type!.icwKa} kA not verified: source fault level assumed at ${r.sourceBoardId}`);
-  else if (fault !== undefined && type && type.icwKa < fault) notes.push(`Fault at ${r.sourceBoardId} is ${fig.fault(fault)} kA — above the busway's Icw ${type.icwKa} kA; take the next rating or a current-limiting breaker`);
-  if (r.floorHeights === 'levels' && !fromLevels) notes.push('Floor heights: a floor has no level in Building information, or is below the source board — one height for all is used');
+  if (!type) notes.push(tr`Above the largest ${MATERIAL_LABEL[r.material].toLowerCase()} rating in the data — two risers, or split the floors`);
+  if (icwAssumed) notes.push(tr`Icw ${type!.icwKa} kA not verified: source fault level assumed at ${r.sourceBoardId}`);
+  else if (fault !== undefined && type && type.icwKa < fault) notes.push(tr`Fault at ${r.sourceBoardId} is ${fig.fault(fault)} kA — above the busway's Icw ${type.icwKa} kA; take the next rating or a current-limiting breaker`);
+  if (r.floorHeights === 'levels' && !fromLevels) notes.push(tr('Floor heights: a floor has no level in Building information, or is below the source board — one height for all is used'));
   notes.push(...demandNotes, ...tapOffNotes);
-  if (diversityRule === 'typed') notes.push(`Diversity ${diversity} (typed)`);
-  else if (diversityRule === 'forms') notes.push('Diversity 1.0: each tap-off at its maximum demand on its MD form (TCL × DF)');
-  else if (allBoards) notes.push(`Riser diversity ${diversity} (IEC 61439, ${tapOffs} tap-offs) on top of the boards' maximum demand on their MD forms`);
-  else notes.push(`Diversity ${diversity} for ${tapOffs} tap-offs (IEC 61439-6)`);
-  if (derate < 1) notes.push(`Ambient ${ambientC} °C: rating × ${derate.toFixed(2)}`);
+  if (diversityRule === 'typed') notes.push(tr`Diversity ${diversity} (typed)`);
+  else if (diversityRule === 'forms') notes.push(tr('Diversity 1.0: each tap-off at its maximum demand on its MD form (TCL × DF)'));
+  else if (allBoards) notes.push(tr`Riser diversity ${diversity} (IEC 61439, ${tapOffs} tap-offs) on top of the boards' maximum demand on their MD forms`);
+  else notes.push(tr`Diversity ${diversity} for ${tapOffs} tap-offs (IEC 61439-6)`);
+  if (derate < 1) notes.push(tr`Ambient ${ambientC} °C: rating × ${derate.toFixed(2)}`);
   return {
     riser: r, tapOffs, connectedKw: P, diversity, diversityRule, allBoards, demandKw, demandKva, pf, designA, ambientC, derate, requiredA,
     type, alternative: { material: other, type: pick(other) },

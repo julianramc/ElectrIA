@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { ROLE_CATALOGUE, roleById } from '../model/folderRoles';
 import { BUILT_IN_TEMPLATES } from '../model/folderTemplateBuiltins';
@@ -17,17 +18,17 @@ import { NamingTab, RolesTab } from './FolderTemplateTabs';
 import { namingIssues } from '../model/fileNaming';
 
 const WHEN_LABEL: Record<FolderWhen, string> = {
-  always: 'Always', 'scope:pv': 'Solar PV is in scope', 'scope:standby': 'Generator / UPS is in scope', 'scope:fire': 'Fire / Civil Defence is in scope',
-  'scope:elv': 'ELV is in scope', 'stage:tender': 'The job has a tender stage', 'service:supervision': 'Site supervision is in the service', 'building:each': 'Once for each building'
+  always: tr('Always'), 'scope:pv': tr('Solar PV is in scope'), 'scope:standby': tr('Generator / UPS is in scope'), 'scope:fire': tr('Fire / Civil Defence is in scope'),
+  'scope:elv': tr('ELV is in scope'), 'stage:tender': tr('The job has a tender stage'), 'service:supervision': tr('Site supervision is in the service'), 'building:each': tr('Once for each building')
 };
-const ON_USE = ['{Stage}/Rev-{Rev}', 'Rev-{BoqRev}', 'TR-{TrNo}', '{YYYYMMDD}_Rev{Rev}'];
-const NUMBERING: [FolderNumbering, string][] = [['01_', '01_ two-digit'], ['1.', '1. number'], ['A-', 'A- letters'], ['none', 'No numbers']];
-const NUMBERING_LABEL: Record<FolderNumbering, string> = { '01_': '01_ two-digit', '1.': '1. number', 'A-': 'A- letters', none: 'None' };
+const ON_USE = ['{Stage}/Rev-{Rev}', tr('Rev-{BoqRev}'), 'TR-{TrNo}', '{YYYYMMDD}_Rev{Rev}'];
+const NUMBERING: [FolderNumbering, string][] = [['01_', '01_ two-digit'], ['1.', tr('1. number')], ['A-', tr('A- letters')], ['none', tr('No numbers')]];
+const NUMBERING_LABEL: Record<FolderNumbering, string> = { '01_': '01_ two-digit', '1.': tr('1. number'), 'A-': tr('A- letters'), none: tr('None') };
 const ALL_FLAGS = FOLDER_WHEN.filter((w) => w !== 'always' && w !== 'building:each');
-const SAMPLE_BUILDINGS = [{ code: 'B1', name: 'Block-1' }];
+const SAMPLE_BUILDINGS = [{ code: 'B1', name: tr('Block-1') }];
 const EMPTY: TemplatesState = { templates: [], defaultId: null, skipped: 0 };
 const blankTemplate = (): FolderTemplate => ({
-  id: newTemplateId(), name: 'New template', version: 0, layout: 'blank', root: '{ProjectNo}_{ProjectShort}', numbering: 'none',
+  id: newTemplateId(), name: tr('New template'), version: 0, layout: 'blank', root: '{ProjectNo}_{ProjectShort}', numbering: 'none',
   naming: { preset: 'office', pattern: '{ProjectNo}-{Discipline}-{Type}-{Seq:3}-{Rev}', separator: '-', discipline: 'E' }, folders: []
 });
 const message = (e: unknown): string => (e instanceof Error ? e.message : String(e));
@@ -108,7 +109,7 @@ export default function FolderTemplatesPanel({ client: given, onEditing }: {
           if (makeDefault) s = await client.setDefault(t.id);
           setState(s); setSelId(t.id); setLearningRaw(false);
           setEditing(s.templates.find((x) => x.id === t.id) ?? t);
-          setNote(`Saved “${t.name}”.`);
+          setNote(tr`Saved “${t.name}”.`);
         }}
       />
     );
@@ -124,7 +125,7 @@ export default function FolderTemplatesPanel({ client: given, onEditing }: {
         template={editing}
         isNew={!state.templates.some((t) => t.id === editing.id)}
         onCancel={() => setEditing(null)}
-        onSave={async (t) => { const s = await saveTemplate(client, t); setState(s); setSelId(t.id); setEditing(null); setNote(`Saved “${t.name.trim()}”.`); }}
+        onSave={async (t) => { const s = await saveTemplate(client, t); setState(s); setSelId(t.id); setEditing(null); setNote(tr`Saved “${t.name.trim()}”.`); }}
       />
     );
   }
@@ -134,7 +135,7 @@ export default function FolderTemplatesPanel({ client: given, onEditing }: {
   const item = (t: FolderTemplate) => (
     <button type="button" key={t.id} className={`ft-item${t.id === sel.id ? ' on' : ''}`} aria-pressed={t.id === sel.id} onClick={() => setSelId(t.id)}>
       <span>{t.name}</span>
-      <small>{t.id === defId ? '★ default · ' : ''}{countFolders(t.folders)}{t.builtIn ? ' · locked' : ''}</small>
+      <small>{t.id === defId ? tr('★ default · ') : ''}{countFolders(t.folders)}{t.builtIn ? tr(' · locked') : ''}</small>
     </button>
   );
   const roles = assignedRoles(sel.folders).size;
@@ -142,22 +143,22 @@ export default function FolderTemplatesPanel({ client: given, onEditing }: {
 
   return (
     <div className="ft">
-      <p className="m">A folder template is the set of folders a project starts with. Built-in templates are locked: duplicate one to make your own. Templates are kept on this computer and can be shared as a file.</p>
+      <p className="m">{tr('A folder template is the set of folders a project starts with. Built-in templates are locked: duplicate one to make your own. Templates are kept on this computer and can be shared as a file.')}</p>
       {state.error && <p className="bad">{state.error}</p>}
-      {state.skipped > 0 && <p className="warn">{state.skipped} template{state.skipped === 1 ? '' : 's'} in the templates file could not be read and {state.skipped === 1 ? 'was' : 'were'} left out.</p>}
+      {state.skipped > 0 && <p className="warn">{tr`${state.skipped} template${state.skipped === 1 ? '' : 's'} in the templates file could not be read and ${state.skipped === 1 ? tr('was') : tr('were')} left out.`}</p>}
       <div className="ft-lib">
         <div className="ft-side">
-          <input aria-label="Search templates" placeholder="Search templates" value={search} onChange={(e) => setSearch(e.target.value)} onKeyDown={noSubmit} />
-          <div className="ft-sec">Built-in</div>
+          <input aria-label={tr('Search templates')} placeholder={tr('Search templates')} value={search} onChange={(e) => setSearch(e.target.value)} onKeyDown={noSubmit} />
+          <div className="ft-sec">{tr('Built-in')}</div>
           {shown(BUILT_IN_TEMPLATES).map(item)}
-          <div className="ft-sec">My templates</div>
+          <div className="ft-sec">{tr('My templates')}</div>
           {shown(state.templates).map(item)}
-          {!state.templates.length && <p className="m">None yet.</p>}
+          {!state.templates.length && <p className="m">{tr('None yet.')}</p>}
           <div className="ft-actions">
-            <button type="button" className="chip" onClick={() => { setNote(''); setStarting(true); }}>+ New</button>
-            <button type="button" className="chip" onClick={() => setEditing(duplicateTemplate(sel, all.map((t) => t.name)))}>Duplicate</button>
-            {client.scanFolder && <button type="button" className="chip" onClick={() => { setNote(''); setLearning(true); }}>Learn from folder…</button>}
-            {client.import && <button type="button" className="chip" onClick={() => run(async () => { const r = await client.import!(); if (r) setNote(`${r.added} template${r.added === 1 ? '' : 's'} added.`); return r; })}>Import…</button>}
+            <button type="button" className="chip" onClick={() => { setNote(''); setStarting(true); }}>{tr('+ New')}</button>
+            <button type="button" className="chip" onClick={() => setEditing(duplicateTemplate(sel, all.map((t) => t.name)))}>{tr('Duplicate')}</button>
+            {client.scanFolder && <button type="button" className="chip" onClick={() => { setNote(''); setLearning(true); }}>{tr('Learn from folder…')}</button>}
+            {client.import && <button type="button" className="chip" onClick={() => run(async () => { const r = await client.import!(); if (r) setNote(tr`${r.added} template${r.added === 1 ? '' : 's'} added.`); return r; })}>{tr('Import…')}</button>}
           </div>
         </div>
         <div className="ft-main">
@@ -165,38 +166,37 @@ export default function FolderTemplatesPanel({ client: given, onEditing }: {
             <div>
               <b>{sel.name}</b>
               <div className="m">
-                {sel.builtIn ? 'Built-in, locked' : `Your template${sel.basedOn ? `, based on ${sel.basedOn}` : ''}${sel.editedAt ? ` · edited ${sel.editedAt}` : ''}`}
-                {' · '}{countFolders(sel.folders)} folders · {roles} of {ROLE_CATALOGUE.length} roles assigned
+                {tr`${sel.builtIn ? tr('Built-in, locked') : tr`Your template${sel.basedOn ? tr`, based on ${sel.basedOn}` : ''}${sel.editedAt ? tr` · edited ${sel.editedAt}` : ''}`} · ${countFolders(sel.folders)} folders · ${roles} of ${ROLE_CATALOGUE.length} roles assigned`}
               </div>
             </div>
           </div>
           <div className="ft-actions">
-            <button type="button" className="chip" disabled={sel.id === defId} onClick={() => run(() => client.setDefault(sel.id), `New projects start from “${sel.name}”.`)}>{sel.id === defId ? '★ Default for new projects' : '☆ Set as default'}</button>
-            {client.export && <button type="button" className="chip" onClick={() => run(async () => { const p = await client.export!([sel], `${sel.name}.json`); if (p) setNote(`Saved ${p}`); return null; })}>Export…</button>}
+            <button type="button" className="chip" disabled={sel.id === defId} onClick={() => run(() => client.setDefault(sel.id), tr`New projects start from “${sel.name}”.`)}>{sel.id === defId ? tr('★ Default for new projects') : tr('☆ Set as default')}</button>
+            {client.export && <button type="button" className="chip" onClick={() => run(async () => { const p = await client.export!([sel], `${sel.name}.json`); if (p) setNote(tr`Saved ${p}`); return null; })}>{tr('Export…')}</button>}
             {sel.builtIn
-              ? <button type="button" className="chip primary" onClick={() => setEditing(duplicateTemplate(sel, all.map((t) => t.name)))}>Duplicate to edit</button>
+              ? <button type="button" className="chip primary" onClick={() => setEditing(duplicateTemplate(sel, all.map((t) => t.name)))}>{tr('Duplicate to edit')}</button>
               : <>
                   <button type="button" className="chip bad-btn" onClick={async () => {
-                    if (await ask({ title: `Delete the template “${sel.name}”?`, message: 'Projects that use it keep their own copy. No folder on disk is touched.', confirmLabel: 'Delete', danger: true })) await run(() => client.delete(sel.id), `Deleted “${sel.name}”.`);
-                  }}>Delete</button>
-                  <button type="button" className="chip primary" onClick={() => setEditing(sel)}>Edit</button>
+                    if (await ask({ title: tr`Delete the template “${sel.name}”?`, message: tr('Projects that use it keep their own copy. No folder on disk is touched.'), confirmLabel: tr('Delete'), danger: true })) await run(() => client.delete(sel.id), tr`Deleted “${sel.name}”.`);
+                  }}>{tr('Delete')}</button>
+                  <button type="button" className="chip primary" onClick={() => setEditing(sel)}>{tr('Edit')}</button>
                 </>}
           </div>
           <div className="ft-cols">
-            <div className="ft-tree" aria-label="Folders of the template">
+            <div className="ft-tree" aria-label={tr('Folders of the template')}>
               <div className="ft-row root"><span className="ft-name">{sel.root}</span></div>
               <Outline nodes={sel.folders} depth={2} level={1} />
             </div>
             <dl className="ft-summary">
-              <dt>File naming</dt><dd><code>{sel.naming.pattern}</code></dd>
-              <dt>Numbering</dt><dd>{NUMBERING_LABEL[sel.numbering ?? 'none']}</dd>
-              <dt>Roles</dt>
+              <dt>{tr('File naming')}</dt><dd><code>{sel.naming.pattern}</code></dd>
+              <dt>{tr('Numbering')}</dt><dd>{NUMBERING_LABEL[sel.numbering ?? 'none']}</dd>
+              <dt>{tr('Roles')}</dt>
               <dd>{missing.length
-                ? <span className="warn">{missing.length} unassigned: {missing.slice(0, 4).map((r) => r.id).join(', ')}{missing.length > 4 ? '…' : ''}</span>
-                : <span className="ok">All assigned</span>}</dd>
+                ? <span className="warn">{tr`${missing.length} unassigned: ${missing.slice(0, 4).map((r) => r.id).join(', ')}${missing.length > 4 ? '…' : ''}`}</span>
+                : <span className="ok">{tr('All assigned')}</span>}</dd>
             </dl>
           </div>
-          {missing.length > 0 && <p className="m">An output whose role has no folder asks where to save.</p>}
+          {missing.length > 0 && <p className="m">{tr('An output whose role has no folder asks where to save.')}</p>}
         </div>
       </div>
       {note && <p className="m" role="status">{note}</p>}
@@ -298,11 +298,11 @@ export function TemplateEditor({ template, isNew, onSave, onCancel }: {
           onDragLeave={() => { if (drop?.id === n.id) setDrop(null); }}
           onDrop={(e) => { e.preventDefault(); if (drag && drop) { if (drop.place === 'inside') open(n.id); setNodes(moveNode(nodes, drag, drop.id, drop.place)); } setDrag(null); setDrop(null); }}
         >
-          <button type="button" className="ft-twist" tabIndex={-1} aria-label={isOpen ? 'Collapse' : 'Expand'} disabled={!kids}
+          <button type="button" className="ft-twist" tabIndex={-1} aria-label={isOpen ? tr('Collapse') : tr('Expand')} disabled={!kids}
             onClick={(e) => { e.stopPropagation(); setClosed((c) => { const x = new Set(c); if (x.has(n.id)) x.delete(n.id); else x.add(n.id); return x; }); }}>{kids ? (isOpen ? '▾' : '▸') : ''}</button>
           {renaming === n.id
             ? <input
-                className="ft-rename" aria-label="Folder name" defaultValue={n.name} autoFocus onFocus={(e) => e.currentTarget.select()} onClick={(e) => e.stopPropagation()}
+                className="ft-rename" aria-label={tr('Folder name')} defaultValue={n.name} autoFocus onFocus={(e) => e.currentTarget.select()} onClick={(e) => e.stopPropagation()}
                 onBlur={(e) => { const v = e.currentTarget.value; if (v !== n.name) setNodes(renameNode(nodes, n.id, v)); setRenaming(null); }}
                 onKeyDown={(e) => {
                   e.stopPropagation();
@@ -326,89 +326,89 @@ export function TemplateEditor({ template, isNew, onSave, onCancel }: {
   return (
     <div className="ft">
       <div className="ft-head">
-        <label className="ft-title">Template name
+        <label className="ft-title">{tr('Template name')}
           <input value={t.name} maxLength={120} onChange={(e) => set({ ...t, name: e.target.value })} onKeyDown={noSubmit} />
         </label>
-        <label className="ft-title">Project folder name
+        <label className="ft-title">{tr('Project folder name')}
           <input value={t.root} maxLength={120} onChange={(e) => set({ ...t, root: e.target.value })} onKeyDown={noSubmit} />
         </label>
-        {dirty && <span className="warn" role="status">Unsaved changes ●</span>}
+        {dirty && <span className="warn" role="status">{tr('Unsaved changes ●')}</span>}
       </div>
       <div className="tabs prefs-tabs">
         {(['tree', 'roles', 'naming', 'preview'] as const).map((k) => (
-          <button type="button" key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{{ tree: 'Tree', roles: 'Roles', naming: 'File naming', preview: 'Preview' }[k]}</button>
+          <button type="button" key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{{ tree: tr('Tree'), roles: tr('Roles'), naming: tr('File naming'), preview: tr('Preview') }[k]}</button>
         ))}
       </div>
 
       {tab === 'tree' && (
         <>
-          <div className="ft-actions" role="toolbar" aria-label="Folder tools">
-            <button type="button" className="chip" onClick={() => add(false)}>+ Folder</button>
-            <button type="button" className="chip" disabled={!node} onClick={() => add(true)}>+ Subfolder</button>
-            <button type="button" className="chip" disabled={!node} title="Rename (F2)" onClick={() => command('rename')}>Rename</button>
-            <button type="button" className="chip" disabled={!node} title="Delete from the template (Del). No folder on disk is touched." onClick={() => command('delete')}>Delete</button>
-            <button type="button" className="chip" disabled={!node} title="Move up (Alt+↑)" aria-label="Move up" onClick={() => command('up')}>↑</button>
-            <button type="button" className="chip" disabled={!node} title="Move down (Alt+↓)" aria-label="Move down" onClick={() => command('down')}>↓</button>
-            <button type="button" className="chip" disabled={!node} title="Indent (Tab)" onClick={() => command('indent')}>Indent</button>
-            <button type="button" className="chip" disabled={!node} title="Outdent (Shift+Tab)" onClick={() => command('outdent')}>Outdent</button>
-            <select aria-label="Renumber this level" value="" disabled={!node} onChange={(e) => { if (node && e.target.value) setNodes(renumberLevel(nodes, node.id, e.target.value as FolderNumbering)); }}>
-              <option value="">Renumber…</option>
+          <div className="ft-actions" role="toolbar" aria-label={tr('Folder tools')}>
+            <button type="button" className="chip" onClick={() => add(false)}>{tr('+ Folder')}</button>
+            <button type="button" className="chip" disabled={!node} onClick={() => add(true)}>{tr('+ Subfolder')}</button>
+            <button type="button" className="chip" disabled={!node} title={tr('Rename (F2)')} onClick={() => command('rename')}>{tr('Rename')}</button>
+            <button type="button" className="chip" disabled={!node} title={tr('Delete from the template (Del). No folder on disk is touched.')} onClick={() => command('delete')}>{tr('Delete')}</button>
+            <button type="button" className="chip" disabled={!node} title={tr('Move up (Alt+↑)')} aria-label={tr('Move up')} onClick={() => command('up')}>↑</button>
+            <button type="button" className="chip" disabled={!node} title={tr('Move down (Alt+↓)')} aria-label={tr('Move down')} onClick={() => command('down')}>↓</button>
+            <button type="button" className="chip" disabled={!node} title={tr('Indent (Tab)')} onClick={() => command('indent')}>{tr('Indent')}</button>
+            <button type="button" className="chip" disabled={!node} title={tr('Outdent (Shift+Tab)')} onClick={() => command('outdent')}>{tr('Outdent')}</button>
+            <select aria-label={tr('Renumber this level')} value="" disabled={!node} onChange={(e) => { if (node && e.target.value) setNodes(renumberLevel(nodes, node.id, e.target.value as FolderNumbering)); }}>
+              <option value="">{tr('Renumber…')}</option>
               {NUMBERING.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
-            <button type="button" className="chip" onClick={() => setClosed(new Set())}>Expand all</button>
-            <button type="button" className="chip" disabled={!hist.past.length} title="Undo (Ctrl+Z)" onClick={() => command('undo')}>Undo</button>
-            <button type="button" className="chip" disabled={!hist.future.length} title="Redo (Ctrl+Y)" onClick={() => command('redo')}>Redo</button>
+            <button type="button" className="chip" onClick={() => setClosed(new Set())}>{tr('Expand all')}</button>
+            <button type="button" className="chip" disabled={!hist.past.length} title={tr('Undo (Ctrl+Z)')} onClick={() => command('undo')}>{tr('Undo')}</button>
+            <button type="button" className="chip" disabled={!hist.future.length} title={tr('Redo (Ctrl+Y)')} onClick={() => command('redo')}>{tr('Redo')}</button>
           </div>
           <div className="ft-cols edit">
-            <div className="ft-tree" role="tree" aria-label="Folders of the template" tabIndex={0} ref={treeRef} onKeyDown={onTreeKey}>
+            <div className="ft-tree" role="tree" aria-label={tr('Folders of the template')} tabIndex={0} ref={treeRef} onKeyDown={onTreeKey}>
               <div className="ft-row root"><span className="ft-name">{t.root}</span></div>
               {rows(nodes, 1)}
-              {!nodes.length && <p className="m">No folders yet. Use + Folder.</p>}
+              {!nodes.length && <p className="m">{tr('No folders yet. Use + Folder.')}</p>}
             </div>
             <div className="ft-insp">
-              <div className="ft-sec">Selected folder</div>
-              {!node && <p className="m">Select a folder to change it.</p>}
+              <div className="ft-sec">{tr('Selected folder')}</div>
+              {!node && <p className="m">{tr('Select a folder to change it.')}</p>}
               {node && (
                 <>
-                  <label>Name<input value={node.name} maxLength={120} onChange={(e) => setNodes(renameNode(nodes, node.id, e.target.value))} onKeyDown={noSubmit} /></label>
-                  <p className="m ft-path" title="With the sample project">{path} <span>({path.length} of 200 characters)</span></p>
-                  <div className="ft-field">Roles: outputs saved here
+                  <label>{tr('Name')}<input value={node.name} maxLength={120} onChange={(e) => setNodes(renameNode(nodes, node.id, e.target.value))} onKeyDown={noSubmit} /></label>
+                  <p className="m ft-path" title={tr('With the sample project')}>{path} <span>{tr`(${path.length} of 200 characters)`}</span></p>
+                  <div className="ft-field">{tr('Roles: outputs saved here')}
                     <div className="ft-roles">
                       {nodeRoles(node).map((r) => (
                         <span key={r} className="ft-tag role">{roleById(r)?.label ?? r}
-                          <button type="button" aria-label={`Remove the role ${r}`} onClick={() => setNodes(removeRole(nodes, node.id, r))}>×</button>
+                          <button type="button" aria-label={tr`Remove the role ${r}`} onClick={() => setNodes(removeRole(nodes, node.id, r))}>×</button>
                         </span>
                       ))}
-                      {!nodeRoles(node).length && <span className="m">None</span>}
+                      {!nodeRoles(node).length && <span className="m">{tr('None')}</span>}
                     </div>
-                    <select aria-label="Add a role" value="" onChange={(e) => { if (e.target.value) setNodes(addRole(nodes, node.id, e.target.value)); }}>
-                      <option value="">Add a role…</option>
+                    <select aria-label={tr('Add a role')} value="" onChange={(e) => { if (e.target.value) setNodes(addRole(nodes, node.id, e.target.value)); }}>
+                      <option value="">{tr('Add a role…')}</option>
                       {groups.map((g) => (
                         <optgroup key={g} label={g}>
                           {ROLE_CATALOGUE.filter((r) => r.group === g && !nodeRoles(node).includes(r.id)).map((r) => {
                             const at = roleFolder(nodes, r.id);
-                            return <option key={r.id} value={r.id}>{r.label}{at ? ` (move here from ${at.name})` : ''}</option>;
+                            return <option key={r.id} value={r.id}>{r.label}{at ? tr` (move here from ${at.name})` : ''}</option>;
                           })}
                         </optgroup>
                       ))}
                     </select>
                   </div>
-                  <label>Only when
+                  <label>{tr('Only when')}
                     <select value={node.when ?? 'always'} onChange={(e) => setNodes(setNodeField(nodes, node.id, 'when', e.target.value))}>
                       {FOLDER_WHEN.map((w) => <option key={w} value={w}>{WHEN_LABEL[w]}</option>)}
                     </select>
                   </label>
-                  <label>Subfolders made on use
+                  <label>{tr('Subfolders made on use')}
                     <select value={node.onUse ?? ''} onChange={(e) => setNodes(setNodeField(nodes, node.id, 'onUse', e.target.value))}>
-                      <option value="">None</option>
+                      <option value="">{tr('None')}</option>
                       {[...new Set([...ON_USE, ...(node.onUse ? [node.onUse] : [])])].map((p) => <option key={p} value={p}>{p}</option>)}
                     </select>
                   </label>
-                  <label>Note<input value={node.note ?? ''} maxLength={200} onChange={(e) => setNodes(setNodeField(nodes, node.id, 'note', e.target.value))} onKeyDown={noSubmit} /></label>
+                  <label>{tr('Note')}<input value={node.note ?? ''} maxLength={200} onChange={(e) => setNodes(setNodeField(nodes, node.id, 'note', e.target.value))} onKeyDown={noSubmit} /></label>
                 </>
               )}
-              <div className="ft-sec">Checks</div>
-              {!issues.length && <p className="ok">No problems found.</p>}
+              <div className="ft-sec">{tr('Checks')}</div>
+              {!issues.length && <p className="ok">{tr('No problems found.')}</p>}
               <ul className="ft-issues">
                 {issues.slice(0, 12).map((i, k) => (
                   <li key={k} className={i.level === 'error' ? 'bad' : 'warn'}>
@@ -417,7 +417,7 @@ export function TemplateEditor({ template, isNew, onSave, onCancel }: {
                       : i.message}
                   </li>
                 ))}
-                {issues.length > 12 && <li className="m">and {issues.length - 12} more</li>}
+                {issues.length > 12 && <li className="m">{tr`and ${issues.length - 12} more`}</li>}
               </ul>
             </div>
           </div>
@@ -429,8 +429,8 @@ export function TemplateEditor({ template, isNew, onSave, onCancel }: {
 
       {preview && (
         <>
-          <p className="m">The folders a sample project gets, with every scope switched on and one building.</p>
-          <div className="ft-tree preview" aria-label="Preview">
+          <p className="m">{tr('The folders a sample project gets, with every scope switched on and one building.')}</p>
+          <div className="ft-tree preview" aria-label={tr('Preview')}>
             <div className="ft-row root"><span className="ft-name">{preview.root}</span></div>
             {preview.folders.map((f) => (
               <div key={`${f.path}`} className="ft-row" style={{ paddingLeft: 8 + f.path.split('/').length * 18 }}>
@@ -444,12 +444,12 @@ export function TemplateEditor({ template, isNew, onSave, onCancel }: {
 
       {error && <p className="bad" role="alert">{error}</p>}
       <div className="ft-foot">
-        <span className="m">{countFolders(nodes)} folders{errors.length ? ` · ${errors.length} problem${errors.length === 1 ? '' : 's'} to fix before saving` : ''}</span>
+        <span className="m">{tr`${countFolders(nodes)} folders${errors.length ? tr` · ${errors.length} problem${errors.length === 1 ? '' : 's'} to fix before saving` : ''}`}</span>
         <span className="sp" />
         <button type="button" className="chip" onClick={async () => {
-          if (t === template || await ask({ title: 'Discard the changes to this template?', confirmLabel: 'Discard', danger: true })) onCancel();
-        }}>{dirty ? 'Discard' : 'Back'}</button>
-        <button type="button" className="chip primary" disabled={busy || !!errors.length || !t.name.trim()} onClick={save}>Save template</button>
+          if (t === template || await ask({ title: tr('Discard the changes to this template?'), confirmLabel: tr('Discard'), danger: true })) onCancel();
+        }}>{dirty ? tr('Discard') : tr('Back')}</button>
+        <button type="button" className="chip primary" disabled={busy || !!errors.length || !t.name.trim()} onClick={save}>{tr('Save template')}</button>
       </div>
     </div>
   );

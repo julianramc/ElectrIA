@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { dbRiserLayout, dbRiserOffered } from '../../model/dbRiser';
 import { X } from 'lucide-react';
 import { Modal } from '../ui';
@@ -39,13 +40,13 @@ export const sheetOutlines = (p: Project) =>
 
 /** Values printed — ready-made views for a sheet. */
 const VIEWS: [string, ResultLayers][] = [
-  ['Load', { current: true, voltage: false, vd: false, fault: false, pf: false, loading: true }],
-  ['Fault levels', { current: false, voltage: false, vd: false, fault: true, pf: false, loading: false }],
-  ['Voltage drop', { current: true, voltage: true, vd: true, fault: false, pf: false, loading: false }],
-  ['Submission', SHEET_LAYERS]
+  [tr('Load'), { current: true, voltage: false, vd: false, fault: false, pf: false, loading: true }],
+  [tr('Fault levels'), { current: false, voltage: false, vd: false, fault: true, pf: false, loading: false }],
+  [tr('Voltage drop'), { current: true, voltage: true, vd: true, fault: false, pf: false, loading: false }],
+  [tr('Submission'), SHEET_LAYERS]
 ];
 
-const GROUP_OF: Record<DrawingSheet['kind'], string> = { legend: 'SLD', system: 'SLD', board: 'SLD', riser: 'Riser', earthing: 'Earthing', earthRiser: 'Earthing', earthFloor: 'Earthing', plan: 'Plans' };
+const GROUP_OF: Record<DrawingSheet['kind'], string> = { legend: 'SLD', system: 'SLD', board: 'SLD', riser: tr('Riser'), earthing: tr('Earthing'), earthRiser: tr('Earthing'), earthFloor: tr('Earthing'), plan: tr('Plans') };
 
 /** Design CAD → Sheets, on the left: All sheets (the drawing register) and every sheet of the set grouped as SLD,
  * riser, earthing and plans. Click a sheet to open it; right-click for more. */
@@ -71,10 +72,10 @@ export function SheetList({ project, active, selectedBoardId, onActive, onChange
     const s = set.sheets.find((x) => x.id === id)!;
     const i = idx(id);
     close();
-    if (what === 'rename') { const t = await askText(`Rename ${s.number}`, { label: 'Sheet title', initial: s.title, required: true, confirmLabel: 'Rename' }); if (t) save({ ...set, sheets: set.sheets.map((x) => (x.id === id ? { ...x, title: t } : x)) }); }
-    if (what === 'number') { const n = await askText('Drawing number', { label: 'Drawing number', initial: s.number, hint: 'Typed numbers are kept when sheets move', required: true }); if (n) save({ ...set, manualNumbers: true, sheets: set.sheets.map((x) => (x.id === id ? { ...x, number: n } : x)) }); }
-    if (what === 'dup') { const copy = { ...s, id: `sh-${Date.now().toString(36)}`, number: '', title: `${s.title} (copy)`, history: undefined, issuedHash: undefined, rev: undefined }; const sheets = [...set.sheets]; sheets.splice(i + 1, 0, copy); save(renumber({ ...set, sheets })); onActive(copy.id); }
-    if (what === 'del' && (await ask(`Delete ${s.number}?`))) { save(renumber({ ...set, sheets: set.sheets.filter((x) => x.id !== id) })); if (active === id) onActive(null); }
+    if (what === 'rename') { const t = await askText(tr`Rename ${s.number}`, { label: tr('Sheet title'), initial: s.title, required: true, confirmLabel: tr('Rename') }); if (t) save({ ...set, sheets: set.sheets.map((x) => (x.id === id ? { ...x, title: t } : x)) }); }
+    if (what === 'number') { const n = await askText(tr('Drawing number'), { label: tr('Drawing number'), initial: s.number, hint: tr('Typed numbers are kept when sheets move'), required: true }); if (n) save({ ...set, manualNumbers: true, sheets: set.sheets.map((x) => (x.id === id ? { ...x, number: n } : x)) }); }
+    if (what === 'dup') { const copy = { ...s, id: `sh-${Date.now().toString(36)}`, number: '', title: tr`${s.title} (copy)`, history: undefined, issuedHash: undefined, rev: undefined }; const sheets = [...set.sheets]; sheets.splice(i + 1, 0, copy); save(renumber({ ...set, sheets })); onActive(copy.id); }
+    if (what === 'del' && (await ask(tr`Delete ${s.number}?`))) { save(renumber({ ...set, sheets: set.sheets.filter((x) => x.id !== id) })); if (active === id) onActive(null); }
     if (what === 'left' || what === 'right') { const j = what === 'left' ? i - 1 : i + 1; if (j < 0 || j >= set.sheets.length) return; const sheets = [...set.sheets]; [sheets[i], sheets[j]] = [sheets[j], sheets[i]]; save(renumber({ ...set, sheets })); }
     if (what === 'pdf') void exportDrawingSet(project, set, run, false, onStatus, [id], false);
     if (what === 'dxf') void exportSheetsDxf(project, set, run, onStatus, [id]);
@@ -87,13 +88,13 @@ export function SheetList({ project, active, selectedBoardId, onActive, onChange
     close();
     // The panel picked on the design (side by side), else chosen here.
     const ids = boardsInSupplyOrder(project).map((b) => b.id);
-    const from = selectedBoardId ?? (ids.length ? (await askForm({ title: 'New sheet', message: 'The panel goes on the sheet with every panel it feeds.', fields: [{ key: 'b', label: 'Panel', options: ids }], confirmLabel: 'Add sheet' }))?.b : undefined);
-    if (!from) { if (!ids.length) onStatus('Add a panel to the design first'); return; }
+    const from = selectedBoardId ?? (ids.length ? (await askForm({ title: tr('New sheet'), message: tr('The panel goes on the sheet with every panel it feeds.'), fields: [{ key: 'b', label: tr('Panel'), options: ids }], confirmLabel: tr('Add sheet') }))?.b : undefined);
+    if (!from) { if (!ids.length) onStatus(tr('Add a panel to the design first')); return; }
     const branch = ids.filter((id) => subtree(project, from).has(id));
     const r = addSheet(set, branch, `SLD — ${from}`);
     save(r.set);
     onActive(r.id);
-    onStatus(`New sheet with ${from} and its ${branch.length - 1} sub-panel(s)`);
+    onStatus(tr`New sheet with ${from} and its ${branch.length - 1} sub-panel(s)`);
   };
 
   const rev = currentRevision(project)?.id;
@@ -101,65 +102,65 @@ export function SheetList({ project, active, selectedBoardId, onActive, onChange
   const planCount = set.sheets.filter((x) => x.kind === 'plan').length;
   const shown = set.sheets.filter((x) => (x.kind === 'plan') !== schematic);
   const otherCount = set.sheets.length - shown.length;
-  const groups = ['SLD', 'Riser', 'Earthing', 'Plans'].map((g) => [g, shown.filter((x) => GROUP_OF[x.kind] === g)] as const).filter(([, list]) => list.length);
+  const groups = ['SLD', tr('Riser'), tr('Earthing'), tr('Plans')].map((g) => [g, shown.filter((x) => GROUP_OF[x.kind] === g)] as const).filter(([, list]) => list.length);
 
   return (
-    <nav className="sheet-list" aria-label="Sheets" onMouseLeave={() => setAddOpen(false)}>
-      <button className={`sl-item${active === null ? ' on' : ''}`} onClick={() => onActive(null)} title="The drawing register: every sheet with filters, bulk changes, layout, title block and numbering, issues and export">
-        <b>All sheets</b><span className="m">{schematic ? `${shown.length} schematic sheets` : `${shown.length} plan sheets`}</span>
+    <nav className="sheet-list" aria-label={tr('Sheets')} onMouseLeave={() => setAddOpen(false)}>
+      <button className={`sl-item${active === null ? ' on' : ''}`} onClick={() => onActive(null)} title={tr('The drawing register: every sheet with filters, bulk changes, layout, title block and numbering, issues and export')}>
+        <b>{tr('All sheets')}</b><span className="m">{schematic ? tr`${shown.length} schematic sheets` : tr`${shown.length} plan sheets`}</span>
       </button>
       <div className="st-add">
-        <button className="chip" onClick={() => setAddOpen(!addOpen)} title="Add a sheet">+ New sheet</button>
+        <button className="chip" onClick={() => setAddOpen(!addOpen)} title={tr('Add a sheet')}>{tr('+ New sheet')}</button>
         {addOpen && (
           <div className="dw-menu st-menu-down">
             {schematic && (<>
-            <div className="st-menu-h">SLD</div>
-            <button onClick={() => void newFromSelection()}>Panel and its branch{selectedBoardId ? ` (${selectedBoardId})` : '…'}</button>
-            <button onClick={() => { close(); const r = addSheet(set, [], `SLD — sheet ${set.sheets.length + 1}`); save(r.set); onActive(r.id); }}>Empty sheet (tick panels)</button>
+            <div className="st-menu-h">{tr('SLD')}</div>
+            <button onClick={() => void newFromSelection()}>{tr`Panel and its branch${selectedBoardId ? ` (${selectedBoardId})` : '…'}`}</button>
+            <button onClick={() => { close(); const r = addSheet(set, [], `SLD — sheet ${set.sheets.length + 1}`); save(r.set); onActive(r.id); }}>{tr('Empty sheet (tick panels)')}</button>
             {(() => {
               // One legend sheet per set: open it if it is already there.
               const legend = set.sheets.find((x) => x.kind === 'legend');
-              return <button title="The set's symbol legend, abbreviations and general notes on a sheet of their own, numbered before the SLDs; the SLD and board sheets then refer to it" onClick={() => { close(); if (legend) { onActive(legend.id); return; } const r = addLegendSheet(set); save(r.set); onActive(r.id); }}>{legend ? 'Legend, abbreviations and notes (open)' : 'Legend, abbreviations and notes'}</button>;
+              return <button title={tr('The set\'s symbol legend, abbreviations and general notes on a sheet of their own, numbered before the SLDs; the SLD and board sheets then refer to it')} onClick={() => { close(); if (legend) { onActive(legend.id); return; } const r = addLegendSheet(set); save(r.set); onActive(r.id); }}>{legend ? tr('Legend, abbreviations and notes (open)') : tr('Legend, abbreviations and notes')}</button>;
             })()}
-            <button title="One DB's circuit diagram with its load distribution schedule under it, one sheet per DB (the picked panel, else every DB with circuits)" onClick={() => {
+            <button title={tr('One DB\'s circuit diagram with its load distribution schedule under it, one sheet per DB (the picked panel, else every DB with circuits)')} onClick={() => {
               close();
               const dbs = boardsInSupplyOrder(project).filter((b) => (selectedBoardId ? b.id === selectedBoardId : (b.kind ?? (b.upstreamId ? 'DB' : 'MDB')) === 'DB' && project.feeders.some((f) => f.boardId === b.id)));
-              if (!dbs.length) { onStatus(selectedBoardId ? `${selectedBoardId} has no circuits to schedule` : 'No DB with circuits yet'); return; }
+              if (!dbs.length) { onStatus(selectedBoardId ? tr`${selectedBoardId} has no circuits to schedule` : tr('No DB with circuits yet')); return; }
               const r = addBoardSheets(set, dbs.map((b) => b.id), true);
-              save(r.set); if (r.ids[0]) onActive(r.ids[0]); onStatus(`${r.ids.length} board sheet(s) with schedule added`);
-            }}>Board sheet with schedule{selectedBoardId ? ` (${selectedBoardId})` : ' — every DB'}</button>
-            <button onClick={async () => { close(); const n = Math.round(Number(await askText('Split all panels into sheets', { label: 'Panels per sheet', initial: '10', required: true, confirmLabel: 'Split' }))); if (!(n > 0)) return; const next = sheetsByCount(project, n, set.prefix); const k = replacedSldSheets(set, next).length; if (k && !(await ask(`Replace the ${k} SLD sheet(s)? Plan, riser and earthing sheets are kept.`))) return; save(replaceSldSheets(set, next)); }}>Split all panels into sheets…</button>
-            {(project.building?.buildings ?? []).length > 0 && <div className="st-menu-h">Riser</div>}
+              save(r.set); if (r.ids[0]) onActive(r.ids[0]); onStatus(tr`${r.ids.length} board sheet(s) with schedule added`);
+            }}>{tr`Board sheet with schedule${selectedBoardId ? ` (${selectedBoardId})` : tr(' — every DB')}`}</button>
+            <button onClick={async () => { close(); const n = Math.round(Number(await askText(tr('Split all panels into sheets'), { label: tr('Panels per sheet'), initial: '10', required: true, confirmLabel: tr('Split') }))); if (!(n > 0)) return; const next = sheetsByCount(project, n, set.prefix); const k = replacedSldSheets(set, next).length; if (k && !(await ask(tr`Replace the ${k} SLD sheet(s)? Plan, riser and earthing sheets are kept.`))) return; save(replaceSldSheets(set, next)); }}>{tr('Split all panels into sheets…')}</button>
+            {(project.building?.buildings ?? []).length > 0 && <div className="st-menu-h">{tr('Riser')}</div>}
             {(project.building?.buildings ?? []).map((b) => (
-              <button key={b.id} onClick={() => { close(); const r = addRiserSheet(set, b.id, b.name); save(r.set); onActive(r.id); }}>Riser diagram — {b.name}</button>
+              <button key={b.id} onClick={() => { close(); const r = addRiserSheet(set, b.id, b.name); save(r.set); onActive(r.id); }}>{tr`Riser diagram — ${b.name}`}</button>
             ))}
             {(project.building?.buildings ?? []).map((b) => (
-              <button key={`x${b.id}`} title="Each board on its own breaker and cable from its panel's busbar" onClick={() => { close(); const r = addRiserSheet(set, b.id, b.name, 'feeders'); save(r.set); onActive(r.id); }}>Riser schematic (individual feeders) — {b.name}</button>
+              <button key={`x${b.id}`} title={tr('Each board on its own breaker and cable from its panel\'s busbar')} onClick={() => { close(); const r = addRiserSheet(set, b.id, b.name, 'feeders'); save(r.set); onActive(r.id); }}>{tr`Riser schematic (individual feeders) — ${b.name}`}</button>
             ))}
             {(project.building?.buildings ?? []).filter((b) => dbRiserOffered(project, b.id)).map((b) => (
-              <button key={`l${b.id}`} title="Boards counted on each level, typical floors on one row, continuing over sheets when tall" onClick={() => { close(); const r = addDbRiserSheets(set, project, b.id); save(r.set); onActive(r.id); }}>DB riser (boards by level) — {b.name}</button>
+              <button key={`l${b.id}`} title={tr('Boards counted on each level, typical floors on one row, continuing over sheets when tall')} onClick={() => { close(); const r = addDbRiserSheets(set, project, b.id); save(r.set); onActive(r.id); }}>{tr`DB riser (boards by level) — ${b.name}`}</button>
             ))}
-            <div className="st-menu-h">Earthing</div>
+            <div className="st-menu-h">{tr('Earthing')}</div>
             {(project.building?.buildings ?? []).map((b) => (
-              <button key={`e${b.id}`} title="Floor earth bar on every level and the earth cable bar to bar up the riser" onClick={() => { close(); const r = addEarthRiserSheet(set, project, b.id); save(r.set); if (r.id) onActive(r.id); }}>Earthing riser diagram — {b.name}</button>
+              <button key={`e${b.id}`} title={tr('Floor earth bar on every level and the earth cable bar to bar up the riser')} onClick={() => { close(); const r = addEarthRiserSheet(set, project, b.id); save(r.set); if (r.id) onActive(r.id); }}>{tr`Earthing riser diagram — ${b.name}`}</button>
             ))}
             {(project.building?.buildings ?? []).map((b) => (
-              <button key={`f${b.id}`} title="One sheet per floor (or typical floor group): each SMDB / DB earth bar to the floor earth bar" onClick={() => { close(); const r = addEarthRiserSheet(set, project, b.id, 'earthFloor'); save(r.set); if (r.id) onActive(r.id); }}>Floor earthing sheets — {b.name}</button>
+              <button key={`f${b.id}`} title={tr('One sheet per floor (or typical floor group): each SMDB / DB earth bar to the floor earth bar')} onClick={() => { close(); const r = addEarthRiserSheet(set, project, b.id, 'earthFloor'); save(r.set); if (r.id) onActive(r.id); }}>{tr`Floor earthing sheets — ${b.name}`}</button>
             ))}
             {(() => {
               // One earthing schematic per set: open it if it is already there.
               const earthing = set.sheets.find((x) => x.kind === 'earthing');
-              return <button title="The earthing schematic from Design → Earth pits, as a drawing sheet" onClick={() => { close(); if (earthing) { onActive(earthing.id); return; } const r = addEarthingSheet(set, project); save(r.set); onActive(r.id); }}>{earthing ? 'Earthing schematic (open)' : 'Earthing schematic'}</button>;
+              return <button title={tr('The earthing schematic from Design → Earth pits, as a drawing sheet')} onClick={() => { close(); if (earthing) { onActive(earthing.id); return; } const r = addEarthingSheet(set, project); save(r.set); onActive(r.id); }}>{earthing ? tr('Earthing schematic (open)') : tr('Earthing schematic')}</button>;
             })()}
             </>)}
-            {!schematic && <div className="st-menu-h">Plans</div>}
+            {!schematic && <div className="st-menu-h">{tr('Plans')}</div>}
             {!schematic && PLAN_TYPES.map((t) => (
-              <button key={`p${t}`} title="A sheet at 1:100 for every level with something on this layout; a level too big for A1 goes over several sheets with a key plan" onClick={() => {
+              <button key={`p${t}`} title={tr('A sheet at 1:100 for every level with something on this layout; a level too big for A1 goes over several sheets with a key plan')} onClick={() => {
                 close();
                 const r = addPlanSheets(set, project, t);
-                if (!r.ids.length) { onStatus(planLevels(project, t).length ? `Every level's ${PLAN_LABEL[t].toLowerCase()} is in the set` : `Nothing placed for the ${PLAN_LABEL[t].toLowerCase()} yet (Design CAD → ${t === 'containment' ? 'Cables and boards' : 'Devices'})`); return; }
+                if (!r.ids.length) { onStatus(planLevels(project, t).length ? tr`Every level's ${PLAN_LABEL[t].toLowerCase()} is in the set` : tr`Nothing placed for the ${PLAN_LABEL[t].toLowerCase()} yet (Design CAD → ${t === 'containment' ? tr('Cables and boards') : tr('Devices')})`); return; }
                 save(r.set); onActive(r.ids[0]); onStatus(`${r.ids.length} ${PLAN_LABEL[t].toLowerCase()} sheet(s) added`);
-              }}>{PLAN_LABEL[t]}s — all levels</button>
+              }}>{tr`${PLAN_LABEL[t]}s — all levels`}</button>
             ))}
           </div>
         )}
@@ -168,36 +169,36 @@ export function SheetList({ project, active, selectedBoardId, onActive, onChange
         <section key={g} aria-label={g}>
           <h4>{g}</h4>
           {list.map((x) => (
-            <button key={x.id} className={`sl-item${active === x.id ? ' on' : ''}`} onClick={() => onActive(x.id)} title={`${x.title} — right-click for more`}
+            <button key={x.id} className={`sl-item${active === x.id ? ' on' : ''}`} onClick={() => onActive(x.id)} title={tr`${x.title} — right-click for more`}
               onContextMenu={(e) => { e.preventDefault(); setMenu({ id: x.id, x: e.clientX, y: e.clientY }); }}>
               <b><span className="dr-dot" style={{ background: statusColor(x.status || set.status) }} />{x.number}</b>
               <span className="sl-title">{x.title}</span>
-              <span className="m">{[x.size === 'auto' ? 'Auto size' : x.size, x.status || set.status, sheetRev(x, rev) && `Rev ${sheetRev(x, rev)}`].filter(Boolean).join(' · ')}</span>
+              <span className="m">{[x.size === 'auto' ? tr('Auto size') : x.size, x.status || set.status, sheetRev(x, rev) && tr`Rev ${sheetRev(x, rev)}`].filter(Boolean).join(' · ')}</span>
             </button>
           ))}
         </section>
       ))}
       {schematic && planCount > 0 && (
-        <p className="m sl-plans">{planCount} plan sheet{planCount === 1 ? '' : 's'} — <button className="linkish" onClick={() => onOpenCad?.()}>open in Design CAD → Sheets</button></p>
+        <p className="m sl-plans">{tr`${planCount} plan sheet${planCount === 1 ? '' : 's'} — `}<button className="linkish" onClick={() => onOpenCad?.()}>{tr('open in Design CAD → Sheets')}</button></p>
       )}
       {!schematic && otherCount > 0 && (
-        <p className="m sl-plans">{otherCount} SLD sheet{otherCount === 1 ? '' : 's'} — <button className="linkish" onClick={() => onOpenSld?.()}>open in SLD → Sheets</button></p>
+        <p className="m sl-plans">{tr`${otherCount} SLD sheet${otherCount === 1 ? '' : 's'} — `}<button className="linkish" onClick={() => onOpenSld?.()}>{tr('open in SLD → Sheets')}</button></p>
       )}
       {menu && (
         <>
           <div className="st-cover" onClick={close} onContextMenu={(e) => { e.preventDefault(); close(); }} />
           <div className="dw-menu st-ctx" style={{ left: menu.x, top: Math.max(8, Math.min(menu.y, ow.innerHeight - 340)) }}>
-            <button onClick={() => act('rename', menu.id)}>Rename…</button>
-            <button onClick={() => act('number', menu.id)}>Drawing number…</button>
-            <button onClick={() => act('dup', menu.id)}>Duplicate</button>
-            <button onClick={() => act('left', menu.id)}>Move up</button>
-            <button onClick={() => act('right', menu.id)}>Move down</button>
-            <button onClick={() => act('nextrev', menu.id)}>Next revision</button>
-            <div className="st-sub">Status: {SHEET_STATUSES.slice(0, 5).map((x) => <button key={x} onClick={() => act(x, menu.id)} style={{ color: statusColor(x) }}>{x.replace('FOR ', '')}</button>)}</div>
-            <button onClick={() => act('pdf', menu.id)}>Export this sheet (PDF)</button>
-            <button onClick={() => act('dxf', menu.id)}>Export this sheet (DXF)</button>
-            <button onClick={() => act('dwg', menu.id)}>Export this sheet (DWG)</button>
-            <button className="danger" onClick={() => act('del', menu.id)}>Delete</button>
+            <button onClick={() => act('rename', menu.id)}>{tr('Rename…')}</button>
+            <button onClick={() => act('number', menu.id)}>{tr('Drawing number…')}</button>
+            <button onClick={() => act('dup', menu.id)}>{tr('Duplicate')}</button>
+            <button onClick={() => act('left', menu.id)}>{tr('Move up')}</button>
+            <button onClick={() => act('right', menu.id)}>{tr('Move down')}</button>
+            <button onClick={() => act('nextrev', menu.id)}>{tr('Next revision')}</button>
+            <div className="st-sub">{tr('Status: ')}{SHEET_STATUSES.slice(0, 5).map((x) => <button key={x} onClick={() => act(x, menu.id)} style={{ color: statusColor(x) }}>{x.replace('FOR ', '')}</button>)}</div>
+            <button onClick={() => act('pdf', menu.id)}>{tr('Export this sheet (PDF)')}</button>
+            <button onClick={() => act('dxf', menu.id)}>{tr('Export this sheet (DXF)')}</button>
+            <button onClick={() => act('dwg', menu.id)}>{tr('Export this sheet (DWG)')}</button>
+            <button className="danger" onClick={() => act('del', menu.id)}>{tr('Delete')}</button>
           </div>
         </>
       )}
@@ -328,7 +329,7 @@ export function SheetWorkspace({ project, run, sheetId, design, settingsHost, ui
       pens: () => setPlotDlg('pens'),
       previewPdf: () => {
         if (s && drawable(s)) setPlotDlg('preview');
-        else onStatus('No drawable sheet to preview');
+        else onStatus(tr('No drawable sheet to preview'));
       },
       exportAs: (kind) => {
         if (!s) return;
@@ -341,7 +342,7 @@ export function SheetWorkspace({ project, run, sheetId, design, settingsHost, ui
   });
   useEffect(() => () => { ui.actions.current = NO_SHEET_ACTIONS; }, []); // eslint-disable-line react-hooks/exhaustive-deps -- on leaving
 
-  if (!s) return <p className="m">This sheet no longer exists.</p>;
+  if (!s) return <p className="m">{tr('This sheet no longer exists.')}</p>;
   const mm = SHEET_MM[page?.size ?? (s.size === 'auto' ? 'A3' : s.size)];
   const pxW = mm.w * 3.78, pxH = mm.h * 3.78;
   const fit = Math.min((hostW - 24) / pxW, (hostH - 24) / pxH);
@@ -362,16 +363,16 @@ export function SheetWorkspace({ project, run, sheetId, design, settingsHost, ui
         <b>{s.number}</b> <span className="m">{s.title}</span>
         {(() => {
           const r = sheetRev(s, rev?.id), st = s.status || set.status;
-          return <span className="chip-lite" title={r ? `Revision ${r}` : 'Not issued yet — Publish → Issue gives it revision A'}>{r ? `Rev ${r}` : 'Not issued'}{st ? ` · ${st}` : ''}</span>;
+          return <span className="chip-lite" title={r ? tr`Revision ${r}` : tr('Not issued yet — Publish → Issue gives it revision A')}>{r ? tr`Rev ${r}` : tr('Not issued')}{st ? ` · ${st}` : ''}</span>;
         })()}
-        {page && <span className="chip-lite">{page.size}{page.refs ? ' · cable numbers' : ''}{!page.fits ? ' · crowded' : ''}</span>}
-        {busy && <span className="m">Updating…</span>}
+        {page && <span className="chip-lite">{page.size}{page.refs ? tr(' · cable numbers') : ''}{!page.fits ? tr(' · crowded') : ''}</span>}
+        {busy && <span className="m">{tr('Updating…')}</span>}
         {(() => {
           const { outgoing, incoming } = sheetRefs(project, set, s);
           const chip = (r: SheetRef, dir: 'From' | 'To') => (
             <button key={`${dir}-${r.boardId}-${r.feederId ?? ''}`} className={`chip${r.sheet ? '' : ' bad-btn'}`} disabled={!r.sheet || r.sheet.id === s.id}
-              title={r.sheet ? `Open ${r.sheet.number} — ${r.sheet.title}` : `${r.boardId} is on no sheet — add it to a sheet`} onClick={() => r.sheet && onActive(r.sheet.id)}>
-              {dir === 'From' ? '←' : '→'} {dir} {r.boardId}{r.sheet ? ` · ${r.sheet.number}` : ' · no sheet'}
+              title={r.sheet ? tr`Open ${r.sheet.number} — ${r.sheet.title}` : tr`${r.boardId} is on no sheet — add it to a sheet`} onClick={() => r.sheet && onActive(r.sheet.id)}>
+              {dir === 'From' ? '←' : '→'} {tr(dir)} {r.boardId}{r.sheet ? ` · ${r.sheet.number}` : tr(' · no sheet')}
             </button>
           );
           return incoming.length + outgoing.length ? <span className="sheet-refs">{incoming.map((r) => chip(r, 'From'))}{outgoing.map((r) => chip(r, 'To'))}</span> : null;
@@ -392,7 +393,7 @@ export function SheetWorkspace({ project, run, sheetId, design, settingsHost, ui
             el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
           }}
           onAuxClick={(e) => { if (isFitClick(e)) setZoom('fit'); }}>
-          {!drawable(s) ? <p className="m">Tick the panels for this sheet on the right.</p> : page ? (
+          {!drawable(s) ? <p className="m">{tr('Tick the panels for this sheet on the right.')}</p> : page ? (
             <div style={{ width: pxW * scale, height: pxH * scale, position: 'relative' }} className="sheet-paper">
               <iframe title={s.number} srcDoc={page.html} sandbox="allow-same-origin" onLoad={(e) => { setAnchors(measureAnchors(e.currentTarget, mm.w / pxW)); setFrameEl(e.currentTarget); setLoaded((k) => k + 1); }} style={{ width: pxW, height: pxH, transform: `scale(${scale})`, transformOrigin: '0 0', border: 0, background: '#fff' }} />
               <SheetMarkupLayer markups={markups} mmW={mm.w} mmH={mm.h} width={pxW * scale} height={pxH * scale} tool={tool} color={mColor} size={mSize}
@@ -401,36 +402,36 @@ export function SheetWorkspace({ project, run, sheetId, design, settingsHost, ui
                 onPanelCloud={(c) => patch({ clouds: [...(s.clouds ?? []), c] })} onPanelArrow={(a) => patch({ arrows: [...(s.arrows ?? []), a] })} />
               {overlay?.({ pxPerMm: (pxW * scale) / mm.w, frame: frameEl, loaded })}
             </div>
-          ) : <p className="m">Drawing the sheet…</p>}
+          ) : <p className="m">{tr('Drawing the sheet…')}</p>}
         </div>
         {!bare && (() => {
           const settings = <>
-          <details open><summary>Sheet</summary>
+          <details open><summary>{tr('Sheet')}</summary>
             <div className="form-kv">
-              <label>Title<input className="bi-text" defaultValue={s.title} key={`t${s.title}`} onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== s.title && patch({ title: e.target.value.trim() })} /></label>
-              <label>Paper<select value={s.size} onChange={(e) => patch({ size: e.target.value as DrawingSheet['size'] })}><option value="auto">Auto (A3, larger only if needed)</option>{PAPERS.map((z) => <option key={z.size} value={z.size}>{z.label}</option>)}</select></label>
-              <label>Status<select value={s.status ?? ''} onChange={(e) => patch({ status: e.target.value || undefined })}><option value="">{set.status ? `As the set (${set.status})` : 'Not set'}</option>{SHEET_STATUSES.map((x) => <option key={x}>{x}</option>)}</select></label>
-              <label>Revision<input className="bi-text" defaultValue={s.rev ?? ''} key={`r${s.rev}`} placeholder={sheetRev(s, rev?.id) || 'Not issued — first issue is A'} onBlur={(e) => e.target.value !== (s.rev ?? '') && patch({ rev: e.target.value.trim() || undefined })} /></label>
-              {s.kind === 'board' && <label className="row"><input type="checkbox" checked={!!s.schedule} onChange={(e) => patch({ schedule: e.target.checked || undefined })} /> Load schedule under the diagram</label>}
-              {sldOnly && <label>Cable text<select value={s.cableLabels ?? ''} onChange={(e) => patch({ cableLabels: (e.target.value || undefined) as DrawingSheet['cableLabels'] })}>
-                <option value="">As the project ({project.drawing?.cableLabels ?? 'auto'})</option><option value="auto">Auto (numbers when crowded)</option><option value="ref">Numbers + cable schedule</option><option value="full">Full description</option>
+              <label>{tr('Title')}<input className="bi-text" defaultValue={s.title} key={`t${s.title}`} onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== s.title && patch({ title: e.target.value.trim() })} /></label>
+              <label>{tr('Paper')}<select value={s.size} onChange={(e) => patch({ size: e.target.value as DrawingSheet['size'] })}><option value="auto">{tr('Auto (A3, larger only if needed)')}</option>{PAPERS.map((z) => <option key={z.size} value={z.size}>{z.label}</option>)}</select></label>
+              <label>{tr('Status')}<select value={s.status ?? ''} onChange={(e) => patch({ status: e.target.value || undefined })}><option value="">{set.status ? tr`As the set (${set.status})` : tr('Not set')}</option>{SHEET_STATUSES.map((x) => <option key={x}>{x}</option>)}</select></label>
+              <label>{tr('Revision')}<input className="bi-text" defaultValue={s.rev ?? ''} key={`r${s.rev}`} placeholder={sheetRev(s, rev?.id) || tr('Not issued — first issue is A')} onBlur={(e) => e.target.value !== (s.rev ?? '') && patch({ rev: e.target.value.trim() || undefined })} /></label>
+              {s.kind === 'board' && <label className="row"><input type="checkbox" checked={!!s.schedule} onChange={(e) => patch({ schedule: e.target.checked || undefined })} />{tr(' Load schedule under the diagram')}</label>}
+              {sldOnly && <label>{tr('Cable text')}<select value={s.cableLabels ?? ''} onChange={(e) => patch({ cableLabels: (e.target.value || undefined) as DrawingSheet['cableLabels'] })}>
+                <option value="">{tr`As the project (${project.drawing?.cableLabels ?? tr('auto')})`}</option><option value="auto">{tr('Auto (numbers when crowded)')}</option><option value="ref">{tr('Numbers + cable schedule')}</option><option value="full">{tr('Full description')}</option>
               </select></label>}
             </div>
           </details>
           {(s.kind === 'riser' || s.kind === 'earthRiser' || s.kind === 'earthFloor') && (
-            <details open><summary>Building</summary>
+            <details open><summary>{tr('Building')}</summary>
               <select value={s.buildingId ?? ''} onChange={(e) => patch({ buildingId: e.target.value })}>
                 {(project.building?.buildings ?? []).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
               </select>
-              <label>Connections<select value={s.riserStyle ?? ''} onChange={(e) => patch({ riserStyle: (e.target.value || undefined) as DrawingSheet['riserStyle'] })}>
-                <option value="">Busbar trunking / cable chain</option><option value="feeders">Individual feeders from each panel's busbar</option>
-                {(s.riserStyle === 'byLevel' || (s.kind === 'riser' && s.buildingId && dbRiserOffered(project, s.buildingId))) && <option value="byLevel">Boards by level (tall buildings)</option>}
+              <label>{tr('Connections')}<select value={s.riserStyle ?? ''} onChange={(e) => patch({ riserStyle: (e.target.value || undefined) as DrawingSheet['riserStyle'] })}>
+                <option value="">{tr('Busbar trunking / cable chain')}</option><option value="feeders">{tr('Individual feeders from each panel\'s busbar')}</option>
+                {(s.riserStyle === 'byLevel' || (s.kind === 'riser' && s.buildingId && dbRiserOffered(project, s.buildingId))) && <option value="byLevel">{tr('Boards by level (tall buildings)')}</option>}
               </select></label>
-              <p className="m">Each panel is drawn on its Level (panel properties). Levels and floor heights come from Building information.</p>
+              <p className="m">{tr('Each panel is drawn on its Level (panel properties). Levels and floor heights come from Building information.')}</p>
               {s.kind === 'riser' && s.riserStyle === 'byLevel' && s.buildingId && (() => {
                 const buildingId = s.buildingId, rows = dbRiserLayout(project, buildingId).rows.slice(1), breaks = set.riserBreaks?.[buildingId] ?? [];
                 return <>
-                  {rows.length > 0 && <p className="m">New sheet starts at:</p>}
+                  {rows.length > 0 && <p className="m">{tr('New sheet starts at:')}</p>}
                   {rows.map((r) => {
                     const keys = r.floors.map((f) => f.key);
                     return <label key={keys[0]}><input type="checkbox" checked={keys.some((k) => breaks.includes(k))} onChange={() => save(addDbRiserSheets(toggleRiserBreak(set, buildingId, keys), project, buildingId).set)} /> {r.label}</label>;
@@ -440,12 +441,12 @@ export function SheetWorkspace({ project, run, sheetId, design, settingsHost, ui
             </details>
           )}
           {isMvView(s) && (
-            <details open><summary>Panels on this sheet (none)</summary>
-              <p className="m">The MV overview holds no panels: it draws the ring, substations, RMUs and transformers, each main board as its name with the sheet it is drawn on, and the RMU and transformer schedules under them.</p>
+            <details open><summary>{tr('Panels on this sheet (none)')}</summary>
+              <p className="m">{tr('The MV overview holds no panels: it draws the ring, substations, RMUs and transformers, each main board as its name with the sheet it is drawn on, and the RMU and transformer schedules under them.')}</p>
             </details>
           )}
           {s.kind === 'system' && !isMvView(s) && (
-            <details open><summary>Panels on this sheet ({s.boards.length})</summary>
+            <details open><summary>{tr`Panels on this sheet (${s.boards.length})`}</summary>
               <div className="ds-pick">
                 {boards.map((b) => {
                   const on = s.boards.includes(b.id);
@@ -453,64 +454,64 @@ export function SheetWorkspace({ project, run, sheetId, design, settingsHost, ui
                   return (
                     <label key={b.id} className="row" style={{ paddingLeft: depth(b.id) * 12 }}>
                       <input type="checkbox" checked={on} onChange={() => patch({ boards: on ? s.boards.filter((y) => y !== b.id) : boards.filter((y) => y.id === b.id || s.boards.includes(y.id)).map((y) => y.id) })} />
-                      {b.id}{other && <button className="linkish m" onClick={(e) => { e.preventDefault(); onActive(other.id); }}> on {other.number}</button>}
+                      {b.id}{other && <button className="linkish m" onClick={(e) => { e.preventDefault(); onActive(other.id); }}>{tr` on ${other.number}`}</button>}
                     </label>
                   );
                 })}
               </div>
             </details>
           )}
-          {sldOnly && <details><summary>Values printed (view)</summary>
+          {sldOnly && <details><summary>{tr('Values printed (view)')}</summary>
             <div className="ds-tools">
               {VIEWS.map(([name, v]) => <button key={name} className={`chip${isView(tags, v) ? ' on' : ''}`} onClick={() => patch({ tags: withView(tags, v) })}>{name}</button>)}
-              {s.tags && <button className="linkish" onClick={() => patch({ tags: undefined })}>As the set</button>}
+              {s.tags && <button className="linkish" onClick={() => patch({ tags: undefined })}>{tr('As the set')}</button>}
             </div>
             {LAYER_LABELS.map(([k, label]) => <label key={k} className="row"><input type="checkbox" checked={!!tags[k]} onChange={(e) => patch({ tags: { ...tags, [k]: e.target.checked } })} /> {label}</label>)}
           </details>}
-          <details><summary>Notes on this sheet ({(s.notes ?? []).length})</summary>
-            <textarea className="sheet-notes" rows={4} defaultValue={(s.notes ?? []).join('\n')} key={(s.notes ?? []).join('|')} placeholder={'One note per line, e.g.\nRefer to E-SLD-002 for SMDB-FF.'}
+          <details><summary>{tr`Notes on this sheet (${(s.notes ?? []).length})`}</summary>
+            <textarea className="sheet-notes" rows={4} defaultValue={(s.notes ?? []).join('\n')} key={(s.notes ?? []).join('|')} placeholder={tr('One note per line, e.g.\nRefer to E-SLD-002 for SMDB-FF.')}
               onBlur={(e) => { const n = e.target.value.split('\n').map((x) => x.trim()).filter(Boolean); if (n.join('|') !== (s.notes ?? []).join('|')) patch({ notes: n.length ? n : undefined }); }} />
-            <p className="m">{s.kind === 'plan' ? "Printed in the NOTES box after the project's notes." : "Printed in the NOTES box after the project's SLD notes."}</p>
+            <p className="m">{s.kind === 'plan' ? tr('Printed in the NOTES box after the project\'s notes.') : tr('Printed in the NOTES box after the project\'s SLD notes.')}</p>
           </details>
-          <details><summary>Sheet furniture{s.furniture ? ' (this sheet)' : ''}</summary>
+          <details><summary>{tr`Sheet furniture${s.furniture ? tr(' (this sheet)') : ''}`}</summary>
             <div className="form-kv">
               <FurnitureFields value={s.furniture ?? {}} base={set.furniture ?? {}} onChange={(f) => patch({ furniture: Object.keys(f).length ? f : undefined })} />
             </div>
-            <p className="m">Blank: as the set (Title block & numbering). What prints around the drawing on this sheet only.</p>
+            <p className="m">{tr('Blank: as the set (Title block & numbering). What prints around the drawing on this sheet only.')}</p>
           </details>
           {s.kind === 'system' && !isMvView(s) && (
-            <details><summary>Revision clouds ({(s.clouds ?? []).length})</summary>
+            <details><summary>{tr`Revision clouds (${(s.clouds ?? []).length})`}</summary>
               <CloudChanges project={project} set={set} s={s} rev={nextRev(sheetRev(s, rev?.id))} onCloud={(keys, r) => patch({ clouds: cloudChanges(s, keys, r).clouds })} />
               {(s.clouds ?? []).map((c, i) => (
-                <div key={i} className="row">△{c.rev} around {[...c.boards, ...(c.feeders ?? []).map((id) => cloudFeederLabel(project, id))].join(', ')} <button className="icon-btn" title="Remove" onClick={() => patch({ clouds: (s.clouds ?? []).filter((_, k) => k !== i) || undefined })} aria-label="Remove"><X size={14} aria-hidden /></button></div>
+                <div key={i} className="row">{tr`△${c.rev} around ${[...c.boards, ...(c.feeders ?? []).map((id) => cloudFeederLabel(project, id))].join(', ')} `}<button className="icon-btn" title={tr('Remove')} onClick={() => patch({ clouds: (s.clouds ?? []).filter((_, k) => k !== i) || undefined })} aria-label={tr('Remove')}><X size={14} aria-hidden /></button></div>
               ))}
               <CloudAdd boards={s.boards} rev={nextRev(sheetRev(s, rev?.id))} onAdd={(c) => patch({ clouds: [...(s.clouds ?? []), c] })} />
             </details>
           )}
-          <details open={markups.length > 0}><summary>Markups ({markups.length})</summary>
+          <details open={markups.length > 0}><summary>{tr`Markups (${markups.length})`}</summary>
             {markups.map((m) => (
               <div key={m.id} className={`row markup-row${m.id === selId ? ' on' : ''}`}>
                 <button className="linkish" onClick={() => { setTool('select'); setSelId(m.id); }}>{MARKUP_LABEL[m.kind]}{m.kind === 'cloud' && m.rev ? ` △${m.rev}` : ''}{m.text ? `: ${m.text.split('\n')[0].slice(0, 28)}` : ''}</button>
-                <button className="icon-btn" title="Remove" onClick={() => { setMarkups(markups.filter((x) => x.id !== m.id)); if (m.id === selId) setSelId(null); }} aria-label="Remove"><X size={14} aria-hidden /></button>
+                <button className="icon-btn" title={tr('Remove')} onClick={() => { setMarkups(markups.filter((x) => x.id !== m.id)); if (m.id === selId) setSelId(null); }} aria-label={tr('Remove')}><X size={14} aria-hidden /></button>
               </div>
             ))}
-            {markups.length > 0 && <button className="linkish" onClick={async () => { if (await ask(`Remove all ${markups.length} markups from ${s.number}?`)) { setMarkups([]); setSelId(null); } }}>Remove all</button>}
-            <p className="m">Draw on the sheet with the Markup tools on the ribbon. They stay on this sheet when the design changes and print in the PDF and DXF.</p>
+            {markups.length > 0 && <button className="linkish" onClick={async () => { if (await ask(tr`Remove all ${markups.length} markups from ${s.number}?`)) { setMarkups([]); setSelId(null); } }}>{tr('Remove all')}</button>}
+            <p className="m">{tr('Draw on the sheet with the Markup tools on the ribbon. They stay on this sheet when the design changes and print in the PDF and DXF.')}</p>
           </details>
-          <details><summary>Arrows and callouts ({(s.arrows ?? []).length})</summary>
+          <details><summary>{tr`Arrows and callouts (${(s.arrows ?? []).length})`}</summary>
             {(s.arrows ?? []).map((a, i) => (
-              <div key={i} className="row">→ {a.target.replace(/^f:/, '')}: “{a.text}” <button className="icon-btn" title="Remove" onClick={() => patch({ arrows: (s.arrows ?? []).filter((_, k) => k !== i) })} aria-label="Remove"><X size={14} aria-hidden /></button></div>
+              <div key={i} className="row">→ {a.target.replace(/^f:/, '')}: “{a.text}” <button className="icon-btn" title={tr('Remove')} onClick={() => patch({ arrows: (s.arrows ?? []).filter((_, k) => k !== i) })} aria-label={tr('Remove')}><X size={14} aria-hidden /></button></div>
             ))}
             <ArrowAdd project={project} boards={s.boards} onAdd={(a) => patch({ arrows: [...(s.arrows ?? []), a] })} />
           </details>
-          <details><summary>Template</summary>
+          <details><summary>{tr('Template')}</summary>
             <div className="ds-tools">
-              <select className="chip" value="" onChange={(e) => { const t = templates.find((x) => x.id === e.target.value); if (t) { save({ ...set, sheets: set.sheets.map((x) => (x.id === s.id ? applyTemplate(x, t) : x)) }); onStatus(`Template “${t.name}” applied`); } }}>
-                <option value="">Apply a template…</option>{templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+              <select className="chip" value="" onChange={(e) => { const t = templates.find((x) => x.id === e.target.value); if (t) { save({ ...set, sheets: set.sheets.map((x) => (x.id === s.id ? applyTemplate(x, t) : x)) }); onStatus(tr`Template “${t.name}” applied`); } }}>
+                <option value="">{tr('Apply a template…')}</option>{templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
-              <button className="chip" onClick={async () => { const n = await askText('Save this sheet as a template', { label: 'Template name', initial: s.title, hint: 'Keeps paper, cable text, values printed, notes, status and scale', required: true }); if (!n) return; saveSheetTemplates([...templates, templateFromSheet(s, n)]); onStatus(`Saved template “${n}”`); }}>Save this sheet as a template</button>
+              <button className="chip" onClick={async () => { const n = await askText(tr('Save this sheet as a template'), { label: tr('Template name'), initial: s.title, hint: tr('Keeps paper, cable text, values printed, notes, status and scale'), required: true }); if (!n) return; saveSheetTemplates([...templates, templateFromSheet(s, n)]); onStatus(tr`Saved template “${n}”`); }}>{tr('Save this sheet as a template')}</button>
               {templates.length > 0 && (
-                <button className="chip" onClick={async () => { const name = await askText('Apply a template to all sheets', { label: 'Template', options: templates.map((x) => x.name), confirmLabel: 'Apply to all sheets' }); const t = templates.find((x) => x.name === name); if (t) { save({ ...set, sheets: set.sheets.map((x) => applyTemplate(x, t)) }); onStatus(`Template “${t.name}” applied to all sheets`); } }}>Apply to all sheets…</button>
+                <button className="chip" onClick={async () => { const name = await askText(tr('Apply a template to all sheets'), { label: tr('Template'), options: templates.map((x) => x.name), confirmLabel: tr('Apply to all sheets') }); const t = templates.find((x) => x.name === name); if (t) { save({ ...set, sheets: set.sheets.map((x) => applyTemplate(x, t)) }); onStatus(tr`Template “${t.name}” applied to all sheets`); } }}>{tr('Apply to all sheets…')}</button>
               )}
             </div>
           </details>
@@ -521,7 +522,7 @@ export function SheetWorkspace({ project, run, sheetId, design, settingsHost, ui
       {(() => {
         // What the markup tool does, once a tool or a markup is picked (the tools are on the ribbon).
         const t = ALL_TOOLS.find((x) => x.tool === tool);
-        return t && (tool !== 'select' || selected) ? <div className="m sheet-hint">{t.label}: {t.hint}{markups.length ? ` · ${markups.length} on this sheet` : ''}</div> : null;
+        return t && (tool !== 'select' || selected) ? <div className="m sheet-hint">{t.label}: {t.hint}{markups.length ? tr` · ${markups.length} on this sheet` : ''}</div> : null;
       })()}
       {publish && <PublishDialog project={project} run={run} current={s.id} onClose={() => setPublish(false)} onChange={onChange} onStatus={onStatus} onOpen={(id) => { setPublish(false); onActive(id); }} />}
       {plotDlg === 'page' && <PageSetupDialog project={project} sheet={s} run={run} onSave={(p, m) => { onChange(p); onStatus(m); }} onClose={() => setPlotDlg(null)} />}
@@ -553,14 +554,14 @@ function ArrowAdd({ project, boards, onAdd }: { project: Project; boards: string
   const circuits = project.feeders.filter((f) => boards.includes(f.boardId));
   return (
     <div className="cloud-add form-kv">
-      <label>Points at<select value={target} onChange={(e) => setTarget(e.target.value)}>
-        <optgroup label="Panels">{boards.map((b) => <option key={b} value={b}>{b}</option>)}</optgroup>
-        <optgroup label="Circuits (cable)">{circuits.map((f) => <option key={f.id} value={`f:${f.id}`}>{f.boardId} · {f.name || f.id}</option>)}</optgroup>
+      <label>{tr('Points at')}<select value={target} onChange={(e) => setTarget(e.target.value)}>
+        <optgroup label={tr('Panels')}>{boards.map((b) => <option key={b} value={b}>{b}</option>)}</optgroup>
+        <optgroup label={tr('Circuits (cable)')}>{circuits.map((f) => <option key={f.id} value={`f:${f.id}`}>{f.boardId} · {f.name || f.id}</option>)}</optgroup>
       </select></label>
-      <label>Text<input className="bi-text" value={text} placeholder="e.g. Existing — not in scope" onChange={(e) => setText(e.target.value)} /></label>
-      <label>Direction<select value={dir} onChange={(e) => setDir(e.target.value as typeof dir)}><option value="ne">Up right ↗</option><option value="nw">Up left ↖</option><option value="se">Down right ↘</option><option value="sw">Down left ↙</option></select></label>
-      <label>Length<input className="bi-text" type="number" min={30} max={300} value={len} onChange={(e) => setLen(Number(e.target.value) || 80)} /></label>
-      <button className="chip" disabled={!target || !text.trim()} onClick={() => { onAdd({ target, text: text.trim(), dir, len }); setText(''); }}>Add arrow</button>
+      <label>{tr('Text')}<input className="bi-text" value={text} placeholder={tr('e.g. Existing — not in scope')} onChange={(e) => setText(e.target.value)} /></label>
+      <label>{tr('Direction')}<select value={dir} onChange={(e) => setDir(e.target.value as typeof dir)}><option value="ne">{tr('Up right ↗')}</option><option value="nw">{tr('Up left ↖')}</option><option value="se">{tr('Down right ↘')}</option><option value="sw">{tr('Down left ↙')}</option></select></label>
+      <label>{tr('Length')}<input className="bi-text" type="number" min={30} max={300} value={len} onChange={(e) => setLen(Number(e.target.value) || 80)} /></label>
+      <button className="chip" disabled={!target || !text.trim()} onClick={() => { onAdd({ target, text: text.trim(), dir, len }); setText(''); }}>{tr('Add arrow')}</button>
     </div>
   );
 }
@@ -578,21 +579,21 @@ function CloudChanges({ project, set, s, rev, onCloud }: { project: Project; set
   useEffect(() => setR(rev), [rev]);
   const last = s.history?.[s.history.length - 1]?.rev ?? s.rev;
   if (!s.history?.length) return null;
-  if (!changes) return <p className="m">Issue this sheet once more: from then on its changed panels and circuits can be clouded automatically.</p>;
+  if (!changes) return <p className="m">{tr('Issue this sheet once more: from then on its changed panels and circuits can be clouded automatically.')}</p>;
   const can = changes.filter((c) => c.cloudable);
-  if (!changes.length) return <p className="m">No changes since Rev {last}.</p>;
+  if (!changes.length) return <p className="m">{tr('No changes since Rev ')}{last}.</p>;
   const keys = can.map((c) => c.key).filter((k) => !off.includes(k));
   return (
     <div className="cloud-add">
-      <button className="chip" onClick={() => setOpen(!open)} aria-expanded={open}>Cloud the changes <small>{changes.length} since Rev {last}</small></button>
+      <button className="chip" onClick={() => setOpen(!open)} aria-expanded={open}>{tr('Cloud the changes ')}<small>{tr`${changes.length} since Rev `}{last}</small></button>
       {open && <>
         {changes.map((c) => (
-          <label key={c.key} className="row" title={c.cloudable ? undefined : 'No longer on the sheet: nothing to cloud'}>
+          <label key={c.key} className="row" title={c.cloudable ? undefined : tr('No longer on the sheet: nothing to cloud')}>
             <input type="checkbox" disabled={!c.cloudable} checked={c.cloudable && !off.includes(c.key)} onChange={() => setOff(off.includes(c.key) ? off.filter((k) => k !== c.key) : [...off, c.key])} /> <b>{c.label}</b>: {changeText(c)}
           </label>
         ))}
-        <label className="row">Rev <input className="bi-text" style={{ width: 44 }} value={r} onChange={(e) => setR(e.target.value)} />
-          <button className="chip" disabled={!keys.length || !r.trim()} onClick={() => { onCloud(keys, r.trim()); setOpen(false); setOff([]); }}>Cloud {keys.length}</button></label>
+        <label className="row">{tr('Rev ')}<input className="bi-text" style={{ width: 44 }} value={r} onChange={(e) => setR(e.target.value)} />
+          <button className="chip" disabled={!keys.length || !r.trim()} onClick={() => { onCloud(keys, r.trim()); setOpen(false); setOff([]); }}>{tr`Cloud ${keys.length}`}</button></label>
       </>}
     </div>
   );
@@ -604,15 +605,15 @@ function CloudAdd({ boards, rev, onAdd }: { boards: string[]; rev: string; onAdd
   return (
     <div className="cloud-add">
       <div className="ds-tools">{boards.map((b) => <label key={b} className="row"><input type="checkbox" checked={pick.includes(b)} onChange={() => setPick(pick.includes(b) ? pick.filter((x) => x !== b) : [...pick, b])} /> {b}</label>)}</div>
-      <label className="row">Rev <input className="bi-text" style={{ width: 44 }} value={r} onChange={(e) => setR(e.target.value)} />
-        <button className="chip" disabled={!pick.length || !r.trim()} onClick={() => { onAdd({ boards: pick, rev: r.trim() }); setPick([]); }}>Add cloud</button></label>
+      <label className="row">{tr('Rev ')}<input className="bi-text" style={{ width: 44 }} value={r} onChange={(e) => setR(e.target.value)} />
+        <button className="chip" disabled={!pick.length || !r.trim()} onClick={() => { onAdd({ boards: pick, rev: r.trim() }); setPick([]); }}>{tr('Add cloud')}</button></label>
     </div>
   );
 }
 
 /** Readiness checks, then publish: the whole set as one PDF, or issue it. */
 type PublishAs = 'pdf' | 'pdfEach' | 'dxf' | 'dwg';
-const PUBLISH_AS: Record<PublishAs, string> = { pdf: 'One PDF, all the sheets', pdfEach: 'One PDF per sheet', dxf: 'DXF per sheet', dwg: 'DWG per sheet' };
+const PUBLISH_AS: Record<PublishAs, string> = { pdf: tr('One PDF, all the sheets'), pdfEach: tr('One PDF per sheet'), dxf: tr('DXF per sheet'), dwg: tr('DWG per sheet') };
 
 /** Publish: the sheets of the drawing set (all, this one or those ticked) as PDF, DXF or DWG; `ticked` starts with these
  * sheets ticked and chosen (Design CAD: the layouts of the drawing open). */
@@ -648,8 +649,8 @@ export function PublishDialog({ project, run, current, ticked: first, onClose, o
       for (const s of set.sheets) {
         if (!drawable(s)) continue;
         const r = await sheetHtml(project, set, s, run).catch(() => undefined);
-        if (r && !r.fits) out.push({ level: 'warn', text: `${s.number} is crowded even on A1 — split it`, sheetId: s.id });
-        else if (r && !r.columnFits) out.push({ level: 'warn', text: `${s.number}: the legend column is full on ${r.size} — choose a larger paper`, sheetId: s.id });
+        if (r && !r.fits) out.push({ level: 'warn', text: tr`${s.number} is crowded even on A1 — split it`, sheetId: s.id });
+        else if (r && !r.columnFits) out.push({ level: 'warn', text: tr`${s.number}: the legend column is full on ${r.size} — choose a larger paper`, sheetId: s.id });
       }
       if (!stop) setCrowded(out);
     })();
@@ -660,48 +661,48 @@ export function PublishDialog({ project, run, current, ticked: first, onClose, o
   const rev = currentRevision(project);
   return (
     <Modal onClose={onClose} className="modal" style={{ maxWidth: 640 }}>
-      <h3>Publish the drawings</h3>
-      <p className="m">{set.sheets.length} sheet(s). {crowded === null ? 'Checking sheet sizes…' : all.length ? `${bad} problem(s), ${all.length - bad} warning(s):` : 'No issues found by the checks — engineering review still required.'}</p>
+      <h3>{tr('Publish the drawings')}</h3>
+      <p className="m">{tr`${set.sheets.length} sheet(s). ${crowded === null ? tr('Checking sheet sizes…') : all.length ? tr`${bad} problem(s), ${all.length - bad} warning(s):` : tr('No issues found by the checks — engineering review still required.')}`}</p>
       <ul className="pub-checks">
         {all.map((c, i) => (
           <li key={i} className={c.level}>
             <span>{c.level === 'bad' ? '✕' : '!'}</span> {c.text}
-            {c.sheetId && <button className="linkish" onClick={() => onOpen(c.sheetId!)}>Open</button>}
+            {c.sheetId && <button className="linkish" onClick={() => onOpen(c.sheetId!)}>{tr('Open')}</button>}
           </li>
         ))}
       </ul>
       <div className="cad-devform">
-        <label>Sheets<select aria-label="Sheets to publish" value={which} onChange={(e) => setWhich(e.target.value as typeof which)}>
-          {current && <option value="this">This sheet</option>}<option value="ticked">The ones ticked below</option><option value="all">All sheets</option>
+        <label>{tr('Sheets')}<select aria-label={tr('Sheets to publish')} value={which} onChange={(e) => setWhich(e.target.value as typeof which)}>
+          {current && <option value="this">{tr('This sheet')}</option>}<option value="ticked">{tr('The ones ticked below')}</option><option value="all">{tr('All sheets')}</option>
         </select></label>
         {which === 'ticked' && (
           <>
-            <label>Show<select aria-label="Show sheets" value={kind} onChange={(e) => setKind(e.target.value)}>
-              <option value="">All kinds</option>{[...new Set(set.sheets.map((x) => GROUP_OF[x.kind]))].map((k) => <option key={k} value={k}>{k}</option>)}
+            <label>{tr('Show')}<select aria-label={tr('Show sheets')} value={kind} onChange={(e) => setKind(e.target.value)}>
+              <option value="">{tr('All kinds')}</option>{[...new Set(set.sheets.map((x) => GROUP_OF[x.kind]))].map((k) => <option key={k} value={k}>{k}</option>)}
             </select></label>
-            <div className="pub-list" role="group" aria-label="Sheets">
+            <div className="pub-list" role="group" aria-label={tr('Sheets')}>
               {set.sheets.filter((x) => !kind || GROUP_OF[x.kind] === kind).map((x) => (
                 <label key={x.id}><input type="checkbox" checked={ticked.has(x.id)} onChange={(e) => { const n = new Set(ticked); if (e.target.checked) n.add(x.id); else n.delete(x.id); setTicked(n); }} /> {x.number} · {x.title} <span className="m">{x.size === 'auto' ? 'auto' : x.size}{x.kind === 'plan' ? ` · ${x.scale || '1:100'}` : ''}</span></label>
               ))}
             </div>
           </>
         )}
-        <label>As<select aria-label="Publish as" value={as} onChange={(e) => setAs(e.target.value as PublishAs)}>{(Object.keys(PUBLISH_AS) as PublishAs[]).map((k) => <option key={k} value={k}>{PUBLISH_AS[k]}</option>)}</select></label>
-        <span className="m">Each sheet prints with its own page setup and pens (Output → Page setups).</span>
+        <label>{tr('As')}<select aria-label={tr('Publish as')} value={as} onChange={(e) => setAs(e.target.value as PublishAs)}>{(Object.keys(PUBLISH_AS) as PublishAs[]).map((k) => <option key={k} value={k}>{PUBLISH_AS[k]}</option>)}</select></label>
+        <span className="m">{tr('Each sheet prints with its own page setup and pens (Output → Page setups).')}</span>
       </div>
       <div className="modal-actions">
-        <button className="chip" onClick={onClose}>Close</button>
+        <button className="chip" onClick={onClose}>{tr('Close')}</button>
         <span className="sp" />
-        <button className="chip primary" disabled={!!busy || !count} onClick={() => void go()}>{busy === 'go' ? 'Building…' : `Publish ${count} sheet${count === 1 ? '' : 's'}`}</button>
-        <button className="chip" disabled={!!busy || !set.sheets.length} onClick={async () => { setBusy('zip'); try { await exportEverythingZip(project, set, run, onStatus); } finally { setBusy(''); } }}>{busy === 'zip' ? 'Building…' : 'Everything (ZIP)'}</button>
-        <button className="chip" disabled={!set.sheets.length} onClick={() => setIssuing(true)}>Issue all sheets…</button>
+        <button className="chip primary" disabled={!!busy || !count} onClick={() => void go()}>{busy === 'go' ? tr('Building…') : tr`Publish ${count} sheet${count === 1 ? '' : 's'}`}</button>
+        <button className="chip" disabled={!!busy || !set.sheets.length} onClick={async () => { setBusy('zip'); try { await exportEverythingZip(project, set, run, onStatus); } finally { setBusy(''); } }}>{busy === 'zip' ? tr('Building…') : tr('Everything (ZIP)')}</button>
+        <button className="chip" disabled={!set.sheets.length} onClick={() => setIssuing(true)}>{tr('Issue all sheets…')}</button>
       </div>
       {issuing && <IssueDialog sheets={set.sheets} projectRev={rev?.id} onClose={() => setIssuing(false)} onIssue={async (o, pdf) => {
         const r = issueSheets(set, set.sheets.map((s) => s.id), o, rev?.id, (s) => sheetHash(project, set, s), (s) => sheetItems(project, set, s));
         const next = { ...project, drawingSet: r.set };
         onChange(next);
         setIssuing(false);
-        onStatus(`Issued ${r.issue.id}: ${r.issue.sheets.length} sheet(s) — ${o.purpose}`);
+        onStatus(tr`Issued ${r.issue.id}: ${r.issue.sheets.length} sheet(s) — ${o.purpose}`);
         if (pdf) { setBusy('set'); try { await exportDrawingSet(next, r.set, run, false, onStatus, undefined, undefined, issueValues(project, r.issue.sheets)); } finally { setBusy(''); } }
         onClose();
       }} />}

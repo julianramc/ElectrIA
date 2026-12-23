@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { FEEDER_FIELDS, BOARD_FIELDS, PROJECT_FIELDS } from './revisions';
 import { BOARD_CLASS, FEEDER_CLASS } from './changeClass';
@@ -14,7 +15,7 @@ import { baselineMessage, baselineStatus, opProblem, stableHash, validateRecord 
 export type ModStatus = 'draft' | 'proposed' | 'review' | 'accepted' | 'rejected' | 'superseded';
 export type ModTarget = 'feeder' | 'board' | 'ups' | 'project';
 
-export const STATUS_LABEL: Record<ModStatus, string> = { draft: 'Draft', proposed: 'Proposed', review: 'Under review', accepted: 'Accepted', rejected: 'Rejected', superseded: 'Superseded' };
+export const STATUS_LABEL: Record<ModStatus, string> = { draft: tr('Draft'), proposed: tr('Proposed'), review: tr('Under review'), accepted: tr('Accepted'), rejected: tr('Rejected'), superseded: tr('Superseded') };
 
 export interface ModOp {
   id: string;
@@ -108,21 +109,21 @@ export class ModificationError extends Error {}
 
 /** Adds a proposed change (or replaces the one for the same item and field), capturing the current value as "before". */
 export function addOp(p: Project, rec: ModificationRecord, target: ModTarget, targetId: string | undefined, field: string, after: unknown): ModificationRecord {
-  if (rec.status !== 'draft') throw new ModificationError('Only a draft can be edited.');
+  if (rec.status !== 'draft') throw new ModificationError(tr('Only a draft can be edited.'));
   const def = fieldDef(target, field);
-  if (!def) throw new ModificationError(`${field} cannot be proposed as a change.`);
-  if (def.kind === 'number' && (typeof after !== 'number' || !Number.isFinite(after))) throw new ModificationError(`${def.label} needs a number.`);
-  if (def.kind === 'bool' && typeof after !== 'boolean') throw new ModificationError(`${def.label} is yes or no.`);
-  if (def.kind === 'text' && (typeof after !== 'string' || !after.trim())) throw new ModificationError(`${def.label} needs a value.`);
+  if (!def) throw new ModificationError(tr`${field} cannot be proposed as a change.`);
+  if (def.kind === 'number' && (typeof after !== 'number' || !Number.isFinite(after))) throw new ModificationError(tr`${def.label} needs a number.`);
+  if (def.kind === 'bool' && typeof after !== 'boolean') throw new ModificationError(tr`${def.label} is yes or no.`);
+  if (def.kind === 'text' && (typeof after !== 'string' || !after.trim())) throw new ModificationError(tr`${def.label} needs a value.`);
   const cur = currentValue(p, { target, targetId, field });
-  if (!cur.exists) throw new ModificationError(`${targetId ?? target} does not exist.`);
+  if (!cur.exists) throw new ModificationError(tr`${targetId ?? target} does not exist.`);
   const op: ModOp = { id: opId(), target, targetId, field, label: def.label, before: cur.value, after: typeof after === 'string' ? after.trim() : after };
   const rest = rec.ops.filter((o) => !(o.target === target && o.targetId === targetId && o.field === field));
   return { ...rec, ops: [...rest, op] };
 }
 
 export function removeOp(rec: ModificationRecord, opIdToRemove: string): ModificationRecord {
-  if (rec.status !== 'draft') throw new ModificationError('Only a draft can be edited.');
+  if (rec.status !== 'draft') throw new ModificationError(tr('Only a draft can be edited.'));
   return { ...rec, ops: rec.ops.filter((o) => o.id !== opIdToRemove) };
 }
 
@@ -150,7 +151,7 @@ export const impactOfProposal = (p: Project, rec: ModificationRecord): DesignImp
 
 export const describeOp = (op: ModOp): { item: string; from: string; to: string } => {
   const [from, to] = pairText(op.before, op.after);
-  return { item: `${op.targetId ?? 'Project'} — ${op.label}`, from, to };
+  return { item: `${op.targetId ?? tr('Project')} — ${op.label}`, from, to };
 };
 
 // ---- Lifecycle -----------------------------------------------------------------
@@ -166,25 +167,25 @@ export interface TransitionOpts { by?: string; note?: string; now?: Date; supers
  * reconciled (`reconcile`). Rejecting and superseding never touch the design. */
 export function transition(p: Project, rec: ModificationRecord, to: ModStatus, o: TransitionOpts = {}): TransitionResult {
   const invalid = validateRecord(rec);
-  if (invalid.length) return { ok: false, error: `This record is not sound: ${invalid[0]}.` };
-  if (!allowedNext(rec).includes(to)) return { ok: false, error: `A ${STATUS_LABEL[rec.status].toLowerCase()} modification cannot become ${STATUS_LABEL[to].toLowerCase()}.` };
-  if (to === 'proposed' && !rec.ops.length) return { ok: false, error: 'Add at least one change before proposing.' };
-  if (to === 'proposed' && (!rec.title.trim() || !rec.reason.trim())) return { ok: false, error: 'A title and a reason are needed before proposing.' };
+  if (invalid.length) return { ok: false, error: tr`This record is not sound: ${invalid[0]}.` };
+  if (!allowedNext(rec).includes(to)) return { ok: false, error: tr`A ${STATUS_LABEL[rec.status].toLowerCase()} modification cannot become ${STATUS_LABEL[to].toLowerCase()}.` };
+  if (to === 'proposed' && !rec.ops.length) return { ok: false, error: tr('Add at least one change before proposing.') };
+  if (to === 'proposed' && (!rec.title.trim() || !rec.reason.trim())) return { ok: false, error: tr('A title and a reason are needed before proposing.') };
   if (to === 'accepted') {
     const bm = baselineMessage(baselineStatus(p, rec), rec);
     if (bm) return { ok: false, error: bm };
     const c = conflictsOf(p, rec);
-    if (c.length) return { ok: false, error: `${c.length} value${c.length === 1 ? ' has' : 's have'} changed since this was proposed — reconcile it before accepting.`, conflicts: c };
+    if (c.length) return { ok: false, error: tr`${c.length} value${c.length === 1 ? tr(' has') : tr('s have')} changed since this was proposed — reconcile it before accepting.`, conflicts: c };
   }
-  if ((to === 'accepted' || to === 'rejected') && !o.by?.trim()) return { ok: false, error: `Record who made the ${to === 'accepted' ? 'acceptance' : 'rejection'} decision (a typed name).` };
-  if (to === 'rejected' && !o.note?.trim()) return { ok: false, error: 'Give the reason for rejecting it.' };
-  if (to === 'superseded' && !o.supersededBy && !o.note?.trim()) return { ok: false, error: 'Say what supersedes it (or why).' };
+  if ((to === 'accepted' || to === 'rejected') && !o.by?.trim()) return { ok: false, error: tr`Record who made the ${to === 'accepted' ? tr('acceptance') : tr('rejection')} decision (a typed name).` };
+  if (to === 'rejected' && !o.note?.trim()) return { ok: false, error: tr('Give the reason for rejecting it.') };
+  if (to === 'superseded' && !o.supersededBy && !o.note?.trim()) return { ok: false, error: tr('Say what supersedes it (or why).') };
   const at = (o.now ?? new Date()).toISOString();
   const step: ModStep = { status: to, at, by: o.by?.trim() || undefined, note: o.note?.trim() || undefined };
   const next: ModificationRecord = { ...rec, status: to, history: [...rec.history, step] };
   if (to === 'accepted' || to === 'rejected') next.decision = { outcome: to, by: step.by, at, note: step.note, evidenceRef: o.evidenceRef?.trim() || undefined };
   // Returning to a draft withdraws any earlier decision: it cannot authorise content that is edited afterwards.
-  if (to === 'draft') { next.decision = undefined; next.history = [...rec.history, { ...step, note: step.note ?? (rec.decision ? `Returned to draft: the earlier ${rec.decision.outcome} decision no longer stands` : 'Returned to draft') }]; }
+  if (to === 'draft') { next.decision = undefined; next.history = [...rec.history, { ...step, note: step.note ?? (rec.decision ? tr`Returned to draft: the earlier ${rec.decision.outcome} decision no longer stands` : tr('Returned to draft')) }]; }
   if (to === 'superseded') next.supersededBy = o.supersededBy;
   return { ok: true, record: next };
 }
@@ -196,7 +197,7 @@ export function reconcile(p: Project, rec: ModificationRecord, by?: string, now 
   const ids = new Set(c.filter((x) => x.kind === 'changed').map((x) => x.op.id));
   const ops = rec.ops.filter((o) => !c.some((x) => x.kind === 'missing' && x.op.id === o.id)).map((o) => (ids.has(o.id) ? { ...o, before: currentValue(p, o).value } : o));
   const dropped = rec.ops.length - ops.length;
-  return { ...rec, ops, history: [...rec.history, { status: rec.status, at: now.toISOString(), by: by?.trim() || undefined, note: `Reconciled: ${ids.size} value${ids.size === 1 ? '' : 's'} re-based on the current design${dropped ? `, ${dropped} change${dropped === 1 ? '' : 's'} dropped (item no longer exists)` : ''}` }] };
+  return { ...rec, ops, history: [...rec.history, { status: rec.status, at: now.toISOString(), by: by?.trim() || undefined, note: tr`Reconciled: ${ids.size} value${ids.size === 1 ? '' : 's'} re-based on the current design${dropped ? tr`, ${dropped} change${dropped === 1 ? '' : 's'} dropped (item no longer exists)` : ''}` }] };
 }
 
 // ---- Applying ------------------------------------------------------------------
@@ -210,23 +211,23 @@ export interface ApplyOpts { by?: string; now?: Date; /** What to do where the d
  * are never overwritten silently: stop (default), overwrite them on purpose, or skip them. */
 export function applyModification(p: Project, id: string, o: ApplyOpts = {}): ApplyResult {
   const rec = p.modifications?.find((m) => m.id === id);
-  if (!rec) return { ok: false, error: 'No such modification.' };
-  if (rec.status !== 'accepted') return { ok: false, error: `Only an accepted modification can be applied (this one is ${STATUS_LABEL[rec.status].toLowerCase()}).` };
-  if (rec.applied) return { ok: false, error: 'It has already been applied.' };
+  if (!rec) return { ok: false, error: tr('No such modification.') };
+  if (rec.status !== 'accepted') return { ok: false, error: tr`Only an accepted modification can be applied (this one is ${STATUS_LABEL[rec.status].toLowerCase()}).` };
+  if (rec.applied) return { ok: false, error: tr('It has already been applied.') };
   const invalid = validateRecord(rec);
-  if (invalid.length) return { ok: false, error: `This record is not sound: ${invalid[0]}.` };
+  if (invalid.length) return { ok: false, error: tr`This record is not sound: ${invalid[0]}.` };
   const bm = baselineMessage(baselineStatus(p, rec), rec);
   if (bm) return { ok: false, error: bm };
   const conflicts = conflictsOf(p, rec);
   const mode = o.onConflict ?? 'stop';
-  if (conflicts.length && mode === 'stop') return { ok: false, error: `${conflicts.length} value${conflicts.length === 1 ? ' has' : 's have'} changed since this was proposed.`, conflicts };
+  if (conflicts.length && mode === 'stop') return { ok: false, error: tr`${conflicts.length} value${conflicts.length === 1 ? tr(' has') : tr('s have')} changed since this was proposed.`, conflicts };
   const skipIds = new Set(conflicts.filter((c) => c.kind === 'missing' || mode === 'skip').map((c) => c.op.id));
   const overwritten = conflicts.filter((c) => c.kind === 'changed' && mode === 'overwrite').map((c) => c.op.id);
   const toApply = rec.ops.filter((op) => !skipIds.has(op.id));
-  if (!toApply.length) return { ok: false, error: 'Nothing can be applied.', conflicts };
+  if (!toApply.length) return { ok: false, error: tr('Nothing can be applied.'), conflicts };
   // The whole transaction is checked before anything changes.
   const bad = toApply.map(opProblem).find(Boolean);
-  if (bad) return { ok: false, error: `Nothing was applied: ${bad}.` };
+  if (bad) return { ok: false, error: tr`Nothing was applied: ${bad}.` };
   let next = toApply.reduce((acc, op) => withValue(acc, op, op.after), p);
   const at = (o.now ?? new Date()).toISOString();
   const applied = { at, by: o.by?.trim() || undefined, source: 'applied' as const, opIds: toApply.map((x) => x.id), resultFingerprint: designFingerprint(next), ...(skipIds.size ? { skipped: [...skipIds] } : {}), ...(overwritten.length ? { overwritten } : {}) };
@@ -281,7 +282,7 @@ export function designFingerprint(p: Project): string {
  * Used to start again from a rejected or superseded record, or to change something already applied (the original, its
  * decision and its applied values stay as they were). Changes whose target no longer exists are left out and counted. */
 export function followUp(p: Project, rec: ModificationRecord, by?: string, now = new Date()): { record: ModificationRecord; dropped: number } {
-  let next = newModification(p, { title: `${rec.title} (follow-up)`, reason: rec.reason, origin: rec.origin, author: by }, now);
+  let next = newModification(p, { title: tr`${rec.title} (follow-up)`, reason: rec.reason, origin: rec.origin, author: by }, now);
   let dropped = 0;
   for (const op of rec.ops) { try { next = addOp(p, next, op.target, op.targetId, op.field, op.after); } catch { dropped++; } }
   return { record: { ...next, follows: rec.id, evidence: rec.evidence?.map((e) => ({ ...e })) }, dropped };

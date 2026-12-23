@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { esTrifilar, FALTA_CORTO } from './sistema';
 import { C_MAX, C_MIN, OPEN_SUPPLY_Z, cableImpedance, generatorMinSource, inlineTxImpedance, mainSourceImpedance, mvInverterShares, referredZ, runsOf, supplyImpedance, supplySourceLevel, type Impedance } from './electrical';
 import { busductZ } from './busduct';
@@ -29,9 +30,9 @@ const add = (a: Impedance, b: Impedance): Impedance => ({ r: a.r + b.r, x: a.x +
  * path is broken, or it loops. */
 export function minImpedanceToBoard(project: Project, boardId: string, seen = new Set<string>()): { z: Impedance; missing?: string } {
   const board = boardOf(project, boardId);
-  if (!board) return { z: { r: 0, x: 0 }, missing: `board ${boardId} not found` };
+  if (!board) return { z: { r: 0, x: 0 }, missing: tr`board ${boardId} not found` };
   if (esTrifilar(project)) return { z: { r: 0, x: 0 }, missing: FALTA_CORTO };
-  if (seen.has(boardId)) return { z: { r: 0, x: 0 }, missing: `the supply path loops back to ${boardId}` };
+  if (seen.has(boardId)) return { z: { r: 0, x: 0 }, missing: tr`the supply path loops back to ${boardId}` };
   seen.add(boardId);
   return memoized(project, `zMin:${boardId}`, () => pathOf(project, board, seen));
 }
@@ -46,13 +47,13 @@ export function supplyMinZ(project: Project, board: Board): Impedance {
 
 function pathOf(project: Project, board: Board, seen: Set<string>): { z: Impedance; missing?: string } {
   if (!board.upstreamId) {
-    if (board.supplyOff) return { z: { r: 0, x: 0 }, missing: `the supply of ${board.id} is not running` }; // an island: the inverters give k · I_rated (faultPoints.ts)
+    if (board.supplyOff) return { z: { r: 0, x: 0 }, missing: tr`the supply of ${board.id} is not running` }; // an island: the inverters give k · I_rated (faultPoints.ts)
     if (board.sourceKva && board.sourceImpedancePct) {
       const z = mainSourceImpedance(project, board, undefined, 'min');
-      return z.r >= OPEN_SUPPLY_Z.r / 2 ? { z: { r: 0, x: 0 }, missing: `the MV supply of ${board.id} is not running` } : { z };
+      return z.r >= OPEN_SUPPLY_Z.r / 2 ? { z: { r: 0, x: 0 }, missing: tr`the MV supply of ${board.id} is not running` } : { z };
     }
     const level = supplySourceLevel(project, board);
-    if (level.basis === 'assumed') return { z: { r: 0, x: 0 }, missing: `no source data at ${board.id}` };
+    if (level.basis === 'assumed') return { z: { r: 0, x: 0 }, missing: tr`no source data at ${board.id}` };
     const zs = supplyMinZ(project, board);
     const cable = supplyIncomerFeeder(board);
     return { z: cable ? add(zs, minCableImpedance(project, cable, undefined)) : zs };
@@ -60,7 +61,7 @@ function pathOf(project: Project, board: Board, seen: Set<string>): { z: Impedan
   const up = minImpedanceToBoard(project, board.upstreamId, seen);
   if (up.missing) return up;
   const incomer = feedersOn(project, board.upstreamId).find((f) => f.feedsBoardId === board.id);
-  if (!incomer) return { z: up.z, missing: `no incomer feeder from ${board.upstreamId} to ${board.id}` };
+  if (!incomer) return { z: up.z, missing: tr`no incomer feeder from ${board.upstreamId} to ${board.id}` };
   const tx = inlineTxImpedance(project, incomer, board.id, 'min'); // an in-line transformer: referred upstream + its impedance + the cable, all at this board's voltage
   const upZ = referredZ(project, up.z, board.upstreamId, board.id);
   const tap = buswayTapOf(project, board.id); // a board on a busbar riser: the busway up to its tap-off, then its cable

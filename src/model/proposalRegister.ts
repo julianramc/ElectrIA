@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { currentValue, STATUS_LABEL, type ModificationRecord, type ModOp, type ModStatus } from './designChanges';
 import { pairText, same } from './datasetDiff';
@@ -13,13 +14,13 @@ export interface RegisterRow {
 }
 
 /** The equipment a record touches, as ids ("Project" for project settings). */
-export const affectedEquipment = (rec: ModificationRecord): string[] => [...new Set(rec.ops.map((o) => o.targetId ?? 'Project'))];
+export const affectedEquipment = (rec: ModificationRecord): string[] => [...new Set(rec.ops.map((o) => o.targetId ?? tr('Project')))];
 
 export function registerRow(p: Project, rec: ModificationRecord): RegisterRow {
   const bs = baselineStatus(p, rec);
   return {
     id: rec.id, title: rec.title, status: rec.status, statusLabel: STATUS_LABEL[rec.status],
-    baseline: bs === 'none' ? 'No baseline' : bs === 'unavailable' ? `Rev ${rec.baselineRevisionId} unavailable` : bs === 'changed' ? `Rev ${rec.baselineRevisionId} (content differs)` : `Rev ${rec.baselineRevisionId}`,
+    baseline: bs === 'none' ? tr('No baseline') : bs === 'unavailable' ? tr`Rev ${rec.baselineRevisionId} unavailable` : bs === 'changed' ? tr`Rev ${rec.baselineRevisionId} (content differs)` : `Rev ${rec.baselineRevisionId}`,
     baselineState: bs, equipment: affectedEquipment(rec), changes: rec.ops.length, author: rec.author, date: rec.createdAt,
     applied: rec.applied ? rec.applied.at : undefined, follows: rec.follows
   };
@@ -46,7 +47,7 @@ export function opView(p: Project, op: ModOp): OpView {
   const cur = currentValue(p, op);
   const [expectedBefore, proposed] = pairText(op.before, op.after);
   return {
-    op, item: `${op.targetId ?? 'Project'} — ${op.label}`, expectedBefore, proposed,
+    op, item: `${op.targetId ?? tr('Project')} — ${op.label}`, expectedBefore, proposed,
     current: cur.exists ? pairText(cur.value, undefined)[0] : '—',
     state: !cur.exists ? 'missing' : same(cur.value, op.before, true) ? 'matches' : 'changed'
   };

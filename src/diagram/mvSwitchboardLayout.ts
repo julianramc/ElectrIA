@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { gridFaultMva } from '../calc/electrical';
 import { mvSourceGridId, mvSourcesOf } from '../calc/mvSources';
 import { scStudyOf } from '../calc/scFromSld';
@@ -254,7 +255,7 @@ export function mvSwitchboardGeom(
   }
 
   const busA: MvBusSectionGeom = { section: 'A', x1: busAX1, x2: busAX2, labelX: busALabelX, ...(faultTextA ? { faultText: faultTextA } : {}) };
-  const title = `MV Switchboard${kv ? ` · ${kv} kV` : ''}`;
+  const title = tr`MV Switchboard${kv ? tr` · ${kv} kV` : ''}`;
   const titleRight = ringFeedX + 10 + textWidth(title, S) + 8;
   const x2 = (busB ? busB.x2 : busA.x2) + 18;
   const right = Math.max(x2, maxLabelRight + 8, titleRight);

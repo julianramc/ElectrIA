@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Feeder } from '../types';
 import { breakerTypeOf, instantaneousTripA } from '../calc/earthing';
 import { genericTripTimeS } from '../calc/protection';
@@ -46,7 +47,7 @@ export default function TccChart({ feeders, faultKA, bold, label, compact }: {
 }) {
   return (
     <div className={`tcc-wrap${compact ? ' compact' : ''}`}>
-      <svg className="tcc" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Time-current curves">
+      <svg className="tcc" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr('Time-current curves')}>
         {decades(I_MIN, I_MAX).map((i) => (
           <g key={`x${i}`}>
             <line x1={x(i)} y1={T} x2={x(i)} y2={H - B} className="grid" />
@@ -59,12 +60,12 @@ export default function TccChart({ feeders, faultKA, bold, label, compact }: {
             <text x={L - 6} y={y(t) + 4} textAnchor="end" className="m">{t < 1 ? t : fmtUpTo(t, 3)}</text>
           </g>
         ))}
-        <text x={(L + W - R) / 2} y={H - 6} textAnchor="middle" className="m">Current (A)</text>
-        <text x={14} y={(T + H - B) / 2} textAnchor="middle" className="m" transform={`rotate(-90 14 ${(T + H - B) / 2})`}>Time (s)</text>
+        <text x={(L + W - R) / 2} y={H - 6} textAnchor="middle" className="m">{tr('Current (A)')}</text>
+        <text x={14} y={(T + H - B) / 2} textAnchor="middle" className="m" transform={`rotate(-90 14 ${(T + H - B) / 2})`}>{tr('Time (s)')}</text>
         {faultKA !== undefined && faultKA * 1000 < I_MAX && (
           <g>
             <line x1={x(faultKA * 1000)} y1={T} x2={x(faultKA * 1000)} y2={H - B} className="fault-line" />
-            <text x={x(faultKA * 1000) - 4} y={T + 12} textAnchor="end" className="m">Ik″ {txt.fault(faultKA)} kA</text>
+            <text x={x(faultKA * 1000) - 4} y={T + 12} textAnchor="end" className="m">{tr`Ik″ ${txt.fault(faultKA)} kA`}</text>
           </g>
         )}
         {feeders.map((f, n) => (

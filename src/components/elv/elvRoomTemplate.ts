@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import type { BuildingRoom, Project } from '../../types';
 import type { ElvDeviceType } from '../../elv/devices';
 import type { NewElvDevice } from '../../elv/placed';
@@ -49,7 +50,7 @@ const pointsOf = (items: NewElvDevice[]): Pt[] => items.map((d) => [d.x, d.y]);
 /** Calculates at most 24 ELV points for the one selected room. */
 export function proposeElvRoomTemplate(room: BuildingRoom, kind: ElvRoomTemplateKind): ElvRoomTemplateProposal {
   const outline = room.outline ?? [];
-  if (outline.length < 3) throw new Error('The room has no outline on the plan: pick or trace it first.');
+  if (outline.length < 3) throw new Error(tr('The room has no outline on the plan: pick or trace it first.'));
   const wantedData = kind === 'office' ? Math.max(2, Math.ceil(room.areaM2 / 8)) : kind === 'meeting' ? Math.max(2, Math.ceil(room.areaM2 / 15)) : 2;
   const dataOutlets = perimeterPoints(outline, Math.min(LIMITS.data, wantedData));
   const apProbe = fillPoints(outline, 'access-point', LIMITS.accessPoints + 1);
@@ -57,7 +58,7 @@ export function proposeElvRoomTemplate(room: BuildingRoom, kind: ElvRoomTemplate
   const accessPoints = pointsOf(apProbe.slice(0, LIMITS.accessPoints));
   const smokeDetectors = pointsOf(smokeProbe.slice(0, LIMITS.smoke));
   const limited = wantedData > LIMITS.data || apProbe.length > LIMITS.accessPoints || smokeProbe.length > LIMITS.smoke;
-  const warnings = limited ? [`The room exceeds the ${LIMITS.total}-point ELV preview budget; divide it or complete the layout manually.`] : [];
+  const warnings = limited ? [tr`The room exceeds the ${LIMITS.total}-point ELV preview budget; divide it or complete the layout manually.`] : [];
   return { roomId: room.id, kind, dataOutlets, accessPoints, smokeDetectors, limited, warnings };
 }
 
@@ -69,7 +70,7 @@ const devicesOf = (proposal: ElvRoomTemplateProposal): NewElvDevice[] => [
 
 /** Replaces only the three template-managed ELV types in the selected room. */
 export function approveElvRoomTemplate(p: Project, room: BuildingRoom, proposal: ElvRoomTemplateProposal, replace = true): { project: Project; placed: number; removed: number } {
-  if (proposal.limited) throw new Error('The preview reached its point limit. Divide the room or complete the layout manually.');
+  if (proposal.limited) throw new Error(tr('The preview reached its point limit. Divide the room or complete the layout manually.'));
   const types = new Set<ElvDeviceType>(['data-outlet', 'access-point', 'smoke-detector']);
   const old = replace ? (p.elvDevices ?? []).filter((d) => d.buildingId === room.buildingId && d.levelId === room.levelId && (d.roomId === room.id || (!d.roomId && !!room.outline && inside([d.x, d.y], room.outline))) && types.has(d.type)).map((d) => d.id) : [];
   const without = old.length ? removeDevices(p, old) : p;

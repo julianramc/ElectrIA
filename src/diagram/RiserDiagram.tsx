@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useMemo } from 'react';
 import type { Project } from '../types';
 import { riserLayout, truncateScheduleText, U, type RiserLayout, type RiserScheduleRow } from './riserLayout';
@@ -5,7 +6,7 @@ import { PANEL_SYMBOL_IDS, Sym, SYM_SCALE, SYMBOLS } from './symbolLibrary';
 import { legendLineY, legendPxFor, legendRows } from './legendLayout';
 import { fmtFixed } from '../util/format';
 
-const SCHEDULE_HEADERS = ['FLOOR', 'BOARD', 'TCL kW', 'DF', 'MD kW', 'TAP-OFF A', 'MCCB A', 'Isc kA', 'Vd %'] as const;
+const SCHEDULE_HEADERS = ['FLOOR', 'BOARD', tr('TCL kW'), 'DF', tr('MD kW'), tr('TAP-OFF A'), 'MCCB A', tr('Isc kA'), 'Vd %'] as const;
 
 const scheduleCells = (r: RiserScheduleRow): string[] => [
   r.floor,
@@ -38,15 +39,15 @@ export const RiserSym = {
 };
 
 export const RISER_LEGEND: { key: string; label: string; draw: (x: number, y: number) => JSX.Element }[] = [
-  { key: 'tx', label: 'Transformer', draw: (x, y) => RiserSym.tx(x, y) },
-  { key: 'gen', label: 'Standby generator', draw: (x, y) => RiserSym.gen(x, y) },
-  { key: 'ats', label: 'Changeover (ATS)', draw: (x, y) => RiserSym.ats(x, y) },
+  { key: 'tx', label: tr('Transformer'), draw: (x, y) => RiserSym.tx(x, y) },
+  { key: 'gen', label: tr('Standby generator'), draw: (x, y) => RiserSym.gen(x, y) },
+  { key: 'ats', label: tr('Changeover (ATS)'), draw: (x, y) => RiserSym.ats(x, y) },
   ...PANEL_SYMBOL_IDS.map((id) => ({ key: id, label: SYMBOLS[id].label, draw: (x: number, y: number) => <Sym id={id} x={x} y={y} s={SYM_SCALE.legend} /> })),
-  { key: 'bus', label: 'Busbar trunking riser', draw: (x, y) => <g className="riser-bus"><line x1={x - 0.7 * U} y1={y - 0.18 * U} x2={x + 0.7 * U} y2={y - 0.18 * U} /><line x1={x - 0.7 * U} y1={y + 0.18 * U} x2={x + 0.7 * U} y2={y + 0.18 * U} /></g> },
-  { key: 'tap', label: 'Tap-off unit', draw: (x, y) => RiserSym.tap(x, y) },
-  { key: 'cable', label: 'Cable', draw: (x, y) => <line x1={x - 0.7 * U} y1={y} x2={x + 0.7 * U} y2={y} className="ln" /> },
-  { key: 'fr', label: 'Fire-rated cable', draw: (x, y) => <line x1={x - 0.7 * U} y1={y} x2={x + 0.7 * U} y2={y} className="ln fr" /> },
-  { key: 'standby', label: 'Standby supply', draw: (x, y) => <line x1={x - 0.7 * U} y1={y} x2={x + 0.7 * U} y2={y} className="ln riser-standby" /> }
+  { key: 'bus', label: tr('Busbar trunking riser'), draw: (x, y) => <g className="riser-bus"><line x1={x - 0.7 * U} y1={y - 0.18 * U} x2={x + 0.7 * U} y2={y - 0.18 * U} /><line x1={x - 0.7 * U} y1={y + 0.18 * U} x2={x + 0.7 * U} y2={y + 0.18 * U} /></g> },
+  { key: 'tap', label: tr('Tap-off unit'), draw: (x, y) => RiserSym.tap(x, y) },
+  { key: 'cable', label: tr('Cable'), draw: (x, y) => <line x1={x - 0.7 * U} y1={y} x2={x + 0.7 * U} y2={y} className="ln" /> },
+  { key: 'fr', label: tr('Fire-rated cable'), draw: (x, y) => <line x1={x - 0.7 * U} y1={y} x2={x + 0.7 * U} y2={y} className="ln fr" /> },
+  { key: 'standby', label: tr('Standby supply'), draw: (x, y) => <line x1={x - 0.7 * U} y1={y} x2={x + 0.7 * U} y2={y} className="ln riser-standby" /> }
 ];
 
 /** The riser legend on its own (the sheet's legend column). */
@@ -60,7 +61,7 @@ export function RiserLegendSvg({ used, widthMm, textMm, cols = 1 }: { used: Set<
       <svg viewBox={`0 0 ${W} ${h}`} width={W} height={h} data-w={W} data-h={h}>
         <g className="legend">
           <rect x="0" y="0" width={W} height={h} rx="4" className="legend-box" />
-          <text x="12" y="22" className="b">LEGEND</text>
+          <text x="12" y="22" className="b">{tr('LEGEND')}</text>
           <line x1="0" y1="32" x2={W} y2="32" className="ln" />
           {rows.map(({ entry: e, lines, y, x }) => (
             <g key={e.key}>{e.draw(34 + x, y)}{lines.map((l, j) => <text key={j} x={64 + x} y={legendLineY(y, lines.length, j)} className="legend-t">{l}</text>)}</g>
@@ -74,7 +75,7 @@ export function RiserLegendSvg({ used, widthMm, textMm, cols = 1 }: { used: Set<
 /** One building's riser diagram (SVG). */
 export default function RiserDiagram({ project, buildingId, layout: given }: { project: Project; buildingId: string; layout?: RiserLayout }) {
   const L = useMemo(() => given ?? riserLayout(project, buildingId), [given, project, buildingId]);
-  if (L.empty) return <p className="m">No panels on this building's levels yet — set each panel's Level (panel properties → Level).</p>;
+  if (L.empty) return <p className="m">{tr('No panels on this building\'s levels yet — set each panel\'s Level (panel properties → Level).')}</p>;
   return (
     <div className="sysdiag riser">
       <svg viewBox={`0 0 ${L.width} ${L.height}`} width={L.width} height={L.height} data-w={L.width} data-h={L.height}>
@@ -107,7 +108,7 @@ export default function RiserDiagram({ project, buildingId, layout: given }: { p
             <text x={s.x} y={s.y + (s.kind === 'tx' ? 1.05 : 1.6) * U} textAnchor="middle" className="m">{s.sub}</text>
           </g>
         ))}
-        {L.ats.map((a, i) => <g key={i}>{RiserSym.ats(a.x, a.y)}<text x={a.x} y={a.y - 0.5 * U} textAnchor="middle" className="m">ATS</text></g>)}
+        {L.ats.map((a, i) => <g key={i}>{RiserSym.ats(a.x, a.y)}<text x={a.x} y={a.y - 0.5 * U} textAnchor="middle" className="m">{tr('ATS')}</text></g>)}
         {L.nodes.map((n) => (
           <g key={n.board.id}>
             <title>{`${n.board.id} — ${n.board.name}`}</title>

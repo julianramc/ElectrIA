@@ -1,4 +1,8 @@
-import { fasesTexto } from '../calc/sistema';
+import { phaseBalance } from '../calc/phaseBalance';
+import { tr } from '../idioma';
+import { cuadroCsv, cuadroHtml, cuadroTabla } from './cuadroCargas';
+import { nombreCircuito, posiciones } from '../calc/co/tablero';
+import { fasesDe, fasesTexto } from '../calc/sistema';
 import { evaluateFeeder, type Status } from '../calc/electrical';
 import { boardVoltageV } from '../calc/boardVoltage';
 import { boardLocation } from '../model/levels';
@@ -22,26 +26,26 @@ const esc = (v: unknown) =>
  * else the supplying feeder's breaker when the drawing hides the incomer. */
 export function incomerDeviceText(board: Board, incomer: Feeder | undefined): string {
   const dev = incomerDeviceOf(board);
-  if (dev === 'MCCB-NA') return 'MCCB (NA)';
-  if (dev === 'ISOL') return 'ISOLATOR';
+  if (dev === 'MCCB-NA') return tr('MCCB (NA)');
+  if (dev === 'ISOL') return tr('ISOLATOR');
   return dev ?? (incomer ? breakerTypeOf(incomer) : '');
 }
 
 /** The incomer as printed: rating from the supplying feeder, device as on the SLD, poles from the feeder (SP+N for a 2-core supply, TP+N for 4-core). */
-export function incomerLabel(board: Board, incomer: Feeder | undefined): string {
+export function incomerLabel(board: Board, incomer: Feeder | undefined, project?: Project): string {
   if (!incomer) return board.ratedCurrentA ? `${board.ratedCurrentA} A ${incomerDeviceText(board, undefined)}`.trim() : '';
-  return `${incomer.breakerRatingA} A ${incomerDeviceText(board, incomer)} ${polesOf(incomer)}`;
+  return `${incomer.breakerRatingA} A ${incomerDeviceText(board, incomer)} ${polesOf(incomer, project)}`;
 }
 
 /** The incomer label of a board, found from the project (feeder from its upstream board, if any). */
 export const boardIncomerLabel = (project: Project, board: Board): string =>
-  incomerLabel(board, project.feeders.find((f) => f.feedsBoardId === board.id && f.boardId === board.upstreamId));
+  incomerLabel(board, project.feeders.find((f) => f.feedsBoardId === board.id && f.boardId === board.upstreamId), project);
 
 /** The incoming cable as on the cable schedule: parallel runs, construction (fire-rated / LSZH) and ECC. */
 export function incomerCableText(project: Project, incomer: Feeder | undefined): string {
-  if (!incomer) return 'CABLE SIZE: —';
-  const fr = cableTypeOf(project, incomer).fireRated ? ' (fire rated)' : '';
-  return `CABLE SIZE: ${cableBuildText(feederBuild(project, incomer))}${fr}, ${incomer.lengthM} m`;
+  if (!incomer) return tr('CABLE SIZE: —');
+  const fr = cableTypeOf(project, incomer).fireRated ? tr(' (fire rated)') : '';
+  return tr`CABLE SIZE: ${cableBuildText(feederBuild(project, incomer))}${fr}, ${incomer.lengthM} m`;
 }
 
 const PH = { R: 0, Y: 1, B: 2, RYB: 0 } as const;
@@ -75,7 +79,7 @@ export function elcbColumn(entries: ElcbCellOf[]): ({ span: number } & ElcbCellO
 /** The ELCB column text of a row: "ELCB-2 40 A 30 mA 4P", "RCBO-1 20 A 30 mA 2P", "RCD-1 20 A 30 mA 2P add-on",
  * "No RCD (fire alarm panel)", or blank. */
 export const elcbText = (e: ElcbCellOf): string =>
-  e.rcbo ? `${e.rcbo.name} ${e.rcbo.label}` : e.none ? `No RCD (${e.none})` : e.group ? `ELCB-${e.group.index} ${e.group.label}` : '';
+  e.rcbo ? `${e.rcbo.name} ${e.rcbo.label}` : e.none ? tr`No RCD (${e.none})` : e.group ? tr`ELCB-${e.group.index} ${e.group.label}` : '';
 
 /** Remarks as printed: the user's remarks, then the mixed load items (e.g. "6×L1 10 W + 4×L2 20 W"). */
 export const remarksText = (f: Feeder) => [f.remarks, loadItemsText(f)].filter(Boolean).join('; ');
@@ -91,23 +95,26 @@ function loadScheduleRowsOf(project: Project, boardId: string) {
   const groups = elcbGroups(project, board);
   const groupOf = new Map(groups.flatMap((g) => g.circuits.map((c) => [c.id, g] as const)));
   const rcboOf = new Map(rcbosOf(project, board).map((r) => [r.circuit.id, r] as const));
+  const fases = fasesDe(project);
   const rows = circuits.map((f, i) => {
     const w = circuitWatts(f, board) || 0; // an unknown point type counts as 0, never NaN
     const ph = { R: '', Y: '', B: '' } as Record<'R' | 'Y' | 'B', string | number>;
-    if (f.phase === 'RYB') (['R', 'Y', 'B'] as const).forEach((p) => (ph[p] = Math.round(w / 3)));
+    if (f.phase === 'RYB') fases.forEach((p) => (ph[p] = Math.round(w / fases.length)));
     else if (f.phase) ph[f.phase] = Math.round(w);
     const calc = evaluateFeeder(project, f).status;
     const minWire = minWireMm2(project, f);
     // A hand-set wire below the type's minimum is flagged for checking.
     const belowMin = f.cableCsaMm2 < minWire;
     const status: Status = calc === 'bad' ? 'bad' : belowMin ? 'warn' : calc;
-    return { f, sl: i + 1, ref: circuitRef(f)!, watts: w, ph, group: groupOf.get(f.id), rcbo: rcboOf.get(f.id), none: hasNoRcd(f) ? f.noRcd : undefined, category: circuitCategory(f), minWire, belowMin, status };
+    return { f, sl: i + 1, ref: nombreCircuito(project, f.phase, f.way) ?? circuitRef(f)!, watts: w, ph, group: groupOf.get(f.id), rcbo: rcboOf.get(f.id), none: hasNoRcd(f) ? f.noRcd : undefined, category: circuitCategory(f), minWire, belowMin, status };
   });
+  // En Colombia, en el orden de las posiciones del tablero: 1, 2, 3…
+  const orden = (e: ScheduleEntry<(typeof rows)[number]>) => { const f = e.type === 'spare' ? e.spare : e.row.f; return posiciones(project, f.phase, f.way)[0] ?? 0; };
   // Spares and spaces in their slots between the circuits; Sl. No. runs over both.
   const entries: ScheduleEntry<(typeof rows)[number]>[] = [
     ...rows.map((r) => ({ type: 'circuit' as const, row: r, way: r.f.way!, ph: PH[r.f.phase!], sl: 0, group: r.group, rcbo: r.rcbo, none: r.none })),
     ...dbSpares(board).map((sp) => ({ type: 'spare' as const, spare: sp, way: sp.way!, ph: PH[sp.phase], sl: 0, group: groups.find((g) => g.ways.includes(sp.way!)) }))
-  ].sort((a, b) => a.way - b.way || a.ph - b.ph);
+  ].sort((a, b) => (project.perfil === 'co' ? orden(a) - orden(b) : 0) || a.way - b.way || a.ph - b.ph);
   entries.forEach((e, i) => {
     e.sl = i + 1;
     if (e.type === 'circuit') e.row.sl = i + 1;
@@ -118,12 +125,15 @@ function loadScheduleRowsOf(project: Project, boardId: string) {
   const scheduled = new Set(circuits.map((f) => f.id));
   const others = project.feeders.filter((f) => f.boardId === boardId && !scheduled.has(f.id));
   const phaseW = boardPhaseKw(project, boardId);
-  return { board, incomer, groups, rows, entries, phaseW, connectedW, others, imbalance: imbalancePct(phaseW) };
+  return { board, incomer, groups, rows, entries, phaseW, connectedW, others,
+    // En Colombia, la misma cifra que la hoja del tablero: mayor desviación ÷ promedio de las corrientes de fase.
+    imbalance: project.perfil === 'co' ? phaseBalance(project, boardId).unbalancePct : imbalancePct(phaseW, project) };
 }
 
 /** The DB's load schedule as a table for its board sheet (src/docs/sheetTable.ts): the same rows as the schedule
  * document, flat (the incomer and watt per unit above the table, the ELCB group in a column, totals at the foot). */
 export function scheduleTable(project: Project, boardId: string): SheetTable {
+  if (project.perfil === 'co') return cuadroTabla(project, boardId);
   const { board, incomer, entries, phaseW, connectedW, others, imbalance } = loadScheduleRows(project, boardId);
   const columns = pointColumns(project, board);
   const w = (v: string | number) => (typeof v === 'number' ? fmtFixed(v, 0) : v);
@@ -135,17 +145,17 @@ export function scheduleTable(project: Project, boardId: string): SheetTable {
     : [String(e.sl), e.row.ref, elcb(e, i), String(e.row.f.breakerRatingA), String(e.row.f.cableCsaMm2), String(cpcOf(e.row.f)), e.row.f.room ?? e.row.f.name ?? '', ...columns.map((t) => String(e.row.f.points?.[t.value] || '')), w(e.row.ph.R), w(e.row.ph.Y), w(e.row.ph.B), `${remarksText(e.row.f)}${e.row.status !== 'ok' ? ` (${e.row.status === 'bad' ? 'fails check' : 'check'})` : ''}`]));
   const blank = (n: number) => Array<string>(n).fill('');
   const foot = [
-    [...blank(6), 'TOTAL CONNECTED LOAD (W)', ...columns.map(() => ''), fmtFixed(connectedW.R, 0), fmtFixed(connectedW.Y, 0), fmtFixed(connectedW.B, 0), `${fmtFixed(connectedW.R + connectedW.Y + connectedW.B, 0)} W`],
-    [...blank(6), `MAXIMUM DEMAND (W)${others.length ? `, incl. ${others.length} other way(s)` : ''}`, ...columns.map(() => ''), kw(phaseW.R), kw(phaseW.Y), kw(phaseW.B), `${kw(phaseW.R + phaseW.Y + phaseW.B)} W · imbalance ${imbalance.toFixed(0)} %`]
+    [...blank(6), tr('TOTAL CONNECTED LOAD (W)'), ...columns.map(() => ''), fmtFixed(connectedW.R, 0), fmtFixed(connectedW.Y, 0), fmtFixed(connectedW.B, 0), `${fmtFixed(connectedW.R + connectedW.Y + connectedW.B, 0)} W`],
+    [...blank(6), tr`MAXIMUM DEMAND (W)${others.length ? tr`, incl. ${others.length} other way(s)` : ''}`, ...columns.map(() => ''), kw(phaseW.R), kw(phaseW.Y), kw(phaseW.B), `${kw(phaseW.R + phaseW.Y + phaseW.B)} W · imbalance ${imbalance.toFixed(0)} %`]
   ];
   return {
-    title: `LOAD DISTRIBUTION SCHEDULE — ${board.id} (${fasesTexto(project, '3-phase')}, ${boardVoltageV(project, board.id)} V)`,
+    title: tr`LOAD DISTRIBUTION SCHEDULE — ${board.id} (${fasesTexto(project, '3-phase')}, ${boardVoltageV(project, board.id)} V)`,
     lines: [
-      `DB: ${board.id} — ${board.name} · FED FROM: ${board.upstreamId ?? '—'} · INCOMER: ${incomerLabel(board, incomer) || '—'} · LOCATION: ${boardLocation(project, board)}`,
+      tr`DB: ${board.id} — ${board.name} · FED FROM: ${board.upstreamId ?? '—'} · INCOMER: ${incomerLabel(board, incomer) || '—'} · LOCATION: ${boardLocation(project, board)}`,
       incomerCableText(project, incomer),
       ...(columns.length ? [`WATT / UNIT: ${columns.map((t) => `${t.label} ${wattUnitText(project, board, t.value)}`).join(' · ')}`] : [])
     ],
-    head: ['Sl.', 'Cct', 'ELCB', 'MCB A', 'Wire mm²', 'ECC mm²', 'Room / area', ...columns.map((t) => t.label), 'R (W)', 'Y (W)', 'B (W)', 'Remarks'],
+    head: ['Sl.', tr('Cct'), 'ELCB', 'MCB A', tr('Wire mm²'), tr('ECC mm²'), tr('Room / area'), ...columns.map((t) => t.label), 'R (W)', 'Y (W)', 'B (W)', tr('Remarks')],
     rows, foot,
     widths: [3, 4, 10, 4, 5, 5, 12, ...columns.map(() => 4.5), 5, 5, 5, 14],
     left: [2, 6, 7 + columns.length + 3]
@@ -155,6 +165,7 @@ export function scheduleTable(project: Project, boardId: string): SheetTable {
 /** Print-ready HTML reproducing the DEWA "Load Distribution Schedule"
  * form for a 3-phase DB with R/Y/B circuit references. */
 export function buildLoadScheduleHtml(project: Project, boardId: string): string {
+  if (project.perfil === 'co') return cuadroHtml(project, boardId);
   const { board, incomer, groups, entries: rows, phaseW, connectedW, others, imbalance } = loadScheduleRows(project, boardId);
   const columns = pointColumns(project, board);
   const pointCols = columns.map((t) => t.value);
@@ -233,7 +244,7 @@ export function buildLoadScheduleHtml(project: Project, boardId: string): string
       <tr class="total"><td colspan="${8 + pointCols.length}" style="text-align:right">TOTAL CONNECTED LOAD (W) — the circuits above</td>
         <td class="shade">${fmtFixed(connectedW.R, 0)}</td><td class="shade">${fmtFixed(connectedW.Y, 0)}</td><td class="shade">${fmtFixed(connectedW.B, 0)}</td>
         <td class="l">${fmtFixed(connectedW.R + connectedW.Y + connectedW.B, 0)} W</td></tr>
-      <tr class="total"><td colspan="${8 + pointCols.length}" style="text-align:right">MAXIMUM DEMAND (W) — after demand factors${others.length ? `, incl. ${others.length} other way(s) not listed: ${esc(others.map((f) => f.feedsBoardId ?? f.id).join(', '))}` : ''}</td>
+      <tr class="total"><td colspan="${8 + pointCols.length}" style="text-align:right">MAXIMUM DEMAND (W) — after demand factors${others.length ? tr`, incl. ${others.length} other way(s) not listed: ${esc(others.map((f) => f.feedsBoardId ?? f.id).join(', '))}` : ''}</td>
         <td class="shade">${kw(phaseW.R)}</td><td class="shade">${kw(phaseW.Y)}</td><td class="shade">${kw(phaseW.B)}</td>
         <td class="l">${kw(phaseW.R + phaseW.Y + phaseW.B)} W · imbalance ${imbalance.toFixed(0)} %</td></tr>
     </tbody>
@@ -248,10 +259,11 @@ export function buildLoadScheduleHtml(project: Project, boardId: string): string
 
 /** Same schedule as CSV (Excel). */
 export function loadScheduleCsv(project: Project, boardId: string): { headers: string[]; rows: (string | number)[][] } {
+  if (project.perfil === 'co') return cuadroCsv(project, boardId);
   const { board, entries, phaseW, connectedW, others } = loadScheduleRows(project, boardId);
   const columns = pointColumns(project, board);
   const pointCols = columns.map((t) => t.value);
-  const headers = ['ELCB', 'Sl. No.', 'Cir No.', 'MCB (A)', 'CCT wire (mm²)', 'ECC wire (mm²)', 'Room / area', ...columns.map((t) => t.label), 'R (W)', 'Y (W)', 'B (W)', 'Remarks'];
+  const headers = ['ELCB', 'Sl. No.', tr('Cir No.'), tr('MCB (A)'), tr('CCT wire (mm²)'), tr('ECC wire (mm²)'), tr('Room / area'), ...columns.map((t) => t.label), 'R (W)', 'Y (W)', 'B (W)', tr('Remarks')];
   const out: (string | number)[][] = [['', '', '', '', '', '', 'WATT / UNIT', ...pointCols.map((t) => wattUnitText(project, board, t)), '', '', '', '']];
   for (const e of entries) {
     if (e.type === 'spare') {
@@ -265,8 +277,8 @@ export function loadScheduleCsv(project: Project, boardId: string): { headers: s
       ...pointCols.map((t) => r.f.points?.[t] ?? ''), r.ph.R, r.ph.Y, r.ph.B, remarksText(r.f)
     ]);
   }
-  out.push(['', '', '', '', '', '', 'TOTAL CONNECTED', ...pointCols.map(() => ''), Math.round(connectedW.R), Math.round(connectedW.Y), Math.round(connectedW.B), 'circuits above']);
-  out.push(['', '', '', '', '', '', 'MAXIMUM DEMAND', ...pointCols.map(() => ''), Math.round(phaseW.R * 1000), Math.round(phaseW.Y * 1000), Math.round(phaseW.B * 1000),
-    `after demand factors${others.length ? `; incl. ${others.length} other way(s) not listed` : ''}`]);
+  out.push(['', '', '', '', '', '', tr('TOTAL CONNECTED'), ...pointCols.map(() => ''), Math.round(connectedW.R), Math.round(connectedW.Y), Math.round(connectedW.B), 'circuits above']);
+  out.push(['', '', '', '', '', '', tr('MAXIMUM DEMAND'), ...pointCols.map(() => ''), Math.round(phaseW.R * 1000), Math.round(phaseW.Y * 1000), Math.round(phaseW.B * 1000),
+    tr`after demand factors${others.length ? tr`; incl. ${others.length} other way(s) not listed` : ''}`]);
   return { headers, rows: out };
 }

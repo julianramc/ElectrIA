@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { EXTERNAL_ENGINES } from '../engines';
 import type { SupplyMode } from '../calc/scenario';
 import { CircleCheck, CircleX, TriangleAlert, X } from 'lucide-react';
@@ -28,26 +29,26 @@ export default function DiagramResultsBar({
   /** State of the network studies: out of date (with what), failing checks, and when they last ran. */
   calc?: { stale: number; staleWhat?: string; fails: number; at?: number; onRun: () => void };
 }) {
-  const supplyLabel = supply === 'generator' ? 'On generator' : supply.startsWith('outage:') ? `Transformer of ${supply.slice(7)} failed` : '';
+  const supplyLabel = supply === 'generator' ? tr('On generator') : supply.startsWith('outage:') ? tr`Transformer of ${supply.slice(7)} failed` : '';
   const dot = note?.cls?.includes('bad') ? 'var(--bad)' : note?.cls?.includes('warn') || note?.cls?.includes('stale') ? 'var(--warn)' : 'var(--ok)';
   return (
     <>
-      {supplyLabel && <button className="chip supply-pick active" onClick={() => onSupply('normal')} title="Back to normal supply" aria-label={`${supplyLabel} — back to normal supply`}>{supplyLabel} <X size={13} aria-hidden /></button>}
+      {supplyLabel && <button className="chip supply-pick active" onClick={() => onSupply('normal')} title={tr('Back to normal supply')} aria-label={tr`${supplyLabel} — back to normal supply`}>{supplyLabel} <X size={13} aria-hidden /></button>}
       {calc && (calc.stale ? (
-        <button className="chip calc-chip warn" onClick={calc.onRun} title={`Out of date: ${calc.staleWhat ?? 'the studies'} — click to run (F5)`}><TriangleAlert size={13} aria-hidden /> Out of date · Run</button>
+        <button className="chip calc-chip warn" onClick={calc.onRun} title={tr`Out of date: ${calc.staleWhat ?? tr('the studies')} — click to run (F5)`}><TriangleAlert size={13} aria-hidden />{tr(' Out of date · Run')}</button>
       ) : (
-        <span className={`calc-chip ${calc.fails ? 'bad' : 'ok'}`} title={`Calculations up to date${calc.at ? ` — run at ${fmtTime(calc.at)}` : ''}${calc.fails ? ` · ${calc.fails} check(s) failing — see the results below` : ''}`}>
-          {calc.fails ? <><CircleX size={13} aria-hidden /> {calc.fails} failing</> : <><CircleCheck size={13} aria-hidden /> Calculated</>}{calc.at ? <span className="m"> · {fmtTime(calc.at)}</span> : null}
+        <span className={`calc-chip ${calc.fails ? 'bad' : 'ok'}`} title={tr`Calculations up to date${calc.at ? tr` — run at ${fmtTime(calc.at)}` : ''}${calc.fails ? tr` · ${calc.fails} check(s) failing — see the results below` : ''}`}>
+          {calc.fails ? <><CircleX size={13} aria-hidden />{tr` ${calc.fails} failing`}</> : <><CircleCheck size={13} aria-hidden />{tr(' Calculated')}</>}{calc.at ? <span className="m"> · {fmtTime(calc.at)}</span> : null}
         </span>
       ))}
       <label className="results-src" title={note?.text}>
         {source !== 'builtin' && <span className="res-dot" style={{ background: dot }} />}
-        <select className="chip" value={supply === 'generator' ? 'builtin' : source} disabled={supply === 'generator'} onChange={(e) => onSource(e.target.value)} aria-label="Results from">
-          <option value="builtin">Results: built-in</option>
-          {EXTERNAL_ENGINES.map((e) => <option key={e.id} value={e.id}>Results: {e.name} load flow</option>)}
+        <select className="chip" value={supply === 'generator' ? 'builtin' : source} disabled={supply === 'generator'} onChange={(e) => onSource(e.target.value)} aria-label={tr('Results from')}>
+          <option value="builtin">{tr('Results: built-in')}</option>
+          {EXTERNAL_ENGINES.map((e) => <option key={e.id} value={e.id}>{tr`Results: ${e.name} load flow`}</option>)}
         </select>
       </label>
-      {source !== 'builtin' && <button className="chip primary" disabled={running} onClick={onRun}>{running ? 'Running…' : 'Run simulation'}</button>}
+      {source !== 'builtin' && <button className="chip primary" disabled={running} onClick={onRun}>{running ? tr('Running…') : tr('Run simulation')}</button>}
       {note && source !== 'builtin' && <span className={`results-note ${note.cls ?? 'm'}`}>{note.text}</span>}
     </>
   );

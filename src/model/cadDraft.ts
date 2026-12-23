@@ -2,6 +2,7 @@
  * input, selection, the cursor, and saving. Kept for the user on this computer (Preferences → app.cadDraft), not in the
  * project; anything missing or out of range uses the default. Pure: the canvas and the page read it. */
 
+import { tr } from '../idioma';
 import { LAYOUT_PAPERS } from './drawingLayouts';
 
 type Pt = [number, number];
@@ -11,9 +12,9 @@ export const OSNAP_BITS = { endpoint: 1, midpoint: 2, center: 4, intersection: 8
 export type OsnapMode = keyof typeof OSNAP_BITS;
 /** The snap modes in the dialog's order, with their marker and name. */
 export const OSNAP_MODES: { k: OsnapMode; mark: string; label: string }[] = [
-  { k: 'endpoint', mark: '□', label: 'Endpoint' }, { k: 'midpoint', mark: '△', label: 'Midpoint' }, { k: 'center', mark: '○', label: 'Centre' },
-  { k: 'quadrant', mark: '◇', label: 'Quadrant' }, { k: 'intersection', mark: '✕', label: 'Intersection' }, { k: 'node', mark: '⊙', label: 'Node' },
-  { k: 'insertion', mark: '⊡', label: 'Insertion' }, { k: 'perpendicular', mark: '⊥', label: 'Perpendicular' }, { k: 'nearest', mark: '⧖', label: 'Nearest' }
+  { k: 'endpoint', mark: '□', label: tr('Endpoint') }, { k: 'midpoint', mark: '△', label: tr('Midpoint') }, { k: 'center', mark: '○', label: tr('Centre') },
+  { k: 'quadrant', mark: '◇', label: tr('Quadrant') }, { k: 'intersection', mark: '✕', label: tr('Intersection') }, { k: 'node', mark: '⊙', label: tr('Node') },
+  { k: 'insertion', mark: '⊡', label: tr('Insertion') }, { k: 'perpendicular', mark: '⊥', label: tr('Perpendicular') }, { k: 'nearest', mark: '⧖', label: tr('Nearest') }
 ];
 const ALL_BITS = Object.values(OSNAP_BITS).reduce((a, b) => a | b, 0);
 /** The modes on before this dialog existed: all but nearest and perpendicular. */
@@ -86,17 +87,17 @@ export interface DraftSettings {
 
 /** What a right-click in the drawing does. */
 export type RightClick = 'menu' | 'repeat';
-export const RIGHT_CLICKS: { k: RightClick; label: string }[] = [{ k: 'menu', label: 'Opens the menu' }, { k: 'repeat', label: 'Repeats the last command' }];
+export const RIGHT_CLICKS: { k: RightClick; label: string }[] = [{ k: 'menu', label: tr('Opens the menu') }, { k: 'repeat', label: tr('Repeats the last command') }];
 
 /** The crosshair's colours to choose from. */
 export type CrossColor = 'ink' | 'accent' | 'cyan';
-export const CROSS_COLORS: { k: CrossColor; label: string }[] = [{ k: 'ink', label: 'Drawing ink' }, { k: 'accent', label: 'Accent' }, { k: 'cyan', label: 'Cyan' }];
+export const CROSS_COLORS: { k: CrossColor; label: string }[] = [{ k: 'ink', label: tr('Drawing ink') }, { k: 'accent', label: tr('Accent') }, { k: 'cyan', label: tr('Cyan') }];
 
 /** The ways a picked object is drawn, and the selection colours to choose from. */
 export type PickLook = 'halo' | 'thick' | 'dash';
-export const PICK_LOOKS: { k: PickLook; label: string }[] = [{ k: 'halo', label: 'Dashed + halo' }, { k: 'thick', label: 'Thicker, in the selection colour' }, { k: 'dash', label: 'Dashed only' }];
+export const PICK_LOOKS: { k: PickLook; label: string }[] = [{ k: 'halo', label: tr('Dashed + halo') }, { k: 'thick', label: tr('Thicker, in the selection colour') }, { k: 'dash', label: tr('Dashed only') }];
 export type SelColor = 'blue' | 'accent' | 'cyan' | 'green';
-export const SEL_COLORS: { k: SelColor; label: string }[] = [{ k: 'blue', label: 'Blue' }, { k: 'accent', label: 'Accent' }, { k: 'cyan', label: 'Cyan' }, { k: 'green', label: 'Green' }];
+export const SEL_COLORS: { k: SelColor; label: string }[] = [{ k: 'blue', label: tr('Blue') }, { k: 'accent', label: tr('Accent') }, { k: 'cyan', label: tr('Cyan') }, { k: 'green', label: tr('Green') }];
 
 export const DRAFT_DEFAULTS: DraftSettings = {
   snapX: 0, snapY: 0, gridMm: 0, gridMajor: 5,

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import ExcelJS from 'exceljs';
 import type { ReportStatus } from '../calc/statusText';
 import { currentRevision } from '../model/revisions';
@@ -41,11 +42,11 @@ export function buildStudyWorkbook(project: Project, scope: Scope, sections: Sec
   const wb = new ExcelJS.Workbook();
   wb.creator = 'ElectrIA';
   const FILL: Record<ReportStatus, string> = { ok: 'FF13803D', warn: 'FFA86500', bad: 'FFC21F32', nc: 'FF5B6B82', data: 'FFA86500' };
-  const cover = wb.addWorksheet('Cover');
+  const cover = wb.addWorksheet(tr('Cover'));
   cover.columns = [{ width: 22 }, { width: 90 }];
   cover.addRow([meta.title]).font = { bold: true, size: 14 };
   cover.addRow([]);
-  for (const [k, v] of [['Project', project.name], ['Scope', scopeText(project, scope)], ['Studies', sections.map((s) => s.title).join('; ')], ['Document no.', meta.docNo ?? ''], ['Revision', currentRevision(project)?.id ?? '—'], ['Prepared by', meta.preparedBy ?? ''], ['Checked by', meta.checkedBy ?? '']]) {
+  for (const [k, v] of [[tr('Project'), project.name], [tr('Scope'), scopeText(project, scope)], [tr('Studies'), sections.map((s) => s.title).join('; ')], [tr('Document no.'), meta.docNo ?? ''], [tr('Revision'), currentRevision(project)?.id ?? '—'], [tr('Prepared by'), meta.preparedBy ?? ''], [tr('Checked by'), meta.checkedBy ?? '']]) {
     const r = cover.addRow([k, v]);
     r.getCell(1).font = { bold: true };
     r.getCell(2).alignment = { vertical: 'top', wrapText: true };
@@ -55,7 +56,7 @@ export function buildStudyWorkbook(project: Project, scope: Scope, sections: Sec
     const name = studyInfo(s.key).label.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31);
     const ws = wb.addWorksheet(name);
     ws.addRow([s.title]).font = { bold: true, size: 13 };
-    ws.addRow([`Scope: ${scopeText(project, scope)}`]);
+    ws.addRow([tr`Scope: ${scopeText(project, scope)}`]);
     for (const k of s.summary) {
       const r = ws.addRow([k.label, k.value]);
       r.getCell(1).alignment = { vertical: 'top', wrapText: true };

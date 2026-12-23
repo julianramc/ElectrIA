@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useMemo, useState } from 'react';
 import { CadDialog } from './CadDialogs';
 import { copyLvToLevels, boardChoices, boardsToMap, defaultBoard, type CopyTarget } from '../../model/copyLevels';
@@ -61,26 +62,26 @@ export function CopyLevelsDialog({ project, from, file, onCopy, onClose }: {
       + systemCounts(project, { building: lvl.ref.building, level: lvl.ref.level }).filter((c) => systems.includes(c.system)).reduce((t, c) => t + c.n, 0);
     return { label: x.label, n };
   }).filter((x) => x.n > 0);
-  const why = !ticked.length ? 'Choose a level first' : total === 0 ? 'Nothing to copy' : undefined;
+  const why = !ticked.length ? tr('Choose a level first') : total === 0 ? tr('Nothing to copy') : undefined;
   const toggle = <T,>(list: T[], v: T, on: boolean) => (on ? [...list, v] : list.filter((x) => x !== v));
   const copy = () => {
     if (why) return;
-    onCopy(run.project, `CL  ${total} device${s(total)} copied to ${ticked.length} level${s(ticked.length)}${left ? ` — ${left} left out` : ''}${removed ? ` · ${removed} taken off first` : ''} · ⌘Z to undo`);
+    onCopy(run.project, tr`CL  ${total} device${s(total)} copied to ${ticked.length} level${s(ticked.length)}${left ? tr` — ${left} left out` : ''}${removed ? tr` · ${removed} taken off first` : ''} · ⌘Z to undo`);
   };
 
   return (
-    <CadDialog id="copy-levels" title="Copy to levels" cls="cad-cl" okLabel="Copy" okDisabled={!!why} okTitle={why} onOk={copy} onClose={onClose}>
+    <CadDialog id="copy-levels" title={tr('Copy to levels')} cls="cad-cl" okLabel={tr('Copy')} okDisabled={!!why} okTitle={why} onOk={copy} onClose={onClose}>
       <div className="cad-cl-body">
-        <p className="cad-cl-from">From {floorLabel(project.building, from)}{file ? ` · ${file}` : ''}</p>
-        <b className="cad-cl-h">What</b>
+        <p className="cad-cl-from">{tr`From ${floorLabel(project.building, from)}${file ? ` · ${file}` : ''}`}</p>
+        <b className="cad-cl-h">{tr('What')}</b>
         <div className="cad-cl-what">
-          <label><input type="checkbox" checked={pts} disabled={!nPoints} onChange={(e) => setPts(e.target.checked)} /> Lights, sockets and equipment — {nPoints}</label>
-          <label><input type="checkbox" checked={acc} disabled={!nAcc} onChange={(e) => setAcc(e.target.checked)} /> Switches and boxes — {nAcc}</label>
+          <label><input type="checkbox" checked={pts} disabled={!nPoints} onChange={(e) => setPts(e.target.checked)} />{tr` Lights, sockets and equipment — ${nPoints}`}</label>
+          <label><input type="checkbox" checked={acc} disabled={!nAcc} onChange={(e) => setAcc(e.target.checked)} />{tr` Switches and boxes — ${nAcc}`}</label>
           {elv.map((x) => (
             <label key={x.system}><input type="checkbox" checked={systems.includes(x.system)} disabled={!x.n} onChange={(e) => setSystems(toggle(systems, x.system, e.target.checked))} /> {x.label} — {x.n}</label>
           ))}
         </div>
-        <b className="cad-cl-h">To levels</b>
+        <b className="cad-cl-h">{tr('To levels')}</b>
         <div className="cad-cl-levels">
           {others.map((x) => (
             <label key={x.floor.key}><input type="checkbox" checked={levels.includes(x.floor.key)} onChange={(e) => setLevels(toggle(levels, x.floor.key, e.target.checked))} /> {x.label}</label>
@@ -88,21 +89,21 @@ export function CopyLevelsDialog({ project, from, file, onCopy, onClose }: {
         </div>
         {showMap && (
           <>
-            <b className="cad-cl-h">Circuits on each level</b>
+            <b className="cad-cl-h">{tr('Circuits on each level')}</b>
             <table className="cad-cl-map">
-              <thead><tr><th>From this level</th>{ticked.map((x) => <th key={x.floor.key}>{x.label}</th>)}</tr></thead>
+              <thead><tr><th>{tr('From this level')}</th>{ticked.map((x) => <th key={x.floor.key}>{x.label}</th>)}</tr></thead>
               <tbody>
                 {map.map((m) => (
                   <tr key={m.boardId}>
-                    <td>{m.boardId} · {m.n} device{s(m.n)}</td>
+                    <td>{tr`${m.boardId} · ${m.n} device${s(m.n)}`}</td>
                     {ticked.map((x) => {
                       const c = boardChoices(project, x.floor.ref);
                       return (
                         <td key={x.floor.key}>
-                          <select aria-label={`${m.boardId} on ${x.label}`} value={choice(x.floor, m.boardId) ?? ''} onChange={(e) => setPicked({ ...picked, [`${x.floor.key}|${m.boardId}`]: e.target.value })}>
-                            <option value="">Leave out</option>
-                            <optgroup label="On this level">{c.here.map((b) => <option key={b.id} value={b.id}>{b.id}</option>)}</optgroup>
-                            <optgroup label="Other boards">{c.others.map((b) => <option key={b.id} value={b.id}>{b.id}</option>)}</optgroup>
+                          <select aria-label={tr`${m.boardId} on ${x.label}`} value={choice(x.floor, m.boardId) ?? ''} onChange={(e) => setPicked({ ...picked, [`${x.floor.key}|${m.boardId}`]: e.target.value })}>
+                            <option value="">{tr('Leave out')}</option>
+                            <optgroup label={tr('On this level')}>{c.here.map((b) => <option key={b.id} value={b.id}>{b.id}</option>)}</optgroup>
+                            <optgroup label={tr('Other boards')}>{c.others.map((b) => <option key={b.id} value={b.id}>{b.id}</option>)}</optgroup>
                           </select>
                         </td>
                       );
@@ -111,13 +112,13 @@ export function CopyLevelsDialog({ project, from, file, onCopy, onClose }: {
                 ))}
               </tbody>
             </table>
-            <p className="cad-cl-muted">A device goes on the same way of the board chosen (R1 → R1) and counts on that circuit. Where the way is missing, its devices are listed and left out.</p>
+            <p className="cad-cl-muted">{tr('A device goes on the same way of the board chosen (R1 → R1) and counts on that circuit. Where the way is missing, its devices are listed and left out.')}</p>
           </>
         )}
-        {run.notes.length > 0 && <ul className="cad-cl-notes" aria-label="Notes">{run.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
-        {already.length > 0 && <p className="cad-cl-muted">Already there: {already.map((x) => `${x.n} on ${x.label}`).join(', ')}. They stay unless Replace is ticked.</p>}
-        <label className="cad-cl-replace"><input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} /> Replace the devices of these kinds already on those levels</label>
-        <p className="cad-cl-sum">{run.rows.map((r) => `${r.copied} device${s(r.copied)} to ${r.label}`).join(' · ')}</p>
+        {run.notes.length > 0 && <ul className="cad-cl-notes" aria-label={tr('Notes')}>{run.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
+        {already.length > 0 && <p className="cad-cl-muted">{tr`Already there: ${already.map((x) => `${x.n} on ${x.label}`).join(', ')}. They stay unless Replace is ticked.`}</p>}
+        <label className="cad-cl-replace"><input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} />{tr(' Replace the devices of these kinds already on those levels')}</label>
+        <p className="cad-cl-sum">{run.rows.map((r) => tr`${r.copied} device${s(r.copied)} to ${r.label}`).join(' · ')}</p>
       </div>
     </CadDialog>
   );

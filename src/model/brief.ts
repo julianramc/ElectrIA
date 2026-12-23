@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import type { MainView } from '../views';
 
@@ -22,24 +23,24 @@ export interface ProjectBrief {
 }
 
 export const ROLE_LABEL: Record<ProjectRole, { title: string; blurb: string }> = {
-  consultant: { title: 'Consultant — design and submission', blurb: 'Design the LV system, run the studies, and prepare drawings and forms for the authority.' },
-  contractor: { title: 'Contractor — build, price and hand over', blurb: 'Price the work (BOQ), coordinate containment and earthing, and hand over schedules and as-built records.' }
+  consultant: { title: tr('Consultant — design and submission'), blurb: tr('Design the LV system, run the studies, and prepare drawings and forms for the authority.') },
+  contractor: { title: tr('Contractor — build, price and hand over'), blurb: tr('Price the work (BOQ), coordinate containment and earthing, and hand over schedules and as-built records.') }
 };
 
 export const SCOPE_ITEMS: { id: ScopeId; label: string; hint: string }[] = [
-  { id: 'sld', label: 'LV distribution and single line diagrams', hint: 'Boards, feeders, the SLD and drawing set' },
-  { id: 'loads', label: 'Load schedules', hint: 'DB load schedules and the authority forms' },
-  { id: 'studies', label: 'Calculations and studies', hint: 'Voltage drop, fault levels, selection, coordination' },
-  { id: 'earthing', label: 'Earthing', hint: 'Earth pits, earthing schematic and checks' },
-  { id: 'ups', label: 'UPS and batteries', hint: 'UPS and battery sizing' },
-  { id: 'solar', label: 'Solar PV', hint: 'Array and inverter sizing' },
-  { id: 'pfc', label: 'Power factor correction', hint: 'Capacitor banks' },
-  { id: 'containment', label: 'Cable containment', hint: 'Trays, trunking, conduit' },
-  { id: 'boq', label: 'Bill of quantities', hint: 'Quantities, rates and contractor scope' },
-  { id: 'fire', label: 'Fire alarm / Civil Defence', hint: 'Fire alarm, Civil Defence submission' },
-  { id: 'elv', label: 'ELV systems', hint: 'Data, CCTV, access control, public address' },
-  { id: 'tender', label: 'Tender stage', hint: 'Tender drawings, documents and queries' },
-  { id: 'supervision', label: 'Site supervision', hint: 'Site visits, inspections and approvals' }
+  { id: 'sld', label: tr('LV distribution and single line diagrams'), hint: tr('Boards, feeders, the SLD and drawing set') },
+  { id: 'loads', label: tr('Load schedules'), hint: tr('DB load schedules and the authority forms') },
+  { id: 'studies', label: tr('Calculations and studies'), hint: tr('Voltage drop, fault levels, selection, coordination') },
+  { id: 'earthing', label: tr('Earthing'), hint: tr('Earth pits, earthing schematic and checks') },
+  { id: 'ups', label: tr('UPS and batteries'), hint: tr('UPS and battery sizing') },
+  { id: 'solar', label: tr('Solar PV'), hint: tr('Array and inverter sizing') },
+  { id: 'pfc', label: tr('Power factor correction'), hint: tr('Capacitor banks') },
+  { id: 'containment', label: tr('Cable containment'), hint: tr('Trays, trunking, conduit') },
+  { id: 'boq', label: tr('Bill of quantities'), hint: tr('Quantities, rates and contractor scope') },
+  { id: 'fire', label: tr('Fire alarm / Civil Defence'), hint: tr('Fire alarm, Civil Defence submission') },
+  { id: 'elv', label: tr('ELV systems'), hint: tr('Data, CCTV, access control, public address') },
+  { id: 'tender', label: tr('Tender stage'), hint: tr('Tender drawings, documents and queries') },
+  { id: 'supervision', label: tr('Site supervision'), hint: tr('Site visits, inspections and approvals') }
 ];
 
 /** Scope items added later. They are off in every default scope and every existing project, drive the project's
@@ -55,32 +56,32 @@ export function deliverableCatalog(role: ProjectRole, scope: ScopeId[], authorit
   const auth = authority.trim() || 'authority';
   if (role === 'consultant') {
     return [
-      has('sld') && d('sld-set', 'Single line diagram set', 'sld'),
-      has('loads') && d('load-schedules', 'Load schedules and submission forms', 'loads'),
-      has('studies') && d('calc-report', 'Calculation report', 'studies'),
-      has('earthing') && d('earthing-schematic', 'Earthing schematic', 'earthing'),
-      has('ups') && d('ups-report', 'UPS and battery report', 'ups'),
-      has('solar') && d('solar-report', 'Solar PV report', 'solar'),
-      has('pfc') && d('pfc-report', 'Power factor correction report', 'pfc'),
-      has('containment') && d('containment', 'Cable containment layout and schedule', 'containment'),
-      has('boq') && d('boq', 'Bill of quantities', 'boq'),
-      d('submission', `${auth} submission package`)
+      has('sld') && d('sld-set', tr('Single line diagram set'), 'sld'),
+      has('loads') && d('load-schedules', tr('Load schedules and submission forms'), 'loads'),
+      has('studies') && d('calc-report', tr('Calculation report'), 'studies'),
+      has('earthing') && d('earthing-schematic', tr('Earthing schematic'), 'earthing'),
+      has('ups') && d('ups-report', tr('UPS and battery report'), 'ups'),
+      has('solar') && d('solar-report', tr('Solar PV report'), 'solar'),
+      has('pfc') && d('pfc-report', tr('Power factor correction report'), 'pfc'),
+      has('containment') && d('containment', tr('Cable containment layout and schedule'), 'containment'),
+      has('boq') && d('boq', tr('Bill of quantities'), 'boq'),
+      d('submission', tr`${auth} submission package`)
     ].filter((x): x is Deliverable => !!x);
   }
   return [
-    has('boq') && d('priced-boq', 'Priced BOQ / tender submission', 'boq'),
-    d('material-approvals', 'Material approval submittals'),
-    has('sld') && d('shop-drawings', 'Shop drawings (SLD)', 'sld'),
-    has('loads') && d('load-schedules', 'Load schedules (as installed)', 'loads'),
-    has('containment') && d('containment', 'Containment installation records', 'containment'),
-    has('earthing') && d('earthing-tests', 'Earthing test records', 'earthing'),
-    d('testing', 'Testing and commissioning records'),
-    d('as-built', 'As-built drawings and handover')
+    has('boq') && d('priced-boq', tr('Priced BOQ / tender submission'), 'boq'),
+    d('material-approvals', tr('Material approval submittals')),
+    has('sld') && d('shop-drawings', tr('Shop drawings (SLD)'), 'sld'),
+    has('loads') && d('load-schedules', tr('Load schedules (as installed)'), 'loads'),
+    has('containment') && d('containment', tr('Containment installation records'), 'containment'),
+    has('earthing') && d('earthing-tests', tr('Earthing test records'), 'earthing'),
+    d('testing', tr('Testing and commissioning records')),
+    d('as-built', tr('As-built drawings and handover'))
   ].filter((x): x is Deliverable => !!x);
 }
 
 const PARTIES: PartyRole[] = ['owner', 'consultant', 'contractor', 'authority'];
-export const PARTY_LABEL: Record<PartyRole, string> = { owner: 'Owner / client', consultant: 'Consultant', contractor: 'Contractor', authority: 'Authority' };
+export const PARTY_LABEL: Record<PartyRole, string> = { owner: tr('Owner / client'), consultant: tr('Consultant'), contractor: tr('Contractor'), authority: tr('Authority') };
 
 /** A new brief with the role's default scope and deliverables; the user's own company fills their side. */
 export function newBrief(role: ProjectRole, opts: { authority?: string; company?: string } = {}): ProjectBrief {

@@ -2,7 +2,7 @@
   "norma": "NTC 2050",
   "edicion": "Segunda actualización, 2020",
   "capitulo": "9",
-  "tablas": {"cc": {"tabla": "8", "pagina": 962, "paginaPdf": 963, "confirmado": true}, "ca": {"tabla": "9", "pagina": 963, "paginaPdf": 964, "confirmado": false}},
+  "tablas": {"cc": {"tabla": "8", "pagina": 962, "paginaPdf": 963, "confirmado": true}, "ca": {"tabla": "9", "pagina": 963, "paginaPdf": 964, "confirmado": true, "revisadoContra": "imagen de la página en el PDF de ICONTEC, 23 dic 2026"}},
   "temperatura_C": 75,
   "frecuencia_Hz": 60,
   "unidad": "ohm/km",

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 /** Minimal DXF (R12, ASCII) writer: lines, polylines, solids, circles and
  * text on named layers. R12 opens in every CAD program. Coordinates are in drawing units, y up. */
 
@@ -44,11 +45,11 @@ export const DXF_LAYERS: Record<string, number> = {
  * primitive marks an element to be drawn dashed ('dashdot': dash and dot, as a substation frame); the caller that
  * knows the paper scale picks the name. */
 export const LINETYPES: Record<string, { description: string; pattern: number[] }> = {
-  'LV-DASHED': { description: 'Dashed', pattern: [3, -1.5] },
-  'LV-DASHED2': { description: 'Dashed (short)', pattern: [1.5, -0.75] },
+  'LV-DASHED': { description: tr('Dashed'), pattern: [3, -1.5] },
+  'LV-DASHED2': { description: tr('Dashed (short)'), pattern: [1.5, -0.75] },
   /** The panel frame: LV-DASHED with half its gap. */
-  'LV-PANEL': { description: 'Dashed (panel frame)', pattern: [3, -0.75] },
-  'LV-DASHDOT': { description: 'Dash dot', pattern: [3, -1, 0, -1] }
+  'LV-PANEL': { description: tr('Dashed (panel frame)'), pattern: [3, -0.75] },
+  'LV-DASHDOT': { description: tr('Dash dot'), pattern: [3, -1, 0, -1] }
 };
 export type Dashed = true | 'dashdot';
 
@@ -220,7 +221,7 @@ export function toDxf(items: DxfPrimitive[], layerColours: Record<string, number
 
   g(0, 'SECTION'); g(2, 'TABLES');
   g(0, 'TABLE'); g(2, 'LTYPE'); g(70, 1 + usedLinetypes.size);
-  g(0, 'LTYPE'); g(2, 'CONTINUOUS'); g(70, 0); g(3, 'Solid line'); g(72, 65); g(73, 0); g(40, 0);
+  g(0, 'LTYPE'); g(2, 'CONTINUOUS'); g(70, 0); g(3, tr('Solid line')); g(72, 65); g(73, 0); g(40, 0);
   for (const name of usedLinetypes) {
     const { description, pattern } = LINETYPES[name];
     g(0, 'LTYPE'); g(2, name); g(70, 0); g(3, description); g(72, 65); g(73, pattern.length); g(40, pattern.reduce((a, v) => a + Math.abs(v), 0));

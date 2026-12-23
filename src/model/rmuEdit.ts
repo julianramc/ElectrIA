@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project, Rmu } from '../types';
 import { rmuRecord, rmuWays } from '../calc/hvSupply';
 import { updateRmu } from './hvSupply';
@@ -30,11 +31,11 @@ export function rmuInitialDraft(project: Project, name: string): Rmu {
 export function renameRmu(project: Project, from: string, to: string): { project: Project; problem?: string } {
   const oldName = from.trim();
   const nextName = to.trim();
-  if (!nextName) return { project, problem: 'Enter a name for the RMU' };
+  if (!nextName) return { project, problem: tr('Enter a name for the RMU') };
   if (nextName === oldName) return { project };
   const existing = [...new Set([...rmuNames(project), ...(project.rmus ?? []).map((r) => r.name.trim())])];
   if (existing.some((n) => n !== oldName && n.toLowerCase() === nextName.toLowerCase())) {
-    return { project, problem: `${nextName} is already an RMU` };
+    return { project, problem: tr`${nextName} is already an RMU` };
   }
   const earthKey = (k: string) =>
     k.startsWith('rmu:') && k.endsWith(`:${oldName}`) && !k.endsWith(`:@${oldName}`)
@@ -73,21 +74,21 @@ const badPositive = (v: number | undefined): boolean => v !== undefined && (!Num
 export function saveRmu(project: Project, originalName: string, draft: Rmu): { project: Project; name: string; problem?: string } {
   const oldName = originalName.trim();
   const nextName = draft.name.trim();
-  if (!nextName) return { project, name: oldName, problem: 'Enter a name for the RMU' };
+  if (!nextName) return { project, name: oldName, problem: tr('Enter a name for the RMU') };
 
   const prevRec = rmuRecord(project, oldName);
   const prevConfig = prevRec?.config?.trim().toUpperCase() || undefined;
   const config = draft.config?.trim().toUpperCase() || undefined;
   const used = rmuUsed(project, oldName);
   if (config && config !== prevConfig && rmuWays(config).tOff < used) {
-    return { project, name: oldName, problem: `${config} has too few tee-offs for ${used} transformer${used === 1 ? '' : 's'}` };
+    return { project, name: oldName, problem: tr`${config} has too few tee-offs for ${used} transformer${used === 1 ? '' : 's'}` };
   }
-  if (badPositive(draft.ratedKv)) return { project, name: oldName, problem: 'Rated voltage must be more than 0' };
-  if (badPositive(draft.ratedA)) return { project, name: oldName, problem: 'Rated current must be more than 0' };
-  if (badPositive(draft.ikKa)) return { project, name: oldName, problem: 'Short-time rating must be more than 0' };
+  if (badPositive(draft.ratedKv)) return { project, name: oldName, problem: tr('Rated voltage must be more than 0') };
+  if (badPositive(draft.ratedA)) return { project, name: oldName, problem: tr('Rated current must be more than 0') };
+  if (badPositive(draft.ikKa)) return { project, name: oldName, problem: tr('Short-time rating must be more than 0') };
   const tOff = draft.tOff || undefined;
   const fuseA = tOff === 'fuse' ? draft.fuseA : undefined;
-  if (badPositive(fuseA)) return { project, name: oldName, problem: 'Fuse rating must be more than 0' };
+  if (badPositive(fuseA)) return { project, name: oldName, problem: tr('Fuse rating must be more than 0') };
 
   let p = project;
   if (nextName !== oldName) {
@@ -148,7 +149,7 @@ export function saveRmu(project: Project, originalName: string, draft: Rmu): { p
 /** Same ratings for all RMUs: copies the ratings of `from` (kV, busbar A, kA · s, insulation, tee-off device and fuse) to every other RMU, as one undo step. */
 export function sameRatingsForAllRmus(project: Project, from: string): { project: Project; message: string; problem?: string } {
   const src = rmuRecord(project, from);
-  if (!src) return { project, message: '', problem: `${from} has no ratings to copy` };
+  if (!src) return { project, message: '', problem: tr`${from} has no ratings to copy` };
   const names = [...new Set([...rmuNames(project), ...(project.rmus ?? []).map((r) => r.name)])].filter((n) => n !== from.trim());
   const patch = {
     ratedKv: src.ratedKv, ratedA: src.ratedA, ikKa: src.ikKa, ikDurationS: src.ikDurationS,
@@ -160,6 +161,6 @@ export function sameRatingsForAllRmus(project: Project, from: string): { project
     const next = updateRmu(p, name, patch);
     if (JSON.stringify(rmuRecord(next, name)) !== JSON.stringify(rmuRecord(p, name))) { n++; p = next; }
   }
-  if (!n) return { project, message: `Every RMU already has the ratings of ${from}` };
-  return { project: p, message: `Ratings of ${from} copied to ${n} RMU${n === 1 ? '' : 's'} (undo with ⌘Z)` };
+  if (!n) return { project, message: tr`Every RMU already has the ratings of ${from}` };
+  return { project: p, message: tr`Ratings of ${from} copied to ${n} RMU${n === 1 ? '' : 's'} (undo with ⌘Z)` };
 }

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { validVat, type PricedBom, type PricedItem } from './priceList';
 import { isScheduleCircuit } from '../calc/loadSchedule';
@@ -16,37 +17,37 @@ export interface BoqLineScope {
 
 /** Templates are review prompts, never inferred physical quantities. */
 export const SCOPE_CHECKS: { id: string; title: string; fitOut: boolean; newInstallation: boolean }[] = [
-  { id: 'lighting', title: 'Luminaires, controls and lighting point quantities', fitOut: true, newInstallation: true },
-  { id: 'emergency', title: 'Emergency lighting and exit signs', fitOut: true, newInstallation: true },
-  { id: 'wiring-devices', title: 'Sockets, switches, fused connection units and final connections', fitOut: true, newInstallation: true },
-  { id: 'conduit-boxes', title: 'Conduit, trunking, back boxes and junction boxes', fitOut: true, newInstallation: true },
-  { id: 'mechanical-interfaces', title: 'Mechanical equipment isolators, controls and interface scope', fitOut: true, newInstallation: true },
-  { id: 'elv', title: 'Data, fire alarm, CCTV, access control and other ELV scope', fitOut: true, newInstallation: true },
-  { id: 'testing', title: 'Testing, commissioning and authority interfaces', fitOut: true, newInstallation: true },
-  { id: 'documentation', title: 'Labels, as-built drawings, manuals and handover', fitOut: true, newInstallation: true },
-  { id: 'existing-work', title: 'Existing assets: retain, relocate, remove or replace', fitOut: true, newInstallation: false },
-  { id: 'site-conditions', title: 'Survey, shutdowns, temporary power, access and occupied-site conditions', fitOut: true, newInstallation: true },
-  { id: 'civil', title: 'Penetrations, fire stopping, making good and applicable civil works', fitOut: true, newInstallation: true },
-  { id: 'earthing', title: 'Earthing, bonding and measured earth conductor routes', fitOut: true, newInstallation: true },
-  { id: 'plant', title: 'Source equipment and specialist plant: included, client supplied or by others', fitOut: true, newInstallation: true }
+  { id: 'lighting', title: tr('Luminaires, controls and lighting point quantities'), fitOut: true, newInstallation: true },
+  { id: 'emergency', title: tr('Emergency lighting and exit signs'), fitOut: true, newInstallation: true },
+  { id: 'wiring-devices', title: tr('Sockets, switches, fused connection units and final connections'), fitOut: true, newInstallation: true },
+  { id: 'conduit-boxes', title: tr('Conduit, trunking, back boxes and junction boxes'), fitOut: true, newInstallation: true },
+  { id: 'mechanical-interfaces', title: tr('Mechanical equipment isolators, controls and interface scope'), fitOut: true, newInstallation: true },
+  { id: 'elv', title: tr('Data, fire alarm, CCTV, access control and other ELV scope'), fitOut: true, newInstallation: true },
+  { id: 'testing', title: tr('Testing, commissioning and authority interfaces'), fitOut: true, newInstallation: true },
+  { id: 'documentation', title: tr('Labels, as-built drawings, manuals and handover'), fitOut: true, newInstallation: true },
+  { id: 'existing-work', title: tr('Existing assets: retain, relocate, remove or replace'), fitOut: true, newInstallation: false },
+  { id: 'site-conditions', title: tr('Survey, shutdowns, temporary power, access and occupied-site conditions'), fitOut: true, newInstallation: true },
+  { id: 'civil', title: tr('Penetrations, fire stopping, making good and applicable civil works'), fitOut: true, newInstallation: true },
+  { id: 'earthing', title: tr('Earthing, bonding and measured earth conductor routes'), fitOut: true, newInstallation: true },
+  { id: 'plant', title: tr('Source equipment and specialist plant: included, client supplied or by others'), fitOut: true, newInstallation: true }
 ];
 
-const actionText: Record<BoqAction, string> = { new: 'New', retain: 'Existing retained', relocate: 'Relocate', remove: 'Remove', replace: 'Replace' };
+const actionText: Record<BoqAction, string> = { new: tr('New'), retain: tr('Existing retained'), relocate: tr('Relocate'), remove: tr('Remove'), replace: tr('Replace') };
 const partyText: Record<BoqResponsibility, string> = { contractor: 'contractor', client: 'client', others: 'others' };
 const scopePatterns: Record<string, RegExp> = {
-  lighting: /luminaire|lighting (?:point|switch|control)/i,
-  emergency: /emergency (?:luminaire|light)|exit sign/i,
-  'wiring-devices': /socket|fused connection|switch|final connection/i,
-  'conduit-boxes': /conduit|trunking|back box|junction box/i,
-  'mechanical-interfaces': /mechanical|local isolator|BMS interface|plant installation/i,
-  elv: /data|fire alarm|CCTV|access control|structured cabling/i,
-  testing: /test|commission|authority|inspection/i,
-  documentation: /as-built|manual|handover|label|training/i,
-  'existing-work': /existing|relocat|remov|disconnect/i,
-  'site-conditions': /survey|shutdown|temporary|access|scaffolding/i,
-  civil: /penetration|fire stop|core drill|excavat|trench|duct bank|making good|make good/i,
-  earthing: /earth|bonding|\bCPC\b/i,
-  plant: /generator|transformer|UPS|inverter|plant|PV|solar|EV charger/i
+  lighting: /luminaire|lighting (?:point|switch|control)|luminaria|alumbrado/i,
+  emergency: /emergency (?:luminaire|light)|exit sign|emergencia|aviso de salida/i,
+  'wiring-devices': /socket|fused connection|switch|final connection|toma|interruptor de alumbrado|conexión final/i,
+  'conduit-boxes': /conduit|trunking|back box|junction box|tubería conduit|canaleta|caja de (?:paso|empalme)/i,
+  'mechanical-interfaces': /mechanical|local isolator|BMS interface|plant installation|equipos? mecánicos?|seccionador local|interfaz (?:con el )?BMS/i,
+  elv: /data|fire alarm|CCTV|access control|structured cabling|datos|alarma de incendio|control de acceso|cableado estructurado/i,
+  testing: /test|commission|authority|inspection|prueba|puesta en servicio|inspección/i,
+  documentation: /as-built|manual|handover|label|training|planos definitivos|entrega|capacitación/i,
+  'existing-work': /existing|relocat|remov|disconnect|existente|reubica|retir|desconecta/i,
+  'site-conditions': /survey|shutdown|temporary|access|scaffolding|levantamiento|corte programado|provisional|andamio/i,
+  civil: /penetration|fire stop|core drill|excavat|trench|duct bank|making good|make good|pases|sello cortafuego|excavación|zanja|resane/i,
+  earthing: /earth|bonding|\bCPC\b|puesta a tierra|equipotencial/i,
+  plant: /generator|transformer|UPS|inverter|plant|PV|solar|EV charger|generador|transformador|planta|cargador/i
 };
 
 /** Key-aware classification avoids mistaking descriptions of excluded work for quantities. */
@@ -65,7 +66,7 @@ function coversScope(it: PricedItem, id: string): boolean {
   if (id === 'earthing' && it.section === 'I') return true;
   if (id === 'plant' && /^(tx|gen|ups|cap|pv|inverter):/.test(it.key)) return true;
   if (id === 'mechanical-interfaces' && it.key.startsWith('iso:')) return true;
-  if (!it.manualId && !it.key.startsWith('manual:') && it.quantitySource !== 'Manual quantity') return false;
+  if (!it.manualId && !it.key.startsWith('manual:') && it.quantitySource !== tr('Manual quantity')) return false;
   const text = `${it.description} ${it.evidence ?? ''}`;
   if (id === 'conduit-boxes' && /conduit.*(?:measured separately|by others|excluded)/i.test(text)) return false;
   return scopePatterns[id]?.test(text) ?? false;
@@ -81,7 +82,7 @@ const compatibleAction = (child: BoqAction, parent: BoqAction) =>
 
 export function scopeSummary(it: PricedItem): string {
   return [
-    actionText[it.action], `supply: ${partyText[it.supplyBy]}`, `installation: ${partyText[it.installBy]}`,
+    actionText[it.action], tr`supply: ${partyText[it.supplyBy]}`, tr`installation: ${partyText[it.installBy]}`,
     ...(it.includedIn ? [`package: ${it.includedIn}`] : []),
     ...(it.quantitySource ? [`quantity: ${it.quantitySource}`] : []),
     ...(it.evidence ? [`evidence: ${it.evidence}`] : [])
@@ -97,25 +98,25 @@ export function packageTarget(it: PricedItem, items: PricedItem[]): { parent?: P
   let parent: PricedItem | undefined;
   let child = it;
   while (key) {
-    if (seen.has(key)) return { error: 'Package link is self-referencing or cyclic; line remains separately priced.' };
+    if (seen.has(key)) return { error: tr('Package link is self-referencing or cyclic; line remains separately priced.') };
     seen.add(key);
-    if (items.filter((x) => x.key === key).length !== 1) return { error: 'Package link is missing or ambiguous; line remains separately priced.' };
+    if (items.filter((x) => x.key === key).length !== 1) return { error: tr('Package link is missing or ambiguous; line remains separately priced.') };
     parent = byKey.get(key);
-    if (!parent) return { error: 'Package link does not match a BOQ line; line remains separately priced.' };
-    if (parent.source === 'excluded' && !parent.includedIn) return { error: 'Package is excluded or retained; line remains separately priced.' };
+    if (!parent) return { error: tr('Package link does not match a BOQ line; line remains separately priced.') };
+    if (parent.source === 'excluded' && !parent.includedIn) return { error: tr('Package is excluded or retained; line remains separately priced.') };
     const required = chargedLegs(child);
     const covered = chargedLegs(parent);
     if ((required.supply && !covered.supply) || (required.install && !covered.install)) {
-      return { error: 'Package does not cover this line’s contractor supply and installation responsibilities; line remains separately priced.' };
+      return { error: tr('Package does not cover this line’s contractor supply and installation responsibilities; line remains separately priced.') };
     }
     if ((required.supply || required.install) && !compatibleAction(child.action, parent.action)) {
-      return { error: 'Package has a different work action; line remains separately priced.' };
+      return { error: tr('Package has a different work action; line remains separately priced.') };
     }
     child = parent;
     key = parent.includedIn;
   }
   if (!parent || parent.missingRate || !(parent.amount > 0) || !Number.isFinite(parent.amount)) {
-    return { error: 'Package has no complete, positive-priced allowance; line remains separately priced.' };
+    return { error: tr('Package has no complete, positive-priced allowance; line remains separately priced.') };
   }
   return { parent };
 }
@@ -126,28 +127,28 @@ export function boqReview(project: Project, bom: PricedBom): { id: string; messa
   const custom = project.boq;
   for (const feeder of project.feeders) {
     if ((feeder.device === 'ACB' || feeder.device === 'MCCB') && feeder.device !== breakerTypeOf(feeder)) {
-      add(`device-mismatch:${feeder.id}`, `${feeder.name} (${feeder.id}): the selected switching device ${feeder.device} differs from calculation breaker type ${breakerTypeOf(feeder)}. The BOQ uses the selected device; reconcile the engineering input before issuing.`);
+      add(`device-mismatch:${feeder.id}`, tr`${feeder.name} (${feeder.id}): the selected switching device ${feeder.device} differs from calculation breaker type ${breakerTypeOf(feeder)}. The BOQ uses the selected device; reconcile the engineering input before issuing.`);
     }
   }
-  if (!custom?.projectType) add('project-type', 'Choose fit-out or new installation to review the applicable contractor scope.');
+  if (!custom?.projectType) add('project-type', tr('Choose fit-out or new installation to review the applicable contractor scope.'));
   for (const check of SCOPE_CHECKS) {
     const applicable = !custom?.projectType || (custom.projectType === 'fit-out' ? check.fitOut : check.newInstallation);
-    if (applicable && !custom?.scopeReview?.[check.id]) add(`scope:${check.id}`, `Scope not reviewed: ${check.title}.`);
+    if (applicable && !custom?.scopeReview?.[check.id]) add(`scope:${check.id}`, tr`Scope not reviewed: ${check.title}.`);
     const covered = bom.items.some((it) => coversScope(it, check.id));
     if (applicable && custom?.scopeReview?.[check.id] === 'included' && !covered) {
-      add(`scope-quantity:${check.id}`, `${check.title}: marked included, but no matching positive-quantity BOQ line was found. Add measured items or confirm the package coverage; selecting scope does not create quantities.`);
+      add(`scope-quantity:${check.id}`, tr`${check.title}: marked included, but no matching positive-quantity BOQ line was found. Add measured items or confirm the package coverage; selecting scope does not create quantities.`);
     }
   }
-  if (custom?.includeSchedulePoints && !bom.items.some((it) => it.quantitySource === 'Load schedule point counts')) {
-    add('schedule-points', 'Schedule point quantities are enabled, but no measured point items were found. Confirm the point schedule.');
+  if (custom?.includeSchedulePoints && !bom.items.some((it) => it.quantitySource === tr('Load schedule point counts'))) {
+    add('schedule-points', tr('Schedule point quantities are enabled, but no measured point items were found. Confirm the point schedule.'));
   }
   if (custom?.includeSchedulePoints) {
     const boardIds = new Set(project.boards.map((b) => b.id));
     for (const feeder of project.feeders) {
       if (!Object.values(feeder.points ?? {}).some((count) => (count ?? 0) > 0)) continue;
       if (boardIds.has(feeder.boardId) && isScheduleCircuit(feeder)) continue;
-      const reasons = [!boardIds.has(feeder.boardId) ? 'unknown board' : '', !feeder.phase ? 'missing phase' : '', !feeder.way ? 'missing way number' : ''].filter(Boolean);
-      add(`schedule-omitted:${feeder.id}`, `${feeder.name} (${feeder.id}): positive point counts are omitted from the schedule take-off (${reasons.join(', ')}). Correct the circuit schedule information.`);
+      const reasons = [!boardIds.has(feeder.boardId) ? tr('unknown board') : '', !feeder.phase ? tr('missing phase') : '', !feeder.way ? tr('missing way number') : ''].filter(Boolean);
+      add(`schedule-omitted:${feeder.id}`, tr`${feeder.name} (${feeder.id}): positive point counts are omitted from the schedule take-off (${reasons.join(', ')}). Correct the circuit schedule information.`);
     }
   }
   const activeKeys = new Set(bom.items.map((it) => it.key));
@@ -155,12 +156,12 @@ export function boqReview(project: Project, bom: PricedBom): { id: string; messa
     if (activeKeys.has(key)) continue;
     const inactive = key.startsWith('point:') && !custom?.includeSchedulePoints;
     add(`orphan-override:${key}`, inactive
-      ? `Saved BOQ override ${key} is inactive while schedule point quantities are disabled. Its quantity, scope and exclusion settings are retained but are not applied.`
-      : `Saved BOQ override ${key} has no current BOQ line. Its quantity, scope and exclusion settings are not applied. Review the changed specification or measurement key and explicitly transfer the applicable settings.`);
+      ? tr`Saved BOQ override ${key} is inactive while schedule point quantities are disabled. Its quantity, scope and exclusion settings are retained but are not applied.`
+      : tr`Saved BOQ override ${key} has no current BOQ line. Its quantity, scope and exclusion settings are not applied. Review the changed specification or measurement key and explicitly transfer the applicable settings.`);
   }
   for (const key of Object.keys(project.priceList?.rates ?? {})) {
     if (key.startsWith('wire:') && activeKeys.has(`wire-conductor:${key.slice(5)}`)) {
-      add(`legacy-wire-rate:${key}`, `Saved quote ${key} uses the old circuit-route metre basis. The current wire-conductor:${key.slice(5)} quantity is conductor metres; obtain a quote for the new unit. The old rate is not transferred.`);
+      add(`legacy-wire-rate:${key}`, tr`Saved quote ${key} uses the old circuit-route metre basis. The current wire-conductor:${key.slice(5)} quantity is conductor metres; obtain a quote for the new unit. The old rate is not transferred.`);
     }
     if (!key.startsWith('panel:') || activeKeys.has(key)) continue;
     const replacements = bom.items.filter((it) => {
@@ -168,37 +169,37 @@ export function boqReview(project: Project, bom: PricedBom): { id: string; messa
       const parts = it.key.split(':');
       return parts.length >= 7 && [...parts.slice(0, 4), ...parts.slice(7, 9)].join(':') === key;
     });
-    if (replacements.length) add(`legacy-panel-rate:${key}`, `Saved panel quote ${key} does not include the current busbar material, manufacturer/model and saved enclosure specifications. Review and requote ${replacements.map((it) => it.key).join(', ')}; no rate is transferred automatically.`);
+    if (replacements.length) add(`legacy-panel-rate:${key}`, tr`Saved panel quote ${key} does not include the current busbar material, manufacturer/model and saved enclosure specifications. Review and requote ${replacements.map((it) => it.key).join(', ')}; no rate is transferred automatically.`);
   }
   for (const [section, value] of Object.entries(custom?.wastage ?? {})) {
-    if (!Number.isFinite(value) || value < 0) add(`wastage:${section}`, `Section ${section} has an invalid wastage percentage. Enter a finite, non-negative allowance.`);
+    if (!Number.isFinite(value) || value < 0) add(`wastage:${section}`, tr`Section ${section} has an invalid wastage percentage. Enter a finite, non-negative allowance.`);
   }
   if (!Number.isFinite(project.priceList?.markupPct ?? 0) || (project.priceList?.markupPct ?? 0) < 0) {
-    add('markup', 'Markup must be a finite, non-negative percentage; the invalid value is not applied.');
+    add('markup', tr('Markup must be a finite, non-negative percentage; the invalid value is not applied.'));
   }
   if (!Number.isFinite(custom?.discountPct ?? 0) || (custom?.discountPct ?? 0) < 0 || (custom?.discountPct ?? 0) > 100) {
-    add('discount', 'Discount must be between 0% and 100%; the invalid value is not applied.');
+    add('discount', tr('Discount must be between 0% and 100%; the invalid value is not applied.'));
   }
-  if (custom?.vatPct !== undefined && validVat(custom.vatPct) !== custom.vatPct) add('vat', 'VAT must be between 0% and 100%; the invalid value is not applied.');
+  if (custom?.vatPct !== undefined && validVat(custom.vatPct) !== custom.vatPct) add('vat', tr('VAT must be between 0% and 100%; the invalid value is not applied.'));
   for (const it of bom.items) {
     const label = it.description;
-    if (!Number.isFinite(it.qty) || it.qty < 0) add(`quantity:${it.key}`, `${label}: invalid quantity; it is not included in the priced total.`);
-    else if (it.qty === 0 && it.source !== 'excluded') add(`quantity:${it.key}`, `${label}: quantity is zero. Measure or confirm the quantity before issuing the BOQ.`);
-    if (it.supplyRateMissing) add(`supply-rate:${it.key}`, `${label}: contractor supply rate is missing or invalid.`);
-    if (it.installRateMissing) add(`install-rate:${it.key}`, `${label}: an explicit contractor installation rate is missing or invalid; zero must be quoted explicitly.`);
+    if (!Number.isFinite(it.qty) || it.qty < 0) add(`quantity:${it.key}`, tr`${label}: invalid quantity; it is not included in the priced total.`);
+    else if (it.qty === 0 && it.source !== 'excluded') add(`quantity:${it.key}`, tr`${label}: quantity is zero. Measure or confirm the quantity before issuing the BOQ.`);
+    if (it.supplyRateMissing) add(`supply-rate:${it.key}`, tr`${label}: contractor supply rate is missing or invalid.`);
+    if (it.installRateMissing) add(`install-rate:${it.key}`, tr`${label}: an explicit contractor installation rate is missing or invalid; zero must be quoted explicitly.`);
     if ((it.rate !== undefined && (!Number.isFinite(it.rate) || it.rate < 0)) || !Number.isFinite(it.labour) || it.labour < 0) {
-      add(`invalid-rate:${it.key}`, `${label}: rates must be finite and non-negative; invalid charges are not included.`);
+      add(`invalid-rate:${it.key}`, tr`${label}: rates must be finite and non-negative; invalid charges are not included.`);
     }
     if (it.includedIn) {
       const result = packageTarget(it, bom.items);
       if (result.error) add(`package:${it.key}`, `${label}: ${result.error}`);
     }
-    if (it.changed) add(`changed:${it.key}`, `${label}: the design quantity changed after the BOQ override. Review the measured quantity.`);
+    if (it.changed) add(`changed:${it.key}`, tr`${label}: the design quantity changed after the BOQ override. Review the measured quantity.`);
     if (it.source !== 'excluded' && /allowance|approximate|to site|to confirm/i.test(`${it.quantitySource ?? ''} ${label}`)) {
-      add(`evidence:${it.key}`, `${label}: confirm the product or measured quantity; the design contains an allowance or unresolved detail.`);
+      add(`evidence:${it.key}`, tr`${label}: confirm the product or measured quantity; the design contains an allowance or unresolved detail.`);
     }
     if (custom?.projectType && it.source !== 'excluded' && it.qty > 0 && (it.manualId || it.designQty !== undefined) && !it.evidence?.trim()) {
-      add(`manual-evidence:${it.key}`, `${label}: record the drawing, site measurement or allowance basis for this manual quantity.`);
+      add(`manual-evidence:${it.key}`, tr`${label}: record the drawing, site measurement or allowance basis for this manual quantity.`);
     }
   }
   return issues;

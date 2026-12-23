@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { buildingInfoOf } from '../calc/building';
 import { floorLabel, floorList, type Floor } from './levels';
 import { planFloors, planOfLevel } from './cadPlans';
@@ -51,7 +52,7 @@ export function levelTree(p: Project): LevelTree {
     const typical = group.length > 1 ? { count: group.length, last } : undefined;
     return {
       floor, key: floor.key, file, elevationM: floor.elevationM, ...(typical ? { typical } : {}),
-      label: typical ? `${floor.tag}–${last.tag}  Typical ×${group.length}` : `${floor.tag} ${floor.name}`.trim(),
+      label: typical ? tr`${floor.tag}–${last.tag}  Typical ×${group.length}` : `${floor.tag} ${floor.name}`.trim(),
       counts: countsOf(p, floor, file)
     };
   });
@@ -69,13 +70,13 @@ export const devicesOf = (c: LevelCounts): number => c.lighting + c.power + c.el
 
 /** What a level's counts line says: "Rooms 14 · Boards 2 · Devices 186", zero counts left out (the services are in the Devices list). */
 export function countsLine(c: LevelCounts): string {
-  const all: [string, number][] = [['Rooms', c.rooms], ['Boards', c.boards], ['Devices', devicesOf(c)], ['Routes', c.routes], ['Trays', c.trays], ['Sheets', c.sheets]];
+  const all: [string, number][] = [[tr('Rooms'), c.rooms], [tr('Boards'), c.boards], [tr('Devices'), devicesOf(c)], [tr('Routes'), c.routes], [tr('Trays'), c.trays], [tr('Sheets'), c.sheets]];
   return all.filter(([, n]) => n > 0).map(([k, n]) => `${k} ${n}`).join(' · ');
 }
 
 /** The rows of a level's Devices list: one per service, zero left out. */
 export function deviceRows(c: LevelCounts): [string, number][] {
-  return ([['Lighting', c.lighting], ['Power', c.power], ['ELV', c.elv]] as [string, number][]).filter(([, n]) => n > 0);
+  return ([[tr('Lighting'), c.lighting], [tr('Power'), c.power], ['ELV', c.elv]] as [string, number][]).filter(([, n]) => n > 0);
 }
 
 /** One row of a level's Rooms or Boards list; `target` is what a click shows on the plan (none when it is not placed). */
@@ -92,7 +93,7 @@ export function childRows(p: Project, node: LevelNode): { rooms: ChildRow[]; boa
   }));
   const boards = p.boards.filter((x) => x.level?.building === b && x.level.level === l).map((x): ChildRow => {
     const t = planTarget(p, { board: x.id });
-    return { id: x.id, label: x.id, detail: typeof t === 'string' ? 'not placed' : 'placed', ...(typeof t === 'string' ? {} : { target: t }) };
+    return { id: x.id, label: x.id, detail: typeof t === 'string' ? tr('not placed') : 'placed', ...(typeof t === 'string' ? {} : { target: t }) };
   });
   return { rooms, boards };
 }

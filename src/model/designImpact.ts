@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Feeder, Project } from '../types';
 import { buildBom } from '../calc/bom';
 import { fingerprint, STUDY_KEYS, STUDY_LABEL } from '../calc/runs';
@@ -29,9 +30,9 @@ export interface DesignImpact {
   empty: boolean;
 }
 
-const LOAD = new Set(['Load (kW)', 'Demand factor', 'PF', 'Points', 'Phase', 'Way', 'Load type', 'Starter', 'Capacitor (kvar)', 'Room', 'Name', 'On board', 'Essential (generator)', 'Standby unit', 'Circuit purpose']);
-const CABLE = new Set(['Cable (mm²)', 'Cores', 'Cable type', 'ECC (mm²)', 'Length (m)', 'Parallel runs', 'Tray route']);
-const BREAKER = new Set(['Breaker (A)', 'Breaker type', 'Breaking capacity (kA)', 'Device', 'Instantaneous (× In)', 'RCD (mA)']);
+const LOAD = new Set([tr('Load (kW)'), tr('Demand factor'), 'PF', tr('Points'), tr('Phase'), tr('Way'), tr('Load type'), tr('Starter'), tr('Capacitor (kvar)'), tr('Room'), tr('Name'), tr('On board'), tr('Essential (generator)'), tr('Standby unit'), tr('Circuit purpose')]);
+const CABLE = new Set([tr('Cable (mm²)'), tr('Cores'), tr('Cable type'), tr('ECC (mm²)'), tr('Length (m)'), tr('Parallel runs'), tr('Tray route')]);
+const BREAKER = new Set([tr('Breaker (A)'), tr('Breaker type'), tr('Breaking capacity (kA)'), tr('Device'), tr('Instantaneous (× In)'), tr('RCD (mA)')]);
 
 const asProject = (s: Snapshot | Project): Project => s as Project;
 
@@ -79,31 +80,31 @@ export function impactBetween(before: Snapshot | Project, after: Snapshot | Proj
   // Studies: those whose inputs differ, by the same fingerprints that mark results out of date.
   const studies: ImpactStudy[] = [];
   const views: Record<string, MainView> = { vd: 'voltage-drop', fault: 'selection', checks: 'selection', earthing: 'earthing', protection: 'coordination', sizing: 'sizing' };
-  for (const k of STUDY_KEYS) if (fingerprint(a, k) !== fingerprint(b, k)) studies.push({ id: k, label: STUDY_LABEL[k], reason: 'its inputs changed', view: views[k] });
+  for (const k of STUDY_KEYS) if (fingerprint(a, k) !== fingerprint(b, k)) studies.push({ id: k, label: STUDY_LABEL[k], reason: tr('its inputs changed'), view: views[k] });
   const upsChanged = changes.filter((c) => c.what === 'ups');
   const upsB = [...(a.upsSystems ?? []), ...(b.upsSystems ?? [])];
   const fed = upsB.filter((u) => u.boardId && engineeringWhy.has(u.boardId) && engineeringWhy.get(u.boardId) !== 'upstream');
-  if (upsChanged.length || fed.length) studies.push({ id: 'ups', label: 'UPS and battery', view: 'ups', reason: upsChanged.length ? 'UPS data changed' : `${[...new Set(fed.map((u) => u.name || u.id))].join(', ')} is fed from a panel whose load changed` });
-  if (diff.changes.some((c) => c.what === 'project' && c.fields.some((f) => f.field.startsWith('Solar PV')))) studies.push({ id: 'solar', label: 'Solar PV', view: 'solar', reason: 'its data changed' });
-  if (changes.some((c) => c.what === 'earthing')) studies.push({ id: 'earthing-plan', label: 'Earthing plan checks', view: 'earth-schematic', reason: 'pits, links or measurements changed' });
+  if (upsChanged.length || fed.length) studies.push({ id: 'ups', label: tr('UPS and battery'), view: 'ups', reason: upsChanged.length ? tr('UPS data changed') : tr`${[...new Set(fed.map((u) => u.name || u.id))].join(', ')} is fed from a panel whose load changed` });
+  if (diff.changes.some((c) => c.what === 'project' && c.fields.some((f) => f.field.startsWith(tr('Solar PV'))))) studies.push({ id: 'solar', label: tr('Solar PV'), view: 'solar', reason: tr('its data changed') });
+  if (changes.some((c) => c.what === 'earthing')) studies.push({ id: 'earthing-plan', label: tr('Earthing plan checks'), view: 'earth-schematic', reason: tr('pits, links or measurements changed') });
 
   // Drawings and schedules that show the affected equipment.
   const documents: ImpactDocument[] = [];
   const set = b.drawingSet ?? a.drawingSet;
   for (const s of set?.sheets ?? []) {
     const hit = s.boards.find((id) => affected.has(id));
-    if (s.kind === 'earthing') { if (changes.some((c) => c.what === 'earthing' || (c.what === 'board' && !(b.boards.find((x) => x.id === c.id)?.upstreamId)))) documents.push({ label: `${s.number} ${s.title}`, reason: 'earthing or main board data changed', view: 'drawings' }); }
-    else if (s.kind === 'earthRiser' || s.kind === 'earthFloor') { if (changes.some((c) => c.what === 'earthing') || panels.some((p) => b.boards.find((x) => x.id === p.id)?.level)) documents.push({ label: `${s.number} ${s.title}`, reason: 'earthing or a panel on the riser changed', view: 'drawings' }); }
-    else if (s.kind === 'riser') { if (panels.some((p) => b.boards.find((x) => x.id === p.id)?.level)) documents.push({ label: `${s.number} ${s.title}`, reason: 'a panel on the riser changed', view: 'drawings' }); }
-    else if (hit) documents.push({ label: `${s.number} ${s.title}`, reason: `shows ${hit}${panels.find((p) => p.id === hit)!.why === 'changed' ? '' : ' (affected)'}`, view: 'drawings' });
+    if (s.kind === 'earthing') { if (changes.some((c) => c.what === 'earthing' || (c.what === 'board' && !(b.boards.find((x) => x.id === c.id)?.upstreamId)))) documents.push({ label: `${s.number} ${s.title}`, reason: tr('earthing or main board data changed'), view: 'drawings' }); }
+    else if (s.kind === 'earthRiser' || s.kind === 'earthFloor') { if (changes.some((c) => c.what === 'earthing') || panels.some((p) => b.boards.find((x) => x.id === p.id)?.level)) documents.push({ label: `${s.number} ${s.title}`, reason: tr('earthing or a panel on the riser changed'), view: 'drawings' }); }
+    else if (s.kind === 'riser') { if (panels.some((p) => b.boards.find((x) => x.id === p.id)?.level)) documents.push({ label: `${s.number} ${s.title}`, reason: tr('a panel on the riser changed'), view: 'drawings' }); }
+    else if (hit) documents.push({ label: `${s.number} ${s.title}`, reason: tr`shows ${hit}${panels.find((p) => p.id === hit)!.why === 'changed' ? '' : tr(' (affected)')}`, view: 'drawings' });
   }
   const fieldLabels = new Set(changes.filter((c) => c.what === 'feeder' || c.what === 'circuit').flatMap((c) => c.fields.map((f) => f.field)));
   const touches = (set: Set<string>) => [...fieldLabels].some((l) => set.has(l)) || changes.some((c) => (c.what === 'feeder' || c.what === 'circuit') && c.kind !== 'changed');
-  if (touches(LOAD) || touches(BREAKER) || changes.some((c) => c.what === 'board')) { documents.push({ label: 'Load schedule', reason: 'loads or devices changed', view: 'load-schedule' }); }
-  if (touches(CABLE)) documents.push({ label: 'Cable schedule', reason: 'cable data changed', view: 'cable-schedule' });
-  if (fieldLabels.has('Tray route') || fieldLabels.has('Length (m)') || fieldLabels.has('Cable (mm²)')) documents.push({ label: 'Cable tray schedule', reason: 'cables on a route changed', view: 'cable-tray' });
-  if (changes.some((c) => c.what === 'ups')) documents.push({ label: 'UPS and solar report', reason: 'UPS data changed', view: 'ups' });
-  if (studies.length) documents.push({ label: 'Calculation report and study reports', reason: 'must be regenerated after the studies are run again', view: 'report' });
+  if (touches(LOAD) || touches(BREAKER) || changes.some((c) => c.what === 'board')) { documents.push({ label: tr('Load schedule'), reason: tr('loads or devices changed'), view: 'load-schedule' }); }
+  if (touches(CABLE)) documents.push({ label: tr('Cable schedule'), reason: tr('cable data changed'), view: 'cable-schedule' });
+  if (fieldLabels.has(tr('Tray route')) || fieldLabels.has(tr('Length (m)')) || fieldLabels.has(tr('Cable (mm²)'))) documents.push({ label: tr('Cable tray schedule'), reason: tr('cables on a route changed'), view: 'cable-tray' });
+  if (changes.some((c) => c.what === 'ups')) documents.push({ label: tr('UPS and solar report'), reason: tr('UPS data changed'), view: 'ups' });
+  if (studies.length) documents.push({ label: tr('Calculation report and study reports'), reason: tr('must be regenerated after the studies are run again'), view: 'report' });
 
   // BOQ design quantities.
   const qa = new Map(buildBom(a).map((i) => [i.key, i])), qb = new Map(buildBom(b).map((i) => [i.key, i]));
@@ -114,14 +115,14 @@ export function impactBetween(before: Snapshot | Project, after: Snapshot | Proj
     if (Math.abs(from - to) > 1e-9) quantities.push({ key, description: (y ?? x)!.description, unit: (y ?? x)!.unit, from, to });
   }
   quantities.sort((p, q) => p.description.localeCompare(q.description));
-  if (quantities.length) documents.push({ label: 'Bill of quantities', reason: `${quantities.length} design quantit${quantities.length === 1 ? 'y' : 'ies'} change`, view: 'boq' });
+  if (quantities.length) documents.push({ label: tr('Bill of quantities'), reason: tr`${quantities.length} design quantit${quantities.length === 1 ? 'y' : tr('ies')} change`, view: 'boq' });
 
   const assumptions: string[] = [];
-  if (studies.length) assumptions.push('No new study results are shown. The studies listed must be run again; until then no result is claimed to improve or worsen.');
-  if (quantities.length) assumptions.push('Quantities come from the design model only. Manual BOQ lines, quantity changes, wastage and rates are not included, so no cost is shown.');
-  if (upsChanged.length || fed.length) assumptions.push('UPS runtime and battery size are not recomputed here; open the UPS study.');
-  if (changes.some((c) => c.what === 'earthing')) assumptions.push('Earth pit measurements are not re-evaluated; check that the measured values still apply to the changed plan.');
-  if ([...fieldLabels].some((l) => CABLE.has(l))) assumptions.push('Cable lengths are the design lengths, not site-measured; confirm routes and lengths on site.');
+  if (studies.length) assumptions.push(tr('No new study results are shown. The studies listed must be run again; until then no result is claimed to improve or worsen.'));
+  if (quantities.length) assumptions.push(tr('Quantities come from the design model only. Manual BOQ lines, quantity changes, wastage and rates are not included, so no cost is shown.'));
+  if (upsChanged.length || fed.length) assumptions.push(tr('UPS runtime and battery size are not recomputed here; open the UPS study.'));
+  if (changes.some((c) => c.what === 'earthing')) assumptions.push(tr('Earth pit measurements are not re-evaluated; check that the measured values still apply to the changed plan.'));
+  if ([...fieldLabels].some((l) => CABLE.has(l))) assumptions.push(tr('Cable lengths are the design lengths, not site-measured; confirm routes and lengths on site.'));
   if (!changes.length) assumptions.length = 0;
 
   return { changes, panels, demand, studies, documents, quantities, assumptions, empty: !changes.length };

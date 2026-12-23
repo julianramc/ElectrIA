@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { buildDashboard } from '../calc/dashboard';
 import { supplySourceLevel, type Status } from '../calc/electrical';
 import type { CalcRun } from '../calc/runs';
@@ -13,7 +14,7 @@ const keep = (s: string, status: string) =>
   status === 'all' || s === 'bad' || (status === 'warn' && s === 'warn');
 
 export function cableText(f: Project['feeders'][number]): string {
-  return `${(f.parallel ?? 1) > 1 ? `${f.parallel} × ` : ''}${f.cores}C × ${f.cableCsaMm2} mm², ${f.lengthM} m`;
+  return tr`${(f.parallel ?? 1) > 1 ? `${f.parallel} × ` : ''}${f.cores}C × ${f.cableCsaMm2} mm², ${f.lengthM} m`;
 }
 
 export interface CircuitRow {
@@ -170,12 +171,12 @@ export function supplyOf(b: Board, run: CalcRun): SupplyDetail {
 export function circuitRow(x: CalcRun['results'][number]): CircuitRow {
   const f = x.feeder;
   const failed = [
-    x.ampacityStatus === 'bad' && 'cable rating Iz < Ib',
-    x.protectionStatus === 'bad' && 'not Ib ≤ In ≤ Iz',
-    x.vdStatus !== 'ok' && `voltage drop ${r(x.vdTotalPct)} %`,
+    x.ampacityStatus === 'bad' && tr('cable rating Iz < Ib'),
+    x.protectionStatus === 'bad' && tr('not Ib ≤ In ≤ Iz'),
+    x.vdStatus !== 'ok' && tr`voltage drop ${r(x.vdTotalPct)} %`,
     x.limits?.status === 'bad' && x.limits.message,
-    x.icuStatus === 'bad' && `breaker Icu ${f.breakerIcuKa} kA < fault ${r(x.breakerFaultKA, 1)} kA`,
-    x.faultAssumed && 'breaker Icu not verified: source fault level assumed',
+    x.icuStatus === 'bad' && tr`breaker Icu ${f.breakerIcuKa} kA < fault ${r(x.breakerFaultKA, 1)} kA`,
+    x.faultAssumed && tr('breaker Icu not verified: source fault level assumed'),
     x.loadingPct > 85 && `loading ${r(x.loadingPct, 0)} %`
   ].filter((s): s is string => typeof s === 'string');
   return {
@@ -197,12 +198,12 @@ export function circuitIssues(run: CalcRun, status: string): CircuitIssue[] {
     e.issues.push(issue);
     by.set(f.id, e);
   };
-  for (const x of run.results) if (x.status !== 'ok') for (const i of circuitRow(x).issues ?? [`check (${x.status})`]) add(x.feeder, x.status, i);
+  for (const x of run.results) if (x.status !== 'ok') for (const i of circuitRow(x).issues ?? [tr`check (${x.status})`]) add(x.feeder, x.status, i);
   for (const x of run.earthing) {
-    if (x.disconnection !== 'ok') add(x.feeder, x.disconnection, `earth fault: Zs ${r(x.zsOhm, 3)} Ω vs max ${r(x.maxZsOhm, 3)} Ω (${x.requiredS} s required)`);
-    if (x.adiabatic !== 'ok') add(x.feeder, x.adiabatic, `CPC ${x.cpcMm2} mm² vs ${r(x.adiabaticMinMm2, 1)} mm² needed for the fault energy`);
+    if (x.disconnection !== 'ok') add(x.feeder, x.disconnection, tr`earth fault: Zs ${r(x.zsOhm, 3)} Ω vs max ${r(x.maxZsOhm, 3)} Ω (${x.requiredS} s required)`);
+    if (x.adiabatic !== 'ok') add(x.feeder, x.adiabatic, tr`CPC ${x.cpcMm2} mm² vs ${r(x.adiabaticMinMm2, 1)} mm² needed for the fault energy`);
   }
-  for (const x of run.selectivity) if (x.status !== 'ok') add(x.downstream, x.status, `selectivity with ${x.upstream.id}: ${x.shortCircuit}${x.ratioOk ? '' : `, In ratio ${r(x.ratio, 2)} < 1.6`}`);
+  for (const x of run.selectivity) if (x.status !== 'ok') add(x.downstream, x.status, tr`selectivity with ${x.upstream.id}: ${x.shortCircuit}${x.ratioOk ? '' : tr`, In ratio ${r(x.ratio, 2)} < 1.6`}`);
   return [...by.values()].sort((a, b) => (a.status === b.status ? 0 : a.status === 'bad' ? -1 : 1));
 }
 
@@ -232,7 +233,7 @@ export function listPanelsOf(p: Project): PanelRow[] {
   return boardsInSupplyOrder(p).map((b) => {
     const s = boardSummary(p, b);
     return {
-      id: b.id, name: b.name, kind: b.kind, fedFrom: b.upstreamId ?? (b.sourceKva ? `${b.sourceKva} kVA transformer` : undefined),
+      id: b.id, name: b.name, kind: b.kind, fedFrom: b.upstreamId ?? (b.sourceKva ? tr`${b.sourceKva} kVA transformer` : undefined),
       location: boardLocation(p, b) || undefined, circuits: s.outgoing,
       demandKw: r(s.demandKw, 1), demandKva: r(s.demandKva, 1), currentA: r(s.currentA, 1), ratedA: boardRatedA(b),
       loadingPct: r(s.loadingPct, 1), voltagePct: r(s.voltagePct), faultKA: r(s.faultKA, 1), ...(s.faultAssumed && { faultAssumed: true as const }),
@@ -243,7 +244,7 @@ export function listPanelsOf(p: Project): PanelRow[] {
 
 export function getPanelOf(p: Project, run: CalcRun, id: string): PanelDetail {
   const b = p.boards.find((x) => x.id === id) ?? p.boards.find((x) => x.id.toLowerCase() === id.toLowerCase());
-  if (!b) throw new Error(`No panel "${id}". Panels: ${p.boards.map((x) => x.id).join(', ')}`);
+  if (!b) throw new Error(tr`No panel "${id}". Panels: ${p.boards.map((x) => x.id).join(', ')}`);
   const s = boardSummary(p, b);
   return {
     id: b.id, name: b.name, kind: b.kind, fedFrom: b.upstreamId, location: boardLocation(p, b) || undefined,

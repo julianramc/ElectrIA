@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project, SketchItem } from '../types';
 import { ellipsePoints } from './cadSketch';
 
@@ -12,11 +13,11 @@ type Pt = [number, number];
 export interface PointStyle { mode: number; size: number; relative: boolean }
 export const POINT_STYLE_DEFAULT: PointStyle = { mode: 0, size: 5, relative: true };
 export const pointStyleOf = (p: Pick<Project, 'cadPointStyle'>): PointStyle => ({ ...POINT_STYLE_DEFAULT, ...p.cadPointStyle });
-const BASES = ['Dot', 'None', 'Plus', 'Cross', 'Tick'];
-const RINGS: [number, string][] = [[0, ''], [32, ' in a circle'], [64, ' in a square'], [96, ' in a circle and a square']];
+const BASES = [tr('Dot'), tr('None'), tr('Plus'), tr('Cross'), tr('Tick')];
+const RINGS: [number, string][] = [[0, ''], [32, tr(' in a circle')], [64, tr(' in a square')], [96, tr(' in a circle and a square')]];
 /** The twenty shapes of the Point style dialog, a row per ring. */
 export const POINT_SHAPES: { id: number; label: string }[] = RINGS.flatMap(([r, suffix]) => BASES.map((b, i) => ({ id: r + i, label: b + suffix })));
-export const pointShapeLabel = (mode: number) => POINT_SHAPES.find((s) => s.id === mode)?.label ?? 'Dot';
+export const pointShapeLabel = (mode: number) => POINT_SHAPES.find((s) => s.id === mode)?.label ?? tr('Dot');
 /** PDSIZE as a DXF keeps it: negative, a share of the view's height (%); positive, drawing units. */
 export const pdsizeOf = (s: PointStyle) => (s.relative ? -s.size : s.size);
 

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { buildingInfoOf } from '../calc/building';
 import type { Project } from '../types';
 
@@ -7,8 +8,8 @@ import type { Project } from '../types';
 
 export type CadUnit = 'mm' | 'cm' | 'm' | 'in' | 'ft';
 export const CAD_UNITS: { id: CadUnit; label: string; code: number; m: number }[] = [
-  { id: 'mm', label: 'Millimetres', code: 4, m: 0.001 }, { id: 'cm', label: 'Centimetres', code: 5, m: 0.01 }, { id: 'm', label: 'Metres', code: 6, m: 1 },
-  { id: 'in', label: 'Inches', code: 1, m: 0.0254 }, { id: 'ft', label: 'Feet', code: 2, m: 0.3048 }
+  { id: 'mm', label: tr('Millimetres'), code: 4, m: 0.001 }, { id: 'cm', label: tr('Centimetres'), code: 5, m: 0.01 }, { id: 'm', label: tr('Metres'), code: 6, m: 1 },
+  { id: 'in', label: tr('Inches'), code: 1, m: 0.0254 }, { id: 'ft', label: tr('Feet'), code: 2, m: 0.3048 }
 ];
 const byCode = (code: number | undefined) => CAD_UNITS.find((u) => u.code === code);
 const keyOf = (file: string) => file.trim().toLowerCase();

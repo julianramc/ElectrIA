@@ -1,3 +1,5 @@
+import { tipoTablero } from '../../idioma/tipoTablero';
+import { tr } from '../../idioma';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { Fragment, useMemo, useState } from 'react';
 import type { Project } from '../../types';
@@ -15,16 +17,16 @@ import type { Status } from '../../calc/electrical';
 import { txt } from '../../util/format';
 
 const TEMPS: { value: string; label: string }[] = [
-  { value: '', label: 'Standard (R20 × 1.2)' },
+  { value: '', label: tr('Standard (R20 × 1.2)') },
   { value: '20', label: '20 °C (R20)' },
-  { value: '70', label: '70 °C — PVC' },
-  { value: '90', label: '90 °C — XLPE' }
+  { value: '70', label: tr('70 °C — PVC') },
+  { value: '90', label: tr('90 °C — XLPE') }
 ];
 
 const PHASES = [
-  { value: '4', label: '3-ph · 4 core' },
-  { value: '3', label: '3-ph · 3 core' },
-  { value: '2', label: '1-ph · 2 core' }
+  { value: '4', label: tr('3-ph · 4 core') },
+  { value: '3', label: tr('3-ph · 3 core') },
+  { value: '2', label: tr('1-ph · 2 core') }
 ];
 
 /** Voltage drop calculation for panel-to-panel and equipment cables. The
@@ -91,20 +93,20 @@ export default function VoltageDropStudy({ project, calcProject = project, stale
     if (!from) return;
     const { project: p, id } = addVdCable(project, from);
     onChange({ ...p, vdSelection: [...(p.vdSelection ?? []), id] });
-    onStatus(`Added ${id} on ${from} — double-click its cells to enter the equipment, load and cable`);
+    onStatus(tr`Added ${id} on ${from} — double-click its cells to enter the equipment, load and cable`);
   }
 
   async function exportPdf() {
     setBusy(true);
     try {
-      const m = await savePdf(`${safeFileName(`${project.name} voltage drop ${scope || 'system'}`)}.pdf`, buildVdReportHtml({ ...calcProject, vdReportDocNo: project.vdReportDocNo }, allRows, scopeName, risers), { pageSize: 'A4', landscape: true, cssPages: true, selfNumbered: true }, { output: 'vdReport', project });
+      const m = await savePdf(`${safeFileName(tr`${project.name} voltage drop ${scope || tr('system')}`)}.pdf`, buildVdReportHtml({ ...calcProject, vdReportDocNo: project.vdReportDocNo }, allRows, scopeName, risers), { pageSize: 'A4', landscape: true, cssPages: true, selfNumbered: true }, { output: 'vdReport', project });
       if (m) onStatus(m);
     } finally {
       setBusy(false);
     }
   }
   async function exportCsv() {
-    const m = await saveCsv(`${project.name} voltage drop ${scope || 'system'}`, VD_HEADERS, allRows.map(vdCsvCells), { output: 'vdReport', project });
+    const m = await saveCsv(tr`${project.name} voltage drop ${scope || tr('system')}`, VD_HEADERS, allRows.map(vdCsvCells), { output: 'vdReport', project });
     if (m) onStatus(m);
   }
 
@@ -116,8 +118,8 @@ export default function VoltageDropStudy({ project, calcProject = project, stale
         onCommit={() => undefined}
         display={txt.power(r.loadKw)}
         locked={r.scheduleCircuits
-          ? `From the ${r.toBoard.id} load schedule (${r.scheduleCircuits} circuits) — edit it there`
-          : `Total demand of everything fed from ${r.toBoard.id}`}
+          ? tr`From the ${r.toBoard.id} load schedule (${r.scheduleCircuits} circuits) — edit it there`
+          : tr`Total demand of everything fed from ${r.toBoard.id}`}
       />
     ) : (
       <EditCell
@@ -125,71 +127,71 @@ export default function VoltageDropStudy({ project, calcProject = project, stale
         min={0}
         value={+(r.feeder.loadKw * r.feeder.demandFactor).toFixed(3)}
         display={txt.power(r.loadKw)}
-        title="Demand load (kW) — double-click to edit"
+        title={tr('Demand load (kW) — double-click to edit')}
         onCommit={(v) => edit(r.feeder.id, { loadKw: r.feeder.demandFactor ? v / r.feeder.demandFactor : v })}
       />
     );
 
   return (
     <Page
-      title="Voltage drop calculation"
-      intro="Source-to-load voltage drop of every panel and equipment cable, and of the busbar risers. A DB's load comes from its load schedule; tick “Worst final circuit of each DB” to include the last circuit too. Double-click a white cell to change it — changes also update the SLD and schedules."
+      title={tr('Voltage drop calculation')}
+      intro={tr('Source-to-load voltage drop of every panel and equipment cable, and of the busbar risers. A DB\'s load comes from its load schedule; tick “Worst final circuit of each DB” to include the last circuit too. Double-click a white cell to change it — changes also update the SLD and schedules.')}
       actions={
         <>
-          <select className="chip" value={scope} onChange={(e) => setScope(e.target.value)} aria-label="Report scope">
-            <option value="">Report: entire system</option>
-            {panels.map(({ board }) => <option key={board.id} value={board.id}>Report: panel {board.id}</option>)}
+          <select className="chip" value={scope} onChange={(e) => setScope(e.target.value)} aria-label={tr('Report scope')}>
+            <option value="">{tr('Report: entire system')}</option>
+            {panels.map(({ board }) => <option key={board.id} value={board.id}>{tr`Report: panel ${board.id}`}</option>)}
           </select>
-          <button className="chip" onClick={addCable} title={`Add a cable to equipment (AHU, isolator, motor…) on ${scope || panels[0]?.board.id}`}>+ Add equipment cable</button>
-          <input className="chip" value={project.vdReportDocNo ?? ''} placeholder="Doc no." aria-label="Document number" title="Document number on page 1 of the PDF"
+          <button className="chip" onClick={addCable} title={tr`Add a cable to equipment (AHU, isolator, motor…) on ${scope || panels[0]?.board.id}`}>{tr('+ Add equipment cable')}</button>
+          <input className="chip" value={project.vdReportDocNo ?? ''} placeholder={tr('Doc no.')} aria-label={tr('Document number')} title={tr('Document number on page 1 of the PDF')}
             onChange={(e) => onChange({ ...project, vdReportDocNo: e.target.value || undefined })} />
-          <button className="chip" onClick={exportCsv} disabled={!allRows.length || stale} title={stale ? 'Run the calculations first (F5)' : undefined}>Export CSV (Excel)</button>
-          <button className="chip primary" onClick={exportPdf} disabled={busy || !allRows.length || stale} title={stale ? 'Run the calculations first (F5)' : undefined}>{busy ? 'Exporting…' : 'Export PDF'}</button>
+          <button className="chip" onClick={exportCsv} disabled={!allRows.length || stale} title={stale ? tr('Run the calculations first (F5)') : undefined}>{tr('Export CSV (Excel)')}</button>
+          <button className="chip primary" onClick={exportPdf} disabled={busy || !allRows.length || stale} title={stale ? tr('Run the calculations first (F5)') : undefined}>{busy ? tr('Exporting…') : tr('Export PDF')}</button>
         </>
       }
     >
       <section className="card vd-settings">
-        <label className="row">Limit <CheckedNum className="bi-text" width={52} value={project.vdLimitPct} rule={{ min: 0, minExclusive: true, unit: '%' }}
+        <label className="row">{tr('Limit ')}<CheckedNum className="bi-text" width={52} value={project.vdLimitPct} rule={{ min: 0, minExclusive: true, unit: '%' }}
           onSet={(n) => onChange({ ...project, vdLimitPct: n })} /> %</label>
-        <label className="row">Conductor temperature
+        <label className="row">{tr('Conductor temperature')}
           <select className="chip" value={tempC === undefined ? '' : TEMPS.some((t) => t.value === String(tempC)) ? String(tempC) : 'custom'}
             onChange={(e) => onChange({ ...project, vdTempC: e.target.value === '' ? undefined : e.target.value === 'custom' ? (tempC ?? 80) : Number(e.target.value) })}>
             {TEMPS.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-            <option value="custom">Other…</option>
+            <option value="custom">{tr('Other…')}</option>
           </select>
           {tempC !== undefined && !TEMPS.some((t) => t.value === String(tempC)) && (
-            <><CheckedNum className="bi-text" width={52} value={tempC} label="Conductor temperature" rule={{ min: -20, max: 250, minExclusive: true, maxExclusive: true, unit: '°C' }}
+            <><CheckedNum className="bi-text" width={52} value={tempC} label={tr('Conductor temperature')} rule={{ min: -20, max: 250, minExclusive: true, maxExclusive: true, unit: '°C' }}
               onSet={(n) => onChange({ ...project, vdTempC: n })} /> °C</>
           )}
           <span className="m">R × {resistanceFactor(tempC).toFixed(3)}</span>
         </label>
-        <label className="row"><input type="checkbox" checked={!!project.vdFinalCircuits} onChange={(e) => onChange({ ...project, vdFinalCircuits: e.target.checked || undefined })} /> Worst final circuit of each DB</label>
-        <label className="row"><input type="checkbox" checked={onlyIssues} onChange={(e) => setOnlyIssues(e.target.checked)} /> Only check / fail</label>
+        <label className="row"><input type="checkbox" checked={!!project.vdFinalCircuits} onChange={(e) => onChange({ ...project, vdFinalCircuits: e.target.checked || undefined })} />{tr(' Worst final circuit of each DB')}</label>
+        <label className="row"><input type="checkbox" checked={onlyIssues} onChange={(e) => setOnlyIssues(e.target.checked)} />{tr(' Only check / fail')}</label>
         <span className="sp" />
-        <button className="chip" onClick={() => setPickOpen(!pickOpen)}>{pickOpen ? <><PanelLeftClose size={14} aria-hidden /> Hide cable list</> : <><PanelLeftOpen size={14} aria-hidden /> Choose cables</>}</button>
+        <button className="chip" onClick={() => setPickOpen(!pickOpen)}>{pickOpen ? <><PanelLeftClose size={14} aria-hidden />{tr(' Hide cable list')}</> : <><PanelLeftOpen size={14} aria-hidden />{tr(' Choose cables')}</>}</button>
       </section>
 
       <ResultCards>
-        <ResultCard label="Worst voltage drop" value={worst ? `${txt.pct(worst.totalPct)} %` : '—'} status={worst?.status} sub={worst ? `${worst.feeder.id} → ${worst.toName}` : 'No cables'} onClick={worst ? () => setFocusId(worst.feeder.id) : undefined} />
-        <ResultCard label="Limit" value={`${project.vdLimitPct} %`} sub={`source to load · ${tempC === undefined ? 'R20 × 1.2' : `${tempC} °C`}`} />
-        <ResultCard label="Results" value={`${allRows.length} cables`} sub={<StatusCounts statuses={allRows.map((r) => r.status)} />} />
-        <ResultCard label="Longest cable" value={longest ? `${longest.feeder.lengthM} m` : '—'} sub={longest ? `${longest.feeder.id} → ${longest.toName} · ${txt.pct(longest.totalPct)} %` : ''} onClick={longest ? () => setFocusId(longest.feeder.id) : undefined} />
-        <ResultCard label="Motor starting" value={worstStart ? `${worstStart.startPct!.toFixed(1)} %` : '—'} status={worstStart ? (worstStart.startPct! > motorStartVdLimit() ? 'bad' : 'ok') : undefined}
-          sub={worstStart ? `${worstStart.toName} · limit ${motorStartVdLimit()} %` : 'No motors selected'} onClick={worstStart ? () => setFocusId(worstStart.feeder.id) : undefined} />
-        <ResultCard label="Busbar risers" value={risers.some((r) => r.noType) ? 'Not calculated' : worstRiser ? `${txt.pct(worstRiser.exactTopPct)} %` : '—'} status={risers.some((r) => r.noType) ? 'bad' : worstRiser?.status} sub={worstRiser ? `${worstRiser.riser.name} · top tap-off` : 'None in the project'} />
+        <ResultCard label={tr('Worst voltage drop')} value={worst ? `${txt.pct(worst.totalPct)} %` : '—'} status={worst?.status} sub={worst ? `${worst.feeder.id} → ${worst.toName}` : tr('No cables')} onClick={worst ? () => setFocusId(worst.feeder.id) : undefined} />
+        <ResultCard label={tr('Limit')} value={`${project.vdLimitPct} %`} sub={tr`source to load · ${tempC === undefined ? 'R20 × 1.2' : `${tempC} °C`}`} />
+        <ResultCard label={tr('Results')} value={`${allRows.length} cables`} sub={<StatusCounts statuses={allRows.map((r) => r.status)} />} />
+        <ResultCard label={tr('Longest cable')} value={longest ? `${longest.feeder.lengthM} m` : '—'} sub={longest ? `${longest.feeder.id} → ${longest.toName} · ${txt.pct(longest.totalPct)} %` : ''} onClick={longest ? () => setFocusId(longest.feeder.id) : undefined} />
+        <ResultCard label={tr('Motor starting')} value={worstStart ? `${worstStart.startPct!.toFixed(1)} %` : '—'} status={worstStart ? (worstStart.startPct! > motorStartVdLimit() ? 'bad' : 'ok') : undefined}
+          sub={worstStart ? tr`${worstStart.toName} · limit ${motorStartVdLimit()} %` : tr('No motors selected')} onClick={worstStart ? () => setFocusId(worstStart.feeder.id) : undefined} />
+        <ResultCard label={tr('Busbar risers')} value={risers.some((r) => r.noType) ? 'Not calculated' : worstRiser ? `${txt.pct(worstRiser.exactTopPct)} %` : '—'} status={risers.some((r) => r.noType) ? 'bad' : worstRiser?.status} sub={worstRiser ? tr`${worstRiser.riser.name} · top tap-off` : tr('None in the project')} />
       </ResultCards>
 
       {focus && path.length > 0 && <VdProfile path={path} limit={project.vdLimitPct} title={`${focus.feeder.id} → ${focus.toName}`} isWorst={focus === worst} />}
 
       <div className={`vd-layout${pickOpen ? '' : ' closed'}`}>
         {pickOpen && (
-        <aside className="vd-pick" aria-label="Cables to calculate">
+        <aside className="vd-pick" aria-label={tr('Cables to calculate')}>
           <div className="vd-pick-head">
-            <b>Cables</b>
+            <b>{tr('Cables')}</b>
             <span>
-              <button className="link" onClick={() => setSelection(new Set(candidates.map((f) => f.id)))}>All</button>
+              <button className="link" onClick={() => setSelection(new Set(candidates.map((f) => f.id)))}>{tr('All')}</button>
               {' · '}
-              <button className="link" onClick={() => setSelection(new Set())}>None</button>
+              <button className="link" onClick={() => setSelection(new Set())}>{tr('None')}</button>
             </span>
           </div>
           {panels.map(({ board, cables: fs }) => {
@@ -219,21 +221,21 @@ export default function VoltageDropStudy({ project, calcProject = project, stale
 
         <div className="vd-main">
           <div className="vd-summary">
-            <b>{scopeName}</b> · {shown.length} cable{shown.length === 1 ? '' : 's'} · <StatusCounts statuses={shown.map((r) => r.status)} /> <span className="m">· click a row to see its path above · ƒ shows the calculation</span>
+            <b>{scopeName}</b>{tr` · ${shown.length} cable${shown.length === 1 ? '' : 's'} · `}<StatusCounts statuses={shown.map((r) => r.status)} /> <span className="m">{tr('· click a row to see its path above · ƒ shows the calculation')}</span>
           </div>
           {shown.length === 0 ? (
             <p className="m vd-empty">
-              {onlyIssues ? '✓ Nothing to check — every selected cable is within the limit.' : selected.size ? `No selected cables on ${scope}.` : 'No cables selected. Tick a panel or single cables in the list.'}
+              {onlyIssues ? tr('✓ Nothing to check — every selected cable is within the limit.') : selected.size ? tr`No selected cables on ${scope}.` : tr('No cables selected. Tick a panel or single cables in the list.')}
             </p>
           ) : (
             <table className="schedule vd-table">
               <thead>
-                <tr>{VD_HEADERS.map((h) => <th key={h}>{h}</th>)}<th>Fix</th><th /></tr>
+                <tr>{VD_HEADERS.map((h) => <th key={h}>{h}</th>)}<th>{tr('Fix')}</th><th /></tr>
               </thead>
               <tbody>
                 {groupByPanel(shown).map(({ board, rows: rs }) => [
                   <tr key={`h-${board.id}`} className="vd-group">
-                    <td colSpan={VD_HEADERS.length + 2}>{board.id} – {board.name}{board.kind ? ` (${board.kind})` : ''}</td>
+                    <td colSpan={VD_HEADERS.length + 2}>{board.id} – {board.name}{board.kind ? ` (${tipoTablero(board.kind)})` : ''}</td>
                   </tr>,
                   ...rs.map((r) => {
                     const fix = r.status !== 'ok' && !r.finalCircuit ? suggestCable(calcProject, calcProject.feeders.find((f) => f.id === r.feeder.id) ?? r.feeder) : undefined;
@@ -242,16 +244,16 @@ export default function VoltageDropStudy({ project, calcProject = project, stale
                     return (
                     <Fragment key={r.feeder.id}>
                     <tr className={`${focus?.feeder.id === r.feeder.id ? 'vd-focus' : ''}${fc ? ' vd-final' : ''}`} onClick={() => setFocusId(r.feeder.id)}>
-                      <td>{r.feeder.id}{fc && <span className="bom-tag" title="The DB's worst final circuit — edit it on the load schedule">final circuit</span>}</td>
+                      <td>{r.feeder.id}{fc && <span className="bom-tag" title={tr('The DB\'s worst final circuit — edit it on the load schedule')}>{tr('final circuit')}</span>}</td>
                       <td>{r.from.id}</td>
                       {r.toBoard || fc ? (
-                        <EditCell kind="text" value="" onCommit={() => undefined} display={r.toName} locked={fc ? 'Final circuit — edit it on the load schedule' : `Panel ${r.toBoard!.id} – ${r.toBoard!.name}`} />
+                        <EditCell kind="text" value="" onCommit={() => undefined} display={r.toName} locked={fc ? tr('Final circuit — edit it on the load schedule') : tr`Panel ${r.toBoard!.id} – ${r.toBoard!.name}`} />
                       ) : (
-                        <EditCell kind="text" value={r.feeder.name} display={r.toName} title="Equipment name (e.g. AHU-01, isolator) — double-click to edit" onCommit={(v) => edit(r.feeder.id, { name: v || r.feeder.id })} />
+                        <EditCell kind="text" value={r.feeder.name} display={r.toName} title={tr('Equipment name (e.g. AHU-01, isolator) — double-click to edit')} onCommit={(v) => edit(r.feeder.id, { name: v || r.feeder.id })} />
                       )}
                       <td>{r.toType}</td>
                       {fc ? <td>{txt.power(r.loadKw)}</td> : loadCell(r)}
-                      {fc ? <td>{r.pf.toFixed(2)}</td> : r.vdBasis ? <td className="m" title={`Derived from the loads below ${r.feeder.feedsBoardId} (P and Q per phase) — not editable. Current on phase ${r.vdBasis.currentPhase}; drop on phase ${r.vdBasis.phase} at PF ${r.vdBasis.pf.toFixed(3)}${r.vdBasis.leading ? ' leading' : ''}.`}>{r.pf.toFixed(2)}</td> : <EditCell kind="number" min={0.1} max={1} value={r.pf} display={r.pf.toFixed(2)} onCommit={(v) => edit(r.feeder.id, { powerFactor: v })} />}
+                      {fc ? <td>{r.pf.toFixed(2)}</td> : r.vdBasis ? <td className="m" title={tr`Derived from the loads below ${r.feeder.feedsBoardId} (P and Q per phase) — not editable. Current on phase ${r.vdBasis.currentPhase}; drop on phase ${r.vdBasis.phase} at PF ${r.vdBasis.pf.toFixed(3)}${r.vdBasis.leading ? tr(' leading') : ''}.`}>{r.pf.toFixed(2)}</td> : <EditCell kind="number" min={0.1} max={1} value={r.pf} display={r.pf.toFixed(2)} onCommit={(v) => edit(r.feeder.id, { powerFactor: v })} />}
                       <td>{txt.current(r.ib)}</td>
                       {fc ? <td>{r.threePhase ? '3-ph' : '1-ph'}</td> : <EditCell kind="select" value={String(r.feeder.cores)} options={PHASES} display={r.threePhase ? '3-ph' : '1-ph'} onCommit={(v) => edit(r.feeder.id, { cores: +v as 2 | 3 | 4 })} />}
                       {fc ? <td>{cableSizeText(r.feeder)}</td> : <EditCell kind="select" value={String(r.feeder.cableCsaMm2)} options={cableSizes} display={cableSizeText(r.feeder)} onCommit={(v) => edit(r.feeder.id, { cableCsaMm2: +v })} />}
@@ -262,11 +264,11 @@ export default function VoltageDropStudy({ project, calcProject = project, stale
                       <td title={dropTip}>{txt.pct(r.upstreamPct)}</td>
                       <td className={r.status} title={dropTip}><b>{txt.pct(r.totalPct)}</b></td>
                       <td>{r.limitPct.toFixed(1)}</td>
-                      <td className={r.startPct !== undefined && r.startPct > motorStartVdLimit() ? 'bad' : ''} title={r.startPct !== undefined ? `Drop while starting (running drop × starting current), limit ${motorStartVdLimit()} %` : undefined}>{startText(r)}</td>
+                      <td className={r.startPct !== undefined && r.startPct > motorStartVdLimit() ? 'bad' : ''} title={r.startPct !== undefined ? tr`Drop while starting (running drop × starting current), limit ${motorStartVdLimit()} %` : undefined}>{startText(r)}</td>
                       <StatusCell status={r.status} />
                       {fc ? <td>{r.feeder.remarks ?? ''}</td> : <EditCell kind="text" value={r.feeder.remarks ?? ''} display={r.feeder.remarks ?? ''} className="vd-remarks" onCommit={(v) => edit(r.feeder.id, { remarks: v })} />}
-                      <td>{fix ? <button className="chip vd-fix" title={`${sizeText(fix.csaMm2)} gives ${txt.pct(fix.totalPct)} % — click to apply (updates the SLD and schedules)`} onClick={(e) => { e.stopPropagation(); edit(r.feeder.id, { cableCsaMm2: fix.csaMm2 }); onStatus(`${r.feeder.id}: ${sizeText(r.feeder.cableCsaMm2)} → ${sizeText(fix.csaMm2)} — Run (F5) to update the results`); }}>→ {sizeText(fix.csaMm2)} <span className="m">{txt.pct(fix.totalPct)} %</span></button> : r.status !== 'ok' && !fc ? <span className="m" title="Even the largest size fails: add parallel runs or shorten the route">runs / route</span> : null}</td>
-                      <td><button className="icon-btn" title="Show the calculation" onClick={(e) => { e.stopPropagation(); setFormulaId(formulaId === r.feeder.id ? null : r.feeder.id); }}>ƒ</button></td>
+                      <td>{fix ? <button className="chip vd-fix" title={tr`${sizeText(fix.csaMm2)} gives ${txt.pct(fix.totalPct)} % — click to apply (updates the SLD and schedules)`} onClick={(e) => { e.stopPropagation(); edit(r.feeder.id, { cableCsaMm2: fix.csaMm2 }); onStatus(tr`${r.feeder.id}: ${sizeText(r.feeder.cableCsaMm2)} → ${sizeText(fix.csaMm2)} — Run (F5) to update the results`); }}>→ {sizeText(fix.csaMm2)} <span className="m">{txt.pct(fix.totalPct)} %</span></button> : r.status !== 'ok' && !fc ? <span className="m" title={tr('Even the largest size fails: add parallel runs or shorten the route')}>{tr('runs / route')}</span> : null}</td>
+                      <td><button className="icon-btn" title={tr('Show the calculation')} onClick={(e) => { e.stopPropagation(); setFormulaId(formulaId === r.feeder.id ? null : r.feeder.id); }}>ƒ</button></td>
                     </tr>
                     {formulaId === r.feeder.id && <tr className="vd-formula"><td colSpan={VD_HEADERS.length + 2}>{vdFormula(calcProject, r)}</td></tr>}
                     </Fragment>
@@ -295,11 +297,11 @@ function VdProfile({ path, limit, title, isWorst }: { path: VdRow[]; limit: numb
   const ticks = [0, limit / 2, limit].concat(top > limit * 1.4 ? [Math.round(top)] : []);
   return (
     <section className="card vd-profile">
-      <h4>Voltage drop profile — {title} <span className="m">{isWorst ? '(worst path)' : ''} · source → load</span></h4>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Voltage drop profile">
+      <h4>{tr`Voltage drop profile — ${title} `}<span className="m">{tr`${isWorst ? tr('(worst path)') : ''} · source → load`}</span></h4>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr('Voltage drop profile')}>
         {ticks.map((t) => <g key={t}><line x1={L} x2={W - R} y1={y(t)} y2={y(t)} className="vd-grid" /><text x={L - 6} y={y(t) + 4} textAnchor="end" className="vd-ax">{t.toFixed(1)}%</text></g>)}
         <line x1={L} x2={W - R} y1={y(limit)} y2={y(limit)} className="vd-limit" />
-        <text x={W - R} y={y(limit) - 4} textAnchor="end" className="vd-ax bad">limit {limit} %</text>
+        <text x={W - R} y={y(limit) - 4} textAnchor="end" className="vd-ax bad">{tr`limit ${limit} %`}</text>
         {path.map((r, i) => {
           const x = L + i * step;
           const from = cum;
@@ -324,16 +326,16 @@ function RiserVdCard({ v }: { v: RiserVd }) {
   const diff = v.uniformTopPct - v.exactTopPct;
   return (
     <section className="card vd-riser">
-      <h4>{v.riser.name} <span className="m">from {v.riser.sourceBoardId ?? '—'} · {txt.current(v.designA)} A · z = {(v.zOhmPerM * 1000).toFixed(3)} mΩ/m</span></h4>
+      <h4>{v.riser.name} <span className="m">{tr`from ${v.riser.sourceBoardId ?? '—'} · ${txt.current(v.designA)} A · z = ${(v.zOhmPerM * 1000).toFixed(3)} mΩ/m`}</span></h4>
       <div className="vd-riser-sum">
-        <span>Concentrated length <b>{v.concentratedM.toFixed(1)} m</b> <span className="m">(feed + up to the first tap-off, full current)</span></span>
-        <span>Distributed length <b>{v.distributedM.toFixed(1)} m</b> <span className="m">(first to last tap-off)</span></span>
-        <span>Upstream <b>{txt.pct(v.upstreamPct)} %</b></span>
-        {v.noType ? <span className="bad">Not calculated — no busbar size in the data carries {txt.current(v.designA)} A</span> : <span>Top tap-off, floor by floor <b className={v.status}>{txt.pct(v.exactTopPct)} %</b></span>}
-        <span title="ΔV = √3 · I · z · (Lc + Ld / 2): the load taken as spread evenly along the distributed length">Uniform-load check <b>{txt.pct(v.uniformTopPct)} %</b> <span className="m">({diff >= 0 ? '+' : ''}{txt.pct(diff)})</span></span>
+        <span>{tr('Concentrated length ')}<b>{v.concentratedM.toFixed(1)} m</b> <span className="m">{tr('(feed + up to the first tap-off, full current)')}</span></span>
+        <span>{tr('Distributed length ')}<b>{v.distributedM.toFixed(1)} m</b> <span className="m">{tr('(first to last tap-off)')}</span></span>
+        <span>{tr('Upstream ')}<b>{txt.pct(v.upstreamPct)} %</b></span>
+        {v.noType ? <span className="bad">{tr`Not calculated — no busbar size in the data carries ${txt.current(v.designA)} A`}</span> : <span>{tr('Top tap-off, floor by floor ')}<b className={v.status}>{txt.pct(v.exactTopPct)} %</b></span>}
+        <span title={tr('ΔV = √3 · I · z · (Lc + Ld / 2): the load taken as spread evenly along the distributed length')}>{tr('Uniform-load check ')}<b>{txt.pct(v.uniformTopPct)} %</b> <span className="m">({diff >= 0 ? '+' : ''}{txt.pct(diff)})</span></span>
       </div>
       <table className="schedule vd-table">
-        <thead><tr><th>Section</th><th>Part</th><th>Length (m)</th><th>Current (A)</th><th>Vd (%)</th><th>Total at end (%)</th><th>Limit</th><th>Result</th></tr></thead>
+        <thead><tr><th>{tr('Section')}</th><th>{tr('Part')}</th><th>{tr('Length (m)')}</th><th>{tr('Current (A)')}</th><th>{tr('Vd (%)')}</th><th>{tr('Total at end (%)')}</th><th>{tr('Limit')}</th><th>{tr('Result')}</th></tr></thead>
         <tbody>
           {v.segments.map((s, i) => {
             const st: Status = s.cumPct > v.limitPct ? 'bad' : s.cumPct > v.limitPct * 0.85 ? 'warn' : 'ok';
@@ -352,7 +354,7 @@ function RiserVdCard({ v }: { v: RiserVd }) {
           })}
         </tbody>
       </table>
-      <p className="m">Each riser section carries only the tap-offs above it. Quick check for a uniformly distributed load: ΔV = √3 · I · z · (Lc + Ld/2). The tap-off cable to each floor's DB is added on top when that DB's incomer is in the list.</p>
+      <p className="m">{tr('Each riser section carries only the tap-offs above it. Quick check for a uniformly distributed load: ΔV = √3 · I · z · (Lc + Ld/2). The tap-off cable to each floor\'s DB is added on top when that DB\'s incomer is in the list.')}</p>
     </section>
   );
 }

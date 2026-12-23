@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { buildingInfoOf } from '../calc/building';
 import type { BuildingLevel, Project } from '../types';
 import type { Catalogue } from './defaults';
@@ -102,7 +103,7 @@ function fireAlarm(project: Project, building: string, floors: Floor[], c: Catal
       out.zones.push(zone);
       for (const r of g) {
         zoneOf.set(`${tag(f)}:${r.id}`, zone.id);
-        if (r.areaM2 > k.zoneMaxM2) warnings.push(`${building}, ${f.level.name}: ${r.name} (${Math.round(r.areaM2)} m²) is larger than a ${k.zoneMaxM2} m² detection zone: split it into zones.`);
+        if (r.areaM2 > k.zoneMaxM2) warnings.push(tr`${building}, ${f.level.name}: ${r.name} (${Math.round(r.areaM2)} m²) is larger than a ${k.zoneMaxM2} m² detection zone: split it into zones.`);
       }
     }
     zoneOf.set(`${tag(f)}:`, out.zones[out.zones.length - groups.length].id); // devices outside every room: the floor's first zone
@@ -127,7 +128,7 @@ function fireAlarm(project: Project, building: string, floors: Floor[], c: Catal
     else if (fits([], fl)) loops.push([...fl]);
     else {
       const f = fl[0].f;
-      warnings.push(`${building}, ${f.level.name}${f.floor ? ` (floor ${f.floor})` : ''}: ${fl.length} fire alarm devices are more than one loop takes, so the floor is split over loops.`);
+      warnings.push(tr`${building}, ${f.level.name}${f.floor ? tr` (floor ${f.floor})` : ''}: ${fl.length} fire alarm devices are more than one loop takes, so the floor is split over loops.`);
       loops.push(...fill(fl, (g, x) => fits(g, [x])));
     }
   }
@@ -139,7 +140,7 @@ function fireAlarm(project: Project, building: string, floors: Floor[], c: Catal
     }));
     const r2 = (x: number) => Math.round(x * 100) / 100;
     out.loops.push({ id: `P${panel}-L${loop}`, panel, loop, devices, quiescentMa: r2(devices.reduce((t, x) => t + x.quiescentMa, 0)), alarmMa: r2(alarmOf(g)), isolators: Math.ceil(devices.length / k.isolatorMaxDevices) });
-    if (g.length === 1 && alarmOf(g) > maxMa) warnings.push(`${building}: ${g[0].d.id} alone draws more than a loop's ${maxMa} mA in alarm.`);
+    if (g.length === 1 && alarmOf(g) > maxMa) warnings.push(tr`${building}: ${g[0].d.id} alone draws more than a loop's ${maxMa} mA in alarm.`);
   });
 }
 
@@ -183,7 +184,7 @@ function publicAddress(building: string, floors: Floor[], c: Catalogue, out: Bui
     zones.push({ id: `PA-${tag(f)}`, levelId: f.level.id, ...(f.floor ? { floor: f.floor } : {}), speakers: spk.length, watts, amplifier: '', devices: spk.map((d) => ref(d, f)) });
   }
   for (const z of [...zones].sort((a, b) => b.watts - a.watts)) {
-    if (z.watts > usable) warnings.push(`${building}: PA zone ${z.id} (${z.watts} W) needs more than one ${k.amplifierW} W amplifier: split it into zones.`);
+    if (z.watts > usable) warnings.push(tr`${building}: PA zone ${z.id} (${z.watts} W) needs more than one ${k.amplifierW} W amplifier: split it into zones.`);
     let amp = out.amplifiers.find((a) => a.loadW + z.watts <= usable);
     if (!amp) {
       amp = { id: `AMP-${out.amplifiers.length + 1}`, ratedW: k.amplifierW, loadW: 0, zones: [] };

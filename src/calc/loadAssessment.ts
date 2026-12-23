@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { catalog } from '../database/catalog';
 import { catalogueTxKva, generatorSizes, txSizeList, type TxSizeList } from './sizeLists';
@@ -18,19 +19,19 @@ export type DhwSystem = 'none' | 'local' | 'elec' | 'central' | 'solar';
 export type CategoryKey = 'ltg' | 'pwr' | 'hvac' | 'dhw' | 'cook' | 'lift' | 'pump' | 'ev' | 'spec';
 
 export const COOL_SYSTEMS: { value: CoolSystem; label: string }[] = [
-  { value: 'none', label: 'No mechanical cooling' },
+  { value: 'none', label: tr('No mechanical cooling') },
   { value: 'split', label: 'Split units' },
   { value: 'vrf', label: 'VRF / VRV' },
-  { value: 'chw', label: 'Chilled water — air-cooled chiller' },
-  { value: 'wcc', label: 'Chilled water — water-cooled chiller' },
-  { value: 'dc', label: 'District cooling (FCU / AHU + pumps only)' }
+  { value: 'chw', label: tr('Chilled water — air-cooled chiller') },
+  { value: 'wcc', label: tr('Chilled water — water-cooled chiller') },
+  { value: 'dc', label: tr('District cooling (FCU / AHU + pumps only)') }
 ];
 export const DHW_SYSTEMS: { value: DhwSystem; label: string }[] = [
   { value: 'none', label: 'None' },
-  { value: 'local', label: 'Local point heaters' },
-  { value: 'elec', label: 'Electric heater per unit' },
-  { value: 'central', label: 'Central plant (electric)' },
-  { value: 'solar', label: 'Solar + electric backup' }
+  { value: 'local', label: tr('Local point heaters') },
+  { value: 'elec', label: tr('Electric heater per unit') },
+  { value: 'central', label: tr('Central plant (electric)') },
+  { value: 'solar', label: tr('Solar + electric backup') }
 ];
 
 /** Where a space is. Only an indoor, cooled space carries a cooling load; an outdoor
@@ -38,7 +39,7 @@ export const DHW_SYSTEMS: { value: DhwSystem; label: string }[] = [
 export type LaLocation = 'in' | 'nc' | 'oc' | 'oo';
 export const LA_LOCATIONS: { value: LaLocation; label: string }[] = [
   { value: 'in', label: 'Indoor, cooled' },
-  { value: 'nc', label: 'Indoor, not cooled' },
+  { value: 'nc', label: tr('Indoor, not cooled') },
   { value: 'oc', label: 'Outdoor, covered' },
   { value: 'oo', label: 'Outdoor, open' }
 ];
@@ -186,11 +187,11 @@ export const DEFAULT_SPACES: LaSpace[] = [
   { id: 'lobby', label: 'Lobby / corridor', ltg: 6, pwr: 5, clg: 80 },
   { id: 'gym', label: 'Gym / amenity', ltg: 10, pwr: 20, clg: 150 },
   { id: 'plant', label: 'Plant / electrical', ltg: 5, pwr: 10, clg: 0, location: 'nc' },
-  { id: 'ward', label: 'Ward / patient room', ltg: 9, pwr: 30, clg: 140, dwelling: true },
+  { id: 'ward', label: tr('Ward / patient room'), ltg: 9, pwr: 30, clg: 140, dwelling: true },
   { id: 'theatre', label: 'Operating / ICU', ltg: 20, pwr: 120, clg: 250 },
   { id: 'class', label: 'Classroom', ltg: 9, pwr: 10, clg: 120 },
   { id: 'store', label: 'Warehouse / store', ltg: 5, pwr: 5, clg: 0, location: 'nc' },
-  { id: 'bo', label: 'Back of house', ltg: 7, pwr: 25, clg: 90 }
+  { id: 'bo', label: tr('Back of house'), ltg: 7, pwr: 25, clg: 90 }
 ];
 
 export const DEFAULT_FACTORS: LaFactors = {
@@ -252,8 +253,8 @@ export const laSpaces = (lib: LaLibrary = loadLaLibrary()): LaSpace[] => laStand
 
 // ---- Density standards
 
-export const PLACEHOLDER_STANDARD = 'Starting figures (placeholders)';
-export const LOCAL_STANDARD = 'My library (this computer)';
+export const PLACEHOLDER_STANDARD = tr('Starting figures (placeholders)');
+export const LOCAL_STANDARD = tr('My library (this computer)');
 /** The density standards to pick from: the space library on this computer when it has one (it stays
  * the first, as it was the only one before), then the Space densities workbook; with neither, the
  * built-in starting figures. */
@@ -510,7 +511,7 @@ export function assess(a: LoadAssessment): LaResult {
     cat('pump', 'Pumps / ventilation', pump, 0.5),
     cat('ev', 'EV charging', ev, 0),
     cat('spec', 'Special services', spec, ess),
-    { key: 'life', label: 'Fire & life safety (generator only)', connectedKw: life, diversity: 0, demandKw: 0, generatorShare: 1, editable: false },
+    { key: 'life', label: tr('Fire & life safety (generator only)'), connectedKw: life, diversity: 0, demandKw: 0, generatorShare: 1, editable: false },
     ...a.custom.map((c) => ({ key: `custom:${c.id}`, label: c.label || 'Custom load', connectedKw: c.qty * c.kw, diversity: c.diversity, demandKw: c.qty * c.kw * c.diversity, generatorShare: c.onGenerator ? 1 : 0, editable: false }))
   ].filter((c) => c.connectedKw > 0);
 

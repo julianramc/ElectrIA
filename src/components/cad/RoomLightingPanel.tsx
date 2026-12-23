@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { REFLECTANCES } from '../../calc/lighting';
 import { luminairesOf, roomLighting, roomLightingDefaults, type RoomLightingInput, type RoomLightingResult } from '../../calc/roomLighting';
 import { circuitLabel, circuitWay, type PointLuminaire } from '../../model/cadDevices';
@@ -46,49 +47,49 @@ export default function RoomLightingPanel({ project, room, lit, settings, onSett
   levelName?: string;
   typeLabel?: string;
 }) {
-  if (!room || !lit) return (<><h4>Light room</h4><div className="cad-devform"><span className="m">Point at a room to see its lights, click to keep them. The room needs an outline (Room area, Trace or Rooms).</span></div></>);
+  if (!room || !lit) return (<><h4>{tr('Light room')}</h4><div className="cad-devform"><span className="m">{tr('Point at a room to see its lights, click to keep them. The room needs an outline (Room area, Trace or Rooms).')}</span></div></>);
   const { input, result: r } = lit;
   const set = (k: keyof LuxSettings) => (e: { target: { value: string } }) => onSettings({ ...settings, [k]: e.target.value });
   const bad = !!r.invalid;
   const lumId = luminairesOf().find((x) => x.id === settings.lum)?.id ?? luminairesOf()[0].id;
   return (
     <>
-      <h4>Light room <span className="m">{room.name} · {m2(r.areaM2)} · perimeter {m(r.perimeterM)}</span></h4>
+      <h4>{tr('Light room ')}<span className="m">{tr`${room.name} · ${m2(r.areaM2)} · perimeter ${m(r.perimeterM)}`}</span></h4>
       <div className="cad-devform">
-        <label>Target lux (room type: {roomLightingDefaults(project, room).targetLux})<input aria-label="Target lux" type="number" value={settings.lux ?? String(input.targetLux)} onChange={set('lux')} /></label>
-        <label>Ceiling (m)<input aria-label="Ceiling height" type="number" step="0.1" value={settings.ceil ?? String(input.ceilingM)} onChange={set('ceil')} /></label>
-        <label>Working plane (m)<input aria-label="Working plane" type="number" step="0.05" value={settings.wp ?? String(input.workPlaneM)} onChange={set('wp')} /></label>
-        <label>Reflectances<select aria-label="Reflectances" value={settings.refl} onChange={set('refl')}>{REFLECTANCES.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</select></label>
-        <label>Luminaire (database: Luminaires)<select aria-label="Luminaire" value={lumId} onChange={set('lum')}>{luminairesOf().map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
-        <label>Maintenance factor<input aria-label="Maintenance factor" type="number" step="0.05" value={settings.mf} onChange={set('mf')} /></label>
-        <label>UF (blank = estimated)<input aria-label="Utilisation factor" type="text" placeholder="estimated" value={settings.uf} onChange={set('uf')} /></label>
-        <label>Circuit<select aria-label="Circuit" value={feederId} onChange={(e) => onFeeder(e.target.value)}>
-          <option value="">Choose a circuit…</option>
+        <label>{tr`Target lux (room type: ${roomLightingDefaults(project, room).targetLux})`}<input aria-label={tr('Target lux')} type="number" value={settings.lux ?? String(input.targetLux)} onChange={set('lux')} /></label>
+        <label>{tr('Ceiling (m)')}<input aria-label={tr('Ceiling height')} type="number" step="0.1" value={settings.ceil ?? String(input.ceilingM)} onChange={set('ceil')} /></label>
+        <label>{tr('Working plane (m)')}<input aria-label={tr('Working plane')} type="number" step="0.05" value={settings.wp ?? String(input.workPlaneM)} onChange={set('wp')} /></label>
+        <label>{tr('Reflectances')}<select aria-label={tr('Reflectances')} value={settings.refl} onChange={set('refl')}>{REFLECTANCES.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</select></label>
+        <label>{tr('Luminaire (database: Luminaires)')}<select aria-label={tr('Luminaire')} value={lumId} onChange={set('lum')}>{luminairesOf().map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
+        <label>{tr('Maintenance factor')}<input aria-label={tr('Maintenance factor')} type="number" step="0.05" value={settings.mf} onChange={set('mf')} /></label>
+        <label>{tr('UF (blank = estimated)')}<input aria-label={tr('Utilisation factor')} type="text" placeholder={tr('estimated')} value={settings.uf} onChange={set('uf')} /></label>
+        <label>{tr('Circuit')}<select aria-label={tr('Circuit')} value={feederId} onChange={(e) => onFeeder(e.target.value)}>
+          <option value="">{tr('Choose a circuit…')}</option>
           {circuits.map((f) => <option key={f.id} value={f.id}>{circuitLabel(project, f)}</option>)}
         </select></label>
-        {scope && onScope && <div className="cad-scope-wrap"><span>Rooms</span><RoomScopeButtons scope={scope} onScope={onScope} counts={counts} /></div>}
-        <label className="m"><span><input type="checkbox" checked={settings.replace} onChange={(e) => onSettings({ ...settings, replace: e.target.checked })} /> Replace the lights already in this room</span></label>
+        {scope && onScope && <div className="cad-scope-wrap"><span>{tr('Rooms')}</span><RoomScopeButtons scope={scope} onScope={onScope} counts={counts} /></div>}
+        <label className="m"><span><input type="checkbox" checked={settings.replace} onChange={(e) => onSettings({ ...settings, replace: e.target.checked })} />{tr(' Replace the lights already in this room')}</span></label>
       </div>
       {plan ? <RoomsLighting plan={plan} scope={scope} levelName={levelName} typeLabel={typeLabel} onPlace={onPlace} onCancel={onCancel} /> : <>
       {bad ? <div className="cad-devform"><span className="m">{r.invalid}</span></div> : (
-        <dl className="cad-props" aria-label="Lighting result">
-          <dt>Room index K</dt><dd>{r.k.toFixed(2)}</dd>
-          <dt>UF{r.ufEstimated ? ' (est.)' : ''}</dt><dd>{r.uf.toFixed(2)}</dd>
-          <dt>Needed</dt><dd>{r.required.toFixed(1)}</dd>
-          <dt>Placed</dt><dd>{r.count}</dd>
-          <dt>Achieved</dt><dd>{Math.round(r.achievedLux)} lx</dd>
-          <dt>Spacing</dt><dd>{r.spacingXM.toFixed(2)} × {r.spacingYM.toFixed(2)} m</dd>
-          <dt>SHR</dt><dd>{r.shr.toFixed(2)}{input.shrMax ? ` / ${input.shrMax}` : ''}</dd>
-          <dt>Power</dt><dd>{r.totalW} W · {r.wPerM2.toFixed(1)} W/m²</dd>
+        <dl className="cad-props" aria-label={tr('Lighting result')}>
+          <dt>{tr('Room index K')}</dt><dd>{r.k.toFixed(2)}</dd>
+          <dt>{tr`UF${r.ufEstimated ? tr(' (est.)') : ''}`}</dt><dd>{r.uf.toFixed(2)}</dd>
+          <dt>{tr('Needed')}</dt><dd>{r.required.toFixed(1)}</dd>
+          <dt>{tr('Placed')}</dt><dd>{r.count}</dd>
+          <dt>{tr('Achieved')}</dt><dd>{tr`${Math.round(r.achievedLux)} lx`}</dd>
+          <dt>{tr('Spacing')}</dt><dd>{r.spacingXM.toFixed(2)} × {r.spacingYM.toFixed(2)} m</dd>
+          <dt>{tr('SHR')}</dt><dd>{r.shr.toFixed(2)}{input.shrMax ? ` / ${input.shrMax}` : ''}</dd>
+          <dt>{tr('Power')}</dt><dd>{r.totalW} W · {r.wPerM2.toFixed(1)} W/m²</dd>
         </dl>
       )}
       <div className="cad-devform">
-        {!bad && (r.warnings.length ? r.warnings.map((w) => <span key={w} className="m">⚠ {w}</span>) : <span className="m">✓ Meets the target</span>)}
+        {!bad && (r.warnings.length ? r.warnings.map((w) => <span key={w} className="m">⚠ {w}</span>) : <span className="m">{tr('✓ Meets the target')}</span>)}
         <div className="cad-devbtns">
-          <button className="chip primary" disabled={bad || !r.count || !feederId} title={feederId ? undefined : 'Choose the circuit first'} onClick={onPlace}>Place {r.count} light{r.count === 1 ? '' : 's'}</button>
-          <button className="chip" onClick={onCancel}>Cancel</button>
+          <button className="chip primary" disabled={bad || !r.count || !feederId} title={feederId ? undefined : tr('Choose the circuit first')} onClick={onPlace}>{tr`Place ${r.count} light${r.count === 1 ? '' : 's'}`}</button>
+          <button className="chip" onClick={onCancel}>{tr('Cancel')}</button>
         </div>
-        <span className="m">Average illuminance only — DIALux / Relux for uniformity and glare</span>
+        <span className="m">{tr('Average illuminance only — DIALux / Relux for uniformity and glare')}</span>
       </div>
       </>}
     </>
@@ -102,15 +103,15 @@ function RoomsLighting({ plan, scope, levelName, typeLabel, onPlace, onCancel }:
   const per = plan.rows.filter((r) => r.feederId).map((r) => r.points.length);
   return (
     <>
-      <dl className="cad-props" aria-label="Lighting of the rooms">
-        <dt>Rooms</dt><dd>{(scope === 'type' ? `${n} ${typeLabel ?? ''} room${s(n)} on ${levelName ?? ''}` : `${n} room${s(n)} on ${levelName ?? ''}`).replace(/ {2,}/g, ' ').trim()}</dd>
-        <dt>Lights</dt><dd>{plan.lights}{per.length ? ` (${per.slice(0, 12).join(' · ')}${per.length > 12 ? ' …' : ''})` : ''}</dd>
-        <dt>Circuits</dt><dd>{plan.circuits.map((c) => <div key={c.feeder.id}>{circuitWay(c.feeder)} +{c.added} → {c.after} / {max}</div>)}</dd>
-        {out.length > 0 && <><dt>Left out</dt><dd>{out.map((r) => <div key={r.room.id}>{r.room.name}: {r.why}</div>)}</dd></>}
+      <dl className="cad-props" aria-label={tr('Lighting of the rooms')}>
+        <dt>{tr('Rooms')}</dt><dd>{(scope === 'type' ? tr`${n} ${typeLabel ?? ''} room${s(n)} on ${levelName ?? ''}` : tr`${n} room${s(n)} on ${levelName ?? ''}`).replace(/ {2,}/g, ' ').trim()}</dd>
+        <dt>{tr('Lights')}</dt><dd>{plan.lights}{per.length ? ` (${per.slice(0, 12).join(' · ')}${per.length > 12 ? ' …' : ''})` : ''}</dd>
+        <dt>{tr('Circuits')}</dt><dd>{plan.circuits.map((c) => <div key={c.feeder.id}>{circuitWay(c.feeder)} +{c.added} → {c.after} / {max}</div>)}</dd>
+        {out.length > 0 && <><dt>{tr('Left out')}</dt><dd>{out.map((r) => <div key={r.room.id}>{r.room.name}: {r.why}</div>)}</dd></>}
       </dl>
       <div className="cad-devform">
-        <div className="cad-devbtns"><button className="chip primary" disabled={!plan.lights} onClick={onPlace}>Place {plan.lights} light{s(plan.lights)} in {plan.rooms} room{s(plan.rooms)}</button><button className="chip" onClick={onCancel}>Cancel</button></div>
-        <span className="m">Each room's lights go on one circuit. Up to {ROOM_SCOPE_MAX} rooms a run.</span>
+        <div className="cad-devbtns"><button className="chip primary" disabled={!plan.lights} onClick={onPlace}>{tr`Place ${plan.lights} light${s(plan.lights)} in ${plan.rooms} room${s(plan.rooms)}`}</button><button className="chip" onClick={onCancel}>{tr('Cancel')}</button></div>
+        <span className="m">{tr`Each room's lights go on one circuit. Up to ${ROOM_SCOPE_MAX} rooms a run.`}</span>
       </div>
     </>
   );

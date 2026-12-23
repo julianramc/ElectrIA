@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { onRoute, pickTray, routeSettings, sizeRoute, trayPlanOf } from '../calc/cableTray';
 import type { Project, SketchItem, TrayRoute } from '../types';
 
@@ -123,9 +124,9 @@ export function checkLvContainment(project: Project, items: readonly SketchItem[
     const tray = item.tray!;
     const key = routeKey(tray.route);
     const base = { id: item.id, name: `S${index + 1}`, installedWidthMm: tray.widthMm, ...(tray.service ? { service: tray.service } : {}) };
-    if (!key) return { ...base, status: 'unassigned', notes: ['Assign a tray route before checking its LV cables'] };
+    if (!key) return { ...base, status: 'unassigned', notes: [tr('Assign a tray route before checking its LV cables')] };
     const route = routes.get(key);
-    if (!route) return { ...base, routeName: tray.route, status: 'unassigned', notes: [`Route ${tray.route} is not in the cable-tray schedule`] };
+    if (!route) return { ...base, routeName: tray.route, status: 'unassigned', notes: [tr`Route ${tray.route} is not in the cable-tray schedule`] };
     if (!routeChecks.has(key)) {
       routeChecks.set(key, checkedRoutes < CONTAINMENT_CHECK_LIMITS.routes ? checkedRoute(project, route) : undefined);
       checkedRoutes += 1;
@@ -133,7 +134,7 @@ export function checkLvContainment(project: Project, items: readonly SketchItem[
     const checked = routeChecks.get(key);
     if (!checked) return {
       ...base, routeName: route.name, status: 'limited',
-      notes: [`Check limit reached (${CONTAINMENT_CHECK_LIMITS.routes} routes and ${CONTAINMENT_CHECK_LIMITS.cableInstancesPerRoute.toLocaleString('en-GB')} cable instances per route)`]
+      notes: [tr`Check limit reached (${CONTAINMENT_CHECK_LIMITS.routes} routes and ${CONTAINMENT_CHECK_LIMITS.cableInstancesPerRoute.toLocaleString('en-GB')} cable instances per route)`]
     };
 
     const fillPct = checked.fillPct(tray.widthMm);
@@ -141,10 +142,10 @@ export function checkLvContainment(project: Project, items: readonly SketchItem[
     const overFill = fillPct > checked.fillLimitPct + 1e-6;
     const lowSpare = tray.widthMm + 1e-6 < checked.requiredMm;
     const notes = [...checked.notes];
-    if (checked.cableCount === 0) notes.unshift('No LV cables are assigned to this route');
-    if (tooNarrow) notes.unshift('The LV cables do not fit the installed tray');
-    else if (lowSpare) notes.unshift(`Installed width does not provide the ${checked.sparePct}% spare allowance`);
-    if (overFill) notes.unshift(`Fill exceeds the ${checked.fillLimitPct}% design limit`);
+    if (checked.cableCount === 0) notes.unshift(tr('No LV cables are assigned to this route'));
+    if (tooNarrow) notes.unshift(tr('The LV cables do not fit the installed tray'));
+    else if (lowSpare) notes.unshift(tr`Installed width does not provide the ${checked.sparePct}% spare allowance`);
+    if (overFill) notes.unshift(tr`Fill exceeds the ${checked.fillLimitPct}% design limit`);
     const status: ContainmentSegmentStatus = tooNarrow || overFill
       ? 'overloaded'
       : lowSpare || notes.length > 0

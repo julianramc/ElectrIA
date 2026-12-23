@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { FeederResult, Status } from '../calc/electrical';
 import { puFaultAt } from '../calc/perUnit';
 import { boardSummary } from '../calc/summary';
@@ -24,13 +25,13 @@ export const DEFAULT_LAYERS: ResultLayers = { current: true, voltage: true, vd: 
 export const SHEET_LAYERS: ResultLayers = { current: true, voltage: false, vd: true, fault: true, pf: false, loading: false };
 
 export const LAYER_LABELS: [keyof ResultLayers, string][] = [
-  ['current', 'Current (A)'],
-  ['voltage', 'Bus voltage'],
-  ['vd', 'Voltage drop'],
-  ['fault', 'Fault current'],
-  ['pf', 'Power factor'],
-  ['loading', 'Loading %'],
-  ['location', 'Level and room']
+  ['current', tr('Current (A)')],
+  ['voltage', tr('Bus voltage')],
+  ['vd', tr('Voltage drop')],
+  ['fault', tr('Fault current')],
+  ['pf', tr('Power factor')],
+  ['loading', tr('Loading %')],
+  ['location', tr('Level and room')]
 ];
 
 /** A ready-made view of the values (Load, Fault levels…) for a sheet, keeping the sheet's own Level and room tick. */

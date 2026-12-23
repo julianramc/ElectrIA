@@ -1,3 +1,4 @@
+import { tr } from './idioma';
 /** Main screens of the app, shared by the left menu and the ribbon. */
 export type MainView =
   | 'projects' | 'help' | 'parameters' | 'titleblock' | 'dashboard' | 'building' | 'load-assessment' | 'design' | 'cad' | 'space-planning' | 'substation-area' | 'enclosure' | 'earth-schematic' | 'panels' | 'mv-side' | 'load-schedule'
@@ -5,26 +6,26 @@ export type MainView =
   | 'drawings' | 'drawing-register' | 'cable-schedule' | 'cable-tray' | 'equipment' | 'study-reports' | 'boq' | 'report' | 'export-centre' | 'revisions' | 'modifications' | 'review' | 'received-docs' | 'submissions' | 'database' | 'design-references' | 'elv' | 'inbox';
 
 export const STUDIES: [MainView, string][] = [
-  ['voltage-drop', 'Voltage drop'],
-  ['engines', 'Load flow (engines)'],
-  ['earthing', 'Earthing'],
-  ['coordination', 'Protection coordination'],
-  ['selection', 'Breaker & cable selection'],
-  ['sizing', 'Transformer & generator'],
-  ['pfc', 'Power factor correction'],
-  ['ups', 'UPS & battery'],
-  ['solar', 'Solar PV']
+  ['voltage-drop', tr('Voltage drop')],
+  ['engines', tr('Load flow (engines)')],
+  ['earthing', tr('Earthing')],
+  ['coordination', tr('Protection coordination')],
+  ['selection', tr('Breaker & cable selection')],
+  ['sizing', tr('Transformer & generator')],
+  ['pfc', tr('Power factor correction')],
+  ['ups', tr('UPS & battery')],
+  ['solar', tr('Solar PV')]
 ];
 
 export const DOCUMENTS: [MainView, string][] = [
-  ['cable-schedule', 'Cable schedule'],
-  ['cable-tray', 'Cable tray schedule'],
-  ['equipment', 'Equipment schedule'],
-  ['boq', 'Bill of quantities (BOQ)'],
-  ['study-reports', 'Study reports (submission)'],
-  ['report', 'Calculation report (PDF)'],
-  ['export-centre', 'Export centre (all PDFs)'],
-  ['drawings', 'Drawings (SLD sheets & register)'],
-  ['revisions', 'Revisions'],
-  ['submissions', 'Submissions']
+  ['cable-schedule', tr('Cable schedule')],
+  ['cable-tray', tr('Cable tray schedule')],
+  ['equipment', tr('Equipment schedule')],
+  ['boq', tr('Bill of quantities (BOQ)')],
+  ['study-reports', tr('Study reports (submission)')],
+  ['report', tr('Calculation report (PDF)')],
+  ['export-centre', tr('Export centre (all PDFs)')],
+  ['drawings', tr('Drawings (SLD sheets & register)')],
+  ['revisions', tr('Revisions')],
+  ['submissions', tr('Submissions')]
 ];

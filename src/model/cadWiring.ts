@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { cableSizeText } from '../calc/electrical';
 import { circuitRef } from '../calc/loadSchedule';
 import { CAD_LENGTH_DEFAULTS } from './cadLengths';
@@ -116,7 +117,7 @@ export function levelWiring(p: Project, level: LevelRef, tagged = true): Circuit
     const tagAt: Pt = home ? arcPoints(home, 2)[1] : first;
     return [{
       feederId: f.id, arcs, ...(home ? { home } : {}), routeM, devices: order.length, tag: wiringTag(f, lengthM), tagAt,
-      ...(db ? {} : { warning: board?.planPoint ? `${f.boardId} is on another level: no home run here` : `${f.boardId} is not placed on the plan: no home run` })
+      ...(db ? {} : { warning: board?.planPoint ? tr`${f.boardId} is on another level: no home run here` : tr`${f.boardId} is not placed on the plan: no home run` })
     }];
   });
 }

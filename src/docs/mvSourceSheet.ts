@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { GridSource, MvSource, MvSourceKind, Project } from '../types';
 import { INVERTER_FAULT_MULTIPLE, MV_INVERTER_FAULT_MULTIPLE } from '../calc/electrical';
 import { mvSourceChecks, type MvCheck } from '../calc/mvChecks';
@@ -33,7 +34,7 @@ export interface MvSourceSheet extends SheetModel {
 }
 
 const COLS = 13;
-const YES_NO = ['Yes', 'No'];
+const YES_NO = [tr('Yes'), tr('No')];
 const key = (s: string) => s.trim().toLowerCase();
 const kindLabel = (k: MvSourceKind) => MV_SOURCE_KINDS.find((o) => o.value === k)?.label ?? k;
 /** A typed number: decimal point or comma, thousands commas, a trailing unit. */
@@ -44,8 +45,8 @@ const numOf = (v: string, unit?: RegExp): number => {
 const blank = (v: string) => v === '' || v === '—';
 
 /** What the grid source's step-up side reads: "20,000 kVA · 10 %", or "—" when the fault level is entered at the MV bus. */
-const intakeText = (g: GridSource) => (g.intakeTx ? `${(g.intakeTx.units ?? 1) > 1 ? `${g.intakeTx.units} × ` : ''}${fmt(g.intakeTx.kva, 0)} kVA · ${fmtUpTo(g.intakeTx.zPct, 2)} %` : '—');
-const stepUpText = (s: MvSource) => (s.stepUp ? `${fmt(s.stepUp.kva, 0)} kVA · ${fmtUpTo(s.stepUp.zPct, 2)} %` : '—');
+const intakeText = (g: GridSource) => (g.intakeTx ? tr`${(g.intakeTx.units ?? 1) > 1 ? `${g.intakeTx.units} × ` : ''}${fmt(g.intakeTx.kva, 0)} kVA · ${fmtUpTo(g.intakeTx.zPct, 2)} %` : '—');
+const stepUpText = (s: MvSource) => (s.stepUp ? tr`${fmt(s.stepUp.kva, 0)} kVA · ${fmtUpTo(s.stepUp.zPct, 2)} %` : '—');
 
 /** The default fault multiple (× In) of an inverter source of this kind. */
 const defaultMultiple = (k: MvSourceKind) => (k === 'pv' || k === 'wind' || k === 'battery' ? MV_INVERTER_FAULT_MULTIPLE[k] : INVERTER_FAULT_MULTIPLE);
@@ -54,17 +55,17 @@ const defaultMultiple = (k: MvSourceKind) => (k === 'pv' || k === 'wind' || k ==
 function reactanceOf(s: MvSource): { text: string; isDefault: boolean } {
   if (s.kind === 'generator') return { text: `${fmtUpTo(s.xdPct ?? 15, 2)} %`, isDefault: s.xdPct === undefined };
   if (s.kind === 'other' || s.kind === 'wind') {
-    if (s.faultMultiple) return { text: `${fmtUpTo(s.faultMultiple, 2)} × In`, isDefault: false };
+    if (s.faultMultiple) return { text: tr`${fmtUpTo(s.faultMultiple, 2)} × In`, isDefault: false };
     if (s.xdPct) return { text: `${fmtUpTo(s.xdPct, 2)} %`, isDefault: false };
   }
-  return s.faultMultiple ? { text: `${fmtUpTo(s.faultMultiple, 2)} × In`, isDefault: false } : { text: `${fmtUpTo(defaultMultiple(s.kind), 2)} × In`, isDefault: true };
+  return s.faultMultiple ? { text: tr`${fmtUpTo(s.faultMultiple, 2)} × In`, isDefault: false } : { text: tr`${fmtUpTo(defaultMultiple(s.kind), 2)} × In`, isDefault: true };
 }
 
 /** A status in a few words: the first bad, then the first warn of the checks, else a tick. */
 function statusOf(checks: MvCheck[]): { text: string; severity: MvSourceLine['severity'] } {
   const short = (c: MvCheck): string => {
-    if (c.label.startsWith('Step-up')) return 'step-up overloaded';
-    const own: Record<string, string> = { 'N−1 capacity': 'N−1 capacity short', 'Reverse power': c.status === 'bad' ? 'export over the limit' : 'exports to the grid', Island: 'island not formed', 'Genset minimum load': 'below genset minimum load', 'MV switchgear': 'switchgear rating' };
+    if (c.label.startsWith(tr`Step-up ${''}`.trim())) return tr('step-up overloaded');
+    const own: Record<string, string> = { [tr('N−1 capacity')]: tr('N−1 capacity short'), [tr('Reverse power')]: c.status === 'bad' ? tr('export over the limit') : tr('exports to the grid'), [tr('Island')]: tr('island not formed'), [tr('Genset minimum load')]: tr('below genset minimum load'), [tr('MV switchgear')]: tr('switchgear rating') };
     return own[c.label] ?? c.label.toLowerCase();
   };
   const bad = checks.find((c) => c.status === 'bad'), warn = checks.find((c) => c.status === 'warn');
@@ -96,19 +97,19 @@ export function buildMvSourceSheet(project: Project): MvSourceSheet {
     lines.push(l);
   };
 
-  label('grid', 'GRID SUPPLY');
+  label('grid', tr('GRID SUPPLY'));
   for (const g of grids) {
     // The grid row's status: the checks of this grid's bus, without the per-source lines (those sit on the source rows).
     const own = (checks.get(g.id) ?? []).filter((c) => !/^(Step-up|Battery hours) /.test(c.label));
     const st = checks.has(g.id) ? statusOf(own) : { text: '—', severity: 'none' as const };
     const l = line();
     l[0] = g.name;
-    l[1] = 'Grid';
+    l[1] = tr('Grid');
     for (const x of [2, 3, 4, 5, 6, 7]) l[x] = '—';
     l[8] = String(g.kv);
     l[9] = g.faultMva ? `${fmtUpTo(g.faultMva, 2)} MVA` : g.faultKa ? `${fmtUpTo(g.faultKa, 2)} kA` : '—';
     l[10] = intakeText(g);
-    l[11] = g.off ? 'No' : 'Yes';
+    l[11] = g.off ? 'No' : tr('Yes');
     l[12] = st.text;
     const y = rows.length;
     for (const x of [1, 2, 3, 4, 5, 6, 7, 10]) style(x, y, STYLE.calc);
@@ -118,7 +119,7 @@ export function buildMvSourceSheet(project: Project): MvSourceSheet {
 
   const sourceRow = (s: MvSource) => {
     const st = s.off ? { text: '—', severity: 'none' as const } : statusOf([
-      ...(checks.get(s.gridSourceId ?? grids[0]?.id ?? '') ?? []).filter((c) => c.label === `Step-up ${s.name || s.id}` || (s.kind === 'generator' && c.label === 'Genset minimum load'))
+      ...(checks.get(s.gridSourceId ?? grids[0]?.id ?? '') ?? []).filter((c) => c.label === tr`Step-up ${s.name || s.id}` || (s.kind === 'generator' && c.label === tr('Genset minimum load')))
     ]);
     const x = reactanceOf(s);
     const l = line();
@@ -127,13 +128,13 @@ export function buildMvSourceSheet(project: Project): MvSourceSheet {
     l[2] = s.section === 'B' ? 'B' : 'A';
     l[3] = String(s.units ?? 1);
     l[4] = fmtUpTo(s.kva, 2);
-    l[5] = s.kind === 'generator' ? (s.nPlusOne ? 'Yes' : 'No') : '—';
+    l[5] = s.kind === 'generator' ? (s.nPlusOne ? tr('Yes') : 'No') : '—';
     l[6] = fmt(mvRatedKva(s), 0);
     l[7] = fmt(mvFirmKva(s), 0);
     l[8] = s.stepUp ? String(s.stepUp.lvKv) : '—';
     l[9] = x.text;
     l[10] = stepUpText(s);
-    l[11] = s.off ? 'No' : 'Yes';
+    l[11] = s.off ? 'No' : tr('Yes');
     l[12] = st.text;
     const y = rows.length;
     for (const c of [6, 7, 10]) style(c, y, STYLE.calc);
@@ -144,7 +145,7 @@ export function buildMvSourceSheet(project: Project): MvSourceSheet {
     lines.push(l);
   };
 
-  label('gen', 'GENERATORS — SYNC PANEL');
+  label('gen', tr('GENERATORS — SYNC PANEL'));
   gens.forEach(sourceRow);
   const running = gens.filter((g) => !g.off);
   const sets = running.reduce((n, g) => n + (g.units ?? 1), 0);
@@ -152,7 +153,7 @@ export function buildMvSourceSheet(project: Project): MvSourceSheet {
   const firmKva = running.reduce((t, g) => t + mvFirmKva(g), 0);
   if (gens.length) {
     const l = line();
-    l[0] = `SYNC PANEL · ${sets} SET${sets === 1 ? '' : 'S'}`;
+    l[0] = tr`SYNC PANEL · ${sets} SET${sets === 1 ? '' : 'S'}`;
     l[6] = fmt(ratedKva, 0);
     l[7] = fmt(firmKva, 0);
     const y = rows.length;
@@ -161,12 +162,12 @@ export function buildMvSourceSheet(project: Project): MvSourceSheet {
     rows.push({ type: 'subtotal' });
     lines.push(l);
   }
-  label('ren', 'RENEWABLES AND STORAGE');
+  label('ren', tr('RENEWABLES AND STORAGE'));
   ren.forEach(sourceRow);
   rows.push({ type: 'blank' });
   lines.push(line());
 
-  const titles = ['NAME', 'KIND', 'SECTION', 'UNITS', 'kVA EACH', 'N+1', 'RATED kVA', 'FIRM kVA', 'kV', 'X″d / FAULT LEVEL', 'STEP-UP TX', 'IN SERVICE', 'STATUS'];
+  const titles = ['NAME', 'KIND', 'SECTION', 'UNITS', tr('kVA EACH'), 'N+1', tr('RATED kVA'), tr('FIRM kVA'), 'kV', tr('X″d / FAULT LEVEL'), tr('STEP-UP TX'), tr('IN SERVICE'), 'STATUS'];
   const widths = [130, 84, 66, 60, 80, 56, 84, 84, 60, 120, 120, 80, 200];
   const left = new Set([0, 1, 9, 10, 12]);
   const sourcesOf: Record<number, string[]> = { 1: MV_SOURCE_KINDS.map((o) => o.label), 2: ['A', 'B'], 5: YES_NO, 11: YES_NO };
@@ -187,8 +188,8 @@ export function buildMvSourceSheet(project: Project): MvSourceSheet {
   const offGrids = grids.filter((x) => x.off);
   const island = offGrids.map((og) => {
     const msg = mvIslandFormed(project, og.id)
-      ? `Island held by: ${mvIslandHolders(project, og.id).map((s) => s.name || s.id).join(', ')}`
-      : 'Island not formed: no genset, battery or grid-forming PV/wind in service.';
+      ? tr`Island held by: ${mvIslandHolders(project, og.id).map((s) => s.name || s.id).join(', ')}`
+      : tr('Island not formed: no genset, battery or grid-forming PV/wind in service.');
     return offGrids.length > 1 ? `${og.name}: ${msg}` : msg;
   }).join(' · ');
 
@@ -205,7 +206,7 @@ export function buildMvSourceSheet(project: Project): MvSourceSheet {
       merges
     ]),
     rows,
-    form: mvFormOf(project, 'MV SOURCES AND LOOPS'),
+    form: mvFormOf(project, tr('MV SOURCES AND LOOPS')),
     foot: { supply, ratedKva, firmKva, sets, loops: (project.mvLoops ?? []).length, island }
   };
 }
@@ -226,7 +227,7 @@ export function applyMvSourceEdits(project: Project, sheet: MvSourceSheet, edits
       const added = addMvSource(p, 'pv');
       const id = (added.mvSources ?? []).find((s) => !before.has(s.id))!.id;
       p = updateMvSource(added, id, { name: v });
-      messages.push(`Added PV ${v} (change its kind in the row; undo with ⌘Z)`);
+      messages.push(tr`Added PV ${v} (change its kind in the row; undo with ⌘Z)`);
       continue;
     }
     if (row.type !== 'grid' && row.type !== 'src') continue;
@@ -239,19 +240,19 @@ export function applyMvSourceEdits(project: Project, sheet: MvSourceSheet, edits
       let patch: Partial<GridSource> | undefined;
       switch (e.x) {
         case 0: patch = { name: v || g.id }; break;
-        case 8: { const n = numOf(v, /\s*kV$/i); if (v && n > 0) patch = { kv: n }; else rejected.push(`${g.name}: voltage must be more than 0`); break; }
+        case 8: { const n = numOf(v, /\s*kV$/i); if (v && n > 0) patch = { kv: n }; else rejected.push(tr`${g.name}: voltage must be more than 0`); break; }
         case 9: {
           if (blank(v)) { patch = { faultMva: undefined, faultKa: undefined }; break; }
           const m = /^([\d.,]+)\s*(MVA|kA)?$/i.exec(v);
           const n = m ? numOf(m[1]) : NaN;
-          if (!m || !(n > 0)) rejected.push(`${g.name}: enter the fault level as 250 MVA or 12.4 kA`);
+          if (!m || !(n > 0)) rejected.push(tr`${g.name}: enter the fault level as 250 MVA or 12.4 kA`);
           else patch = /^kA$/i.test(m[2] ?? '') ? { faultKa: n, faultMva: undefined } : { faultMva: n };
           break;
         }
-        case 11: { const on = /^(yes|y|true|1)$/i.test(v), off = /^(no|n|false|0)$/i.test(v); if (on || off) patch = { off: off || undefined }; else rejected.push(`${g.name}: in service is Yes or No`); break; }
+        case 11: { const on = /^(yes|y|s[ií]|s|true|1)$/i.test(v), off = /^(no|n|false|0)$/i.test(v); if (on || off) patch = { off: off || undefined }; else rejected.push(tr`${g.name}: in service is Yes or No`); break; }
         default: continue;
       }
-      if (patch) { p = updateGridSource(p, id, patch); messages.push(`Updated ${patch.name ?? g.name} (undo with ⌘Z)`); }
+      if (patch) { p = updateGridSource(p, id, patch); messages.push(tr`Updated ${patch.name ?? g.name} (undo with ⌘Z)`); }
       continue;
     }
     const s = (p.mvSources ?? []).find((x) => x.id === id);
@@ -262,28 +263,28 @@ export function applyMvSourceEdits(project: Project, sheet: MvSourceSheet, edits
       case 0: patch({ name: v || s.id }); break;
       case 1: {
         const o = MV_SOURCE_KINDS.find((k) => key(k.label) === key(v) || key(k.value) === key(v));
-        if (!o) rejected.push(`${s.name}: ${v} is not a source kind`); else next = setMvSourceKind(p, id, o.value);
+        if (!o) rejected.push(tr`${s.name}: ${v} is not a source kind`); else next = setMvSourceKind(p, id, o.value);
         break;
       }
-      case 2: { const b = v.toUpperCase(); if (b === 'A' || b === 'B') patch({ section: b === 'B' ? 'B' : undefined }); else rejected.push(`${s.name}: section is A or B`); break; }
-      case 3: { const n = blank(v) ? undefined : numOf(v); if (n === undefined || (Number.isFinite(n) && n >= 1)) patch({ units: n === undefined ? undefined : Math.max(1, Math.round(n)) }); else rejected.push(`${s.name}: sets must be 1 or more`); break; }
-      case 4: { const n = numOf(v, /\s*kVA$/i); if (v && n > 0) patch({ kva: n }); else rejected.push(`${s.name}: rating must be more than 0`); break; }
-      case 5: { const on = /^(yes|y|true|1)$/i.test(v), off = /^(no|n|false|0)$/i.test(v); if (on || off) patch({ nPlusOne: on || undefined }); else rejected.push(`${s.name}: N+1 is Yes or No`); break; }
-      case 8: { const n = numOf(v, /\s*kV$/i); if (v && n > 0 && s.stepUp) patch({ stepUp: { ...s.stepUp, lvKv: n } }); else rejected.push(`${s.name}: voltage must be more than 0`); break; }
+      case 2: { const b = v.toUpperCase(); if (b === 'A' || b === 'B') patch({ section: b === 'B' ? 'B' : undefined }); else rejected.push(tr`${s.name}: section is A or B`); break; }
+      case 3: { const n = blank(v) ? undefined : numOf(v); if (n === undefined || (Number.isFinite(n) && n >= 1)) patch({ units: n === undefined ? undefined : Math.max(1, Math.round(n)) }); else rejected.push(tr`${s.name}: sets must be 1 or more`); break; }
+      case 4: { const n = numOf(v, /\s*kVA$/i); if (v && n > 0) patch({ kva: n }); else rejected.push(tr`${s.name}: rating must be more than 0`); break; }
+      case 5: { const on = /^(yes|y|s[ií]|s|true|1)$/i.test(v), off = /^(no|n|false|0)$/i.test(v); if (on || off) patch({ nPlusOne: on || undefined }); else rejected.push(tr`${s.name}: N+1 is Yes or No`); break; }
+      case 8: { const n = numOf(v, /\s*kV$/i); if (v && n > 0 && s.stepUp) patch({ stepUp: { ...s.stepUp, lvKv: n } }); else rejected.push(tr`${s.name}: voltage must be more than 0`); break; }
       case 9: {
         if (blank(v)) { patch({ xdPct: undefined, faultMultiple: undefined }); break; }
         const pct = v.includes('%');
         const n = numOf(v, /\s*(%|[×x*]\s*In)$/i);
-        if (!(n > 0)) { rejected.push(`${s.name}: enter a number: X″d as 15 % or a fault multiple as 1.2 × In`); break; }
+        if (!(n > 0)) { rejected.push(tr`${s.name}: enter a number: X″d as 15 % or a fault multiple as 1.2 × In`); break; }
         if (s.kind === 'generator') patch({ xdPct: n });
-        else if (s.kind === 'pv' || s.kind === 'battery') { if (pct) rejected.push(`${s.name}: an inverter source takes a fault multiple (× In)`); else patch({ faultMultiple: n }); }
+        else if (s.kind === 'pv' || s.kind === 'battery') { if (pct) rejected.push(tr`${s.name}: an inverter source takes a fault multiple (× In)`); else patch({ faultMultiple: n }); }
         else patch(pct ? { xdPct: n, faultMultiple: undefined } : { faultMultiple: n, xdPct: undefined });
         break;
       }
-      case 11: { const on = /^(yes|y|true|1)$/i.test(v), off = /^(no|n|false|0)$/i.test(v); if (on || off) patch({ off: off || undefined }); else rejected.push(`${s.name}: in service is Yes or No`); break; }
+      case 11: { const on = /^(yes|y|s[ií]|s|true|1)$/i.test(v), off = /^(no|n|false|0)$/i.test(v); if (on || off) patch({ off: off || undefined }); else rejected.push(tr`${s.name}: in service is Yes or No`); break; }
       default: continue;
     }
-    if (next && next !== p) { p = next; messages.push(`Updated ${e.x === 0 && v ? v : s.name} (undo with ⌘Z)`); }
+    if (next && next !== p) { p = next; messages.push(tr`Updated ${e.x === 0 && v ? v : s.name} (undo with ⌘Z)`); }
   }
   return { project: p, rejected, messages };
 }

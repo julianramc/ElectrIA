@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { boardDemandKw } from '../calc/electrical';
 import { circuitRef, isScheduleCircuit, loadItemsText } from '../calc/loadSchedule';
 import type { Board, CircuitLoadItem, Feeder, Project, ProjectInfo, Revision, SpareWay } from '../types';
@@ -88,7 +89,7 @@ export function restoreRevision(project: Project, id: string): Project {
 /** The current revision, or — before the first issue — the letter that issue will get, marked draft. */
 export function revisionStamp(p: Project): string {
   const rev = currentRevision(p);
-  return rev ? `REV ${rev.id} · ${fmtDate(rev.date)}` : `REV ${nextRevisionId(p)} (draft)`;
+  return rev ? `REV ${rev.id} · ${fmtDate(rev.date)}` : tr`REV ${nextRevisionId(p)} (draft)`;
 }
 
 // ---- Comparison ----
@@ -123,42 +124,42 @@ type Fields<T> = [keyof T & string, string][];
 /** Circuit fields compared, with the name shown. Every field of the model that is not an identifier or app bookkeeping
  * has a line here (a test checks this against the classification in changeClass.ts). */
 export const FEEDER_FIELDS: Fields<Feeder> = [
-  ['name', 'Name'], ['room', 'Room'], ['points', 'Points'], ['loadItems', 'Load items'], ['loadKw', 'Load (kW)'], ['demandFactor', 'Demand factor'],
-  ['powerFactor', 'PF'], ['breakerRatingA', 'Breaker (A)'], ['breakerType', 'Breaker type'], ['breakerIcuKa', 'Breaking capacity (kA)'],
-  ['device', 'Device'], ['cableCsaMm2', 'Cable (mm²)'], ['cores', 'Cores'], ['cableType', 'Cable type'], ['cpcMm2', 'ECC (mm²)'], ['installMethod', 'Installation method'],
-  ['lengthM', 'Length (m)'], ['parallel', 'Parallel runs'], ['busduct', 'Busduct'], ['trayRoute', 'Tray route'], ['cadVerticalM', 'CAD vertical allowance (m)'], ['breakerImMultiple', 'Instantaneous (× In)'], ['breakerIcmKa', 'Making capacity Icm (kA)'], ['breakerClearingS', 'Clearing time (s)'], ['breakerI2tA2s', 'Let-through I²t (A²s)'],
-  ['rcdMa', 'RCD (mA)'], ['essential', 'Essential (generator)'], ['standbyUnit', 'Standby unit'], ['kvar', 'Capacitor (kvar)'], ['starter', 'Starter'], ['startMultiple', 'Start current (× Ir)'], ['startPf', 'Start power factor'],
-  ['loadType', 'Load type'], ['phase', 'Phase'], ['way', 'Way'], ['kwhMeter', 'kWh meter'], ['feedsBoardId', 'Feeds'], ['inlineTx', 'In-line transformer'], ['remarks', 'Remarks'],
-  ['boardId', 'On board'], ['generation', 'Generation (PV / generator)'], ['genKind', 'Generation kind'], ['inverterKva', 'Inverter rating (kVA)'], ['faultMultiple', 'Fault current (× rated)'], ['surgeMultiple', 'Surge (× rated)'], ['surgeS', 'Surge time (s)'], ['gridForming', 'Grid-forming'], ['xdPct', 'Wind turbine X″d (%)'], ['existing', 'Existing (already installed)'], ['componentId', 'Component'], ['componentValues', 'Component values'], ['fromRoom', 'Standby unit from'],
-  ['manualSize', 'Sizes set by hand'], ['circuitPurpose', 'Circuit purpose'], ['localIsolator', 'Local isolator'], ['rcbo', 'RCBO'], ['rcboKind', 'AFDD + RCBO or RCD add-on'], ['rcdType', 'RCD type'], ['noRcd', 'No RCD (reason)'], ['capSteps', 'Capacitor steps'], ['detunedPct', 'Detuning (%)']
+  ['name', tr('Name')], ['room', tr('Room')], ['points', tr('Points')], ['loadItems', tr('Load items')], ['loadKw', tr('Load (kW)')], ['demandFactor', tr('Demand factor')],
+  ['powerFactor', 'PF'], ['breakerRatingA', tr('Breaker (A)')], ['breakerType', tr('Breaker type')], ['breakerIcuKa', tr('Breaking capacity (kA)')],
+  ['device', tr('Device')], ['cableCsaMm2', tr('Cable (mm²)')], ['cores', tr('Cores')], ['cableType', tr('Cable type')], ['cpcMm2', tr('ECC (mm²)')], ['installMethod', tr('Installation method')],
+  ['lengthM', tr('Length (m)')], ['parallel', tr('Parallel runs')], ['busduct', tr('Busduct')], ['trayRoute', tr('Tray route')], ['cadVerticalM', tr('CAD vertical allowance (m)')], ['breakerImMultiple', tr('Instantaneous (× In)')], ['breakerIcmKa', tr('Making capacity Icm (kA)')], ['breakerClearingS', tr('Clearing time (s)')], ['breakerI2tA2s', tr('Let-through I²t (A²s)')],
+  ['rcdMa', tr('RCD (mA)')], ['essential', tr('Essential (generator)')], ['standbyUnit', tr('Standby unit')], ['kvar', tr('Capacitor (kvar)')], ['starter', tr('Starter')], ['startMultiple', tr('Start current (× Ir)')], ['startPf', tr('Start power factor')],
+  ['loadType', tr('Load type')], ['phase', tr('Phase')], ['way', tr('Way')], ['kwhMeter', tr('kWh meter')], ['feedsBoardId', tr('Feeds')], ['inlineTx', tr('In-line transformer')], ['remarks', tr('Remarks')],
+  ['boardId', tr('On board')], ['generation', tr('Generation (PV / generator)')], ['genKind', tr('Generation kind')], ['inverterKva', tr('Inverter rating (kVA)')], ['faultMultiple', tr('Fault current (× rated)')], ['surgeMultiple', tr('Surge (× rated)')], ['surgeS', tr('Surge time (s)')], ['gridForming', tr('Grid-forming')], ['xdPct', tr('Wind turbine X″d (%)')], ['existing', tr('Existing (already installed)')], ['componentId', tr('Component')], ['componentValues', tr('Component values')], ['fromRoom', tr('Standby unit from')],
+  ['manualSize', tr('Sizes set by hand')], ['circuitPurpose', tr('Circuit purpose')], ['localIsolator', tr('Local isolator')], ['rcbo', 'RCBO'], ['rcboKind', tr('AFDD + RCBO or RCD add-on')], ['rcdType', tr('RCD type')], ['noRcd', tr('No RCD (reason)')], ['capSteps', tr('Capacitor steps')], ['detunedPct', tr('Detuning (%)')]
 ];
 
 export const BOARD_FIELDS: Fields<Board> = [
-  ['name', 'Name'], ['kind', 'Type'], ['upstreamId', 'Fed from'], ['ratedCurrentA', 'Rating (A)'], ['sourceKva', 'Transformer (kVA)'],
-  ['sourceImpedancePct', 'Transformer Z (%)'], ['location', 'Location'], ['planPoint', 'Position on the floor plan'], ['pointWatts', 'WATT / UNIT'], ['elcbGroupSize', 'New ELCBs (circuits each)'], ['elcbKeepApart', 'New ELCBs keep lighting and power apart'], ['rcboEveryCircuit', 'RCBO on every circuit'],
-  ['elcbSensitivityMa', 'ELCB sensitivity'], ['rcdType', 'RCD type'], ['supply', 'Incoming supply'], ['riseLimitPct', 'Voltage rise limit (%)'], ['standby', 'Standby generator'], ['level', 'Level'], ['earthRiser', 'Earth riser'],
-  ['voltageV', 'Board voltage (V)'], ['sourceXr', 'Transformer X/R'], ['sourcePkKw', 'Transformer load loss Pk (kW)'], ['vectorGroup', 'Vector group'], ['sourcePrimaryKv', 'Transformer primary voltage (kV)'], ['sourceTapPct', 'Transformer tap (%)'], ['protection', 'Incomer protection'], ['upsKva', 'UPS (kVA)'],
-  ['busbarMaterial', 'Busbar material'], ['busbarIcwKa', 'Busbar Icw (kA, 1 s)'], ['sections', 'Panel sections'], ['ipRating', 'IP rating'], ['manufacturer', 'Manufacturer'], ['model', 'Model'], ['instruments', 'Instruments on the SLD'], ['incomerDevice', 'Incomer device on the SLD'], ['incomerBreaker', 'Incomer breaker data'],
-  ['earthing', 'Earth pit detail on the SLD'], ['rmu', 'RMU'], ['spd', 'Surge protection'], ['pmu', 'Power meter (PMU) to BMS'], ['existing', 'Existing (recorded maximum demand)'], ['enclosure', 'Enclosure'], ['form4', 'Form-4 enclosure'], ['substation', 'Substation'],
-  ['mdDemandFactor', 'MD demand factor'], ['txRef', 'Transformer reference'], ['summaryLoad', 'Summary load'], ['summaryMeters', 'Summary meters'],
-  ['pointItems', 'Library item per column'], ['spareNames', 'Spare names'], ['spareWays', 'Spares and spaces'], ['elcbs', 'ELCBs (ways, poles, rating, mA)'], ['elcbRatingA', 'ELCB rating (A)']
+  ['name', tr('Name')], ['kind', tr('Type')], ['upstreamId', tr('Fed from')], ['ratedCurrentA', tr('Rating (A)')], ['sourceKva', tr('Transformer (kVA)')],
+  ['sourceImpedancePct', tr('Transformer Z (%)')], ['location', tr('Location')], ['planPoint', tr('Position on the floor plan')], ['pointWatts', tr('WATT / UNIT')], ['elcbGroupSize', tr('New ELCBs (circuits each)')], ['elcbKeepApart', tr('New ELCBs keep lighting and power apart')], ['rcboEveryCircuit', tr('RCBO on every circuit')],
+  ['elcbSensitivityMa', tr('ELCB sensitivity')], ['rcdType', tr('RCD type')], ['supply', tr('Incoming supply')], ['riseLimitPct', tr('Voltage rise limit (%)')], ['standby', tr('Standby generator')], ['level', tr('Level')], ['earthRiser', tr('Earth riser')],
+  ['voltageV', tr('Board voltage (V)')], ['sourceXr', tr('Transformer X/R')], ['sourcePkKw', tr('Transformer load loss Pk (kW)')], ['vectorGroup', tr('Vector group')], ['sourcePrimaryKv', tr('Transformer primary voltage (kV)')], ['sourceTapPct', tr('Transformer tap (%)')], ['protection', tr('Incomer protection')], ['upsKva', tr('UPS (kVA)')],
+  ['busbarMaterial', tr('Busbar material')], ['busbarIcwKa', tr('Busbar Icw (kA, 1 s)')], ['sections', tr('Panel sections')], ['ipRating', tr('IP rating')], ['manufacturer', tr('Manufacturer')], ['model', tr('Model')], ['instruments', tr('Instruments on the SLD')], ['incomerDevice', tr('Incomer device on the SLD')], ['incomerBreaker', tr('Incomer breaker data')],
+  ['earthing', tr('Earth pit detail on the SLD')], ['rmu', 'RMU'], ['spd', tr('Surge protection')], ['pmu', tr('Power meter (PMU) to BMS')], ['existing', tr('Existing (recorded maximum demand)')], ['enclosure', tr('Enclosure')], ['form4', tr('Form-4 enclosure')], ['substation', tr('Substation')],
+  ['mdDemandFactor', tr('MD demand factor')], ['txRef', tr('Transformer reference')], ['summaryLoad', tr('Summary load')], ['summaryMeters', tr('Summary meters')],
+  ['pointItems', tr('Library item per column')], ['spareNames', tr('Spare names')], ['spareWays', tr('Spares and spaces')], ['elcbs', tr('ELCBs (ways, poles, rating, mA)')], ['elcbRatingA', tr('ELCB rating (A)')]
 ];
 
 /** Single project settings. */
 export const PROJECT_FIELDS: Fields<Snapshot> = [
-  ['name', 'Project name'], ['voltageV', 'Voltage (V)'], ['perfil', 'Perfil de normas'], ['supplySystem', 'Sistema de la red'], ['frequencyHz', 'Frequency (Hz)'], ['ambientC', 'Ambient (°C)'], ['vdLimitPct', 'VD limit (%)'],
-  ['purpose', 'Project purpose'], ['pointTemplate', 'Schedule columns'], ['studySettings', 'Design settings'], ['designReference', 'Design reference'], ['designRules', 'Design rules'], ['standards', 'Project standards'], ['vdTempC', 'Cable temperature for voltage drop (°C)'],
-  ['strictFinalDisconnection', 'Strict final-circuit disconnection'], ['panelDiversityInIb', 'Panel diversity in the incomer current'], ['sensitivityMargin', 'Earth fault trip margin'], ['strictCableData', 'Require manufacturer cable data'], ['cableDataByType', 'Cable data by type'], ['cableRows', 'Project cable rows'], ['baseMva', 'Per-unit base power (MVA)'], ['vdRiseLightLoadPct', 'PV rise case: light load (% of full)'], ['tapOffCableWarnM', 'Tap-off cable warning length (m)'], ['earthRiserAllowanceM', 'Earth riser cable allowance per bar (m)'], ['motorStartTerminalLimitPct', 'Motor start dip limit, terminals (%)'], ['motorStartBusbarLimitPct', 'Motor start dip limit, busbar (%)'], ['groundTempC', 'Ground temperature (°C)'], ['soilResistivityKmW', 'Soil thermal resistivity (K·m/W)'], ['vdFinalCircuits', 'Voltage drop: include final circuits'], ['status', 'Status'], ['stage', 'Design stage'], ['archivedAt', 'Archived']
+  ['name', tr('Project name')], ['voltageV', tr('Voltage (V)')], ['perfil', tr('Perfil de normas')], ['supplySystem', tr('Sistema de la red')], ['frequencyHz', tr('Frequency (Hz)')], ['ambientC', tr('Ambient (°C)')], ['vdLimitPct', tr('VD limit (%)')],
+  ['purpose', tr('Project purpose')], ['pointTemplate', tr('Schedule columns')], ['studySettings', tr('Design settings')], ['designReference', tr('Design reference')], ['designRules', tr('Design rules')], ['standards', tr('Project standards')], ['vdTempC', tr('Cable temperature for voltage drop (°C)')],
+  ['strictFinalDisconnection', tr('Strict final-circuit disconnection')], ['panelDiversityInIb', tr('Panel diversity in the incomer current')], ['sensitivityMargin', tr('Earth fault trip margin')], ['strictCableData', tr('Require manufacturer cable data')], ['cableDataByType', tr('Cable data by type')], ['cableRows', tr('Project cable rows')], ['baseMva', tr('Per-unit base power (MVA)')], ['vdRiseLightLoadPct', tr('PV rise case: light load (% of full)')], ['tapOffCableWarnM', tr('Tap-off cable warning length (m)')], ['earthRiserAllowanceM', tr('Earth riser cable allowance per bar (m)')], ['motorStartTerminalLimitPct', tr('Motor start dip limit, terminals (%)')], ['motorStartBusbarLimitPct', tr('Motor start dip limit, busbar (%)')], ['groundTempC', tr('Ground temperature (°C)')], ['soilResistivityKmW', tr('Soil thermal resistivity (K·m/W)')], ['vdFinalCircuits', tr('Voltage drop: include final circuits')], ['status', tr('Status')], ['stage', tr('Design stage')], ['archivedAt', tr('Archived')]
 ];
 
 /** Larger data sets: a summary line (with a count where it helps) and then the individual differences. */
 export const DATA_SETS: Fields<Snapshot> = [
-  ['building', 'Building information (levels, rooms)'], ['loadAssessment', 'Load assessment'], ['trays', 'Cable trays'], ['busRisers', 'Busbar risers'], ['busbarData', 'Busbar data'],
-  ['ties', 'Bus couplers'], ['gridSources', 'MV supply (grid sources)'], ['mvSources', 'MV sources'], ['mvLoops', 'MV loops (rings)'], ['rmus', 'Ring main units (RMU)'], ['faultPoints', 'Fault points'], ['runningCases', 'Running cases (short circuit)'], ['motorContribution', 'Motor contribution to fault levels'], ['pv', 'Solar PV'], ['lightning', 'Lightning protection'], ['sheets', 'Sheets'], ['scheduleFormats', 'Schedule formats'], ['spec', 'Specification'], ['substations', 'Substation rooms'], ['txGen', 'Transformer & generator plan'], ['pfc', 'Power factor correction plan'],
-  ['spacePlan', 'Space plan'], ['pfcCalc', 'Power factor calculator'], ['containmentCalc', 'Containment calculator'], ['components', 'Own components'],
-  ['drawing', 'SLD title block and drawing settings'], ['titleTemplates', 'Title block templates'], ['plot', 'Pen tables and page setup'], ['cadLayerStyle', 'CAD layer styles'], ['cadLayerFile', 'CAD layer states'], ['cadAnno', 'CAD annotation'], ['cadTextStyles', 'CAD text styles'], ['cadDimStyles', 'CAD dimension styles'], ['cadMleaderStyles', 'CAD multileader styles'], ['cadPointStyle', 'CAD point style'], ['cadBlockDefs', 'CAD blocks'], ['cadPatterns', 'CAD hatch patterns'], ['params', 'Parameters'], ['studyReport', 'Study report setup'], ['calcReportDocNo', 'Calculation report document no.'], ['vdReportDocNo', 'Voltage drop report document no.'], ['panelPrefixes', 'Panel naming'],
-  ['tags', 'Tags'], ['notes', 'Notes'], ['brief', 'Scope and deliverables'], ['modifications', 'Modification records'], ['exchange', 'Exchange packages (imports)'], ['elv', 'ELV estimate rules'], ['elvDevices', 'ELV devices placed on floor plans'], ['elvRoutes', 'ELV cable routes on floor plans'], ['elvRemarks', 'ELV schedule remarks'], ['elvBoq', 'ELV in the project BOQ'], ['reviewComments', 'Review comments'], ['reviewReport', 'Review report setup'], ['receivedDocs', 'Received documents'], ['folder', 'Project folder template'], ['vdSelection', 'Circuits chosen for voltage drop'], ['feederPresets', 'Feeder presets'], ['cadBlocks', 'CAD block mapping'], ['cadLength', 'CAD cable length allowances'], ['cadPlanUnits', 'CAD plan units'], ['cadRoomLayer', 'CAD room outline layer'], ['cadLayers', 'CAD layer mapping'], ['cadRoomTypes', 'CAD room types'], ['cadPlanLinks', 'Floor plan links'], ['cadSketch', 'Drawn in the CAD view'], ['cadPlans', 'Plans of each level'], ['cadRefs', 'CAD references (Xref)'], ['cadLayouts', 'CAD drawing layouts'], ['cadErased', 'Drawing objects erased in the CAD view (Crop)'], ['lvPoints', 'LV points placed in the CAD view'], ['cadAccessories', 'Switches and boxes placed in the CAD view'], ['lvPointSeq', 'LV point numbering'], ['cadAccessorySeq', 'Accessory numbering'], ['cadWiring', 'Circuit wiring on the CAD plans'],
-  ['studyReportPresets', 'Study report presets'], ['calc', 'Calculation options']
+  ['building', tr('Building information (levels, rooms)')], ['loadAssessment', tr('Load assessment')], ['trays', tr('Cable trays')], ['busRisers', tr('Busbar risers')], ['busbarData', tr('Busbar data')],
+  ['ties', tr('Bus couplers')], ['gridSources', tr('MV supply (grid sources)')], ['mvSources', tr('MV sources')], ['mvLoops', tr('MV loops (rings)')], ['rmus', tr('Ring main units (RMU)')], ['faultPoints', tr('Fault points')], ['runningCases', tr('Running cases (short circuit)')], ['motorContribution', tr('Motor contribution to fault levels')], ['pv', tr('Solar PV')], ['lightning', tr('Lightning protection')], ['sheets', tr('Sheets')], ['scheduleFormats', tr('Schedule formats')], ['spec', tr('Specification')], ['substations', tr('Substation rooms')], ['txGen', tr('Transformer & generator plan')], ['pfc', tr('Power factor correction plan')],
+  ['spacePlan', tr('Space plan')], ['pfcCalc', tr('Power factor calculator')], ['containmentCalc', tr('Containment calculator')], ['components', tr('Own components')],
+  ['drawing', tr('SLD title block and drawing settings')], ['titleTemplates', tr('Title block templates')], ['plot', tr('Pen tables and page setup')], ['cadLayerStyle', tr('CAD layer styles')], ['cadLayerFile', tr('CAD layer states')], ['cadAnno', tr('CAD annotation')], ['cadTextStyles', tr('CAD text styles')], ['cadDimStyles', tr('CAD dimension styles')], ['cadMleaderStyles', tr('CAD multileader styles')], ['cadPointStyle', tr('CAD point style')], ['cadBlockDefs', tr('CAD blocks')], ['cadPatterns', tr('CAD hatch patterns')], ['params', tr('Parameters')], ['studyReport', tr('Study report setup')], ['calcReportDocNo', tr('Calculation report document no.')], ['vdReportDocNo', tr('Voltage drop report document no.')], ['panelPrefixes', tr('Panel naming')],
+  ['tags', tr('Tags')], ['notes', tr('Notes')], ['brief', tr('Scope and deliverables')], ['modifications', tr('Modification records')], ['exchange', tr('Exchange packages (imports)')], ['elv', tr('ELV estimate rules')], ['elvDevices', tr('ELV devices placed on floor plans')], ['elvRoutes', tr('ELV cable routes on floor plans')], ['elvRemarks', tr('ELV schedule remarks')], ['elvBoq', tr('ELV in the project BOQ')], ['reviewComments', tr('Review comments')], ['reviewReport', tr('Review report setup')], ['receivedDocs', tr('Received documents')], ['folder', tr('Project folder template')], ['vdSelection', tr('Circuits chosen for voltage drop')], ['feederPresets', tr('Feeder presets')], ['cadBlocks', tr('CAD block mapping')], ['cadLength', tr('CAD cable length allowances')], ['cadPlanUnits', tr('CAD plan units')], ['cadRoomLayer', tr('CAD room outline layer')], ['cadLayers', tr('CAD layer mapping')], ['cadRoomTypes', tr('CAD room types')], ['cadPlanLinks', tr('Floor plan links')], ['cadSketch', tr('Drawn in the CAD view')], ['cadPlans', tr('Plans of each level')], ['cadRefs', tr('CAD references (Xref)')], ['cadLayouts', tr('CAD drawing layouts')], ['cadErased', tr('Drawing objects erased in the CAD view (Crop)')], ['lvPoints', tr('LV points placed in the CAD view')], ['cadAccessories', tr('Switches and boxes placed in the CAD view')], ['lvPointSeq', tr('LV point numbering')], ['cadAccessorySeq', tr('Accessory numbering')], ['cadWiring', tr('Circuit wiring on the CAD plans')],
+  ['studyReportPresets', tr('Study report presets')], ['calc', tr('Calculation options')]
 ];
 const sizeOf = (v: unknown) => (Array.isArray(v) ? `${v.length} item(s)` : v === undefined || v === null ? '—' : 'set');
 
@@ -231,8 +232,8 @@ export function diffProjects(before: Snapshot, after: Snapshot): Diff {
   for (const [k, label] of PROJECT_FIELDS) group[cls(k)].push(...fieldChanges(before, after, [[k, label]]));
   // Form details are administrative, except the demand factor and built-up area, which are inputs.
   const infoA = before.info ?? {}, infoB = after.info ?? {};
-  group.admin.push(...fieldChanges({ info: without(infoA, INFO_ENGINEERING) }, { info: without(infoB, INFO_ENGINEERING) }, [['info', 'Form details']]));
-  for (const k of INFO_ENGINEERING) group.engineering.push(...fieldChanges(infoA, infoB, [[k, k === 'mdDemandFactor' ? 'MD demand factor (project)' : 'Built-up area (m²)']]));
+  group.admin.push(...fieldChanges({ info: without(infoA, INFO_ENGINEERING) }, { info: without(infoB, INFO_ENGINEERING) }, [['info', tr('Form details')]]));
+  for (const k of INFO_ENGINEERING) group.engineering.push(...fieldChanges(infoA, infoB, [[k, k === 'mdDemandFactor' ? tr('MD demand factor (project)') : tr('Built-up area (m²)')]]));
   for (const [k, label] of DATA_SETS) {
     const a = before[k], b = after[k];
     if (JSON.stringify(a ?? null) === JSON.stringify(b ?? null)) continue;
@@ -240,13 +241,13 @@ export function diffProjects(before: Snapshot, after: Snapshot): Diff {
     if (typeof a === 'object' || typeof b === 'object') for (const f of leafChanges(a, b)) group[cls(k)].push({ ...f, field: `${label} › ${f.field}` });
   }
   // Pricing: the BOQ and the rates. These never make the electrical design "changed".
-  for (const [k, label] of [['boq', 'BOQ'], ['priceList', 'Price list']] as const)
+  for (const [k, label] of [['boq', 'BOQ'], ['priceList', tr('Price list')]] as const)
     for (const f of leafChanges(before[k], after[k])) group.commercial.push({ ...f, field: `${label} › ${f.field}` });
   // The drawing set: set-level options here, each sheet below as an item of its own.
   const setA = without(before.drawingSet, ['sheets', 'issues']), setB = without(after.drawingSet, ['sheets', 'issues']);
-  for (const f of leafChanges(setA, setB)) group.drawing.push({ ...f, field: `Drawing set › ${f.field}` });
+  for (const f of leafChanges(setA, setB)) group.drawing.push({ ...f, field: tr`Drawing set › ${f.field}` });
 
-  const order: [keyof typeof group, Change['what'], string, string][] = [['engineering', 'project', 'project', 'Project'], ['drawing', 'drawing', 'drawing-docs', CLASS_LABEL.drawing], ['commercial', 'commercial', 'commercial', CLASS_LABEL.commercial], ['admin', 'details', 'details', CLASS_LABEL.admin]];
+  const order: [keyof typeof group, Change['what'], string, string][] = [['engineering', 'project', 'project', tr('Project')], ['drawing', 'drawing', 'drawing-docs', CLASS_LABEL.drawing], ['commercial', 'commercial', 'commercial', CLASS_LABEL.commercial], ['admin', 'details', 'details', CLASS_LABEL.admin]];
   const projectChange = (c: (typeof order)[number]) => group[c[0]].length ? [{ kind: 'changed' as const, what: c[1], id: c[2], label: c[3], fields: group[c[0]], class: c[0] }] : [];
   changes.push(...projectChange(order[0]));
 
@@ -278,7 +279,7 @@ export function diffProjects(before: Snapshot, after: Snapshot): Diff {
   // UPS and battery systems, one item each.
   const upsA = new Map((before.upsSystems ?? []).map((u) => [u.id, u])), upsB = new Map((after.upsSystems ?? []).map((u) => [u.id, u]));
   for (const id of [...new Set([...upsA.keys(), ...upsB.keys()])]) {
-    const x = upsA.get(id), y = upsB.get(id), label = `UPS ${(y ?? x)!.name || id}`;
+    const x = upsA.get(id), y = upsB.get(id), label = tr`UPS ${(y ?? x)!.name || id}`;
     if (!x) changes.push({ kind: 'added', what: 'ups', id, label, boardId: y!.boardId, fields: [], class: 'engineering' });
     else if (!y) changes.push({ kind: 'removed', what: 'ups', id, label, boardId: x.boardId, fields: [], class: 'engineering' });
     else { const f = leafChanges(x, y, { skip: ['id'] }); if (f.length) changes.push({ kind: 'changed', what: 'ups', id, label, boardId: y.boardId, fields: f, class: 'engineering' }); }
@@ -288,7 +289,7 @@ export function diffProjects(before: Snapshot, after: Snapshot): Diff {
   // pit IDs existed does not look edited), without the pit ID bookkeeping itself.
   const earth = (s: Snapshot) => withEarthPitIds(s).earthingPlan;
   const earthFields = leafChanges(earth(before), earth(after));
-  if (earthFields.length) changes.push({ kind: 'changed', what: 'earthing', id: 'earthing', label: 'Earthing plan', fields: earthFields, class: 'engineering' });
+  if (earthFields.length) changes.push({ kind: 'changed', what: 'earthing', id: 'earthing', label: tr('Earthing plan'), fields: earthFields, class: 'engineering' });
 
   // Drawing sheets, one item each (the sheet's own issue history and "drawn when issued" fingerprint are not edits).
   const shA = new Map((before.drawingSet?.sheets ?? []).map((x) => [x.id, x])), shB = new Map((after.drawingSet?.sheets ?? []).map((x) => [x.id, x]));

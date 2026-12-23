@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { blockDefOf, blockDefsOf, placed, unplaced, withBlockDef } from './cadBlocks';
 import { addSketch, sketchOf, withSketchItems } from './cadSketch';
 import type { Project, SketchItem } from '../types';
@@ -33,11 +34,11 @@ export function workingSet(p: Project, s: RefEditSession): SketchItem[] {
 /** REFEDIT on an insert: its block's objects placed where the insert shows them (scaled, turned, moved; their own
  * layers, colours and attribute definitions kept), the insert taken out, the session started. */
 export function startRefEdit(p: Project, file: string, insertId: string): { project: Project; n: number; block: string } | { error: string } {
-  if (p.cadRefEdit) return { error: `REFEDIT  "${p.cadRefEdit.insert.block}" is being edited in place${same(p.cadRefEdit.file, file) ? '' : ` in ${p.cadRefEdit.file}`}: REFCLOSE it first.` };
+  if (p.cadRefEdit) return { error: tr`REFEDIT  "${p.cadRefEdit.insert.block}" is being edited in place${same(p.cadRefEdit.file, file) ? '' : tr` in ${p.cadRefEdit.file}`}: REFCLOSE it first.` };
   const items = sketchOf(p, file), index = items.findIndex((it) => it.id === insertId), it = items[index];
-  if (!it || it.kind !== 'insert') return { error: 'REFEDIT  Pick one block drawn here (an insert).' };
+  if (!it || it.kind !== 'insert') return { error: tr('REFEDIT  Pick one block drawn here (an insert).') };
   const def = blockDefOf(blockDefsOf(p, file), it.block);
-  if (!def) return { error: `REFEDIT  The block "${it.block ?? ''}" is not in this drawing.` };
+  if (!def) return { error: tr`REFEDIT  The block "${it.block ?? ''}" is not in this drawing.` };
   const { k, a, at } = transformOf(it);
   const others = items.filter((x) => x.id !== insertId).map((x) => x.id);
   let project = withSketchItems(p, file, items.filter((x) => x.id !== insertId));
@@ -49,19 +50,19 @@ export function startRefEdit(p: Project, file: string, insertId: string): { proj
  * redefined from them first (back in its own units about its base point; its other fields kept). */
 export function closeRefEdit(p: Project, save: boolean): { project: Project; message: string } | { error: string } {
   const s = p.cadRefEdit;
-  if (!s) return { error: 'REFCLOSE  No block is being edited in place (REFEDIT starts it).' };
+  if (!s) return { error: tr('REFCLOSE  No block is being edited in place (REFEDIT starts it).') };
   const name = s.insert.block ?? '', def = blockDefOf(blockDefsOf(p, s.file), name);
   const work = workingSet(p, s);
-  if (save && work.some((it) => it.kind === 'insert' && it.block && same(it.block, name))) return { error: `REFCLOSE  "${name}" cannot hold an insert of itself: erase it first.` };
+  if (save && work.some((it) => it.kind === 'insert' && it.block && same(it.block, name))) return { error: tr`REFCLOSE  "${name}" cannot hold an insert of itself: erase it first.` };
   const others = sketchOf(p, s.file).filter((it) => !work.includes(it));
   const back = [...others.slice(0, s.index), s.insert, ...others.slice(s.index)];
   let project = withSketchItems(p, s.file, back);
   const { cadRefEdit: _done, ...rest } = project;
   project = rest;
-  if (!save || !def) return { project, message: `REFCLOSE  Edit of "${name}" discarded: the block is as it was` };
+  if (!save || !def) return { project, message: tr`REFCLOSE  Edit of "${name}" discarded: the block is as it was` };
   const { k, a, at } = transformOf(s.insert);
   const items = work.map((it, i) => ({ ...unplaced(it, k, a, at), id: `b${i + 1}` }));
   project = withBlockDef(project, s.file, { ...def, items });
   const n = back.filter((it) => it.kind === 'insert' && it.block && same(it.block, name)).length;
-  return { project, message: `REFCLOSE  "${name}" saved: ${items.length} object${items.length === 1 ? '' : 's'} · ${n} insert${n === 1 ? '' : 's'} in ${s.file} updated` };
+  return { project, message: tr`REFCLOSE  "${name}" saved: ${items.length} object${items.length === 1 ? '' : 's'} · ${n} insert${n === 1 ? '' : 's'} in ${s.file} updated` };
 }

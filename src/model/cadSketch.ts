@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { fittingLabel, trayFittings } from './cadTrayFittings';
 import { atOrigin, defOf, placedLines } from './cadHatch';
 import { followBoundaries, hatchOutlinePts } from './cadHatchAssoc';
@@ -655,7 +656,7 @@ export function trayLabel(it: SketchItem): { at: Pt; text: string; rot: number }
   let rot = Math.atan2(b[1] - a[1], b[0] - a[0]);
   if (rot > Math.PI / 2) rot -= Math.PI; else if (rot <= -Math.PI / 2) rot += Math.PI;
   const t = it.tray;
-  return { at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], text: `CT ${t?.widthMm ?? ''}${t?.service ? ` ${t.service.toUpperCase()}` : ''}${t?.route ? ` · ${t.route}` : ''}`, rot };
+  return { at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], text: tr`CT ${t?.widthMm ?? ''}${t?.service ? ` ${t.service.toUpperCase()}` : ''}${t?.route ? ` · ${t.route}` : ''}`, rot };
 }
 
 /** A tray run as a single line (design stage, not a shop drawing): its centreline broken at the middle for the label,

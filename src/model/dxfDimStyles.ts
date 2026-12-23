@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { DIM_DEFAULTS, newStyleName, STANDARD, type CadDimStyle, type DimArrow, type DimUnit } from './cadStyles';
 
 /** Dimension styles read from a DXF drawing made in another CAD program (its DIMSTYLE table), as Design CAD styles.
@@ -25,7 +26,7 @@ function pairsOf(text: string): Pair[] {
   const lines = text.split(/\r?\n/), out: Pair[] = [];
   for (let i = 0; i + 1 < lines.length; i += 2) {
     const code = Number(lines[i].trim());
-    if (!Number.isInteger(code)) throw new Error(`The DXF could not be read (line ${i + 1} is not a group code).`);
+    if (!Number.isInteger(code)) throw new Error(tr`The DXF could not be read (line ${i + 1} is not a group code).`);
     out.push([code, lines[i + 1].trim()]);
   }
   return out;
@@ -58,10 +59,10 @@ function headerVar(pairs: Pair[], name: string): string | undefined {
 /** Reads the dimension styles of a DXF drawing's text. Throws, with what to do, for a DWG or binary DXF and for a
  * file that is not a DXF. */
 export function readDxfDimStyles(text: string): DxfDimStyles {
-  if (text.startsWith('AC10')) throw new Error('This is a DWG drawing. Save it as DXF in its CAD program (or with Save As here), then import that.');
-  if (text.startsWith('AutoCAD Binary DXF')) throw new Error('Binary DXF cannot be read. Save the drawing as ASCII DXF, then import that.');
+  if (text.startsWith('AC10')) throw new Error(tr('This is a DWG drawing. Save it as DXF in its CAD program (or with Save As here), then import that.'));
+  if (text.startsWith('AutoCAD Binary DXF')) throw new Error(tr('Binary DXF cannot be read. Save the drawing as ASCII DXF, then import that.'));
   const pairs = pairsOf(text);
-  if (!pairs.some(([c, v]) => c === 0 && v === 'SECTION')) throw new Error('This is not a DXF drawing.');
+  if (!pairs.some(([c, v]) => c === 0 && v === 'SECTION')) throw new Error(tr('This is not a DXF drawing.'));
   const insunits = Number(headerVar(pairs, '$INSUNITS') ?? 0), metric = headerVar(pairs, '$MEASUREMENT') !== '0';
   const mmPerUnit = MM_PER_UNIT[insunits] ?? (metric ? 1 : 25.4);
   // Paper sizes: as given in a metric drawing, from inches in an imperial one.
@@ -81,7 +82,7 @@ function toStyle(r: Map<number, string>, blocks: Map<string, string>, metric: bo
     const name = (r.get(nameCode) ?? (r.has(handleCode) ? blocks.get(r.get(handleCode) ?? '') ?? '' : '')).replace(/^_/, '').toLowerCase();
     const a = ARROWS[name];
     if (a) return a;
-    notes.push(`arrow block "${name}" drawn as closed filled`);
+    notes.push(tr`arrow block "${name}" drawn as closed filled`);
     return 'filled';
   };
   const tick = num(142, 0);
@@ -97,8 +98,8 @@ function toStyle(r: Map<number, string>, blocks: Map<string, string>, metric: bo
     return { unit: 'mm', scale: perM / 1000 };
   };
   const post = r.get(3) ?? '', at = post.indexOf('<>');
-  if (num(40, 1) !== 1) notes.push(`DIMSCALE ${num(40, 1)} left to the annotation scale`);
-  if (num(147, 0.625, 0.09) < 0) notes.push('box round the text not drawn');
+  if (num(40, 1) !== 1) notes.push(tr`DIMSCALE ${num(40, 1)} left to the annotation scale`);
+  if (num(147, 0.625, 0.09) < 0) notes.push(tr('box round the text not drawn'));
   return {
     notes,
     style: {
@@ -132,7 +133,7 @@ export function mergeImported(existing: string[], imported: CadDimStyle[], file:
   const names = [...existing], stem = file.replace(/^.*[\\/]/, '').replace(/\.[^.]*$/, '');
   return imported.map((s) => {
     const taken = (n: string) => names.some((x) => x.toLowerCase() === n.toLowerCase());
-    let name = s.name.trim() || 'Imported';
+    let name = s.name.trim() || tr('Imported');
     if (taken(name)) { const b = `${name} (${stem})`; name = taken(b) ? newStyleName(names, b) : b; }
     names.push(name);
     return { ...s, name };

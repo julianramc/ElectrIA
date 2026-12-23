@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { arcMid, bulgeArc, constructionSegment, hasArcs, moved, rotated, scaleLook, segmentsOf } from './cadSketch';
 import type { SketchItem } from '../types';
 import { explodeNote, noteBox, noteCorners, noteWithWidth } from './cadMtext';
@@ -131,7 +132,7 @@ export const edgesFor = (items: SketchItem[], except: string, drawing: Seg[]): E
 };
 
 /** Polylines with arc segments (their bulges) are straight-segment geometry to these tools: they ask for Explode first. */
-const ARCS = 'This polyline has arc segments: explode it first (X).';
+const ARCS = tr('This polyline has arc segments: explode it first (X).');
 
 /** Where the edges cross a path, circle or arc, as chainages along it in order (its ends left out): where Trim cuts.
  * Worked out once for the line under the cursor, so the shadow before the click costs little on each move. */
@@ -187,10 +188,10 @@ function roundCrossings(q: Round, edges: Edge[]): number[] {
 /** Where Trim cuts the path clicked: from chainage `lo` to `hi`, the nearest crossings on either side of the click; over
  * the start of a closed shape when `wrap` (then `lo` is the last crossing and `hi` the first). */
 type Cut = { pts: Pt[]; c: number[]; L: number; lo: number; hi: number; wrap: boolean };
-const NO_CUT = 'Nothing crosses it there to cut at: Erase it instead.', TWO_CUTS = 'A closed shape needs two crossings to cut a piece out.';
+const NO_CUT = tr('Nothing crosses it there to cut at: Erase it instead.'), TWO_CUTS = tr('A closed shape needs two crossings to cut a piece out.');
 function cutOf(it: SketchItem, click: Pt, sorted: number[]): Cut | { error: string } {
   if (hasArcs(it)) return { error: ARCS };
-  if (!isPath(it)) return { error: 'Trim works on lines, polylines, circles, arcs, trays and cable routes.' };
+  if (!isPath(it)) return { error: tr('Trim works on lines, polylines, circles, arcs, trays and cable routes.') };
   if (!sorted.length) return { error: NO_CUT };
   const pts = pathOf(it), c = chain(pts), L = c[c.length - 1], at = along(pts, c, click).s;
   if (it.closed) {
@@ -272,9 +273,9 @@ function reachFrom(pts: Pt[], end: 0 | 1, edges: Edge[]): Pt | null {
 /** Extend: the end nearer the click runs on to the first line ahead of it. */
 export function extend(it: SketchItem, click: Pt, edges: Edge[]): Edit & { gain?: number } {
   if (hasArcs(it)) return { error: ARCS };
-  if (!isPath(it) || it.closed) return { error: 'Extend works on open lines, polylines, trays and cable routes.' };
+  if (!isPath(it) || it.closed) return { error: tr('Extend works on open lines, polylines, trays and cable routes.') };
   const pts = it.pts.map((q) => [...q] as Pt), end = endNear(pts, click), to = reachFrom(pts, end, edges);
-  if (!to) return { error: 'No line ahead of that end to reach.' };
+  if (!to) return { error: tr('No line ahead of that end to reach.') };
   const k = end ? pts.length - 1 : 0, gain = len(sub(to, pts[k]));
   pts[k] = to;
   return { items: [withPts(it, pts, false)], gain };
@@ -297,14 +298,14 @@ export function extendPiece(it: SketchItem, click: Pt, reaches: [Pt | null, Pt |
 /** Offset: a copy at a distance, on the side of `side`. A polyline's corners are mitred; a circle or arc grows or
  * shrinks. A tray stays a tray of the same width and route; a cable route's copy is a plain line (no cable). */
 export function offset(it: SketchItem, d: number, side: Pt): Edit {
-  if (!(d > 0)) return { error: 'Type the offset distance first.' };
+  if (!(d > 0)) return { error: tr('Type the offset distance first.') };
   const { id: _id, cable: _cable, ...rest } = it;
   if (it.kind === 'circle' || it.kind === 'arc') {
     const r = (it.r ?? 0) + (len(sub(side, it.pts[0])) < (it.r ?? 0) ? -d : d);
-    return r > EPS ? { items: [{ ...rest, r }] } : { error: 'Too far inside: the radius would be nothing.' };
+    return r > EPS ? { items: [{ ...rest, r }] } : { error: tr('Too far inside: the radius would be nothing.') };
   }
   if (hasArcs(it)) return { error: ARCS };
-  if (!isPath(it)) return { error: 'Offset works on lines, polylines, circles, arcs, trays and cable routes.' };
+  if (!isPath(it)) return { error: tr('Offset works on lines, polylines, circles, arcs, trays and cable routes.') };
   const pts = pathOf(it), c = chain(pts), n = pts.length - 1;
   const seg = along(pts, c, side).seg;
   const sgn = Math.sign(cross(sub(pts[seg + 1], pts[seg]), sub(side, pts[seg]))) || 1;
@@ -335,14 +336,14 @@ function cornerEnd(it: SketchItem, click: Pt, X: Pt): { idx: number; dir: Pt; ke
   // The end on the far side of the corner from the click (or the nearer one when the corner is beyond the line) moves.
   const sa = dot(sub(a, X), dir), sb = dot(sub(b, X), dir);
   const idx = sa < sb ? seg : seg + 1, keep = Math.max(sa, sb);
-  if (idx !== 0 && idx !== pts.length - 1) return { error: 'Click the lines near the ends that make the corner.' };
+  if (idx !== 0 && idx !== pts.length - 1) return { error: tr('Click the lines near the ends that make the corner.') };
   return { idx, dir, keep };
 }
 
 /** Fillet: two lines joined at their corner with a radius (0: a sharp corner). Two trays always meet in a sharp corner
  * (the bend is the fitting's), counted as a bend. */
 export function fillet(a: SketchItem, clickA: Pt, b: SketchItem, clickB: Pt, r: number): Edit {
-  if (a.id === b.id) return { error: 'Pick two different lines.' };
+  if (a.id === b.id) return { error: tr('Pick two different lines.') };
   return corner(a, clickA, b, clickB, (X, da, db, ang) => {
     const rr = a.tray || b.tray ? 0 : Math.max(0, r);
     const t = rr ? rr / Math.tan(ang / 2) : 0;
@@ -353,13 +354,13 @@ export function fillet(a: SketchItem, clickA: Pt, b: SketchItem, clickB: Pt, r: 
     const norm = (x: number) => ((x % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
     if (norm(a1 - a0) > Math.PI) [a0, a1] = [a1, a0];
     return { ta, tb, extra: [{ kind: 'arc' as const, layer: a.layer, pts: [centre], r: rr, a0, a1 }], need: t };
-  }, a.tray || b.tray ? 'Trays meet in a sharp corner; the bend is counted as a fitting.' : undefined);
+  }, a.tray || b.tray ? tr('Trays meet in a sharp corner; the bend is counted as a fitting.') : undefined);
 }
 
 /** Chamfer: the corner of two lines cut at a distance along each. */
 export function chamfer(a: SketchItem, clickA: Pt, b: SketchItem, clickB: Pt, d1: number, d2: number): Edit {
-  if (a.id === b.id) return { error: 'Pick two different lines.' };
-  if (a.tray || b.tray) return { error: 'A tray turns with Fillet (a bend), not Chamfer.' };
+  if (a.id === b.id) return { error: tr('Pick two different lines.') };
+  if (a.tray || b.tray) return { error: tr('A tray turns with Fillet (a bend), not Chamfer.') };
   return corner(a, clickA, b, clickB, (X, da, db) => {
     const ta = add(X, mul(da, Math.max(0, d1))), tb = add(X, mul(db, Math.max(0, d2)));
     return { ta, tb, extra: d1 > 0 || d2 > 0 ? [{ kind: 'line' as const, layer: a.layer, pts: [ta, tb] }] : [], need: Math.max(d1, d2) };
@@ -369,18 +370,18 @@ export function chamfer(a: SketchItem, clickA: Pt, b: SketchItem, clickB: Pt, d1
 function corner(a: SketchItem, clickA: Pt, b: SketchItem, clickB: Pt,
   make: (X: Pt, da: Pt, db: Pt, ang: number) => { ta: Pt; tb: Pt; extra: Omit<SketchItem, 'id'>[]; need?: number }, note?: string): Edit {
   if (hasArcs(a) || hasArcs(b)) return { error: ARCS };
-  if (!isPath(a) || !isPath(b) || a.closed || b.closed) return { error: 'Pick two open lines, polylines, trays or cable routes.' };
+  if (!isPath(a) || !isPath(b) || a.closed || b.closed) return { error: tr('Pick two open lines, polylines, trays or cable routes.') };
   const sa = a.pts, sb = b.pts;
   const ia = along(sa, chain(sa), clickA).seg, ib = along(sb, chain(sb), clickB).seg;
   const X = lineMeet(sa[ia], sa[ia + 1], sb[ib], sb[ib + 1]);
-  if (!X) return { error: 'The two lines are parallel: they make no corner.' };
+  if (!X) return { error: tr('The two lines are parallel: they make no corner.') };
   const ea = cornerEnd(a, clickA, X), eb = cornerEnd(b, clickB, X);
   if ('error' in ea) return ea;
   if ('error' in eb) return eb;
   const ang = Math.acos(Math.max(-1, Math.min(1, dot(ea.dir, eb.dir))));
-  if (ang < 1e-6 || Math.PI - ang < 1e-6) return { error: 'The two lines are in line: they make no corner.' };
+  if (ang < 1e-6 || Math.PI - ang < 1e-6) return { error: tr('The two lines are in line: they make no corner.') };
   const m = make(X, ea.dir, eb.dir, ang);
-  if ((m.need ?? 0) > Math.min(ea.keep, eb.keep) + EPS) return { error: 'Too large for these lines: make it smaller.' };
+  if ((m.need ?? 0) > Math.min(ea.keep, eb.keep) + EPS) return { error: tr('Too large for these lines: make it smaller.') };
   const pa = sa.map((q) => [...q] as Pt), pb = sb.map((q) => [...q] as Pt);
   pa[ea.idx] = m.ta; pb[eb.idx] = m.tb;
   return { items: [withPts(a, pa), withPts(b, pb), ...m.extra], ...(note ? { note } : {}) };
@@ -389,7 +390,7 @@ function corner(a: SketchItem, clickA: Pt, b: SketchItem, clickB: Pt,
 /** Break: split a path at a point (both parts kept), or take out the part between two points. A closed shape opens. */
 export function breakAt(it: SketchItem, p1: Pt, p2?: Pt): Edit {
   if (hasArcs(it)) return { error: ARCS };
-  if (!isPath(it)) return { error: 'Break works on lines, polylines, trays and cable routes.' };
+  if (!isPath(it)) return { error: tr('Break works on lines, polylines, trays and cable routes.') };
   const pts = pathOf(it), c = chain(pts), L = c[c.length - 1];
   const s1 = along(pts, c, p1).s, s2 = p2 ? along(pts, c, p2).s : s1;
   const [lo, hi] = [Math.min(s1, s2), Math.max(s1, s2)];
@@ -397,9 +398,9 @@ export function breakAt(it: SketchItem, p1: Pt, p2?: Pt): Edit {
     if (hi - lo < EPS) return { items: [withPts(it, [...slice(pts, c, lo, L), ...slice(pts, c, 0, lo).slice(1)])] };
     return { items: [withPts(it, [...slice(pts, c, hi, L), ...slice(pts, c, 0, lo).slice(1)])] };
   }
-  if (lo < EPS && hi > L - EPS) return { error: 'That takes out the whole line: Erase it instead.' };
+  if (lo < EPS && hi > L - EPS) return { error: tr('That takes out the whole line: Erase it instead.') };
   const pieces = [lo > EPS ? slice(pts, c, 0, lo) : null, hi < L - EPS ? slice(pts, c, hi, L) : null].filter((x): x is Pt[] => !!x);
-  if (pieces.length === 1 && hi - lo < EPS) return { error: 'Break it away from its ends.' };
+  if (pieces.length === 1 && hi - lo < EPS) return { error: tr('Break it away from its ends.') };
   return { items: pieces.map((q) => withPts(it, q)) };
 }
 
@@ -408,10 +409,10 @@ export function breakAt(it: SketchItem, p1: Pt, p2?: Pt): Edit {
 export function join(items: SketchItem[], tol: number): Edit & { joined?: string[] } {
   if (items.some(hasArcs)) return { error: ARCS };
   const paths = items.filter((it) => isPath(it) && !it.closed);
-  if (paths.length < 2) return { error: 'Pick two or more open lines or polylines that meet end to end.' };
+  if (paths.length < 2) return { error: tr('Pick two or more open lines or polylines that meet end to end.') };
   const first = paths[0];
-  if (paths.some((it) => !!it.tray !== !!first.tray || (it.tray && it.tray.widthMm !== first.tray!.widthMm))) return { error: 'Join trays of one width, or lines with lines.' };
-  if (paths.some((it) => it.cable && first.cable && it.cable.feederId !== first.cable.feederId)) return { error: 'These are routes of different cables.' };
+  if (paths.some((it) => !!it.tray !== !!first.tray || (it.tray && it.tray.widthMm !== first.tray!.widthMm))) return { error: tr('Join trays of one width, or lines with lines.') };
+  if (paths.some((it) => it.cable && first.cable && it.cable.feederId !== first.cable.feederId)) return { error: tr('These are routes of different cables.') };
   let pts = first.pts.map((q) => [...q] as Pt);
   const left = paths.slice(1), joined = [first.id];
   const near = (p: Pt, q: Pt) => len(sub(p, q)) <= tol;
@@ -427,7 +428,7 @@ export function join(items: SketchItem[], tol: number): Edit & { joined?: string
       joined.push(left[i].id); left.splice(i, 1); found = true; break;
     }
   }
-  if (joined.length < 2) return { error: 'None of them meet end to end.' };
+  if (joined.length < 2) return { error: tr('None of them meet end to end.') };
   const closed = pts.length > 3 && near(pts[0], pts[pts.length - 1]);
   if (closed) pts = pts.slice(0, -1);
   return { items: [{ ...withPts(first, pts, closed), kind: 'pline' }], joined };
@@ -436,17 +437,17 @@ export function join(items: SketchItem[], tol: number): Edit & { joined?: string
 /** Explode: a polyline (or rectangle) into its lines. A tray's lines stay trays; a cable route stays one route. */
 export function explode(it: SketchItem, defs: CadBlockDef[] = []): Edit {
   // An insert: the objects its block shows, as drawn objects of their own.
-  if (it.kind === 'insert') { const items = explodeInsert(it, defs); return items.length ? { items } : { error: `The drawing has no block "${it.block ?? ''}" to explode.` }; }
-  if (it.cloud) return { error: 'A revision cloud stays one object: erase it and draw it again to change it.' };
+  if (it.kind === 'insert') { const items = explodeInsert(it, defs); return items.length ? { items } : { error: tr`The drawing has no block "${it.block ?? ''}" to explode.` }; }
+  if (it.cloud) return { error: tr('A revision cloud stays one object: erase it and draw it again to change it.') };
   // A multileader: its lines, and its words as one note.
   if (it.kind === 'mleader') {
     const { id: _id, note: _n, ml: _m, w: _w, h: _h, pts: _p, kind: _k, ...base } = it, n = mleaderNote(it);
     return { items: [...mleaderSegments(it).map(([a, b]): Omit<SketchItem, 'id'> => ({ ...base, kind: 'line', pts: [a, b] })), ...(n ? [(({ id: _i, ...rest }) => rest)(n)] : [])] };
   }
   // A note: one single-line text per line.
-  if (it.kind === 'mtext') { const items = explodeNote(it); return items.length ? { items } : { error: 'The note has no words to explode.' }; }
-  if (it.kind !== 'pline' && !(it.kind === 'line' && it.pts.length > 2)) return { error: 'Explode works on polylines and rectangles.' };
-  if (it.cable) return { error: 'A cable route stays one line: Break it instead.' };
+  if (it.kind === 'mtext') { const items = explodeNote(it); return items.length ? { items } : { error: tr('The note has no words to explode.') }; }
+  if (it.kind !== 'pline' && !(it.kind === 'line' && it.pts.length > 2)) return { error: tr('Explode works on polylines and rectangles.') };
+  if (it.cable) return { error: tr('A cable route stays one line: Break it instead.') };
   const pts = pathOf(it);
   // Arc segments become arcs (centre, radius, angles anticlockwise), the straight ones lines.
   if (hasArcs(it)) return { items: pts.slice(1).map((q, i): Omit<SketchItem, 'id'> => {

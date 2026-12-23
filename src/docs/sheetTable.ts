@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 /** A table printed on a drawing sheet under the drawing (a DB's load schedule on its board sheet): the same rows for
  * the PDF (HTML) and the DXF / DWG (lines and text), at the sheet furniture's text height. */
 export interface SheetTable {
@@ -91,7 +92,7 @@ export function splitSheetTable(t: SheetTable, textMm: number, firstW: number, f
     const isFirstChunk = firstOnCont && rest.length === 0;
     const chunkBase: SheetTable = {
       ...t,
-      title: isFirstChunk ? t.title : `${t.title} (continued)`,
+      title: isFirstChunk ? t.title : tr`${t.title} (continued)`,
       lines: isFirstChunk ? t.lines : [],
       rows: rem,
       foot: t.foot

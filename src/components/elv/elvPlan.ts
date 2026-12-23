@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { buildingInfoOf } from '../../calc/building';
 import { levelCoverage, reachM, type RoomCoverage } from '../../elv/coverage';
 import { coverageSystems, deviceLabel, SYSTEM_LABEL } from './elvLabels';
@@ -18,10 +19,10 @@ export { canFill, deviceLabel, devicesFor, SYSTEM_LABEL, SYSTEMS } from './elvLa
 /** The coverage a device is placed by, for the readout: " · 7.5 m radius", a speaker spacing, a camera's ranges. */
 export function coverageNote(t: ElvDeviceType): string {
   const c = ELV_DEVICES[t].coverage;
-  if (c?.kind === 'radius') return ` · ${c.m} m radius`;
-  if (c?.kind === 'spacing') return ` · at most ${c.m} m apart`;
-  if (c?.kind === 'travel') return ` · within ${c.m} m travel of everyone`;
-  if (c?.kind === 'cone') return ` · ${c.fovDeg}°: identify ${cameraRangeM(c.fovDeg, c.pixelsH, 'identify').toFixed(1)} m, recognise ${cameraRangeM(c.fovDeg, c.pixelsH, 'recognise').toFixed(1)} m, observe ${cameraRangeM(c.fovDeg, c.pixelsH, 'observe').toFixed(1)} m`;
+  if (c?.kind === 'radius') return tr` · ${c.m} m radius`;
+  if (c?.kind === 'spacing') return tr` · at most ${c.m} m apart`;
+  if (c?.kind === 'travel') return tr` · within ${c.m} m travel of everyone`;
+  if (c?.kind === 'cone') return tr` · ${c.fovDeg}°: identify ${cameraRangeM(c.fovDeg, c.pixelsH, 'identify').toFixed(1)} m, recognise ${cameraRangeM(c.fovDeg, c.pixelsH, 'recognise').toFixed(1)} m, observe ${cameraRangeM(c.fovDeg, c.pixelsH, 'observe').toFixed(1)} m`;
   return '';
 }
 
@@ -107,17 +108,17 @@ export function placeAt(p: Project, lv: PlanLevel, type: ElvDeviceType, at: Pt):
   const { project, ids } = placeDevices(p, lv.building, lv.level, [{ type, x: r2(at[0]), y: r2(at[1]) }]);
   const d = project.elvDevices!.find((x) => x.id === ids[0])!;
   const room = roomName(project, d.roomId);
-  return { next: project, id: d.id, message: `${deviceLabel(type)} ${d.id} added${room ? ` to ${room}` : ' outside every room outline'} · ⌘Z to undo` };
+  return { next: project, id: d.id, message: tr`${deviceLabel(type)} ${d.id} added${room ? tr` to ${room}` : tr(' outside every room outline')} · ⌘Z to undo` };
 }
 
 /** Fill room: a grid of the device in the room under the point. */
 export function fillAt(p: Project, lv: PlanLevel, type: ElvDeviceType, at: Pt): { next?: Project; message: string } {
   const room = roomAt(p, lv.building, lv.level, at[0], at[1]);
-  if (!room) return { message: 'No room with an outline there. Add the room from the plan first (Design CAD → Rooms).' };
+  if (!room) return { message: tr('No room with an outline there. Add the room from the plan first (Design CAD → Rooms).') };
   const items = fillPoints(room.outline!, type);
-  if (!items.length) return { message: `${deviceLabel(type)} has no coverage spacing to fill by: place it one by one.` };
+  if (!items.length) return { message: tr`${deviceLabel(type)} has no coverage spacing to fill by: place it one by one.` };
   const { project } = placeDevices(p, lv.building, lv.level, items);
-  return { next: project, message: `${room.name}: ${plural(items.length, deviceLabel(type).toLowerCase())} placed · ⌘Z to undo` };
+  return { next: project, message: tr`${room.name}: ${plural(items.length, deviceLabel(type).toLowerCase())} placed · ⌘Z to undo` };
 }
 
 /** Fill room over several rooms: a grid of the device in each, in the order given; a room that would take the run
@@ -132,27 +133,27 @@ export function fillRooms(p: Project, lv: PlanLevel, type: ElvDeviceType, rooms:
     items.push(...grid);
     count++;
   }
-  if (!items.length) return { message: `${deviceLabel(type)} has no coverage spacing to fill by: place it one by one.`, placed: 0, left };
+  if (!items.length) return { message: tr`${deviceLabel(type)} has no coverage spacing to fill by: place it one by one.`, placed: 0, left };
   const { project } = placeDevices(p, lv.building, lv.level, items);
-  return { next: project, placed: items.length, left, message: `${plural(count, 'room')}: ${plural(items.length, deviceLabel(type).toLowerCase())} placed${left ? ` — ${plural(left, 'room')} left out: ${FILL_MAX} devices a run` : ''} · ⌘Z to undo` };
+  return { next: project, placed: items.length, left, message: tr`${plural(count, 'room')}: ${plural(items.length, deviceLabel(type).toLowerCase())} placed${left ? tr` — ${plural(left, 'room')} left out: ${FILL_MAX} devices a run` : ''} · ⌘Z to undo` };
 }
 
 export function moveTo(p: Project, id: string, at: Pt): { next: Project; message: string } {
   const next = moveDevice(p, id, r2(at[0]), r2(at[1]));
   const d = next.elvDevices!.find((x) => x.id === id)!;
   const room = roomName(next, d.roomId);
-  return { next, message: `${deviceLabel(d.type)} ${id} moved${room ? ` to ${room}` : ' outside every room outline'} · ⌘Z to undo` };
+  return { next, message: tr`${deviceLabel(d.type)} ${id} moved${room ? tr` to ${room}` : tr(' outside every room outline')} · ⌘Z to undo` };
 }
 
 export function rotate(p: Project, id: string, deg: number): { next: Project; message: string } {
   const d = (p.elvDevices ?? []).find((x) => x.id === id)!;
   const a = ((Math.round(deg) % 360) + 360) % 360;
-  return { next: moveDevice(p, id, d.x, d.y, a), message: `${deviceLabel(d.type)} ${id} faces ${a}° · ⌘Z to undo` };
+  return { next: moveDevice(p, id, d.x, d.y, a), message: tr`${deviceLabel(d.type)} ${id} faces ${a}° · ⌘Z to undo` };
 }
 
 export function remove(p: Project, id: string): { next: Project; message: string } {
   const d = (p.elvDevices ?? []).find((x) => x.id === id)!;
-  return { next: removeDevices(p, [id]), message: `${deviceLabel(d.type)} ${id} deleted · ⌘Z to undo` };
+  return { next: removeDevices(p, [id]), message: tr`${deviceLabel(d.type)} ${id} deleted · ⌘Z to undo` };
 }
 
 /** Copy to levels: how many devices of each system the level holds (every system, in the order of SYSTEM_LABEL). */

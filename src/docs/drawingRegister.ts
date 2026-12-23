@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { autoSize, drawnProject, earthingSheetOf, furnitureOf, isMvView, LEGEND_RESERVE_MM, mainSheetNos, minMmPerPx, RISER_SIDE_MM, sheetRev, type DrawingIssue, type DrawingSet, type DrawingSheet, type RegisterRow, type SheetSize } from '../model/drawingSet';
 import { borderOf } from '../model/titleBlock';
@@ -87,22 +88,22 @@ export const registerRows = (set: DrawingSet, sizes: [string, string][] = [], pr
 export function registerHtml(p: Project, rows: RegisterRow[], rev: string, date: string, issues: DrawingIssue[] = [], company = ''): string {
   const recent = issues.slice(-8).reverse();
   const info: [string, string][] = [
-    ['Project', p.name], ['Owner / client', p.info?.owner ?? ''], ['Consultant', p.info?.consultant ?? company],
-    ['Plot no. / area', [p.info?.plotNo, p.info?.area].filter(Boolean).join(' · ')], ['Sheets', String(rows.length)]
+    [tr('Project'), p.name], [tr('Owner / client'), p.info?.owner ?? ''], [tr('Consultant'), p.info?.consultant ?? company],
+    [tr('Plot no. / area'), [p.info?.plotNo, p.info?.area].filter(Boolean).join(' · ')], [tr('Sheets'), String(rows.length)]
   ];
   const body = `<section>
-    <h2>Drawing register — single line diagrams</h2>
+    <h2>${tr('Drawing register — single line diagrams')}</h2>
     <table class="kv" style="margin-bottom:5mm"><tbody>${info.map(([k, v]) => `<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
-    <h3>Drawings</h3>
+    <h3>${tr('Drawings')}</h3>
     <table class="b"><colgroup><col style="width:9mm"><col style="width:32mm"><col><col style="width:12mm"><col style="width:12mm"><col style="width:22mm"><col style="width:32mm"></colgroup>
-      <thead><tr><th>#</th><th>Drawing no.</th><th>Title</th><th>Size</th><th>Rev</th><th>Date</th><th>Status</th></tr></thead>
+      <thead><tr><th>#</th><th>${tr('Drawing no.')}</th><th>${tr('Title')}</th><th>${tr('Size')}</th><th>${tr('Rev')}</th><th>${tr('Date')}</th><th>${tr('Status')}</th></tr></thead>
       <tbody>${rows.map((r, i) => `<tr><td class="c">${i + 1}</td><td>${esc(r.number)}</td><td>${esc(r.title)}</td><td class="c">${esc(r.size)}</td><td class="c">${esc(r.rev || rev)}</td><td class="nw">${esc(fmtDate(r.date || date))}</td><td>${esc(r.status ?? '')}</td></tr>`).join('')}</tbody>
     </table>
-    ${recent.length ? `<h3>Issue history</h3>
+    ${recent.length ? `<h3>${tr('Issue history')}</h3>
     <table class="b"><colgroup><col style="width:18mm"><col style="width:22mm"><col style="width:32mm"><col><col style="width:24mm"><col style="width:14mm"></colgroup>
-      <thead><tr><th>Issue</th><th>Date</th><th>Purpose</th><th>Description</th><th>To</th><th>Sheets</th></tr></thead>
+      <thead><tr><th>${tr('Issue')}</th><th>${tr('Date')}</th><th>${tr('Purpose')}</th><th>${tr('Description')}</th><th>${tr('To')}</th><th>${tr('Sheets')}</th></tr></thead>
       <tbody>${recent.map((x) => `<tr><td>${esc(x.id)}</td><td class="nw">${esc(fmtDate(x.date))}</td><td>${esc(x.purpose)}</td><td>${esc(x.description)}</td><td>${esc(x.to ?? '')}</td><td class="c">${x.sheets.length}</td></tr>`).join('')}</tbody>
     </table>` : ''}
   </section>`;
-  return printDoc(p, { title: `${p.name} — Drawing register`, headRight: 'DRAWING REGISTER', footer: `Drawing register · Rev ${rev} · ${fmtDate(date)}`, body });
+  return printDoc(p, { title: tr`${p.name} — Drawing register`, headRight: tr('DRAWING REGISTER'), footer: tr`Drawing register · Rev ${rev} · ${fmtDate(date)}`, body });
 }

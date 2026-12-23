@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import type { SupplyMode } from '../../calc/scenario';
 import { quickFixes } from '../../calc/quickFix';
 import type { ColorBy } from '../../diagram/heatmap';
@@ -92,7 +93,7 @@ function ensureGrid(project: Project, gridId: string): { project: Project; id: s
 
 /** An edit of the MV arrangement: one undo step, or only its message when nothing changed. */
 function applyEdit(ctx: SldMenuCtx, r: DropResult): void {
-  if (r.project === ctx.project) { if (r.message) ctx.status(r.message); } else ctx.apply({ ...r, message: `${r.message} (undo with ⌘Z)` });
+  if (r.project === ctx.project) { if (r.message) ctx.status(r.message); } else ctx.apply({ ...r, message: tr`${r.message} (undo with ⌘Z)` });
 }
 
 /** The Add load menu of the SLD ribbon. */
@@ -118,12 +119,12 @@ function runSeveral(ctx: SldMenuCtx, items: PickItem[], action: string, value?: 
       if (value === undefined) return;
       const i = value.indexOf('|'), field = i < 0 ? value : value.slice(0, i), v = i < 0 ? undefined : value.slice(i + 1);
       const r = changeFeeders(project, ids, field, v);
-      ctx.apply(r.project === project ? r : { ...r, message: `${r.message} (undo with ⌘Z)` });
+      ctx.apply(r.project === project ? r : { ...r, message: tr`${r.message} (undo with ⌘Z)` });
       return;
     }
     case 'copy': if (ids.length && ids.length === items.length) ctx.copyLoads(ids); return;
-    case 'duplicate': { const r = duplicateMany(project, items); ctx.apply(r.project === project ? r : { ...r, message: `${r.message} (undo with ⌘Z)` }); return; }
-    case 'moveto': { if (value) { const r = moveMany(project, items, value); ctx.apply(r.project === project ? r : { ...r, message: `${r.message} (undo with ⌘Z)` }); } return; }
+    case 'duplicate': { const r = duplicateMany(project, items); ctx.apply(r.project === project ? r : { ...r, message: tr`${r.message} (undo with ⌘Z)` }); return; }
+    case 'moveto': { if (value) { const r = moveMany(project, items, value); ctx.apply(r.project === project ? r : { ...r, message: tr`${r.message} (undo with ⌘Z)` }); } return; }
     case 'delete': ctx.deleteMany(items); return;
   }
 }
@@ -134,7 +135,7 @@ export function runSldMenu(ctx: SldMenuCtx, t: SldTarget, action: string, value?
   if (t.kind === 'several') { runSeveral(ctx, t.items, action, value); return; }
   if (t.kind === 'inlinetx') {
     if (action === 'edit') ctx.editFeeder(t.feederId);
-    else if (action === 'inltxremove') ctx.apply({ project: removeInlineTx(project, t.feederId), select: { type: 'feeder', id: t.feederId }, message: `Transformer in line on ${t.feederId} removed (undo with ⌘Z)` });
+    else if (action === 'inltxremove') ctx.apply({ project: removeInlineTx(project, t.feederId), select: { type: 'feeder', id: t.feederId }, message: tr`Transformer in line on ${t.feederId} removed (undo with ⌘Z)` });
     return;
   }
   const boardId = t.kind === 'board' ? t.id : t.kind === 'supply' ? t.boardId : undefined;
@@ -168,7 +169,7 @@ export function runSldMenu(ctx: SldMenuCtx, t: SldTarget, action: string, value?
       const how = value as 'left' | 'right' | 'first' | 'last';
       if (!item || !['left', 'right', 'first', 'last'].includes(how)) return;
       const target = orderTarget(project, item, how);
-      if (target) ctx.moveItem(item, target); else ctx.status(`${item.id} is already ${how === 'left' || how === 'first' ? 'first' : 'last'} on its busbar`);
+      if (target) ctx.moveItem(item, target); else ctx.status(tr`${item.id} is already ${how === 'left' || how === 'first' ? tr('first') : tr('last')} on its busbar`);
       return;
     }
     case 'rename': {
@@ -177,7 +178,7 @@ export function runSldMenu(ctx: SldMenuCtx, t: SldTarget, action: string, value?
       if (!to || to === t.id) return;
       const problems = renameProblems(project, [{ from: t.id, to }]);
       if (problems.length) { ctx.status(problems[0]); return; }
-      ctx.apply({ project: renamePanels(project, [{ from: t.id, to }]), select: { type: 'board', id: to }, message: `Renamed ${t.id} to ${to} (undo with ⌘Z)` });
+      ctx.apply({ project: renamePanels(project, [{ from: t.id, to }]), select: { type: 'board', id: to }, message: tr`Renamed ${t.id} to ${to} (undo with ⌘Z)` });
       return;
     }
     case 'cabletype': if (t.kind === 'board' && value) ctx.setCableType(t.id, value); return;
@@ -186,7 +187,7 @@ export function runSldMenu(ctx: SldMenuCtx, t: SldTarget, action: string, value?
       if (!feederId || value === undefined) return;
       const i = value.indexOf('|'), field = i < 0 ? value : value.slice(0, i), v = i < 0 ? undefined : value.slice(i + 1);
       const r = changeFeeder(project, feederId, field, v);
-      ctx.apply(r.project === project ? r : { ...r, message: `${r.message} (undo with ⌘Z)` });
+      ctx.apply(r.project === project ? r : { ...r, message: tr`${r.message} (undo with ⌘Z)` });
       return;
     }
     case 'quickfix': {
@@ -201,10 +202,10 @@ export function runSldMenu(ctx: SldMenuCtx, t: SldTarget, action: string, value?
       if (t.kind !== 'rmu' && t.kind !== 'supply') return;
       const next = addFaultPoint(project, t.kind === 'rmu' ? { rmuName: t.name } : { txBoardId: t.boardId });
       const made = next.faultPoints![next.faultPoints!.length - 1];
-      ctx.apply({ project: next, message: `Fault point ${made.id} on ${faultPointResult(next, made).place} — its values are in the short circuit report (undo with ⌘Z)` });
+      ctx.apply({ project: next, message: tr`Fault point ${made.id} on ${faultPointResult(next, made).place} — its values are in the short circuit report (undo with ⌘Z)` });
       return;
     }
-    case 'faultremove': if (value) ctx.apply({ project: removeFaultPoint(project, value), message: `Fault point ${value} removed (undo with ⌘Z)` }); return;
+    case 'faultremove': if (value) ctx.apply({ project: removeFaultPoint(project, value), message: tr`Fault point ${value} removed (undo with ⌘Z)` }); return;
     case 'faultat': {
       // value: "F1:0.5" — the mark and how far along the circuit's cable (0 = at the board, 1 = the far end).
       const [id, k] = (value ?? '').split(':'), f = feederId ? project.feeders.find((x) => x.id === feederId) : undefined;
@@ -212,7 +213,7 @@ export function runSldMenu(ctx: SldMenuCtx, t: SldTarget, action: string, value?
       const d = Number(k) >= 1 ? undefined : Math.round(f.lengthM * Number(k) * 10) / 10;
       const next = updateFaultPoint(project, id, { distanceM: d });
       const made = next.faultPoints?.find((p) => p.id === id);
-      ctx.apply({ project: next, message: made ? `Fault point ${id}: ${faultPointResult(next, made).place}` : `Fault point ${id} is not on the drawing` });
+      ctx.apply({ project: next, message: made ? tr`Fault point ${id}: ${faultPointResult(next, made).place}` : tr`Fault point ${id} is not on the drawing` });
       return;
     }
     case 'plan': if (picked) ctx.showOnPlan({ [picked.kind]: picked.id }); return;
@@ -239,7 +240,7 @@ export function runSldMenu(ctx: SldMenuCtx, t: SldTarget, action: string, value?
     case 'txsubstation': {
       if (t.kind !== 'supply') return;
       if (value !== '+') { applyEdit(ctx, txSubstation(project, t.boardId, value ?? '')); return; }
-      const asked = ctx.askName?.('New substation', newSubstationName(project));
+      const asked = ctx.askName?.(tr('New substation'), newSubstationName(project));
       if (asked) void asked.then((name) => { if (name?.trim()) applyEdit(ctx, txSubstation(project, t.boardId, name)); });
       return;
     }
@@ -253,7 +254,7 @@ export function runSldMenu(ctx: SldMenuCtx, t: SldTarget, action: string, value?
       const loopId = rmuRecord(project, t.name)?.loopId;
       if (loopId) {
         const next = setLoopNormallyOpen(project, loopId, t.name, way);
-        applyEdit(ctx, { project: next, message: way ? `${t.name}: ${way} normally open` : `${t.name}: no normally open switch` });
+        applyEdit(ctx, { project: next, message: way ? tr`${t.name}: ${way} normally open` : tr`${t.name}: no normally open switch` });
       } else {
         applyEdit(ctx, rmuNormallyOpen(project, t.name, way));
       }
@@ -264,7 +265,7 @@ export function runSldMenu(ctx: SldMenuCtx, t: SldTarget, action: string, value?
       const lid = value?.trim() || undefined;
       const next = assignRmuLoop(project, t.name, lid);
       const lp = lid ? project.mvLoops?.find((l) => l.id === lid) : undefined;
-      applyEdit(ctx, { project: next, message: lp ? `${t.name} is now on ${lp.name}` : `${t.name} removed from loop` });
+      applyEdit(ctx, { project: next, message: lp ? tr`${t.name} is now on ${lp.name}` : tr`${t.name} removed from loop` });
       return;
     }
     case 'mvadd': {
@@ -278,8 +279,8 @@ export function runSldMenu(ctx: SldMenuCtx, t: SldTarget, action: string, value?
       if (!id) return;
       const open = value === 'open';
       const cur = base.gridSources?.find((g) => g.id === id);
-      if (base === project && !!cur?.couplerOpen === open) { ctx.status(open ? 'Coupler is already open' : 'Coupler is already closed'); return; }
-      applyEdit(ctx, { project: updateGridSource(base, id, { couplerOpen: open ? true : undefined }), message: open ? 'Coupler open' : 'Coupler closed' });
+      if (base === project && !!cur?.couplerOpen === open) { ctx.status(open ? tr('Coupler is already open') : tr('Coupler is already closed')); return; }
+      applyEdit(ctx, { project: updateGridSource(base, id, { couplerOpen: open ? true : undefined }), message: open ? tr('Coupler open') : tr('Coupler closed') });
       return;
     }
     case 'mvgrid': {
@@ -288,8 +289,8 @@ export function runSldMenu(ctx: SldMenuCtx, t: SldTarget, action: string, value?
       if (!id) return;
       const off = value === 'off';
       const cur = base.gridSources?.find((g) => g.id === id);
-      if (base === project && !!cur?.off === off) { ctx.status(off ? 'Grid is already off' : 'Grid is already in service'); return; }
-      applyEdit(ctx, { project: updateGridSource(base, id, { off: off ? true : undefined }), message: off ? 'Grid off: island case' : 'Grid in service' });
+      if (base === project && !!cur?.off === off) { ctx.status(off ? tr('Grid is already off') : tr('Grid is already in service')); return; }
+      applyEdit(ctx, { project: updateGridSource(base, id, { off: off ? true : undefined }), message: off ? tr('Grid off: island case') : tr('Grid in service') });
       return;
     }
     case 'mvsets': {
@@ -299,7 +300,7 @@ export function runSldMenu(ctx: SldMenuCtx, t: SldTarget, action: string, value?
       if (!src || src.kind !== 'generator' || !Number.isFinite(raw)) return;
       const n = Math.min(8, Math.max(1, Math.round(raw)));
       const patch: Partial<MvSource> = n === 1 ? { units: 1, nPlusOne: undefined } : { units: n };
-      applyEdit(ctx, { project: updateMvSource(project, src.id, patch), message: n > 1 ? `${src.name}: ${n} sets on the synchronising panel` : `${src.name}: 1 set` });
+      applyEdit(ctx, { project: updateMvSource(project, src.id, patch), message: n > 1 ? tr`${src.name}: ${n} sets on the synchronising panel` : tr`${src.name}: 1 set` });
       return;
     }
     case 'mvnplus1': {
@@ -309,7 +310,7 @@ export function runSldMenu(ctx: SldMenuCtx, t: SldTarget, action: string, value?
       const sets = typeof src.units === 'number' && Number.isFinite(src.units) && src.units >= 1 ? Math.round(src.units) : 1;
       if (sets <= 1 && !src.nPlusOne) return;
       const on = !src.nPlusOne;
-      applyEdit(ctx, { project: updateMvSource(project, src.id, { nPlusOne: on ? true : undefined }), message: on ? `${src.name}: N+1 standby on` : `${src.name}: N+1 standby off` });
+      applyEdit(ctx, { project: updateMvSource(project, src.id, { nPlusOne: on ? true : undefined }), message: on ? tr`${src.name}: N+1 standby on` : tr`${src.name}: N+1 standby off` });
       return;
     }
     case 'mvoff': {
@@ -317,14 +318,14 @@ export function runSldMenu(ctx: SldMenuCtx, t: SldTarget, action: string, value?
       const src = project.mvSources?.find((s) => s.id === t.id);
       if (!src) return;
       const off = !src.off;
-      applyEdit(ctx, { project: updateMvSource(project, src.id, { off: off ? true : undefined }), message: off ? `${src.name}: off` : `${src.name}: in service` });
+      applyEdit(ctx, { project: updateMvSource(project, src.id, { off: off ? true : undefined }), message: off ? tr`${src.name}: off` : tr`${src.name}: in service` });
       return;
     }
     case 'mvremove': {
       if (t.kind !== 'mvsrc') return;
       const src = project.mvSources?.find((s) => s.id === t.id);
       if (!src) return;
-      applyEdit(ctx, { project: removeMvSource(project, src.id), message: `Removed ${src.name}` });
+      applyEdit(ctx, { project: removeMvSource(project, src.id), message: tr`Removed ${src.name}` });
       return;
     }
   }

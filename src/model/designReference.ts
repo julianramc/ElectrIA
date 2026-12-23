@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { pushLibrary } from '../database/librarySync';
 import { STUDY_DEFAULTS, type Project, type StudySettings } from '../types';
 import { normaliseRules, ruleIssues, ruleKey, type DesignRule } from './designRules';
@@ -19,31 +20,31 @@ import { DEWA_LIMITS, limitIssues, normaliseLimits, projectLimitsOf, sortLimitRo
 export type RefKind = 'authority' | 'standard' | 'company';
 export type RefStatus = 'verified' | 'to-verify';
 
-export const REF_KINDS: [RefKind, string][] = [['authority', 'Authority'], ['standard', 'Standard'], ['company', 'Company practice']];
-export const REF_STATUSES: [RefStatus, string][] = [['to-verify', 'To verify'], ['verified', 'Verified']];
+export const REF_KINDS: [RefKind, string][] = [['authority', tr('Authority')], ['standard', tr('Standard')], ['company', tr('Company practice')]];
+export const REF_STATUSES: [RefStatus, string][] = [['to-verify', tr('To verify')], ['verified', tr('Verified')]];
 
 /** Where a value lives in the project. */
 type Target = 'project' | 'study' | 'info';
 export interface RefField { key: RefKey; label: string; unit: string; target: Target; step?: number; min?: number; max?: number }
 
 export const REF_FIELDS = [
-  { key: 'voltageV', label: 'System voltage (phase-phase)', unit: 'V', target: 'project', min: 200, max: 1000 },
-  { key: 'frequencyHz', label: 'Frequency', unit: 'Hz', target: 'project', min: 50, max: 60 },
-  { key: 'ambientC', label: 'Design ambient temperature', unit: '°C', target: 'project', min: 20, max: 70 },
-  { key: 'vdLimitPct', label: 'Voltage drop limit, source to load', unit: '%', target: 'project', step: 0.5, min: 1, max: 10 },
-  { key: 'pfTarget', label: 'Power factor target', unit: '', target: 'study', step: 0.01, min: 0.8, max: 1 },
-  { key: 'futureGrowthPct', label: 'Future load growth', unit: '%', target: 'study', min: 0, max: 100 },
-  { key: 'transformerMaxLoadingPct', label: 'Transformer max loading', unit: '%', target: 'study', min: 10, max: 100 },
-  { key: 'generatorMaxLoadingPct', label: 'Generator max loading', unit: '%', target: 'study', min: 10, max: 100 },
-  { key: 'gradingMarginRelayS', label: 'Grading margin, relays', unit: 's', target: 'study', step: 0.05, min: 0.1, max: 2 },
-  { key: 'gradingMarginFuseS', label: 'Grading margin, fuse / LV breaker', unit: 's', target: 'study', step: 0.05, min: 0.1, max: 2 },
-  { key: 'inrushMultiple', label: 'Transformer inrush', unit: '× FLC', target: 'study', step: 1, min: 4, max: 20 },
-  { key: 'inrushTimeS', label: 'Inrush time', unit: 's', target: 'study', step: 0.01, min: 0.01, max: 1 },
-  { key: 'minWireLightingMm2', label: 'Lighting circuits — min wire', unit: 'mm²', target: 'study', min: 1, max: 10 },
-  { key: 'minWirePowerMm2', label: 'Power circuits — min wire', unit: 'mm²', target: 'study', min: 1, max: 10 },
-  { key: 'elcbLightingMa', label: 'Lighting circuits — ELCB', unit: 'mA', target: 'study', min: 10, max: 300 },
-  { key: 'elcbPowerMa', label: 'Power circuits — ELCB', unit: 'mA', target: 'study', min: 10, max: 300 },
-  { key: 'mdDemandFactor', label: 'Demand factor for maximum demand', unit: '', target: 'info', step: 0.05, min: 0.1, max: 1 }
+  { key: 'voltageV', label: tr('System voltage (phase-phase)'), unit: 'V', target: 'project', min: 200, max: 1000 },
+  { key: 'frequencyHz', label: tr('Frequency'), unit: 'Hz', target: 'project', min: 50, max: 60 },
+  { key: 'ambientC', label: tr('Design ambient temperature'), unit: '°C', target: 'project', min: 20, max: 70 },
+  { key: 'vdLimitPct', label: tr('Voltage drop limit, source to load'), unit: '%', target: 'project', step: 0.5, min: 1, max: 10 },
+  { key: 'pfTarget', label: tr('Power factor target'), unit: '', target: 'study', step: 0.01, min: 0.8, max: 1 },
+  { key: 'futureGrowthPct', label: tr('Future load growth'), unit: '%', target: 'study', min: 0, max: 100 },
+  { key: 'transformerMaxLoadingPct', label: tr('Transformer max loading'), unit: '%', target: 'study', min: 10, max: 100 },
+  { key: 'generatorMaxLoadingPct', label: tr('Generator max loading'), unit: '%', target: 'study', min: 10, max: 100 },
+  { key: 'gradingMarginRelayS', label: tr('Grading margin, relays'), unit: 's', target: 'study', step: 0.05, min: 0.1, max: 2 },
+  { key: 'gradingMarginFuseS', label: tr('Grading margin, fuse / LV breaker'), unit: 's', target: 'study', step: 0.05, min: 0.1, max: 2 },
+  { key: 'inrushMultiple', label: tr('Transformer inrush'), unit: '× FLC', target: 'study', step: 1, min: 4, max: 20 },
+  { key: 'inrushTimeS', label: tr('Inrush time'), unit: 's', target: 'study', step: 0.01, min: 0.01, max: 1 },
+  { key: 'minWireLightingMm2', label: tr('Lighting circuits — min wire'), unit: 'mm²', target: 'study', min: 1, max: 10 },
+  { key: 'minWirePowerMm2', label: tr('Power circuits — min wire'), unit: 'mm²', target: 'study', min: 1, max: 10 },
+  { key: 'elcbLightingMa', label: tr('Lighting circuits — ELCB'), unit: 'mA', target: 'study', min: 10, max: 300 },
+  { key: 'elcbPowerMa', label: tr('Power circuits — ELCB'), unit: 'mA', target: 'study', min: 10, max: 300 },
+  { key: 'mdDemandFactor', label: tr('Demand factor for maximum demand'), unit: '', target: 'info', step: 0.05, min: 0.1, max: 1 }
 ] as const satisfies readonly { key: string; label: string; unit: string; target: Target; step?: number; min?: number; max?: number }[];
 
 export type RefKey = (typeof REF_FIELDS)[number]['key'];
@@ -99,105 +100,105 @@ const APP_VALUES: Partial<Record<RefKey, RefValue>> = {
   elcbLightingMa: { value: app.elcbLightingMa }, elcbPowerMa: { value: app.elcbPowerMa }, mdDemandFactor: { value: 0.8 }
 };
 /** The app's (DEWA) values for fields a regulation does not set, each flagged in its note. */
-const fromDewa = (keys: RefKey[], who: string) => Object.fromEntries(keys.map((k) => [k, { ...APP_VALUES[k]!, note: `App value (as DEWA) — not set by the ${who} regulations` }])) as Partial<Record<RefKey, RefValue>>;
+const fromDewa = (keys: RefKey[], who: string) => Object.fromEntries(keys.map((k) => [k, { ...APP_VALUES[k]!, note: tr`App value (as DEWA) — not set by the ${who} regulations` }])) as Partial<Record<RefKey, RefValue>>;
 const UAE = '2026-10-27';
 
 export const BUILT_IN_REFERENCES: DesignReference[] = [
   {
-    id: 'builtin-dewa', name: 'DEWA (Dubai)', kind: 'authority', region: 'Dubai', status: 'to-verify', builtIn: true, version: 1, updatedAt: D,
-    source: 'DEWA Regulations for Electrical Installations',
-    notes: 'The values the app has used for new projects. Check them against the current DEWA regulations and circulars, then duplicate and mark your copy as verified.',
+    id: 'builtin-dewa', name: 'DEWA (Dubai)', kind: 'authority', region: tr('Dubai'), status: 'to-verify', builtIn: true, version: 1, updatedAt: D,
+    source: tr('DEWA Regulations for Electrical Installations'),
+    notes: tr('The values the app has used for new projects. Check them against the current DEWA regulations and circulars, then duplicate and mark your copy as verified.'),
     values: APP_VALUES, entries: [], cableLimits: DEWA_LIMITS
   },
   {
-    id: 'builtin-iec', name: 'IEC 60364', kind: 'standard', region: 'International', edition: 'IEC 60364 series', status: 'to-verify', builtIn: true, version: 1, updatedAt: D,
+    id: 'builtin-iec', name: 'IEC 60364', kind: 'standard', region: tr('International'), edition: 'IEC 60364 series', status: 'to-verify', builtIn: true, version: 1, updatedAt: D,
     source: 'IEC 60364-4-41, IEC 60364-5-52',
-    notes: 'Only the values the standard itself sets. Sizing targets (PF, growth, loading) are project or authority choices and are left blank.',
+    notes: tr('Only the values the standard itself sets. Sizing targets (PF, growth, loading) are project or authority choices and are left blank.'),
     values: {
-      voltageV: { value: 400, note: '230/400 V (IEC 60038)' },
+      voltageV: { value: 400, note: tr('230/400 V (IEC 60038)') },
       frequencyHz: { value: 50 },
-      ambientC: { value: 30, clause: 'IEC 60364-5-52 Annex B', note: 'Reference ambient for cables in air; use the site ambient for design' },
-      vdLimitPct: { value: 5, clause: 'IEC 60364-5-52 Annex G', note: 'Informative: 3 % lighting, 5 % other uses from a public LV supply (6 % / 8 % from a private supply)' },
-      elcbPowerMa: { value: 30, clause: 'IEC 60364-4-41, 411.3.3', note: 'Socket-outlets up to 32 A' }
+      ambientC: { value: 30, clause: 'IEC 60364-5-52 Annex B', note: tr('Reference ambient for cables in air; use the site ambient for design') },
+      vdLimitPct: { value: 5, clause: 'IEC 60364-5-52 Annex G', note: tr('Informative: 3 % lighting, 5 % other uses from a public LV supply (6 % / 8 % from a private supply)') },
+      elcbPowerMa: { value: 30, clause: 'IEC 60364-4-41, 411.3.3', note: tr('Socket-outlets up to 32 A') }
     },
     entries: [
-      { id: 'iec-vd-ltg', topic: 'Voltage drop — lighting (public LV supply)', value: '3', unit: '%', clause: 'IEC 60364-5-52 Annex G' },
-      { id: 'iec-vd-oth', topic: 'Voltage drop — other uses (public LV supply)', value: '5', unit: '%', clause: 'IEC 60364-5-52 Annex G' },
-      { id: 'iec-disc', topic: 'Disconnection time, final circuits ≤ 32 A, TN 230 V', value: '0.4', unit: 's', clause: 'IEC 60364-4-41 Table 41.1' }
+      { id: 'iec-vd-ltg', topic: tr('Voltage drop — lighting (public LV supply)'), value: '3', unit: '%', clause: 'IEC 60364-5-52 Annex G' },
+      { id: 'iec-vd-oth', topic: tr('Voltage drop — other uses (public LV supply)'), value: '5', unit: '%', clause: 'IEC 60364-5-52 Annex G' },
+      { id: 'iec-disc', topic: tr('Disconnection time, final circuits ≤ 32 A, TN 230 V'), value: '0.4', unit: 's', clause: 'IEC 60364-4-41 Table 41.1' }
     ]
   },
   {
-    id: 'builtin-bs7671', name: 'BS 7671', kind: 'standard', region: 'United Kingdom', edition: 'BS 7671:2018+A3:2024', status: 'to-verify', builtIn: true, version: 1, updatedAt: D,
-    source: 'BS 7671 Requirements for Electrical Installations (IET Wiring Regulations)',
-    notes: 'Check the amendment in force for the project.',
+    id: 'builtin-bs7671', name: 'BS 7671', kind: 'standard', region: tr('United Kingdom'), edition: tr('BS 7671:2018+A3:2024'), status: 'to-verify', builtIn: true, version: 1, updatedAt: D,
+    source: tr('BS 7671 Requirements for Electrical Installations (IET Wiring Regulations)'),
+    notes: tr('Check the amendment in force for the project.'),
     values: {
       voltageV: { value: 400, note: '230/400 V' },
       frequencyHz: { value: 50 },
-      ambientC: { value: 30, clause: 'Appendix 4', note: 'Reference ambient of the current-rating tables; use the site ambient for design' },
-      vdLimitPct: { value: 5, clause: 'Appendix 4, 6.4', note: '3 % lighting, 5 % other uses from a public LV supply' },
-      elcbLightingMa: { value: 30, clause: 'Reg. 411.3.4', note: 'Luminaires in domestic (household) premises' },
-      elcbPowerMa: { value: 30, clause: 'Reg. 411.3.3', note: 'Socket-outlets up to 32 A' }
+      ambientC: { value: 30, clause: 'Appendix 4', note: tr('Reference ambient of the current-rating tables; use the site ambient for design') },
+      vdLimitPct: { value: 5, clause: 'Appendix 4, 6.4', note: tr('3 % lighting, 5 % other uses from a public LV supply') },
+      elcbLightingMa: { value: 30, clause: 'Reg. 411.3.4', note: tr('Luminaires in domestic (household) premises') },
+      elcbPowerMa: { value: 30, clause: 'Reg. 411.3.3', note: tr('Socket-outlets up to 32 A') }
     },
     entries: [
-      { id: 'bs-vd-ltg', topic: 'Voltage drop — lighting (public LV supply)', value: '3', unit: '%', clause: 'Appendix 4, 6.4' },
-      { id: 'bs-vd-oth', topic: 'Voltage drop — other uses (public LV supply)', value: '5', unit: '%', clause: 'Appendix 4, 6.4' },
-      { id: 'bs-disc', topic: 'Disconnection time, final circuits ≤ 32 A, TN 230 V', value: '0.4', unit: 's', clause: 'Table 41.1' }
+      { id: 'bs-vd-ltg', topic: tr('Voltage drop — lighting (public LV supply)'), value: '3', unit: '%', clause: 'Appendix 4, 6.4' },
+      { id: 'bs-vd-oth', topic: tr('Voltage drop — other uses (public LV supply)'), value: '5', unit: '%', clause: 'Appendix 4, 6.4' },
+      { id: 'bs-disc', topic: tr('Disconnection time, final circuits ≤ 32 A, TN 230 V'), value: '0.4', unit: 's', clause: 'Table 41.1' }
     ]
   },
   {
-    id: 'builtin-addc', name: 'ADDC (Abu Dhabi)', kind: 'authority', region: 'Abu Dhabi', status: 'to-verify', builtIn: true, version: 2, updatedAt: UAE,
-    edition: 'DoE Electricity Wiring Regulations (2020), DoE/PD/R01/001, effective 01/04/2020',
-    source: 'Department of Energy, Abu Dhabi — The Electricity Wiring Regulations (2020)',
-    notes: 'Basic values from the 2020 Wiring Regulations. The regulations size final circuits by connected load (7.6.1) and set no minimum wire: the minimum wire sizes and the sizing targets are the app\'s values. Check against the current regulations and ADDC / AADC requirements.',
+    id: 'builtin-addc', name: 'ADDC (Abu Dhabi)', kind: 'authority', region: tr('Abu Dhabi'), status: 'to-verify', builtIn: true, version: 2, updatedAt: UAE,
+    edition: tr('DoE Electricity Wiring Regulations (2020), DoE/PD/R01/001, effective 01/04/2020'),
+    source: tr('Department of Energy, Abu Dhabi — The Electricity Wiring Regulations (2020)'),
+    notes: tr('Basic values from the 2020 Wiring Regulations. The regulations size final circuits by connected load (7.6.1) and set no minimum wire: the minimum wire sizes and the sizing targets are the app\'s values. Check against the current regulations and ADDC / AADC requirements.'),
     values: {
-      ...fromDewa(['futureGrowthPct', 'transformerMaxLoadingPct', 'generatorMaxLoadingPct', 'mdDemandFactor'], 'Abu Dhabi'),
-      voltageV: { value: 400, clause: '4.1.2', note: '230 V single-phase, 400 V three-phase' },
+      ...fromDewa(['futureGrowthPct', 'transformerMaxLoadingPct', 'generatorMaxLoadingPct', 'mdDemandFactor'], tr('Abu Dhabi')),
+      voltageV: { value: 400, clause: '4.1.2', note: tr('230 V single-phase, 400 V three-phase') },
       frequencyHz: { value: 50, clause: '4.1.4' },
-      ambientC: { value: 50, clause: '3.7.1(f)', note: 'Outdoor (shaded) 50 °C; indoor not air conditioned 40 °C; air conditioned 30 °C; ground 35 °C at 1 m' },
-      vdLimitPct: { value: 4, clause: '7.5.10', note: 'Connection point to the remote end of any final circuit' },
-      pfTarget: { value: 0.9, clause: '4.1.7', note: 'Kept between 0.9 lagging and unity at the connection point' },
-      elcbLightingMa: { value: 100, clause: '5.4.8', note: 'Domestic: no greater than 100 mA for fixed equipment (lighting, air conditioning)' },
-      elcbPowerMa: { value: 30, clause: '5.4.8', note: 'Domestic: no greater than 30 mA where appliances may be used by persons, and all bathroom circuits' },
-      minWireLightingMm2: { value: APP_VALUES.minWireLightingMm2!.value, note: 'Not set by the regulations (7.6.1: size by connected load); app value' },
-      minWirePowerMm2: { value: APP_VALUES.minWirePowerMm2!.value, note: 'Not set by the regulations (7.6.1: size by connected load); app value' }
+      ambientC: { value: 50, clause: '3.7.1(f)', note: tr('Outdoor (shaded) 50 °C; indoor not air conditioned 40 °C; air conditioned 30 °C; ground 35 °C at 1 m') },
+      vdLimitPct: { value: 4, clause: '7.5.10', note: tr('Connection point to the remote end of any final circuit') },
+      pfTarget: { value: 0.9, clause: '4.1.7', note: tr('Kept between 0.9 lagging and unity at the connection point') },
+      elcbLightingMa: { value: 100, clause: '5.4.8', note: tr('Domestic: no greater than 100 mA for fixed equipment (lighting, air conditioning)') },
+      elcbPowerMa: { value: 30, clause: '5.4.8', note: tr('Domestic: no greater than 30 mA where appliances may be used by persons, and all bathroom circuits') },
+      minWireLightingMm2: { value: APP_VALUES.minWireLightingMm2!.value, note: tr('Not set by the regulations (7.6.1: size by connected load); app value') },
+      minWirePowerMm2: { value: APP_VALUES.minWirePowerMm2!.value, note: tr('Not set by the regulations (7.6.1: size by connected load); app value') }
     },
     rules: [
-      { id: 'addc-elcb-hvac', kind: 'elcbMa', when: { loadType: 'hvac' }, value: 100, clause: '5.4.8', note: 'Air conditioning is fixed equipment' },
+      { id: 'addc-elcb-hvac', kind: 'elcbMa', when: { loadType: 'hvac' }, value: 100, clause: '5.4.8', note: tr('Air conditioning is fixed equipment') },
       { id: 'addc-elcb-sockets', kind: 'elcbMa', when: { loadType: 'sockets' }, value: 30, clause: '5.4.8' }
     ],
     entries: [
-      { id: 'addc-gnd', topic: 'Maximum ground temperature at 1 m depth', value: '35', unit: '°C', clause: '3.7.1(a)' },
-      { id: 'addc-indoor', topic: 'Ambient — indoor, not air conditioned', value: '40', unit: '°C', clause: '3.7.1(f)' },
-      { id: 'addc-bath', topic: 'RCD for all bathroom circuits', value: '30', unit: 'mA', clause: '5.4.8' }
+      { id: 'addc-gnd', topic: tr('Maximum ground temperature at 1 m depth'), value: '35', unit: '°C', clause: '3.7.1(a)' },
+      { id: 'addc-indoor', topic: tr('Ambient — indoor, not air conditioned'), value: '40', unit: '°C', clause: '3.7.1(f)' },
+      { id: 'addc-bath', topic: tr('RCD for all bathroom circuits'), value: '30', unit: 'mA', clause: '5.4.8' }
     ]
   },
   {
-    id: 'builtin-etihadwe', name: 'EtihadWE (Northern Emirates)', kind: 'authority', region: 'Northern Emirates', status: 'to-verify', builtIn: true, version: 2, updatedAt: UAE,
-    edition: 'Wiring Regulation, 06.07.2020',
-    source: 'Etihad Water & Electricity (formerly FEWA) — Wiring Regulation (2020)',
-    notes: 'Basic values from the 2020 Wiring Regulation. Sizing targets (growth, loading, demand factor) are the app\'s values. Check against the current regulation and EtihadWE circulars.',
+    id: 'builtin-etihadwe', name: 'EtihadWE (Northern Emirates)', kind: 'authority', region: tr('Northern Emirates'), status: 'to-verify', builtIn: true, version: 2, updatedAt: UAE,
+    edition: tr('Wiring Regulation, 06.07.2020'),
+    source: tr('Etihad Water & Electricity (formerly FEWA) — Wiring Regulation (2020)'),
+    notes: tr('Basic values from the 2020 Wiring Regulation. Sizing targets (growth, loading, demand factor) are the app\'s values. Check against the current regulation and EtihadWE circulars.'),
     values: {
       ...fromDewa(['futureGrowthPct', 'transformerMaxLoadingPct', 'generatorMaxLoadingPct', 'mdDemandFactor'], 'EtihadWE'),
-      voltageV: { value: 415, clause: '5.1', note: '240/415 V ±10 % (IEC 60038)' },
+      voltageV: { value: 415, clause: '5.1', note: tr('240/415 V ±10 % (IEC 60038)') },
       frequencyHz: { value: 50, clause: '5.1' },
-      ambientC: { value: 48, clause: '5.2', note: 'Max. ambient air 48 °C; max. outdoor (shade) 50 °C' },
-      vdLimitPct: { value: 4.8, clause: '9.2', note: 'Stated as 20 V from the customer connection point to the remote end of any final circuit: 4.8 % of 415 V (8.3 % of 240 V)' },
-      pfTarget: { value: 0.92, clause: '5.3', note: '0.92 lagging or higher at the connection point' },
-      elcbLightingMa: { value: 100, clause: '11.2.2', note: 'Domestic: 100 mA for fixed equipment (lighting, air conditioning)' },
-      elcbPowerMa: { value: 30, clause: '11.2.2', note: 'Domestic: 30 mA where appliances may be used by persons, and all bathroom circuits' },
-      minWireLightingMm2: { value: 2.5, clause: '10.1', note: '10 A MCB up to 1200 W, 16 A for 1200–2000 W, 2.5 mm² up to 2000 W; above 2000 W as per load' },
-      minWirePowerMm2: { value: 4, clause: '10.2', note: 'Radial socket circuit: up to four 13 A sockets, 20 A MCB, 4 mm²' }
+      ambientC: { value: 48, clause: '5.2', note: tr('Max. ambient air 48 °C; max. outdoor (shade) 50 °C') },
+      vdLimitPct: { value: 4.8, clause: '9.2', note: tr('Stated as 20 V from the customer connection point to the remote end of any final circuit: 4.8 % of 415 V (8.3 % of 240 V)') },
+      pfTarget: { value: 0.92, clause: '5.3', note: tr('0.92 lagging or higher at the connection point') },
+      elcbLightingMa: { value: 100, clause: '11.2.2', note: tr('Domestic: 100 mA for fixed equipment (lighting, air conditioning)') },
+      elcbPowerMa: { value: 30, clause: '11.2.2', note: tr('Domestic: 30 mA where appliances may be used by persons, and all bathroom circuits') },
+      minWireLightingMm2: { value: 2.5, clause: '10.1', note: tr('10 A MCB up to 1200 W, 16 A for 1200–2000 W, 2.5 mm² up to 2000 W; above 2000 W as per load') },
+      minWirePowerMm2: { value: 4, clause: '10.2', note: tr('Radial socket circuit: up to four 13 A sockets, 20 A MCB, 4 mm²') }
     },
     rules: [
-      { id: 'ewe-elcb-hvac', kind: 'elcbMa', when: { loadType: 'hvac' }, value: 100, clause: '10.6, 11.2.2', note: 'Up to three air-conditioning units on one 100 mA ELCB' },
-      { id: 'ewe-elcb-sockets', kind: 'elcbMa', when: { loadType: 'sockets' }, value: 30, clause: '10.2, 11.2.2', note: 'Up to ten sockets on one 30 mA ELCB' }
+      { id: 'ewe-elcb-hvac', kind: 'elcbMa', when: { loadType: 'hvac' }, value: 100, clause: '10.6, 11.2.2', note: tr('Up to three air-conditioning units on one 100 mA ELCB') },
+      { id: 'ewe-elcb-sockets', kind: 'elcbMa', when: { loadType: 'sockets' }, value: 30, clause: '10.2, 11.2.2', note: tr('Up to ten sockets on one 30 mA ELCB') }
     ],
     entries: [
-      { id: 'ewe-ac-elcb', topic: 'Air-conditioning units per 100 mA ELCB', value: '3', clause: '10.6' },
-      { id: 'ewe-skt-elcb', topic: 'Sockets per 30 mA ELCB', value: '10', clause: '10.2' },
-      { id: 'ewe-ring', topic: '13 A sockets per 32 A ring circuit', value: '8', clause: '10.2' },
-      { id: 'ewe-cooker', topic: 'Cooker control unit — min. MCB / wire', value: '32 A / 6', unit: 'mm²', clause: '10.3' },
-      { id: 'ewe-led', topic: 'Minimum load per point — normal light / LED', value: '100 / 35', unit: 'W', clause: '10.1' }
+      { id: 'ewe-ac-elcb', topic: tr('Air-conditioning units per 100 mA ELCB'), value: '3', clause: '10.6' },
+      { id: 'ewe-skt-elcb', topic: tr('Sockets per 30 mA ELCB'), value: '10', clause: '10.2' },
+      { id: 'ewe-ring', topic: tr('13 A sockets per 32 A ring circuit'), value: '8', clause: '10.2' },
+      { id: 'ewe-cooker', topic: tr('Cooker control unit — min. MCB / wire'), value: '32 A / 6', unit: 'mm²', clause: '10.3' },
+      { id: 'ewe-led', topic: tr('Minimum load per point — normal light / LED'), value: '100 / 35', unit: 'W', clause: '10.1' }
     ]
   }
 ];
@@ -247,7 +248,7 @@ export const loadReferences = (): DesignReference[] => [...BUILT_IN_REFERENCES, 
 const newId = () => `ref-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const today = () => new Date().toISOString().slice(0, 10);
 
-export function newReference(name = 'My reference'): DesignReference {
+export function newReference(name = tr('My reference')): DesignReference {
   return { id: newId(), name, kind: 'company', status: 'to-verify', values: {}, entries: [], version: 1, updatedAt: today() };
 }
 
@@ -267,15 +268,15 @@ export function saveReference(list: DesignReference[], r: DesignReference): Desi
 /** Problems that stop a reference being saved. */
 export function referenceIssues(r: DesignReference, others: DesignReference[] = []): string[] {
   const issues: string[] = [];
-  if (!r.name.trim()) issues.push('Give the reference a name.');
-  if (r.extends && extendsChain(r, [...BUILT_IN_REFERENCES, ...others]).cycle) issues.push('The reference it builds on leads back to itself.');
-  else if (others.some((o) => o.id !== r.id && o.name.trim().toLowerCase() === r.name.trim().toLowerCase())) issues.push(`Another reference is already called "${r.name.trim()}".`);
+  if (!r.name.trim()) issues.push(tr('Give the reference a name.'));
+  if (r.extends && extendsChain(r, [...BUILT_IN_REFERENCES, ...others]).cycle) issues.push(tr('The reference it builds on leads back to itself.'));
+  else if (others.some((o) => o.id !== r.id && o.name.trim().toLowerCase() === r.name.trim().toLowerCase())) issues.push(tr`Another reference is already called "${r.name.trim()}".`);
   for (const f of REF_FIELDS) {
     const v = r.values[f.key];
     if (!v) continue;
     const range = f as RefField;
     if (!Number.isFinite(v.value) || (range.min !== undefined && v.value < range.min) || (range.max !== undefined && v.value > range.max))
-      issues.push(`${f.label}: ${v.value} is outside ${range.min ?? '…'}–${range.max ?? '…'}${f.unit ? ` ${f.unit}` : ''}.`);
+      issues.push(tr`${f.label}: ${v.value} is outside ${range.min ?? '…'}–${range.max ?? '…'}${f.unit ? ` ${f.unit}` : ''}.`);
   }
   issues.push(...ruleIssues(r.rules));
   issues.push(...limitIssues(r.cableLimits));
@@ -342,9 +343,9 @@ export function exportReferences(list: DesignReference[]): string {
  * name is already taken is imported as a new copy rather than replacing it. */
 export function importReferences(text: string, existing: DesignReference[]): { added: DesignReference[]; error?: string } {
   let data: unknown;
-  try { data = JSON.parse(text); } catch { return { added: [], error: 'The file is not valid JSON.' }; }
+  try { data = JSON.parse(text); } catch { return { added: [], error: tr('The file is not valid JSON.') }; }
   const raw = Array.isArray(data) ? data : (data as { references?: unknown })?.references;
-  if (!Array.isArray(raw)) return { added: [], error: 'No design references found in the file.' };
+  if (!Array.isArray(raw)) return { added: [], error: tr('No design references found in the file.') };
   const names = new Set(existing.map((r) => r.name.trim().toLowerCase()));
   const ids = new Set(existing.map((r) => r.id));
   const added: DesignReference[] = [];
@@ -357,7 +358,7 @@ export function importReferences(text: string, existing: DesignReference[]): { a
     ids.add(id);
     added.push({ ...r, id, name });
   }
-  return added.length ? { added } : { added, error: 'No design references found in the file.' };
+  return added.length ? { added } : { added, error: tr('No design references found in the file.') };
 }
 
 // ---- Project -----------------------------------------------------------------------
@@ -436,7 +437,7 @@ export function changedSinceApplied(p: Project): RefKey[] {
 export function referenceSourceOf(p: Project, key: RefKey): string | undefined {
   const a = p.designReference;
   if (!a || a.values[key] === undefined || projectValue(p, key) !== a.values[key]) return undefined;
-  return `Design reference: ${a.name} v${a.version}`;
+  return tr`Design reference: ${a.name} v${a.version}`;
 }
 
 /** The library reference a project applied, and whether it has been edited since. */
@@ -451,8 +452,8 @@ export function appliedStatus(p: Project, list: DesignReference[]): { ref?: Desi
 
 /** Countries of the built-in references; your own take the country of the one they come from. */
 const BUILT_IN_COUNTRY: Record<string, string> = {
-  'builtin-dewa': 'United Arab Emirates', 'builtin-addc': 'United Arab Emirates', 'builtin-etihadwe': 'United Arab Emirates',
-  'builtin-bs7671': 'United Kingdom', 'builtin-iec': 'International'
+  'builtin-dewa': tr('United Arab Emirates'), 'builtin-addc': tr('United Arab Emirates'), 'builtin-etihadwe': tr('United Arab Emirates'),
+  'builtin-bs7671': tr('United Kingdom'), 'builtin-iec': tr('International')
 };
 
 /** The authority's short name: "DEWA (Dubai)" → "DEWA". */
@@ -471,10 +472,14 @@ export function originOf(r: DesignReference, list: DesignReference[]): DesignRef
   return cur;
 }
 
+/** Quien alimenta un proyecto con perfil Colombia, mientras no se escriba cuál es. */
+export const OPERADOR_DE_RED = tr('OPERADOR DE RED');
+
 /** The supply authority's short name, for the wording on the forms and on a new main board ("BY DEWA", "DEWA
  * METER CABINET"): from the set the project applied, or the authority that set builds on. DEWA for a project
  * with none (the app's defaults); AUTHORITY where the set is a standard or a company's own. */
-export function supplyAuthorityOf(p: Pick<Project, 'designReference'>, list: DesignReference[] = loadReferences()): string {
+export function supplyAuthorityOf(p: Pick<Project, 'designReference' | 'perfil'>, list: DesignReference[] = loadReferences()): string {
+  if (p.perfil === 'co' && !p.designReference) return OPERADOR_DE_RED;
   if (!p.designReference) return 'DEWA';
   return projectAuthority(p, list) ?? 'AUTHORITY';
 }
@@ -520,7 +525,7 @@ export interface CountryChoice { country: string; authorities: AuthorityChoice[]
 export function startChoices(list: DesignReference[] = loadReferences()): CountryChoice[] {
   const out: CountryChoice[] = [];
   for (const a of list.filter((r) => r.kind === 'authority' && originOf(r, list).id === r.id)) {
-    const country = BUILT_IN_COUNTRY[a.id] ?? a.region ?? 'Other';
+    const country = BUILT_IN_COUNTRY[a.id] ?? a.region ?? tr('Other');
     let c = out.find((x) => x.country === country);
     if (!c) out.push(c = { country, authorities: [] });
     c.authorities.push({ authority: a, label: authorityLabel(a), sets: [a, ...list.filter((r) => r.id !== a.id && originOf(r, list).id === a.id)] });
@@ -535,8 +540,8 @@ export function settingSource(p: Project, key: RefKey, list: DesignReference[] =
   if (!a || v === undefined) return undefined;
   const tag = `${a.name} v${a.version}`;
   const f = REF_FIELDS.find((x) => x.key === key)!;
-  if (projectValue(p, key) !== v) return { text: `Project value · ${tag} has ${v}${f.unit ? ` ${f.unit}` : ''}`, override: true };
+  if (projectValue(p, key) !== v) return { text: tr`Project value · ${tag} has ${v}${f.unit ? ` ${f.unit}` : ''}`, override: true };
   const ref = list.find((r) => r.id === a.id);
   const clause = ref ? resolveReference(ref, list).values[key]?.clause : undefined;
-  return { text: `From ${tag}${clause ? ` · ${clause}` : ''}`, override: false };
+  return { text: tr`From ${tag}${clause ? ` · ${clause}` : ''}`, override: false };
 }

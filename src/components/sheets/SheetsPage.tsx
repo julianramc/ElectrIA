@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   AlignCenter, AlignLeft, AlignRight, ArrowDownAZ, ArrowDownToLine, Baseline, BetweenHorizontalStart, BetweenVerticalStart, Bold, Check, ClipboardPaste, ClipboardType,
@@ -20,7 +21,7 @@ import { safeFileName, saveBinary } from '../../util/files';
 /** Sheets: the engineer's own schedules in an Excel-style grid with formulas, inside the app. The Electrical tab links
  * fixed cells and one repeating circuit row to the project. A link is output-only or permits explicit Apply to project. */
 
-const LATER = 'Comes in a later stage';
+const LATER = tr('Comes in a later stage');
 /** With more sheets than this the tab row also gets a list to jump to a sheet. */
 const MANY_SHEETS = 8;
 const CSS = `
@@ -145,11 +146,11 @@ export default function SheetsPage({ project, onChange, onStatus, onUndo, openSh
   const editableLink = linkMode(sheet.link) === 'linked';
   const marks = useMemo(() => (pendingCount(sheet) ? pendingMarks(project, sheet) : {}), [project, sheet]);
   const apply = () => {
-    if (!editableLink) { onStatus?.('This is an output-only template. Change Template use to Linked editing before applying values.'); return; }
-    const r = applyLinked(project, sheet), more = r.rejected.length > 1 ? ` and ${r.rejected.length - 1} more` : '';
-    if (!r.changed && !r.added) { if (r.rejected.length) onStatus?.(`Nothing applied: ${r.rejected[0]}${more}`); return; }
+    if (!editableLink) { onStatus?.(tr('This is an output-only template. Change Template use to Linked editing before applying values.')); return; }
+    const r = applyLinked(project, sheet), more = r.rejected.length > 1 ? tr` and ${r.rejected.length - 1} more` : '';
+    if (!r.changed && !r.added) { if (r.rejected.length) onStatus?.(tr`Nothing applied: ${r.rejected[0]}${more}`); return; }
     onChange({ ...r.project, sheets: { ...book, sheets: book.sheets.map((x) => (x.id === r.sheet.id ? r.sheet : x)) } }, true);
-    onStatus?.(`Applied to ${sheet.link?.boardId}: ${r.changed} ${r.changed === 1 ? 'circuit' : 'circuits'} changed, ${r.added} added.${r.rejected.length ? ` Not applied: ${r.rejected[0]}${more}` : ''}`);
+    onStatus?.(tr`Applied to ${sheet.link?.boardId}: ${r.changed} ${r.changed === 1 ? tr('circuit') : tr('circuits')} changed, ${r.added} added.${r.rejected.length ? tr` Not applied: ${r.rejected[0]}${more}` : ''}`);
   };
   /** A new row for a circuit: the active cell goes to it, in the first column that takes typing. */
   const addCircuit = () => {
@@ -198,7 +199,7 @@ export default function SheetsPage({ project, onChange, onStatus, onUndo, openSh
     clip.current = { text, rows: rawRows(sheet, sel), from: { r: sel.r0, c: sel.c0 } };
     void navigator.clipboard?.writeText(text).catch(() => undefined);
     if (cut) setCells(Object.fromEntries(Object.keys(pasteEdits(rawRows(sheet, sel), sel)).map((k) => [k, ''])));
-    onStatus?.(cut ? 'Cut' : 'Copied');
+    onStatus?.(cut ? tr('Cut') : tr('Copied'));
   };
   const pasteText = (text: string, valuesOnly = false) => {
     const own = clip.current && clip.current.text === text ? clip.current : null;
@@ -213,7 +214,7 @@ export default function SheetsPage({ project, onChange, onStatus, onUndo, openSh
   };
   const clear = () => setCells(Object.fromEntries(Object.keys(pasteEdits(rawRows(sheet, sel), sel)).map((k) => [k, ''])));
   const fillDown = () => { if (sel.r1 > sel.r0) setCells(fillDownEdits(sheet, sel)); };
-  const sum = () => { const f = sumFormula(sheet, act.r, act.c, values); if (f) setCells({ [name]: f }); else onStatus?.('Sum: no numbers above or to the left of this cell'); };
+  const sum = () => { const f = sumFormula(sheet, act.r, act.c, values); if (f) setCells({ [name]: f }); else onStatus?.(tr('Sum: no numbers above or to the left of this cell')); };
 
   // ---- Excel files (the library loads only now)
   async function openFile(file: File) {
@@ -222,12 +223,12 @@ export default function SheetsPage({ project, onChange, onStatus, onUndo, openSh
       const { readXlsx, reportText } = await import('../../docs/sheetXlsx');
       const kept = project.sheets?.sheets.length ? book.sheets : [];
       const { sheets, report } = await readXlsx(await file.arrayBuffer(), file.name, kept);
-      if (!sheets.length) { onStatus?.(`${file.name}: no sheets in this file`); return; }
+      if (!sheets.length) { onStatus?.(tr`${file.name}: no sheets in this file`); return; }
       onChange({ ...project, sheets: { ...book, sheets: [...kept, ...sheets] } }, true);
       setSheetId(sheets[0].id); setEdit(null); setAct({ r: 1, c: 1 }); setAnchor({ r: 1, c: 1 });
       onStatus?.(reportText(file.name, report));
     } catch {
-      onStatus?.(`${file.name} could not be opened as an Excel (.xlsx) file`);
+      onStatus?.(tr`${file.name} could not be opened as an Excel (.xlsx) file`);
     } finally {
       setBusy(false);
     }
@@ -237,7 +238,7 @@ export default function SheetsPage({ project, onChange, onStatus, onUndo, openSh
     try {
       const { buildXlsx } = await import('../../docs/sheetXlsx');
       const base = (sheet.source ?? `${project.name} - Sheets`).replace(/\.xlsx$/i, '');
-      const m = await saveBinary(`${safeFileName(base)}.xlsx`, new Uint8Array(await buildXlsx(book.sheets.map((x) => fillLinked(project, x))).xlsx.writeBuffer()), 'Excel workbook', 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'sheetsWorkbook' });
+      const m = await saveBinary(`${safeFileName(base)}.xlsx`, new Uint8Array(await buildXlsx(book.sheets.map((x) => fillLinked(project, x))).xlsx.writeBuffer()), tr('Excel workbook'), 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'sheetsWorkbook' });
       if (m) onStatus?.(m);
     } finally {
       setBusy(false);
@@ -307,123 +308,123 @@ export default function SheetsPage({ project, onChange, onStatus, onUndo, openSh
   return (
     <div className="shx">
       <style>{CSS}</style>
-      <h3>Sheets</h3>
-      <p className="shx-note">Your own schedules in an Excel-style grid, saved with the project. Formulas: + − × ÷, SUM, AVERAGE, MIN, MAX, COUNT, ROUND, ROUNDUP, ROUNDDOWN, IF, AND, OR, NOT, ABS, SQRT, VLOOKUP. Open an Excel file from the File tab: its formulas, bold, alignment, number formats and widths are kept, and a formula the app cannot work out keeps its value from the file (shown with a dotted underline). Linking columns to the project comes in the next stage.</p>
+      <h3>{tr('Sheets')}</h3>
+      <p className="shx-note">{tr('Your own schedules in an Excel-style grid, saved with the project. Formulas: + − × ÷, SUM, AVERAGE, MIN, MAX, COUNT, ROUND, ROUNDUP, ROUNDDOWN, IF, AND, OR, NOT, ABS, SQRT, VLOOKUP. Open an Excel file from the File tab: its formulas, bold, alignment, number formats and widths are kept, and a formula the app cannot work out keeps its value from the file (shown with a dotted underline). Linking columns to the project comes in the next stage.')}</p>
 
       <div className="shx-ribbon">
-        <div className="shx-tabs" role="tablist" aria-label="Sheet tools">
-          <button type="button" role="tab" className="shx-tab" aria-selected={tab === 'file'} onClick={() => setTab('file')}>File</button>
-          <button type="button" role="tab" className="shx-tab" aria-selected={tab === 'home'} onClick={() => setTab('home')}>Home</button>
-          <button type="button" role="tab" className="shx-tab" aria-selected={tab === 'electrical'} onClick={() => setTab('electrical')}>Electrical</button>
-          {['Formulas', 'Data', 'Review'].map((t) => <button key={t} type="button" role="tab" className="shx-tab" aria-selected={false} disabled title={LATER}>{t}</button>)}
+        <div className="shx-tabs" role="tablist" aria-label={tr('Sheet tools')}>
+          <button type="button" role="tab" className="shx-tab" aria-selected={tab === 'file'} onClick={() => setTab('file')}>{tr('File')}</button>
+          <button type="button" role="tab" className="shx-tab" aria-selected={tab === 'home'} onClick={() => setTab('home')}>{tr('Home')}</button>
+          <button type="button" role="tab" className="shx-tab" aria-selected={tab === 'electrical'} onClick={() => setTab('electrical')}>{tr('Electrical')}</button>
+          {[tr('Formulas'), tr('Data'), tr('Review')].map((t) => <button key={t} type="button" role="tab" className="shx-tab" aria-selected={false} disabled title={LATER}>{t}</button>)}
         </div>
         {tab === 'file' ? (
           <div className="shx-body">
             <Group name="Sheets">
-              <Big icon={FilePlus2} label="New sheet" onClick={addSheet} />
+              <Big icon={FilePlus2} label={tr('New sheet')} onClick={addSheet} />
               <div className="shx-col">
-                <Small icon={Pencil} label="Rename sheet" onClick={() => setRenaming(sheet.name)} />
-                <Small icon={Trash2} label="Delete sheet" onClick={removeSheet} disabled={book.sheets.length < 2} />
+                <Small icon={Pencil} label={tr('Rename sheet')} onClick={() => setRenaming(sheet.name)} />
+                <Small icon={Trash2} label={tr('Delete sheet')} onClick={removeSheet} disabled={book.sheets.length < 2} />
               </div>
             </Group>
             <Group name="Excel file">
-              <Big icon={FolderOpen} label="Open Excel file" onClick={() => fileInput.current?.click()} disabled={busy} />
-              <Big icon={Save} label="Save as .xlsx" onClick={() => void saveFile()} disabled={busy} />
-              <input ref={fileInput} type="file" accept=".xlsx" hidden aria-label="Excel file to open" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void openFile(f); }} />
+              <Big icon={FolderOpen} label={tr('Open Excel file')} onClick={() => fileInput.current?.click()} disabled={busy} />
+              <Big icon={Save} label={tr('Save as .xlsx')} onClick={() => void saveFile()} disabled={busy} />
+              <input ref={fileInput} type="file" accept=".xlsx" hidden aria-label={tr('Excel file to open')} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void openFile(f); }} />
             </Group>
           </div>
         ) : tab === 'electrical' ? (
           <div className="shx-body">
             <Group name="Project link">
-              <Big icon={Link2} label="Link columns" onClick={() => setPanel(panel === 'link' ? null : 'link')} pressed={panel === 'link'} />
+              <Big icon={Link2} label={tr('Link columns')} onClick={() => setPanel(panel === 'link' ? null : 'link')} pressed={panel === 'link'} />
               <div className="shx-col">
-                <Small icon={Eye} label="Show linked cells" onClick={() => setShowLinks(!showLinks)} pressed={showLinks} />
-                <Small icon={Upload} label="Apply to project" onClick={apply} disabled={!editableLink || !waiting} title={!editableLink ? 'Output-only template' : waiting ? `Apply to project — ${waiting} typed ${waiting === 1 ? 'value' : 'values'}` : undefined} />
-                <Small icon={RefreshCw} label="Refresh from project" onClick={() => { save(discardPending(sheet)); onStatus?.('Typed values that were not applied are removed.'); }} disabled={!waiting && !sheet.link?.added?.length} />
+                <Small icon={Eye} label={tr('Show linked cells')} onClick={() => setShowLinks(!showLinks)} pressed={showLinks} />
+                <Small icon={Upload} label={tr('Apply to project')} onClick={apply} disabled={!editableLink || !waiting} title={!editableLink ? tr('Output-only template') : waiting ? tr`Apply to project — ${waiting} typed ${waiting === 1 ? tr('value') : tr('values')}` : undefined} />
+                <Small icon={RefreshCw} label={tr('Refresh from project')} onClick={() => { save(discardPending(sheet)); onStatus?.(tr('Typed values that were not applied are removed.')); }} disabled={!waiting && !sheet.link?.added?.length} />
               </div>
             </Group>
             <Group name="Circuits">
-              <Small icon={Plus} label={sheet.link?.category === 'md' ? 'Add feeder' : 'Add circuit'} onClick={addCircuit} disabled={!editableLink || !sheet.link?.boardId} />
+              <Small icon={Plus} label={sheet.link?.category === 'md' ? tr('Add feeder') : tr('Add circuit')} onClick={addCircuit} disabled={!editableLink || !sheet.link?.boardId} />
             </Group>
             <Group name="Sheets for a board">
-              <Big icon={LayoutTemplate} label="My formats" onClick={() => setPanel(panel === 'formats' ? null : 'formats')} pressed={panel === 'formats'} />
+              <Big icon={LayoutTemplate} label={tr('My formats')} onClick={() => setPanel(panel === 'formats' ? null : 'formats')} pressed={panel === 'formats'} />
             </Group>
           </div>
         ) : (
           <div className="shx-body">
             <Group name="Clipboard">
-              <Big icon={ClipboardPaste} label="Paste" onClick={() => paste()} />
+              <Big icon={ClipboardPaste} label={tr('Paste')} onClick={() => paste()} />
               <div className="shx-col">
-                <Small icon={Scissors} label="Cut" onClick={() => copy(true)} />
-                <Small icon={Copy} label="Copy" onClick={() => copy()} />
-                <Small icon={ClipboardType} label="Paste values" onClick={() => paste(true)} />
-                <Small icon={Paintbrush} label="Copy format" />
+                <Small icon={Scissors} label={tr('Cut')} onClick={() => copy(true)} />
+                <Small icon={Copy} label={tr('Copy')} onClick={() => copy()} />
+                <Small icon={ClipboardType} label={tr('Paste values')} onClick={() => paste(true)} />
+                <Small icon={Paintbrush} label={tr('Copy format')} />
               </div>
             </Group>
             <Group name="Font">
               <div className="shx-icons">
-                <IconTool icon={Bold} label="Bold" onClick={() => toggle('bold')} pressed={!!cur.bold} />
-                <IconTool icon={Italic} label="Italic" onClick={() => toggle('italic')} pressed={!!cur.italic} />
-                <IconTool icon={Underline} label="Underline" onClick={() => toggle('underline')} pressed={!!cur.underline} />
-                <IconTool icon={PaintBucket} label="Highlight fill" onClick={() => toggle('fill')} pressed={!!cur.fill} />
-                <IconTool icon={Baseline} label="Accent text colour" onClick={() => toggle('accent')} pressed={!!cur.accent} />
-                <IconTool icon={Grid2x2} label="Borders" onClick={() => style({ border: bordered ? undefined : 'trbl' })} pressed={bordered} />
+                <IconTool icon={Bold} label={tr('Bold')} onClick={() => toggle('bold')} pressed={!!cur.bold} />
+                <IconTool icon={Italic} label={tr('Italic')} onClick={() => toggle('italic')} pressed={!!cur.italic} />
+                <IconTool icon={Underline} label={tr('Underline')} onClick={() => toggle('underline')} pressed={!!cur.underline} />
+                <IconTool icon={PaintBucket} label={tr('Highlight fill')} onClick={() => toggle('fill')} pressed={!!cur.fill} />
+                <IconTool icon={Baseline} label={tr('Accent text colour')} onClick={() => toggle('accent')} pressed={!!cur.accent} />
+                <IconTool icon={Grid2x2} label={tr('Borders')} onClick={() => style({ border: bordered ? undefined : 'trbl' })} pressed={bordered} />
               </div>
             </Group>
             <Group name="Alignment">
               <div className="shx-icons">
-                <IconTool icon={AlignLeft} label="Align left" onClick={() => align('left')} pressed={cur.align === 'left'} />
-                <IconTool icon={AlignCenter} label="Align centre" onClick={() => align('center')} pressed={cur.align === 'center'} />
-                <IconTool icon={AlignRight} label="Align right" onClick={() => align('right')} pressed={cur.align === 'right'} />
-                <IconTool icon={WrapText} label="Wrap text" onClick={() => toggle('wrap')} pressed={!!cur.wrap} />
-                <IconTool icon={TableCellsMerge} label="Merge cells" onClick={merge} pressed={!!mergeAt(sheet, act.r, act.c)} disabled={single && !touching} />
-                <IconTool icon={RotateCw} label="Rotate heading" />
+                <IconTool icon={AlignLeft} label={tr('Align left')} onClick={() => align('left')} pressed={cur.align === 'left'} />
+                <IconTool icon={AlignCenter} label={tr('Align centre')} onClick={() => align('center')} pressed={cur.align === 'center'} />
+                <IconTool icon={AlignRight} label={tr('Align right')} onClick={() => align('right')} pressed={cur.align === 'right'} />
+                <IconTool icon={WrapText} label={tr('Wrap text')} onClick={() => toggle('wrap')} pressed={!!cur.wrap} />
+                <IconTool icon={TableCellsMerge} label={tr('Merge cells')} onClick={merge} pressed={!!mergeAt(sheet, act.r, act.c)} disabled={single && !touching} />
+                <IconTool icon={RotateCw} label={tr('Rotate heading')} />
               </div>
             </Group>
             <Group name="Number">
               <div className="shx-col">
-                <Small icon={Hash} label="General" onClick={() => fmt('general')} pressed={!cur.fmt} />
-                <Small icon={Dot} label="Decimals 0.00" onClick={() => fmt('dec2')} pressed={cur.fmt === 'dec2'} />
-                <Small icon={Percent} label="Percent" onClick={() => fmt('percent')} pressed={cur.fmt === 'percent'} />
-                <Small icon={Ruler} label="Units" />
+                <Small icon={Hash} label={tr('General')} onClick={() => fmt('general')} pressed={!cur.fmt} />
+                <Small icon={Dot} label={tr('Decimals 0.00')} onClick={() => fmt('dec2')} pressed={cur.fmt === 'dec2'} />
+                <Small icon={Percent} label={tr('Percent')} onClick={() => fmt('percent')} pressed={cur.fmt === 'percent'} />
+                <Small icon={Ruler} label={tr('Units')} />
               </div>
             </Group>
             <Group name="Rows and columns">
-              <Big icon={BetweenHorizontalStart} label="Insert row" onClick={() => save(insertRows(sheet, sel.r0, sel.r1 - sel.r0 + 1))} />
+              <Big icon={BetweenHorizontalStart} label={tr('Insert row')} onClick={() => save(insertRows(sheet, sel.r0, sel.r1 - sel.r0 + 1))} />
               <div className="shx-col">
-                <Small icon={Trash2} label="Delete row" onClick={() => { save(deleteRows(sheet, sel.r0, sel.r1 - sel.r0 + 1)); move(sel.r0, act.c); }} />
-                <Small icon={BetweenVerticalStart} label="Insert column" onClick={() => save(insertCols(sheet, sel.c0, sel.c1 - sel.c0 + 1))} />
-                <Small icon={Trash2} label="Delete column" onClick={() => { save(deleteCols(sheet, sel.c0, sel.c1 - sel.c0 + 1)); move(act.r, sel.c0); }} />
-                <Small icon={MoveHorizontal} label="Column width" onClick={() => save(withNextWidth(sheet, sel))} />
+                <Small icon={Trash2} label={tr('Delete row')} onClick={() => { save(deleteRows(sheet, sel.r0, sel.r1 - sel.r0 + 1)); move(sel.r0, act.c); }} />
+                <Small icon={BetweenVerticalStart} label={tr('Insert column')} onClick={() => save(insertCols(sheet, sel.c0, sel.c1 - sel.c0 + 1))} />
+                <Small icon={Trash2} label={tr('Delete column')} onClick={() => { save(deleteCols(sheet, sel.c0, sel.c1 - sel.c0 + 1)); move(act.r, sel.c0); }} />
+                <Small icon={MoveHorizontal} label={tr('Column width')} onClick={() => save(withNextWidth(sheet, sel))} />
               </div>
             </Group>
             <Group name="Editing">
               <div className="shx-col">
-                <Small icon={Sigma} label="Sum" onClick={sum} />
-                <Small icon={ArrowDownToLine} label="Fill down" onClick={fillDown} disabled={sel.r1 === sel.r0} />
-                <Small icon={ArrowDownAZ} label="Sort" />
-                <Small icon={ListFilter} label="Filter" />
-                <Small icon={Search} label="Find" />
-                <Small icon={Undo2} label="Undo" onClick={onUndo} />
+                <Small icon={Sigma} label={tr('Sum')} onClick={sum} />
+                <Small icon={ArrowDownToLine} label={tr('Fill down')} onClick={fillDown} disabled={sel.r1 === sel.r0} />
+                <Small icon={ArrowDownAZ} label={tr('Sort')} />
+                <Small icon={ListFilter} label={tr('Filter')} />
+                <Small icon={Search} label={tr('Find')} />
+                <Small icon={Undo2} label={tr('Undo')} onClick={onUndo} />
               </div>
             </Group>
             <Group name="Project">
-              <Big icon={Check} label="Apply to project" onClick={apply} disabled={!editableLink || !waiting} title={!editableLink ? 'Output-only template' : undefined} />
+              <Big icon={Check} label={tr('Apply to project')} onClick={apply} disabled={!editableLink || !waiting} title={!editableLink ? tr('Output-only template') : undefined} />
             </Group>
           </div>
         )}
       </div>
 
       <div className="shx-bar">
-        <label>Cell<input aria-label="Cell" key={`${sheet.id}:${cellName(sel.c0, sel.r0)}:${cellName(sel.c1, sel.r1)}`} defaultValue={single ? name : `${cellName(sel.c0, sel.r0)}:${cellName(sel.c1, sel.r1)}`} spellCheck={false}
+        <label>{tr('Cell')}<input aria-label={tr('Cell')} key={`${sheet.id}:${cellName(sel.c0, sel.r0)}:${cellName(sel.c1, sel.r1)}`} defaultValue={single ? name : `${cellName(sel.c0, sel.r0)}:${cellName(sel.c1, sel.r1)}`} spellCheck={false}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); const p = cellAt(e.currentTarget.value.trim()); if (p) move(p.row, p.col); wrap.current?.focus(); } }} /></label>
-        <label>Formula<input aria-label="Formula" key={`${sheet.id}:${name}:${raw}`} defaultValue={raw} spellCheck={false}
+        <label>{tr('Formula')}<input aria-label={tr('Formula')} key={`${sheet.id}:${name}:${raw}`} defaultValue={raw} spellCheck={false}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(e.currentTarget.value, 1, 0); } else if (e.key === 'Escape') { e.currentTarget.value = raw; wrap.current?.focus(); } }}
           onBlur={(e) => { if (e.currentTarget.value !== raw) setCells({ [name]: e.currentTarget.value }); }} /></label>
       </div>
 
       <div className="shx-main">
-      <div className="shx-wrap" ref={wrap} tabIndex={0} onKeyDown={onKey} role="grid" aria-label={`Sheet ${sheet.name}`}
+      <div className="shx-wrap" ref={wrap} tabIndex={0} onKeyDown={onKey} role="grid" aria-label={tr`Sheet ${sheet.name}`}
         onPaste={(e) => { if (!editing) { e.preventDefault(); pasteText(e.clipboardData.getData('text/plain')); } }}>
         <table className="shx-grid">
           <colgroup><col style={{ width: 40 }} />{colHeads.map((c) => <col key={c} style={{ width: sheet.widths?.[colName(c)] ?? DEFAULT_WIDTH }} />)}</colgroup>
@@ -440,11 +441,11 @@ export default function SheetsPage({ project, onChange, onStatus, onUndo, openSh
                   return (
                     <td key={c} data-cell={k} role="gridcell" aria-selected={r === act.r && c === act.c} className={cls(r, c, k)} style={cellStyle(k, r, c)}
                       rowSpan={m ? m.r1 - m.r0 + 1 : undefined} colSpan={m ? m.c1 - m.c0 + 1 : undefined}
-                      title={marks[k]?.text ?? (values[k]?.error ? `${values[k]!.error}: ${sheet.cells[k]}` : values[k]?.unsupported ? `Kept from the Excel file with its last value — the app cannot work this formula out: ${sheet.cells[k]}` : undefined)}
+                      title={marks[k]?.text ?? (values[k]?.error ? `${values[k]!.error}: ${sheet.cells[k]}` : values[k]?.unsupported ? tr`Kept from the Excel file with its last value — the app cannot work this formula out: ${sheet.cells[k]}` : undefined)}
                       onMouseDown={(e) => { if (!here) move(r, c, e.shiftKey); }}
                       onDoubleClick={() => openEditor(k, sheet.cells[k] ?? '')}>
                       {here
-                        ? <input ref={editInput} aria-label={`Edit ${k}`} defaultValue={edit ?? ''} spellCheck={false}
+                        ? <input ref={editInput} aria-label={tr`Edit ${k}`} defaultValue={edit ?? ''} spellCheck={false}
                             onKeyDown={(e) => {
                               if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); commit(e.currentTarget.value, e.shiftKey ? -1 : 1, 0); }
                               else if (e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); commit(e.currentTarget.value, 0, e.shiftKey ? -1 : 1); }
@@ -466,19 +467,19 @@ export default function SheetsPage({ project, onChange, onStatus, onUndo, openSh
       {panel === 'formats' && <FormatsPanel project={project} sheets={book.sheets} onStatus={onStatus} onClose={() => setPanel(null)} onProject={(next) => onChange(next, true)}
         onAddSheets={(made) => { onChange({ ...project, sheets: { ...book, sheets: [...book.sheets, ...made] } }, true); setSheetId(made[made.length - 1].id); setEdit(null); }} />}
       </div>
-      {editableLink && waiting > 0 && <p className="shx-note">{waiting} typed {waiting === 1 ? 'value waits' : 'values wait'} for Apply to project.</p>}
+      {editableLink && waiting > 0 && <p className="shx-note">{tr`${waiting} typed ${waiting === 1 ? tr('value waits') : tr('values wait')} for Apply to project.`}</p>}
 
       <div className="shx-sheetbar">
-      {book.sheets.length > MANY_SHEETS && <select aria-label="Go to sheet" value={sheet.id} onChange={(e) => openSheet(e.target.value)}>{book.sheets.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>}
-      <div className="shx-sheets" role="tablist" aria-label="Sheets" ref={tabStrip}>
+      {book.sheets.length > MANY_SHEETS && <select aria-label={tr('Go to sheet')} value={sheet.id} onChange={(e) => openSheet(e.target.value)}>{book.sheets.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>}
+      <div className="shx-sheets" role="tablist" aria-label={tr('Sheets')} ref={tabStrip}>
         {book.sheets.map((s) => (renaming !== null && s.id === sheet.id
-          ? <input key={s.id} aria-label="Sheet name" autoFocus defaultValue={renaming} style={{ height: 36, padding: '0 10px' }}
+          ? <input key={s.id} aria-label={tr('Sheet name')} autoFocus defaultValue={renaming} style={{ height: 36, padding: '0 10px' }}
               onKeyDown={(e) => { if (e.key === 'Enter') rename(e.currentTarget.value); else if (e.key === 'Escape') setRenaming(null); }} onBlur={(e) => rename(e.currentTarget.value)} />
           : <button key={s.id} type="button" role="tab" className="shx-sheet" aria-selected={s.id === sheet.id} title={s.name} onClick={() => openSheet(s.id)} onDoubleClick={() => setRenaming(s.name)}>{s.name}</button>))}
       </div>
-      <button type="button" className="shx-sheet" onClick={addSheet} aria-label="New sheet">+</button>
+      <button type="button" className="shx-sheet" onClick={addSheet} aria-label={tr('New sheet')}>+</button>
       </div>
-      <p className="shx-note">Type to enter, Enter and Tab to move on, F2 or double-click to edit, Shift with the arrows or a click to select an area, Ctrl/⌘ C, X, V, B, I, U, and Ctrl/⌘ D to fill down. Greyed tools come in later stages.</p>
+      <p className="shx-note">{tr('Type to enter, Enter and Tab to move on, F2 or double-click to edit, Shift with the arrows or a click to select an area, Ctrl/⌘ C, X, V, B, I, U, and Ctrl/⌘ D to fill down. Greyed tools come in later stages.')}</p>
     </div>
   );
 }

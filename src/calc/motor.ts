@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { loadTypeOf } from './summary';
 import type { Feeder, StarterType } from '../types';
 
@@ -5,10 +6,10 @@ import type { Feeder, StarterType } from '../types';
  * the voltage dip that causes on a generator. */
 
 export const STARTERS: { value: StarterType; label: string; short: string; multiple: number; title: string }[] = [
-  { value: 'DOL', label: 'Direct on line', short: 'DOL', multiple: 6, title: 'Direct on line: ≈ 6 × running current while starting' },
-  { value: 'SD', label: 'Star-delta', short: 'S/D', multiple: 2, title: 'Star-delta: ≈ 2 × running current (⅓ of DOL)' },
-  { value: 'SS', label: 'Soft starter', short: 'SS', multiple: 3, title: 'Soft starter: ≈ 3 × running current (set by its current limit)' },
-  { value: 'VFD', label: 'Variable speed drive', short: 'VFD', multiple: 1.2, title: 'VFD: ≈ 1.2 × running current — no inrush' }
+  { value: 'DOL', label: tr('Direct on line'), short: 'DOL', multiple: 6, title: tr('Direct on line: ≈ 6 × running current while starting') },
+  { value: 'SD', label: tr('Star-delta'), short: 'S/D', multiple: 2, title: tr('Star-delta: ≈ 2 × running current (⅓ of DOL)') },
+  { value: 'SS', label: tr('Soft starter'), short: 'SS', multiple: 3, title: tr('Soft starter: ≈ 3 × running current (set by its current limit)') },
+  { value: 'VFD', label: tr('Variable speed drive'), short: 'VFD', multiple: 1.2, title: tr('VFD: ≈ 1.2 × running current — no inrush') }
 ];
 
 export const isMotor = (f: Feeder) => !f.feedsBoardId && ['motor', 'fire-pump'].includes(loadTypeOf(f));

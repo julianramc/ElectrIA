@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { buildingInfoOf, floorsOf } from '../calc/building';
 import type { Project } from '../types';
 import { ELV_SYSTEMS, type ElvSystem } from './defaults';
@@ -27,21 +28,21 @@ export function withRemark(p: Project, table: TableId, row: string, text: string
 
 /** Device columns of the device schedule, in this order; area-rule doors count as a reader and a lock each. */
 const DEVICE_COLUMNS: { code: string; title: string; of: (d: DeviceCounts) => number }[] = [
-  { code: 'SD', title: 'Smoke detector', of: (d) => d.smokeDetector ?? 0 },
-  { code: 'HD', title: 'Heat detector', of: (d) => d.heatDetector ?? 0 },
-  { code: 'MS', title: 'Multi-sensor detector', of: (d) => d.multiDetector ?? 0 },
-  { code: 'CP', title: 'Manual call point', of: (d) => d.callPoint ?? 0 },
-  { code: 'SND', title: 'Sounder', of: (d) => d.sounder ?? 0 },
-  { code: 'SB', title: 'Sounder beacon', of: (d) => d.sounderBeacon ?? 0 },
-  { code: 'IM', title: 'Interface module', of: (d) => d.interfaceModule ?? 0 },
-  { code: 'CAM', title: 'CCTV camera', of: (d) => d.camera ?? 0 },
-  { code: 'CR', title: 'Card reader', of: (d) => (d.cardReader ?? 0) + (d.door ?? 0) },
-  { code: 'ML', title: 'Magnetic lock', of: (d) => (d.maglock ?? 0) + (d.door ?? 0) },
-  { code: 'EX', title: 'Exit button', of: (d) => d.exitButton ?? 0 },
-  { code: 'DO', title: 'Data outlet', of: (d) => d.dataPort ?? 0 },
-  { code: 'AP', title: 'Wi-Fi access point', of: (d) => d.accessPoint ?? 0 },
-  { code: 'SP', title: 'Ceiling speaker', of: (d) => d.ceilingSpeaker ?? 0 },
-  { code: 'HS', title: 'Horn speaker', of: (d) => d.hornSpeaker ?? 0 }
+  { code: 'SD', title: tr('Smoke detector'), of: (d) => d.smokeDetector ?? 0 },
+  { code: 'HD', title: tr('Heat detector'), of: (d) => d.heatDetector ?? 0 },
+  { code: 'MS', title: tr('Multi-sensor detector'), of: (d) => d.multiDetector ?? 0 },
+  { code: 'CP', title: tr('Manual call point'), of: (d) => d.callPoint ?? 0 },
+  { code: 'SND', title: tr('Sounder'), of: (d) => d.sounder ?? 0 },
+  { code: 'SB', title: tr('Sounder beacon'), of: (d) => d.sounderBeacon ?? 0 },
+  { code: 'IM', title: tr('Interface module'), of: (d) => d.interfaceModule ?? 0 },
+  { code: 'CAM', title: tr('CCTV camera'), of: (d) => d.camera ?? 0 },
+  { code: 'CR', title: tr('Card reader'), of: (d) => (d.cardReader ?? 0) + (d.door ?? 0) },
+  { code: 'ML', title: tr('Magnetic lock'), of: (d) => (d.maglock ?? 0) + (d.door ?? 0) },
+  { code: 'EX', title: tr('Exit button'), of: (d) => d.exitButton ?? 0 },
+  { code: 'DO', title: tr('Data outlet'), of: (d) => d.dataPort ?? 0 },
+  { code: 'AP', title: tr('Wi-Fi access point'), of: (d) => d.accessPoint ?? 0 },
+  { code: 'SP', title: tr('Ceiling speaker'), of: (d) => d.ceilingSpeaker ?? 0 },
+  { code: 'HS', title: tr('Horn speaker'), of: (d) => d.hornSpeaker ?? 0 }
 ];
 
 /** "L05–L09" for consecutive floors, "L05, L07, L08" otherwise (by the number in the tag). */
@@ -78,17 +79,17 @@ function routeTable(p: Project): ScheduleTable {
     const check = checkElvRoute(route.system, lengthM);
     rows.push({
       key: route.id,
-      cells: [route.id, SYSTEM_TITLE[route.system], `${multi ? `${building?.name ?? route.buildingId} · ` : ''}${level?.name ?? route.levelId}`, Number(lengthM.toFixed(1)), elvRouteBends(route.points), route.preferredContainment ? 'Preference applied' : 'New route', check.status === 'pass' ? 'Pass' : check.status === 'fail' ? 'Fail' : 'Review']
+      cells: [route.id, SYSTEM_TITLE[route.system], `${multi ? `${building?.name ?? route.buildingId} · ` : ''}${level?.name ?? route.levelId}`, Number(lengthM.toFixed(1)), elvRouteBends(route.points), route.preferredContainment ? tr('Preference applied') : tr('New route'), check.status === 'pass' ? tr('Pass') : check.status === 'fail' ? tr('Fail') : tr('Review')]
     });
   }
   return {
-    id: 'routes', title: 'ELV cable route schedule',
-    columns: [{ label: 'Route' }, { label: 'System' }, { label: 'Level' }, { label: 'Length m', num: true }, { label: 'Bends', num: true }, { label: 'Containment' }, { label: 'Check' }],
+    id: 'routes', title: tr('ELV cable route schedule'),
+    columns: [{ label: tr('Route') }, { label: tr('System') }, { label: tr('Level') }, { label: tr('Length m'), num: true }, { label: tr('Bends'), num: true }, { label: tr('Containment') }, { label: tr('Check') }],
     rows,
     notes: [
-      `Length limits: data ${ELV_ROUTE_RULES.ict.maxLengthM} m permanent link; CCTV ${ELV_ROUTE_RULES.cctv.maxLengthM} m PoE channel. Other systems need the chosen equipment and cable calculation.`,
-      `Each route was proposed with ${ELV_ROUTE_RULES.ict.separationM} m clearance from LV routes visible at the time; recheck coordination after LV routes change.`,
-      ...(rows.length ? [] : ['No approved ELV cable routes yet: use Design CAD → Cable route → ELV system.'])
+      tr`Length limits: data ${ELV_ROUTE_RULES.ict.maxLengthM} m permanent link; CCTV ${ELV_ROUTE_RULES.cctv.maxLengthM} m PoE channel. Other systems need the chosen equipment and cable calculation.`,
+      tr`Each route was proposed with ${ELV_ROUTE_RULES.ict.separationM} m clearance from LV routes visible at the time; recheck coordination after LV routes change.`,
+      ...(rows.length ? [] : [tr('No approved ELV cable routes yet: use Design CAD → Cable route → ELV system.')])
     ]
   };
 }
@@ -117,17 +118,17 @@ function deviceTable(p: Project, e: ElvEstimate): ScheduleTable {
         m2 += r.areaM2 * each;
         rows.push({ key: r.roomId, cells: [r.name + (each > 1 ? ` × ${each}` : ''), r.placed?.length ? 'plan' : 'estimate', Math.round(r.areaM2 * each), ...v.map((n) => n || '')] });
       }
-      rows.push({ key: `${b.id}/${l.id}/sum`, cells: [floors > 1 ? `Per floor (× ${floors}: ${ref})` : 'Level total', '', Math.round(m2), ...per.map((n) => n || '')], kind: 'sum' });
+      rows.push({ key: `${b.id}/${l.id}/sum`, cells: [floors > 1 ? tr`Per floor (× ${floors}: ${ref})` : tr('Level total'), '', Math.round(m2), ...per.map((n) => n || '')], kind: 'sum' });
       per.forEach((n, i) => { total[i] += n * floors; });
       totalM2 += m2 * floors;
     }
   }
-  if (rows.length) rows.push({ key: 'total', cells: ['Building total', '', Math.round(totalM2), ...total.map((n) => n || '')], kind: 'sum' });
+  if (rows.length) rows.push({ key: 'total', cells: [tr('Building total'), '', Math.round(totalM2), ...total.map((n) => n || '')], kind: 'sum' });
   return {
-    id: 'devices', title: 'ELV device schedule',
-    columns: [{ label: 'Room' }, { label: 'From', title: 'plan = devices placed on the floor plan; estimate = room type × area' }, { label: 'm²', num: true }, ...used.map((c) => ({ label: c.code, title: c.title, num: true }))],
+    id: 'devices', title: tr('ELV device schedule'),
+    columns: [{ label: tr('Room') }, { label: tr('From'), title: tr('plan = devices placed on the floor plan; estimate = room type × area') }, { label: 'm²', num: true }, ...used.map((c) => ({ label: c.code, title: c.title, num: true }))],
     rows,
-    notes: [used.map((c) => `${c.code} ${c.title}`).join(' · '), 'Quantities per floor; a typical level stands for every floor it names. Rooms marked "estimate" have no devices placed for that system yet.']
+    notes: [used.map((c) => `${c.code} ${c.title}`).join(' · '), tr('Quantities per floor; a typical level stands for every floor it names. Rooms marked "estimate" have no devices placed for that system yet.')]
   };
 }
 
@@ -162,20 +163,20 @@ function fireAlarmTables(p: Project, settings: ElvSettings | undefined, e: ElvEs
   const panels = e.supplies.filter((x) => x.system === 'fire-alarm');
   const { catalogue: c } = elvBasis(settings);
   const notes = [
-    `Loop limits: ${c.fireAlarm.devicesPerLoop} devices and ${c.fireAlarm.loopMaxMa} mA, each used to ${Math.round((1 - c.fireAlarm.loopSpare) * 100)} %. Alarm current: all devices quiescent + all sounders, beacons and modules + ${c.fireAlarm.inputsInAlarm} detectors or call points in alarm. Isolators: no more than ${c.fireAlarm.isolatorMaxDevices} devices between two (EN 54-2).`,
-    ...panels.map((x) => `${x.equipment}: ${x.backup ?? ''} (BS 5839-1 Annex E).`),
-    ...(loops.length ? [] : ['No fire alarm devices placed on the plans yet: loops and addresses follow once they are.'])
+    tr`Loop limits: ${c.fireAlarm.devicesPerLoop} devices and ${c.fireAlarm.loopMaxMa} mA, each used to ${Math.round((1 - c.fireAlarm.loopSpare) * 100)} %. Alarm current: all devices quiescent + all sounders, beacons and modules + ${c.fireAlarm.inputsInAlarm} detectors or call points in alarm. Isolators: no more than ${c.fireAlarm.isolatorMaxDevices} devices between two (EN 54-2).`,
+    ...panels.map((x) => tr`${x.equipment}: ${x.backup ?? ''} (BS 5839-1 Annex E).`),
+    ...(loops.length ? [] : [tr('No fire alarm devices placed on the plans yet: loops and addresses follow once they are.')])
   ];
   return [
     {
-      id: 'loops', title: 'Fire alarm loop schedule',
-      columns: [{ label: 'Loop' }, { label: 'Floors' }, { label: 'Zones' }, { label: 'Addresses' }, ...codes.map(([k]) => ({ label: k, num: true })), { label: 'Devices', num: true }, { label: 'Iq mA', title: 'Quiescent current', num: true }, { label: 'Ia mA', title: 'Current in alarm', num: true }, { label: 'Isolators', num: true }],
+      id: 'loops', title: tr('Fire alarm loop schedule'),
+      columns: [{ label: tr('Loop') }, { label: tr('Floors') }, { label: tr('Zones') }, { label: tr('Addresses') }, ...codes.map(([k]) => ({ label: k, num: true })), { label: tr('Devices'), num: true }, { label: tr('Iq mA'), title: tr('Quiescent current'), num: true }, { label: tr('Ia mA'), title: tr('Current in alarm'), num: true }, { label: tr('Isolators'), num: true }],
       rows: loops, notes
     },
     {
-      id: 'zones', title: 'Fire detection zones',
-      columns: [{ label: 'Zone' }, { label: 'Level / floor' }, { label: 'm²', num: true }, { label: 'Rooms' }],
-      rows: zones, notes: [`Zones: one floor each, at most ${c.fireAlarm.zoneMaxM2.toLocaleString('en')} m² (BS 5839-1).`]
+      id: 'zones', title: tr('Fire detection zones'),
+      columns: [{ label: tr('Zone') }, { label: tr('Level / floor') }, { label: 'm²', num: true }, { label: tr('Rooms') }],
+      rows: zones, notes: [tr`Zones: one floor each, at most ${c.fireAlarm.zoneMaxM2.toLocaleString('en')} m² (BS 5839-1).`]
     }
   ];
 }
@@ -190,18 +191,18 @@ function portsTable(p: Project, settings: ElvSettings | undefined): ScheduleTabl
     const add = (title: string, list: Row[]) => { if (list.length) rows.push({ key: `${b.buildingId}/${title}`, cells: [title, '', '', ''], kind: 'group' }, ...list); };
     for (const sys of ['cctv', 'ict'] as const) {
       const k = sys === 'cctv' ? c.cctv : c.ict;
-      add(sys === 'cctv' ? 'CCTV switches' : 'Data and Wi-Fi switches', b.switches.filter((x) => x.system === sys).map((x) => ({
-        key: `${b.buildingId}/${x.id}`, cells: [x.id, floor(b.buildingId, x.levelId, x.floor), `${x.ports} of ${k.switchPorts} ports`, `${x.poeW.toFixed(1)} of ${k.switchBudgetW} W PoE`]
+      add(sys === 'cctv' ? tr('CCTV switches') : tr('Data and Wi-Fi switches'), b.switches.filter((x) => x.system === sys).map((x) => ({
+        key: `${b.buildingId}/${x.id}`, cells: [x.id, floor(b.buildingId, x.levelId, x.floor), tr`${x.ports} of ${k.switchPorts} ports`, tr`${x.poeW.toFixed(1)} of ${k.switchBudgetW} W PoE`]
       })));
     }
-    add('Door controllers', b.controllers.map((x) => ({ key: `${b.buildingId}/${x.id}`, cells: [x.id, floor(b.buildingId, x.levelId, x.floor), `${x.doors} of ${c.access.doorsPerController} doors`, ''] })));
-    add('PA zones', b.paZones.map((z) => ({ key: `${b.buildingId}/${z.id}`, cells: [z.id, floor(b.buildingId, z.levelId, z.floor), `${z.speakers} speakers`, `${z.watts.toFixed(0)} W → ${z.amplifier}`] })));
-    add('PA amplifiers', b.amplifiers.map((a) => ({ key: `${b.buildingId}/${a.id}`, cells: [a.id, '', `${a.loadW.toFixed(0)} of ${a.ratedW} W`, a.zones.join(', ')] })));
+    add(tr('Door controllers'), b.controllers.map((x) => ({ key: `${b.buildingId}/${x.id}`, cells: [x.id, floor(b.buildingId, x.levelId, x.floor), tr`${x.doors} of ${c.access.doorsPerController} doors`, ''] })));
+    add(tr('PA zones'), b.paZones.map((z) => ({ key: `${b.buildingId}/${z.id}`, cells: [z.id, floor(b.buildingId, z.levelId, z.floor), `${z.speakers} speakers`, `${z.watts.toFixed(0)} W → ${z.amplifier}`] })));
+    add(tr('PA amplifiers'), b.amplifiers.map((a) => ({ key: `${b.buildingId}/${a.id}`, cells: [a.id, '', tr`${a.loadW.toFixed(0)} of ${a.ratedW} W`, a.zones.join(', ')] })));
   }
   return {
-    id: 'ports', title: 'ELV network, doors and PA zones',
-    columns: [{ label: 'Group' }, { label: 'Floor' }, { label: 'Use' }, { label: 'Detail' }],
-    rows, notes: rows.length ? [`PA amplifiers loaded to ${c.pa.amplifierW} W ÷ ${c.pa.headroom} headroom.`] : ['No CCTV, data, access control or PA devices placed on the plans yet.']
+    id: 'ports', title: tr('ELV network, doors and PA zones'),
+    columns: [{ label: tr('Group') }, { label: tr('Floor') }, { label: tr('Use') }, { label: tr('Detail') }],
+    rows, notes: rows.length ? [tr`PA amplifiers loaded to ${c.pa.amplifierW} W ÷ ${c.pa.headroom} headroom.`] : [tr('No CCTV, data, access control or PA devices placed on the plans yet.')]
   };
 }
 
@@ -230,30 +231,30 @@ export function elvBoq(p: Project, settings: ElvSettings | undefined = p.elv, e:
   add('fire-alarm', 'sounder-beacon', label('sounder-beacon'), tot.sounderBeacon ?? 0);
   add('fire-alarm', 'module', label('interface-module'), tot.interfaceModule ?? 0);
   const { catalogue: c } = elvBasis(settings);
-  add('fire-alarm', 'isolator', 'Short-circuit isolator', placedLoops.length ? placedLoops.reduce((t, l) => t + l.isolators, 0) : Math.ceil(loopDevices / c.fireAlarm.isolatorMaxDevices));
+  add('fire-alarm', 'isolator', tr('Short-circuit isolator'), placedLoops.length ? placedLoops.reduce((t, l) => t + l.isolators, 0) : Math.ceil(loopDevices / c.fireAlarm.isolatorMaxDevices));
   for (const x of fa) {
     const loops = Number(/(\d+) loops?/.exec(x.equipment)?.[1] ?? 0);
-    add('fire-alarm', `panel-${x.id}`, `Fire alarm control panel, ${c.fireAlarm.loopsPerPanel} loops${loops ? ` (${loops} used)` : ''}${fa.length > 1 ? `, ${x.equipment.split(', ').slice(1).join(', ').replace(/ \(.*$/, '')}` : ''}`, x.units);
+    add('fire-alarm', `panel-${x.id}`, tr`Fire alarm control panel, ${c.fireAlarm.loopsPerPanel} loops${loops ? tr` (${loops} used)` : ''}${fa.length > 1 ? `, ${x.equipment.split(', ').slice(1).join(', ').replace(/ \(.*$/, '')}` : ''}`, x.units);
     const ah = Number(/^(\d+) Ah/.exec(x.backup ?? '')?.[1] ?? 0) / x.units;
-    if (ah) add('fire-alarm', `battery-${x.id}`, `Standby battery 12 V ${STD_AH.find((s2) => s2 >= ah) ?? Math.ceil(ah)} Ah (pair per panel)`, 2 * x.units);
+    if (ah) add('fire-alarm', `battery-${x.id}`, tr`Standby battery 12 V ${STD_AH.find((s2) => s2 >= ah) ?? Math.ceil(ah)} Ah (pair per panel)`, 2 * x.units);
   }
-  add('cctv', 'camera', `IP camera, PoE`, tot.camera ?? 0);
-  add('cctv', 'switch', `PoE switch for cameras (${c.cctv.switchPorts} ports used)`, units((id) => id.startsWith('CCTV-') && !id.startsWith('CCTV-NVR-')));
-  add('cctv', 'nvr', `Network video recorder, ${c.cctv.nvrChannels} channels`, units((id) => id.startsWith('CCTV-NVR-')));
-  add('cctv', 'ups', 'UPS for CCTV', count((id) => id.startsWith('CCTV-NVR-')));
+  add('cctv', 'camera', tr('IP camera, PoE'), tot.camera ?? 0);
+  add('cctv', 'switch', tr`PoE switch for cameras (${c.cctv.switchPorts} ports used)`, units((id) => id.startsWith('CCTV-') && !id.startsWith('CCTV-NVR-')));
+  add('cctv', 'nvr', tr`Network video recorder, ${c.cctv.nvrChannels} channels`, units((id) => id.startsWith('CCTV-NVR-')));
+  add('cctv', 'ups', tr('UPS for CCTV'), count((id) => id.startsWith('CCTV-NVR-')));
   add('access-control', 'reader', label('card-reader'), (tot.cardReader ?? 0) + (tot.door ?? 0));
   add('access-control', 'maglock', label('maglock'), (tot.maglock ?? 0) + (tot.door ?? 0));
   add('access-control', 'exit', label('exit-button'), tot.exitButton ?? 0);
-  add('access-control', 'controller', `Door controller with PSU, ${c.access.doorsPerController} doors`, units((id) => id.startsWith('ACS-')));
+  add('access-control', 'controller', tr`Door controller with PSU, ${c.access.doorsPerController} doors`, units((id) => id.startsWith('ACS-')));
   add('ict', 'outlet', label('data-outlet'), tot.dataPort ?? 0);
   add('ict', 'ap', `${label('access-point')}, PoE+`, tot.accessPoint ?? 0);
-  add('ict', 'switch', `Access switch, PoE+ (${c.ict.switchPorts} ports used)`, units((id) => id.startsWith('ICT-') && !id.startsWith('ICT-CORE-')));
-  add('ict', 'floor-rack', 'Floor rack', count((id) => id.startsWith('ICT-') && !id.startsWith('ICT-CORE-')));
-  add('ict', 'core-rack', 'Core rack', count((id) => id.startsWith('ICT-CORE-')));
+  add('ict', 'switch', tr`Access switch, PoE+ (${c.ict.switchPorts} ports used)`, units((id) => id.startsWith('ICT-') && !id.startsWith('ICT-CORE-')));
+  add('ict', 'floor-rack', tr('Floor rack'), count((id) => id.startsWith('ICT-') && !id.startsWith('ICT-CORE-')));
+  add('ict', 'core-rack', tr('Core rack'), count((id) => id.startsWith('ICT-CORE-')));
   add('public-address', 'ceiling', `${label('ceiling-speaker')}, ${c.pa.ceilingTapW} W`, tot.ceilingSpeaker ?? 0);
   add('public-address', 'horn', `${label('horn-speaker')}, ${c.pa.hornTapW} W`, tot.hornSpeaker ?? 0);
   add('public-address', 'amplifier', `Amplifier, ${c.pa.amplifierW} W`, units((id) => id.startsWith('PA-')));
-  add('public-address', 'rack', 'PA rack', count((id) => id.startsWith('PA-')));
+  add('public-address', 'rack', tr('PA rack'), count((id) => id.startsWith('PA-')));
   return lines;
 }
 
@@ -275,7 +276,7 @@ export function projectBoqCurrent(p: Project): boolean {
   return JSON.stringify(projectBoqLines(p, p.elvBoq.systems as ElvSystem[])) === JSON.stringify(p.elvBoq.lines);
 }
 
-const SYSTEM_TITLE: Record<ElvSystem, string> = { 'fire-alarm': 'Fire alarm', cctv: 'CCTV', 'access-control': 'Access control', ict: 'Data and Wi-Fi', 'public-address': 'Public address' };
+const SYSTEM_TITLE: Record<ElvSystem, string> = { 'fire-alarm': tr('Fire alarm'), cctv: 'CCTV', 'access-control': tr('Access control'), ict: tr('Data and Wi-Fi'), 'public-address': tr('Public address') };
 
 function boqTable(p: Project, settings: ElvSettings | undefined, e: ElvEstimate): ScheduleTable {
   const lines = elvBoq(p, settings, e);
@@ -287,8 +288,8 @@ function boqTable(p: Project, settings: ElvSettings | undefined, e: ElvEstimate)
     list.forEach((l, i) => rows.push({ key: `${sys}/${l.key}`, cells: [`${si + 1}.${i + 1}`, l.description, l.unit, l.qty] }));
   });
   return {
-    id: 'boq', title: 'ELV bill of quantities',
-    columns: [{ label: 'Item' }, { label: 'Description' }, { label: 'Unit' }, { label: 'Qty', num: true }],
-    rows, notes: ['Equipment from the devices placed on the plans (the room-area estimate where none are placed); cables and containment are not included. Rates are left for pricing.']
+    id: 'boq', title: tr('ELV bill of quantities'),
+    columns: [{ label: tr('Item') }, { label: tr('Description') }, { label: tr('Unit') }, { label: tr('Qty'), num: true }],
+    rows, notes: [tr('Equipment from the devices placed on the plans (the room-area estimate where none are placed); cables and containment are not included. Rates are left for pricing.')]
   };
 }

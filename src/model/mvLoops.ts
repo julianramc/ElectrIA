@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { MvLoop, Project, Rmu } from '../types';
 import type { Status } from '../calc/electrical';
 import { rmuRecord, rmuWays } from '../calc/hvSupply';
@@ -143,16 +144,16 @@ export function loopSummaries(project: Project): LoopSummary[] {
       ?? (loop?.mvSourceId ? 'mv-source' : loop?.txBoardId ? 'transformer' : 'grid');
     if (kind === 'mv-source') {
       const src = (project.mvSources ?? []).find((s) => s.id === loop?.mvSourceId);
-      const label = src ? `${src.name} (${src.kind}, ${src.kva * (src.units ?? 1)} kVA)` : 'MV source not set';
+      const label = src ? tr`${src.name} (${src.kind}, ${src.kva * (src.units ?? 1)} kVA)` : tr('MV source not set');
       return { feedKind: kind, feedLabel: label };
     }
     if (kind === 'transformer') {
       const b = loop?.txBoardId ? byId.get(loop.txBoardId) : undefined;
-      const label = b ? `${b.id}${b.sourceKva ? ` (${b.sourceKva} kVA TX)` : ''}` : 'Transformer not set';
+      const label = b ? `${b.id}${b.sourceKva ? tr` (${b.sourceKva} kVA TX)` : ''}` : tr('Transformer not set');
       return { feedKind: kind, feedLabel: label };
     }
     const g = (sourceId && sources.find((x) => x.id === sourceId)) || sources[0];
-    const base = g ? `${g.name} (${kv} kV)` : `Utility (${kv} kV)`;
+    const base = g ? `${g.name} (${kv} kV)` : tr`Utility (${kv} kV)`;
     return { feedKind: kind, feedLabel: kind === 'mv-switchboard' ? `${base} · Bus ${loop?.section ?? 'A'}` : base };
   };
 
@@ -232,20 +233,20 @@ export function loopSummaries(project: Project): LoopSummary[] {
 
     const checks: LoopCheck[] = [];
     if (feedKind === 'mv-source' && !loop?.mvSourceId) {
-      checks.push({ status: 'warn', text: 'Select an MV source for this loop' });
+      checks.push({ status: 'warn', text: tr('Select an MV source for this loop') });
     } else if (feedKind === 'transformer' && !loop?.txBoardId) {
-      checks.push({ status: 'warn', text: 'Select a transformer board for this loop' });
+      checks.push({ status: 'warn', text: tr('Select a transformer board for this loop') });
     }
     if (rmus.length >= 2 && normallyOpen.length === 0) {
-      checks.push({ status: 'warn', text: 'No normally open point set on this loop' });
+      checks.push({ status: 'warn', text: tr('No normally open point set on this loop') });
     } else if (normallyOpen.length > 1) {
-      checks.push({ status: 'bad', text: `${normallyOpen.length} normally open points on this loop (should be 1)` });
+      checks.push({ status: 'bad', text: tr`${normallyOpen.length} normally open points on this loop (should be 1)` });
     } else if (normallyOpen.length === 1) {
-      checks.push({ status: 'ok', text: `N/O at ${normallyOpen[0].rmu} (${normallyOpen[0].way})` });
+      checks.push({ status: 'ok', text: tr`N/O at ${normallyOpen[0].rmu} (${normallyOpen[0].way})` });
     }
     if (loadingPct !== undefined) {
       const status: Status = loadingPct > 100 ? 'bad' : loadingPct > 80 ? 'warn' : 'ok';
-      checks.push({ status, text: `N−1 loop current ${fullLoopCurrentA.toFixed(1)} A (${loadingPct.toFixed(1)} % of ${ratedA} A)` });
+      checks.push({ status, text: tr`N−1 loop current ${fullLoopCurrentA.toFixed(1)} A (${loadingPct.toFixed(1)} % of ${ratedA} A)` });
     }
     return {
       loopId: loop?.id,

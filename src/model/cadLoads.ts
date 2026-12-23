@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { circuitRef, circuitWatts, loadItemsText, normalizeLoadItems } from '../calc/loadSchedule';
 import { findLibraryLoad, loadItemFromLibrary, type LibraryLoad } from '../database/database';
 import { updateCircuit } from './schedule';
@@ -121,7 +122,7 @@ export function pullCadLoads(project: Project, blocks: CadBlock[], loads: Librar
 function circuitText(f: Feeder): string {
   const itemized = new Set(normalizeLoadItems(f.loadItems).map((it) => it.pointType));
   const rest = Object.entries(f.points ?? {}).filter(([t, n]) => (n ?? 0) > 0 && !itemized.has(t as PointType)).map(([t, n]) => `${n}×${t.toUpperCase()}`);
-  return [loadItemsText(f), ...rest].filter(Boolean).join(' + ') || 'no points';
+  return [loadItemsText(f), ...rest].filter(Boolean).join(' + ') || tr('no points');
 }
 
 const itemKey = (it: CircuitLoadItem) => `${it.pointType}|${(it.reference ?? it.name).toLowerCase()}|${it.unitWatts}|${it.quantity}`;

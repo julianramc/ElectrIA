@@ -6,6 +6,7 @@
  * before: the Projects folder and the app's own file name. An output with a role but no document type
  * opens in its folder and keeps the app's own name (drawings named by sheet number, CAD files, ZIPs). */
 
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import type { DocType } from './folderRoles';
 import { applyOverrides, fillName, nodeRoles, walkNodes, type FolderBuilding, type FolderNode, type FolderVars, type ProjectFolder } from './folderTemplates';
@@ -100,7 +101,7 @@ export const SEQUENCE: Partial<Record<DocType, readonly string[]>> = {
 export type SaveValues = NameValues & { BoqRev?: string; TrNo?: string; Building?: string };
 
 /** Short stage names, as STAGE_INFO[…].short (designStage.ts; a test keeps them the same). */
-export const STAGE_SHORT = { concept: 'Concept', schematic: 'Schematic', detailed: 'Detailed', tender: 'Tender', ifc: 'IFC' } as const;
+export const STAGE_SHORT = { concept: tr('Concept'), schematic: tr('Schematic'), detailed: tr('Detailed'), tender: tr('Tender'), ifc: 'IFC' } as const;
 export const stageShort = (p: Pick<Project, 'stage'>): string => STAGE_SHORT[p.stage?.current ?? 'detailed'];
 
 const ymd = (d: Date): string => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { SketchItem } from '../types';
 import { dimMeasure } from './cadSketch';
 import { parseFrame, parseJust, rejustified } from './cadText';
@@ -19,7 +20,7 @@ export const geomKind = (it: SketchItem): GeomKind => (it.tray ? 'tray' : it.cab
 /** What an object is, as the palette and the toolbar beside it name it. */
 export const kindLabel = (it: SketchItem) => (it.hatch ? 'Hatch' : it.tray ? 'Cable tray' : it.cable ? 'Cable route' : it.cloud ? 'Revision cloud' : it.mask && it.kind === 'pline' ? 'Mask'
   : it.infinite === 'xline' ? 'Construction line' : it.infinite === 'ray' ? 'Ray'
-  : it.kind === 'dim' ? (it.dimKind ? { radius: 'Radius dimension', diameter: 'Diameter dimension', angular: 'Angular dimension', arclen: 'Arc length dimension', jogged: 'Jogged radius dimension', ordinate: 'Ordinate dimension' }[it.dimKind] : 'Dimension')
+  : it.kind === 'dim' ? (it.dimKind ? { radius: 'Radius dimension', diameter: 'Diameter dimension', angular: 'Angular dimension', arclen: tr('Arc length dimension'), jogged: tr('Jogged radius dimension'), ordinate: 'Ordinate dimension' }[it.dimKind] : 'Dimension')
   : { line: 'Line', pline: it.closed ? 'Closed polyline' : 'Polyline', circle: 'Circle', arc: 'Arc', ellipse: 'Ellipse', text: 'Text', mtext: 'Note', mleader: 'Multileader', point: 'Point', insert: 'Block', attdef: 'Attribute' }[it.kind]); 
 
 export type PropKey = 'sx' | 'sy' | 'ex' | 'ey' | 'len' | 'ang' | 'cx' | 'cy' | 'r' | 'a0' | 'a1' | 'rx' | 'ry' | 'arc' | 'vx' | 'vy' | 'closed' | 'width' | 'service'
@@ -65,7 +66,7 @@ export function textRows(kind: GeomKind): PropDef[] {
 
 /** The Hatch rows (when every object picked is a hatch): pattern, spacing on paper (mm), angle, the pattern's origin,
  * islands, whether it follows its boundary, and its net area. */
-export const hatchRows = (): PropDef[] => [T('hpattern', 'Pattern', { ro: true }), { key: 'hscale', label: 'Spacing (paper mm)' }, A('hangle', 'Angle'), L('hox', 'Origin X'), L('hoy', 'Origin Y'),
+export const hatchRows = (): PropDef[] => [T('hpattern', 'Pattern', { ro: true }), { key: 'hscale', label: tr('Spacing (paper mm)') }, A('hangle', 'Angle'), L('hox', 'Origin X'), L('hoy', 'Origin Y'),
   T('hislands', 'Islands', { ro: true }), T('hassoc', 'Associative'), T('harea', 'Area', { ro: true })];
 
 const len = (pts: Pt[], closed?: boolean) => pts.slice(1).reduce((t, q, i) => t + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0) + (closed && pts.length > 2 ? Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) : 0);

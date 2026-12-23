@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, GridSource, MvSource, Project } from '../types';
 import { onMvSide } from '../diagram/mvArrangement';
 import { gridFaultMva, peakFactor } from './electrical';
@@ -123,8 +124,8 @@ export function mvBusCases(project: Project, grid: GridSource): MvBusCase[] {
     const activeA = activeBusSources(project, grid).map((s) => s.name || s.id);
     const sourcesIn = grid.off ? activeA : [grid.name || grid.id, ...activeA];
     const caseLabel = grid.off
-      ? (hasSecB && grid.couplerOpen ? 'Island (grid off), coupler open' : 'Island (grid off)')
-      : (hasSecB && grid.couplerOpen ? 'Grid on, coupler open' : 'Normal (grid on)');
+      ? (hasSecB && grid.couplerOpen ? tr('Island (grid off), coupler open') : tr('Island (grid off)'))
+      : (hasSecB && grid.couplerOpen ? tr('Grid on, coupler open') : tr('Normal (grid on)'));
     cases.push({ bus: busAName, caseLabel, sourcesIn, ...asDrawn });
   }
 
@@ -136,7 +137,7 @@ export function mvBusCases(project: Project, grid: GridSource): MvBusCase[] {
       const islandRes = solveMvBus(islandProj, islandGrid, `MV:${grid.id}`, false);
       if (islandRes) {
         const sourcesIn = activeBusSources(islandProj, islandGrid).map((s) => s.name || s.id);
-        const caseLabel = hasSecB && grid.couplerOpen ? 'Island (grid off), coupler open' : 'Island (grid off)';
+        const caseLabel = hasSecB && grid.couplerOpen ? tr('Island (grid off), coupler open') : tr('Island (grid off)');
         cases.push({ bus: busAName, caseLabel, sourcesIn, ...islandRes });
       }
     }
@@ -151,7 +152,7 @@ export function mvBusCases(project: Project, grid: GridSource): MvBusCase[] {
       const sourcesIn = gridSourcesAll
         .filter((s) => !s.off && mvRatedKva(s) > 0 && s.section === 'B')
         .map((s) => s.name || s.id);
-      cases.push({ bus: 'B', caseLabel: 'Coupler open (bus B alone)', sourcesIn, ...busBRes });
+      cases.push({ bus: 'B', caseLabel: tr('Coupler open (bus B alone)'), sourcesIn, ...busBRes });
     }
   }
 
@@ -174,8 +175,8 @@ export function mvSwitchgearCheck(project: Project, grid: GridSource): MvSwitchg
   const peakOk = worstPeakKa === undefined || worstPeakKa <= ratedPeakKa + 1e-9;
   const status: 'ok' | 'bad' = ikOk && peakOk ? 'ok' : 'bad';
   const text = worstPeakKa !== undefined
-    ? `Worst Ik″ ${worstIkKa.toFixed(2)} kA (rating ${ratedKa} kA / ${durationS} s), peak ${worstPeakKa.toFixed(2)} kA (rating ${+ratedPeakKa.toFixed(1)} kA)`
-    : `Worst Ik″ ${worstIkKa.toFixed(2)} kA against ${ratedKa} kA / ${durationS} s rating`;
+    ? tr`Worst Ik″ ${worstIkKa.toFixed(2)} kA (rating ${ratedKa} kA / ${durationS} s), peak ${worstPeakKa.toFixed(2)} kA (rating ${+ratedPeakKa.toFixed(1)} kA)`
+    : tr`Worst Ik″ ${worstIkKa.toFixed(2)} kA against ${ratedKa} kA / ${durationS} s rating`;
   const caseStatus = (c: MvBusCase): 'ok' | 'bad' =>
     c.ikMaxKa <= ratedKa + 1e-9 && (c.peakKa === undefined || c.peakKa <= ratedPeakKa + 1e-9) ? 'ok' : 'bad';
   return { ratedKa, durationS, ratedPeakKa, worstIkKa, worstPeakKa, ikOk, peakOk, status, text, caseStatus };
@@ -202,11 +203,11 @@ export function mvSourceChecks(project: Project): MvGridChecks[] {
       const genFirm = gens.length ? Math.max(0, Math.min(genFirmSum, genRatedSum - largestGenSet)) : 0;
       const otherFirm = islandCapable.filter((s) => s.kind !== 'generator').reduce((sum, s) => sum + mvFirmKva(s), 0);
       const firmKva = genFirm + otherFirm;
-      const setNote = gens.length ? ' (largest set out)' : '';
+      const setNote = gens.length ? tr(' (largest set out)') : '';
       checks.push({
-        label: 'N−1 capacity',
+        label: tr('N−1 capacity'),
         status: firmKva >= demandKva - 1e-9 ? 'ok' : 'bad',
-        text: `Firm ${kvaText(firmKva)} kVA${setNote} against ${kvaText(demandKva)} kVA demand`
+        text: tr`Firm ${kvaText(firmKva)} kVA${setNote} against ${kvaText(demandKva)} kVA demand`
       });
     }
 
@@ -214,11 +215,11 @@ export function mvSourceChecks(project: Project): MvGridChecks[] {
     if (renewables.length > 0) {
       const renewableKva = renewables.reduce((sum, s) => sum + mvRatedKva(s), 0);
       checks.push({
-        label: 'Generation share',
+        label: tr('Generation share'),
         status: 'info',
         text: demandKva > 0
-          ? `${kvaText(renewableKva)} kVA PV / wind / BESS (${((renewableKva / demandKva) * 100).toFixed(1)} % of ${kvaText(demandKva)} kVA demand)`
-          : `${kvaText(renewableKva)} kVA PV / wind / BESS (no demand entered)`
+          ? tr`${kvaText(renewableKva)} kVA PV / wind / BESS (${((renewableKva / demandKva) * 100).toFixed(1)} % of ${kvaText(demandKva)} kVA demand)`
+          : tr`${kvaText(renewableKva)} kVA PV / wind / BESS (no demand entered)`
       });
     }
 
@@ -230,28 +231,28 @@ export function mvSourceChecks(project: Project): MvGridChecks[] {
         const exp = totalGenKva - demandKva;
         if (nonNeg(g.exportLimitKva)) {
           checks.push({
-            label: 'Reverse power',
+            label: tr('Reverse power'),
             status: exp <= g.exportLimitKva + 1e-9 ? 'ok' : 'bad',
-            text: `Export ${kvaText(exp)} kVA against ${kvaText(g.exportLimitKva)} kVA limit`
+            text: tr`Export ${kvaText(exp)} kVA against ${kvaText(g.exportLimitKva)} kVA limit`
           });
         } else {
           checks.push({
-            label: 'Reverse power',
+            label: tr('Reverse power'),
             status: 'warn',
-            text: `Generation exceeds demand by ${kvaText(exp)} kVA: export to the grid; check the export limit`
+            text: tr`Generation exceeds demand by ${kvaText(exp)} kVA: export to the grid; check the export limit`
           });
         }
       } else if (g.off && islandFormed && totalGenKva > demandKva + 1e-9) {
         checks.push({
-          label: 'Reverse power',
+          label: tr('Reverse power'),
           status: 'warn',
-          text: `Island generation exceeds demand by ${kvaText(totalGenKva - demandKva)} kVA: sources must curtail`
+          text: tr`Island generation exceeds demand by ${kvaText(totalGenKva - demandKva)} kVA: sources must curtail`
         });
       } else {
         checks.push({
-          label: 'Reverse power',
+          label: tr('Reverse power'),
           status: 'ok',
-          text: 'No reverse power at the demand'
+          text: tr('No reverse power at the demand')
         });
       }
     }
@@ -260,8 +261,8 @@ export function mvSourceChecks(project: Project): MvGridChecks[] {
     if (g.off) {
       const holders = mvIslandHolders(project, g.id);
       checks.push(islandFormed
-        ? { label: 'Island', status: 'ok', text: `Island held by ${holders.map((s) => s.name || s.id).join(', ')}` }
-        : { label: 'Island', status: 'bad', text: 'Island not formed: no genset, battery or grid-forming PV/wind in service' }
+        ? { label: tr('Island'), status: 'ok', text: tr`Island held by ${holders.map((s) => s.name || s.id).join(', ')}` }
+        : { label: tr('Island'), status: 'bad', text: tr('Island not formed: no genset, battery or grid-forming PV/wind in service') }
       );
     }
 
@@ -276,11 +277,11 @@ export function mvSourceChecks(project: Project): MvGridChecks[] {
         const minY = Number.isInteger(minLoadPct) ? String(minLoadPct) : String(+minLoadPct.toFixed(1));
         const low = loadPct < minLoadPct - 1e-9;
         checks.push({
-          label: 'Genset minimum load',
+          label: tr('Genset minimum load'),
           status: low ? 'warn' : 'ok',
           text: low
-            ? `Gensets at ${loadPct.toFixed(1)} % load in an island (minimum ${minY} %)${otherKva > 0 ? ': PV / wind / BESS must curtail' : ''}`
-            : `Gensets at ${loadPct.toFixed(1)} % load in an island (minimum ${minY} %)`
+            ? tr`Gensets at ${loadPct.toFixed(1)} % load in an island (minimum ${minY} %)${otherKva > 0 ? tr(': PV / wind / BESS must curtail') : ''}`
+            : tr`Gensets at ${loadPct.toFixed(1)} % load in an island (minimum ${minY} %)`
         });
       }
     }
@@ -291,9 +292,9 @@ export function mvSourceChecks(project: Project): MvGridChecks[] {
       const rated = mvRatedKva(s);
       const loadPct = (rated / s.stepUp.kva) * 100;
       checks.push({
-        label: `Step-up ${s.name || s.id}`,
+        label: tr`Step-up ${s.name || s.id}`,
         status: loadPct <= 100 + 1e-9 ? 'ok' : 'bad',
-        text: `${kvaText(rated)} kVA on ${kvaText(s.stepUp.kva)} kVA transformer (${loadPct.toFixed(1)} %)`
+        text: tr`${kvaText(rated)} kVA on ${kvaText(s.stepUp.kva)} kVA transformer (${loadPct.toFixed(1)} %)`
       });
     }
 
@@ -303,9 +304,9 @@ export function mvSourceChecks(project: Project): MvGridChecks[] {
       const rated = mvRatedKva(s);
       const hours = s.kwh / rated;
       checks.push({
-        label: `Battery hours ${s.name || s.id}`,
+        label: tr`Battery hours ${s.name || s.id}`,
         status: 'info',
-        text: `${hours.toFixed(1)} h at full output (${kvaText(s.kwh)} kWh ÷ ${kvaText(rated)} kW)`
+        text: tr`${hours.toFixed(1)} h at full output (${kvaText(s.kwh)} kWh ÷ ${kvaText(rated)} kW)`
       });
     }
 
@@ -313,7 +314,7 @@ export function mvSourceChecks(project: Project): MvGridChecks[] {
     const swg = mvSwitchgearCheck(project, g);
     if (swg) {
       checks.push({
-        label: 'MV switchgear',
+        label: tr('MV switchgear'),
         status: swg.status,
         text: swg.text
       });

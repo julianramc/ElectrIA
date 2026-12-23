@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { HATCH_IDS, HATCH_PATTERNS, type HatchPattern, type HatchSpec } from '../../model/cadAnnotate';
@@ -154,42 +155,42 @@ export function HatchStrip(p: HatchStripProps) {
   const file = useRef<HTMLInputElement>(null);
 
   const why = {
-    edit: 'Needs a hatch being edited: use Edit hatch (HE)',
-    some: 'Select a hatch first',
-    one: 'Select one hatch first'
+    edit: tr('Needs a hatch being edited: use Edit hatch (HE)'),
+    some: tr('Select a hatch first'),
+    one: tr('Select one hatch first')
   };
   const needsEdit = !edit ? why.edit : edited === 0 ? why.some : '';
   const needsOne = !edit ? why.edit : edited !== 1 ? (edited === 0 ? why.some : why.one) : '';
   const modeBtn = (m: HatchPick, label: string, key: string, tip: string, icon: ReactNode, large: boolean, reason = '') => (
     <button type="button" className={`hatch-strip-b ${large ? 'lg' : 'row'}${pick === m ? ' on' : ''}`} aria-pressed={pick === m} disabled={!!reason} title={reason ? `${label}: ${reason}` : `${label}: ${tip}`} onClick={() => p.onPick(m)}>{icon}<span>{label}</span></button>
   );
-  const originTip = one ? `Set point: click the pattern origin. Now ${p.origin ? `${p.origin[0].toFixed(2)}, ${p.origin[1].toFixed(2)} m` : '0, 0 (not set)'}` : 'Set point: click where the pattern starts; the arrow lists corner, centre and reset';
-  const removeReason = !edit ? 'Works on a hatch being edited: use Edit hatch (HE)' : edited === 0 ? why.some : edited > 1 ? why.one : '';
+  const originTip = one ? tr`Set point: click the pattern origin. Now ${p.origin ? `${p.origin[0].toFixed(2)}, ${p.origin[1].toFixed(2)} m` : tr('0, 0 (not set)')}` : tr('Set point: click where the pattern starts; the arrow lists corner, centre and reset');
+  const removeReason = !edit ? tr('Works on a hatch being edited: use Edit hatch (HE)') : edited === 0 ? why.some : edited > 1 ? why.one : '';
   const originSet = needsOne;
   const noPatterns = none ? why.some : '';
 
   return (
-    <div className="hatch-strip" role="toolbar" aria-label={edit ? 'Edit hatch' : 'Hatch'}>
-      <div className="hatch-strip-panel" role="group" aria-label="Boundary">
+    <div className="hatch-strip" role="toolbar" aria-label={edit ? tr('Edit hatch') : tr('Hatch')}>
+      <div className="hatch-strip-panel" role="group" aria-label={tr('Boundary')}>
         <div className="hatch-strip-tools">
-          {modeBtn('point', 'Pick point', '', 'click inside a closed area or a room; the hatch stops at the nearest closed outline and leaves islands clear', <IcPick />, true, edit ? 'Starts a new hatch: use Hatch (H)' : '')}
+          {modeBtn('point', tr('Pick point'), '', tr('click inside a closed area or a room; the hatch stops at the nearest closed outline and leaves islands clear'), <IcPick />, true, edit ? tr('Starts a new hatch: use Hatch (H)') : '')}
           <div className="hatch-strip-col">
-            {modeBtn('select', 'Select', '', edit ? 'click another hatch to edit it' : 'click a closed polyline, rectangle or circle to hatch it', <IcSelect />, false)}
+            {modeBtn('select', tr('Select'), '', edit ? tr('click another hatch to edit it') : tr('click a closed polyline, rectangle or circle to hatch it'), <IcSelect />, false)}
             <span className="hatch-strip-split">
               <button type="button" className={`hatch-strip-b row${pick === 'keep' || pick === 'again' ? ' on' : ''}`} aria-pressed={pick === 'keep' || pick === 'again'} disabled={!!removeReason}
-                title={removeReason ? `Remove: ${removeReason}` : 'Remove: click a closed object inside the hatch to keep it clear'} onClick={() => p.onPick('keep')}><IcRemove /><span>Remove</span></button>
-              <button type="button" className="hatch-strip-arrow" data-hatch-pop aria-label="Remove: more" aria-haspopup="menu" aria-expanded={pop?.id === 'remove'} disabled={!!removeReason}
-                title={removeReason ? `Remove: ${removeReason}` : 'Keep an area clear, or hatch an island again'} onClick={open('remove')}><IcDown /></button>
+                title={removeReason ? tr`Remove: ${removeReason}` : tr('Remove: click a closed object inside the hatch to keep it clear')} onClick={() => p.onPick('keep')}><IcRemove /><span>{tr('Remove')}</span></button>
+              <button type="button" className="hatch-strip-arrow" data-hatch-pop aria-label={tr('Remove: more')} aria-haspopup="menu" aria-expanded={pop?.id === 'remove'} disabled={!!removeReason}
+                title={removeReason ? tr`Remove: ${removeReason}` : tr('Keep an area clear, or hatch an island again')} onClick={open('remove')}><IcDown /></button>
             </span>
-            <button type="button" className="hatch-strip-b row" disabled={!!needsEdit} title={needsEdit ? `Outline: ${needsEdit}` : 'Outline: draw a closed polyline along the outline of each hatch edited, on the current layer'} onClick={p.onOutline}><IcOutline /><span>Outline</span></button>
+            <button type="button" className="hatch-strip-b row" disabled={!!needsEdit} title={needsEdit ? tr`Outline: ${needsEdit}` : tr('Outline: draw a closed polyline along the outline of each hatch edited, on the current layer')} onClick={p.onOutline}><IcOutline /><span>{tr('Outline')}</span></button>
           </div>
         </div>
-        <div className="hatch-strip-cap">Boundary</div>
+        <div className="hatch-strip-cap">{tr('Boundary')}</div>
       </div>
 
-      <div className="hatch-strip-panel hatch-strip-grow" role="group" aria-label="Pattern">
+      <div className="hatch-strip-panel hatch-strip-grow" role="group" aria-label={tr('Pattern')}>
         <div className="hatch-strip-tools">
-          <div ref={lane} className="hatch-strip-lane" role="listbox" aria-label="Hatch pattern" aria-orientation="horizontal" onKeyDown={arrows}>
+          <div ref={lane} className="hatch-strip-lane" role="listbox" aria-label={tr('Hatch pattern')} aria-orientation="horizontal" onKeyDown={arrows}>
             {shown.map((e) => (
               <button key={e.key} type="button" role="option" aria-selected={e.key === chosen} tabIndex={e.key === chosen || (at < 0 && e === shown[0]) ? 0 : -1} disabled={none} title={none ? noPatterns : e.title}
                 className={`hatch-strip-sw${e.key === chosen ? ' on' : ''}`} onClick={() => choose(e)}>
@@ -198,91 +199,91 @@ export function HatchStrip(p: HatchStripProps) {
             ))}
           </div>
           <div className="hatch-strip-scroll">
-            <button type="button" aria-label="Earlier patterns" title="Earlier patterns" disabled={from <= 0} onClick={() => page(-1)}><IcUp /></button>
-            <button type="button" aria-label="More patterns" title="More patterns" disabled={from >= room} onClick={() => page(1)}><IcDown /></button>
-            <button type="button" data-hatch-pop aria-label="All patterns" aria-haspopup="dialog" aria-expanded={pop?.id === 'all'} title="All patterns: built in, this project's and this computer's, and import or export a pattern file" onClick={open('all')}><IcAll /></button>
+            <button type="button" aria-label={tr('Earlier patterns')} title={tr('Earlier patterns')} disabled={from <= 0} onClick={() => page(-1)}><IcUp /></button>
+            <button type="button" aria-label={tr('More patterns')} title={tr('More patterns')} disabled={from >= room} onClick={() => page(1)}><IcDown /></button>
+            <button type="button" data-hatch-pop aria-label={tr('All patterns')} aria-haspopup="dialog" aria-expanded={pop?.id === 'all'} title={tr('All patterns: built in, this project\'s and this computer\'s, and import or export a pattern file')} onClick={open('all')}><IcAll /></button>
           </div>
         </div>
-        <div className="hatch-strip-cap">Pattern</div>
+        <div className="hatch-strip-cap">{tr('Pattern')}</div>
       </div>
 
-      <div className="hatch-strip-panel" role="group" aria-label="Properties">
+      <div className="hatch-strip-panel" role="group" aria-label={tr('Properties')}>
         <div className="hatch-strip-tools">
           <div className="hatch-strip-props">
-            <label>Type</label>
-            <select aria-label="Hatch type" value={type} disabled={none} title={none ? noPatterns : 'Type: Solid fill, a Pattern, or an Own pattern of the project or this computer'} onChange={(e) => setType(e.target.value)}>
-              <option value="solid">Solid</option><option value="pattern">Pattern</option><option value="own" disabled={!ownList.length && type !== 'own'}>Own</option>
+            <label>{tr('Type')}</label>
+            <select aria-label={tr('Hatch type')} value={type} disabled={none} title={none ? noPatterns : tr('Type: Solid fill, a Pattern, or an Own pattern of the project or this computer')} onChange={(e) => setType(e.target.value)}>
+              <option value="solid">{tr('Solid')}</option><option value="pattern">{tr('Pattern')}</option><option value="own" disabled={!ownList.length && type !== 'own'}>{tr('Own')}</option>
             </select>
-            <label>Angle</label>
+            <label>{tr('Angle')}</label>
             {spec && def && !solid && !def.noAngle
-              ? <Typed label="Hatch angle" step="15" value={spec.angle} title="Angle of the pattern lines, in degrees" onValue={(v) => p.onSpec({ ...spec, angle: v })} />
-              : <input aria-label="Hatch angle" type="number" disabled value={spec?.angle ?? 0} title={none ? noPatterns : solid ? 'Angle: a solid fill has no lines' : 'Angle: this pattern looks the same at any angle'} readOnly />}
-            <label>Scale</label>
-            <span className="hatch-strip-step" title={solid ? 'Scale: a solid fill has no spacing' : 'Spacing on paper, mm'}>
-              <button type="button" aria-label="Halve the scale" disabled={!spec || solid || spec.scale <= 0.5} title="Halve the spacing (not below 0.5 mm)" onClick={() => spec && p.onSpec({ ...spec, scale: Math.max(0.5, spec.scale / 2) })}>−</button>
+              ? <Typed label={tr('Hatch angle')} step="15" value={spec.angle} title={tr('Angle of the pattern lines, in degrees')} onValue={(v) => p.onSpec({ ...spec, angle: v })} />
+              : <input aria-label={tr('Hatch angle')} type="number" disabled value={spec?.angle ?? 0} title={none ? noPatterns : solid ? tr('Angle: a solid fill has no lines') : tr('Angle: this pattern looks the same at any angle')} readOnly />}
+            <label>{tr('Scale')}</label>
+            <span className="hatch-strip-step" title={solid ? tr('Scale: a solid fill has no spacing') : tr('Spacing on paper, mm')}>
+              <button type="button" aria-label={tr('Halve the scale')} disabled={!spec || solid || spec.scale <= 0.5} title={tr('Halve the spacing (not below 0.5 mm)')} onClick={() => spec && p.onSpec({ ...spec, scale: Math.max(0.5, spec.scale / 2) })}>−</button>
               {spec && !solid
-                ? <Typed label="Hatch scale" step="0.5" min="0.5" value={spec.scale} title="Spacing on paper, mm" onValue={(v) => p.onSpec({ ...spec, scale: Math.max(0.5, v) })} />
-                : <input aria-label="Hatch scale" type="number" disabled readOnly value={spec?.scale ?? 3} title={none ? noPatterns : 'Scale: a solid fill has no spacing'} />}
-              <button type="button" aria-label="Double the scale" disabled={!spec || solid} title="Double the spacing" onClick={() => spec && p.onSpec({ ...spec, scale: spec.scale * 2 })}>+</button>
+                ? <Typed label={tr('Hatch scale')} step="0.5" min="0.5" value={spec.scale} title={tr('Spacing on paper, mm')} onValue={(v) => p.onSpec({ ...spec, scale: Math.max(0.5, v) })} />
+                : <input aria-label={tr('Hatch scale')} type="number" disabled readOnly value={spec?.scale ?? 3} title={none ? noPatterns : tr('Scale: a solid fill has no spacing')} />}
+              <button type="button" aria-label={tr('Double the scale')} disabled={!spec || solid} title={tr('Double the spacing')} onClick={() => spec && p.onSpec({ ...spec, scale: spec.scale * 2 })}>+</button>
             </span>
           </div>
-          {edit && edited > 1 && <span className="hatch-strip-note">{edited} hatches: pattern, angle and scale change together.</span>}
+          {edit && edited > 1 && <span className="hatch-strip-note">{tr`${edited} hatches: pattern, angle and scale change together.`}</span>}
         </div>
-        <div className="hatch-strip-cap">Properties</div>
+        <div className="hatch-strip-cap">{tr('Properties')}</div>
       </div>
 
-      <div className="hatch-strip-panel" role="group" aria-label="Origin">
+      <div className="hatch-strip-panel" role="group" aria-label={tr('Origin')}>
         <div className="hatch-strip-tools">
           <button type="button" className={`hatch-strip-b lg${pick === 'origin' ? ' on' : ''}`} aria-pressed={pick === 'origin'} disabled={edit && edited === 0}
-            title={edit && edited === 0 ? `Set point: ${why.some}` : originTip} onClick={() => p.onPick('origin')}><IcOrigin /><span>Set point</span></button>
-          <button type="button" className="hatch-strip-arrow tall" data-hatch-pop aria-label="Origin: more" aria-haspopup="menu" aria-expanded={pop?.id === 'origin'} title="Bottom left or centre of the boundary, or back to 0, 0" onClick={open('origin')}><IcDown /></button>
+            title={edit && edited === 0 ? tr`Set point: ${why.some}` : originTip} onClick={() => p.onPick('origin')}><IcOrigin /><span>{tr('Set point')}</span></button>
+          <button type="button" className="hatch-strip-arrow tall" data-hatch-pop aria-label={tr('Origin: more')} aria-haspopup="menu" aria-expanded={pop?.id === 'origin'} title={tr('Bottom left or centre of the boundary, or back to 0, 0')} onClick={open('origin')}><IcDown /></button>
         </div>
-        <div className="hatch-strip-cap">Origin</div>
+        <div className="hatch-strip-cap">{tr('Origin')}</div>
       </div>
 
-      <div className="hatch-strip-panel" role="group" aria-label="Options">
+      <div className="hatch-strip-panel" role="group" aria-label={tr('Options')}>
         <div className="hatch-strip-tools">
           <div className="hatch-strip-col">
             <button type="button" className={`hatch-strip-b row${p.follow ? ' on' : ''}`} aria-pressed={p.follow} disabled={edit && (!p.canFollow || edited === 0)}
-              title={edit ? (p.canFollow ? 'Follow boundary: the hatch follows the objects it was made from; click to let go' : 'Follow boundary: this hatch is not tied to any object') : 'Follow boundary: a new hatch follows its boundary when that is changed'} onClick={p.onFollow}><IcFollow /><span>Follow boundary</span></button>
+              title={edit ? (p.canFollow ? tr('Follow boundary: the hatch follows the objects it was made from; click to let go') : tr('Follow boundary: this hatch is not tied to any object')) : tr('Follow boundary: a new hatch follows its boundary when that is changed')} onClick={p.onFollow}><IcFollow /><span>{tr('Follow boundary')}</span></button>
             <button type="button" className={`hatch-strip-b row${p.findIslands && !edit ? ' on' : ''}`} aria-pressed={!edit && p.findIslands} disabled={edit}
-              title={edit ? 'Islands: set when the hatch is made; use Remove to change them here' : 'Islands: closed objects inside the boundary stay clear'} onClick={p.onFindIslands}><IcIslands /><span>Islands</span></button>
+              title={edit ? tr('Islands: set when the hatch is made; use Remove to change them here') : tr('Islands: closed objects inside the boundary stay clear')} onClick={p.onFindIslands}><IcIslands /><span>{tr('Islands')}</span></button>
           </div>
           <div className="hatch-strip-col">
             <button type="button" className={`hatch-strip-b row${pick === 'match' ? ' on' : ''}`} aria-pressed={pick === 'match'} disabled={edit && edited === 0}
-              title={edit && edited === 0 ? `Match: ${why.some}` : `Match: click an existing hatch to copy its pattern, scale, angle and origin ${edit ? 'onto the hatches edited' : 'to the next hatch'}`} onClick={() => p.onPick('match')}><IcMatch /><span>Match</span></button>
-            <button type="button" className="hatch-strip-b row" disabled title="Comes with annotation scale"><IcSheet /><span>Sheet scale</span></button>
+              title={edit && edited === 0 ? tr`Match: ${why.some}` : tr`Match: click an existing hatch to copy its pattern, scale, angle and origin ${edit ? tr('onto the hatches edited') : tr('to the next hatch')}`} onClick={() => p.onPick('match')}><IcMatch /><span>{tr('Match')}</span></button>
+            <button type="button" className="hatch-strip-b row" disabled title={tr('Comes with annotation scale')}><IcSheet /><span>{tr('Sheet scale')}</span></button>
           </div>
         </div>
-        <div className="hatch-strip-cap">Options</div>
+        <div className="hatch-strip-cap">{tr('Options')}</div>
       </div>
 
-      <div className="hatch-strip-panel" role="group" aria-label="Finish">
+      <div className="hatch-strip-panel" role="group" aria-label={tr('Finish')}>
         <div className="hatch-strip-tools">
-          <button type="button" className="hatch-strip-b lg done" title="Done (Enter): keep the hatches and leave Hatch; Esc steps back" onClick={p.onDone}><IcDone /><span>Done</span></button>
+          <button type="button" className="hatch-strip-b lg done" title={tr('Done (Enter): keep the hatches and leave Hatch; Esc steps back')} onClick={p.onDone}><IcDone /><span>{tr('Done')}</span></button>
         </div>
-        <div className="hatch-strip-cap">Finish</div>
+        <div className="hatch-strip-cap">{tr('Finish')}</div>
       </div>
 
       {pop?.id === 'remove' && (
-        <Pop at={pop} label="Remove" role="menu" onClose={closePop}>
-          <button type="button" role="menuitem" className={pick === 'keep' ? 'on' : ''} onClick={() => { closePop(); p.onPick('keep'); }}>Keep an area clear</button>
-          <button type="button" role="menuitem" className={pick === 'again' ? 'on' : ''} disabled={!(p.islands ?? 0)} title={(p.islands ?? 0) ? 'Click an island to hatch it again' : 'This hatch has no islands'} onClick={() => { closePop(); p.onPick('again'); }}>Hatch an island again</button>
+        <Pop at={pop} label={tr('Remove')} role="menu" onClose={closePop}>
+          <button type="button" role="menuitem" className={pick === 'keep' ? 'on' : ''} onClick={() => { closePop(); p.onPick('keep'); }}>{tr('Keep an area clear')}</button>
+          <button type="button" role="menuitem" className={pick === 'again' ? 'on' : ''} disabled={!(p.islands ?? 0)} title={(p.islands ?? 0) ? tr('Click an island to hatch it again') : tr('This hatch has no islands')} onClick={() => { closePop(); p.onPick('again'); }}>{tr('Hatch an island again')}</button>
         </Pop>
       )}
       {pop?.id === 'origin' && (
-        <Pop at={pop} label="Origin" role="menu" onClose={closePop}>
-          <button type="button" role="menuitem" disabled={!!originSet} title={originSet || 'Start the pattern at the lower-left corner of the boundary'} onClick={() => { closePop(); p.onOrigin?.('corner'); }}>Bottom left of the boundary</button>
-          <button type="button" role="menuitem" disabled={!!originSet} title={originSet || 'Start the pattern at the centre of the boundary'} onClick={() => { closePop(); p.onOrigin?.('centre'); }}>Centre of the boundary</button>
-          <button type="button" role="menuitem" disabled={!p.hasOrigin} title={p.hasOrigin ? 'Take the origin away: the pattern starts at 0, 0' : 'The pattern starts at 0, 0 already'} onClick={() => { closePop(); p.onOrigin?.('reset'); }}>Reset to 0, 0</button>
+        <Pop at={pop} label={tr('Origin')} role="menu" onClose={closePop}>
+          <button type="button" role="menuitem" disabled={!!originSet} title={originSet || tr('Start the pattern at the lower-left corner of the boundary')} onClick={() => { closePop(); p.onOrigin?.('corner'); }}>{tr('Bottom left of the boundary')}</button>
+          <button type="button" role="menuitem" disabled={!!originSet} title={originSet || tr('Start the pattern at the centre of the boundary')} onClick={() => { closePop(); p.onOrigin?.('centre'); }}>{tr('Centre of the boundary')}</button>
+          <button type="button" role="menuitem" disabled={!p.hasOrigin} title={p.hasOrigin ? tr('Take the origin away: the pattern starts at 0, 0') : tr('The pattern starts at 0, 0 already')} onClick={() => { closePop(); p.onOrigin?.('reset'); }}>{tr('Reset to 0, 0')}</button>
         </Pop>
       )}
       {pop?.id === 'all' && (
-        <Pop at={pop} label="All patterns" role="dialog" className="all" onClose={closePop}>
+        <Pop at={pop} label={tr('All patterns')} role="dialog" className="all" onClose={closePop}>
           {(['built', 'project', 'computer'] as const).map((g) => {
             const list = entries.filter((e) => e.group === g);
             if (g !== 'built' && !list.length) return null;
-            const title = g === 'built' ? 'Built in' : g === 'project' ? 'This project' : 'On this computer';
+            const title = g === 'built' ? tr('Built in') : g === 'project' ? tr('This project') : tr('On this computer');
             return (
               <div key={g}>
                 <div className="hatch-strip-gh"><span>{title}</span><span>{list.length}</span></div>
@@ -298,11 +299,11 @@ export function HatchStrip(p: HatchStripProps) {
           })}
           <div className="hatch-strip-foot">
             {p.onImport && <>
-              <input ref={file} type="file" accept=".pat" hidden aria-label="Hatch pattern file" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) { const text = await f.text(); closePop(); p.onImport!(text, f.name); } }} />
-              <button type="button" className="hatch-strip-chip" title="Add the patterns of a .pat file to this project" onClick={() => file.current?.click()}>Import a pattern file…</button>
+              <input ref={file} type="file" accept=".pat" hidden aria-label={tr('Hatch pattern file')} onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) { const text = await f.text(); closePop(); p.onImport!(text, f.name); } }} />
+              <button type="button" className="hatch-strip-chip" title={tr('Add the patterns of a .pat file to this project')} onClick={() => file.current?.click()}>{tr('Import a pattern file…')}</button>
             </>}
-            {p.onExport && <button type="button" className="hatch-strip-chip" title="Save every pattern in the list as a .pat file" onClick={() => { closePop(); p.onExport!(); }}>Export patterns…</button>}
-            {p.onImport && <label title="Imported patterns are also stored on this computer"><input type="checkbox" aria-label="Keep imported patterns on this computer" checked={p.keep} onChange={(e) => p.onKeep(e.target.checked)} /> Also keep imported patterns on this computer for every project</label>}
+            {p.onExport && <button type="button" className="hatch-strip-chip" title={tr('Save every pattern in the list as a .pat file')} onClick={() => { closePop(); p.onExport!(); }}>{tr('Export patterns…')}</button>}
+            {p.onImport && <label title={tr('Imported patterns are also stored on this computer')}><input type="checkbox" aria-label={tr('Keep imported patterns on this computer')} checked={p.keep} onChange={(e) => p.onKeep(e.target.checked)} />{tr(' Also keep imported patterns on this computer for every project')}</label>}
           </div>
         </Pop>
       )}

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import type { DrawingIssue } from './drawingSet';
 
@@ -8,8 +9,8 @@ import type { DrawingIssue } from './drawingSet';
 
 export type SubStatus = 'submitted' | 'review' | 'approved' | 'approved-comments' | 'resubmit' | 'rejected' | 'info' | 'superseded';
 export const SUB_STATUS: Record<SubStatus, string> = {
-  submitted: 'Submitted', review: 'Under review', approved: 'Approved', 'approved-comments': 'Approved with comments',
-  resubmit: 'Revise and resubmit', rejected: 'Rejected', info: 'For information', superseded: 'Superseded'
+  submitted: 'Submitted', review: 'Under review', approved: 'Approved', 'approved-comments': tr('Approved with comments'),
+  resubmit: tr('Revise and resubmit'), rejected: 'Rejected', info: 'For information', superseded: 'Superseded'
 };
 export const SUB_KINDS = ['BOQ', 'Drawings', 'Report', 'Variation', 'Schedule', 'Forms', 'Other'] as const;
 export type SubKind = (typeof SUB_KINDS)[number];

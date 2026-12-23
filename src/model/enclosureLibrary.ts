@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { BUILTIN_CATALOGUES, type EnclosureCatalogue } from '../calc/enclosure';
 import { breakerTypeOf } from '../calc/earthing';
@@ -29,39 +30,39 @@ export const saveUserCatalogues = (list: EnclosureCatalogue[]) => write(CAT_KEY,
 
 export function duplicateCatalogue(c: EnclosureCatalogue, supplier?: string): EnclosureCatalogue {
   const copy = structuredClone(c);
-  return { ...copy, id: `cat-${Date.now().toString(36)}`, supplier: supplier ?? `${c.supplier} (copy)`, revision: '1', source: `Copied from ${c.supplier} — ${c.range} rev. ${c.revision}; enter this supplier's own dimensions and rules`, notes: [...copy.notes] };
+  return { ...copy, id: `cat-${Date.now().toString(36)}`, supplier: supplier ?? `${c.supplier} (copy)`, revision: '1', source: tr`Copied from ${c.supplier} — ${c.range} rev. ${c.revision}; enter this supplier's own dimensions and rules`, notes: [...copy.notes] };
 }
 export const emptyCatalogue = (): EnclosureCatalogue => ({
-  id: `cat-${Date.now().toString(36)}`, supplier: 'New supplier', range: 'Modular DB', family: 'modular', source: '', revision: '1', notes: [],
-  rules: [{ id: 'r1', label: 'Standard allowance', deductModules: 0 }], overlaps: [], configs: []
+  id: `cat-${Date.now().toString(36)}`, supplier: tr('New supplier'), range: tr('Modular DB'), family: 'modular', source: '', revision: '1', notes: [],
+  rules: [{ id: 'r1', label: tr('Standard allowance'), deductModules: 0 }], overlaps: [], configs: []
 });
 
 /** Problems that stop a catalogue being used for selection (bad) or that need a look (warn). */
 export function validateCatalogue(c: EnclosureCatalogue): { level: 'bad' | 'warn'; text: string }[] {
   const out: { level: 'bad' | 'warn'; text: string }[] = [];
-  if (!c.supplier.trim() || !c.range.trim()) out.push({ level: 'bad', text: 'Supplier and range are required' });
-  if (!c.rules.length) out.push({ level: 'bad', text: 'At least one allowance case is needed (deduction 0 if the supplier states none)' });
+  if (!c.supplier.trim() || !c.range.trim()) out.push({ level: 'bad', text: tr('Supplier and range are required') });
+  if (!c.rules.length) out.push({ level: 'bad', text: tr('At least one allowance case is needed (deduction 0 if the supplier states none)') });
   const ruleIds = new Set<string>();
   for (const r of c.rules) {
-    if (ruleIds.has(r.id)) out.push({ level: 'bad', text: `Case id "${r.id}" is used twice` });
+    if (ruleIds.has(r.id)) out.push({ level: 'bad', text: tr`Case id "${r.id}" is used twice` });
     ruleIds.add(r.id);
-    if (!(r.deductModules >= 0)) out.push({ level: 'bad', text: `${r.label}: deduction must be 0 or more` });
-    if (r.elcbMin !== undefined && r.elcbMax !== undefined && r.elcbMin > r.elcbMax) out.push({ level: 'bad', text: `${r.label}: ELCB from > to` });
-    if (r.incomerMinA !== undefined && r.incomerMaxA !== undefined && r.incomerMinA > r.incomerMaxA) out.push({ level: 'bad', text: `${r.label}: incomer from > to` });
+    if (!(r.deductModules >= 0)) out.push({ level: 'bad', text: tr`${r.label}: deduction must be 0 or more` });
+    if (r.elcbMin !== undefined && r.elcbMax !== undefined && r.elcbMin > r.elcbMax) out.push({ level: 'bad', text: tr`${r.label}: ELCB from > to` });
+    if (r.incomerMinA !== undefined && r.incomerMaxA !== undefined && r.incomerMinA > r.incomerMaxA) out.push({ level: 'bad', text: tr`${r.label}: incomer from > to` });
   }
   const refs = new Set<string>();
   for (const k of c.configs) {
-    if (refs.has(k.id)) out.push({ level: 'bad', text: `Size "${k.ref}" appears twice` });
+    if (refs.has(k.id)) out.push({ level: 'bad', text: tr`Size "${k.ref}" appears twice` });
     refs.add(k.id);
-    if (!(k.grossModules > 0)) out.push({ level: 'bad', text: `${k.ref}: gross modules must be above 0` });
-    if (k.rows && k.modulesPerRow && k.rows * k.modulesPerRow !== k.grossModules) out.push({ level: 'warn', text: `${k.ref}: ${k.rows} × ${k.modulesPerRow} ≠ ${k.grossModules} gross` });
+    if (!(k.grossModules > 0)) out.push({ level: 'bad', text: tr`${k.ref}: gross modules must be above 0` });
+    if (k.rows && k.modulesPerRow && k.rows * k.modulesPerRow !== k.grossModules) out.push({ level: 'warn', text: tr`${k.ref}: ${k.rows} × ${k.modulesPerRow} ≠ ${k.grossModules} gross` });
     const dims = c.family === 'fabricated' ? [k.dims.fabricated] : [k.dims.surface, k.dims.flush].filter(Boolean);
-    if (!dims.length || dims.some((d) => !d || !(d.h > 0 && d.w > 0 && d.d > 0))) out.push({ level: 'bad', text: `${k.ref}: dimensions missing` });
+    if (!dims.length || dims.some((d) => !d || !(d.h > 0 && d.w > 0 && d.d > 0))) out.push({ level: 'bad', text: tr`${k.ref}: dimensions missing` });
     for (const r of c.rules) {
       const u = k.usable[r.id];
       if (u === null || u === undefined) continue;
-      if (u > k.grossModules) out.push({ level: 'bad', text: `${k.ref}: usable ${u} is more than gross ${k.grossModules}` });
-      else if (u !== k.grossModules - r.deductModules) out.push({ level: 'warn', text: `${k.ref}, ${r.label}: usable ${u} ≠ ${k.grossModules} − ${r.deductModules} — check the supplier's figure` });
+      if (u > k.grossModules) out.push({ level: 'bad', text: tr`${k.ref}: usable ${u} is more than gross ${k.grossModules}` });
+      else if (u !== k.grossModules - r.deductModules) out.push({ level: 'warn', text: tr`${k.ref}, ${r.label}: usable ${u} ≠ ${k.grossModules} − ${r.deductModules} — check the supplier's figure` });
     }
   }
   return out;
@@ -73,7 +74,7 @@ export const exportLibrary = (): LibraryFile => ({ kind: 'lvds-enclosure-library
 /** Reads a library file; same ids are replaced, new ones added. Built-in ids are never overwritten. */
 export function importLibrary(text: string): { catalogues: number; devices: number } {
   const f = JSON.parse(text) as Partial<LibraryFile>;
-  if (f.kind !== 'lvds-enclosure-library' || !Array.isArray(f.catalogues)) throw new Error('Not an ElectrIA enclosure library file');
+  if (f.kind !== 'lvds-enclosure-library' || !Array.isArray(f.catalogues)) throw new Error(tr('Not an ElectrIA enclosure library file'));
   const cats = f.catalogues.filter((c) => !isBuiltin(c) && Array.isArray(c.configs) && Array.isArray(c.rules));
   const devs = Array.isArray(f.devices) ? f.devices.filter((d) => d && typeof d.modules === 'number') : [];
   const mine = userCatalogues().filter((c) => !cats.some((x) => x.id === c.id));
@@ -115,7 +116,7 @@ export const TYPICAL_DEVICES: DeviceDim[] = ([
   ['RCCB', 2, 2, 100], ['RCCB', 4, 4, 100],
   ['Isolator', 2, 2, 125], ['Isolator', 3, 3, 125], ['Isolator', 4, 4, 125]
 ] as [DeviceKind, number, number, number][]).map(([kind, poles, modules, max]) => ({
-  id: `typ-${kind}-${poles}`, manufacturer: 'Typical', model: `${kind} ${poles}P (check manufacturer)`, kind, poles, ratingMaxA: max, modules, note: 'Built-in typical width'
+  id: `typ-${kind}-${poles}`, manufacturer: 'Typical', model: `${kind} ${poles}P (check manufacturer)`, kind, poles, ratingMaxA: max, modules, note: tr('Built-in typical width')
 }));
 export const isTypical = (d?: DeviceDim) => !!d?.id.startsWith('typ-');
 export const isBrand = (d?: DeviceDim) => !!d?.id.startsWith('brand-');
@@ -133,7 +134,7 @@ export function neededDevices(project: Project, boardId: string, devices: Device
   if (!board) return [];
   const list: Omit<NeededDevice, 'count' | 'key'>[] = [];
   const inc = project.feeders.find((f) => f.feedsBoardId === boardId);
-  if (inc) list.push({ kind: breakerTypeOf(inc) === 'MCCB' || breakerTypeOf(inc) === 'ACB' ? 'MCCB' : 'Isolator', poles: inc.cores >= 4 ? 4 : inc.cores === 3 ? 3 : 2, ratingA: inc.breakerRatingA, what: 'Incomer' });
+  if (inc) list.push({ kind: breakerTypeOf(inc) === 'MCCB' || breakerTypeOf(inc) === 'ACB' ? 'MCCB' : 'Isolator', poles: inc.cores >= 4 ? 4 : inc.cores === 3 ? 3 : 2, ratingA: inc.breakerRatingA, what: tr('Incomer') });
   const circuits = scheduleCircuits(project, boardId);
   const groups = elcbGroups(project, board);
   const inGroup = new Set(groups.flatMap((g) => g.circuits.map((c) => c.id)));
@@ -143,19 +144,19 @@ export function neededDevices(project: Project, boardId: string, devices: Device
     const poles = f.cores === 2 ? 1 : 3;
     const mcb: DeviceKind = t === 'MCCB' || t === 'ACB' ? 'MCCB' : 'MCB';
     if (own && f.rcbo && f.rcboKind === 'addon') {
-      list.push({ kind: mcb, poles, ratingA: f.breakerRatingA, what: 'Circuit breaker' });
-      list.push({ kind: 'RCD add-on', poles, ratingA: f.breakerRatingA, what: 'RCD add-on block on its MCB' });
-    } else if (own && f.rcbo && f.rcboKind === 'afdd') list.push({ kind: 'AFDD+RCBO', poles, ratingA: f.breakerRatingA, what: 'Circuit with AFDD + RCBO' });
-    else list.push({ kind: own ? 'RCBO' : mcb, poles, ratingA: f.breakerRatingA, what: own ? 'Circuit with RCBO' : 'Circuit breaker' });
+      list.push({ kind: mcb, poles, ratingA: f.breakerRatingA, what: tr('Circuit breaker') });
+      list.push({ kind: 'RCD add-on', poles, ratingA: f.breakerRatingA, what: tr('RCD add-on block on its MCB') });
+    } else if (own && f.rcbo && f.rcboKind === 'afdd') list.push({ kind: 'AFDD+RCBO', poles, ratingA: f.breakerRatingA, what: tr('Circuit with AFDD + RCBO') });
+    else list.push({ kind: own ? 'RCBO' : mcb, poles, ratingA: f.breakerRatingA, what: own ? tr('Circuit with RCBO') : tr('Circuit breaker') });
   }
   // Spares are breakers like the circuits; a space keeps room for the breaker it is meant for.
   for (const s of spareWaysOf(board)) {
     const t = breakerTypeOf(spareBreaker(board, s));
-    list.push({ kind: s.device === 'ISOL' ? 'Isolator' : t === 'MCCB' || t === 'ACB' || s.device ? 'MCCB' : 'MCB', poles: s.phase === 'RYB' ? 3 : 1, ratingA: s.ratingA, what: s.kind === 'spare' ? 'Spare breaker' : `Space (room for a ${s.ratingA} A breaker)` });
+    list.push({ kind: s.device === 'ISOL' ? 'Isolator' : t === 'MCCB' || t === 'ACB' || s.device ? 'MCCB' : 'MCB', poles: s.phase === 'RYB' ? 3 : 1, ratingA: s.ratingA, what: s.kind === 'spare' ? tr('Spare breaker') : tr`Space (room for a ${s.ratingA} A breaker)` });
   }
   // An ELCB group covers ways across R, Y and B, so on a three-phase board its RCCB is 4-pole.
   const threePhase = (inc ? inc.cores >= 3 : false) || circuits.some((c) => c.cores !== 2 || c.phase === 'RYB') || new Set(circuits.map((c) => c.phase)).size > 1;
-  for (const g of groups) list.push({ kind: 'RCCB', poles: g.byHand ? g.poles : threePhase || g.circuits.some((c) => c.cores !== 2) ? 4 : 2, ratingA: g.ratingA, what: `ELCB group ${g.index} (${g.sensitivityMa} mA)` });
+  for (const g of groups) list.push({ kind: 'RCCB', poles: g.byHand ? g.poles : threePhase || g.circuits.some((c) => c.cores !== 2) ? 4 : 2, ratingA: g.ratingA, what: tr`ELCB group ${g.index} (${g.sensitivityMa} mA)` });
   const grouped = new Map<string, NeededDevice>();
   for (const d of list) {
     const key = `${d.kind} ${d.poles}P ${d.ratingA}A`;

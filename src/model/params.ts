@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project, ProjectParams } from '../types';
 import { boardLocation } from './levels';
 import { currentRevision } from './revisions';
@@ -15,13 +16,13 @@ export interface ParamDef { name: string; value: string; group: 'Project' | 'Peo
 const f = (n: number, d = 0) => (Number.isFinite(n) ? n.toLocaleString('en-US', { maximumFractionDigits: d }) : '');
 
 export const PEOPLE: { key: keyof ProjectParams; name: string; hint: string }[] = [
-  { key: 'designedBy', name: 'DesignedBy', hint: 'e.g. P. Govindasamy' },
-  { key: 'drawnBy', name: 'DrawnBy', hint: 'defaults to the drawing’s “Drawn”' },
+  { key: 'designedBy', name: 'DesignedBy', hint: tr('e.g. P. Govindasamy') },
+  { key: 'drawnBy', name: 'DrawnBy', hint: tr('defaults to the drawing’s “Drawn”') },
   { key: 'checkedBy', name: 'CheckedBy', hint: '' },
   { key: 'approvedBy', name: 'ApprovedBy', hint: '' },
-  { key: 'submissionDate', name: 'SubmissionDate', hint: 'e.g. 15 Oct 2026' },
-  { key: 'authorityRef', name: 'AuthorityRef', hint: 'Authority / municipality reference' },
-  { key: 'discipline', name: 'Discipline', hint: 'e.g. ELECTRICAL' }
+  { key: 'submissionDate', name: 'SubmissionDate', hint: tr('e.g. 15 Oct 2026') },
+  { key: 'authorityRef', name: 'AuthorityRef', hint: tr('Authority / municipality reference') },
+  { key: 'discipline', name: 'Discipline', hint: tr('e.g. ELECTRICAL') }
 ];
 
 export function paramList(p: Project): ParamDef[] {
@@ -40,7 +41,7 @@ export function paramList(p: Project): ParamDef[] {
     { name: 'Contractor', value: i.contractor ?? '', group: 'Project' },
     { name: 'Company', value: d.company ?? i.consultant ?? '', group: 'Project' },
     { name: 'DrawingNo', value: d.number ?? '', group: 'Project' },
-    { name: 'DrawingTitle', value: d.title ?? 'SINGLE LINE DIAGRAM', group: 'Project' },
+    { name: 'DrawingTitle', value: d.title ?? tr('SINGLE LINE DIAGRAM'), group: 'Project' },
     { name: 'Rev', value: rev?.id ?? '—', group: 'Project' },
     { name: 'RevDate', value: fmtDate(rev?.date), group: 'Project' },
     { name: 'RevDescription', value: rev?.description ?? '', group: 'Project' },

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 /** Enclosure sizing — PHYSICAL space only (separate from current ratings).
  *
  *   equipment + future spare ≤ usable capacity of the enclosure
@@ -52,17 +53,17 @@ export interface EnclosureCatalogue {
   configs: EnclosureConfig[];
 }
 
-const SRC = 'Distribution board selection chart (photograph supplied by the owner)';
-const BASE_NOTES = ['Blank cells in the chart are treated as not offered for that case (not selected automatically) until the supplier confirms.'];
+const SRC = tr('Distribution board selection chart (photograph supplied by the owner)');
+const BASE_NOTES = [tr('Blank cells in the chart are treated as not offered for that case (not selected automatically) until the supplier confirms.')];
 
 /** The supplier chart, family 1: standard (non-weatherproof) modular distribution boards — the default catalogue (listed first). */
 const MODULAR: EnclosureCatalogue = {
-  id: 'chart-modular', supplier: 'Supplier chart', range: 'Standard enclosure (non-weatherproof)', family: 'modular', source: SRC, revision: '1',
-  notes: ['1 to 4 rows × 16, and 5 × 16 for up to 15 ELCB, are blank in the printed chart: worked out the same way (actual modules − 8 or − 12) so every size can be chosen.',
-    'Up to 12 ELCB: 8 modules (4 terminal + 4 incoming cable space) off the actual modules; up to 15 ELCB: 12 (8 terminal + 4 incoming).'],
+  id: 'chart-modular', supplier: tr('Supplier chart'), range: tr('Standard enclosure (non-weatherproof)'), family: 'modular', source: SRC, revision: '1',
+  notes: [tr('1 to 4 rows × 16, and 5 × 16 for up to 15 ELCB, are blank in the printed chart: worked out the same way (actual modules − 8 or − 12) so every size can be chosen.'),
+    tr('Up to 12 ELCB: 8 modules (4 terminal + 4 incoming cable space) off the actual modules; up to 15 ELCB: 12 (8 terminal + 4 incoming).')],
   rules: [
-    { id: 'elcb12', label: 'Up to 12 ELCB — 4 terminal + 4 incoming cable space', deductModules: 8, elcbMax: 12 },
-    { id: 'elcb15', label: 'Up to 15 ELCB — 8 terminal + 4 incoming cable space', deductModules: 12, elcbMin: 13, elcbMax: 15 }
+    { id: 'elcb12', label: tr('Up to 12 ELCB — 4 terminal + 4 incoming cable space'), deductModules: 8, elcbMax: 12 },
+    { id: 'elcb15', label: tr('Up to 15 ELCB — 8 terminal + 4 incoming cable space'), deductModules: 12, elcbMin: 13, elcbMax: 15 }
   ],
   overlaps: [],
   configs: ([
@@ -77,17 +78,17 @@ const MODULAR: EnclosureCatalogue = {
 
 /** Family 2: fabricated enclosures (H × W × D). */
 const FABRICATED: EnclosureCatalogue = {
-  id: 'chart-fabricated', supplier: 'Supplier chart', range: 'Fabricated enclosure', family: 'fabricated', source: SRC, revision: '1',
+  id: 'chart-fabricated', supplier: tr('Supplier chart'), range: tr('Fabricated enclosure'), family: 'fabricated', source: SRC, revision: '1',
   notes: [...BASE_NOTES,
-    'More than 12 ELCB, up to 125 A: 48 modules off the actual modules and an 800 mm (12×5) busbar added in the estimate; 160–250 A: 64 modules and an 800 mm (20×10) busbar.',
-    '13–15 ELCB is covered by both "up to 15 ELCB" and "more than 12 ELCB": the supplier must confirm which governs — both are shown, none selected automatically.',
-    'Incomers above 125 A and below 160 A, and above 250 A, are not covered by the chart.',
-    'To confirm with the supplier: 500 × 400 and 600 × 400 have no usable figure for any case; 600 × 500 shows 6 usable modules for more than 12 ELCB, which cannot hold 13 ELCBs.'],
+    tr('More than 12 ELCB, up to 125 A: 48 modules off the actual modules and an 800 mm (12×5) busbar added in the estimate; 160–250 A: 64 modules and an 800 mm (20×10) busbar.'),
+    tr('13–15 ELCB is covered by both "up to 15 ELCB" and "more than 12 ELCB": the supplier must confirm which governs — both are shown, none selected automatically.'),
+    tr('Incomers above 125 A and below 160 A, and above 250 A, are not covered by the chart.'),
+    tr('To confirm with the supplier: 500 × 400 and 600 × 400 have no usable figure for any case; 600 × 500 shows 6 usable modules for more than 12 ELCB, which cannot hold 13 ELCBs.')],
   rules: [
-    { id: 'elcb12', label: 'Up to 12 ELCB — 4 terminal + 4 incoming cable space', deductModules: 8, elcbMax: 12 },
-    { id: 'elcb15', label: 'Up to 15 ELCB — 8 terminal + 4 incoming cable space', deductModules: 12, elcbMin: 13, elcbMax: 15 },
-    { id: 'gt12-125', label: 'More than 12 ELCB, up to 125 A — 48 modules + 800 mm (12×5) busbar', deductModules: 48, elcbMin: 13, incomerMaxA: 125, extra: '800 mm (12×5) busbar to add in the estimate' },
-    { id: 'gt12-250', label: 'More than 12 ELCB, 160–250 A — 64 modules + 800 mm (20×10) busbar', deductModules: 64, elcbMin: 13, incomerMinA: 160, incomerMaxA: 250, extra: '800 mm (20×10) busbar to add in the estimate' }
+    { id: 'elcb12', label: tr('Up to 12 ELCB — 4 terminal + 4 incoming cable space'), deductModules: 8, elcbMax: 12 },
+    { id: 'elcb15', label: tr('Up to 15 ELCB — 8 terminal + 4 incoming cable space'), deductModules: 12, elcbMin: 13, elcbMax: 15 },
+    { id: 'gt12-125', label: tr('More than 12 ELCB, up to 125 A — 48 modules + 800 mm (12×5) busbar'), deductModules: 48, elcbMin: 13, incomerMaxA: 125, extra: tr('800 mm (12×5) busbar to add in the estimate') },
+    { id: 'gt12-250', label: tr('More than 12 ELCB, 160–250 A — 64 modules + 800 mm (20×10) busbar'), deductModules: 64, elcbMin: 13, incomerMinA: 160, incomerMaxA: 250, extra: tr('800 mm (20×10) busbar to add in the estimate') }
   ],
   overlaps: [['elcb15', 'gt12-125'], ['elcb15', 'gt12-250']],
   configs: ([
@@ -104,11 +105,11 @@ const FABRICATED: EnclosureCatalogue = {
  * (8 / 12 / 48 / 64); a result of 0 or less is not offered. The supplied table's reduction columns did not line up
  * with its actual-module column, so its printed figures were not used. */
 const WEATHERPROOF: EnclosureCatalogue = {
-  id: 'chart-weatherproof', supplier: 'Supplier chart', range: 'Weatherproof enclosure', family: 'fabricated', source: 'Weatherproof enclosure DB data (supplied by the owner)', revision: '1',
+  id: 'chart-weatherproof', supplier: tr('Supplier chart'), range: tr('Weatherproof enclosure'), family: 'fabricated', source: tr('Weatherproof enclosure DB data (supplied by the owner)'), revision: '1',
   notes: [...FABRICATED.notes.slice(0, 4),
-    'Usable modules = actual modules − 8 (up to 12 ELCB), − 12 (up to 15 ELCB), − 48 (more than 12 ELCB, up to 125 A) or − 64 (160–250 A); blank where that leaves nothing.',
-    'The supplier’s table gives 800 × 800 as 120 actual modules (fewer than 800 × 600 at 128); this is the supplier’s own figure.',
-    'To confirm with the supplier: the supplied table’s printed reduction figures disagree with this rule (e.g. 600 × 600 shows 152 for up to 12 ELCB from 96 actual).'],
+    tr('Usable modules = actual modules − 8 (up to 12 ELCB), − 12 (up to 15 ELCB), − 48 (more than 12 ELCB, up to 125 A) or − 64 (160–250 A); blank where that leaves nothing.'),
+    tr('The supplier’s table gives 800 × 800 as 120 actual modules (fewer than 800 × 600 at 128); this is the supplier’s own figure.'),
+    tr('To confirm with the supplier: the supplied table’s printed reduction figures disagree with this rule (e.g. 600 × 600 shows 152 for up to 12 ELCB from 96 actual).')],
   rules: FABRICATED.rules, overlaps: FABRICATED.overlaps,
   configs: ([
     [500, 400, 200, 24], [600, 400, 200, 36], [600, 500, 200, 54], [600, 600, 200, 96], [800, 600, 200, 128],
@@ -151,10 +152,10 @@ export function applicableRules(cat: EnclosureCatalogue, i: SizingInput): { rule
       (r.elcbMin === undefined || i.elcbCount >= r.elcbMin) && (r.elcbMax === undefined || i.elcbCount <= r.elcbMax))
     : [];
   if (rules.length) return unknown.length
-    ? { rules, confirm: true, why: `Enter the incomer current — "${unknown[0].label}" may govern for ${i.elcbCount} ELCB` }
+    ? { rules, confirm: true, why: tr`Enter the incomer current — "${unknown[0].label}" may govern for ${i.elcbCount} ELCB` }
     : { rules, confirm: overlap };
   const needsA = cat.rules.some((r) => (r.incomerMinA !== undefined || r.incomerMaxA !== undefined) && (r.elcbMin === undefined || i.elcbCount >= r.elcbMin));
-  return { rules, confirm: false, why: needsA && i.incomerA === undefined ? 'Enter the incomer current — the chart depends on it for this many ELCBs' : `The ${cat.range} chart has no case for ${i.elcbCount} ELCB${i.incomerA !== undefined ? ` at ${i.incomerA} A` : ''}` };
+  return { rules, confirm: false, why: needsA && i.incomerA === undefined ? tr('Enter the incomer current — the chart depends on it for this many ELCBs') : tr`The ${cat.range} chart has no case for ${i.elcbCount} ELCB${i.incomerA !== undefined ? tr` at ${i.incomerA} A` : ''}` };
 }
 
 export type CandidateResult = 'fits' | 'too-small' | 'not-listed' | 'confirm';
@@ -172,7 +173,7 @@ export interface SizingResult {
 
 export function sizeEnclosure(cat: EnclosureCatalogue, i: SizingInput, mounting: Mounting = 'surface'): SizingResult {
   const nums = [i.equipmentModules, i.spareModules, i.elcbCount, ...(i.incomerA !== undefined ? [i.incomerA] : [])];
-  if (nums.some((n) => !Number.isFinite(n) || n < 0)) return { required: NaN, rules: [], confirm: false, candidates: [], invalid: 'Enter module counts, ELCB count and incomer current as 0 or more' };
+  if (nums.some((n) => !Number.isFinite(n) || n < 0)) return { required: NaN, rules: [], confirm: false, candidates: [], invalid: tr('Enter module counts, ELCB count and incomer current as 0 or more') };
   const required = i.equipmentModules + i.spareModules;
   const { rules, confirm, why } = applicableRules(cat, i);
   const dimsOf = (c: EnclosureConfig) => (cat.family === 'fabricated' ? c.dims.fabricated : c.dims[mounting]);

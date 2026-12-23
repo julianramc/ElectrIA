@@ -1,7 +1,8 @@
 import './fuentes.css';
 import './tokens.css';
 import './componentes.css';
+import './heredado.css';
 
 export * from './componentes';
-export { revelarDesde } from './movimiento';
+export { entrarPagina, revelarDesde } from './movimiento';
 export { Conductores } from './Conductores';

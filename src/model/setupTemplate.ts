@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { deliverableCatalog, type Deliverable, type ProjectBrief, type ProjectRole, type ScopeId } from './brief';
 
@@ -14,7 +15,7 @@ export interface SetupTemplate {
   system: { voltageV?: number; frequencyHz?: number; ambientC?: number; vdLimitPct?: number };
 }
 
-export const SYSTEM_LABEL: Record<keyof SetupTemplate['system'], string> = { voltageV: 'System voltage (V)', frequencyHz: 'Frequency (Hz)', ambientC: 'Ambient temperature (°C)', vdLimitPct: 'Voltage drop limit (%)' };
+export const SYSTEM_LABEL: Record<keyof SetupTemplate['system'], string> = { voltageV: tr('System voltage (V)'), frequencyHz: tr('Frequency (Hz)'), ambientC: tr('Ambient temperature (°C)'), vdLimitPct: tr('Voltage drop limit (%)') };
 
 export function templateFrom(p: Project, name: string, note?: string, now = new Date()): SetupTemplate {
   const b = p.brief;

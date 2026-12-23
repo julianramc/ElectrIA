@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Feeder, Project } from '../types';
 import { BUSWAY_R_OPERATING_FACTOR, sizeRiser, type BusRiser, type BusbarType } from './busbar';
 import { boardOf, memoized } from './network';
@@ -111,10 +112,10 @@ export function boardTapOffInfo(project: Project, board: Board): TapOffInfo | un
   const floorEntry = riser.floors.find((f) => f.boardId === board.id)!;
   const incomer = project.feeders.find((f) => f.boardId === board.upstreamId && f.feedsBoardId === board.id);
   const runs = incomer ? Math.max(1, Math.round(incomer.parallel ?? 1)) : 1;
-  const cableText = incomer ? `${runs > 1 ? `${runs}× ` : ''}${incomer.cores}C ${incomer.cableCsaMm2} mm² · ${incomer.lengthM} m` : undefined;
+  const cableText = incomer ? tr`${runs > 1 ? `${runs}× ` : ''}${incomer.cores}C ${incomer.cableCsaMm2} mm² · ${incomer.lengthM} m` : undefined;
   const warnM = tapOffCableWarnM(project);
   const longCableWarning = incomer && incomer.lengthM > warnM
-    ? `Tap-off cable ${incomer.lengthM} m (above ${warnM} m) — is this the cable from the tap-off box? The busway up to ${floorEntry.name} is counted separately.`
+    ? tr`Tap-off cable ${incomer.lengthM} m (above ${warnM} m) — is this the cable from the tap-off box? The busway up to ${floorEntry.name} is counted separately.`
     : undefined;
   return {
     riser,

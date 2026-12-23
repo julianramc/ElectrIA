@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, EarthRiserDef, Feeder, Project } from '../types';
 import { boardsInSupplyOrder } from '../calc/summary';
 import { cpcOf } from '../calc/cableTable';
@@ -13,8 +14,8 @@ import { earthingLayout, type EarthLayout } from './earthingPlan';
  * main board) connects to that panel's earth bar instead (floor earthing
  * sheets). The MEB reaches the LV earth pits of the earthing schematic. */
 
-export const DEFAULT_RISER_TAPE = '1C 95 mm² G/Y PVC earth cable';
-export const DEFAULT_LV_ROOM_CABLE = '1C 150 mm² G/Y PVC earth cable';
+export const DEFAULT_RISER_TAPE = tr('1C 95 mm² G/Y PVC earth cable');
+export const DEFAULT_LV_ROOM_CABLE = tr('1C 150 mm² G/Y PVC earth cable');
 export const DEFAULT_RISER_NAME = 'EL-A';
 /** Default extra cable allowance (m) added per floor earth bar in the BOQ. */
 export const DEFAULT_EARTH_RISER_ALLOWANCE_M = 0.5;
@@ -187,12 +188,12 @@ export function risersOf(project: Project, buildingId: string): EarthRiserDef[] 
 /** Level as printed on the riser: GROUND FLOOR, LEVEL-03, PODIUM LEVEL-02, BASEMENT-01, ROOF. */
 export function levelLabel(f: Floor): string {
   const t = f.tag, n = (s: string) => String(Number(s)).padStart(2, '0');
-  if (t === 'G') return 'GROUND FLOOR';
+  if (t === 'G') return tr('GROUND FLOOR');
   if (t === 'R') return 'ROOF';
-  if (/^L\d+$/.test(t)) return `LEVEL-${n(t.slice(1))}`;
-  if (/^P\d+$/.test(t)) return `PODIUM LEVEL-${n(t.slice(1))}`;
-  if (/^B\d+$/.test(t)) return `BASEMENT-${n(t.slice(1))}`;
-  if (/^M\d+$/.test(t)) return `MEZZANINE-${n(t.slice(1))}`;
+  if (/^L\d+$/.test(t)) return tr`LEVEL-${n(t.slice(1))}`;
+  if (/^P\d+$/.test(t)) return tr`PODIUM LEVEL-${n(t.slice(1))}`;
+  if (/^B\d+$/.test(t)) return tr`BASEMENT-${n(t.slice(1))}`;
+  if (/^M\d+$/.test(t)) return tr`MEZZANINE-${n(t.slice(1))}`;
   return f.name.toUpperCase();
 }
 const shortTag = (f: Floor) => (f.tag === 'G' ? 'GF' : f.tag === 'R' ? 'RF' : f.tag);
@@ -228,7 +229,7 @@ const rowOf = (_L: EarthRiserLayout, fs: EarthRiserFloor[]): RiserRow => {
   if (fs.length === 1) return { floors: fs, typical: false, label: levelLabel(fs[0].floor), bar: fs[0].feb, bars: fs[0].febs };
   const a = fs[0].floor, b = fs[fs.length - 1].floor;
   const bars = fs[0].febs.map((x) => ({ riser: x.riser, tag: `${x.tag} TO ${shortTag(b)}` }));
-  return { floors: fs, typical: true, label: `TYPICAL ${levelLabel(a)} TO ${levelLabel(b)}`, bar: bars[0]?.tag ?? '', bars };
+  return { floors: fs, typical: true, label: tr`TYPICAL ${levelLabel(a)} TO ${levelLabel(b)}`, bar: bars[0]?.tag ?? '', bars };
 };
 
 /** The rows of the riser, bottom to top. Style 'typical': runs of TYPICAL_MIN or more
@@ -259,8 +260,8 @@ export function earthSheetTitles(project: Project, buildingId: string): { riser:
   const L = earthRiserLayout(project, buildingId);
   const pages = riserPages(L);
   return {
-    riser: pages.map((_, i) => `Earthing riser diagram — ${L.buildingName}${pages.length > 1 ? ` (${i + 1} of ${pages.length})` : ''}`),
-    floors: floorGroups(L).map((g) => `Floor earthing — ${L.buildingName} — ${g.label}`)
+    riser: pages.map((_, i) => tr`Earthing riser diagram — ${L.buildingName}${pages.length > 1 ? tr` (${i + 1} of ${pages.length})` : ''}`),
+    floors: floorGroups(L).map((g) => tr`Floor earthing — ${L.buildingName} — ${g.label}`)
   };
 }
 

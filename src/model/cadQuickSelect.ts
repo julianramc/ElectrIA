@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { SketchItem } from '../types';
 import { geometryRows, geomKind, kindChoices, kindLabel, propValue, textRows, type PropKey } from './cadProps';
 
@@ -7,8 +8,8 @@ import { geometryRows, geomKind, kindChoices, kindLabel, propValue, textRows, ty
 
 export type QsOp = '=' | '≠' | '>' | '<' | '*' | 'all';
 export const QS_OPS: { op: QsOp; label: string }[] = [
-  { op: '=', label: '= Equals' }, { op: '≠', label: '≠ Not equal' }, { op: '>', label: '> Greater than' }, { op: '<', label: '< Less than' },
-  { op: '*', label: '* Wildcard match' }, { op: 'all', label: 'Select all' }
+  { op: '=', label: tr('= Equals') }, { op: '≠', label: tr('≠ Not equal') }, { op: '>', label: tr('> Greater than') }, { op: '<', label: '< Less than' },
+  { op: '*', label: tr('* Wildcard match') }, { op: 'all', label: tr('Select all') }
 ];
 export type QsKey = 'layer' | 'color' | 'lt' | 'lw' | PropKey;
 /** A property offered: `list` when its value is picked from those present (layer, colour, linetype, lineweight). */
@@ -17,7 +18,7 @@ export interface QsField { key: QsKey; label: string; unit?: 'm' | 'deg'; list?:
  * `exclude` keeps the objects that do not match instead. */
 export interface QsFilter { kind: string; key: QsKey; op: QsOp; value: string; exclude?: boolean }
 
-const GENERAL: QsField[] = [{ key: 'layer', label: 'Layer', list: true }, { key: 'color', label: 'Colour', list: true }, { key: 'lt', label: 'Linetype', list: true }, { key: 'lw', label: 'Lineweight', list: true }];
+const GENERAL: QsField[] = [{ key: 'layer', label: tr('Layer'), list: true }, { key: 'color', label: tr('Colour'), list: true }, { key: 'lt', label: tr('Linetype'), list: true }, { key: 'lw', label: tr('Lineweight'), list: true }];
 
 /** The kinds among the objects (as the palette names them) with how many of each; the blank id means every kind. */
 export const qsKinds = (items: SketchItem[]) => kindChoices(items);

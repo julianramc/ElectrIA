@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 /** Web version: where the large things are kept — project files and the trash.
  *
  * A browser gives a site about 5 MB of localStorage, which a larger project with a few revisions does not fit in.
@@ -28,8 +29,8 @@ const run = <T,>(d: IDBDatabase, mode: IDBTransactionMode, fn: (s: IDBObjectStor
     const tx = d.transaction(STORE, mode), req = fn(tx.objectStore(STORE));
     // A write counts once the transaction is complete, not when the request is accepted.
     if (mode === 'readonly') req.onsuccess = () => res(req.result); else tx.oncomplete = () => res(req.result);
-    req.onerror = () => rej(req.error ?? new Error('This browser could not store the project'));
-    tx.onabort = () => rej(tx.error ?? new Error('This browser could not store the project'));
+    req.onerror = () => rej(req.error ?? new Error(tr('This browser could not store the project')));
+    tx.onabort = () => rej(tx.error ?? new Error(tr('This browser could not store the project')));
   });
 
 /** The text kept under a key, or null. */

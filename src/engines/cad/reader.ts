@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { initSync, readDrawing } from '../../../electron/cad/lvds_cad_reader.js';
 import wasmDataUrl from '../../../electron/cad/lvds_cad_reader_bg.wasm?inline';
 import { parseReaderAnswer, type CadDrawing } from '../../model/cadDrawing';
@@ -19,14 +20,14 @@ function init(): void {
 /** Reads a DWG or DXF drawing from its bytes. Throws with the reader's message when the file is not a drawing it can
  * read (a corrupt file, a DWG older than R13, a DXF with broken sections). */
 export function readCadDrawing(bytes: Uint8Array): CadDrawing {
-  if (bytes.length > MAX_DRAWING_BYTES) throw new Error(`The drawing is larger than ${MAX_DRAWING_BYTES / 1024 / 1024} MB.`);
-  if (!bytes.length) throw new Error('The drawing file is empty.');
+  if (bytes.length > MAX_DRAWING_BYTES) throw new Error(tr`The drawing is larger than ${MAX_DRAWING_BYTES / 1024 / 1024} MB.`);
+  if (!bytes.length) throw new Error(tr('The drawing file is empty.'));
   init();
   let json: string;
   try {
     json = readDrawing(bytes);
   } catch (e) {
-    throw new Error(`The drawing could not be read (${(e as Error).message}).`);
+    throw new Error(tr`The drawing could not be read (${(e as Error).message}).`);
   }
   return parseReaderAnswer(json);
 }

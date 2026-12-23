@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { cableSizeText } from '../calc/electrical';
 import { ensureRoutes, joinPath, routeNames, trayPlanOf } from '../calc/cableTray';
 import type { CableOd, Feeder, Project } from '../types';
@@ -19,7 +20,7 @@ type Field = 'odMm' | 'kgPerM' | 'bendMm';
 /** Columns after the size: 1C OD, kg/m; then OD, kg/m, bending radius for 2C–4C. */
 const COLS: { cores: number; field: Field }[] = CORES.flatMap((cores) => (['odMm', 'kgPerM', ...(cores > 1 ? ['bendMm'] : [])] as Field[]).map((field) => ({ cores, field })));
 const colOf = (x: number) => COLS[x - 1];
-const TITLE: Record<Field, [string, number]> = { odMm: ['OD (mm)', 64], kgPerM: ['kg/m', 54], bendMm: ['BEND R (mm)', 64] };
+const TITLE: Record<Field, [string, number]> = { odMm: [tr('OD (mm)'), 64], kgPerM: ['kg/m', 54], bendMm: [tr('BEND R (mm)'), 64] };
 
 export function buildOdSheet(ods: CableOd[]): OdSheet {
   const sizes: (number | undefined)[] = [...[...new Set(ods.map((o) => o.csaMm2))].sort((a, b) => a - b), ...Array(SPARE_ROWS).fill(undefined)];
@@ -36,12 +37,12 @@ export function buildOdSheet(ods: CableOd[]): OdSheet {
     sizes,
     data,
     merges: {},
-    groups: [{ title: '', colspan: 1 }, ...CORES.map((c) => ({ title: c === 1 ? '1C (also ECC)' : `${c}C`, colspan: c === 1 ? 2 : 3 }))],
+    groups: [{ title: '', colspan: 1 }, ...CORES.map((c) => ({ title: c === 1 ? tr('1C (also ECC)') : `${c}C`, colspan: c === 1 ? 2 : 3 }))],
     styles,
     editable: () => true,
     shape: JSON.stringify(sizes),
     cols: [
-      { title: 'SIZE (mm²)', width: 80, input: true },
+      { title: tr('SIZE (mm²)'), width: 80, input: true },
       ...COLS.map(({ field }) => ({ title: TITLE[field][0], width: TITLE[field][1], input: true }))
     ]
   };
@@ -64,9 +65,9 @@ export function applyOdEdits(ods: CableOd[], sheet: OdSheet, edits: SheetEdit[])
         continue;
       }
       const v = parsePositive(raw);
-      if (v === null) { rejected.push(`${raw} is not a size`); continue; }
+      if (v === null) { rejected.push(tr`${raw} is not a size`); continue; }
       if (v === old) continue;
-      if (sizes.includes(v)) { rejected.push(`${v} mm² is already in the table`); continue; }
+      if (sizes.includes(v)) { rejected.push(tr`${v} mm² is already in the table`); continue; }
       if (old !== undefined) out = out.map((o) => (o.csaMm2 === old ? { ...o, csaMm2: v } : o));
       // A new size keeps its row until its diameters are entered (0 = not given).
       else out.push(...CORES.map((cores) => ({ cores, csaMm2: v, odMm: 0, kgPerM: 0 })));
@@ -75,7 +76,7 @@ export function applyOdEdits(ods: CableOd[], sheet: OdSheet, edits: SheetEdit[])
       continue;
     }
     const csa = sizes[e.y];
-    if (csa === undefined) { if (raw) rejected.push('enter the size first'); continue; }
+    if (csa === undefined) { if (raw) rejected.push(tr('enter the size first')); continue; }
     const { cores, field } = colOf(e.x);
     const i = out.findIndex((o) => o.cores === cores && o.csaMm2 === csa);
     if (raw === '') {
@@ -86,7 +87,7 @@ export function applyOdEdits(ods: CableOd[], sheet: OdSheet, edits: SheetEdit[])
       continue;
     }
     const v = parsePositive(raw);
-    if (v === null) { rejected.push(`${raw} is not a number`); continue; }
+    if (v === null) { rejected.push(tr`${raw} is not a number`); continue; }
     if (i >= 0) {
       if (out[i][field] !== v) { out[i] = { ...out[i], [field]: v }; changed = true; }
     } else {
@@ -114,12 +115,12 @@ export function buildRoutingSheet(project: Project, feeders: Feeder[]): RoutingS
     return [
       f.id, f.boardId, f.feedsBoardId ?? f.name, cableSizeText(f), f.lengthM,
       f.trayRoute ?? (legacy.length ? joinPath(legacy) : ''),
-      all.length ? (all.every((n) => known.has(n.toUpperCase())) ? `${all.length} route${all.length === 1 ? '' : 's'}` : 'new route') : 'not on a tray'
+      all.length ? (all.every((n) => known.has(n.toUpperCase())) ? `${all.length} route${all.length === 1 ? '' : 's'}` : 'new route') : tr('not on a tray')
     ];
   });
   const styles: Record<string, string> = {};
   feeders.forEach((f, y) => {
-    for (let x = 0; x < 7; x++) styles[cellName(x, y)] = x === 5 ? STYLE.input : x === 6 && data[y][6] === 'not on a tray' ? STYLE.highlight : x === 0 ? STYLE.label : STYLE.calc;
+    for (let x = 0; x < 7; x++) styles[cellName(x, y)] = x === 5 ? STYLE.input : x === 6 && data[y][6] === tr('not on a tray') ? STYLE.highlight : x === 0 ? STYLE.label : STYLE.calc;
   });
   return {
     feeders,
@@ -131,13 +132,13 @@ export function buildRoutingSheet(project: Project, feeders: Feeder[]): RoutingS
     shape: JSON.stringify(feeders.map((f) => f.id)),
     freezeColumns: 1,
     cols: [
-      { title: 'CABLE TAG', width: 110, input: false, align: 'left' },
-      { title: 'FROM (PANEL)', width: 100, input: false, align: 'left' },
+      { title: tr('CABLE TAG'), width: 110, input: false, align: 'left' },
+      { title: tr('FROM (PANEL)'), width: 100, input: false, align: 'left' },
       { title: 'TO', width: 170, input: false, align: 'left' },
       { title: 'CABLE', width: 130, input: false, align: 'left' },
-      { title: 'LENGTH (m)', width: 70, input: false },
-      { title: 'TRAY ROUTE PATH (e.g. A-B-C)', width: 170, input: true, align: 'left' },
-      { title: 'ON TRAYS', width: 100, input: false }
+      { title: tr('LENGTH (m)'), width: 70, input: false },
+      { title: tr('TRAY ROUTE PATH (e.g. A-B-C)'), width: 170, input: true, align: 'left' },
+      { title: tr('ON TRAYS'), width: 100, input: false }
     ]
   };
 }

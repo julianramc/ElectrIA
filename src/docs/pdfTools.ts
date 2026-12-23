@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFRef, PDFString, StandardFonts, rgb } from 'pdf-lib';
 
 /** Finishing touches on every PDF the app makes: "title · Page n of N" at
@@ -14,7 +15,7 @@ export async function stampPages(doc: PDFDocument, label: string, force = false,
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const clean = (s: string) => s.replace(/[^\x20-\x7E·]/g, '-');
   pages.forEach((p, i) => {
-    const text = clean(`${label ? `${label}   ·   ` : ''}Page ${i + 1} of ${pages.length}`);
+    const text = clean(tr`${label ? `${label}   ·   ` : ''}Page ${i + 1} of ${pages.length}`);
     const size = 7;
     const w = font.widthOfTextAtSize(text, size);
     p.drawText(text, { x: p.getWidth() - w - 20, y, size, font, color: rgb(0.27, 0.27, 0.27) });
@@ -39,7 +40,7 @@ export async function stampFrame(doc: PDFDocument, f: { headerLeft: string; head
     p.drawLine({ start: { x: inset, y: h - 30 }, end: { x: w - inset, y: h - 30 }, thickness: 0.4, color: grey });
     p.drawLine({ start: { x: inset, y: 22 }, end: { x: w - inset, y: 22 }, thickness: 0.4, color: grey });
     p.drawText(clean(f.footerLeft), { x: inset, y: 13, size, font, color: grey });
-    right(`Page ${i + 1} of ${pages.length}`, 13);
+    right(tr`Page ${i + 1} of ${pages.length}`, 13);
   });
 }
 
@@ -82,21 +83,21 @@ export function addBookmarks(doc: PDFDocument, items: Bookmark[]): void {
   const refs: PDFRef[] = list.map(() => ctx.nextRef());
   list.forEach((b, i) => {
     const dict = ctx.obj({}) as PDFDict;
-    dict.set(PDFName.of('Title'), PDFHexString.fromText(b.title));
+    dict.set(PDFName.of(tr('Title')), PDFHexString.fromText(b.title));
     dict.set(PDFName.of('Parent'), outlinesRef);
     if (i > 0) dict.set(PDFName.of('Prev'), refs[i - 1]);
-    if (i < list.length - 1) dict.set(PDFName.of('Next'), refs[i + 1]);
+    if (i < list.length - 1) dict.set(PDFName.of(tr('Next')), refs[i + 1]);
     const dest = PDFArray.withContext(ctx);
     dest.push(pages[b.page].ref);
-    dest.push(PDFName.of('Fit'));
+    dest.push(PDFName.of(tr('Fit')));
     dict.set(PDFName.of('Dest'), dest);
     ctx.assign(refs[i], dict);
   });
   const outlines = ctx.obj({}) as PDFDict;
-  outlines.set(PDFName.of('Type'), PDFName.of('Outlines'));
-  outlines.set(PDFName.of('First'), refs[0]);
-  outlines.set(PDFName.of('Last'), refs[refs.length - 1]);
-  outlines.set(PDFName.of('Count'), PDFNumber.of(refs.length));
+  outlines.set(PDFName.of(tr('Type')), PDFName.of('Outlines'));
+  outlines.set(PDFName.of(tr('First')), refs[0]);
+  outlines.set(PDFName.of(tr('Last')), refs[refs.length - 1]);
+  outlines.set(PDFName.of(tr('Count')), PDFNumber.of(refs.length));
   ctx.assign(outlinesRef, outlines);
   doc.catalog.set(PDFName.of('Outlines'), outlinesRef);
   doc.catalog.set(PDFName.of('PageMode'), PDFName.of('UseOutlines'));
@@ -106,7 +107,7 @@ export interface FinishOptions { title: string; /** Foot label; false when the d
 
 /** Document information, page numbers, bookmarks; saved compactly. */
 export async function finishPdf(doc: PDFDocument, o: FinishOptions): Promise<Uint8Array> {
-  if (!doc.getPageCount()) throw new Error('Cannot export a PDF with no pages.');
+  if (!doc.getPageCount()) throw new Error(tr('Cannot export a PDF with no pages.'));
   if (o.frame) await stampFrame(doc, o.frame);
   else if (o.stamp !== false) await stampPages(doc, o.stamp ?? o.title, false, o.stampY);
   if (o.bookmarks?.length) addBookmarks(doc, o.bookmarks);

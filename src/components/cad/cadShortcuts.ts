@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { CAD_COMMANDS, cadCommand, commandFullName, commandId, type CadCommand, type OwnAliases } from './cadCommands';
 
 /** The user's own keys: a key chord ("F4", "Ctrl+2", "Shift+F5") → the id of its command. */
@@ -24,11 +25,11 @@ export function ownAliases(v: unknown): OwnAliases {
 
 /** Why a typed name (trimmed, upper case) cannot be added to the command with this id; null when it can. */
 export function aliasProblem(name: string, id: string, own: OwnAliases): string | null {
-  if (!NAME.test(name)) return 'Letters and digits only, starting with a letter (16 at most).';
+  if (!NAME.test(name)) return tr('Letters and digits only, starting with a letter (16 at most).');
   const other = cadCommand(name, own);
   if (!other) return null;
   const full = commandFullName(other);
-  return commandId(other) === id ? `${name} is already a typed name of ${full}.` : `${name} is the typed name of ${full}. Choose another.`;
+  return commandId(other) === id ? tr`${name} is already a typed name of ${full}.` : tr`${name} is the typed name of ${full}. Choose another.`;
 }
 
 const CHORD = /^(?:Ctrl\+)?(?:Alt\+)?(?:Shift\+)?(?:F(?:[1-9]|1[0-2])|[0-9])$/;
@@ -75,7 +76,7 @@ export function keyProblem(chord: string, id: string, own: OwnKeys): string | nu
   const other = commandOfKey(chord, own);
   if (!other) return null;
   const full = commandFullName(other);
-  return commandId(other) === id ? `${chord} is already a key of ${full}.` : `${chord} is the key of ${full}. Choose another.`;
+  return commandId(other) === id ? tr`${chord} is already a key of ${full}.` : tr`${chord} is the key of ${full}. Choose another.`;
 }
 
 /** A command's keys: the standard ones, then the user's own for it. */

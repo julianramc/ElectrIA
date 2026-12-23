@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { networkOf, withNetwork } from './network';
 import { evaluateFeeder, type Status } from './electrical';
 import { breakerTypeOf, instantaneousTripA } from './earthing';
@@ -124,9 +125,9 @@ export function evaluateSupplySelectivity(project: Project): SupplySelectivityRe
         const ratioOk = ratio >= 1.6;
         const bad = !ratioOk && sup.ratingA <= down.breakerRatingA;
         const reasons: string[] = [];
-        if (bad) reasons.push(`the supply device ${sup.ratingA} A is not above ${down.id} (${down.breakerRatingA} A)`);
-        else if (!ratioOk) reasons.push(`In ratio ${ratio.toFixed(2)} is below 1.6`);
-        reasons.push(sup.device === 'ISOL' ? 'the supply device is an isolator: no protective device to discriminate with' : 'short circuit: the upstream device setting is not given');
+        if (bad) reasons.push(tr`the supply device ${sup.ratingA} A is not above ${down.id} (${down.breakerRatingA} A)`);
+        else if (!ratioOk) reasons.push(tr`In ratio ${ratio.toFixed(2)} is below 1.6`);
+        reasons.push(sup.device === 'ISOL' ? tr('the supply device is an isolator: no protective device to discriminate with') : tr('short circuit: the upstream device setting is not given'));
         out.push({ board, upstream, downstream: down, ratio, ratioOk, faultKA: evaluateFeeder(project, down).breakerFaultKA, status: bad ? 'bad' : 'warn', reasons });
       }
     }

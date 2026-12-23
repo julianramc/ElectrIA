@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { z } from 'zod';
 import { buildingInfoOf } from '../calc/building';
 import type { BuildingRoom, Project } from '../types';
@@ -56,7 +57,7 @@ function nextDeviceId(p: Project): number {
 /** Adds devices on a level, each in the room found under it. */
 export function placeDevices(p: Project, buildingId: string, levelId: string, items: NewElvDevice[]): { project: Project; ids: string[] } {
   const level = buildingInfoOf(p).buildings.find((b) => b.id === buildingId)?.levels.find((l) => l.id === levelId);
-  if (!level) throw new Error(`No level ${levelId} in building ${buildingId}.`);
+  if (!level) throw new Error(tr`No level ${levelId} in building ${buildingId}.`);
   let n = nextDeviceId(p);
   const added = items.map((d): ElvDevice => {
     const room = roomAt(p, buildingId, levelId, d.x, d.y);
@@ -68,7 +69,7 @@ export function placeDevices(p: Project, buildingId: string, levelId: string, it
 /** Moves a device (and finds its room again). */
 export function moveDevice(p: Project, id: string, x: number, y: number, rotationDeg?: number): Project {
   const d = (p.elvDevices ?? []).find((e) => e.id === id);
-  if (!d) throw new Error(`No ELV device ${id}.`);
+  if (!d) throw new Error(tr`No ELV device ${id}.`);
   const room = roomAt(p, d.buildingId, d.levelId, x, y);
   const { roomId: _old, ...rest } = d;
   const moved: ElvDevice = { ...rest, x, y, ...(rotationDeg !== undefined ? { rotationDeg } : {}), ...(room ? { roomId: room.id } : {}) };
@@ -79,7 +80,7 @@ export function moveDevice(p: Project, id: string, x: number, y: number, rotatio
 export function removeDevices(p: Project, ids: string[]): Project {
   const gone = new Set(ids);
   const missing = ids.filter((id) => !(p.elvDevices ?? []).some((d) => d.id === id));
-  if (missing.length) throw new Error(`No ELV device ${missing.join(', ')}.`);
+  if (missing.length) throw new Error(tr`No ELV device ${missing.join(', ')}.`);
   return { ...p, elvDevices: (p.elvDevices ?? []).filter((d) => !gone.has(d.id)), elvDeviceSeq: nextDeviceId(p) - 1 };
 }
 

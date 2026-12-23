@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { GridSource } from '../types';
 import { SourceSym } from './sourceSymbol';
 import { Sym, SYM_SCALE } from './symbolLibrary';
@@ -46,7 +47,7 @@ export default function MvSwitchboard({ geom, sourceTitle }: {
 
       {/* Busbar A + Bus A label and Ik″ */}
       <line x1={geom.busA.x1} y1={R.busY} x2={geom.busA.x2} y2={R.busY} className="bus" data-bus="A" />
-      <text className="b" x={geom.busA.labelX} y={R.busLabelY} style={{ fontSize: 10.5 }}>BUS A</text>
+      <text className="b" x={geom.busA.labelX} y={R.busLabelY} style={{ fontSize: 10.5 }}>{tr('BUS A')}</text>
       {geom.busA.faultText && (
         <text className="m" x={geom.busA.labelX} y={R.busFaultY} style={{ fontSize: 10 }} data-bus-fault="A">{geom.busA.faultText}</text>
       )}
@@ -56,7 +57,7 @@ export default function MvSwitchboard({ geom, sourceTitle }: {
       {geom.busB && (
         <>
           <line x1={geom.busB.x1} y1={R.busY} x2={geom.busB.x2} y2={R.busY} className="bus" data-bus="B" />
-          <text className="b" x={geom.busB.labelX} y={R.busLabelY} style={{ fontSize: 10.5 }}>BUS B</text>
+          <text className="b" x={geom.busB.labelX} y={R.busLabelY} style={{ fontSize: 10.5 }}>{tr('BUS B')}</text>
           {geom.busB.faultText && (
             <text className="m" x={geom.busB.labelX} y={R.busFaultY} style={{ fontSize: 10 }} data-bus-fault="B">{geom.busB.faultText}</text>
           )}
@@ -78,7 +79,7 @@ function SourceColumn({ col, s }: { col: MvSourceColGeom; s: number }) {
   const hasTx = col.stepUpLines.length > 0;
   return (
     <g className={col.off ? 'mvSwb-src mvSwb-off' : 'mvSwb-src'} data-mv-src={col.source.id}>
-      <title>{`${col.name} · ${col.ratingText}${col.off ? ' (OFF)' : ''}`}</title>
+      <title>{`${col.name} · ${col.ratingText}${col.off ? tr(' (OFF)') : ''}`}</title>
       {col.syncBox && (
         <rect x={col.syncBox.x1} y={col.syncBox.y1} width={col.syncBox.x2 - col.syncBox.x1} height={col.syncBox.y2 - col.syncBox.y1} rx={3} className="frame-ln" />
       )}
@@ -122,20 +123,20 @@ function BusCoupler({ coupler }: { coupler: MvCouplerGeom }) {
   const y = R.busY;
   return (
     <g className="mvSwb-coupler" data-coupler={open ? 'open' : 'closed'}>
-      <text className="m" x={x} y={y - 16} textAnchor="middle" style={{ fontSize: 9.5 }}>Coupler</text>
+      <text className="m" x={x} y={y - 16} textAnchor="middle" style={{ fontSize: 9.5 }}>{tr('Coupler')}</text>
       {open ? (
         <>
           <line x1={x1} y1={y} x2={x - 10} y2={y} className="ln" style={{ strokeWidth: 2 }} />
           <line x1={x + 10} y1={y} x2={x2} y2={y} className="ln" style={{ strokeWidth: 2 }} />
           <path d={`M${x - 13} ${y - 3}L${x - 7} ${y + 3} M${x - 7} ${y - 3}L${x - 13} ${y + 3}`} className="ln" />
           <path d={`M${x + 10} ${y}L${x - 7} ${y - 11}`} className="ln" style={{ strokeDasharray: '3 2' }} />
-          <text className="b" x={x} y={y + 18} textAnchor="middle" style={{ fontSize: 9.5 }}>OPEN</text>
+          <text className="b" x={x} y={y + 18} textAnchor="middle" style={{ fontSize: 9.5 }}>{tr('OPEN')}</text>
         </>
       ) : (
         <>
           <line x1={x1} y1={y} x2={x2} y2={y} className="ln" style={{ strokeWidth: 2.2 }} />
           <path d={`M${x - 5} ${y - 5}L${x + 5} ${y + 5} M${x + 5} ${y - 5}L${x - 5} ${y + 5}`} className="ln" style={{ strokeWidth: 1.6 }} />
-          <text className="b" x={x} y={y + 18} textAnchor="middle" style={{ fontSize: 9.5 }}>CLOSED</text>
+          <text className="b" x={x} y={y + 18} textAnchor="middle" style={{ fontSize: 9.5 }}>{tr('CLOSED')}</text>
         </>
       )}
     </g>
@@ -155,7 +156,7 @@ function OffMark({ x, y, id }: { x: number; y: number; id: string }) {
   return (
     <g className="mvSwb-off-mark" data-off={id}>
       <rect x={x} y={y - 8} width={30} height={16} rx={3} className="sym" />
-      <text className="b" x={x + 15} y={y + 3.5} textAnchor="middle" style={{ fontSize: 9.5 }}>OFF</text>
+      <text className="b" x={x + 15} y={y + 3.5} textAnchor="middle" style={{ fontSize: 9.5 }}>{tr('OFF')}</text>
     </g>
   );
 }

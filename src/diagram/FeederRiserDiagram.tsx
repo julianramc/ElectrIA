@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useMemo } from 'react';
 import type { Project } from '../types';
 import { U } from './riserLayout';
@@ -10,17 +11,17 @@ import { COL, feederRiserLayout, type FeederRiserLayout } from './feederRiserLay
 const breaker = (x: number, y1: number, y2: number) => <path d={`M${x} ${y1}Q${x + 0.55 * U} ${(y1 + y2) / 2} ${x} ${y2}`} className="ln" fill="none" />;
 
 export const FEEDER_RISER_LEGEND: { key: string; label: string; draw: (x: number, y: number) => JSX.Element }[] = [
-  { key: 'tx', label: 'Transformer / incoming supply', draw: (x, y) => RiserSym.tx(x, y) },
-  { key: 'gen', label: 'Standby generator', draw: (x, y) => RiserSym.gen(x, y) },
-  { key: 'ats', label: 'Changeover (ATS)', draw: (x, y) => RiserSym.ats(x, y) },
-  { key: 'panel', label: 'Panel with busbar (MDB, EMDB, SMDB)', draw: (x, y) => <g><rect x={x - 0.8 * U} y={y - 0.45 * U} width={1.6 * U} height={0.9 * U} className="fr-panel" /><line x1={x - 0.65 * U} y1={y + 0.2 * U} x2={x + 0.65 * U} y2={y + 0.2 * U} className="fr-busbar" /></g> },
+  { key: 'tx', label: tr('Transformer / incoming supply'), draw: (x, y) => RiserSym.tx(x, y) },
+  { key: 'gen', label: tr('Standby generator'), draw: (x, y) => RiserSym.gen(x, y) },
+  { key: 'ats', label: tr('Changeover (ATS)'), draw: (x, y) => RiserSym.ats(x, y) },
+  { key: 'panel', label: tr('Panel with busbar (MDB, EMDB, SMDB)'), draw: (x, y) => <g><rect x={x - 0.8 * U} y={y - 0.45 * U} width={1.6 * U} height={0.9 * U} className="fr-panel" /><line x1={x - 0.65 * U} y1={y + 0.2 * U} x2={x + 0.65 * U} y2={y + 0.2 * U} className="fr-busbar" /></g> },
   ...PANEL_SYMBOL_IDS.map((id) => ({ key: id, label: SYMBOLS[id].label, draw: (x: number, y: number) => <Sym id={id} x={x} y={y} s={SYM_SCALE.legend} /> })),
-  { key: 'bus', label: 'Busbar trunking riser', draw: (x, y) => <g className="riser-bus"><line x1={x - 0.7 * U} y1={y - 0.18 * U} x2={x + 0.7 * U} y2={y - 0.18 * U} /><line x1={x - 0.7 * U} y1={y + 0.18 * U} x2={x + 0.7 * U} y2={y + 0.18 * U} /></g> },
-  { key: 'tap', label: 'Tap-off unit (TOU)', draw: (x, y) => RiserSym.tap(x, y) },
-  { key: 'breaker', label: 'Circuit breaker', draw: (x, y) => <g transform={`rotate(-90 ${x} ${y})`}><line x1={x} y1={y - 0.7 * U} x2={x} y2={y - 0.4 * U} className="ln" />{breaker(x, y - 0.4 * U, y + 0.4 * U)}<line x1={x} y1={y + 0.4 * U} x2={x} y2={y + 0.7 * U} className="ln" /></g> },
-  { key: 'cable', label: 'Cable', draw: (x, y) => <line x1={x - 0.7 * U} y1={y} x2={x + 0.7 * U} y2={y} className="ln" /> },
-  { key: 'fr', label: 'Fire-rated cable (emergency)', draw: (x, y) => <line x1={x - 0.7 * U} y1={y} x2={x + 0.7 * U} y2={y} className="ln fr" /> },
-  { key: 'standby', label: 'Standby supply', draw: (x, y) => <line x1={x - 0.7 * U} y1={y} x2={x + 0.7 * U} y2={y} className="ln riser-standby" /> }
+  { key: 'bus', label: tr('Busbar trunking riser'), draw: (x, y) => <g className="riser-bus"><line x1={x - 0.7 * U} y1={y - 0.18 * U} x2={x + 0.7 * U} y2={y - 0.18 * U} /><line x1={x - 0.7 * U} y1={y + 0.18 * U} x2={x + 0.7 * U} y2={y + 0.18 * U} /></g> },
+  { key: 'tap', label: tr('Tap-off unit (TOU)'), draw: (x, y) => RiserSym.tap(x, y) },
+  { key: 'breaker', label: tr('Circuit breaker'), draw: (x, y) => <g transform={`rotate(-90 ${x} ${y})`}><line x1={x} y1={y - 0.7 * U} x2={x} y2={y - 0.4 * U} className="ln" />{breaker(x, y - 0.4 * U, y + 0.4 * U)}<line x1={x} y1={y + 0.4 * U} x2={x} y2={y + 0.7 * U} className="ln" /></g> },
+  { key: 'cable', label: tr('Cable'), draw: (x, y) => <line x1={x - 0.7 * U} y1={y} x2={x + 0.7 * U} y2={y} className="ln" /> },
+  { key: 'fr', label: tr('Fire-rated cable (emergency)'), draw: (x, y) => <line x1={x - 0.7 * U} y1={y} x2={x + 0.7 * U} y2={y} className="ln fr" /> },
+  { key: 'standby', label: tr('Standby supply'), draw: (x, y) => <line x1={x - 0.7 * U} y1={y} x2={x + 0.7 * U} y2={y} className="ln riser-standby" /> }
 ];
 
 export function FeederRiserLegendSvg({ used, widthMm, textMm, cols = 1 }: { used: Set<string>; widthMm?: number; textMm?: number; cols?: number }) {
@@ -33,7 +34,7 @@ export function FeederRiserLegendSvg({ used, widthMm, textMm, cols = 1 }: { used
       <svg viewBox={`0 0 ${W} ${h}`} width={W} height={h} data-w={W} data-h={h}>
         <g className="legend">
           <rect x="0" y="0" width={W} height={h} rx="4" className="legend-box" />
-          <text x="12" y="22" className="b">LEGEND</text>
+          <text x="12" y="22" className="b">{tr('LEGEND')}</text>
           <line x1="0" y1="32" x2={W} y2="32" className="ln" />
           {rows.map(({ entry: e, lines, y, x }) => (
             <g key={e.key}>{e.draw(34 + x, y)}{lines.map((l, j) => <text key={j} x={64 + x} y={legendLineY(y, lines.length, j)} className="legend-t">{l}</text>)}</g>
@@ -47,7 +48,7 @@ export function FeederRiserLegendSvg({ used, widthMm, textMm, cols = 1 }: { used
 /** One building's riser schematic with individual feeders (SVG). */
 export default function FeederRiserDiagram({ project, buildingId, layout: given }: { project: Project; buildingId: string; layout?: FeederRiserLayout }) {
   const L = useMemo(() => given ?? feederRiserLayout(project, buildingId), [given, project, buildingId]);
-  if (L.empty) return <p className="m">No panels on this building's levels yet — set each panel's Level (panel properties → Level).</p>;
+  if (L.empty) return <p className="m">{tr('No panels on this building\'s levels yet — set each panel\'s Level (panel properties → Level).')}</p>;
   const tagW = COL - 0.6 * U;
   return (
     <div className="sysdiag riser">
@@ -104,7 +105,7 @@ export default function FeederRiserDiagram({ project, buildingId, layout: given 
           );
         })}
         {L.wires.map((w, i) => <polyline key={i} points={w.points.map((p) => p.join(',')).join(' ')} className={`ln${w.standby ? ' riser-standby' : ''}`} fill="none" />)}
-        {L.ats.map((a, i) => <g key={i}>{RiserSym.ats(a.x, a.y)}<text x={a.x - 0.6 * U} y={a.y + 0.2 * U} textAnchor="end" className="m">ATS</text></g>)}
+        {L.ats.map((a, i) => <g key={i}>{RiserSym.ats(a.x, a.y)}<text x={a.x - 0.6 * U} y={a.y + 0.2 * U} textAnchor="end" className="m">{tr('ATS')}</text></g>)}
         {L.sources.map((s, i) => (
           <g key={i}>
             {s.kind === 'tx' ? RiserSym.tx(s.x, s.y) : RiserSym.gen(s.x, s.y)}

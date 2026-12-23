@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Project } from '../types';
 import { boardSummary } from '../calc/summary';
 import { connectPlan, connectTo, growBlocked } from './growUp';
@@ -19,10 +20,10 @@ export function below(project: Project, id: string): Set<string> {
 /** Why the move isn't allowed, or undefined when it is. */
 export function moveBlocked(project: Project, id: string, to: string): string | undefined {
   const b = byId(project, id), t = byId(project, to);
-  if (!b || !t) return 'Board not found';
-  if (id === to) return `${id} can't supply itself`;
-  if (b.upstreamId === to) return `${id} is already supplied from ${to}`;
-  if (below(project, id).has(to)) return `${to} is below ${id} — that would make a loop`;
+  if (!b || !t) return tr('Board not found');
+  if (id === to) return tr`${id} can't supply itself`;
+  if (b.upstreamId === to) return tr`${id} is already supplied from ${to}`;
+  if (below(project, id).has(to)) return tr`${to} is below ${id} — that would make a loop`;
   return undefined;
 }
 
@@ -97,6 +98,6 @@ export function moveSummary(project: Project, id: string, to: string): string {
   const n = below(project, id).size;
   // A first board: what its supply block becomes (the same lines as "Connect to…").
   const plan = !growBlocked(project, id) && !moveBlocked(project, id, to) ? connectPlan(project, id, to).lines : [];
-  return [`${id}${n ? ` and the ${n} board(s) below it` : ''} will be supplied from ${to}.`, ...plan, part(to, 'New source'), part(old, 'Old source'), incomerOf(project, id) ? 'The incomer cable moves with it — check its length (the route changed).' : '']
+  return [tr`${id}${n ? tr` and the ${n} board(s) below it` : ''} will be supplied from ${to}.`, ...plan, part(to, tr('New source')), part(old, tr('Old source')), incomerOf(project, id) ? tr('The incomer cable moves with it — check its length (the route changed).') : '']
     .filter(Boolean).join('\n');
 }

@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { X } from 'lucide-react';
 import { ask } from '../ConfirmDialog';
 import { useState } from 'react';
@@ -31,10 +32,10 @@ export default function SubstationAreaView({ project, onChange, onStatus }: {
 
   async function fill() {
     const { rooms, source } = substationsFromProject(project);
-    if (!rooms.length) return onStatus('No transformers in the space plan or on the SLD yet — add substations by hand');
-    if (list.length && !(await ask(`Replace the ${list.length} substation${list.length === 1 ? '' : 's'} here with ${rooms.length} from the ${source}?`))) return;
+    if (!rooms.length) return onStatus(tr('No transformers in the space plan or on the SLD yet — add substations by hand'));
+    if (list.length && !(await ask(tr`Replace the ${list.length} substation${list.length === 1 ? '' : 's'} here with ${rooms.length} from the ${source}?`))) return;
     set(rooms, true);
-    onStatus(`${rooms.length} substation${rooms.length === 1 ? '' : 's'} from the ${source} (one per RMU)`);
+    onStatus(tr`${rooms.length} substation${rooms.length === 1 ? '' : 's'} from the ${source} (one per RMU)`);
   }
   function add() {
     let n = list.length + 1;
@@ -44,7 +45,7 @@ export default function SubstationAreaView({ project, onChange, onStatus }: {
   async function exportPdf(which: DmSubstationRoom[]) {
     setBusy(true);
     try {
-      const msg = await savePdf(`${safeFileName(project.name)} - DM-D-013 substation areas${which.length === 1 ? ` ${safeFileName(which[0].name)}` : ''}.pdf`, buildDmFormHtml(project, which), { pageSize: 'A4', landscape: false, cssPages: true }, { output: 'dmSubstationForm', project });
+      const msg = await savePdf(tr`${safeFileName(project.name)} - DM-D-013 substation areas${which.length === 1 ? ` ${safeFileName(which[0].name)}` : ''}.pdf`, buildDmFormHtml(project, which), { pageSize: 'A4', landscape: false, cssPages: true }, { output: 'dmSubstationForm', project });
       if (msg) onStatus(msg);
     } finally {
       setBusy(false);
@@ -53,53 +54,53 @@ export default function SubstationAreaView({ project, onChange, onStatus }: {
 
   return (
     <Page
-      title="Substation & LV room areas (DM-D-013)"
-      intro={`${DM_TITLE} — Dubai Municipality form, in English. Choose the substation type and the number of transformers; the form gives the minimum length × width of each room and the conditions that apply. One substation per RMU.`}
+      title={tr('Substation & LV room areas (DM-D-013)')}
+      intro={tr`${DM_TITLE} — Dubai Municipality form, in English. Choose the substation type and the number of transformers; the form gives the minimum length × width of each room and the conditions that apply. One substation per RMU.`}
       actions={
         <>
-          <button className="chip" onClick={fill} title="One substation per RMU, from the space plan (or the SLD's transformers)">Fill from project</button>
-          <button className="chip" onClick={add}>+ Substation</button>
-          <button className="chip primary" disabled={busy || !list.length} onClick={() => exportPdf(list)}>{busy ? 'Exporting…' : 'Export DM form (PDF)'}</button>
+          <button className="chip" onClick={fill} title={tr('One substation per RMU, from the space plan (or the SLD\'s transformers)')}>{tr('Fill from project')}</button>
+          <button className="chip" onClick={add}>{tr('+ Substation')}</button>
+          <button className="chip primary" disabled={busy || !list.length} onClick={() => exportPdf(list)}>{busy ? tr('Exporting…') : tr('Export DM form (PDF)')}</button>
         </>
       }
     >
       {link.notice && (
-        <div className="la-flag warn">The {link.source === 'space plan' ? 'space plan' : 'SLD'} now gives {link.now}. The substations below were filled before that change. <button className="chip" onClick={fill}>Update from the {link.source === 'space plan' ? 'plan' : 'SLD'}…</button> <button className="chip" onClick={() => onChange(keepSubstations(project))}>Keep mine</button></div>
+        <div className="la-flag warn">{tr`The ${link.source === 'space plan' ? tr('space plan') : tr('SLD')} now gives ${link.now}. The substations below were filled before that change. `}<button className="chip" onClick={fill}>{tr`Update from the ${link.source === 'space plan' ? tr('plan') : tr('SLD')}…`}</button> <button className="chip" onClick={() => onChange(keepSubstations(project))}>{tr('Keep mine')}</button></div>
       )}
 
       {list.length > 0 && (
         <div className="plan-cards">
-          <div><span>Substations</span><b>{list.length}</b></div>
-          <div><span>Transformers</span><b>{list.reduce((a, s) => a + s.transformers, 0)}</b></div>
-          <div><span>Total minimum area</span><b>{m(total)} m²</b><small>all rooms</small></div>
-          <div><span>Problems</span><b className={results.some((x) => x.r.error) ? 'bad' : 'ok'}>{results.filter((x) => x.r.error).length || 'None'}</b></div>
+          <div><span>{tr('Substations')}</span><b>{list.length}</b></div>
+          <div><span>{tr('Transformers')}</span><b>{list.reduce((a, s) => a + s.transformers, 0)}</b></div>
+          <div><span>{tr('Total minimum area')}</span><b>{m(total)} m²</b><small>{tr('all rooms')}</small></div>
+          <div><span>{tr('Problems')}</span><b className={results.some((x) => x.r.error) ? 'bad' : 'ok'}>{results.filter((x) => x.r.error).length || tr('None')}</b></div>
         </div>
       )}
 
       {results.map(({ s, r }) => (
         <section key={s.id} className="dm-card">
           <div className="dm-head">
-            <label>Substation<input key={`n-${s.name}`} defaultValue={s.name} onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== s.name && patch(s.id, { name: e.target.value.trim() }, true)} /></label>
-            <label>Type
+            <label>{tr('Substation')}<input key={`n-${s.name}`} defaultValue={s.name} onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== s.name && patch(s.id, { name: e.target.value.trim() }, true)} /></label>
+            <label>{tr('Type')}
               <select value={s.type} onChange={(e) => patch(s.id, { type: e.target.value as DmSubstationType }, true)}>
-                {DM_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}{t.maxTransformers < 15 ? ` (max ${t.maxTransformers})` : ''}</option>)}
+                {DM_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}{t.maxTransformers < 15 ? tr` (max ${t.maxTransformers})` : ''}</option>)}
               </select>
             </label>
-            <label>Transformers
+            <label>{tr('Transformers')}
               <select value={s.transformers} onChange={(e) => patch(s.id, { transformers: +e.target.value }, true)}>
                 {Array.from({ length: 15 }, (_, i) => i + 1).map((n) => <option key={n} value={n} disabled={n > dmType(s.type).maxTransformers}>{n}</option>)}
               </select>
             </label>
-            <label>kVA each<input key={`k-${s.kva ?? ''}`} inputMode="numeric" defaultValue={s.kva ?? ''} placeholder="—" style={{ width: 70 }} onBlur={(e) => { const v = e.target.value.trim() ? +e.target.value : undefined; if (v !== s.kva && (v === undefined || v > 0)) patch(s.id, { kva: v }); }} /></label>
-            <label>Building / location<input key={`b-${s.building ?? ''}`} defaultValue={s.building ?? ''} onBlur={(e) => e.target.value !== (s.building ?? '') && patch(s.id, { building: e.target.value || undefined })} /></label>
+            <label>{tr('kVA each')}<input key={`k-${s.kva ?? ''}`} inputMode="numeric" defaultValue={s.kva ?? ''} placeholder="—" style={{ width: 70 }} onBlur={(e) => { const v = e.target.value.trim() ? +e.target.value : undefined; if (v !== s.kva && (v === undefined || v > 0)) patch(s.id, { kva: v }); }} /></label>
+            <label>{tr('Building / location')}<input key={`b-${s.building ?? ''}`} defaultValue={s.building ?? ''} onBlur={(e) => e.target.value !== (s.building ?? '') && patch(s.id, { building: e.target.value || undefined })} /></label>
             <span className="sp" />
-            <button className="chip" disabled={busy} onClick={() => exportPdf([s])}>PDF</button>
-            <button className="icon-btn" title={`Remove ${s.name}`} onClick={async () => (await ask(`Remove ${s.name}?`)) && set(list.filter((x) => x.id !== s.id), true)} aria-label={`Remove ${s.name}`}><X size={14} aria-hidden /></button>
+            <button className="chip" disabled={busy} onClick={() => exportPdf([s])}>{tr('PDF')}</button>
+            <button className="icon-btn" title={tr`Remove ${s.name}`} onClick={async () => (await ask(tr`Remove ${s.name}?`)) && set(list.filter((x) => x.id !== s.id), true)} aria-label={tr`Remove ${s.name}`}><X size={14} aria-hidden /></button>
           </div>
 
           {r.error ? <p className="bad dm-err">{r.error}</p> : (
             <table className="schedule dm-rooms">
-              <thead><tr><th className="l">Room</th><th>Length (m)</th><th>Width (m)</th><th>Height (m)</th><th>Area (m²)</th><th className="l">Condition</th></tr></thead>
+              <thead><tr><th className="l">{tr('Room')}</th><th>{tr('Length (m)')}</th><th>{tr('Width (m)')}</th><th>{tr('Height (m)')}</th><th>{tr('Area (m²)')}</th><th className="l">{tr('Condition')}</th></tr></thead>
               <tbody>
                 {r.rooms.map((x) => (
                   <tr key={x.key}>
@@ -109,15 +110,15 @@ export default function SubstationAreaView({ project, onChange, onStatus }: {
                     <td className="l m">{x.widthNote}</td>
                   </tr>
                 ))}
-                {r.rooms.length > 1 && <tr className="dm-total"><td className="l">Total</td><td /><td /><td /><td><b>{m(r.totalAreaM2)}</b></td><td /></tr>}
+                {r.rooms.length > 1 && <tr className="dm-total"><td className="l">{tr('Total')}</td><td /><td /><td /><td><b>{m(r.totalAreaM2)}</b></td><td /></tr>}
               </tbody>
             </table>
           )}
 
           <details className="dm-notes">
-            <summary>Notes and conditions ({r.notes.length}) · remarks</summary>
+            <summary>{tr`Notes and conditions (${r.notes.length}) · remarks`}</summary>
             <ol>{r.notes.map((n) => <li key={n}>{n}</li>)}</ol>
-            <label className="dm-remarks">Consultant / contractor remarks (printed on the form)
+            <label className="dm-remarks">{tr('Consultant / contractor remarks (printed on the form)')}
               <textarea key={`r-${s.remarks ?? ''}`} defaultValue={s.remarks ?? ''} rows={3} onBlur={(e) => e.target.value !== (s.remarks ?? '') && patch(s.id, { remarks: e.target.value || undefined })} />
             </label>
           </details>
@@ -126,13 +127,13 @@ export default function SubstationAreaView({ project, onChange, onStatus }: {
 
       {!list.length && (
         <div className="tray-empty">
-          <p className="m">No substations yet. <b>Fill from project</b> makes one per RMU from the space plan or the SLD, or add one by hand.</p>
-          <button className="chip primary" onClick={fill}>Fill from project</button> <button className="chip" onClick={add}>+ Substation</button>
+          <p className="m">{tr('No substations yet. ')}<b>{tr('Fill from project')}</b>{tr(' makes one per RMU from the space plan or the SLD, or add one by hand.')}</p>
+          <button className="chip primary" onClick={fill}>{tr('Fill from project')}</button> <button className="chip" onClick={add}>{tr('+ Substation')}</button>
         </div>
       )}
 
       <details className="dm-table">
-        <summary>The DM table (all types, 1–15 transformers)</summary>
+        <summary>{tr('The DM table (all types, 1–15 transformers)')}</summary>
         <DmReferenceTable />
       </details>
     </Page>
@@ -150,7 +151,7 @@ function DmReferenceTable() {
         {DM_TYPES.map((t) => <button key={t.value} className={`chip${t.value === type ? ' primary' : ''}`} onClick={() => setType(t.value)}>{t.label}</button>)}
       </div>
       <table className="schedule dm-rooms">
-        <thead><tr><th>Transformers</th>{heads.map((h) => <th key={h}>{h} — L × W (m) = m²</th>)}</tr></thead>
+        <thead><tr><th>{tr('Transformers')}</th>{heads.map((h) => <th key={h}>{h} — L × W (m) = m²</th>)}</tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.transformers}>

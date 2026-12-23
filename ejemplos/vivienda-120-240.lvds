@@ -1,0 +1,298 @@
+{
+  "id": "18fd1576-a6b4-43d2-bd32-fb6611a110d8",
+  "schemaVersion": 5,
+  "createdAt": "2026-12-23T12:16:54.880Z",
+  "name": "Vivienda de ejemplo",
+  "voltageV": 240,
+  "frequencyHz": 60,
+  "ambientC": 30,
+  "vdLimitPct": 5,
+  "cableDataByType": true,
+  "sensitivityMargin": 1.2,
+  "pointTemplate": "co-vivienda",
+  "info": {
+    "mdDemandFactor": 0.8
+  },
+  "stage": {
+    "current": "concept"
+  },
+  "boards": [
+    {
+      "id": "MEDIDOR",
+      "name": "Caja del medidor",
+      "kind": "MDB",
+      "ratedCurrentA": 100,
+      "busbarMaterial": "copper",
+      "location": "Fachada"
+    },
+    {
+      "id": "TD-1",
+      "name": "Tablero de distribución",
+      "kind": "DB",
+      "upstreamId": "MEDIDOR",
+      "ratedCurrentA": 125,
+      "busbarMaterial": "copper",
+      "location": "Cocina"
+    }
+  ],
+  "feeders": [
+    {
+      "id": "ACOMETIDA",
+      "boardId": "MEDIDOR",
+      "feedsBoardId": "TD-1",
+      "name": "Tablero de distribución",
+      "loadKw": 0,
+      "demandFactor": 1,
+      "powerFactor": 0.95,
+      "lengthM": 12,
+      "cableCsaMm2": 26.67,
+      "cores": 3,
+      "breakerRatingA": 80,
+      "breakerIcuKa": 10,
+      "breakerType": "MCCB"
+    },
+    {
+      "id": "TD-1-R1",
+      "boardId": "TD-1",
+      "name": "Alumbrado zona social",
+      "room": "Alumbrado zona social",
+      "points": {
+        "ltg": 8
+      },
+      "phase": "R",
+      "way": 1,
+      "loadKw": 0.8,
+      "demandFactor": 1,
+      "powerFactor": 0.95,
+      "lengthM": 18,
+      "cableCsaMm2": 2.08,
+      "cores": 2,
+      "breakerRatingA": 15,
+      "breakerIcuKa": 10,
+      "breakerType": "C",
+      "loadType": "lighting",
+      "loadItems": [
+        {
+          "name": "Alumbrado zona social",
+          "pointType": "ltg",
+          "quantity": 8,
+          "unitWatts": 100
+        }
+      ]
+    },
+    {
+      "id": "TD-1-R2",
+      "boardId": "TD-1",
+      "name": "Alumbrado alcobas",
+      "room": "Alumbrado alcobas",
+      "points": {
+        "ltg": 7
+      },
+      "phase": "R",
+      "way": 2,
+      "loadKw": 0.7,
+      "demandFactor": 1,
+      "powerFactor": 0.95,
+      "lengthM": 22,
+      "cableCsaMm2": 2.08,
+      "cores": 2,
+      "breakerRatingA": 15,
+      "breakerIcuKa": 10,
+      "breakerType": "C",
+      "loadType": "lighting",
+      "loadItems": [
+        {
+          "name": "Alumbrado alcobas",
+          "pointType": "ltg",
+          "quantity": 7,
+          "unitWatts": 100
+        }
+      ]
+    },
+    {
+      "id": "TD-1-Y1",
+      "boardId": "TD-1",
+      "name": "Tomas sala y comedor",
+      "room": "Tomas sala y comedor",
+      "points": {
+        "s15": 8
+      },
+      "phase": "Y",
+      "way": 1,
+      "loadKw": 1.44,
+      "demandFactor": 1,
+      "powerFactor": 0.95,
+      "lengthM": 20,
+      "cableCsaMm2": 3.31,
+      "cores": 2,
+      "breakerRatingA": 15,
+      "breakerIcuKa": 10,
+      "breakerType": "C",
+      "loadType": "sockets",
+      "loadItems": [
+        {
+          "name": "Tomas sala y comedor",
+          "pointType": "s15",
+          "quantity": 8,
+          "unitWatts": 180
+        }
+      ]
+    },
+    {
+      "id": "TD-1-Y2",
+      "boardId": "TD-1",
+      "name": "Tomas alcobas",
+      "room": "Tomas alcobas",
+      "points": {
+        "s15": 8
+      },
+      "phase": "Y",
+      "way": 2,
+      "loadKw": 1.44,
+      "demandFactor": 1,
+      "powerFactor": 0.95,
+      "lengthM": 24,
+      "cableCsaMm2": 3.31,
+      "cores": 2,
+      "breakerRatingA": 15,
+      "breakerIcuKa": 10,
+      "breakerType": "C",
+      "loadType": "sockets",
+      "loadItems": [
+        {
+          "name": "Tomas alcobas",
+          "pointType": "s15",
+          "quantity": 8,
+          "unitWatts": 180
+        }
+      ]
+    },
+    {
+      "id": "TD-1-R3",
+      "boardId": "TD-1",
+      "name": "Tomas cocina",
+      "room": "Tomas cocina",
+      "points": {
+        "s15": 3
+      },
+      "phase": "R",
+      "way": 3,
+      "loadKw": 1.5,
+      "demandFactor": 1,
+      "powerFactor": 0.95,
+      "lengthM": 10,
+      "cableCsaMm2": 3.31,
+      "cores": 2,
+      "breakerRatingA": 20,
+      "breakerIcuKa": 10,
+      "breakerType": "C",
+      "loadType": "sockets",
+      "loadItems": [
+        {
+          "name": "Tomas cocina",
+          "pointType": "s15",
+          "quantity": 3,
+          "unitWatts": 500
+        }
+      ]
+    },
+    {
+      "id": "TD-1-R4",
+      "boardId": "TD-1",
+      "name": "Lavadora y plancha",
+      "room": "Lavadora y plancha",
+      "points": {
+        "s15": 1
+      },
+      "phase": "R",
+      "way": 4,
+      "loadKw": 1.5,
+      "demandFactor": 1,
+      "powerFactor": 0.95,
+      "lengthM": 12,
+      "cableCsaMm2": 3.31,
+      "cores": 2,
+      "breakerRatingA": 20,
+      "breakerIcuKa": 10,
+      "breakerType": "C",
+      "loadType": "sockets",
+      "loadItems": [
+        {
+          "name": "Lavadora y plancha",
+          "pointType": "s15",
+          "quantity": 1,
+          "unitWatts": 1500
+        }
+      ]
+    },
+    {
+      "id": "TD-1-RYB5",
+      "boardId": "TD-1",
+      "name": "Calentador de agua",
+      "room": "Calentador de agua",
+      "points": {
+        "wh": 1
+      },
+      "phase": "RYB",
+      "way": 5,
+      "loadKw": 3.5,
+      "demandFactor": 1,
+      "powerFactor": 1,
+      "lengthM": 14,
+      "cableCsaMm2": 3.31,
+      "cores": 2,
+      "breakerRatingA": 20,
+      "breakerIcuKa": 10,
+      "breakerType": "C",
+      "loadType": "general",
+      "loadItems": [
+        {
+          "name": "Calentador de agua",
+          "pointType": "wh",
+          "quantity": 1,
+          "unitWatts": 3500
+        }
+      ]
+    },
+    {
+      "id": "TD-1-RYB6",
+      "boardId": "TD-1",
+      "name": "Aire acondicionado",
+      "room": "Aire acondicionado",
+      "points": {
+        "sac": 1
+      },
+      "phase": "RYB",
+      "way": 6,
+      "loadKw": 1.4,
+      "demandFactor": 1,
+      "powerFactor": 0.85,
+      "lengthM": 16,
+      "cableCsaMm2": 3.31,
+      "cores": 2,
+      "breakerRatingA": 15,
+      "breakerIcuKa": 10,
+      "breakerType": "C",
+      "loadType": "hvac",
+      "loadItems": [
+        {
+          "name": "Aire acondicionado",
+          "pointType": "sac",
+          "quantity": 1,
+          "unitWatts": 1400
+        }
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-23T12:16:54.889Z",
+  "supplySystem": "1f3h",
+  "vdTempC": 75,
+  "perfil": "co",
+  "studySettings": {
+    "minWireLightingMm2": 2.08,
+    "minWirePowerMm2": 3.31
+  },
+  "drawing": {
+    "sldStyle": "standard"
+  }
+}

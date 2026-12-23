@@ -1,3 +1,5 @@
+import { tipoTablero } from '../idioma/tipoTablero';
+import { tr } from '../idioma';
 import { useMemo, useState } from 'react';
 import type { Board, Project } from '../types';
 import { Page } from './ui';
@@ -16,7 +18,7 @@ import { useStable } from '../util/useStable';
 import { suggestedGeneratorKva } from '../calc/txGen';
 
 type Tab = 'quick' | 'list' | 'naming' | 'floors' | 'repeat' | 'templates';
-const TABS: [Tab, string][] = [['quick', 'Quick create'], ['list', 'Panel list'], ['naming', 'Naming'], ['floors', 'Typical floors'], ['repeat', 'Repeat group'], ['templates', 'Templates']];
+const TABS: [Tab, string][] = [['quick', tr('Quick create')], ['list', tr('Panel list')], ['naming', tr('Naming')], ['floors', tr('Typical floors')], ['repeat', tr('Repeat group')], ['templates', tr('Templates')]];
 const ROWS = 300; // panel list rows drawn at once; search narrows it
 
 /** Design → Panels: create panels quickly by count (levels later), then edit
@@ -42,7 +44,7 @@ export default function PanelsPage({ project, onChange, onCreated, onStatus, onB
     onCreated(next, message, next.boards.filter((b) => !before.has(b.id)).map((b) => b.id));
   };
   return (
-    <Page title="Panels" intro="Create panels by count first, push them to the SLD and load schedules, then add levels, locations and connections later in Panel list. Names stay incremental (MDB-01, SMDB-01, DB-001) until a panel has a level; Rename by level then applies type – level – number (SMDB-L1, DB-L3-07).">
+    <Page title={tr('Panels')} intro={tr('Create panels by count first, push them to the SLD and load schedules, then add levels, locations and connections later in Panel list. Names stay incremental (MDB-01, SMDB-01, DB-001) until a panel has a level; Rename by level then applies type – level – number (SMDB-L1, DB-L3-07).')}>
       <div className="seg pp-tabs">{TABS.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
       {tab === 'quick' && <QuickCreate project={project} emergencyKva={emergencyKva} onCreate={created} onList={() => setTab('list')} onChange={onChange} />}
       {tab === 'naming' && <NamingTab project={project} onChange={onChange} onStatus={onStatus} />}
@@ -96,53 +98,53 @@ function QuickCreate({ project, emergencyKva, onCreate, onList }: { project: Pro
     if (!canCreate) return;
     const next = ePlan ? { ...afterNormal, boards: [...afterNormal.boards, ...ePlan.boards], feeders: [...afterNormal.feeders, ...ePlan.feeders] } : afterNormal;
     const feeders = (normalCount > 0 ? plan.feeders.length : 0) + (ePlan?.feeders.length ?? 0);
-    onCreate(next, `Created ${total} panels and ${feeders} incomers (sizing pending) — add levels in Panel list. One Undo removes this batch.`);
-    setDone(`Created ${total} panels${normalCount > 0 ? `: ${range('MDB')}, ${range('SMDB')}, ${range('DB')}` : ''}${ePlan ? `; emergency ${ePlan.boards.map((b) => b.id).join(', ')}` : ''}.`);
+    onCreate(next, tr`Created ${total} panels and ${feeders} incomers (sizing pending) — add levels in Panel list. One Undo removes this batch.`);
+    setDone(tr`Created ${total} panels${normalCount > 0 ? `: ${range('MDB')}, ${range('SMDB')}, ${range('DB')}` : ''}${ePlan ? tr`; emergency ${ePlan.boards.map((b) => b.id).join(', ')}` : ''}.`);
   }
 
   return (
     <>
       <div className="pp-cols">
         <section className="card">
-          <h4>Quantities</h4>
+          <h4>{tr('Quantities')}</h4>
           <div className="form-kv">
-            <label>Fed from<select value={source} onChange={(e) => setSource(e.target.value as 'create' | 'existing')}><option value="create">New MDBs</option><option value="existing" disabled={!mains.length}>Existing main boards</option></select></label>
+            <label>{tr('Fed from')}<select value={source} onChange={(e) => setSource(e.target.value as 'create' | 'existing')}><option value="create">{tr('New MDBs')}</option><option value="existing" disabled={!mains.length}>{tr('Existing main boards')}</option></select></label>
             {source === 'create'
-              ? <label>MDBs<input className="bi-num" style={{ width: 70 }} inputMode="numeric" value={mdb} onChange={(e) => setMdb(e.target.value)} /></label>
+              ? <label>{tr('MDBs')}<input className="bi-num" style={{ width: 70 }} inputMode="numeric" value={mdb} onChange={(e) => setMdb(e.target.value)} /></label>
               : <div className="bh-mains">{mains.map((b) => <label key={b.id} className="row"><input type="checkbox" checked={existing.includes(b.id)} onChange={(e) => setExisting(e.target.checked ? mains.map((m) => m.id).filter((id) => id === b.id || existing.includes(id)) : existing.filter((x) => x !== b.id))} /> {b.id}</label>)}</div>}
-            <label>SMDBs (total)<input className="bi-num" style={{ width: 70 }} inputMode="numeric" value={smdb} onChange={(e) => setSmdb(e.target.value)} /></label>
-            <label>DBs (total)<input className="bi-num" style={{ width: 70 }} inputMode="numeric" value={db} onChange={(e) => setDb(e.target.value)} /></label>
+            <label>{tr('SMDBs (total)')}<input className="bi-num" style={{ width: 70 }} inputMode="numeric" value={smdb} onChange={(e) => setSmdb(e.target.value)} /></label>
+            <label>{tr('DBs (total)')}<input className="bi-num" style={{ width: 70 }} inputMode="numeric" value={db} onChange={(e) => setDb(e.target.value)} /></label>
           </div>
-          <label className="row"><input type="checkbox" checked={incomers} onChange={(e) => setIncomers(e.target.checked)} /> Create incomer feeders (placeholders, sizing pending)</label>
-          <p className="m">Spread evenly: SMDBs over the MDBs, DBs over the SMDBs (or the MDBs when there are no SMDBs). Names are incremental until levels are set. Set a count to 0 to skip it.</p>
-          <label className="row"><input type="checkbox" checked={emg} onChange={(e) => setEmg(e.target.checked)} /> <b>Emergency panel (ATS)</b></label>
+          <label className="row"><input type="checkbox" checked={incomers} onChange={(e) => setIncomers(e.target.checked)} />{tr(' Create incomer feeders (placeholders, sizing pending)')}</label>
+          <p className="m">{tr('Spread evenly: SMDBs over the MDBs, DBs over the SMDBs (or the MDBs when there are no SMDBs). Names are incremental until levels are set. Set a count to 0 to skip it.')}</p>
+          <label className="row"><input type="checkbox" checked={emg} onChange={(e) => setEmg(e.target.checked)} /> <b>{tr('Emergency panel (ATS)')}</b></label>
           {emg && <>
-            <p className="m">Usual practice: one dedicated emergency panel with a dual supply through an ATS — mains from a normal panel, standby from the generator. Everything on and below it counts as essential load.</p>
+            <p className="m">{tr('Usual practice: one dedicated emergency panel with a dual supply through an ATS — mains from a normal panel, standby from the generator. Everything on and below it counts as essential load.')}</p>
             <div className="form-kv">
               <label>{prefixOf(project, 'EMDB')}s<input className="bi-num" style={{ width: 70 }} inputMode="numeric" value={eCount} onChange={(e) => setECount(e.target.value)} /></label>
-              <label>ATS mains from<select value={mainsFrom} onChange={(e) => setEMains(e.target.value)}>{mainsChoices.map((b) => <option key={b.id} value={b.id}>{b.id}</option>)}</select></label>
-              <label>Standby generator<span className="pfcc-in"><input className="bi-num" style={{ width: 70 }} inputMode="decimal" value={eKva} placeholder="kVA" onChange={(e) => setEKva(e.target.value)} /><span className="m">kVA (blank: later)</span></span></label>
-              <label>{prefixOf(project, 'ESMDB')}s (total)<input className="bi-num" style={{ width: 70 }} inputMode="numeric" value={eSub} onChange={(e) => setESub(e.target.value)} /></label>
-              <label>{prefixOf(project, 'EDB')}s (total)<input className="bi-num" style={{ width: 70 }} inputMode="numeric" value={eDb} onChange={(e) => setEDb(e.target.value)} /></label>
+              <label>{tr('ATS mains from')}<select value={mainsFrom} onChange={(e) => setEMains(e.target.value)}>{mainsChoices.map((b) => <option key={b.id} value={b.id}>{b.id}</option>)}</select></label>
+              <label>{tr('Standby generator')}<span className="pfcc-in"><input className="bi-num" style={{ width: 70 }} inputMode="decimal" value={eKva} placeholder={tr('kVA')} onChange={(e) => setEKva(e.target.value)} /><span className="m">{tr('kVA (blank: later)')}</span></span></label>
+              <label>{tr`${prefixOf(project, 'ESMDB')}s (total)`}<input className="bi-num" style={{ width: 70 }} inputMode="numeric" value={eSub} onChange={(e) => setESub(e.target.value)} /></label>
+              <label>{tr`${prefixOf(project, 'EDB')}s (total)`}<input className="bi-num" style={{ width: 70 }} inputMode="numeric" value={eDb} onChange={(e) => setEDb(e.target.value)} /></label>
             </div>
           </>}
-          <p className="m">Name prefixes come from the <b>Naming</b> tab.</p>
+          <p className="m">{tr('Name prefixes come from the ')}<b>{tr('Naming')}</b>{tr(' tab.')}</p>
         </section>
 
         <section className="card">
-          <h4>Preview</h4>
+          <h4>{tr('Preview')}</h4>
           <div className="bh-tiles">
-            <div className="dash-tile"><span className="dash-label">MDB</span><span className="dash-value">{plan.mdbIds.length}</span><span className="dash-sub">{source === 'create' ? range('MDB') : 'existing'}</span></div>
-            <div className="dash-tile"><span className="dash-label">SMDB</span><span className="dash-value">{count('SMDB')}</span><span className="dash-sub">{range('SMDB')}</span></div>
-            <div className="dash-tile"><span className="dash-label">DB</span><span className="dash-value">{count('DB')}</span><span className="dash-sub">{range('DB')}</span></div>
+            <div className="dash-tile"><span className="dash-label">{tr('MDB')}</span><span className="dash-value">{plan.mdbIds.length}</span><span className="dash-sub">{source === 'create' ? range('MDB') : 'existing'}</span></div>
+            <div className="dash-tile"><span className="dash-label">{tr('SMDB')}</span><span className="dash-value">{count('SMDB')}</span><span className="dash-sub">{range('SMDB')}</span></div>
+            <div className="dash-tile"><span className="dash-label">{tr('DB')}</span><span className="dash-value">{count('DB')}</span><span className="dash-sub">{range('DB')}</span></div>
           </div>
-          {plan.ok && <p className="m">{count('SMDB') ? `${per(plan.mdbIds)} SMDB per MDB · ${per(smdbIds)} DB per SMDB` : `${per(plan.mdbIds)} DB per MDB`} · {plan.feeders.length} incomers</p>}
+          {plan.ok && <p className="m">{tr`${count('SMDB') ? tr`${per(plan.mdbIds)} SMDB per MDB · ${per(smdbIds)} DB per SMDB` : tr`${per(plan.mdbIds)} DB per MDB`} · ${plan.feeders.length} incomers`}</p>}
           <div className="bh-list pp-tree">
             {plan.mdbIds.slice(0, 50).map((m) => (
               <div key={m}>
-                <div className="bh-row"><b>{m}</b> <span className="chip-lite">MDB</span></div>
+                <div className="bh-row"><b>{m}</b> <span className="chip-lite">{tr('MDB')}</span></div>
                 {(kids.get(m) ?? []).slice(0, 60).map((s) => (
-                  <div key={s.id} className="bh-row" style={{ paddingLeft: 26 }}><b>{s.id}</b> <span className="chip-lite">{s.kind}</span>{kids.get(s.id)?.length ? <span className="m"> → {kids.get(s.id)!.length} DB: {kids.get(s.id)![0].id}{kids.get(s.id)!.length > 1 ? ` … ${kids.get(s.id)![kids.get(s.id)!.length - 1].id}` : ''}</span> : null}</div>
+                  <div key={s.id} className="bh-row" style={{ paddingLeft: 26 }}><b>{s.id}</b> <span className="chip-lite">{tipoTablero(s.kind)}</span>{kids.get(s.id)?.length ? <span className="m">{tr` → ${kids.get(s.id)!.length} DB: ${kids.get(s.id)![0].id}${kids.get(s.id)!.length > 1 ? ` … ${kids.get(s.id)![kids.get(s.id)!.length - 1].id}` : ''}`}</span> : null}</div>
                 ))}
               </div>
             ))}
@@ -150,16 +152,16 @@ function QuickCreate({ project, emergencyKva, onCreate, onList }: { project: Pro
         </section>
 
         <section className="card">
-          <h4>Checks</h4>
+          <h4>{tr('Checks')}</h4>
           <ul className="bh-checks">{[...(normalCount > 0 ? plan.checks : []), ...(ePlan?.checks ?? [])].map((c, i) => <li key={`${i}-${c.text}`} className={c.level}>{c.level === 'ok' ? '✓' : c.level === 'warn' ? '!' : '✕'} {c.text}</li>)}</ul>
-          {ePlan?.ok && <><h4>Emergency</h4><p className="m">{ePlan.boards.map((b) => `${b.id}${b.upstreamId ? ` ← ${b.upstreamId}` : ''}`).join(' · ')}</p></>}
-          {done && <p className="ok">{done} <button className="chip" onClick={onList}>Add levels in Panel list</button></p>}
+          {ePlan?.ok && <><h4>{tr('Emergency')}</h4><p className="m">{ePlan.boards.map((b) => `${b.id}${b.upstreamId ? ` ← ${b.upstreamId}` : ''}`).join(' · ')}</p></>}
+          {done && <p className="ok">{done} <button className="chip" onClick={onList}>{tr('Add levels in Panel list')}</button></p>}
         </section>
       </div>
       <div className="modal-actions pp-foot">
-        <span className="m">Appears in the panel tree, SLD and load schedules at once · one Undo removes the batch</span>
+        <span className="m">{tr('Appears in the panel tree, SLD and load schedules at once · one Undo removes the batch')}</span>
         <span className="sp" />
-        <button className="chip primary" disabled={!canCreate} onClick={create}>Create {total} panels</button>
+        <button className="chip primary" disabled={!canCreate} onClick={create}>{tr`Create ${total} panels`}</button>
       </div>
     </>
   );
@@ -185,7 +187,7 @@ function PanelList({ project, onChange, onStatus, onBuilding }: { project: Proje
 
   const patch = (fn: (b: Board) => Board, what: string) => {
     onChange({ ...project, boards: project.boards.map((b) => (sel.has(b.id) ? fn(b) : b)) });
-    onStatus(`${what} for ${sel.size} panel${sel.size === 1 ? '' : 's'}`);
+    onStatus(tr`${what} for ${sel.size} panel${sel.size === 1 ? '' : 's'}`);
   };
   function setFedFrom() {
     if (!parent || badParents.has(parent)) return;
@@ -196,14 +198,14 @@ function PanelList({ project, onChange, onStatus, onBuilding }: { project: Proje
       boards: project.boards.map((b) => (ids.has(b.id) ? { ...b, upstreamId: parent } : b)),
       feeders: project.feeders.map((f) => (f.feedsBoardId && ids.has(f.feedsBoardId) ? { ...f, boardId: parent, lengthToCheck: true } : f))
     });
-    onStatus(`${ids.size} panel(s) now fed from ${parent} — incomer lengths marked to check`);
+    onStatus(tr`${ids.size} panel(s) now fed from ${parent} — incomer lengths marked to check`);
   }
   function applyRenames() {
     const pairs = (renames ?? []).filter((r) => r.on);
     const problems = renameProblems(project, pairs);
     if (problems.length) { onStatus(problems[0]); return; }
     onChange(renamePanels(project, pairs));
-    onStatus(`Renamed ${pairs.length} panel(s) by level — feeders, circuits, sheets and references updated`);
+    onStatus(tr`Renamed ${pairs.length} panel(s) by level — feeders, circuits, sheets and references updated`);
     setRenames(null); setSel(new Set());
   }
   const renameIssues = renames ? renameProblems(project, renames.filter((r) => r.on)) : [];
@@ -211,50 +213,50 @@ function PanelList({ project, onChange, onStatus, onBuilding }: { project: Proje
   return (
     <>
       <div className="pp-bar">
-        <input type="search" className="bi-text" placeholder="Find a panel, type, level, location…" value={q} onChange={(e) => setQ(e.target.value)} />
-        <span className="m">{project.boards.length} panels · {noLevel} without a level{sel.size ? ` · ${sel.size} ticked` : ''}</span>
+        <input type="search" className="bi-text" placeholder={tr('Find a panel, type, level, location…')} value={q} onChange={(e) => setQ(e.target.value)} />
+        <span className="m">{tr`${project.boards.length} panels · ${noLevel} without a level${sel.size ? tr` · ${sel.size} ticked` : ''}`}</span>
         <span className="sp" />
-        <button className="chip" disabled={!floors.length} onClick={() => setRenames(renameByLevel(project, sel.size ? sel : undefined).map((r) => ({ ...r, on: true })))} title="Type – level – number for panels that have a level (ticked panels only, when any are ticked)">Rename by level…</button>
+        <button className="chip" disabled={!floors.length} onClick={() => setRenames(renameByLevel(project, sel.size ? sel : undefined).map((r) => ({ ...r, on: true })))} title={tr('Type – level – number for panels that have a level (ticked panels only, when any are ticked)')}>{tr('Rename by level…')}</button>
       </div>
-      {!floors.length && <p className="warn">No levels yet — add the building and its levels in <button className="linkish" onClick={onBuilding}>Building information</button>, then set them here.</p>}
+      {!floors.length && <p className="warn">{tr('No levels yet — add the building and its levels in ')}<button className="linkish" onClick={onBuilding}>{tr('Building information')}</button>{tr(', then set them here.')}</p>}
       {sel.size > 0 && (
         <div className="pp-bar">
-          <b>{sel.size} ticked:</b>
-          <label>Level <select className="bi-sel" value={level} onChange={(e) => setLevel(e.target.value)}><option value="">—</option><option value="none">No level</option>{floors.map((f) => <option key={f.key} value={f.key}>{floorLabel(project.building, f)}</option>)}</select></label>
-          <button className="chip" disabled={!level} onClick={() => { const f = floors.find((x) => x.key === level); patch((b) => { const { level: _x, ...rest } = b; return f ? { ...b, level: f.ref } : rest; }, f ? `Level ${floorLabel(project.building, f)} set` : 'Level cleared'); }}>Set level</button>
-          <label>Fed from <select className="bi-sel" value={parent} onChange={(e) => setParent(e.target.value)}><option value="">—</option>{project.boards.filter((b) => !badParents.has(b.id)).map((b) => <option key={b.id} value={b.id}>{b.id}</option>)}</select></label>
-          <button className="chip" disabled={!parent} onClick={setFedFrom}>Set fed from</button>
-          <label>Location <input className="bi-text" style={{ width: 160 }} value={location} placeholder="e.g. Elec. room" onChange={(e) => setLocation(e.target.value)} /></label>
-          <button className="chip" onClick={() => patch((b) => { const { location: _x, ...rest } = b; return location.trim() ? { ...b, location: location.trim() } : rest; }, 'Location set')}>Set location</button>
-          <button className="chip" onClick={() => setSel(new Set())}>Clear ticks</button>
+          <b>{tr`${sel.size} ticked:`}</b>
+          <label>{tr('Level ')}<select className="bi-sel" value={level} onChange={(e) => setLevel(e.target.value)}><option value="">—</option><option value="none">{tr('No level')}</option>{floors.map((f) => <option key={f.key} value={f.key}>{floorLabel(project.building, f)}</option>)}</select></label>
+          <button className="chip" disabled={!level} onClick={() => { const f = floors.find((x) => x.key === level); patch((b) => { const { level: _x, ...rest } = b; return f ? { ...b, level: f.ref } : rest; }, f ? tr`Level ${floorLabel(project.building, f)} set` : tr('Level cleared')); }}>{tr('Set level')}</button>
+          <label>{tr('Fed from ')}<select className="bi-sel" value={parent} onChange={(e) => setParent(e.target.value)}><option value="">—</option>{project.boards.filter((b) => !badParents.has(b.id)).map((b) => <option key={b.id} value={b.id}>{b.id}</option>)}</select></label>
+          <button className="chip" disabled={!parent} onClick={setFedFrom}>{tr('Set fed from')}</button>
+          <label>{tr('Location ')}<input className="bi-text" style={{ width: 160 }} value={location} placeholder={tr('e.g. Elec. room')} onChange={(e) => setLocation(e.target.value)} /></label>
+          <button className="chip" onClick={() => patch((b) => { const { location: _x, ...rest } = b; return location.trim() ? { ...b, location: location.trim() } : rest; }, tr('Location set'))}>{tr('Set location')}</button>
+          <button className="chip" onClick={() => setSel(new Set())}>{tr('Clear ticks')}</button>
         </div>
       )}
       {renames && (
         <section className="card">
-          <h4>Rename by level — {renames.filter((r) => r.on).length} change(s) <span className="m">· untick any you want to keep</span></h4>
-          {!renames.length ? <p className="m">Nothing to rename: set levels first (panels without a level keep their names), or the names already follow the rule.</p> : (
+          <h4>{tr`Rename by level — ${renames.filter((r) => r.on).length} change(s) `}<span className="m">{tr('· untick any you want to keep')}</span></h4>
+          {!renames.length ? <p className="m">{tr('Nothing to rename: set levels first (panels without a level keep their names), or the names already follow the rule.')}</p> : (
             <div className="bh-list">
-              <table className="bi-table compact"><thead><tr><th /><th>Now</th><th>New</th><th>Level</th></tr></thead>
+              <table className="bi-table compact"><thead><tr><th /><th>{tr('Now')}</th><th>{tr('New')}</th><th>{tr('Level')}</th></tr></thead>
                 <tbody>{renames.map((r, i) => <tr key={r.from}><td><input type="checkbox" checked={r.on} onChange={() => setRenames(renames.map((x, j) => (j === i ? { ...x, on: !x.on } : x)))} /></td><td>{r.from}</td><td><b>{r.to}</b></td><td>{r.level}</td></tr>)}</tbody>
               </table>
             </div>
           )}
           {renameIssues.map((x) => <p key={x} className="bad">{x}</p>)}
-          <div className="row"><button className="chip primary" disabled={!renames.some((r) => r.on) || renameIssues.length > 0} onClick={applyRenames}>Rename {renames.filter((r) => r.on).length}</button><button className="chip" onClick={() => setRenames(null)}>Cancel</button></div>
+          <div className="row"><button className="chip primary" disabled={!renames.some((r) => r.on) || renameIssues.length > 0} onClick={applyRenames}>{tr`Rename ${renames.filter((r) => r.on).length}`}</button><button className="chip" onClick={() => setRenames(null)}>{tr('Cancel')}</button></div>
         </section>
       )}
       <div className="pp-table">
         <table className="bi-table compact">
-          <thead><tr><th><input type="checkbox" checked={rows.length > 0 && rows.every((b) => sel.has(b.id))} onChange={(e) => setSel(e.target.checked ? new Set([...sel, ...rows.map((b) => b.id)]) : new Set([...sel].filter((id) => !rows.some((b) => b.id === id))))} title="Tick all shown" /></th><th>Panel</th><th>Type</th><th>Fed from</th><th>Transformer</th><th>Level</th><th>Location</th></tr></thead>
+          <thead><tr><th><input type="checkbox" checked={rows.length > 0 && rows.every((b) => sel.has(b.id))} onChange={(e) => setSel(e.target.checked ? new Set([...sel, ...rows.map((b) => b.id)]) : new Set([...sel].filter((id) => !rows.some((b) => b.id === id))))} title={tr('Tick all shown')} /></th><th>{tr('Panel')}</th><th>{tr('Type')}</th><th>{tr('Fed from')}</th><th>{tr('Transformer')}</th><th>{tr('Level')}</th><th>{tr('Location')}</th></tr></thead>
           <tbody>{rows.slice(0, ROWS).map((b) => (
             <tr key={b.id} className={sel.has(b.id) ? 'on' : ''} onClick={() => toggle(b.id)} style={{ cursor: 'pointer' }}>
               <td><input type="checkbox" checked={sel.has(b.id)} onChange={() => toggle(b.id)} onClick={(e) => e.stopPropagation()} /></td>
-              <td><b>{b.id}</b></td><td>{kindOf(b)}</td><td>{b.upstreamId ?? <span className="m">supply</span>}</td><td>{(() => { const m = mainOf(project, b.id); const t = m && txTag(project, m.id); return t ? `${t} · ${m!.sourceKva} kVA` : <span className="m">—</span>; })()}</td>
+              <td><b>{b.id}</b></td><td>{kindOf(b)}</td><td>{b.upstreamId ?? <span className="m">{tr('supply')}</span>}</td><td>{(() => { const m = mainOf(project, b.id); const t = m && txTag(project, m.id); return t ? `${t} · ${m!.sourceKva} kVA` : <span className="m">—</span>; })()}</td>
               <td>{levelText(b) || <span className="m">—</span>}</td><td>{b.location ?? ''}</td>
             </tr>
           ))}</tbody>
         </table>
-        {rows.length > ROWS && <p className="m">Showing {ROWS} of {rows.length} — search to narrow.</p>}
+        {rows.length > ROWS && <p className="m">{tr`Showing ${ROWS} of ${rows.length} — search to narrow.`}</p>}
       </div>
     </>
   );
@@ -289,12 +291,12 @@ function NamingTab({ project, onChange, onStatus }: { project: Project; onChange
     if (!role) return;
     const { names: proposed, withoutLevel } = proposeNumbers(project, role, scheme, Math.floor(Number(start) || 1), Object.fromEntries(Object.entries(order).filter(([, v]) => v.trim()).map(([k, v]) => [k, Number(v)])));
     setNames({ ...names, ...proposed });
-    if (withoutLevel) onStatus(`${withoutLevel} ${role} panel(s) have no level — they keep their names (set levels in Panel list)`);
+    if (withoutLevel) onStatus(tr`${withoutLevel} ${role} panel(s) have no level — they keep their names (set levels in Panel list)`);
   }
   function apply() {
     if (!pending.length || problems.length) return;
     onChange(renamePanels(project, pending));
-    onStatus(`Renamed ${pending.length} panel(s) — SLD, load schedules, feeders, sheets and reports updated`);
+    onStatus(tr`Renamed ${pending.length} panel(s) — SLD, load schedules, feeders, sheets and reports updated`);
     setNames({}); setOrder({});
   }
 
@@ -302,30 +304,30 @@ function NamingTab({ project, onChange, onStatus }: { project: Project; onChange
     <>
       <div className="pp-cols pp-naming">
         <section className="card">
-          <h4>Naming table</h4>
-          <p className="m">Prefix for each panel role — used for new panels, renumbering and Rename by level. Blank = the role name.</p>
+          <h4>{tr('Naming table')}</h4>
+          <p className="m">{tr('Prefix for each panel role — used for new panels, renumbering and Rename by level. Blank = the role name.')}</p>
           <table className="bi-table compact"><tbody>{PANEL_ROLES.map((r) => (
             <tr key={r.role}><td>{r.label}</td><td><input className="bi-text" style={{ width: 90 }} value={project.panelPrefixes?.[r.role] ?? ''} placeholder={r.role} onChange={(e) => setPrefix(r.role, e.target.value.replace(/\s+/g, '').toUpperCase())} /></td></tr>
           ))}</tbody></table>
-          <h4>Renumber</h4>
+          <h4>{tr('Renumber')}</h4>
           <div className="form-kv">
-            <label>Panels<select value={role} onChange={(e) => setRole(e.target.value)}><option value="">Choose a role…</option>{roles.map((r) => <option key={r} value={r}>{r} — {project.boards.filter((b) => roleById.get(b.id) === r).length}</option>)}</select></label>
-            <label>Scheme<select value={scheme} onChange={(e) => setScheme(e.target.value as 'incremental' | 'level')}><option value="incremental">Incremental ({role ? prefixOf(project, role) : 'PREFIX'}-01, -02 …)</option><option value="level">By level ({role ? prefixOf(project, role) : 'PREFIX'}-L2-01 …)</option></select></label>
-            {scheme === 'incremental' && <label>Start at<input className="bi-num" style={{ width: 70 }} inputMode="numeric" value={start} onChange={(e) => setStart(e.target.value)} /></label>}
+            <label>{tr('Panels')}<select value={role} onChange={(e) => setRole(e.target.value)}><option value="">{tr('Choose a role…')}</option>{roles.map((r) => <option key={r} value={r}>{r} — {project.boards.filter((b) => roleById.get(b.id) === r).length}</option>)}</select></label>
+            <label>{tr('Scheme')}<select value={scheme} onChange={(e) => setScheme(e.target.value as 'incremental' | 'level')}><option value="incremental">{tr`Incremental (${role ? prefixOf(project, role) : tr('PREFIX')}-01, -02 …)`}</option><option value="level">{tr`By level (${role ? prefixOf(project, role) : tr('PREFIX')}-L2-01 …)`}</option></select></label>
+            {scheme === 'incremental' && <label>{tr('Start at')}<input className="bi-num" style={{ width: 70 }} inputMode="numeric" value={start} onChange={(e) => setStart(e.target.value)} /></label>}
           </div>
-          <p className="m">Order: the <b>No.</b> column (blank = current order). Proposed names appear in the schedule — nothing changes until Apply.</p>
-          <button className="chip" disabled={!role} onClick={renumber}>Renumber {role || ''}</button>
+          <p className="m">{tr('Order: the ')}<b>{tr('No.')}</b>{tr(' column (blank = current order). Proposed names appear in the schedule — nothing changes until Apply.')}</p>
+          <button className="chip" disabled={!role} onClick={renumber}>{tr`Renumber ${role || ''}`}</button>
         </section>
 
         <section className="card pp-wide">
           <div className="pp-bar">
-            <div className="seg">{([['all', 'All'], ['normal', 'Normal'], ['emergency', 'Emergency']] as const).map(([k, l]) => <button key={k} className={group === k ? 'on' : ''} onClick={() => setGroup(k)}>{l}</button>)}</div>
-            <select className="bi-sel" value={role} onChange={(e) => setRole(e.target.value)}><option value="">All roles</option>{roles.map((r) => <option key={r} value={r}>{r}</option>)}</select>
-            <span className="m">{rows.length} panels{pending.length ? ` · ${pending.length} name change(s) pending` : ''}</span>
+            <div className="seg">{([['all', tr('All')], ['normal', tr('Normal')], ['emergency', tr('Emergency')]] as const).map(([k, l]) => <button key={k} className={group === k ? 'on' : ''} onClick={() => setGroup(k)}>{l}</button>)}</div>
+            <select className="bi-sel" value={role} onChange={(e) => setRole(e.target.value)}><option value="">{tr('All roles')}</option>{roles.map((r) => <option key={r} value={r}>{r}</option>)}</select>
+            <span className="m">{tr`${rows.length} panels${pending.length ? tr` · ${pending.length} name change(s) pending` : ''}`}</span>
           </div>
           <div className="pp-table">
             <table className="bi-table compact">
-              <thead><tr><th>No.</th><th>Role</th><th>Name now</th><th>New name</th><th>Level</th><th>Fed from</th></tr></thead>
+              <thead><tr><th>{tr('No.')}</th><th>{tr('Role')}</th><th>{tr('Name now')}</th><th>{tr('New name')}</th><th>{tr('Level')}</th><th>{tr('Fed from')}</th></tr></thead>
               <tbody>{rows.slice(0, 500).map((b) => {
                 const to = names[b.id];
                 const changed = to !== undefined && to.trim() !== b.id;
@@ -336,21 +338,21 @@ function NamingTab({ project, onChange, onStatus }: { project: Project; onChange
                     <td>{b.id}</td>
                     <td><input className="bi-text" style={{ width: 130 }} value={to ?? b.id} onChange={(e) => setNames({ ...names, [b.id]: e.target.value })} /></td>
                     <td>{levelOf(b) || <span className="m">—</span>}</td>
-                    <td>{b.upstreamId ?? <span className="m">supply</span>}</td>
+                    <td>{b.upstreamId ?? <span className="m">{tr('supply')}</span>}</td>
                   </tr>
                 );
               })}</tbody>
             </table>
           </div>
-          {rows.length > 500 && <p className="m">Showing 500 of {rows.length} — choose a role to narrow.</p>}
+          {rows.length > 500 && <p className="m">{tr`Showing 500 of ${rows.length} — choose a role to narrow.`}</p>}
           {problems.map((x) => <p key={x} className="bad">{x}</p>)}
         </section>
       </div>
       <div className="modal-actions pp-foot">
-        <span className="m">Apply renames every reference: SLD, load schedules, feeders and circuits, sheets, reports · one Undo</span>
+        <span className="m">{tr('Apply renames every reference: SLD, load schedules, feeders and circuits, sheets, reports · one Undo')}</span>
         <span className="sp" />
-        <button className="chip" disabled={!pending.length && !Object.keys(order).length} onClick={() => { setNames({}); setOrder({}); }}>Discard</button>
-        <button className="chip primary" disabled={!pending.length || problems.length > 0} onClick={apply}>Apply {pending.length} name change{pending.length === 1 ? '' : 's'}</button>
+        <button className="chip" disabled={!pending.length && !Object.keys(order).length} onClick={() => { setNames({}); setOrder({}); }}>{tr('Discard')}</button>
+        <button className="chip primary" disabled={!pending.length || problems.length > 0} onClick={apply}>{tr`Apply ${pending.length} name change${pending.length === 1 ? '' : 's'}`}</button>
       </div>
     </>
   );

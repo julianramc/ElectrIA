@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { LoadType } from '../types';
 
 /** Design rules: rows such as "Min wire | power circuits | 4 mm² | DEWA …"
@@ -9,8 +10,8 @@ import type { LoadType } from '../types';
 export type RuleKind = 'minWireMm2' | 'elcbMa';
 
 export const RULE_KINDS = [
-  { kind: 'minWireMm2', label: 'Minimum circuit wire', unit: 'mm²', min: 1, max: 300 },
-  { kind: 'elcbMa', label: 'ELCB / RCD sensitivity', unit: 'mA', min: 10, max: 1000 }
+  { kind: 'minWireMm2', label: tr('Minimum circuit wire'), unit: 'mm²', min: 1, max: 300 },
+  { kind: 'elcbMa', label: tr('ELCB / RCD sensitivity'), unit: 'mA', min: 10, max: 1000 }
 ] as const satisfies readonly { kind: RuleKind; label: string; unit: string; min: number; max: number }[];
 
 export type RuleCategory = 'lighting' | 'power';
@@ -84,11 +85,11 @@ export function ruleIssues(rules: DesignRule[] | undefined): string[] {
   const seen = new Set<string>();
   for (const r of rules ?? []) {
     const k = kindOf(r.kind);
-    if (!k) { issues.push(`Unknown rule "${r.kind}".`); continue; }
-    if (!Number.isFinite(r.value) || r.value < k.min || r.value > k.max) issues.push(`${k.label}: ${r.value} is outside ${k.min}–${k.max} ${k.unit}.`);
-    if (r.when?.minKw !== undefined && !(r.when.minKw >= 0)) issues.push(`${k.label}: the load threshold must be 0 kW or more.`);
+    if (!k) { issues.push(tr`Unknown rule "${r.kind}".`); continue; }
+    if (!Number.isFinite(r.value) || r.value < k.min || r.value > k.max) issues.push(tr`${k.label}: ${r.value} is outside ${k.min}–${k.max} ${k.unit}.`);
+    if (r.when?.minKw !== undefined && !(r.when.minKw >= 0)) issues.push(tr`${k.label}: the load threshold must be 0 kW or more.`);
     const key = ruleKey(r);
-    if (seen.has(key)) issues.push(`${k.label}: two rows apply to the same circuits.`);
+    if (seen.has(key)) issues.push(tr`${k.label}: two rows apply to the same circuits.`);
     seen.add(key);
   }
   return issues;

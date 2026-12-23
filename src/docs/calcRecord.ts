@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { fasesTexto } from '../calc/sistema';
 import { cableDataStatus, type CableSource } from '../calc/cableTable';
 import { resistanceFactor, type Status } from '../calc/electrical';
@@ -33,11 +34,11 @@ export interface CalcRecordInput {
 
 /** Cable data counts by source, e.g. "11 app reference values (approximate, …)". */
 const COUNT_TEXT: Record<CableSource, string> = {
-  reference: 'app reference values (approximate, not manufacturer-verified)',
-  fallback: 'missing from cable library, app reference values used',
-  user: 'user-entered without a manufacturer / reference document',
-  manufacturer: 'manufacturer data',
-  norma: 'valores de la NTC 2050'
+  reference: tr('app reference values (approximate, not manufacturer-verified)'),
+  fallback: tr('missing from cable library, app reference values used'),
+  user: tr('user-entered without a manufacturer / reference document'),
+  manufacturer: tr('manufacturer data'),
+  norma: tr('valores de la NTC 2050')
 };
 const when = (ms: number) => `${fmtDate(ms)}, ${fmtTime(ms)}`;
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -54,42 +55,42 @@ export function buildCalcRecord(project: Project, i: CalcRecordInput): CalcRecor
 
   const cableLine = `${plural(cable.sizes.length + cable.missing.length, 'size')} used: ${(['reference', 'fallback', 'user', 'manufacturer'] as const)
     .filter((s) => count(s) || s === 'reference' || s === 'manufacturer')
-    .map((s) => `${count(s)} ${COUNT_TEXT[s]}`).join(' · ')}${cable.missing.length ? ` · ${cable.missing.length} without any cable data` : ''}`;
-  const inputLine = !inputs.length && !refs.length ? 'No invalid inputs, no supply loops, no missing references'
-    : [inputs.length && `${plural(inputs.length, 'item')} with invalid inputs`, loops && plural(loops, 'supply loop'), refs.length - loops && plural(refs.length - loops, 'missing reference')].filter(Boolean).join(' · ') + ' — see the To do list';
+    .map((s) => `${count(s)} ${COUNT_TEXT[s]}`).join(' · ')}${cable.missing.length ? tr` · ${cable.missing.length} without any cable data` : ''}`;
+  const inputLine = !inputs.length && !refs.length ? tr('No invalid inputs, no supply loops, no missing references')
+    : [inputs.length && tr`${plural(inputs.length, 'item')} with invalid inputs`, loops && plural(loops, 'supply loop'), refs.length - loops && plural(refs.length - loops, 'missing reference')].filter(Boolean).join(' · ') + tr(' — see the To do list');
 
   const rows: RecordRow[] = [
-    { label: 'Project', lines: [project.name] },
-    { label: 'Calculated', lines: [i.calculatedAt === undefined ? 'At the time of this print, from the current inputs' : `${when(i.calculatedAt)} · ${stale ? 'inputs changed since — run the calculations again before issue' : 'results current for the inputs in this report'}`] },
-    { label: 'Calculation basis', lines: ["Methods per Codes and standards → Calculation basis and each study's Method notes.", 'Standard editions: not verified against a specific edition'] },
+    { label: tr('Project'), lines: [project.name] },
+    { label: tr('Calculated'), lines: [i.calculatedAt === undefined ? tr('At the time of this print, from the current inputs') : `${when(i.calculatedAt)} · ${stale ? tr('inputs changed since — run the calculations again before issue') : tr('results current for the inputs in this report')}`] },
+    { label: tr('Calculation basis'), lines: [tr('Methods per Codes and standards → Calculation basis and each study\'s Method notes.'), tr('Standard editions: not verified against a specific edition')] },
     {
-      label: 'Key assumptions', list: true, lines: [
-        `${project.voltageV} V, ${fasesTexto(project)}, ${project.frequencyHz} Hz, TN-S · design ambient ${project.ambientC} °C · voltage drop limit ${project.vdLimitPct} % source to load`,
-        project.vdTempC === undefined ? 'Cable resistance at operating temperature 1.2 × R20 (not set for the project)' : `Cable resistance for voltage drop at ${project.vdTempC} °C = R20 × ${resistanceFactor(project.vdTempC).toFixed(3)}; for fault levels 1.2 × R20`,
-        `Fault levels: maximum Ik″ with c max = 1.05 and cable R at 20 °C, ${mvNetworkText(project) ?? 'MV network infinite'}, transformer correction KT not applied — simplified, preliminary, not a full IEC 60909 study`
-      ], strong: ['simplified, preliminary, not a full IEC 60909 study']
+      label: tr('Key assumptions'), list: true, lines: [
+        tr`${project.voltageV} V, ${fasesTexto(project)}, ${project.frequencyHz} Hz, TN-S · design ambient ${project.ambientC} °C · voltage drop limit ${project.vdLimitPct} % source to load`,
+        project.vdTempC === undefined ? tr('Cable resistance at operating temperature 1.2 × R20 (not set for the project)') : tr`Cable resistance for voltage drop at ${project.vdTempC} °C = R20 × ${resistanceFactor(project.vdTempC).toFixed(3)}; for fault levels 1.2 × R20`,
+        tr`Fault levels: maximum Ik″ with c max = 1.05 and cable R at 20 °C, ${mvNetworkText(project) ?? tr('MV network infinite')}, transformer correction KT not applied — simplified, preliminary, not a full IEC 60909 study`
+      ], strong: [tr('simplified, preliminary, not a full IEC 60909 study')]
     },
-    { label: 'Cable data', lines: [cableLine, `Final-design requirement for manufacturer cable data: ${project.strictCableData ? 'set' : 'not set'}`], strong: unverified ? [cableLine] : [] },
-    { label: 'Input checks', lines: [inputLine] },
-    { label: 'Calculation warnings', lines: [`${plural(fails, 'failure')} · ${warns} to check${i.warningsAt ? ` (${i.warningsAt})` : ''}`] },
+    { label: tr('Cable data'), lines: [cableLine, tr`Final-design requirement for manufacturer cable data: ${project.strictCableData ? tr('set') : tr('not set')}`], strong: unverified ? [cableLine] : [] },
+    { label: tr('Input checks'), lines: [inputLine] },
+    { label: tr('Calculation warnings'), lines: [tr`${plural(fails, 'failure')} · ${warns} to check${i.warningsAt ? ` (${i.warningsAt})` : ''}`] },
     {
-      label: 'Limitations', list: true, lines: [
-        'Cable ratings: per installation method with ambient / ground, soil and grouping factors; grouping with other circuits is counted only on cable tray routes',
-        "Selectivity from current thresholds only — confirm with the manufacturer's tables",
-        'Voltage drop: first-order, summed along the radial path; not an unbalanced load flow'
+      label: tr('Limitations'), list: true, lines: [
+        tr('Cable ratings: per installation method with ambient / ground, soil and grouping factors; grouping with other circuits is counted only on cable tray routes'),
+        tr('Selectivity from current thresholds only — confirm with the manufacturer\'s tables'),
+        tr('Voltage drop: first-order, summed along the radial path; not an unbalanced load flow')
       ]
     }
   ];
 
   const reasons = [
-    unverified && 'using approximate reference or unverified cable data',
-    cable.missing.length && 'with cable sizes that have no data',
-    (inputs.length || refs.length) && 'with invalid inputs or references',
-    fails && 'with failing checks',
-    stale && 'from results that are out of date'
+    unverified && tr('using approximate reference or unverified cable data'),
+    cable.missing.length && tr('with cable sizes that have no data'),
+    (inputs.length || refs.length) && tr('with invalid inputs or references'),
+    fails && tr('with failing checks'),
+    stale && tr('from results that are out of date')
   ].filter(Boolean) as string[];
   const status: ValidationStatus = reasons.length ? 'PRELIMINARY' : 'CALCULATED — FOR ENGINEERING REVIEW';
-  const statusText = `Calculated checks against the project limits${reasons.length ? `, ${reasons.join(', ')}` : ''}. Not an engineering approval and not an approval by the approving authority.`;
+  const statusText = tr`Calculated checks against the project limits${reasons.length ? `, ${reasons.join(', ')}` : ''}. Not an engineering approval and not an approval by the approving authority.`;
   return { rows, status, statusText };
 }
 
@@ -101,7 +102,7 @@ export function calcRecordHtml(r: CalcRecord, heading = '<h2 class="unnumbered">
   return `
 <section class="calc-record">
   ${heading}
-  <p class="caption">What these results were calculated from, with what, and how far they can be relied on.</p>
+  <p class="caption">${tr('What these results were calculated from, with what, and how far they can be relied on.')}</p>
   <table class="meta"><tbody>${r.rows.map((row) => `<tr><th>${esc(row.label)}</th><td>${row.list ? `<ul style="margin:0;padding-left:14px">${row.lines.map((l) => `<li>${lineHtml(row, l)}</li>`).join('')}</ul>` : row.lines.map((l) => lineHtml(row, l)).join('<br>')}</td></tr>`).join('')}</tbody></table>
   <p class="validation" style="border:2px solid #000;padding:6px 8px;margin-top:10px"><b>Validation status: ${esc(r.status)}.</b> ${esc(r.statusText)}</p>
 </section>`;

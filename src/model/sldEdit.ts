@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { selectCable } from '../calc/electrical';
 import { applyRecommendation, generatorForBoard, generatorChoiceForBoard, recommend, sizePfc, STANDARD_BREAKER_A } from '../calc/sizing';
 import type { LibraryLoad } from '../database/database';
@@ -28,20 +29,20 @@ export interface LoadPreset {
 }
 
 export const LOAD_PRESETS: LoadPreset[] = [
-  { id: 'motor', label: 'Motor / pump', name: 'Pump', loadType: 'motor', loadKw: 15, powerFactor: 0.86, demandFactor: 1 },
+  { id: 'motor', label: tr('Motor / pump'), name: 'Pump', loadType: 'motor', loadKw: 15, powerFactor: 0.86, demandFactor: 1 },
   { id: 'ahu', label: 'AHU', name: 'AHU', loadType: 'hvac', loadKw: 11, powerFactor: 0.85, demandFactor: 1 },
-  { id: 'chiller', label: 'Chiller', name: 'Chiller', loadType: 'hvac', loadKw: 150, powerFactor: 0.88, demandFactor: 1 },
-  { id: 'fire-pump', label: 'Fire pump', name: 'Fire pump', loadType: 'fire-pump', loadKw: 45, powerFactor: 0.86, demandFactor: 1 },
-  { id: 'ev', label: 'EV charger', name: 'EV charger', loadType: 'ev', loadKw: 22, powerFactor: 0.98, demandFactor: 1 },
-  { id: 'pv', label: 'Solar PV', name: 'Solar PV inverter', loadType: 'pv', loadKw: 50, powerFactor: 1, demandFactor: 1, generation: true },
-  { id: 'battery', label: 'Battery (BESS)', name: 'Battery inverter', loadType: 'pv', loadKw: 50, powerFactor: 1, demandFactor: 1, generation: true, genKind: 'battery' },
-  { id: 'lighting', label: 'Lighting', name: 'Lighting', loadType: 'lighting', loadKw: 10, powerFactor: 0.9, demandFactor: 0.9 },
-  { id: 'it', label: 'IT / data', name: 'IT room', loadType: 'it', loadKw: 10, powerFactor: 0.95, demandFactor: 1 },
-  { id: 'general', label: 'General load', name: 'Load', loadType: 'general', loadKw: 10, powerFactor: 0.9, demandFactor: 1 },
+  { id: 'chiller', label: tr('Chiller'), name: 'Chiller', loadType: 'hvac', loadKw: 150, powerFactor: 0.88, demandFactor: 1 },
+  { id: 'fire-pump', label: tr('Fire pump'), name: 'Fire pump', loadType: 'fire-pump', loadKw: 45, powerFactor: 0.86, demandFactor: 1 },
+  { id: 'ev', label: tr('EV charger'), name: 'EV charger', loadType: 'ev', loadKw: 22, powerFactor: 0.98, demandFactor: 1 },
+  { id: 'pv', label: tr('Solar PV'), name: tr('Solar PV inverter'), loadType: 'pv', loadKw: 50, powerFactor: 1, demandFactor: 1, generation: true },
+  { id: 'battery', label: tr('Battery (BESS)'), name: 'Battery inverter', loadType: 'pv', loadKw: 50, powerFactor: 1, demandFactor: 1, generation: true, genKind: 'battery' },
+  { id: 'lighting', label: tr('Lighting'), name: 'Lighting', loadType: 'lighting', loadKw: 10, powerFactor: 0.9, demandFactor: 0.9 },
+  { id: 'it', label: tr('IT / data'), name: 'IT room', loadType: 'it', loadKw: 10, powerFactor: 0.95, demandFactor: 1 },
+  { id: 'general', label: tr('General load'), name: 'Load', loadType: 'general', loadKw: 10, powerFactor: 0.9, demandFactor: 1 },
   /** Voltage drop study: a plain load at the end of a cable (kW, power factor, cable size, length); an ordinary load circuit. */
-  { id: 'loadPoint', label: 'Load point', name: 'Load point', loadType: 'general', loadKw: 10, powerFactor: 0.9, demandFactor: 1 },
+  { id: 'loadPoint', label: tr('Load point'), name: 'Load point', loadType: 'general', loadKw: 10, powerFactor: 0.9, demandFactor: 1 },
   /** Motor starting study: the load already running on a busbar while a motor starts (kW, power factor); an ordinary load circuit. */
-  { id: 'otherLoad', label: 'Other load', name: 'Other load', loadType: 'general', loadKw: 100, powerFactor: 0.9, demandFactor: 1 }
+  { id: 'otherLoad', label: tr('Other load'), name: 'Other load', loadType: 'general', loadKw: 100, powerFactor: 0.9, demandFactor: 1 }
 ];
 
 export type ProtectionDevice = 'ACB' | 'MCCB' | 'MCB' | 'ISOL';
@@ -89,79 +90,79 @@ export interface PaletteEntry {
 
 export const PALETTE: { group: string; entries: PaletteEntry[] }[] = [
   {
-    group: 'Supply',
+    group: tr('Supply'),
     entries: [
-      { item: { kind: 'transformer' }, label: 'Transformer', title: 'Drop on the empty canvas for a new supply with its MDB, or on a main board to give it a transformer' },
-      { item: { kind: 'board', board: 'MC' }, label: 'Meter cabinet', title: 'Authority supply (e.g. utility meter cabinet) — drop on the empty canvas' },
-      { item: { kind: 'tie' }, label: 'Bus coupler / tie', title: 'Drop on a main board: a normally-open tie to the other transformer-fed main board, for the “transformer failed” scenario' },
-      { item: { kind: 'generator' }, label: 'Generator + ATS', title: 'Drop on a board (e.g. an EMDB): a standby generator through an ATS (4P, switched neutral), sized for that board; everything below it becomes essential load' },
-      { item: { kind: 'generator', changeover: 'ACB' }, label: 'Generator + interlocked ACBs', title: 'Drop on a board (e.g. an EMDB): mains and generator incomers, each with its own breaker, ammeters, R-Y-B lamps, PMU to BMS and voltmeter, electro-mechanically interlocked; the generator is sized for that board' },
-      { item: { kind: 'mvsource', source: 'generator' }, label: 'MV generator sets', title: 'Drop on the MV switchboard: generator sets in parallel on a synchronising panel' },
-      { item: { kind: 'mvsource', source: 'pv' }, label: 'MV solar PV', title: 'Drop on the MV switchboard: solar PV plant' },
-      { item: { kind: 'mvsource', source: 'battery' }, label: 'MV battery', title: 'Drop on the MV switchboard: battery energy storage (BESS)' },
-      { item: { kind: 'mvsource', source: 'wind' }, label: 'MV wind', title: 'Drop on the MV switchboard: wind turbine plant' }
+      { item: { kind: 'transformer' }, label: tr('Transformer'), title: tr('Drop on the empty canvas for a new supply with its MDB, or on a main board to give it a transformer') },
+      { item: { kind: 'board', board: 'MC' }, label: tr('Meter cabinet'), title: tr('Authority supply (e.g. utility meter cabinet) — drop on the empty canvas') },
+      { item: { kind: 'tie' }, label: tr('Bus coupler / tie'), title: tr('Drop on a main board: a normally-open tie to the other transformer-fed main board, for the “transformer failed” scenario') },
+      { item: { kind: 'generator' }, label: tr('Generator + ATS'), title: tr('Drop on a board (e.g. an EMDB): a standby generator through an ATS (4P, switched neutral), sized for that board; everything below it becomes essential load') },
+      { item: { kind: 'generator', changeover: 'ACB' }, label: tr('Generator + interlocked ACBs'), title: tr('Drop on a board (e.g. an EMDB): mains and generator incomers, each with its own breaker, ammeters, R-Y-B lamps, PMU to BMS and voltmeter, electro-mechanically interlocked; the generator is sized for that board') },
+      { item: { kind: 'mvsource', source: 'generator' }, label: tr('MV generator sets'), title: tr('Drop on the MV switchboard: generator sets in parallel on a synchronising panel') },
+      { item: { kind: 'mvsource', source: 'pv' }, label: tr('MV solar PV'), title: tr('Drop on the MV switchboard: solar PV plant') },
+      { item: { kind: 'mvsource', source: 'battery' }, label: tr('MV battery'), title: tr('Drop on the MV switchboard: battery energy storage (BESS)') },
+      { item: { kind: 'mvsource', source: 'wind' }, label: tr('MV wind'), title: tr('Drop on the MV switchboard: wind turbine plant') }
     ]
   },
   {
-    group: 'Distribution boards',
+    group: tr('Distribution boards'),
     entries: (['MDB', 'LV-MDB', 'LV-ACB', 'SMDB', 'DB', 'EDB', 'ESMDB', 'EMDB', 'LV-EMDB', 'UPS'] as BoardKind[]).map((k) => ({
       item: { kind: 'board', board: k } as PaletteItem,
       label: k,
       title: k === 'MDB'
-        ? 'Main board — drop on the empty canvas (new supply) or on a meter cabinet busbar'
-        : `${BOARD_KINDS.find((b) => b.value === k)!.label} — drop on a busbar; its breaker and incomer cable are added`
+        ? tr('Main board — drop on the empty canvas (new supply) or on a meter cabinet busbar')
+        : tr`${BOARD_KINDS.find((b) => b.value === k)!.label} — drop on a busbar; its breaker and incomer cable are added`
     }))
   },
   {
-    group: 'Package panels',
+    group: tr('Package panels'),
     entries: (['MCC', 'EMCC', 'FP'] as BoardKind[]).map((k) => ({
       item: { kind: 'board', board: k } as PaletteItem,
-      label: `${k} panel`,
-      title: `${BOARD_KINDS.find((b) => b.value === k)!.label} — drop on a busbar; its breaker and incomer cable are added`
+      label: tr`${k} panel`,
+      title: tr`${BOARD_KINDS.find((b) => b.value === k)!.label} — drop on a busbar; its breaker and incomer cable are added`
     }))
   },
   {
-    group: 'Protection',
+    group: tr('Protection'),
     entries: (['ACB', 'MCCB', 'MCB', 'ISOL'] as ProtectionDevice[]).map((d) => ({
       item: { kind: 'device', device: d } as PaletteItem,
-      label: d === 'ISOL' ? 'Isolator' : d,
-      title: `Drop on a feeder to change its switching device to ${d === 'ISOL' ? 'an isolator' : d === 'MCB' ? 'an MCB' : `an ${d}`}`
+      label: d === 'ISOL' ? tr('Isolator') : d,
+      title: tr`Drop on a feeder to change its switching device to ${d === 'ISOL' ? tr('an isolator') : d === 'MCB' ? tr('an MCB') : tr`an ${d}`}`
     }))
   },
   {
-    group: 'Metering & accessories',
+    group: tr('Metering & accessories'),
     entries: [
-      { item: { kind: 'accessory', accessory: 'meter' } as PaletteItem, label: 'kWh meter', title: 'Drop on a feeder: direct-connected kWh meter (1- or 3-phase by the cable)' },
-      { item: { kind: 'accessory', accessory: 'ct-meter' } as PaletteItem, label: 'CT metering', title: 'Drop on a feeder: CT-operated kWh meter with current transformers (large feeders)' },
-      { item: { kind: 'accessory', accessory: 'rcd' } as PaletteItem, label: 'Earth leakage (RCD)', title: 'Drop on a feeder: earth leakage protection (30 mA up to 32 A, else 300 mA) — used in the earth fault check' },
-      { item: { kind: 'accessory', accessory: 'isolator' } as PaletteItem, label: 'Local isolator', title: 'Drop on a feeder: isolator at the equipment (AC unit, pump…)' },
-      { item: { kind: 'accessory', accessory: 'spd' } as PaletteItem, label: 'Surge protection (SPD)', title: 'Drop on a busbar: surge protection device — Type 1+2 on a main board, Type 2 on the others' },
-      { item: { kind: 'accessory', accessory: 'pmu' } as PaletteItem, label: 'Power meter (PMU) to BMS', title: 'Drop on a busbar: power meter on the incomer, linked to the BMS (one per incomer on a mains / generator changeover)' }
+      { item: { kind: 'accessory', accessory: 'meter' } as PaletteItem, label: tr('kWh meter'), title: tr('Drop on a feeder: direct-connected kWh meter (1- or 3-phase by the cable)') },
+      { item: { kind: 'accessory', accessory: 'ct-meter' } as PaletteItem, label: tr('CT metering'), title: tr('Drop on a feeder: CT-operated kWh meter with current transformers (large feeders)') },
+      { item: { kind: 'accessory', accessory: 'rcd' } as PaletteItem, label: tr('Earth leakage (RCD)'), title: tr('Drop on a feeder: earth leakage protection (30 mA up to 32 A, else 300 mA) — used in the earth fault check') },
+      { item: { kind: 'accessory', accessory: 'isolator' } as PaletteItem, label: tr('Local isolator'), title: tr('Drop on a feeder: isolator at the equipment (AC unit, pump…)') },
+      { item: { kind: 'accessory', accessory: 'spd' } as PaletteItem, label: tr('Surge protection (SPD)'), title: tr('Drop on a busbar: surge protection device — Type 1+2 on a main board, Type 2 on the others') },
+      { item: { kind: 'accessory', accessory: 'pmu' } as PaletteItem, label: tr('Power meter (PMU) to BMS'), title: tr('Drop on a busbar: power meter on the incomer, linked to the BMS (one per incomer on a mains / generator changeover)') }
     ]
   },
   {
-    group: 'Cable types',
+    group: tr('Cable types'),
     entries: [
-      { item: { kind: 'accessory', accessory: 'cable-fr' } as PaletteItem, label: 'Fire-rated cable (FR)', title: 'Drop on a feeder: fire-rated cable (BS 8491) — drawn dashed, marked FR' },
-      { item: { kind: 'accessory', accessory: 'cable-lszh' } as PaletteItem, label: 'LSZH cable', title: 'Drop on a feeder: low smoke zero halogen armoured cable (XLPE/SWA/LSZH)' }
+      { item: { kind: 'accessory', accessory: 'cable-fr' } as PaletteItem, label: tr('Fire-rated cable (FR)'), title: tr('Drop on a feeder: fire-rated cable (BS 8491) — drawn dashed, marked FR') },
+      { item: { kind: 'accessory', accessory: 'cable-lszh' } as PaletteItem, label: tr('LSZH cable'), title: tr('Drop on a feeder: low smoke zero halogen armoured cable (XLPE/SWA/LSZH)') }
     ]
   },
   {
-    group: 'Motor starters',
-    entries: STARTERS.map((s) => ({ item: { kind: 'starter', starter: s.value } as PaletteItem, label: s.label, title: `${s.title} — drop on a motor or pump` }))
+    group: tr('Motor starters'),
+    entries: STARTERS.map((s) => ({ item: { kind: 'starter', starter: s.value } as PaletteItem, label: s.label, title: tr`${s.title} — drop on a motor or pump` }))
   },
   {
-    group: 'Cable',
+    group: tr('Cable'),
     entries: [
-      { item: { kind: 'cable' }, label: 'Cable', title: 'Drop on a feeder to edit its cable (size, cores, length)' },
-      { item: { kind: 'inlineTx' }, label: 'In-line transformer', title: 'Short circuit study: drop on the cable to a board for a transformer in line; the board below takes its secondary voltage' }
+      { item: { kind: 'cable' }, label: tr('Cable'), title: tr('Drop on a feeder to edit its cable (size, cores, length)') },
+      { item: { kind: 'inlineTx' }, label: tr('In-line transformer'), title: tr('Short circuit study: drop on the cable to a board for a transformer in line; the board below takes its secondary voltage') }
     ]
   },
   {
-    group: 'Loads',
+    group: tr('Loads'),
     entries: [
-      ...LOAD_PRESETS.map((p) => ({ item: { kind: 'load', preset: p.id } as PaletteItem, label: p.label, title: `Drop on a busbar: breaker, cable and ${p.label.toLowerCase()} (${p.loadKw} kW) are added and sized` })),
-      { item: { kind: 'capacitor' } as PaletteItem, label: 'Capacitor bank', title: 'Drop on a board: a capacitor bank sized to bring it to the power factor target (Project settings)' }
+      ...LOAD_PRESETS.map((p) => ({ item: { kind: 'load', preset: p.id } as PaletteItem, label: p.label, title: tr`Drop on a busbar: breaker, cable and ${p.label.toLowerCase()} (${p.loadKw} kW) are added and sized` })),
+      { item: { kind: 'capacitor' } as PaletteItem, label: tr('Capacitor bank'), title: tr('Drop on a board: a capacitor bank sized to bring it to the power factor target (Project settings)') }
     ]
   }
 ];
@@ -174,18 +175,18 @@ export function libraryEntries(library: LibraryLoad[]): PaletteEntry[] {
     .map((l) => ({
       item: { kind: 'library', name: l.name } as PaletteItem,
       label: l.name,
-      title: `${l.name}: ${(l.watts / 1000).toFixed(l.watts < 10000 ? 2 : 1)} kW${l.pf ? `, PF ${l.pf}` : ''}${l.phases === 1 ? ', 1-phase' : ''} — drop on a busbar`
+      title: tr`${l.name}: ${(l.watts / 1000).toFixed(l.watts < 10000 ? 2 : 1)} kW${l.pf ? tr`, PF ${l.pf}` : ''}${l.phases === 1 ? tr(', 1-phase') : ''} — drop on a busbar`
     }));
 }
 
 /** Diagram icon for a library item, from its category or name. */
 export function libraryLoadType(l: LibraryLoad): LoadType {
   const t = `${l.category ?? ''} ${l.name}`.toLowerCase();
-  if (/fire/.test(t)) return 'fire-pump';
-  if (/motor|pump|fan\b|compressor|lift|elevator/.test(t)) return 'motor';
+  if (/fire|incendio/.test(t)) return 'fire-pump';
+  if (/motor|pump|fan\b|compressor|lift|elevator|bomba|ventilador|compresor|ascensor/.test(t)) return 'motor';
   if (/ahu|fcu|chiller|a\/c|hvac|split|package|vrf|cooling/.test(t)) return 'hvac';
-  if (/light|ltg|lamp/.test(t)) return 'lighting';
-  if (/\bev\b|charger/.test(t)) return 'ev';
+  if (/light|ltg|lamp|ilumina|luces|luminaria/.test(t)) return 'lighting';
+  if (/\bev\b|charger|cargador|veh[ií]culo/.test(t)) return 'ev';
   if (/ups|server|it\b|data/.test(t)) return 'it';
   if (/socket|s\/o/.test(t)) return 'sockets';
   return 'general';
@@ -248,7 +249,7 @@ export function canDrop(project: Project, item: PaletteItem, target: DropTarget)
  * drop-target marks. canDrop still decides each actual target. */
 /** The hint while an item chosen from the library (or the SLD ribbon) waits for its click on the drawing. */
 export const armHint = (item: PaletteItem, label: string) =>
-  `${label}: click a ${dropsOn(item).map((t) => (t === 'bus' ? 'busbar' : t === 'rmu' ? 'RMU' : t === 'tx' ? 'transformer' : t === 'mvswb' ? 'MV switchboard' : t)).join(' or ')} on the drawing to place it — Esc cancels`;
+  tr`${label}: click a ${dropsOn(item).map((t) => (t === 'bus' ? 'busbar' : t === 'rmu' ? 'RMU' : t === 'tx' ? 'transformer' : t === 'mvswb' ? 'MV switchboard' : t)).join(' or ')} on the drawing to place it — Esc cancels`;
 
 export function dropsOn(item: PaletteItem): DropTarget['type'][] {
   switch (item.kind) {
@@ -325,7 +326,7 @@ export function newBoard(project: Project, kind: BoardKind, upstreamId?: string)
   const n = id.slice(kind.length + 1);
   return {
     id,
-    name: kind === 'MC' ? `Meter cabinet ${n}` : `${kind} ${n}`,
+    name: kind === 'MC' ? tr`Meter cabinet ${n}` : `${kind} ${n}`,
     kind,
     upstreamId,
     ratedCurrentA: BOARD_RATING[kind],
@@ -341,7 +342,7 @@ export function applyDrop(project: Project, item: PaletteItem, target: DropTarge
   if (item.kind === 'faultPoint') {
     const next = addFaultPoint(project, target.type === 'bus' ? { boardId: target.boardId } : target.type === 'rmu' ? { rmuName: target.name } : target.type === 'tx' ? { txBoardId: target.boardId } : { feederId: (target as { feederId: string }).feederId });
     const made = next.faultPoints![next.faultPoints!.length - 1];
-    return { project: next, message: `Fault point ${made.id} on ${faultPointResult(next, made).place} — its values are in the short circuit report` };
+    return { project: next, message: tr`Fault point ${made.id} on ${faultPointResult(next, made).place} — its values are in the short circuit report` };
   }
 
   if (item.kind === 'board') {
@@ -351,38 +352,38 @@ export function applyDrop(project: Project, item: PaletteItem, target: DropTarge
       if (item.board !== 'MDB' && item.board !== 'LV-MDB' && item.board !== 'LV-ACB' && item.board !== 'MC') {
         // Any other kind as a first board: fed from a board outside the project, the rest left for the Supply tab.
         const first: Board = { ...board, supply: { fedBy: 'board' }, ...(item.board === 'UPS' ? { upsKva: 10 } : {}) };
-        return { project: { ...project, boards: [...project.boards, first] }, select: { type: 'board', id: board.id }, message: `Added ${board.id} as a first board, fed from a board outside this project — set its supply on the Supply tab` };
+        return { project: { ...project, boards: [...project.boards, first] }, select: { type: 'board', id: board.id }, message: tr`Added ${board.id} as a first board, fed from a board outside this project — set its supply on the Supply tab` };
       }
       const withSupply = item.board === 'MC' ? board : { ...board, supply: { ...fedFromOf(project) } };
-      return { project: { ...project, boards: [...project.boards, withSupply] }, select: { type: 'board', id: board.id }, message: `Added ${board.id} (new supply) — set its data in the properties panel` };
+      return { project: { ...project, boards: [...project.boards, withSupply] }, select: { type: 'board', id: board.id }, message: tr`Added ${board.id} (new supply) — set its data in the properties panel` };
     }
     const incomer = boardIncomer(project, parent, board);
     if (item.board === 'UPS') board.upsKva = 10;
     const next = { ...project, boards: [...project.boards, board], feeders: [...project.feeders, incomer] };
-    const tail = item.board === 'DB' || item.board === 'EDB' ? ' — double-click it to open its load schedule' : '';
-    return { project: next, select: { type: 'board', id: board.id }, message: `Added ${board.id} on ${parent} with a ${incomer.breakerRatingA} A breaker and ${incomer.cores}C × ${incomer.cableCsaMm2} mm² cable${tail}` };
+    const tail = item.board === 'DB' || item.board === 'EDB' ? tr(' — double-click it to open its load schedule') : '';
+    return { project: next, select: { type: 'board', id: board.id }, message: tr`Added ${board.id} on ${parent} with a ${incomer.breakerRatingA} A breaker and ${incomer.cores}C × ${incomer.cableCsaMm2} mm² cable${tail}` };
   }
 
   if (item.kind === 'inlineTx' && target.type === 'feeder') {
     const f = project.feeders.find((x) => x.id === target.feederId)!;
-    if (f.inlineTx) return { project, select: { type: 'feeder', id: f.id }, message: `${f.id} already has a ${f.inlineTx.sourceKva} kVA transformer in line — edit it in the circuit form (Cable tab)` };
+    if (f.inlineTx) return { project, select: { type: 'feeder', id: f.id }, message: tr`${f.id} already has a ${f.inlineTx.sourceKva} kVA transformer in line — edit it in the circuit form (Cable tab)` };
     const next = addInlineTx(project, f.id)!;
     const v = next.boards.find((b) => b.id === f.feedsBoardId)?.voltageV;
-    return { project: next, select: { type: 'feeder', id: f.id }, message: `Added a ${next.feeders.find((x) => x.id === f.id)!.inlineTx!.sourceKva} kVA transformer in line on ${f.id}; ${f.feedsBoardId} is now ${v} V — set the ratio and impedance in the circuit form (Cable tab)` };
+    return { project: next, select: { type: 'feeder', id: f.id }, message: tr`Added a ${next.feeders.find((x) => x.id === f.id)!.inlineTx!.sourceKva} kVA transformer in line on ${f.id}; ${f.feedsBoardId} is now ${v} V — set the ratio and impedance in the circuit form (Cable tab)` };
   }
 
   if (item.kind === 'transformer') {
     if (target.type === 'bus') {
       const b = project.boards.find((x) => x.id === target.boardId)!;
-      if (b.sourceKva) return { project, select: { type: 'board', id: b.id }, message: `${b.id} already has a ${b.sourceKva} kVA transformer — edit it in the properties panel` };
+      if (b.sourceKva) return { project, select: { type: 'board', id: b.id }, message: tr`${b.id} already has a ${b.sourceKva} kVA transformer — edit it in the properties panel` };
       return {
         project: { ...project, boards: project.boards.map((x) => (x.id === b.id ? { ...x, sourceKva: 1000, sourceImpedancePct: typicalImpedancePct(1000) } : x)) },
         select: { type: 'board', id: b.id },
-        message: `Added a 1000 kVA transformer to ${b.id} — set kVA and impedance in the properties panel`
+        message: tr`Added a 1000 kVA transformer to ${b.id} — set kVA and impedance in the properties panel`
       };
     }
     const board = { ...newBoard(project, 'MDB'), sourceKva: 1000, sourceImpedancePct: typicalImpedancePct(1000) };
-    return { project: { ...project, boards: [...project.boards, board] }, select: { type: 'board', id: board.id }, message: `Added a 1000 kVA transformer with ${board.id}` };
+    return { project: { ...project, boards: [...project.boards, board] }, select: { type: 'board', id: board.id }, message: tr`Added a 1000 kVA transformer with ${board.id}` };
   }
 
   if (item.kind === 'mvsource' && target.type === 'mvswb') {
@@ -395,31 +396,31 @@ export function applyDrop(project: Project, item: PaletteItem, target: DropTarge
     const made = next.mvSources!.find((s) => s.id === added.id)!;
     return {
       project: next,
-      message: `Added ${made.name} (${made.kind === 'generator' ? `${made.units} × ${made.kva} kVA` : `${made.kva} kVA`}) on the MV switchboard`
+      message: tr`Added ${made.name} (${made.kind === 'generator' ? tr`${made.units} × ${made.kva} kVA` : tr`${made.kva} kVA`}) on the MV switchboard`
     };
   }
 
   if (item.kind === 'generator' && target.type === 'bus') {
     const b = project.boards.find((x) => x.id === target.boardId)!;
-    if (b.standby) return { project, select: { type: 'board', id: b.id }, message: `${b.id} already has a ${b.standby.kva} kVA standby generator — change it in the board's properties` };
+    if (b.standby) return { project, select: { type: 'board', id: b.id }, message: tr`${b.id} already has a ${b.standby.kva} kVA standby generator — change it in the board's properties` };
     const kva = generatorForBoard(project, b.id);
     if (kva === undefined) {
       // Load on the board but no standard set carries it (kVA and kW at the loading limit): add nothing.
       const c = generatorChoiceForBoard(project, b.id);
-      return { project, select: { type: 'board', id: b.id }, message: `No standard generator fits ${b.id}: it needs ${Math.round(c.requiredKva)} kVA (${c.governing} at ${settingsOf(project).generatorMaxLoadingPct} % loading), above the largest set — split the essential load or use sets in parallel` };
+      return { project, select: { type: 'board', id: b.id }, message: tr`No standard generator fits ${b.id}: it needs ${Math.round(c.requiredKva)} kVA (${c.governing} at ${settingsOf(project).generatorMaxLoadingPct} % loading), above the largest set — split the essential load or use sets in parallel` };
     }
     if (item.changeover === 'ACB') {
       // Two incomers, each with its own instruments and PMU, as on DEWA submission drawings.
       return {
         project: { ...project, boards: project.boards.map((x) => (x.id === b.id ? { ...x, standby: { kva, changeover: 'ACB' as const }, instruments: true, pmu: true } : x)) },
         select: { type: 'board', id: b.id },
-        message: `Added a ${kva} kVA standby generator to ${b.id} with mains and generator incomers, electro-mechanically interlocked; its loads now count as essential in Transformer & generator sizing`
+        message: tr`Added a ${kva} kVA standby generator to ${b.id} with mains and generator incomers, electro-mechanically interlocked; its loads now count as essential in Transformer & generator sizing`
       };
     }
     return {
       project: { ...project, boards: project.boards.map((x) => (x.id === b.id ? { ...x, standby: { kva } } : x)) },
       select: { type: 'board', id: b.id },
-      message: `Added a ${kva} kVA standby generator with ATS to ${b.id}; its loads now count as essential in Transformer & generator sizing`
+      message: tr`Added a ${kva} kVA standby generator with ATS to ${b.id}; its loads now count as essential in Transformer & generator sizing`
     };
   }
 
@@ -435,14 +436,14 @@ export function applyDrop(project: Project, item: PaletteItem, target: DropTarge
       project: { ...project, feeders: [...project.feeders, f] },
       select: { type: 'feeder', id: f.id },
       message: need
-        ? `Added a ${kvar} kvar capacitor bank on ${target.boardId} (sized for the power factor target): ${f.breakerRatingA} A, ${f.cores}C × ${f.cableCsaMm2} mm²`
-        : `Added a ${kvar} kvar capacitor bank on ${target.boardId} — the board is already at the power factor target; set the kvar in the properties`
+        ? tr`Added a ${kvar} kvar capacitor bank on ${target.boardId} (sized for the power factor target): ${f.breakerRatingA} A, ${f.cores}C × ${f.cableCsaMm2} mm²`
+        : tr`Added a ${kvar} kvar capacitor bank on ${target.boardId} — the board is already at the power factor target; set the kvar in the properties`
     };
   }
 
   if (item.kind === 'library' && target.type === 'bus') {
     const l = library.find((x) => x.name === item.name);
-    if (!l) return { project, message: `${item.name} is no longer in the equipment database` };
+    if (!l) return { project, message: tr`${item.name} is no longer in the equipment database` };
     const id = uniqueId(allIds(project), `${target.boardId}-EQ`);
     const f: Feeder = sized(project, {
       id, boardId: target.boardId, name: l.name,
@@ -454,7 +455,7 @@ export function applyDrop(project: Project, item: PaletteItem, target: DropTarge
     return {
       project: { ...project, feeders: [...project.feeders, f] },
       select: { type: 'feeder', id: f.id },
-      message: `Added ${l.name} (${f.loadKw} kW) on ${target.boardId}: ${f.breakerRatingA} A and ${f.cores}C × ${f.cableCsaMm2} mm²`
+      message: tr`Added ${l.name} (${f.loadKw} kW) on ${target.boardId}: ${f.breakerRatingA} A and ${f.cores}C × ${f.cableCsaMm2} mm²`
     };
   }
 
@@ -471,7 +472,7 @@ export function applyDrop(project: Project, item: PaletteItem, target: DropTarge
     return {
       project: { ...project, feeders: [...project.feeders, f] },
       select: { type: 'feeder', id: f.id },
-      message: `Added ${f.name} on ${target.boardId}: ${f.breakerRatingA} A ${f.breakerType ?? ''} and ${f.cores}C × ${f.cableCsaMm2} mm², ${f.lengthM} m — edit the kW and length in the properties`
+      message: tr`Added ${f.name} on ${target.boardId}: ${f.breakerRatingA} A ${f.breakerType ?? ''} and ${f.cores}C × ${f.cableCsaMm2} mm², ${f.lengthM} m — edit the kW and length in the properties`
     };
   }
 
@@ -484,11 +485,11 @@ export function applyDrop(project: Project, item: PaletteItem, target: DropTarge
             : { device: 'ISOL' };
     const next = { ...f, ...patch };
     if (next.device === undefined) delete next.device;
-    const note = item.device === 'MCB' && f.breakerRatingA > 63 ? ` (MCBs go up to 63 A — ${f.breakerRatingA} A stays an MCCB)` : '';
+    const note = item.device === 'MCB' && f.breakerRatingA > 63 ? tr` (MCBs go up to 63 A — ${f.breakerRatingA} A stays an MCCB)` : '';
     return {
       project: { ...project, feeders: project.feeders.map((x) => (x.id === f.id ? next : x)) },
       select: { type: 'feeder', id: f.id },
-      message: `${f.id}: switching device set to ${item.device === 'ISOL' ? 'isolator' : item.device}${note}`
+      message: tr`${f.id}: switching device set to ${item.device === 'ISOL' ? tr('isolator') : item.device}${note}`
     };
   }
 
@@ -500,7 +501,7 @@ export function applyDrop(project: Project, item: PaletteItem, target: DropTarge
     return {
       project: { ...project, ties: [...(project.ties ?? []), { id, a: here.id, b: other.id, ratingA }] },
       select: { type: 'board', id: here.id },
-      message: `Added bus coupler ${id} (${ratingA} A, normally open) between ${here.id} and ${other.id} — choose “Transformer of … failed” in SLD → Results → Scenario to check the other transformer carrying both`
+      message: tr`Added bus coupler ${id} (${ratingA} A, normally open) between ${here.id} and ${other.id} — choose “Transformer of … failed” in SLD → Results → Scenario to check the other transformer carrying both`
     };
   }
 
@@ -511,7 +512,7 @@ export function applyDrop(project: Project, item: PaletteItem, target: DropTarge
     return {
       project: { ...project, boards: project.boards.map((x) => (x.id === b.id ? { ...x, pmu: true } : x)) },
       select: { type: 'board', id: b.id },
-      message: `${b.id}: power meter (PMU) to BMS on the incomer${b.standby?.changeover === 'ACB' ? 's' : ''}`
+      message: tr`${b.id}: power meter (PMU) to BMS on the incomer${b.standby?.changeover === 'ACB' ? 's' : ''}`
     };
   }
 
@@ -521,7 +522,7 @@ export function applyDrop(project: Project, item: PaletteItem, target: DropTarge
     return {
       project: { ...project, boards: project.boards.map((x) => (x.id === b.id ? { ...x, spd } : x)) },
       select: { type: 'board', id: b.id },
-      message: `${b.id}: surge protection Type ${spd === 'T2' ? '2' : '1+2'} — change the type in the board's properties`
+      message: tr`${b.id}: surge protection Type ${spd === 'T2' ? '2' : '1+2'} — change the type in the board's properties`
     };
   }
 
@@ -529,22 +530,22 @@ export function applyDrop(project: Project, item: PaletteItem, target: DropTarge
     const f = project.feeders.find((x) => x.id === target.feederId)!;
     const threePhase = f.cores >= 3 || f.phase === 'RYB';
     const patch: Partial<Feeder> =
-      item.accessory === 'cable-fr' ? { cableType: 'FR BS 8491' }
+      item.accessory === 'cable-fr' ? { cableType: tr('FR BS 8491') }
       : item.accessory === 'cable-lszh' ? { cableType: 'XLPE/SWA/LSZH' }
       : item.accessory === 'meter' ? { kwhMeter: threePhase ? '3-PH' : '1-PH' }
         : item.accessory === 'ct-meter' ? { kwhMeter: 'CT' }
           : item.accessory === 'rcd' ? { rcdMa: f.breakerRatingA <= 32 ? 30 : 300 }
             : { localIsolator: true };
-    const what = item.accessory === 'cable-fr' ? 'fire-rated cable (BS 8491)'
-      : item.accessory === 'cable-lszh' ? 'LSZH cable'
-      : item.accessory === 'meter' ? `${patch.kwhMeter} kWh meter`
-      : item.accessory === 'ct-meter' ? 'CT-operated kWh meter'
-        : item.accessory === 'rcd' ? `earth leakage protection ${patch.rcdMa} mA`
+    const what = item.accessory === 'cable-fr' ? tr('fire-rated cable (BS 8491)')
+      : item.accessory === 'cable-lszh' ? tr('LSZH cable')
+      : item.accessory === 'meter' ? tr`${patch.kwhMeter} kWh meter`
+      : item.accessory === 'ct-meter' ? tr('CT-operated kWh meter')
+        : item.accessory === 'rcd' ? tr`earth leakage protection ${patch.rcdMa} mA`
           : 'local isolator';
     return {
       project: { ...project, feeders: project.feeders.map((x) => (x.id === f.id ? { ...x, ...patch } : x)) },
       select: { type: 'feeder', id: f.id },
-      message: `${f.id}: ${what} added — change it in the feeder's properties${item.accessory === 'rcd' ? '; the earth fault check uses it after Run (F5)' : ''}`
+      message: tr`${f.id}: ${what} added — change it in the feeder's properties${item.accessory === 'rcd' ? tr('; the earth fault check uses it after Run (F5)') : ''}`
     };
   }
 
@@ -555,13 +556,13 @@ export function applyDrop(project: Project, item: PaletteItem, target: DropTarge
     return {
       project: { ...project, feeders: project.feeders.map((x) => (x.id === f.id ? next : x)) },
       select: { type: 'feeder', id: f.id },
-      message: `${f.name || f.id}: ${s.label.toLowerCase()} — starting ≈ ${s.multiple} × running current`
+      message: tr`${f.name || f.id}: ${s.label.toLowerCase()} — starting ≈ ${s.multiple} × running current`
     };
   }
 
   if (item.kind === 'cable' && target.type === 'feeder') {
     const f = project.feeders.find((x) => x.id === target.feederId)!;
-    return { project, select: { type: 'feeder', id: f.id }, message: `${f.id}: ${f.cores}C × ${f.cableCsaMm2} mm², ${f.lengthM} m — change size, cores and length in the properties` };
+    return { project, select: { type: 'feeder', id: f.id }, message: tr`${f.id}: ${f.cores}C × ${f.cableCsaMm2} mm², ${f.lengthM} m — change size, cores and length in the properties` };
   }
 
   return { project, message: dropHint(item) };
@@ -586,7 +587,7 @@ export function dropMany(project: Project, item: PaletteItem, target: DropTarget
     if (at >= 0) r = { ...r, project: { ...r.project, feeders: [...rest.slice(0, at), ...r.project.feeders.filter((f) => added.has(f.id)), ...rest.slice(at)] } };
   }
   const count = r.project.feeders.length - project.feeders.length;
-  if (n > 1 && count > 1) r = { ...r, message: `Added ${count} × ${r.message.replace(/^Added\s+/, '')}` };
+  if (n > 1 && count > 1) r = { ...r, message: tr`Added ${count} × ${r.message.replace(/^Added\s+/, '')}` };
   return r;
 }
 
@@ -603,9 +604,9 @@ export const removeTie = (project: Project, id: string): Project => ({ ...projec
 
 /** The coupler dialog's choices: operation (or removal) and the standard ratings from 400 A, with the present one. */
 export const TIE_OPERATION = {
-  open: 'Normally open — closes when one transformer is out',
-  closed: 'Normally closed — transformers in parallel',
-  remove: 'Remove this coupler'
+  open: tr('Normally open — closes when one transformer is out'),
+  closed: tr('Normally closed — transformers in parallel'),
+  remove: tr('Remove this coupler')
 } as const;
 export const tieRatings = (ratingA: number): string[] =>
   [...new Set([...STANDARD_BREAKER_A.filter((a) => a >= 400), ratingA])].sort((x, y) => x - y).map((a) => `${a} A`);
@@ -625,36 +626,36 @@ export const updateTie = (project: Project, id: string, patch: { ratingA?: numbe
 export function dropHint(item: PaletteItem): string {
   switch (item.kind) {
     case 'faultPoint':
-      return 'Click a busbar, a cable, an RMU or a transformer to mark a fault point';
+      return tr('Click a busbar, a cable, an RMU or a transformer to mark a fault point');
     case 'board':
-      return item.board === 'MC' ? 'Drop a meter cabinet on the empty canvas'
-        : item.board === 'MDB' ? 'Drop an MDB on the empty canvas, or on a meter cabinet busbar'
-          : item.board === 'LV-MDB' || item.board === 'LV-ACB' ? `Drop the ${item.board} on the empty canvas, or on a meter cabinet busbar`
-            : `Drop the ${item.board} on a busbar, or on the empty canvas to start from it`;
+      return item.board === 'MC' ? tr('Drop a meter cabinet on the empty canvas')
+        : item.board === 'MDB' ? tr('Drop an MDB on the empty canvas, or on a meter cabinet busbar')
+          : item.board === 'LV-MDB' || item.board === 'LV-ACB' ? tr`Drop the ${item.board} on the empty canvas, or on a meter cabinet busbar`
+            : tr`Drop the ${item.board} on a busbar, or on the empty canvas to start from it`;
     case 'transformer':
-      return 'Drop a transformer on the empty canvas, or on a main board';
+      return tr('Drop a transformer on the empty canvas, or on a main board');
     case 'inlineTx':
-      return 'Drop the in-line transformer on the cable to a board (short circuit study)';
+      return tr('Drop the in-line transformer on the cable to a board (short circuit study)');
     case 'load':
     case 'library':
-      return 'Drop a load on a busbar';
+      return tr('Drop a load on a busbar');
     case 'mvsource':
-      return 'Drop it on the MV switchboard';
+      return tr('Drop it on the MV switchboard');
     case 'generator':
-      return 'Drop the generator on the board it backs up (e.g. an EMDB)';
+      return tr('Drop the generator on the board it backs up (e.g. an EMDB)');
     case 'capacitor':
-      return 'Drop the capacitor bank on a board';
+      return tr('Drop the capacitor bank on a board');
     case 'device':
     case 'cable':
-      return `Drop the ${item.kind === 'cable' ? 'cable' : 'device'} on a feeder`;
+      return tr`Drop the ${item.kind === 'cable' ? tr('cable') : tr('device')} on a feeder`;
     case 'starter':
-      return 'Drop the starter on a motor or pump';
+      return tr('Drop the starter on a motor or pump');
     case 'tie':
-      return 'Drop the bus coupler on a main board that has another transformer-fed main board to tie to';
+      return tr('Drop the bus coupler on a main board that has another transformer-fed main board to tie to');
     case 'accessory':
-      return item.accessory === 'spd' ? 'Drop the surge protection on a busbar' : item.accessory === 'pmu' ? 'Drop the power meter on a busbar' : 'Drop it on a feeder (the cable below a breaker)';
+      return item.accessory === 'spd' ? tr('Drop the surge protection on a busbar') : item.accessory === 'pmu' ? tr('Drop the power meter on a busbar') : tr('Drop it on a feeder (the cable below a breaker)');
     case 'preset':
-      return item.preset.boardKind === 'MDB' ? 'Drop an MDB preset on a meter cabinet busbar' : `Drop “${item.preset.name}” on a busbar`;
+      return item.preset.boardKind === 'MDB' ? tr('Drop an MDB preset on a meter cabinet busbar') : tr`Drop “${item.preset.name}” on a busbar`;
   }
 }
 
@@ -701,7 +702,7 @@ export function canMove(project: Project, m: MoveItem, target: DropTarget): bool
 export function applyMove(project: Project, m: MoveItem, target: DropTarget): DropResult {
   const f = movingFeeder(project, m);
   if (!f || !canMove(project, m, target)) {
-    return { project, message: m.kind === 'board' && !f ? 'A main board has no incomer to move' : 'It can’t go there' };
+    return { project, message: m.kind === 'board' && !f ? tr('A main board has no incomer to move') : tr('It can’t go there') };
   }
   const before = target.type === 'feeder' ? project.feeders.find((x) => x.id === target.feederId)! : undefined;
   const toBoard = before ? before.boardId : (target as { boardId: string }).boardId;
@@ -720,10 +721,10 @@ export function applyMove(project: Project, m: MoveItem, target: DropTarget): Dr
     p = { ...p, feeders };
   }
   const what = f.feedsBoardId ? f.feedsBoardId : f.name || f.id;
-  const where = before ? `before ${before.name || before.id}` : `to the end of ${toBoard}`;
+  const where = before ? `before ${before.name || before.id}` : tr`to the end of ${toBoard}`;
   return {
     project: p,
     select: f.feedsBoardId ? { type: 'board', id: f.feedsBoardId } : { type: 'feeder', id: f.id },
-    message: `${changedBus ? `Moved ${what} from ${f.boardId} to ${toBoard}${before ? `, ${where}` : ''}` : `Moved ${what} ${where}`}${flagged ? ' — check the incomer cable length' : ''}`
+    message: `${changedBus ? tr`Moved ${what} from ${f.boardId} to ${toBoard}${before ? `, ${where}` : ''}` : tr`Moved ${what} ${where}`}${flagged ? tr(' — check the incomer cable length') : ''}`
   };
 }

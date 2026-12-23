@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { lengthText, sizesText, type DashBar, type Dashboard } from '../calc/dashboard';
 import { revisionStamp } from '../model/revisions';
@@ -13,7 +14,7 @@ import { fmtDate, fmtTime } from '../util/format';
 /** Shown whenever results are older than the inputs — never only in the to-do list. */
 const staleBanner = (d: Dashboard) => (!d.studies.length
   ? '<p class="stale-banner">Calculations not run — the study results on this page are missing.</p>'
-  : d.stale.length ? `<p class="stale-banner">Results out of date${d.runAt ? ` (last run ${fmtDate(d.runAt)}, ${fmtTime(d.runAt)})` : ''}: ${d.stale.map((k) => STUDY_LABEL[k]).join(', ')}. Loads are current; study results are from the last run.</p>` : '');
+  : d.stale.length ? `<p class="stale-banner">Results out of date${d.runAt ? tr` (last run ${fmtDate(d.runAt)}, ${fmtTime(d.runAt)})` : ''}: ${d.stale.map((k) => STUDY_LABEL[k]).join(', ')}. Loads are current; study results are from the last run.</p>` : '');
 
 const f0 = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 0 });
 const f1 = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 1 });
@@ -30,25 +31,25 @@ export function buildDashboardHtml(project: Project, d: Dashboard): string {
   const checks = d.studies.reduce((a, s) => a + s.check, 0);
   const passes = d.studies.reduce((a, s) => a + s.pass, 0);
   const tiles: [string, string, string][] = ([
-    ['Connected load (TCL)', `${f0(d.connectedKw)} kW`, ''],
-    ['Maximum demand', `${f0(d.demandKw)} kW`, `${f0(d.demandKva)} kVA · PF ${d.pf.toFixed(2)}`],
-    ['Transformers', d.transformers.length ? sizesText(d.transformers.map((t) => t.kva)) : '—', d.transformers.length ? `${fig.loading((d.demandKva / Math.max(1, d.transformerKva)) * 100)} % loaded · ${d.substations} substation(s)` : ''],
-    ['Generators', d.generators.length ? sizesText(d.generators.map((g) => g.kva)) : '—', d.generatorLoadingPct !== undefined ? `${fig.loading(d.generatorLoadingPct)} % loaded` : ''],
-    ['Panels', String(d.panels.total), d.panels.byKind.map((k) => `${k.n} ${k.label}`).join(' · ')],
-    ['Total area', d.area ? `${f0(d.area.gfaM2)} m²` : '—', d.area?.source === 'building' ? `GFA · ${d.area.floors} floors` : d.area ? d.area.source : ''],
-    ['Power density', d.density ? `${f1(d.density.connected)} W/m²` : '—', d.density ? `connected · ${f1(d.density.demand)} W/m² demand` : ''],
-    ['Capacitors', d.capacitorKvar ? `${f0(d.capacitorKvar)} kvar` : '—', ''],
-    ['Cables', lengthText(d.cableM), `${d.cableRuns} cables${d.extras.length ? ` · ${d.extras.join(' · ')}` : ''}`],
-    ['Studies', !d.studies.length ? 'Not run' : d.stale.length ? 'Out of date' : fails ? `${fails} fail` : checks ? `${checks} to check` : 'All pass', d.studies.length ? `${passes} pass · ${checks} warning · ${fails} fail` : '']
+    [tr('Connected load (TCL)'), `${f0(d.connectedKw)} kW`, ''],
+    [tr('Maximum demand'), `${f0(d.demandKw)} kW`, `${f0(d.demandKva)} kVA · PF ${d.pf.toFixed(2)}`],
+    [tr('Transformers'), d.transformers.length ? sizesText(d.transformers.map((t) => t.kva)) : '—', d.transformers.length ? `${fig.loading((d.demandKva / Math.max(1, d.transformerKva)) * 100)} % loaded · ${d.substations} substation(s)` : ''],
+    [tr('Generators'), d.generators.length ? sizesText(d.generators.map((g) => g.kva)) : '—', d.generatorLoadingPct !== undefined ? `${fig.loading(d.generatorLoadingPct)} % loaded` : ''],
+    [tr('Panels'), String(d.panels.total), d.panels.byKind.map((k) => `${k.n} ${k.label}`).join(' · ')],
+    [tr('Total area'), d.area ? `${f0(d.area.gfaM2)} m²` : '—', d.area?.source === 'building' ? `GFA · ${d.area.floors} floors` : d.area ? d.area.source : ''],
+    [tr('Power density'), d.density ? `${f1(d.density.connected)} W/m²` : '—', d.density ? `connected · ${f1(d.density.demand)} W/m² demand` : ''],
+    [tr('Capacitors'), d.capacitorKvar ? `${f0(d.capacitorKvar)} kvar` : '—', ''],
+    [tr('Cables'), lengthText(d.cableM), `${d.cableRuns} cables${d.extras.length ? ` · ${d.extras.join(' · ')}` : ''}`],
+    [tr('Studies'), !d.studies.length ? tr('Not run') : d.stale.length ? tr('Out of date') : fails ? `${fails} fail` : checks ? tr`${checks} to check` : tr('All pass'), d.studies.length ? tr`${passes} pass · ${checks} warning · ${fails} fail` : '']
   ] as [string, string, string][]).filter(([, v]) => v && v !== '—');
   const tileCols = tiles.length <= 6 ? Math.max(1, tiles.length) : Math.ceil(tiles.length / 2);
   const meters = d.transformers.length
-    ? `<table class="bars">${d.transformers.map((t) => `<tr><td class="bl">${esc(t.boardId)} <span class="m">${t.kva} kVA</span></td><td class="bt"><div class="track"><div class="bf" style="width:${Math.min(100, t.loadingPct).toFixed(1)}%"></div></div><div class="lim" style="left:${t.limitPct}%"></div></td><td class="bv">${fig.loading(t.loadingPct)} %${t.status !== 'ok' ? ` <b class="${t.status}">${t.status === 'bad' ? '✕ over' : '⚠ above limit'}</b>` : ''}</td></tr>`).join('')}</table>`
+    ? `<table class="bars">${d.transformers.map((t) => `<tr><td class="bl">${esc(t.boardId)} <span class="m">${t.kva} kVA</span></td><td class="bt"><div class="track"><div class="bf" style="width:${Math.min(100, t.loadingPct).toFixed(1)}%"></div></div><div class="lim" style="left:${t.limitPct}%"></div></td><td class="bv">${fig.loading(t.loadingPct)} %${t.status !== 'ok' ? ` <b class="${t.status}">${t.status === 'bad' ? '✕ over' : tr('⚠ above limit')}</b>` : ''}</td></tr>`).join('')}</table>`
     : '<p class="m">No transformer set.</p>';
   const todo = d.todo.length
     ? `<ul class="todo">${d.todo.slice(0, 9).map((t) => `<li><b class="${t.status}">${t.status === 'bad' ? '✕ Fix' : '⚠ Check'}</b> ${esc(t.text)}</li>`).join('')}${d.todo.length > 9 ? `<li class="m">+ ${d.todo.length - 9} more</li>` : ''}</ul>`
     : '<p class="ok">✓ Nothing outstanding.</p>';
-  const meta = [['Owner', i.owner], ['Plot', i.plot], ['Area', i.area], ['Consultant', i.consultant], ['Engineer', i.engineer], ['Status', i.status], ['Revision', i.revision]]
+  const meta = [[tr('Owner'), i.owner], [tr('Plot'), i.plot], [tr('Area'), i.area], [tr('Consultant'), i.consultant], [tr('Engineer'), i.engineer], [tr('Status'), i.status], [tr('Revision'), i.revision]]
     .filter(([, v]) => v).map(([k, v]) => `<span><span class="m">${esc(k!)}:</span> ${esc(v!)}</span>`).join('');
 
   const body = `<style>
@@ -79,10 +80,10 @@ export function buildDashboardHtml(project: Project, d: Dashboard): string {
   ${staleBanner(d)}
   <div class="tiles">${tiles.map(([l, v, s]) => `<div class="tile"><div class="l">${esc(l)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('')}</div>
   <div class="dash-grid">
-    <section><h2>Load by type (maximum demand)</h2>${bars(d.byType, 'No loads yet.')}</section>
-    <section><h2>Transformer loading</h2>${meters}</section>
-    <section><h2>${esc(d.perArea.title)}</h2>${bars(d.perArea.bars, 'No levels with rooms yet.')}</section>
-    <section><h2>To do</h2>${todo}</section>
+    <section><h2>${tr('Load by type (maximum demand)')}</h2>${bars(d.byType, tr('No loads yet.'))}</section>
+    <section><h2>${tr('Transformer loading')}</h2>${meters}</section>
+    <section><h2>${esc(d.perArea.title)}</h2>${bars(d.perArea.bars, tr('No levels with rooms yet.'))}</section>
+    <section><h2>${tr('To do')}</h2>${todo}</section>
   </div>`;
-  return printDoc(project, { title: `${project.name} — project summary`, headRight: 'Project summary', footer: docFooter(project), body, landscape: true, margin: '17mm 12mm 14mm 12mm' });
+  return printDoc(project, { title: tr`${project.name} — project summary`, headRight: tr('Project summary'), footer: docFooter(project), body, landscape: true, margin: tr('17mm 12mm 14mm 12mm') });
 }

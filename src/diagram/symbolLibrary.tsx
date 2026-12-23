@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 /** IEC 60617 symbol library. Every symbol is drawn once, on a 2.5 mm grid, in
  * one frame: the body fits the box x 16–44, y 24–56 (28 × 32 units) on the
  * line axis x = 30, entering at the top and leaving at the bottom. Parts
@@ -67,76 +68,76 @@ const RMU: SymPrim[] = [
 
 export const SYMBOLS = {
   // Switching & protective devices
-  cb: { label: 'Circuit breaker (MCB / MCCB)', iec: '07-13-05', prims: CB },
-  acb: { label: 'Air circuit breaker, withdrawable', iec: '07-13-05', prims: [...CB, p('M24 18L30 14L36 18M24 62L30 66L36 62', 'ln', true), side('ACB')] },
-  nonauto: { label: 'Non-automatic breaker', iec: '07-13-05', prims: [...CB, p('M25 21H35', 'ln', true)] },
-  isolator: { label: 'Disconnector / isolator', iec: '07-13-06', prims: ISOL },
-  swdisc: { label: 'Switch-disconnector', iec: '07-13-08', prims: [...ISOL, c(30, 31, 2, 'open')] },
-  contactor: { label: 'Contactor', iec: '07-13-02', prims: [p(`${CON} ${BLADE}`), p('M26 28A4 4 0 0 1 34 28', 'open'), side('KM')] },
-  fuse: { label: 'Fuse', iec: '07-21-01', prims: [r(24, 24, 12, 32), p('M30 24V56')] },
-  fusesw: { label: 'Fuse switch-disconnector', iec: '07-21-07', prims: [...ISOL, p('M25.9 32.3L31.02 43.14L25.6 45.7L20.48 34.86Z', 'open')] },
-  rcbo: { label: 'RCBO (breaker with RCD)', iec: '07-13-05 + 07-20', prims: [...CB, ...RCD] },
-  rccb: { label: 'RCCB / ELCB', iec: '07-13-08 + 07-20', prims: [...ISOL, c(30, 31, 2, 'open'), ...RCD] },
-  rcd: { label: 'Earth leakage protection (RCD)', iec: '07-20', prims: [p('M30 24V56'), { k: 'e', cx: 30, cy: 40, rx: 6, ry: 3, c: 'open' }] },
-  shunt: { label: 'Breaker with shunt trip', iec: '07-13-05 + 07-15', prims: [...CB, p('M25 42H48', 'dash', true), r(48, 36, 12, 12, 'sym', true), { k: 't', x: 54, y: 42, s: 'ST', acc: true }] },
-  ats: { label: 'Changeover / ATS', iec: '07-02-05', prims: [p('M18 24V30M42 24V30M30 56L19 31'), side('ATS')] },
+  cb: { label: tr('Circuit breaker (MCB / MCCB)'), iec: '07-13-05', prims: CB },
+  acb: { label: tr('Air circuit breaker, withdrawable'), iec: '07-13-05', prims: [...CB, p('M24 18L30 14L36 18M24 62L30 66L36 62', 'ln', true), side('ACB')] },
+  nonauto: { label: tr('Non-automatic breaker'), iec: '07-13-05', prims: [...CB, p('M25 21H35', 'ln', true)] },
+  isolator: { label: tr('Disconnector / isolator'), iec: '07-13-06', prims: ISOL },
+  swdisc: { label: tr('Switch-disconnector'), iec: '07-13-08', prims: [...ISOL, c(30, 31, 2, 'open')] },
+  contactor: { label: tr('Contactor'), iec: '07-13-02', prims: [p(`${CON} ${BLADE}`), p('M26 28A4 4 0 0 1 34 28', 'open'), side('KM')] },
+  fuse: { label: tr('Fuse'), iec: '07-21-01', prims: [r(24, 24, 12, 32), p('M30 24V56')] },
+  fusesw: { label: tr('Fuse switch-disconnector'), iec: '07-21-07', prims: [...ISOL, p('M25.9 32.3L31.02 43.14L25.6 45.7L20.48 34.86Z', 'open')] },
+  rcbo: { label: tr('RCBO (breaker with RCD)'), iec: '07-13-05 + 07-20', prims: [...CB, ...RCD] },
+  rccb: { label: tr('RCCB / ELCB'), iec: '07-13-08 + 07-20', prims: [...ISOL, c(30, 31, 2, 'open'), ...RCD] },
+  rcd: { label: tr('Earth leakage protection (RCD)'), iec: '07-20', prims: [p('M30 24V56'), { k: 'e', cx: 30, cy: 40, rx: 6, ry: 3, c: 'open' }] },
+  shunt: { label: tr('Breaker with shunt trip'), iec: '07-13-05 + 07-15', prims: [...CB, p('M25 42H48', 'dash', true), r(48, 36, 12, 12, 'sym', true), { k: 't', x: 54, y: 42, s: 'ST', acc: true }] },
+  ats: { label: tr('Changeover / ATS'), iec: '07-02-05', prims: [p('M18 24V30M42 24V30M30 56L19 31'), side('ATS')] },
   // Boards, drawn as one 2:1 rectangle without downstream detail
-  'p-mdb': { label: 'Main distribution board (MDB)', iec: '11-15', existingInset: 0, prims: board(fillP('M8.5 31L51.5 31L8.5 49Z'), p('M8.5 49L51.5 31'), FRAME) },
-  'p-emdb': { label: 'Emergency main distribution board (EMDB)', iec: '11-15', existingInset: 0, prims: board(fillP('M8.5 31L30 40L8.5 49Z'), fillP('M51.5 31L30 40L51.5 49Z'), p('M8.5 31L51.5 49M8.5 49L51.5 31'), FRAME) },
-  'p-smdb': { label: 'Sub-main distribution board (SMDB)', iec: '11-15', existingInset: 2.5, prims: board(fillP('M5 27.5L55 27.5L5 52.5Z'), p('M5 52.5L55 27.5')) },
-  'p-esmdb': { label: 'Emergency sub-main distribution board (ESMDB)', iec: '11-15', existingInset: 2.5, prims: board(fillP('M5 27.5L30 40L5 52.5Z'), fillP('M55 27.5L30 40L55 52.5Z'), CROSS_LINES) },
-  'p-db': { label: 'Distribution board (DB)', iec: '11-15', existingInset: 2.5, prims: board(p('M5 52.5L55 27.5')) },
-  'p-edb': { label: 'Emergency distribution board (EDB)', iec: '11-15', existingInset: 2.5, prims: board(CROSS_LINES) },
-  'p-mcc': { label: 'Motor control centre (MCC)', iec: '11-15', existingInset: 2.5, prims: board(fillP('M5 27.5H55V40H5Z'), p('M5 40H55')) },
-  'p-emcc': { label: 'Emergency motor control centre (EMCC)', iec: '11-15', existingInset: 2.5, prims: board(fillP('M5 27.5L55 27.5L30 40Z'), fillP('M5 52.5L55 52.5L30 40Z'), CROSS_LINES) },
-  'p-fp': { label: 'Fire pump panel (FP)', iec: '11-15', existingInset: 2.5, prims: board(p('M5 40H55')) },
-  'p-ups': { label: 'UPS output board (UPS)', iec: '11-15', existingInset: 2.5, prims: boardCode('UPS') },
-  'p-mc': { label: 'Meter cabinet (MC)', iec: '11-15', existingInset: 2.5, prims: boardCode('MC') },
-  'p-apfc': { label: 'Capacitor panel (APFC)', iec: '11-15', existingInset: 2.5, prims: boardCode('APFC') },
+  'p-mdb': { label: tr('Main distribution board (MDB)'), iec: '11-15', existingInset: 0, prims: board(fillP('M8.5 31L51.5 31L8.5 49Z'), p('M8.5 49L51.5 31'), FRAME) },
+  'p-emdb': { label: tr('Emergency main distribution board (EMDB)'), iec: '11-15', existingInset: 0, prims: board(fillP('M8.5 31L30 40L8.5 49Z'), fillP('M51.5 31L30 40L51.5 49Z'), p('M8.5 31L51.5 49M8.5 49L51.5 31'), FRAME) },
+  'p-smdb': { label: tr('Sub-main distribution board (SMDB)'), iec: '11-15', existingInset: 2.5, prims: board(fillP('M5 27.5L55 27.5L5 52.5Z'), p('M5 52.5L55 27.5')) },
+  'p-esmdb': { label: tr('Emergency sub-main distribution board (ESMDB)'), iec: '11-15', existingInset: 2.5, prims: board(fillP('M5 27.5L30 40L5 52.5Z'), fillP('M55 27.5L30 40L55 52.5Z'), CROSS_LINES) },
+  'p-db': { label: tr('Distribution board (DB)'), iec: '11-15', existingInset: 2.5, prims: board(p('M5 52.5L55 27.5')) },
+  'p-edb': { label: tr('Emergency distribution board (EDB)'), iec: '11-15', existingInset: 2.5, prims: board(CROSS_LINES) },
+  'p-mcc': { label: tr('Motor control centre (MCC)'), iec: '11-15', existingInset: 2.5, prims: board(fillP('M5 27.5H55V40H5Z'), p('M5 40H55')) },
+  'p-emcc': { label: tr('Emergency motor control centre (EMCC)'), iec: '11-15', existingInset: 2.5, prims: board(fillP('M5 27.5L55 27.5L30 40Z'), fillP('M5 52.5L55 52.5L30 40Z'), CROSS_LINES) },
+  'p-fp': { label: tr('Fire pump panel (FP)'), iec: '11-15', existingInset: 2.5, prims: board(p('M5 40H55')) },
+  'p-ups': { label: tr('UPS output board (UPS)'), iec: '11-15', existingInset: 2.5, prims: boardCode('UPS') },
+  'p-mc': { label: tr('Meter cabinet (MC)'), iec: '11-15', existingInset: 2.5, prims: boardCode('MC') },
+  'p-apfc': { label: tr('Capacitor panel (APFC)'), iec: '11-15', existingInset: 2.5, prims: boardCode('APFC') },
   // Motor starters & relays
-  dol: { label: 'DOL starter', iec: '11-15', prims: starterBox('DOL') },
-  sd: { label: 'Star-delta starter', iec: '11-15', prims: starterBox('Y-Δ') },
-  ss: { label: 'Soft starter', iec: '06-14', prims: [r(16, 24, 28, 32), p('M20 50H26L34 30H40'), side('SS')] },
-  vfd: { label: 'Variable frequency drive (VFD)', iec: '06-14', prims: [r(16, 24, 28, 32), p('M16 56L44 24'), t(23, 33, 'f1'), t(37, 49, 'f2'), side('VFD')] },
-  ol: { label: 'Thermal overload relay', iec: '07-15-21', prims: [r(16, 24, 28, 32), p('M30 24V32H24V48H30V56'), side('OL')] },
-  uvr: { label: 'Undervoltage relay', iec: '07-15', prims: [...box('U<'), ...SIGNAL('UVR')] },
-  pmr: { label: 'Phase monitoring relay (phase failure)', iec: '07-15', prims: [...box('PMR'), ...SIGNAL('trip')] },
-  pfrelay: { label: 'Power factor relay', iec: '07-15', prims: box('PFR') },
+  dol: { label: tr('DOL starter'), iec: '11-15', prims: starterBox('DOL') },
+  sd: { label: tr('Star-delta starter'), iec: '11-15', prims: starterBox('Y-Δ') },
+  ss: { label: tr('Soft starter'), iec: '06-14', prims: [r(16, 24, 28, 32), p('M20 50H26L34 30H40'), side('SS')] },
+  vfd: { label: tr('Variable frequency drive (VFD)'), iec: '06-14', prims: [r(16, 24, 28, 32), p('M16 56L44 24'), t(23, 33, 'f1'), t(37, 49, 'f2'), side('VFD')] },
+  ol: { label: tr('Thermal overload relay'), iec: '07-15-21', prims: [r(16, 24, 28, 32), p('M30 24V32H24V48H30V56'), side('OL')] },
+  uvr: { label: tr('Undervoltage relay'), iec: '07-15', prims: [...box('U<'), ...SIGNAL('UVR')] },
+  pmr: { label: tr('Phase monitoring relay (phase failure)'), iec: '07-15', prims: [...box('PMR'), ...SIGNAL('trip')] },
+  pfrelay: { label: tr('Power factor relay'), iec: '07-15', prims: box('PFR') },
   // Sources & conversion
-  tx: { label: 'Transformer, two-winding', iec: '06-09-01', prims: [c(30, 33, 9, 'open'), c(30, 47, 9, 'open')] },
-  gen: { label: 'Generator, three-phase', iec: '06-04-01', prims: instrument('G', '3~') },
-  incomer: { label: 'Authority supply', iec: '—', prims: [p('M16 40H44M30 40V56'), p('M18 36L30 24L42 36Z', 'open')] },
-  rmu: { label: 'Ring main unit (RMU): 2 × ring switch + T-off fuse switch', iec: '07-13-08 + 07-21-07', prims: RMU },
-  pv: { label: 'Solar PV with inverter', iec: '04-26 + 06-14', prims: [r(16, 24, 28, 32), p('M16 56L44 24'), t(23, 33, '='), t(37, 49, '~'), p('M6 12L13 19M10 19H13V16M12 6L19 13M16 13H19V10', 'ln', true)] },
+  tx: { label: tr('Transformer, two-winding'), iec: '06-09-01', prims: [c(30, 33, 9, 'open'), c(30, 47, 9, 'open')] },
+  gen: { label: tr('Generator, three-phase'), iec: '06-04-01', prims: instrument('G', '3~') },
+  incomer: { label: tr('Authority supply'), iec: '—', prims: [p('M16 40H44M30 40V56'), p('M18 36L30 24L42 36Z', 'open')] },
+  rmu: { label: tr('Ring main unit (RMU): 2 × ring switch + T-off fuse switch'), iec: '07-13-08 + 07-21-07', prims: RMU },
+  pv: { label: tr('Solar PV with inverter'), iec: '04-26 + 06-14', prims: [r(16, 24, 28, 32), p('M16 56L44 24'), t(23, 33, '='), t(37, 49, '~'), p('M6 12L13 19M10 19H13V16M12 6L19 13M16 13H19V10', 'ln', true)] },
   // Metering, monitoring & interfaces
-  ct: { label: 'Current transformer', iec: '06-09-11', prims: [p('M30 24V56M36 40H44'), c(30, 40, 6, 'open'), side('CT')] },
-  vt: { label: 'Voltage transformer', iec: '06-09-01', prims: [c(30, 33, 9, 'open'), c(30, 47, 9, 'open'), side('VT')] },
-  voltmeter: { label: 'Voltmeter', iec: '08-02-01', prims: instrument('V') },
-  ammeter: { label: 'Ammeter', iec: '08-02-01', prims: instrument('A') },
-  kwh: { label: 'kWh meter', iec: '08-04-03', prims: box('kWh') },
-  pmu: { label: 'Power monitoring unit (PMU)', iec: '08-04', prims: [...box('PMU'), ...SIGNAL('RS485')] },
-  bms: { label: 'BMS interface', iec: '—', prims: [...box('BMS'), ...SIGNAL('BMS')] },
-  faim: { label: 'Fire alarm interface module', iec: '—', prims: [...box('FAIM'), ...SIGNAL('FA')] },
+  ct: { label: tr('Current transformer'), iec: '06-09-11', prims: [p('M30 24V56M36 40H44'), c(30, 40, 6, 'open'), side('CT')] },
+  vt: { label: tr('Voltage transformer'), iec: '06-09-01', prims: [c(30, 33, 9, 'open'), c(30, 47, 9, 'open'), side('VT')] },
+  voltmeter: { label: tr('Voltmeter'), iec: '08-02-01', prims: instrument('V') },
+  ammeter: { label: tr('Ammeter'), iec: '08-02-01', prims: instrument('A') },
+  kwh: { label: tr('kWh meter'), iec: '08-04-03', prims: box('kWh') },
+  pmu: { label: tr('Power monitoring unit (PMU)'), iec: '08-04', prims: [...box('PMU'), ...SIGNAL('RS485')] },
+  bms: { label: tr('BMS interface'), iec: '—', prims: [...box('BMS'), ...SIGNAL('BMS')] },
+  faim: { label: tr('Fire alarm interface module'), iec: '—', prims: [...box('FAIM'), ...SIGNAL('FA')] },
   /** Ring core round the feeder's cable with a two-turn winding on its left end; the leads end at u 43.33, where
    * the ELCB box starts at scale 0.75 (x + 10). No line of its own: the cable passes through it. */
-  cbct: { label: 'Core-balance CT wired to an ELCB / RCCB / ELR', iec: '06-09-11', prims: [{ k: 'e', cx: 30, cy: 40, rx: 7.4, ry: 2.9, c: 'open' }, p('M43.33 30.67H25A4.67 4.67 0 0 0 25 40A4.67 4.67 0 0 0 25 49.33H43.33')] },
-  elr: { label: 'Earth leakage relay with CBCT', iec: '07-20 + 06-09-11', prims: [p('M30 24V56'), toroid(30), p('M36 30H48V36', 'dash', true), r(38, 36, 20, 14, 'sym', true), { k: 't', x: 48, y: 43, s: 'ELR', acc: true }] },
-  lamp: { label: 'Indication lamp', iec: '08-10-01', prims: [p('M30 24V56M30 40H44'), c(50, 40, 6, 'sym', true), p('M46 36L54 44M54 36L46 44', 'ln', true)] },
-  spd: { label: 'Surge protective device (SPD)', iec: '07-22-03', prims: [r(22, 24, 16, 32), p('M30 28V52M27 48L30 52L33 48'), p('M30 56V60', 'ln', true), EARTH(60, true)] },
-  earth: { label: 'Earth', iec: '02-15-01', prims: [p('M30 24V40'), EARTH(40)] },
-  pe: { label: 'Protective earth (PE)', iec: '02-15-03', prims: [c(30, 40, 14, 'open'), p('M30 24V36M22 36H38M25 40H35M28 44H32')] },
+  cbct: { label: tr('Core-balance CT wired to an ELCB / RCCB / ELR'), iec: '06-09-11', prims: [{ k: 'e', cx: 30, cy: 40, rx: 7.4, ry: 2.9, c: 'open' }, p('M43.33 30.67H25A4.67 4.67 0 0 0 25 40A4.67 4.67 0 0 0 25 49.33H43.33')] },
+  elr: { label: tr('Earth leakage relay with CBCT'), iec: '07-20 + 06-09-11', prims: [p('M30 24V56'), toroid(30), p('M36 30H48V36', 'dash', true), r(38, 36, 20, 14, 'sym', true), { k: 't', x: 48, y: 43, s: 'ELR', acc: true }] },
+  lamp: { label: tr('Indication lamp'), iec: '08-10-01', prims: [p('M30 24V56M30 40H44'), c(50, 40, 6, 'sym', true), p('M46 36L54 44M54 36L46 44', 'ln', true)] },
+  spd: { label: tr('Surge protective device (SPD)'), iec: '07-22-03', prims: [r(22, 24, 16, 32), p('M30 28V52M27 48L30 52L33 48'), p('M30 56V60', 'ln', true), EARTH(60, true)] },
+  earth: { label: tr('Earth'), iec: '02-15-01', prims: [p('M30 24V40'), EARTH(40)] },
+  pe: { label: tr('Protective earth (PE)'), iec: '02-15-03', prims: [c(30, 40, 14, 'open'), p('M30 24V36M22 36H38M25 40H35M28 44H32')] },
   // Distribution & loads
-  busbar: { label: 'Busbar', iec: '03-01', prims: [p('M16 40H44', 'thick')] },
-  motor: { label: 'Motor, three-phase', iec: '06-04-01', prims: instrument('M', '3~') },
-  'motor-fp': { label: 'Fire pump motor', iec: '06-04-01', prims: instrument('M', 'FP') },
-  lighting: { label: 'Lighting', iec: '08-10-01', prims: [p('M30 24V26'), c(30, 40, 14), p('M20.1 30.1L39.9 49.9M39.9 30.1L20.1 49.9')] },
-  socket: { label: 'Socket outlets', iec: '11-13-01', prims: [p('M30 24V32M16 32H44'), p('M16 32A14 14 0 0 0 44 32', 'open')] },
-  capacitor: { label: 'Capacitor bank', iec: '04-02-01', prims: [p('M30 24V36M30 44V48'), p('M16 36H44M16 44H44', 'thick'), EARTH(48)] },
-  'eq-ac': { label: 'HVAC equipment (AC)', iec: '02-01-01', prims: box('AC') },
-  'eq-ev': { label: 'EV charger (EV)', iec: '02-01-01', prims: box('EV') },
-  'eq-it': { label: 'IT / data (IT)', iec: '02-01-01', prims: box('IT') },
-  'eq-l': { label: 'Other load (L)', iec: '02-01-01', prims: box('L') },
-  existing: { label: 'Existing equipment', iec: '—', prims: [r(16, 24, 28, 32, 'dash'), t(30, 40, 'EX', true)] }
+  busbar: { label: tr('Busbar'), iec: '03-01', prims: [p('M16 40H44', 'thick')] },
+  motor: { label: tr('Motor, three-phase'), iec: '06-04-01', prims: instrument('M', '3~') },
+  'motor-fp': { label: tr('Fire pump motor'), iec: '06-04-01', prims: instrument('M', 'FP') },
+  lighting: { label: tr('Lighting'), iec: '08-10-01', prims: [p('M30 24V26'), c(30, 40, 14), p('M20.1 30.1L39.9 49.9M39.9 30.1L20.1 49.9')] },
+  socket: { label: tr('Socket outlets'), iec: '11-13-01', prims: [p('M30 24V32M16 32H44'), p('M16 32A14 14 0 0 0 44 32', 'open')] },
+  capacitor: { label: tr('Capacitor bank'), iec: '04-02-01', prims: [p('M30 24V36M30 44V48'), p('M16 36H44M16 44H44', 'thick'), EARTH(48)] },
+  'eq-ac': { label: tr('HVAC equipment (AC)'), iec: '02-01-01', prims: box('AC') },
+  'eq-ev': { label: tr('EV charger (EV)'), iec: '02-01-01', prims: box('EV') },
+  'eq-it': { label: tr('IT / data (IT)'), iec: '02-01-01', prims: box('IT') },
+  'eq-l': { label: tr('Other load (L)'), iec: '02-01-01', prims: box('L') },
+  existing: { label: tr('Existing equipment'), iec: '—', prims: [r(16, 24, 28, 32, 'dash'), t(30, 40, 'EX', true)] }
 } satisfies Record<string, SymDef>;
 
 export type SymbolId = keyof typeof SYMBOLS;
@@ -162,7 +163,7 @@ export function placePath(d: string, map: (u: number, v: number) => [number, num
   while (i < tok.length) {
     if (/[A-Za-z]/.test(tok[i])) {
       cmd = tok[i++];
-      if (!'MLHVAZ'.includes(cmd)) throw new Error(`Unsupported symbol path command: ${cmd}`);
+      if (!'MLHVAZ'.includes(cmd)) throw new Error(tr`Unsupported symbol path command: ${cmd}`);
       out.push(cmd);
       continue;
     }
@@ -173,7 +174,7 @@ export function placePath(d: string, map: (u: number, v: number) => [number, num
       const rx = num(), ry = num(), rot = num(), large = num(), sweep = num();
       u = num(); v = num();
       out.push(`${n(rx * s)} ${n(ry * s)} ${rot} ${large} ${mirror ? 1 - sweep : sweep} ${map(u, v).map(n).join(' ')}`);
-    } else throw new Error(`Symbol path value without a command: ${d}`);
+    } else throw new Error(tr`Symbol path value without a command: ${d}`);
   }
   return out.join(' ');
 }

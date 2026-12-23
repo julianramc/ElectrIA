@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 
 /** The register of documents received from others (a consultant's drawings, specifications, datasheets, authority
@@ -7,7 +8,7 @@ import type { Project } from '../types';
 export type DocUse = 'reference' | 'baseline';
 export type DocDiscipline = 'electrical' | 'architectural' | 'mechanical' | 'structural' | 'fire' | 'authority' | 'other';
 
-export const DISCIPLINE_LABEL: Record<DocDiscipline, string> = { electrical: 'Electrical', architectural: 'Architectural', mechanical: 'Mechanical / HVAC', structural: 'Structural', fire: 'Fire / life safety', authority: 'Authority', other: 'Other' };
+export const DISCIPLINE_LABEL: Record<DocDiscipline, string> = { electrical: tr('Electrical'), architectural: tr('Architectural'), mechanical: tr('Mechanical / HVAC'), structural: tr('Structural'), fire: tr('Fire / life safety'), authority: tr('Authority'), other: tr('Other') };
 
 export interface ReceivedDoc {
   id: string; // RD-001
@@ -35,12 +36,12 @@ export type DocInput = Omit<ReceivedDoc, 'id' | 'supersededBy'>;
 
 export function addDoc(p: Project, i: DocInput): { project: Project; doc: ReceivedDoc } {
   const title = i.title.trim(), number = i.number.trim(), revision = i.revision.trim();
-  if (!title) throw new DocError('Give the document a title.');
-  if (!number) throw new DocError('Give the document number.');
-  if (!revision) throw new DocError('Give the revision (use "-" if it has none).');
-  if (i.dateReceived && !/^\d{4}-\d{2}-\d{2}$/.test(i.dateReceived)) throw new DocError('Use the date as YYYY-MM-DD.');
+  if (!title) throw new DocError(tr('Give the document a title.'));
+  if (!number) throw new DocError(tr('Give the document number.'));
+  if (!revision) throw new DocError(tr('Give the revision (use "-" if it has none).'));
+  if (i.dateReceived && !/^\d{4}-\d{2}-\d{2}$/.test(i.dateReceived)) throw new DocError(tr('Use the date as YYYY-MM-DD.'));
   const clash = docsOf(p).find((d) => d.number.toLowerCase() === number.toLowerCase() && d.revision.toLowerCase() === revision.toLowerCase());
-  if (clash) throw new DocError(`${clash.id} is already ${number} revision ${revision}.`);
+  if (clash) throw new DocError(tr`${clash.id} is already ${number} revision ${revision}.`);
   const doc: ReceivedDoc = { ...i, id: nextId(p), title, number, revision, originator: i.originator?.trim() || undefined, purpose: i.purpose?.trim() || undefined, link: i.link?.trim() || undefined, note: i.note?.trim() || undefined };
   // A later revision of the same document number supersedes the earlier ones.
   const docs = docsOf(p).map((d) => (d.number.toLowerCase() === number.toLowerCase() && !d.supersededBy ? { ...d, supersededBy: doc.id } : d));
@@ -48,7 +49,7 @@ export function addDoc(p: Project, i: DocInput): { project: Project; doc: Receiv
 }
 
 export function updateDoc(p: Project, id: string, patch: Partial<DocInput>): Project {
-  if (!docsOf(p).some((d) => d.id === id)) throw new DocError('No such document.');
+  if (!docsOf(p).some((d) => d.id === id)) throw new DocError(tr('No such document.'));
   return { ...p, receivedDocs: docsOf(p).map((d) => (d.id === id ? { ...d, ...patch } : d)) };
 }
 
@@ -60,8 +61,8 @@ export function removeDoc(p: Project, id: string): Project {
 /** Only one document is the baseline the work started from; marking another moves the label. A superseded document cannot be it. */
 export function setBaselineDoc(p: Project, id: string | undefined): Project {
   const d = id ? docsOf(p).find((x) => x.id === id) : undefined;
-  if (id && !d) throw new DocError('No such document.');
-  if (d?.supersededBy) throw new DocError('That revision has been superseded; choose the current one.');
+  if (id && !d) throw new DocError(tr('No such document.'));
+  if (d?.supersededBy) throw new DocError(tr('That revision has been superseded; choose the current one.'));
   return { ...p, receivedDocs: docsOf(p).map((x) => ({ ...x, use: x.id === id ? 'baseline' : 'reference' })) };
 }
 
@@ -73,9 +74,9 @@ export function docIssues(p: Project): string[] {
   const docs = docsOf(p), out: string[] = [];
   if (!docs.length) return out;
   const b = baselineDoc(p);
-  if (!b) out.push('No document is marked as the baseline the work started from.');
-  else if (b.supersededBy) { const n = docs.find((d) => d.id === b.supersededBy); out.push(`The baseline (${b.number} rev ${b.revision}) has been superseded by ${n ? `rev ${n.revision}` : 'a later document'}: check what changed.`); }
+  if (!b) out.push(tr('No document is marked as the baseline the work started from.'));
+  else if (b.supersededBy) { const n = docs.find((d) => d.id === b.supersededBy); out.push(tr`The baseline (${b.number} rev ${b.revision}) has been superseded by ${n ? tr`rev ${n.revision}` : tr('a later document')}: check what changed.`); }
   const unlinked = docs.filter((d) => !d.link && !d.supersededBy).length;
-  if (unlinked) out.push(`${unlinked} current document${unlinked === 1 ? ' has' : 's have'} no link to the file.`);
+  if (unlinked) out.push(tr`${unlinked} current document${unlinked === 1 ? tr(' has') : tr('s have')} no link to the file.`);
   return out;
 }

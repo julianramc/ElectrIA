@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useEffect, useState, type ReactNode } from 'react';
 import { PanelRightClose, PanelRightOpen } from 'lucide-react';
 
@@ -24,7 +25,7 @@ export default function InspectorPanel({ label, children, showRequest, onHidden 
   if (hidden) {
     return (
       <aside className="side closed" aria-label={label} data-doc-id="sld-inspector">
-        <button className="icon-btn" onClick={() => hide(false)} title={`Show the ${label.toLowerCase()}`}><PanelRightOpen size={16} /></button>
+        <button className="icon-btn" onClick={() => hide(false)} title={tr`Show the ${label.toLowerCase()}`}><PanelRightOpen size={16} /></button>
       </aside>
     );
   }
@@ -41,11 +42,11 @@ export default function InspectorPanel({ label, children, showRequest, onHidden 
 
   return (
     <aside className="side" aria-label={label} style={{ '--side-w': `${width}px` } as React.CSSProperties} data-doc-id="sld-inspector">
-      <div className="side-resize" onPointerDown={startResize} onDoubleClick={() => { setWidth(INSPECTOR_W); store('inspector.width', INSPECTOR_W); }} title="Drag to resize — double-click for the default width" />
+      <div className="side-resize" onPointerDown={startResize} onDoubleClick={() => { setWidth(INSPECTOR_W); store('inspector.width', INSPECTOR_W); }} title={tr('Drag to resize — double-click for the default width')} />
       <div className="side-head">
         <b>{label}</b>
         <span className="sp" />
-        <button className="icon-btn" onClick={() => hide(true)} title={`Hide the ${label.toLowerCase()} (more room for the drawing)`}><PanelRightClose size={14} /></button>
+        <button className="icon-btn" onClick={() => hide(true)} title={tr`Hide the ${label.toLowerCase()} (more room for the drawing)`}><PanelRightClose size={14} /></button>
       </div>
       <div className="side-body">{children}</div>
     </aside>

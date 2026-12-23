@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { buildingInfoOf } from '../calc/building';
 import type { BuildingLevel, LevelKind, Project, ProjectBuilding } from '../types';
 
@@ -10,7 +11,7 @@ const lower = (s: string) => s.trim().toLowerCase();
 export function findBuilding(project: Project, ref: string): ProjectBuilding {
   const all = buildingInfoOf(project).buildings;
   const b = all.find((x) => x.id === ref) ?? all.find((x) => lower(x.name) === lower(ref)) ?? all.find((x) => lower(x.id) === lower(ref));
-  if (!b) throw new Error(all.length ? `No building "${ref}". Buildings: ${all.map((x) => `${x.id} (${x.name})`).join(', ')}` : `No building "${ref}": the project has no buildings yet. Add one with add_building.`);
+  if (!b) throw new Error(all.length ? tr`No building "${ref}". Buildings: ${all.map((x) => `${x.id} (${x.name})`).join(', ')}` : tr`No building "${ref}": the project has no buildings yet. Add one with add_building.`);
   return b;
 }
 
@@ -19,12 +20,12 @@ export interface NewBuilding { id?: string; name: string; use?: string }
 export function addBuilding(project: Project, spec: NewBuilding): { project: Project; building: ProjectBuilding } {
   const info = buildingInfoOf(project);
   const name = spec.name.trim();
-  if (!name) throw new Error('The building name is empty.');
-  if (info.buildings.some((b) => lower(b.name) === lower(name))) throw new Error(`A building named "${name}" already exists.`);
+  if (!name) throw new Error(tr('The building name is empty.'));
+  if (info.buildings.some((b) => lower(b.name) === lower(name))) throw new Error(tr`A building named "${name}" already exists.`);
   const ids = new Set(info.buildings.map((b) => b.id));
   let id = spec.id?.trim();
-  if (id !== undefined && !id) throw new Error('The building id is empty.');
-  if (id && ids.has(id)) throw new Error(`Building ${id} already exists.`);
+  if (id !== undefined && !id) throw new Error(tr('The building id is empty.'));
+  if (id && ids.has(id)) throw new Error(tr`Building ${id} already exists.`);
   if (!id) for (let n = info.buildings.length + 1; ; n++) if (!ids.has(`B${n}`)) { id = `B${n}`; break; }
   const building: ProjectBuilding = { id: id!, name, ...(spec.use?.trim() ? { use: spec.use.trim() } : {}), levels: [] };
   return { project: { ...project, building: { ...info, buildings: [...info.buildings, building] } }, building };
@@ -49,19 +50,19 @@ export function addLevel(project: Project, buildingRef: string, spec: NewLevel):
   const info = buildingInfoOf(project);
   const b = findBuilding(project, buildingRef);
   const name = spec.name.trim();
-  if (!name) throw new Error('The level name is empty.');
-  if (b.levels.some((l) => lower(l.name) === lower(name))) throw new Error(`${b.name} already has a level named "${name}".`);
+  if (!name) throw new Error(tr('The level name is empty.'));
+  if (b.levels.some((l) => lower(l.name) === lower(name))) throw new Error(tr`${b.name} already has a level named "${name}".`);
   const ids = new Set(info.buildings.flatMap((x) => x.levels.map((l) => l.id)));
   let id = spec.id?.trim();
-  if (id !== undefined && !id) throw new Error('The level id is empty.');
-  if (id && ids.has(id)) throw new Error(`Level ${id} already exists.`);
+  if (id !== undefined && !id) throw new Error(tr('The level id is empty.'));
+  if (id && ids.has(id)) throw new Error(tr`Level ${id} already exists.`);
   if (!id) for (let n = b.levels.length + 1; ; n++) if (!ids.has(`${b.id}-L${n}`)) { id = `${b.id}-L${n}`; break; }
-  if (spec.count !== undefined && !(Number.isInteger(spec.count) && spec.count >= 1)) throw new Error('count must be a whole number of floors, 1 or more.');
-  if (spec.count !== undefined && spec.count > 1 && spec.kind !== 'typical') throw new Error('Only a typical level can repeat (count above 1).');
+  if (spec.count !== undefined && !(Number.isInteger(spec.count) && spec.count >= 1)) throw new Error(tr('count must be a whole number of floors, 1 or more.'));
+  if (spec.count !== undefined && spec.count > 1 && spec.kind !== 'typical') throw new Error(tr('Only a typical level can repeat (count above 1).'));
   let index = defaultIndex(b.levels, spec.kind);
   if (spec.above !== undefined) {
     const at = b.levels.findIndex((l) => l.id === spec.above || lower(l.name) === lower(spec.above!));
-    if (at < 0) throw new Error(`No level "${spec.above}" in ${b.name}. Levels: ${b.levels.map((l) => l.name).join(', ') || 'none'}`);
+    if (at < 0) throw new Error(tr`No level "${spec.above}" in ${b.name}. Levels: ${b.levels.map((l) => l.name).join(', ') || tr('none')}`);
     index = at + 1;
   }
   const level: BuildingLevel = {

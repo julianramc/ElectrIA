@@ -1,13 +1,14 @@
+import { enEspanol, tr } from '../idioma';
 /** Screen colours: a palette (Graphite or Blueprint) in a dark or light mode. Only changes how
  * the app looks on screen: drawings, PDFs and DXF are always produced from the default
  * Graphite dark palette (see withPrintTheme). */
 
 export type ThemePref = 'dark' | 'light' | 'system';
-export type PalettePref = 'graphite' | 'blueprint';
+export type PalettePref = 'electria' | 'graphite' | 'blueprint';
 type Resolved = 'dark' | 'light';
 
-export const THEME_LABEL: Record<ThemePref, string> = { dark: 'Dark', light: 'Light', system: 'Match system' };
-export const PALETTE_LABEL: Record<PalettePref, string> = { graphite: 'Graphite', blueprint: 'Blueprint' };
+export const THEME_LABEL: Record<ThemePref, string> = { dark: tr('Dark'), light: tr('Light'), system: tr('Match system') };
+export const PALETTE_LABEL: Record<PalettePref, string> = { electria: 'ElectrIA', graphite: tr('Graphite'), blueprint: tr('Blueprint') };
 
 const media = () => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null);
 
@@ -51,14 +52,22 @@ export function applyTheme(pref: ThemePref | undefined) {
   }
 }
 
+/** Sin elección en Preferencias, la app en español usa los colores de ElectrIA; el resto conserva Graphite. */
+export const paletaInicial = (): PalettePref => (enEspanol() ? 'electria' : 'graphite');
+
+function paletaEnPantalla(): PalettePref {
+  const p = typeof document !== 'undefined' ? document.documentElement.getAttribute('data-palette') : null;
+  return p === 'electria' || p === 'blueprint' ? p : 'graphite';
+}
+
 /** Graphite is the stylesheet default, so it is written as no attribute at all. */
 export function applyPalette(pref: PalettePref | undefined) {
   if (typeof document === 'undefined') return;
   const el = document.documentElement;
-  const blueprint = pref === 'blueprint';
-  if ((el.getAttribute('data-palette') === 'blueprint') === blueprint) return;
+  const palette = pref ?? paletaInicial();
+  if (paletaEnPantalla() === palette) return;
   swapInstantly(() => {
-    if (blueprint) el.setAttribute('data-palette', 'blueprint');
+    if (palette !== 'graphite') el.setAttribute('data-palette', palette);
     else el.removeAttribute('data-palette');
   });
 }
@@ -70,8 +79,7 @@ export function screenTheme(): Resolved {
 
 /** The palette and mode on screen now, e.g. "graphite-dark": changes exactly when the colours do. */
 export function screenAppearance(): string {
-  const palette = typeof document !== 'undefined' && document.documentElement.getAttribute('data-palette') === 'blueprint' ? 'blueprint' : 'graphite';
-  return `${palette}-${screenTheme()}`;
+  return `${paletaEnPantalla()}-${screenTheme()}`;
 }
 
 /** Call `on` when the screen colours change (palette or mode, from Preferences or the OS under

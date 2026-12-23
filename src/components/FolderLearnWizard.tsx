@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import { ROLE_CATALOGUE, roleById } from '../model/folderRoles';
 import {
@@ -7,7 +8,7 @@ import {
 import { assignedRoles, countFolders, type FolderTemplate, type NamingRule } from '../model/folderTemplates';
 
 const NUMBERING_LABEL = { '01_': '01_ two-digit', '1.': '1. number', 'A-': 'A- letters', none: 'none' } as const;
-const STEPS = ['1 Choose folder', '2 Review roles', '3 Name & save'];
+const STEPS = [tr('1 Choose folder'), tr('2 Review roles'), tr('3 Name & save')];
 const GROUPS = [...new Set(ROLE_CATALOGUE.map((r) => r.group))];
 const noSubmit = (e: KeyboardEvent<HTMLElement>) => { if (e.key === 'Enter') e.preventDefault(); };
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -63,7 +64,7 @@ export default function FolderLearnWizard({ scanFolder, newId, naming, takenName
 
   return (
     <div className="ft">
-      <div className="ft-head"><b>Learn from folder</b></div>
+      <div className="ft-head"><b>{tr('Learn from folder')}</b></div>
       <div className="tabs prefs-tabs">
         {STEPS.map((s, i) => (
           <button type="button" key={s} className={step === i + 1 ? 'on' : ''} disabled={i + 1 > step && !scan} onClick={() => setStep(i + 1)}>{step > i + 1 ? '✓ ' : ''}{s}</button>
@@ -73,18 +74,18 @@ export default function FolderLearnWizard({ scanFolder, newId, naming, takenName
       {step === 1 && (
         <div className="ft-main">
           <div className="pf-loc">
-            <input aria-label="Folder" readOnly value={scan?.name ?? ''} placeholder="No folder chosen" />
-            <button type="button" className="chip" disabled={busy} onClick={choose}>Choose…</button>
+            <input aria-label={tr('Folder')} readOnly value={scan?.name ?? ''} placeholder={tr('No folder chosen')} />
+            <button type="button" className="chip" disabled={busy} onClick={choose}>{tr('Choose…')}</button>
           </div>
-          <p className="m">The app reads folder names only, up to {SCAN_LIMITS.maxDepth} levels and {SCAN_LIMITS.maxFolders} folders. It never opens, lists or reads your files; it only counts them. Hidden and system folders and links are skipped. Nothing in the folder is changed.</p>
-          {busy && <p className="m" role="status">Reading folder names…</p>}
+          <p className="m">{tr`The app reads folder names only, up to ${SCAN_LIMITS.maxDepth} levels and ${SCAN_LIMITS.maxFolders} folders. It never opens, lists or reads your files; it only counts them. Hidden and system folders and links are skipped. Nothing in the folder is changed.`}</p>
+          {busy && <p className="m" role="status">{tr('Reading folder names…')}</p>}
           {scan && (
             <>
-              <p className="ok" role="status">✓ Read {plural(scan.count, 'folder')}, {plural(scan.depth, 'level')}. {plural(files, 'file')} ignored.</p>
-              {scan.truncated && <p className="warn">Only the first {SCAN_LIMITS.maxFolders} folders were read.</p>}
-              {scan.deeper && <p className="warn">Folders deeper than {SCAN_LIMITS.maxDepth} levels were not read.</p>}
-              {scan.skipped + scan.unreadable > 0 && <p className="m">{scan.skipped ? `${plural(scan.skipped, 'hidden folder or link', 'hidden folders or links')} skipped. ` : ''}{scan.unreadable ? `${plural(scan.unreadable, 'folder')} could not be read.` : ''}</p>}
-              {!scan.count && <p className="warn">The folder has no folders in it to learn from.</p>}
+              <p className="ok" role="status">{tr`✓ Read ${plural(scan.count, 'folder')}, ${plural(scan.depth, 'level')}. ${plural(files, 'file')} ignored.`}</p>
+              {scan.truncated && <p className="warn">{tr`Only the first ${SCAN_LIMITS.maxFolders} folders were read.`}</p>}
+              {scan.deeper && <p className="warn">{tr`Folders deeper than ${SCAN_LIMITS.maxDepth} levels were not read.`}</p>}
+              {scan.skipped + scan.unreadable > 0 && <p className="m">{scan.skipped ? tr`${plural(scan.skipped, tr('hidden folder or link'), tr('hidden folders or links'))} skipped. ` : ''}{scan.unreadable ? tr`${plural(scan.unreadable, 'folder')} could not be read.` : ''}</p>}
+              {!scan.count && <p className="warn">{tr('The folder has no folders in it to learn from.')}</p>}
             </>
           )}
         </div>
@@ -92,7 +93,7 @@ export default function FolderLearnWizard({ scanFolder, newId, naming, takenName
 
       {step === 2 && scan && choices && (
         <div className="ft-cols">
-          <div className="ft-tree" aria-label="Folders found">
+          <div className="ft-tree" aria-label={tr('Folders found')}>
             <div className="ft-row root"><span className="ft-name">{scan.name}</span></div>
             {shown.map((r) => (
               <div key={r.path} className={`ft-row tick${choices.leaveOut.has(r.path) ? ' off' : ''}`} style={{ paddingLeft: 8 + r.depth * 16 }}>
@@ -104,13 +105,13 @@ export default function FolderLearnWizard({ scanFolder, newId, naming, takenName
             {root && (
               <label className="row">
                 <input type="checkbox" checked={choices.replaceRoot} onChange={(e) => setChoices({ ...choices, replaceRoot: e.target.checked })} />
-                <span>The folder name looks like a project number and name. Use <code>{root.pattern}</code> instead of “{scan.name}”</span>
+                <span>{tr('The folder name looks like a project number and name. Use ')}<code>{root.pattern}</code>{tr` instead of “${scan.name}”`}</span>
               </label>
             )}
-            <p className="m">Numbering found: <code>{NUMBERING_LABEL[scanNumbering(scan)]}</code>{scanNumbering(scan) !== 'none' ? ' (kept)' : ''} · {plural(files, 'file')} ignored</p>
+            <p className="m">{tr('Numbering found: ')}<code>{NUMBERING_LABEL[scanNumbering(scan)]}</code>{tr`${scanNumbering(scan) !== 'none' ? tr(' (kept)') : ''} · ${plural(files, 'file')} ignored`}</p>
             <div className="ft-table">
               <table>
-                <thead><tr><th>Folder</th><th>Suggested role</th><th>Match</th><th style={{ width: 80 }}>Accept</th></tr></thead>
+                <thead><tr><th>{tr('Folder')}</th><th>{tr('Suggested role')}</th><th>{tr('Match')}</th><th style={{ width: 80 }}>{tr('Accept')}</th></tr></thead>
                 <tbody>
                   {shown.map((r) => {
                     const out = choices.leaveOut.has(r.path);
@@ -121,10 +122,10 @@ export default function FolderLearnWizard({ scanFolder, newId, naming, takenName
                         <td><code>{r.path}</code></td>
                         <td>
                           {r.issue
-                            ? (out ? <span className="m">Leave out (revision / date folder)</span> : <span className="m">Kept</span>)
+                            ? (out ? <span className="m">{tr('Leave out (revision / date folder)')}</span> : <span className="m">{tr('Kept')}</span>)
                             : (
-                              <select aria-label={`Role for ${r.path}`} value={role} onChange={(e) => setChoices(chooseRole(rows, choices, r.path, e.target.value))}>
-                                <option value="">— none —</option>
+                              <select aria-label={tr`Role for ${r.path}`} value={role} onChange={(e) => setChoices(chooseRole(rows, choices, r.path, e.target.value))}>
+                                <option value="">{tr('— none —')}</option>
                                 {GROUPS.map((g) => (
                                   <optgroup key={g} label={g}>
                                     {ROLE_CATALOGUE.filter((x) => x.group === g).map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
@@ -135,21 +136,21 @@ export default function FolderLearnWizard({ scanFolder, newId, naming, takenName
                         </td>
                         <td>
                           {r.suggestion
-                            ? <><meter min={0} max={1} value={r.suggestion.score} aria-label="Match" /> <span className="m">{r.suggestion.score.toFixed(2)}</span></>
-                            : r.issue ? '' : <span className="m">{r.best > 0 ? r.best.toFixed(2) : 'no match'}</span>}
+                            ? <><meter min={0} max={1} value={r.suggestion.score} aria-label={tr('Match')} /> <span className="m">{r.suggestion.score.toFixed(2)}</span></>
+                            : r.issue ? '' : <span className="m">{r.best > 0 ? r.best.toFixed(2) : tr('no match')}</span>}
                         </td>
                         <td>
                           {r.issue
                             ? <>
-                                <button type="button" className="chip" aria-pressed={out} aria-label={`Leave out ${r.path}`} onClick={() => leave(true)}>✓</button>{' '}
-                                <button type="button" className="chip" aria-pressed={!out} aria-label={`Keep ${r.path}`} onClick={() => leave(false)}>✕</button>
+                                <button type="button" className="chip" aria-pressed={out} aria-label={tr`Leave out ${r.path}`} onClick={() => leave(true)}>✓</button>{' '}
+                                <button type="button" className="chip" aria-pressed={!out} aria-label={tr`Keep ${r.path}`} onClick={() => leave(false)}>✕</button>
                               </>
                             : r.suggestion
                               ? <>
-                                  <button type="button" className="chip" aria-pressed={role === r.suggestion.role} aria-label={`Accept ${roleById(r.suggestion.role)?.label ?? r.suggestion.role} for ${r.path}`} onClick={() => setChoices(chooseRole(rows, choices, r.path, r.suggestion!.role))}>✓</button>{' '}
-                                  <button type="button" className="chip" aria-pressed={role !== r.suggestion.role} aria-label={`Reject the suggestion for ${r.path}`} onClick={() => setChoices(chooseRole(rows, choices, r.path, ''))}>✕</button>
+                                  <button type="button" className="chip" aria-pressed={role === r.suggestion.role} aria-label={tr`Accept ${roleById(r.suggestion.role)?.label ?? r.suggestion.role} for ${r.path}`} onClick={() => setChoices(chooseRole(rows, choices, r.path, r.suggestion!.role))}>✓</button>{' '}
+                                  <button type="button" className="chip" aria-pressed={role !== r.suggestion.role} aria-label={tr`Reject the suggestion for ${r.path}`} onClick={() => setChoices(chooseRole(rows, choices, r.path, ''))}>✕</button>
                                 </>
-                              : r.best > 0 ? <span className="m">below 0.6</span> : null}
+                              : r.best > 0 ? <span className="m">{tr('below 0.6')}</span> : null}
                         </td>
                       </tr>
                     );
@@ -158,9 +159,9 @@ export default function FolderLearnWizard({ scanFolder, newId, naming, takenName
               </table>
             </div>
             <div className="ft-actions">
-              <span className="m">Each role is suggested once (the best match wins). Suggestions start at a 0.6 match.</span>
+              <span className="m">{tr('Each role is suggested once (the best match wins). Suggestions start at a 0.6 match.')}</span>
               <span className="sp" />
-              <button type="button" className="chip" onClick={() => setChoices(acceptAll(scan, rows, choices))}>Accept all</button>
+              <button type="button" className="chip" onClick={() => setChoices(acceptAll(scan, rows, choices))}>{tr('Accept all')}</button>
             </div>
           </div>
         </div>
@@ -168,20 +169,20 @@ export default function FolderLearnWizard({ scanFolder, newId, naming, takenName
 
       {step === 3 && template && (
         <div className="ft-main">
-          <label className="ft-title">Template name
+          <label className="ft-title">{tr('Template name')}
             <input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} onKeyDown={noSubmit} />
           </label>
-          <label className="row"><input type="checkbox" checked={makeDefault} onChange={(e) => setMakeDefault(e.target.checked)} /> Set as default for new projects</label>
-          <p className="m">{plural(countFolders(template.folders), 'folder')} · {plural(assignedRoles(template.folders).size, 'role')} assigned · numbering <code>{NUMBERING_LABEL[template.numbering ?? 'none']}</code>. Save opens the template in the editor so you can finish it.</p>
+          <label className="row"><input type="checkbox" checked={makeDefault} onChange={(e) => setMakeDefault(e.target.checked)} />{tr(' Set as default for new projects')}</label>
+          <p className="m">{tr`${plural(countFolders(template.folders), 'folder')} · ${plural(assignedRoles(template.folders).size, 'role')} assigned · numbering `}<code>{NUMBERING_LABEL[template.numbering ?? 'none']}</code>{tr('. Save opens the template in the editor so you can finish it.')}</p>
         </div>
       )}
 
       {error && <p className="bad" role="alert">{error}</p>}
       <div className="ft-foot">
         <span className="sp" />
-        <button type="button" className="chip" onClick={onCancel}>Cancel</button>
-        {step > 1 && <button type="button" className="chip" onClick={() => setStep(step - 1)}>Back</button>}
-        <button type="button" className="chip primary" disabled={!can || (step === 1 && !scan?.count)} onClick={() => (step < 3 ? setStep(step + 1) : finish())}>{step < 3 ? 'Next' : 'Save and edit'}</button>
+        <button type="button" className="chip" onClick={onCancel}>{tr('Cancel')}</button>
+        {step > 1 && <button type="button" className="chip" onClick={() => setStep(step - 1)}>{tr('Back')}</button>}
+        <button type="button" className="chip primary" disabled={!can || (step === 1 && !scan?.count)} onClick={() => (step < 3 ? setStep(step + 1) : finish())}>{step < 3 ? tr('Next') : tr('Save and edit')}</button>
       </div>
     </div>
   );

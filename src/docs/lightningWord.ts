@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { BorderStyle, Document, HeadingLevel, Packer, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, WidthType } from 'docx';
 import { lightningProtection, type LpsInputs } from '../calc/lightningProtection';
 import { revisionStamp } from '../model/revisions';
@@ -19,7 +20,7 @@ const table = (rows: TableRow[]) => new Table({ width: { size: 100, type: WidthT
 export function buildLightningDocx(project: Project, keys?: LpsSectionKey[]): Document {
   const i: LpsInputs = project.lightning ?? { lengthM: 0, widthM: 0, heightM: 0, method: 'mesh' };
   const children: (Paragraph | Table)[] = [
-    new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun('Lightning protection — concept calculation')] }),
+    new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun(tr('Lightning protection — concept calculation'))] }),
     new Paragraph({ children: [new TextRun({ text: `${project.name} · ${revisionStamp(project)}`, size: 20 })] })
   ];
   for (const b of lightningReportBlocks(project, i, keys, lightningProtection(i))) {
@@ -28,11 +29,11 @@ export function buildLightningDocx(project: Project, keys?: LpsSectionKey[]): Do
     if (b.table) {
       children.push(b.table.rows.length
         ? table([new TableRow({ tableHeader: true, children: b.table.headers.map((h) => cell(h, true)) }), ...b.table.rows.map((row) => new TableRow({ children: row.map((c) => cell(c)) }))])
-        : new Paragraph({ children: [new TextRun({ text: 'None.', size: 18 })] }));
+        : new Paragraph({ children: [new TextRun({ text: tr('None.'), size: 18 })] }));
     }
     for (const t of b.notes ?? []) children.push(new Paragraph({ children: [new TextRun({ text: t, size: 18 })] }));
   }
-  return new Document({ creator: 'ElectrIA', title: `${project.name} — Lightning protection`, sections: [{ children }] });
+  return new Document({ creator: 'ElectrIA', title: tr`${project.name} — Lightning protection`, sections: [{ children }] });
 }
 
 export async function lightningDocxBytes(project: Project, keys?: LpsSectionKey[]): Promise<Uint8Array> {

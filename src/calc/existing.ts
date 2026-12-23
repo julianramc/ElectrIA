@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { settingsOf, type Board, type Project } from '../types';
 import type { FeederResult, Status } from './electrical';
 import { boardSummary, boardTotals } from './summary';
@@ -43,31 +44,31 @@ export function existingChecks(project: Project, results: FeederResult[]): Exist
     const ex = existingLoad(project, b);
     const added = newDemandKva(project, b);
     const others = b.existing?.others ?? [];
-    const split = ex ? `${fig.power(ex.covers ? ex.kva : Math.max(0, sm.demandKva - added))} + ${fig.power(added)} = ${fig.power(sm.demandKva)} kVA` : `${fig.power(sm.demandKva)} kVA (no recorded MD)`;
+    const split = ex ? `${fig.power(ex.covers ? ex.kva : Math.max(0, sm.demandKva - added))} + ${fig.power(added)} = ${fig.power(sm.demandKva)} kVA` : tr`${fig.power(sm.demandKva)} kVA (no recorded MD)`;
     for (const o of others) {
       const kept = otherKva(o);
       out.push({
-        kind: 'shared', id: `${b.id}:${o.name}`, item: `${b.id} → ${o.name} (other building)${o.ref ? `, ${o.ref}` : ''}`,
+        kind: 'shared', id: `${b.id}:${o.name}`, item: tr`${b.id} → ${o.name} (other building)${o.ref ? `, ${o.ref}` : ''}`,
         value: `allocated ${o.allocatedKva !== undefined ? `${r0(o.allocatedKva)} kVA` : '—'} · recorded ${o.recordedKva !== undefined ? `${r0(o.recordedKva)} kVA` : '—'}`,
-        limit: 'the higher is kept', status: kept > 0 ? 'ok' : 'warn',
-        result: kept > 0 ? `${r0(kept)} kVA kept` : 'Enter its allocated or recorded load'
+        limit: tr('the higher is kept'), status: kept > 0 ? 'ok' : 'warn',
+        result: kept > 0 ? tr`${r0(kept)} kVA kept` : tr('Enter its allocated or recorded load')
       });
     }
     if (!b.upstreamId && b.sourceKva) {
       const cap = (b.sourceKva * limitPct) / 100;
       const spare = cap - sm.demandKva;
       out.push({
-        kind: 'transformer', id: b.id, item: `${b.id} transformer ${b.sourceKva} kVA spare capacity`, value: split,
+        kind: 'transformer', id: b.id, item: tr`${b.id} transformer ${b.sourceKva} kVA spare capacity`, value: split,
         limit: `${limitPct} % of ${b.sourceKva} = ${fig.power(cap)} kVA`,
         status: spare < 0 ? 'bad' : spare < b.sourceKva * 0.05 ? 'warn' : 'ok',
-        result: spare < 0 ? `Over by ${fig.power(-spare)} kVA` : `${fig.power(spare)} kVA left`
+        result: spare < 0 ? tr`Over by ${fig.power(-spare)} kVA` : tr`${fig.power(spare)} kVA left`
       });
     }
     const rating = b.ratedCurrentA ?? (!b.upstreamId ? b.supply?.ratingA : undefined) ?? project.feeders.find((f) => f.feedsBoardId === b.id)?.breakerRatingA;
     if (rating) {
       const pct = (sm.currentA / rating) * 100;
       out.push({
-        kind: 'incomer', id: b.id, item: `${b.id} incomer / busbar ${rating} A`, value: `${fig.current(sm.currentA)} A (${split})`, limit: `${rating} A`,
+        kind: 'incomer', id: b.id, item: tr`${b.id} incomer / busbar ${rating} A`, value: `${fig.current(sm.currentA)} A (${split})`, limit: `${rating} A`,
         status: pct > 100 ? 'bad' : pct > 80 ? 'warn' : 'ok', result: `${fig.loading(pct)} % loaded`
       });
     }
@@ -75,10 +76,10 @@ export function existingChecks(project: Project, results: FeederResult[]): Exist
     const used = newWaysOn(project, b);
     if (used || available !== undefined) {
       out.push({
-        kind: 'spare', id: b.id, item: `${b.id} spare ways`, value: `${used} new way${used === 1 ? '' : 's'}`,
-        limit: available !== undefined ? `${available} spare at survey` : 'spares at survey not entered',
+        kind: 'spare', id: b.id, item: tr`${b.id} spare ways`, value: `${used} new way${used === 1 ? '' : 's'}`,
+        limit: available !== undefined ? tr`${available} spare at survey` : tr('spares at survey not entered'),
         status: available === undefined ? 'warn' : used > available ? 'bad' : 'ok',
-        result: available === undefined ? 'Enter the spares found at survey' : used > available ? `${used - available} more than available` : `${available - used} left`
+        result: available === undefined ? tr('Enter the spares found at survey') : used > available ? tr`${used - available} more than available` : `${available - used} left`
       });
     }
   }
@@ -91,19 +92,19 @@ export function existingChecks(project: Project, results: FeederResult[]): Exist
     if (!old.length || !added.length) continue;
     const n = bs.reduce((s, b) => s + (units.get(b.id) ?? 1), 0);
     out.push({
-      kind: 'rmu', id: rmu, item: `RMU ${rmu} (existing): new transformer ${added.map((b) => `${b.id} ${b.sourceKva} kVA`).join(', ')}`,
-      value: `${n} transformers with existing ${old.map((b) => `${b.id} ${b.sourceKva} kVA`).join(', ')}`, limit: '2 transformers per RMU',
+      kind: 'rmu', id: rmu, item: tr`RMU ${rmu} (existing): new transformer ${added.map((b) => `${b.id} ${b.sourceKva} kVA`).join(', ')}`,
+      value: tr`${n} transformers with existing ${old.map((b) => `${b.id} ${b.sourceKva} kVA`).join(', ')}`, limit: tr('2 transformers per RMU'),
       status: n > 2 ? 'bad' : 'warn',
-      result: n > 2 ? `${n - 2} more than the RMU can feed: a new RMU is needed` : 'Confirm the existing RMU has a spare T-off way (else extend it or add an RMU) with the utility'
+      result: n > 2 ? tr`${n - 2} more than the RMU can feed: a new RMU is needed` : tr('Confirm the existing RMU has a spare T-off way (else extend it or add an RMU) with the utility')
     });
   }
   for (const r of results.filter((x) => x.feeder.existing)) {
     const f = r.feeder;
-    const why = [r.protectionStatus === 'bad' && 'Ib ≤ In ≤ Iz not met', r.ampacityStatus === 'bad' && 'cable too small', r.icuStatus === 'bad' && 'breaking capacity too low', r.faultAssumed && 'breaking capacity not verified: source fault level assumed', r.vdStatus !== 'ok' && `Vd ${fig.pct(r.vdTotalPct)} %`].filter(Boolean);
+    const why = [r.protectionStatus === 'bad' && tr('Ib ≤ In ≤ Iz not met'), r.ampacityStatus === 'bad' && tr('cable too small'), r.icuStatus === 'bad' && tr('breaking capacity too low'), r.faultAssumed && tr('breaking capacity not verified: source fault level assumed'), r.vdStatus !== 'ok' && tr`Vd ${fig.pct(r.vdTotalPct)} %`].filter(Boolean);
     out.push({
-      kind: 'feeder', id: f.id, item: `${f.boardId} → ${f.feedsBoardId ?? f.name} (existing ${f.breakerRatingA} A, ${f.parallel && f.parallel > 1 ? `${f.parallel} × ` : ''}${f.cableCsaMm2} mm²)`,
-      value: `Ib ${fig.current(r.breakerIb ?? r.ib)} A · Iz ${fig.current(r.ampacity)} A · Vd ${fig.pct(r.vdTotalPct)} %`, limit: `In ${f.breakerRatingA} A · Vd ${project.vdLimitPct} %`,
-      status: r.status, result: why.length ? why.join('; ') : `${fig.loading(r.loadingPct)} % of breaker`
+      kind: 'feeder', id: f.id, item: tr`${f.boardId} → ${f.feedsBoardId ?? f.name} (existing ${f.breakerRatingA} A, ${f.parallel && f.parallel > 1 ? `${f.parallel} × ` : ''}${f.cableCsaMm2} mm²)`,
+      value: `Ib ${fig.current(r.breakerIb ?? r.ib)} A · Iz ${fig.current(r.ampacity)} A · Vd ${fig.pct(r.vdTotalPct)} %`, limit: tr`In ${f.breakerRatingA} A · Vd ${project.vdLimitPct} %`,
+      status: r.status, result: why.length ? why.join('; ') : tr`${fig.loading(r.loadingPct)} % of breaker`
     });
   }
   return out;

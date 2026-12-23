@@ -1,8 +1,10 @@
+import { circuitosPorDiferencial } from '../calc/perfilActivo';
+import { tr } from '../idioma';
 import { circuitCategory, circuitRef, circuitWatts, dominantLoadType, elcbSections, elcbSectionsOf, minWireMm2, nextFreeSlot, normalizeLoadItems, pointsWithItems, scheduleCircuits } from '../calc/loadSchedule';
 import { applyRecommendation, recommend } from '../calc/sizing';
 import type { Board, Feeder, Phase, Project } from '../types';
 import { reslotSpares } from './spareWays';
-import { fasesDe } from '../calc/sistema';
+import { esTrifilar, fasesDe } from '../calc/sistema';
 
 /** Feeder id for a schedule circuit: board + circuit reference, e.g. DB-GF1-R3. */
 const circuitId = (boardId: string, phase: Phase, way: number) => `${boardId}-${phase}${way}`;
@@ -32,7 +34,7 @@ export function addCircuit(project: Project, boardId: string, phase?: Phase, way
     id, boardId, name: '', room: '', points: {},
     phase: slot.phase, way: slot.way,
     loadKw: 0, demandFactor: 1, powerFactor: 0.9, lengthM: 20,
-    cableCsaMm2: 2.5, cores: slot.phase === 'RYB' ? 4 : 2,
+    cableCsaMm2: 2.5, cores: slot.phase === 'RYB' ? (esTrifilar(project) ? 3 : 4) : 2,
     breakerRatingA: 16, breakerIcuKa: 10, breakerType: 'C'
   };
   // A DB re-grouped as "RCBO on every circuit" gives new circuits an RCBO too.
@@ -46,7 +48,7 @@ export function addCircuit(project: Project, boardId: string, phase?: Phase, way
  * original alone is left out: its permanent ID, its route on the plans and the ELV load it feeds. */
 export function duplicateCircuit(project: Project, id: string): { project: Project; id: string } {
   const src = project.feeders.find((x) => x.id === id);
-  if (!src || !src.phase) throw new Error('That circuit is no longer on the schedule');
+  if (!src || !src.phase) throw new Error(tr('That circuit is no longer on the schedule'));
   const slot = nextFreeSlot(project, src.boardId, src.phase === 'RYB' ? 'RYB' : undefined);
   const copyId = circuitId(src.boardId, slot.phase, slot.way);
   const f: Feeder = { ...src, uid: undefined, trayRoute: undefined, cadVerticalM: undefined, lengthToCheck: undefined, elvLoad: undefined,
@@ -133,7 +135,7 @@ export function balancePhases(project: Project, boardId: string): Project {
   const limit = Math.max(0, ...hand.map((h) => h.toWay)) + circuits.length + 6;
   const freeWays: number[] = [];
   for (let w = 1; w <= limit; w++) if (!covered(w)) freeWays.push(w);
-  const per = (board?.elcbGroupSize ?? 6) / 3;
+  const per = (board?.elcbGroupSize ?? circuitosPorDiferencial()) / 3;
   const starts = per && board ? elcbSections(board as Board, limit).filter((s) => !s.elcb).map((s) => freeWays.indexOf(s.ways[0])) : freeWays.map((_, i) => i);
   const nextStart = (pos: number) => starts.find((s) => s >= pos) ?? pos;
   const renamed = new Map<string, Feeder>();

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { DxfPrimitive } from '../docs/dxf';
 import { CAP_EM } from '../docs/dxfLayout';
 import { escapeHtmlAttr } from '../util/escape';
@@ -38,7 +39,7 @@ export const MARKUP_COLORS: Record<MarkupColor, { css: string; dxf: number; laye
 /** DXF layers (name → CAD colour index) the markups use. */
 export const MARKUP_LAYERS: Record<string, number> = Object.fromEntries(Object.values(MARKUP_COLORS).map((c) => [c.layer, c.dxf]));
 
-export const MARKUP_LABEL: Record<MarkupKind, string> = { cloud: 'Revision cloud', rect: 'Box', line: 'Line', arrow: 'Arrow', text: 'Note', callout: 'Callout' };
+export const MARKUP_LABEL: Record<MarkupKind, string> = { cloud: tr('Revision cloud'), rect: tr('Box'), line: tr('Line'), arrow: tr('Arrow'), text: tr('Note'), callout: tr('Callout') };
 const DEFAULT_SIZE = 3.5;
 const LINE_W = 0.35;
 const CLOUD_STEP = 5;

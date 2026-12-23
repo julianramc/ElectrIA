@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { cableSizeText, faultWithUnits, impedanceToBoard, selectCable, sourceAssumed, sourceKindTakes, supplySourceLevel, takesSourceRating } from '../calc/electrical';
 import { icuSteps } from '../calc/sizing';
 import { supplyMode } from '../diagram/supplyPoint';
@@ -30,12 +31,12 @@ const boardOf = (p: Project, id: string) => p.boards.find((b) => b.id === id);
 /** Whether the two rows are offered for this board, and why not (undefined = offered). */
 export function growBlocked(project: Project, boardId: string): string | undefined {
   const b = boardOf(project, boardId);
-  if (!b) return 'Board not found';
-  if (b.upstreamId) return `${b.id} is fed from ${b.upstreamId}`;
-  if (b.kind === 'MC') return `${b.id} is the supply point itself`;
-  if (supplyMode(b) === 'transformer') return `${b.id} has its own transformer`;
+  if (!b) return tr('Board not found');
+  if (b.upstreamId) return tr`${b.id} is fed from ${b.upstreamId}`;
+  if (b.kind === 'MC') return tr`${b.id} is the supply point itself`;
+  if (supplyMode(b) === 'transformer') return tr`${b.id} has its own transformer`;
   const tie = (project.ties ?? []).find((t) => t.a === b.id || t.b === b.id);
-  if (tie) return `Remove bus coupler ${tie.id} first`;
+  if (tie) return tr`Remove bus coupler ${tie.id} first`;
   return undefined;
 }
 
@@ -47,8 +48,8 @@ function givenList(x: Board): string[] {
   const reads = takesSourceRating(x), k = sourceKindTakes(s.kind);
   const t: [number | undefined, (v: number) => string][] = [
     [s.faultKa, (v) => `Ik″ ${num(v)} kA`], [s.xr, (v) => `X/R ${num(v)}`],
-    [reads ? s.ratedKva : undefined, (v) => `${num(v)} kVA`], [reads && k.machine ? s.xdPct : undefined, (v) => `X″d ${num(v)} %`], [reads && k.machine ? s.xdTransientPct : undefined, (v) => `X′d ${num(v)} %`], [reads && k.machine ? s.sustainedMultiple : undefined, (v) => `sustained fault ${num(v)} × rated`], [reads && k.inverter ? s.faultMultiple : undefined, (v) => `fault current ${num(v)} × rated`], [s.faultKaMin, (v) => `minimum Ik″ ${num(v)} kA`],
-    [s.vdUsedPct, (v) => `drop used ${num(v)} %`], [s.zeOhm, (v) => `Ze ${num(v)} Ω`], [s.allowedA, (v) => `allowed load ${num(v)} A`]
+    [reads ? s.ratedKva : undefined, (v) => `${num(v)} kVA`], [reads && k.machine ? s.xdPct : undefined, (v) => `X″d ${num(v)} %`], [reads && k.machine ? s.xdTransientPct : undefined, (v) => `X′d ${num(v)} %`], [reads && k.machine ? s.sustainedMultiple : undefined, (v) => tr`sustained fault ${num(v)} × rated`], [reads && k.inverter ? s.faultMultiple : undefined, (v) => tr`fault current ${num(v)} × rated`], [s.faultKaMin, (v) => tr`minimum Ik″ ${num(v)} kA`],
+    [s.vdUsedPct, (v) => tr`drop used ${num(v)} %`], [s.zeOhm, (v) => `Ze ${num(v)} Ω`], [s.allowedA, (v) => tr`allowed load ${num(v)} A`]
   ];
   return t.flatMap(([v, f]) => (v !== undefined ? [f(v)] : []));
 }
@@ -104,11 +105,11 @@ const lvSuppliedBoard = (b: Board) => !b.upstreamId && !b.sourceKva && !!b.suppl
 /** The lines about the way: the typed cable and device (or what was missing), or the default way, and what it does to the results. */
 function wayLines(way: Way, from: string, x: Board): string[] {
   const f = way.feeder, out: string[] = [];
-  if (way.half) out.push(`The incoming cable ${cableSizeText(f)} has no length: 30 m is used, to check.`);
-  else if (way.typed) out.push(way.its ? `The incoming cable ${way.cableText} and its ${way.deviceText} become the way from ${from} to ${x.id}.` : `The incoming cable ${way.cableText} becomes the way from ${from} to ${x.id}.`);
-  else out.push(`A ${f.breakerRatingA} A way with a cable sized for it is added from ${from} to ${x.id} (30 m, to check): the fault level and voltage drop at ${x.id} change by this cable.`);
-  if (way.isol) out.push(`The supply device was typed as an isolator: the way is made with a ${f.breakerRatingA} A breaker — set the real device.`);
-  else if (way.unrated) out.push(`No supply device rating was typed: the way is made with a ${f.breakerRatingA} A breaker (the board's rating).`);
+  if (way.half) out.push(tr`The incoming cable ${cableSizeText(f)} has no length: 30 m is used, to check.`);
+  else if (way.typed) out.push(way.its ? tr`The incoming cable ${way.cableText} and its ${way.deviceText} become the way from ${from} to ${x.id}.` : tr`The incoming cable ${way.cableText} becomes the way from ${from} to ${x.id}.`);
+  else out.push(tr`A ${f.breakerRatingA} A way with a cable sized for it is added from ${from} to ${x.id} (30 m, to check): the fault level and voltage drop at ${x.id} change by this cable.`);
+  if (way.isol) out.push(tr`The supply device was typed as an isolator: the way is made with a ${f.breakerRatingA} A breaker — set the real device.`);
+  else if (way.unrated) out.push(tr`No supply device rating was typed: the way is made with a ${f.breakerRatingA} A breaker (the board's rating).`);
   return out;
 }
 
@@ -117,21 +118,21 @@ export interface UpstreamPlan { transformer: boolean; kind?: BoardKind; id?: str
 /** The text of the question, without changing anything. */
 export function upstreamPlan(project: Project, boardId: string, kind?: BoardKind): UpstreamPlan {
   const x = boardOf(project, boardId);
-  if (!x || growBlocked(project, boardId)) return { transformer: false, title: `Add a board above ${boardId}`, lines: [] };
+  if (!x || growBlocked(project, boardId)) return { transformer: false, title: tr`Add a board above ${boardId}`, lines: [] };
   if (!kind && upstreamKind(x) === 'transformer') {
-    const lines = [`${x.id} gets a 1000 kVA transformer with a typical impedance.`];
-    if (losesValues(x, 'transformer') || hasSupplyValues(x)) lines.push('The values given for its supply are kept but no longer used.');
-    return { transformer: true, title: `Add a transformer to ${x.id}?`, lines };
+    const lines = [tr`${x.id} gets a 1000 kVA transformer with a typical impedance.`];
+    if (losesValues(x, 'transformer') || hasSupplyValues(x)) lines.push(tr('The values given for its supply are kept but no longer used.'));
+    return { transformer: true, title: tr`Add a transformer to ${x.id}?`, lines };
   }
   const s = suggestion(project, x, kind), way = wayTo(project, x, '', new Set());
   const given = givenList(x), sup = x.supply;
-  const lines = wayLines(way, 'the new board', x);
-  if (given.length) lines.push(`The given values (${given.join(', ')}) move to the new board.`);
+  const lines = wayLines(way, tr('the new board'), x);
+  if (given.length) lines.push(tr`The given values (${given.join(', ')}) move to the new board.`);
   const src = named(sup?.fedFrom);
-  if (supplyMode(x) === 'source' && (src || sup?.meter)) lines.push(`The source${src ? ` ${src}` : ''}${sup?.meter ? ' and its meter' : ''} move${sup?.meter ? '' : 's'} to the new board.`);
-  else if (supplyMode(x) === 'board' && sup?.meter) lines.push('Its meter moves to the new board.');
-  if (way.typed || way.half || given.length || (sup && supplyMode(x) === 'source')) lines.push(`From then on the values at ${x.id} are calculated.`);
-  return { transformer: false, kind: s.kind, id: s.id, title: `Add a board above ${x.id}`, lines };
+  if (supplyMode(x) === 'source' && (src || sup?.meter)) lines.push(tr`The source${src ? ` ${src}` : ''}${sup?.meter ? tr(' and its meter') : ''} move${sup?.meter ? '' : 's'} to the new board.`);
+  else if (supplyMode(x) === 'board' && sup?.meter) lines.push(tr('Its meter moves to the new board.'));
+  if (way.typed || way.half || given.length || (sup && supplyMode(x) === 'source')) lines.push(tr`From then on the values at ${x.id} are calculated.`);
+  return { transformer: false, kind: s.kind, id: s.id, title: tr`Add a board above ${x.id}`, lines };
 }
 
 /** The supply block the new first board gets: everything typed at the old one moves up, except what is now the way
@@ -172,16 +173,16 @@ export function addUpstreamBoard(project: Project, boardId: string, opts: { kind
   const x = boardOf(project, boardId)!;
   if (!opts.kind && upstreamKind(x) === 'transformer') {
     const board = setFedFrom(project, x, 'transformer');
-    return { project: { ...project, boards: project.boards.map((b) => (b.id === x.id ? board : b)) }, select: { type: 'board', id: x.id }, message: `Added a 1000 kVA transformer to ${x.id} — set kVA and impedance on the Supply tab` };
+    return { project: { ...project, boards: project.boards.map((b) => (b.id === x.id ? board : b)) }, select: { type: 'board', id: x.id }, message: tr`Added a 1000 kVA transformer to ${x.id} — set kVA and impedance on the Supply tab` };
   }
   const used = allIds(project), s = suggestion(project, x, opts.kind);
   let id = s.id, name = s.name;
   if (opts.id !== undefined) {
     id = opts.id.trim();
-    if (!id) return refuse('The reference is empty');
+    if (!id) return refuse(tr('The reference is empty'));
     name = id === newBoard(project, s.kind).id ? newBoard(project, s.kind).name : id;
   }
-  if (used.has(id)) return refuse(`${id} already exists in the project`);
+  if (used.has(id)) return refuse(tr`${id} already exists in the project`);
   const level = supplySourceLevel(project, x); // the typed fault level, or the one calculated from the source rating
   const way = wayTo(project, x, id, new Set([...used, id]), level.basis === 'assumed' ? undefined : level.ka);
   const given = movedSupply(x), earthing = x.earthing;
@@ -194,12 +195,12 @@ export function addUpstreamBoard(project: Project, boardId: string, opts: { kind
   const { earthing: _e, ...x0 } = fedFromAbove(x, id);
   const boards = project.boards.flatMap((b) => (b.id === x.id ? [n, x0] : [b]));
   const what = way.typed || way.half
-    ? `the incoming cable ${way.cableText} with ${way.its ? 'its' : 'a'} ${way.deviceText} is now the way to ${x.id}`
-    : `a ${way.feeder.breakerRatingA} A way with ${way.cableText.replace(', ', ' cable, ')}, was added`;
-  const moved = given && Object.keys(given).some((k) => k !== 'fedBy') ? `; the given values moved to ${id}` : '';
+    ? tr`the incoming cable ${way.cableText} with ${way.its ? tr('its') : 'a'} ${way.deviceText} is now the way to ${x.id}`
+    : tr`a ${way.feeder.breakerRatingA} A way with ${way.cableText.replace(', ', ' cable, ')}, was added`;
+  const moved = given && Object.keys(given).some((k) => k !== 'fedBy') ? tr`; the given values moved to ${id}` : '';
   return {
     project: moveEarthPits({ ...project, boards, feeders: [...project.feeders, way.feeder] }, x.id, id), select: { type: 'board', id },
-    message: `Added ${id} above ${x.id}: ${what}${moved}${way.feeder.lengthToCheck ? ' — check the cable length' : ''}${way.isol ? '; set the real protective device of the way' : ''}`
+    message: tr`Added ${id} above ${x.id}: ${what}${moved}${way.feeder.lengthToCheck ? tr(' — check the cable length') : ''}${way.isol ? tr('; set the real protective device of the way') : ''}`
   };
 }
 
@@ -212,9 +213,9 @@ export function stayOnBoardAfter(r: DropResult, boardId?: string): DropResult {
 export function connectBlocked(project: Project, boardId: string, parentId: string): string | undefined {
   const blocked = growBlocked(project, boardId);
   if (blocked) return blocked;
-  if (!boardOf(project, parentId)) return 'Board not found';
-  if (boardId === parentId) return `${boardId} can't supply itself`;
-  if (below(project, boardId).has(parentId)) return `${parentId} is fed from ${boardId}`;
+  if (!boardOf(project, parentId)) return tr('Board not found');
+  if (boardId === parentId) return tr`${boardId} can't supply itself`;
+  if (below(project, boardId).has(parentId)) return tr`${parentId} is fed from ${boardId}`;
   return undefined;
 }
 
@@ -223,12 +224,12 @@ const losesAtConnect = (x: Board) => givenList(x).length > 0 || !!named(x.supply
 
 /** The text of the "Connect to…" question, without changing anything. */
 export function connectPlan(project: Project, boardId: string, parentId: string): { title: string; lines: string[]; loses: boolean } {
-  const x = boardOf(project, boardId), title = `Connect ${boardId} to ${parentId}?`;
+  const x = boardOf(project, boardId), title = tr`Connect ${boardId} to ${parentId}?`;
   if (!x || connectBlocked(project, boardId, parentId)) return { title, lines: [], loses: false };
   const way = wayTo(project, x, parentId, new Set());
   const given = givenList(x), loses = losesAtConnect(x);
   const lines = wayLines(way, parentId, x);
-  if (loses) lines.push(given.length ? `The given values (${given.join(', ')}) are removed: from then on they are calculated from ${parentId}.` : 'The name, reference and meter typed for its supply are removed.');
+  if (loses) lines.push(given.length ? tr`The given values (${given.join(', ')}) are removed: from then on they are calculated from ${parentId}.` : tr('The name, reference and meter typed for its supply are removed.'));
   return { title, lines, loses };
 }
 
@@ -249,6 +250,6 @@ export function connectTo(project: Project, boardId: string, parentId: string): 
   return {
     project: { ...project, boards: project.boards.map((b) => (b.id === x.id ? fedFromAbove(x, parentId) : b)), feeders: [...project.feeders, way.feeder] },
     select: { type: 'board', id: x.id },
-    message: `Connected ${x.id} to ${parentId} with a ${way.deviceText} and ${way.cableText}${lost ? '; the values given for its supply are now calculated' : ''}${way.feeder.lengthToCheck ? ' — check the cable length' : ''}${way.isol ? '; set the real protective device of the way' : ''}`
+    message: tr`Connected ${x.id} to ${parentId} with a ${way.deviceText} and ${way.cableText}${lost ? tr('; the values given for its supply are now calculated') : ''}${way.feeder.lengthToCheck ? tr(' — check the cable length') : ''}${way.isol ? tr('; set the real protective device of the way') : ''}`
   };
 }

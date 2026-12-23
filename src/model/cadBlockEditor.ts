@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { toDxf, type DxfPrimitive } from '../docs/dxf';
 import { blockDefOf, blockDefsOf, withBlockDef, type CadBlockDef } from './cadBlocks';
 import { withCurrentLayer } from './cadLayerState';
@@ -43,7 +44,7 @@ export function blockEditorDxf(def: CadBlockDef, defs: CadBlockDef[], hostUnits?
   const items: DxfPrimitive[] = [
     { type: 'line', layer: BE_LAYER, x1: -2 * r, y1: 0, x2: 2 * r, y2: 0 }, { type: 'line', layer: BE_LAYER, x1: 0, y1: -2 * r, x2: 0, y2: 2 * r },
     { type: 'circle', layer: BE_LAYER, x: 0, y: 0, r },
-    { type: 'text', layer: BE_LAYER, x: 2.5 * r, y: -2.5 * r - h, height: h, text: `BASE POINT OF ${def.name.toUpperCase()} (0, 0) - BE-REF IS NOT PART OF THE BLOCK` },
+    { type: 'text', layer: BE_LAYER, x: 2.5 * r, y: -2.5 * r - h, height: h, text: tr`BASE POINT OF ${def.name.toUpperCase()} (0, 0) - BE-REF IS NOT PART OF THE BLOCK` },
     { type: 'polyline', layer: BE_LAYER, closed: true, points: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] }
   ];
   return toDxf(items, { [BE_LAYER]: 8 }, { insunits: def.units ?? hostUnits ?? 4 });
@@ -72,17 +73,17 @@ export function blockEditorChanged(p: Project, file: string): boolean {
 export function saveBlockEditor(p: Project, file: string): { project: Project; message: string; changed: boolean } {
   const be = blockEditorOf(file), host = be?.host ?? '';
   const def = be ? blockDefOf(blockDefsOf(p, host), be.name) : undefined;
-  if (!be || !def) return { project: p, message: 'BSAVE  Not a block editor drawing: open a block with BEDIT.', changed: false };
+  if (!be || !def) return { project: p, message: tr('BSAVE  Not a block editor drawing: open a block with BEDIT.'), changed: false };
   const items = sketchOf(p, file).map((it, i) => ({ ...it, id: `b${i + 1}` }));
-  if (shape(items) === shape(def.items)) return { project: p, message: `BSAVE  "${def.name}" has no changes to save.`, changed: false };
-  if (items.some((it) => it.kind === 'insert' && it.block && same(it.block, def.name))) return { project: p, message: `BSAVE  "${def.name}" cannot hold an insert of itself: erase it first.`, changed: false };
+  if (shape(items) === shape(def.items)) return { project: p, message: tr`BSAVE  "${def.name}" has no changes to save.`, changed: false };
+  if (items.some((it) => it.kind === 'insert' && it.block && same(it.block, def.name))) return { project: p, message: tr`BSAVE  "${def.name}" cannot hold an insert of itself: erase it first.`, changed: false };
   let project = withBlockDef(p, host, { ...def, items });
   const added: string[] = [];
   for (const d of blockDefsOf(p, file)) if (!blockDefOf(blockDefsOf(project, host), d.name)) { project = withBlockDef(project, host, d); added.push(d.name); }
   const n = sketchOf(p, host).filter((it) => it.kind === 'insert' && it.block && same(it.block, def.name)).length;
   return {
     project, changed: true,
-    message: `BSAVE  "${def.name}" saved: ${items.length} object${items.length === 1 ? '' : 's'} · ${n} insert${n === 1 ? '' : 's'} in ${host} updated${added.length ? ` · block${added.length === 1 ? '' : 's'} ${added.map((x) => `"${x}"`).join(', ')} added to ${host}` : ''}`
+    message: tr`BSAVE  "${def.name}" saved: ${items.length} object${items.length === 1 ? '' : 's'} · ${n} insert${n === 1 ? '' : 's'} in ${host} updated${added.length ? tr` · block${added.length === 1 ? '' : 's'} ${added.map((x) => `"${x}"`).join(', ')} added to ${host}` : ''}`
   };
 }
 

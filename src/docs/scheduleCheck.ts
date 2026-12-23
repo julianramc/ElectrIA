@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Project } from '../types';
 import { cables } from '../calc/cableTable';
 import { evaluateFeeder } from '../calc/electrical';
@@ -34,8 +35,8 @@ export function rowReasons(project: Project, r: ScheduleRow): string[] {
     const res = r.status === 'ok' ? undefined : evaluateFeeder(project, r.f);
     const out = res ? failReasons(project, res) : [];
     // The warning the failure list leaves out: a breaker near its rating.
-    if (res && res.loadingPct > 85 && res.loadingPct <= 100) out.push(`Breaker loading ${fmtFixed(res.loadingPct, 0)} % of In ${r.f.breakerRatingA} A`);
-    return r.belowMin ? [`Wire below the ${r.minWire} mm² minimum for ${r.category} circuits`, ...out] : out;
+    if (res && res.loadingPct > 85 && res.loadingPct <= 100) out.push(tr`Breaker loading ${fmtFixed(res.loadingPct, 0)} % of In ${r.f.breakerRatingA} A`);
+    return r.belowMin ? [tr`Wire below the ${r.minWire} mm² minimum for ${r.category} circuits`, ...out] : out;
   });
 }
 
@@ -44,7 +45,7 @@ export function rowFixes(project: Project, r: ScheduleRow): ScheduleFix[] {
   return withNetwork(project, () => {
     const out: ScheduleFix[] = [];
     const wire = r.belowMin ? cables().find((c) => c.csaMm2 >= r.minWire) : undefined;
-    if (wire) out.push({ label: `${wire.csaMm2} mm² wire`, patch: { cableCsaMm2: wire.csaMm2, cpcMm2: undefined } });
+    if (wire) out.push({ label: tr`${wire.csaMm2} mm² wire`, patch: { cableCsaMm2: wire.csaMm2, cpcMm2: undefined } });
     if (r.status !== 'ok') for (const x of quickFixes(project, r.f)) if (!out.some((y) => y.label === x.label)) out.push({ label: x.label, patch: x.patch });
     return out;
   });

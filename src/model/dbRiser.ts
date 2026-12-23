@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { incomerDeviceOf, type Board, type BoardKind, type BusTie, type Feeder, type Project } from '../types';
 import { boardsInSupplyOrder } from '../calc/summary';
 import { faultWithUnits, impedanceToBoard, runsOf, upstreamVoltageDropPct } from '../calc/electrical';
@@ -360,7 +361,7 @@ export function dbRiserLayout(project: Project, buildingId: string): DbRiserLayo
       board, row, runs: own, fromLocal: parent && sameFloor(board) && !busOf(board) && !board.standby ? parent : undefined,
       localEntries: false, sourceKva: board.sourceKva, standbyKva: board.standby?.kva, hasStandby: !!board.standby,
       changeover: board.standby ? board.standby.changeover ?? 'ATS' : undefined, changeoverA: board.standby?.atsRatingA ?? board.ratedCurrentA,
-      incomer: device === 'MCCB-NA' ? 'MCCB (NA)' : device === 'ISOL' ? 'Isolator' : device, mainsFrom: board.standby ? parent : undefined,
+      incomer: device === 'MCCB-NA' ? tr('MCCB (NA)') : device === 'ISOL' ? tr('Isolator') : device, mainsFrom: board.standby ? parent : undefined,
       feedsChangeover: boards.filter((c) => c.upstreamId === board.id && c.standby && mainSet.has(c.id) && sameFloor(c) && !busOf(c)).map((c) => {
         const f = feederTo(c);
         return { boardId: c.id, breaker: f ? `${f.breakerRatingA} A` : '' };
@@ -389,8 +390,8 @@ export function dbRiserLayout(project: Project, buildingId: string): DbRiserLayo
     } else {
       cables++;
       const fs = fed.map(feederTo).filter((f): f is Feeder => !!f);
-      run.name = `${run.heavy ? 'FR cable' : 'Cable'} C${cables}`;
-      run.type = fs.length ? mixed(fs.map((f) => `${runsOf(f) > 1 ? `${runsOf(f)}× ` : ''}${f.cores}C ${f.cableCsaMm2} mm²`)) : 'Cable';
+      run.name = `${run.heavy ? tr('FR cable') : tr('Cable')} C${cables}`;
+      run.type = fs.length ? mixed(fs.map((f) => `${runsOf(f) > 1 ? `${runsOf(f)}× ` : ''}${f.cores}C ${f.cableCsaMm2} mm²`)) : tr('Cable');
       const amps = [...new Set(fs.map((f) => f.breakerRatingA))].sort((a, b) => a - b);
       run.breaker = !amps.length ? '' : `${fed.length > 1 ? `${fed.length}× ` : ''}${amps.length === 1 ? amps[0] : `${amps[0]}–${amps[amps.length - 1]}`} A`;
     }
@@ -438,7 +439,7 @@ export function dbRiserLayout(project: Project, buildingId: string): DbRiserLayo
     });
     feederSchedules.push({
       mainId: main.board.id,
-      title: `FEEDER SCHEDULE — FROM ${main.board.id}`,
+      title: tr`FEEDER SCHEDULE — FROM ${main.board.id}`,
       rows: schedRows
     });
   }
@@ -469,8 +470,8 @@ export function dbRiserSummary(L: DbRiserLayout): { title: string; rows: [string
   const labels: Record<CountCol, string> = { mdb: 'MDB / EMDB', smdb: 'SMDB', db: 'DB', edb: 'EDB', mcc: 'MCC', ups: 'UPS' };
   const taps = L.rows.reduce((s, r) => s + r.tapOffs * r.floors.length, 0);
   return {
-    title: `BOARD SUMMARY — ${L.buildingName.toUpperCase()}`,
-    rows: [...COUNT_COLS.filter((k) => t[k]).map((k): [string, string] => [labels[k], String(t[k])]), ['Total boards', String(countTotal(t))], ...(taps ? [['Tap-off boxes (TOB)', String(taps)] as [string, string]] : [])]
+    title: tr`BOARD SUMMARY — ${L.buildingName.toUpperCase()}`,
+    rows: [...COUNT_COLS.filter((k) => t[k]).map((k): [string, string] => [labels[k], String(t[k])]), [tr('Total boards'), String(countTotal(t))], ...(taps ? [[tr('Tap-off boxes (TOB)'), String(taps)] as [string, string]] : [])]
   };
 }
 
@@ -497,7 +498,7 @@ function afterPrefix(a: string, b: string): string {
 export function dbRiserTitles(project: Project, buildingId: string): string[] {
   const L = dbRiserLayout(project, buildingId);
   const n = Math.max(1, L.pages.length);
-  return Array.from({ length: n }, (_, i) => `DB riser diagram — ${L.buildingName}${n > 1 ? ` (${i + 1} of ${n})` : ''}`);
+  return Array.from({ length: n }, (_, i) => tr`DB riser diagram — ${L.buildingName}${n > 1 ? tr` (${i + 1} of ${n})` : ''}`);
 }
 
 /** Cables beyond the gap above row g (or below it, under the main): the number on the line's slash. */

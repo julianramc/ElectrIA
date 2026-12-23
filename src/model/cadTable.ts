@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { SketchItem } from '../types';
 import { drawnTable } from './cadLengthTools';
 
@@ -10,7 +11,7 @@ type Item = Omit<SketchItem, 'id'>;
 
 export interface TableSpec { rows: number; cols: number; heading: string }
 
-export const TABLE_DEFAULT: TableSpec = { rows: 3, cols: 3, heading: 'Table' };
+export const TABLE_DEFAULT: TableSpec = { rows: 3, cols: 3, heading: tr('Table') };
 export const TABLE_MAX = { rows: 100, cols: 20 } as const;
 /** A cell's place-holder text, until it is edited. */
 export const TABLE_BLANK = '-';

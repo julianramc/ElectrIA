@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { newProject, type Project } from '../types';
 import { applyDefaults, type Preferences } from './profile';
 import { SYSTEM_LABEL, type SetupTemplate } from './setupTemplate';
@@ -15,15 +16,21 @@ export function defaultsPreview(db: Database, prefs: Preferences): DefaultRow[] 
   const afterDb = applyParameters(base, db);
   const final = applyDefaults(afterDb, prefs);
   const rows: [string, (p: Project) => unknown][] = [
-    ['System voltage (V)', (p) => p.voltageV], ['Frequency (Hz)', (p) => p.frequencyHz], ['Ambient temperature (°C)', (p) => p.ambientC], ['Voltage drop limit (%)', (p) => p.vdLimitPct],
-    ['Load schedule columns', (p) => p.pointTemplate], ['Drawing sheet', (p) => p.drawing?.sheet], ['Symbols', (p) => p.drawing?.symbols],
-    ['Company (title block)', (p) => p.drawing?.company], ['Drawn by', (p) => p.drawing?.drawnBy], ['Checked by', (p) => p.drawing?.checkedBy],
-    ['Calculations run automatically', (p) => (p.calc?.autoRun ? 'yes' : 'on Run (F5)')]
+    [tr('System voltage (V)'), (p) => p.voltageV], [tr('Frequency (Hz)'), (p) => p.frequencyHz], [tr('Ambient temperature (°C)'), (p) => p.ambientC], [tr('Voltage drop limit (%)'), (p) => p.vdLimitPct],
+    [tr('Load schedule columns'), (p) => p.pointTemplate], [tr('Drawing sheet'), (p) => p.drawing?.sheet], [tr('Symbols'), (p) => p.drawing?.symbols],
+    [tr('Company (title block)'), (p) => p.drawing?.company], [tr('Drawn by'), (p) => p.drawing?.drawnBy], [tr('Checked by'), (p) => p.drawing?.checkedBy],
+    [tr('Calculations run automatically'), (p) => (p.calc?.autoRun ? 'yes' : tr('on Run (F5)'))]
   ];
   return rows.map(([label, get]) => {
     const a = JSON.stringify(get(base) ?? null), b = JSON.stringify(get(afterDb) ?? null), c = JSON.stringify(get(final) ?? null);
     return { label, value: show(get(final)), source: c !== b ? 'your profile' : b !== a ? 'company database' : 'built-in' };
   });
+}
+
+/** Las mismas filas de un proyecto que nace en el perfil Colombia: tensión, frecuencia, ambiente y caída son las del perfil. */
+export function conColombia(rows: DefaultRow[], p: Project): DefaultRow[] {
+  const del: Record<string, number> = { [tr('System voltage (V)')]: p.voltageV, [tr('Frequency (Hz)')]: p.frequencyHz, [tr('Ambient temperature (°C)')]: p.ambientC, [tr('Voltage drop limit (%)')]: p.vdLimitPct };
+  return rows.map((r) => (del[r.label] === undefined ? r : { ...r, value: String(del[r.label]), source: 'built-in' as const }));
 }
 
 /** The same rows with a setup template applied: where the template sets a value, it replaces the default and is shown as its source. */

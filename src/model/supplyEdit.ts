@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Project, SupplyIncomer } from '../types';
 import { supplyMode, supplyPoint } from '../diagram/supplyPoint';
 import { fedFromOf } from './designReference';
@@ -7,10 +8,10 @@ import { withTransformer } from './transformers';
 /** What feeds a first board, as the Supply tab offers it. */
 export type FedFrom = 'transformer' | 'source' | 'board' | 'unset';
 export const FED_FROM: { value: FedFrom; label: string }[] = [
-  { value: 'transformer', label: 'Transformer' },
-  { value: 'source', label: 'LV source (utility, supplier, own generation)' },
-  { value: 'board', label: 'A board outside this project' },
-  { value: 'unset', label: 'Not set yet' }
+  { value: 'transformer', label: tr('Transformer') },
+  { value: 'source', label: tr('LV source (utility, supplier, own generation)') },
+  { value: 'board', label: tr('A board outside this project') },
+  { value: 'unset', label: tr('Not set yet') }
 ];
 
 type Supply = NonNullable<Board['supply']>;
@@ -78,8 +79,8 @@ export function setIncomerValue<K extends keyof SupplyIncomer>(b: Board, key: K,
 export function suppliedFromText(project: Project, b: Board): string {
   if (b.upstreamId) return b.upstreamId;
   const mode = fedFromOfBoard(b);
-  if (mode === 'transformer') return 'Transformer';
+  if (mode === 'transformer') return tr('Transformer');
   if (mode === 'source') return supplyPoint(project, b, false)!.title;
-  if (mode === 'board') { const n = named(b.supply?.fedFrom); return n ? `${n} (not in this project)` : 'A board not in this project'; }
-  return 'Not set';
+  if (mode === 'board') { const n = named(b.supply?.fedFrom); return n ? tr`${n} (not in this project)` : tr('A board not in this project'); }
+  return tr('Not set');
 }

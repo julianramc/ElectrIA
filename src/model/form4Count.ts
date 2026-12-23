@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Feeder, Project } from '../types';
 import { FORM4_COLUMNS, type Form4Counts } from '../calc/form4';
 import { roleOf } from './emergency';
@@ -21,28 +22,28 @@ const isAcb = (f: Feeder) => f.device === 'ACB' || f.breakerType === 'ACB';
 /** Riser columns by rating (feeders of 800 A and above to another board). */
 function riserColumn(f: Feeder): [string, string?] {
   const a = f.breakerRatingA;
-  if (a > 2500) return ['F', `${a} A is above the worksheet's 2500 A riser`];
+  if (a > 2500) return ['F', tr`${a} A is above the worksheet's 2500 A riser`];
   if (a > 2000) return ['F'];
   if (a > 1600) return ['G'];
   if (a > 1250) return ['H'];
   if (a > 1000) return isAcb(f) ? ['I'] : ['J'];
-  if (a === 1000) return isAcb(f) ? ['I', 'ACB counted in the 1250 A ACB cubicle'] : ['J'];
+  if (a === 1000) return isAcb(f) ? ['I', tr('ACB counted in the 1250 A ACB cubicle')] : ['J'];
   return ['K'];
 }
 
 function capacitorColumn(f: Feeder): [string, string?] {
   const a = f.breakerRatingA;
-  if (a > 1250) return ['L', `${a} A is above the worksheet's 1250 A capacitor breaker`];
+  if (a > 1250) return ['L', tr`${a} A is above the worksheet's 1250 A capacitor breaker`];
   if (a > 800) return isAcb(f) ? ['L'] : ['M'];
   if (a > 630) return ['N'];
-  return ['O', a < 630 ? `${a} A counted in the 630 A capacitor cubicle` : undefined];
+  return ['O', a < 630 ? tr`${a} A counted in the 630 A capacitor cubicle` : undefined];
 }
 
 function outgoingColumn(f: Feeder): [string, string?] {
   const a = f.breakerRatingA;
-  if (a > 1250) return ['P', `${a} A is above the worksheet's 1250 A outgoing`];
+  if (a > 1250) return ['P', tr`${a} A is above the worksheet's 1250 A outgoing`];
   if (a > 1000) return ['P'];
-  if (a > 800) return isAcb(f) ? ['P', 'ACB counted in the 1250 A ACB cubicle'] : ['Q'];
+  if (a > 800) return isAcb(f) ? ['P', tr('ACB counted in the 1250 A ACB cubicle')] : ['Q'];
   if (a > 630) return ['R'];
   if (a > 400) return ['S'];
   if (a > 250) return ['T'];
@@ -70,12 +71,12 @@ export function form4FromSld(p: Project, boardId: string): { counts: Form4Counts
   };
 
   const inA = form4IncomerA(p, b);
-  if (inA === undefined) notes.push('No incomer rating on the SLD — enter the incomer by hand.');
+  if (inA === undefined) notes.push(tr('No incomer rating on the SLD — enter the incomer by hand.'));
   else {
-    const inCol: [string, string?] = inA > 2500 ? ['D', `${inA} A is above the worksheet's 2500 A incomer`] : inA > 1600 ? ['D'] : ['E', inA < 1600 ? `${inA} A counted in the 1600 A ACB cubicle` : undefined];
-    put('Incomer (mains)', inA, inCol);
+    const inCol: [string, string?] = inA > 2500 ? ['D', tr`${inA} A is above the worksheet's 2500 A incomer`] : inA > 1600 ? ['D'] : ['E', inA < 1600 ? tr`${inA} A counted in the 1600 A ACB cubicle` : undefined];
+    put(tr('Incomer (mains)'), inA, inCol);
     // Mains and generator ACBs, interlocked: a second incomer cubicle.
-    if (b.standby?.changeover === 'ACB') put('Incomer (generator)', inA, inCol);
+    if (b.standby?.changeover === 'ACB') put(tr('Incomer (generator)'), inA, inCol);
   }
 
   for (const f of p.feeders.filter((x) => x.boardId === b.id)) {
@@ -85,9 +86,9 @@ export function form4FromSld(p: Project, boardId: string): { counts: Form4Counts
     else put(f.name, a, outgoingColumn(f));
   }
   // Spare breakers fill outgoing cubicles like any other; a space is left to the spare-capacity allowance.
-  for (const s of spareWaysOf(b)) if (s.kind === 'spare') put('Spare', s.ratingA, outgoingColumn(spareBreaker(b, s)));
+  for (const s of spareWaysOf(b)) if (s.kind === 'spare') put(tr('Spare'), s.ratingA, outgoingColumn(spareBreaker(b, s)));
   const spaces = spareWaysOf(b).filter((s) => s.kind === 'space').length;
-  if (spaces) notes.push(`${spaces} space${spaces === 1 ? '' : 's'} on the panel (no breaker) — not counted; add a cubicle by hand if the space needs one.`);
-  if (items.some((x) => col(x.column).group === 'riser')) notes.push('Feeders of 800 A and above to another board are counted as bus bar risers. If one is cabled, move it to the outgoings by hand.');
+  if (spaces) notes.push(tr`${spaces} space${spaces === 1 ? '' : 's'} on the panel (no breaker) — not counted; add a cubicle by hand if the space needs one.`);
+  if (items.some((x) => col(x.column).group === 'riser')) notes.push(tr('Feeders of 800 A and above to another board are counted as bus bar risers. If one is cabled, move it to the outgoings by hand.'));
   return { counts, items, notes };
 }

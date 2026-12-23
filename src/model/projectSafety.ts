@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { isRasterDataUrl } from '../util/escape';
 
 /** Checks that make a project file safe to open, before anything is drawn from it.
@@ -41,26 +42,26 @@ export function unsafeReason(raw: Record<string, unknown>): string | undefined {
   // 1. Size and shape of the whole file.
   let nodes = 0;
   const walk = (v: unknown, depth: number, path: string): string | undefined => {
-    if (++nodes > LIMITS.nodes) return 'it is too large';
-    if (depth > LIMITS.depth) return `it is nested too deeply (at ${path})`;
-    if (typeof v === 'string') return v.length > LIMITS.stringChars && path !== 'drawing.logo' ? `a text value is too long (at ${path})` : undefined;
+    if (++nodes > LIMITS.nodes) return tr('it is too large');
+    if (depth > LIMITS.depth) return tr`it is nested too deeply (at ${path})`;
+    if (typeof v === 'string') return v.length > LIMITS.stringChars && path !== 'drawing.logo' ? tr`a text value is too long (at ${path})` : undefined;
     if (typeof v === 'number' || v === null || typeof v === 'boolean' || v === undefined) return undefined;
     if (Array.isArray(v)) {
-      if (v.length > LIMITS.items) return `a list is too long (at ${path})`;
+      if (v.length > LIMITS.items) return tr`a list is too long (at ${path})`;
       for (let i = 0; i < v.length; i++) { const r = walk(v[i], depth + 1, `${path}[${i}]`); if (r) return r; }
       return undefined;
     }
     if (typeof v === 'object') {
       const keys = Object.keys(v);
-      if (keys.length > LIMITS.items) return `a record is too large (at ${path})`;
+      if (keys.length > LIMITS.items) return tr`a record is too large (at ${path})`;
       for (const k of keys) {
-        if (BAD_KEYS.has(k)) return `it contains a reserved key "${k}" (at ${path || 'top level'})`;
+        if (BAD_KEYS.has(k)) return tr`it contains a reserved key "${k}" (at ${path || tr('top level')})`;
         const r = walk((v as Record<string, unknown>)[k], depth + 1, path ? `${path}.${k}` : k);
         if (r) return r;
       }
       return undefined;
     }
-    return `it contains a value that is not data (at ${path})`;
+    return tr`it contains a value that is not data (at ${path})`;
   };
   const shape = walk(raw, 0, '');
   if (shape) return shape;
@@ -68,95 +69,95 @@ export function unsafeReason(raw: Record<string, unknown>): string | undefined {
   // 2. Values that reach the drawings and reports.
   const numbers = (o: Record<string, unknown>, keys: string[], what: string) => {
     const k = keys.find((key) => !okNum(o[key]));
-    return k ? `${what}: "${k}" is not a number` : undefined;
+    return k ? tr`${what}: "${k}" is not a number` : undefined;
   };
   const r0 = numbers(raw, PROJECT_NUM, 'project settings');
   if (r0) return r0;
   for (const b of raw.boards as Record<string, unknown>[]) {
-    if ((b.id as string).length > LIMITS.idChars) return `panel ID ${(b.id as string).slice(0, 40)}… is too long`;
-    if (b.upstreamId !== undefined && b.upstreamId !== null && typeof b.upstreamId !== 'string') return `panel ${b.id}: "upstreamId" is not text`;
+    if ((b.id as string).length > LIMITS.idChars) return tr`panel ID ${(b.id as string).slice(0, 40)}… is too long`;
+    if (b.upstreamId !== undefined && b.upstreamId !== null && typeof b.upstreamId !== 'string') return tr`panel ${b.id}: "upstreamId" is not text`;
     const r = numbers(b, BOARD_NUM, `panel ${b.id}`);
     if (r) return r;
     if (b.elcbs !== undefined) {
-      if (!Array.isArray(b.elcbs)) return `panel ${b.id}: the ELCBs placed by hand are not a list`;
+      if (!Array.isArray(b.elcbs)) return tr`panel ${b.id}: the ELCBs placed by hand are not a list`;
       for (const e of b.elcbs) {
-        if (!isObj(e) || typeof e.id !== 'string' || !Number.isInteger(e.fromWay) || !Number.isInteger(e.toWay) || !okNum(e.ratingA) || !okNum(e.sensitivityMa) || ![undefined, 3, 4].includes(e.poles as number | undefined) || ![undefined, 'AC', 'A', 'F', 'B'].includes(e.rcdType as string | undefined) || ![undefined, true].includes(e.incomer as boolean | undefined) || ![undefined, true, false].includes(e.sType as boolean | undefined)) return `panel ${b.id}: an ELCB placed by hand is not valid`;
+        if (!isObj(e) || typeof e.id !== 'string' || !Number.isInteger(e.fromWay) || !Number.isInteger(e.toWay) || !okNum(e.ratingA) || !okNum(e.sensitivityMa) || ![undefined, 3, 4].includes(e.poles as number | undefined) || ![undefined, 'AC', 'A', 'F', 'B'].includes(e.rcdType as string | undefined) || ![undefined, true].includes(e.incomer as boolean | undefined) || ![undefined, true, false].includes(e.sType as boolean | undefined)) return tr`panel ${b.id}: an ELCB placed by hand is not valid`;
       }
     }
   }
   for (const f of raw.feeders as Record<string, unknown>[]) {
-    if ((f.id as string).length > LIMITS.idChars) return `circuit ID ${(f.id as string).slice(0, 40)}… is too long`;
-    if (f.feedsBoardId !== undefined && f.feedsBoardId !== null && typeof f.feedsBoardId !== 'string') return `circuit ${f.id}: "feedsBoardId" is not text`;
+    if ((f.id as string).length > LIMITS.idChars) return tr`circuit ID ${(f.id as string).slice(0, 40)}… is too long`;
+    if (f.feedsBoardId !== undefined && f.feedsBoardId !== null && typeof f.feedsBoardId !== 'string') return tr`circuit ${f.id}: "feedsBoardId" is not text`;
     const r = numbers(f, FEEDER_NUM, `circuit ${f.id}`);
     if (r) return r;
     if (f.inlineTx !== undefined) {
-      if (!isObj(f.inlineTx)) return `circuit ${f.id}: the in-line transformer is not a record`;
-      const rt = numbers(f.inlineTx, ['sourceKva', 'sourceImpedancePct', 'sourceXr', 'sourcePkKw', 'sourcePrimaryKv', 'sourceTapPct'], `circuit ${f.id} in-line transformer`);
+      if (!isObj(f.inlineTx)) return tr`circuit ${f.id}: the in-line transformer is not a record`;
+      const rt = numbers(f.inlineTx, ['sourceKva', 'sourceImpedancePct', 'sourceXr', 'sourcePkKw', 'sourcePrimaryKv', 'sourceTapPct'], tr`circuit ${f.id} in-line transformer`);
       if (rt) return rt;
     }
   }
 
   // Earth pits: IDs E1, E2 … and the plan's records of the right types.
   if (raw.earthPitIds !== undefined) {
-    if (!isObj(raw.earthPitIds)) return 'the earth pit IDs are not a record';
+    if (!isObj(raw.earthPitIds)) return tr('the earth pit IDs are not a record');
     for (const [k, ids] of Object.entries(raw.earthPitIds)) {
-      if (!Array.isArray(ids) || !ids.every((id) => typeof id === 'string' && PIT_ID.test(id))) return `the earth pit IDs of ${k.slice(0, 60)} are not of the form E1, E2 …`;
+      if (!Array.isArray(ids) || !ids.every((id) => typeof id === 'string' && PIT_ID.test(id))) return tr`the earth pit IDs of ${k.slice(0, 60)} are not of the form E1, E2 …`;
     }
   }
   const plan = raw.earthingPlan;
   if (plan !== undefined) {
-    if (!isObj(plan)) return 'the earthing plan is not a record';
+    if (!isObj(plan)) return tr('the earthing plan is not a record');
     const rec = (v: unknown, ok: (x: unknown) => boolean) => v === undefined || (isObj(v) && Object.values(v).every(ok));
     const strs = (v: unknown) => v === undefined || (Array.isArray(v) && v.every((x) => typeof x === 'string'));
-    if (!rec(plan.pits, isNum)) return 'the earthing plan: pits per equipment are not numbers';
-    if (!rec(plan.measured, isNum) || !Object.keys(isObj(plan.measured) ? plan.measured : {}).every((id) => PIT_ID.test(id))) return 'the earthing plan: measured values are not numbers per pit ID';
-    if (!rec(plan.tests, (t) => isObj(t) && ['date', 'by'].every((k) => t[k] === undefined || typeof t[k] === 'string'))) return 'the earthing plan: test records are not valid';
-    if (!strs(plan.unlinked) || !strs(plan.bonding)) return 'the earthing plan: lists are not text';
-    if (!okNum(plan.electrodeM) || !okNum(plan.conductorMm2)) return 'the earthing plan: electrode or conductor size is not a number';
-    if (plan.system !== undefined && typeof plan.system !== 'string') return 'the earthing plan: earthing system is not text';
+    if (!rec(plan.pits, isNum)) return tr('the earthing plan: pits per equipment are not numbers');
+    if (!rec(plan.measured, isNum) || !Object.keys(isObj(plan.measured) ? plan.measured : {}).every((id) => PIT_ID.test(id))) return tr('the earthing plan: measured values are not numbers per pit ID');
+    if (!rec(plan.tests, (t) => isObj(t) && ['date', 'by'].every((k) => t[k] === undefined || typeof t[k] === 'string'))) return tr('the earthing plan: test records are not valid');
+    if (!strs(plan.unlinked) || !strs(plan.bonding)) return tr('the earthing plan: lists are not text');
+    if (!okNum(plan.electrodeM) || !okNum(plan.conductorMm2)) return tr('the earthing plan: electrode or conductor size is not a number');
+    if (plan.system !== undefined && typeof plan.system !== 'string') return tr('the earthing plan: earthing system is not text');
   }
 
   // Logo: a PNG / JPEG image only (the app saves every logo as PNG).
   const drawing = raw.drawing;
-  if (isObj(drawing) && drawing.logo !== undefined && drawing.logo !== '' && !isRasterDataUrl(drawing.logo)) return 'the company logo is not a PNG or JPEG image';
+  if (isObj(drawing) && drawing.logo !== undefined && drawing.logo !== '' && !isRasterDataUrl(drawing.logo)) return tr('the company logo is not a PNG or JPEG image');
 
   // Sheet markups: numbers, a known kind, text.
   const set = raw.drawingSet;
   if (isObj(set) && Array.isArray(set.sheets)) {
     for (const s of set.sheets) {
       if (!isObj(s) || s.markups === undefined) continue;
-      if (!Array.isArray(s.markups)) return `sheet ${String(s.number ?? '')}: markups are not a list`;
+      if (!Array.isArray(s.markups)) return tr`sheet ${String(s.number ?? '')}: markups are not a list`;
       for (const m of s.markups) {
-        if (!isObj(m) || !MARKUP_KINDS.has(m.kind as string)) return `sheet ${String(s.number ?? '')}: a markup has an unknown kind`;
-        const r = numbers(m, MARKUP_NUM, `sheet ${String(s.number ?? '')} markup`);
+        if (!isObj(m) || !MARKUP_KINDS.has(m.kind as string)) return tr`sheet ${String(s.number ?? '')}: a markup has an unknown kind`;
+        const r = numbers(m, MARKUP_NUM, tr`sheet ${String(s.number ?? '')} markup`);
         if (r) return r;
-        if (!isNum(m.x) || !isNum(m.y)) return `sheet ${String(s.number ?? '')} markup: no position`;
-        if (['text', 'rev', 'color', 'id'].some((k) => m[k] !== undefined && typeof m[k] !== 'string')) return `sheet ${String(s.number ?? '')} markup: a text value is not text`;
+        if (!isNum(m.x) || !isNum(m.y)) return tr`sheet ${String(s.number ?? '')} markup: no position`;
+        if (['text', 'rev', 'color', 'id'].some((k) => m[k] !== undefined && typeof m[k] !== 'string')) return tr`sheet ${String(s.number ?? '')} markup: a text value is not text`;
       }
     }
   }
 
   // Title block templates: grid sizes and cell spans are numbers, alignment one of three words.
   if (raw.titleTemplates !== undefined) {
-    if (!Array.isArray(raw.titleTemplates)) return 'the title block templates are not a list';
+    if (!Array.isArray(raw.titleTemplates)) return tr('the title block templates are not a list');
     for (const t of raw.titleTemplates) {
-      if (!isObj(t) || !Array.isArray(t.cols) || !Array.isArray(t.rows) || !Array.isArray(t.cells)) return 'a title block template is not valid';
-      if (![...t.cols, ...t.rows].every(isNum)) return `title block ${String(t.name ?? '')}: grid sizes are not numbers`;
+      if (!isObj(t) || !Array.isArray(t.cols) || !Array.isArray(t.rows) || !Array.isArray(t.cells)) return tr('a title block template is not valid');
+      if (![...t.cols, ...t.rows].every(isNum)) return tr`title block ${String(t.name ?? '')}: grid sizes are not numbers`;
       if (t.kind === 'drawn') {
         // A drawn (imported) block: its size, shapes and texts are numbers and text.
-        if (!isObj(t.size) || !isNum(t.size.w) || !isNum(t.size.h)) return `title block ${String(t.name ?? '')}: no size`;
-        if (!Array.isArray(t.shapes ?? []) || !Array.isArray(t.texts ?? [])) return `title block ${String(t.name ?? '')}: shapes or texts are not a list`;
-        for (const x of (t.texts ?? []) as unknown[]) if (!isObj(x) || !isNum(x.x) || !isNum(x.y) || !isNum(x.h) || typeof x.text !== 'string') return `title block ${String(t.name ?? '')}: a text is not valid`;
-        for (const x of (t.shapes ?? []) as unknown[]) if (!isObj(x) || !['line', 'poly', 'circle'].includes(x.kind as string)) return `title block ${String(t.name ?? '')}: a shape has an unknown kind`;
+        if (!isObj(t.size) || !isNum(t.size.w) || !isNum(t.size.h)) return tr`title block ${String(t.name ?? '')}: no size`;
+        if (!Array.isArray(t.shapes ?? []) || !Array.isArray(t.texts ?? [])) return tr`title block ${String(t.name ?? '')}: shapes or texts are not a list`;
+        for (const x of (t.texts ?? []) as unknown[]) if (!isObj(x) || !isNum(x.x) || !isNum(x.y) || !isNum(x.h) || typeof x.text !== 'string') return tr`title block ${String(t.name ?? '')}: a text is not valid`;
+        for (const x of (t.shapes ?? []) as unknown[]) if (!isObj(x) || !['line', 'poly', 'circle'].includes(x.kind as string)) return tr`title block ${String(t.name ?? '')}: a shape has an unknown kind`;
         // A whole border: its paper is one the sheets print, its drawing area numbers.
-        if (t.logo !== undefined && (!isObj(t.logo) || !['x', 'y', 'w', 'h'].every((k) => isNum((t.logo as Record<string, unknown>)[k])))) return `title block ${String(t.name ?? '')}: the logo area is not valid`;
-        if (t.border !== undefined && (!isObj(t.border) || !['A4', 'A3', 'A3 portrait', 'A2', 'A1'].includes(t.border.paper as string) || !isObj(t.border.area) || !['x', 'y', 'w', 'h'].every((k) => isNum((t.border as { area: Record<string, unknown> }).area[k])))) return `title block ${String(t.name ?? '')}: the border is not valid`;
+        if (t.logo !== undefined && (!isObj(t.logo) || !['x', 'y', 'w', 'h'].every((k) => isNum((t.logo as Record<string, unknown>)[k])))) return tr`title block ${String(t.name ?? '')}: the logo area is not valid`;
+        if (t.border !== undefined && (!isObj(t.border) || !['A4', 'A3', 'A3 portrait', 'A2', 'A1'].includes(t.border.paper as string) || !isObj(t.border.area) || !['x', 'y', 'w', 'h'].every((k) => isNum((t.border as { area: Record<string, unknown> }).area[k])))) return tr`title block ${String(t.name ?? '')}: the border is not valid`;
       }
       for (const c of t.cells) {
-        if (!isObj(c) || !['r', 'c', 'rs', 'cs', 'size'].every((k) => okNum(c[k]))) return `title block ${String(t.name ?? '')}: a cell position or size is not a number`;
-        if (c.align !== undefined && !['left', 'center', 'right'].includes(c.align as string)) return `title block ${String(t.name ?? '')}: a cell alignment is not left, center or right`;
-        if (!['text', 'logo', 'revisions'].includes(c.kind as string)) return `title block ${String(t.name ?? '')}: a cell has an unknown kind`;
-        if (['text', 'caption'].some((k) => c[k] !== undefined && typeof c[k] !== 'string')) return `title block ${String(t.name ?? '')}: a cell text is not text`;
+        if (!isObj(c) || !['r', 'c', 'rs', 'cs', 'size'].every((k) => okNum(c[k]))) return tr`title block ${String(t.name ?? '')}: a cell position or size is not a number`;
+        if (c.align !== undefined && !['left', 'center', 'right'].includes(c.align as string)) return tr`title block ${String(t.name ?? '')}: a cell alignment is not left, center or right`;
+        if (!['text', 'logo', 'revisions'].includes(c.kind as string)) return tr`title block ${String(t.name ?? '')}: a cell has an unknown kind`;
+        if (['text', 'caption'].some((k) => c[k] !== undefined && typeof c[k] !== 'string')) return tr`title block ${String(t.name ?? '')}: a cell text is not text`;
       }
     }
   }

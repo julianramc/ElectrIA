@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { cadCommand, type CadAction, type OwnAliases } from '../components/cad/cadCommands';
 import type { CadTool } from '../components/cad/cadState';
 import type { CadUnit } from './cadUnits';
@@ -28,9 +29,9 @@ export const recordCancel = (): string => SCRIPT_CANCEL;
 
 /** A line a script cannot or should not run, kept as a comment so the file still plays: `; SAVE (not run from a script)`. */
 export const recordComment = (name: string, why: 'refused' | 'undo' = 'refused'): string =>
-  `; ${name.toUpperCase()} ${why === 'undo' ? '(not written)' : '(not run from a script)'}`;
+  `; ${name.toUpperCase()} ${why === 'undo' ? tr('(not written)') : tr('(not run from a script)')}`;
 /** Objects picked at a `Select objects` prompt: a typed point cannot pick them, so SCRIPT asks for them again. */
-export const recordPicked = (n: number): string => `; picked ${n} object${n === 1 ? '' : 's'} (pick them again)`;
+export const recordPicked = (n: number): string => tr`; picked ${n} object${n === 1 ? '' : 's'} (pick them again)`;
 
 /** What a typed line adds to the recording: the line, a comment, or nothing (a view command). `idle`: no command is
  * waiting for a value, so the first word is a command name (as `scriptRefusal`). */
@@ -50,11 +51,11 @@ export function recordTyped(typed: string, own?: OwnAliases, idle = true): strin
 }
 
 /** The file: one comment line first, then the lines kept. */
-export const recordedText = (lines: readonly string[], name = 'recorded.scr'): string => `; ${name}: recorded in Design CAD\n${lines.join('\n')}\n`;
+export const recordedText = (lines: readonly string[], name = 'recorded.scr'): string => tr`; ${name}: recorded in Design CAD\n${lines.join('\n')}\n`;
 
-export const RECORD_START = 'RECORD  Recording: every command and answer you type or click is kept. STOP saves it.';
-export const recordAlready = (kept: number): string => `RECORD  Already recording (${kept} line${kept === 1 ? '' : 's'} so far). STOP saves it.`;
-export const STOP_NOT_RECORDING = 'STOP  Not recording. RECORD starts it.';
-export const STOP_NOTHING = 'STOP  Nothing was recorded.';
-export const STOP_DROPPED = 'STOP  Not saved; the recording is dropped.';
-export const stopKept = (kept: number, file: string): string => `STOP  ${kept} line${kept === 1 ? '' : 's'} kept in ${file}`;
+export const RECORD_START = tr('RECORD  Recording: every command and answer you type or click is kept. STOP saves it.');
+export const recordAlready = (kept: number): string => tr`RECORD  Already recording (${kept} line${kept === 1 ? '' : 's'} so far). STOP saves it.`;
+export const STOP_NOT_RECORDING = tr('STOP  Not recording. RECORD starts it.');
+export const STOP_NOTHING = tr('STOP  Nothing was recorded.');
+export const STOP_DROPPED = tr('STOP  Not saved; the recording is dropped.');
+export const stopKept = (kept: number, file: string): string => tr`STOP  ${kept} line${kept === 1 ? '' : 's'} kept in ${file}`;

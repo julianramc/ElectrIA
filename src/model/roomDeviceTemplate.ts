@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { buildingInfoOf } from '../calc/building';
 import { luminairesOf, roomLighting, roomLightingDefaults, type RoomLightingResult } from '../calc/roomLighting';
 import { inside } from './cadMeasure';
@@ -12,9 +13,9 @@ export type RoomDeviceTemplateKind = 'office' | 'meeting' | 'bedroom';
 export type RoomDeviceTemplateScope = 'both' | 'lv' | 'elv';
 
 export const ROOM_DEVICE_TEMPLATES: { id: RoomDeviceTemplateKind; label: string }[] = [
-  { id: 'office', label: 'Office' },
-  { id: 'meeting', label: 'Meeting room' },
-  { id: 'bedroom', label: 'Bedroom' }
+  { id: 'office', label: tr('Office') },
+  { id: 'meeting', label: tr('Meeting room') },
+  { id: 'bedroom', label: tr('Bedroom') }
 ];
 
 /** Strict preview limits: one room only, and no search grid or rejected proposal is stored. */
@@ -64,10 +65,10 @@ const socketCount = (kind: RoomDeviceTemplateKind, areaM2: number) => {
 /** Calculates the LV part only. The caller omits this entirely for an ELV-only preview. */
 export function proposeLvRoomTemplate(p: Project, room: BuildingRoom, kind: RoomDeviceTemplateKind): LvRoomTemplateProposal {
   const outline = room.outline ?? [];
-  if (outline.length < 3) throw new Error('The room has no outline on the plan: pick or trace it first.');
+  if (outline.length < 3) throw new Error(tr('The room has no outline on the plan: pick or trace it first.'));
   const luminaires = luminairesOf();
   const selected = kind === 'bedroom' ? luminaires[0] : [...luminaires].sort((a, b) => b.lumens - a.lumens)[0];
-  if (!selected) throw new Error('Add a luminaire to the catalogue first.');
+  if (!selected) throw new Error(tr('Add a luminaire to the catalogue first.'));
   const defaults = roomLightingDefaults(p, room);
   const lighting = roomLighting(outline, { ...defaults, lumens: selected.lumens, watts: selected.watts, shrMax: selected.shrMax, maxPoints: ROOM_TEMPLATE_LIMITS.lights });
   const sockets = roomPerimeterPoints(outline, socketCount(kind, lighting.areaM2));
@@ -79,9 +80,9 @@ export function proposeLvRoomTemplate(p: Project, room: BuildingRoom, kind: Room
 /** Approves the LV preview as one immutable project result, replacing only template device types in this room. */
 export function approveLvRoomTemplate(p: Project, level: LevelRef, proposal: LvRoomTemplateProposal, lightingFeederId: string, powerFeederId: string, replace = true): { project: Project; placed: number; removed: number } {
   const room = buildingInfoOf(p).rooms.find((r) => r.id === proposal.roomId);
-  if (!room?.outline) throw new Error('The selected room is no longer available.');
-  if (proposal.limited) throw new Error('The preview reached its point limit. Divide the room or complete the layout manually.');
-  if (!p.feeders.some((f) => f.id === lightingFeederId) || !p.feeders.some((f) => f.id === powerFeederId)) throw new Error('Choose the lighting and power circuits.');
+  if (!room?.outline) throw new Error(tr('The selected room is no longer available.'));
+  if (proposal.limited) throw new Error(tr('The preview reached its point limit. Divide the room or complete the layout manually.'));
+  if (!p.feeders.some((f) => f.id === lightingFeederId) || !p.feeders.some((f) => f.id === powerFeederId)) throw new Error(tr('Choose the lighting and power circuits.'));
   const lights = placeRoomLights(p, level, room.id, lightingFeederId, proposal.lights, replace, proposal.luminaire);
   let next = lights.project, removed = lights.removed;
   if (replace) {

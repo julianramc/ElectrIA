@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { StudyReportKind, StudyReportSetup } from '../types';
 
 /** Ready-made report types: which sections a design report has. Choosing one
@@ -19,17 +20,17 @@ export interface ReportTypeInfo {
 }
 
 export const REPORT_TYPES: ReportTypeInfo[] = [
-  { key: 'full', label: 'Full design report', description: 'Every section: design basis, all calculations, results and compliance, appendices',
+  { key: 'full', label: tr('Full design report'), description: tr('Every section: design basis, all calculations, results and compliance, appendices'),
     studies: ['load', 'sizing', 'dist', 'cable', 'lf', 'sc', 'disc', 'earth', 'phase', 'busbar', 'pfc', 'schedules'], designBasis: true, resultsSummary: true, sld: true },
-  { key: 'calc', label: 'Calculation report', description: 'The calculations in detail, without the executive summary and design basis',
+  { key: 'calc', label: tr('Calculation report'), description: tr('The calculations in detail, without the executive summary and design basis'),
     studies: ['load', 'sizing', 'cable', 'lf', 'sc', 'disc', 'earth'], designBasis: false, resultsSummary: true, sld: false },
-  { key: 'load', label: 'Load assessment report', description: 'Connected load, maximum demand, transformer and generator sizing, phase balance',
+  { key: 'load', label: tr('Load assessment report'), description: tr('Connected load, maximum demand, transformer and generator sizing, phase balance'),
     studies: ['load', 'sizing', 'phase'], designBasis: true, resultsSummary: false, sld: false },
-  { key: 'cable', label: 'Cable sizing report', description: 'Cable and breaker sizing and voltage drop, with the cable schedule',
+  { key: 'cable', label: tr('Cable sizing report'), description: tr('Cable and breaker sizing and voltage drop, with the cable schedule'),
     studies: ['cable', 'lf', 'schedules'], designBasis: false, resultsSummary: true, sld: true },
-  { key: 'sc', label: 'Short-circuit report', description: 'Fault levels, breaking capacity and discrimination',
+  { key: 'sc', label: tr('Short-circuit report'), description: tr('Fault levels, breaking capacity and discrimination'),
     studies: ['sc', 'disc'], designBasis: false, resultsSummary: false, sld: true },
-  { key: 'authority', label: 'Authority submission', description: 'What the authority checks: the single line diagram and the load schedule, with voltage drop only if you add it',
+  { key: 'authority', label: tr('Authority submission'), description: tr('What the authority checks: the single line diagram and the load schedule, with voltage drop only if you add it'),
     studies: ['load', 'schedules'], designBasis: false, resultsSummary: false, sld: true, optional: ['lf'] }
 ];
 

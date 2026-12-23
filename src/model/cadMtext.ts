@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { SketchItem } from '../types';
 import { justFractions, textWidth, TEXT_JUSTS, type TextJust } from './cadText';
 
@@ -17,7 +18,7 @@ export interface NotePara { runs: NoteRun[]; list?: 'num' | 'bullet' }
 /** Where a note's anchor sits on its box: the nine positions (a text's box positions without the baseline ones). */
 export type NoteAttach = Exclude<TextJust, 'L' | 'C' | 'R'>;
 export const NOTE_ATTACHES = TEXT_JUSTS.filter((x): x is { id: NoteAttach; label: string } => x.id.length === 2);
-export const attachLabel = (j: NoteAttach | undefined) => NOTE_ATTACHES.find((x) => x.id === (j ?? 'TL'))?.label ?? 'Top left';
+export const attachLabel = (j: NoteAttach | undefined) => NOTE_ATTACHES.find((x) => x.id === (j ?? 'TL'))?.label ?? tr('Top left');
 /** The attachment typed: its code (MC) or a label (Middle centre). */
 export function parseAttach(s: string): NoteAttach | undefined {
   const t = s.trim().toUpperCase().replace('CENTER', 'CENTRE');

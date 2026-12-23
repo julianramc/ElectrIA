@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useState } from 'react';
 import type { Project } from '../../types';
 import type { MainView } from '../../views';
@@ -19,7 +20,7 @@ import {
 } from '../../model/reviewComments';
 import { fmtDate } from '../../util/format';
 
-const ACTION: Record<CommentStatus, string> = { open: 'Reopen', responded: 'Record response', 'awaiting-evidence': 'Request evidence', closed: 'Close (reviewer)', withdrawn: 'Withdraw…' };
+const ACTION: Record<CommentStatus, string> = { open: tr('Reopen'), responded: tr('Record response'), 'awaiting-evidence': tr('Request evidence'), closed: tr('Close (reviewer)'), withdrawn: tr('Withdraw…') };
 const when = (iso: string) => fmtDate(iso);
 const FILTERS = ['active', 'all', 'closed', 'withdrawn'] as const;
 
@@ -37,7 +38,7 @@ export default function ReviewView({ project, me = "", run, stale = [], onChange
   const saveSetup = (n: ReviewReportSetup) => onChange({ ...project, reviewReport: n });
   const doc = () => {
     const d = buildDashboard(project, run, stale);
-    return buildReviewDoc(project, setup, { ran: !!run, stale: stale.map((k) => STUDY_LABEL[k]), findings: d.todo.filter((t) => t.status !== 'ok').map((t) => `${t.status === 'bad' ? 'Fail' : 'To check'}: ${t.text}`) });
+    return buildReviewDoc(project, setup, { ran: !!run, stale: stale.map((k) => STUDY_LABEL[k]), findings: d.todo.filter((t) => t.status !== 'ok').map((t) => `${t.status === 'bad' ? tr('Fail') : tr('To check')}: ${t.text}`) });
   };
   async function exportAs(kind: 'pdf' | 'docx', clar = false) {
     setBusy(kind);
@@ -51,19 +52,19 @@ export default function ReviewView({ project, me = "", run, stale = [], onChange
         for (const p of pages) parts.push(await toBytes!({ html: p.html, cssPages: true }));
         const bytes = await mergePdfs(parts, `${project.name} · ${d.title}`, [d.title, ...pages.map((p) => `${p.s.number}  ${p.s.title}`)]);
         const saved = await saveBinary(`${name}.pdf`, bytes, 'PDF', 'pdf', 'application/pdf', { output: 'reviewReport', project });
-        if (saved) onStatus(`${saved} — report + ${pages.length} diagram sheet${pages.length === 1 ? '' : 's'}`);
+        if (saved) onStatus(tr`${saved} — report + ${pages.length} diagram sheet${pages.length === 1 ? '' : 's'}`);
         return;
       }
       const m = kind === 'pdf' ? await savePdf(`${name}.pdf`, reviewHtml(d), { pageSize: 'A4', landscape: true, cssPages: true }, { output: 'reviewReport', project })
-        : await saveBinary(`${name}.docx`, await docxBytes(buildReviewDocx(d)), 'Word document', 'docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', { output: 'reviewReport', project });
+        : await saveBinary(`${name}.docx`, await docxBytes(buildReviewDocx(d)), tr('Word document'), 'docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', { output: 'reviewReport', project });
       if (m) onStatus(m);
-    } catch (e) { onStatus(`Export failed: ${e instanceof Error ? e.message : String(e)}`); } finally { setBusy(''); }
+    } catch (e) { onStatus(tr`Export failed: ${e instanceof Error ? e.message : String(e)}`); } finally { setBusy(''); }
   }
   const recordDecision = async () => {
-    const v = await askForm({ title: 'Record the reviewer’s decision', confirmLabel: 'Record decision', fields: [
-      ...(me.trim() ? [] : [{ key: 'by', label: 'Reviewer name', hint: 'Typed text', required: true }]),
-      { key: 'outcome', label: 'Decision, in your own words', placeholder: 'e.g. Accepted subject to the conditions below', multiline: true, required: true },
-      { key: 'conditions', label: 'Conditions', multiline: true }
+    const v = await askForm({ title: tr('Record the reviewer’s decision'), confirmLabel: tr('Record decision'), fields: [
+      ...(me.trim() ? [] : [{ key: 'by', label: tr('Reviewer name'), hint: tr('Typed text'), required: true }]),
+      { key: 'outcome', label: tr('Decision, in your own words'), placeholder: tr('e.g. Accepted subject to the conditions below'), multiline: true, required: true },
+      { key: 'conditions', label: tr('Conditions'), multiline: true }
     ] });
     if (!v) return;
     saveSetup({ ...setup, decision: { outcome: v.outcome, by: me.trim() || v.by, at: new Date().toISOString(), conditions: v.conditions || undefined } });
@@ -76,15 +77,15 @@ export default function ReviewView({ project, me = "", run, stale = [], onChange
   const raise = () => guard(() => {
     const c = newComment(project, { kind: f.type, category: f.category, severity: f.severity, finding: f.finding, criterion: f.criterion, requiredAction: f.requiredAction, assignedTo: f.assignedTo, sheet: f.sheet, raisedBy: me,
       revisionId: project.revisions?.[project.revisions.length - 1]?.id, ref: f.kind && f.refId ? { kind: f.kind, id: f.refId } : undefined });
-    onChange(withComment(project, c)); setSel(c.id); setF({ ...f, finding: '', criterion: '', requiredAction: '', refId: '' }); onStatus(`Raised ${c.id}.`);
+    onChange(withComment(project, c)); setSel(c.id); setF({ ...f, finding: '', criterion: '', requiredAction: '', refId: '' }); onStatus(tr`Raised ${c.id}.`);
   });
   const move = async (c: ReviewComment, to: CommentStatus) => {
     // Ask first (a reason to withdraw or reopen; the reviewer's name when closing without a profile name), then record.
     const needNote = to === 'withdrawn' || (to === 'open' && (c.status === 'closed' || c.status === 'withdrawn'));
     const askBy = to === 'closed' && !me.trim();
-    const v = needNote || askBy ? await askForm({ title: `${to === 'withdrawn' ? 'Withdraw' : to === 'closed' ? 'Close' : 'Reopen'} ${c.id}`, confirmLabel: to === 'withdrawn' ? 'Withdraw' : to === 'closed' ? 'Close' : 'Reopen', fields: [
-      ...(needNote ? [{ key: 'note', label: to === 'withdrawn' ? 'Why is it withdrawn?' : 'Why is it reopened?', multiline: true, required: true }] : []),
-      ...(askBy ? [{ key: 'by', label: 'Reviewer name', hint: 'Typed text; recorded with the decision' }] : [])
+    const v = needNote || askBy ? await askForm({ title: `${to === 'withdrawn' ? tr('Withdraw') : to === 'closed' ? tr('Close') : tr('Reopen')} ${c.id}`, confirmLabel: to === 'withdrawn' ? tr('Withdraw') : to === 'closed' ? tr('Close') : tr('Reopen'), fields: [
+      ...(needNote ? [{ key: 'note', label: to === 'withdrawn' ? tr('Why is it withdrawn?') : tr('Why is it reopened?'), multiline: true, required: true }] : []),
+      ...(askBy ? [{ key: 'by', label: tr('Reviewer name'), hint: tr('Typed text; recorded with the decision') }] : [])
     ] }) : ({} as Record<string, string>);
     if (!v) return;
     const note = needNote ? v.note : undefined;
@@ -96,54 +97,54 @@ export default function ReviewView({ project, me = "", run, stale = [], onChange
   };
 
   return (
-    <Page title="Design review" intro="Review comments raised against the design: each has what was found, the rule it is judged against, what is required, who answers, and the reviewer's decision. A response does not close a comment — only the reviewer does. These are people's comments, separate from the app's own calculation checks, and no approval is implied.">
+    <Page title={tr('Design review')} intro={tr('Review comments raised against the design: each has what was found, the rule it is judged against, what is required, who answers, and the reviewer\'s decision. A response does not close a comment — only the reviewer does. These are people\'s comments, separate from the app\'s own calculation checks, and no approval is implied.')}>
       <div className="tool-panel">
-      <p><b>{sum.open} open</b>{sum.critical ? <> · <span className="bad">{sum.critical} critical</span></> : null}{sum.major ? ` · ${sum.major} major` : ''}{sum.awaiting ? ` · ${sum.awaiting} awaiting evidence` : ''}{sum.reReview ? <> · <span className="bad">{sum.reReview} closed to re-review</span></> : null}{sum.stale ? ` · ${sum.stale} about deleted items` : ''}</p>
+      <p><b>{tr`${sum.open} open`}</b>{sum.critical ? <> · <span className="bad">{tr`${sum.critical} critical`}</span></> : null}{sum.major ? tr` · ${sum.major} major` : ''}{sum.awaiting ? tr` · ${sum.awaiting} awaiting evidence` : ''}{sum.reReview ? <> · <span className="bad">{tr`${sum.reReview} closed to re-review`}</span></> : null}{sum.stale ? tr` · ${sum.stale} about deleted items` : ''}</p>
       <div className="card">
-        <h4>Raise a comment</h4>
+        <h4>{tr('Raise a comment')}</h4>
         <div className="row">
-          <select value={f.type} onChange={(e) => setF({ ...f, type: e.target.value as CommentKind })}><option value="finding">Finding</option><option value="question">Question</option><option value="tender-query">Tender query</option></select>
+          <select value={f.type} onChange={(e) => setF({ ...f, type: e.target.value as CommentKind })}><option value="finding">{tr('Finding')}</option><option value="question">{tr('Question')}</option><option value="tender-query">{tr('Tender query')}</option></select>
           <select value={f.category} onChange={(e) => setF({ ...f, category: e.target.value as CommentCategory })}>{Object.entries(CATEGORY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
           <select value={f.severity} onChange={(e) => setF({ ...f, severity: e.target.value as CommentSeverity })}>{Object.entries(SEVERITY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-          <select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value as RefKind | '', refId: '' })}><option value="">About: general</option><option value="feeder">A circuit</option><option value="board">A panel</option><option value="sheet">A sheet</option></select>
-          {f.kind && <select value={f.refId} onChange={(e) => setF({ ...f, refId: e.target.value })}><option value="">Choose…</option>{ids.map((id) => <option key={id}>{id}</option>)}</select>}
-          <input placeholder="Assigned to" value={f.assignedTo} onChange={(e) => setF({ ...f, assignedTo: e.target.value })} style={{ width: 130 }} />
+          <select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value as RefKind | '', refId: '' })}><option value="">{tr('About: general')}</option><option value="feeder">{tr('A circuit')}</option><option value="board">{tr('A panel')}</option><option value="sheet">{tr('A sheet')}</option></select>
+          {f.kind && <select value={f.refId} onChange={(e) => setF({ ...f, refId: e.target.value })}><option value="">{tr('Choose…')}</option>{ids.map((id) => <option key={id}>{id}</option>)}</select>}
+          <input placeholder={tr('Assigned to')} value={f.assignedTo} onChange={(e) => setF({ ...f, assignedTo: e.target.value })} style={{ width: 130 }} />
         </div>
         <div className="row mt">
-          <input placeholder="Finding (required)" value={f.finding} onChange={(e) => setF({ ...f, finding: e.target.value })} style={{ flex: 2, minWidth: 220 }} />
-          <input placeholder="Criterion / reference" value={f.criterion} onChange={(e) => setF({ ...f, criterion: e.target.value })} style={{ flex: 1, minWidth: 150 }} />
-          <input placeholder="Required action" value={f.requiredAction} onChange={(e) => setF({ ...f, requiredAction: e.target.value })} style={{ flex: 1, minWidth: 150 }} />
-          <button className="primary" onClick={raise}>Raise</button>
+          <input placeholder={tr('Finding (required)')} value={f.finding} onChange={(e) => setF({ ...f, finding: e.target.value })} style={{ flex: 2, minWidth: 220 }} />
+          <input placeholder={tr('Criterion / reference')} value={f.criterion} onChange={(e) => setF({ ...f, criterion: e.target.value })} style={{ flex: 1, minWidth: 150 }} />
+          <input placeholder={tr('Required action')} value={f.requiredAction} onChange={(e) => setF({ ...f, requiredAction: e.target.value })} style={{ flex: 1, minWidth: 150 }} />
+          <button className="primary" onClick={raise}>{tr('Raise')}</button>
         </div>
       </div>
       <div className="card" style={{ marginBottom: 10 }}>
-        <h4>Review report</h4>
-        <p className="m">Built from a frozen copy of the project. {!run ? 'Calculations have not been run, so no results are included. ' : stale.length ? 'Some results are out of date and are marked as such. ' : ''}Without a recorded reviewer decision the report makes no statement of approval.</p>
+        <h4>{tr('Review report')}</h4>
+        <p className="m">{tr`Built from a frozen copy of the project. ${!run ? tr('Calculations have not been run, so no results are included. ') : stale.length ? tr('Some results are out of date and are marked as such. ') : ''}Without a recorded reviewer decision the report makes no statement of approval.`}</p>
         <div className="row">{SECTION_IDS.map((id: SectionId) => <label key={id}><input type="checkbox" checked={setup.sections.includes(id)} onChange={(e) => saveSetup({ ...setup, sections: SECTION_IDS.filter((x) => (x === id ? e.target.checked : setup.sections.includes(x))) })} /> {SECTION_LABEL[id]}</label>)}</div>
         <div className="row mt">
-          <input placeholder="Document no." value={setup.docNo ?? ''} onChange={(e) => saveSetup({ ...setup, docNo: e.target.value })} style={{ width: 120 }} />
-          <input placeholder="Purpose" value={setup.purpose ?? ''} onChange={(e) => saveSetup({ ...setup, purpose: e.target.value })} style={{ flex: 1, minWidth: 160 }} />
-          <input placeholder="Prepared by" value={setup.preparedBy ?? ''} onChange={(e) => saveSetup({ ...setup, preparedBy: e.target.value })} style={{ width: 120 }} />
-          <input placeholder="Checked by" value={setup.checkedBy ?? ''} onChange={(e) => saveSetup({ ...setup, checkedBy: e.target.value })} style={{ width: 120 }} />
+          <input placeholder={tr('Document no.')} value={setup.docNo ?? ''} onChange={(e) => saveSetup({ ...setup, docNo: e.target.value })} style={{ width: 120 }} />
+          <input placeholder={tr('Purpose')} value={setup.purpose ?? ''} onChange={(e) => saveSetup({ ...setup, purpose: e.target.value })} style={{ flex: 1, minWidth: 160 }} />
+          <input placeholder={tr('Prepared by')} value={setup.preparedBy ?? ''} onChange={(e) => saveSetup({ ...setup, preparedBy: e.target.value })} style={{ width: 120 }} />
+          <input placeholder={tr('Checked by')} value={setup.checkedBy ?? ''} onChange={(e) => saveSetup({ ...setup, checkedBy: e.target.value })} style={{ width: 120 }} />
         </div>
         <div className="row mt">
-          <button onClick={recordDecision}>{setup.decision ? 'Change reviewer decision…' : 'Record reviewer decision…'}</button>
-          {setup.decision && <><span className="m">{setup.decision.outcome} — {setup.decision.by}</span><button onClick={() => saveSetup({ ...setup, decision: undefined })}>Clear</button></>}
-          <button className="primary" disabled={!!busy || !setup.sections.length} onClick={() => exportAs('pdf')}>{busy === 'pdf' ? 'Exporting…' : 'Export PDF'}</button>
-          <button disabled={!!busy || !setup.sections.length} onClick={() => exportAs('docx')}>{busy === 'docx' ? 'Exporting…' : 'Export Word'}</button>
-          <span className="m">Contractor:</span><button disabled={!!busy} onClick={() => exportAs('pdf', true)} title="Technical clarification: the received design, discrepancies, proposed changes and questions. No pricing.">Clarification PDF</button><button disabled={!!busy} onClick={() => exportAs('docx', true)}>Clarification Word</button>
+          <button onClick={recordDecision}>{setup.decision ? tr('Change reviewer decision…') : tr('Record reviewer decision…')}</button>
+          {setup.decision && <><span className="m">{setup.decision.outcome} — {setup.decision.by}</span><button onClick={() => saveSetup({ ...setup, decision: undefined })}>{tr('Clear')}</button></>}
+          <button className="primary" disabled={!!busy || !setup.sections.length} onClick={() => exportAs('pdf')}>{busy === 'pdf' ? tr('Exporting…') : tr('Export PDF')}</button>
+          <button disabled={!!busy || !setup.sections.length} onClick={() => exportAs('docx')}>{busy === 'docx' ? tr('Exporting…') : tr('Export Word')}</button>
+          <span className="m">{tr('Contractor:')}</span><button disabled={!!busy} onClick={() => exportAs('pdf', true)} title={tr('Technical clarification: the received design, discrepancies, proposed changes and questions. No pricing.')}>{tr('Clarification PDF')}</button><button disabled={!!busy} onClick={() => exportAs('docx', true)}>{tr('Clarification Word')}</button>
         </div>
       </div>
       <div className="row my">{FILTERS.map((x) => <button key={x} className={filter === x ? 'primary' : ''} onClick={() => setFilter(x)}>{x[0].toUpperCase() + x.slice(1)}</button>)}</div>
-      {!shown.length ? <p className="m">No comments here.</p> : (
-        <table className="tbl"><thead><tr><th>ID</th><th>Severity</th><th>Finding</th><th>About</th><th>Assigned</th><th>Status</th></tr></thead><tbody>
+      {!shown.length ? <p className="m">{tr('No comments here.')}</p> : (
+        <table className="tbl"><thead><tr><th>{tr('ID')}</th><th>{tr('Severity')}</th><th>{tr('Finding')}</th><th>{tr('About')}</th><th>{tr('Assigned')}</th><th>{tr('Status')}</th></tr></thead><tbody>
           {shown.map((c) => {
             const rs = refState(project, c), flag = needsReReview(project, c);
             return (
               <tr key={c.id} onClick={() => setSel(c.id)} style={{ cursor: 'pointer', fontWeight: sel === c.id ? 600 : undefined }}>
-                <td>{c.id}{c.kind === 'question' ? <span className="m"> ?</span> : c.kind === 'tender-query' ? <span className="m"> TQ</span> : ''}</td><td className={c.severity === 'critical' ? 'bad' : ''}>{SEVERITY_LABEL[c.severity]}</td><td>{c.finding}</td>
-                <td>{c.ref ? `${c.ref.id}${rs === 'missing' ? ' (deleted)' : ''}` : '—'}</td><td>{c.assignedTo ?? '—'}</td>
-                <td>{STATUS_LABEL[c.status]}{flag ? <span className="bad"> · re-review: {rs === 'missing' ? 'item deleted' : 'design changed since closed'}</span> : rs === 'changed' && c.status !== 'withdrawn' ? <span className="m"> · item changed since raised</span> : ''}</td>
+                <td>{c.id}{c.kind === 'question' ? <span className="m"> ?</span> : c.kind === 'tender-query' ? <span className="m">{tr(' TQ')}</span> : ''}</td><td className={c.severity === 'critical' ? 'bad' : ''}>{SEVERITY_LABEL[c.severity]}</td><td>{c.finding}</td>
+                <td>{c.ref ? `${c.ref.id}${rs === 'missing' ? tr(' (deleted)') : ''}` : '—'}</td><td>{c.assignedTo ?? '—'}</td>
+                <td>{STATUS_LABEL[c.status]}{flag ? <span className="bad">{tr` · re-review: ${rs === 'missing' ? tr('item deleted') : tr('design changed since closed')}`}</span> : rs === 'changed' && c.status !== 'withdrawn' ? <span className="m">{tr(' · item changed since raised')}</span> : ''}</td>
               </tr>
             );
           })}
@@ -153,12 +154,12 @@ export default function ReviewView({ project, me = "", run, stale = [], onChange
         <div className="mod-detail">
           <h4>{rec.id} · {CATEGORY_LABEL[rec.category]} · {SEVERITY_LABEL[rec.severity]}</h4>
           <p>{rec.finding}</p>
-          <p className="m">{rec.criterion ? `Criterion: ${rec.criterion}. ` : ''}{rec.requiredAction ? `Required: ${rec.requiredAction}. ` : ''}{rec.revisionId ? `Raised on Rev ${rec.revisionId}. ` : ''}Raised {when(rec.createdAt)}{rec.raisedBy ? ` by ${rec.raisedBy}` : ''}.</p>
-          {rec.response && <p><b>Response:</b> {rec.response}</p>}
-          {rec.evidence && <p><b>Evidence:</b> {rec.evidence}</p>}
-          {rec.ref?.kind === 'sheet' && onGo && <button onClick={() => onGo('drawings')}>Open drawings</button>}
-          {rec.ref && rec.ref.kind !== 'sheet' && onGo && <button onClick={() => onGo('design')}>Open design</button>}
-          {allowedNext(rec).some((s) => s === 'responded' || s === 'awaiting-evidence') && <textarea placeholder="Response or evidence note" value={text} onChange={(e) => setText(e.target.value)} style={{ width: '100%', marginTop: 6 }} rows={2} />}
+          <p className="m">{tr`${rec.criterion ? tr`Criterion: ${rec.criterion}. ` : ''}${rec.requiredAction ? tr`Required: ${rec.requiredAction}. ` : ''}${rec.revisionId ? tr`Raised on Rev ${rec.revisionId}. ` : ''}Raised ${when(rec.createdAt)}${rec.raisedBy ? tr` by ${rec.raisedBy}` : ''}.`}</p>
+          {rec.response && <p><b>{tr('Response:')}</b> {rec.response}</p>}
+          {rec.evidence && <p><b>{tr('Evidence:')}</b> {rec.evidence}</p>}
+          {rec.ref?.kind === 'sheet' && onGo && <button onClick={() => onGo('drawings')}>{tr('Open drawings')}</button>}
+          {rec.ref && rec.ref.kind !== 'sheet' && onGo && <button onClick={() => onGo('design')}>{tr('Open design')}</button>}
+          {allowedNext(rec).some((s) => s === 'responded' || s === 'awaiting-evidence') && <textarea placeholder={tr('Response or evidence note')} value={text} onChange={(e) => setText(e.target.value)} style={{ width: '100%', marginTop: 6 }} rows={2} />}
           <div className="row mt">{allowedNext(rec).map((s) => <button key={s} onClick={() => move(rec, s)}>{ACTION[s]}</button>)}</div>
           <p className="m" style={{ marginTop: 8 }}>{rec.history.map((h) => `${STATUS_LABEL[h.status]} ${when(h.at)}${h.by ? ` by ${h.by}` : ''}${h.note ? ` (${h.note})` : ''}`).join(' → ')}</p>
         </div>

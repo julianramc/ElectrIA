@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { buildingInfoOf } from '../../calc/building';
 import type { ElvSystem } from '../../elv/defaults';
 import { ELV_DEVICES, type ElvDeviceType } from '../../elv/devices';
@@ -15,7 +16,7 @@ export { ELV_PALETTE, type ElvPaletteItem } from './elvLabels';
 
 export function placeElv(p: Project, type: ElvDeviceType, level: Level, x: number, y: number): { project: Project; message: string } {
   const { project } = placeDevices(p, level.building, level.level, [{ type, x, y }]);
-  return { project, message: `${ELV_DEVICES[type].label} placed` };
+  return { project, message: tr`${ELV_DEVICES[type].label} placed` };
 }
 /** The ELV system a device belongs to (its coverage and Copy to level go by it). */
 export const elvSystemOf = (type: ElvDeviceType): ElvSystem => ELV_DEVICES[type].system;

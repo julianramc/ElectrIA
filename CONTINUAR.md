@@ -1,12 +1,16 @@
 # CONTINUAR: estado de ElectrIA
 
-Actualizado: 22 dic 2026 · Rama: `fase-1-3-selector-perfil` · Base: LV Design Studio v2.559.0
+Actualizado: 23 dic 2026 · Rama: `fase-1-4-pantallas-espanol` · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 1.4, pantallas del flujo en español.** La 1.2, la 1.2b y la 1.3 están hechas, pendientes de unir a `main`
-(`fase-1-3-selector-perfil` contiene las tres).
+**Siguiente tarea: 2.1, simulación solar** (portar de pvlib la posición solar y la irradiancia). La Fase 1 está terminada y unida a
+`main`. pvlib y SAM ya están en `..\referencias\`.
 
-**Por confirmar con la NTC 2050 impresa:** tablas 9 (página 963), 310.15(B)(16) (191), 310.15(B)(2)(a) (188),
-310.15(B)(3)(a) (189), 240.6(A) (109) y 250.122 (154). Hasta entonces la app avisa en los ajustes del proyecto.
+**Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
+mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
+(TMY) y años reales de 1998 a 2025, sin clave: `https://nrel-pds-nsrdb.s3.amazonaws.com/GOES/`.
+
+**Tablas de la NTC 2050 revisadas** (23 dic 2026): 9, 310.15(B)(16), 310.15(B)(2)(a), 310.15(B)(3)(a), 240.6(A) y 250.122. Se
+transcribieron otra vez desde la imagen de cada página del PDF de ICONTEC y un programa comparó los 620 datos: sin diferencias.
 
 Subir a GitHub y compilar allá el APK quedó aplazado hasta que la app tenga algo útil que instalar (decisión del 22 dic 2026).
 Antes de subir, resolver "Pendiente de decisión".
@@ -15,16 +19,17 @@ Antes de subir, resolver "Pendiente de decisión".
 
 Windows 11, Node 24.18.0, npm 11.16.0, Python 3.14.6.
 
-| Comando | Al clonar | Después de la 1.3 |
+| Comando | Al clonar | Al cerrar la Fase 1 |
 | --- | --- | --- |
 | `npm ci` | Pasa; avisa de 10 vulnerabilidades (6 altas, 4 moderadas), sin revisar | Sin cambios |
 | `npm run typecheck` | Pasa | Pasa |
 | `npm run lint` | Falla | **Pasa** |
-| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **4 fallan (las de Windows), 8.445 pasan, 25 omitidas** |
+| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **4 fallan (las de Windows), 8.573 pasan, 25 omitidas** |
 | `npm run test:pdf` y `npm run test:electron` | Pasan (37 y 14) | Pasan (37 y 14) |
 | Empaquetar para Windows | Sin medir | Pasa, medido en la 0.1: `release/win-unpacked/ElectrIA.exe` |
 
-`npm test` se corrió en tres partes simultáneas (`--shard=1/3`, `2/3` y `3/3`), que juntas cubren la suite completa.
+`npm test` se corre en cuatro partes a la vez, con un proceso cada una (`npx vitest run --maxWorkers=1 --shard=1/4` … `4/4`). Con
+más procesos, 16 GB no alcanzan.
 
 ### Fallos conocidos
 
@@ -49,7 +54,7 @@ Git en Windows convertía los archivos a CRLF y eso rompía 21 pruebas y el lint
 
 - **Firma.** Cada APK de Actions trae una clave de depuración distinta: para instalar uno nuevo hay que desinstalar el
   anterior, y con él se borran los proyectos. Hace falta una clave fija antes de usarlo en serio.
-- **Barras del sistema.** Salen blancas sobre la app oscura; ajustarlas cuando las pantallas pasen a los tokens `--ed-`.
+- **Barras del sistema.** Salen blancas sobre la app oscura; ajustarlas a la paleta `electria` (1.4).
 - **Copia de seguridad.** `allowBackup` está activo: Android puede guardar los proyectos en la cuenta de Google.
 
 ### Pendiente de decisión
@@ -106,7 +111,7 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   - Los PDF en Android salen sin los marcadores ni el pie de página que agrega la app de escritorio, igual que en la web.
 - [x] **0.3** Sistema de diseño en `src/ui/design/`: tokens `--ed-` (oscuro, claro y AMOLED), tres fuentes locales, y
   `TarjetaCalculo`, `ChipNorma`, `MedidorLimite`, `Sello` y `CampoNumero`. `src/calc/resultado.ts` define `Resultado<T>`.
-  - Las pantallas heredadas siguen con `src/theme/tokens.css`: ninguna usa todavía los componentes nuevos.
+  - Las pantallas heredadas siguen con `src/theme/tokens.css`, desde la 1.4 con los colores de ElectrIA (paleta `electria`).
   - `src/norms/tables/retie-3-5-a.json` trae los colores de conductores c.a.; una prueba la compara con el PDF si existe
     `NORMAS_DIR`. Falta la 3.5.b (c.c.), para el módulo solar.
   - `PanelLateral` ya abre desde un chip; falta mostrar el artículo, que necesita la base de la 0.5.
@@ -143,8 +148,8 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   continua (tabla 8) y la R y X en alterna a 60 Hz (tabla 9, 21 calibres). `src/calc/co/conductores.ts` da R y X corregidas
   por temperatura. El motor la usa con el perfil Colombia (1.3).
   - **Tabla 8 confirmada** por Julián el 22 dic 2026: envió la tabla completa, con diámetros y áreas, y los 216 valores
-    guardados coinciden. **Tabla 9 pendiente:** envió R y X de 8 calibres y coinciden, pero con las secciones de la 8, así que
-    pudo no salir de la página. Al confirmarla, poner `confirmado: true` en `tablas.ca`; mientras tanto el resultado lo advierte.
+    guardados coinciden. La 9 se
+    confirmó después contra la imagen de la página del PDF (ver arriba).
   - La tabla 9 trae 3,03 mm² en 12 AWG, una errata (son 3,31): la sección sale de la tabla 8.
   - En 10 AWG de cobre la tabla 9 redondea a 3,9 Ω/km, menos que en continua (4,07). El resultado lo advierte.
   - `src/norms/tables/ntc-2050-210-24.json` (página 64, valores enviados por Julián y comparados con el PDF) y
@@ -158,8 +163,8 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
     pendientes del proyecto lo avisa.
   - Para el cortocircuito falta modelar el devanado partido del transformador, con una fuente para sus factores.
 - [x] **1.3** Selector de perfil en los ajustes del proyecto (`src/components/PerfilNormas.tsx`): Colombia o IEC y, en Colombia,
-  120/240, 120/208 o 277/480 V con los colores del RETIE. Los proyectos nuevos siguen naciendo en IEC: elegirlo al crear
-  es de la 1.4.
+  120/240, 120/208 o 277/480 V con los colores del RETIE. Desde la 1.4 se elige también
+  al crear el proyecto.
   - `perfil: 'co'` en el proyecto; ausente = IEC, sin cambios. `src/model/perfil.ts` guarda los ajustes del otro perfil y los
     devuelve al regresar. Una prueba hace ida y vuelta con 9 proyectos y compara todos los circuitos.
   - `src/calc/perfilActivo.ts` es el perfil del proyecto abierto, un estado global como el de `setProjectCables`. Todo código
@@ -173,7 +178,36 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   - Tierra de equipos por la protección (250.122). No aplica el aumento por caída de tensión de 250.122(B).
   - Un circuito en mm² fijado a mano se conserva, se calcula con datos IEC y sale un aviso en la lista de pendientes.
   - En 120/240 V, flujo de carga, coordinación, factor de potencia y solar muestran un aviso en vez del estudio.
-  - Falta: encabezados "mm²" y secciones sin calibre en reportes y otras pantallas (1.4).
-- [ ] **1.4** Pantallas del flujo en español (crear proyecto, tableros, circuitos, unifilar), con el diseño de `src/ui/design/`.
-- [ ] **1.5** Herramientas de bolsillo como Tarjeta de cálculo.
-- [ ] **1.6** Vivienda de ejemplo a 120/240 V con 8 circuitos, en `ejemplos/`.
+- [x] **1.4** Crear proyecto, tableros, circuitos, unifilar, selección y caída de tensión en español, con los colores, la letra y
+  las transiciones de ElectrIA. Revisado en 390 y 1440 px, oscuro y claro.
+  - **Cómo funciona:** el código conserva el texto en inglés como clave, envuelto en `tr()`, y `src/idioma/es.json` lo traduce. Con
+    valores: tr`Board ${id}`, clave "Board {0}". Solo `main.tsx` activa el español: las pruebas, la línea de comandos y el
+    servidor MCP siguen en inglés. Lo que no está en `es.json` sale en inglés. Un texto nuevo de la app va con `tr`.
+  - **Cuidado:** nunca comparar contra un texto que pasa por `tr` (`x === 'Result'` falla en español) ni envolver datos
+    guardados, como tipos de cable o estados de hojas.
+  - Los proyectos nuevos nacen en Colombia, 120/240 V, 60 Hz, alimentados desde la red de baja tensión (con 277/480 V, desde un
+    transformador). Se puede elegir IEC. Los proyectos existentes no cambian. El estudio rápido sigue en IEC.
+  - Corregido: en 120/240 V los interruptores entre fases salían rotulados "TP" y ahora salen "2P".
+  - Paleta `electria` en `src/theme/tokens.css`; letra y movimiento en `src/ui/design/heredado.css`. No afectan lo que se exporta.
+  - Los plurales con "(s)" se resuelven solos: clave `{0} sheet{1}`, traducción `{0} hoja(s){1}` (`plural()` en `src/idioma/index.ts`).
+  - **Colombia en pantalla y planos:** fases A, B y C; conductores con el color del RETIE en el unifilar (rayas sobre el
+    alimentador, y en la leyenda); cuadro de cargas propio; polos 1P, 2P y 3P; "1φ 3H" en la hoja de un tablero 120/240 V.
+  - El RETIE no dice qué par de colores va en 120/240 V: se usó negro y rojo, con una nota. Julián lo confirmó el 23 dic 2026.
+  - En 120/240 V ya no sale ningún cortocircuito calculado con fórmulas trifásicas: dice "sin dato".
+  - **Cantidades en Colombia:** moneda COP y conductores en tubería, sin cable armado ni prensaestopas. Los precios de muestra heredados
+    son dírhams y no se usan: los ítems salen "falta el precio" hasta cargar una lista. No se mide la tubería: va con la 2.7.
+  - En el celular el unifilar tiene su propia distribución: barras compactas y el dibujo ajustado al ancho.
+  - El asistente entiende en español (`src/assistant/espanol.ts`) crear, mover, copiar, renombrar y eliminar tableros; agregar y
+    eliminar circuitos; los datos del proyecto; y preguntas como qué no cumple o la demanda. No cambia calibres, interruptores ni
+    cargas: eso se hace en el cuadro o el unifilar.
+  - **Sigue en inglés a propósito:** los encabezados de los Excel de la base de datos (la app los lee por ese nombre), el formulario de
+    la DEWA y otros formatos propios del programa original, los dibujos DXF del diseñador de rótulos, las siglas MCB, MCCB, ACB y RCD, y
+    los mensajes de la línea de comandos. "Novedades" muestra las de ElectrIA (`src/model/novedades.ts`) y no el historial original.
+  - Los tipos de tablero se guardan como MDB, SMDB o DB y se muestran como General, Subtablero o Distribución (`src/idioma/tipoTablero.ts`).
+- [x] **1.5** Herramientas de bolsillo en Cálculos rápidos: ley de Ohm, potencia monofásica y trifásica, factor de potencia y AWG a mm², cada una
+  como Tarjeta de cálculo (`src/components/HerramientasBolsillo.tsx`).
+- [x] **1.6** Vivienda de ejemplo a 120/240 V con 8 circuitos: `ejemplos/vivienda-120-240.lvds`, generada por `src/data/viviendaEjemplo.ts`.
+  Es la que abre "Ver el ejemplo". Las pruebas comparan sus cargas con sumas hechas a mano.
+
+**La fase cierra cuando** el ejemplo se arma completo en español, el unifilar muestra los colores del RETIE y las pruebas IEC siguen
+pasando. Cumplido.

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { SketchItem } from '../types';
 import { noteFromText } from './cadMtext';
 import { anchorFor, textWidth } from './cadText';
@@ -116,8 +117,8 @@ function sums(parts: readonly TextPart[]): { expr: string; total: string }[] {
 /** What TSUM says: the count, each sum, and the texts with no number. */
 export function tsumLine(parts: readonly TextPart[], skipped: readonly string[]): string[] {
   const n = parts.length + skipped.length, groups = sums(parts).map((g) => `${g.expr} = ${g.total}`);
-  const lines = [`TSUM  ${n} text${n === 1 ? '' : 's'}, ${parts.length} with a number${groups.length ? `: ${groups.join('; ')}` : ''}`];
-  if (skipped.length) lines.push(`TSUM  No number in: ${skipped.join(', ')}`);
+  const lines = [tr`TSUM  ${n} text${n === 1 ? '' : 's'}, ${parts.length} with a number${groups.length ? `: ${groups.join('; ')}` : ''}`];
+  if (skipped.length) lines.push(tr`TSUM  No number in: ${skipped.join(', ')}`);
   return lines;
 }
 /** The totals alone, for the text TSUM writes at a point ("4.45 kW"; several units apart by "; "). */

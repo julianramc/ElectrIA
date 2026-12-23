@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { buildingInfoOf } from '../calc/building';
 import { placeLvPoint, removeLvPoint, rightAngle, type PointVariant } from './cadDevices';
 import { inside } from './cadMeasure';
@@ -85,8 +86,8 @@ export function shareSockets(circuits: Feeder[], startId: string, type: PointTyp
 /** The room on the level with its outline, or an error as Light room gives it. */
 function roomOnLevel(p: Project, level: LevelRef, roomId: string) {
   const room = buildingInfoOf(p).rooms.find((r) => r.id === roomId);
-  if (!room?.outline || room.outline.length < 3) throw new Error('The room has no outline on the plan: pick or trace it first.');
-  if (room.buildingId !== level.building || room.levelId !== level.level) throw new Error(`Room ${room.name} is not on this level.`);
+  if (!room?.outline || room.outline.length < 3) throw new Error(tr('The room has no outline on the plan: pick or trace it first.'));
+  if (room.buildingId !== level.building || room.levelId !== level.level) throw new Error(tr`Room ${room.name} is not on this level.`);
   return room as typeof room & { outline: Pt[] };
 }
 
@@ -110,7 +111,7 @@ export function circuitsWithoutRoomSockets(p: Project, level: LevelRef, roomId: 
 /** Places the layout as points of `type` on their circuits; `replace` first takes off the socket points already in the room. */
 export function placeRoomSockets(p: Project, level: LevelRef, roomId: string, type: PointType, variant: PointVariant | undefined, layout: WallSocket[], share: SocketShare, replace: boolean): { project: Project; ids: string[]; removed: number } {
   const room = roomOnLevel(p, level, roomId);
-  if (share.rows.some((r) => !p.feeders.some((f) => f.id === r.feeder.id))) throw new Error('Choose the circuit the sockets are on.');
+  if (share.rows.some((r) => !p.feeders.some((f) => f.id === r.feeder.id))) throw new Error(tr('Choose the circuit the sockets are on.'));
   let next = p, removed = 0;
   if (replace) {
     const old = socketsIn(p, level, room.outline);

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { DmSubstationRoom, Project } from '../types';
 
 /** Dubai Municipality form DM-D-013: minimum area required for the
@@ -9,11 +10,11 @@ import type { DmSubstationRoom, Project } from '../types';
 export type DmSubstationType = 'conventional' | 'detached-ground' | 'detached-basement' | 'pocket' | 'conventional-open';
 
 export const DM_TYPES: { value: DmSubstationType; label: string; arabic: string; maxTransformers: number }[] = [
-  { value: 'conventional', label: 'Conventional substation', arabic: 'المحطة الكهربائية الاعتيادية', maxTransformers: 15 },
-  { value: 'detached-ground', label: 'Detached substation — ground floor', arabic: 'المحطة الفرعية المنفصلة - الأرضي', maxTransformers: 15 },
-  { value: 'detached-basement', label: 'Detached substation — basement', arabic: 'المحطة الفرعية المنفصلة - السرداب', maxTransformers: 15 },
-  { value: 'pocket', label: 'Detached substation — POCKET type', arabic: 'المحطة الفرعية المنفصلة من نوع POCKET', maxTransformers: 2 },
-  { value: 'conventional-open', label: 'Conventional substation (open roof)', arabic: 'المحطة الكهربائية الاعتيادية (مفتوحة السقف)', maxTransformers: 1 }
+  { value: 'conventional', label: tr('Conventional substation'), arabic: 'المحطة الكهربائية الاعتيادية', maxTransformers: 15 },
+  { value: 'detached-ground', label: tr('Detached substation — ground floor'), arabic: 'المحطة الفرعية المنفصلة - الأرضي', maxTransformers: 15 },
+  { value: 'detached-basement', label: tr('Detached substation — basement'), arabic: 'المحطة الفرعية المنفصلة - السرداب', maxTransformers: 15 },
+  { value: 'pocket', label: tr('Detached substation — POCKET type'), arabic: 'المحطة الفرعية المنفصلة من نوع POCKET', maxTransformers: 2 },
+  { value: 'conventional-open', label: tr('Conventional substation (open roof)'), arabic: 'المحطة الكهربائية الاعتيادية (مفتوحة السقف)', maxTransformers: 1 }
 ];
 export const dmType = (t: DmSubstationType) => DM_TYPES.find((x) => x.value === t)!;
 
@@ -46,15 +47,15 @@ const OPEN_ROOF: LW[] = [[6.1, 6.1]];
 
 /** Notes and conditions of the form (translated). */
 export const DM_NOTES = {
-  checkedSubLv: 'Only the minimum required areas of the electrical substation and the LV electrical room, and their locations, have been checked. The consultant / contractor must comply with all other DEWA requirements for door size, ventilation, levels, trench depth, etc.',
+  checkedSubLv: tr('Only the minimum required areas of the electrical substation and the LV electrical room, and their locations, have been checked. The consultant / contractor must comply with all other DEWA requirements for door size, ventilation, levels, trench depth, etc.'),
   sikka: 'If the substation is located on a sikka (lane), the minimum width of the sikka shall not be less than 6.1 m; a width of 3.05 m is allowed if the substation is not more than 12 m from the main road, as per DEWA requirements.',
-  columns: 'If there are structural columns inside the substation room, or the sides of the room are irregular, final approval of the room area must be obtained from DEWA.',
-  basement: 'For a detached basement substation, DEWA approval of the substation location and area and of the vehicle ramp details must be obtained before casting the foundations.',
-  checkedSubLvRmu: 'Only the minimum required areas of the electrical substation, the LV electrical room and the RMU room, and their locations, have been checked. The consultant / contractor must comply with all other DEWA requirements for door size, ventilation, levels, trench depth, etc.',
-  openToSky: 'Open-to-sky space is required.',
-  lvAdjacent: 'The LV distribution board must be adjacent to the transformer room.',
-  drainageBelow: 'There shall be no sewage or rainwater drainage points directly above the transformer or electrical rooms, and no enclosed rooms below them (if any).',
-  drainage: 'There shall be no sewage or rainwater drainage points directly above the transformer or electrical rooms.'
+  columns: tr('If there are structural columns inside the substation room, or the sides of the room are irregular, final approval of the room area must be obtained from DEWA.'),
+  basement: tr('For a detached basement substation, DEWA approval of the substation location and area and of the vehicle ramp details must be obtained before casting the foundations.'),
+  checkedSubLvRmu: tr('Only the minimum required areas of the electrical substation, the LV electrical room and the RMU room, and their locations, have been checked. The consultant / contractor must comply with all other DEWA requirements for door size, ventilation, levels, trench depth, etc.'),
+  openToSky: tr('Open-to-sky space is required.'),
+  lvAdjacent: tr('The LV distribution board must be adjacent to the transformer room.'),
+  drainageBelow: tr('There shall be no sewage or rainwater drainage points directly above the transformer or electrical rooms, and no enclosed rooms below them (if any).'),
+  drainage: tr('There shall be no sewage or rainwater drainage points directly above the transformer or electrical rooms.')
 };
 
 /** Which notes the form lists for each type (in the form's order). */
@@ -66,8 +67,8 @@ const NOTES_BY_TYPE: Record<DmSubstationType, (keyof typeof DM_NOTES)[]> = {
   'conventional-open': ['lvAdjacent']
 };
 
-export const DM_UNDERTAKING = 'I, the consultant / contractor submitting this application, undertake to comply with the required areas of the electrical substation as per DEWA requirements, together with the other requirements for door size, ventilation, levels and all other requirements.';
-export const DM_TITLE = 'Minimum Required Size of the Electrical Substation and LV Electrical Room';
+export const DM_UNDERTAKING = tr('I, the consultant / contractor submitting this application, undertake to comply with the required areas of the electrical substation as per DEWA requirements, together with the other requirements for door size, ventilation, levels and all other requirements.');
+export const DM_TITLE = tr('Minimum Required Size of the Electrical Substation and LV Electrical Room');
 
 export interface DmRoom {
   key: 'substation' | 'transformer' | 'rmu' | 'lv';
@@ -93,7 +94,7 @@ const room = (key: DmRoom['key'], label: string, [l, w]: LW, widthNote: string, 
   key, label, lengthM: l, widthM: w, heightM, areaM2: Math.round(l * w * 100) / 100, widthNote
 });
 
-const FRONT = 'minimum width of the front entrance facing the street / sikka';
+const FRONT = tr('minimum width of the front entrance facing the street / sikka');
 
 /** Minimum room sizes for a substation type and number of transformers. */
 export function dmSubstationAreas(type: DmSubstationType, transformers: number): DmResult {
@@ -101,28 +102,28 @@ export function dmSubstationAreas(type: DmSubstationType, transformers: number):
   const t = dmType(type);
   const notes = NOTES_BY_TYPE[type].map((k) => DM_NOTES[k]);
   const fail = (error: string): DmResult => ({ type, transformers: n, rooms: [], totalAreaM2: 0, notes, error });
-  if (!(n >= 1)) return fail('Enter the number of transformers (1 or more).');
+  if (!(n >= 1)) return fail(tr('Enter the number of transformers (1 or more).'));
   if (n > t.maxTransformers) {
-    return fail(t.maxTransformers === 1 ? 'Not allowed: more than one transformer for this type.' : t.maxTransformers === 2 ? 'Not allowed: more than two transformers for this type.' : `The form covers up to ${t.maxTransformers} transformers.`);
+    return fail(t.maxTransformers === 1 ? tr('Not allowed: more than one transformer for this type.') : t.maxTransformers === 2 ? tr('Not allowed: more than two transformers for this type.') : tr`The form covers up to ${t.maxTransformers} transformers.`);
   }
   let rooms: DmRoom[];
   if (type === 'conventional') {
     const r = CONVENTIONAL[n - 1];
     rooms = [
-      room('substation', 'Substation (RMU and transformers)', r.sub, FRONT, 3.7),
-      room('lv', 'LV electrical room', r.lv, 'minimum width, adjacent to the transformer room')
+      room('substation', tr('Substation (RMU and transformers)'), r.sub, FRONT, 3.7),
+      room('lv', tr('LV electrical room'), r.lv, tr('minimum width, adjacent to the transformer room'))
     ];
   } else if (type === 'detached-ground' || type === 'detached-basement') {
     const r = DETACHED[n - 1];
     rooms = [
-      room('transformer', 'Transformer room', r.tx, type === 'detached-ground' ? 'minimum width' : FRONT, 3.7),
-      room('rmu', 'Ring main unit (RMU) room', r.rmu, 'minimum width, on the plot boundary', 3.05),
-      room('lv', 'LV electrical room', r.lv, 'minimum width, adjacent to the transformer room')
+      room('transformer', tr('Transformer room'), r.tx, type === 'detached-ground' ? 'minimum width' : FRONT, 3.7),
+      room('rmu', tr('Ring main unit (RMU) room'), r.rmu, tr('minimum width, on the plot boundary'), 3.05),
+      room('lv', tr('LV electrical room'), r.lv, tr('minimum width, adjacent to the transformer room'))
     ];
   } else if (type === 'pocket') {
-    rooms = [room('transformer', 'Transformer room', POCKET[n - 1], FRONT)];
+    rooms = [room('transformer', tr('Transformer room'), POCKET[n - 1], FRONT)];
   } else {
-    rooms = [room('substation', 'Substation', OPEN_ROOF[n - 1], FRONT)];
+    rooms = [room('substation', tr('Substation'), OPEN_ROOF[n - 1], FRONT)];
   }
   return { type, transformers: n, rooms, totalAreaM2: Math.round(rooms.reduce((a, r) => a + r.areaM2, 0) * 100) / 100, notes };
 }

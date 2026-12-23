@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 /** 2D plan of the lumen-method grid: room outline, luminaire positions and the
  * setting-out dimensions (edge = spacing ÷ 2, then equal spacing). */
 
@@ -31,7 +32,7 @@ export default function LuxLayoutPlan({ lengthM, widthM, rows, cols }: { lengthM
   const chainTop = top - 18, chainLeft = left - 18, dimBottom = top + rh + 24, dimRight = left + rw + 24;
   return (
     <figure className="lux-plan">
-      <svg viewBox={`0 0 ${vbW} ${vbH}`} role="img" aria-label={`Plan: ${rows} rows by ${cols} columns of luminaires in a ${f2(lengthM)} by ${f2(widthM)} m room`}>
+      <svg viewBox={`0 0 ${vbW} ${vbH}`} role="img" aria-label={tr`Plan: ${rows} rows by ${cols} columns of luminaires in a ${f2(lengthM)} by ${f2(widthM)} m room`}>
         <rect className="room" x={left} y={top} width={rw} height={rh} />
         {centresX.map((x, i) => <line key={`gx${i}`} className="axis" x1={x} y1={top} x2={x} y2={top + rh} />)}
         {centresY.map((y, i) => <line key={`gy${i}`} className="axis" x1={left} y1={y} x2={left + rw} y2={y} />)}
@@ -65,7 +66,7 @@ export default function LuxLayoutPlan({ lengthM, widthM, rows, cols }: { lengthM
         <text className="overall" x={dimRight + 14} y={top + rh / 2} textAnchor="middle" transform={`rotate(90 ${dimRight + 14} ${top + rh / 2})`}>W = {f2(widthM)} m</text>
       </svg>
       <figcaption>
-        {rows} × {cols} = {rows * cols} luminaires · spacing {f2(sL)} m (along L) × {f2(sW)} m (along W) · first row {f2(sL / 2)} m / {f2(sW / 2)} m from the walls. Dimensions in metres, to luminaire centres.
+        {tr`${rows} × ${cols} = ${rows * cols} luminaires · spacing ${f2(sL)} m (along L) × ${f2(sW)} m (along W) · first row ${f2(sL / 2)} m / ${f2(sW / 2)} m from the walls. Dimensions in metres, to luminaire centres.`}
       </figcaption>
     </figure>
   );

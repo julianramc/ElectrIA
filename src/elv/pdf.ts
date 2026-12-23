@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { PRINT_BASE_CSS } from '../docs/printStyles';
 import type { Project } from '../types';
 import { escapeHtmlText as esc } from '../util/escape';
@@ -24,7 +25,7 @@ export function elvSchedulesHtml(project: Project, tables: ScheduleTable[], stam
   </tbody></table>
   ${t.notes.map((n) => `<p class="note">${esc(n)}</p>`).join('')}
 </section>`);
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(`${project.name} - ELV schedules`)}</title><style>${CSS}</style></head><body>
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(tr`${project.name} - ELV schedules`)}</title><style>${CSS}</style></head><body>
 ${sections.join('\n')}
 </body></html>`;
 }

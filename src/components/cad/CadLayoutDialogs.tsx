@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useEffect, useRef, useState } from 'react';
 import { Modal } from '../ui';
 import { PrinterSelect } from '../docs/OutputDialogs';
@@ -39,47 +40,47 @@ export function LayoutTemplatesDialog({ current, canSheet, onNew, onStatus, onCl
     if (!current || !name.trim()) return;
     const made = current.make(name.trim()), next = withLayoutTemplate(list, made);
     keep(next); setPicked(next.find((x) => x.name.toLowerCase() === made.name.toLowerCase())?.id);
-    onStatus(`Layout template ${made.name} saved to your library`);
+    onStatus(tr`Layout template ${made.name} saved to your library`);
   };
   return (
-    <Modal onClose={onClose} className="modal" style={{ maxWidth: 640 }} label="Layout templates">
-      <h3>Layout templates <span className="m">your library</span></h3>
-      <table className="sched" aria-label="Layout templates">
-        <thead><tr><th>Name</th><th>Paper</th><th>Viewports</th><th>Tables</th></tr></thead>
+    <Modal onClose={onClose} className="modal" style={{ maxWidth: 640 }} label={tr('Layout templates')}>
+      <h3>{tr('Layout templates ')}<span className="m">{tr('your library')}</span></h3>
+      <table className="sched" aria-label={tr('Layout templates')}>
+        <thead><tr><th>{tr('Name')}</th><th>{tr('Paper')}</th><th>{tr('Viewports')}</th><th>{tr('Tables')}</th></tr></thead>
         <tbody>{list.length ? list.map((x) => (
           <tr key={x.id} onClick={() => setPicked(x.id)} aria-selected={picked === x.id} style={{ cursor: 'pointer', fontWeight: picked === x.id ? 600 : undefined }}>
             <td>{x.name}</td><td>{paperName(x.paper)}</td><td>{scalesText(x)}</td><td>{x.tables?.length || '—'}</td>
           </tr>
-        )) : <tr><td colSpan={4} className="m">No layout templates yet: open a layout and save it as one.</td></tr>}</tbody>
+        )) : <tr><td colSpan={4} className="m">{tr('No layout templates yet: open a layout and save it as one.')}</td></tr>}</tbody>
       </table>
       <div className="cad-devform">
         {current ? <>
-          <label>Save this layout as<input aria-label="Template name" value={name} onChange={(e) => setName(e.target.value)} /></label>
-          <button className="chip" disabled={!name.trim()} onClick={save}>Save as template</button>
-        </> : <span className="m">Open a layout tab to save it as a template.</span>}
-        {t && <label>New layout as
-          <select aria-label="New layout as" value={as} onChange={(e) => setAs(e.target.value as 'drawing' | PlanType)}>
-            <option value="drawing">Layout of this drawing</option>
+          <label>{tr('Save this layout as')}<input aria-label={tr('Template name')} value={name} onChange={(e) => setName(e.target.value)} /></label>
+          <button className="chip" disabled={!name.trim()} onClick={save}>{tr('Save as template')}</button>
+        </> : <span className="m">{tr('Open a layout tab to save it as a template.')}</span>}
+        {t && <label>{tr('New layout as')}
+          <select aria-label={tr('New layout as')} value={as} onChange={(e) => setAs(e.target.value as 'drawing' | PlanType)}>
+            <option value="drawing">{tr('Layout of this drawing')}</option>
             {PLAN_TYPES.map((p) => <option key={p} value={p} disabled={!canSheet}>{PLAN_LABEL[p]}</option>)}
           </select>
         </label>}
       </div>
       <div className="modal-actions">
-        <button className="chip" onClick={onClose}>Close</button>
-        <button className="chip" onClick={() => file.current?.click()}>Import…</button>
-        <input ref={file} type="file" accept=".json" aria-label="Layout template file" hidden onChange={async (e) => {
+        <button className="chip" onClick={onClose}>{tr('Close')}</button>
+        <button className="chip" onClick={() => file.current?.click()}>{tr('Import…')}</button>
+        <input ref={file} type="file" accept=".json" aria-label={tr('Layout template file')} hidden onChange={async (e) => {
           const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
           let v: LayoutTemplate | undefined;
           try { v = parseLayoutTemplate(JSON.parse(await f.text())); } catch { v = undefined; }
-          if (!v) { onStatus('That file is not a layout template'); return; }
+          if (!v) { onStatus(tr('That file is not a layout template')); return; }
           const next = withLayoutTemplate(list, v);
           keep(next); setPicked(next.find((x) => x.name.toLowerCase() === v!.name.toLowerCase())?.id);
-          onStatus(`Layout template ${v.name} imported`);
+          onStatus(tr`Layout template ${v.name} imported`);
         }} />
-        <button className="chip" disabled={!t} onClick={async () => { if (!t) return; const m = await saveText(`${safeFileName(t.name)}.layout.json`, JSON.stringify(t, null, 2), 'Layout template', 'json', { output: 'layoutTemplate' }); if (m) onStatus(m); }}>Export…</button>
-        <button className="chip" disabled={!t} onClick={() => { if (!t) return; const next = list.filter((x) => x.id !== t.id); keep(next); setPicked(next[0]?.id); onStatus(`Layout template ${t.name} deleted`); }}>Delete</button>
+        <button className="chip" disabled={!t} onClick={async () => { if (!t) return; const m = await saveText(`${safeFileName(t.name)}.layout.json`, JSON.stringify(t, null, 2), tr('Layout template'), 'json', { output: 'layoutTemplate' }); if (m) onStatus(m); }}>{tr('Export…')}</button>
+        <button className="chip" disabled={!t} onClick={() => { if (!t) return; const next = list.filter((x) => x.id !== t.id); keep(next); setPicked(next[0]?.id); onStatus(tr`Layout template ${t.name} deleted`); }}>{tr('Delete')}</button>
         <span className="sp" />
-        <button className="chip primary" disabled={!t} onClick={() => { if (!t) return; onNew(t, as); onClose(); }}>New layout</button>
+        <button className="chip primary" disabled={!t} onClick={() => { if (!t) return; onNew(t, as); onClose(); }}>{tr('New layout')}</button>
       </div>
     </Modal>
   );
@@ -93,31 +94,31 @@ export function ImportLayoutsDialog({ file, list, onImport, onClose }: { file: s
   const flip = (i: number, on: boolean) => { const n = new Set(ticked); if (on) n.add(i); else n.delete(i); setTicked(n); };
   const chosen = list.filter((_, i) => ticked.has(i));
   return (
-    <Modal onClose={onClose} className="modal" style={{ maxWidth: 640 }} label="Layouts from another drawing">
-      <h3>Layouts from another drawing <span className="m">{file}</span></h3>
-      <table className="sched" aria-label="Layouts of that drawing">
-        <thead><tr><th /><th>Name</th><th>Paper</th><th>Viewports</th></tr></thead>
+    <Modal onClose={onClose} className="modal" style={{ maxWidth: 640 }} label={tr('Layouts from another drawing')}>
+      <h3>{tr('Layouts from another drawing ')}<span className="m">{file}</span></h3>
+      <table className="sched" aria-label={tr('Layouts of that drawing')}>
+        <thead><tr><th /><th>{tr('Name')}</th><th>{tr('Paper')}</th><th>{tr('Viewports')}</th></tr></thead>
         <tbody>{list.map((x, i) => (
           <tr key={i}>
-            <td><input type="checkbox" aria-label={`Import ${x.name}`} checked={ticked.has(i)} onChange={(e) => flip(i, e.target.checked)} /></td>
+            <td><input type="checkbox" aria-label={tr`Import ${x.name}`} checked={ticked.has(i)} onChange={(e) => flip(i, e.target.checked)} /></td>
             <td>{x.name}</td><td>{paperName(x.paper)}</td><td>{scalesText(x)}</td>
           </tr>
         ))}</tbody>
       </table>
       <div className="cad-devform">
-        <label><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Also keep them as layout templates (your library)</label>
-        <span className="m">Each comes with its paper and its viewport frames at their scales. The viewports show this drawing.</span>
+        <label><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />{tr(' Also keep them as layout templates (your library)')}</label>
+        <span className="m">{tr('Each comes with its paper and its viewport frames at their scales. The viewports show this drawing.')}</span>
       </div>
       <div className="modal-actions">
-        <button className="chip" onClick={onClose}>Cancel</button>
+        <button className="chip" onClick={onClose}>{tr('Cancel')}</button>
         <span className="sp" />
-        <button className="chip primary" disabled={!chosen.length} onClick={() => { onImport(chosen, keep); onClose(); }}>Import {chosen.length} layout{chosen.length === 1 ? '' : 's'}</button>
+        <button className="chip primary" disabled={!chosen.length} onClick={() => { onImport(chosen, keep); onClose(); }}>{tr`Import ${chosen.length} layout${chosen.length === 1 ? '' : 's'}`}</button>
       </div>
     </Modal>
   );
 }
 
-const KIND_TEXT: Record<ManagerRow['kind'], string> = { file: 'Drawing file', drawing: 'Layout', sheet: 'Plan sheet' };
+const KIND_TEXT: Record<ManagerRow['kind'], string> = { file: tr('Drawing file'), drawing: tr('Layout'), sheet: tr('Plan sheet') };
 
 /** Every layout tab of the drawing in one list (LAYOUTMANAGER): open, rename, copy, order and delete them, and give a named
  * page setup to several plan sheets at once. Ticks are kept by tab id; the page does the work and one undo step each. */
@@ -157,43 +158,43 @@ export function LayoutManagerDialog({ file, rows, active, setups, onOpen, onRena
     setError(''); setRenaming(null);
   };
   return (
-    <Modal onClose={onClose} className="modal" style={{ maxWidth: 940 }} label="Layout manager">
-      <h3>Layout manager <span className="m">{file}</span></h3>
-      <div style={{ overflowX: 'auto' }}><table className="sched" aria-label="Layouts of this drawing">
-        <thead><tr><th /><th>Layout</th><th>Kind</th><th>Paper</th><th>Shows</th><th>Page setup</th></tr></thead>
+    <Modal onClose={onClose} className="modal" style={{ maxWidth: 940 }} label={tr('Layout manager')}>
+      <h3>{tr('Layout manager ')}<span className="m">{file}</span></h3>
+      <div style={{ overflowX: 'auto' }}><table className="sched" aria-label={tr('Layouts of this drawing')}>
+        <thead><tr><th /><th>{tr('Layout')}</th><th>{tr('Kind')}</th><th>{tr('Paper')}</th><th>{tr('Shows')}</th><th>{tr('Page setup')}</th></tr></thead>
         <tbody>{rows.map((r) => (
           <tr key={r.id} aria-current={r.id === active ? 'true' : undefined} onDoubleClick={(e) => { if (renaming || (e.target as HTMLElement).closest('input')) return; onOpen(r.id); onClose(); }}>
-            <td><input type="checkbox" aria-label={`Pick ${r.name}`} checked={ticked.has(r.id)} disabled={r.kind === 'file'} title={r.kind === 'file' ? 'As saved in the drawing file: open it, plot it or save it as a template from its tab' : undefined} onChange={(e) => flip(r.id, e.target.checked)} /></td>
+            <td><input type="checkbox" aria-label={tr`Pick ${r.name}`} checked={ticked.has(r.id)} disabled={r.kind === 'file'} title={r.kind === 'file' ? tr('As saved in the drawing file: open it, plot it or save it as a template from its tab') : undefined} onChange={(e) => flip(r.id, e.target.checked)} /></td>
             <td>{renaming?.id === r.id
-              ? <input ref={field} aria-label="New name" value={renaming.name} onChange={(e) => setRenaming({ ...renaming, name: e.target.value })}
+              ? <input ref={field} aria-label={tr('New name')} value={renaming.name} onChange={(e) => setRenaming({ ...renaming, name: e.target.value })}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); finishRename(); } else if (e.key === 'Escape') { e.preventDefault(); setError(''); setRenaming(null); } }} />
-              : <>{r.name}{r.id === active && <span className="m"> · current</span>}</>}</td>
+              : <>{r.name}{r.id === active && <span className="m">{tr(' · current')}</span>}</>}</td>
             <td>{KIND_TEXT[r.kind]}</td><td>{r.paper}</td><td>{r.shows}</td><td>{r.setup}</td>
           </tr>
         ))}</tbody>
       </table></div>
       {error && <p className="m" role="alert">⚠ {error}</p>}
       <div className="cad-devform" style={{ display: 'flex', flexWrap: 'wrap', paddingTop: 8 }}>
-        <button className="chip" disabled={!one} title={one ? 'Open the layout ticked' : 'Tick one layout to open it (double-click a row opens it too)'} onClick={() => { if (one) { onOpen(one.id); onClose(); } }}>Open</button>
-        <button className="chip" disabled={!one} title={one ? 'Give the layout ticked another name' : 'Tick one layout to rename it'} onClick={startRename}>Rename…</button>
-        <button className="chip" disabled={!picked.length} title={picked.length ? 'A copy of each layout ticked' : 'Tick the layouts to copy'} onClick={() => onCopy(picked.map((r) => r.id))}>Copy</button>
-        <button className="chip" disabled={!one || at <= 0} title={!one ? 'Tick one layout to move it' : at <= 0 ? 'It is the first of its kind' : 'One place earlier among its kind'} onClick={() => { if (one) onMove(one.id, -1); }}>Move up</button>
-        <button className="chip" disabled={!one || at < 0 || at >= sameKind.length - 1} title={!one ? 'Tick one layout to move it' : at >= sameKind.length - 1 ? 'It is the last of its kind' : 'One place later among its kind'} onClick={() => { if (one) onMove(one.id, 1); }}>Move down</button>
-        <button className="chip" disabled={!picked.length} title={picked.length ? 'Delete the layouts ticked (⌘Z undoes it)' : 'Tick the layouts to delete'} onClick={() => { onDelete(picked.map((r) => r.id)); setTicked(new Set()); }}>Delete</button>
+        <button className="chip" disabled={!one} title={one ? tr('Open the layout ticked') : tr('Tick one layout to open it (double-click a row opens it too)')} onClick={() => { if (one) { onOpen(one.id); onClose(); } }}>{tr('Open')}</button>
+        <button className="chip" disabled={!one} title={one ? tr('Give the layout ticked another name') : tr('Tick one layout to rename it')} onClick={startRename}>{tr('Rename…')}</button>
+        <button className="chip" disabled={!picked.length} title={picked.length ? tr('A copy of each layout ticked') : tr('Tick the layouts to copy')} onClick={() => onCopy(picked.map((r) => r.id))}>{tr('Copy')}</button>
+        <button className="chip" disabled={!one || at <= 0} title={!one ? tr('Tick one layout to move it') : at <= 0 ? tr('It is the first of its kind') : tr('One place earlier among its kind')} onClick={() => { if (one) onMove(one.id, -1); }}>{tr('Move up')}</button>
+        <button className="chip" disabled={!one || at < 0 || at >= sameKind.length - 1} title={!one ? tr('Tick one layout to move it') : at >= sameKind.length - 1 ? tr('It is the last of its kind') : tr('One place later among its kind')} onClick={() => { if (one) onMove(one.id, 1); }}>{tr('Move down')}</button>
+        <button className="chip" disabled={!picked.length} title={picked.length ? tr('Delete the layouts ticked (⌘Z undoes it)') : tr('Tick the layouts to delete')} onClick={() => { onDelete(picked.map((r) => r.id)); setTicked(new Set()); }}>{tr('Delete')}</button>
       </div>
       <div className="cad-devform" style={{ gridTemplateColumns: 'minmax(0, 320px) auto 1fr', alignItems: 'end' }}>
-        <label>Page setup
-          <select aria-label="Page setup to apply" value={setupId} disabled={!setups.length} onChange={(e) => setSetupId(e.target.value)}>
+        <label>{tr('Page setup')}
+          <select aria-label={tr('Page setup to apply')} value={setupId} disabled={!setups.length} onChange={(e) => setSetupId(e.target.value)}>
             {setups.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
           </select>
         </label>
-        <button className="chip" disabled={!usable || !sheets} title={!setups.length ? 'No named page setups yet: Output → Page setups' : !sheets ? 'Page setups are for plan sheets: tick one or more; a layout made here has its paper only' : 'Give the page setup to the plan sheets ticked'} onClick={() => onApplySetup(setupId, picked.map((r) => r.id))}>Apply to ticked</button>
-        {!setups.length && <span className="m">No named page setups yet: Output → Page setups</span>}
+        <button className="chip" disabled={!usable || !sheets} title={!setups.length ? tr('No named page setups yet: Output → Page setups') : !sheets ? tr('Page setups are for plan sheets: tick one or more; a layout made here has its paper only') : tr('Give the page setup to the plan sheets ticked')} onClick={() => onApplySetup(setupId, picked.map((r) => r.id))}>{tr('Apply to ticked')}</button>
+        {!setups.length && <span className="m">{tr('No named page setups yet: Output → Page setups')}</span>}
       </div>
       <div className="modal-actions">
-        <button className="chip" onClick={onNew}>New layout</button>
+        <button className="chip" onClick={onNew}>{tr('New layout')}</button>
         <span className="sp" />
-        <button className="chip primary" onClick={onClose}>Close</button>
+        <button className="chip primary" onClick={onClose}>{tr('Close')}</button>
       </div>
     </Modal>
   );
@@ -223,7 +224,7 @@ export function LayoutPlotDialog({ name, about, paper, html, fileName, onStatus,
     try {
       if (printer) {
         await window.lvds.files.printHtml!({ html: html(), deviceName: printer, copies, ...pp });
-        onStatus(`Sent ${name} to ${printer}${copies > 1 ? `, ${copies} copies` : ''}`);
+        onStatus(tr`Sent ${name} to ${printer}${copies > 1 ? tr`, ${copies} copies` : ''}`);
       } else {
         const toBytes = window.lvds?.files?.pdfBytes;
         const m = toBytes ? await saveBinary(fileName, await toBytes({ html: html(), cssPages: true }), 'PDF', 'pdf', 'application/pdf', { output: 'drawingPdf' }) : await savePdf(fileName, html(), { cssPages: true }, { output: 'drawingPdf' });
@@ -231,23 +232,23 @@ export function LayoutPlotDialog({ name, about, paper, html, fileName, onStatus,
       }
       onClose();
     } catch (e) {
-      onStatus(`${printer ? 'Printing' : 'Plot'} failed: ${e instanceof Error ? e.message : String(e)}`);
+      onStatus(`${printer ? tr('Printing') : tr('Plot')} failed: ${e instanceof Error ? e.message : String(e)}`);
     } finally { setBusy(false); }
   }
   return (<>
-    <Modal onClose={onClose} className="modal" style={{ maxWidth: 520 }} label="Plot">
-      <h3>Plot <span className="m">{name}</span></h3>
+    <Modal onClose={onClose} className="modal" style={{ maxWidth: 520 }} label={tr('Plot')}>
+      <h3>{tr('Plot ')}<span className="m">{name}</span></h3>
       <div className="cad-devform">
         <PrinterSelect value={printer} onChange={setPrinter} list={printers.list} />
         <span className="m">{about}</span>
-        {printer && <label>Copies<input aria-label="Copies" type="number" min={1} max={99} value={copies} onChange={(e) => setCopies(Math.min(99, Math.max(1, Math.round(Number(e.target.value)) || 1)))} /></label>}
-        <span className="m">Printing is always black-and-white.{printer && !canPrint() ? ' Printers need the desktop app.' : ''}{printer && !pp ? ' A printer takes A4 to A1 here: this paper plots to PDF.' : ''}</span>
+        {printer && <label>{tr('Copies')}<input aria-label={tr('Copies')} type="number" min={1} max={99} value={copies} onChange={(e) => setCopies(Math.min(99, Math.max(1, Math.round(Number(e.target.value)) || 1)))} /></label>}
+        <span className="m">{tr`Printing is always black-and-white.${printer && !canPrint() ? tr(' Printers need the desktop app.') : ''}${printer && !pp ? tr(' A printer takes A4 to A1 here: this paper plots to PDF.') : ''}`}</span>
       </div>
       <div className="modal-actions">
-        <button className="chip" onClick={onClose}>Cancel</button>
-        {canPreviewSheetPdf() && <button className="chip" onClick={() => setPreview(true)}>Preview</button>}
+        <button className="chip" onClick={onClose}>{tr('Cancel')}</button>
+        {canPreviewSheetPdf() && <button className="chip" onClick={() => setPreview(true)}>{tr('Preview')}</button>}
         <span className="sp" />
-        <button className="chip primary" disabled={busy || (!!printer && (!canPrint() || !pp))} onClick={() => void go()}>{busy ? 'Plotting…' : printer ? 'Print' : 'Plot PDF'}</button>
+        <button className="chip primary" disabled={busy || (!!printer && (!canPrint() || !pp))} onClick={() => void go()}>{busy ? tr('Plotting…') : printer ? tr('Print') : tr('Plot PDF')}</button>
       </div>
     </Modal>
     {preview && <PdfPreview title={name} load={async (toBytes) => ({ bytes: await toBytes({ html: html(), cssPages: true }), name: fileName })} onClose={() => setPreview(false)} />}
@@ -266,25 +267,25 @@ export function LayoutPaperDialog({ layout, onSave, onClose }: { layout: Drawing
   const paper: [number, number] = portrait ? [short, long] : [long, short];
   const n = layout.viewports.length;
   return (
-    <Modal onClose={onClose} className="modal" style={{ maxWidth: 420 }} label="Page setup">
-      <h3>Page setup <span className="m">{layout.name}</span></h3>
+    <Modal onClose={onClose} className="modal" style={{ maxWidth: 420 }} label={tr('Page setup')}>
+      <h3>{tr('Page setup ')}<span className="m">{layout.name}</span></h3>
       <div className="cad-devform">
-        <label>Paper
-          <select aria-label="Paper" value={id} onChange={(e) => setId(e.target.value)}>
+        <label>{tr('Paper')}
+          <select aria-label={tr('Paper')} value={id} onChange={(e) => setId(e.target.value)}>
             {!hit && <option value="custom">{paperName(layout.paper)}</option>}
             {LAYOUT_PAPERS.map((p) => <option key={p.id} value={p.id}>{p.id}</option>)}
           </select>
         </label>
-        <div className="seg" role="group" aria-label="Orientation">
-          <button className={portrait ? undefined : 'on'} aria-pressed={!portrait} onClick={() => setPortrait(false)}>Landscape</button>
-          <button className={portrait ? 'on' : undefined} aria-pressed={portrait} onClick={() => setPortrait(true)}>Portrait</button>
+        <div className="seg" role="group" aria-label={tr('Orientation')}>
+          <button className={portrait ? undefined : 'on'} aria-pressed={!portrait} onClick={() => setPortrait(false)}>{tr('Landscape')}</button>
+          <button className={portrait ? 'on' : undefined} aria-pressed={portrait} onClick={() => setPortrait(true)}>{tr('Portrait')}</button>
         </div>
-        <span className="m">{n === 1 ? 'Its viewport keeps its place and scale.' : `Its ${n} viewports keep their place and scale.`}</span>
+        <span className="m">{n === 1 ? tr('Its viewport keeps its place and scale.') : tr`Its ${n} viewports keep their place and scale.`}</span>
       </div>
       <div className="modal-actions">
-        <button className="chip" onClick={onClose}>Cancel</button>
+        <button className="chip" onClick={onClose}>{tr('Cancel')}</button>
         <span className="sp" />
-        <button className="chip primary" onClick={() => { onSave(paper); onClose(); }}>Save</button>
+        <button className="chip primary" onClick={() => { onSave(paper); onClose(); }}>{tr('Save')}</button>
       </div>
     </Modal>
   );
@@ -303,20 +304,20 @@ export function ScaleListDialog({ scales, onSave, onClose }: { scales: number[];
     setExtra([...extra, k]); flip(k, true); setAdd('');
   };
   return (
-    <Modal onClose={onClose} className="modal" style={{ maxWidth: 420 }} label="Scale list">
-      <h3>Scale list <span className="m">viewport scales of this project</span></h3>
-      <div className="pub-list" role="group" aria-label="Scales">
+    <Modal onClose={onClose} className="modal" style={{ maxWidth: 420 }} label={tr('Scale list')}>
+      <h3>{tr('Scale list ')}<span className="m">{tr('viewport scales of this project')}</span></h3>
+      <div className="pub-list" role="group" aria-label={tr('Scales')}>
         {all.map((k) => <label key={k}><input type="checkbox" checked={ticked.has(k)} onChange={(e) => flip(k, e.target.checked)} /> 1:{k}</label>)}
       </div>
       <div className="cad-devform">
-        <label>Add 1:<input aria-label="New scale" inputMode="numeric" value={add} onChange={(e) => setAdd(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addOne(); } }} /></label>
-        <button className="chip" onClick={addOne}>Add</button>
+        <label>{tr('Add 1:')}<input aria-label={tr('New scale')} inputMode="numeric" value={add} onChange={(e) => setAdd(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addOne(); } }} /></label>
+        <button className="chip" onClick={addOne}>{tr('Add')}</button>
       </div>
       <div className="modal-actions">
-        <button className="chip" onClick={onClose}>Cancel</button>
-        <button className="chip" onClick={() => setTicked(new Set(VP_SCALES))}>Standard list</button>
+        <button className="chip" onClick={onClose}>{tr('Cancel')}</button>
+        <button className="chip" onClick={() => setTicked(new Set(VP_SCALES))}>{tr('Standard list')}</button>
         <span className="sp" />
-        <button className="chip primary" disabled={!ticked.size} onClick={() => { onSave(all.filter((k) => ticked.has(k))); onClose(); }}>Save</button>
+        <button className="chip primary" disabled={!ticked.size} onClick={() => { onSave(all.filter((k) => ticked.has(k))); onClose(); }}>{tr('Save')}</button>
       </div>
     </Modal>
   );

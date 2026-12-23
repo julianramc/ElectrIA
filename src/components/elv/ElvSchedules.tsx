@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useMemo, useState } from 'react';
 import type { ElvEstimate } from '../../elv/estimate';
 import { ELV_SYSTEMS, type ElvSystem } from '../../elv/defaults';
@@ -8,7 +9,7 @@ import type { Project } from '../../types';
 import { renderPdf, safeFileName, saveBinary, savePdf, saveText } from '../../util/files';
 
 const TABS: { id: TableId; label: string }[] = [
-  { id: 'devices', label: 'Devices' }, { id: 'routes', label: 'Cable routes' }, { id: 'loops', label: 'Fire alarm loops' }, { id: 'zones', label: 'Zones' }, { id: 'ports', label: 'Ports and zones' }, { id: 'boq', label: 'BOQ' }
+  { id: 'devices', label: tr('Devices') }, { id: 'routes', label: tr('Cable routes') }, { id: 'loops', label: tr('Fire alarm loops') }, { id: 'zones', label: tr('Zones') }, { id: 'ports', label: tr('Ports and zones') }, { id: 'boq', label: 'BOQ' }
 ];
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -31,15 +32,15 @@ export default function ElvSchedules({ project, estimate, stamp, onChange, onSta
     try {
       const { elvWorkbook } = await import('../../elv/workbook');
       const wb = await elvWorkbook(project, tables, stamp);
-      const m = await saveBinary(`${safeFileName(project.name)} - ELV schedules.xlsx`, new Uint8Array(await wb.xlsx.writeBuffer()), 'Excel workbook', 'xlsx', XLSX, { output: 'elvSchedules', project });
+      const m = await saveBinary(tr`${safeFileName(project.name)} - ELV schedules.xlsx`, new Uint8Array(await wb.xlsx.writeBuffer()), tr('Excel workbook'), 'xlsx', XLSX, { output: 'elvSchedules', project });
       if (m) onStatus(m);
     } catch (e) { onStatus(e instanceof Error ? e.message : String(e)); }
   };
   const exportPdf = async () => {
     try {
       const { elvSchedulesHtml } = await import('../../elv/pdf');
-      const m = await savePdf(`${safeFileName(project.name)} - ELV schedules.pdf`, elvSchedulesHtml(project, tables, stamp),
-        { pageSize: 'A4', landscape: true, cssPages: true, frame: { headerLeft: project.name, headerRight: stamp ?? '', footerLeft: 'ELV schedules' } }, { output: 'elvSchedules', project });
+      const m = await savePdf(tr`${safeFileName(project.name)} - ELV schedules.pdf`, elvSchedulesHtml(project, tables, stamp),
+        { pageSize: 'A4', landscape: true, cssPages: true, frame: { headerLeft: project.name, headerRight: stamp ?? '', footerLeft: tr('ELV schedules') } }, { output: 'elvSchedules', project });
       if (m) onStatus(m);
     } catch (e) { onStatus(e instanceof Error ? e.message : String(e)); }
   };
@@ -48,8 +49,8 @@ export default function ElvSchedules({ project, estimate, stamp, onChange, onSta
     try {
       const { planLevels, planSheetHtml } = await import('../../elv/planSheets');
       const levels = planLevels(project);
-      if (!levels.length) { onStatus('No ELV devices or approved routes are on the floor plans yet.'); return; }
-      const name = `${safeFileName(project.name)} - ELV plan sheets`;
+      if (!levels.length) { onStatus(tr('No ELV devices or approved routes are on the floor plans yet.')); return; }
+      const name = tr`${safeFileName(project.name)} - ELV plan sheets`;
       const parts: Uint8Array[] = [];
       for (const [i, lv] of levels.entries()) {
         const bytes = await renderPdf(planSheetHtml(project, lv, i, levels.length), { cssPages: true, selfNumbered: true }, lv.name);
@@ -61,11 +62,11 @@ export default function ElvSchedules({ project, estimate, stamp, onChange, onSta
         const { PDFDocument } = await import('pdf-lib');
         const doc = await PDFDocument.create();
         for (const b of parts) { const src = await PDFDocument.load(b); for (const pg of await doc.copyPages(src, src.getPageIndices())) doc.addPage(pg); }
-        doc.setTitle(`${project.name} — ELV plan sheets`);
+        doc.setTitle(tr`${project.name} — ELV plan sheets`);
         m = await saveBinary(`${name}.pdf`, await doc.save(), 'PDF', 'pdf', 'application/pdf', { output: 'drawingPdf', project });
       } else {
         m = await savePdf(`${name}.pdf`, planSheetHtml(project, levels[0], 0, levels.length), { cssPages: true, selfNumbered: true }, { output: 'drawingPdf', project });
-        if (m && levels.length > 1) m += ' (first level only — the desktop app saves every level in one PDF)';
+        if (m && levels.length > 1) m += tr(' (first level only — the desktop app saves every level in one PDF)');
       }
       if (m) onStatus(m);
     } catch (e) { onStatus(e instanceof Error ? e.message : String(e)); }
@@ -75,36 +76,36 @@ export default function ElvSchedules({ project, estimate, stamp, onChange, onSta
     try {
       const { levelUnits, planDxf, planLevels } = await import('../../elv/planSheets');
       const levels = planLevels(project);
-      if (!levels.length) { onStatus('No ELV devices or approved routes are on the floor plans yet.'); return; }
+      if (!levels.length) { onStatus(tr('No ELV devices or approved routes are on the floor plans yet.')); return; }
       const files = levels.map((lv) => ({ name: `${safeFileName(`${project.name} ELV ${lv.name}`)}.dxf`, data: planDxf(project, lv) }));
       let m: string | null;
-      if (files.length === 1) m = await saveText(files[0].name, files[0].data, 'DXF drawing (R12)', 'dxf', { output: 'drawingCad', project });
+      if (files.length === 1) m = await saveText(files[0].name, files[0].data, tr('DXF drawing (R12)'), 'dxf', { output: 'drawingCad', project });
       else {
         const zip = new (await import('jszip')).default();
         files.forEach((f) => zip.file(f.name, f.data));
-        m = await saveBinary(`${safeFileName(project.name)} - ELV DXF.zip`, await zip.generateAsync({ type: 'uint8array' }), 'ZIP', 'zip', 'application/zip', { output: 'drawingCad', project });
+        m = await saveBinary(tr`${safeFileName(project.name)} - ELV DXF.zip`, await zip.generateAsync({ type: 'uint8array' }), 'ZIP', 'zip', 'application/zip', { output: 'drawingCad', project });
       }
       const units = [...new Set(levels.map((lv) => levelUnits(project, lv)))].join(' / ');
-      if (m) onStatus(`${m} — in ${units}, the plan's units, on its origin`);
+      if (m) onStatus(tr`${m} — in ${units}, the plan's units, on its origin`);
     } catch (e) { onStatus(e instanceof Error ? e.message : String(e)); }
   };
   const planAny = (project.elvDevices ?? []).length > 0 || (project.elvRoutes ?? []).length > 0;
   return (
     <div className="card">
-      <h4>Schedules <span className="m">from floor-plan devices and approved routes; levels without devices use the room-area estimate</span></h4>
-      <div className="seg" role="tablist" aria-label="ELV schedules">
+      <h4>{tr('Schedules ')}<span className="m">{tr('from floor-plan devices and approved routes; levels without devices use the room-area estimate')}</span></h4>
+      <div className="seg" role="tablist" aria-label={tr('ELV schedules')}>
         {TABS.map((x) => <button key={x.id} role="tab" aria-selected={x.id === tab} className={x.id === tab ? 'on' : undefined} onClick={() => setTab(x.id)}>{x.label}</button>)}
       </div>
       {!t.rows.length ? <p className="m">{t.notes[t.notes.length - 1]}</p> : (
         <div className="elv-sched">
           <table className="tbl">
-            <thead><tr>{t.columns.map((c) => <th key={c.label} className={c.num ? 'num' : undefined} title={c.title}>{c.label}</th>)}<th>Remarks</th></tr></thead>
+            <thead><tr>{t.columns.map((c) => <th key={c.label} className={c.num ? 'num' : undefined} title={c.title}>{c.label}</th>)}<th>{tr('Remarks')}</th></tr></thead>
             <tbody>
               {t.rows.map((r) => (
                 <tr key={r.key} className={r.kind}>
                   {r.cells.map((v, i) => <td key={i} className={t.columns[i]?.num ? 'num' : undefined}>{v}</td>)}
                   <td>{r.kind === 'sum' ? null : (
-                    <input className="elv-remark" aria-label={`Remarks: ${r.cells[0]}`} defaultValue={remarkOf(project, t.id, r.key)} key={`${t.id}:${r.key}:${remarkOf(project, t.id, r.key)}`}
+                    <input className="elv-remark" aria-label={tr`Remarks: ${r.cells[0]}`} defaultValue={remarkOf(project, t.id, r.key)} key={`${t.id}:${r.key}:${remarkOf(project, t.id, r.key)}`}
                       onBlur={(e) => { if (e.target.value.trim() !== remarkOf(project, t.id, r.key)) onChange(withRemark(project, t.id, r.key, e.target.value)); }} />
                   )}</td>
                 </tr>
@@ -115,13 +116,13 @@ export default function ElvSchedules({ project, estimate, stamp, onChange, onSta
       )}
       {t.rows.length > 0 && t.notes.map((n) => <p key={n} className="m">{n}</p>)}
       <div className="modal-actions"><span className="m">{inBoq
-        ? <>In the project BOQ: {inBoq.systems.map((x) => SYSTEM_LABEL[x as ElvSystem] ?? x).join(', ')} (added {inBoq.addedAt}){boqCurrent ? '' : <b> · out of date: the design changed since</b>}</>
-        : 'Remarks are kept with the project and printed on the schedules'}</span><span className="sp" />
-        <button className="chip" onClick={() => setBoqOpen(true)} disabled={!tables.some((x) => x.id === 'boq' && x.rows.length)}>{inBoq ? 'Project BOQ…' : 'Add to project BOQ…'}</button>
-        <button className="chip" onClick={exportPdf} disabled={!tables.some((x) => x.rows.length)}>Schedules PDF…</button>
-        <button className="chip" onClick={exportExcel} disabled={!tables.some((x) => x.rows.length)}>Excel…</button>
-        <button className="chip" onClick={exportSheets} disabled={!planAny} title="One A3 sheet per level with ELV devices or approved routes; a typical level names its floors">Plan sheets PDF…</button>
-        <button className="chip" onClick={exportDxf} disabled={!planAny} title="ELV devices and approved routes as DXF, in the plan's units on its origin">DXF for CAD…</button>
+        ? <>{tr`In the project BOQ: ${inBoq.systems.map((x) => SYSTEM_LABEL[x as ElvSystem] ?? x).join(', ')} (added ${inBoq.addedAt})`}{boqCurrent ? '' : <b>{tr(' · out of date: the design changed since')}</b>}</>
+        : tr('Remarks are kept with the project and printed on the schedules')}</span><span className="sp" />
+        <button className="chip" onClick={() => setBoqOpen(true)} disabled={!tables.some((x) => x.id === 'boq' && x.rows.length)}>{inBoq ? tr('Project BOQ…') : tr('Add to project BOQ…')}</button>
+        <button className="chip" onClick={exportPdf} disabled={!tables.some((x) => x.rows.length)}>{tr('Schedules PDF…')}</button>
+        <button className="chip" onClick={exportExcel} disabled={!tables.some((x) => x.rows.length)}>{tr('Excel…')}</button>
+        <button className="chip" onClick={exportSheets} disabled={!planAny} title={tr('One A3 sheet per level with ELV devices or approved routes; a typical level names its floors')}>{tr('Plan sheets PDF…')}</button>
+        <button className="chip" onClick={exportDxf} disabled={!planAny} title={tr('ELV devices and approved routes as DXF, in the plan\'s units on its origin')}>{tr('DXF for CAD…')}</button>
       </div>
       {boqOpen && <ProjectBoqDialog project={project} onClose={() => setBoqOpen(false)} onChange={(next, message) => { onChange(next); onStatus(message); setBoqOpen(false); }} />}
     </div>
@@ -136,22 +137,22 @@ function ProjectBoqDialog({ project, onClose, onChange }: { project: Project; on
   const toggle = (s: ElvSystem, on: boolean) => setChosen((c) => (on ? [...c, s] : c.filter((x) => x !== s)));
   const n = chosen.length;
   return (
-    <Modal onClose={onClose} label="Add ELV to the project BOQ" style={{ width: 'min(520px, 96vw)' }}>
-      <h3>Add ELV to the project BOQ</h3>
-      <p className="m">Not added unless you choose. The chosen systems' quantities go into section P (Optional ELV systems) of the project BOQ. Press again after changing the devices to update them. Emergency lighting and exit signs are LV: they are in section J already.</p>
+    <Modal onClose={onClose} label={tr('Add ELV to the project BOQ')} style={{ width: 'min(520px, 96vw)' }}>
+      <h3>{tr('Add ELV to the project BOQ')}</h3>
+      <p className="m">{tr('Not added unless you choose. The chosen systems\' quantities go into section P (Optional ELV systems) of the project BOQ. Press again after changing the devices to update them. Emergency lighting and exit signs are LV: they are in section J already.')}</p>
       <div className="fp-form" style={{ gridTemplateColumns: '1fr' }}>
         {offered.map((s) => (
           <label key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <input type="checkbox" checked={chosen.includes(s)} onChange={(e) => toggle(s, e.target.checked)} />
-            {SYSTEM_LABEL[s]} <span className="m">({lines.filter((l) => l.system === s).length} lines)</span>
+            {SYSTEM_LABEL[s]} <span className="m">{tr`(${lines.filter((l) => l.system === s).length} lines)`}</span>
           </label>
         ))}
       </div>
       <div className="modal-actions">
-        <button type="button" className="chip" onClick={onClose}>Cancel</button><span className="sp" />
-        {project.elvBoq && <button type="button" className="chip" onClick={() => onChange(withProjectBoq(project, []), 'ELV removed from the project BOQ')}>Remove from BOQ</button>}
-        <button type="button" className="chip primary" disabled={!n} onClick={() => onChange(withProjectBoq(project, chosen), `${n} ELV system${n === 1 ? '' : 's'} ${project.elvBoq ? 'updated in' : 'added to'} the project BOQ (section P)`)}>
-          {project.elvBoq ? `Update ${n} system${n === 1 ? '' : 's'}` : `Add ${n} system${n === 1 ? '' : 's'}`}
+        <button type="button" className="chip" onClick={onClose}>{tr('Cancel')}</button><span className="sp" />
+        {project.elvBoq && <button type="button" className="chip" onClick={() => onChange(withProjectBoq(project, []), tr('ELV removed from the project BOQ'))}>{tr('Remove from BOQ')}</button>}
+        <button type="button" className="chip primary" disabled={!n} onClick={() => onChange(withProjectBoq(project, chosen), tr`${n} ELV system${n === 1 ? '' : 's'} ${project.elvBoq ? tr('updated in') : tr('added to')} the project BOQ (section P)`)}>
+          {project.elvBoq ? tr`Update ${n} system${n === 1 ? '' : 's'}` : tr`Add ${n} system${n === 1 ? '' : 's'}`}
         </button>
       </div>
     </Modal>

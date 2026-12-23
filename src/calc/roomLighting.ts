@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { buildingInfoOf, roomTypesOf } from './building';
 import { estimateUf } from './lighting';
 import { catalog, type CatalogLuminaire } from '../database/catalog';
@@ -13,9 +14,9 @@ type Pt = [number, number];
 
 /** Typical LED luminaires for a first layout (the start of Luminaires.xlsx); the manufacturer's data replaces them. */
 export const LUMINAIRES: CatalogLuminaire[] = [
-  { id: 'dl10', label: 'Downlight 10 W · 1000 lm', lumens: 1000, watts: 10, shrMax: 1.5 },
-  { id: 'dl18', label: 'Downlight 18 W · 1800 lm', lumens: 1800, watts: 18, shrMax: 1.5 },
-  { id: 'pnl36', label: 'Panel 600 × 600 36 W · 3600 lm', lumens: 3600, watts: 36, shrMax: 1.4 }
+  { id: 'dl10', label: tr('Downlight 10 W · 1000 lm'), lumens: 1000, watts: 10, shrMax: 1.5 },
+  { id: 'dl18', label: tr('Downlight 18 W · 1800 lm'), lumens: 1800, watts: 18, shrMax: 1.5 },
+  { id: 'pnl36', label: tr('Panel 600 × 600 36 W · 3600 lm'), lumens: 3600, watts: 36, shrMax: 1.4 }
 ];
 
 /** The luminaires Light room offers: Luminaires.xlsx, else the typical list. */
@@ -80,9 +81,9 @@ export function roomLighting(outline: Pt[], x: RoomLightingInput): RoomLightingR
   const perimeterM = outline.length >= 3 ? perimeter(outline) : 0;
   const hmM = x.ceilingM - x.suspensionM - x.workPlaneM;
   const empty: RoomLightingResult = { areaM2, perimeterM, hmM, k: NaN, uf: NaN, ufEstimated: false, required: NaN, count: 0, points: [], spacingXM: NaN, spacingYM: NaN, shr: NaN, achievedLux: NaN, totalW: 0, wPerM2: 0, warnings: [] };
-  if (outline.length < 3 || areaM2 <= 0) return { ...empty, invalid: 'The room has no outline on the plan: pick or trace it first.' };
-  if (hmM <= 0) return { ...empty, invalid: 'The luminaire must be above the working plane (ceiling − suspension − working plane > 0).' };
-  if (!(x.lumens > 0) || !(x.mf > 0) || !(x.targetLux > 0)) return { ...empty, invalid: 'Give the target lux, the luminaire lumens and the maintenance factor.' };
+  if (outline.length < 3 || areaM2 <= 0) return { ...empty, invalid: tr('The room has no outline on the plan: pick or trace it first.') };
+  if (hmM <= 0) return { ...empty, invalid: tr('The luminaire must be above the working plane (ceiling − suspension − working plane > 0).') };
+  if (!(x.lumens > 0) || !(x.mf > 0) || !(x.targetLux > 0)) return { ...empty, invalid: tr('Give the target lux, the luminaire lumens and the maintenance factor.') };
   const k = roomIndexOf(areaM2, perimeterM, hmM);
   const ufEstimated = x.uf === undefined;
   const uf = x.uf ?? estimateUf(k, x.reflectance);
@@ -99,11 +100,11 @@ export function roomLighting(outline: Pt[], x: RoomLightingInput): RoomLightingR
   const wPerM2 = totalW / areaM2;
   const shr = Math.max(spacingXM, spacingYM) / hmM;
   const warnings = [
-    ...(limited ? [`${wanted} luminaires are required, above the ${pointLimit} point preview limit; divide the room or complete the layout manually.`] : []),
-    ...(achievedLux < x.targetLux - 1e-9 ? [`${Math.round(achievedLux)} lx is below the ${x.targetLux} lx target: the outline leaves too few grid points; add luminaires by hand.`] : []),
-    ...(x.shrMax && shr > x.shrMax + 1e-9 ? [`Spacing-to-height ratio ${shr.toFixed(2)} is above the luminaire's ${x.shrMax}: uniformity may be poor; use more, smaller luminaires.`] : []),
-    ...(x.lpdMax && wPerM2 > x.lpdMax + 1e-9 ? [`${wPerM2.toFixed(1)} W/m² is above the ${x.lpdMax} W/m² limit of the room type.`] : []),
-    ...(ufEstimated ? ['UF estimated for a typical direct LED luminaire; use the manufacturer\'s UF table for submission.'] : [])
+    ...(limited ? [tr`${wanted} luminaires are required, above the ${pointLimit} point preview limit; divide the room or complete the layout manually.`] : []),
+    ...(achievedLux < x.targetLux - 1e-9 ? [tr`${Math.round(achievedLux)} lx is below the ${x.targetLux} lx target: the outline leaves too few grid points; add luminaires by hand.`] : []),
+    ...(x.shrMax && shr > x.shrMax + 1e-9 ? [tr`Spacing-to-height ratio ${shr.toFixed(2)} is above the luminaire's ${x.shrMax}: uniformity may be poor; use more, smaller luminaires.`] : []),
+    ...(x.lpdMax && wPerM2 > x.lpdMax + 1e-9 ? [tr`${wPerM2.toFixed(1)} W/m² is above the ${x.lpdMax} W/m² limit of the room type.`] : []),
+    ...(ufEstimated ? [tr('UF estimated for a typical direct LED luminaire; use the manufacturer\'s UF table for submission.')] : [])
   ];
   return { areaM2, perimeterM, hmM, k, uf, ufEstimated, required, count, points, spacingXM, spacingYM, shr, achievedLux, totalW, wPerM2, warnings };
 }

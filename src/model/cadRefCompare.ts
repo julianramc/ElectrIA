@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 /** Design CAD → Compare with new revision (XCOMPARE): a reference drawing's lines as it is on the plan beside a newer
  * revision of the same drawing placed the same way. Lines only in the new one are added, lines only in the old one
  * removed, the rest the same (within a tolerance, either way round). The changed lines are grouped into areas (lines
@@ -81,6 +82,6 @@ export function compareRefLines(before: Float64Array, after: Float64Array, tol: 
 /** One line about it for the command line. */
 export function compareLine(name: string, d: RefDiff): string {
   const a = d.added.length / 4, r = d.removed.length / 4, n = d.areas.length;
-  if (!a && !r) return `XCOMPARE  ${name}: no change — every line of the new revision is where it was (${d.same.toLocaleString('en-GB')} line${d.same === 1 ? '' : 's'}).`;
-  return `XCOMPARE  ${name}: ${a.toLocaleString('en-GB')} line${a === 1 ? '' : 's'} added (green), ${r.toLocaleString('en-GB')} removed (red), in ${n} area${n === 1 ? '' : 's'} · ${d.same.toLocaleString('en-GB')} the same`;
+  if (!a && !r) return tr`XCOMPARE  ${name}: no change — every line of the new revision is where it was (${d.same.toLocaleString('en-GB')} line${d.same === 1 ? '' : 's'}).`;
+  return tr`XCOMPARE  ${name}: ${a.toLocaleString('en-GB')} line${a === 1 ? '' : 's'} added (green), ${r.toLocaleString('en-GB')} removed (red), in ${n} area${n === 1 ? '' : 's'} · ${d.same.toLocaleString('en-GB')} the same`;
 }

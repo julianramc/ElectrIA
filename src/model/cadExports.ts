@@ -1,11 +1,12 @@
+import { tr } from '../idioma';
 import type { PlacedItem } from './cadDevices';
 import type { SketchItem } from '../types';
 
 /** Design CAD File → Export lists: the devices placed on a plan and the cable routes drawn, as table rows (metres, two
  * decimals). Pure; the page turns them into a workbook. */
 
-export const DEVICE_HEAD = ['Kind', 'Device', 'Circuit / board', 'Room', 'X (m)', 'Y (m)'];
-const KIND = { lv: 'LV point', elv: 'ELV device', board: 'Board', acc: 'Accessory' } as const;
+export const DEVICE_HEAD = [tr('Kind'), tr('Device'), 'Circuit / board', tr('Room'), 'X (m)', 'Y (m)'];
+const KIND = { lv: tr('LV point'), elv: tr('ELV device'), board: tr('Board'), acc: tr('Accessory') } as const;
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
 /** One row per device placed, by kind then circuit then name. */
@@ -15,7 +16,7 @@ export function deviceRows(placed: PlacedItem[]): (string | number)[][] {
     .map((d) => [KIND[d.what], d.label, d.what === 'lv' ? d.detail.split(' · ')[0] : d.detail, d.room ?? '', r2(d.x), r2(d.y)]);
 }
 
-export const CABLE_HEAD = ['Cable', 'Routes', 'Length on plan (m)'];
+export const CABLE_HEAD = [tr('Cable'), tr('Routes'), tr('Length on plan (m)')];
 
 /** Length of a drawn path (drawing units). */
 const pathLength = (pts: [number, number][]) => pts.slice(1).reduce((t, q, i) => t + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0);

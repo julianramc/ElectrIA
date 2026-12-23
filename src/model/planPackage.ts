@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { z } from 'zod';
 import JSZip from 'jszip';
 import { sha256Hex } from '../util/sha256';
@@ -36,29 +37,29 @@ const index = z.number().int().nonnegative();
 const tree = z.object({
   drawings: z.array(z.object({
     file: z.string().describe('The drawing file this part belongs to (lower case), for readers; the part holds it too'),
-    part: hash.describe('SHA-256 of the part (its key in parts)')
+    part: hash.describe(tr('SHA-256 of the part (its key in parts)'))
   })),
-  order: z.record(z.string(), z.array(index)).describe('Per project field, the drawings (indexes) that hold it, in the project\'s order'),
-  shared: hash.optional().describe('The part with the drawing settings that belong to no single drawing')
+  order: z.record(z.string(), z.array(index)).describe(tr('Per project field, the drawings (indexes) that hold it, in the project\'s order')),
+  shared: hash.optional().describe(tr('The part with the drawing settings that belong to no single drawing'))
 });
 export const planManifest = z.object({
   format: z.literal(PLAN_FORMAT),
-  version: z.number().int().positive().describe('Format version: a reader refuses a newer one'),
-  live: tree.optional().describe('The drawn work of the project as saved'),
+  version: z.number().int().positive().describe(tr('Format version: a reader refuses a newer one')),
+  live: tree.optional().describe(tr('The drawn work of the project as saved')),
   revisions: z.array(z.object({
-    index: index.describe('Position of the revision in the project file\'s revisions'),
-    id: z.string().describe('Its revision letter, checked against the project file'),
+    index: index.describe(tr('Position of the revision in the project file\'s revisions')),
+    id: z.string().describe(tr('Its revision letter, checked against the project file')),
     tree
-  })).describe('The drawn work as each issued revision recorded it'),
-  parts: z.record(hash, z.object({ path: z.string(), bytes: index })).describe('Every part in the package by SHA-256 of its JSON text')
+  })).describe(tr('The drawn work as each issued revision recorded it')),
+  parts: z.record(hash, z.object({ path: z.string(), bytes: index })).describe(tr('Every part in the package by SHA-256 of its JSON text'))
 });
 const field = z.unknown().optional();
 /** One drawing file's part: the project fields of that drawing, each as the project holds it. */
 export const planDrawing = z.object({
-  file: z.string().describe('The drawing file (lower case unless the project used another key)'),
-  cadSketch: z.object({ file: z.string(), items: z.array(z.object({ id: z.string(), kind: z.string(), layer: z.string(), pts: z.array(z.tuple([z.number(), z.number()])) }).loose()) }).optional().describe('What the engineer drew over this drawing'),
-  cadBlockDefs: z.object({ file: z.string(), defs: z.array(z.object({ name: z.string() }).loose()) }).optional().describe('The drawing\'s own blocks'),
-  cadErased: z.array(z.string()).optional().describe('Handles of the architect\'s objects erased in the app'),
+  file: z.string().describe(tr('The drawing file (lower case unless the project used another key)')),
+  cadSketch: z.object({ file: z.string(), items: z.array(z.object({ id: z.string(), kind: z.string(), layer: z.string(), pts: z.array(z.tuple([z.number(), z.number()])) }).loose()) }).optional().describe(tr('What the engineer drew over this drawing')),
+  cadBlockDefs: z.object({ file: z.string(), defs: z.array(z.object({ name: z.string() }).loose()) }).optional().describe(tr('The drawing\'s own blocks')),
+  cadErased: z.array(z.string()).optional().describe(tr('Handles of the architect\'s objects erased in the app')),
   cadLayouts: field, cadRefs: field, cadLayerStyle: field, cadLayerFile: field, cadPlanUnits: field
 }).loose();
 export type PlanManifest = z.infer<typeof planManifest>;
@@ -176,10 +177,10 @@ export async function splitPlan(project: Project): Promise<{ project: Project; p
 /** Checks a manifest read from a file: its format and version, and that it is complete. */
 export function readManifest(v: unknown): PlanManifest {
   if (isObj(v) && v.format === PLAN_FORMAT && typeof v.version === 'number' && v.version > PLAN_VERSION) {
-    throw new PlanError('The drawn work was saved by a newer version of ElectrIA. Update the app to open it.');
+    throw new PlanError(tr('The drawn work was saved by a newer version of ElectrIA. Update the app to open it.'));
   }
   const r = planManifest.safeParse(v);
-  if (!r.success) throw new PlanError('The drawn work file is not a drawing file of ElectrIA, or it is damaged.');
+  if (!r.success) throw new PlanError(tr('The drawn work file is not a drawing file of ElectrIA, or it is damaged.'));
   return r.data;
 }
 
@@ -194,10 +195,10 @@ export function mergePlan(project: Project, plan: PlanFiles): Project {
     if (o) return o;
     const p = manifest.parts[h];
     const text = p ? plan.parts[p.path] : undefined;
-    if (text === undefined) throw new PlanError('Part of the drawn work is missing from its file.');
+    if (text === undefined) throw new PlanError(tr('Part of the drawn work is missing from its file.'));
     let raw: unknown;
-    try { raw = JSON.parse(text); } catch { throw new PlanError('The drawn work file is not a drawing file of ElectrIA, or it is damaged.'); }
-    if (!isObj(raw)) throw new PlanError('The drawn work file is not a drawing file of ElectrIA, or it is damaged.');
+    try { raw = JSON.parse(text); } catch { throw new PlanError(tr('The drawn work file is not a drawing file of ElectrIA, or it is damaged.')); }
+    if (!isObj(raw)) throw new PlanError(tr('The drawn work file is not a drawing file of ElectrIA, or it is damaged.'));
     o = raw;
     parsed.set(h, o);
     return o;
@@ -207,7 +208,7 @@ export function mergePlan(project: Project, plan: PlanFiles): Project {
     const groups = t.drawings.map((d) => read(d.part));
     const at = (i: number): Obj => {
       const g = groups[i];
-      if (!g) throw new PlanError('The drawn work file is damaged: a drawing it lists is not in it.');
+      if (!g) throw new PlanError(tr('The drawn work file is damaged: a drawing it lists is not in it.'));
       return g;
     };
     const patch: Partial<Record<PlanField, unknown>> = {};
@@ -225,7 +226,7 @@ export function mergePlan(project: Project, plan: PlanFiles): Project {
     const revs = [...(project.revisions ?? [])];
     for (const r of manifest.revisions) {
       const rev = revs[r.index];
-      if (!rev || rev.id !== r.id) throw new PlanError('The drawn work file does not match the project\'s revisions.');
+      if (!rev || rev.id !== r.id) throw new PlanError(tr('The drawn work file does not match the project\'s revisions.'));
       revs[r.index] = { ...rev, snapshot: mergeTree(rev.snapshot, r.tree) };
     }
     merged.revisions = revs;
@@ -248,17 +249,17 @@ export function planZip(plan: PlanFiles): Promise<Uint8Array> {
 /** Reads a .lvplan file. Throws PlanError when it is not one, is damaged, or was written by a newer version. */
 export async function readPlanZip(bytes: Uint8Array | ArrayBuffer): Promise<PlanFiles> {
   let zip: JSZip;
-  try { zip = await JSZip.loadAsync(bytes); } catch { throw new PlanError('The drawn work file is not a drawing file of ElectrIA, or it is damaged.'); }
+  try { zip = await JSZip.loadAsync(bytes); } catch { throw new PlanError(tr('The drawn work file is not a drawing file of ElectrIA, or it is damaged.')); }
   const m = zip.file('manifest.json');
-  if (!m) throw new PlanError('The drawn work file is not a drawing file of ElectrIA, or it is damaged.');
+  if (!m) throw new PlanError(tr('The drawn work file is not a drawing file of ElectrIA, or it is damaged.'));
   let raw: unknown;
-  try { raw = JSON.parse(await m.async('string')); } catch { throw new PlanError('The drawn work file is not a drawing file of ElectrIA, or it is damaged.'); }
+  try { raw = JSON.parse(await m.async('string')); } catch { throw new PlanError(tr('The drawn work file is not a drawing file of ElectrIA, or it is damaged.')); }
   const manifest = readManifest(raw);
   const parts: Record<string, string> = {};
   for (const { path } of Object.values(manifest.parts)) {
     const f = zip.file(path);
-    if (!f) throw new PlanError('Part of the drawn work is missing from its file.');
-    try { parts[path] = await f.async('string'); } catch { throw new PlanError('The drawn work file is not a drawing file of ElectrIA, or it is damaged.'); }
+    if (!f) throw new PlanError(tr('Part of the drawn work is missing from its file.'));
+    try { parts[path] = await f.async('string'); } catch { throw new PlanError(tr('The drawn work file is not a drawing file of ElectrIA, or it is damaged.')); }
   }
   return { manifest, parts };
 }

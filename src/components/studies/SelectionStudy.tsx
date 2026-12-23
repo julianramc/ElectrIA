@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { sizeText } from '../../calc/cableTable';
 import { useMemo, useState } from 'react';
 import type { Project } from '../../types';
@@ -23,31 +24,31 @@ export default function SelectionStudy({ project, onChange, focus, onClearFocus 
 
   return (
     <Page
-      title="Breaker and cable selection"
+      title={tr('Breaker and cable selection')}
       actions={
         <>
           <FocusChip id={focus} onClear={onClearFocus} />
-          <div className="seg" role="radiogroup" aria-label="Selection mode">
-            <button role="radio" aria-checked={mode === 'fix'} className={mode === 'fix' ? 'on' : ''} onClick={() => setMode('fix')}>Fix only</button>
-            <button role="radio" aria-checked={mode === 'optimise'} className={mode === 'optimise' ? 'on' : ''} onClick={() => setMode('optimise')}>Optimise</button>
+          <div className="seg" role="radiogroup" aria-label={tr('Selection mode')}>
+            <button role="radio" aria-checked={mode === 'fix'} className={mode === 'fix' ? 'on' : ''} onClick={() => setMode('fix')}>{tr('Fix only')}</button>
+            <button role="radio" aria-checked={mode === 'optimise'} className={mode === 'optimise' ? 'on' : ''} onClick={() => setMode('optimise')}>{tr('Optimise')}</button>
           </div>
           <button className="chip primary" disabled={!pending} onClick={() => onChange(applyAllRecommendations(project, mode))}>
-            Apply all ({pending})
+            {tr`Apply all (${pending})`}
           </button>
         </>
       }
-      intro="Fix only upsizes what fails and keeps anything already adequate; Optimise also downsizes oversized breakers, Icu ratings and cables. Criteria: breaker In ≥ Ib ÷ 0.85 (keeps loading under 85 %), Icu ≥ the fault level at the supply busbar, and the smallest cable with Iz ≥ In that keeps the total voltage drop within 85 % of the limit (incomers get a 1 % share). Apply all works top-down so each circuit sees the final upstream values."
+      intro={tr('Fix only upsizes what fails and keeps anything already adequate; Optimise also downsizes oversized breakers, Icu ratings and cables. Criteria: breaker In ≥ Ib ÷ 0.85 (keeps loading under 85 %), Icu ≥ the fault level at the supply busbar, and the smallest cable with Iz ≥ In that keeps the total voltage drop within 85 % of the limit (incomers get a 1 % share). Apply all works top-down so each circuit sees the final upstream values.')}
     >
       <ResultCards>
-        <ResultCard label="Results" value={`${rows.length} circuit${rows.length === 1 ? '' : 's'}`} sub={<StatusCounts statuses={rows.map((r) => r.result.status)} />} />
-        <ResultCard label="Failing now" value={String(rows.filter((r) => r.result.status === 'bad').length)} status={rows.some((r) => r.result.status === 'bad') ? 'bad' : rows.length ? 'ok' : undefined} sub="breaker or cable as designed" />
-        <ResultCard label="Changes recommended" value={String(pending)} sub={mode === 'fix' ? 'Fix only: upsizes what fails' : 'Optimise: also downsizes oversized items'} />
+        <ResultCard label={tr('Results')} value={`${rows.length} circuit${rows.length === 1 ? '' : 's'}`} sub={<StatusCounts statuses={rows.map((r) => r.result.status)} />} />
+        <ResultCard label={tr('Failing now')} value={String(rows.filter((r) => r.result.status === 'bad').length)} status={rows.some((r) => r.result.status === 'bad') ? 'bad' : rows.length ? 'ok' : undefined} sub={tr('breaker or cable as designed')} />
+        <ResultCard label={tr('Changes recommended')} value={String(pending)} sub={mode === 'fix' ? tr('Fix only: upsizes what fails') : tr('Optimise: also downsizes oversized items')} />
       </ResultCards>
       <table>
         <thead>
           <tr>
-            <th>Circuit</th><th>Ib (A)</th><th>Status now</th>
-            <th>Breaker now</th><th>→ Recommended</th><th>Icu now</th><th>→</th><th>Cable now</th><th>→</th><th></th>
+            <th>{tr('Circuit')}</th><th>{tr('Ib (A)')}</th><th>{tr('Status now')}</th>
+            <th>{tr('Breaker now')}</th><th>{tr('→ Recommended')}</th><th>{tr('Icu now')}</th><th>→</th><th>{tr('Cable now')}</th><th>→</th><th></th>
           </tr>
         </thead>
         <tbody>
@@ -60,7 +61,7 @@ export default function SelectionStudy({ project, onChange, focus, onClearFocus 
                 <StatusCell status={result.status} />
                 <td>{f.breakerRatingA} A {breakerTypeOf(f)}</td>
                 <td>{diff(`${f.breakerRatingA} A ${breakerTypeOf(f)}`, rec.breakerRatingA && `${rec.breakerRatingA} A ${rec.breakerType}`)}</td>
-                <td>{f.breakerIcuKa} kA</td>
+                <td>{tr`${f.breakerIcuKa} kA`}</td>
                 <td>{diff(`${f.breakerIcuKa} kA`, rec.breakerIcuKa && `${rec.breakerIcuKa} kA`)}</td>
                 <td>{sizeText(f.cableCsaMm2)}</td>
                 <td>{diff(`${sizeText(f.cableCsaMm2)}`, rec.cableCsaMm2 && `${sizeText(rec.cableCsaMm2)}`)}</td>
@@ -69,10 +70,10 @@ export default function SelectionStudy({ project, onChange, focus, onClearFocus 
                     <span className="warn">{rec.note}</span>
                   ) : rec.changed ? (
                     <button className="chip" onClick={() => onChange({ ...project, feeders: project.feeders.map((x) => (x.id === f.id ? applyRecommendation(x, rec) : x)) })}>
-                      Apply
+                      {tr('Apply')}
                     </button>
                   ) : (
-                    <span className="m">Up to date</span>
+                    <span className="m">{tr('Up to date')}</span>
                   )}
                 </td>
               </tr>

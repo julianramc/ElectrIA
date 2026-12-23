@@ -2,6 +2,7 @@
  * its bridge (electron/folderTemplates.cjs), or this browser's storage in the web version. Built-in
  * templates come from the code and are never stored. */
 
+import { tr } from '../idioma';
 import { BUILT_IN_TEMPLATES, DEFAULT_TEMPLATE_ID } from './folderTemplateBuiltins';
 import { namingIssues } from './fileNaming';
 import { scanHandle, type DirHandle, type FolderScan } from './folderLearn';
@@ -88,7 +89,7 @@ export function templatesClient(): TemplatesClient {
 /** Saves a template after the editor's checks: refused (with the reasons) while it has errors. */
 export async function saveTemplate(client: TemplatesClient, t: FolderTemplate): Promise<TemplatesState> {
   const errors = validateTemplate(t).filter((i) => i.level === 'error');
-  if (!t.name.trim()) throw new Error('The template has no name.');
+  if (!t.name.trim()) throw new Error(tr('The template has no name.'));
   const problems = [...errors.map((e) => e.message), ...namingIssues(t.naming)];
   if (problems.length) throw new Error(problems.join(' · '));
   const { builtIn: _b, ...own } = t;

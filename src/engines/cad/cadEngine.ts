@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import type { CadBlock } from '../../model/cadLoads';
 import type { EngineAnswer, EngineOps } from './cadOps';
 import type { RefGeometry } from '../../model/cadRefs';
@@ -130,7 +131,7 @@ export interface CadView {
 
 /** Snap kinds, as the engine numbers them. */
 export const SNAP = { endpoint: 1, midpoint: 2, center: 4, intersection: 8, insertion: 16, node: 32, quadrant: 64, nearest: 128, perpendicular: 256 } as const;
-export const SNAP_NAMES: Record<number, string> = { 1: 'Endpoint', 2: 'Midpoint', 4: 'Centre', 8: 'Intersection', 16: 'Insertion', 32: 'Node', 64: 'Quadrant', 128: 'Nearest', 256: 'Perpendicular' };
+export const SNAP_NAMES: Record<number, string> = { 1: tr('Endpoint'), 2: tr('Midpoint'), 4: tr('Centre'), 8: tr('Intersection'), 16: tr('Insertion'), 32: tr('Node'), 64: tr('Quadrant'), 128: tr('Nearest'), 256: tr('Perpendicular') };
 /** Colour of "foreground" lines (index 7): white on a dark model space, black on a light one. */
 export const INK = 0xff000007;
 
@@ -176,8 +177,8 @@ async function engineInWorker(wasm: Uint8Array): Promise<Engine | null> {
     waiting.delete(data.id);
     if ('error' in data) w?.reject(new Error(data.error)); else w?.resolve(data.value as never);
   };
-  worker.onerror = (e) => stop(e.message || 'The CAD engine stopped.');
-  worker.onmessageerror = () => stop('The CAD engine stopped.');
+  worker.onerror = (e) => stop(e.message || tr('The CAD engine stopped.'));
+  worker.onmessageerror = () => stop(tr('The CAD engine stopped.'));
   const engine: Engine = {
     kind: 'worker',
     call: (op, ...args) => new Promise((resolve, reject) => {
@@ -187,11 +188,11 @@ async function engineInWorker(wasm: Uint8Array): Promise<Engine | null> {
       waiting.set(id, { resolve, reject });
       worker.postMessage({ id, op, args });
     }),
-    end: () => { worker.terminate(); stop('The drawing was closed.'); }
+    end: () => { worker.terminate(); stop(tr('The drawing was closed.')); }
   };
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    await Promise.race([engine.call('init', wasm), new Promise((_, no) => { timer = setTimeout(() => no(new Error('The CAD engine did not start.')), WORKER_START_MS); })]);
+    await Promise.race([engine.call('init', wasm), new Promise((_, no) => { timer = setTimeout(() => no(new Error(tr('The CAD engine did not start.'))), WORKER_START_MS); })]);
     return engine;
   } catch {
     engine.end();
@@ -225,16 +226,16 @@ const NO_SNAP = new Float64Array();
 
 /** Opens a drawing from its bytes. `templates`: a drawing template (DWT, a DWG by another name) is taken too. */
 export async function openDrawing(file: string, bytes: Uint8Array, path?: string, templates = false): Promise<CadView> {
-  if (!(templates ? /\.(dwg|dxf|dwt)$/i : /\.(dwg|dxf)$/i).test(file)) throw new Error(`${file} is not a ${templates ? 'DWG, DXF or DWT' : 'DWG or DXF'} file.`);
-  if (!bytes.length) throw new Error(`${file} is empty.`);
-  if (bytes.length > MAX_BYTES) throw new Error(`${file} is larger than ${MAX_BYTES / 1024 / 1024} MB.`);
+  if (!(templates ? /\.(dwg|dxf|dwt)$/i : /\.(dwg|dxf)$/i).test(file)) throw new Error(tr`${file} is not a ${templates ? tr('DWG, DXF or DWT') : tr('DWG or DXF')} file.`);
+  if (!bytes.length) throw new Error(tr`${file} is empty.`);
+  if (bytes.length > MAX_BYTES) throw new Error(tr`${file} is larger than ${MAX_BYTES / 1024 / 1024} MB.`);
   const engine = await startEngine();
   let doc: ReturnType<EngineOps['open']>;
   try {
     doc = await engine.call('open', bytes);
   } catch (e) {
     engine.end();
-    throw new Error(`${file} could not be read (${message(e)}).`);
+    throw new Error(tr`${file} could not be read (${message(e)}).`);
   }
   const info = JSON.parse(doc.info) as CadInfo;
   let outlines: CadObject[] | undefined;
@@ -318,7 +319,7 @@ export async function sampleDrawing(name: string): Promise<CadView | null> {
   const url = SAMPLES[name];
   if (!url) return null;
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`The sample plan ${name} could not be loaded.`);
+  if (!res.ok) throw new Error(tr`The sample plan ${name} could not be loaded.`);
   return openDrawing(name, new Uint8Array(await res.arrayBuffer()));
 }
 
@@ -361,7 +362,7 @@ export async function drawingWithDevices(view: Pick<CadView, 'bytes'>, devices: 
       // Objects erased in the app (CROP) are left out of the copy saved; the drawing file itself is never changed.
       return await engine.call('save', as, view.bytes, JSON.stringify(devices), JSON.stringify(shapes), JSON.stringify(erased), version);
     } catch (e) {
-      throw new Error(`The drawing could not be saved (${message(e)}).`);
+      throw new Error(tr`The drawing could not be saved (${message(e)}).`);
     }
   });
 }
@@ -374,7 +375,7 @@ export async function explodeObjects(view: Pick<CadView, 'bytes'>, handles: stri
     try {
       return JSON.parse(await engine.call('explode', view.bytes, JSON.stringify(handles), !!opts.exact)) as { pieces: Record<string, CadPiece[]>; truncated: boolean };
     } catch (e) {
-      throw new Error(`The block could not be read (${message(e)}).`);
+      throw new Error(tr`The block could not be read (${message(e)}).`);
     }
   });
 }
@@ -387,7 +388,7 @@ export async function blockInsertsOf(view: Pick<CadView, 'bytes'>, handles: stri
     try {
       return JSON.parse(await engine.call('blockInserts', view.bytes, JSON.stringify(handles))) as Record<string, BlockInfo>;
     } catch (e) {
-      throw new Error(`The block could not be read (${message(e)}).`);
+      throw new Error(tr`The block could not be read (${message(e)}).`);
     }
   });
 }
@@ -399,7 +400,7 @@ export async function dxfToDwg(dxf: string): Promise<Uint8Array> {
     try {
       return await engine.call('save', 'dwg', new TextEncoder().encode(dxf), '[]', '[]');
     } catch (e) {
-      throw new Error(`The DWG could not be made (${message(e)}).`);
+      throw new Error(tr`The DWG could not be made (${message(e)}).`);
     }
   });
 }

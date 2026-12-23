@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { FileLayout } from '../engines/cad/cadEngine';
 import type { Project } from '../types';
 import { DEFAULT_EDGE_MM, DEFAULT_PAPER } from './fileLayouts';
@@ -40,7 +41,7 @@ export function nextLayoutName(taken: string[]): string {
   const t = new Set(taken.map((n) => n.toLowerCase()));
   let n = 1;
   while (t.has(`layout${n}`)) n += 1;
-  return `Layout${n}`;
+  return tr`Layout${n}`;
 }
 
 /** The standard scale 1:n at which the model extents fit a frame w × h mm (mmPerUnit: model mm per drawing unit). */

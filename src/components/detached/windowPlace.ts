@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 // Where a detached window (Design CAD, an SLD tab) opened last time, kept on this computer (not in the project file).
 // Pure helpers: the storage is passed in so they can be tested without a browser.
 
@@ -60,5 +61,5 @@ export function placeOf(w: Window, desktop: boolean = isDesktop()): WindowPlace 
 
 /** The status line when the browser or app refuses the new window; on the web the fix is in the browser's pop-up setting. */
 export function windowRefusedMessage(desktop: boolean = isDesktop()): string {
-  return desktop ? 'The new window did not open.' : 'The new window did not open. Allow pop-ups for this site in the browser, then try again.';
+  return desktop ? tr('The new window did not open.') : tr('The new window did not open. Allow pop-ups for this site in the browser, then try again.');
 }

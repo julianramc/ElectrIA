@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { BomItem } from '../calc/bom';
 import type { Project } from '../types';
 import { boqRevisionsOf, nextBoqRevisionId, type BoqRevision } from './boqRevisions';
@@ -10,8 +11,8 @@ import { designQty, validVat, type BoqCustom, type ManualItem, type PricedBom } 
  * shows them as △ changes in the next BOQ revision. */
 
 export type VoStatus = 'draft' | 'submitted' | 'approved' | 'rejected' | 'withdrawn';
-export const VO_STATUS: Record<VoStatus, string> = { draft: 'Draft', submitted: 'Submitted', approved: 'Approved', rejected: 'Rejected', withdrawn: 'Withdrawn' };
-export const INSTRUCTED_BY = ['Client', 'Consultant', 'Authority', 'Main contractor', 'Contractor proposal'];
+export const VO_STATUS: Record<VoStatus, string> = { draft: tr('Draft'), submitted: tr('Submitted'), approved: tr('Approved'), rejected: tr('Rejected'), withdrawn: tr('Withdrawn') };
+export const INSTRUCTED_BY = [tr('Client'), tr('Consultant'), tr('Authority'), tr('Main contractor'), tr('Contractor proposal')];
 
 export interface VoLine {
   id: string;
@@ -120,7 +121,7 @@ export function contractRate(p: Project, bom: PricedBom, key: string): number {
   return it ? finite(it.rate) + finite(it.labour) : 0;
 }
 
-export const VO_SECTION = { id: 'V', title: 'Variations' };
+export const VO_SECTION = { id: 'V', title: tr('Variations') };
 
 /** Brings approved variations into the working BOQ: BOQ items get their quantity changed (your
  * quantity, kept with the design quantity it was set against), new items become your own lines

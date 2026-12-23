@@ -21,7 +21,9 @@ const light = { ...dark, ...block(':root[data-theme="light"]') };
 // later in the file), and the combined block beats both.
 const bpDark = { ...dark, ...block(':root[data-palette="blueprint"]') };
 const bpLight = { ...dark, ...block(':root[data-theme="light"]'), ...block(':root[data-palette="blueprint"]'), ...block(':root[data-palette="blueprint"][data-theme="light"]') };
-const THEMES = [['graphite dark', dark], ['graphite light', light], ['blueprint dark', bpDark], ['blueprint light', bpLight]] as const;
+const edDark = { ...dark, ...block(':root[data-palette="electria"]') };
+const edLight = { ...dark, ...block(':root[data-theme="light"]'), ...block(':root[data-palette="electria"]'), ...block(':root[data-palette="electria"][data-theme="light"]') };
+const THEMES = [['graphite dark', dark], ['graphite light', light], ['blueprint dark', bpDark], ['blueprint light', bpLight], ['electria dark', edDark], ['electria light', edLight]] as const;
 
 const lum = (hex: string) => {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
@@ -90,6 +92,10 @@ describe('design tokens', () => {
     // light block on specificity, so anything left out would show Blueprint dark values on light.
     expect(Object.keys(block(':root[data-palette="blueprint"][data-theme="light"]')).sort())
       .toEqual(Object.keys(block(':root[data-palette="blueprint"]')).sort());
+  });
+
+  it('gives both ElectrIA blocks the same token names', () => {
+    expect(Object.keys(block(':root[data-palette="electria"][data-theme="light"]')).sort()).toEqual(Object.keys(block(':root[data-palette="electria"]')).sort());
   });
 
   it('defines every custom property the stylesheet uses, with or without a fallback', () => {

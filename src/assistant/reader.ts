@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { guardRequest, isLooseSingleTargetChange, isReadOnlyFigureQuestion } from './guard';
 import { parseChangeSentence } from './changeSentences';
 import {
@@ -123,19 +124,19 @@ const MAX_VALUE_LEN = 120;
 const MAX_LINE_SCAN = 2000;
 
 export const MSG_ENGINEERING_VALUE =
-  "I don't choose ratings, cable sizes, breakers or loads. Enter them on the board or circuit.";
+  tr('I don\'t choose ratings, cable sizes, breakers or loads. Enter them on the board or circuit.');
 export const MSG_EDIT =
-  "I can rename panels (by level, renumber, or one name). Delete and move are on the board's menu.";
-export const MSG_NOT_SUPPORTED = 'That action is not supported.';
-export const MSG_PANEL_NAME_TOO_LONG = `Panel names can be at most ${MAX_PANEL_NAME_LEN} characters.`;
+  tr('I can rename panels (by level, renumber, or one name). Delete and move are on the board\'s menu.');
+export const MSG_NOT_SUPPORTED = tr('That action is not supported.');
+export const MSG_PANEL_NAME_TOO_LONG = tr`Panel names can be at most ${MAX_PANEL_NAME_LEN} characters.`;
 export const MSG_PANEL_NAME_INVALID_CHARS =
-  'Panel names can only use letters, digits, spaces, -, _ and .';
+  tr('Panel names can only use letters, digits, spaces, -, _ and .');
 export function tooManyBoardsMessage(maxBoards: number = DEFAULT_MAX_BOARDS): string {
-  return `Too many boards (limit is ${maxBoards}). Split this into smaller steps.`;
+  return tr`Too many boards (limit is ${maxBoards}). Split this into smaller steps.`;
 }
 export const MSG_TOO_MANY = tooManyBoardsMessage(DEFAULT_MAX_BOARDS);
 const MSG_DEFAULT_UNCLEAR =
-  'I can set up boards, levels, project details and the job folder, or find boards, schedules and results. Try: 1 MDB feeding 3 SMDBs.';
+  tr('I can set up boards, levels, project details and the job folder, or find boards, schedules and results. Try: 1 MDB feeding 3 SMDBs.');
 
 function firstLineOnly(text: unknown): string {
   if (typeof text !== 'string') return '';
@@ -188,7 +189,7 @@ function parseRenameTypes(
 function validateRenameTarget(from: string, rawTo: string): Reading {
   const to = rawTo.trim().toUpperCase();
   if (!to) {
-    return { v: 1, type: 'unclear', ask: `What should ${from} be renamed to?` };
+    return { v: 1, type: 'unclear', ask: tr`What should ${from} be renamed to?` };
   }
   if (to.length > MAX_PANEL_NAME_LEN) {
     return {
@@ -269,7 +270,7 @@ function tryParseRename(
         return {
           v: 1,
           type: 'unclear',
-          ask: 'Starting number must be a whole number of at least 1.',
+          ask: tr('Starting number must be a whole number of at least 1.'),
         };
       }
       start = parsedStart;
@@ -280,7 +281,7 @@ function tryParseRename(
       return {
         v: 1,
         type: 'unclear',
-        ask: 'Which panel type should I renumber (for example, SMDBs or DBs)?',
+        ask: tr('Which panel type should I renumber (for example, SMDBs or DBs)?'),
       };
     }
     if (!parsedTypes) return null;
@@ -772,7 +773,7 @@ function tryParseCreate(rawLine: string): Reading | null {
     const count = /^\d+$/.test(circuits[1]) ? Number(circuits[1]) : COUNT_WORDS[circuits[1].toLowerCase()];
     if (!panel) return null;
     if (count < 1 || count > MAX_ADD_CIRCUITS) {
-      return { v: 1, type: 'unclear', ask: `I can add 1 to ${MAX_ADD_CIRCUITS} circuits at a time.` };
+      return { v: 1, type: 'unclear', ask: tr`I can add 1 to ${MAX_ADD_CIRCUITS} circuits at a time.` };
     }
     return { v: 1, type: 'setup', command: { kind: 'addCircuits', panel, count, spare: /spare/i.test(circuits[2]) } };
   }
@@ -799,7 +800,7 @@ function tryParseCreate(rawLine: string): Reading | null {
   const rev = /^(?:please\s+)?issue\s+(?:a\s+|the\s+|new\s+)?(?:(?:revision|rev)\b\s*(?:for\s+|:\s*)?)(.*)$/i.exec(line);
   if (rev) {
     const description = cleanValue(/^[a-z]{1,2}$/i.test(rev[1].trim()) ? `Rev ${rev[1].trim().toUpperCase()}` : rev[1]);
-    if (!description) return { v: 1, type: 'unclear', ask: 'What is the revision for? For example: issue revision for tender.' };
+    if (!description) return { v: 1, type: 'unclear', ask: tr('What is the revision for? For example: issue revision for tender.') };
     return { v: 1, type: 'setup', command: { kind: 'issueRevision', description } };
   }
 
@@ -847,7 +848,7 @@ function tryParseBuilding(rawLine: string): Reading | null {
       return {
         v: 1,
         type: 'unclear',
-        ask: `Unknown level "${part}". Use codes like B1, GF, 1F, RF or words like basement, ground, first, roof.`,
+        ask: tr`Unknown level "${part}". Use codes like B1, GF, 1F, RF or words like basement, ground, first, roof.`,
       };
     }
     for (const code of expanded) {
@@ -1020,7 +1021,7 @@ function tryParseBoards(
       return {
         v: 1,
         type: 'unclear',
-        ask: 'Board counts must be whole numbers of at least 1. How many boards do you want?',
+        ask: tr('Board counts must be whole numbers of at least 1. How many boards do you want?'),
       };
     }
     if (parentRef && child && !child.trailing) {
@@ -1044,7 +1045,7 @@ function tryParseBoards(
       return {
         v: 1,
         type: 'unclear',
-        ask: 'Board counts must be whole numbers of at least 1. How many boards do you want?',
+        ask: tr('Board counts must be whole numbers of at least 1. How many boards do you want?'),
       };
     }
     if (parentRef && child && !child.trailing) {
@@ -1088,7 +1089,7 @@ function tryParseBoards(
       return {
         v: 1,
         type: 'unclear',
-        ask: 'Board counts must be whole numbers of at least 1. How many boards do you want?',
+        ask: tr('Board counts must be whole numbers of at least 1. How many boards do you want?'),
       };
     }
     if (!res || res.trailing) {
@@ -1118,7 +1119,7 @@ function tryParseBoards(
       return {
         v: 1,
         type: 'unclear',
-        ask: 'Which board feeds the DBs?',
+        ask: tr('Which board feeds the DBs?'),
       };
     }
     if (possibleParents.length === 1) {

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { GridIntakeTx, GridSource, MvSource, MvSourceKind, Project, Rmu } from '../types';
 import { gridSourceOf } from '../calc/electrical';
 import { INTAKE_TX_KVA, typicalImpedancePct } from '../calc/sizeLists';
@@ -13,17 +14,17 @@ export const RMU_NORMALLY_OPEN: readonly { value: NonNullable<Rmu['normallyOpen'
 ];
 export const RMU_INSULATIONS: readonly { value: NonNullable<Rmu['insulation']>; label: string }[] = [
   { value: 'SF6', label: 'SF6' },
-  { value: 'solid', label: 'Solid' },
-  { value: 'air', label: 'Air' },
-  { value: 'eco-gas', label: 'Eco-gas' }
+  { value: 'solid', label: tr('Solid') },
+  { value: 'air', label: tr('Air') },
+  { value: 'eco-gas', label: tr('Eco-gas') }
 ];
 export const RMU_TOFFS: readonly { value: NonNullable<Rmu['tOff']>; label: string }[] = [
-  { value: 'fuse', label: 'Switch-fuse' },
-  { value: 'vcb', label: 'Breaker + relay' }
+  { value: 'fuse', label: tr('Switch-fuse') },
+  { value: 'vcb', label: tr('Breaker + relay') }
 ];
 export const RMU_OWNERS: readonly { value: NonNullable<Rmu['owner']>; label: string }[] = [
-  { value: 'authority', label: 'Authority' },
-  { value: 'consumer', label: 'Consumer' }
+  { value: 'authority', label: tr('Authority') },
+  { value: 'consumer', label: tr('Consumer') }
 ];
 
 /** Next free "GRID-n" id. */
@@ -82,11 +83,11 @@ export function nextMvSourceId(project: Project): string {
 }
 
 const MV_SOURCE_DEFAULTS: Record<MvSourceKind, { label: string; kva: number; units?: number; xdPct?: number }> = {
-  generator: { label: 'Genset', kva: 2000, units: 1, xdPct: 15 },
+  generator: { label: tr('Genset'), kva: 2000, units: 1, xdPct: 15 },
   pv: { label: 'PV', kva: 1000 },
-  wind: { label: 'Wind', kva: 2000 },
+  wind: { label: tr('Wind'), kva: 2000 },
   battery: { label: 'BESS', kva: 1000 },
-  other: { label: 'Source', kva: 1000 },
+  other: { label: tr('Source'), kva: 1000 },
 };
 
 /** Add an MV generation or storage source with defaults for its kind. */
@@ -115,11 +116,11 @@ export function updateMvSource(project: Project, id: string, patch: Partial<MvSo
 
 /** The MV source kinds with their names on screen. */
 export const MV_SOURCE_KINDS: readonly { value: MvSourceKind; label: string }[] = [
-  { value: 'generator', label: 'Genset' },
+  { value: 'generator', label: tr('Genset') },
   { value: 'pv', label: 'PV' },
-  { value: 'wind', label: 'Wind' },
+  { value: 'wind', label: tr('Wind') },
   { value: 'battery', label: 'BESS' },
-  { value: 'other', label: 'Other' },
+  { value: 'other', label: tr('Other') },
 ];
 
 /** Change an MV source's kind and drop what the new kind does not use (X″d or fault multiple, N+1, minimum load, kWh, grid-forming). */

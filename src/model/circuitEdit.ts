@@ -61,7 +61,7 @@ const pointsText = (p: Points, label: (t: PointType) => string) => used(p).map((
 export function roomPresets(project: Project, f: Feeder, room: string, points: Points, label: (t: PointType) => string): RoomPreset[] {
   const name = room.trim().toLowerCase();
   if (!name) return [];
-  const kind: CircuitCategory | undefined = /light|ltg/.test(name) ? 'lighting' : /socket|power|s\/o/.test(name) ? 'power' : used(points).length ? circuitCategory({ ...f, points }) : undefined;
+  const kind: CircuitCategory | undefined = /light|ltg|ilumina|luces|alumbrado/.test(name) ? 'lighting' : /socket|power|s\/o|toma|fuerza/.test(name) ? 'power' : used(points).length ? circuitCategory({ ...f, points }) : undefined;
   const out: RoomPreset[] = [];
   const seen: Points[] = [points];
   const add = (prefix: string, p: Points) => {

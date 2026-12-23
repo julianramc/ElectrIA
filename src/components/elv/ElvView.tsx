@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useMemo, useState } from 'react';
 import { buildingInfoOf, roomTypesOf } from '../../calc/building';
 import { DEFAULT_RULES, ELV_SYSTEMS, type Density, type ElvSystem, type RoomRule } from '../../elv/defaults';
@@ -12,25 +13,25 @@ import { Page } from '../ui';
 import ElvSchedules from './ElvSchedules';
 import { txt } from '../../util/format';
 
-export const SYSTEM_LABEL: Record<ElvSystem, string> = { 'fire-alarm': 'Fire alarm', cctv: 'CCTV', 'access-control': 'Access control', ict: 'ICT', 'public-address': 'Public address' };
+export const SYSTEM_LABEL: Record<ElvSystem, string> = { 'fire-alarm': tr('Fire alarm'), cctv: 'CCTV', 'access-control': tr('Access control'), ict: 'ICT', 'public-address': tr('Public address') };
 
 /** Assumption columns: which rule and which part of it (devices per m², or a minimum per room). */
 const RULE_COLUMNS: { key: keyof RoomRule; part: keyof Density; label: string; title: string }[] = [
-  { key: 'detectorM2', part: 'm2', label: 'Detector per m²', title: 'One detector per this floor area (BS 5839-1 coverage)' },
-  { key: 'camera', part: 'm2', label: 'Camera per m²', title: 'One camera per this floor area; 0 = none by area' },
-  { key: 'door', part: 'min', label: 'Doors', title: 'Access-controlled doors per room' },
-  { key: 'dataPort', part: 'm2', label: 'Data per m²', title: 'One data outlet per this floor area' },
-  { key: 'speaker', part: 'm2', label: 'Speaker per m²', title: 'One PA speaker per this floor area' }
+  { key: 'detectorM2', part: 'm2', label: tr('Detector per m²'), title: tr('One detector per this floor area (BS 5839-1 coverage)') },
+  { key: 'camera', part: 'm2', label: tr('Camera per m²'), title: tr('One camera per this floor area; 0 = none by area') },
+  { key: 'door', part: 'min', label: tr('Doors'), title: tr('Access-controlled doors per room') },
+  { key: 'dataPort', part: 'm2', label: tr('Data per m²'), title: tr('One data outlet per this floor area') },
+  { key: 'speaker', part: 'm2', label: tr('Speaker per m²'), title: tr('One PA speaker per this floor area') }
 ];
 
 const kw = (n: number) => txt.power(n);
 const DEVICE_COLUMNS: { label: string; of: (d: Record<string, number | undefined>) => number }[] = [
-  { label: 'Det.', of: (d) => (d.smokeDetector ?? 0) + (d.heatDetector ?? 0) + (d.multiDetector ?? 0) },
-  { label: 'Cam.', of: (d) => d.camera ?? 0 },
-  { label: 'Doors', of: (d) => (d.door ?? 0) + (d.controlledDoor ?? 0) },
-  { label: 'Data', of: (d) => d.dataPort ?? 0 },
+  { label: tr('Det.'), of: (d) => (d.smokeDetector ?? 0) + (d.heatDetector ?? 0) + (d.multiDetector ?? 0) },
+  { label: tr('Cam.'), of: (d) => d.camera ?? 0 },
+  { label: tr('Doors'), of: (d) => (d.door ?? 0) + (d.controlledDoor ?? 0) },
+  { label: tr('Data'), of: (d) => d.dataPort ?? 0 },
   { label: 'APs', of: (d) => d.accessPoint ?? 0 },
-  { label: 'Spk.', of: (d) => (d.ceilingSpeaker ?? 0) + (d.hornSpeaker ?? 0) }
+  { label: tr('Spk.'), of: (d) => (d.ceilingSpeaker ?? 0) + (d.hornSpeaker ?? 0) }
 ];
 
 /** ELV estimate from the rooms of Building: the systems on and off, upstream kW per system and supply, devices per
@@ -61,7 +62,7 @@ export default function ElvView({ project, revision, onChange, onSend, onPlace, 
   const setSettings = (next: ElvSettings) => onChange({ ...project, elv: Object.keys(next).length ? next : undefined });
   const toggle = (s: ElvSystem, v: boolean) => {
     const list = ELV_SYSTEMS.filter((x) => (x === s ? v : on.has(x)));
-    if (!list.length) { onStatus('At least one ELV system must stay on.'); return; }
+    if (!list.length) { onStatus(tr('At least one ELV system must stay on.')); return; }
     const { systems: _old, ...rest } = settings;
     setSettings(list.length === ELV_SYSTEMS.length ? rest : { ...rest, systems: list });
   };
@@ -86,13 +87,13 @@ export default function ElvView({ project, revision, onChange, onSend, onPlace, 
     try { const p = pkg(); onSend(p, p.sha256); } catch (e) { onStatus(e instanceof Error ? e.message : String(e)); }
   };
   const exportPkg = async () => {
-    try { const m = await saveText(`${safeFileName(project.name)} - ELV loads.json`, `${JSON.stringify(pkg(), null, 2)}\n`, 'ELV loads package', 'json', { output: 'elvLoadsPackage' }); if (m) onStatus(m); } catch (e) { onStatus(e instanceof Error ? e.message : String(e)); }
+    try { const m = await saveText(tr`${safeFileName(project.name)} - ELV loads.json`, `${JSON.stringify(pkg(), null, 2)}\n`, tr('ELV loads package'), 'json', { output: 'elvLoadsPackage' }); if (m) onStatus(m); } catch (e) { onStatus(e instanceof Error ? e.message : String(e)); }
   };
 
   const types = [...new Set(info.rooms.map((r) => r.type))];
   const typeLabel = (id: string) => roomTypesOf(info).find((t) => t.id === id)?.label ?? id;
   const levelName = (s: { buildingId: string; levelId?: string; floor?: number }) => {
-    if (!s.levelId) return 'Building';
+    if (!s.levelId) return tr('Building');
     const b = info.buildings.find((x) => x.id === s.buildingId);
     const l = b?.levels.find((x) => x.id === s.levelId);
     return `${l?.name ?? s.levelId}${s.floor ? ` · floor ${s.floor}` : ''}`;
@@ -101,12 +102,12 @@ export default function ElvView({ project, revision, onChange, onSend, onPlace, 
   const roomRows = estimate.rooms.filter((r) => `${r.building} · ${r.level}` === shownLevel);
 
   return (
-    <Page title="ELV systems" intro={`Estimate from ${info.rooms.length} room${info.rooms.length === 1 ? '' : 's'} in Building · typical values, verify. An estimate for the LV loads, not a device layout.`}
+    <Page title={tr('ELV systems')} intro={tr`Estimate from ${info.rooms.length} room${info.rooms.length === 1 ? '' : 's'} in Building · typical values, verify. An estimate for the LV loads, not a device layout.`}
       actions={<>
-        <button className="chip" onClick={() => setShowAssumptions((v) => !v)} aria-expanded={showAssumptions}>Assumptions…</button>
-        <button className="chip" onClick={exportPkg} disabled={!estimate.supplies.length}>Export package…</button>
-        {placed && <button className="chip" onClick={onPlace}>Place on boards…</button>}
-        <button className="chip primary" onClick={send} disabled={!estimate.supplies.length} title="Put the ELV loads in the inbox to review and accept">Send to LV</button>
+        <button className="chip" onClick={() => setShowAssumptions((v) => !v)} aria-expanded={showAssumptions}>{tr('Assumptions…')}</button>
+        <button className="chip" onClick={exportPkg} disabled={!estimate.supplies.length}>{tr('Export package…')}</button>
+        {placed && <button className="chip" onClick={onPlace}>{tr('Place on boards…')}</button>}
+        <button className="chip primary" onClick={send} disabled={!estimate.supplies.length} title={tr('Put the ELV loads in the inbox to review and accept')}>{tr('Send to LV')}</button>
       </>}>
       <div className="tool-panel">
         <div className="la-kpis">
@@ -116,22 +117,22 @@ export default function ElvView({ project, revision, onChange, onSend, onPlace, 
             const ess = estimate.supplies.some((x) => x.system === s && x.supply === 'essential');
             return (
               <div key={s}>
-                <span>{SYSTEM_LABEL[s]} · <label><input type="checkbox" checked={on.has(s)} onChange={(e) => toggle(s, e.target.checked)} /> on</label></span>
-                <b>{on.has(s) ? `${kw(t?.kW ?? 0)} kW` : 'Off'}</b>
-                <span>{on.has(s) ? `${t?.supplies ?? 0} suppl${t?.supplies === 1 ? 'y' : 'ies'} · ${units} unit${units === 1 ? '' : 's'}${ess ? ' · essential' : ''}` : 'Not estimated'}</span>
+                <span>{SYSTEM_LABEL[s]} · <label><input type="checkbox" checked={on.has(s)} onChange={(e) => toggle(s, e.target.checked)} />{tr(' on')}</label></span>
+                <b>{on.has(s) ? tr`${kw(t?.kW ?? 0)} kW` : tr('Off')}</b>
+                <span>{on.has(s) ? tr`${t?.supplies ?? 0} suppl${t?.supplies === 1 ? 'y' : tr('ies')} · ${units} unit${units === 1 ? '' : 's'}${ess ? tr(' · essential') : ''}` : tr('Not estimated')}</span>
               </div>
             );
           })}
-          <div><span>Total upstream</span><b>{kw(total)} kW</b><span>{estimate.supplies.length} supplies · {kw(essential)} kW essential</span></div>
+          <div><span>{tr('Total upstream')}</span><b>{tr`${kw(total)} kW`}</b><span>{tr`${estimate.supplies.length} supplies · ${kw(essential)} kW essential`}</span></div>
         </div>
 
         {estimate.warnings.map((w, i) => <p key={i} className="warn">⚠ {w}</p>)}
 
         {showAssumptions && (
           <div className="card">
-            <h4>Assumptions <span className="m">per room type · a changed value is kept with the project and shown in bold</span></h4>
-            {!types.length ? <p className="m">No rooms in Building yet.</p> : (
-              <table className="tbl"><thead><tr><th>Room type</th>{RULE_COLUMNS.map((c) => <th key={c.key} className="num" title={c.title}>{c.label}</th>)}<th>Basis</th></tr></thead><tbody>
+            <h4>{tr('Assumptions ')}<span className="m">{tr('per room type · a changed value is kept with the project and shown in bold')}</span></h4>
+            {!types.length ? <p className="m">{tr('No rooms in Building yet.')}</p> : (
+              <table className="tbl"><thead><tr><th>{tr('Room type')}</th>{RULE_COLUMNS.map((c) => <th key={c.key} className="num" title={c.title}>{c.label}</th>)}<th>{tr('Basis')}</th></tr></thead><tbody>
                 {types.map((t) => {
                   const r = ruleOf(t);
                   const any = RULE_COLUMNS.some((c) => changed(t, c.key));
@@ -145,7 +146,7 @@ export default function ElvView({ project, revision, onChange, onSend, onPlace, 
                             onBlur={(e) => setRule(t, c.key, c.part, e.target.value)} />
                         </td>
                       ))}
-                      <td className={any ? '' : 'warn'}>{any ? 'Changed for this project' : 'Typical — verify'}</td>
+                      <td className={any ? '' : 'warn'}>{any ? tr('Changed for this project') : tr('Typical — verify')}</td>
                     </tr>
                   );
                 })}
@@ -156,18 +157,18 @@ export default function ElvView({ project, revision, onChange, onSend, onPlace, 
         )}
 
         <div className="card">
-          <h4>Supplies to LV <span className="m">one LV circuit each after placing</span>{' '}
-            <select value={system} onChange={(e) => setSystem(e.target.value as ElvSystem | '')} aria-label="System">
-              <option value="">All systems</option>
+          <h4>{tr('Supplies to LV ')}<span className="m">{tr('one LV circuit each after placing')}</span>{' '}
+            <select value={system} onChange={(e) => setSystem(e.target.value as ElvSystem | '')} aria-label={tr('System')}>
+              <option value="">{tr('All systems')}</option>
               {ELV_SYSTEMS.filter((s) => on.has(s)).map((s) => <option key={s} value={s}>{SYSTEM_LABEL[s]}</option>)}
             </select>
           </h4>
-          {!supplies.length ? <p className="m">No supplies: add rooms with room types in Building.</p> : (
-            <table className="tbl"><thead><tr><th>ID</th><th>Equipment</th><th>Serves</th><th className="num">kW</th><th className="num">pf</th><th>Supply</th><th>Basis</th></tr></thead><tbody>
+          {!supplies.length ? <p className="m">{tr('No supplies: add rooms with room types in Building.')}</p> : (
+            <table className="tbl"><thead><tr><th>{tr('ID')}</th><th>{tr('Equipment')}</th><th>{tr('Serves')}</th><th className="num">{tr('kW')}</th><th className="num">{tr('pf')}</th><th>{tr('Supply')}</th><th>{tr('Basis')}</th></tr></thead><tbody>
               {supplies.map((s) => (
                 <tr key={s.id}>
                   <td>{s.id}</td><td>{s.equipment}</td><td>{levelName(s)}</td><td className="num">{kw(s.kW)}</td><td className="num">{s.pf.toFixed(2)}</td>
-                  <td>{s.supply === 'essential' ? <b>Essential</b> : 'Normal'}</td><td className="m">{s.demandBasis}</td>
+                  <td>{s.supply === 'essential' ? <b>{tr('Essential')}</b> : tr('Normal')}</td><td className="m">{s.demandBasis}</td>
                 </tr>
               ))}
             </tbody></table>
@@ -175,12 +176,12 @@ export default function ElvView({ project, revision, onChange, onSend, onPlace, 
         </div>
 
         <div className="card">
-          <h4>Devices per room{' '}
-            {levels.length > 1 && <select value={shownLevel} onChange={(e) => setLevel(e.target.value)} aria-label="Level">{levels.map((l) => <option key={l} value={l}>{l}</option>)}</select>}
+          <h4>{tr('Devices per room ')}
+            {levels.length > 1 && <select value={shownLevel} onChange={(e) => setLevel(e.target.value)} aria-label={tr('Level')}>{levels.map((l) => <option key={l} value={l}>{l}</option>)}</select>}
             {levels.length === 1 && <span className="m">{shownLevel}</span>}
           </h4>
-          {!roomRows.length ? <p className="m">No rooms.</p> : (
-            <table className="tbl"><thead><tr><th>Room</th><th>Type</th><th className="num">m²</th>{DEVICE_COLUMNS.map((c) => <th key={c.label} className="num">{c.label}</th>)}</tr></thead><tbody>
+          {!roomRows.length ? <p className="m">{tr('No rooms.')}</p> : (
+            <table className="tbl"><thead><tr><th>{tr('Room')}</th><th>{tr('Type')}</th><th className="num">m²</th>{DEVICE_COLUMNS.map((c) => <th key={c.label} className="num">{c.label}</th>)}</tr></thead><tbody>
               {roomRows.map((r) => (
                 <tr key={r.roomId}>
                   <td>{r.roomId} {r.name}{r.count > 1 ? <span className="m"> × {r.count}</span> : ''}</td><td>{typeLabel(r.type)}</td><td className="num">{Math.round(r.areaM2)}</td>

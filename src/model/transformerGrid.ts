@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { settingsOf } from '../types';
 import { boardVoltageV } from '../calc/boardVoltage';
@@ -17,7 +18,7 @@ import { substationGrid } from './substationGrid';
 export type TxGridKind = 'step-down' | 'step-up' | 'intake';
 /** What a row is flagged for; a row can carry more than one. */
 export type TxGridFlag = 'over' | 'oversized' | 'n1';
-export const FLAG_TEXT: Record<TxGridFlag, string> = { over: 'over limit', oversized: 'oversized', n1: 'N−1 over' };
+export const FLAG_TEXT: Record<TxGridFlag, string> = { over: tr('over limit'), oversized: 'oversized', n1: tr('N−1 over') };
 
 export interface TxGridRow {
   key: string;
@@ -109,7 +110,7 @@ export function transformerGrid(project: Project): TxGridData {
     const grid = grids.find((g) => g.id === (s.gridSourceId ?? grids[0]?.id));
     const rated = mvRatedKva(s);
     const row: TxGridRow = {
-      key: `gt:${s.id}`, kind: 'step-up', id: s.id, tag: `GT-${i + 1}`, where: `MV SWB · bus ${s.section ?? 'A'}`, feeds: s.name,
+      key: `gt:${s.id}`, kind: 'step-up', id: s.id, tag: `GT-${i + 1}`, where: tr`MV SWB · bus ${s.section ?? 'A'}`, feeds: s.name,
       kva: su.kva, units: 1, ratio: `${kvText(su.lvKv)} / ${grid ? kvText(grid.kv) : '—'} kV`, direction: 'Step-up',
       vector: 'YNd11', vectorDefault: true, zPct: su.zPct, zDefault: false, xr: su.xr ?? DEFAULT_TRANSFORMER_XR, xrDefault: su.xr === undefined,
       demandKva: rated, loadingPct: su.kva > 0 ? (rated / su.kva) * 100 : undefined, split: 1, flags: []
@@ -121,7 +122,7 @@ export function transformerGrid(project: Project): TxGridData {
     const t = g.intakeTx!;
     rows.push({
       key: `it:${g.id}`, kind: 'intake', id: g.id, tag: `IT-${i + 1}`, where: g.name || g.id, feeds: g.name || g.id,
-      kva: t.kva, units: t.units ?? 1, ratio: `${kvText(t.hvKv)} / ${kvText(g.kv)} kV`, direction: t.role === 'mv-mv' ? 'MV/MV' : 'Intake (HV/MV)',
+      kva: t.kva, units: t.units ?? 1, ratio: `${kvText(t.hvKv)} / ${kvText(g.kv)} kV`, direction: t.role === 'mv-mv' ? 'MV/MV' : tr('Intake (HV/MV)'),
       vector: 'Dyn11', vectorDefault: true, zPct: t.zPct, zDefault: false, xr: t.xr ?? DEFAULT_INTAKE_TX_XR, xrDefault: t.xr === undefined, split: 1, flags: []
     });
   });
@@ -140,15 +141,15 @@ export function transformerGrid(project: Project): TxGridData {
 }
 
 export type TxGridField = 'kva' | 'zPct' | 'xr' | 'tapPct' | 'vector';
-const LABEL: Record<TxGridField, string> = { kva: 'Rating', zPct: 'Impedance', xr: 'X/R', tapPct: 'Tap', vector: 'Vector group' };
-const RANGE: Record<TxGridField, string> = { kva: 'more than 0 kVA', zPct: '0.5 to 20 %', xr: 'more than 0', tapPct: '−15 to 15 %', vector: '' };
+const LABEL: Record<TxGridField, string> = { kva: tr('Rating'), zPct: tr('Impedance'), xr: 'X/R', tapPct: tr('Tap'), vector: tr('Vector group') };
+const RANGE: Record<TxGridField, string> = { kva: tr('more than 0 kVA'), zPct: '0.5 to 20 %', xr: tr('more than 0'), tapPct: '−15 to 15 %', vector: '' };
 
 /** A number typed in a cell: blank is allowed for the optional ones (it clears them), a number out of its range is refused. */
 function typed(text: string, rule: MvRule, label: string, range: string, optional: boolean): { value?: number; problem?: string } {
   const t = text.trim().replace(/,/g, '');
-  if (!t) return optional ? {} : { problem: `${label}: enter a number` };
+  if (!t) return optional ? {} : { problem: tr`${label}: enter a number` };
   const v = Number(t);
-  return Number.isFinite(v) && within(v, rule) ? { value: v } : { problem: `${label} must be ${range}` };
+  return Number.isFinite(v) && within(v, rule) ? { value: v } : { problem: tr`${label} must be ${range}` };
 }
 
 /** One cell typed into the grid, through the same checks as the edit windows. Step-down rows edit the board, step-up rows the
@@ -157,60 +158,60 @@ export function editTxCell(project: Project, row: Pick<TxGridRow, 'kind' | 'id'>
   const bad = (problem: string): EditResult => ({ project, message: '', problem });
   if (row.kind === 'step-down') {
     const d = txDraftOf(project, row.id);
-    if (!d) return bad(`No board ${row.id}`);
+    if (!d) return bad(tr`No board ${row.id}`);
     if (field === 'vector') return applyTxDraft(project, row.id, { ...d, vectorGroup: text.trim() });
     const r = typed(text, TX_RULES[field], LABEL[field], RANGE[field], field !== 'kva');
     if (r.problem) return bad(r.problem);
     return applyTxDraft(project, row.id, { ...d, [field]: r.value } as TxDraft);
   }
-  if (field === 'tapPct' || field === 'vector') return bad(`${LABEL[field]} is not edited here`);
+  if (field === 'tapPct' || field === 'vector') return bad(tr`${LABEL[field]} is not edited here`);
   if (row.kind === 'step-up') {
     const src = (project.mvSources ?? []).find((s) => s.id === row.id);
-    if (!src?.stepUp) return bad(`No step-up transformer on ${row.id}`);
+    if (!src?.stepUp) return bad(tr`No step-up transformer on ${row.id}`);
     const rule = field === 'kva' ? GEN_RULES.kva : field === 'zPct' ? GEN_RULES.zPct : GEN_RULES.xr;
-    const r = typed(text, rule, LABEL[field], field === 'zPct' ? 'more than 0, up to 30 %' : RANGE[field], field === 'xr');
+    const r = typed(text, rule, LABEL[field], field === 'zPct' ? tr('more than 0, up to 30 %') : RANGE[field], field === 'xr');
     if (r.problem) return bad(r.problem);
     const { xr: _x, ...rest } = src.stepUp;
     const stepUp = { ...rest, ...(field === 'xr' ? (r.value ? { xr: r.value } : {}) : src.stepUp.xr ? { xr: src.stepUp.xr } : {}), ...(field === 'kva' ? { kva: r.value! } : {}), ...(field === 'zPct' ? { zPct: r.value! } : {}) };
     const out = applyGenDraft(project, row.id, { ...genDraftOf(src), stepUp });
-    return out.problem ? out : { ...out, message: `${src.name} step-up ${LABEL[field].toLowerCase()} updated (undo with ⌘Z)` };
+    return out.problem ? out : { ...out, message: tr`${src.name} step-up ${LABEL[field].toLowerCase()} updated (undo with ⌘Z)` };
   }
   const g = (project.gridSources ?? []).find((x) => x.id === row.id);
-  if (!g?.intakeTx) return bad(`No intake transformer on ${row.id}`);
+  if (!g?.intakeTx) return bad(tr`No intake transformer on ${row.id}`);
   const rule = field === 'kva' ? TX_RULES.kva : field === 'zPct' ? TX_RULES.zPct : TX_RULES.xr;
   const r = typed(text, rule, LABEL[field], RANGE[field], field === 'xr');
   if (r.problem) return bad(r.problem);
   const { xr: _x, ...rest } = g.intakeTx;
   const intakeTx = { ...rest, ...(field === 'xr' ? (r.value ? { xr: r.value } : {}) : g.intakeTx.xr ? { xr: g.intakeTx.xr } : {}), ...(field === 'kva' ? { kva: r.value! } : {}), ...(field === 'zPct' ? { zPct: r.value! } : {}) };
-  return { project: updateGridSource(project, row.id, { intakeTx }), message: `${g.name || g.id} intake ${LABEL[field].toLowerCase()} updated (undo with ⌘Z)` };
+  return { project: updateGridSource(project, row.id, { intakeTx }), message: tr`${g.name || g.id} intake ${LABEL[field].toLowerCase()} updated (undo with ⌘Z)` };
 }
 
 /** Every step-down transformer in a substation gets the rating of one of them. */
 export function sameRatingInSubstation(project: Project, boardId: string): EditResult {
   const rows = transformerGrid(project).rows.filter((r) => r.kind === 'step-down');
   const me = rows.find((r) => r.id === boardId);
-  if (!me?.kva) return { project, message: '', problem: 'Give this transformer a rating first' };
-  if (!me.substation) return { project, message: '', problem: 'This transformer is in no substation' };
+  if (!me?.kva) return { project, message: '', problem: tr('Give this transformer a rating first') };
+  if (!me.substation) return { project, message: '', problem: tr('This transformer is in no substation') };
   const mates = rows.filter((r) => r.substation === me.substation && r.kva !== me.kva);
-  if (!mates.length) return { project, message: `Every transformer in ${me.substation} is ${me.kva} kVA already` };
+  if (!mates.length) return { project, message: tr`Every transformer in ${me.substation} is ${me.kva} kVA already` };
   let p = project;
   for (const r of mates) p = setTransformer(p, r.id, me.kva);
-  return { project: p, message: `${mates.length + 1} transformers in ${me.substation} are now ${me.kva} kVA (undo with ⌘Z)` };
+  return { project: p, message: tr`${mates.length + 1} transformers in ${me.substation} are now ${me.kva} kVA (undo with ⌘Z)` };
 }
 
 /** A step-down transformer set to the size needed. */
 export function applySizeNeeded(project: Project, boardId: string): EditResult {
   const r = transformerGrid(project).rows.find((x) => x.kind === 'step-down' && x.id === boardId);
-  if (!r?.recommendedKva || r.split > 1) return { project, message: '', problem: 'No single size needed for this transformer' };
-  if (r.recommendedKva === r.kva) return { project, message: `${r.tag} is ${r.kva} kVA already` };
-  return { project: setTransformer(project, boardId, r.recommendedKva), message: `${r.tag} is now ${r.recommendedKva} kVA (undo with ⌘Z)` };
+  if (!r?.recommendedKva || r.split > 1) return { project, message: '', problem: tr('No single size needed for this transformer') };
+  if (r.recommendedKva === r.kva) return { project, message: tr`${r.tag} is ${r.kva} kVA already` };
+  return { project: setTransformer(project, boardId, r.recommendedKva), message: tr`${r.tag} is now ${r.recommendedKva} kVA (undo with ⌘Z)` };
 }
 
 /** Every step-down transformer with a single size needed set to it. */
 export function sizeAllTransformers(project: Project): EditResult {
   const rows = transformerGrid(project).rows.filter((r) => r.kind === 'step-down' && r.recommendedKva && r.split === 1 && r.recommendedKva !== r.kva);
-  if (!rows.length) return { project, message: 'Every transformer is at its size needed' };
+  if (!rows.length) return { project, message: tr('Every transformer is at its size needed') };
   let p = project;
   for (const r of rows) p = setTransformer(p, r.id, r.recommendedKva!);
-  return { project: p, message: `${rows.length} transformer${rows.length === 1 ? '' : 's'} sized (undo with ⌘Z)` };
+  return { project: p, message: tr`${rows.length} transformer${rows.length === 1 ? '' : 's'} sized (undo with ⌘Z)` };
 }
