@@ -193,3 +193,43 @@
   --field-line-hover: #5C7288;
   --canvas-grid: #d9e4f0;
 }
+
+/* ---- Paleta: ElectrIA — los colores de src/ui/design/tokens.css (--ed-) para las pantallas heredadas. La
+   usa la app en español si no se elige otra. El oscuro y el claro definen los mismos nombres. ---- */
+:root[data-palette="electria"] {
+  --bg: #0E1116;
+  --panel: #161B22;
+  --p2: #1F2630;
+  --line: #2D3643;
+  --line-strong: #465264;
+  --tx: #E6EAF0;
+  --mut: #9AA4B2;
+  --acc: #FFB020;
+  --on-acc: #161B22;
+  --field-line: #6B7889;
+  --field-line-hover: #8B98AA;
+  --bus: #FFB020;
+  --ok: #2FBF71;
+  --warn: #F5C04A;
+  --bad: #FF6B66;
+  --canvas-grid: #1f252f;
+}
+
+:root[data-palette="electria"][data-theme="light"] {
+  --bg: #F4F6F9;
+  --panel: #FFFFFF;
+  --p2: #E9EDF2;
+  --line: #C9D0DA;
+  --line-strong: #A3AEBC;
+  --tx: #151A21;
+  --mut: #4D5866;
+  --acc: #8A5600;
+  --on-acc: #FFFFFF;
+  --field-line: #6B7685;
+  --field-line-hover: #515C6A;
+  --bus: #8A5600;
+  --ok: #146C3C;
+  --warn: #855200;
+  --bad: #B3261E;
+  --canvas-grid: #dce1e8;
+}

@@ -1,0 +1,36 @@
+/* Las pantallas heredadas con la letra y el movimiento de ElectrIA. Solo con la paleta "electria": al exportar,
+ * withPrintTheme quita ese atributo y los dibujos salen igual que siempre. */
+
+:root[data-palette="electria"] body { font-family: var(--ed-letra-texto); }
+:root[data-palette="electria"] :is(h1, h2, h3, h4) { font-family: var(--ed-letra-titulo); letter-spacing: -.005em; }
+:root[data-palette="electria"] * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+
+/* Inter es más ancha que la letra anterior: en las celdas se recupera ese espacio para que el número no se corte. */
+:root[data-palette="electria"] td select { padding-inline: 2px 0; letter-spacing: -.02em; }
+
+/* Lo que se toca responde: color al pasar, un leve hundimiento al presionar. */
+:root[data-palette="electria"] :is(button, .chip, select, input, textarea) {
+  transition: background-color var(--ed-corto), border-color var(--ed-corto), color var(--ed-corto), box-shadow var(--ed-corto), scale var(--ed-corto) var(--ed-frena);
+}
+:root[data-palette="electria"] :is(.chip, .ribbon-tools button, .ribbon-tabs button):active:not(:disabled) { scale: .97; }
+:root[data-palette="electria"] tbody tr { transition: background-color var(--ed-corto); }
+
+/* Los diálogos suben a su sitio mientras se oscurece el fondo; los menús se despliegan desde arriba. */
+:root[data-palette="electria"] .modal-backdrop { animation: ed-aclarar var(--ed-medio) both; }
+:root[data-palette="electria"] .modal-backdrop > .modal { animation: ed-subir var(--ed-largo) var(--ed-frena) backwards; }
+:root[data-palette="electria"] .feeder-tab-body > * { animation: ed-aclarar var(--ed-medio) backwards; }
+@keyframes ed-aclarar { from { opacity: 0; } }
+@keyframes ed-subir { from { opacity: 0; translate: 0 16px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-palette="electria"] :is(button, .chip, select, input, textarea, tbody tr) { transition: none; }
+  :root[data-palette="electria"] :is(.chip, .ribbon-tools button, .ribbon-tabs button):active:not(:disabled) { scale: none; }
+  :root[data-palette="electria"] :is(.modal-backdrop, .modal-backdrop > .modal, .feeder-tab-body > *) { animation: none; }
+}
+
+/* En el teléfono: las barras se deslizan sin mostrar su control y nada empuja la página hacia un lado. */
+@media (max-width: 600px) {
+  :root[data-palette="electria"] :is(.ribbon-tabs, .ribbon-tools, .ribbon-subtabs) { scrollbar-width: none; }
+  :root[data-palette="electria"] :is(.rd-tabs, .ribbon-subtabs) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  :root[data-palette="electria"] :is(.rd-tabs, .ribbon-subtabs) > * { flex: none; white-space: nowrap; }
+}

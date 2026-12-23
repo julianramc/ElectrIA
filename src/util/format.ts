@@ -1,3 +1,4 @@
+import { enEspanol } from '../idioma';
 /** Numbers and dates for the screen and for documents: thousands separators, '—' when there is no value. */
 
 // One formatter for each number of decimals, made once. `v.toLocaleString('en-US', {…})` makes a new one at every
@@ -84,6 +85,9 @@ export const txt = {
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
+const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const mes = (i: number) => (enEspanol() ? MESES_LARGOS[i].slice(0, 3) : MONTHS[i].slice(0, 3));
+
 /** Day, month index and year. An ISO date is the day as written, never moved by the time zone; a time is read in local time.
  * Undefined for text that isn't a date. */
 function dayOf(d: string | number | Date): [number, number, number] | undefined {
@@ -102,7 +106,7 @@ function dayOf(d: string | number | Date): [number, number, number] | undefined 
 export const fmtDate = (d: string | number | Date | undefined) => {
   if (d === undefined) return '';
   const p = dayOf(d);
-  return p ? `${p[0]} ${MONTHS[p[1]].slice(0, 3)} ${p[2]}` : String(d);
+  return p ? `${p[0]} ${mes(p[1])} ${p[2]}` : String(d);
 };
 
 /** How Excel shows `excelDate`: 1 Nov 2026. */
@@ -117,7 +121,7 @@ export const excelDate = (d: string): Date | string => {
 /** 15 October 2026, for covers and headings. Text that isn't a date stays as typed. */
 export const fmtDateLong = (d: string | number | Date) => {
   const p = dayOf(d);
-  return p ? `${p[0]} ${MONTHS[p[1]]} ${p[2]}` : String(d);
+  return p ? (enEspanol() ? `${p[0]} de ${MESES_LARGOS[p[1]]} de ${p[2]}` : `${p[0]} ${MONTHS[p[1]]} ${p[2]}`) : String(d);
 };
 
 /** 14:05, on the 24-hour clock on every computer. */

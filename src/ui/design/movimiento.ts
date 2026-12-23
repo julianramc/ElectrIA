@@ -25,3 +25,13 @@ export function revelarDesde(x: number, y: number, cambiar: () => void) {
   )).catch(() => { /* otra transición la reemplazó: el cambio ya quedó aplicado */ });
   t.finished.finally(() => raiz.classList.remove('ed-revelando')).catch(() => {});
 }
+
+/** La página recién abierta aparece con una entrada corta. Los dibujos solo se aclaran, sin moverse, para no
+ * alterar las medidas con que se ubica el puntero. */
+export function entrarPagina(pagina: Element | null, esDibujo: boolean): void {
+  if (!pagina?.animate || menosMovimiento() || document.documentElement.getAttribute('data-palette') !== 'electria') return;
+  pagina.animate(
+    esDibujo ? { opacity: [0.2, 1] } : { opacity: [0, 1], translate: ['0 10px', '0 0'] },
+    { duration: 280, easing: 'cubic-bezier(.16, 1, .3, 1)' }
+  );
+}

@@ -2,7 +2,7 @@ import { STUDY_DEFAULTS, type DrawingInfo, type Project, type StudySettings } fr
 import type { PalettePref, ThemePref } from '../theme/theme';
 
 const THEMES: readonly string[] = ['dark', 'light', 'system'];
-const PALETTES: readonly string[] = ['graphite', 'blueprint'];
+const PALETTES: readonly string[] = ['electria', 'graphite', 'blueprint'];
 
 /** The user of this computer: their details go on every new project's
  * drawings and reports, and their design defaults start every new project.
@@ -40,7 +40,7 @@ export interface AppPrefs {
   autosaveMin: number;
   /** Screen colour mode; absent = dark. Never affects exports. */
   theme?: ThemePref;
-  /** Colour palette; absent = graphite (the default look). Never affects exports. */
+  /** Colour palette; absent = paletaInicial() in theme.ts. Never affects exports. */
   palette?: PalettePref;
   /** Design CAD's ribbon shows each tool's name under its icon (Show labels); absent = icons only, the name on hover. */
   cadLabels?: boolean;
