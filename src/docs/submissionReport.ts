@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import ExcelJS from 'exceljs';
 import type { Project } from '../types';
 import { dueOf, isOpen, isOverdue, submissionCounts, submissionsOf, SUB_STATUS, timeText, type Submission } from '../model/submissions';
@@ -17,11 +18,11 @@ export function buildSubmissionRegisterHtml(project: Project, today = new Date()
   const strip: [string, number][] = [['Submissions', c.total], ['Awaiting response', c.open], ['Overdue', c.overdue], ['Approved', c.approved], ['Approved with comments', c.withComments], ['Revise and resubmit', c.resubmit], ['Rejected', c.rejected]];
   const note = (s: Submission) => [s.resubmissionOf ? `Resubmission of ${s.resubmissionOf}` : '', s.resubmittedAs ? `Resubmitted as ${s.resubmittedAs}` : '', s.transmittal && s.transmittal !== s.id ? `Transmittal ${s.transmittal}` : ''].filter(Boolean).join(' · ');
   const register = `<section>
-    <h2>Submission register</h2>
+    <h2>${tr('Submission register')}</h2>
     <p class="small sub">${esc(`${project.name} · All submitted documents · As at ${day(today)}`)}</p>
     <table class="strip"><tr>${strip.map(([k, v]) => `<td><b>${v}</b><span>${k}</span></td>`).join('')}</tr></table>
     ${all.length ? `<table class="b reg"><colgroup><col style="width:15mm"><col style="width:16mm"><col style="width:30mm"><col><col style="width:9mm"><col style="width:22mm"><col style="width:21mm"><col style="width:19mm"><col style="width:19mm"><col style="width:26mm"><col style="width:30mm"><col style="width:19mm"></colgroup>
-      <thead><tr><th>Ref.</th><th>Type</th><th>Document no.</th><th>Title</th><th>Rev</th><th>Submitted to</th><th>Purpose</th><th>Submitted</th><th>Response due</th><th>Status</th><th>Response</th><th>Time</th></tr></thead>
+      <thead><tr><th>${tr('Ref.')}</th><th>${tr('Type')}</th><th>${tr('Document no.')}</th><th>${tr('Title')}</th><th>${tr('Rev')}</th><th>${tr('Submitted to')}</th><th>${tr('Purpose')}</th><th>${tr('Submitted')}</th><th>${tr('Response due')}</th><th>${tr('Status')}</th><th>${tr('Response')}</th><th>${tr('Time')}</th></tr></thead>
       <tbody>${all.map((s) => {
         const late = isOverdue(project, s, today);
         const time = timeText(project, s, today);
@@ -29,14 +30,14 @@ export function buildSubmissionRegisterHtml(project: Project, today = new Date()
         return `<tr${late ? ' class="chg"' : ''}><td>${esc(s.id)}</td><td>${esc(s.kind)}</td><td>${esc(docNumbers(s))}</td><td>${esc(s.title)}${n ? `<div class="ref">${esc(n)}</div>` : ''}</td><td class="c">${esc(revs(s))}</td><td>${esc(s.to)}</td><td>${esc(s.purpose)}</td><td class="nw">${esc(day(s.date))}</td><td class="nw">${esc(day(dueOf(project, s)) || '—')}</td><td>${isOpen(s) ? SUB_STATUS[s.status] : `<b>${SUB_STATUS[s.status]}</b>`}</td><td>${s.responseDate ? `${esc(day(s.responseDate))}${s.responseRef ? `<div class="ref">${esc(s.responseRef)}</div>` : ''}` : '—'}</td><td class="nw">${late ? `<b>${esc(time)}</b>` : esc(time)}</td></tr>`;
       }).join('')}</tbody>
     </table>` : '<p>No submissions recorded.</p>'}
-    <p class="small">Time: days from submission to response, or days open so far. Overdue rows (response due date passed, no response) are shaded. A due date not entered is the recipient’s default response time. Drawing submissions come from the drawing set transmittals.</p>
+    <p class="small">${tr('Time: days from submission to response, or days open so far. Overdue rows (response due date passed, no response) are shaded. A due date not entered is the recipient’s default response time. Drawing submissions come from the drawing set transmittals.')}</p>
   </section>`;
   const comments = all.flatMap((s) => s.comments.map((cm, i) => ({ s, cm, n: i + 1 })));
   const log = comments.length ? `<section style="margin-top:6mm">
-    <h2>Comments and actions</h2>
-    <p class="small sub">Comments received with each response, the action taken and whether it is closed.</p>
+    <h2>${tr('Comments and actions')}</h2>
+    <p class="small sub">${tr('Comments received with each response, the action taken and whether it is closed.')}</p>
     <table class="b"><colgroup><col style="width:18mm"><col style="width:9mm"><col style="width:26mm"><col><col><col style="width:16mm"><col style="width:22mm"></colgroup>
-      <thead><tr><th>Ref.</th><th>No.</th><th>From</th><th>Comment</th><th>Action / response</th><th>Status</th><th>Closed</th></tr></thead>
+      <thead><tr><th>${tr('Ref.')}</th><th>${tr('No.')}</th><th>${tr('From')}</th><th>${tr('Comment')}</th><th>${tr('Action / response')}</th><th>${tr('Status')}</th><th>${tr('Closed')}</th></tr></thead>
       <tbody>${comments.map(({ s, cm, n }) => `<tr${cm.closed ? '' : ' class="chg"'}><td>${esc(s.id)}</td><td class="c">${n}</td><td>${esc(cm.from ?? s.to)}</td><td>${esc(cm.text)}</td><td>${esc(cm.action ?? '')}</td><td>${cm.closed ? 'Closed' : '<b>Open</b>'}</td><td class="nw">${esc(day(cm.closed))}</td></tr>`).join('')}</tbody>
     </table>
     <p class="small">Open comments: ${c.openComments}. A submission is closed when it is approved, rejected, superseded by a resubmission, or for information only.</p>
@@ -62,13 +63,13 @@ export function buildTransmittalHtml(project: Project, s: Submission): string {
     <h2>${drawings ? 'Drawing' : 'Document'} transmittal ${esc(s.id)}</h2>
     <table class="kv" style="margin-bottom:5mm"><tbody>${rows.filter(([, v]) => v).map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</tbody></table>
     <table class="b"><colgroup><col style="width:10mm"><col style="width:36mm"><col><col style="width:12mm"><col style="width:20mm"><col style="width:14mm"></colgroup>
-      <thead><tr><th>No.</th><th>${drawings ? 'Drawing' : 'Document'} no.</th><th>Title</th><th>Rev</th><th>Format</th><th>Copies</th></tr></thead>
+      <thead><tr><th>${tr('No.')}</th><th>${drawings ? 'Drawing' : 'Document'} no.</th><th>${tr('Title')}</th><th>${tr('Rev')}</th><th>${tr('Format')}</th><th>${tr('Copies')}</th></tr></thead>
       <tbody>${s.docs.length ? s.docs.map((d, i) => `<tr><td class="c">${i + 1}</td><td>${esc(d.number)}</td><td>${esc(d.title)}</td><td class="c">${esc(d.rev)}</td><td>${esc(d.format ?? 'PDF')}</td><td class="c">${d.copies ?? 1}</td></tr>`).join('') : '<tr><td></td><td colspan="5"><i>No documents listed</i></td></tr>'}</tbody>
     </table>
-    ${s.remarks || s.resubmissionOf ? `<h3>Remarks</h3><p class="pre">${esc([s.resubmissionOf ? `Resubmission of ${s.resubmissionOf}.` : '', s.remarks ?? ''].filter(Boolean).join(' '))}</p>` : ''}
-    <table class="grid sign" style="margin-top:12mm"><thead><tr><th style="width:30mm"></th><th>Name</th><th style="width:28mm">Date</th><th style="width:45mm">Signature</th></tr></thead>
-      <tbody><tr><td>Sent by</td><td>${esc(s.sentBy ?? '')}</td><td>${esc(day(s.date))}</td><td class="sig"></td></tr>
-      <tr><td>Received by</td><td></td><td></td><td class="sig"></td></tr></tbody></table>
+    ${s.remarks || s.resubmissionOf ? `<h3>${tr('Remarks')}</h3><p class="pre">${esc([s.resubmissionOf ? `Resubmission of ${s.resubmissionOf}.` : '', s.remarks ?? ''].filter(Boolean).join(' '))}</p>` : ''}
+    <table class="grid sign" style="margin-top:12mm"><thead><tr><th style="width:30mm"></th><th>${tr('Name')}</th><th style="width:28mm">${tr('Date')}</th><th style="width:45mm">${tr('Signature')}</th></tr></thead>
+      <tbody><tr><td>${tr('Sent by')}</td><td>${esc(s.sentBy ?? '')}</td><td>${esc(day(s.date))}</td><td class="sig"></td></tr>
+      <tr><td>${tr('Received by')}</td><td></td><td></td><td class="sig"></td></tr></tbody></table>
   </section>`;
   return printDoc(project, { title: `${project.name} — Transmittal ${s.id}`, headRight: drawings ? 'DRAWING TRANSMITTAL' : 'DOCUMENT TRANSMITTAL', footer: `Transmittal ${s.id} · ${day(s.date)}`, body });
 }

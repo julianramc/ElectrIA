@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { fasesTexto } from '../calc/sistema';
 import { calculatedSourceText, type Status } from '../calc/electrical';
 import { systemSummary } from '../calc/summary';
@@ -289,7 +290,7 @@ export function designBasisSections(b: DesignBasis): { title: string; html: stri
     ...(sys.other.length ? [['Other systems', sys.other.join('; ')] as [string, string]] : [])
   ];
   const scopeHtml = b.scope.defined
-    ? `<h3>Scope</h3><p><b>Included:</b> ${esc(b.scope.included.join('; '))}.${b.scope.excluded.length ? ` <b>Excluded:</b> ${esc(b.scope.excluded.join('; '))}.` : ''}</p>`
+    ? `<h3>${tr('Scope')}</h3><p><b>${tr('Included:')}</b> ${esc(b.scope.included.join('; '))}.${b.scope.excluded.length ? ` <b>${tr('Excluded:')}</b> ${esc(b.scope.excluded.join('; '))}.` : ''}</p>`
     : '';
   const st = b.standards;
   const stdMeta: [string, string][] = [
@@ -298,14 +299,14 @@ export function designBasisSections(b: DesignBasis): { title: string; html: stri
   ];
   const definedCriteria = b.criteria.filter((c) => c.value);
   const basisHtml = `
-  ${overviewItems.length ? `<h3>System overview</h3><table class="meta"><tbody>${overviewItems.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>` : ''}
+  ${overviewItems.length ? `<h3>${tr('System overview')}</h3><table class="meta"><tbody>${overviewItems.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>` : ''}
   ${scopeHtml}
-  <h3>Codes and standards</h3>
+  <h3>${tr('Codes and standards')}</h3>
   ${stdMeta.length ? `<table class="meta"><tbody>${stdMeta.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>` : ''}
   ${st.project.length ? list(st.project) : ''}
-  ${st.methods.length ? `<table><thead><tr><th>Standard</th><th>Used for</th></tr></thead><tbody>${st.methods.map((m) => `<tr><td>${esc(m.standard)}</td><td>${esc(m.used)}</td></tr>`).join('')}</tbody></table>` : ''}
-  <h3>Design criteria</h3>
-  <table><thead><tr><th>Parameter</th><th>Design value</th><th>Source</th></tr></thead><tbody>${definedCriteria.map((c) =>
+  ${st.methods.length ? `<table><thead><tr><th>${tr('Standard')}</th><th>${tr('Used for')}</th></tr></thead><tbody>${st.methods.map((m) => `<tr><td>${esc(m.standard)}</td><td>${esc(m.used)}</td></tr>`).join('')}</tbody></table>` : ''}
+  <h3>${tr('Design criteria')}</h3>
+  <table><thead><tr><th>${tr('Parameter')}</th><th>${tr('Design value')}</th><th>${tr('Source')}</th></tr></thead><tbody>${definedCriteria.map((c) =>
     `<tr><td>${esc(c.parameter)}</td><td>${esc(c.value!)}</td><td>${esc(c.source)}</td></tr>`).join('')}</tbody></table>`;
 
   const la = b.loadAssessment ? [{ title: 'Load assessment', html: loadAssessmentHtml(b.loadAssessment) }] : [];
@@ -319,47 +320,47 @@ export const laGenText = (l: LoadAssessmentBasis) => (l.generator ? `${l.generat
 
 function legacyInputsHtml(l: LoadAssessmentBasis): string {
   return `
-  <h3>Area schedule</h3>
-  <table><thead><tr><th>Space</th><th class="n">% of GFA</th><th class="n">Area (m²)</th><th class="n">Lighting (W/m²)</th><th class="n">Small power (W/m²)</th><th class="n">${l.acElectrical ? 'A/C, electrical (W/m²)' : 'Cooling, thermal (W/m²)'}</th><th>Dwelling</th></tr></thead><tbody>${l.rows.map((x) =>
+  <h3>${tr('Area schedule')}</h3>
+  <table><thead><tr><th>${tr('Space')}</th><th class="n">${tr('% of GFA')}</th><th class="n">${tr('Area (m²)')}</th><th class="n">${tr('Lighting (W/m²)')}</th><th class="n">${tr('Small power (W/m²)')}</th><th class="n">${l.acElectrical ? 'A/C, electrical (W/m²)' : 'Cooling, thermal (W/m²)'}</th><th>${tr('Dwelling')}</th></tr></thead><tbody>${l.rows.map((x) =>
     `<tr><td>${esc(x.label)}</td><td class="n">${n(x.pct, 1)}</td><td class="n">${fig.size(x.areaM2)}</td><td class="n">${n1(x.ltg)}</td><td class="n">${n1(x.pwr)}</td><td class="n">${n(x.clg)}</td><td>${x.dwelling ? 'Yes' : ''}</td></tr>`).join('')}
     <tr class="total"><td>${l.outdoorM2 ? 'Total without outdoor spaces' : 'Total'}</td><td class="n">${n(l.pctTotal, 1)}</td><td class="n">${fig.size(l.areaM2)}</td><td colspan="4"></td></tr></tbody></table>
   ${Math.abs(l.pctTotal - 100) > 0.5 ? `<p class="warning">The area schedule adds up to ${n(l.pctTotal, 1)} % of the GFA (${fig.size(l.areaM2)} of ${fig.size(l.gfaM2)} m²).</p>` : ''}
-  <h3>Service requirements</h3>
-  ${l.services.length ? `<table><thead><tr><th>Service</th><th>Selection</th><th class="n">Connected (kW)</th></tr></thead><tbody>${l.services.map((x) =>
+  <h3>${tr('Service requirements')}</h3>
+  ${l.services.length ? `<table><thead><tr><th>${tr('Service')}</th><th>${tr('Selection')}</th><th class="n">${tr('Connected (kW)')}</th></tr></thead><tbody>${l.services.map((x) =>
     `<tr><td>${esc(x.service)}</td><td>${esc(x.selection)}</td><td class="n">${fig.power(x.kw)}</td></tr>`).join('')}</tbody></table>` : '<p class="note">No services selected.</p>'}
   ${l.notSelected.length ? `<p class="note">Not selected: ${esc(l.notSelected.join(', '))}.</p>` : ''}
-  <p class="note">Booster and transfer pumps and the car park ventilation are always included, under pumps / ventilation below.</p>
+  <p class="note">${tr('Booster and transfer pumps and the car park ventilation are always included, under pumps / ventilation below.')}</p>
   `;
 }
 
 /** On group sheets: one line per group, then the load categories below carry the items. */
 function groupsHtml(gs: NonNullable<LoadAssessmentBasis['groups']>): string {
-  return `<h3>Load groups</h3>
-  <table><thead><tr><th></th><th>Group</th><th class="n">Units</th><th class="n">Connected (kW)</th><th class="n">Diversified (kVA)</th><th class="n">Essential (kVA)</th></tr></thead><tbody>${gs.map((g) =>
+  return `<h3>${tr('Load groups')}</h3>
+  <table><thead><tr><th></th><th>${tr('Group')}</th><th class="n">${tr('Units')}</th><th class="n">${tr('Connected (kW)')}</th><th class="n">${tr('Diversified (kVA)')}</th><th class="n">${tr('Essential (kVA)')}</th></tr></thead><tbody>${gs.map((g) =>
     `<tr><td>${esc(g.letter)}</td><td>${esc(g.name)}</td><td class="n">${n(g.units)}</td><td class="n">${fig.power(g.connectedKw)}</td><td class="n">${fig.power(g.diversifiedKva)}</td><td class="n">${fig.power(g.essentialKva)}</td></tr>`).join('')}</tbody></table>`;
 }
 
 function loadAssessmentHtml(l: LoadAssessmentBasis): string {
   const spare = l.sparePct ? ` × ${n(1 + l.sparePct / 100, 2)} future spare` : '';
   return `
-  <p class="note">Early-stage maximum demand from the building type, its area schedule and the services it needs, before load schedules exist. It is not the designed load; the designed load is in the executive summary.</p>
-  <h3>Building</h3>
+  <p class="note">${tr('Early-stage maximum demand from the building type, its area schedule and the services it needs, before load schedules exist. It is not the designed load; the designed load is in the executive summary.')}</p>
+  <h3>${tr('Building')}</h3>
   <table class="meta"><tbody>
-    <tr><th>Building type</th><td>${esc(l.typeLabel)}</td></tr>
-    <tr><th>Gross floor area above ground</th><td>${n(l.gfaM2)} m²</td></tr>
-    <tr><th>Floors above ground</th><td>${n(l.floors)}</td></tr>
-    <tr><th>Basement car park</th><td>${l.parkingM2 ? `${n(l.parkingM2)} m²` : 'None'}</td></tr>
-    <tr><th>Typical maximum demand for this type</th><td>${n(l.vaBand[0])}–${n(l.vaBand[1])} VA/m² of GFA</td></tr>
-    <tr><th>Share of HVAC and special services on the generator</th><td>${n(l.essentialPct)} %</td></tr>
+    <tr><th>${tr('Building type')}</th><td>${esc(l.typeLabel)}</td></tr>
+    <tr><th>${tr('Gross floor area above ground')}</th><td>${n(l.gfaM2)} m²</td></tr>
+    <tr><th>${tr('Floors above ground')}</th><td>${n(l.floors)}</td></tr>
+    <tr><th>${tr('Basement car park')}</th><td>${l.parkingM2 ? `${n(l.parkingM2)} m²` : 'None'}</td></tr>
+    <tr><th>${tr('Typical maximum demand for this type')}</th><td>${n(l.vaBand[0])}–${n(l.vaBand[1])} VA/m² of GFA</td></tr>
+    <tr><th>${tr('Share of HVAC and special services on the generator')}</th><td>${n(l.essentialPct)} %</td></tr>
   </tbody></table>
   ${l.groups ? groupsHtml(l.groups) : legacyInputsHtml(l)}
-  <h3>Load categories and maximum demand</h3>
-  <table><thead><tr><th>Category</th><th class="n">Connected (kW)</th><th class="n">Diversity</th><th class="n">Demand (kW)</th><th class="n">On generator (%)</th></tr></thead><tbody>${l.categories.map((c) =>
+  <h3>${tr('Load categories and maximum demand')}</h3>
+  <table><thead><tr><th>${tr('Category')}</th><th class="n">${tr('Connected (kW)')}</th><th class="n">${tr('Diversity')}</th><th class="n">${tr('Demand (kW)')}</th><th class="n">${tr('On generator (%)')}</th></tr></thead><tbody>${l.categories.map((c) =>
     `<tr><td>${esc(c.label)}</td><td class="n">${fig.power(c.connectedKw)}</td><td class="n">${fig.ratio(c.diversity)}</td><td class="n">${fig.power(c.demandKw)}</td><td class="n">${c.generatorPct === undefined ? '—' : fig.loading(c.generatorPct)}</td></tr>`).join('')}
-    <tr class="total"><td>Sum of demands</td><td class="n">${fig.power(l.connectedKw)}</td><td></td><td class="n">${fig.power(l.sumDemandKw)}</td><td></td></tr>
+    <tr class="total"><td>${tr('Sum of demands')}</td><td class="n">${fig.power(l.connectedKw)}</td><td></td><td class="n">${fig.power(l.sumDemandKw)}</td><td></td></tr>
     <tr><td colspan="3">× coincidence ${fig.ratio(l.coincidence)}${spare} = maximum demand</td><td class="n"><b>${fig.power(l.mdKw)} kW</b></td><td></td></tr>
     <tr><td colspan="3">÷ power factor ${fig.ratio(l.pf)}</td><td class="n"><b>${fig.power(l.mdKva)} kVA</b></td><td></td></tr></tbody></table>
-  <h3>Supply</h3>
+  <h3>${tr('Supply')}</h3>
   ${(() => {
     const kpis: [string, string][] = [
       ['Maximum demand', `${fig.power(l.mdKw)} kW · ${fig.power(l.mdKva)} kVA`],
@@ -369,13 +370,13 @@ function loadAssessmentHtml(l: LoadAssessmentBasis): string {
     ];
     return `<div class="grid grid${kpis.length}">${kpis.map(([k, v]) => `<div class="kpi"><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
   })()}
-  <table><thead><tr><th>Item</th><th>Value</th><th>Basis</th></tr></thead><tbody>
-    <tr><td>Load density</td><td${l.inBand ? '' : ' class="warn"'}>${esc(laBandText(l))}</td><td>${n(l.vaBand[0])}–${n(l.vaBand[1])} VA/m² for "${esc(l.typeLabel)}"</td></tr>
-    ${l.tx ? `<tr><td>Transformers</td><td>${esc(laTxText(l.tx))}</td><td>Each loaded to ${n(l.tx.maxLoadingPct)} % or less, largest size ${fig.plain(l.tx.maxTxKva)} kVA, ${fig.plain(l.tx.voltage)} V</td></tr>
-    <tr><td>LV incomer per transformer</td><td>${fig.current(l.tx.incomerA)} A</td><td>${fig.plain(l.tx.kva)} kVA at ${fig.plain(l.tx.voltage)} V</td></tr>`
-    : `<tr><td>Transformers</td><td class="warn">${l.mdKva > 0 ? 'No size fits' : 'No demand'}</td><td>Check the transformer sizes, largest size and maximum loading</td></tr>`}
-    <tr><td>Essential demand</td><td>${fig.power(l.generatorKw)} kW</td><td>Each category's demand × its share on the generator. Fire and life safety at full load.</td></tr>
-    <tr><td>Standby generator</td><td${l.generator || !l.generatorKvaRequired ? '' : ' class="warn"'}>${esc(laGenText(l))}</td><td>${fig.power(l.generatorKvaRequired)} kVA required = ${fig.power(l.generatorKw)} kW ÷ ${fig.ratio(l.pf)} pf × ${fig.ratio(l.genMargin)} margin</td></tr>
+  <table><thead><tr><th>${tr('Item')}</th><th>${tr('Value')}</th><th>${tr('Basis')}</th></tr></thead><tbody>
+    <tr><td>${tr('Load density')}</td><td${l.inBand ? '' : ' class="warn"'}>${esc(laBandText(l))}</td><td>${n(l.vaBand[0])}–${n(l.vaBand[1])} VA/m² for "${esc(l.typeLabel)}"</td></tr>
+    ${l.tx ? `<tr><td>${tr('Transformers')}</td><td>${esc(laTxText(l.tx))}</td><td>Each loaded to ${n(l.tx.maxLoadingPct)} % or less, largest size ${fig.plain(l.tx.maxTxKva)} kVA, ${fig.plain(l.tx.voltage)} V</td></tr>
+    <tr><td>${tr('LV incomer per transformer')}</td><td>${fig.current(l.tx.incomerA)} A</td><td>${fig.plain(l.tx.kva)} kVA at ${fig.plain(l.tx.voltage)} V</td></tr>`
+    : `<tr><td>${tr('Transformers')}</td><td class="warn">${l.mdKva > 0 ? 'No size fits' : 'No demand'}</td><td>${tr('Check the transformer sizes, largest size and maximum loading')}</td></tr>`}
+    <tr><td>${tr('Essential demand')}</td><td>${fig.power(l.generatorKw)} kW</td><td>Each category's demand × its share on the generator. Fire and life safety at full load.</td></tr>
+    <tr><td>${tr('Standby generator')}</td><td${l.generator || !l.generatorKvaRequired ? '' : ' class="warn"'}>${esc(laGenText(l))}</td><td>${fig.power(l.generatorKvaRequired)} kVA required = ${fig.power(l.generatorKw)} kW ÷ ${fig.ratio(l.pf)} pf × ${fig.ratio(l.genMargin)} margin</td></tr>
   </tbody></table>
-  <p class="warning">The built-in densities and factors are placeholders until you replace them with your own library. This assessment is a planning estimate. Check it against the load schedules as the design develops.</p>`;
+  <p class="warning">${tr('The built-in densities and factors are placeholders until you replace them with your own library. This assessment is a planning estimate. Check it against the load schedules as the design develops.')}</p>`;
 }

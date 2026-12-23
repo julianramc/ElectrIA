@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { fasesTexto } from '../calc/sistema';
 import { pageTitleBlock } from './sldSheet';
 import { factorsText } from '../calc/installation';
@@ -1029,12 +1030,12 @@ export function planReport(project: Project, scope: Scope, sections: Section[], 
 function singleStudyHead(project: Project, scope: Scope, doc: ReturnType<typeof reportDoc>): string {
   const cell = (v?: string, span = 1) => `<td${span > 1 ? ` colspan="${span}"` : ''}${v?.trim() ? '' : ' class="sig"'}>${esc(v?.trim() ?? '')}</td>`;
   return `<div class="head">
-    <div><div class="k">LV electrical</div><h1>${esc(doc.title)}</h1><p>${esc(doc.projectName)}${doc.location ? ` · ${esc(doc.location)}` : ''} · Scope: ${esc(scopeText(project, scope))} · System: ${esc(`${systemVoltageText(project)}, ${fasesTexto(project)}, ${project.frequencyHz} Hz, TN-S`)}</p></div>
+    <div><div class="k">${tr('LV electrical')}</div><h1>${esc(doc.title)}</h1><p>${esc(doc.projectName)}${doc.location ? ` · ${esc(doc.location)}` : ''} · Scope: ${esc(scopeText(project, scope))} · System: ${esc(`${systemVoltageText(project)}, ${fasesTexto(project)}, ${project.frequencyHz} Hz, TN-S`)}</p></div>
     <table class="doc">
-      <tr><th>Doc no.</th>${cell(doc.docNo)}<th>Rev</th>${cell(doc.revision)}</tr>
-      <tr><th>Date</th>${cell(doc.date, 3)}</tr>
-      <tr><th>Prepared</th>${cell(doc.preparedBy)}<th>Checked</th>${cell(doc.checkedBy)}</tr>
-      <tr><th>Approved</th>${cell(doc.approvedBy, 3)}</tr>
+      <tr><th>${tr('Doc no.')}</th>${cell(doc.docNo)}<th>${tr('Rev')}</th>${cell(doc.revision)}</tr>
+      <tr><th>${tr('Date')}</th>${cell(doc.date, 3)}</tr>
+      <tr><th>${tr('Prepared')}</th>${cell(doc.preparedBy)}<th>${tr('Checked')}</th>${cell(doc.checkedBy)}</tr>
+      <tr><th>${tr('Approved')}</th>${cell(doc.approvedBy, 3)}</tr>
     </table>
   </div>`;
 }
@@ -1096,7 +1097,7 @@ export function buildStudyReportHtml(project: Project, scope: Scope, sections: S
   ${s.verification ? tableHtml({ ...s.verification, title: `Verification — ${s.verification.title}` }) : ''}
   ${s.tables.filter((t) => t.appendix).map(tableHtml).join('')}
   <p class="note">Calculations cover the whole network; this report shows the part in scope. ${esc(CALC_DISCLAIMER)} Results must be checked by a qualified engineer before submission.${cableDataNotice(project) ? ` <b>${esc(cableDataNotice(project))}</b>` : ''}</p>
-</section>` : `<section class="study" id="sec-1"><p class="note">No items in the selected scope for this study.</p></section>`;
+</section>` : `<section class="study" id="sec-1"><p class="note">${tr('No items in the selected scope for this study.')}</p></section>`;
     const sldHtml = hasContent && slds[s.key] ? sldPage(project, scope, s, slds[s.key]!, meta, rev, 1, 1) : '';
     return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(project.name)} — ${esc(meta.title)}</title><style>${REPORT_CSS}${REPORT_DOC_CSS}
     ${frameCss}
@@ -1122,8 +1123,8 @@ export function buildStudyReportHtml(project: Project, scope: Scope, sections: S
 <section class="basis" id="${basisNo[i].anchor}">
   <h2>${destMarker(basisNo[i].anchor, `${basisNo[i].number}. ${b.title}`)}${basisNo[i].number}. ${esc(b.title)}</h2>${numberSubsections(b.html, basisNo[i].number, tableNo)}
 </section>`).join('');
-  const summaryCol = active.length ? `<div><h3>Results summary</h3>
-  <table><thead><tr><th>Section</th><th>Study</th><th>Result</th></tr></thead><tbody>
+  const summaryCol = active.length ? `<div><h3>${tr('Results summary')}</h3>
+  <table><thead><tr><th>${tr('Section')}</th><th>${tr('Study')}</th><th>${tr('Result')}</th></tr></thead><tbody>
     ${active.map((s, i) => `<tr><td>${secNo[i].number}</td><td>${esc(s.title)}</td>${s.statuses.length ? `<td class="${worst(s.statuses)}">${esc(tally(s.statuses))}</td>` : '<td>—</td>'}</tr>`).join('')}
   </tbody></table></div>` : '';
   const contents = tocHtml(entries, opts.pages).replace('<ol class="toc-list">', '<div class="toc-grid"><ol class="toc-list">').replace('</ol>', `</ol>${summaryCol}</div>`);
@@ -1155,9 +1156,9 @@ export function buildStudyReportHtml(project: Project, scope: Scope, sections: S
   const appendixHtml = appendices.map((a) => {
     const head = `<h2>${destMarker(`app-${a.letter}`, `Appendix ${a.letter} — ${a.title}`)}Appendix ${a.letter} — ${esc(a.title)}</h2>`;
     if (a.kind === 'sld') {
-      const list = `<table><thead><tr><th>Sheet</th><th>Study</th><th>Shows</th></tr></thead><tbody>${a.slds.map((k, i) => `<tr><td>${i + 1} of ${a.slds.length}</td><td>${esc(studyInfo(k).title)}</td><td>${esc(studyInfo(k).sld?.note ?? '')}</td></tr>`).join('')}</tbody></table>`;
+      const list = `<table><thead><tr><th>${tr('Sheet')}</th><th>${tr('Study')}</th><th>${tr('Shows')}</th></tr></thead><tbody>${a.slds.map((k, i) => `<tr><td>${i + 1} of ${a.slds.length}</td><td>${esc(studyInfo(k).title)}</td><td>${esc(studyInfo(k).sld?.note ?? '')}</td></tr>`).join('')}</tbody></table>`;
       return `
-<section class="appendix" id="app-${a.letter}">${head}${numberSubsections(`<h3>Sheets</h3>${list}<p class="caption">Each sheet shows the scope of this report: ${esc(scopeText(project, scope))}.</p>`, a.letter, tableNo)}</section>
+<section class="appendix" id="app-${a.letter}">${head}${numberSubsections(`<h3>${tr('Sheets')}</h3>${list}<p class="caption">Each sheet shows the scope of this report: ${esc(scopeText(project, scope))}.</p>`, a.letter, tableNo)}</section>
 ${a.slds.map((k, i) => sldPage(project, scope, allActive.find((s) => s.key === k)!, slds[k]!, meta, rev, i + 1, a.slds.length)).join('')}`;
     }
     if (a.kind === 'record' && a.record) {

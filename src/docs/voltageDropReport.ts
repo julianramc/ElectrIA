@@ -107,17 +107,17 @@ export function buildVdReportHtml(project: Project, rows: VdRow[], scope: string
   ].sort((a, b) => (a.st === b.st ? cmpTotal(a.total, b.total) : a.st === 'bad' ? -1 : 1));
   const shown = attention.slice(0, ATTENTION_MAX);
   const summary = `<div class="sum"><table class="grid">
-    <tr><th>Cables</th><th class="n">Pass</th><th class="n">Warning</th><th class="n">Fail</th></tr>
+    <tr><th>${tr('Cables')}</th><th class="n">${tr('Pass')}</th><th class="n">${tr('Warning')}</th><th class="n">${tr('Fail')}</th></tr>
     <tr><td>${loadRows.length}</td><td class="n">${t.ok}</td><td class="n">${t.warn}</td><td class="n bad">${t.bad}</td></tr>
-    <tr><th colspan="2">Highest total</th><td colspan="2" class="n">${worst ? `${fig.pct(worst.totalPct)} % — ${esc(worst.from.id)} / ${esc(worst.feeder.id)}` : '—'}</td></tr>
-    <tr><th colspan="2">Limit</th><td colspan="2" class="n">${esc(limitText)}</td></tr></table>
+    <tr><th colspan="2">${tr('Highest total')}</th><td colspan="2" class="n">${worst ? `${fig.pct(worst.totalPct)} % — ${esc(worst.from.id)} / ${esc(worst.feeder.id)}` : '—'}</td></tr>
+    <tr><th colspan="2">${tr('Limit')}</th><td colspan="2" class="n">${esc(limitText)}</td></tr></table>
     <div class="box"><b>${attention.length ? tr`Needs attention (${attention.length})` : tr('Nothing needs attention — every cable is within the limit')}</b>${shown.length ? `<table class="grid">
-      <tr><th>Cable</th><th>From → to</th><th class="n">This cable (%)</th><th class="n">Upstream (%)</th><th class="n">Total (%)</th><th>Result</th></tr>
+      <tr><th>${tr('Cable')}</th><th>${tr('From → to')}</th><th class="n">${tr('This cable (%)')}</th><th class="n">${tr('Upstream (%)')}</th><th class="n">${tr('Total (%)')}</th><th>${tr('Result')}</th></tr>
       ${shown.map((a) => `<tr><td>${esc(a.ref)}</td><td>${esc(a.path)}</td><td class="n">${a.vd}</td><td class="n">${a.up}</td><td class="n">${Number.isFinite(a.total) ? String(fig.pct(a.total)) : tr('Not calculated')}</td><td class="${a.cellSt}">${statusSpan(REPORT_STATUS_TEXT[a.cellSt])}</td></tr>`).join('')}</table>` : ''}
     ${attention.length > ATTENTION_MAX ? `<p class="note">…and ${attention.length - ATTENTION_MAX} more — all ${attention.length} are listed under “Items needing attention” below.</p>` : ''}</div></div>`;
   // Every cable or riser that fails or needs a look, none left out.
   const allItems = attention.length > ATTENTION_MAX ? `<h2>Items needing attention (all ${attention.length})</h2><table class="grid"><thead>
-      <tr><th>Cable</th><th>From → to</th><th class="n">This cable (%)</th><th class="n">Upstream (%)</th><th class="n">Total (%)</th><th>Result</th></tr></thead><tbody>
+      <tr><th>${tr('Cable')}</th><th>${tr('From → to')}</th><th class="n">${tr('This cable (%)')}</th><th class="n">${tr('Upstream (%)')}</th><th class="n">${tr('Total (%)')}</th><th>${tr('Result')}</th></tr></thead><tbody>
       ${attention.map((a) => `<tr><td>${esc(a.ref)}</td><td>${esc(a.path)}</td><td class="n">${a.vd}</td><td class="n">${a.up}</td><td class="n">${Number.isFinite(a.total) ? String(fig.pct(a.total)) : tr('Not calculated')}</td><td class="${a.cellSt}">${statusSpan(REPORT_STATUS_TEXT[a.cellSt])}</td></tr>`).join('')}</tbody></table>` : '';
 
   const sameLimit = new Set(loadRows.map((r) => r.limitPct)).size <= 1;
@@ -150,34 +150,34 @@ export function buildVdReportHtml(project: Project, rows: VdRow[], scope: string
       .filter((f): f is Project['feeders'][number] => !!f)
       .map((f) => `<tr><td>${esc(f.id)}</td><td>${esc(f.boardId)}</td><td>${esc(f.name || f.id)}</td><td class="n">${fig.power(f.loadKw)}</td><td>${esc(conductorText(f))}</td><td class="n">${fmtUpTo(cableLengthM(f.lengthM), 1)}</td><td class="n">${esc(signedPct(cases.terminalPct[f.id]))}</td></tr>`)
       .join('');
-    return `<h2>Voltage rise (generation)</h2>
+    return `<h2>${tr('Voltage rise (generation)')}</h2>
 <p class="note">Generation circuits are excluded from load voltage-drop tables and checked for voltage rise at light load (${fmtUpTo(cases.rise.loadPct, 1)} % of full) with full export.</p>
-<table class="grid"><thead><tr><th>Case</th><th>Loads</th><th>Generation</th><th class="n">${esc(cases.boardId)} (%)</th><th class="n">Worst (%)</th><th>Limit</th><th>Result</th></tr></thead><tbody>
-  <tr><td>Drop</td><td>Full (demand factors)</td><td>Off</td><td class="n">${esc(signedPct(cases.drop.boardPct[cases.boardId] ?? 0))}</td><td class="n">${esc(signedPct(cases.drop.worstPct))}${esc(at(cases.drop.worstAt))}</td><td>${esc(fmtUpTo(cases.dropLimitPct, 1))} % drop</td><td class="${dropSt}">${REPORT_STATUS_TEXT[dropSt]}</td></tr>
-  <tr><td>Rise</td><td>Light (${esc(fmtUpTo(cases.rise.loadPct, 1))} % of full)</td><td>Full export</td><td class="n">${esc(signedPct(cases.rise.boardPct[cases.boardId] ?? 0))}</td><td class="n">${esc(signedPct(cases.rise.worstPct))}${esc(at(cases.rise.worstAt))}</td><td>${cases.riseLimitPct !== undefined ? `${esc(fmtUpTo(cases.riseLimitPct, 1))} % rise` : tr('No limit set')}</td>${riseCell}</tr>
+<table class="grid"><thead><tr><th>${tr('Case')}</th><th>${tr('Loads')}</th><th>${tr('Generation')}</th><th class="n">${esc(cases.boardId)} (%)</th><th class="n">${tr('Worst (%)')}</th><th>${tr('Limit')}</th><th>${tr('Result')}</th></tr></thead><tbody>
+  <tr><td>${tr('Drop')}</td><td>${tr('Full (demand factors)')}</td><td>${tr('Off')}</td><td class="n">${esc(signedPct(cases.drop.boardPct[cases.boardId] ?? 0))}</td><td class="n">${esc(signedPct(cases.drop.worstPct))}${esc(at(cases.drop.worstAt))}</td><td>${esc(fmtUpTo(cases.dropLimitPct, 1))} % drop</td><td class="${dropSt}">${REPORT_STATUS_TEXT[dropSt]}</td></tr>
+  <tr><td>${tr('Rise')}</td><td>Light (${esc(fmtUpTo(cases.rise.loadPct, 1))} % of full)</td><td>${tr('Full export')}</td><td class="n">${esc(signedPct(cases.rise.boardPct[cases.boardId] ?? 0))}</td><td class="n">${esc(signedPct(cases.rise.worstPct))}${esc(at(cases.rise.worstAt))}</td><td>${cases.riseLimitPct !== undefined ? `${esc(fmtUpTo(cases.riseLimitPct, 1))} % rise` : tr('No limit set')}</td>${riseCell}</tr>
 </tbody></table>${genRows ? `
-<table class="grid"><thead><tr><th>Ref</th><th>From panel</th><th>Generation</th><th class="n">Export (kW)</th><th>Cable / busduct</th><th class="n">Length (m)</th><th class="n">Terminal rise (%)</th></tr></thead><tbody>${genRows}</tbody></table>` : ''}`;
+<table class="grid"><thead><tr><th>${tr('Ref')}</th><th>${tr('From panel')}</th><th>${tr('Generation')}</th><th class="n">${tr('Export (kW)')}</th><th>${tr('Cable / busduct')}</th><th class="n">${tr('Length (m)')}</th><th class="n">${tr('Terminal rise (%)')}</th></tr></thead><tbody>${genRows}</tbody></table>` : ''}`;
   })() : '';
 
   const body = `${PLAIN_CSS}<style>table.vd th, table.vd td { white-space: nowrap; } table.vd td:nth-child(2), table.vd td:last-child { white-space: normal; } .n { text-align: right; }</style>
 ${reportHead(project, tr('Voltage drop calculation'), project.vdReportDocNo, `Scope: ${scope}`)}
 
-<h2>Results summary</h2>
+<h2>${tr('Results summary')}</h2>
 ${summary}
 ${allItems}
 
-<h2>Design basis</h2>
+<h2>${tr('Design basis')}</h2>
 <table class="grid"><tbody>
-  <tr><th>System</th><td>${esc(systemVoltageText(project))}, ${fasesTexto(project)}, ${project.frequencyHz} Hz · limit ${esc(limitText)}${hasMotors ? tr` · motor starting limit ${motorStartVdLimit()} % source to motor` : ''}</td></tr>
-  <tr><th>Method</th><td>Vd = mV/A/m × Ib × L ÷ 1000, with mV/A/m = k × (R·cos φ + X·sin φ); ${multiV ? tr('k = √3 for 3-phase (% of each board\'s line voltage), 2 for single-phase (% of phase voltage)') : tr`k = √3 for 3-phase (% of ${project.voltageV} V), 2 for single-phase (% of ${(project.voltageV / Math.sqrt(3)).toFixed(0)} V)`}. R at ${project.vdTempC === undefined ? tr('operating temperature (1.2 × R20') : `${project.vdTempC} °C (R20 × ${resistanceFactor(project.vdTempC).toFixed(3)}`}, IEC 60228).${hasMotors ? tr` Motor starting: upstream drop + cable drop × starting-current multiple (limit ${motorStartVdLimit()} %).` : ''}${hasInlineTx ? tr(' In-line transformers: regulation ε = (S ÷ Sn) · (uR·cos φ + uX·sin φ) less tap boost.') : ''}${hasBusduct ? tr(' Busducts: manufacturer R (× 1.2) and X per metre.') : ''}${hasAl ? tr(' Aluminium cables use aluminium conductor resistance.') : ''}${risers.length ? tr(' Busbar risers: section-by-section drop from each section\'s diversified P and Q, plus upstream drop.') : ''}</td></tr>
-  <tr><th>Scope</th><td>Panel-to-panel and equipment cables. ${project.vdFinalCircuits ? tr('Each DB\'s worst final circuit is included (marked).') : tr('Final circuits below each DB are not included;')} a DB's load is taken from its load schedule. Total Vd = drop from the source to the From panel + this cable.</td></tr>
+  <tr><th>${tr('System')}</th><td>${esc(systemVoltageText(project))}, ${fasesTexto(project)}, ${project.frequencyHz} Hz · limit ${esc(limitText)}${hasMotors ? tr` · motor starting limit ${motorStartVdLimit()} % source to motor` : ''}</td></tr>
+  <tr><th>${tr('Method')}</th><td>Vd = mV/A/m × Ib × L ÷ 1000, with mV/A/m = k × (R·cos φ + X·sin φ); ${multiV ? tr('k = √3 for 3-phase (% of each board\'s line voltage), 2 for single-phase (% of phase voltage)') : tr`k = √3 for 3-phase (% of ${project.voltageV} V), 2 for single-phase (% of ${(project.voltageV / Math.sqrt(3)).toFixed(0)} V)`}. R at ${project.vdTempC === undefined ? tr('operating temperature (1.2 × R20') : `${project.vdTempC} °C (R20 × ${resistanceFactor(project.vdTempC).toFixed(3)}`}, IEC 60228).${hasMotors ? tr` Motor starting: upstream drop + cable drop × starting-current multiple (limit ${motorStartVdLimit()} %).` : ''}${hasInlineTx ? tr(' In-line transformers: regulation ε = (S ÷ Sn) · (uR·cos φ + uX·sin φ) less tap boost.') : ''}${hasBusduct ? tr(' Busducts: manufacturer R (× 1.2) and X per metre.') : ''}${hasAl ? tr(' Aluminium cables use aluminium conductor resistance.') : ''}${risers.length ? tr(' Busbar risers: section-by-section drop from each section\'s diversified P and Q, plus upstream drop.') : ''}</td></tr>
+  <tr><th>${tr('Scope')}</th><td>Panel-to-panel and equipment cables. ${project.vdFinalCircuits ? tr('Each DB\'s worst final circuit is included (marked).') : tr('Final circuits below each DB are not included;')} a DB's load is taken from its load schedule. Total Vd = drop from the source to the From panel + this cable.</td></tr>
 </tbody></table>
 ${panels || '<p class="note">No cables selected.</p>'}
 ${riseHtml}
 ${risers.map((v) => `<h2>Busbar riser ${esc(v.riser.name)} — from ${esc(v.riser.sourceBoardId ?? '—')}</h2>
 <p>Design current ${fig.current(v.designA)} A${v.noType ? '' : ` · z = ${fmtFixed(v.zOhmPerM * 1000, 3)} mΩ/m`} · concentrated length ${fmtFixed(v.concentratedM, 1)} m (full current) · distributed length ${fmtFixed(v.distributedM, 1)} m · upstream ${fig.pct(v.upstreamPct)} %<br>
 ${v.noType ? `<b class="bad">Not calculated — no busbar size in the data carries ${fig.current(v.designA)} A. ${STATUS_TEXT.bad}.</b>` : `Top tap-off: floor by floor <b class="${v.status}">${fig.pct(v.exactTopPct)} %</b> · uniformly distributed load check ΔV = √3 · I · z · (Lc + Ld/2): ${fig.pct(v.uniformTopPct)} %`}</p>${v.noType ? '' : `
-<table class="grid"><thead><tr><th>Section</th><th>Part</th><th class="n">Length (m)</th><th class="n">Current (A)</th><th class="n">Vd (%)</th><th class="n">Total at end (%)</th><th>Result</th></tr></thead><tbody>
+<table class="grid"><thead><tr><th>${tr('Section')}</th><th>${tr('Part')}</th><th class="n">${tr('Length (m)')}</th><th class="n">${tr('Current (A)')}</th><th class="n">${tr('Vd (%)')}</th><th class="n">${tr('Total at end (%)')}</th><th>${tr('Result')}</th></tr></thead><tbody>
 ${v.segments.map((g) => { const st = g.cumPct > v.limitPct ? 'bad' : g.cumPct > v.limitPct * 0.85 ? 'warn' : 'ok'; return `<tr><td>${esc(g.label)}</td><td>${g.kind}</td><td class="n">${fig.fixed(g.lengthM, 1)}</td><td class="n">${fig.current(g.currentA)}</td><td class="n">${fig.pct(g.vdPct)}</td><td class="n">${fig.pct(g.cumPct)}</td><td class="${st}">${statusSpan(STATUS_TEXT[st])}</td></tr>`; }).join('')}
 </tbody></table>`}`).join('')}`;
 

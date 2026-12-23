@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { fasesTexto } from '../calc/sistema';
 import { evaluateProject, resistanceFactor, type Status } from '../calc/electrical';
 import { systemVoltageText } from '../calc/boardVoltage';
@@ -124,7 +125,7 @@ export function buildReportHtml(project: Project, calcOf: Project = project): st
     const { fails, warnings } = groupUnresolved(open);
     const warnTotal = open.length - fails.length;
     const rated = sections.filter((s) => s.statuses.length);
-    const statusTable = `<table class="grid"><thead><tr><th>Study</th><th class="n">Pass</th><th class="n">Warning</th><th class="n">Fail</th></tr></thead><tbody>${rated.map((s) => {
+    const statusTable = `<table class="grid"><thead><tr><th>${tr('Study')}</th><th class="n">${tr('Pass')}</th><th class="n">${tr('Warning')}</th><th class="n">${tr('Fail')}</th></tr></thead><tbody>${rated.map((s) => {
       const t = tally(s.statuses);
       return `<tr><td>${esc(s.title)}</td><td class="n">${t.ok}</td><td class="n">${t.warn}</td><td class="n${t.bad ? ' bad' : ''}">${t.bad}</td></tr>`;
     }).join('')}</tbody></table>`;
@@ -146,7 +147,7 @@ export function buildReportHtml(project: Project, calcOf: Project = project): st
 
     // When there are many individual FAILs, put the full list below the study table so it paginates cleanly.
     if (allRows.length > 10) {
-      return `${statusTable}<div class="box attn-full"><b>${esc(heading)}</b><table class="grid"><thead><tr><th>Item / board</th><th>Finding</th></tr></thead><tbody>${allRows.join('')}</tbody></table></div>`;
+      return `${statusTable}<div class="box attn-full"><b>${esc(heading)}</b><table class="grid"><thead><tr><th>${tr('Item / board')}</th><th>${tr('Finding')}</th></tr></thead><tbody>${allRows.join('')}</tbody></table></div>`;
     }
     return `<div class="sum">${statusTable}<div class="box"><b>${esc(heading)}</b>${allRows.length ? `<table>${allRows.join('')}</table>` : ''}</div></div>`;
   });
@@ -176,7 +177,7 @@ ${cover}
 
 <h2 id="summary">${destMarker('summary', 'Results summary')}Results summary</h2>${summary}
 
-<h2 id="basis">${destMarker('basis', 'Design basis')}Design basis</h2><table class="grid"><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody>${basis.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
+<h2 id="basis">${destMarker('basis', 'Design basis')}Design basis</h2><table class="grid"><thead><tr><th>${tr('Parameter')}</th><th>${tr('Value')}</th></tr></thead><tbody>${basis.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
 
 ${sectionsHtml}
 

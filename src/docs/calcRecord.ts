@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { fasesTexto } from '../calc/sistema';
 import { cableDataStatus, type CableSource } from '../calc/cableTable';
 import { resistanceFactor, type Status } from '../calc/electrical';
@@ -101,7 +102,7 @@ export function calcRecordHtml(r: CalcRecord, heading = '<h2 class="unnumbered">
   return `
 <section class="calc-record">
   ${heading}
-  <p class="caption">What these results were calculated from, with what, and how far they can be relied on.</p>
+  <p class="caption">${tr('What these results were calculated from, with what, and how far they can be relied on.')}</p>
   <table class="meta"><tbody>${r.rows.map((row) => `<tr><th>${esc(row.label)}</th><td>${row.list ? `<ul style="margin:0;padding-left:14px">${row.lines.map((l) => `<li>${lineHtml(row, l)}</li>`).join('')}</ul>` : row.lines.map((l) => lineHtml(row, l)).join('<br>')}</td></tr>`).join('')}</tbody></table>
   <p class="validation" style="border:2px solid #000;padding:6px 8px;margin-top:10px"><b>Validation status: ${esc(r.status)}.</b> ${esc(r.statusText)}</p>
 </section>`;

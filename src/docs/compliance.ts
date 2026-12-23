@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { FeederResult, Status } from '../calc/electrical';
 import { cableSizeText } from '../calc/electrical';
 import { breakerTypeOf } from '../calc/earthing';
@@ -179,7 +180,7 @@ export function resultsSections(r: Results): { title: string; html: string }[] {
   const overall: ReportStatus = r.compliance.some((c) => c.status === 'bad') ? 'bad' : r.compliance.some((c) => c.status === 'warn' || c.status === 'data' || c.status === 'nc') ? 'warn' : r.compliance.length ? 'ok' : 'nc';
   const compliance = `
   <p class="overall">Overall design status: <span class="${overall}">${statusSpan(REPORT_STATUS_TEXT[overall])}</span> <span>(${counts.map(([s, k]) => `${k} ${REPORT_STATUS_TEXT[s]}`).join(' · ') || 'no checks'})</span></p>
-  <table><thead><tr><th>Design check</th><th>Governing item</th><th>Calculated</th><th>Requirement / selected</th><th>Margin</th><th>Status</th></tr></thead><tbody>
+  <table><thead><tr><th>${tr('Design check')}</th><th>${tr('Governing item')}</th><th>${tr('Calculated')}</th><th>${tr('Requirement / selected')}</th><th>${tr('Margin')}</th><th>${tr('Status')}</th></tr></thead><tbody>
   ${r.compliance.map((c) => `<tr><td>${esc(c.check)}</td><td>${esc(c.item)}</td><td>${esc(c.calculated)}</td><td>${esc(c.requirement)}</td><td>${esc(c.margin)}</td><td class="${c.status}">${statusSpan(REPORT_STATUS_TEXT[c.status])}</td></tr>`).join('')}
   </tbody></table>
   <p class="caption">Each row shows the item with the least margin; the status is the worst over all items of that check. PASS / WARNING / FAIL are the app's calculated checks against the project limits; NOT CHECKED: nothing installed or selected to check against; DATA REQUIRED: a rating or input is missing. Engineering review and approval are separate.</p>`;

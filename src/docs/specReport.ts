@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { changeRows, deletedBySection, marksOf, specChanges } from '../model/specRevisions';
 import { captionText, lineText, slotRuns, specAnchor, specContents, specFields, specRevisionRows, specSetup, specStamp, specView, SPEC_PAPER_MM, SPEC_PARTIES, type SpecDoc, type SpecLine, type SpecPage, type SpecView } from '../model/specDoc';
 import type { Project } from '../types';
@@ -111,10 +112,10 @@ export function buildSpecHtml(project: Project, doc: SpecDoc, pages: Record<stri
   const infoTable = (rows: [string, string][]) => (rows.length ? `<table class="info">${rows.map(([k, x]) => `<tr><td>${esc(k)}</td><td>${esc(x)}</td></tr>`).join('')}</table>` : '');
   const stamp = esc(specStamp(doc, project));
   const mark = setup.watermark ? `<div class="wm"><span>${esc(setup.watermark)}</span></div>` : '';
-  const warn = missing.length ? `<div class="missing"><b>DATA REQUIRED</b> — the project has no value for: ${missing.map((m) => `${esc(m.label)} (${esc(m.clauses.join(', '))})`).join('; ')}.</div>` : '';
+  const warn = missing.length ? `<div class="missing"><b>${tr('DATA REQUIRED')}</b> — the project has no value for: ${missing.map((m) => `${esc(m.label)} (${esc(m.clauses.join(', '))})`).join('; ')}.</div>` : '';
   const entries = setup.contents.on ? specContents(v, setup.contents.headings) : [];
   const page = (id: string) => (setup.contents.pageNumbers && pages[id] ? String(pages[id]) : '');
-  const contents = entries.length ? `<h2>Contents</h2><ol class="contents">${entries.map((e) => `<li${e.level === 2 ? ' class="l2"' : ''}><span>${esc(e.no)}</span><span>${esc(e.title)}${setup.contents.pageNumbers ? '<i class="dots"></i>' : ''}</span><span>${page(e.id)}</span></li>`).join('')}</ol>` : '';
+  const contents = entries.length ? `<h2>${tr('Contents')}</h2><ol class="contents">${entries.map((e) => `<li${e.level === 2 ? ' class="l2"' : ''}><span>${esc(e.no)}</span><span>${esc(e.title)}${setup.contents.pageNumbers ? '<i class="dots"></i>' : ''}</span><span>${page(e.id)}</span></li>`).join('')}</ol>` : '';
 
   let front: string;
   if (setup.cover.on) {
@@ -125,7 +126,7 @@ export function buildSpecHtml(project: Project, doc: SpecDoc, pages: Record<stri
     const cover = `<section class="cover first" style="height: ${(setup.landscape ? pw : ph) - 39}mm"><div class="ctop">${logo ? `<img src="${logo}" alt="">` : '<span></span>'}<span>${esc(fields.get('party.consultant') ?? '')}</span></div>
 <div class="cmid">${fields.get('doc.status') ? `<div class="k">${esc(fields.get('doc.status')!)}</div>` : ''}<h1>${esc(doc.title)}</h1><div class="pn">${esc(project.name)}</div><div class="meta">${sub}</div></div>
 ${infoTable(specInfoRows(doc, project, { number: false, parties: c.parties, details: c.details }))}
-${revs.length ? `<table class="rev"><tr><th>Rev</th><th>Date</th><th>Description</th><th>By</th></tr>${revs.map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(fmtDate(r.date))}</td><td>${esc(r.description)}</td><td>${esc(r.by)}</td></tr>`).join('')}</table>` : ''}
+${revs.length ? `<table class="rev"><tr><th>${tr('Rev')}</th><th>${tr('Date')}</th><th>${tr('Description')}</th><th>${tr('By')}</th></tr>${revs.map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(fmtDate(r.date))}</td><td>${esc(r.description)}</td><td>${esc(r.by)}</td></tr>`).join('')}</table>` : ''}
 ${c.note ? `<div class="cnote">${esc(c.note)}</div>` : ''}</section>`;
     front = `${cover}${contents || warn ? `<section>${contents}${warn}</section>` : ''}`;
   } else {
@@ -147,7 +148,7 @@ ${c.note ? `<div class="cnote">${esc(c.note)}</div>` : ''}</section>`;
     }).join('')}</section>`;
   }).join('');
   const rows = on && mk.list ? changeRows(doc, v, ch, project) : [];
-  const list = on && mk.list ? `<section><h2>Changes in revision ${esc(ch.rev)}${ch.issued ? '' : ' (draft)'}</h2><div class="meta">Compared with revision ${esc(ch.base!)}.</div>${rows.length ? `<table class="rev"><tr><th>Clause</th><th>Change</th><th>Text</th></tr>${rows.map((r) => `<tr><td>${esc(r.ref)}</td><td>${esc(r.what)}</td><td>${esc(r.text)}</td></tr>`).join('')}</table>` : '<p>No changes.</p>'}</section>` : '';
+  const list = on && mk.list ? `<section><h2>Changes in revision ${esc(ch.rev)}${ch.issued ? '' : ' (draft)'}</h2><div class="meta">Compared with revision ${esc(ch.base!)}.</div>${rows.length ? `<table class="rev"><tr><th>${tr('Clause')}</th><th>${tr('Change')}</th><th>${tr('Text')}</th></tr>${rows.map((r) => `<tr><td>${esc(r.ref)}</td><td>${esc(r.what)}</td><td>${esc(r.text)}</td></tr>`).join('')}</table>` : '<p>No changes.</p>'}</section>` : '';
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(project.name)} — ${esc(doc.title)}</title><style>${pageCss(doc, project, setup)}${CSS}</style></head><body>${mark}${front}${list}${sections}</body></html>`;
 }
 

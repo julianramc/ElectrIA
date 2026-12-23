@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { STATUS_TEXT } from '../calc/statusText';
 import { odsSource, routeSettings, SPACING_LABEL, trayQuantities, type TrayResult } from '../calc/cableTray';
 import type { Project, TrayPlan } from '../types';
@@ -34,7 +35,7 @@ export function buildTrayReportHtml(project: Project, plan: TrayPlan, results: T
 <section class="route">
   <h2>Route ${esc(r.route.name)}${ends || r.route.lengthM ? ` <small>${esc(ends)}${ends && r.route.lengthM ? ' · ' : ''}${r.route.lengthM ? `${r.route.lengthM} m` : ''}</small>` : ''}</h2>
   <div class="tray-grid">
-    <table><thead><tr><th class="n">No.</th>${showFrom ? '<th>From (panel)</th>' : ''}${showTo ? '<th>To</th>' : ''}<th>Cable</th>${showPath ? '<th>Path</th>' : ''}<th class="n">Qty</th><th class="n">OD (mm)</th><th class="n">kg/m</th></tr></thead><tbody>${rows || `<tr><td colspan="${colCount}">No cables</td></tr>`}</tbody></table>
+    <table><thead><tr><th class="n">${tr('No.')}</th>${showFrom ? '<th>From (panel)</th>' : ''}${showTo ? '<th>To</th>' : ''}<th>${tr('Cable')}</th>${showPath ? '<th>Path</th>' : ''}<th class="n">${tr('Qty')}</th><th class="n">${tr('OD (mm)')}</th><th class="n">${tr('kg/m')}</th></tr></thead><tbody>${rows || `<tr><td colspan="${colCount}">No cables</td></tr>`}</tbody></table>
     ${r.cableCount ? `<figure>${traySectionSvg(r, plan, 330, true)}<figcaption>Cross-section to scale — hatched = spare</figcaption></figure>` : ''}
   </div>
   <p>${esc(basis)}; + ${e.sparePct} % spare → required ${r1(r.requiredMm)} mm.</p>
@@ -57,12 +58,12 @@ figcaption{font-size:7.5pt;color:#444}
 .sel{font-weight:700}.ok{color:#000}.warn,.bad{color:#000;font-weight:700}
 .basis{font-size:7.5pt;color:#444;margin-top:3mm}
 </style>
-<h1>Cable tray schedule</h1>
+<h1>${tr('Cable tray schedule')}</h1>
 <p>${esc(s.trayType ?? '')}: default spare ${s.sparePct} %, ${s.method === 'spacing' ? `single layer, spacing ${SPACING_LABEL[s.spacing]}` : `fill ${s.fillPct} %`}, depth ${s.depthMm} mm, max width ${s.maxWidthMm} mm${s.includeEcc ? ', separate 1C ECC with each feeder' : ''}.</p>
 ${routes}
-${results.length ? `<section class="route"><h2>Summary</h2>
-<table><thead><tr><th>Route</th>${sumFrom ? '<th>From</th>' : ''}${sumTo ? '<th>To</th>' : ''}${sumPanels ? '<th>Panels</th>' : ''}<th class="n">Cables</th><th class="n">Required (mm)</th><th>Tray W × D (mm)</th><th class="n">Spare (%)</th><th class="n">Grouping</th><th class="n">kg/m</th><th class="n">Length (m)</th><th>Status</th></tr></thead><tbody>${summary}</tbody></table></section>` : ''}
-${q.length ? `<section class="route"><h2>Tray BOQ</h2><table><thead><tr><th>Size W × D (mm)</th><th class="n">Tray (m)</th><th class="n">Bends</th><th class="n">Tees</th><th class="n">Reducers</th><th class="n">Risers</th><th class="n">Supports</th><th class="n">Coupler sets</th>${s.covers ? '<th class="n">Cover (m)</th>' : ''}<th class="n">Bend radius ≥ (mm)</th><th>Routes</th></tr></thead><tbody>${boq}</tbody></table></section>` : ''}
+${results.length ? `<section class="route"><h2>${tr('Summary')}</h2>
+<table><thead><tr><th>${tr('Route')}</th>${sumFrom ? '<th>From</th>' : ''}${sumTo ? '<th>To</th>' : ''}${sumPanels ? '<th>Panels</th>' : ''}<th class="n">${tr('Cables')}</th><th class="n">${tr('Required (mm)')}</th><th>${tr('Tray W × D (mm)')}</th><th class="n">${tr('Spare (%)')}</th><th class="n">${tr('Grouping')}</th><th class="n">${tr('kg/m')}</th><th class="n">${tr('Length (m)')}</th><th>${tr('Status')}</th></tr></thead><tbody>${summary}</tbody></table></section>` : ''}
+${q.length ? `<section class="route"><h2>${tr('Tray BOQ')}</h2><table><thead><tr><th>${tr('Size W × D (mm)')}</th><th class="n">${tr('Tray (m)')}</th><th class="n">${tr('Bends')}</th><th class="n">${tr('Tees')}</th><th class="n">${tr('Reducers')}</th><th class="n">${tr('Risers')}</th><th class="n">${tr('Supports')}</th><th class="n">${tr('Coupler sets')}</th>${s.covers ? '<th class="n">Cover (m)</th>' : ''}<th class="n">${tr('Bend radius ≥ (mm)')}</th><th>${tr('Routes')}</th></tr></thead><tbody>${boq}</tbody></table></section>` : ''}
 <p class="basis">Tiers counted in the BOQ. Grouping factors: IEC 60364-5-52 Table B.52.20 (trays) / B.52.17 (bunched), typical values. Cable diameters: ${esc(odsSource(plan))}.</p>`;
   return printDoc(project, { title: `${project.name} — cable tray schedule`, headRight: 'Cable tray schedule', footer: docFooter(project), body, landscape: true });
 }

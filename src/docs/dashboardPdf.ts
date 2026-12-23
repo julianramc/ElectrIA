@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { lengthText, sizesText, type DashBar, type Dashboard } from '../calc/dashboard';
 import { revisionStamp } from '../model/revisions';
@@ -79,10 +80,10 @@ export function buildDashboardHtml(project: Project, d: Dashboard): string {
   ${staleBanner(d)}
   <div class="tiles">${tiles.map(([l, v, s]) => `<div class="tile"><div class="l">${esc(l)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('')}</div>
   <div class="dash-grid">
-    <section><h2>Load by type (maximum demand)</h2>${bars(d.byType, 'No loads yet.')}</section>
-    <section><h2>Transformer loading</h2>${meters}</section>
+    <section><h2>${tr('Load by type (maximum demand)')}</h2>${bars(d.byType, 'No loads yet.')}</section>
+    <section><h2>${tr('Transformer loading')}</h2>${meters}</section>
     <section><h2>${esc(d.perArea.title)}</h2>${bars(d.perArea.bars, 'No levels with rooms yet.')}</section>
-    <section><h2>To do</h2>${todo}</section>
+    <section><h2>${tr('To do')}</h2>${todo}</section>
   </div>`;
   return printDoc(project, { title: `${project.name} — project summary`, headRight: 'Project summary', footer: docFooter(project), body, landscape: true, margin: '17mm 12mm 14mm 12mm' });
 }

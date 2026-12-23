@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { currentRevision } from '../model/revisions';
 import { cableDataNotice } from '../calc/cableTable';
 import type { DrawingInfo, Project } from '../types';
@@ -289,7 +290,7 @@ function flowBlockHtml(b: FlowBlock, extraStyle = ''): string {
   if (b.kind === 'cables') {
     const head = `CABLE SCHEDULE${b.continued ? ' (continued)' : ''}`;
     const rows = b.rows.length ? `<table>${b.rows.map((c) => `<tr><td class="n"><span>${c.ref}</span></td><td>${esc(c.text)}</td></tr>`).join('')}</table>` : '';
-    return `<div class="cs"><h5>${head}</h5>${rows}${b.fire ? `<p><b>NOTE:</b> ${esc(FIRE_NOTE)}</p>` : ''}</div>`;
+    return `<div class="cs"><h5>${head}</h5>${rows}${b.fire ? `<p><b>${tr('NOTE:')}</b> ${esc(FIRE_NOTE)}</p>` : ''}</div>`;
   }
   if (b.kind === 'abbr') {
     return `<div class="abbr"><b>ABBREVIATIONS${b.continued ? ' (continued)' : ''}</b>${b.rows.map(([a, d]) => `<div><span>${esc(a)}</span>${esc(d)}</div>`).join('')}</div>`;

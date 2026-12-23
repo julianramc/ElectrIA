@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { fasesTexto } from '../calc/sistema';
 import { REPORT_STATUS_TEXT, type ReportStatus } from '../calc/statusText';
 import type { Project, ReportIssueStatus } from '../types';
@@ -221,26 +222,26 @@ export function packageCoverHtml(project: Project, m: PackageMeta, parts: Packag
     ${isRasterDataUrl(doc.logo) ? `<img class="logo" src="${esc(doc.logo)}" alt="">` : ''}
   </div>
   <table class="id-tbl"><tbody>
-    <tr><th>Project</th><td>${esc(doc.projectName)}</td><th>Document no.</th><td>${valueOrMissing(doc.docNo)}</td></tr>
-    <tr><th>Client</th><td>${valueOrMissing(doc.client)}</td><th>Revision</th><td>${valueOrMissing(revText)}</td></tr>
-    <tr><th>Consultant</th><td>${valueOrMissing(doc.consultant)}</td><th>Date</th><td>${esc(doc.date)}</td></tr>
-    ${doc.location || doc.projectNo ? `<tr><th>Plot / area</th><td>${doc.location ? esc(doc.location) : '—'}</td><th>Project no.</th><td>${valueOrMissing(doc.projectNo)}</td></tr>` : ''}
-    <tr><th>System</th><td>${project.voltageV} V, ${fasesTexto(project)}, ${project.frequencyHz} Hz</td><th>Snapshot</th><td><span class="snap">${esc(m.snapshot)}</span> · ${esc(when)}</td></tr>
+    <tr><th>${tr('Project')}</th><td>${esc(doc.projectName)}</td><th>${tr('Document no.')}</th><td>${valueOrMissing(doc.docNo)}</td></tr>
+    <tr><th>${tr('Client')}</th><td>${valueOrMissing(doc.client)}</td><th>${tr('Revision')}</th><td>${valueOrMissing(revText)}</td></tr>
+    <tr><th>${tr('Consultant')}</th><td>${valueOrMissing(doc.consultant)}</td><th>${tr('Date')}</th><td>${esc(doc.date)}</td></tr>
+    ${doc.location || doc.projectNo ? `<tr><th>${tr('Plot / area')}</th><td>${doc.location ? esc(doc.location) : '—'}</td><th>${tr('Project no.')}</th><td>${valueOrMissing(doc.projectNo)}</td></tr>` : ''}
+    <tr><th>${tr('System')}</th><td>${project.voltageV} V, ${fasesTexto(project)}, ${project.frequencyHz} Hz</td><th>${tr('Snapshot')}</th><td><span class="snap">${esc(m.snapshot)}</span> · ${esc(when)}</td></tr>
   </tbody></table>
-  <h2>Revision history</h2>
+  <h2>${tr('Revision history')}</h2>
   ${revisionHistoryHtml(doc)}
-  <h2>Contents</h2>
-  <table><thead><tr><th>#</th><th>Document</th><th class="num">Pages</th></tr></thead><tbody>
-  <tr><td>—</td><td>This cover: identification, contents and open items</td><td class="num">1${coverPages > 1 ? `–${coverPages}` : ''}</td></tr>
+  <h2>${tr('Contents')}</h2>
+  <table><thead><tr><th>#</th><th>${tr('Document')}</th><th class="num">${tr('Pages')}</th></tr></thead><tbody>
+  <tr><td>—</td><td>${tr('This cover: identification, contents and open items')}</td><td class="num">1${coverPages > 1 ? `–${coverPages}` : ''}</td></tr>
   ${contents.map((c, i) => `<tr><td>${i + 1}</td><td>${esc(c.title)}</td><td class="num">${c.from}${c.to > c.from ? `–${c.to}` : ''}</td></tr>`).join('')}
   </tbody></table>
-  <h2>Unresolved checks</h2>
+  <h2>${tr('Unresolved checks')}</h2>
   ${open.length
     ? `<p><span class="${fails.length ? 'bad' : 'warn'}">${fails.length} fail${fails.length === 1 ? '' : 's'} · ${other} warning${other === 1 ? '' : 's'} / unverified</span> — summary by study (full warning detail is inside each study report).</p>
-  <table><thead><tr><th>Study</th><th class="num">Fails</th><th class="num">Warnings / unverified</th></tr></thead><tbody>${[...byStudy.entries()].map(([study, c]) => `<tr><td>${esc(study)}</td><td class="num${c.fails ? ' bad' : ''}">${c.fails}</td><td class="num">${c.warns}</td></tr>`).join('')}</tbody></table>
-  ${listed.length ? `<table><thead><tr><th>Study</th><th>Item</th><th>Check</th><th>Result</th></tr></thead><tbody>${listed.map((u) => `<tr><td>${esc(u.study)}</td><td>${esc(u.item)}</td><td>${esc(u.check)}</td><td class="bad">${reportStatusOf(u.value) ? statusSpan(esc(u.value)) : `${statusSpan(REPORT_STATUS_TEXT.bad)} — ${esc(u.value)}`}</td></tr>`).join('')}</tbody></table>` : ''}`
+  <table><thead><tr><th>${tr('Study')}</th><th class="num">${tr('Fails')}</th><th class="num">${tr('Warnings / unverified')}</th></tr></thead><tbody>${[...byStudy.entries()].map(([study, c]) => `<tr><td>${esc(study)}</td><td class="num${c.fails ? ' bad' : ''}">${c.fails}</td><td class="num">${c.warns}</td></tr>`).join('')}</tbody></table>
+  ${listed.length ? `<table><thead><tr><th>${tr('Study')}</th><th>${tr('Item')}</th><th>${tr('Check')}</th><th>${tr('Result')}</th></tr></thead><tbody>${listed.map((u) => `<tr><td>${esc(u.study)}</td><td>${esc(u.item)}</td><td>${esc(u.check)}</td><td class="bad">${reportStatusOf(u.value) ? statusSpan(esc(u.value)) : `${statusSpan(REPORT_STATUS_TEXT.bad)} — ${esc(u.value)}`}</td></tr>`).join('')}</tbody></table>` : ''}`
     : '<p class="ok">None — every check in the studies of this package passes.</p>'}
-  <h2>Prepared, checked and approved</h2>
+  <h2>${tr('Prepared, checked and approved')}</h2>
   ${signOffHtml(doc)}
   <p class="note">Every document in this package was produced from snapshot <b>${esc(m.snapshot)}</b>. The snapshot ID is printed at the foot of every page; a page with a different ID is not part of this issue.</p>`;
   return printDoc(project, { title: `${project.name} — issue package`, headRight: `${m.title} — issue package`, footer: docFooter(project, { docNo: m.docNo, date: new Date(m.calculatedAt) }), body });

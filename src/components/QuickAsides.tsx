@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { sizeText } from '../calc/cableTable';
 import { nextBreaker, pfCorrection, type CableCandidate, type Phases, type Triangle } from '../calc/quick';
 import { fmtUpTo as fmt } from '../util/format';
@@ -18,21 +19,21 @@ export function PowerTriangle({ t }: { t: Triangle }) {
   const arcR = Math.min(36, Math.max(14, w * 0.25));
   const a = (phi * Math.PI) / 180;
   return (
-    <svg className="qc-triangle" viewBox={`0 0 ${left + maxW + 110} ${y0 + 28}`} role="img" aria-label={`Power triangle: P ${fmt(t.kw)} kW, Q ${fmt(t.kvar)} kVAr, S ${fmt(t.kva)} kVA, angle ${fmt(phi, 1)} degrees`}>
+    <svg className="qc-triangle" viewBox={`0 0 ${left + maxW + 110} ${y0 + 28}`} role="img" aria-label={tr`Power triangle: P ${fmt(t.kw)} kW, Q ${fmt(t.kvar)} kVAr, S ${fmt(t.kva)} kVA, angle ${fmt(phi, 1)} degrees`}>
       <line className="p" x1={x0} y1={y0} x2={x1} y2={y0} />
       {h > 0.5 && <line className="q" x1={x1} y1={y0} x2={x1} y2={y1} />}
       <line className="s" x1={x0} y1={y0} x2={x1} y2={y1} />
       {phi > 0.5 && phi < 89.5 && <path className="arc" d={`M${x0 + arcR} ${y0}A${arcR} ${arcR} 0 0 0 ${x0 + arcR * Math.cos(a)} ${y0 - arcR * Math.sin(a)}`} />}
       {phi > 0.5 && <text x={x0 + arcR + 6} y={y0 - 5}>φ {fmt(phi, 1)}°</text>}
-      <text className="lp" x={x0 + w / 2} y={y0 + 18} textAnchor="middle">P = {fmt(t.kw)} kW</text>
-      {h > 0.5 && <text className="lq" x={x1 + 8} y={y0 - h / 2 + 4}>Q = {fmt(t.kvar)} kVAr</text>}
-      <text className="ls" x={x0 + w / 2 - 8} y={y0 - h / 2 - 8} textAnchor="end">S = {fmt(t.kva)} kVA</text>
+      <text className="lp" x={x0 + w / 2} y={y0 + 18} textAnchor="middle">{tr`P = ${fmt(t.kw)} kW`}</text>
+      {h > 0.5 && <text className="lq" x={x1 + 8} y={y0 - h / 2 + 4}>{tr`Q = ${fmt(t.kvar)} kVAr`}</text>}
+      <text className="ls" x={x0 + w / 2 - 8} y={y0 - h / 2 - 8} textAnchor="end">{tr`S = ${fmt(t.kva)} kVA`}</text>
     </svg>
   );
 }
 
 export function Steps({ lines }: { lines: string[] }) {
-  return lines.length ? <div className="qc-steps"><h5>Worked steps</h5><pre>{lines.join('\n')}</pre></div> : null;
+  return lines.length ? <div className="qc-steps"><h5>{tr('Worked steps')}</h5><pre>{lines.join('\n')}</pre></div> : null;
 }
 
 /** Current, breaker and the capacitor to reach PF 0.95, at a stated supply. */
@@ -43,15 +44,15 @@ export function SupplyStrip({ t, phases, voltageV, onCable }: { t: Triangle; pha
   const pfc = t.kw > 0 && t.pf > 0 ? pfCorrection(t.kw, t.pf, 0.95) : undefined;
   return (
     <div className="qc-supply">
-      <h5>At {fmt(voltageV, 0)} V, {phases}-phase</h5>
+      <h5>{tr`At ${fmt(voltageV, 0)} V, ${phases}-phase`}</h5>
       <div className="qc-tiles">
-        <div><span>Current</span><b>{fmt(currentA, 1)} A</b></div>
-        <div><span>Reference rating ≥ current</span><b>{breaker === undefined ? 'None available' : `${breaker} A`}</b></div>
+        <div><span>{tr('Current')}</span><b>{fmt(currentA, 1)} A</b></div>
+        <div><span>{tr('Reference rating ≥ current')}</span><b>{breaker === undefined ? tr('None available') : `${breaker} A`}</b></div>
         {pfc && !pfc.invalid && (pfc.needed
-          ? <><div><span>Capacitor for PF 0.95</span><b>{fmt(pfc.kvar, 1)} kVAr</b></div><div><span>kVA after correction</span><b>{fmt(pfc.kvaAfter, 1)} kVA</b></div></>
-          : <div><span>Power factor</span><b>Already ≥ 0.95</b></div>)}
+          ? <><div><span>{tr('Capacitor for PF 0.95')}</span><b>{tr`${fmt(pfc.kvar, 1)} kVAr`}</b></div><div><span>{tr('kVA after correction')}</span><b>{tr`${fmt(pfc.kvaAfter, 1)} kVA`}</b></div></>
+          : <div><span>{tr('Power factor')}</span><b>{tr('Already ≥ 0.95')}</b></div>)}
       </div>
-      {onCable && Number.isFinite(currentA) && <button type="button" className="link-btn" onClick={() => onCable(currentA)}>Size the cable for {fmt(currentA, 1)} A →</button>}
+      {onCable && Number.isFinite(currentA) && <button type="button" className="link-btn" onClick={() => onCable(currentA)}>{tr`Size the cable for ${fmt(currentA, 1)} A →`}</button>}
     </div>
   );
 }
@@ -62,9 +63,9 @@ export function CandidatesTable({ rows, cores, requiredA, vdLimitPct }: { rows: 
   const mark = (ok: boolean) => <span className={ok ? 'qc-ok' : 'qc-bad'}>{ok ? '✓' : '✗'}</span>;
   return (
     <div className="qc-candidates">
-      <h5>Sizes checked{rows[0].runs > 1 ? ` (${rows[0].runs} runs in parallel)` : ''}</h5>
+      <h5>{tr`Sizes checked${rows[0].runs > 1 ? tr` (${rows[0].runs} runs in parallel)` : ''}`}</h5>
       <table>
-        <thead><tr><th>Cable</th><th>Iz derated</th><th>≥ {fmt(requiredA, 0)} A</th><th>Voltage drop</th><th>≤ {fmt(vdLimitPct)} %</th><th /></tr></thead>
+        <thead><tr><th>{tr('Cable')}</th><th>{tr('Iz derated')}</th><th>≥ {fmt(requiredA, 0)} A</th><th>{tr('Voltage drop')}</th><th>≤ {fmt(vdLimitPct)} %</th><th /></tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.csaMm2} className={r.chosen ? 'chosen' : undefined}>
@@ -73,12 +74,12 @@ export function CandidatesTable({ rows, cores, requiredA, vdLimitPct }: { rows: 
               <td>{mark(r.izOk)}</td>
               <td>{fmt(r.vdPct)} %</td>
               <td>{mark(r.vdOk)}</td>
-              <td>{r.chosen ? 'Selected' : r.izOk && r.vdOk ? 'Also OK' : ''}</td>
+              <td>{r.chosen ? tr('Selected') : r.izOk && r.vdOk ? tr('Also OK') : ''}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p>The smallest size that passes both checks is selected. A larger size gives spare capacity and a lower voltage drop.</p>
+      <p>{tr('The smallest size that passes both checks is selected. A larger size gives spare capacity and a lower voltage drop.')}</p>
     </div>
   );
 }
@@ -155,17 +156,17 @@ export function PfcTriangles({ kw, pfBefore, pfAfter }: { kw: number; pfBefore: 
   const w = kw * s, x0 = left, y0 = top + Math.max(q1 * s, 24), x1 = x0 + w;
   return (
     <div className="qc-chart">
-      <h5>Before and after correction</h5>
-      <svg className="qc-triangle" viewBox={`0 0 ${left + maxW + 130} ${y0 + 28}`} role="img" aria-label={`Reactive power falls from ${fmt(q1)} to ${fmt(q2)} kVAr at ${fmt(kw)} kW`}>
+      <h5>{tr('Before and after correction')}</h5>
+      <svg className="qc-triangle" viewBox={`0 0 ${left + maxW + 130} ${y0 + 28}`} role="img" aria-label={tr`Reactive power falls from ${fmt(q1)} to ${fmt(q2)} kVAr at ${fmt(kw)} kW`}>
         <line className="p" x1={x0} y1={y0} x2={x1} y2={y0} />
         <line className="q" x1={x1} y1={y0} x2={x1} y2={y0 - q1 * s} />
         <line className="s before" x1={x0} y1={y0} x2={x1} y2={y0 - q1 * s} />
         <line className="s" x1={x0} y1={y0} x2={x1} y2={y0 - q2 * s} />
         <line className="cap-q" x1={x1 + 10} y1={y0 - q1 * s} x2={x1 + 10} y2={y0 - q2 * s} />
-        <text className="lp" x={x0 + w / 2} y={y0 + 18} textAnchor="middle">P = {fmt(kw)} kW</text>
-        <text x={x1 + 16} y={y0 - (q1 + q2) * s / 2 + 4}>Capacitor {fmt(q1 - q2, 1)} kVAr</text>
+        <text className="lp" x={x0 + w / 2} y={y0 + 18} textAnchor="middle">{tr`P = ${fmt(kw)} kW`}</text>
+        <text x={x1 + 16} y={y0 - (q1 + q2) * s / 2 + 4}>{tr`Capacitor ${fmt(q1 - q2, 1)} kVAr`}</text>
       </svg>
-      <p className="qc-note"><span className="qc-key dash" /> Before: S₁ {fmt(kw / pfBefore, 0)} kVA at PF {fmt(pfBefore, 2)} · <span className="qc-key" /> After: S₂ {fmt(kw / pfAfter, 0)} kVA at PF {fmt(pfAfter, 2)}</p>
+      <p className="qc-note"><span className="qc-key dash" />{tr` Before: S₁ ${fmt(kw / pfBefore, 0)} kVA at PF ${fmt(pfBefore, 2)} · `}<span className="qc-key" />{tr` After: S₂ ${fmt(kw / pfAfter, 0)} kVA at PF ${fmt(pfAfter, 2)}`}</p>
     </div>
   );
 }

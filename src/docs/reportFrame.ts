@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { currentRevision } from '../model/revisions';
 import type { Project, ReportIssueStatus } from '../types';
 import { esc } from './report';
@@ -104,14 +105,14 @@ const rows = (r: [string, string][]) => r.map(([k, v]) => `<tr><th>${esc(k)}</th
 export function revisionHistoryHtml(d: ReportDoc, max = 4): string {
   const recent = [...d.revisions].reverse().slice(0, max);
   if (!recent.length) return '<p class="warning cover-rev-note">No revision has been issued for this project. This report is an unissued draft.</p>';
-  return `<table class="revs"><thead><tr><th>Rev.</th><th>Date</th><th>Description</th><th>By</th></tr></thead><tbody>${recent
+  return `<table class="revs"><thead><tr><th>${tr('Rev.')}</th><th>${tr('Date')}</th><th>${tr('Description')}</th><th>${tr('By')}</th></tr></thead><tbody>${recent
     .map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(r.date)}</td><td>${esc(r.description)}</td><td>${valueOrMissing(r.by)}</td></tr>`).join('')}</tbody></table>`;
 }
 
 /** Compact Prepared / Checked / Approved sign-off table. */
 export function signOffHtml(d: ReportDoc): string {
   return `<table class="sign">
-    <thead><tr><th>Role</th><th>Name</th><th>Signature</th><th>Date</th></tr></thead>
+    <thead><tr><th>${tr('Role')}</th><th>${tr('Name')}</th><th>${tr('Signature')}</th><th>${tr('Date')}</th></tr></thead>
     <tbody>${([['Prepared by', d.preparedBy], ['Checked by', d.checkedBy], ['Approved by', d.approvedBy]] as const)
       .map(([k, v]) => `<tr><th>${k}</th><td>${valueOrMissing(v)}</td><td class="sig"></td><td class="sig"></td></tr>`).join('')}</tbody>
   </table>`;
@@ -136,9 +137,9 @@ export function coverPageHtml(d: ReportDoc, extra: [string, string][], foot = ''
       ['Document no.', valueOrMissing(d.docNo)], ['Revision', valueOrMissing(revText(d))], ['Date', esc(d.date)], ['Issue status', valueOrMissing(d.issueStatus)]
     ])}
   </table>
-  <p class="cover-sub">Revision history</p>
+  <p class="cover-sub">${tr('Revision history')}</p>
   ${revisionHistoryHtml(d)}
-  <p class="cover-sub">Prepared, checked and approved</p>
+  <p class="cover-sub">${tr('Prepared, checked and approved')}</p>
   ${signOffHtml(d)}
   ${foot}
 </section>`;

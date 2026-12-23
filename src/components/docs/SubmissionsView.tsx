@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { X } from 'lucide-react';
 import { ask } from '../ConfirmDialog';
 import { useEffect, useState } from 'react';
@@ -29,19 +30,19 @@ export default function SubmissionsView({ project, draft, me = '', onChange, onS
 
   async function registerPdf() {
     try { const m = await savePdf(`${base} - Submission register.pdf`, buildSubmissionRegisterHtml(project, now), { pageSize: 'A4', cssPages: true, selfNumbered: true }, { output: 'submissionRegister', project }); if (m) onStatus(m); }
-    catch (e) { onStatus(`PDF export failed: ${e instanceof Error ? e.message : String(e)}`); }
+    catch (e) { onStatus(tr`PDF export failed: ${e instanceof Error ? e.message : String(e)}`); }
   }
   async function transmittal(s: Submission) {
     try { const m = await savePdf(`${base} - Transmittal ${s.id}.pdf`, buildTransmittalHtml(project, s), { pageSize: 'A4', cssPages: true, selfNumbered: true }, { output: 'transmittal', project, values: { TrNo: s.id, Seq: s.id } }); if (m) onStatus(m); }
-    catch (e) { onStatus(`PDF export failed: ${e instanceof Error ? e.message : String(e)}`); }
+    catch (e) { onStatus(tr`PDF export failed: ${e instanceof Error ? e.message : String(e)}`); }
   }
   async function excel() {
-    const m = await saveBinary(`${base} - Submission register.xlsx`, await workbookBytes(buildSubmissionWorkbook(project, now)), 'Excel', 'xlsx', XLSX, { output: 'submissionRegister', project });
+    const m = await saveBinary(tr`${base} - Submission register.xlsx`, await workbookBytes(buildSubmissionWorkbook(project, now)), tr('Excel'), 'xlsx', XLSX, { output: 'submissionRegister', project });
     if (m) onStatus(m);
   }
 
   if (editing) return (
-    <Page title={`Submission ${editing.id}`} intro="The documents sent, to whom and why, and — when it comes — the response and its comments.">
+    <Page title={tr`Submission ${editing.id}`} intro="The documents sent, to whom and why, and — when it comes — the response and its comments.">
       <SubEditor key={editing.id} s={editing} project={project} me={me} isNew={!stored.has(editing.id)}
         onSave={(s) => { onChange(saveSubmission(project, s)); setEditing(null); onStatus(`${s.id} saved`); }}
         onDelete={() => { onChange(deleteSubmission(project, editing.id)); setEditing(null); onStatus(`${editing.id} deleted`); }}
@@ -49,23 +50,23 @@ export default function SubmissionsView({ project, draft, me = '', onChange, onS
     </Page>
   );
 
-  const strip: [string, number, boolean?][] = [['Submissions', c.total], ['Awaiting response', c.open], ['Overdue', c.overdue, c.overdue > 0], ['Approved', c.approved], ['Approved with comments', c.withComments], ['Revise and resubmit', c.resubmit, c.resubmit > 0], ['Rejected', c.rejected], ['Open comments', c.openComments, c.openComments > 0]];
+  const strip: [string, number, boolean?][] = [[tr('Submissions'), c.total], [tr('Awaiting response'), c.open], [tr('Overdue'), c.overdue, c.overdue > 0], [tr('Approved'), c.approved], [tr('Approved with comments'), c.withComments], [tr('Revise and resubmit'), c.resubmit, c.resubmit > 0], [tr('Rejected'), c.rejected], [tr('Open comments'), c.openComments, c.openComments > 0]];
   return (
-    <Page title="Submissions" intro="Every document sent out for approval, review, tender or information, with its response. Drawing transmittals appear here by themselves; after a BOQ, variation or report PDF the app offers to record it.">
+    <Page title={tr('Submissions')} intro="Every document sent out for approval, review, tender or information, with its response. Drawing transmittals appear here by themselves; after a BOQ, variation or report PDF the app offers to record it.">
       <div className="tool-panel">
         <div className="sub-strip">{strip.map(([k, v, warn]) => <div key={k} className={warn ? 'warn' : undefined}><b>{v}</b><span>{k}</span></div>)}</div>
         <div className="row" style={{ gap: 8, margin: '10px 0', flexWrap: 'wrap' }}>
-          <button className="chip" onClick={() => setEditing({ id: nextSubmissionId(project), kind: 'Other', title: '', docs: [], to: '', purpose: 'For approval', date: now, status: 'submitted', comments: [], sentBy: me || undefined })}>+ Submission</button>
-          <button className="chip" onClick={() => setDays(!days)} aria-expanded={days}>Response times…</button>
+          <button className="chip" onClick={() => setEditing({ id: nextSubmissionId(project), kind: 'Other', title: '', docs: [], to: '', purpose: 'For approval', date: now, status: 'submitted', comments: [], sentBy: me || undefined })}>{tr('+ Submission')}</button>
+          <button className="chip" onClick={() => setDays(!days)} aria-expanded={days}>{tr('Response times…')}</button>
           <span className="sp" />
-          <button className="chip" onClick={excel}>Excel</button>
-          <button className="chip primary" onClick={registerPdf}>Register PDF</button>
+          <button className="chip" onClick={excel}>{tr('Excel')}</button>
+          <button className="chip primary" onClick={registerPdf}>{tr('Register PDF')}</button>
         </div>
         {days && <ResponseDays project={project} onChange={onChange} />}
-        {!all.length ? <p className="m">No submissions yet. Record each document you send — for approval, review, tender or information — and the response when it comes.</p> : (
+        {!all.length ? <p className="m">{tr('No submissions yet. Record each document you send — for approval, review, tender or information — and the response when it comes.')}</p> : (
           <div className="tw">
             <table className="bom-table">
-              <thead><tr><th>Ref.</th><th>Type</th><th>Title / documents</th><th>To</th><th>Purpose</th><th>Submitted</th><th>Due</th><th>Status / response</th><th>Time</th><th /></tr></thead>
+              <thead><tr><th>{tr('Ref.')}</th><th>{tr('Type')}</th><th>{tr('Title / documents')}</th><th>{tr('To')}</th><th>{tr('Purpose')}</th><th>{tr('Submitted')}</th><th>{tr('Due')}</th><th>{tr('Status / response')}</th><th>{tr('Time')}</th><th /></tr></thead>
               <tbody>{all.map((s) => {
                 const late = isOverdue(project, s, now);
                 const open = s.comments.filter((x) => !x.closed).length;
@@ -73,7 +74,7 @@ export default function SubmissionsView({ project, draft, me = '', onChange, onS
                   <tr key={s.id} className={late ? 'sub-late' : undefined}>
                     <td><b>{s.id}</b></td>
                     <td>{s.kind}</td>
-                    <td>{s.title}{s.resubmissionOf && <span className="bom-tag">resubmits {s.resubmissionOf}</span>}{s.resubmittedAs && <span className="bom-tag">resubmitted as {s.resubmittedAs}</span>}{open > 0 && <span className="bom-tag warn">{open} open comment{open > 1 ? 's' : ''}</span>}
+                    <td>{s.title}{s.resubmissionOf && <span className="bom-tag">{tr`resubmits ${s.resubmissionOf}`}</span>}{s.resubmittedAs && <span className="bom-tag">{tr`resubmitted as ${s.resubmittedAs}`}</span>}{open > 0 && <span className="bom-tag warn">{tr`${open} open comment${open > 1 ? 's' : ''}`}</span>}
                       {s.docs.length > 0 && <div className="m">{s.docs.slice(0, 3).map((d) => `${d.number}${d.rev ? ` rev ${d.rev}` : ''}`).join(', ')}{s.docs.length > 3 ? ` +${s.docs.length - 3}` : ''}</div>}</td>
                     <td>{s.to}</td>
                     <td>{s.purpose}</td>
@@ -82,10 +83,10 @@ export default function SubmissionsView({ project, draft, me = '', onChange, onS
                     <td>{SUB_STATUS[s.status]}{s.responseDate && <div className="m">{fmtDate(s.responseDate)}{s.responseRef ? ` · ${s.responseRef}` : ''}</div>}</td>
                     <td className={late ? 'warn' : undefined} style={{ whiteSpace: 'nowrap' }}>{timeText(project, s, now)}</td>
                     <td className="acts">
-                      <button className="icon-btn" title={stored.has(s.id) ? 'Edit, record the response' : 'Record the response to this transmittal'} onClick={() => setEditing(s)}>✎</button>
-                      <button className="icon-btn" title="Transmittal sheet (PDF)" onClick={() => transmittal(s)}>⎙</button>
-                      {!s.resubmittedAs && (s.status === 'resubmit' || s.status === 'rejected' || isOpen(s)) && <button className="icon-btn" title="Resubmit: a new submission of the same documents, linked to this one"
-                        onClick={() => { const r = resubmit(project, s, now); onChange(r.project); setEditing(r.next); onStatus(`${r.next.id} started as the resubmission of ${s.id} — update the revisions`); }}>↻</button>}
+                      <button className="icon-btn" title={stored.has(s.id) ? tr('Edit, record the response') : tr('Record the response to this transmittal')} onClick={() => setEditing(s)}>✎</button>
+                      <button className="icon-btn" title={tr('Transmittal sheet (PDF)')} onClick={() => transmittal(s)}>⎙</button>
+                      {!s.resubmittedAs && (s.status === 'resubmit' || s.status === 'rejected' || isOpen(s)) && <button className="icon-btn" title={tr('Resubmit: a new submission of the same documents, linked to this one')}
+                        onClick={() => { const r = resubmit(project, s, now); onChange(r.project); setEditing(r.next); onStatus(tr`${r.next.id} started as the resubmission of ${s.id} — update the revisions`); }}>↻</button>}
                     </td>
                   </tr>
                 );
@@ -101,7 +102,7 @@ export default function SubmissionsView({ project, draft, me = '', onChange, onS
 function ResponseDays({ project, onChange }: { project: Project; onChange: (p: Project) => void }) {
   return (
     <div className="card">
-      <p className="m">Days a recipient has to respond, used when a submission has no due date of its own. Authorities are recognised by name.</p>
+      <p className="m">{tr('Days a recipient has to respond, used when a submission has no due date of its own. Authorities are recognised by name.')}</p>
       <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
         {Object.keys(DEFAULT_DAYS).map((k) => (
           <label key={k} className="row" style={{ gap: 6 }}>{k}
@@ -121,68 +122,68 @@ function SubEditor({ s: start, project, me, isNew, onSave, onDelete, onClose }: 
   const setComment = (id: string, patch: Partial<SubComment>) => set({ comments: s.comments.map((c) => (c.id === id ? { ...c, ...patch } : c)) });
   const answered = !isOpen(s) && s.status !== 'info' && s.status !== 'superseded';
   const changeStatus = (st: SubStatus) => setS({ ...s, status: st, responseDate: (st === 'approved' || st === 'approved-comments' || st === 'resubmit' || st === 'rejected') ? s.responseDate ?? today() : s.responseDate });
-  const defaultDue = s.date && s.purpose !== 'For information' ? `${responseDays(project, s.to)} d (${recipientGroup(s.to || 'Other')})` : '';
+  const defaultDue = s.date && s.purpose !== 'For information' ? `${responseDays(project, s.to)} d (${recipientGroup(s.to || tr('Other'))})` : '';
   const ok = !!s.title.trim() && !!s.to.trim() && !!s.date && s.docs.every((d) => d.number.trim());
   return (
     <div className="tool-panel">
       <div className="form-kv">
-        <label>Type <select className="chip" value={s.kind} onChange={(e) => set({ kind: e.target.value as SubKind })}>{SUB_KINDS.map((k) => <option key={k}>{k}</option>)}</select></label>
-        <label>Title <input className="bi-text" autoFocus value={s.title} placeholder="e.g. Bill of quantities — addendum 1" onChange={(e) => set({ title: e.target.value })} /></label>
-        <label>Submitted to <input className="bi-text" list="sub-to" value={s.to} placeholder="Client, Consultant, Authority…" onChange={(e) => set({ to: e.target.value })} /></label>
-        <label>Attention <input className="bi-text" value={s.attention ?? ''} onChange={(e) => set({ attention: e.target.value || undefined })} /></label>
-        <label>Address / department <input className="bi-text" value={s.address ?? ''} onChange={(e) => set({ address: e.target.value || undefined })} /></label>
-        <label>Purpose <select className="chip" value={s.purpose} onChange={(e) => set({ purpose: e.target.value, status: e.target.value === 'For information' ? 'info' : s.status === 'info' ? 'submitted' : s.status })}>{[...new Set([...PURPOSES, s.purpose])].map((p) => <option key={p}>{p}</option>)}</select></label>
-        <label>Submitted on <input className="bi-text" type="date" value={s.date} onChange={(e) => set({ date: e.target.value })} /></label>
-        <label>Response due <input className="bi-text" type="date" value={s.due ?? ''} title={defaultDue ? `Empty: ${defaultDue} after submission` : undefined} onChange={(e) => set({ due: e.target.value || undefined })} /></label>
-        <label>Your reference <input className="bi-text" value={s.yourRef ?? ''} placeholder="Their letter or comment sheet this answers" onChange={(e) => set({ yourRef: e.target.value || undefined })} /></label>
-        <label>Sent by <input className="bi-text" value={s.sentBy ?? ''} onChange={(e) => set({ sentBy: e.target.value || undefined })} /></label>
-        <label>Remarks <input className="bi-text" value={s.remarks ?? ''} onChange={(e) => set({ remarks: e.target.value || undefined })} /></label>
+        <label>{tr('Type ')}<select className="chip" value={s.kind} onChange={(e) => set({ kind: e.target.value as SubKind })}>{SUB_KINDS.map((k) => <option key={k}>{k}</option>)}</select></label>
+        <label>{tr('Title ')}<input className="bi-text" autoFocus value={s.title} placeholder={tr('e.g. Bill of quantities — addendum 1')} onChange={(e) => set({ title: e.target.value })} /></label>
+        <label>{tr('Submitted to ')}<input className="bi-text" list="sub-to" value={s.to} placeholder={tr('Client, Consultant, Authority…')} onChange={(e) => set({ to: e.target.value })} /></label>
+        <label>{tr('Attention ')}<input className="bi-text" value={s.attention ?? ''} onChange={(e) => set({ attention: e.target.value || undefined })} /></label>
+        <label>{tr('Address / department ')}<input className="bi-text" value={s.address ?? ''} onChange={(e) => set({ address: e.target.value || undefined })} /></label>
+        <label>{tr('Purpose ')}<select className="chip" value={s.purpose} onChange={(e) => set({ purpose: e.target.value, status: e.target.value === 'For information' ? 'info' : s.status === 'info' ? 'submitted' : s.status })}>{[...new Set([...PURPOSES, s.purpose])].map((p) => <option key={p}>{p}</option>)}</select></label>
+        <label>{tr('Submitted on ')}<input className="bi-text" type="date" value={s.date} onChange={(e) => set({ date: e.target.value })} /></label>
+        <label>{tr('Response due ')}<input className="bi-text" type="date" value={s.due ?? ''} title={defaultDue ? tr`Empty: ${defaultDue} after submission` : undefined} onChange={(e) => set({ due: e.target.value || undefined })} /></label>
+        <label>{tr('Your reference ')}<input className="bi-text" value={s.yourRef ?? ''} placeholder={tr('Their letter or comment sheet this answers')} onChange={(e) => set({ yourRef: e.target.value || undefined })} /></label>
+        <label>{tr('Sent by ')}<input className="bi-text" value={s.sentBy ?? ''} onChange={(e) => set({ sentBy: e.target.value || undefined })} /></label>
+        <label>{tr('Remarks ')}<input className="bi-text" value={s.remarks ?? ''} onChange={(e) => set({ remarks: e.target.value || undefined })} /></label>
       </div>
       <datalist id="sub-to">{RECIPIENTS.map((r) => <option key={r} value={r} />)}</datalist>
-      {!s.due && defaultDue && <p className="m">Response due: empty uses {defaultDue} after the submission date ({dueOf(project, s)}).</p>}
+      {!s.due && defaultDue && <p className="m">{tr`Response due: empty uses ${defaultDue} after the submission date (`}{dueOf(project, s)}).</p>}
 
-      <h4>Documents</h4>
+      <h4>{tr('Documents')}</h4>
       <table className="bom-table">
-        <thead><tr><th>Document no.</th><th>Title</th><th>Rev</th><th>Format</th><th>Copies</th><th /></tr></thead>
+        <thead><tr><th>{tr('Document no.')}</th><th>{tr('Title')}</th><th>{tr('Rev')}</th><th>{tr('Format')}</th><th>{tr('Copies')}</th><th /></tr></thead>
         <tbody>{s.docs.map((d, i) => (
           <tr key={i}>
             <td><input className="bi-text" value={d.number} onChange={(e) => setDoc(i, { number: e.target.value })} /></td>
             <td><input className="bi-text" style={{ width: '100%' }} value={d.title} onChange={(e) => setDoc(i, { title: e.target.value })} /></td>
             <td><input className="bi-text" style={{ width: 50 }} value={d.rev} onChange={(e) => setDoc(i, { rev: e.target.value })} /></td>
-            <td><input className="bi-text" style={{ width: 80 }} value={d.format ?? ''} placeholder="PDF" onChange={(e) => setDoc(i, { format: e.target.value || undefined })} /></td>
+            <td><input className="bi-text" style={{ width: 80 }} value={d.format ?? ''} placeholder={tr('PDF')} onChange={(e) => setDoc(i, { format: e.target.value || undefined })} /></td>
             <td><input className="bi-text" style={{ width: 44 }} inputMode="numeric" value={d.copies ?? ''} placeholder="1" onChange={(e) => { const n = Number(e.target.value); setDoc(i, { copies: e.target.value && Number.isFinite(n) && n > 0 ? Math.round(n) : undefined }); }} /></td>
-            <td className="acts"><button className="icon-btn" title="Remove" onClick={() => set({ docs: s.docs.filter((_, k) => k !== i) })} aria-label="Remove"><X size={14} aria-hidden /></button></td>
+            <td className="acts"><button className="icon-btn" title={tr('Remove')} onClick={() => set({ docs: s.docs.filter((_, k) => k !== i) })} aria-label={tr('Remove')}><X size={14} aria-hidden /></button></td>
           </tr>
         ))}</tbody>
       </table>
-      <button className="chip" style={{ margin: '6px 0 12px' }} onClick={() => set({ docs: [...s.docs, { number: '', title: '', rev: '' }] })}>+ Document</button>
+      <button className="chip" style={{ margin: '6px 0 12px' }} onClick={() => set({ docs: [...s.docs, { number: '', title: '', rev: '' }] })}>{tr('+ Document')}</button>
 
-      <h4>Response</h4>
+      <h4>{tr('Response')}</h4>
       <div className="form-kv">
-        <label>Status <select className="chip" value={s.status} onChange={(e) => changeStatus(e.target.value as SubStatus)}>{(Object.keys(SUB_STATUS) as SubStatus[]).map((k) => <option key={k} value={k}>{SUB_STATUS[k]}</option>)}</select></label>
+        <label>{tr('Status ')}<select className="chip" value={s.status} onChange={(e) => changeStatus(e.target.value as SubStatus)}>{(Object.keys(SUB_STATUS) as SubStatus[]).map((k) => <option key={k} value={k}>{SUB_STATUS[k]}</option>)}</select></label>
         {answered && <>
-          <label>Response date <input className="bi-text" type="date" value={s.responseDate ?? ''} onChange={(e) => set({ responseDate: e.target.value || undefined })} /></label>
-          <label>Response reference <input className="bi-text" value={s.responseRef ?? ''} placeholder="Letter, stamp or comment sheet" onChange={(e) => set({ responseRef: e.target.value || undefined })} /></label>
+          <label>{tr('Response date ')}<input className="bi-text" type="date" value={s.responseDate ?? ''} onChange={(e) => set({ responseDate: e.target.value || undefined })} /></label>
+          <label>{tr('Response reference ')}<input className="bi-text" value={s.responseRef ?? ''} placeholder={tr('Letter, stamp or comment sheet')} onChange={(e) => set({ responseRef: e.target.value || undefined })} /></label>
         </>}
       </div>
-      <h4>Comments <span className="m">({s.comments.filter((c) => !c.closed).length} open)</span></h4>
+      <h4>{tr('Comments ')}<span className="m">{tr`(${s.comments.filter((c) => !c.closed).length} open)`}</span></h4>
       {s.comments.map((c, i) => (
         <div key={c.id} className="row sub-comment" style={{ gap: 6, alignItems: 'flex-start', marginBottom: 6 }}>
           <span className="m" style={{ minWidth: 18 }}>{i + 1}</span>
-          <input className="bi-text" style={{ width: 110 }} value={c.from ?? ''} placeholder={s.to || 'From'} onChange={(e) => setComment(c.id, { from: e.target.value || undefined })} />
-          <input className="bi-text" style={{ flex: 2 }} value={c.text} placeholder="Comment received" onChange={(e) => setComment(c.id, { text: e.target.value })} />
-          <input className="bi-text" style={{ flex: 2 }} value={c.action ?? ''} placeholder="Action taken / response" onChange={(e) => setComment(c.id, { action: e.target.value || undefined })} />
-          <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={!!c.closed} onChange={(e) => setComment(c.id, { closed: e.target.checked ? today() : undefined })} /> closed</label>
-          <button className="icon-btn" title="Remove" onClick={() => set({ comments: s.comments.filter((x) => x.id !== c.id) })} aria-label="Remove"><X size={14} aria-hidden /></button>
+          <input className="bi-text" style={{ width: 110 }} value={c.from ?? ''} placeholder={s.to || tr('From')} onChange={(e) => setComment(c.id, { from: e.target.value || undefined })} />
+          <input className="bi-text" style={{ flex: 2 }} value={c.text} placeholder={tr('Comment received')} onChange={(e) => setComment(c.id, { text: e.target.value })} />
+          <input className="bi-text" style={{ flex: 2 }} value={c.action ?? ''} placeholder={tr('Action taken / response')} onChange={(e) => setComment(c.id, { action: e.target.value || undefined })} />
+          <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={!!c.closed} onChange={(e) => setComment(c.id, { closed: e.target.checked ? today() : undefined })} />{tr(' closed')}</label>
+          <button className="icon-btn" title={tr('Remove')} onClick={() => set({ comments: s.comments.filter((x) => x.id !== c.id) })} aria-label={tr('Remove')}><X size={14} aria-hidden /></button>
         </div>
       ))}
-      <button className="chip" onClick={() => set({ comments: [...s.comments, { id: String(Math.max(0, ...s.comments.map((x) => Number(x.id) || 0)) + 1), text: '' }] })}>+ Comment</button>
+      <button className="chip" onClick={() => set({ comments: [...s.comments, { id: String(Math.max(0, ...s.comments.map((x) => Number(x.id) || 0)) + 1), text: '' }] })}>{tr('+ Comment')}</button>
 
       <div className="modal-actions" style={{ marginTop: 12 }}>
-        {!isNew && <button className="chip" onClick={async () => { if (await ask(`Delete ${s.id}?`)) onDelete(); }}>Delete</button>}
+        {!isNew && <button className="chip" onClick={async () => { if (await ask(tr`Delete ${s.id}?`)) onDelete(); }}>{tr('Delete')}</button>}
         <span className="sp" />
-        <button className="chip" onClick={onClose}>Cancel</button>
-        <button className="chip primary" disabled={!ok} onClick={() => onSave({ ...s, title: s.title.trim(), to: s.to.trim(), comments: s.comments.filter((c) => c.text.trim()) })}>Save</button>
+        <button className="chip" onClick={onClose}>{tr('Cancel')}</button>
+        <button className="chip primary" disabled={!ok} onClick={() => onSave({ ...s, title: s.title.trim(), to: s.to.trim(), comments: s.comments.filter((c) => c.text.trim()) })}>{tr('Save')}</button>
       </div>
     </div>
   );
