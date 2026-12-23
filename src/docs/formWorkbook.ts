@@ -1,3 +1,5 @@
+import { rotuloFase } from '../calc/co/tablero';
+import { hojaCuadro } from './cuadroCargas';
 import ExcelJS from 'exceljs';
 import { SCHEDULE_GROUPS, scheduleGroups } from '../model/scheduleGroups';
 import { boardLocation } from '../model/levels';
@@ -176,7 +178,7 @@ export function addMdSheet(wb: ExcelJS.Workbook, project: Project, boardId: stri
     name: 'CIRCUIT/FEEDER\n\nSMDB/ DB NO.', sptp: 'SP/\nTP', fault: 'FAULT DUTY kA', ecc: 'ECC SIZE 1C mm2', length: 'LENGTH OF CABLE (Mtrs)',
     tcl: 'TOTAL CONNECTED /INSTALLED LOAD (TCL) Kw', mdl: 'MAXIMUM DEMAND/ OPERATIONAL LOAD (MDL) Kw', remarks: 'REMARKS',
     ACB: 'ACB', MCCB: 'MCCB', ISOL: 'ISOL', cores: 'NO. OF CORES: 1C/2C/4C', type: 'TYPE: XLPE/PVC/SWA', size: 'SIZE',
-    R: 'R-PH kW', Y: 'Y-PH kW', B: 'B-PH kW', '1-PH': '1-PH (1)', '3-PH': '3-PH (2)', CT: 'LV/HV-CT (3)'
+    R: rotuloFase(project, 'R', 'R-PH kW'), Y: rotuloFase(project, 'Y', 'Y-PH kW'), B: rotuloFase(project, 'B', 'B-PH kW'), '1-PH': '1-PH (1)', '3-PH': '3-PH (2)', CT: 'LV/HV-CT (3)'
   };
   for (const k of single) { put(ws, h1, at(k), titles[k], { border: true }); merge(ws, h1, at(k), h2, at(k)); }
   const group = (from: string, to: string, title: string) => {
@@ -273,7 +275,7 @@ export function addTxSheet(wb: ExcelJS.Workbook, project: Project, name = 'TCL S
   };
   group(3, 4, 'RATING - AMPS', ['ACB', 'MCCB']);
   group(6, 8, 'CABLE SIZE', ['PVC/XLPE/SWA/ PVC', '2/4X1C MM2', '2/3/4C MM2']);
-  group(10, 12, 'CONNECTION LOAD - kW', ['R-PHASE kW', 'Y-PHASE kW', 'B-PHASE kW']);
+  group(10, 12, 'CONNECTION LOAD - kW', (['R', 'Y', 'B'] as const).map((p) => rotuloFase(project, p, `${p}-PHASE kW`)));
   group(16, 18, 'kWH METER', ['1 - 0 (1)', '3 - 0 (2)', 'CT (3)']);
   box(ws, h1, 1, h2, n);
   ws.getRow(h1).height = 22;
@@ -345,7 +347,7 @@ export function addRiserSheet(wb: ExcelJS.Workbook, project: Project, riserId: s
   };
   group(3, 4, 'RATING - AMPS', ['ACB', 'MCCB']);
   group(6, 8, 'CABLE SIZE, TYPE & No.OF CORES', ['NO. OF CORES: 1C/2C/4C', 'TYPE: XLPE/PVC/SWA', 'SIZE']);
-  group(10, 12, 'CONNECTION LOAD - KW', ['R-PH kW', 'Y-PH kW', 'B-PH kW']);
+  group(10, 12, 'CONNECTION LOAD - KW', (['R', 'Y', 'B'] as const).map((p) => rotuloFase(project, p, `${p}-PH kW`)));
   group(16, 18, 'PROPOSED TYPE & No OF kWh METER', ['1-PH (1)', '3-PH (2)', 'LV/HV-CT (3)']);
   box(ws, h1, 1, h2, n);
   ws.getRow(h2).height = 40;
@@ -507,7 +509,10 @@ export function buildFormWorkbook(project: Project, scope: WorkbookScope = {}): 
   for (const { key } of SCHEDULE_GROUPS) {
     for (const b of groups[key].filter(inScope)) {
       if (forms.includes('md') && hasMdSheet(project, b.id)) addMdSheet(wb, project, b.id, b.upstreamId ? `${b.id} MD` : `${b.id} LOAD SUMMARY`);
-      if (forms.includes('db') && scheduleCircuits(project, b.id).length) addDbSheet(wb, project, b.id, `${b.id} SCHEDULE`);
+      if (forms.includes('db') && scheduleCircuits(project, b.id).length) {
+        if (project.perfil === 'co') hojaCuadro(wb, project, b.id, `Cuadro ${b.id}`.replace(/[\\/?*[\]:]/g, '-').slice(0, 31));
+        else addDbSheet(wb, project, b.id, `${b.id} SCHEDULE`);
+      }
     }
     // Busbar risers follow the main LV panels.
     if (key === 'mdb' && forms.includes('riser') && !scope.boardIds) for (const r of project.busRisers ?? []) addRiserSheet(wb, project, r.id);

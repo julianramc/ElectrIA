@@ -1,10 +1,11 @@
+import { letrasFase, nombreCircuito } from '../calc/co/tablero';
 import { breakerTypeOf, cpcOf, rcdOf } from '../calc/earthing';
 import { designCurrentA, runsOf, voltageDropPct } from '../calc/electrical';
 import { pointColumns, wattUnitText } from '../calc/loadSchedule';
 import { cableTypeOf } from '../model/cableTypes';
 import { boardLocation } from '../model/levels';
 import { revisionStamp } from '../model/revisions';
-import { spareLabel, spareRef } from '../model/spareWays';
+import { spareLabel } from '../model/spareWays';
 import { POINT_TYPES, type Project } from '../types';
 import { fmtDate } from '../util/format';
 import { elcbColumn, elcbText, incomerCableText, incomerLabel, loadScheduleRows, remarksText } from './loadScheduleDoc';
@@ -115,7 +116,7 @@ export function templateData(project: Project, boardId: string, at = new Date())
     if (e.type === 'spare') {
       const sp = e.spare;
       return {
-        ...common, ...points, 'row.ref': spareRef(sp), 'row.phase': sp.phase, 'row.mcb': sp.kind === 'spare' ? sp.ratingA ?? '' : '', 'row.wire': '', 'row.ecc': '', 'row.length': '',
+        ...common, ...points, 'row.ref': nombreCircuito(project, sp.phase, sp.way) ?? '', 'row.phase': letrasFase(project, sp.phase), 'row.mcb': sp.kind === 'spare' ? sp.ratingA ?? '' : '', 'row.wire': '', 'row.ecc': '', 'row.length': '',
         'row.room': spareLabel(sp), 'row.description': spareLabel(sp), 'row.R': '', 'row.Y': '', 'row.B': '', 'row.watts': '', 'row.demandFactor': '', 'row.demandWatts': '',
         'row.powerFactor': '', 'row.designCurrent': '', 'row.breakerType': '', 'row.breakerIcu': sp.icuKa ?? '', 'row.cableType': '', 'row.cores': '', 'row.runs': '',
         'row.installMethod': '', 'row.rcdMa': '', 'row.rcbo': '', 'row.voltageDrop': '', 'row.remarks': sp.remarks ?? '', 'row.status': ''
@@ -123,7 +124,7 @@ export function templateData(project: Project, boardId: string, at = new Date())
     }
     const r = e.row;
     return {
-      ...common, ...points, 'row.ref': r.ref, 'row.phase': r.f.phase ?? '', 'row.mcb': r.f.breakerRatingA, 'row.wire': r.f.cableCsaMm2, 'row.ecc': cpcOf(r.f), 'row.length': r.f.lengthM,
+      ...common, ...points, 'row.ref': r.ref, 'row.phase': letrasFase(project, r.f.phase), 'row.mcb': r.f.breakerRatingA, 'row.wire': r.f.cableCsaMm2, 'row.ecc': cpcOf(r.f), 'row.length': r.f.lengthM,
       'row.room': r.f.room || r.f.name, 'row.description': r.f.room || r.f.name, 'row.R': r.ph.R, 'row.Y': r.ph.Y, 'row.B': r.ph.B, 'row.watts': num(r.watts),
       'row.demandFactor': r.f.demandFactor, 'row.demandWatts': num(r.watts * r.f.demandFactor), 'row.powerFactor': r.f.powerFactor,
       'row.designCurrent': Math.round(designCurrentA(r.f, project) * 100) / 100, 'row.breakerType': breakerTypeOf(r.f), 'row.breakerIcu': r.f.breakerIcuKa,

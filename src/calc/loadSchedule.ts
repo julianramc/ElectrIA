@@ -263,10 +263,10 @@ export function boardPhaseKw(project: Project, boardId: string, seen = new Set<s
   return out;
 }
 
-/** Phase imbalance: (max − min) ÷ average, in %. */
-export function imbalancePct(p: PhaseKw): number {
-  const avg = (p.R + p.Y + p.B) / 3;
-  return avg > 0 ? ((Math.max(p.R, p.Y, p.B) - Math.min(p.R, p.Y, p.B)) / avg) * 100 : 0;
+/** Phase imbalance: (max − min) ÷ average, in %, over the phases the supply has. */
+export function imbalancePct(p: PhaseKw, project: Pick<Project, 'supplySystem'> = {}): number {
+  const v = fasesDe(project).map((f) => p[f]), avg = v.reduce((a, b) => a + b, 0) / v.length;
+  return avg > 0 ? ((Math.max(...v) - Math.min(...v)) / avg) * 100 : 0;
 }
 
 /** Schedule circuits of a board in schedule order: by way, then R, Y, B. */

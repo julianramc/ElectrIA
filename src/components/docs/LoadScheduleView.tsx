@@ -1,3 +1,7 @@
+import { Fragment } from 'react';
+import { letraFase, nombreCircuito } from '../../calc/co/tablero';
+import { fasesDe } from '../../calc/sistema';
+import { EtiquetaFase } from '../FaseRed';
 import { tr } from '../../idioma';
 import { ask } from '../ConfirmDialog';
 import { panelCategoryOf } from '../../docs/sheetLink';
@@ -5,7 +9,7 @@ import { projectFormat } from '../../model/scheduleFormats';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { supplyChain } from '../../model/transformers';
 import { Keyboard, ListPlus, Scale, ShieldCheck, Square, SquareDashed, Trash2, X } from 'lucide-react';
-import { RCD_TYPES, type Board, type Feeder, type Phase, type PointType, type Project, type RcdType } from '../../types';
+import { RCD_TYPES, type Board, type Feeder, type Phase, type PointType, type Project, type RcdType, type SpareWay } from '../../types';
 import { sizesWith, sizeCell } from '../../calc/cableTable';
 import { defaultCpcMm2 } from '../../calc/earthing';
 import { breakerRatings } from '../../calc/sizing';
@@ -39,7 +43,7 @@ import { addBoardElcb, editElcbAt, ELCB_SIZES, newElcbsChoice, regroupElcbs, set
 import ElcbCellMenu, { ElcbSizes, elcbWaysText } from './ElcbCellMenu';
 import RegroupDialog from './RegroupDialog';
 import TemplateExportDialog from './TemplateExportDialog';
-import { addSpareWay, deleteSpareWay, spareLabel, spareRef, updateSpareWay } from '../../model/spareWays';
+import { addSpareWay, deleteSpareWay, spareLabel, updateSpareWay } from '../../model/spareWays';
 import { convertSpareWay } from '../../model/wayConversion';
 import { fmtFixed, txt } from '../../util/format';
 import type { RibbonActions } from '../Ribbon';
@@ -79,6 +83,8 @@ export default function LoadScheduleView({
   const board = project.boards.find((b) => b.id === boardId) ?? project.boards[0];
   const data = useMemo(() => loadScheduleRows(project, board.id), [project, board.id]);
   const watts = pointWattsFor(board);
+  const fases = fasesDe(project), co = project.perfil === 'co';
+  const refVia = (w: SpareWay) => nombreCircuito(project, w.phase, w.way) ?? '';
   const otherFeeders = project.feeders.filter((f) => f.boardId === board.id && !isScheduleCircuit(f));
   const missing = missingWatts(project, board);
   const settings = settingsOf(project);
@@ -239,7 +245,7 @@ export default function LoadScheduleView({
     }
   };
   const convertWay = async (sp: NonNullable<Board['spareWays']>[number]) => {
-    const label = `${spareLabel(sp).toLowerCase()} ${spareRef(sp)}`;
+    const label = `${spareLabel(sp).toLowerCase()} ${refVia(sp)}`;
     const kept = sp.kind === 'spare' ? tr('keep its fitted breaker') : tr('add the breaker planned for this space');
     if (!(await ask(tr`Convert ${label} to a circuit? It will ${kept} and start with no load until you enter its points.`))) return;
     const r = convertSpareWay(project, board.id, sp.id);
@@ -410,7 +416,7 @@ export default function LoadScheduleView({
       info={form === 'riser' ? <p>{tr('For high-rise buildings: the busbar riser from the MDB and each floor’s tap-off to its SMDB / DB, with connected load per phase, TCL, D.F, MD and kWh meters.')}</p> : form === 'tx' ? <p>{tr('Authority summary of every transformer: main breaker and setting, fault duty, connected load per phase, TCL, demand factor, MDL and the kWh meters it feeds. Loads and meters come from the MD forms and load schedules below each transformer.')}</p> : form === 'md'
         ? <p>{tr('Authority form for a meter cabinet, MDB, SMDB or MCC: its incomer and every outgoing feeder. Connected load per phase, TCL and MDL come from everything below each feeder, down to the DB load schedules. Type ratings, cable type, meters and remarks in the white cells.')}</p>
         : <>
-        <p>{tr('Enter circuits here or on the SLD — both edit the same data. Circuit references are phase + way (R1, Y1, B1, R2…; RYB = 3-phase). Load per circuit = points × WATT/UNIT (your input).')}</p>
+        <p>{co ? 'Escribe los circuitos aquí o en el unifilar: son los mismos datos. Cada circuito lleva su posición en el tablero (1, 3, 5 a la izquierda; 2, 4, 6 a la derecha); los de varios polos, todas las suyas (1-3). Carga por circuito = puntos × vatios por unidad.' : tr('Enter circuits here or on the SLD — both edit the same data. Circuit references are phase + way (R1, Y1, B1, R2…; RYB = 3-phase). Load per circuit = points × WATT/UNIT (your input).')}</p>
         <p>{tr`Lighting circuits (LTG / fans only): min ${settings.minWireLightingMm2} mm², ${settings.elcbLightingMa} mA ELCB; power circuits: min ${settings.minWirePowerMm2} mm², ${settings.elcbPowerMa} mA ELCB — change these in Project settings.`}</p>
         <p>{tr('MCB and wire are sized from the load, voltage drop and earth fault; a size chosen by hand is kept.')}</p>
       </>}
@@ -574,8 +580,7 @@ export default function LoadScheduleView({
             <button className="chip" title={tr('Spread the 1-phase circuits over R / Y / B inside each ELCB, so every ELCB keeps its circuits; circuits that move are renumbered')} disabled={!canBalance} onClick={() => now.balance()}><Scale size={15} />{tr(' Balance phases')}</button>
             <span className="sp" />
             <span>
-              {tr('Phase load (W): ')}<b className="ph-r">R {fmtFixed(data.phaseW.R * 1000, 0)}</b> · <b className="ph-y">Y {fmtFixed(data.phaseW.Y * 1000, 0)}</b> ·{' '}
-              <b className="ph-b">B {fmtFixed(data.phaseW.B * 1000, 0)}</b>{tr(' · imbalance ')}
+              {tr('Phase load (W): ')}{fases.map((p, i) => <Fragment key={p}>{i > 0 && ' · '}<EtiquetaFase project={project} fase={p}>{letraFase(project, p)} {fmtFixed(data.phaseW[p] * 1000, 0)}</EtiquetaFase></Fragment>)}{tr(' · imbalance ')}
               <b className={data.imbalance > 20 ? 'warn' : 'ok'}>{data.imbalance.toFixed(0)}%</b>
             </span>
             <span className="m gx-hint" aria-label={tr('Excel keys')} title={tr('Arrows / Enter move · Shift+arrows or drag select · Ctrl/⌘ C copy · Ctrl/⌘ V paste from Excel · Ctrl/⌘ D fill down · Delete clears the selection · New rows go in the next free way (R1 → Y1 → B1 → R2 …); a 3-phase circuit or spare takes a whole way.')}><Keyboard size={16} /></span>
@@ -600,7 +605,7 @@ export default function LoadScheduleView({
                     <th rowSpan={2}>{tr('ELCB')}</th><th rowSpan={2}>{tr('Sl.')}</th><th rowSpan={2}>{tr('Cir No.')}</th><th rowSpan={2}>{tr('MCB (A)')}</th>
                     <th rowSpan={2}>{project.perfil === 'co' ? tr('CCT wire') : tr('CCT wire mm²')}</th><th rowSpan={2}>{project.perfil === 'co' ? tr('ECC') : tr('ECC mm²')}</th><th rowSpan={2}>{tr('Room / area')}</th>
                     <th colSpan={columns.length}>{tr('Connected loads / points')}</th>
-                    <th colSpan={3} className="shade">{tr('Load per circuit (W)')}</th>
+                    <th colSpan={fases.length} className="shade">{tr('Load per circuit (W)')}</th>
                     <th rowSpan={2} title={tr('Not on the authority form — used only for voltage drop and earth-fault checks')}>{tr('Length (m)')}<br /><span className="m">{tr('calc only')}</span></th><th rowSpan={2}>{tr('Check')}</th><th rowSpan={2}>{tr('Remarks')}</th><th rowSpan={2}></th>
                   </tr>
                   <tr>
@@ -611,7 +616,7 @@ export default function LoadScheduleView({
                         ) : t.label}
                       </th>
                     ))}
-                    <th className="shade">R</th><th className="shade">Y</th><th className="shade">B</th>
+                    {fases.map((p) => <th key={p} className="shade"><EtiquetaFase project={project} fase={p} /></th>)}
                   </tr>
                   <tr className="watt-row">
                     <td colSpan={7}><b>{tr('WATT / UNIT')}</b></td>
@@ -634,12 +639,12 @@ export default function LoadScheduleView({
                         )}
                       </td>
                     ))}
-                    <td colSpan={3} className="shade" /><td colSpan={4} />
+                    <td colSpan={fases.length} className="shade" /><td colSpan={4} />
                   </tr>
                 </thead>
                 <tbody>
                   {data.entries.length === 0 && (
-                    <tr><td colSpan={7 + columns.length + 7} className="m">{tr('No circuits yet — use 1-phase circuit or 3-phase circuit above to start this DB\'s schedule.')}</td></tr>
+                    <tr><td colSpan={7 + columns.length + fases.length + 4} className="m">{tr('No circuits yet — use 1-phase circuit or 3-phase circuit above to start this DB\'s schedule.')}</td></tr>
                   )}
                   {data.entries.map((e, i) => {
                     const g = e.group;
@@ -663,21 +668,21 @@ export default function LoadScheduleView({
                         <tr key={`sp:${sp.id}`} className={`ls-spare${g && g.index % 2 === 0 ? ' alt' : ''}`}>
                           {elcbTd}
                           <td>{e.sl}</td>
-                          <td><b className={`ph-${sp.phase === 'RYB' ? 'ryb' : sp.phase.toLowerCase()}`}>{spareRef(sp)}</b></td>
+                          <td><EtiquetaFase project={project} fase={sp.phase}>{refVia(sp)}</EtiquetaFase></td>
                           <td>{sp.kind === 'spare' ? (
-                            <GridSelect value={sp.ratingA} aria-label={tr`${spareRef(sp)} spare MCB`} options={mcbOptions(sp.ratingA)} onPick={(a) => onChange(updateSpareWay(project, board.id, sp.id, { ratingA: a }))} />
+                            <GridSelect value={sp.ratingA} aria-label={tr`${refVia(sp)} spare MCB`} options={mcbOptions(sp.ratingA)} onPick={(a) => onChange(updateSpareWay(project, board.id, sp.id, { ratingA: a }))} />
                           ) : <span className="m">—</span>}</td>
                           <td /><td />
                           <td><b>{spareLabel(sp)}</b></td>
                           {columns.map((t) => <td key={t.value} />)}
-                          <td className="shade" /><td className="shade" /><td className="shade" />
+                          {fases.map((p) => <td key={p} className="shade" />)}
                           <td /><td />
-                          <td><input className="room" value={sp.remarks ?? ''} onChange={(ev) => onChange(updateSpareWay(project, board.id, sp.id, { remarks: ev.target.value || undefined }))} aria-label={tr`${spareRef(sp)} remarks`} /></td>
+                          <td><input className="room" value={sp.remarks ?? ''} onChange={(ev) => onChange(updateSpareWay(project, board.id, sp.id, { remarks: ev.target.value || undefined }))} aria-label={tr`${refVia(sp)} remarks`} /></td>
                           <td>
-                            <button className="icon-btn" aria-label={tr`Convert ${spareLabel(sp).toLowerCase()} ${spareRef(sp)} to circuit`} title={tr`Convert ${spareLabel(sp).toLowerCase()} ${spareRef(sp)} to circuit`} onClick={() => void convertWay(sp)}>
+                            <button className="icon-btn" aria-label={tr`Convert ${spareLabel(sp).toLowerCase()} ${refVia(sp)} to circuit`} title={tr`Convert ${spareLabel(sp).toLowerCase()} ${refVia(sp)} to circuit`} onClick={() => void convertWay(sp)}>
                               <ListPlus size={14} />
                             </button>
-                            <button className="icon-btn" title={tr`Delete ${spareLabel(sp).toLowerCase()} ${spareRef(sp)}`} onClick={async () => (await ask(tr`Delete ${spareLabel(sp).toLowerCase()} ${spareRef(sp)}?`)) && onChange(deleteSpareWay(project, board.id, sp.id).project)}>
+                            <button className="icon-btn" title={tr`Delete ${spareLabel(sp).toLowerCase()} ${refVia(sp)}`} onClick={async () => (await ask(tr`Delete ${spareLabel(sp).toLowerCase()} ${refVia(sp)}?`)) && onChange(deleteSpareWay(project, board.id, sp.id).project)}>
                               <Trash2 size={14} />
                             </button>
                           </td>
@@ -691,7 +696,7 @@ export default function LoadScheduleView({
                         {elcbTd}
                         <td data-cell={cell(f.id, 'sl')}>{r.sl}</td>
                         <td>
-                          <b className={`ph-${f.phase === 'RYB' ? 'ryb' : f.phase!.toLowerCase()}`}>{r.ref}</b>
+                          <EtiquetaFase project={project} fase={f.phase}>{r.ref}</EtiquetaFase>
                           <span className={`cat cat-${r.category}`} title={r.category === 'lighting' ? tr('Lighting circuit') : tr('Power circuit')}>{r.category === 'lighting' ? 'L' : 'P'}</span>
                         </td>
                         <td>
@@ -720,7 +725,7 @@ export default function LoadScheduleView({
                               onChange={(e) => patch(f.id, { points: { ...f.points, [t.value]: num(e.target.value) } })} />
                           </td>
                         ))}
-                        <td className="shade" data-cell={cell(f.id, 'R')}>{r.ph.R}</td><td className="shade" data-cell={cell(f.id, 'Y')}>{r.ph.Y}</td><td className="shade" data-cell={cell(f.id, 'B')}>{r.ph.B}</td>
+                        {fases.map((p) => <td key={p} className="shade" data-cell={cell(f.id, p)}>{r.ph[p]}</td>)}
                         <td><input inputMode="decimal" className="pt-in" key={f.lengthM} data-cell={cell(f.id, 'length')} defaultValue={f.lengthM}
                           onBlur={(e) => { const v = Number(e.target.value.replace(',', '.')); if (v > 0 && v !== f.lengthM) patch(f.id, { lengthM: v }); else e.target.value = String(f.lengthM); }}
                           aria-label={tr`${r.ref} length`} /></td>
@@ -739,9 +744,7 @@ export default function LoadScheduleView({
                   })}
                   <tr className="total">
                     <td colSpan={7 + columns.length} style={{ textAlign: 'right' }}>{tr('TOTAL (W)')}</td>
-                    <td className="shade">{fmtFixed(data.phaseW.R * 1000, 0)}</td>
-                    <td className="shade">{fmtFixed(data.phaseW.Y * 1000, 0)}</td>
-                    <td className="shade">{fmtFixed(data.phaseW.B * 1000, 0)}</td>
+                    {fases.map((p) => <td key={p} className="shade">{fmtFixed(data.phaseW[p] * 1000, 0)}</td>)}
                     <td colSpan={4} />
                   </tr>
                 </tbody>

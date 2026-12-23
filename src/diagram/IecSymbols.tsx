@@ -1,3 +1,4 @@
+import { MarcasConductores, textoColores } from '../components/FaseRed';
 import { tr } from '../idioma';
 import type { Feeder, LoadType, Project, StarterType } from '../types';
 import { isMotor } from '../calc/motor';
@@ -79,6 +80,10 @@ export function legendEntries(project: Project): LegendEntry[] {
     <line x1={x - 12} y1={y} x2={x + 12} y2={y} className="ln" style={{ strokeDasharray: '5 3' }} />
   ));
   if (drawn.length) add('cable', tr`Cable ${cableTypeDef(DEFAULT_CABLE_TYPE).label.replace(/ \(.*\)$/, '')} unless marked`, (x, y) => <line x1={x} y1={y - 10} x2={x} y2={y + 10} className="ln" />);
+  const colores = textoColores(project), muestra = drawn.find((f) => f.cores >= 3) ?? drawn[0];
+  if (colores && muestra) add('hilos', `Conductores: ${colores}`, (x, y) => (
+    <g><line x1={x} y1={y - 13} x2={x} y2={y + 13} className="ln" /><MarcasConductores project={project} f={muestra} x={x} y={y - 9} /></g>
+  ));
   if (drawn.some((f) => cableTypeOf(project, f).fireRated)) add('fr', tr('Fire-rated cable (FR, MICC)'), (x, y) => <line x1={x} y1={y - 10} x2={x} y2={y + 10} className="ln fr" />);
   const others = [...new Set(drawn.map((f) => labelCode(project, f)).filter((c) => c && c !== 'FR' && c !== 'MICC'))];
   if (others.length) add('ctype', tr`Marked cables: ${others.join(', ')}`, (x, y) => <text x={x} y={y + 3} textAnchor="middle" className="iec-t s">{tr('code')}</text>);
@@ -117,7 +122,7 @@ export function legendEntries(project: Project): LegendEntry[] {
   const main = (b: { upstreamId?: string }) => !b.upstreamId;
   if (shown.some((b) => b.instruments ?? main(b))) {
     add('am', tr('Ammeter (A) / voltmeter (V), selector switch (SS)'), (x, y) => <g><Sym id="ammeter" x={x - 10} y={y} s={SYM_SCALE.legend} /><Sym id="voltmeter" x={x + 10} y={y} s={SYM_SCALE.legend} /></g>);
-    add('lamps', tr('Phase indicating lamps R, Y, B'), (x, y) => <Sym id="lamp" x={x - 6} y={y} s={SYM_SCALE.legend} />);
+    add('lamps', project.perfil === 'co' ? tr('Phase indicating lamps') : tr('Phase indicating lamps R, Y, B'), (x, y) => <Sym id="lamp" x={x - 6} y={y} s={SYM_SCALE.legend} />);
   }
   if (shown.some((b) => b.earthing?.show ?? earthPitsByDefault(b))) add('pit', tr('Earth pit with inspection cover'), (x, y) => (
     <g className="iec"><rect x={x - 7} y={y - 11} width="14" height="9" className="sym" /><line x1={x} y1={y - 6} x2={x} y2={y + 6} className="ln" /><path d={`M${x - 7} ${y + 6} h14 M${x - 4.5} ${y + 9} h9 M${x - 2} ${y + 12} h4`} className="ln" /></g>

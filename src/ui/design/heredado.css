@@ -34,3 +34,10 @@
   :root[data-palette="electria"] :is(.rd-tabs, .ribbon-subtabs) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   :root[data-palette="electria"] :is(.rd-tabs, .ribbon-subtabs) > * { flex: none; white-space: nowrap; }
 }
+
+/* Fase con la muestra de su conductor (RETIE, Tabla 3.5.a). El contorno separa el negro y el blanco del fondo. */
+.ed-fase { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.ed-fase-hilos { display: inline-flex; gap: 2px; }
+.ed-fase-hilos i { width: 5px; height: 13px; border-radius: 2px; box-shadow: 0 0 0 1px var(--mut); }
+svg .marca-borde { stroke: var(--mut); stroke-width: 4; }
+svg .ph-tag.co { color: var(--tx); }

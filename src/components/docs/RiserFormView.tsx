@@ -1,3 +1,4 @@
+import { rotuloFase } from '../../calc/co/tablero';
 import { useMemo, useState } from 'react';
 import type { Project } from '../../types';
 import { buildRiserForm, type RiserFormRow } from '../../docs/riserForm';
@@ -44,7 +45,7 @@ export default function RiserFormView({ project, onOpenRiser }: { project: Proje
             <tr>
               <th>CIRCUIT FEEDER / SMDB /DB NO.</th><th>SP/TP</th><th>ACB</th><th>MCCB</th><th>FAULT DUTY (kA)</th>
               <th>NO. OF CORES: 1C/2C/4C</th><th>TYPE: XLPE/PVC/SWA</th><th>SIZE</th><th>ECC SIZE 1C mm2</th>
-              <th>R-PH kW</th><th>Y-PH kW</th><th>B-PH kW</th><th>TCL (kW)</th><th>D.F</th><th>MD (kW)</th>
+              {(['R', 'Y', 'B'] as const).map((p) => <th key={p}>{rotuloFase(project, p, `${p}-PH kW`)}</th>)}<th>TCL (kW)</th><th>D.F</th><th>MD (kW)</th>
               <th>1-PH (1)</th><th>3-PH (2)</th><th>LV/HV-CT (3)</th><th>REMARKS</th>
             </tr>
           </thead>

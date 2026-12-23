@@ -1,10 +1,12 @@
+import { letraFase, nombreCircuito } from '../calc/co/tablero';
+import { fasesDe } from '../calc/sistema';
+import { EtiquetaFase } from './FaseRed';
 import { tr } from '../idioma';
 import { sizeText } from '../calc/cableTable';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Board, Project } from '../types';
 import { evaluateFeeder, type FeederResult } from '../calc/electrical';
-import { circuitRef } from '../calc/loadSchedule';
 import { phaseBalance, PHASE_UNBALANCE_CHECK_PCT } from '../calc/phaseBalance';
 import { boardsInSupplyOrder } from '../calc/summary';
 import { boardEarth } from '../model/boardEarth';
@@ -18,7 +20,6 @@ import SingleLineDiagram from './SingleLineDiagram';
 import MenuButton from './MenuButton';
 import { txt } from '../util/format';
 
-const PH = ['R', 'Y', 'B'] as const;
 
 /** Design ▸ Board: one board's SLD with its phases — previous / next board
  * in supply order, R / Y / B loading against the unbalance check, a phase tag
@@ -52,6 +53,7 @@ export default function BoardSheetView({ project, board, results, selected, onSe
   const order = useMemo(() => boardsInSupplyOrder(project), [project]);
   const at = order.findIndex((b) => b.id === board.id);
   const prev = at > 0 ? order[at - 1] : undefined, next = at >= 0 && at < order.length - 1 ? order[at + 1] : undefined;
+  const PH = fasesDe(project);
   const pb = useMemo(() => phaseBalance(project, board.id), [project, board.id]);
   // The board's circuits as they are now (a phase move renames a schedule circuit before the next run):
   // each with its last result, or evaluated on the spot when it has none yet.
@@ -77,7 +79,8 @@ export default function BoardSheetView({ project, board, results, selected, onSe
     if (r.project === project) return onStatus(tr`${id}: no free way on ${to}`);
     pendingSelect.current = r.id;
     onChange(r.project);
-    onStatus(tr`${circuitRef(r.project.feeders.find((x) => x.id === r.id)!) ?? r.id} now on phase ${to} (undo with ⌘Z)`);
+    const movido = r.project.feeders.find((x) => x.id === r.id)!;
+    onStatus(tr`${nombreCircuito(project, movido.phase, movido.way) ?? r.id} now on phase ${letraFase(project, to)} (undo with ⌘Z)`);
   };
   const balance = () => {
     const p = balanceBoardPhases(project, board.id);
@@ -161,7 +164,7 @@ export default function BoardSheetView({ project, board, results, selected, onSe
       <div className="bs-phases" role="group" aria-label={tr('Phase loading')}>
         {PH.map((p) => (
           <div key={p} className="bs-ph">
-            <b className={`ph-${p.toLowerCase()}`}>{p}</b>
+            <EtiquetaFase project={project} fase={p} />
             <span className="bs-track"><span className={`bs-fill ph-${p.toLowerCase()}`} style={{ width: `${(pb.currentA[p] / maxA) * 100}%` }} /></span>
             <span>{tr`${txt.power(pb.kw[p])} kW · ${txt.current(pb.currentA[p])} A`}</span>
           </div>
@@ -184,13 +187,13 @@ export default function BoardSheetView({ project, board, results, selected, onSe
 
       <div className="bs-table">
         <table className="compact">
-          <thead><tr><th>{tr('Ref')}</th><th>{tr('Description')}</th><th>{tr('Breaker')}</th><th>{tr('Cable')}</th><th className="num">m</th><th className="num ph-r">{tr('R kW')}</th><th className="num ph-y">{tr('Y kW')}</th><th className="num ph-b">{tr('B kW')}</th><th className="num">{tr('Ib A')}</th><th className="num">{tr('Vd %')}</th><th /></tr></thead>
+          <thead><tr><th>{tr('Ref')}</th><th>{tr('Description')}</th><th>{tr('Breaker')}</th><th>{tr('Cable')}</th><th className="num">m</th>{PH.map((p) => <th key={p} className="num"><EtiquetaFase project={project} fase={p}>{letraFase(project, p)} kW</EtiquetaFase></th>)}<th className="num">{tr('Ib A')}</th><th className="num">{tr('Vd %')}</th><th /></tr></thead>
           <tbody>
             {own.map((r) => {
               const f = r.feeder, k = feederPhaseKw(project, f), tag = phaseTag(f);
               return (
                 <tr key={f.id} className={selected === f.id ? 'sel' : ''} onClick={() => onSelect(f.id)}>
-                  <td><b className={tag ? `ph-${tag.toLowerCase()}` : 'warn'}>{circuitRef(f) ?? f.id}</b></td>
+                  <td><EtiquetaFase project={project} fase={tag}>{nombreCircuito(project, f.phase, f.way) ?? f.id}</EtiquetaFase></td>
                   <td>{f.feedsBoardId ? <button className="linkish" onClick={(e) => { e.stopPropagation(); onBoard(f.feedsBoardId!); }}>{f.room || f.name || ''} → {f.feedsBoardId}</button> : f.room || f.name || '—'}</td>
                   <td>{f.breakerRatingA} A {devicePoles(f, project)} {deviceKind(f)}</td>
                   <td>{f.cores}C × {sizeText(f.cableCsaMm2)}</td>

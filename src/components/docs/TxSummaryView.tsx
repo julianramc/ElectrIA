@@ -1,3 +1,4 @@
+import { rotuloFase } from '../../calc/co/tablero';
 import { tr } from '../../idioma';
 import { X } from 'lucide-react';
 import { ask, tell } from '../ConfirmDialog';
@@ -93,7 +94,7 @@ export default function TxSummaryView({ project, onChange, onSettings, onTools }
             <tr>
               <th>{tr('TRANSFORMER REFERENCE')}</th><th>{tr('SP/TP')}</th><th>{tr('ACB')}</th><th>{tr('MCCB')}</th><th>{tr('FAULT DUTY kA')}</th>
               <th>{tr('PVC/XLPE/SWA/PVC')}</th><th>{tr('2/4X1C mm²')}</th><th>{tr('2/3/4C mm²')}</th><th>{tr('ECC SIZE 1C, mm²')}</th>
-              <th>{tr('R-PHASE kW')}</th><th>{tr('Y-PHASE kW')}</th><th>{tr('B-PHASE kW')}</th><th>{tr('TCL (kW)')}</th><th>D.F</th><th>{tr('MDL (kW)')}</th>
+              <th>{rotuloFase(project, 'R', tr('R-PHASE kW'))}</th><th>{rotuloFase(project, 'Y', tr('Y-PHASE kW'))}</th><th>{rotuloFase(project, 'B', tr('B-PHASE kW'))}</th><th>{tr('TCL (kW)')}</th><th>D.F</th><th>{tr('MDL (kW)')}</th>
               <th>1 - 0 (1)</th><th>3 - 0 (2)</th><th>{tr('CT (3)')}</th><th>{tr('REMARKS')}</th><th />
             </tr>
           </thead>

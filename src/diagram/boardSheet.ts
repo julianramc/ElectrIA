@@ -1,10 +1,11 @@
+import { letraFase, letrasFase, nombreCircuito } from '../calc/co/tablero';
+import { fasesDe } from '../calc/sistema';
 import { tr } from '../idioma';
 import { sizeText } from '../calc/cableTable';
 import type { Board, Feeder, Project } from '../types';
 import { incomerDeviceOf, PANEL_SECTIONS } from '../types';
 import type { FeederResult } from '../calc/electrical';
 import { levelKaText, runsOf } from '../calc/electrical';
-import { circuitRef } from '../calc/loadSchedule';
 import { phaseBalance, PHASE_UNBALANCE_CHECK_PCT } from '../calc/phaseBalance';
 import { boardRatedA, boardSummary } from '../calc/summary';
 import { boardVoltageV } from '../calc/boardVoltage';
@@ -193,11 +194,11 @@ export function boardSheetSvg(project: Project, board: Board, results: FeederRes
     // Cable on two short lines, so it stays within its own column.
     out.push(tx(x + 8, 222 + o, `${runsOf(f) > 1 ? `${runsOf(f)}×` : ''}${f.cores}C×${sizeText(f.cableCsaMm2)}`, { size: 10 }), tx(x + 8, 235 + o, cut(`CU/${cableTypeOf(project, f).code} · ${f.lengthM} m`, 18), { size: 10 }));
     out.push(`<rect x="${x - SP / 2 + 8}" y="${BOX_Y_}" width="${SP - 16}" height="${BOX_H}" fill="none" stroke="#000" stroke-width="1"/>`);
-    out.push(tx(x, BOX_Y_ + 16, circuitRef(f) ?? f.id, { anchor: 'middle', bold: true, size: 10.5 }));
+    out.push(tx(x, BOX_Y_ + 16, nombreCircuito(project, f.phase, f.way) ?? f.id, { anchor: 'middle', bold: true, size: 10.5 }));
     out.push(tx(x, BOX_Y_ + 30, cut(f.room || f.name || '—', 17), { anchor: 'middle', size: 10 }));
     out.push(tx(x, BOX_Y_ + 42, f.feedsBoardId ? `→ ${f.feedsBoardId}` : `${fmtFixed(f.loadKw * f.demandFactor, 2)} kW`, { anchor: 'middle', size: 10 }));
     const tag = phaseTag(f);
-    out.push(tx(x, BOX_Y_ + BOX_H + 16, tag === 'RYB' ? 'RYB' : tag ? `PH ${tag}` : 'PH —', { anchor: 'middle', bold: true, size: 10.5 }));
+    out.push(tx(x, BOX_Y_ + BOX_H + 16, project.perfil === 'co' ? `FASE ${letrasFase(project, tag) || '—'}` : tag === 'RYB' ? 'RYB' : tag ? `PH ${tag}` : 'PH —', { anchor: 'middle', bold: true, size: 10.5 }));
   });
   if (final.length) {
     const i = n - 1, x = xs[i], o = dy(i), left = x - SP / 2 + 8;
@@ -214,7 +215,8 @@ export function boardSheetSvg(project: Project, board: Board, results: FeederRes
   // Panel summary.
   const ps = panelSummary(project, board);
   const pb = phaseBalance(project, board.id);
-  const three = (r: Record<'R' | 'Y' | 'B', number>, d: number) => `${fmtFixed(r.R, d)} / ${fmtFixed(r.Y, d)} / ${fmtFixed(r.B, d)}`;
+  const fases = fasesDe(project), letras = fases.map((p) => letraFase(project, p)).join(' / ');
+  const three = (r: Record<'R' | 'Y' | 'B', number>, d: number) => fases.map((p) => fmtFixed(r[p], d)).join(' / ');
   const over = pb.unbalancePct > PHASE_UNBALANCE_CHECK_PCT + 1e-9;
   const rows: [string, string][] = [
     ['BOARD', cut(`${board.id}${board.name && board.name !== board.id ? ` — ${board.name}` : ''}`, 40)],
@@ -225,8 +227,8 @@ export function boardSheetSvg(project: Project, board: Board, results: FeederRes
     [tr('FAULT LEVEL'), `${fmtFixed(s.faultKA, 1)} kA`],
     ...(icw ? [[tr('BUSBAR Icw'), `${fmtFixed(icw.icwKa, Number.isInteger(icw.icwKa) ? 0 : 1)} kA / 1 s — ${icw.assumed ? tr('not verified: assumed source') : icw.ok ? 'OK' : tr('CHECK (below the fault level)')}`] as [string, string]] : []),
     ...(sections.length ? [['SECTIONS', sections.map((x) => x.label).join(', ')] as [string, string]] : []),
-    ['R / Y / B LOAD', `${three(pb.kw, 2)} kW`],
-    ['R / Y / B CURRENT', `${three(pb.currentA, 1)} A`],
+    [tr`${letras} LOAD`, `${three(pb.kw, 2)} kW`],
+    [tr`${letras} CURRENT`, `${three(pb.currentA, 1)} A`],
     [tr('NEUTRAL CURRENT'), `${fmtFixed(pb.neutralA, 1)} A`],
     [tr('CURRENT UNBALANCE'), `${pb.unbalancePct.toFixed(1)} % (check ≤ ${PHASE_UNBALANCE_CHECK_PCT} %)${over ? ' — CHECK' : ''}`],
     ...(pb.unassigned.length ? [[tr('NO PHASE SET'), tr`${pb.unassigned.length} single-phase circuit${pb.unassigned.length === 1 ? '' : 's'}`] as [string, string]] : []),
@@ -256,13 +258,13 @@ export function boardSheetSvg(project: Project, board: Board, results: FeederRes
     });
     if (row) out.push(ln(tx0, TABLE_Y + row * ROW, tx0 + TABLE_W, TABLE_Y + row * ROW, row === 1 || row === lines - 1 ? 1 : 0.5));
   };
-  cell(0, COLS.map((c) => c[0]), true);
+  cell(0, COLS.map(([t]) => { const p = /^([RYB]) kW$/.exec(t)?.[1] as 'R' | undefined; return p ? `${letraFase(project, p)} kW` : t; }), true);
   const tot = { R: 0, Y: 0, B: 0 };
   feeders.forEach((f, i) => {
     const r = byId.get(f.id);
     const k = feederPhaseKw(project, f);
     tot.R += k.R; tot.Y += k.Y; tot.B += k.B;
-    cell(i + 1, [circuitRef(f) ?? f.id, cut(f.feedsBoardId ? `${f.room || f.name || ''} → ${f.feedsBoardId}`.trim() : f.room || f.name || '—', 30), deviceText(project, f), cut(cableText(project, f), 25), String(f.lengthM),
+    cell(i + 1, [nombreCircuito(project, f.phase, f.way) ?? f.id, cut(f.feedsBoardId ? `${f.room || f.name || ''} → ${f.feedsBoardId}`.trim() : f.room || f.name || '—', 30), deviceText(project, f), cut(cableText(project, f), 25), String(f.lengthM),
       kw(k.R), kw(k.Y), kw(k.B), r ? fmtFixed((r.breakerIb ?? r.ib), 1) : '', r ? fmtFixed(r.vdTotalPct, 2) : '', statusText(r)]);
   });
   cell(lines - 1, ['', 'TOTAL', '', '', '', kw(tot.R), kw(tot.Y), kw(tot.B), '', '', ''], true);

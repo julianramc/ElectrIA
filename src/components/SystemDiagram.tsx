@@ -1,3 +1,4 @@
+import { MarcasConductores } from './FaseRed';
 import { tr } from '../idioma';
 import { entreFases, esTrifilar } from '../calc/sistema';
 import { Grid3x3, Grip, Maximize2, Minimize2, Scan, Square, X, ZoomIn, ZoomOut } from 'lucide-react';
@@ -1964,6 +1965,7 @@ export default function SystemDiagram({
               {!sc && dewa && <text x={n.x - (iec ? 12 : 5)} y={y + (iec ? 12 : 13)} textAnchor="end" className="acc-t way-no">{wayNo.get(f.id)}</text>}
               <line x1={n.x} y1={y + 34} x2={n.x} y2={inlineTx ? endY - 40 : endY} className={`ln ${status !== 'ok' ? status : ''}${cableTypeOf(project, f).fireRated ? ' fr' : ''}${supplyC ? ' screen-c' : ''}`}
                 style={supplyC ? { stroke: supplyC } : feederHeat(f.id) ? { stroke: feederHeat(f.id), strokeWidth: 3.5 } : undefined} />
+              {!sc && !vdView && !supplyC && <MarcasConductores project={project} f={f} x={n.x} y={y + 47} />}
               {inlineTx && f.inlineTx && (
                 // A short circuit study's transformer in line: the library's transformer symbol on the cable, its data beside it.
                 <g className="inltx" data-lv-id={`feeder:${f.id}`}>

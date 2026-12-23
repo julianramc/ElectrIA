@@ -1,3 +1,6 @@
+import { letraFase, letrasFase, nombreCircuito } from '../calc/co/tablero';
+import { esTrifilar } from '../calc/sistema';
+import { MarcasConductores } from './FaseRed';
 import { tr } from '../idioma';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import CadMenu from './cad/CadMenu';
@@ -344,6 +347,7 @@ export default function SingleLineDiagram({
                 </>
               ) : <line x1={x} y1="168" x2={x} y2={CARD_Y} className="ln" />;
             })()}
+            {project && <MarcasConductores project={project} f={f} x={x} y={183} />}
             {/* Protective device: rating, poles and kind, then breaking capacity and any RCD */}
             <text className="b" x={x + 11} y="160">{f.breakerRatingA} A {devicePoles(f, project)} {deviceKind(f)}</text>
             <text className="m" x={x + 11} y="173">{f.breakerIcuKa ? tr`${f.breakerIcuKa} kA` : ''}{f.rcdMa ? tr`${f.breakerIcuKa ? ' · ' : ''}${f.rcdMa} mA RCD` : ''}</text>
@@ -369,19 +373,19 @@ export default function SingleLineDiagram({
               return (
                 <>
                   <rect x={x - CARD_W / 2} y={top} width={CARD_W} height={cardH} rx="6" className="box" style={sel ? { stroke: 'var(--acc)', strokeWidth: 2 } : undefined} />
-                  <title>{`${circuitRef(f) ?? f.id} — ${f.room || f.name || ''}`}</title>
+                  <title>{`${(project ? nombreCircuito(project, f.phase, f.way) : circuitRef(f)) ?? f.id} — ${f.room || f.name || ''}`}</title>
                   <circle cx={x + CARD_W / 2 - 10} cy={top + 12} r="4" fill={col} />
-                  <text className="b" x={x - CARD_W / 2 + 8} y={top + 19}>{fed ? fed.id : circuitRef(f) ?? f.id}</text>
+                  <text className="b" x={x - CARD_W / 2 + 8} y={top + 19}>{fed ? fed.id : (project ? nombreCircuito(project, f.phase, f.way) : circuitRef(f)) ?? f.id}</text>
                   {onPhase && (() => {
-                    const tag = phaseTag(f);
+                    const tag = phaseTag(f), red: Partial<Project> = project ?? {};
                     const single = tag !== 'RYB';
                     const w = tag === 'RYB' ? 30 : tag ? 22 : 36, right = x + CARD_W / 2 - 18;
                     return (
-                      <g className={`ph-tag ${tag ? `ph-${tag.toLowerCase()}` : 'unset'}${single ? ' click' : ''}`}
+                      <g className={`ph-tag ${!tag ? 'unset' : red.perfil === 'co' ? 'co' : `ph-${tag.toLowerCase()}`}${single ? ' click' : ''}`}
                         onClick={single ? (e) => { e.stopPropagation(); onPhase(f.id); } : undefined}>
-                        <title>{single ? tr`Phase ${tag || 'not set'} — click to move to ${nextPhase(tag, project)}` : tr('3-phase circuit')}</title>
+                        <title>{single ? tr`Phase ${letrasFase(red, tag) || tr('not set')} — click to move to ${letraFase(red, nextPhase(tag, project))}` : esTrifilar(red) ? 'Circuito de 2 polos a 240 V' : tr('3-phase circuit')}</title>
                         <rect x={right - w} y={top + 6} width={w} height={17} rx="4" />
-                        <text x={right - w / 2} y={top + 18} textAnchor="middle" className="b">{tag || tr('PH ?')}</text>
+                        <text x={right - w / 2} y={top + 18} textAnchor="middle" className="b">{letrasFase(red, tag) || tr('PH ?')}</text>
                       </g>
                     );
                   })()}

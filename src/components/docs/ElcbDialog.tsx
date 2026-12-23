@@ -1,7 +1,8 @@
+import { nombreCircuito } from '../../calc/co/tablero';
 import { tr } from '../../idioma';
 import { useMemo, useState } from 'react';
 import { Modal } from '../ui';
-import { circuitCategory, circuitRef, elcbGroups, RCBO_KIND_TEXT, rcbosOf, rcdTypeNeeded, scheduleCircuits, STANDARD_ELCB_A } from '../../calc/loadSchedule';
+import { circuitCategory, elcbGroups, RCBO_KIND_TEXT, rcbosOf, rcdTypeNeeded, scheduleCircuits, STANDARD_ELCB_A } from '../../calc/loadSchedule';
 import { elcbPreview, elcbWaysProblem } from '../../model/elcbs';
 import { RCD_TYPES, type Board, type BoardElcb, type Feeder, type Project, type RcdType } from '../../types';
 
@@ -11,10 +12,10 @@ export type ElcbTarget = { kind: 'elcb'; at?: number; from: number; to: number }
 export interface ElcbValues { fromWay: number; toWay: number; poles: 3 | 4; ratingA?: number; sensitivityMa?: number; rcdType?: RcdType; sType?: boolean; reason?: string }
 
 /** Why Auto picks this type: the DB's choice, or the circuit that needs it (e.g. "EV charger, R3"). */
-function autoWhy(board: Board, type: RcdType, circuits: Feeder[]): string {
+function autoWhy(project: Project, board: Board, type: RcdType, circuits: Feeder[]): string {
   if (board.rcdType) return tr('the DB\'s choice');
   const c = circuits.find((f) => rcdTypeNeeded(f).type === type && rcdTypeNeeded(f).why);
-  return c ? `${rcdTypeNeeded(c).why}, ${circuitRef(c) ?? c.id}` : tr('general circuits');
+  return c ? `${rcdTypeNeeded(c).why}, ${nombreCircuito(project, c.phase, c.way) ?? c.id}` : tr('general circuits');
 }
 
 const MA = [10, 30, 100, 300];
@@ -56,16 +57,16 @@ export default function ElcbDialog({ project, board, target, onSave, onClose }: 
     if (target.kind === 'rcbo') {
       const next = withBoard(board.elcbs, project.feeders.map((f) => (f.id === target.feederId ? { ...f, rcbo: true, rcdMa: undefined, rcdType: undefined } : f)));
       const r = rcbosOf(next, next.boards.find((b) => b.id === board.id)!).find((x) => x.circuit.id === target.feederId);
-      return r && { ratingA: r.ratingA, sensitivityMa: r.sensitivityMa, maxPhaseA: 0, category: circuitCategory(next.feeders.find((f) => f.id === target.feederId)!), rcdType: r.rcdType, rcdWhy: autoWhy(board, r.rcdType, [r.circuit]) };
+      return r && { ratingA: r.ratingA, sensitivityMa: r.sensitivityMa, maxPhaseA: 0, category: circuitCategory(next.feeders.find((f) => f.id === target.feederId)!), rcdType: r.rcdType, rcdWhy: autoWhy(project, board, r.rcdType, [r.circuit]) };
     }
     const g = elcbPreview(project, board.id, { fromWay, toWay, poles }, at);
-    return g && { ratingA: g.ratingA, sensitivityMa: g.sensitivityMa, maxPhaseA: g.maxPhaseA, category: g.category === 'lighting' ? 'lighting' as const : 'power' as const, rcdType: g.rcdType, rcdWhy: autoWhy(board, g.rcdType, g.circuits), sType: g.sType };
+    return g && { ratingA: g.ratingA, sensitivityMa: g.sensitivityMa, maxPhaseA: g.maxPhaseA, category: g.category === 'lighting' ? 'lighting' as const : 'power' as const, rcdType: g.rcdType, rcdWhy: autoWhy(project, board, g.rcdType, g.circuits), sType: g.sType };
   }, [project, board, target, at, fromWay, toWay, poles]);
 
   const circuits = target.kind === 'elcb' && !problem ? scheduleCircuits(project, board.id).filter((f) => f.way! >= fromWay && f.way! <= toWay) : [];
   const number = target.kind === 'elcb' ? group?.index : undefined;
   const own = target.kind === 'rcbo' ? rcbosOf(project, board).find((r) => r.circuit.id === target.feederId) : undefined;
-  const circuitName = rcboFeeder ? `${circuitRef(rcboFeeder) ?? rcboFeeder.id} ${rcboFeeder.room || rcboFeeder.name}`.trim() : '';
+  const circuitName = rcboFeeder ? `${nombreCircuito(project, rcboFeeder.phase, rcboFeeder.way) ?? rcboFeeder.id} ${rcboFeeder.room || rcboFeeder.name}`.trim() : '';
   const title = target.kind === 'rcbo' ? `${own?.name ?? tr('RCBO')} — ${circuitName}`
     : target.kind === 'none' ? tr`No RCD — ${circuitName}`
     : group ? tr`ELCB-${number ?? ''}${incomer ? tr(' at the incomer') : ''} — ${board.id}` : tr`Add 3-phase ELCB — ${board.id}`;
@@ -86,7 +87,7 @@ export default function ElcbDialog({ project, board, target, onSave, onClose }: 
             <label>{tr('Way ')}<input data-field="from" inputMode="numeric" value={from} onChange={(e) => { setFrom(e.target.value); setError(undefined); }} aria-invalid={!!problem} /></label>
             <label>{tr('to way ')}<input data-field="to" inputMode="numeric" value={to} onChange={(e) => { setTo(e.target.value); setError(undefined); }} aria-invalid={!!problem} /></label>
           </div>}
-          {circuits.length > 0 && !incomer && <p className="m">{tr`Covers ${circuits.map((f) => `${circuitRef(f)} ${f.room || f.name}`.trim()).join(', ')}.`}</p>}
+          {circuits.length > 0 && !incomer && <p className="m">{tr`Covers ${circuits.map((f) => `${nombreCircuito(project, f.phase, f.way)} ${f.room || f.name}`.trim()).join(', ')}.`}</p>}
           <fieldset>
             <legend>{tr('Poles')}</legend>
             <label className="row"><input type="radio" name="elcb-poles" checked={poles === 4} onChange={() => setPoles(4)} />{tr(' 4P (TP&N)')}</label>

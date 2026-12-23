@@ -1,6 +1,7 @@
 import { tr } from '../../idioma';
 import { Modal } from '../ui';
 import { ask } from '../ConfirmDialog';
+import { EtiquetaFase } from '../FaseRed';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { POINT_TYPES, type Board, type CircuitLoadItem, type Feeder, type PointType, type Project } from '../../types';
 import { sizesWith, sizeCell, sizeText } from '../../calc/cableTable';
@@ -131,7 +132,7 @@ export default function CircuitEditDialog({
     <Modal onClose={onClose} className="modal circuit-edit" onSubmit={submit} boxRef={form}>
       <h3>{tr`Edit circuit: ${circuitRef}`}</h3>
       <p className="m ce-sum">
-        {tr`${board.id} · phase `}<b className={`ph-${f.phase === 'RYB' ? 'ryb' : (f.phase ?? '').toLowerCase()}`}>{f.phase}</b> · <b>{Math.round(totalW)} W</b>
+        {tr`${board.id} · phase `}<EtiquetaFase project={project} fase={f.phase} /> · <b>{Math.round(totalW)} W</b>
         {pv && <>{tr(' · MCB ')}<b>{pv.feeder.breakerRatingA} A</b> · <b>{sizeText(pv.feeder.cableCsaMm2)}</b> · <b className={pv.status}>{STATUS_TEXT[pv.status]}</b></>}
         {tr(' · changes apply on Save.')}
       </p>

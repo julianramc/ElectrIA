@@ -1,3 +1,4 @@
+import { letraFase, nombreCircuito } from '../calc/co/tablero';
 import { polosDeRed } from '../calc/sistema';
 import { tr } from '../idioma';
 import { STATUS_TEXT } from '../calc/statusText';
@@ -7,7 +8,7 @@ import { elcbSectionsOf, hasNoRcd, isRcbo, itemizedTypes, normalizeLoadItems, po
 import { breakerRatings } from '../calc/sizing';
 import { addCircuit, refreshBoard, updateCircuit, type CircuitPatch } from '../model/schedule';
 import type { Board, Feeder, Phase, PointType, Project, SpareWay } from '../types';
-import { dbSpares, spareLabel, spareRef, updateSpareWay } from '../model/spareWays';
+import { dbSpares, spareLabel, updateSpareWay } from '../model/spareWays';
 import { incomerCableText, incomerDeviceText, loadScheduleRows } from './loadScheduleDoc';
 import { cellName, colName, parseCount, parsePositive, STYLE, statusColor, type SheetEdit, type SheetModel } from './sheet';
 
@@ -74,9 +75,9 @@ export function buildDbSheet(project: Project, boardId: string): DbSheet {
     { key: 'room', title: tr('ROOM / AREA'), width: 170, input: true },
     ...points.map((p): SheetCol => ({ key: `pt:${p.value}`, title: p.label, width: 48, input: true })),
     { key: 'wpu', title: tr('WATTS / UNIT'), width: 70, input: false },
-    { key: 'R', title: 'R', width: 56, input: false },
-    { key: 'Y', title: 'Y', width: 56, input: false },
-    { key: 'B', title: 'B', width: 56, input: false },
+    { key: 'R', title: letraFase(project, 'R'), width: 56, input: false },
+    { key: 'Y', title: letraFase(project, 'Y'), width: 56, input: false },
+    { key: 'B', title: letraFase(project, 'B'), width: 56, input: false },
     { key: 'remarks', title: 'REMARKS', width: 140, input: true },
     { key: 'length', title: tr('LENGTH (m)'), width: 58, input: true, appOnly: true },
     { key: 'check', title: 'CHECK', width: 64, input: false, appOnly: true }
@@ -133,12 +134,12 @@ export function buildDbSheet(project: Project, boardId: string): DbSheet {
       return line;
     }
     if (row.type === 'slot') {
-      line[at('ref')] = `${row.phase}${row.way}`;
+      line[at('ref')] = nombreCircuito(project, row.phase, row.way) ?? `${row.phase}${row.way}`;
       return line;
     }
     if (row.type === 'spare') {
       const s = row.spare;
-      line[at('ref')] = spareRef(s);
+      line[at('ref')] = nombreCircuito(project, s.phase, s.way) ?? '';
       if (s.kind === 'spare') line[at('mcb')] = s.ratingA;
       line[at('room')] = spareLabel(s);
       line[at('remarks')] = s.remarks ?? '';

@@ -1,3 +1,4 @@
+import { rotuloFase } from '../calc/co/tablero';
 import { entreFases, polosDeRed } from '../calc/sistema';
 import { tr } from '../idioma';
 import { boardLocation } from '../model/levels';
@@ -130,7 +131,7 @@ export function buildMdSheet(project: Project, boardId: string, opts?: MdSheetOp
   const titles: Record<MdColKey, string> = {
     name: tr('CIRCUIT/FEEDER SMDB/ DB NO.'), sptp: tr('SP/ TP'), ACB: 'ACB', MCCB: 'MCCB', ISOL: 'ISOL', fault: tr('FAULT DUTY kA'),
     cores: tr('NO. OF CORES: 1C/2C/4C'), type: tr('TYPE: XLPE/PVC/SWA'), size: tr('SIZE'), ecc: project.perfil === 'co' ? tr('ECC SIZE') : tr('ECC SIZE 1C mm2'), length: tr('LENGTH OF CABLE (Mtrs)'),
-    R: tr('R-PH kW'), Y: tr('Y-PH kW'), B: tr('B-PH kW'), tcl: tr('TOTAL CONNECTED /INSTALLED LOAD (TCL) Kw'), mdl: tr('MAXIMUM DEMAND/ OPERATIONAL LOAD (MDL) Kw'),
+    R: rotuloFase(project, 'R', tr('R-PH kW')), Y: rotuloFase(project, 'Y', tr('Y-PH kW')), B: rotuloFase(project, 'B', tr('B-PH kW')), tcl: tr('TOTAL CONNECTED /INSTALLED LOAD (TCL) Kw'), mdl: tr('MAXIMUM DEMAND/ OPERATIONAL LOAD (MDL) Kw'),
     '1-PH': tr('1-PH (1)'), '3-PH': tr('3-PH (2)'), CT: tr('LV/HV-CT (3)'), remarks: tr('REMARKS')
   };
   const widths: Partial<Record<MdColKey, number>> = { ...(project.perfil === 'co' && { ecc: 92, size: 96 }), name: 190, type: 104, remarks: 150, tcl: 84, mdl: 84, cores: 64, length: 64 };
@@ -248,7 +249,7 @@ export function buildMdSheet(project: Project, boardId: string, opts?: MdSheetOp
       return line;
     }
     const f = row.feeder;
-    const p = row.toBoard ? connectedPhaseKw(project, row.toBoard.id) : feederConnected(f);
+    const p = row.toBoard ? connectedPhaseKw(project, row.toBoard.id) : feederConnected(f, project);
     total = add(total, p);
     line[at('name')] = row.toBoard ? `${row.toBoard.id} (${row.toBoard.name.toUpperCase()})` : (f.name || f.id).toUpperCase();
     cableCells(line, f);

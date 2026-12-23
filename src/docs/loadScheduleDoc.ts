@@ -1,4 +1,6 @@
-import { fasesTexto } from '../calc/sistema';
+import { cuadroCsv, cuadroHtml, cuadroTabla } from './cuadroCargas';
+import { nombreCircuito, posiciones } from '../calc/co/tablero';
+import { fasesDe, fasesTexto } from '../calc/sistema';
 import { evaluateFeeder, type Status } from '../calc/electrical';
 import { boardVoltageV } from '../calc/boardVoltage';
 import { boardLocation } from '../model/levels';
@@ -91,23 +93,26 @@ function loadScheduleRowsOf(project: Project, boardId: string) {
   const groups = elcbGroups(project, board);
   const groupOf = new Map(groups.flatMap((g) => g.circuits.map((c) => [c.id, g] as const)));
   const rcboOf = new Map(rcbosOf(project, board).map((r) => [r.circuit.id, r] as const));
+  const fases = fasesDe(project);
   const rows = circuits.map((f, i) => {
     const w = circuitWatts(f, board) || 0; // an unknown point type counts as 0, never NaN
     const ph = { R: '', Y: '', B: '' } as Record<'R' | 'Y' | 'B', string | number>;
-    if (f.phase === 'RYB') (['R', 'Y', 'B'] as const).forEach((p) => (ph[p] = Math.round(w / 3)));
+    if (f.phase === 'RYB') fases.forEach((p) => (ph[p] = Math.round(w / fases.length)));
     else if (f.phase) ph[f.phase] = Math.round(w);
     const calc = evaluateFeeder(project, f).status;
     const minWire = minWireMm2(project, f);
     // A hand-set wire below the type's minimum is flagged for checking.
     const belowMin = f.cableCsaMm2 < minWire;
     const status: Status = calc === 'bad' ? 'bad' : belowMin ? 'warn' : calc;
-    return { f, sl: i + 1, ref: circuitRef(f)!, watts: w, ph, group: groupOf.get(f.id), rcbo: rcboOf.get(f.id), none: hasNoRcd(f) ? f.noRcd : undefined, category: circuitCategory(f), minWire, belowMin, status };
+    return { f, sl: i + 1, ref: nombreCircuito(project, f.phase, f.way) ?? circuitRef(f)!, watts: w, ph, group: groupOf.get(f.id), rcbo: rcboOf.get(f.id), none: hasNoRcd(f) ? f.noRcd : undefined, category: circuitCategory(f), minWire, belowMin, status };
   });
+  // En Colombia, en el orden de las posiciones del tablero: 1, 2, 3…
+  const orden = (e: ScheduleEntry<(typeof rows)[number]>) => { const f = e.type === 'spare' ? e.spare : e.row.f; return posiciones(project, f.phase, f.way)[0] ?? 0; };
   // Spares and spaces in their slots between the circuits; Sl. No. runs over both.
   const entries: ScheduleEntry<(typeof rows)[number]>[] = [
     ...rows.map((r) => ({ type: 'circuit' as const, row: r, way: r.f.way!, ph: PH[r.f.phase!], sl: 0, group: r.group, rcbo: r.rcbo, none: r.none })),
     ...dbSpares(board).map((sp) => ({ type: 'spare' as const, spare: sp, way: sp.way!, ph: PH[sp.phase], sl: 0, group: groups.find((g) => g.ways.includes(sp.way!)) }))
-  ].sort((a, b) => a.way - b.way || a.ph - b.ph);
+  ].sort((a, b) => (project.perfil === 'co' ? orden(a) - orden(b) : 0) || a.way - b.way || a.ph - b.ph);
   entries.forEach((e, i) => {
     e.sl = i + 1;
     if (e.type === 'circuit') e.row.sl = i + 1;
@@ -118,12 +123,13 @@ function loadScheduleRowsOf(project: Project, boardId: string) {
   const scheduled = new Set(circuits.map((f) => f.id));
   const others = project.feeders.filter((f) => f.boardId === boardId && !scheduled.has(f.id));
   const phaseW = boardPhaseKw(project, boardId);
-  return { board, incomer, groups, rows, entries, phaseW, connectedW, others, imbalance: imbalancePct(phaseW) };
+  return { board, incomer, groups, rows, entries, phaseW, connectedW, others, imbalance: imbalancePct(phaseW, project) };
 }
 
 /** The DB's load schedule as a table for its board sheet (src/docs/sheetTable.ts): the same rows as the schedule
  * document, flat (the incomer and watt per unit above the table, the ELCB group in a column, totals at the foot). */
 export function scheduleTable(project: Project, boardId: string): SheetTable {
+  if (project.perfil === 'co') return cuadroTabla(project, boardId);
   const { board, incomer, entries, phaseW, connectedW, others, imbalance } = loadScheduleRows(project, boardId);
   const columns = pointColumns(project, board);
   const w = (v: string | number) => (typeof v === 'number' ? fmtFixed(v, 0) : v);
@@ -155,6 +161,7 @@ export function scheduleTable(project: Project, boardId: string): SheetTable {
 /** Print-ready HTML reproducing the DEWA "Load Distribution Schedule"
  * form for a 3-phase DB with R/Y/B circuit references. */
 export function buildLoadScheduleHtml(project: Project, boardId: string): string {
+  if (project.perfil === 'co') return cuadroHtml(project, boardId);
   const { board, incomer, groups, entries: rows, phaseW, connectedW, others, imbalance } = loadScheduleRows(project, boardId);
   const columns = pointColumns(project, board);
   const pointCols = columns.map((t) => t.value);
@@ -248,6 +255,7 @@ export function buildLoadScheduleHtml(project: Project, boardId: string): string
 
 /** Same schedule as CSV (Excel). */
 export function loadScheduleCsv(project: Project, boardId: string): { headers: string[]; rows: (string | number)[][] } {
+  if (project.perfil === 'co') return cuadroCsv(project, boardId);
   const { board, entries, phaseW, connectedW, others } = loadScheduleRows(project, boardId);
   const columns = pointColumns(project, board);
   const pointCols = columns.map((t) => t.value);

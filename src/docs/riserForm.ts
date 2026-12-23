@@ -1,4 +1,4 @@
-import { polosDeRed } from '../calc/sistema';
+import { polosDeRed, fasesDe } from '../calc/sistema';
 import type { Feeder, MeterType, Project } from '../types';
 import { riserIncomerBreakerType, sizeRiser } from '../calc/busbar';
 import { STANDARD_ICU_KA } from '../calc/sizing';
@@ -68,7 +68,7 @@ export function buildRiserForm(project: Project, riserId: string): RiserForm | n
         });
       } else {
         const kw = fl.kw;
-        const phases = { R: kw / 3, Y: kw / 3, B: kw / 3 };
+        const n = fasesDe(project).length, phases = { R: kw / n, Y: kw / n, B: n === 3 ? kw / 3 : 0 };
         // the typed kW is already this floor's demand
         rows.push({ name, sptp: polosDeRed(project), mccb: fl.tapOffA, phases, tcl: kw, df: 1, md: kw, meters: Z(), remarks: 'Load entered on the riser page' });
       }
