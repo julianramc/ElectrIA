@@ -42,7 +42,7 @@ export default function SubmissionsView({ project, draft, me = '', onChange, onS
   }
 
   if (editing) return (
-    <Page title={tr`Submission ${editing.id}`} intro="The documents sent, to whom and why, and — when it comes — the response and its comments.">
+    <Page title={tr`Submission ${editing.id}`} intro={tr('The documents sent, to whom and why, and — when it comes — the response and its comments.')}>
       <SubEditor key={editing.id} s={editing} project={project} me={me} isNew={!stored.has(editing.id)}
         onSave={(s) => { onChange(saveSubmission(project, s)); setEditing(null); onStatus(`${s.id} saved`); }}
         onDelete={() => { onChange(deleteSubmission(project, editing.id)); setEditing(null); onStatus(`${editing.id} deleted`); }}
@@ -52,7 +52,7 @@ export default function SubmissionsView({ project, draft, me = '', onChange, onS
 
   const strip: [string, number, boolean?][] = [[tr('Submissions'), c.total], [tr('Awaiting response'), c.open], [tr('Overdue'), c.overdue, c.overdue > 0], [tr('Approved'), c.approved], [tr('Approved with comments'), c.withComments], [tr('Revise and resubmit'), c.resubmit, c.resubmit > 0], [tr('Rejected'), c.rejected], [tr('Open comments'), c.openComments, c.openComments > 0]];
   return (
-    <Page title={tr('Submissions')} intro="Every document sent out for approval, review, tender or information, with its response. Drawing transmittals appear here by themselves; after a BOQ, variation or report PDF the app offers to record it.">
+    <Page title={tr('Submissions')} intro={tr('Every document sent out for approval, review, tender or information, with its response. Drawing transmittals appear here by themselves; after a BOQ, variation or report PDF the app offers to record it.')}>
       <div className="tool-panel">
         <div className="sub-strip">{strip.map(([k, v, warn]) => <div key={k} className={warn ? 'warn' : undefined}><b>{v}</b><span>{k}</span></div>)}</div>
         <div className="row" style={{ gap: 8, margin: '10px 0', flexWrap: 'wrap' }}>

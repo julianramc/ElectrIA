@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { X } from 'lucide-react';
 import { ask } from '../ConfirmDialog';
 import { useMemo, useState } from 'react';
@@ -111,7 +112,7 @@ export default function BusbarStudy({ project, onChange, onStatus }: { project: 
   return (
     <Page
       title="Busbar trunking risers"
-      intro="For high-rise buildings: a busway riser from a main board with a tap-off unit on each floor, instead of a cable to every floor. Enter the floors (or take them from the boards), and get the rating in copper or aluminium, conductor area, voltage drop floor by floor, short-circuit withstand, and the size, weight and parts."
+      intro={tr('For high-rise buildings: a busway riser from a main board with a tap-off unit on each floor, instead of a cable to every floor. Enter the floors (or take them from the boards), and get the rating in copper or aluminium, conductor area, voltage drop floor by floor, short-circuit withstand, and the size, weight and parts.')}
       actions={<>
         <button className="chip" onClick={add}>+ Riser</button>
         <button className="chip" onClick={addG10Mockup} title="Add an editable G+10 building, eleven floor SMDBs and loads, a busbar riser, and a riser drawing sheet">G+10 mock-up</button>

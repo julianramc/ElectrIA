@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useRef, useState } from 'react';
 import { Modal } from '../ui';
 import { DEFAULT_PENS, newTableId, parseCtb, parseStb, PEN_INKS, PEN_KEYS, PEN_LABEL, PEN_WIDTHS, plotOf, plotStyleKind, tableFromCtb, tableFromStb, tablesOf, withDefaults, withStyle, withTable, type PenKey, type PenTable, type PlotSetup } from '../../model/plotSetup';
@@ -31,30 +32,30 @@ export function PageSetupDialog({ project, sheet, run, onSave, onClose }: {
   const sheetWith = (p: Project, s: Partial<DrawingSheet>): Project => ({ ...p, drawingSet: { ...p.drawingSet!, sheets: p.drawingSet!.sheets.map((x) => (x.id === sheet.id ? { ...x, ...s } : x)) } });
   const own = { size, ...(plan ? { scale: `1:${scale}` } : {}) };
   return (<>
-    <Modal onClose={onClose} className="modal" style={{ maxWidth: 520 }} label="Page setup">
-      <h3>Page setup <span className="m">{sheet.number} · {sheet.title}</span></h3>
+    <Modal onClose={onClose} className="modal" style={{ maxWidth: 520 }} label={tr('Page setup')}>
+      <h3>{tr('Page setup ')}<span className="m">{sheet.number} · {sheet.title}</span></h3>
       <div className="cad-devform">
-        <label>Paper<select aria-label="Paper" value={size} onChange={(e) => setSize(e.target.value as DrawingSheet['size'])}>
-          {SIZES.map((z) => <option key={z} value={z}>{z === 'auto' ? 'Auto (the smallest that fits)' : z}</option>)}
+        <label>{tr('Paper')}<select aria-label={tr('Paper')} value={size} onChange={(e) => setSize(e.target.value as DrawingSheet['size'])}>
+          {SIZES.map((z) => <option key={z} value={z}>{z === 'auto' ? tr('Auto (the smallest that fits)') : z}</option>)}
         </select></label>
-        {plan && <label>Scale<select aria-label="Scale" value={scale} onChange={(e) => setScale(Number(e.target.value))}>{SCALES.map((k) => <option key={k} value={k}>1:{k}</option>)}</select></label>}
-        <label>Pen table<select aria-label="Pen table" value={setup.pens ?? tables[0].id} onChange={(e) => setSetup({ ...setup, pens: e.target.value })}>
-          {tables.map((t) => <option key={t.id} value={t.id}>{t.name}{t.ctb ? ' (CTB)' : t.stb ? ' (STB)' : ''}</option>)}
+        {plan && <label>{tr('Scale')}<select aria-label={tr('Scale')} value={scale} onChange={(e) => setScale(Number(e.target.value))}>{SCALES.map((k) => <option key={k} value={k}>1:{k}</option>)}</select></label>}
+        <label>{tr('Pen table')}<select aria-label={tr('Pen table')} value={setup.pens ?? tables[0].id} onChange={(e) => setSetup({ ...setup, pens: e.target.value })}>
+          {tables.map((t) => <option key={t.id} value={t.id}>{t.name}{t.ctb ? tr(' (CTB)') : t.stb ? tr(' (STB)') : ''}</option>)}
         </select></label>
-        <label>Lineweights<select aria-label="Lineweights" value={setup.weights ?? 'pens'} onChange={(e) => setSetup({ ...setup, weights: e.target.value as PlotSetup['weights'] })}>
-          <option value="pens">Print them (from the pen table)</option><option value="thin">All one thin line</option>
+        <label>{tr('Lineweights')}<select aria-label={tr('Lineweights')} value={setup.weights ?? 'pens'} onChange={(e) => setSetup({ ...setup, weights: e.target.value as PlotSetup['weights'] })}>
+          <option value="pens">{tr('Print them (from the pen table)')}</option><option value="thin">{tr('All one thin line')}</option>
         </select></label>
-        {plan && <label><input type="checkbox" checked={setup.drawn !== false} onChange={(e) => setSetup({ ...setup, drawn: e.target.checked ? undefined : false })} /> Print drawn work (lines, hatches, text)</label>}
-        {plan && setup.drawn !== false && textAt && textAt.scale !== scale && <span className="m warn">⚠ Text was drawn for 1:{textAt.scale}; this sheet is 1:{scale}, so {textAt.mm} mm text prints {+(textAt.mm * textAt.scale / scale).toFixed(1)} mm.</span>}
-        <label><input type="checkbox" checked={!!setup.stamp} onChange={(e) => setSetup({ ...setup, stamp: e.target.checked })} /> Plot stamp in the margin (sheet, date and time, revision, drawn by)</label>
-        <span className="m">{plan ? 'A plan too big for the paper at its scale is split over sheets. ' : 'Diagrams are scaled to fit the paper. '}Printing is always black-and-white.</span>
+        {plan && <label><input type="checkbox" checked={setup.drawn !== false} onChange={(e) => setSetup({ ...setup, drawn: e.target.checked ? undefined : false })} />{tr(' Print drawn work (lines, hatches, text)')}</label>}
+        {plan && setup.drawn !== false && textAt && textAt.scale !== scale && <span className="m warn">{tr`⚠ Text was drawn for 1:${textAt.scale}; this sheet is 1:${scale}, so ${textAt.mm} mm text prints ${+(textAt.mm * textAt.scale / scale).toFixed(1)} mm.`}</span>}
+        <label><input type="checkbox" checked={!!setup.stamp} onChange={(e) => setSetup({ ...setup, stamp: e.target.checked })} />{tr(' Plot stamp in the margin (sheet, date and time, revision, drawn by)')}</label>
+        <span className="m">{tr`${plan ? tr('A plan too big for the paper at its scale is split over sheets. ') : tr('Diagrams are scaled to fit the paper. ')}Printing is always black-and-white.`}</span>
       </div>
       <div className="modal-actions">
-        <button className="chip" onClick={onClose}>Cancel</button>
-        {canPreviewSheetPdf() && drawable(sheet) && <button className="chip" onClick={() => setPreview(sheetWith(project, { ...own, plot: setup }))}>Preview</button>}
+        <button className="chip" onClick={onClose}>{tr('Cancel')}</button>
+        {canPreviewSheetPdf() && drawable(sheet) && <button className="chip" onClick={() => setPreview(sheetWith(project, { ...own, plot: setup }))}>{tr('Preview')}</button>}
         <span className="sp" />
-        <button className="chip" onClick={() => { onSave(sheetWith(withDefaults(project, setup), { ...own, plot: undefined }), `Page setup: the set's default is now ${tables.find((t) => t.id === (setup.pens ?? tables[0].id))?.name} · ⌘Z to undo`); onClose(); }}>Save as the set's default</button>
-        <button className="chip primary" onClick={() => { onSave(sheetWith(project, { ...own, plot: setup }), `Page setup of ${sheet.number} saved · ⌘Z to undo`); onClose(); }}>Save for this sheet</button>
+        <button className="chip" onClick={() => { onSave(sheetWith(withDefaults(project, setup), { ...own, plot: undefined }), tr`Page setup: the set's default is now ${tables.find((t) => t.id === (setup.pens ?? tables[0].id))?.name} · ⌘Z to undo`); onClose(); }}>{tr('Save as the set\'s default')}</button>
+        <button className="chip primary" onClick={() => { onSave(sheetWith(project, { ...own, plot: setup }), tr`Page setup of ${sheet.number} saved · ⌘Z to undo`); onClose(); }}>{tr('Save for this sheet')}</button>
       </div>
     </Modal>
     {preview && <SheetPdfPreview project={preview} sheet={sheet} run={run} onClose={() => setPreview(undefined)} />}
@@ -78,46 +79,46 @@ export function PenTableDialog({ project, onSave, onClose }: { project: Project;
     setError('');
     try {
       const bytes = new Uint8Array(await f.arrayBuffer()), kind = plotStyleKind(bytes);
-      if (!kind) throw new Error('Not a plot style table: choose a CTB (by colour) or an STB (named styles) file.');
+      if (!kind) throw new Error(tr('Not a plot style table: choose a CTB (by colour) or an STB (named styles) file.'));
       const t = kind === 'ctb' ? { ...tableFromCtb(newTableId(project), f.name.replace(/\.ctb$/i, ''), await parseCtb(bytes)), ctb: f.name } : tableFromStb(newTableId(project), f.name.replace(/\.stb$/i, ''), f.name, await parseStb(bytes));
-      onSave(withTable(project, t), kind === 'ctb' ? `${f.name} imported as a pen table · ⌘Z to undo` : `${f.name} imported as a pen table: give its styles to the kinds of line · ⌘Z to undo`);
+      onSave(withTable(project, t), kind === 'ctb' ? tr`${f.name} imported as a pen table · ⌘Z to undo` : tr`${f.name} imported as a pen table: give its styles to the kinds of line · ⌘Z to undo`);
       setId(t.id); setDraft(t);
     } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
   }
   return (
-    <Modal onClose={onClose} className="modal" style={{ maxWidth: draft.stb ? 800 : 640 }} label="Pen tables">
-      <h3>Pen tables</h3>
+    <Modal onClose={onClose} className="modal" style={{ maxWidth: draft.stb ? 800 : 640 }} label={tr('Pen tables')}>
+      <h3>{tr('Pen tables')}</h3>
       <div className="cad-devform">
-        <label>Table<select aria-label="Table" value={id} onChange={(e) => pick(e.target.value)}>{tablesOf(project).map((t) => <option key={t.id} value={t.id}>{t.name}{t.ctb ? ` (from ${t.ctb})` : t.stb ? ` (from ${t.stb.file})` : ''}</option>)}</select></label>
-        <label>Name<input aria-label="Table name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
+        <label>{tr('Table')}<select aria-label={tr('Table')} value={id} onChange={(e) => pick(e.target.value)}>{tablesOf(project).map((t) => <option key={t.id} value={t.id}>{t.name}{t.ctb ? tr` (from ${t.ctb})` : t.stb ? tr` (from ${t.stb.file})` : ''}</option>)}</select></label>
+        <label>{tr('Name')}<input aria-label={tr('Table name')} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
       </div>
-      <table className="sched" aria-label="Pens">
-        <thead><tr><th>Line</th>{draft.stb && <th>Plot style</th>}<th>Width (mm)</th><th>Ink</th></tr></thead>
+      <table className="sched" aria-label={tr('Pens')}>
+        <thead><tr><th>{tr('Line')}</th>{draft.stb && <th>{tr('Plot style')}</th>}<th>{tr('Width (mm)')}</th><th>{tr('Ink')}</th></tr></thead>
         <tbody>{PEN_KEYS.map((k) => (
           <tr key={k}>
             <td>{PEN_LABEL[k]}</td>
-            {draft.stb && <td><select aria-label={`${PEN_LABEL[k]} plot style`} value={draft.stb.by[k] ?? ''} onChange={(e) => setDraft(withStyle(draft, k, e.target.value || undefined))}>
+            {draft.stb && <td><select aria-label={tr`${PEN_LABEL[k]} plot style`} value={draft.stb.by[k] ?? ''} onChange={(e) => setDraft(withStyle(draft, k, e.target.value || undefined))}>
               <option value="">—</option>{draft.stb.styles.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}
             </select></td>}
-            <td><select aria-label={`${PEN_LABEL[k]} width`} value={draft.pens[k].w} onChange={(e) => setPen(k, 'w', Number(e.target.value))}>
-              {[...new Set([...(k === 'sld' || k === 'bus' ? [0, ...PEN_WIDTHS] : PEN_WIDTHS), draft.pens[k].w])].sort((a, b) => a - b).map((w) => <option key={w} value={w}>{w ? w.toFixed(2) : 'As drawn'}</option>)}
+            <td><select aria-label={tr`${PEN_LABEL[k]} width`} value={draft.pens[k].w} onChange={(e) => setPen(k, 'w', Number(e.target.value))}>
+              {[...new Set([...(k === 'sld' || k === 'bus' ? [0, ...PEN_WIDTHS] : PEN_WIDTHS), draft.pens[k].w])].sort((a, b) => a - b).map((w) => <option key={w} value={w}>{w ? w.toFixed(2) : tr('As drawn')}</option>)}
             </select></td>
-            <td><select aria-label={`${PEN_LABEL[k]} ink`} value={draft.pens[k].grey} onChange={(e) => setPen(k, 'grey', Number(e.target.value))}>
-              {[...new Set([...PEN_INKS, draft.pens[k].grey])].sort((a, b) => b - a).map((g) => <option key={g} value={g}>{g >= 100 ? 'Black' : `${g} % grey`}</option>)}
+            <td><select aria-label={tr`${PEN_LABEL[k]} ink`} value={draft.pens[k].grey} onChange={(e) => setPen(k, 'grey', Number(e.target.value))}>
+              {[...new Set([...PEN_INKS, draft.pens[k].grey])].sort((a, b) => b - a).map((g) => <option key={g} value={g}>{g >= 100 ? tr('Black') : tr`${g} % grey`}</option>)}
             </select></td>
           </tr>
         ))}</tbody>
       </table>
-      <p className="m">The architect's lines on plan sheets are the room outlines. A CTB file (from your CAD program's plot styles folder) gives each kind of line the width and screening of the colour of its DXF layer: frame, title and cables colour 7, devices and trays 3, busbars 1, the architect's plan 8. An STB file (named plot styles) comes in with its styles: choose one for each kind of line.</p>
+      <p className="m">{tr('The architect\'s lines on plan sheets are the room outlines. A CTB file (from your CAD program\'s plot styles folder) gives each kind of line the width and screening of the colour of its DXF layer: frame, title and cables colour 7, devices and trays 3, busbars 1, the architect\'s plan 8. An STB file (named plot styles) comes in with its styles: choose one for each kind of line.')}</p>
       {error && <p className="m" role="alert">⚠ {error}</p>}
-      <input ref={file} type="file" accept=".ctb,.stb" hidden aria-label="Plot style file" onChange={(e) => { const f = e.target.files?.[0]; if (f) void importStyles(f); e.target.value = ''; }} />
+      <input ref={file} type="file" accept=".ctb,.stb" hidden aria-label={tr('Plot style file')} onChange={(e) => { const f = e.target.files?.[0]; if (f) void importStyles(f); e.target.value = ''; }} />
       <div className="modal-actions">
-        <button className="chip" onClick={onClose}>Close</button>
-        <button className="chip" onClick={() => file.current?.click()}>Import CTB / STB…</button>
+        <button className="chip" onClick={onClose}>{tr('Close')}</button>
+        <button className="chip" onClick={() => file.current?.click()}>{tr('Import CTB / STB…')}</button>
         <span className="sp" />
-        {draft.id === DEFAULT_PENS.id && <button className="chip" onClick={() => { setDraft(DEFAULT_PENS); onSave(withTable(project, DEFAULT_PENS), 'Pen table LVDS Electrical reset · ⌘Z to undo'); }}>Reset</button>}
-        <button className="chip" onClick={() => { const t = { ...draft, id: newTableId(project), name: `${draft.name} (copy)`, ctb: undefined }; onSave(withTable(project, t), `Pen table ${t.name} added · ⌘Z to undo`); setId(t.id); setDraft(t); }}>Save as new</button>
-        <button className="chip primary" onClick={() => onSave(withTable(project, draft), `Pen table ${draft.name} saved · ⌘Z to undo`)}>Save</button>
+        {draft.id === DEFAULT_PENS.id && <button className="chip" onClick={() => { setDraft(DEFAULT_PENS); onSave(withTable(project, DEFAULT_PENS), tr('Pen table LVDS Electrical reset · ⌘Z to undo')); }}>{tr('Reset')}</button>}
+        <button className="chip" onClick={() => { const t = { ...draft, id: newTableId(project), name: `${draft.name} (copy)`, ctb: undefined }; onSave(withTable(project, t), tr`Pen table ${t.name} added · ⌘Z to undo`); setId(t.id); setDraft(t); }}>{tr('Save as new')}</button>
+        <button className="chip primary" onClick={() => onSave(withTable(project, draft), tr`Pen table ${draft.name} saved · ⌘Z to undo`)}>{tr('Save')}</button>
       </div>
     </Modal>
   );

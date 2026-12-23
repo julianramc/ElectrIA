@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { cableTypeOf } from '../model/cableTypes';
 import { STATUS_TEXT } from '../calc/statusText';
 import { boardLocation } from '../model/levels';
@@ -24,8 +25,8 @@ export const csvRows = (s: Schedule) => s.rows.map((r) => r.map((c) => (c instan
 /** Cable schedule: every cable in the installation. */
 export function cableSchedule(project: Project): Schedule {
   const headers = [
-    'Cable tag', 'From', 'To', 'Ref', 'Type', 'Cores × size', 'CPC (mm²)', 'Length (m)', 'Tray route', 'Ib (A)', 'Breaker In (A)',
-    'Iz (A)', 'Vd cable (%)', 'Vd total (%)', 'Status'
+    tr('Cable tag'), tr('From'), 'To', tr('Ref'), tr('Type'), 'Cores × size', tr('CPC (mm²)'), tr('Length (m)'), tr('Tray route'), tr('Ib (A)'), tr('Breaker In (A)'),
+    tr('Iz (A)'), tr('Vd cable (%)'), tr('Vd total (%)'), tr('Status')
   ];
   const rows = boardsInSupplyOrder(project).flatMap((b) =>
     feedersOn(project, b.id)
@@ -44,13 +45,13 @@ export function cableSchedule(project: Project): Schedule {
 
 /** Equipment schedule: transformers and boards. */
 export function equipmentSchedule(project: Project): Schedule {
-  const headers = ['Tag', 'Description', 'Type', 'Rating', 'Fault level (kA)', 'Busbar', 'IP', 'Location', 'Manufacturer', 'Model', 'Fed from', 'Surge protection'];
+  const headers = [tr('Tag'), tr('Description'), tr('Type'), tr('Rating'), tr('Fault level (kA)'), tr('Busbar'), 'IP', tr('Location'), tr('Manufacturer'), tr('Model'), tr('Fed from'), tr('Surge protection')];
   const rows: Schedule['rows'] = [];
   for (const b of boardsInSupplyOrder(project)) {
     if (!b.upstreamId && b.sourceKva) {
       rows.push([
-        `TX-${b.id}`, `Transformer for ${b.id}`, 'Distribution transformer', `${b.sourceKva} kVA, ${b.sourceImpedancePct ?? '—'}% Z`,
-        fig.fault(faultWithUnits(project, b.id, impedanceToBoard(project, b.id)).ikKa), '', '', boardLocation(project, b), '', '', `Utility ${txKv(project, b)} kV`, ''
+        `TX-${b.id}`, tr`Transformer for ${b.id}`, tr('Distribution transformer'), `${b.sourceKva} kVA, ${b.sourceImpedancePct ?? '—'}% Z`,
+        fig.fault(faultWithUnits(project, b.id, impedanceToBoard(project, b.id)).ikKa), '', '', boardLocation(project, b), '', '', tr`Utility ${txKv(project, b)} kV`, ''
       ]);
     }
     const s = boardSummary(project, b);

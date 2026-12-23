@@ -62,7 +62,7 @@ export default function MvSidePage({ project, onChange, onCreate, onStatus, rmu,
   const noLoopCount = tab === 'rmus' ? rmuSecs.find((x) => !x.loop)?.names.length ?? 0 : noLoop;
   const chip = (id: string | undefined, label: string) => <button key={id ?? 'all'} type="button" className={`chip${shownLoop === id ? ' on' : ''}`} onClick={() => setLoop(id)}>{label}</button>;
   return (
-    <Page title={tr('MV side')} intro="Substations, the MV supply, generators, transformers and RMUs. The LV side stays on the SLD and the load schedules.">
+    <Page title={tr('MV side')} intro={tr('Substations, the MV supply, generators, transformers and RMUs. The LV side stays on the SLD and the load schedules.')}>
       <div className="ls-nav">
         <div className="seg form-tabs" role="tablist" aria-label={tr('MV side')}>
           {tabs.map(([id, label, n]) => <button key={id} type="button" role="tab" id={`mv-tab-${id}`} aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}{n !== undefined && <> <span className="m">({n})</span></>}</button>)}

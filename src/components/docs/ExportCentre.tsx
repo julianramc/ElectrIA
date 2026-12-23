@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useMemo, useState } from 'react';
 import type { Project } from '../../types';
 import type { CalcRun, StudyKey } from '../../calc/runs';
@@ -61,7 +62,7 @@ export default function ExportCentre({ project, run, stale, onStatus }: { projec
   return (
     <Page
       title="Export centre"
-      intro="Every PDF document of the project in one list. Tick what you need and export a zip of PDFs, or one PDF with a bookmark per document. Each document is the same as from its own page, built from the saved settings and the last calculation run. Drawings and the issue package are exported from their own pages."
+      intro={tr('Every PDF document of the project in one list. Tick what you need and export a zip of PDFs, or one PDF with a bookmark per document. Each document is the same as from its own page, built from the saved settings and the last calculation run. Drawings and the issue package are exported from their own pages.')}
     >
       <ExportBar
         scope={chosen.length ? `${chosen.length} document${chosen.length === 1 ? '' : 's'} ticked` : 'Nothing ticked yet'}

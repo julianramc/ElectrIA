@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { X } from 'lucide-react';
 import { ask } from '../ConfirmDialog';
 import { useMemo, useRef, useState } from 'react';
@@ -118,7 +119,7 @@ export default function DesignReferencesView({ project, onApply, onStatus }: {
   return (
     <Page
       title="Design references"
-      intro="Design values from an authority, a standard or your own practice, with their clauses — DEWA, IEC, BS 7671, ADDC, EtihadWE or your own. Built-in references are read only: duplicate one to customise it. Yours are saved in the LV Database folder and sync to every computer."
+      intro={tr('Design values from an authority, a standard or your own practice, with their clauses — DEWA, IEC, BS 7671, ADDC, EtihadWE or your own. Built-in references are read only: duplicate one to customise it. Yours are saved in the LV Database folder and sync to every computer.')}
       actions={<>
         <button className="chip" onClick={() => add(newReference(), 'New reference — fill in the values you need; blank values are not applied')}>+ New</button>
         <button className="chip" onClick={() => fileRef.current?.click()}>Import</button>

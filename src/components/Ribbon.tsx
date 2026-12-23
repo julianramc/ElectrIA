@@ -876,8 +876,8 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
   const ls = a.schedule;
   const lsOff = !ls ? tr('On the Load schedule page') : undefined, gridOff = lsOff ?? (ls?.grid ? undefined : tr('On the DB load schedule form'));
   const lsForm = ls?.form ?? 'db', lsMd = lsForm === 'md', lsTx = lsForm === 'tx', lsRiser = lsForm === 'riser';
-  const rowsOff = lsOff ?? (lsForm === 'db' || lsMd ? undefined : 'On a DB load schedule or a panel\'s form');
-  const waysOff = lsOff ?? (lsForm === 'db' || lsMd ? undefined : 'On a DB or a panel\'s form');
+  const rowsOff = lsOff ?? (lsForm === 'db' || lsMd ? undefined : tr('On a DB load schedule or a panel\'s form'));
+  const waysOff = lsOff ?? (lsForm === 'db' || lsMd ? undefined : tr('On a DB or a panel\'s form'));
   const rowOff = lsOff ?? (lsRiser ? undefined : ls?.row ? undefined : lsForm === 'db' ? tr('Click a circuit row on the schedule first') : tr('Click a row on the form first'));
   const rowKind = lsForm === 'db' ? 'circuit' : lsTx ? 'transformer' : 'row';
   const stepOff = (end: string | undefined, name: string) => lsOff ?? (!ls?.board ? tr('On a board\'s schedule') : end ? undefined : tr`${name} board of the schedule`);
@@ -955,7 +955,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
   // The MV side tab's own tools. The page publishes them; they act on the active row of the grid on screen.
   const mvs = a.mvSide;
   const mvOff = !mvs ? tr('On the MV side page') : undefined;
-  const mvRowOff = mvOff ?? (mvs?.row ? undefined : 'Click a row on the grid first');
+  const mvRowOff = mvOff ?? (mvs?.row ? undefined : tr('Click a row on the grid first'));
   const mvGroups: Tool[][] = [
     [
       { label: mvs?.add.label ?? tr('Add'), icon: ListPlus, title: mvOff ?? mvs?.add.title ?? '', onClick: () => mvs?.onAdd(), disabled: !!mvOff,

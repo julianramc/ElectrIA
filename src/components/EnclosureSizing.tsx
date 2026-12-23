@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useMemo, useState, type ReactNode } from 'react';
 import Form4Sizing from './Form4Sizing';
 import { isForm4Board } from '../model/form4Count';
@@ -165,7 +166,7 @@ function DbSizing({ project, boardId, tabs, onChange, onStatus }: Props & { tabs
   }
 
   return (
-    <Page title="Enclosure sizing" actions={<><button className="chip" onClick={() => setManager(true)}>Catalogue manager</button> <button className="chip" disabled={!chosen?.dims} onClick={exportSheet}>Export size sheet</button></>} intro="Physical space of a board from a supplier catalogue: equipment + future spare ≤ the enclosure's usable modules for the case that applies (ELCB count, incomer). Separate from current ratings. A preliminary space fit — depth, wiring access, busbars, compatibility and temperature rise (IEC TR 60890) are separate checks.">
+    <Page title="Enclosure sizing" actions={<><button className="chip" onClick={() => setManager(true)}>Catalogue manager</button> <button className="chip" disabled={!chosen?.dims} onClick={exportSheet}>Export size sheet</button></>} intro={tr('Physical space of a board from a supplier catalogue: equipment + future spare ≤ the enclosure\'s usable modules for the case that applies (ELCB count, incomer). Separate from current ratings. A preliminary space fit — depth, wiring access, busbars, compatibility and temperature rise (IEC TR 60890) are separate checks.')}>
       {tabs}
       <div className="enc-cols">
         <section className="card">

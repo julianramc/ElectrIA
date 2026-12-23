@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useMemo, useState } from 'react';
 import type { Project } from '../../types';
 import { breakerTypeOf } from '../../calc/earthing';
@@ -23,7 +24,7 @@ export default function CoordinationStudy({ project, board, onBoard }: { project
   return (
     <Page
       title="Protection coordination"
-      intro="Selectivity between each sub-board's incoming breaker and its outgoing breakers: overload selectivity needs In(up) ÷ In(down) ≥ 1.6; short-circuit selectivity is total when the upstream breaker's magnetic no-trip threshold is above the maximum fault at the downstream breaker, otherwise partial up to that threshold. The curves are generic shapes for comparison, not manufacturer data — confirm final coordination with the manufacturer's selectivity tables."
+      intro={tr('Selectivity between each sub-board\'s incoming breaker and its outgoing breakers: overload selectivity needs In(up) ÷ In(down) ≥ 1.6; short-circuit selectivity is total when the upstream breaker\'s magnetic no-trip threshold is above the maximum fault at the downstream breaker, otherwise partial up to that threshold. The curves are generic shapes for comparison, not manufacturer data — confirm final coordination with the manufacturer\'s selectivity tables.')}
     >
       {incomers.length === 0 ? (
         <p className="m">Add a sub-board (fed through an incomer) to see coordination between breakers.</p>

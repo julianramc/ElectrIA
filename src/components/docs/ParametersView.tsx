@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { X } from 'lucide-react';
 import { pushLibrary } from '../../database/librarySync';
 import { DEWA_GENERAL_NOTES } from '../../docs/sldNotes';
@@ -38,7 +39,7 @@ export default function ParametersView({ project, onChange, onStatus, onTitleBlo
   return (
     <Page
       title="Parameters"
-      intro="Named values you write as {Name} in title blocks, SLD notes and component labels — change one here and every sheet updates. Click a name to copy it."
+      intro={tr('Named values you write as {Name} in title blocks, SLD notes and component labels — change one here and every sheet updates. Click a name to copy it.')}
       actions={<button className="chip" onClick={onTitleBlock}>Title block designer</button>}
     >
       <div className="param-grid">

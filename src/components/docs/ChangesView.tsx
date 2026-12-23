@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useMemo } from 'react';
 import type { Project } from '../../types';
 import type { MainView } from '../../views';
@@ -76,7 +77,7 @@ export default function ChangesView({ project, me = '', run, onChange, onApply, 
   const baseRevision = base?.revision;
   const impact = useMemo(() => (baseRevision ? impactBetween(baseRevision.snapshot, project) : undefined), [baseRevision, project]);
   return (
-    <Page title="Design changes" intro="What the working draft changes compared with its baseline, and what that touches: panels, the studies to run again, drawings and schedules, and BOQ design quantities. It shows no new results — it says what to run again.">
+    <Page title="Design changes" intro={tr('What the working draft changes compared with its baseline, and what that touches: panels, the studies to run again, drawings and schedules, and BOQ design quantities. It shows no new results — it says what to run again.')}>
       <ModificationsPanel project={project} me={me} run={run} onChange={onChange} onApply={onApply} onStatus={onStatus} onGo={onGo} />
       <BulkEditPanel project={project} me={me} onChange={onChange} onApply={onApply} onStatus={onStatus} onGo={onGo} />
       <h4 style={{ marginTop: 14 }}>Working draft against its baseline</h4>

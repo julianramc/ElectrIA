@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useEffect, useRef, useState } from 'react';
 import type { OutputDialog } from './outputHost';
 import { Modal } from '../ui';
@@ -20,16 +21,16 @@ import { exportDrawingSet, printSheets } from './sheetRender';
 const SIZES: ('auto' | SheetSize)[] = ['auto', 'A4', 'A3', 'A3 portrait', 'A2', 'A1'];
 const SCALES = [50, 100, 200, 500];
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-const sizeLabel = (z: 'auto' | SheetSize) => (z === 'auto' ? 'Auto (the smallest that fits)' : z);
+const sizeLabel = (z: 'auto' | SheetSize) => (z === 'auto' ? tr('Auto (the smallest that fits)') : z);
 const sheetWith = (p: Project, id: string, patch: Partial<DrawingSheet>): Project => ({ ...p, drawingSet: { ...setOf(p), sheets: setOf(p).sheets.map((x) => (x.id === id ? { ...x, ...patch } : x)) } });
 
 /** Output → Register: the sheet register as an Excel workbook. */
 export async function exportRegister(project: Project, onStatus: (m: string) => void): Promise<void> {
   try {
     const [{ workbookBytes }, { buildRegisterWorkbook }] = await Promise.all([import('../../docs/formWorkbook'), import('../../docs/registerWorkbook')]);
-    const m = await saveBinary(`${safeFileName(project.name)} - drawing register.xlsx`, await workbookBytes(buildRegisterWorkbook(project, setOf(project))), 'Excel', 'xlsx', XLSX, { output: 'drawingRegister', project });
+    const m = await saveBinary(tr`${safeFileName(project.name)} - drawing register.xlsx`, await workbookBytes(buildRegisterWorkbook(project, setOf(project))), tr('Excel'), 'xlsx', XLSX, { output: 'drawingRegister', project });
     if (m) onStatus(m);
-  } catch (e) { onStatus(`Register export failed: ${e instanceof Error ? e.message : String(e)}`); }
+  } catch (e) { onStatus(tr`Register export failed: ${e instanceof Error ? e.message : String(e)}`); }
 }
 
 /** Sends sheets to PDF (one file, or one each) or to a printer. */
@@ -40,13 +41,13 @@ async function plotTo(project: Project, run: CalcRun | undefined, ids: string[],
   else await exportDrawingSet(project, ordered, run, !!to.each, onStatus, ids, false);
 }
 
-export function PrinterSelect({ value, onChange, list, label = 'Printer' }: { value: string; onChange: (v: string) => void; list: PrinterInfo[]; label?: string }) {
+export function PrinterSelect({ value, onChange, list, label = tr('Printer') }: { value: string; onChange: (v: string) => void; list: PrinterInfo[]; label?: string }) {
   const known = !value || list.some((p) => p.name === value);
   return (
     <label>{label}<select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
-      <option value={PDF_PRINTER}>PDF (built in)</option>
-      {canPrint() && list.map((p) => <option key={p.name} value={p.name}>{p.displayName}{p.isDefault ? ' (system default)' : ''}</option>)}
-      {!known && <option value={value}>{value} (not found)</option>}
+      <option value={PDF_PRINTER}>{tr('PDF (built in)')}</option>
+      {canPrint() && list.map((p) => <option key={p.name} value={p.name}>{p.displayName}{p.isDefault ? tr(' (system default)') : ''}</option>)}
+      {!known && <option value={value}>{tr`${value} (not found)`}</option>}
     </select></label>
   );
 }
@@ -78,33 +79,33 @@ export function PlotDialog({ project, sheet, run, onChange, onStatus, onClose }:
   const plotted = () => sheetWith(project, sheet.id, { size, ...(plan ? { scale: `1:${scale}` } : {}), plot: { ...setup, named: setupId || undefined } });
   async function go() {
     const p = plotted();
-    if (keep) onChange(p, `Page setup of ${sheet.number} saved · ⌘Z to undo`);
+    if (keep) onChange(p, tr`Page setup of ${sheet.number} saved · ⌘Z to undo`);
     setBusy(true);
     try { await plotTo(p, run, [sheet.id], { printer, copies }, onStatus); } finally { setBusy(false); }
     onClose();
   }
   return (<>
-    <Modal onClose={onClose} className="modal" style={{ maxWidth: 520 }} label="Plot">
-      <h3>Plot <span className="m">{sheet.number} · {sheet.title}</span></h3>
+    <Modal onClose={onClose} className="modal" style={{ maxWidth: 520 }} label={tr('Plot')}>
+      <h3>{tr('Plot ')}<span className="m">{sheet.number} · {sheet.title}</span></h3>
       <div className="cad-devform">
         <PrinterSelect value={printer} onChange={setPrinter} list={printers.list} />
-        <label>Page setup<select aria-label="Page setup" value={setupId} onChange={(e) => pick(e.target.value)}>
-          <option value="">This sheet's own</option>{setups.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
+        <label>{tr('Page setup')}<select aria-label={tr('Page setup')} value={setupId} onChange={(e) => pick(e.target.value)}>
+          <option value="">{tr('This sheet\'s own')}</option>{setups.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
         </select></label>
-        <label>Paper<select aria-label="Paper" value={size} onChange={(e) => edit(() => setSize(e.target.value as DrawingSheet['size']))}>{SIZES.map((z) => <option key={z} value={z}>{sizeLabel(z)}</option>)}</select></label>
-        {plan && <label>Scale<select aria-label="Scale" value={scale} onChange={(e) => edit(() => setScale(Number(e.target.value)))}>{SCALES.map((k) => <option key={k} value={k}>1:{k}</option>)}</select></label>}
-        <label>Pen table<select aria-label="Pen table" value={setup.pens ?? tables[0].id} onChange={(e) => edit(() => setSetup({ ...setup, pens: e.target.value }))}>{tables.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
-        {printer && <label>Copies<input aria-label="Copies" type="number" min={1} max={99} value={copies} onChange={(e) => setCopies(Math.min(99, Math.max(1, Math.round(Number(e.target.value)) || 1)))} /></label>}
-        <label><input type="checkbox" checked={setup.weights !== 'thin'} onChange={(e) => edit(() => setSetup({ ...setup, weights: e.target.checked ? undefined : 'thin' }))} /> Print lineweights (from the pen table)</label>
-        <label><input type="checkbox" checked={!!setup.stamp} onChange={(e) => edit(() => setSetup({ ...setup, stamp: e.target.checked }))} /> Plot stamp in the margin</label>
-        <label><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Keep these as the sheet's page setup</label>
-        <span className="m">Printing is always black-and-white.{printer && !canPrint() ? ' Printers need the desktop app.' : ''}</span>
+        <label>{tr('Paper')}<select aria-label={tr('Paper')} value={size} onChange={(e) => edit(() => setSize(e.target.value as DrawingSheet['size']))}>{SIZES.map((z) => <option key={z} value={z}>{sizeLabel(z)}</option>)}</select></label>
+        {plan && <label>{tr('Scale')}<select aria-label={tr('Scale')} value={scale} onChange={(e) => edit(() => setScale(Number(e.target.value)))}>{SCALES.map((k) => <option key={k} value={k}>1:{k}</option>)}</select></label>}
+        <label>{tr('Pen table')}<select aria-label={tr('Pen table')} value={setup.pens ?? tables[0].id} onChange={(e) => edit(() => setSetup({ ...setup, pens: e.target.value }))}>{tables.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+        {printer && <label>{tr('Copies')}<input aria-label={tr('Copies')} type="number" min={1} max={99} value={copies} onChange={(e) => setCopies(Math.min(99, Math.max(1, Math.round(Number(e.target.value)) || 1)))} /></label>}
+        <label><input type="checkbox" checked={setup.weights !== 'thin'} onChange={(e) => edit(() => setSetup({ ...setup, weights: e.target.checked ? undefined : 'thin' }))} />{tr(' Print lineweights (from the pen table)')}</label>
+        <label><input type="checkbox" checked={!!setup.stamp} onChange={(e) => edit(() => setSetup({ ...setup, stamp: e.target.checked }))} />{tr(' Plot stamp in the margin')}</label>
+        <label><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />{tr(' Keep these as the sheet\'s page setup')}</label>
+        <span className="m">{tr`Printing is always black-and-white.${printer && !canPrint() ? tr(' Printers need the desktop app.') : ''}`}</span>
       </div>
       <div className="modal-actions">
-        <button className="chip" onClick={onClose}>Cancel</button>
-        {canPreviewSheetPdf() && drawable(sheet) && <button className="chip" onClick={() => setPreview(plotted())}>Preview</button>}
+        <button className="chip" onClick={onClose}>{tr('Cancel')}</button>
+        {canPreviewSheetPdf() && drawable(sheet) && <button className="chip" onClick={() => setPreview(plotted())}>{tr('Preview')}</button>}
         <span className="sp" />
-        <button className="chip primary" disabled={busy || !drawable(sheet) || (!!printer && !canPrint())} onClick={() => void go()}>{busy ? 'Plotting…' : printer ? 'Print' : 'Plot PDF'}</button>
+        <button className="chip primary" disabled={busy || !drawable(sheet) || (!!printer && !canPrint())} onClick={() => void go()}>{busy ? tr('Plotting…') : printer ? tr('Print') : tr('Plot PDF')}</button>
       </div>
     </Modal>
     {preview && <SheetPdfPreview project={preview} sheet={sheet} run={run} onClose={() => setPreview(undefined)} />}
@@ -132,61 +133,61 @@ export function PageSetupsDialog({ project, current, onChange, onStatus, onClose
   const users = draft ? setupUsers(project, draft.id) : [];
   const set = (patch: Partial<NamedSetup>) => draft && setDraft({ ...draft, ...patch });
   return (
-    <Modal onClose={onClose} className="modal" style={{ maxWidth: 640 }} label="Page setups">
-      <h3>Page setups <span className="m">this project</span></h3>
-      <table className="sched" aria-label="Named page setups">
-        <thead><tr><th>Name</th><th>Paper</th><th>Scale</th><th>Pens</th><th>Printer</th><th>Used by</th></tr></thead>
+    <Modal onClose={onClose} className="modal" style={{ maxWidth: 640 }} label={tr('Page setups')}>
+      <h3>{tr('Page setups ')}<span className="m">{tr('this project')}</span></h3>
+      <table className="sched" aria-label={tr('Named page setups')}>
+        <thead><tr><th>{tr('Name')}</th><th>{tr('Paper')}</th><th>{tr('Scale')}</th><th>{tr('Pens')}</th><th>{tr('Printer')}</th><th>{tr('Used by')}</th></tr></thead>
         <tbody>{setups.length ? setups.map((n) => (
           <tr key={n.id} onClick={() => { setDraft(n); setApplying(undefined); }} aria-selected={draft?.id === n.id} style={{ cursor: 'pointer', fontWeight: draft?.id === n.id ? 600 : undefined }}>
-            <td>{n.name}</td><td>{n.size === 'auto' ? 'Auto' : n.size}</td><td>{n.scale ? `1:${n.scale}` : '—'}</td>
+            <td>{n.name}</td><td>{n.size === 'auto' ? tr('Auto') : n.size}</td><td>{n.scale ? `1:${n.scale}` : '—'}</td>
             <td>{tables.find((t) => t.id === n.plot.pens)?.name ?? tables[0].name}</td><td>{printerLabel(n.printer ?? '', printers.list)}</td><td>{setupUsers(project, n.id).length}</td>
           </tr>
-        )) : <tr><td colSpan={6} className="m">No named page setups yet: New makes one.</td></tr>}</tbody>
+        )) : <tr><td colSpan={6} className="m">{tr('No named page setups yet: New makes one.')}</td></tr>}</tbody>
       </table>
       {!applying && <div className="cad-devbtns">
-        <button className="chip" disabled={!saved} onClick={() => { if (!draft) return; saveToSetupLibrary(setupsFile(project, [draft.id])); setLib(loadSetupLibrary()); onStatus?.(`Page setup ${draft.name} saved to your library`); }}>Save to library</button>
+        <button className="chip" disabled={!saved} onClick={() => { if (!draft) return; saveToSetupLibrary(setupsFile(project, [draft.id])); setLib(loadSetupLibrary()); onStatus?.(tr`Page setup ${draft.name} saved to your library`); }}>{tr('Save to library')}</button>
         {fresh.length > 0 && <>
-          <select aria-label="Library page setups" value={libName} onChange={(e) => setLibPick(e.target.value)}>{fresh.map((n) => <option key={n.name} value={n.name}>{n.name}</option>)}</select>
-          <button className="chip" onClick={() => { const n = fresh.find((x) => x.name === libName); if (n) onChange(importSetups(project, { kind: 'lvds.pageSetups', setups: [n], tables: lib.tables }).project, `Page setup ${n.name} added from your library · ⌘Z to undo`); }}>Add from library</button>
+          <select aria-label={tr('Library page setups')} value={libName} onChange={(e) => setLibPick(e.target.value)}>{fresh.map((n) => <option key={n.name} value={n.name}>{n.name}</option>)}</select>
+          <button className="chip" onClick={() => { const n = fresh.find((x) => x.name === libName); if (n) onChange(importSetups(project, { kind: 'lvds.pageSetups', setups: [n], tables: lib.tables }).project, tr`Page setup ${n.name} added from your library · ⌘Z to undo`); }}>{tr('Add from library')}</button>
         </>}
       </div>}
       {draft && !applying && <div className="cad-devform">
-        <label>Name<input aria-label="Setup name" value={draft.name} onChange={(e) => set({ name: e.target.value })} /></label>
-        <label>Paper<select aria-label="Paper" value={draft.size} onChange={(e) => set({ size: e.target.value as NamedSetup['size'] })}>{SIZES.map((z) => <option key={z} value={z}>{sizeLabel(z)}</option>)}</select></label>
-        <label>Scale (plans)<select aria-label="Scale" value={draft.scale ?? 100} onChange={(e) => set({ scale: Number(e.target.value) })}>{SCALES.map((k) => <option key={k} value={k}>1:{k}</option>)}</select></label>
-        <label>Pen table<select aria-label="Pen table" value={draft.plot.pens ?? tables[0].id} onChange={(e) => set({ plot: { ...draft.plot, pens: e.target.value } })}>{tables.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+        <label>{tr('Name')}<input aria-label={tr('Setup name')} value={draft.name} onChange={(e) => set({ name: e.target.value })} /></label>
+        <label>{tr('Paper')}<select aria-label={tr('Paper')} value={draft.size} onChange={(e) => set({ size: e.target.value as NamedSetup['size'] })}>{SIZES.map((z) => <option key={z} value={z}>{sizeLabel(z)}</option>)}</select></label>
+        <label>{tr('Scale (plans)')}<select aria-label={tr('Scale')} value={draft.scale ?? 100} onChange={(e) => set({ scale: Number(e.target.value) })}>{SCALES.map((k) => <option key={k} value={k}>1:{k}</option>)}</select></label>
+        <label>{tr('Pen table')}<select aria-label={tr('Pen table')} value={draft.plot.pens ?? tables[0].id} onChange={(e) => set({ plot: { ...draft.plot, pens: e.target.value } })}>{tables.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
         <PrinterSelect value={draft.printer ?? ''} onChange={(v) => set({ printer: v || undefined })} list={printers.list} />
-        <label><input type="checkbox" checked={draft.plot.weights !== 'thin'} onChange={(e) => set({ plot: { ...draft.plot, weights: e.target.checked ? undefined : 'thin' } })} /> Print lineweights (from the pen table)</label>
-        <label><input type="checkbox" checked={!!draft.plot.stamp} onChange={(e) => set({ plot: { ...draft.plot, stamp: e.target.checked } })} /> Plot stamp in the margin</label>
-        {saved && <span className="m">{users.length ? `${users.length} sheet${users.length === 1 ? '' : 's'} follow this setup: saving changes them too.` : 'No sheet uses this setup yet: Apply to… gives it to sheets.'}</span>}
+        <label><input type="checkbox" checked={draft.plot.weights !== 'thin'} onChange={(e) => set({ plot: { ...draft.plot, weights: e.target.checked ? undefined : 'thin' } })} />{tr(' Print lineweights (from the pen table)')}</label>
+        <label><input type="checkbox" checked={!!draft.plot.stamp} onChange={(e) => set({ plot: { ...draft.plot, stamp: e.target.checked } })} />{tr(' Plot stamp in the margin')}</label>
+        {saved && <span className="m">{users.length ? tr`${users.length} sheet${users.length === 1 ? '' : 's'} follow this setup: saving changes them too.` : tr('No sheet uses this setup yet: Apply to… gives it to sheets.')}</span>}
       </div>}
       {draft && applying && <>
-        <p className="m">Apply {draft.name} to the sheets ticked: their paper, scale (plans) and pens.</p>
-        <div className="pub-list" role="group" aria-label="Sheets">
+        <p className="m">{tr`Apply ${draft.name} to the sheets ticked: their paper, scale (plans) and pens.`}</p>
+        <div className="pub-list" role="group" aria-label={tr('Sheets')}>
           {sheets.map((x) => <label key={x.id}><input type="checkbox" checked={applying.has(x.id)} onChange={(e) => { const n = new Set(applying); if (e.target.checked) n.add(x.id); else n.delete(x.id); setApplying(n); }} /> {x.number} · {x.title}</label>)}
         </div>
       </>}
       <div className="modal-actions">
-        <button className="chip" onClick={onClose}>Close</button>
-        <button className="chip" onClick={() => { setDraft(blankSetup(project)); setApplying(undefined); }}>New</button>
-        {saved && !applying && <button className="chip" onClick={() => { onChange(withoutSetup(project, draft!.id), `Page setup ${draft!.name} deleted; its sheets keep their settings · ⌘Z to undo`); setDraft(undefined); }}>Delete</button>}
+        <button className="chip" onClick={onClose}>{tr('Close')}</button>
+        <button className="chip" onClick={() => { setDraft(blankSetup(project)); setApplying(undefined); }}>{tr('New')}</button>
+        {saved && !applying && <button className="chip" onClick={() => { onChange(withoutSetup(project, draft!.id), `Page setup ${draft!.name} deleted; its sheets keep their settings · ⌘Z to undo`); setDraft(undefined); }}>{tr('Delete')}</button>}
         {!applying && <>
-          <button className="chip" onClick={() => file.current?.click()}>Import…</button>
-          <input ref={file} type="file" accept=".json,.dss" aria-label="Page setup file" hidden onChange={async (e) => {
+          <button className="chip" onClick={() => file.current?.click()}>{tr('Import…')}</button>
+          <input ref={file} type="file" accept=".json,.dss" aria-label={tr('Page setup file')} hidden onChange={async (e) => {
             const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
             let found: ReturnType<typeof readSetups>;
             try { found = readSetups(JSON.parse(await f.text())); } catch { found = undefined; }
-            if (!found) { onStatus?.('That file holds no page setups'); return; }
+            if (!found) { onStatus?.(tr('That file holds no page setups')); return; }
             const { project: next, added, kept } = importSetups(project, found);
-            onChange(next, `${added.length} page setup(s) imported${kept.length ? `; ${kept.length} of the same name left as ${kept.length === 1 ? 'it is' : 'they are'}` : ''} · ⌘Z to undo`);
+            onChange(next, tr`${added.length} page setup(s) imported${kept.length ? tr`; ${kept.length} of the same name left as ${kept.length === 1 ? tr('it is') : tr('they are')}` : ''} · ⌘Z to undo`);
           }} />
-          <button className="chip" disabled={!setups.length} onClick={async () => { const m = await saveText(`${safeFileName(project.name)} page setups.json`, JSON.stringify(setupsFile(project), null, 2), 'Page setups', 'json', { output: 'pageSetups' }); if (m) onStatus?.(m); }}>Export…</button>
+          <button className="chip" disabled={!setups.length} onClick={async () => { const m = await saveText(tr`${safeFileName(project.name)} page setups.json`, JSON.stringify(setupsFile(project), null, 2), tr('Page setups'), 'json', { output: 'pageSetups' }); if (m) onStatus?.(m); }}>{tr('Export…')}</button>
         </>}
         <span className="sp" />
-        {saved && !applying && <button className="chip" onClick={() => setApplying(new Set([...users.map((x) => x.id), ...(current ? [current] : [])]))}>Apply to…</button>}
-        {applying && <button className="chip" onClick={() => setApplying(undefined)}>Back</button>}
-        {applying && <button className="chip primary" disabled={!applying.size} onClick={() => { onChange(applySetup(project, draft!.id, [...applying]), `${draft!.name} applied to ${applying.size} sheet(s) · ⌘Z to undo`); setApplying(undefined); }}>Apply to {applying.size}</button>}
-        {draft && !applying && <button className="chip primary" disabled={!draft.name.trim()} onClick={() => onChange(withSetup(project, { ...draft, name: draft.name.trim() }), `Page setup ${draft.name.trim()} saved · ⌘Z to undo`)}>Save</button>}
+        {saved && !applying && <button className="chip" onClick={() => setApplying(new Set([...users.map((x) => x.id), ...(current ? [current] : [])]))}>{tr('Apply to…')}</button>}
+        {applying && <button className="chip" onClick={() => setApplying(undefined)}>{tr('Back')}</button>}
+        {applying && <button className="chip primary" disabled={!applying.size} onClick={() => { onChange(applySetup(project, draft!.id, [...applying]), tr`${draft!.name} applied to ${applying.size} sheet(s) · ⌘Z to undo`); setApplying(undefined); }}>{tr`Apply to ${applying.size}`}</button>}
+        {draft && !applying && <button className="chip primary" disabled={!draft.name.trim()} onClick={() => onChange(withSetup(project, { ...draft, name: draft.name.trim() }), tr`Page setup ${draft.name.trim()} saved · ⌘Z to undo`)}>{tr('Save')}</button>}
       </div>
     </Modal>
   );
@@ -196,24 +197,24 @@ export function PageSetupsDialog({ project, current, onChange, onStatus, onClose
 export function PrintersDialog({ onStatus, onClose }: { onStatus: (m: string) => void; onClose: () => void }) {
   const printers = usePrinters();
   const [chosen, setChosen] = useState(plotPrinter());
-  const rows: PrinterInfo[] = [{ name: PDF_PRINTER, displayName: 'PDF (built in)', isDefault: false }, ...printers.list];
+  const rows: PrinterInfo[] = [{ name: PDF_PRINTER, displayName: tr('PDF (built in)'), isDefault: false }, ...printers.list];
   return (
-    <Modal onClose={onClose} className="modal" style={{ maxWidth: 520 }} label="Printers">
-      <h3>Printers <span className="m">this computer</span></h3>
-      <table className="sched" aria-label="Printers">
-        <thead><tr><th>Plots go to</th><th>Printer</th><th>System default</th></tr></thead>
+    <Modal onClose={onClose} className="modal" style={{ maxWidth: 520 }} label={tr('Printers')}>
+      <h3>{tr('Printers ')}<span className="m">{tr('this computer')}</span></h3>
+      <table className="sched" aria-label={tr('Printers')}>
+        <thead><tr><th>{tr('Plots go to')}</th><th>{tr('Printer')}</th><th>{tr('System default')}</th></tr></thead>
         <tbody>{rows.map((p) => (
           <tr key={p.name || 'pdf'}>
-            <td><input type="radio" name="plot-printer" aria-label={`Plot to ${p.displayName}`} checked={chosen === p.name} onChange={() => setChosen(p.name)} /></td>
-            <td>{p.displayName}</td><td>{p.isDefault ? 'Yes' : ''}</td>
+            <td><input type="radio" name="plot-printer" aria-label={tr`Plot to ${p.displayName}`} checked={chosen === p.name} onChange={() => setChosen(p.name)} /></td>
+            <td>{p.displayName}</td><td>{p.isDefault ? tr('Yes') : ''}</td>
           </tr>
         ))}</tbody>
       </table>
-      <p className="m">{!canPrint() ? 'Printers need the desktop app; plots go to PDF.' : printers.loaded && !printers.list.length ? 'No printers are installed on this computer; plots go to PDF.' : 'The printers installed on this computer (the app stays offline). Paper sizes come from each sheet; a printer that cannot take A1 or A2 prints on its largest paper.'}</p>
+      <p className="m">{!canPrint() ? tr('Printers need the desktop app; plots go to PDF.') : printers.loaded && !printers.list.length ? tr('No printers are installed on this computer; plots go to PDF.') : tr('The printers installed on this computer (the app stays offline). Paper sizes come from each sheet; a printer that cannot take A1 or A2 prints on its largest paper.')}</p>
       <div className="modal-actions">
-        <button className="chip" onClick={onClose}>Cancel</button>
+        <button className="chip" onClick={onClose}>{tr('Cancel')}</button>
         <span className="sp" />
-        <button className="chip primary" onClick={() => { setPlotPrinter(chosen); onStatus(`Plots go to ${printerLabel(chosen, printers.list)}`); onClose(); }}>Save</button>
+        <button className="chip primary" onClick={() => { setPlotPrinter(chosen); onStatus(tr`Plots go to ${printerLabel(chosen, printers.list)}`); onClose(); }}>{tr('Save')}</button>
       </div>
     </Modal>
   );
@@ -249,7 +250,7 @@ export function BatchPlotDialog({ project, run, onChange, onStatus, onClose }: {
   const byId = (id: string) => sheets.find((s) => s.id === id)!;
   const patchRow = (i: number, p: Partial<Row>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...p } : r)));
   const move = (i: number, d: -1 | 1) => { const j = i + d; if (j < 0 || j >= rows.length) return; const n = [...rows]; [n[i], n[j]] = [n[j], n[i]]; setRows(n); };
-  const toSave = (): BatchList => ({ id: listId || nextId(project.plot?.batches, 'bp'), name: name.trim() || 'Batch', rows: on.map(({ sheet, setup }) => (setup ? { sheet, setup } : { sheet })), output, ...(output === 'printer' ? { printer, copies } : {}) });
+  const toSave = (): BatchList => ({ id: listId || nextId(project.plot?.batches, 'bp'), name: name.trim() || tr('Batch'), rows: on.map(({ sheet, setup }) => (setup ? { sheet, setup } : { sheet })), output, ...(output === 'printer' ? { printer, copies } : {}) });
   async function go() {
     const ids = on.map((r) => r.sheet).filter((id) => drawable(byId(id)));
     setBusy(true);
@@ -257,44 +258,44 @@ export function BatchPlotDialog({ project, run, onChange, onStatus, onClose }: {
   }
   const printable = on.filter((r) => drawable(byId(r.sheet))).length;
   return (
-    <Modal onClose={onClose} className="modal" style={{ maxWidth: 720 }} label="Batch plot">
-      <h3>Batch plot</h3>
+    <Modal onClose={onClose} className="modal" style={{ maxWidth: 720 }} label={tr('Batch plot')}>
+      <h3>{tr('Batch plot')}</h3>
       <div className="cad-devform">
-        <label>List<select aria-label="Saved list" value={listId} onChange={(e) => choose(e.target.value)}>
-          <option value="">New list</option>{lists.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+        <label>{tr('List')}<select aria-label={tr('Saved list')} value={listId} onChange={(e) => choose(e.target.value)}>
+          <option value="">{tr('New list')}</option>{lists.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
         </select></label>
-        <label>Name<input aria-label="List name" value={name} onChange={(e) => setName(e.target.value)} /></label>
+        <label>{tr('Name')}<input aria-label={tr('List name')} value={name} onChange={(e) => setName(e.target.value)} /></label>
       </div>
       <div style={{ maxHeight: 300, overflowY: 'auto' }}>
-        <table className="sched" aria-label="Sheets to plot">
-          <thead><tr><th /><th>Layout / sheet</th><th>Page setup</th><th>Check</th><th>Order</th></tr></thead>
+        <table className="sched" aria-label={tr('Sheets to plot')}>
+          <thead><tr><th /><th>{tr('Layout / sheet')}</th><th>{tr('Page setup')}</th><th>{tr('Check')}</th><th>{tr('Order')}</th></tr></thead>
           <tbody>{rows.map((r, i) => { const s = byId(r.sheet); return (
             <tr key={r.sheet}>
-              <td><input type="checkbox" aria-label={`Plot ${s.number}`} checked={r.on} onChange={(e) => patchRow(i, { on: e.target.checked })} /></td>
+              <td><input type="checkbox" aria-label={tr`Plot ${s.number}`} checked={r.on} onChange={(e) => patchRow(i, { on: e.target.checked })} /></td>
               <td>{s.number} · {s.title}</td>
-              <td><select aria-label={`Page setup of ${s.number}`} value={r.setup ?? ''} onChange={(e) => patchRow(i, { setup: e.target.value || undefined })}>
-                <option value="">The sheet's own</option>{setups.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
+              <td><select aria-label={tr`Page setup of ${s.number}`} value={r.setup ?? ''} onChange={(e) => patchRow(i, { setup: e.target.value || undefined })}>
+                <option value="">{tr('The sheet\'s own')}</option>{setups.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
               </select></td>
-              <td className="m">{drawable(s) ? 'ok' : 'nothing to print'}</td>
-              <td><button className="chip" aria-label={`Move ${s.number} up`} disabled={!i} onClick={() => move(i, -1)}>↑</button><button className="chip" aria-label={`Move ${s.number} down`} disabled={i === rows.length - 1} onClick={() => move(i, 1)}>↓</button></td>
+              <td className="m">{drawable(s) ? 'ok' : tr('nothing to print')}</td>
+              <td><button className="chip" aria-label={tr`Move ${s.number} up`} disabled={!i} onClick={() => move(i, -1)}>↑</button><button className="chip" aria-label={tr`Move ${s.number} down`} disabled={i === rows.length - 1} onClick={() => move(i, 1)}>↓</button></td>
             </tr>
           ); })}</tbody>
         </table>
       </div>
       <div className="cad-devform">
-        <label>Output<select aria-label="Output" value={output} onChange={(e) => setOutput(e.target.value as BatchList['output'])}>
-          <option value="one">One PDF for all</option><option value="each">A PDF for each sheet</option>{canPrint() && <option value="printer">A printer</option>}
+        <label>{tr('Output')}<select aria-label={tr('Output')} value={output} onChange={(e) => setOutput(e.target.value as BatchList['output'])}>
+          <option value="one">{tr('One PDF for all')}</option><option value="each">{tr('A PDF for each sheet')}</option>{canPrint() && <option value="printer">{tr('A printer')}</option>}
         </select></label>
         {output === 'printer' && <PrinterSelect value={printer} onChange={setPrinter} list={printers.list.length ? printers.list : []} />}
-        {output === 'printer' && <label>Copies<input aria-label="Copies" type="number" min={1} max={99} value={copies} onChange={(e) => setCopies(Math.min(99, Math.max(1, Math.round(Number(e.target.value)) || 1)))} /></label>}
-        <span className="m">Each sheet prints with the page setup on its row, for this run only. Printing is always black-and-white.</span>
+        {output === 'printer' && <label>{tr('Copies')}<input aria-label={tr('Copies')} type="number" min={1} max={99} value={copies} onChange={(e) => setCopies(Math.min(99, Math.max(1, Math.round(Number(e.target.value)) || 1)))} /></label>}
+        <span className="m">{tr('Each sheet prints with the page setup on its row, for this run only. Printing is always black-and-white.')}</span>
       </div>
       <div className="modal-actions">
-        <button className="chip" onClick={onClose}>Close</button>
-        {list && <button className="chip" onClick={() => { onChange(withoutBatch(project, list.id), `Batch list ${list.name} deleted · ⌘Z to undo`); choose(''); }}>Delete list</button>}
+        <button className="chip" onClick={onClose}>{tr('Close')}</button>
+        {list && <button className="chip" onClick={() => { onChange(withoutBatch(project, list.id), tr`Batch list ${list.name} deleted · ⌘Z to undo`); choose(''); }}>{tr('Delete list')}</button>}
         <span className="sp" />
-        <button className="chip" disabled={!on.length} onClick={() => { const b = toSave(); onChange(withBatch(project, b), `Batch list ${b.name} saved · ⌘Z to undo`); setListId(b.id); }}>Save list</button>
-        <button className="chip primary" disabled={busy || !printable || (output === 'printer' && !printer)} onClick={() => void go()}>{busy ? 'Plotting…' : `Plot ${printable}`}</button>
+        <button className="chip" disabled={!on.length} onClick={() => { const b = toSave(); onChange(withBatch(project, b), tr`Batch list ${b.name} saved · ⌘Z to undo`); setListId(b.id); }}>{tr('Save list')}</button>
+        <button className="chip primary" disabled={busy || !printable || (output === 'printer' && !printer)} onClick={() => void go()}>{busy ? tr('Plotting…') : tr`Plot ${printable}`}</button>
       </div>
     </Modal>
   );
@@ -308,7 +309,7 @@ export function OutputHost({ which, project, run, sheetId, onChange, onStatus, o
   const sheet = sheetId ? setOf(project).sheets.find((s) => s.id === sheetId) : undefined;
   useEffect(() => {
     if (which === 'register') { void exportRegister(project, onStatus); onClose(); }
-    else if (which === 'plot' && !sheet) { onStatus('Open a layout or sheet first'); onClose(); }
+    else if (which === 'plot' && !sheet) { onStatus(tr('Open a layout or sheet first')); onClose(); }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, on opening
   if (which === 'plot') return sheet ? <PlotDialog project={project} sheet={sheet} run={run} onChange={onChange} onStatus={onStatus} onClose={onClose} /> : null;
   if (which === 'setups') return <PageSetupsDialog project={project} current={sheetId} onChange={onChange} onStatus={onStatus} onClose={onClose} />;

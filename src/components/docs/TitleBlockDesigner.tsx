@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { ask } from '../ConfirmDialog';
 import { useMemo, useRef, useState } from 'react';
 import type { Project } from '../../types';
@@ -64,7 +65,7 @@ export default function TitleBlockDesigner({ project, onChange, onStatus, onPara
 
   if (!t) {
     return (
-      <Page title="Title block designer" intro="Make your own title blocks for the SLD sheet: your layout, logo, text and {Parameters} such as {DesignedBy} and {SubmissionDate}.">
+      <Page title="Title block designer" intro={tr('Make your own title blocks for the SLD sheet: your layout, logo, text and {Parameters} such as {DesignedBy} and {SubmissionDate}.')}>
         <div className="card">
           <p>No title block template in this project yet.</p>
           <button className="chip primary" onClick={() => create(standardTemplate(), 'My title block')}>Start from the standard block</button>
@@ -83,7 +84,7 @@ export default function TitleBlockDesigner({ project, onChange, onStatus, onPara
   return (
     <Page
       title="Title block designer"
-      intro="Click a cell to edit it. Text can hold {Parameters} (Home → Parameters). The SLD sheet uses the template marked “Used on the SLD”."
+      intro={tr('Click a cell to edit it. Text can hold {Parameters} (Home → Parameters). The SLD sheet uses the template marked “Used on the SLD”.')}
       actions={<>
         <select className="chip" value={t.id} onChange={(e) => { setSel(e.target.value); setCellId(''); }}>
           {templates.map((x) => <option key={x.id} value={x.id}>{x.name}{x.id === active ? ' (used on the SLD)' : ''}</option>)}

@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { ChevronDown, ChevronRight, Link2 } from 'lucide-react';
 import { Fragment, useMemo, useState } from 'react';
 import type { Project, StudySettings } from '../../types';
@@ -20,7 +21,7 @@ import { txt } from '../../util/format';
 
 /** Transformer per main board and the standby generator from whole boards:
  * no circuit lists unless you ask for them. */
-const LINK_LABEL: Record<TxGenLinkRow['key'], string> = { growth: 'Future growth / spare', loading: 'Max transformer loading', sizes: 'Transformer sizes', generator: 'Generator margin / max loading' };
+const LINK_LABEL: Record<TxGenLinkRow['key'], string> = { growth: tr('Future growth / spare'), loading: tr('Max transformer loading'), sizes: tr('Transformer sizes'), generator: tr('Generator margin / max loading') };
 
 export function TransformerGeneratorStudy({ project, onChange, onStatus, onOpen }: { project: Project; onChange: (p: Project) => void; onStatus?: (m: string) => void; onOpen?: (view: 'load-assessment' | 'space-planning' | 'panels', emergencyKva?: number) => void }) {
   const s = settingsOf(project);
@@ -54,13 +55,13 @@ export function TransformerGeneratorStudy({ project, onChange, onStatus, onOpen 
 
   function apply(r: TxRow) {
     onChange(applyTransformer(project, r));
-    onStatus?.(`${r.board.id}: transformer set to ${r.recommendedKva} kVA, ${r.checks!.impedancePct} % — run the calculations (F5) for the new fault levels`);
+    onStatus?.(tr`${r.board.id}: transformer set to ${r.recommendedKva} kVA, ${r.checks!.impedancePct} % — run the calculations (F5) for the new fault levels`);
   }
   function applyGen() {
     if (standbyBoards.length !== 1 || !gen.recommendedKva) return;
     const b = standbyBoards[0];
     onChange({ ...project, boards: project.boards.map((x) => (x.id === b.id ? { ...x, standby: { kva: gen.recommendedKva! } } : x)) });
-    onStatus?.(`${b.id}: standby generator set to ${gen.recommendedKva} kVA`);
+    onStatus?.(tr`${b.id}: standby generator set to ${gen.recommendedKva} kVA`);
   }
 
   async function exportSheet(kind: 'pdf' | 'xlsx') {
@@ -70,10 +71,10 @@ export function TransformerGeneratorStudy({ project, onChange, onStatus, onOpen 
       const section = buildSection('sizing', { project, results: [], earthing: [], selectivity: [] }, scope);
       const setup = setupOf(project);
       const meta = { title: section.title, docNo: setup.docNo, preparedBy: setup.preparedBy, checkedBy: setup.checkedBy };
-      const name = safeFileName(`${project.name} - Transformer and generator sizing`);
+      const name = safeFileName(tr`${project.name} - Transformer and generator sizing`);
       const m = kind === 'pdf'
         ? await savePdf(`${name}.pdf`, buildStudyReportHtml(project, scope, [section], meta), { cssPages: true }, { output: 'txGenReport', project })
-        : await saveBinary(`${name}.xlsx`, await workbookBytes(buildStudyWorkbook(project, scope, [section], meta)), 'Excel workbook', 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'txGenReport', project });
+        : await saveBinary(`${name}.xlsx`, await workbookBytes(buildStudyWorkbook(project, scope, [section], meta)), tr('Excel workbook'), 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'txGenReport', project });
       if (m) onStatus?.(m);
     } finally {
       setBusy(false);
@@ -88,55 +89,55 @@ export function TransformerGeneratorStudy({ project, onChange, onStatus, onOpen 
 
   return (
     <Page
-      title="Transformer and generator sizing"
-      intro="Sized at board level: a transformer for each main board, and the generator from the boards it supplies. The circuits below them are summed, not listed."
+      title={tr('Transformer and generator sizing')}
+      intro={tr('Sized at board level: a transformer for each main board, and the generator from the boards it supplies. The circuits below them are summed, not listed.')}
       actions={<>
-        <button className="chip" disabled={busy} onClick={() => exportSheet('pdf')}>PDF sheet</button>
-        <button className="chip" disabled={busy} onClick={() => exportSheet('xlsx')}>Excel</button>
+        <button className="chip" disabled={busy} onClick={() => exportSheet('pdf')}>{tr('PDF sheet')}</button>
+        <button className="chip" disabled={busy} onClick={() => exportSheet('xlsx')}>{tr('Excel')}</button>
       </>}
     >
       {link && (
         <section className="card la-link">
           <div className="la-link-head">
-            <b>Load assessment and space plan</b><Link2 size={14} aria-hidden /><b>this study</b>
-            {link.notice ? <span className="chip-lite warn">The settings differ</span> : !link.differs ? <span className="chip-lite ok">Same settings</span> : <span className="chip-lite">Your own settings are kept</span>}
+            <b>{tr('Load assessment and space plan')}</b><Link2 size={14} aria-hidden /><b>{tr('this study')}</b>
+            {link.notice ? <span className="chip-lite warn">{tr('The settings differ')}</span> : !link.differs ? <span className="chip-lite ok">{tr('Same settings')}</span> : <span className="chip-lite">{tr('Your own settings are kept')}</span>}
           </div>
           <table className="bi-table la-table">
-            <thead><tr><th>Setting</th><th>Load assessment</th><th>Space plan</th><th>This study (project design settings)</th><th /></tr></thead>
+            <thead><tr><th>{tr('Setting')}</th><th>{tr('Load assessment')}</th><th>{tr('Space plan')}</th><th>{tr('This study (project design settings)')}</th><th /></tr></thead>
             <tbody>
               {link.rows.map((r) => (
-                <tr key={r.key}><td>{LINK_LABEL[r.key]}</td><td>{r.assessment}</td><td>{r.plan}</td><td><b>{r.study}</b></td><td>{r.differs ? <span className="chip-lite warn">differs</span> : <span className="chip-lite ok">same</span>}</td></tr>
+                <tr key={r.key}><td>{LINK_LABEL[r.key]}</td><td>{r.assessment}</td><td>{r.plan}</td><td><b>{r.study}</b></td><td>{r.differs ? <span className="chip-lite warn">{tr('differs')}</span> : <span className="chip-lite ok">{tr('same')}</span>}</td></tr>
               ))}
             </tbody>
           </table>
           <div className="bi-actions">
-            {link.notice && <button className="chip" onClick={() => { onChange(keepTxGenSettings(project)); onStatus?.('Your settings are kept — the notice returns when the load assessment or the space plan changes'); }}>Keep my settings</button>}
-            {onOpen && <button className="chip" onClick={() => onOpen('load-assessment')}>Open load assessment</button>}
-            {onOpen && <button className="chip" onClick={() => onOpen('space-planning')}>Open space plan</button>}
-            <span className="m">Shown for information: the concept figures and the design figures may differ on purpose. Nothing is changed for you.</span>
+            {link.notice && <button className="chip" onClick={() => { onChange(keepTxGenSettings(project)); onStatus?.(tr('Your settings are kept — the notice returns when the load assessment or the space plan changes')); }}>{tr('Keep my settings')}</button>}
+            {onOpen && <button className="chip" onClick={() => onOpen('load-assessment')}>{tr('Open load assessment')}</button>}
+            {onOpen && <button className="chip" onClick={() => onOpen('space-planning')}>{tr('Open space plan')}</button>}
+            <span className="m">{tr('Shown for information: the concept figures and the design figures may differ on purpose. Nothing is changed for you.')}</span>
           </div>
         </section>
       )}
       <ExistingChecksCard project={project} />
-      <SupplyConceptTable project={project} withStudy heading={<h3 className="section-title flush">Transformers: concept to design <span className="m">— the load assessment, the space plan, the network and this study side by side</span></h3>} />
+      <SupplyConceptTable project={project} withStudy heading={<h3 className="section-title flush">{tr('Transformers: concept to design ')}<span className="m">{tr('— the load assessment, the space plan, the network and this study side by side')}</span></h3>} />
       <section className="card txg-card">
         <div className="txg-head">
-          <h4>Transformers</h4>
+          <h4>{tr('Transformers')}</h4>
           <div className="settings">
-            <NumberSetting label="Future growth" value={s.futureGrowthPct} suffix="%" onChange={(v) => setS('futureGrowthPct', v)} />
-            <NumberSetting label="Max loading" value={s.transformerMaxLoadingPct} min={10} max={100} suffix="%" onChange={(v) => setS('transformerMaxLoadingPct', v)} />
-            <label className="txg-sel">Sizes
+            <NumberSetting label={tr('Future growth')} value={s.futureGrowthPct} suffix="%" onChange={(v) => setS('futureGrowthPct', v)} />
+            <NumberSetting label={tr('Max loading')} value={s.transformerMaxLoadingPct} min={10} max={100} suffix="%" onChange={(v) => setS('transformerMaxLoadingPct', v)} />
+            <label className="txg-sel">{tr('Sizes')}
               <select value={txGenSizeList(plan)} onChange={(e) => setPlan({ sizeList: e.target.value as TxGenPlan['sizeList'] })}>
                 {txSizeChoices(txGenSizeList(plan)).map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
               </select>
             </label>
-            <label className="row"><input type="checkbox" checked={plan.includePfc} onChange={(e) => setPlan({ includePfc: e.target.checked })} /> After PF correction</label>
-            {(project.ties ?? []).length > 0 && <NumberSetting label="Outage loading" value={plan.emergencyLoadingPct} min={80} max={150} suffix="%" onChange={(v) => setPlan({ emergencyLoadingPct: v })} />}
+            <label className="row"><input type="checkbox" checked={plan.includePfc} onChange={(e) => setPlan({ includePfc: e.target.checked })} />{tr(' After PF correction')}</label>
+            {(project.ties ?? []).length > 0 && <NumberSetting label={tr('Outage loading')} value={plan.emergencyLoadingPct} min={80} max={150} suffix="%" onChange={(v) => setPlan({ emergencyLoadingPct: v })} />}
           </div>
         </div>
         {mains.length > 1 && (
           <div className="txg-pick">
-            <span className="m">Size:</span>
+            <span className="m">{tr('Size:')}</span>
             {mains.map((b) => (
               <label key={b.id} className="row"><input type="checkbox" checked={txTicked(b.id)} onChange={(e) => tickTx(b.id, e.target.checked)} /> {b.id}</label>
             ))}
@@ -144,7 +145,7 @@ export function TransformerGeneratorStudy({ project, onChange, onStatus, onOpen 
         )}
         <table className="txg-table">
           <thead>
-            <tr><th>Main board</th><th>Demand</th><th>Design</th><th>Recommended</th>{spacePlan && <th>In the plan</th>}<th>Installed</th><th>FLC · main breaker</th><th>LV fault · lowest Icu</th><th>Regulation</th><th>Busbar</th><th>Duty / standby</th><th /></tr>
+            <tr><th>{tr('Main board')}</th><th>{tr('Demand')}</th><th>{tr('Design')}</th><th>{tr('Recommended')}</th>{spacePlan && <th>{tr('In the plan')}</th>}<th>{tr('Installed')}</th><th>{tr('FLC · main breaker')}</th><th>{tr('LV fault · lowest Icu')}</th><th>{tr('Regulation')}</th><th>{tr('Busbar')}</th><th>{tr('Duty / standby')}</th><th /></tr>
           </thead>
           <tbody>
             {tx.map((r) => {
@@ -155,49 +156,49 @@ export function TransformerGeneratorStudy({ project, onChange, onStatus, onOpen 
                 <Fragment key={r.board.id}>
                   <tr>
                     <td>
-                      <button className="linkish txg-toggle" onClick={() => setOpen(isOpen ? open.filter((x) => x !== r.board.id) : [...open, r.board.id])} title="What the demand is made of" aria-label="What the demand is made of" aria-expanded={isOpen}>{isOpen ? <ChevronDown size={14} aria-hidden /> : <ChevronRight size={14} aria-hidden />}</button>
+                      <button className="linkish txg-toggle" onClick={() => setOpen(isOpen ? open.filter((x) => x !== r.board.id) : [...open, r.board.id])} title={tr('What the demand is made of')} aria-label={tr('What the demand is made of')} aria-expanded={isOpen}>{isOpen ? <ChevronDown size={14} aria-hidden /> : <ChevronRight size={14} aria-hidden />}</button>
                       <b>{r.board.id}</b>
                     </td>
-                    <td>{txt.power(r.demandKva)} kVA<div className="m">PF {r.pf.toFixed(2)}{r.pfcKvar ? ` · −${txt.plain(r.pfcKvar, 1)} kvar PFC` : ''}</div></td>
-                    <td>{txt.power(r.designKva)} kVA</td>
-                    <td><b>{r.recommendedKva ? `${r.split > 1 ? `${r.split} × ` : r.n1 ? '2 × ' : ''}${r.recommendedKva} kVA` : '—'}</b>{r.split > 1 && <div className="warn">Above the largest size — split into {r.split} boards</div>}</td>
+                    <td>{tr`${txt.power(r.demandKva)} kVA`}<div className="m">{tr`PF ${r.pf.toFixed(2)}${r.pfcKvar ? tr` · −${txt.plain(r.pfcKvar, 1)} kvar PFC` : ''}`}</div></td>
+                    <td>{tr`${txt.power(r.designKva)} kVA`}</td>
+                    <td><b>{r.recommendedKva ? tr`${r.split > 1 ? `${r.split} × ` : r.n1 ? '2 × ' : ''}${r.recommendedKva} kVA` : '—'}</b>{r.split > 1 && <div className="warn">{tr`Above the largest size — split into ${r.split} boards`}</div>}</td>
                     {spacePlan && <td>{(() => { const t = r.board.generated?.startsWith('sp:tx:') ? spacePlan.transformers.find((x) => x.id === r.board.generated!.slice(6)) : undefined; return t ? `${t.kva.toLocaleString('en-US')} kVA · ${Math.round(transformerLoad(spacePlan, t).loadingPct)} %` : '—'; })()}</td>}
-                    <td className={r.adequate === false ? 'bad' : ''}>{r.installedKva ? <>{r.installedKva} kVA<div className="m">{txt.loading(r.loadingPct!)} % loaded{r.adequate === false ? ' — too small' : ''}</div></> : 'Not set'}</td>
+                    <td className={r.adequate === false ? 'bad' : ''}>{r.installedKva ? <>{tr`${r.installedKva} kVA`}<div className="m">{tr`${txt.loading(r.loadingPct!)} % loaded${r.adequate === false ? tr(' — too small') : ''}`}</div></> : tr('Not set')}</td>
                     <td>{c ? <>{txt.current(c.flcA)} A<div className="m">{c.acbA >= 800 ? 'ACB' : 'MCCB'} {c.acbA} A</div></> : '—'}</td>
-                    <td className={c?.icuOk === false ? 'bad' : ''}>{c ? <>{txt.fault(c.faultKa)} kA<div className="m">{c.impedancePct} % · lowest Icu {c.minIcuKa ?? '—'} kA</div></> : '—'}</td>
+                    <td className={c?.icuOk === false ? 'bad' : ''}>{c ? <>{tr`${txt.fault(c.faultKa)} kA`}<div className="m">{tr`${c.impedancePct} % · lowest Icu ${c.minIcuKa ?? '—'} kA`}</div></> : '—'}</td>
                     <td>{c ? `${txt.pct(c.regulationPct)} %` : '—'}</td>
                     <td className={c?.busbarOk === false ? 'bad' : ''}>{c?.busbarA ? `${c.busbarA} A` : '—'}</td>
-                    <td><input type="checkbox" title="Two transformers, each for the whole load" checked={r.n1} onChange={(e) => setPlan({ n1: e.target.checked ? [...plan.n1, r.board.id] : plan.n1.filter((x) => x !== r.board.id) })} /></td>
-                    <td>{r.recommendedKva && r.split === 1 && (same ? <span className="ok">On the SLD</span> : <button className="chip" onClick={() => apply(r)} title="Set this transformer (kVA, typical impedance) on the SLD">Apply to SLD</button>)}</td>
+                    <td><input type="checkbox" title={tr('Two transformers, each for the whole load')} checked={r.n1} onChange={(e) => setPlan({ n1: e.target.checked ? [...plan.n1, r.board.id] : plan.n1.filter((x) => x !== r.board.id) })} /></td>
+                    <td>{r.recommendedKva && r.split === 1 && (same ? <span className="ok">{tr('On the SLD')}</span> : <button className="chip" onClick={() => apply(r)} title={tr('Set this transformer (kVA, typical impedance) on the SLD')}>{tr('Apply to SLD')}</button>)}</td>
                   </tr>
                   {r.outage && (
                     <tr className="sub"><td /><td colSpan={10 + cols} className={r.outage.ok ? 'm' : 'warn'}>
-                      Bus coupler: with the {r.outage.with} transformer out, this one carries {txt.power(r.outage.kva)} kVA{r.outage.pctOfRecommended !== undefined ? ` = ${txt.loading(r.outage.pctOfRecommended)} % of ${r.recommendedKva} kVA` : ''}{r.outage.ok ? ' — OK' : ` — above ${plan.emergencyLoadingPct} %; shed load on outage or go a size up`}
+                      {tr`Bus coupler: with the ${r.outage.with} transformer out, this one carries ${txt.power(r.outage.kva)} kVA${r.outage.pctOfRecommended !== undefined ? tr` = ${txt.loading(r.outage.pctOfRecommended)} % of ${r.recommendedKva} kVA` : ''}${r.outage.ok ? tr(' — OK') : tr` — above ${plan.emergencyLoadingPct} %; shed load on outage or go a size up`}`}
                     </td></tr>
                   )}
                   {isOpen && r.breakdown.map((x) => (
-                    <tr key={x.id} className="sub"><td style={{ paddingLeft: 30 }}>{x.id === r.board.id ? <span className="m">{x.label}</span> : <>{x.id} <span className="m">{x.label}</span></>}</td><td>{txt.power(x.kva)} kVA</td><td colSpan={9 + cols} /></tr>
+                    <tr key={x.id} className="sub"><td style={{ paddingLeft: 30 }}>{x.id === r.board.id ? <span className="m">{x.label}</span> : <>{x.id} <span className="m">{x.label}</span></>}</td><td>{tr`${txt.power(x.kva)} kVA`}</td><td colSpan={9 + cols} /></tr>
                   ))}
                 </Fragment>
               );
             })}
           </tbody>
         </table>
-        {tx.some((r) => r.checks?.icuOk === false) && <p className="bad">A breaker on the MDB is rated below the LV fault level — raise its breaking capacity.</p>}
+        {tx.some((r) => r.checks?.icuOk === false) && <p className="bad">{tr('A breaker on the MDB is rated below the LV fault level — raise its breaking capacity.')}</p>}
       </section>
 
-      <GeneratorConceptTable project={project} heading={<h3 className="section-title flush">Generator: concept to design <span className="m">— the load assessment, this study and the network side by side</span></h3>} />
+      <GeneratorConceptTable project={project} heading={<h3 className="section-title flush">{tr('Generator: concept to design ')}<span className="m">{tr('— the load assessment, this study and the network side by side')}</span></h3>} />
       <section className="card txg-card">
         <div className="txg-head">
-          <h4>Standby generator</h4>
+          <h4>{tr('Standby generator')}</h4>
           <div className="settings">
-            <NumberSetting label="Max loading" value={s.generatorMaxLoadingPct} min={10} max={100} suffix="%" onChange={(v) => setS('generatorMaxLoadingPct', v)} />
+            <NumberSetting label={tr('Max loading')} value={s.generatorMaxLoadingPct} min={10} max={100} suffix="%" onChange={(v) => setS('generatorMaxLoadingPct', v)} />
           </div>
         </div>
         <div className="txg-gen">
           <div>
-            <b>Boards on the generator</b>
-            <p className="m">Tick whole boards; set a share for a board that’s only partly essential. EMDBs and boards with an ATS are on it already. Circuits marked essential (fire pumps) are added.</p>
+            <b>{tr('Boards on the generator')}</b>
+            <p className="m">{tr('Tick whole boards; set a share for a board that’s only partly essential. EMDBs and boards with an ATS are on it already. Circuits marked essential (fire pumps) are added.')}</p>
             <div className="txg-boards">
               {boards.map((b) => {
                 const pick = gen.picks.find((x) => x.board.id === b.id);
@@ -213,54 +214,54 @@ export function TransformerGeneratorStudy({ project, onChange, onStatus, onOpen 
                     {pick?.auto && on && <span className="tag">{pick.auto === 'emdb' ? 'EMDB' : 'ATS'}</span>}
                     {on && !within && (
                       <span className="txg-pct"><input inputMode="numeric" value={pick!.pct} onChange={(e) => { const v = Math.round(+e.target.value); if (v >= 0 && v <= 100) setGenBoard(b.id, v); }} /> %
-                        <span className="m"> {txt.power(pick!.kw)} kW</span></span>
+                        <span className="m">{tr` ${txt.power(pick!.kw)} kW`}</span></span>
                     )}
-                    {within && <span className="m">in {within}</span>}
+                    {within && <span className="m">{tr`in ${within}`}</span>}
                   </div>
                 );
               })}
             </div>
             {gen.circuits.length > 0 && (
-              <p className="m">Also on it: {gen.circuits.map((f) => `${f.id} (${f.name}, ${txt.power(f.loadKw * f.demandFactor)} kW)`).join(', ')}</p>
+              <p className="m">{tr`Also on it: ${gen.circuits.map((f) => `${f.id} (${f.name}, ${txt.power(f.loadKw * f.demandFactor)} kW)`).join(', ')}`}</p>
             )}
           </div>
           <dl className="kv">
-            <dt>Running demand</dt><dd>{txt.power(gen.demandKw)} kW · {txt.power(gen.demandKva)} kVA</dd>
-            <dt>For the running load</dt>
+            <dt>{tr('Running demand')}</dt><dd>{tr`${txt.power(gen.demandKw)} kW · ${txt.power(gen.demandKva)} kVA`}</dd>
+            <dt>{tr('For the running load')}</dt>
             <dd className={gen.governing === 'kW' ? 'warn' : ''}>
-              kVA: {txt.power(gen.demandKva)} ÷ {(s.generatorMaxLoadingPct / 100).toFixed(2)} = {txt.power(gen.demandKva / (s.generatorMaxLoadingPct / 100))} kVA · kW: {txt.power(gen.demandKw)} ÷ (0.8 × {(s.generatorMaxLoadingPct / 100).toFixed(2)}) = {txt.power(gen.demandKw / (0.8 * s.generatorMaxLoadingPct / 100))} kVA
-              <div className="m">{gen.governing === 'kW' ? 'The kW sets the size — the set’s rated kW (0.8 × kVA) must carry the running kW' : gen.governing === 'kVA' ? 'The kVA sets the size' : 'The motor start sets the size'}</div>
+              {tr`kVA: ${txt.power(gen.demandKva)} ÷ ${(s.generatorMaxLoadingPct / 100).toFixed(2)} = ${txt.power(gen.demandKva / (s.generatorMaxLoadingPct / 100))} kVA · kW: ${txt.power(gen.demandKw)} ÷ (0.8 × ${(s.generatorMaxLoadingPct / 100).toFixed(2)}) = ${txt.power(gen.demandKw / (0.8 * s.generatorMaxLoadingPct / 100))} kVA`}
+              <div className="m">{gen.governing === 'kW' ? tr('The kW sets the size — the set’s rated kW (0.8 × kVA) must carry the running kW') : gen.governing === 'kVA' ? tr('The kVA sets the size') : tr('The motor start sets the size')}</div>
             </dd>
             {gen.motor && (
               <>
-                <dt>Largest motor, started last</dt>
-                <dd>{gen.motor.feeder.id} ({starterInfo(starterOf(gen.motor.feeder)).label.toLowerCase()}): {txt.power(gen.motor.startingKva)} kVA starting on top of {txt.power(gen.motor.baseKva)} kVA running</dd>
-                <dt>For the motor start</dt>
-                <dd className={gen.startDesignKva > gen.runningDesignKva ? 'warn' : ''}>{txt.power(gen.startDesignKva)} kVA so the dip stays ≤ {MOTOR_START_DIP_LIMIT_PCT} %{gen.startDesignKva > gen.runningDesignKva ? ' — this sets the size' : ''}</dd>
+                <dt>{tr('Largest motor, started last')}</dt>
+                <dd>{tr`${gen.motor.feeder.id} (${starterInfo(starterOf(gen.motor.feeder)).label.toLowerCase()}): ${txt.power(gen.motor.startingKva)} kVA starting on top of ${txt.power(gen.motor.baseKva)} kVA running`}</dd>
+                <dt>{tr('For the motor start')}</dt>
+                <dd className={gen.startDesignKva > gen.runningDesignKva ? 'warn' : ''}>{tr`${txt.power(gen.startDesignKva)} kVA so the dip stays ≤ ${MOTOR_START_DIP_LIMIT_PCT} %${gen.startDesignKva > gen.runningDesignKva ? tr(' — this sets the size') : ''}`}</dd>
               </>
             )}
-            <dt>Recommended</dt>
-            <dd className={gen.noFit ? 'bad' : ''}><b>{gen.recommendedKva ? `${gen.recommendedKva} kVA / ${txt.plain(gen.recommendedKw!)} kW (rated at 0.8 PF)` : gen.noFit ? `No standard set fits — ${txt.power(Math.max(gen.runningDesignKva, gen.startDesignKva))} kVA needed (${gen.governing}); use sets in parallel or split the essential load` : 'Tick the boards on the generator'}</b>
-              {gen.motor?.dipPct !== undefined && <div className="m">dip ≈ {txt.pct(gen.motor.dipPct)} % when {gen.motor.feeder.id} starts</div>}
+            <dt>{tr('Recommended')}</dt>
+            <dd className={gen.noFit ? 'bad' : ''}><b>{gen.recommendedKva ? tr`${gen.recommendedKva} kVA / ${txt.plain(gen.recommendedKw!)} kW (rated at 0.8 PF)` : gen.noFit ? tr`No standard set fits — ${txt.power(Math.max(gen.runningDesignKva, gen.startDesignKva))} kVA needed (${gen.governing}); use sets in parallel or split the essential load` : tr('Tick the boards on the generator')}</b>
+              {gen.motor?.dipPct !== undefined && <div className="m">{tr`dip ≈ ${txt.pct(gen.motor.dipPct)} % when ${gen.motor.feeder.id} starts`}</div>}
             </dd>
-            {gen.softStartKva && <><dt>With a soft starter</dt><dd className="ok">{gen.softStartKva} kVA would do — soft starter / star-delta on {gen.motor!.feeder.id} (still meets the running kVA and kW)</dd></>}
-            {gen.flcA && <><dt>Full-load current · ATS</dt><dd>{txt.current(gen.flcA)} A · {gen.atsA} A ATS / breaker</dd></>}
-            <dt>Installed</dt>
+            {gen.softStartKva && <><dt>{tr('With a soft starter')}</dt><dd className="ok">{tr`${gen.softStartKva} kVA would do — soft starter / star-delta on ${gen.motor!.feeder.id} (still meets the running kVA and kW)`}</dd></>}
+            {gen.flcA && <><dt>{tr('Full-load current · ATS')}</dt><dd>{txt.current(gen.flcA)} A · {gen.atsA}{tr(' A ATS / breaker')}</dd></>}
+            <dt>{tr('Installed')}</dt>
             <dd className={gen.installedOk === false ? 'bad' : ''}>
-              {gen.installedKva ? `${gen.installedKva} kVA / ${txt.plain(gen.installedKva * 0.8)} kW${gen.installedOk === false ? ' — too small' : ''}` : 'None on the SLD'}
-              {!gen.installedKva && gen.recommendedKva && onOpen && <button className="chip" style={{ marginLeft: 8 }} onClick={() => onOpen('panels', gen.recommendedKva)}>Add emergency boards with a {gen.recommendedKva} kVA set…</button>}
-              {standbyBoards.length === 1 && gen.recommendedKva && gen.installedKva !== gen.recommendedKva && <button className="chip" style={{ marginLeft: 8 }} onClick={applyGen}>Set {gen.recommendedKva} kVA on {standbyBoards[0].id}</button>}
+              {gen.installedKva ? tr`${gen.installedKva} kVA / ${txt.plain(gen.installedKva * 0.8)} kW${gen.installedOk === false ? tr(' — too small') : ''}` : tr('None on the SLD')}
+              {!gen.installedKva && gen.recommendedKva && onOpen && <button className="chip" style={{ marginLeft: 8 }} onClick={() => onOpen('panels', gen.recommendedKva)}>{tr`Add emergency boards with a ${gen.recommendedKva} kVA set…`}</button>}
+              {standbyBoards.length === 1 && gen.recommendedKva && gen.installedKva !== gen.recommendedKva && <button className="chip" style={{ marginLeft: 8 }} onClick={applyGen}>{tr`Set ${gen.recommendedKva} kVA on ${standbyBoards[0].id}`}</button>}
             </dd>
           </dl>
         </div>
         <details className="txg-adv">
-          <summary>Advanced: pick individual circuits ({candidates.filter(isEssential).length} marked essential)</summary>
+          <summary>{tr`Advanced: pick individual circuits (${candidates.filter(isEssential).length} marked essential)`}</summary>
           <table>
-            <thead><tr><th>Essential</th><th>Circuit</th><th>Board</th><th>Type</th><th>Demand (kW)</th><th>PF</th></tr></thead>
+            <thead><tr><th>{tr('Essential')}</th><th>{tr('Circuit')}</th><th>{tr('Board')}</th><th>{tr('Type')}</th><th>{tr('Demand (kW)')}</th><th>{tr('PF')}</th></tr></thead>
             <tbody>
               {candidates.map((f) => (
                 <tr key={f.id} onClick={() => onChange({ ...project, feeders: project.feeders.map((x) => (x.id === f.id ? { ...x, essential: !isEssential(f) } : x)) })}>
-                  <td><input type="checkbox" checked={isEssential(f)} readOnly aria-label={`${f.id} essential`} /></td>
+                  <td><input type="checkbox" checked={isEssential(f)} readOnly aria-label={tr`${f.id} essential`} /></td>
                   <td>{f.id}</td><td>{f.boardId}</td><td>{loadTypeOf(f)}</td>
                   <td>{txt.power(f.loadKw * f.demandFactor)}</td><td>{f.powerFactor.toFixed(2)}</td>
                 </tr>
@@ -268,7 +269,7 @@ export function TransformerGeneratorStudy({ project, onChange, onStatus, onOpen 
             </tbody>
           </table>
         </details>
-        {counted.length === 0 && gen.circuits.length === 0 && <p className="m">No boards or circuits on the generator yet.</p>}
+        {counted.length === 0 && gen.circuits.length === 0 && <p className="m">{tr('No boards or circuits on the generator yet.')}</p>}
       </section>
     </Page>
   );

@@ -429,7 +429,7 @@ export default function QuickCalcs({ project }: { project: Project }) {
   return (
     <Page
       title={tr('Quick calculators')}
-      intro="Everyday electrical sums with the same formulas and cable data as the studies — nothing here changes your design. Voltage, ambient and voltage-drop limit start from the project settings; other inputs are remembered on this computer."
+      intro={tr('Everyday electrical sums with the same formulas and cable data as the studies — nothing here changes your design. Voltage, ambient and voltage-drop limit start from the project settings; other inputs are remembered on this computer.')}
     >
       <div ref={tabsRef} className="tabs qc-tabs" role="tablist" aria-label={tr('Calculators')}>
         {TABS.map(([k, label]) => <button key={k} type="button" role="tab" id={`qc-tab-${k}`} aria-controls={`qc-panel-${k}`} aria-selected={tab === k} tabIndex={tab === k ? 0 : -1} className={tab === k ? 'on' : ''} onClick={() => setTab(k)} onKeyDown={onTabKey}>{label}</button>)}

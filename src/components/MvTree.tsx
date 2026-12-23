@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Pencil, Plus, Trash2 } from 'lucide-react';
 import type { Project } from '../types';
@@ -68,16 +69,16 @@ export default function MvTree({ project, onChange, onStatus, onPick, onOpenSche
     const cur = loopOfSubstation(tree, name);
     if (target.kind === 'loop' || target.kind === 'noloop') {
       const to = target.kind === 'loop' ? target.id.slice(5) : undefined;
-      if (to === cur) return { why: `${name} is on ${loopName(to)} already` };
-      return { project: assignSubstationLoop(project, name, to), message: `${name} is on ${loopName(to)} (undo with ⌘Z)` };
+      if (to === cur) return { why: tr`${name} is on ${loopName(to)} already` };
+      return { project: assignSubstationLoop(project, name, to), message: tr`${name} is on ${loopName(to)} (undo with ⌘Z)` };
     }
-    if (target.kind !== 'ss') return { why: 'Drop on a loop or a substation' };
-    if (target.label.trim().toLowerCase() === name.trim().toLowerCase()) return { why: 'Drop on another substation' };
+    if (target.kind !== 'ss') return { why: tr('Drop on a loop or a substation') };
+    if (target.label.trim().toLowerCase() === name.trim().toLowerCase()) return { why: tr('Drop on another substation') };
     const to = loopOfSubstation(tree, target.label);
-    if (to !== cur) return { project: assignSubstationLoop(project, name, to), message: `${name} is on ${loopName(to)} (undo with ⌘Z)` };
+    if (to !== cur) return { project: assignSubstationLoop(project, name, to), message: tr`${name} is on ${loopName(to)} (undo with ⌘Z)` };
     const p = moveSubstationTo(project, name, target.label);
-    if (p === project) return { why: 'It is there already, or not on the same ring' };
-    return { project: p, message: `${name} is now before ${target.label} (undo with ⌘Z)` };
+    if (p === project) return { why: tr('It is there already, or not on the same ring') };
+    return { project: p, message: tr`${name} is now before ${target.label} (undo with ⌘Z)` };
   }
 
   // ---- Menus --------------------------------------------------------------------------------------------------------
@@ -90,10 +91,10 @@ export default function MvTree({ project, onChange, onStatus, onPick, onOpenSche
   }
   function addSubstationTo(loopId?: string) {
     const made = createSubstation(project, newSubstationName(project));
-    if (made.problem || !made.name) { onStatus(made.problem ?? 'Could not add a substation'); return; }
+    if (made.problem || !made.name) { onStatus(made.problem ?? tr('Could not add a substation')); return; }
     // A substation holds a loop through its RMUs: the first one is added with it.
     const withRmu = addRmuTo(made.project, made.name).project;
-    apply({ project: loopId ? assignSubstationLoop(withRmu, made.name, loopId) : withRmu, message: `${made.name} added to ${loopName(loopId)} (undo with ⌘Z)` });
+    apply({ project: loopId ? assignSubstationLoop(withRmu, made.name, loopId) : withRmu, message: tr`${made.name} added to ${loopName(loopId)} (undo with ⌘Z)` });
   }
   function itemsFor(n: MvTreeNode): MvMenuItem[] {
     if (n.kind === 'ss') {
@@ -104,46 +105,46 @@ export default function MvTree({ project, onChange, onStatus, onPick, onOpenSche
       const board = firstBoard(n.label);
       const empty = substationIsEmpty(project, n.label);
       return [
-        { label: 'Edit substation…', shortcut: 'F2', onClick: () => dialogs.open({ kind: 'substation', name: n.label }) },
-        { label: 'Add transformer', disabled: !row?.rmus.length, title: row?.rmus.length ? undefined : 'Add an RMU first', onClick: () => addTransformer(n.label) },
-        { label: 'Add RMU', onClick: () => { const r = addRmuTo(project, n.label); apply({ project: r.project, message: `Added ${r.name} (RRT) to ${n.label} (undo with ⌘Z)` }); } },
-        ...(cur ? [{ label: 'Move to no loop', onClick: () => apply({ project: assignSubstationLoop(project, n.label, undefined), message: `${n.label} is on no loop (undo with ⌘Z)` }) }] : []),
-        ...(project.mvLoops ?? []).filter((l) => l.id !== cur).map((l): MvMenuItem => ({ label: `Move to ${l.name}`, onClick: () => apply({ project: assignSubstationLoop(project, n.label, l.id), message: `${n.label} is on ${l.name} (undo with ⌘Z)` }) })),
+        { label: tr('Edit substation…'), shortcut: 'F2', onClick: () => dialogs.open({ kind: 'substation', name: n.label }) },
+        { label: tr('Add transformer'), disabled: !row?.rmus.length, title: row?.rmus.length ? undefined : tr('Add an RMU first'), onClick: () => addTransformer(n.label) },
+        { label: tr('Add RMU'), onClick: () => { const r = addRmuTo(project, n.label); apply({ project: r.project, message: tr`Added ${r.name} (RRT) to ${n.label} (undo with ⌘Z)` }); } },
+        ...(cur ? [{ label: tr('Move to no loop'), onClick: () => apply({ project: assignSubstationLoop(project, n.label, undefined), message: tr`${n.label} is on no loop (undo with ⌘Z)` }) }] : []),
+        ...(project.mvLoops ?? []).filter((l) => l.id !== cur).map((l): MvMenuItem => ({ label: tr`Move to ${l.name}`, onClick: () => apply({ project: assignSubstationLoop(project, n.label, l.id), message: tr`${n.label} is on ${l.name} (undo with ⌘Z)` }) })),
         'separator',
-        { label: 'Move up in ring', shortcut: '⌥↑', disabled: !canMoveSubstation(rows, i, -1), onClick: () => apply({ project: moveSubstation(project, n.label, -1) }) },
-        { label: 'Move down in ring', shortcut: '⌥↓', disabled: !canMoveSubstation(rows, i, 1), onClick: () => apply({ project: moveSubstation(project, n.label, 1) }) },
-        ...(onShowOnSld && board ? ['separator' as const, { label: 'Show on SLD', onClick: () => onShowOnSld(board) }] : []),
+        { label: tr('Move up in ring'), shortcut: '⌥↑', disabled: !canMoveSubstation(rows, i, -1), onClick: () => apply({ project: moveSubstation(project, n.label, -1) }) },
+        { label: tr('Move down in ring'), shortcut: '⌥↓', disabled: !canMoveSubstation(rows, i, 1), onClick: () => apply({ project: moveSubstation(project, n.label, 1) }) },
+        ...(onShowOnSld && board ? ['separator' as const, { label: tr('Show on SLD'), onClick: () => onShowOnSld(board) }] : []),
         'separator',
-        { label: 'Delete substation…', danger: true, disabled: !empty, title: empty ? undefined : `${n.label} holds an RMU or a transformer: it cannot be deleted`, onClick: () => dialogs.open({ kind: 'delete-ss', name: n.label }) }
+        { label: tr('Delete substation…'), danger: true, disabled: !empty, title: empty ? undefined : tr`${n.label} holds an RMU or a transformer: it cannot be deleted`, onClick: () => dialogs.open({ kind: 'delete-ss', name: n.label }) }
       ];
     }
     if (n.kind === 'loop') {
       const id = n.id.slice(5);
       return [
-        { label: 'Add substation', onClick: () => addSubstationTo(id) },
-        { label: 'Rename loop…', onClick: () => setRenaming({ id, name: n.label }) }
+        { label: tr('Add substation'), onClick: () => addSubstationTo(id) },
+        { label: tr('Rename loop…'), onClick: () => setRenaming({ id, name: n.label }) }
       ];
     }
     if (n.kind === 'rmu') {
       const feeds = project.boards.find((b) => b.rmu?.trim() === n.label);
       return [
-        { label: 'Edit RMU…', onClick: () => dialogs.open({ kind: 'rmu', name: n.label }) },
-        { label: 'Add transformer', onClick: () => apply(addTransformerOnRmu(project, n.label)) },
-        ...(feeds && onShowOnSld ? [{ label: 'Show on SLD', onClick: () => onShowOnSld(feeds.id) }] : []),
+        { label: tr('Edit RMU…'), onClick: () => dialogs.open({ kind: 'rmu', name: n.label }) },
+        { label: tr('Add transformer'), onClick: () => apply(addTransformerOnRmu(project, n.label)) },
+        ...(feeds && onShowOnSld ? [{ label: tr('Show on SLD'), onClick: () => onShowOnSld(feeds.id) }] : []),
         'separator',
-        { label: 'Delete RMU…', danger: true, disabled: !!feeds, title: feeds ? `${n.label} feeds ${feeds.id}: it cannot be deleted` : undefined, onClick: () => dialogs.open({ kind: 'delete-rmu', name: n.label }) }
+        { label: tr('Delete RMU…'), danger: true, disabled: !!feeds, title: feeds ? tr`${n.label} feeds ${feeds.id}: it cannot be deleted` : undefined, onClick: () => dialogs.open({ kind: 'delete-rmu', name: n.label }) }
       ];
     }
     if (n.kind === 'tx') {
       const id = n.id.slice(3);
       return [
-        { label: 'Edit transformer…', onClick: () => dialogs.open({ kind: 'transformer', id }) },
-        { label: 'Insert transformer below', onClick: () => apply(insertTransformerBelow(project, id)) },
+        { label: tr('Edit transformer…'), onClick: () => dialogs.open({ kind: 'transformer', id }) },
+        { label: tr('Insert transformer below'), onClick: () => apply(insertTransformerBelow(project, id)) },
         ...(onOpenSchedule || onShowOnSld ? ['separator' as const] : []),
-        ...(onOpenSchedule ? [{ label: 'Open load schedule', onClick: () => onOpenSchedule(id) }] : []),
-        ...(onShowOnSld ? [{ label: 'Show on SLD', onClick: () => onShowOnSld(id) }] : []),
+        ...(onOpenSchedule ? [{ label: tr('Open load schedule'), onClick: () => onOpenSchedule(id) }] : []),
+        ...(onShowOnSld ? [{ label: tr('Show on SLD'), onClick: () => onShowOnSld(id) }] : []),
         'separator',
-        { label: 'Remove transformer…', danger: true, onClick: () => dialogs.open({ kind: 'remove-tx', id }) }
+        { label: tr('Remove transformer…'), danger: true, onClick: () => dialogs.open({ kind: 'remove-tx', id }) }
       ];
     }
     if (n.kind === 'gen') return mvSourceMenu(project, n.id.slice(4), onChange, onStatus, dialogs.open);
@@ -210,7 +211,7 @@ export default function MvTree({ project, onChange, onStatus, onPick, onOpenSche
           data-node={n.id}
           style={{ paddingLeft: 4 + depth * 14 }}
           draggable={n.kind === 'ss'}
-          title={over && drag?.why ? drag.why : n.kind === 'ss' ? `${n.label}\nDrag onto a loop to move it, onto a substation to place it before that one` : undefined}
+          title={over && drag?.why ? drag.why : n.kind === 'ss' ? tr`${n.label}\nDrag onto a loop to move it, onto a substation to place it before that one` : undefined}
           onDragStart={(e) => { const dt = (e as { dataTransfer?: DataTransfer }).dataTransfer; if (dt) { dt.effectAllowed = 'move'; dt.setData('text/plain', n.label); } setSel(n.id); setDrag({ name: n.label }); }}
           onDragOver={(e) => {
             if (!drag) return;
@@ -238,39 +239,39 @@ export default function MvTree({ project, onChange, onStatus, onPick, onOpenSche
   };
 
   return (
-    <aside className="tree" ref={ref} style={{ width }} aria-label="MV tree" data-doc-id="mv-tree">
+    <aside className="tree" ref={ref} style={{ width }} aria-label={tr('MV tree')} data-doc-id="mv-tree">
       <div className="tree-head">
-        <b>MV</b><span className="m">{ssCount}</span>
+        <b>{tr('MV')}</b><span className="m">{ssCount}</span>
         <span className="sp" />
-        <button className="icon-btn" title={`Add a substation on ${loopName(addLoopId)}`} onClick={() => addSubstationTo(addLoopId)}><Plus size={14} /></button>
-        <button className="icon-btn" disabled={!selSs} title={selSs ? `Edit ${selSs.label} (F2)` : 'Edit substation (select one)'} onClick={() => selSs && dialogs.open({ kind: 'substation', name: selSs.label })}><Pencil size={14} /></button>
-        <button className="icon-btn" disabled={!selSs || !canMoveSubstation(ssRows, ssAt, -1)} title="Move up in ring (Alt+↑)" onClick={() => selSs && apply({ project: moveSubstation(project, selSs.label, -1) })}><ArrowUp size={14} /></button>
-        <button className="icon-btn" disabled={!selSs || !canMoveSubstation(ssRows, ssAt, 1)} title="Move down in ring (Alt+↓)" onClick={() => selSs && apply({ project: moveSubstation(project, selSs.label, 1) })}><ArrowDown size={14} /></button>
-        <button className="icon-btn" aria-label="Delete substation" disabled={!selSs || !ssEmpty} title={!selSs ? 'Delete substation (select one)' : ssEmpty ? `Delete ${selSs.label}` : `${selSs.label} holds an RMU or a transformer: it cannot be deleted`} onClick={() => selSs && dialogs.open({ kind: 'delete-ss', name: selSs.label })}><Trash2 size={14} /></button>
-        <button className="icon-btn" title="Collapse all" onClick={() => all(false)}><ChevronsDownUp size={14} /></button>
-        <button className="icon-btn" title="Expand all" onClick={() => all(true)}><ChevronsUpDown size={14} /></button>
+        <button className="icon-btn" title={tr`Add a substation on ${loopName(addLoopId)}`} onClick={() => addSubstationTo(addLoopId)}><Plus size={14} /></button>
+        <button className="icon-btn" disabled={!selSs} title={selSs ? tr`Edit ${selSs.label} (F2)` : tr('Edit substation (select one)')} onClick={() => selSs && dialogs.open({ kind: 'substation', name: selSs.label })}><Pencil size={14} /></button>
+        <button className="icon-btn" disabled={!selSs || !canMoveSubstation(ssRows, ssAt, -1)} title={tr('Move up in ring (Alt+↑)')} onClick={() => selSs && apply({ project: moveSubstation(project, selSs.label, -1) })}><ArrowUp size={14} /></button>
+        <button className="icon-btn" disabled={!selSs || !canMoveSubstation(ssRows, ssAt, 1)} title={tr('Move down in ring (Alt+↓)')} onClick={() => selSs && apply({ project: moveSubstation(project, selSs.label, 1) })}><ArrowDown size={14} /></button>
+        <button className="icon-btn" aria-label={tr('Delete substation')} disabled={!selSs || !ssEmpty} title={!selSs ? tr('Delete substation (select one)') : ssEmpty ? tr`Delete ${selSs.label}` : tr`${selSs.label} holds an RMU or a transformer: it cannot be deleted`} onClick={() => selSs && dialogs.open({ kind: 'delete-ss', name: selSs.label })}><Trash2 size={14} /></button>
+        <button className="icon-btn" title={tr('Collapse all')} onClick={() => all(false)}><ChevronsDownUp size={14} /></button>
+        <button className="icon-btn" title={tr('Expand all')} onClick={() => all(true)}><ChevronsUpDown size={14} /></button>
       </div>
-      <input className="tree-search" type="search" placeholder="Find a substation, RMU or transformer…" aria-label="Find in the MV tree" value={q} onChange={(e) => setQ(e.target.value)} />
-      <div className="tree-body" role="tree" tabIndex={0} onKeyDown={onKey} aria-label="MV side — arrows to move, Enter to find it, F2 to edit, Alt+↑↓ to move a substation in the ring">
+      <input className="tree-search" type="search" placeholder={tr('Find a substation, RMU or transformer…')} aria-label={tr('Find in the MV tree')} value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="tree-body" role="tree" tabIndex={0} onKeyDown={onKey} aria-label={tr('MV side — arrows to move, Enter to find it, F2 to edit, Alt+↑↓ to move a substation in the ring')}>
         {shown.map((n) => row(n, 0))}
-        {searching && !shown.length && <p className="m tree-tip">Nothing matches.</p>}
+        {searching && !shown.length && <p className="m tree-tip">{tr('Nothing matches.')}</p>}
       </div>
-      <div className="tree-foot"><p className="m tree-tip">Click to find it, double-click to edit, right-click for its menu</p></div>
-      <div className="tree-resize" onPointerDown={startResize} onDoubleClick={() => setWidth(230)} title="Drag to resize" />
+      <div className="tree-foot"><p className="m tree-tip">{tr('Click to find it, double-click to edit, right-click for its menu')}</p></div>
+      <div className="tree-resize" onPointerDown={startResize} onDoubleClick={() => setWidth(230)} title={tr('Drag to resize')} />
       {menu && <MvMenu x={menu.x} y={menu.y} title={menu.title} items={menu.items} onClose={() => setMenu(undefined)} />}
       {renaming && (
-        <Modal onClose={() => setRenaming(undefined)} label={`Rename ${renaming.name}`} onSubmit={(e) => {
+        <Modal onClose={() => setRenaming(undefined)} label={tr`Rename ${renaming.name}`} onSubmit={(e) => {
           e.preventDefault();
           const name = renaming.name.trim();
-          if (name) apply({ project: updateMvLoop(project, renaming.id, { name }), message: `Loop renamed to ${name} (undo with ⌘Z)` });
+          if (name) apply({ project: updateMvLoop(project, renaming.id, { name }), message: tr`Loop renamed to ${name} (undo with ⌘Z)` });
           setRenaming(undefined);
         }}>
-          <h3>Rename loop</h3>
-          <div className="form-kv"><label>Name<input autoFocus value={renaming.name} onChange={(e) => setRenaming({ ...renaming, name: e.target.value })} /></label></div>
+          <h3>{tr('Rename loop')}</h3>
+          <div className="form-kv"><label>{tr('Name')}<input autoFocus value={renaming.name} onChange={(e) => setRenaming({ ...renaming, name: e.target.value })} /></label></div>
           <div className="modal-actions">
             <span className="sp" />
-            <button type="button" className="chip" onClick={() => setRenaming(undefined)}>Cancel</button>
-            <button type="submit" className="chip primary">Save</button>
+            <button type="button" className="chip" onClick={() => setRenaming(undefined)}>{tr('Cancel')}</button>
+            <button type="submit" className="chip primary">{tr('Save')}</button>
           </div>
         </Modal>
       )}

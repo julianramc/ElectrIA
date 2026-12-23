@@ -185,7 +185,7 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
       if (!p.earthingPlan) add('I', `earth-pit:${el}`, tr`Earth pit: ${el} m copper-bonded earth electrode with inspection pit and cover, tested`, 'no', b.earthing?.pits ?? 2, b.id);
       const inc = p.feeders.find((f) => f.feedsBoardId === b.id);
       const mm = b.earthing?.conductorMm2 ?? (inc ? Math.max(16, cpcOf(inc)) : 50);
-      add('I', `met:${mm}`, `Main earth terminal bar with test link; earth conductor 1C × ${mm} mm² Cu/PVC to the pits (length to site)`, 'set', 1, b.id);
+      add('I', `met:${mm}`, tr`Main earth terminal bar with test link; earth conductor 1C × ${mm} mm² Cu/PVC to the pits (length to site)`, 'set', 1, b.id);
     }
     if (b.sourceKva) {
       const kv = txKv(p, b); // an 11 kV transformer keeps its key, and so its BOQ item number

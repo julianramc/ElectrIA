@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { ask, askText } from '../ConfirmDialog';
 import { useState } from 'react';
 import type { Project } from '../../types';
@@ -22,7 +23,7 @@ export default function ReceivedDocsView({ project, onChange, onStatus, onInbox 
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
 
   return (
-    <Page title="Received documents" intro="Documents received from others — drawings, specifications, datasheets, authority comments — with their number and revision. This records what you were given and where it is kept; the app does not read these files or treat them as the electrical design. Choosing a baseline records where your work started from, not that it is approved.">
+    <Page title="Received documents" intro={tr('Documents received from others — drawings, specifications, datasheets, authority comments — with their number and revision. This records what you were given and where it is kept; the app does not read these files or treat them as the electrical design. Choosing a baseline records where your work started from, not that it is approved.')}>
       <div className="tool-panel">
       {docIssues(project).map((m, i) => <p key={i} className="warn">⚠ {m}</p>)}
       {onInbox && <p className="m">Rooms, luminaires and ELV loads from other programs are reviewed in the <button className="link" onClick={onInbox}>Inbox</button> before they change the project.</p>}

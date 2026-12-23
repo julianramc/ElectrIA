@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { AIR_METHODS } from '../calc/lightningProtection';
 import type { Project } from '../types';
 import { plainNotes, type LegendItem } from './legendLayout';
@@ -34,7 +35,7 @@ const esc = escapeHtmlAttr;
 const ln = (x1: number, y1: number, x2: number, y2: number, w = 1.3, c = '#111') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;
 
 /** IEC 60617 load-break switch (switch-disconnector), open, on a vertical line centred at (x, y). */
-const lbs = (x: number, y: number) => `${ln(x, y + 14, x, y + 6)}${ln(x, y + 6, x - 7, y - 6)}${ln(x - 3, y - 6, x + 3, y - 6)}<circle cx="${x}" cy="${y - 6}" r="1.8" fill="#fff" stroke="#111" stroke-width="1"/>${ln(x, y - 6, x, y - 12)}`;
+const lbs = (x: number, y: number) => tr`${ln(x, y + 14, x, y + 6)}${ln(x, y + 6, x - 7, y - 6)}${ln(x - 3, y - 6, x + 3, y - 6)}<circle cx="${x}" cy="${y - 6}" r="1.8" fill="#fff" stroke="#111" stroke-width="1"/>${ln(x, y - 6, x, y - 12)}`;
 /** IEC 60617 fuse (rectangle with the line through it). */
 const fuse = (x: number, y: number) => `<rect x="${x - 3.5}" y="${y - 7}" width="7" height="14" fill="#fff" stroke="#111" stroke-width="1.1"/>${ln(x, y - 7, x, y + 7, 1)}`;
 
@@ -170,7 +171,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
     });
     const lowest = Math.min(...xs.map((_, i) => level.get(i) ?? py));
     // One size tag for the bar's cables, on the rightmost one, below the test links.
-    tags.push({ x: from[from.length - 1], y0: by + 72, y1: (lowest === py ? py - 6 : lowest) - 10, text: `${xs.length > 1 ? `${xs.length} × ` : ''}1C ${mm} mm² Cu/PVC G/Y` });
+    tags.push({ x: from[from.length - 1], y0: by + 72, y1: (lowest === py ? py - 6 : lowest) - 10, text: tr`${xs.length > 1 ? `${xs.length} × ` : ''}1C ${mm} mm² Cu/PVC G/Y` });
     return from[0];
   };
   const barId = earthBarIds(project, L);
@@ -203,7 +204,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
   /** "≥ 6 m" between the first and last pit of one item, at depth dy below the pits. */
   const spread = (it: EarthItem, py: number, dy: number) => {
     const xs = pitsOf(it).map((p) => pitX.get(p.id)!);
-    if (xs.length > 1) out.push(separation(Math.min(...xs), Math.max(...xs), py + dy, '6 m minimum separation'));
+    if (xs.length > 1) out.push(separation(Math.min(...xs), Math.max(...xs), py + dy, tr('6 m minimum separation')));
   };
   const place = (it: EarthItem, from: number, width: number, py: number) => {
     const ps = pitsOf(it);
@@ -248,7 +249,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
         afterTx = false;
         wrap(rmuW(r));
         const w = rmuW(r) - 20, cx = place(r, x, w, PY);
-        const fed = txUnitList.filter(({ b }) => txs.includes(b) && (b.rmu?.trim() || `RMU (${txTag(project, b.id)})`) === r.equipment).map((t) => t.name);
+        const fed = txUnitList.filter(({ b }) => txs.includes(b) && (b.rmu?.trim() || tr`RMU (${txTag(project, b.id)})`) === r.equipment).map((t) => t.name);
         out.push(rmuSymbol(cx, TOP + 50));
         out.push(`<text x="${cx}" y="${TOP + 42}" text-anchor="middle" font-weight="bold">${esc(r.equipment)}</text><text x="${cx}" y="${TOP + 130}" text-anchor="middle" font-size="8">feeds ${esc(fed.join(', ') || '—')}</text>`);
         // Body earth from the enclosure's left side to stud 1 of its earth bar; the pit cables leave studs 1 and 2.
@@ -297,7 +298,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
     if (x > 60 && x + lvWidth > MAX_W) { endRow(x); y += BAND_H; LT = y; lvStart = 40; }
     let LP = LT + 410;
     x = lvStart + 20;
-    const lvTitle = groups.length > 1 ? `LV ROOM — ${name}` : 'LV ROOM';
+    const lvTitle = groups.length > 1 ? tr`LV ROOM — ${name}` : tr('LV ROOM');
     for (const it of lvs) {
       // A long LV room continues on the next row, like the substation.
       if (x > lvStart + 20 && x + lvW(it) > SUB_MAX_W) { zone(lvStart, LT, x - lvStart, lvTitle); endRow(x); y += BAND_H; LT = y; LP = LT + 410; lvStart = 40; x = 60; }
@@ -314,10 +315,10 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
       // Board E bar → main earth bar → test link → pits.
       const by = LT + 236, mx = cx + 70;
       out.push(`<circle cx="${mx}" cy="${eY}" r="3" fill="${GREEN}"/><path d="M${mx} ${eY} V${by}" stroke="${GREEN}" stroke-width="1.6" fill="none"/>`);
-      tags.push({ x: mx, y0: LT + 138, y1: by - 10, text: `1C ${mm} mm² Cu/PVC G/Y` });
+      tags.push({ x: mx, y0: LT + 138, y1: by - 10, text: tr`1C ${mm} mm² Cu/PVC G/Y` });
       out.push(earthBar(cx, by, `EB-LV-${it.equipment}`, 160));
       const first = toPits(it, cx, by, LP, 160);
-      out.push(`<text x="${first - 8}" y="${by + 28}" text-anchor="end">${main ? 'MAIN EARTH BAR' : 'EARTH BAR'}</text>`);
+      out.push(`<text x="${first - 8}" y="${by + 28}" text-anchor="end">${main ? tr('MAIN EARTH BAR') : tr('EARTH BAR')}</text>`);
       // Bonding of metal parts (main boards): arrows up from the bar under a brace, the parts listed above.
       if (main && L.bonding.length) {
         const n = Math.min(L.bonding.length, 6), x0 = cx - 72, top = by - 34;
@@ -349,7 +350,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
       if (x > 60 && x + gens.reduce((s, b) => s + genW(b), 0) + 40 > SUB_MAX_W) { endRow(x); y += BAND_H; GT = y; gStart = 40; }
       let GP = GT + 410;
       x = gStart + 20;
-      const gTitle = groups.length > 1 ? `STANDBY GENERATOR — ${name}` : 'STANDBY GENERATOR';
+      const gTitle = groups.length > 1 ? tr`STANDBY GENERATOR — ${name}` : tr('STANDBY GENERATOR');
       for (const b of gens) {
         if (x > gStart + 20 && x + genW(b) > SUB_MAX_W) { zone(gStart, GT, x - gStart, gTitle); endRow(x); y += BAND_H; GT = y; GP = GT + 410; gStart = 40; x = 60; }
         const n = L.items.find((i) => i.key === `gn:${b.id}`)!, bd = L.items.find((i) => i.key === `gb:${b.id}`)!;
@@ -364,7 +365,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
         viaBar(n, nx, `M${cx - 20} ${cy} H${nx}`, GT, GP);
         viaBar(bd, bx, `M${cx + 20} ${cy} H${bx}`, GT, GP);
         // Fuel tank, enclosure and a spare stud bonded on the body bar (right of the incoming conductor).
-        const by = GT + BAR_Y, top = by - 34, parts = ['Fuel tank', 'Enclosure', 'Spare'];
+        const by = GT + BAR_Y, top = by - 34, parts = [tr('Fuel tank'), tr('Enclosure'), tr('Spare')];
         parts.forEach((_, i) => out.push(`<path d="M${bx + 10 + i * 9} ${by} V${top + 6}" stroke="${GREEN}" stroke-width="1.2" fill="none"/>`, headUp(bx + 10 + i * 9, top)));
         out.push(`<path d="M${bx + 7} ${top} q0 -6 6 -6 h${2 * 9 - 6} q6 0 6 6" stroke="#5b6b82" stroke-width="0.8" fill="none"/>`);
         const lines = wrapText(`BONDED: ${parts.join(' · ')}`, 20);
@@ -389,7 +390,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
     shown.forEach((p, i) => { pitX.set(p.id, cx + (i - (shown.length - 1) / 2) * PIT); pitY.set(p.id, PY); });
     const study = project.lightning, method = AIR_METHODS.find((m) => m.id === study?.method)?.label ?? '';
     out.push(`<rect x="${cx - 120}" y="${T + 46}" width="240" height="62" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="${cx - 120}" y="${T + 40}" font-weight="bold">LIGHTNING PROTECTION SYSTEM</text>`);
-    out.push(`<text x="${cx}" y="${T + 70}" text-anchor="middle" font-size="9">Air termination: ${esc(method)}</text><text x="${cx}" y="${T + 84}" text-anchor="middle" font-size="9">Down conductors, each with a test joint</text><text x="${cx}" y="${T + 98}" text-anchor="middle" font-size="8" fill="#5b6b82">${study?.lpsClass ? `Protection class ${esc(study.lpsClass)} (as entered)` : 'Protection class not entered'}</text>`);
+    out.push(`<text x="${cx}" y="${T + 70}" text-anchor="middle" font-size="9">Air termination: ${esc(method)}</text><text x="${cx}" y="${T + 84}" text-anchor="middle" font-size="9">Down conductors, each with a test joint</text><text x="${cx}" y="${T + 98}" text-anchor="middle" font-size="8" fill="#5b6b82">${study?.lpsClass ? tr`Protection class ${esc(study.lpsClass)} (as entered)` : tr('Protection class not entered')}</text>`);
     out.push(`<path d="M${cx} ${T + 108} V${by}" stroke="${GREEN}" stroke-width="1.6" fill="none"/>`, earthBar(cx, by, 'EB-LP', 160));
     out.push(`<text x="${cx - 88}" y="${by + 9}" text-anchor="end">RING EARTH CONDUCTOR</text>`);
     shown.forEach((p, i) => {
@@ -405,7 +406,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
     const met = L.items.find((i) => i.kind === 'lv')?.equipment;
     if (study?.bondedToMet) out.push(`<path d="M${cx + 80} ${by + 5} H${cx + 150}" stroke="${GREEN}" stroke-width="1.2" stroke-dasharray="7 3 1.5 3" fill="none"/>`, `<path d="M${cx + 150} ${by + 1.5} L${cx + 158} ${by + 5} L${cx + 150} ${by + 8.5} Z" fill="${GREEN}"/>`, `<text x="${cx + 162}" y="${by + 8}" font-size="8" fill="${GREEN}">bonded to MAIN EARTH BAR${met ? ` (EB-LV-${esc(met)})` : ''}</text>`);
     else out.push(`<text x="${cx + 88}" y="${by + 8}" font-size="8" fill="#5b6b82">not bonded to the main earth bar</text>`);
-    zone(40, T, w + 40, 'LIGHTNING PROTECTION');
+    zone(40, T, w + 40, tr('LIGHTNING PROTECTION'));
     endRow(x0 + w + 20);
     y += BAND_H;
   }
@@ -478,21 +479,21 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
   // ---- Legend and notes -------------------------------------------------------
   const ly = y + 10, lx = 40;
   const rows: [string, string, number][] = [
-    [`<g transform="translate(26 -16) scale(.5)">${rmuSymbol(0, 0)}</g>`, 'RMU: 2 × ring load-break switch + 1 × T-off switch-fuse (IEC 60617)', 44],
-    [`<g transform="translate(26 -10)">${txSymbol(0, 0, 7)}</g>`, 'Transformer', 30],
-    [`<rect x="8" y="-5" width="36" height="10" rx="2" fill="${CU}" fill-opacity="0.18" stroke="${CU}" stroke-width="1.3"/>`, 'Equipment earth bar with ID (EB-RMU / EB-TX / EB-GEN)', 26],
-    [testLink(30, 0), 'Test link on each conductor from the earth bar to a pit', 26],
-    [`<path d="M8 -8 V4 H44 V-2" stroke="${GREEN}" stroke-width="1.6" fill="none"/>`, 'Transformer tank / body earth bar to its stud on the RMU earth bar', 26],
-    [`${ln(8, -5, 44, -5, 2.6)}${ln(8, 5, 44, 5, 2.6, GREEN)}${ln(20, 5, 20, 12, 1.4, GREEN)}`, 'Panel N bar (isolated from earth) and E bar with the panel body bonded to it', 26],
-    [separation(8, 44, 4, '≥ 6 m'), '6 m minimum separation between pits', 26],
-    [`<rect x="12" y="-7" width="30" height="13" rx="2" fill="#e8f5ec" stroke="${GREEN}" stroke-width="0.8"/>`, opts.mono ? 'Measured resistance of the pit; FAIL when its pit group is above the limit' : 'Measured resistance: green within the limit for its pit group, red above', 26],
-    [`<path d="M8 0 H44" stroke="${GREEN}" stroke-width="1.6"/>`, `Earth conductor 1C ${mm} mm² CU/PVC`, 26],
-    [`${ln(14, -10, 14, 10, 1.6, GREEN)}<circle cx="14" cy="2" r="2" fill="${GREEN}"/><path d="M14 2 L22 -6 H26" stroke="#5b6b82" stroke-width="0.9" fill="none"/><rect x="26" y="-13" width="22" height="13" rx="3" fill="#fff" stroke="#5b6b82" stroke-width="0.8"/>`, 'Cable tag: number and size of the cables from that bar', 26],
-    [`<path d="M8 6 L18 -4 H34 L44 6" stroke="${GREEN}" stroke-width="1.6" fill="none"/>`, `Pit-to-pit link 1C ${mm} mm² Cu in the soil (same system, same substation)`, 26],
-    [`<path d="${hopRun(8, 44, 2, [26])}" stroke="${GREEN}" stroke-width="1.6" fill="none"/>${ln(26, -8, 26, 10, 1.6, GREEN)}`, 'Crossing, not connected', 26],
-    [`<path d="M44 0 H16" stroke="${GREEN}" stroke-width="1.2" stroke-dasharray="7 3 1.5 3"/>${headLeft(8, 0)}`, 'Incoming earth / CPC from the boards it feeds (named)', 26],
-    [`<path d="M26 9 V0" stroke="${GREEN}" stroke-width="1.2"/>${headUp(26, -8)}`, 'Bonding of metal parts to the main earth bar', 26],
-    [`<g transform="translate(26 -26)">${pitSymbol(0, 0)}</g>`, `Earth pit (EP-…, test ID E…): inspection pit and chamber with min. ${L.electrodeM} m Cu-bonded electrode`, 70]
+    [`<g transform="translate(26 -16) scale(.5)">${rmuSymbol(0, 0)}</g>`, tr('RMU: 2 × ring load-break switch + 1 × T-off switch-fuse (IEC 60617)'), 44],
+    [`<g transform="translate(26 -10)">${txSymbol(0, 0, 7)}</g>`, tr('Transformer'), 30],
+    [`<rect x="8" y="-5" width="36" height="10" rx="2" fill="${CU}" fill-opacity="0.18" stroke="${CU}" stroke-width="1.3"/>`, tr('Equipment earth bar with ID (EB-RMU / EB-TX / EB-GEN)'), 26],
+    [testLink(30, 0), tr('Test link on each conductor from the earth bar to a pit'), 26],
+    [`<path d="M8 -8 V4 H44 V-2" stroke="${GREEN}" stroke-width="1.6" fill="none"/>`, tr('Transformer tank / body earth bar to its stud on the RMU earth bar'), 26],
+    [`${ln(8, -5, 44, -5, 2.6)}${ln(8, 5, 44, 5, 2.6, GREEN)}${ln(20, 5, 20, 12, 1.4, GREEN)}`, tr('Panel N bar (isolated from earth) and E bar with the panel body bonded to it'), 26],
+    [separation(8, 44, 4, '≥ 6 m'), tr('6 m minimum separation between pits'), 26],
+    [`<rect x="12" y="-7" width="30" height="13" rx="2" fill="#e8f5ec" stroke="${GREEN}" stroke-width="0.8"/>`, opts.mono ? 'Measured resistance of the pit; FAIL when its pit group is above the limit' : tr('Measured resistance: green within the limit for its pit group, red above'), 26],
+    [`<path d="M8 0 H44" stroke="${GREEN}" stroke-width="1.6"/>`, tr`Earth conductor 1C ${mm} mm² CU/PVC`, 26],
+    [tr`${ln(14, -10, 14, 10, 1.6, GREEN)}<circle cx="14" cy="2" r="2" fill="${GREEN}"/><path d="M14 2 L22 -6 H26" stroke="#5b6b82" stroke-width="0.9" fill="none"/><rect x="26" y="-13" width="22" height="13" rx="3" fill="#fff" stroke="#5b6b82" stroke-width="0.8"/>`, tr('Cable tag: number and size of the cables from that bar'), 26],
+    [`<path d="M8 6 L18 -4 H34 L44 6" stroke="${GREEN}" stroke-width="1.6" fill="none"/>`, tr`Pit-to-pit link 1C ${mm} mm² Cu in the soil (same system, same substation)`, 26],
+    [`<path d="${hopRun(8, 44, 2, [26])}" stroke="${GREEN}" stroke-width="1.6" fill="none"/>${ln(26, -8, 26, 10, 1.6, GREEN)}`, tr('Crossing, not connected'), 26],
+    [`<path d="M44 0 H16" stroke="${GREEN}" stroke-width="1.2" stroke-dasharray="7 3 1.5 3"/>${headLeft(8, 0)}`, tr('Incoming earth / CPC from the boards it feeds (named)'), 26],
+    [`<path d="M26 9 V0" stroke="${GREEN}" stroke-width="1.2"/>${headUp(26, -8)}`, tr('Bonding of metal parts to the main earth bar'), 26],
+    [`<g transform="translate(26 -26)">${pitSymbol(0, 0)}</g>`, tr`Earth pit (EP-…, test ID E…): inspection pit and chamber with min. ${L.electrodeM} m Cu-bonded electrode`, 70]
   ];
   let ry = 34;
   let legendBody = '';
@@ -501,14 +502,14 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
   const legend = `<g transform="translate(${lx} ${ly})"><rect x="0" y="0" width="520" height="${legendH}" fill="#fff" stroke="#111"/><text x="10" y="18" font-weight="bold">LEGEND</text>${ln(0, 24, 520, 24, 0.6)}${legendBody}</g>`;
   const notes = [
     'NOTES',
-    `1. EARTHING SYSTEM: ${L.system.name.toUpperCase()}. MV BODY (RMU AND TRANSFORMER TANKS), TRANSFORMER NEUTRAL AND LV EARTHS ARE SEPARATE SYSTEMS.`,
-    '2. EACH RMU HAS 2 BODY-EARTH PITS; THE TANK / BODY EARTH BAR OF EACH TRANSFORMER IT FEEDS (MAX. 2) IS CONNECTED TO THE RMU EARTH BAR. ONE NEUTRAL PIT PER TRANSFORMER. NEUTRAL AND BODY EARTHS ARE NOT INTERCONNECTED.',
-    '3. EARTH PITS OF DIFFERENT SUBSTATIONS ARE NOT INTERCONNECTED.',
-    '4. SUBSTATION EARTHS < 2 Ω; LV EARTH ≤ 1 Ω PER INCOMING SUPPLY / MDB.',
-    `5. EARTH PITS AT LEAST 6.0 m APART. ${L.items.some((i) => i.kind === 'lp') ? 'LIGHTNING PROTECTION EARTH SHOWN AT CONCEPT STAGE, FROM THE LIGHTNING PROTECTION STUDY' : 'LIGHTNING PROTECTION NOT SHOWN'}.`,
-    '6. NEUTRAL EARTHED AT THE TRANSFORMER STAR POINT ONLY; NO N–E LINK IN LV PANELS. PANEL BODY BONDED TO THE E BAR.',
-    '7. A SEPARATE CONDUCTOR WITH TEST LINK FROM THE EARTH BAR TO EACH PIT. PITS OF THE SAME SYSTEM LINKED PIT TO PIT IN THE SOIL, GROUP TO GROUP.',
-    '8. GENERATOR NEUTRAL AND BODY EARTHS ARE SEPARATE, EACH ≤ 1 Ω; FUEL TANK AND ENCLOSURE BONDED TO THE GENERATOR EARTH BAR.'
+    tr`1. EARTHING SYSTEM: ${L.system.name.toUpperCase()}. MV BODY (RMU AND TRANSFORMER TANKS), TRANSFORMER NEUTRAL AND LV EARTHS ARE SEPARATE SYSTEMS.`,
+    tr('2. EACH RMU HAS 2 BODY-EARTH PITS; THE TANK / BODY EARTH BAR OF EACH TRANSFORMER IT FEEDS (MAX. 2) IS CONNECTED TO THE RMU EARTH BAR. ONE NEUTRAL PIT PER TRANSFORMER. NEUTRAL AND BODY EARTHS ARE NOT INTERCONNECTED.'),
+    tr('3. EARTH PITS OF DIFFERENT SUBSTATIONS ARE NOT INTERCONNECTED.'),
+    tr('4. SUBSTATION EARTHS < 2 Ω; LV EARTH ≤ 1 Ω PER INCOMING SUPPLY / MDB.'),
+    tr`5. EARTH PITS AT LEAST 6.0 m APART. ${L.items.some((i) => i.kind === 'lp') ? tr('LIGHTNING PROTECTION EARTH SHOWN AT CONCEPT STAGE, FROM THE LIGHTNING PROTECTION STUDY') : tr('LIGHTNING PROTECTION NOT SHOWN')}.`,
+    tr('6. NEUTRAL EARTHED AT THE TRANSFORMER STAR POINT ONLY; NO N–E LINK IN LV PANELS. PANEL BODY BONDED TO THE E BAR.'),
+    tr('7. A SEPARATE CONDUCTOR WITH TEST LINK FROM THE EARTH BAR TO EACH PIT. PITS OF THE SAME SYSTEM LINKED PIT TO PIT IN THE SOIL, GROUP TO GROUP.'),
+    tr('8. GENERATOR NEUTRAL AND BODY EARTHS ARE SEPARATE, EACH ≤ 1 Ω; FUEL TANK AND ENCLOSURE BONDED TO THE GENERATOR EARTH BAR.')
   ];
   const noteSvg = `<g transform="translate(${lx + 560} ${ly})">${notes.map((t, i) => `<text x="0" y="${18 + i * 16}" font-size="9"${i ? '' : ' font-weight="bold"'}>${esc(t)}</text>`).join('')}</g>`;
 
@@ -530,11 +531,11 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
   };
   // Untested pits print a line to fill in on site.
   const blank = opts.mono ? '__________' : '';
-  const scheduleRows = [['Pit', 'Equipment / connection', 'Earth system / substation', 'Limit', 'Conductor / electrode', 'Measured', 'Tested (date, by)', 'Result'], ...L.pits.map((p) => {
+  const scheduleRows = [[tr('Pit'), 'Equipment / connection', tr('Earth system / substation'), tr('Limit'), 'Conductor / electrode', tr('Measured'), tr('Tested (date, by)'), tr('Result')], ...L.pits.map((p) => {
     const it = L.items.find((item) => item.key === p.itemKey)!;
     const st = pitStatus(p);
-    return [`${p.id} ${tagOf.get(p.id) ?? ''}`.trim(), `${it.equipment} / ${it.point}`, `${kindInfo(p.kind).label}${p.kind === 'lp' ? '' : ` / ${it.group}`}`, p.limitOhm !== undefined ? `${p.limitOhm} ohm` : 'Not entered', `1C ${mm} mm² Cu/PVC, ${L.electrodeM} m Cu-bonded rod`,
-      p.measured === undefined ? blank || 'Not tested' : `${p.measured} ohm`, [p.date, p.by].filter(Boolean).join(', ') || blank, st === 'pass' ? 'PASS' : st === 'fail' ? 'FAIL' : blank];
+    return [`${p.id} ${tagOf.get(p.id) ?? ''}`.trim(), `${it.equipment} / ${it.point}`, `${kindInfo(p.kind).label}${p.kind === 'lp' ? '' : ` / ${it.group}`}`, p.limitOhm !== undefined ? `${p.limitOhm} ohm` : tr('Not entered'), tr`1C ${mm} mm² Cu/PVC, ${L.electrodeM} m Cu-bonded rod`,
+      p.measured === undefined ? blank || tr('Not tested') : `${p.measured} ohm`, [p.date, p.by].filter(Boolean).join(', ') || blank, st === 'pass' ? 'PASS' : st === 'fail' ? 'FAIL' : blank];
   })];
   /** The pit schedule at x, its title above `top` + 30, tableW wide: the SVG and the y below it. */
   const columnsOf = (tableW: number) => [0.08, 0.19, 0.17, 0.06, 0.15, 0.09, 0.16, 0.1].map((f) => f * tableW);
@@ -671,7 +672,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
           return [c * colW, (i % perCol - row) * BAND_H];
         };
         const cont = `${part ? `<text x="40" y="30" font-size="11" font-weight="bold">CONTINUED FROM ${esc(no(part - 1).toUpperCase())}</text>` : ''}${part < count - 1 ? `<text x="${w - 40}" y="${h - 10}" text-anchor="end" font-size="11" font-weight="bold">CONTINUED ON ${esc(no(part + 1).toUpperCase())}</text>` : ''}`;
-        return assemble(w, h, shift, own?.top, (own?.sch ?? '') + cont, ` · sheet ${part + 1} of ${count}`, (r) => (sheetOfRow(r) === part ? undefined : no(sheetOfRow(r))));
+        return assemble(w, h, shift, own?.top, (own?.sch ?? '') + cont, tr` · sheet ${part + 1} of ${count}`, (r) => (sheetOfRow(r) === part ? undefined : no(sheetOfRow(r))));
       }
     };
   };

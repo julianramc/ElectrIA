@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { X } from 'lucide-react';
 import { ask } from '../ConfirmDialog';
 import { STATUS_TEXT } from '../../calc/statusText';
@@ -61,7 +62,7 @@ export default function TrayScheduleView(props: { project: Project; onChange: (p
   const modeSwitch = <div className="seg">{([['design', 'From the design'], ['calc', 'Custom calculation']] as const).map(([k, l]) => <button key={k} className={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>)}</div>;
   if (mode === 'calc') {
     return (
-      <Page title="Cable containment" intro="A custom calculation, no design needed: list the cables (size and cores, or the diameter) and choose the containment — tray, ladder, basket, trunking, conduit, or buried in a trench or duct bank." actions={modeSwitch}>
+      <Page title="Cable containment" intro={tr('A custom calculation, no design needed: list the cables (size and cores, or the diameter) and choose the containment — tray, ladder, basket, trunking, conduit, or buried in a trench or duct bank.')} actions={modeSwitch}>
         <ContainmentCalculator project={props.project} onChange={(p) => props.onChange(p, true)} onStatus={props.onStatus} />
       </Page>
     );
@@ -131,7 +132,7 @@ function TrayDesignView({ project, onChange, onStatus, modeSwitch }: {
   return (
     <Page
       title="Cable tray schedule"
-      intro="Give each cable its tray route path once (e.g. A-B-C) in the routing table — type, paste or fill down (⌘D) like Excel — and it appears on every route along the way. New route names create the route. Each route is sized from the cable diameters, the spacing and the spare, drawn in cross-section, and its grouping factor derates the cables on it."
+      intro={tr('Give each cable its tray route path once (e.g. A-B-C) in the routing table — type, paste or fill down (⌘D) like Excel — and it appears on every route along the way. New route names create the route. Each route is sized from the cable diameters, the spacing and the spare, drawn in cross-section, and its grouping factor derates the cables on it.')}
       actions={
         <>
           {modeSwitch}

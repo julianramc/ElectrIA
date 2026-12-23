@@ -269,7 +269,7 @@ export default function StudyReportsView({ project, me, run, stale, onRun, onCha
   return (
     <Page
       title={tr('Study reports')}
-      intro="Reports for a submission: choose the scope (whole installation or selected boards) and the studies, then export. Calculations always cover the whole network; the report shows only the part you chose."
+      intro={tr('Reports for a submission: choose the scope (whole installation or selected boards) and the studies, then export. Calculations always cover the whole network; the report shows only the part you chose.')}
     >
       <ExportBar
         scope={<>{tr`${scope.all ? tr('Whole installation') : scope.roots.map((b) => b.id).join(', ')} · ${sections.length} stud${sections.length === 1 ? 'y' : tr('ies')}${setup.sld ? tr(' · with SLD') : ''}`}</>}

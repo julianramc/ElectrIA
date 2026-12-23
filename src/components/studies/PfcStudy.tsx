@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useMemo, useState } from 'react';
 import type { Project } from '../../types';
 import { settingsOf } from '../../types';
@@ -70,7 +71,7 @@ export default function PfcStudy({ project, onChange, onStatus }: { project: Pro
 
   if (mode === 'calc') {
     return (
-      <Page title="Power factor correction" intro="A custom calculation, no design needed — e.g. an existing installation: enter what was measured (kW, kVA or V and A with the PF), the utility bill's kWh and kvarh, or a list of loads. The bank, its steps and detuning, the diagrams and the report update as you type." actions={modeSwitch}>
+      <Page title="Power factor correction" intro={tr('A custom calculation, no design needed — e.g. an existing installation: enter what was measured (kW, kVA or V and A with the PF), the utility bill\'s kWh and kvarh, or a list of loads. The bank, its steps and detuning, the diagrams and the report update as you type.')} actions={modeSwitch}>
         <PfcCalculator project={project} onChange={onChange} onStatus={(m) => onStatus?.(m)} />
       </Page>
     );
@@ -79,7 +80,7 @@ export default function PfcStudy({ project, onChange, onStatus }: { project: Pro
   return (
     <Page
       title="Power factor correction"
-      intro="Choose where the capacitor banks go, and only those are sized. Banks are sized from the bottom up — a bank only covers what the banks below it don’t — and capacitors already on the SLD count."
+      intro={tr('Choose where the capacitor banks go, and only those are sized. Banks are sized from the bottom up — a bank only covers what the banks below it don’t — and capacitors already on the SLD count.')}
       actions={<>
         {modeSwitch}
         <NumberSetting label="Target PF" value={target} step={0.01} min={0.8} max={1} onChange={(v) => onChange({ ...project, studySettings: { ...project.studySettings, pfTarget: v } })} />

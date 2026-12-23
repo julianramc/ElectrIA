@@ -43,7 +43,7 @@ export default function PanelsPage({ project, onChange, onCreated, onStatus, onB
     onCreated(next, message, next.boards.filter((b) => !before.has(b.id)).map((b) => b.id));
   };
   return (
-    <Page title={tr('Panels')} intro="Create panels by count first, push them to the SLD and load schedules, then add levels, locations and connections later in Panel list. Names stay incremental (MDB-01, SMDB-01, DB-001) until a panel has a level; Rename by level then applies type – level – number (SMDB-L1, DB-L3-07).">
+    <Page title={tr('Panels')} intro={tr('Create panels by count first, push them to the SLD and load schedules, then add levels, locations and connections later in Panel list. Names stay incremental (MDB-01, SMDB-01, DB-001) until a panel has a level; Rename by level then applies type – level – number (SMDB-L1, DB-L3-07).')}>
       <div className="seg pp-tabs">{TABS.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
       {tab === 'quick' && <QuickCreate project={project} emergencyKva={emergencyKva} onCreate={created} onList={() => setTab('list')} onChange={onChange} />}
       {tab === 'naming' && <NamingTab project={project} onChange={onChange} onStatus={onStatus} />}

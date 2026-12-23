@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useRef, useState } from 'react';
 import type { ExchangePackage, PackageKind } from '../../exchange/contracts';
 import { decide, exchangeOf, readPackage, reviewPackage, type ChangeKind } from '../../exchange/inbox';
@@ -66,7 +67,7 @@ export default function InboxView({ project, pending, me, onOpen, onDecided, onP
   };
 
   return (
-    <Page title="Inbox" intro="Packages from other programs. Nothing changes the project until you accept it."
+    <Page title="Inbox" intro={tr('Packages from other programs. Nothing changes the project until you accept it.')}
       actions={<>
         <button className="chip" onClick={() => fileRef.current?.click()}>Open package file…</button>
         <input ref={fileRef} type="file" accept=".json,application/json,.ifc" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void open(f); }} />

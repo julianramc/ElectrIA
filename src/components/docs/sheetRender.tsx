@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { createRoot } from 'react-dom/client';
 import { registerHtml, registerRows } from '../../docs/drawingRegister';
 import { flushSync } from 'react-dom';
@@ -238,7 +239,7 @@ export async function sheetHtml(project: Project, set: DrawingSet, s: DrawingShe
   if (cols === 2 && legendSvg) info.sideMm = 2 * SIDE_MM;
   // A drawing's notes handed to the sheet print first in its NOTES box, in the column unless the notes have a place.
   if (r.notes?.length) { info.notes = [...r.notes, ...(info.notes ?? [])]; if (!fz.notesPlace) info.furniture = { ...(info.furniture ?? {}), notesPlace: 'column' }; }
-  if (legendSheet) { info.abbreviations = []; info.notes = [`LEGEND AND ABBREVIATIONS: SEE ${legendSheet.number}`, ...(info.notes ?? [])]; }
+  if (legendSheet) { info.abbreviations = []; info.notes = [tr`LEGEND AND ABBREVIATIONS: SEE ${legendSheet.number}`, ...(info.notes ?? [])]; }
   if (table) info.table = table;
   if (table2) info.table2 = table2;
   const html = buildSldSheetHtml(project, r.svg, size, info);
@@ -300,7 +301,7 @@ export function dxfOf(project: Project, set: DrawingSet, pages: PreparedSheet[])
 export async function exportSheetsDxf(project: Project, set: DrawingSet, run: CalcRun | undefined, onStatus: (m: string) => void, only?: string[]): Promise<void> {
   try {
     const files = await dxfFiles(project, set, run, only);
-    if (!files.length) { onStatus('No sheets to export'); return; }
+    if (!files.length) { onStatus(tr('No sheets to export')); return; }
     const notice = dxfExportNotice(files);
     if (files.length === 1) {
       const m = await saveBinary(files[0].name, new TextEncoder().encode(files[0].data), 'DXF', 'dxf', 'application/dxf', { output: 'drawingCad', project });
@@ -309,10 +310,10 @@ export async function exportSheetsDxf(project: Project, set: DrawingSet, run: Ca
     }
     const zip = new (await import('jszip')).default();
     for (const f of files) zip.file(f.name, f.data);
-    const m = await saveBinary(`${safeFileName(`${project.name} drawings DXF`)}.zip`, await zip.generateAsync({ type: 'uint8array' }), 'ZIP', 'zip', 'application/zip', { output: 'drawingCad', project });
-    if (m) onStatus(`${m} — ${files.length} DXF sheets${notice ? ` — ${notice}` : ''}`);
+    const m = await saveBinary(`${safeFileName(tr`${project.name} drawings DXF`)}.zip`, await zip.generateAsync({ type: 'uint8array' }), 'ZIP', 'zip', 'application/zip', { output: 'drawingCad', project });
+    if (m) onStatus(tr`${m} — ${files.length} DXF sheets${notice ? ` — ${notice}` : ''}`);
   } catch (e) {
-    onStatus(`DXF export failed: ${e instanceof Error ? e.message : String(e)}`);
+    onStatus(tr`DXF export failed: ${e instanceof Error ? e.message : String(e)}`);
   }
 }
 
@@ -320,20 +321,20 @@ export async function exportSheetsDxf(project: Project, set: DrawingSet, run: Ca
 export async function exportSheetsDwg(project: Project, set: DrawingSet, run: CalcRun | undefined, onStatus: (m: string) => void, only?: string[]): Promise<void> {
   try {
     const files = await dxfFiles(project, set, run, only);
-    if (!files.length) { onStatus('No sheets to export'); return; }
+    if (!files.length) { onStatus(tr('No sheets to export')); return; }
     const dwg = await Promise.all(files.map(async (f) => ({ name: f.name.replace(/\.dxf$/i, '.dwg'), data: await dxfToDwg(f.data) })));
     const notice = dxfExportNotice(files);
     if (dwg.length === 1) {
-      const m = await saveBinary(dwg[0].name, dwg[0].data, 'DWG drawing (2018 format)', 'dwg', 'application/acad', { output: 'drawingCad', project });
+      const m = await saveBinary(dwg[0].name, dwg[0].data, tr('DWG drawing (2018 format)'), 'dwg', 'application/acad', { output: 'drawingCad', project });
       if (m) onStatus(`${m}${notice ? ` — ${notice}` : ''}`);
       return;
     }
     const zip = new (await import('jszip')).default();
     for (const f of dwg) zip.file(f.name, f.data);
-    const m = await saveBinary(`${safeFileName(`${project.name} drawings DWG`)}.zip`, await zip.generateAsync({ type: 'uint8array' }), 'ZIP', 'zip', 'application/zip', { output: 'drawingCad', project });
-    if (m) onStatus(`${m} — ${dwg.length} DWG sheets${notice ? ` — ${notice}` : ''}`);
+    const m = await saveBinary(`${safeFileName(tr`${project.name} drawings DWG`)}.zip`, await zip.generateAsync({ type: 'uint8array' }), 'ZIP', 'zip', 'application/zip', { output: 'drawingCad', project });
+    if (m) onStatus(tr`${m} — ${dwg.length} DWG sheets${notice ? ` — ${notice}` : ''}`);
   } catch (e) {
-    onStatus(`DWG export failed: ${e instanceof Error ? e.message : String(e)}`);
+    onStatus(tr`DWG export failed: ${e instanceof Error ? e.message : String(e)}`);
   }
 }
 
@@ -350,20 +351,20 @@ export async function exportEverythingZip(project: Project, set: DrawingSet, run
     if (toBytes) {
       const parts: Uint8Array[] = [], titles: string[] = [];
       const rev = currentRevision(project);
-      if (set.register) { parts.push(await toBytes({ html: registerHtml(project, registerRows(set, sizes, rev?.id, project), rev?.id ?? '—', rev?.date ?? new Date().toISOString().slice(0, 10), set.issues, project.drawing?.company ?? project.info?.consultant ?? ''), cssPages: true })); titles.push('Drawing register'); }
+      if (set.register) { parts.push(await toBytes({ html: registerHtml(project, registerRows(set, sizes, rev?.id, project), rev?.id ?? '—', rev?.date ?? new Date().toISOString().slice(0, 10), set.issues, project.drawing?.company ?? project.info?.consultant ?? ''), cssPages: true })); titles.push(tr('Drawing register')); }
       for (const p of pages) {
         const one = await toBytes({ html: p.html, cssPages: true });
         parts.push(one); titles.push(`${p.s.number}  ${p.s.title}`);
         zip.file(`PDF/${safeFileName(`${p.s.number}${p.s.rev ? `_Rev${p.s.rev}` : ''}`)}.pdf`, one);
       }
-      zip.file(`${safeFileName(`${project.name} drawing set`)}.pdf`, await (await import('../../docs/mergePdf')).mergePdfs(parts, `${project.name} · drawings · ${revisionStamp(project)}`, titles));
+      zip.file(`${safeFileName(tr`${project.name} drawing set`)}.pdf`, await (await import('../../docs/mergePdf')).mergePdfs(parts, `${project.name} · drawings · ${revisionStamp(project)}`, titles));
     }
-    zip.file(`${safeFileName(`${project.name} drawing register`)}.xlsx`, await (await import('../../docs/formWorkbook')).workbookBytes((await import('../../docs/registerWorkbook')).buildRegisterWorkbook(project, set, sizes)));
+    zip.file(`${safeFileName(tr`${project.name} drawing register`)}.xlsx`, await (await import('../../docs/formWorkbook')).workbookBytes((await import('../../docs/registerWorkbook')).buildRegisterWorkbook(project, set, sizes)));
     const m = await saveBinary(`${safeFileName(`${project.name} drawings`)}.zip`, await zip.generateAsync({ type: 'uint8array' }), 'ZIP', 'zip', 'application/zip', { output: 'drawingsZip', project });
     const notice = dxfExportNotice(dxf);
-    if (m) onStatus(`${m} — ${dxf.length} DXF${toBytes ? ' + PDFs' : ' (PDFs need the desktop app)'} + register${notice ? ` — ${notice}` : ''}`);
+    if (m) onStatus(`${m} — ${dxf.length} DXF${toBytes ? ' + PDFs' : tr(' (PDFs need the desktop app)')} + register${notice ? ` — ${notice}` : ''}`);
   } catch (e) {
-    onStatus(`Export failed: ${e instanceof Error ? e.message : String(e)}`);
+    onStatus(tr`Export failed: ${e instanceof Error ? e.message : String(e)}`);
   }
 }
 
@@ -397,7 +398,7 @@ export async function drawingSetPdfParts(project: Project, set: DrawingSet, run:
     parts.push(await toBytes({ html: registerHtml(project, rows, rev?.id ?? '—', rev?.date ?? new Date().toISOString().slice(0, 10), set.issues, project.drawing?.company ?? project.info?.consultant ?? ''), cssPages: true }));
   }
   for (const p of pages) parts.push(await toBytes({ html: p.html, cssPages: true }));
-  const titles = [...(reg ? ['Drawing register'] : []), ...pages.map((p) => `${p.s.number}  ${p.s.title}`)];
+  const titles = [...(reg ? [tr('Drawing register')] : []), ...pages.map((p) => `${p.s.number}  ${p.s.title}`)];
   return { parts, titles, sheets: pages.length, register: reg };
 }
 
@@ -409,34 +410,34 @@ export async function exportDrawingSet(project: Project, set: DrawingSet, run: C
       const pages = await prepare(project, set, run, only);
       let n = 0;
       for (const p of pages) if (await savePdf(`${safeFileName(`${p.s.number} ${p.s.title}`)}.pdf`, p.html, { cssPages: true, selfNumbered: true }, { output: issued ? 'issuedDrawingsPdf' : 'drawingPdf', project, values: { ...issued, Sheet: p.s.number, Seq: p.s.number, Rev: p.s.rev || sheetRev(p.s) || issued?.Rev } })) n++;
-      onStatus(`Saved ${n} of ${pages.length} sheets${!toBytes && !each ? ' (one PDF per sheet — the combined set needs the desktop app)' : ''}`);
+      onStatus(tr`Saved ${n} of ${pages.length} sheets${!toBytes && !each ? tr(' (one PDF per sheet — the combined set needs the desktop app)') : ''}`);
       return;
     }
     const d = await renderDrawingSetPdf(project, set, run, toBytes, only, withRegister);
     const m = await saveBinary(d.name, d.bytes, 'PDF', 'pdf', 'application/pdf', { output: issued ? 'issuedDrawingsPdf' : 'drawingPdf', project, values: issued });
     if (m) onStatus(`${m} — ${d.sheets} sheets${d.register ? ' + register' : ''}`);
   } catch (e) {
-    onStatus(`Export failed: ${e instanceof Error ? e.message : String(e)}`);
+    onStatus(tr`Export failed: ${e instanceof Error ? e.message : String(e)}`);
   }
 }
 
 /** The sheets sent to a printer (Output → Plot, Batch plot), each on its own paper size, in the set's order. */
 export async function printSheets(project: Project, set: DrawingSet, run: CalcRun | undefined, only: string[], deviceName: string, copies: number, onStatus: (m: string) => void): Promise<void> {
   const print = window.lvds?.files?.printHtml;
-  if (!print) { onStatus('Printing needs the desktop app — plot to PDF instead'); return; }
+  if (!print) { onStatus(tr('Printing needs the desktop app — plot to PDF instead')); return; }
   try {
     const pages = await prepareSheets(project, set, run, only);
     for (const p of pages) await print({ html: p.html, deviceName, copies, pageSize: p.size, landscape: p.size !== 'A3 portrait' });
-    onStatus(`Sent ${pages.length} sheet${pages.length === 1 ? '' : 's'} to ${deviceName}${copies > 1 ? `, ${copies} copies` : ''}`);
+    onStatus(tr`Sent ${pages.length} sheet${pages.length === 1 ? '' : 's'} to ${deviceName}${copies > 1 ? tr`, ${copies} copies` : ''}`);
   } catch (e) {
-    onStatus(`Printing failed: ${e instanceof Error ? e.message : String(e)}`);
+    onStatus(tr`Printing failed: ${e instanceof Error ? e.message : String(e)}`);
   }
 }
 
 export async function renderDrawingSetPdf(project: Project, set: DrawingSet, run: CalcRun | undefined, toBytes: Parameters<typeof drawingSetPdfParts>[3], only?: string[], withRegister = !only) {
   const { parts, titles, sheets, register } = await drawingSetPdfParts(project, set, run, toBytes, only, withRegister);
-  const bytes = await (await import('../../docs/mergePdf')).mergePdfs(parts, `${project.name} · SLD set · ${revisionStamp(project)}`, titles);
-  return { bytes, name: `${safeFileName(`${project.name} SLD drawing set`)}.pdf`, sheets, register };
+  const bytes = await (await import('../../docs/mergePdf')).mergePdfs(parts, tr`${project.name} · SLD set · ${revisionStamp(project)}`, titles);
+  return { bytes, name: `${safeFileName(tr`${project.name} SLD drawing set`)}.pdf`, sheets, register };
 }
 
 export { registerRows };
@@ -448,7 +449,7 @@ export function SheetPreview({ html, size }: { html: string; size: SheetSize }) 
   const scale = Math.min(1, 1100 / pxW, 600 / pxH);
   return (
     <div className="ds-sheet" style={{ width: pxW * scale, height: pxH * scale }}>
-      <iframe title="Sheet preview" srcDoc={html} sandbox="" style={{ width: pxW, height: pxH, transform: `scale(${scale})`, transformOrigin: '0 0', border: 0, background: '#fff' }} />
+      <iframe title={tr('Sheet preview')} srcDoc={html} sandbox="" style={{ width: pxW, height: pxH, transform: `scale(${scale})`, transformOrigin: '0 0', border: 0, background: '#fff' }} />
     </div>
   );
 }

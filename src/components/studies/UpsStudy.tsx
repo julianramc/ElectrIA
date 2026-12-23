@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { X } from 'lucide-react';
 import { ask } from '../ConfirmDialog';
 import { useState } from 'react';
@@ -52,7 +53,7 @@ export default function UpsStudy({ project, onChange, onStatus }: {
   return (
     <Page
       title="UPS & battery sizing"
-      intro="UPS rating from the load (a UPS board's demand on the SLD, or a list of loads) with growth and the design loading — covering both kVA and kW. Battery sizing uses an Ah estimate or entered manufacturer constant-power data, with ageing, temperature and design margin. Lithium options include SOC reserve and BMS current; charger inputs provide a recharge estimate."
+      intro={tr('UPS rating from the load (a UPS board\'s demand on the SLD, or a list of loads) with growth and the design loading — covering both kVA and kW. Battery sizing uses an Ah estimate or entered manufacturer constant-power data, with ageing, temperature and design margin. Lithium options include SOC reserve and BMS current; charger inputs provide a recharge estimate.')}
       actions={
         <>
           <button className="chip" onClick={fromBoards}>From UPS boards</button>

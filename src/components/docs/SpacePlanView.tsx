@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { X } from 'lucide-react';
 import { ask } from '../ConfirmDialog';
 import { useMemo, useState } from 'react';
@@ -80,7 +81,7 @@ export default function SpacePlanView({ project, onChange, onStatus, onCreated, 
   return (
     <Page
       title="Space planning — power density"
-      intro="Enter the areas (m² × W/m², or a specific kW), then Auto-assign: areas go to an MDB per building, MDBs to transformers at the loading limit (a transformer may feed MDBs in several buildings), transformers to RMUs. Change any assignment in the tables, then Create / Update supply."
+      intro={tr('Enter the areas (m² × W/m², or a specific kW), then Auto-assign: areas go to an MDB per building, MDBs to transformers at the loading limit (a transformer may feed MDBs in several buildings), transformers to RMUs. Change any assignment in the tables, then Create / Update supply.')}
       actions={
         <>
           {!!project.building?.rooms.length && (

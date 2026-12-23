@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useMemo, useState, type ReactNode } from 'react';
 import type { Project } from '../types';
 import { FORM4_COLUMNS, FORM4_GROUPS, FORM4_REVISION, FORM4_SOURCE, FORM4_STACK, form4Selection, form4SizeText, sizeForm4, type Form4Counts } from '../calc/form4';
@@ -84,7 +85,7 @@ export default function Form4Sizing({ project, boardId, tabs, onChange, onStatus
   }
 
   return (
-    <Page title="Enclosure sizing" actions={<><button className="chip" disabled={!r.widthMm} onClick={exportDxf} title="Front and plan views, 1:1 in mm, R12">Export DXF</button> <button className="chip" disabled={!r.widthMm} onClick={exportSheet}>Export size sheet</button></>} intro="Form-4 MDB / SMDB line-up (incoming and outgoing bottom entry) from the owner's worksheet: cubicle widths for incomers, risers, capacitor bank and large outgoings, plus stacked sections of 1800 mm for the smaller outgoings and their cable chambers. Height H2100 + 100 plinth and depth D800 are fixed. A preliminary space estimate.">
+    <Page title="Enclosure sizing" actions={<><button className="chip" disabled={!r.widthMm} onClick={exportDxf} title="Front and plan views, 1:1 in mm, R12">Export DXF</button> <button className="chip" disabled={!r.widthMm} onClick={exportSheet}>Export size sheet</button></>} intro={tr('Form-4 MDB / SMDB line-up (incoming and outgoing bottom entry) from the owner\'s worksheet: cubicle widths for incomers, risers, capacitor bank and large outgoings, plus stacked sections of 1800 mm for the smaller outgoings and their cable chambers. Height H2100 + 100 plinth and depth D800 are fixed. A preliminary space estimate.')}>
       {tabs}
       {!boards.length ? <p className="warn">This project has no MDB or SMDB yet.</p> : <>
         <div className="f4-layout">

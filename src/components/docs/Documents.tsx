@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { ask } from '../ConfirmDialog';
 import { useMemo, useState } from 'react';
 import { statusOfText } from '../../calc/statusText';
@@ -66,7 +67,7 @@ export function EquipmentScheduleView({ project, onStatus }: { project: Project;
   return (
     <Page
       title="Equipment schedule"
-      intro="Transformers and boards. Edit board equipment data in the board's properties panel (select the board in the diagram)."
+      intro={tr('Transformers and boards. Edit board equipment data in the board\'s properties panel (select the board in the diagram).')}
       actions={<ExportCsvButton output="equipmentSchedule" project={project} name={`${project.name} equipment schedule`} schedule={schedule} onStatus={onStatus} />}
     >
       <ScheduleTable schedule={schedule} />
@@ -102,7 +103,7 @@ export function ReportView({ project, onStatus, stale = false, docNo, onDocNo }:
   return (
     <Page
       title="Calculation report"
-      intro="Results summary and design basis, then load assessment, transformer and generator sizing, cable and breaker sizing, load flow and voltage drop, short circuit, earth fault loop, discrimination, power factor correction, the cable schedule, and assumptions — the same sections and figures as the study reports, A4 landscape, black and white. Prepared / checked / approved come from Parameters; blank ones are left for signing."
+      intro={tr('Results summary and design basis, then load assessment, transformer and generator sizing, cable and breaker sizing, load flow and voltage drop, short circuit, earth fault loop, discrimination, power factor correction, the cable schedule, and assumptions — the same sections and figures as the study reports, A4 landscape, black and white. Prepared / checked / approved come from Parameters; blank ones are left for signing.')}
     >
       <ExportBar scope="Whole installation · every section of the calculation report" revision={revisionStamp(project)}
         blocked={stale ? 'Run the calculations first (F5): the report would show out-of-date results.' : undefined}
