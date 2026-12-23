@@ -2,7 +2,8 @@ import { tr } from '../idioma';
 import { pushLibrary } from '../database/librarySync';
 import type { BomItem, BomSection } from '../calc/bom';
 import { BOM_SECTIONS } from '../calc/bom';
-import { breakerRateAed, cableRatePerM, CURRENCY } from '../data/rates';
+import { enColombia } from '../calc/perfilActivo';
+import { breakerRateAed, cableRatePerM, monedaBase } from '../data/rates';
 import { catalog, catalogRate } from '../database/catalog';
 import { packageTarget, type BoqAction, type BoqLineScope, type BoqResponsibility } from './boqScope';
 import { fmtDate } from '../util/format';
@@ -22,7 +23,7 @@ export interface PriceList {
 }
 
 export const newPriceList = (name = tr('My rates')): PriceList => ({
-  id: `pl-${Date.now().toString(36)}`, name, date: new Date().toISOString().slice(0, 10), currency: CURRENCY, markupPct: 0, rates: {}
+  id: `pl-${Date.now().toString(36)}`, name, date: new Date().toISOString().slice(0, 10), currency: monedaBase(), markupPct: 0, rates: {}
 });
 
 const KEY = 'lvds.priceLists';
@@ -48,6 +49,10 @@ export function fallbackPriceEntry(key0: string): PriceEntry | undefined {
   const c = catalogRate(key);
   if (c) return { rate: c.rate, labour: c.install };
   const [kind, ...rest] = key.split(':');
+  if (enColombia()) { // solo precios propios (Cables.xlsx, Breakers.xlsx): los de muestra son dírhams
+    const rate = kind === 'cable' ? cableRatePerM(Number(rest[2])) : kind === 'mccb' || kind === 'acb' ? breakerRateAed(Number(rest[0])) : kind === 'mcb' ? breakerRateAed(Number(rest[1])) : 0;
+    return rate > 0 ? { rate } : undefined;
+  }
   if (kind === 'cable') return { rate: cableRatePerM(Number(rest[2])) };
   if (kind === 'mccb' || kind === 'acb') return { rate: breakerRateAed(Number(rest[0])) };
   if (kind === 'mcb') return { rate: breakerRateAed(Number(rest[1])) };

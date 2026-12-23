@@ -10,42 +10,43 @@
  * DATA REQUIRED — nothing is assumed. Only the arithmetic and the geometry of the collection area are here:
  * the roof outline pushed out by three times the building height. Metres, one height for the whole building. */
 
+import { tr } from '../idioma';
 import type { LpsClass, LpsInputs } from './lightningProtection';
 
 export type RiskShape = 'outline' | 'rectangle' | 'area';
 export const RISK_SHAPES: { id: RiskShape; label: string }[] = [
-  { id: 'outline', label: 'Roof outline' },
-  { id: 'rectangle', label: 'Rectangle' },
-  { id: 'area', label: 'Entered area' }
+  { id: 'outline', label: tr('Roof outline') },
+  { id: 'rectangle', label: tr('Rectangle') },
+  { id: 'area', label: tr('Entered area') }
 ];
 export type RiskLevel = 'none' | LpsClass;
 /** Least protection first: the first one that passes is the minimum. */
 export const RISK_LEVELS: RiskLevel[] = ['none', 'IV', 'III', 'II', 'I'];
-export const riskLevelLabel = (l: RiskLevel) => (l === 'none' ? 'No protection' : `Class ${l}`);
+export const riskLevelLabel = (l: RiskLevel) => (l === 'none' ? tr('No protection') : tr`Class ${l}`);
 /** What the assessment covers, for the page and the report. */
 export function riskScope(k: RiskInputs): string {
   const on = RISK_COMPONENTS.filter((c) => k.components?.[c.id]?.on), off = RISK_COMPONENTS.filter((c) => !k.components?.[c.id]?.on);
-  if (!on.length) return 'One risk component only: physical damage from a direct strike. Strikes near the building and on incoming lines are not included, so the class is a minimum.';
+  if (!on.length) return tr('One risk component only: physical damage from a direct strike. Strikes near the building and on incoming lines are not included, so the class is a minimum.');
   const list = (x: typeof on) => x.map((c) => c.label.toLowerCase()).join('; ');
   const shared = on.some((c) => (c.events === 'line' || c.events === 'nearLine') && !k.components![c.id]!.byLine);
-  return `Risk components included: ${RISK_DAMAGE_LABEL.toLowerCase()}; ${list(on)}.${off.length ? ` Not included: ${list(off)}.` : ''} One zone${shared ? ', and one probability for each line component whatever the number of lines' : ''}.`;
+  return `Risk components included: ${RISK_DAMAGE_LABEL.toLowerCase()}; ${list(on)}.${off.length ? tr` Not included: ${list(off)}.` : ''} One zone${shared ? tr(', and one probability for each line component whatever the number of lines') : ''}.`;
 }
-export const RISK_NOTE = 'Standard industry calculation. The input data and the results must be verified by a qualified engineer against the applicable standard.';
+export const RISK_NOTE = tr('Standard industry calculation. The input data and the results must be verified by a qualified engineer against the applicable standard.');
 
 /** The risk components that can be added to physical damage from a strike on the building, and the strikes each
  * one counts: on the building, near it, on an incoming line, or near one. */
 export type RiskComponentId = 'touchBuilding' | 'systemsBuilding' | 'systemsNear' | 'touchLine' | 'damageLine' | 'systemsLine' | 'systemsNearLine';
 export type RiskEvents = 'building' | 'near' | 'line' | 'nearLine';
 export const RISK_COMPONENTS: { id: RiskComponentId; label: string; events: RiskEvents }[] = [
-  { id: 'touchBuilding', label: 'Injury by touch and step voltage — strike on the building', events: 'building' },
-  { id: 'systemsBuilding', label: 'Failure of internal systems — strike on the building', events: 'building' },
-  { id: 'systemsNear', label: 'Failure of internal systems — strike near the building', events: 'near' },
-  { id: 'touchLine', label: 'Injury by touch voltage — strike on an incoming line', events: 'line' },
-  { id: 'damageLine', label: 'Physical damage — strike on an incoming line', events: 'line' },
-  { id: 'systemsLine', label: 'Failure of internal systems — strike on an incoming line', events: 'line' },
-  { id: 'systemsNearLine', label: 'Failure of internal systems — strike near an incoming line', events: 'nearLine' }
+  { id: 'touchBuilding', label: tr('Injury by touch and step voltage — strike on the building'), events: 'building' },
+  { id: 'systemsBuilding', label: tr('Failure of internal systems — strike on the building'), events: 'building' },
+  { id: 'systemsNear', label: tr('Failure of internal systems — strike near the building'), events: 'near' },
+  { id: 'touchLine', label: tr('Injury by touch voltage — strike on an incoming line'), events: 'line' },
+  { id: 'damageLine', label: tr('Physical damage — strike on an incoming line'), events: 'line' },
+  { id: 'systemsLine', label: tr('Failure of internal systems — strike on an incoming line'), events: 'line' },
+  { id: 'systemsNearLine', label: tr('Failure of internal systems — strike near an incoming line'), events: 'nearLine' }
 ];
-export const RISK_DAMAGE_LABEL = 'Physical damage — strike on the building';
+export const RISK_DAMAGE_LABEL = tr('Physical damage — strike on the building');
 /** A probability as entered: one value, or one for each protection class when the protection changes it. */
 export interface RiskProbability { probability?: number; classProbability?: Partial<Record<RiskLevel, number>> }
 /** One added risk component, as entered: whether it applies, its loss, and its probability. `byClass`: one for
@@ -272,34 +273,34 @@ export function riskOutlineSketch(k: RiskInputs): { path: string; band: number }
 function collection(i: RiskInputs, missing: string[], working: RiskResult['working']): { area?: number; formula?: number } {
   if (i.shape === 'area') {
     if (!pos(i.collectionAreaM2)) { missing.push('collection area'); return {}; }
-    working.push({ step: 'Collection area', formula: 'entered', result: `${r2(i.collectionAreaM2)} m²` });
+    working.push({ step: tr('Collection area'), formula: 'entered', result: `${r2(i.collectionAreaM2)} m²` });
     return { area: i.collectionAreaM2 };
   }
   if (!pos(i.heightM)) missing.push('building height');
   if (i.shape === 'rectangle') {
     const sized = pos(i.lengthM) && pos(i.widthM);
-    if (!sized) missing.push('building length and width');
+    if (!sized) missing.push(tr('building length and width'));
     if (!sized || !pos(i.heightM)) return {};
     const L = i.lengthM!, W = i.widthM!, H = i.heightM;
     const area = L * W + 6 * H * (L + W) + 9 * Math.PI * H * H;
-    working.push({ step: 'Collection area', formula: `L × W + 6 × H × (L + W) + 9 × π × H² = ${r2(L)} × ${r2(W)} + 6 × ${r2(H)} × (${r2(L)} + ${r2(W)}) + 9 × π × ${r2(H)}²`, result: `${r2(area)} m²` });
+    working.push({ step: tr('Collection area'), formula: `L × W + 6 × H × (L + W) + 9 × π × H² = ${r2(L)} × ${r2(W)} + 6 × ${r2(H)} × (${r2(L)} + ${r2(W)}) + 9 × π × ${r2(H)}²`, result: `${r2(area)} m²` });
     return { area };
   }
   const o = i.outline ?? [], parts = i.parts ?? [];
   const drawn = sound(o);
   if (!drawn) missing.push('roof outline');
-  const high = parts.map((part, n) => (sound(part.outline) && pos(part.heightM)) || (missing.push(`height of part ${n + 1}`), false)).every(Boolean);
+  const high = parts.map((part, n) => (sound(part.outline) && pos(part.heightM)) || (missing.push(tr`height of part ${n + 1}`), false)).every(Boolean);
   if (!drawn || !pos(i.heightM) || !high) return {};
   const d = 3 * i.heightM;
   if (parts.length) {
     const area = unionOffsetAreaM2([{ outline: o, d }, ...parts.map((part) => ({ outline: part.outline, d: 3 * part.heightM! }))]);
-    working.push({ step: 'Collection area', formula: `roof outline pushed out by 3 × H = ${r2(d)} m, and ${parts.length} part${parts.length > 1 ? 's' : ''} each pushed out by 3 × its own height (${parts.map((part) => r2(part.heightM!)).join(', ')} m); overlaps counted once`, result: `${r2(area)} m²` });
+    working.push({ step: tr('Collection area'), formula: `roof outline pushed out by 3 × H = ${r2(d)} m, and ${parts.length} part${parts.length > 1 ? 's' : ''} each pushed out by 3 × its own height (${parts.map((part) => r2(part.heightM!)).join(', ')} m); overlaps counted once`, result: `${r2(area)} m²` });
     return { area };
   }
   const area = offsetAreaM2(o, d);
   const formula = Math.abs(shoelace(o)) + perimeter(o) * d + Math.PI * d * d;
-  working.push({ step: 'Collection area', formula: `roof outline pushed out by 3 × H = ${r2(d)} m (roof ${r2(Math.abs(shoelace(o)))} m², perimeter ${r2(perimeter(o))} m)`, result: `${r2(area)} m²` });
-  working.push({ step: 'Collection area — cross-check', formula: 'roof + 3 × H × perimeter + 9 × π × H² (the same when the outline has no inward corner, higher when it has)', result: `${r2(formula)} m²` });
+  working.push({ step: tr('Collection area'), formula: tr`roof outline pushed out by 3 × H = ${r2(d)} m (roof ${r2(Math.abs(shoelace(o)))} m², perimeter ${r2(perimeter(o))} m)`, result: `${r2(area)} m²` });
+  working.push({ step: tr('Collection area — cross-check'), formula: tr('roof + 3 × H × perimeter + 9 × π × H² (the same when the outline has no inward corner, higher when it has)'), result: `${r2(formula)} m²` });
   return { area, formula };
 }
 
@@ -309,13 +310,13 @@ export function lightningRisk(i: RiskInputs): RiskResult {
   let density: number | undefined;
   if (pos(i.strikeDensity)) {
     density = i.strikeDensity;
-    working.push({ step: 'Strike point density', formula: 'measured value entered', result: `${r2(density)} /km²/yr` });
+    working.push({ step: tr('Strike point density'), formula: tr('measured value entered'), result: `${r2(density)} /km²/yr` });
   } else {
-    if (!pos(i.thunderDays)) missing.push('thunderstorm days or measured strike density');
-    if (!pos(i.strikeRatio)) missing.push('strike point ratio');
+    if (!pos(i.thunderDays)) missing.push(tr('thunderstorm days or measured strike density'));
+    if (!pos(i.strikeRatio)) missing.push(tr('strike point ratio'));
     if (pos(i.thunderDays) && pos(i.strikeRatio)) {
       density = 0.1 * i.thunderDays * i.strikeRatio;
-      working.push({ step: 'Strike point density', formula: `0.1 × thunderstorm days × ratio = 0.1 × ${r2(i.thunderDays)} × ${r2(i.strikeRatio)}`, result: `${r2(density)} /km²/yr` });
+      working.push({ step: tr('Strike point density'), formula: tr`0.1 × thunderstorm days × ratio = 0.1 × ${r2(i.thunderDays)} × ${r2(i.strikeRatio)}`, result: `${r2(density)} /km²/yr` });
     }
   }
 
@@ -325,15 +326,15 @@ export function lightningRisk(i: RiskInputs): RiskResult {
   let strikes: number | undefined;
   if (density !== undefined && area !== undefined && pos(i.locationFactor)) {
     strikes = density * area * i.locationFactor * 1e-6;
-    working.push({ step: 'Direct strikes on building', formula: `density × area × location factor × 10⁻⁶ = ${r2(density)} × ${r2(area)} × ${r2(i.locationFactor)} × 10⁻⁶`, result: `${riskText(strikes)} /yr` });
+    working.push({ step: tr('Direct strikes on building'), formula: tr`density × area × location factor × 10⁻⁶ = ${r2(density)} × ${r2(area)} × ${r2(i.locationFactor)} × 10⁻⁶`, result: `${riskText(strikes)} /yr` });
   }
 
-  const factors: [string, number | undefined][] = [['fire risk factor', i.fireRisk], ['fire provisions factor', i.fireProvisions], ['special hazard factor', i.specialHazard], ['typical loss', i.typicalLoss]];
+  const factors: [string, number | undefined][] = [[tr('fire risk factor'), i.fireRisk], [tr('fire provisions factor'), i.fireProvisions], [tr('special hazard factor'), i.specialHazard], ['typical loss', i.typicalLoss]];
   factors.forEach(([name, v]) => { if (!zeroUp(v)) missing.push(name); });
   let loss: number | undefined;
   if (factors.every(([, v]) => zeroUp(v))) {
     loss = factors.reduce((p, [, v]) => p * v!, 1);
-    working.push({ step: 'Loss from physical damage', formula: `fire risk × fire provisions × special hazard × typical loss = ${factors.map(([, v]) => v).join(' × ')}`, result: riskText(loss) });
+    working.push({ step: tr('Loss from physical damage'), formula: tr`fire risk × fire provisions × special hazard × typical loss = ${factors.map(([, v]) => v).join(' × ')}`, result: riskText(loss) });
   }
 
   // The added components: the strikes each one counts, then its loss and probability.
@@ -345,15 +346,15 @@ export function lightningRisk(i: RiskInputs): RiskResult {
   if (needs('near')) {
     let nearArea: number | undefined;
     if (i.shape === 'area') {
-      if (pos(i.nearAreaM2)) nearArea = i.nearAreaM2; else missing.push('area for strikes near the building');
+      if (pos(i.nearAreaM2)) nearArea = i.nearAreaM2; else missing.push(tr('area for strikes near the building'));
     } else {
-      if (!pos(i.nearReachM)) missing.push('distance for strikes near the building');
+      if (!pos(i.nearReachM)) missing.push(tr('distance for strikes near the building'));
       const round = i.shape === 'rectangle' ? (pos(i.lengthM) && pos(i.widthM) ? 2 * (i.lengthM + i.widthM) : undefined) : sound(i.outline ?? []) ? perimeter(i.outline!) : undefined;
       if (pos(i.nearReachM) && round !== undefined) nearArea = round * i.nearReachM + Math.PI * i.nearReachM * i.nearReachM;
     }
     if (far !== undefined && nearArea !== undefined) {
       events.near = far * nearArea * 1e-6;
-      working.push({ step: 'Strikes near the building', formula: `density × area near the building × 10⁻⁶ = ${r2(far)} × ${r2(nearArea)} × 10⁻⁶${i.shape === 'area' ? '' : ` (perimeter × distance + π × distance², distance ${r2(i.nearReachM!)} m)`}`, result: `${riskText(events.near)} /yr` });
+      working.push({ step: tr('Strikes near the building'), formula: tr`density × area near the building × 10⁻⁶ = ${r2(far)} × ${r2(nearArea)} × 10⁻⁶${i.shape === 'area' ? '' : tr` (perimeter × distance + π × distance², distance ${r2(i.nearReachM!)} m)`}`, result: `${riskText(events.near)} /yr` });
     }
   }
   if (needs('line') || needs('nearLine')) {
@@ -362,22 +363,22 @@ export function lightningRisk(i: RiskInputs): RiskResult {
     let onLines: number | undefined = 0, nearLines: number | undefined = 0;
     lines.forEach((line, n) => {
       const tag = lineTag(line, n), lack = (what: string) => { missing.push(`${tag}: ${what}`); return false; };
-      const sized = [pos(line.lengthM) || lack('length'), pos(line.installationFactor) || lack('installation factor'), pos(line.environmentFactor) || lack('environment factor'), pos(line.typeFactor) || lack('line type factor')].every(Boolean);
+      const sized = [pos(line.lengthM) || lack('length'), pos(line.installationFactor) || lack('installation factor'), pos(line.environmentFactor) || lack('environment factor'), pos(line.typeFactor) || lack(tr('line type factor'))].every(Boolean);
       const common = sized && far !== undefined ? far * line.lengthM! * line.installationFactor! * line.environmentFactor! * line.typeFactor! * 1e-6 : undefined;
       if (needs('line')) {
-        const wide = pos(line.strikeWidthM) || lack('width for strikes on the line');
+        const wide = pos(line.strikeWidthM) || lack(tr('width for strikes on the line'));
         const end = line.farEndAreaM2 === undefined && line.farEndLocationFactor === undefined ? 0
           : pos(line.farEndAreaM2) && pos(line.farEndLocationFactor) ? (far !== undefined && pos(line.typeFactor) ? far * line.farEndAreaM2 * line.farEndLocationFactor * line.typeFactor * 1e-6 : undefined)
-            : (lack('far-end structure area and location factor'), undefined);
+            : (lack(tr('far-end structure area and location factor')), undefined);
         const hit = common !== undefined && wide && end !== undefined ? common * line.strikeWidthM! + end : undefined;
-        if (hit !== undefined) working.push({ step: `Strikes on ${tag}`, formula: `density × length × width × installation × environment × type × 10⁻⁶${end ? ' + far-end structure (density × area × location factor × type × 10⁻⁶)' : ''} = ${r2(far!)} × ${r2(line.lengthM!)} × ${r2(line.strikeWidthM!)} × ${line.installationFactor} × ${line.environmentFactor} × ${line.typeFactor} × 10⁻⁶${end ? ` + ${riskText(end)}` : ''}`, result: `${riskText(hit)} /yr` });
+        if (hit !== undefined) working.push({ step: tr`Strikes on ${tag}`, formula: `density × length × width × installation × environment × type × 10⁻⁶${end ? tr(' + far-end structure (density × area × location factor × type × 10⁻⁶)') : ''} = ${r2(far!)} × ${r2(line.lengthM!)} × ${r2(line.strikeWidthM!)} × ${line.installationFactor} × ${line.environmentFactor} × ${line.typeFactor} × 10⁻⁶${end ? ` + ${riskText(end)}` : ''}`, result: `${riskText(hit)} /yr` });
         onLines = onLines !== undefined && hit !== undefined ? onLines + hit : undefined;
         perLine[n] = { ...perLine[n], line: hit };
       }
       if (needs('nearLine')) {
-        const wide = pos(line.nearWidthM) || lack('width for strikes near the line');
+        const wide = pos(line.nearWidthM) || lack(tr('width for strikes near the line'));
         const hit = common !== undefined && wide ? common * line.nearWidthM! : undefined;
-        if (hit !== undefined) working.push({ step: `Strikes near ${tag}`, formula: `density × length × width × installation × environment × type × 10⁻⁶ = ${r2(far!)} × ${r2(line.lengthM!)} × ${r2(line.nearWidthM!)} × ${line.installationFactor} × ${line.environmentFactor} × ${line.typeFactor} × 10⁻⁶`, result: `${riskText(hit)} /yr` });
+        if (hit !== undefined) working.push({ step: tr`Strikes near ${tag}`, formula: `density × length × width × installation × environment × type × 10⁻⁶ = ${r2(far!)} × ${r2(line.lengthM!)} × ${r2(line.nearWidthM!)} × ${line.installationFactor} × ${line.environmentFactor} × ${line.typeFactor} × 10⁻⁶`, result: `${riskText(hit)} /yr` });
         nearLines = nearLines !== undefined && hit !== undefined ? nearLines + hit : undefined;
         perLine[n] = { ...perLine[n], nearLine: hit };
       }
@@ -404,13 +405,13 @@ export function lightningRisk(i: RiskInputs): RiskResult {
   if (!pos(i.tolerableRisk)) missing.push('tolerable risk');
   const ready = strikes !== undefined && loss !== undefined && pos(i.tolerableRisk) && on.every((c) => weight.get(c.id) !== undefined);
   const maxP = ready && !on.length && strikes! * loss! > 0 ? i.tolerableRisk! / (strikes! * loss!) : undefined;
-  if (maxP !== undefined) working.push({ step: 'Largest damage probability allowed', formula: `tolerable risk ÷ (strikes × loss) = ${riskText(i.tolerableRisk!)} ÷ (${riskText(strikes!)} × ${riskText(loss!)})`, result: riskText(maxP) });
+  if (maxP !== undefined) working.push({ step: tr('Largest damage probability allowed'), formula: tr`tolerable risk ÷ (strikes × loss) = ${riskText(i.tolerableRisk!)} ÷ (${riskText(strikes!)} × ${riskText(loss!)})`, result: riskText(maxP) });
 
   // Probabilities a level still lacks, by level: named only for the level that leaves the minimum unknown.
   const lacks = new Map<RiskLevel, string[]>();
   const rows: RiskRow[] = RISK_LEVELS.map((level) => {
     const p = i.damageProbability?.[level], gaps: string[] = [];
-    if (!zeroUp(p)) gaps.push(`damage probability — ${riskLevelLabel(level).toLowerCase()}`);
+    if (!zeroUp(p)) gaps.push(tr`damage probability — ${riskLevelLabel(level).toLowerCase()}`);
     const parts: RiskRow['parts'] = {};
     if (ready && zeroUp(p)) parts.damage = strikes! * p * loss!;
     for (const c of on) {
@@ -447,11 +448,11 @@ export function lightningRisk(i: RiskInputs): RiskResult {
   const sens = ready && !base.gap && pos(i.sensitivity) ? least(i.sensitivity) : {};
 
   const checks: RiskResult['checks'] = [];
-  if (missing.length) checks.push({ status: 'bad', text: `Risk assessment: DATA REQUIRED — ${missing.join(', ')}` });
-  else if (base.minimum === 'insufficient') checks.push({ status: 'bad', text: 'Risk assessment: no protection class brings the risk within the tolerable risk — further measures are needed' });
-  else if (base.minimum) checks.push({ status: 'ok', text: `Risk assessment: ${base.minimum === 'none' ? 'no protection is needed' : `minimum protection ${riskLevelLabel(base.minimum)}`} (${on.length ? `${on.length + 1} risk components` : 'physical damage from a direct strike only'})` });
+  if (missing.length) checks.push({ status: 'bad', text: tr`Risk assessment: DATA REQUIRED — ${missing.join(', ')}` });
+  else if (base.minimum === 'insufficient') checks.push({ status: 'bad', text: tr('Risk assessment: no protection class brings the risk within the tolerable risk — further measures are needed') });
+  else if (base.minimum) checks.push({ status: 'ok', text: tr`Risk assessment: ${base.minimum === 'none' ? tr('no protection is needed') : tr`minimum protection ${riskLevelLabel(base.minimum)}`} (${on.length ? tr`${on.length + 1} risk components` : tr('physical damage from a direct strike only')})` });
   const moved = sens.minimum !== undefined && sens.minimum !== base.minimum;
-  if (moved) checks.push({ status: 'warn', text: `Sensitivity: with the strike density × ${r2(i.sensitivity!)} the minimum becomes ${sens.minimum === 'insufficient' ? 'more than Class I' : riskLevelLabel(sens.minimum as RiskLevel)}` });
+  if (moved) checks.push({ status: 'warn', text: tr`Sensitivity: with the strike density × ${r2(i.sensitivity!)} the minimum becomes ${sens.minimum === 'insufficient' ? tr('more than Class I') : riskLevelLabel(sens.minimum as RiskLevel)}` });
 
   return {
     status: missing.length ? 'data' : base.minimum === 'insufficient' ? 'bad' : moved ? 'warn' : 'ok',

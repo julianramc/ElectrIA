@@ -1,3 +1,4 @@
+import { esTrifilar } from '../calc/sistema';
 import { letraFase, letrasFase, nombreCircuito } from '../calc/co/tablero';
 import { fasesDe } from '../calc/sistema';
 import { tr } from '../idioma';
@@ -164,11 +165,12 @@ export function boardSheetSvg(project: Project, board: Board, results: FeederRes
   }
   // One line when it clears the incomer line; else stacked upwards (busbar, then system, then Icw) as needed.
   const mat = board.busbarMaterial === 'aluminium' ? 'AL' : 'CU', icwText = icw ? tr`Icw ${fmtFixed(icw.icwKa, Number.isInteger(icw.icwKa) ? 0 : 1)} kA / 1 s` : '';
-  const oneLine = tr`${board.id} · ${board.ratedCurrentA ? `${board.ratedCurrentA} A, ` : ''}3φ 4W, ${project.frequencyHz} Hz ${mat} BUSBAR${icw ? ` · ${icwText}` : ''}`;
+  const red = esTrifilar(project) ? tr('1φ 3W') : tr('3φ 4W');
+  const oneLine = tr`${board.id} · ${board.ratedCurrentA ? `${board.ratedCurrentA} A, ` : ''}${red}, ${project.frequencyHz} Hz ${mat} BUSBAR${icw ? ` · ${icwText}` : ''}`;
   const fits = (t: string) => x1 + t.length * 11 * 0.62 < cx - 8;
   const label: string[] = [];
   if (fits(oneLine)) label.push(oneLine);
-  else for (const part of [`${board.id} · ${board.ratedCurrentA ? `${board.ratedCurrentA} A ` : ''}${mat} BUSBAR`, `3φ 4W, ${project.frequencyHz} Hz`, ...(icw ? [icwText] : [])]) {
+  else for (const part of [`${board.id} · ${board.ratedCurrentA ? `${board.ratedCurrentA} A ` : ''}${tr`${mat} BUSBAR`}`, `${red}, ${project.frequencyHz} Hz`, ...(icw ? [icwText] : [])]) {
     const joined = label.length ? `${label[label.length - 1]} · ${part}` : '';
     if (label.length && fits(joined)) label[label.length - 1] = joined; else label.push(part);
   }

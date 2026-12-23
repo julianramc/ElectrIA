@@ -1,3 +1,5 @@
+import { sizeText } from './cableTable';
+import { fasesCircuito } from './co/tablero';
 import { tr } from '../idioma';
 import type { Board, Feeder, PointType, Project, Rmu } from '../types';
 import { form4SizeText } from './form4';
@@ -66,21 +68,22 @@ const isFinal = (f: Feeder) => !!f.phase;
 const RMU_INSULATION: Record<NonNullable<Rmu['insulation']>, string> = { SF6: 'SF6 insulated', solid: 'solid insulated', air: 'air insulated', 'eco-gas': 'eco-gas insulated' };
 
 /** Poles of a feeder's devices. */
-export function polesOf(f: Feeder): string {
+export function polesOf(f: Feeder, p?: Project): string {
+  if (p?.perfil === 'co') return `${Math.max(1, fasesCircuito(p, f).length)}P`; // solo polos que cortan fases
   if (f.phase && f.phase !== 'RYB') return 'SP';
   return f.cores === 2 ? 'SP+N' : f.cores === 3 ? 'TP' : 'TP+N';
 }
 
-const POLE_COUNT: Record<string, number> = { SP: 1, 'SP+N': 2, TP: 3, 'TP+N': 4 };
+const POLE_COUNT: Record<string, number> = { SP: 1, 'SP+N': 2, TP: 3, 'TP+N': 4, '1P': 1, '2P': 2, '3P': 3 };
 /** Manufacturer reference from the built-in device data, written "ref. … or approved equal" (never part of the key). */
 export function brandRef(kind: DeviceKind, poles: string | number, ratingA: number): string {
   const d = matchDevice(BRAND_DEVICES, kind, typeof poles === 'number' ? poles : POLE_COUNT[poles] ?? 0, ratingA);
   return d ? tr` — ref. ${d.manufacturer} ${d.model.replace(/\s+\S+$/, '')} or approved equal` : '';
 }
 
-export function breakerItem(f: Feeder): Pick<BomItem, 'key' | 'description'> {
+export function breakerItem(f: Feeder, project?: Project): Pick<BomItem, 'key' | 'description'> {
   const t = f.device === 'ACB' || f.device === 'MCCB' ? f.device : breakerTypeOf(f);
-  const p = polesOf(f);
+  const p = polesOf(f, project);
   if (f.device === 'ISOL') return { key: `switch-isol:${f.breakerRatingA}:${p}`, description: tr`Feeder isolator ${f.breakerRatingA} A ${p}` };
   if (t === 'ACB') return { key: `acb:${f.breakerRatingA}:${p}:${f.breakerIcuKa}`, description: tr`ACB ${f.breakerRatingA} A ${p}, ${f.breakerIcuKa} kA, withdrawable, electronic trip unit${brandRef('ACB', p, f.breakerRatingA)}` };
   if (t === 'MCCB') return { key: `mccb:${f.breakerRatingA}:${p}:${f.breakerIcuKa}`, description: tr`MCCB ${f.breakerRatingA} A ${p}, ${f.breakerIcuKa} kA, adjustable thermal-magnetic${brandRef('MCCB', p, f.breakerRatingA)}` };
@@ -272,7 +275,7 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
     if (b.existing) continue;
     for (const s of spareWaysOf(b)) {
       if (s.kind !== 'spare') continue;
-      const bi = breakerItem(spareBreaker(b, s));
+      const bi = breakerItem(spareBreaker(b, s), p);
       add('B', bi.key, bi.description, 'no', 1, b.id);
     }
   }
@@ -281,24 +284,24 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
   const ownRcd = new Map(p.boards.flatMap((b) => rcbosOf(p, b).map((r) => [r.circuit.id, r] as const)));
   for (const f of p.feeders) {
     if (f.existing) continue;
-    const poles = polesOf(f);
+    const poles = polesOf(f, p);
     if (isScheduleCircuit(f) && isRcbo(f)) {
       // An RCBO is the circuit's breaker and its earth leakage protection in one: no MCB, no RCCB share. An AFDD + RCBO adds
       // arc fault detection; an RCD add-on block keeps the MCB and clips the earth leakage protection to it.
       const ma = rcdOf(p, f);
-      const rp = f.phase === 'RYB' ? 'TP+N' : 'SP+N';
+      const rp = p.perfil === 'co' ? poles : f.phase === 'RYB' ? 'TP+N' : 'SP+N';
       const A = f.breakerRatingA;
       const own = ownRcd.get(f.id);
       const t = !own || own.rcdType === 'A' ? '' : own.rcdType;
       const tk = t ? `:${t}` : '', td = t ? `, Type ${t}` : '';
       if (f.rcboKind === 'addon') {
-        const bi = breakerItem(f);
+        const bi = breakerItem(f, p);
         add('B', bi.key, bi.description, 'no', 1, f.boardId);
         add('B', `rcdaddon:${ma}:${rp}:${A}${tk}`, tr`RCD add-on block ${ma} mA, ${rp}${td}, for a ${A} A MCB${brandRef('RCD add-on', rp, A)}`, 'no', 1, f.boardId);
       } else if (f.rcboKind === 'afdd') add('B', `afdd:${ma}:${rp}:${A}${tk}`, tr`AFDD + RCBO ${A} A, ${ma} mA, ${rp}${td}, arc fault detection (IEC 62606)${brandRef('AFDD+RCBO', rp, A)}`, 'no', 1, f.boardId);
       else add('B', `rcbo:${ma}:${rp}:${A}${tk}`, tr`RCBO ${A} A, ${ma} mA, ${rp}${td}${brandRef('RCBO', rp, A)}`, 'no', 1, f.boardId);
     } else {
-      const bi = breakerItem(f);
+      const bi = breakerItem(f, p);
       add('B', bi.key, bi.description, 'no', 1, f.boardId);
     }
     if (f.rcdMa && !groupedRcdCircuits.has(f.id)) add('B', `rcd:${f.rcdMa}:${poles}:${f.breakerRatingA}`, tr`Earth leakage protection ${f.rcdMa} mA, ${poles}, ${f.breakerRatingA} A`, 'no', 1, f.boardId);
@@ -311,6 +314,12 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
     const runs = runsOf(f);
     const len = f.lengthM * runs;
     const t = cableTypeOf(p, f);
+    if (p.perfil === 'co' && !f.cableType && !t.fireRated) {
+      // Conductores sueltos en tubería: metros de cada conductor. Sin prensaestopas ni cable armado; la tubería se mide aparte.
+      add('E', `wire-conductor:${f.cableCsaMm2}`, tr`Copper conductor ${sizeText(f.cableCsaMm2)}, 75 °C (conductor metres; conduit measured separately)`, 'm', len * f.cores, f.boardId);
+      add('I', `cpc:${cpcOf(f)}`, tr`Equipment grounding conductor ${sizeText(cpcOf(f))} Cu, green (conductor metres)`, 'm', len, f.boardId);
+      continue;
+    }
     if (isFinal(f)) {
       // Procurement metres of each conductor, not metres of a complete circuit.
       // Distinct keys prevent legacy circuit-route rates from silently transferring.

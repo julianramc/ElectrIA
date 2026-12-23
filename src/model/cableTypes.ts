@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { DEFAULT_CABLE_TYPE, type Feeder, type Project } from '../types';
 import { loadTypeOf } from '../calc/summary';
 import { roleOf } from './emergency';
@@ -63,7 +64,12 @@ export function needsFireRated(project: Project, f: Feeder): boolean {
 
 /** The cable type a feeder uses: its own, else fire-rated for life safety
  * circuits, else the default. */
+/** Lo que calcula el perfil Colombia cuando el circuito no dice otro cable: conductores de cobre de 75 °C en tubería, sin
+ * armadura. `value` es el del tipo por defecto, que es la clave con la que el motor busca las filas. */
+const conductorEnTuberia = (): CableTypeDef => ({ value: DEFAULT_CABLE_TYPE, label: tr('Copper conductors, 75 °C, in conduit'), code: 'Cu 75 °C' });
+
 export function cableTypeOf(project: Project, f: Feeder): CableTypeDef {
+  if (!f.cableType && project.perfil === 'co' && !needsFireRated(project, f)) return conductorEnTuberia();
   return cableTypeDef(f.cableType ?? (needsFireRated(project, f) ? FIRE_RATED_DEFAULT : DEFAULT_CABLE_TYPE));
 }
 

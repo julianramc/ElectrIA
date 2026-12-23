@@ -1,4 +1,5 @@
 import { getCable } from '../calc/cableTable';
+import { enColombia } from '../calc/perfilActivo';
 
 // Illustrative unit rates for a first-pass cost estimate. These are NOT
 // real market prices — replace with your supplier's actual rates. Cable
@@ -19,12 +20,13 @@ export function setBreakerPrices(rows: { ratingA: number; price: number }[]): vo
 
 /** Cable rate from Cables.xlsx when given there, else the illustrative rate. */
 export function cableRatePerM(csaMm2: number): number {
-  return getCable(csaMm2).ratePerM ?? CABLE_RATE_PER_M[csaMm2] ?? 0;
+  return getCable(csaMm2).ratePerM ?? (enColombia() ? 0 : CABLE_RATE_PER_M[csaMm2] ?? 0);
 }
 
 export function breakerRateAed(ratingA: number): number {
   const priced = breakerPrices.find((b) => b.ratingA >= ratingA);
   if (priced) return priced.price;
+  if (enColombia()) return 0;
   if (ratingA <= 63) return 180;
   if (ratingA <= 160) return 420;
   if (ratingA <= 250) return 780;
@@ -33,4 +35,6 @@ export function breakerRateAed(ratingA: number): number {
   return 3400;
 }
 
-export const CURRENCY = 'AED';
+/** Moneda cuando la lista de precios no dice otra. Los precios de muestra de arriba están en dírhams: en Colombia no se usan
+ * (el ítem queda sin precio) en vez de mostrarlos como si fueran pesos. */
+export const monedaBase = (): string => (enColombia() ? 'COP' : 'AED');

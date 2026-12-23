@@ -129,7 +129,7 @@ export function incomerReach(project: Project, b: Board): number {
 
 /** A board's busbar description, drawn at the busbar's right-hand end on two lines: "630 A TPN+E", "Cu BUSBAR". */
 export const busbarLines = (b: Board, p: Partial<Pick<Project, 'supplySystem'>> = {}): [string, string] | undefined =>
-  b.ratedCurrentA ? [`${b.ratedCurrentA} A ${esTrifilar(p) ? '2P+N+T' : 'TPN+E'}`, `${b.busbarMaterial === 'aluminium' ? 'Al' : 'Cu'} BUSBAR`] : undefined;
+  b.ratedCurrentA ? [`${b.ratedCurrentA} A ${esTrifilar(p) ? '2P+N+T' : 'TPN+E'}`, tr`${b.busbarMaterial === 'aluminium' ? 'Al' : 'Cu'} BUSBAR`] : undefined;
 
 /** How far right of the incomer line the busbar must run so its two-line description clears the line. */
 export const busbarReach = (b: Board): number => {

@@ -1,4 +1,6 @@
-import { tr } from '../idioma';
+import { monedaBase } from '../data/rates';
+import { enEspanol, tr } from '../idioma';
+import { enLetras } from '../idioma/enLetras';
 import ExcelJS from 'exceljs';
 import type { Project } from '../types';
 import type { BomItem } from '../calc/bom';
@@ -86,7 +88,7 @@ export function buildBoqWorkbook(project: Project, bom: PricedBom, list?: PriceL
   const wb = new ExcelJS.Workbook();
   wb.creator = 'ElectrIA';
   wb.created = new Date();
-  const cur = list?.currency ?? 'AED';
+  const cur = list?.currency ?? monedaBase();
   const template = templateLabel(project);
   const review = exportReview(project, bom);
   const state = boqRevisionState(project, bom);
@@ -362,7 +364,7 @@ const billId = (section: string) => `bill-${section.replace(/[^A-Za-z0-9_-]/g, '
 
 const CURRENCY_NAMES: Record<string, string> = {
   AED: tr('UAE Dirhams'), SAR: tr('Saudi Riyals'), QAR: tr('Qatari Riyals'), OMR: tr('Omani Rials'), KWD: tr('Kuwaiti Dinars'), BHD: tr('Bahraini Dinars'),
-  USD: tr('US Dollars'), EUR: tr('Euros'), GBP: tr('Pounds Sterling'), INR: tr('Indian Rupees')
+  USD: tr('US Dollars'), EUR: tr('Euros'), GBP: tr('Pounds Sterling'), INR: tr('Indian Rupees'), COP: tr('Colombian Pesos')
 };
 const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
@@ -374,6 +376,10 @@ function below1000(n: number): string {
 /** "UAE Dirhams Two hundred and two thousand … and 50/100 only" — the amount in words of the grand summary. */
 export function amountInWords(amount: number, currency: string): string {
   const cents = Math.round(Math.abs(amount) * 100);
+  if (enEspanol()) {
+    const letras = `${amount < 0 ? 'menos ' : ''}${enLetras(Math.floor(cents / 100))}`, moneda = CURRENCY_NAMES[currency.toUpperCase()] ?? currency;
+    return `${letras.charAt(0).toUpperCase()}${letras.slice(1)}${/mill(ón|ones)$/.test(letras) ? ' de' : ''} ${moneda}${cents % 100 ? ` con ${cents % 100}/100` : ''}`;
+  }
   let whole = Math.floor(cents / 100);
   const parts: string[] = [];
   for (const [size, name] of [[1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million'], [1e3, 'thousand'], [1, '']] as const) {
@@ -437,7 +443,7 @@ export const boqBookmarks = (bom: PricedBom) => (pages: Record<string, number>):
  * from a first print, for the page column of the summary and contents. */
 export function buildBoqHtml(project: Project, bom: PricedBom, list?: PriceList, summaryOnly = false, pages: Record<string, number> = {}): string {
   const basis = pricingBasis(bom, list);
-  const cur = list?.currency ?? 'AED';
+  const cur = list?.currency ?? monedaBase();
   const vatPct = validVat(project.boq?.vatPct);
   const doc = project.boq?.document ?? {};
   const d = reportDoc(project, { title: tr('Bill of quantities'), docNo: doc.docNo, preparedBy: doc.preparedBy, checkedBy: doc.checkedBy, approvedBy: doc.approvedBy });

@@ -8,6 +8,8 @@ import { buildPvReportHtml } from '../../docs/upsSolarReport';
 import { safeFileName, savePdf } from '../../util/files';
 import { NumField, Page } from '../ui';
 import { txt } from '../../util/format';
+import { fasesDe } from '../../calc/sistema';
+import { letraFase } from '../../calc/co/tablero';
 
 const f1 = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 1 });
 const f0 = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 0 });
@@ -132,7 +134,7 @@ export default function SolarStudy({ project, onChange, onStatus }: {
             <label className="nf" title={tr('Which phase the one-phase connection uses. Not set: the generation is spread evenly over R / Y / B in the board\'s phase totals.')}>
               <span>{tr('Connected to')}</span>
               <select value={s.acPhase ?? ''} onChange={(e) => set({ acPhase: (e.target.value || undefined) as PvSystem['acPhase'] })}>
-                <option value="">{tr('Phase not set')}</option><option value="R">R</option><option value="Y">Y</option><option value="B">B</option>
+                <option value="">{tr('Phase not set')}</option>{fasesDe(project).map((f) => <option key={f} value={f}>{letraFase(project, f)}</option>)}
               </select>
             </label>
           )}

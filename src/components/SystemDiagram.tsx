@@ -69,6 +69,9 @@ import { below, moveBlocked } from '../model/moveBoard';
 import { branchItems, moveBlockedReason, selectAll, similarLoads, type PickItem } from '../model/sldMenuEdit';
 import { mergePicks, pickInWindow, pickPoints, zoomBox, type Rect } from './sld/sldPick';
 
+/** En Colombia, si el nombre del tablero cabe a la izquierda de la acometida, la caja termina ahí y no queda debajo de los resultados. */
+const cajaCorta = (p: Project, b: Board): boolean => p.perfil === 'co' && !b.existing && textWidth(b.id, 12, true) <= 66;
+
 interface Tag {
   text: string;
   cls: string;
@@ -2500,10 +2503,10 @@ export default function SystemDiagram({
               {/* Board box; a framed DEWA panel names itself in the frame header, so its incoming line runs straight on. */}
               {n.terminal ? <BoardSymbol project={project} board={b} x={n.x} top={n.busY - 58} status={scTab ? undefined : status} sel={sel} place={place} tint={supply && supplyTint(supply.board(b))} /> : dewa ? <line x1={n.x} y1={n.busY - 58} x2={n.x} y2={n.busY - 22} className="ln" /> : (
                 <>
-                  <rect x={n.x - 62} y={n.busY - 58} width="124" height="36" rx="6" className="box" style={sel ? { stroke: 'var(--acc)', strokeWidth: 2 } : undefined} />
-                  <text className="b lod-name" x={n.x - 54} y={n.busY - 42}>{trunc(b.id, 14)}</text>
-                  <text className="m" x={n.x - 54} y={n.busY - 28}>{`${b.kind ?? (b.upstreamId ? 'DB' : 'MDB')}${b.existing ? tr(' · EXISTING') : ''}`}</text>
-                  {!scTab && <circle cx={n.x + 52} cy={n.busY - 46} r="4" className="status-dot" style={{ fill: `var(--${status})` }} />}
+                  <rect x={n.x - (cajaCorta(project, b) ? 72 : 62)} y={n.busY - 58} width={cajaCorta(project, b) ? 76 : 124} height="36" rx="6" className="box" style={sel ? { stroke: 'var(--acc)', strokeWidth: 2 } : undefined} />
+                  <text className="b lod-name" x={n.x - (cajaCorta(project, b) ? 67 : 54)} y={n.busY - 42}>{trunc(b.id, 14)}</text>
+                  <text className="m" x={n.x - (cajaCorta(project, b) ? 67 : 54)} y={n.busY - 28}>{`${b.kind ?? (b.upstreamId ? 'DB' : 'MDB')}${b.existing ? tr(' · EXISTING') : ''}`}</text>
+                  {!scTab && <circle cx={cajaCorta(project, b) ? n.x - 11 : n.x + 52} cy={cajaCorta(project, b) ? n.busY - 31 : n.busY - 46} r="4" className="status-dot" style={{ fill: `var(--${status})` }} />}
                   {place && !isInterlocked(b) && (() => {
                     // Under the box, between the busbar's left end and the incoming line, and clear of the instruments inside the panel.
                     const room = n.x - 66 - n.busX1;

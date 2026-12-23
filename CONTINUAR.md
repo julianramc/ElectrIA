@@ -2,8 +2,8 @@
 
 Actualizado: 23 dic 2026 · Rama: `fase-1-4-pantallas-espanol` · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 1.5, herramientas de bolsillo.** De la 1.1 a la 1.3 están en `main`; la 1.4 está hecha, pendiente de unir
-(`fase-1-4-pantallas-espanol`).
+**Siguiente tarea: 2.1, simulación solar** (portar de pvlib la posición solar y la irradiancia). La Fase 1 está terminada en
+`fase-1-4-pantallas-espanol`, pendiente de unir a `main`. Para la 2.1 hacen falta pvlib y SAM en `..\referencias\` y el CSV horario de PVGIS.
 
 **Tablas de la NTC 2050 revisadas** (23 dic 2026): 9, 310.15(B)(16), 310.15(B)(2)(a), 310.15(B)(3)(a), 240.6(A) y 250.122. Se
 transcribieron otra vez desde la imagen de cada página del PDF de ICONTEC y un programa comparó los 620 datos: sin diferencias.
@@ -15,17 +15,17 @@ Antes de subir, resolver "Pendiente de decisión".
 
 Windows 11, Node 24.18.0, npm 11.16.0, Python 3.14.6.
 
-| Comando | Al clonar | Después de la 1.4 |
+| Comando | Al clonar | Al cerrar la Fase 1 |
 | --- | --- | --- |
 | `npm ci` | Pasa; avisa de 10 vulnerabilidades (6 altas, 4 moderadas), sin revisar | Sin cambios |
 | `npm run typecheck` | Pasa | Pasa |
 | `npm run lint` | Falla | **Pasa** |
-| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **4 fallan (las de Windows), 8.466 pasan, 25 omitidas** |
+| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **4 fallan (las de Windows), 8.573 pasan, 25 omitidas** |
 | `npm run test:pdf` y `npm run test:electron` | Pasan (37 y 14) | Pasan (37 y 14) |
 | Empaquetar para Windows | Sin medir | Pasa, medido en la 0.1: `release/win-unpacked/ElectrIA.exe` |
 
-`npm test` se corrió en cuatro partes, una tras otra (`npx vitest run --maxWorkers=2 --shard=1/4` … `4/4`, unos 10 minutos). Con partes
-simultáneas, otros programas abiertos y 16 GB, el equipo se queda sin memoria.
+`npm test` se corre en cuatro partes a la vez, con un proceso cada una (`npx vitest run --maxWorkers=1 --shard=1/4` … `4/4`). Con
+más procesos, 16 GB no alcanzan.
 
 ### Fallos conocidos
 
@@ -144,8 +144,8 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   continua (tabla 8) y la R y X en alterna a 60 Hz (tabla 9, 21 calibres). `src/calc/co/conductores.ts` da R y X corregidas
   por temperatura. El motor la usa con el perfil Colombia (1.3).
   - **Tabla 8 confirmada** por Julián el 22 dic 2026: envió la tabla completa, con diámetros y áreas, y los 216 valores
-    guardados coinciden. **Tabla 9 pendiente:** envió R y X de 8 calibres y coinciden, pero con las secciones de la 8, así que
-    pudo no salir de la página. Al confirmarla, poner `confirmado: true` en `tablas.ca`; mientras tanto el resultado lo advierte.
+    guardados coinciden. La 9 se
+    confirmó después contra la imagen de la página del PDF (ver arriba).
   - La tabla 9 trae 3,03 mm² en 12 AWG, una errata (son 3,31): la sección sale de la tabla 8.
   - En 10 AWG de cobre la tabla 9 redondea a 3,9 Ω/km, menos que en continua (4,07). El resultado lo advierte.
   - `src/norms/tables/ntc-2050-210-24.json` (página 64, valores enviados por Julián y comparados con el PDF) y
@@ -185,10 +185,24 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
     transformador). Se puede elegir IEC. Los proyectos existentes no cambian. El estudio rápido sigue en IEC.
   - Corregido: en 120/240 V los interruptores entre fases salían rotulados "TP" y ahora salen "2P".
   - Paleta `electria` en `src/theme/tokens.css`; letra y movimiento en `src/ui/design/heredado.css`. No afectan lo que se exporta.
-  - **Sigue en inglés:** Planos CAD, cantidades, especificación, hojas, media tensión, reportes, historial de cambios,
-    nombres de las carpetas de proyecto y el proyecto de ejemplo. El asistente solo entiende órdenes en inglés, y lo avisa.
-  - Los formularios conservan la forma de los de Dubái (columnas, ACB/MCCB, fases R-Y-B). Falta el cuadro de cargas colombiano y
-    los colores del RETIE en el unifilar, que son condición de cierre de esta fase.
-  - En el celular el unifilar queda debajo de varias barras: falta una distribución propia para pantalla pequeña.
-- [ ] **1.5** Herramientas de bolsillo como Tarjeta de cálculo.
-- [ ] **1.6** Vivienda de ejemplo a 120/240 V con 8 circuitos, en `ejemplos/`.
+  - Los plurales con "(s)" se resuelven solos: clave `{0} sheet{1}`, traducción `{0} hoja(s){1}` (`plural()` en `src/idioma/index.ts`).
+  - **Colombia en pantalla y planos:** fases A, B y C; conductores con el color del RETIE en el unifilar (rayas sobre el
+    alimentador, y en la leyenda); cuadro de cargas propio; polos 1P, 2P y 3P; "1φ 3H" en la hoja de un tablero 120/240 V.
+  - El RETIE no dice qué par de colores va en 120/240 V: se usó negro y rojo, con una nota. **Falta que Julián lo confirme.**
+  - En 120/240 V ya no sale ningún cortocircuito calculado con fórmulas trifásicas: dice "sin dato".
+  - **Cantidades en Colombia:** moneda COP y conductores en tubería, sin cable armado ni prensaestopas. Los precios de muestra heredados
+    son dírhams y no se usan: los ítems salen "falta el precio" hasta cargar una lista. No se mide la tubería.
+  - En el celular el unifilar tiene su propia distribución: barras compactas y el dibujo ajustado al ancho.
+  - El asistente entiende en español (`src/assistant/espanol.ts`) crear, mover, copiar, renombrar y eliminar tableros; agregar y
+    eliminar circuitos; los datos del proyecto; y preguntas como qué no cumple o la demanda. No cambia calibres, interruptores ni
+    cargas: eso se hace en el cuadro o el unifilar.
+  - **Sigue en inglés:** herramientas especializadas (UPS, blindobarra, gabinetes, voz y datos, factor de potencia, base de datos,
+    diseñador de rótulos, plantillas de carpetas), el texto de las bases de diseño, los listados de revisiones, el Excel de cantidades,
+    las etiquetas MDB, SMDB, DB, ACB y MCCB, y las novedades de versiones.
+- [x] **1.5** Herramientas de bolsillo en Cálculos rápidos: ley de Ohm, potencia monofásica y trifásica, factor de potencia y AWG a mm², cada una
+  como Tarjeta de cálculo (`src/components/HerramientasBolsillo.tsx`).
+- [x] **1.6** Vivienda de ejemplo a 120/240 V con 8 circuitos: `ejemplos/vivienda-120-240.lvds`, generada por `src/data/viviendaEjemplo.ts`.
+  Es la que abre "Ver el ejemplo". Las pruebas comparan sus cargas con sumas hechas a mano.
+
+**La fase cierra cuando** el ejemplo se arma completo en español, el unifilar muestra los colores del RETIE y las pruebas IEC siguen
+pasando. Cumplido en esta rama, con lo que "Sigue en inglés" señala.

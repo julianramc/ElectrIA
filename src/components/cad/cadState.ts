@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CadView } from '../../engines/cad/cadEngine';
 import type { CadToggles } from './CadCanvas';
@@ -226,7 +227,7 @@ export function useCadDocs(projectId: string | undefined) {
     changeTabs({ open: next, shown: { ...now.current.shown, [into]: v } });
     emit('opened', into);
     rememberPath(projectId, v.file, v.path);
-    say(`Command: OPEN  ${v.file} — ${v.info.format}, ${v.info.layers.length} layers${v.info.truncated ? ` (very large: ${shownPart(v.info)} shown)` : ''}`);
+    say(tr`Command: OPEN  ${v.file} — ${v.info.format}, ${v.info.layers.length} layers${v.info.truncated ? ` (very large: ${shownPart(v.info)} shown)` : ''}`);
     const lines = next.reduce((n, d) => n + d.view.info.segments, 0);
     if (next.length > 1 && lines > MANY_LINES) say(`${next.length} drawings open use about ${(lines / MANY_LINES).toFixed(1)} GB of memory. Close the ones you do not need (CLOSE).`);
   }, [projectId, say, show, changeTabs, emit]);

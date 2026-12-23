@@ -39,10 +39,10 @@ function ExportCsvButton({ name, schedule, onStatus, project, output }: { name: 
   return (
     <>
       <button className="chip" onClick={async () => { const m = await saveCsv(name, schedule.headers, csvRows(schedule), { output, project }); if (m) onStatus(m); }}>
-        Export CSV (Excel)
+        {tr('Export CSV (Excel)')}
       </button>
       {project && <button className="chip" onClick={async () => { const m = await savePdf(`${safeFileName(name)}.pdf`, scheduleHtml(project, schedule, name), { pageSize: 'A4', landscape: true, cssPages: true }, { output, project }); if (m) onStatus(m); }}>
-        Export PDF
+        {tr('Export PDF')}
       </button>}
     </>
   );
@@ -56,7 +56,7 @@ export function CableScheduleView({ project, onStatus, focus, onClearFocus }: { 
     return { ...s, rows: s.rows.filter((r) => ids.has(String(r[1]))) };
   }, [project, focus]);
   return (
-    <Page title="Cable schedule" actions={<><FocusChip id={focus} onClear={onClearFocus} /><ExportCsvButton output="cableSchedule" project={project} name={`${project.name} cable schedule${focus ? ` ${focus}` : ''}`} schedule={schedule} onStatus={onStatus} /></>}>
+    <Page title={tr('Cable schedule')} actions={<><FocusChip id={focus} onClear={onClearFocus} /><ExportCsvButton output="cableSchedule" project={project} name={`${project.name} cable schedule${focus ? ` ${focus}` : ''}`} schedule={schedule} onStatus={onStatus} /></>}>
       <ScheduleTable schedule={schedule} />
     </Page>
   );
@@ -66,7 +66,7 @@ export function EquipmentScheduleView({ project, onStatus }: { project: Project;
   const schedule = useMemo(() => equipmentSchedule(project), [project]);
   return (
     <Page
-      title="Equipment schedule"
+      title={tr('Equipment schedule')}
       intro={tr('Transformers and boards. Edit board equipment data in the board\'s properties panel (select the board in the diagram).')}
       actions={<ExportCsvButton output="equipmentSchedule" project={project} name={`${project.name} equipment schedule`} schedule={schedule} onStatus={onStatus} />}
     >
@@ -85,12 +85,12 @@ export function ReportView({ project, onStatus, stale = false, docNo, onDocNo }:
   const issues = useMemo(() => {
     const { data, scope, sections } = calcReportData(project);
     const prm = project.params ?? {};
-    return validateReport({ project, meta: { title: 'Calculation report', docNo, preparedBy: prm.designedBy, checkedBy: prm.checkedBy, approvedBy: prm.approvedBy }, scope, sections, data, stale: [], designBasis: false, resultsSummary: false })
+    return validateReport({ project, meta: { title: tr('Calculation report'), docNo, preparedBy: prm.designedBy, checkedBy: prm.checkedBy, approvedBy: prm.approvedBy }, scope, sections, data, stale: [], designBasis: false, resultsSummary: false })
       .filter((x) => x.area !== 'Project data');
   }, [project, docNo]);
   const ic = issueCounts(issues);
   async function exportPdf() {
-    if (ic.error && !(await ask(`The pre-export check found ${ic.error} error(s) and ${ic.warning} warning(s) — listed above the preview.\n\nExport anyway?`))) return;
+    if (ic.error && !(await ask(tr`The pre-export check found ${ic.error} error(s) and ${ic.warning} warning(s) — listed above the preview.\n\nExport anyway?`))) return;
     setBusy(true);
     try {
       // Landscape and the document's own header / page numbers (CSS @page boxes), as the BOQ.
@@ -102,21 +102,21 @@ export function ReportView({ project, onStatus, stale = false, docNo, onDocNo }:
   }
   return (
     <Page
-      title="Calculation report"
+      title={tr('Calculation report')}
       intro={tr('Results summary and design basis, then load assessment, transformer and generator sizing, cable and breaker sizing, load flow and voltage drop, short circuit, earth fault loop, discrimination, power factor correction, the cable schedule, and assumptions — the same sections and figures as the study reports, A4 landscape, black and white. Prepared / checked / approved come from Parameters; blank ones are left for signing.')}
     >
       <ExportBar scope="Whole installation · every section of the calculation report" revision={revisionStamp(project)}
-        blocked={stale ? 'Run the calculations first (F5): the report would show out-of-date results.' : undefined}
-        lead={onDocNo && <input className="chip" value={docNo ?? ''} placeholder="Doc no." aria-label="Document number" onChange={(e) => onDocNo(e.target.value)} />}>
-        <button className="chip primary" disabled={busy || stale} onClick={exportPdf}>{busy ? 'Exporting…' : 'Export PDF'}</button>
+        blocked={stale ? tr('Run the calculations first (F5): the report would show out-of-date results.') : undefined}
+        lead={onDocNo && <input className="chip" value={docNo ?? ''} placeholder={tr('Doc no.')} aria-label={tr('Document number')} onChange={(e) => onDocNo(e.target.value)} />}>
+        <button className="chip primary" disabled={busy || stale} onClick={exportPdf}>{busy ? tr('Exporting…') : tr('Export PDF')}</button>
       </ExportBar>
       <details className="card" open={ic.error > 0}>
-        <summary>Pre-export check — {issues.length ? `${ic.error} error(s), ${ic.warning} warning(s), ${ic.info} note(s)` : 'no issues found'}</summary>
-        {issues.length > 0 && <table className="schedule"><thead><tr><th>Level</th><th>Area</th><th>Issue</th></tr></thead><tbody>
+        <summary>{tr`Pre-export check — ${issues.length ? tr`${ic.error} error(s), ${ic.warning} warning(s), ${ic.info} note(s)` : tr('no issues found')}`}</summary>
+        {issues.length > 0 && <table className="schedule"><thead><tr><th>{tr('Level')}</th><th>{tr('Area')}</th><th>{tr('Issue')}</th></tr></thead><tbody>
           {issues.map((x, i) => <tr key={i}><td className={x.level === 'error' ? 'bad' : x.level === 'warning' ? 'warn' : 'm'}>{x.level.toUpperCase()}</td><td>{x.area}</td><td>{x.message}</td></tr>)}
         </tbody></table>}
       </details>
-      <PaperPreview title="Report preview" html={html} />
+      <PaperPreview title={tr('Report preview')} html={html} />
     </Page>
   );
 }

@@ -59,7 +59,7 @@ export function splitByStage(p: Project, todo: TodoItem[]): { counted: TodoItem[
   return { counted, later };
 }
 
-const STAGE_STATUSES = new Set<string>([...ALL.map((s) => STAGE_INFO[s].sheetStatus), 'PRELIMINARY']);
+const STAGE_STATUSES = new Set<string>([...ALL.map((s) => STAGE_INFO[s].sheetStatus), 'PRELIMINARY', tr('PRELIMINARY')]);
 /** Sheets that follow the stage: those with no status of their own, PRELIMINARY, or a stage's status.
  * A status typed by hand (e.g. AS-BUILT) is kept. */
 function stampSheets(p: Project, status: string): Project {

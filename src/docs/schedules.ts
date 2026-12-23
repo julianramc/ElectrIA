@@ -25,7 +25,7 @@ export const csvRows = (s: Schedule) => s.rows.map((r) => r.map((c) => (c instan
 /** Cable schedule: every cable in the installation. */
 export function cableSchedule(project: Project): Schedule {
   const headers = [
-    tr('Cable tag'), tr('From'), 'To', tr('Ref'), tr('Type'), 'Cores × size', tr('CPC (mm²)'), tr('Length (m)'), tr('Tray route'), tr('Ib (A)'), tr('Breaker In (A)'),
+    tr('Cable tag'), tr('From'), tr('To'), tr('Ref'), tr('Type'), tr('Cores × size'), tr('CPC (mm²)'), tr('Length (m)'), tr('Tray route'), tr('Ib (A)'), tr('Breaker In (A)'),
     tr('Iz (A)'), tr('Vd cable (%)'), tr('Vd total (%)'), tr('Status')
   ];
   const rows = boardsInSupplyOrder(project).flatMap((b) =>

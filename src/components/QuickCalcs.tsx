@@ -1,3 +1,5 @@
+import { monedaBase } from '../data/rates';
+import { enColombia } from '../calc/perfilActivo';
 import { enEspanol, tr } from '../idioma';
 import { createContext, useContext, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ambientCorrectionFactor, getCable, sizeText } from '../calc/cableTable';
@@ -279,7 +281,7 @@ export default function QuickCalcs({ project }: { project: Project }) {
   const oRes = Object.keys(oErrors).length ? undefined : ohm({ [ok2[4]]: num(o.x)!, [ok2[5]]: num(o.y)! });
 
   // 11 · Energy & cost
-  const [n, setN, resetN] = useInputs('energy', { kw: '5', h: '10', days: '30', rate: '0.30', cur: 'AED' });
+  const [n, setN, resetN] = useInputs('energy', { kw: '5', h: '10', days: '30', rate: enColombia() ? '0' : '0.30', cur: monedaBase() });
   const nErrors = quickInputErrors('energy', n);
   const nRes = Object.keys(nErrors).length ? undefined : energy(num(n.kw)!, num(n.h)!, num(n.days)!, num(n.rate)!);
 

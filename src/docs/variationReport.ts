@@ -1,3 +1,4 @@
+import { monedaBase } from '../data/rates';
 import { tr } from '../idioma';
 import ExcelJS from 'exceljs';
 import type { Project } from '../types';
@@ -28,7 +29,7 @@ export interface VariationDocOptions {
 export function buildVariationHtml(project: Project, o: VariationDocOptions = {}): string {
   const t = variationTotals(project);
   const vos = variationsOf(project);
-  const cur = project.priceList?.currency ?? 'AED';
+  const cur = project.priceList?.currency ?? monedaBase();
   const doc = project.boq?.document ?? {};
   const d = reportDoc(project, { title: 'Variation register', docNo: doc.docNo, preparedBy: doc.preparedBy, checkedBy: doc.checkedBy, approvedBy: doc.approvedBy });
   const asAt = day(o.date ?? new Date().toISOString().slice(0, 10));
@@ -105,7 +106,7 @@ export function buildVariationWorkbook(project: Project): ExcelJS.Workbook {
   wb.creator = 'ElectrIA';
   const t = variationTotals(project);
   const vos = variationsOf(project);
-  const cur = project.priceList?.currency ?? 'AED';
+  const cur = project.priceList?.currency ?? monedaBase();
   const thin = { style: 'thin' as const, color: { argb: 'FF808080' } };
   const box = { top: thin, left: thin, bottom: thin, right: thin };
   const head = (r: ExcelJS.Row) => { r.font = { bold: true }; r.eachCell((c) => { c.border = box; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF2F2F2' } }; }); };

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project, ProjectParams } from '../types';
 import { boardLocation } from './levels';
 import { currentRevision } from './revisions';
@@ -40,7 +41,7 @@ export function paramList(p: Project): ParamDef[] {
     { name: 'Contractor', value: i.contractor ?? '', group: 'Project' },
     { name: 'Company', value: d.company ?? i.consultant ?? '', group: 'Project' },
     { name: 'DrawingNo', value: d.number ?? '', group: 'Project' },
-    { name: 'DrawingTitle', value: d.title ?? 'SINGLE LINE DIAGRAM', group: 'Project' },
+    { name: 'DrawingTitle', value: d.title ?? tr('SINGLE LINE DIAGRAM'), group: 'Project' },
     { name: 'Rev', value: rev?.id ?? '—', group: 'Project' },
     { name: 'RevDate', value: fmtDate(rev?.date), group: 'Project' },
     { name: 'RevDescription', value: rev?.description ?? '', group: 'Project' },

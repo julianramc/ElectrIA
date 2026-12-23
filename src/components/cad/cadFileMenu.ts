@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { chooseDrawing, reopenDrawing, sampleDrawing, type CadView } from '../../engines/cad/cadEngine';
 import { levelOfPlan, plansOf, replacePlan, withLevelPlan } from '../../model/cadPlans';
 import { CAD_UNITS, planScale, withPlanUnit, type CadUnit } from '../../model/cadUnits';
@@ -36,7 +37,7 @@ export async function openFor(p: Project, cad: CadState, apply: Apply, status: (
   } catch (e) { const msg = e instanceof Error ? e.message : String(e); cad.say(msg); status(msg); return; }
   if (!v) return;
   cad.open(v, tab);
-  status(`${v.file} opened`);
+  status(tr`${v.file} opened`);
   if (levelOfPlan(p, v.file)?.key === f.key) return;
   const r = replacePlan(p, v.file, f.ref, v.info.units);
   apply(r.project, `${v.file} is the plan of ${floorLabel(p.building, f)}${r.replaced ? ` in place of ${r.replaced} (what you drew moved to it)` : ''} · ⌘Z to undo`);

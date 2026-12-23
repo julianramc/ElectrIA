@@ -139,12 +139,12 @@ export default function LightningStudy({ project, onChange, onStatus }: { projec
             <ResultCard label={tr('Risk without protection')} value={risk.rows[0].risk !== undefined ? riskText(risk.rows[0].risk) : 'Data required'} status={risk.rows[0].risk !== undefined ? undefined : 'bad'}
               sub={risk.rows[0].risk === undefined ? tr('per year') : risk.rows[0].ok ? tr('per year · within the tolerable risk') : tr`per year · exceeds tolerable ${riskText(k0.tolerableRisk!)}`} />
             <ResultCard label={tr('Minimum protection class')} value={minText(risk.minimum)} status={risk.minimum && risk.minimum !== 'insufficient' ? undefined : 'bad'} sub={counted.length ? tr`from the risk assessment · ${counted.length + 1} risk components` : tr('from the risk assessment · physical damage only')} />
-            <ResultCard label={tr('Direct strikes on building')} value={risk.yearsBetweenStrikes ? `1 in ${n2(Math.round(risk.yearsBetweenStrikes))} years` : '—'}
+            <ResultCard label={tr('Direct strikes on building')} value={risk.yearsBetweenStrikes ? tr`1 in ${n2(Math.round(risk.yearsBetweenStrikes))} years` : '—'}
               sub={risk.strikesPerYear !== undefined ? tr`${riskText(risk.strikesPerYear)} a year` : tr('Not worked out yet')} />
           </>
         )}
-        <ResultCard label={tr('Protection class')} value={i.lpsClass ? `Class ${i.lpsClass}` : 'Not entered'} status={i.lpsClass ? undefined : 'bad'} sub={i.riskRef?.trim() ? tr`entered by you · ${i.riskRef.trim()}` : tr('entered by you')} />
-        <ResultCard label={tr('Air termination')} value={r.invalid || r.selected.status === 'data' ? 'Data required' : methodLabel(i.method)} status={r.invalid || r.selected.status === 'data' ? 'bad' : undefined}
+        <ResultCard label={tr('Protection class')} value={i.lpsClass ? tr`Class ${i.lpsClass}` : tr('Not entered')} status={i.lpsClass ? undefined : 'bad'} sub={i.riskRef?.trim() ? tr`entered by you · ${i.riskRef.trim()}` : tr('entered by you')} />
+        <ResultCard label={tr('Air termination')} value={r.invalid || r.selected.status === 'data' ? tr('Data required') : methodLabel(i.method)} status={r.invalid || r.selected.status === 'data' ? 'bad' : undefined}
           sub={r.invalid ? tr('Building size not set') : r.selected.status === 'data' ? r.selected.missing.join(', ') : resultText(r.selected)} />
         <ResultCard label={tr('Down conductors')} value={r.downConductors ? String(r.downConductors) : '—'}
           sub={r.downConductors ? tr`${n2(r.perimeterM)} m perimeter · ${n2(r.downSpacingM!)} m apart · ${r.earthPits} earth pit${r.earthPits === 1 ? '' : 's'}` : tr('Not worked out yet')} />

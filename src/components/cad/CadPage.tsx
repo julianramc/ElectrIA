@@ -787,7 +787,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     setBusy(true);
     try {
       const v = await read();
-      if (v) { cad.open(v); onStatus(`${v.file} opened`); } else if (missing) cad.say(missing);
+      if (v) { cad.open(v); onStatus(tr`${v.file} opened`); } else if (missing) cad.say(missing);
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       cad.say(msg); onStatus(msg);
@@ -7064,12 +7064,12 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
           <div className="cad-layers">
             {view && placed.length > 0 && (
               <button className={`cad-lyr${cad.showDevices ? '' : ' off'}`} aria-pressed={cad.showDevices} onClick={() => cad.setShowDevices(!cad.showDevices)}>
-                <i style={{ background: 'var(--cad-dev)' }} />{tr('Devices placed in the app')}<span className="m">{cad.showDevices ? 'on' : 'off'}</span>
+                <i style={{ background: 'var(--cad-dev)' }} />{tr('Devices placed in the app')}<span className="m">{tr(cad.showDevices ? 'on' : 'off')}</span>
               </button>
             )}
             {view?.info.layers.map((l, i) => l.count > 0 || textLayers.has(i) ? (
               <button key={l.name} className={`cad-lyr${archOn[i] ? '' : ' off'}`} aria-pressed={!!archOn[i]} title={tr`${fmtUpTo(l.count, 0)} lines`} onClick={() => layerChange(applyLayerPatch(project, view.file, [{ name: l.name, group: 'arch', drawingOn: l.on }], { on: !archOn[i] }), `Layer ${l.name} ${archOn[i] ? 'off' : 'on'}`)}>
-                <i style={{ background: hex(l.rgb) }} />{l.name}<span className="m">{archOn[i] ? 'on' : 'off'}</span>
+                <i style={{ background: hex(l.rgb) }} />{l.name}<span className="m">{tr(archOn[i] ? 'on' : 'off')}</span>
               </button>
             ) : null)}
             {view && <RefLayersList x={xr} />}

@@ -1,4 +1,5 @@
-import { tr } from '../../idioma';
+import { monedaBase } from '../../data/rates';
+import { enEspanol, tr } from '../../idioma';
 import { X, Pencil } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BomCommand } from '../Ribbon';
@@ -45,6 +46,9 @@ type Dialog =
  * tender section, your own lines and sections, quantity adjustments,
  * wastage and pricing from your price list; Excel and PDF output, and the
  * BOQ revisions (Rev 0, 1, 2…) with what changed between them. */
+/** La unidad guardada ('no', 'set') como se lee en español; no pasa por tr porque 'no' también es la respuesta de sí o no. */
+const unidad = (u: string): string => (enEspanol() ? ({ no: 'un.', set: 'juego' } as Record<string, string>)[u] ?? u : u);
+
 export default function BomView({ command, project, results, me = '', onChange, onStatus }: { command?: { cmd: BomCommand; n: number }; project: Project; results: FeederResult[]; /** The user's initials, the default "by" of a BOQ revision. */ me?: string; onChange: (p: Project) => void; onStatus: (m: string) => void }) {
   const [tab, setTab] = useState<'boq' | 'scope' | 'changes' | 'variations' | 'circuits'>('boq');
   const [library, setLibrary] = useState<PriceList[]>(loadPriceLists);
@@ -65,7 +69,7 @@ export default function BomView({ command, project, results, me = '', onChange, 
   const pending = useMemo(() => new Map(latestIssue ? compareLines(latestIssue.lines, linesOf(bom)).map((c) => [c.key, c]) : []), [latestIssue, bom]);
   const review = useMemo(() => boqReview(project, bom), [project, bom]);
   const titles = sectionTitles(custom);
-  const cur = list?.currency ?? 'AED';
+  const cur = list?.currency ?? monedaBase();
 
   const setList = (l: PriceList | undefined) => onChange({ ...project, priceList: l });
   const edit = (patch: Partial<PriceList>) => setList({ ...(list ?? newPriceList()), ...patch });
@@ -207,7 +211,7 @@ export default function BomView({ command, project, results, me = '', onChange, 
 
       <section className="card bom-prices">
         <label>{tr('Price list')}
-          <input className="bi-text" value={list?.name ?? ''} placeholder={tr('Typical rates (cables and breakers only)')} onChange={(e) => edit({ name: e.target.value })} />
+          <input className="bi-text" value={list?.name ?? ''} placeholder={project.perfil === 'co' ? tr('No price list yet') : tr('Typical rates (cables and breakers only)')} onChange={(e) => edit({ name: e.target.value })} />
         </label>
         <label>{tr('Rates dated ')}<input className="bi-text" type="date" value={list?.date ?? ''} onChange={(e) => edit({ date: e.target.value })} /></label>
         <label>{tr('Currency ')}<input className="bi-text" style={{ width: 60 }} value={cur} onChange={(e) => edit({ currency: e.target.value })} /></label>
@@ -264,11 +268,11 @@ export default function BomView({ command, project, results, me = '', onChange, 
                             {it.action !== 'new' && <span className="bom-tag">{it.action}</span>}
                             {it.source === 'excluded' && <span className="bom-tag">{it.includedIn ? tr('in package') : it.action === 'retain' ? 'retained' : tr('by others')}</span>}
                             {it.missingRate && <span className="bom-tag warn">{tr('rate required')}</span>}
-                            <div className="m">{tr`Supply: ${it.supplyBy} · Installation: ${it.installBy}`}</div>
+                            <div className="m">{tr`Supply: ${tr(it.supplyBy)} · Installation: ${tr(it.installBy)}`}</div>
                             {it.changed && <span className="bom-tag warn" title={tr('The design quantity changed since you adjusted this line')}>{tr('design changed')}</span>}
                             {pending.get(it.key) && <span className="bom-tag" title={tr`Changed since BOQ Rev ${latestIssue!.id}: marked △${revisions.length} in the next issue`}>△{revisions.length} {changeNote(pending.get(it.key)!, money, qtyText)}</span>}
                           </td>
-                          <td>{it.unit}</td>
+                          <td>{unidad(it.unit)}</td>
                           <td className="num">{fmtUpTo(it.qty, 2)}{it.designQty !== undefined && <div className="m" title={tr('Quantity from the design')}>{tr`design ${fmtUpTo(it.designQty, 2)}`}</div>}</td>
                           <td>{it.supplyCharge && it.source !== 'excluded' ? <input className="bom-rate" inputMode="decimal" aria-label={tr`Supply rate: ${it.description}`} key={`${it.key}-${manual ? m?.rate : list?.rates[it.key]?.rate}`}
                             defaultValue={(manual ? m?.rate : list?.rates[it.key]?.rate) ?? ''} placeholder={it.source === 'typical' ? tr`${it.rate} typ.` : '—'}

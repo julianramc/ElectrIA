@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, BusTie, Project, Rmu } from '../types';
 import { DEWA_TRANSFORMER_KVA, projectTxSizes, typicalImpedancePct } from '../calc/txGen';
 import { STANDARD_BREAKER_A } from '../calc/sizing';
@@ -48,7 +49,7 @@ export function supplyChain(project: Project, boardId: string): string[] {
   for (let b = byId.get(boardId); b && !seen.has(b.id); b = b.upstreamId ? byId.get(b.upstreamId) : undefined) { seen.add(b.id); path.unshift(b.id); }
   const main = byId.get(path[0]);
   const tag = main && txTag(project, main.id);
-  const source = main?.sourceKva ? `${tag} (${main.sourceKva} kVA)` : (main && supplyPoint(project, main, false)?.title) || 'Supply not set';
+  const source = main?.sourceKva ? `${tag} (${main.sourceKva} kVA)` : (main && supplyPoint(project, main, false)?.title) || tr('Supply not set');
   return [source, ...path];
 }
 

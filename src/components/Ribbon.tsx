@@ -1352,7 +1352,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
       [
         ...(a.route === 'before-ifc' ? [gate('tender')] : []),
         { label: tr('Tender queries'), icon: MessageCircleQuestion, title: tr('Tenderers\' queries and the answers (Review list, type Tender query); open ones keep the tender stage open'), onClick: go('review') },
-        { label: 'BOQ', icon: Receipt, title: tr('Bill of quantities for the tender'), onClick: () => a.onBom('boq') },
+        { label: tr('BOQ'), icon: Receipt, title: tr('Bill of quantities for the tender'), onClick: () => a.onBom('boq') },
         { label: tr('Route'), icon: Route, sub: a.route === 'before-ifc' ? tr('Tender first') : tr('IFC for tender'), title: a.route === 'before-ifc' ? tr('Tender before IFC: a tender stage between detailed design and IFC — the arrow beside it changes this') : tr('The IFC package is used for tender (no separate tender stage) — the arrow beside it changes this'), onClick: () => a.onRoute(a.route === 'before-ifc' ? 'from-ifc' : 'before-ifc'),
           menu: [
             { label: tr('Tender before IFC'), title: tr('Detailed design → Tender → IFC (design-bid-build)'), onClick: () => a.onRoute('before-ifc') },
@@ -1365,7 +1365,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
     ],
     cost: [
       [
-        { label: 'BOQ', icon: Receipt, title: tr('Bill of quantities: full BOQ by tender section, priced from your price list'), onClick: () => a.onBom('boq'), active: a.view === 'boq' },
+        { label: tr('BOQ'), icon: Receipt, title: tr('Bill of quantities: full BOQ by tender section, priced from your price list'), onClick: () => a.onBom('boq'), active: a.view === 'boq' },
         { label: tr('Scope'), icon: ClipboardCheck, title: tr('Fit-out / new installation, schedule point quantities, responsibility and tender checks'), onClick: () => a.onBom('scope') },
         { label: tr('Revisions'), icon: History, title: tr('BOQ revisions (Rev 0, 1, 2…) and every line changed between them'), onClick: () => a.onBom('changes') },
         { label: tr('Variations'), icon: GitPullRequestArrow, title: tr('Variations to the contract (VO-001…): additions and omissions, status, contract sum'), onClick: () => a.onBom('variations') },

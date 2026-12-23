@@ -6,6 +6,9 @@ import { setPerfil } from '../calc/perfilActivo';
 import { phaseBalance } from '../calc/phaseBalance';
 import { cuadroCargas } from '../docs/cuadroCargas';
 import type { Project } from '../types';
+import { boardSheetSvg } from '../diagram/boardSheet';
+import { fallbackPriceEntry, newPriceList } from '../model/priceList';
+import { buildBom } from '../calc/bom';
 import { viviendaEjemplo } from './viviendaEjemplo';
 
 const ARCHIVO = 'ejemplos/vivienda-120-240.lvds';
@@ -46,6 +49,34 @@ describe('vivienda de ejemplo', () => {
   it('el neutro solo lleva la diferencia entre las dos fases', () => {
     const b = phaseBalance(p, 'TD-1');
     expect(b.neutralA).toBeLessThan(Math.max(b.currentA.R, b.currentA.Y));
+  });
+
+  // Red 120/240 V: una fase, tres hilos (dos fases y neutro); nunca «3φ 4W».
+  it('la hoja del tablero dice una fase, tres hilos', () => {
+    const { svg } = boardSheetSvg(p, p.boards[0], []);
+    expect(svg).toContain('1φ 3W');
+    expect(svg).not.toContain('3φ 4W');
+  });
+
+  // Los precios de muestra heredados son dírhams: en Colombia el ítem queda sin precio y la moneda es el peso.
+  it('no presenta precios de muestra en dírhams como si fueran pesos', () => {
+    setPerfil('co');
+    expect(newPriceList().currency).toBe('COP');
+    expect(fallbackPriceEntry('mcb:DP:20')).toBeUndefined();
+    setPerfil(undefined);
+    expect(newPriceList().currency).toBe('AED');
+    expect(fallbackPriceEntry('mcb:DP:20')).toEqual({ rate: 180 });
+    setPerfil('co');
+  });
+
+  // A mano: ACOMETIDA, 12 m × 3 conductores (dos fases y neutro) de 3 AWG = 36 m; protección entre dos fases = 2 polos.
+  it('cuenta conductores en tubería y polos de fase, no cable armado', () => {
+    setPerfil('co');
+    const items = buildBom(p), textos = items.map((i) => i.description).join('\n');
+    expect(items.find((i) => i.key === 'wire-conductor:26.67')).toMatchObject({ qty: 36, unit: 'm' });
+    expect(textos).toMatch(/\b80 A 2P\b/);
+    expect(textos).toMatch(/\b15 A 1P\b/);
+    expect(textos).not.toMatch(/SWA|gland|\bTP\b|SP\+N/);
   });
 
   it('el archivo de ejemplos/ es este proyecto', () => {

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import type { FeederResult } from '../calc/electrical';
 import { boardsInSupplyOrder } from '../calc/summary';
@@ -20,7 +21,7 @@ export function boardSheetPages(project: Project, results: FeederResult[], board
   const chosen = boardIds ? all.filter((b) => boardIds.includes(b.id)) : all;
   return chosen.map((b) => {
     const index = all.indexOf(b) + 1;
-    const info: SheetInfo = { no: noOf.get(b.id)!, title: `${b.id} SINGLE LINE DIAGRAM`, count: all.length, index };
+    const info: SheetInfo = { no: noOf.get(b.id)!, title: tr`${b.id} SINGLE LINE DIAGRAM`, count: all.length, index };
     const { svg } = boardSheetSvg(project, b, results, { fromSheet: b.upstreamId ? noOf.get(b.upstreamId) : undefined });
     return { boardId: b.id, info, svg };
   });
