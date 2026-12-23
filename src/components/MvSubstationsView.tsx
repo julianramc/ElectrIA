@@ -175,7 +175,7 @@ export default function MvSubstationsView({ project, onChange, onStatus, onOpenS
     const t = r.sub.total;
     if (x === 17) {
       const st = statusOf(t, foot.limitPct);
-      const cls = st.text === '✓' ? 'ok' : st.text === '—' || st.text === 'single unit' ? 'warn' : 'bad';
+      const cls = st.text === '✓' ? 'ok' : st.text === '—' || st.text === tr('single unit') ? 'warn' : 'bad';
       return <span className={cls} title={st.reason}>{value}</span>;
     }
     const pct = x === 10 ? (r.tx ? r.tx.loadingPct : t.loadingPct) : x === 14 ? t.loadingPct : undefined;

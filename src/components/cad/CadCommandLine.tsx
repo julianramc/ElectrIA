@@ -31,7 +31,7 @@ export default function CadCommandLine({ history, live, cmd, setCmd, inputRef, t
   const matches = space !== 'command' || back >= 0 ? [] : matchingCommands(cmd, 8, aliases);
   const said = history[history.length - 1];
   const before = (s: string) => s.replace(/^Command:\s*/, '').split(' <')[0];
-  const last = said !== undefined && live && live !== said && before(said) === before(live) ? `${said.startsWith('Command: ') ? 'Command: ' : ''}${live}` : said;
+  const last = said !== undefined && live && live !== said && before(said) === before(live) ? `${said.startsWith('Command: ') ? tr('Command: ') : ''}${live}` : said;
   // The taller history opens at its newest line.
   const logRef = useRef<HTMLDivElement>(null);
   useEffect(() => { if (log === 'history' && logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight; }, [log, history.length]);

@@ -29,7 +29,7 @@ export function riskScope(k: RiskInputs): string {
   if (!on.length) return tr('One risk component only: physical damage from a direct strike. Strikes near the building and on incoming lines are not included, so the class is a minimum.');
   const list = (x: typeof on) => x.map((c) => c.label.toLowerCase()).join('; ');
   const shared = on.some((c) => (c.events === 'line' || c.events === 'nearLine') && !k.components![c.id]!.byLine);
-  return `Risk components included: ${RISK_DAMAGE_LABEL.toLowerCase()}; ${list(on)}.${off.length ? tr` Not included: ${list(off)}.` : ''} One zone${shared ? tr(', and one probability for each line component whatever the number of lines') : ''}.`;
+  return tr`Risk components included: ${RISK_DAMAGE_LABEL.toLowerCase()}; ${list(on)}.${off.length ? tr` Not included: ${list(off)}.` : ''} One zone${shared ? tr(', and one probability for each line component whatever the number of lines') : ''}.`;
 }
 export const RISK_NOTE = tr('Standard industry calculation. The input data and the results must be verified by a qualified engineer against the applicable standard.');
 
@@ -294,7 +294,7 @@ function collection(i: RiskInputs, missing: string[], working: RiskResult['worki
   const d = 3 * i.heightM;
   if (parts.length) {
     const area = unionOffsetAreaM2([{ outline: o, d }, ...parts.map((part) => ({ outline: part.outline, d: 3 * part.heightM! }))]);
-    working.push({ step: tr('Collection area'), formula: `roof outline pushed out by 3 × H = ${r2(d)} m, and ${parts.length} part${parts.length > 1 ? 's' : ''} each pushed out by 3 × its own height (${parts.map((part) => r2(part.heightM!)).join(', ')} m); overlaps counted once`, result: `${r2(area)} m²` });
+    working.push({ step: tr('Collection area'), formula: tr`roof outline pushed out by 3 × H = ${r2(d)} m, and ${parts.length} part${parts.length > 1 ? 's' : ''} each pushed out by 3 × its own height (${parts.map((part) => r2(part.heightM!)).join(', ')} m); overlaps counted once`, result: `${r2(area)} m²` });
     return { area };
   }
   const area = offsetAreaM2(o, d);
@@ -371,14 +371,14 @@ export function lightningRisk(i: RiskInputs): RiskResult {
           : pos(line.farEndAreaM2) && pos(line.farEndLocationFactor) ? (far !== undefined && pos(line.typeFactor) ? far * line.farEndAreaM2 * line.farEndLocationFactor * line.typeFactor * 1e-6 : undefined)
             : (lack(tr('far-end structure area and location factor')), undefined);
         const hit = common !== undefined && wide && end !== undefined ? common * line.strikeWidthM! + end : undefined;
-        if (hit !== undefined) working.push({ step: tr`Strikes on ${tag}`, formula: `density × length × width × installation × environment × type × 10⁻⁶${end ? tr(' + far-end structure (density × area × location factor × type × 10⁻⁶)') : ''} = ${r2(far!)} × ${r2(line.lengthM!)} × ${r2(line.strikeWidthM!)} × ${line.installationFactor} × ${line.environmentFactor} × ${line.typeFactor} × 10⁻⁶${end ? ` + ${riskText(end)}` : ''}`, result: `${riskText(hit)} /yr` });
+        if (hit !== undefined) working.push({ step: tr`Strikes on ${tag}`, formula: tr`density × length × width × installation × environment × type × 10⁻⁶${end ? tr(' + far-end structure (density × area × location factor × type × 10⁻⁶)') : ''} = ${r2(far!)} × ${r2(line.lengthM!)} × ${r2(line.strikeWidthM!)} × ${line.installationFactor} × ${line.environmentFactor} × ${line.typeFactor} × 10⁻⁶${end ? ` + ${riskText(end)}` : ''}`, result: `${riskText(hit)} /yr` });
         onLines = onLines !== undefined && hit !== undefined ? onLines + hit : undefined;
         perLine[n] = { ...perLine[n], line: hit };
       }
       if (needs('nearLine')) {
         const wide = pos(line.nearWidthM) || lack(tr('width for strikes near the line'));
         const hit = common !== undefined && wide ? common * line.nearWidthM! : undefined;
-        if (hit !== undefined) working.push({ step: tr`Strikes near ${tag}`, formula: `density × length × width × installation × environment × type × 10⁻⁶ = ${r2(far!)} × ${r2(line.lengthM!)} × ${r2(line.nearWidthM!)} × ${line.installationFactor} × ${line.environmentFactor} × ${line.typeFactor} × 10⁻⁶`, result: `${riskText(hit)} /yr` });
+        if (hit !== undefined) working.push({ step: tr`Strikes near ${tag}`, formula: tr`density × length × width × installation × environment × type × 10⁻⁶ = ${r2(far!)} × ${r2(line.lengthM!)} × ${r2(line.nearWidthM!)} × ${line.installationFactor} × ${line.environmentFactor} × ${line.typeFactor} × 10⁻⁶`, result: `${riskText(hit)} /yr` });
         nearLines = nearLines !== undefined && hit !== undefined ? nearLines + hit : undefined;
         perLine[n] = { ...perLine[n], nearLine: hit };
       }

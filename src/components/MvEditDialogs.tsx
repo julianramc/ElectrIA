@@ -117,7 +117,7 @@ export function EditTransformerDialog({ project, id, onSave, onClose }: { projec
       <p className="m">{tr('Changes apply on Save.')}</p>
       <div className="form-kv">
         <h4 className="kv-head">{tr('Rating')}</h4>
-        <label>{tr('Rating kVA')}<input autoFocus inputMode="decimal" value={t.kva} aria-invalid={problems.some((p) => p.startsWith('Rating')) || undefined} onChange={(e) => set({ kva: e.target.value })} /></label>
+        <label>{tr('Rating kVA')}<input autoFocus inputMode="decimal" value={t.kva} aria-invalid={problems.some((p) => p.startsWith(tr('Rating'))) || undefined} onChange={(e) => set({ kva: e.target.value })} /></label>
         <label>{tr('Market size')}<select aria-label={tr('Market size')} value="" onChange={(e) => e.target.value && set({ kva: e.target.value })}>
           <option value="">{tr('Choose…')}</option>{txSizeOptions(project, was.kva || undefined).map((k) => <option key={k} value={k}>{tr`${k} kVA`}</option>)}
         </select></label>

@@ -307,7 +307,7 @@ export default function QuickCalcs({ project }: { project: Project }) {
     const at = sizes.indexOf(+e.csa);
     const near = sizes.slice(Math.max(0, at - 2), at + 3);
     asides.vd = <>
-      <LineChart title={tr('Voltage drop along the cable')} xLabel="Length (m)" yUnit="%" ariaLabel={`Voltage drop rises to ${fmt(eVd.pct)} % at ${fmt(L)} m; limit ${fmt(eLim)} %`}
+      <LineChart title={tr('Voltage drop along the cable')} xLabel={tr("Length (m)")} yUnit="%" ariaLabel={tr`Voltage drop rises to ${fmt(eVd.pct)} % at ${fmt(L)} m; limit ${fmt(eLim)} %`}
         points={Array.from({ length: 31 }, (_, i) => ({ x: (span * i) / 30, y: (eVd.pct * ((span * i) / 30)) / Math.max(L, 1e-9) }))}
         lines={[{ y: eLim, label: tr`Limit ${fmt(eLim)} %`, tone: 'limit' }]} marker={{ x: L, y: eVd.pct, label: tr`${fmt(eVd.pct)} % at ${fmt(L)} m` }} />
       <div className="qc-tiles">
@@ -373,8 +373,8 @@ export default function QuickCalcs({ project }: { project: Project }) {
         <div><span>{tr('PF with all steps in')}</span><b>{fmt(pfBank, 3)}{qLeft < 0 ? tr(' leading') : ''}</b></div>
       </div>}
       <Steps lines={[
-        `tan φ1 = tan(acos ${fmt(pf1, 3)}) = ${fmt(tan(pf1), 3)}`,
-        `tan φ2 = tan(acos ${fmt(pf2, 3)}) = ${fmt(tan(pf2), 3)}`,
+        tr`tan φ1 = tan(acos ${fmt(pf1, 3)}) = ${fmt(tan(pf1), 3)}`,
+        tr`tan φ2 = tan(acos ${fmt(pf2, 3)}) = ${fmt(tan(pf2), 3)}`,
         `Q = ${fmt(kw)} × (${fmt(tan(pf1), 3)} − ${fmt(tan(pf2), 3)}) = ${fmt(pRes.kvar, 1)} kVAr`
       ]} />
     </>;
@@ -384,7 +384,7 @@ export default function QuickCalcs({ project }: { project: Project }) {
     const at = (len: number) => (f.src === 'tx' ? faultFromTransformer(num(f.kva)!, num(f.z)!, V, csa, len, runs).endKA : faultAtCableEnd(num(f.ka)!, V, csa, len, runs).endKA);
     const span = Math.max(L * 2, 50);
     asides.fault = <>
-      <LineChart title={tr('Fault level along the cable')} xLabel="Length (m)" yUnit="kA" ariaLabel={tr`Fault level falls from ${fmt(fRes.startKA, 1)} kA to ${fmt(fRes.endKA, 1)} kA at ${fmt(L)} m`}
+      <LineChart title={tr('Fault level along the cable')} xLabel={tr("Length (m)")} yUnit="kA" ariaLabel={tr`Fault level falls from ${fmt(fRes.startKA, 1)} kA to ${fmt(fRes.endKA, 1)} kA at ${fmt(L)} m`}
         points={Array.from({ length: 41 }, (_, i) => ({ x: (span * i) / 40, y: at((span * i) / 40) }))}
         lines={[6, 10, 25, 36, 50, 70, 100].filter((k) => k <= fRes.startKA * 1.08).map((k) => ({ y: k, label: tr`${k} kA breaker`, tone: 'ref' as const }))}
         marker={{ x: L, y: fRes.endKA, label: tr`${fmt(fRes.endKA, 1)} kA at ${fmt(L)} m` }} />
@@ -440,9 +440,9 @@ export default function QuickCalcs({ project }: { project: Project }) {
       <div className="qc-grid">
         {powerMode === 'amps' && <Card id="amps" tab="power" title={tr('Current from power')} errors={aErrors}
           aside={aTri ? <><PowerTriangle t={aTri} /><Steps lines={aSteps} /><SupplyStrip t={aTri} phases={+a.ph as Phases} voltageV={num(a.v)!} onCable={(i) => sizeCable(i, a.ph, a.v)} /></> : undefined} onReset={resetA} formula={a.ph === '3' ? 'I = P ÷ (√3 · V · PF · η)   (kVA: I = S ÷ √3·V)' : 'I = P ÷ (V · PF · η)   (kVA: I = S ÷ V)'}
-          result={Number.isFinite(aI) ? <><Out main label={enEspanol() ? 'Corriente' : 'Current'} value={fmt(aI, 1)} unit="A" /><BreakerOutput currentA={aI} label={tr('Reference rating ≥ current')} /></> : <Warn>{tr('These values do not produce a finite current. Check the power, voltage and factors.')}</Warn>}>
+          result={Number.isFinite(aI) ? <><Out main label={enEspanol() ? tr('Corriente') : tr('Current')} value={fmt(aI, 1)} unit="A" /><BreakerOutput currentA={aI} label={tr('Reference rating ≥ current')} /></> : <Warn>{tr('These values do not produce a finite current. Check the power, voltage and factors.')}</Warn>}>
           {modePick}
-          <Field label={enEspanol() ? 'Potencia' : 'Power'} v={a} k="p" set={setA} />
+          <Field label={enEspanol() ? tr('Potencia') : tr('Power')} v={a} k="p" set={setA} />
           <Pick field="unit" label={tr('Unit')} value={a.unit} options={[['kW', 'kW'], ['kVA', 'kVA'], ['HP', 'HP'], ['W', 'W']]} onChange={(x) => setA('unit', x)} />
           <Pick field="ph" label={tr('Supply')} value={a.ph} options={PHASES} onChange={(x) => { setA('ph', x); setA('v', phaseV(x, project)); }} />
           <Field label={a.ph === '3' ? tr('Voltage (L-L)') : tr('Voltage (L-N)')} v={a} k="v" set={setA} unit="V" />
@@ -455,7 +455,7 @@ export default function QuickCalcs({ project }: { project: Project }) {
           result={bP?.invalid ? <Warn>{bP.invalid}.</Warn>
             : bP ? <><Out main label={tr('Apparent')} value={fmt(bP.kva)} unit="kVA" /><Out label={tr('Active')} value={fmt(bP.kw)} unit="kW" /><Out label={tr('Reactive')} value={fmt(bP.kvar)} unit="kVAr" /></> : null}>
           {modePick}
-          <Field label={enEspanol() ? 'Corriente' : 'Current'} v={b} k="i" set={setB} unit="A" />
+          <Field label={enEspanol() ? tr('Corriente') : tr('Current')} v={b} k="i" set={setB} unit="A" />
           <Pick field="ph" label={tr('Supply')} value={b.ph} options={PHASES} onChange={(x) => { setB('ph', x); setB('v', phaseV(x, project)); }} />
           <Field label={b.ph === '3' ? tr('Voltage (L-L)') : tr('Voltage (L-N)')} v={b} k="v" set={setB} unit="V" />
           <Field label={tr('Power factor')} v={b} k="pf" set={setB} width={60} />
@@ -473,7 +473,7 @@ export default function QuickCalcs({ project }: { project: Project }) {
         </Card>}
 
         <Card id="cable" title={tr('Cable & breaker size')} errors={dErrors}
-          aside={dRows.length ? <><CandidatesTable rows={dRows} cores={d.ph === '3' ? 4 : 2} requiredA={Math.max(dRes!.breakerA!, num(d.i)!)} vdLimitPct={dOpts.vdLimitPct} /><Steps lines={dSteps} /></> : undefined} onReset={resetD} formula="In ≥ Ib (next standard); Iz = Iz(table) × ambient × grouping × runs ≥ In; voltage drop ≤ limit. 4-core (3-phase) / 2-core (1-phase) Cu XLPE/SWA, in air."
+          aside={dRows.length ? <><CandidatesTable rows={dRows} cores={d.ph === '3' ? 4 : 2} requiredA={Math.max(dRes!.breakerA!, num(d.i)!)} vdLimitPct={dOpts.vdLimitPct} /><Steps lines={dSteps} /></> : undefined} onReset={resetD} formula={tr("In ≥ Ib (next standard); Iz = Iz(table) × ambient × grouping × runs ≥ In; voltage drop ≤ limit. 4-core (3-phase) / 2-core (1-phase) Cu XLPE/SWA, in air.")}
           result={dRes ? (dRes.sel
             ? <><Out main label={tr('Cable')} value={`${dRes.sel.runs > 1 ? `${dRes.sel.runs} × ` : ''}${d.ph === '3' ? 4 : 2}C × ${dRes.sel.csaMm2}`} unit="mm²" /><Out main label={tr('Breaker')} value={String(dRes.breakerA)} unit="A" /><Out label={tr('Iz (derated)')} value={fmt(dRes.iz, 0)} unit="A" /><Out label={tr('Voltage drop')} value={fmt(dRes.vd!.pct)} unit="%" /></>
             : <Warn>{dRes.message}</Warn>) : null}>
@@ -492,7 +492,7 @@ export default function QuickCalcs({ project }: { project: Project }) {
             ? <><Out main label={tr('Voltage drop')} value={fmt(eVd.pct)} unit="%" /><Out label={tr('Volts')} value={fmt(eVd.volts)} unit="V" /><Out label={num(e.runs)! > 1 ? tr`mV/A/m (${num(e.runs)} runs)` : tr('mV/A/m')} value={fmt(eVd.mvPerAm, 3)} />
               <p className={eVd.pct > eLim ? 'qc-bad' : 'qc-ok'}>{eVd.pct > eLim ? tr`Over the ${eLim} % limit` : tr`Within the ${eLim} % limit`}</p></>
             : <Warn>{tr('Enter the current, length and voltage.')}</Warn>}>
-          <Field label={enEspanol() ? 'Corriente' : 'Current'} v={e} k="i" set={setE} unit="A" />
+          <Field label={enEspanol() ? tr('Corriente') : tr('Current')} v={e} k="i" set={setE} unit="A" />
           <Field label={tr('Length')} v={e} k="l" set={setE} unit="m" />
           <Pick field="csa" label={tr('Cable size (mm²)')} value={e.csa} options={sizes.map((s) => [String(s), `${s} mm²`])} onChange={(x) => setE('csa', x)} />
           <Field label={tr('Runs in parallel')} v={e} k="runs" set={setE} width={50} />
@@ -502,14 +502,14 @@ export default function QuickCalcs({ project }: { project: Project }) {
           <Field label={tr('Limit')} v={e} k="lim" set={setE} unit="%" width={60} />
         </Card>
 
-        <Card id="tx" aside={asides.tx} title={tr('Transformer')} errors={tErrors} onReset={resetT} formula="FLC = S ÷ (√3 · V);  Isc = FLC ÷ Z%  (infinite MV source)"
+        <Card id="tx" aside={asides.tx} title={tr('Transformer')} errors={tErrors} onReset={resetT} formula={tr("FLC = S ÷ (√3 · V);  Isc = FLC ÷ Z%  (infinite MV source)")}
           result={tRes?.invalid ? <Warn>{tRes.invalid}</Warn> : tRes ? <><Out main label={tr('Full-load current')} value={fmt(tRes.flc, 0)} unit="A" /><Out main label={tr('Fault at LV terminals')} value={fmt(tRes.faultKA, 1)} unit="kA" /><BreakerOutput currentA={tRes.flc} label={tr('Reference main rating ≥ FLC')} /></> : null}>
           <Field label={tr('Rating')} v={t} k="kva" set={setT} unit="kVA" />
           <Field label={tr('LV voltage (L-L)')} v={t} k="v" set={setT} unit="V" />
           <Field label={tr('Impedance Z')} v={t} k="z" set={setT} unit="%" width={60} />
         </Card>
 
-        <Card id="motor" aside={asides.motor} title={tr('Motor')} errors={mErrors} onReset={resetM} formula="FLC = P ÷ (√3 · V · PF · η);  starting current = FLC × starter multiple;  dip ≈ S start ÷ (S start + S source ÷ Z)"
+        <Card id="motor" aside={asides.motor} title={tr('Motor')} errors={mErrors} onReset={resetM} formula={tr("FLC = P ÷ (√3 · V · PF · η);  starting current = FLC × starter multiple;  dip ≈ S start ÷ (S start + S source ÷ Z)")}
           result={mRes?.invalid ? <Warn>{mRes.invalid}</Warn> : mRes ? <><Out main label={tr('Full-load current')} value={fmt(mRes.flc, 1)} unit="A" /><Out main label={tr('Starting current')} value={fmt(mRes.startA, 0)} unit="A" /><Out label={tr('Input')} value={`${fmt(mRes.inputKw, 1)} kW · ${fmt(mRes.inputKva, 1)} kVA`} /><Out label={m.unit === 'HP' ? tr('Output') : tr('Output (HP)')} value={m.unit === 'HP' ? `${fmt(mKw, 2)} kW` : `${fmt(mRes.hp, 1)} HP`} />
             {(() => { const dip = startingDip(((m.ph === '3' ? Math.sqrt(3) : 1) * num(m.v)! * mRes.startA) / 1000, num(m.skva)!, num(m.sz)!); return <><Out label={tr('Voltage dip at source')} value={fmt(dip, 1)} unit="%" /><p className={dip > num(m.dl)! ? 'qc-bad' : 'qc-ok'}>{dip > num(m.dl)! ? tr`Over the ${fmt(num(m.dl)!)} % dip limit — try a softer starter or a larger source` : tr`Within the ${fmt(num(m.dl)!)} % dip limit`}</p></>; })()}</> : null}>
           <Field label={tr('Output power')} v={m} k="p" set={setM} />
@@ -525,7 +525,7 @@ export default function QuickCalcs({ project }: { project: Project }) {
           <Field label={tr('Dip limit')} v={m} k="dl" set={setM} unit="%" width={60} />
         </Card>
 
-        <Card id="pfc" aside={asides.pfc} title={tr('Power factor correction')} errors={pErrors} onReset={resetP} formula="kVAr = P · (tan φ1 − tan φ2)"
+        <Card id="pfc" aside={asides.pfc} title={tr('Power factor correction')} errors={pErrors} onReset={resetP} formula={tr("kVAr = P · (tan φ1 − tan φ2)")}
           result={!pRes ? <Warn>{tr('Enter kW and both power factors.')}</Warn>
             : pRes.invalid ? <Warn>{pRes.invalid}.</Warn>
               : pRes.needed
@@ -536,7 +536,7 @@ export default function QuickCalcs({ project }: { project: Project }) {
           <Field label={tr('Target PF')} v={p} k="target" set={setP} width={60} />
         </Card>
 
-        <Card id="fault" aside={asides.fault} title={tr('Fault level at end of cable')} errors={fErrors} onReset={resetF} formula="Zsource from the fault at the start (X/R 5) or the transformer; Iend = V ÷ (√3 · |Zsource + Zcable|)"
+        <Card id="fault" aside={asides.fault} title={tr('Fault level at end of cable')} errors={fErrors} onReset={resetF} formula={tr("Zsource from the fault at the start (X/R 5) or the transformer; Iend = V ÷ (√3 · |Zsource + Zcable|)")}
           result={fRes?.invalid ? <Warn>{fRes.invalid}</Warn> : fRes ? <><Out label={tr('At the start')} value={fmt(fRes.startKA, 1)} unit="kA" /><Out main label={tr('At the cable end')} value={fmt(fRes.endKA, 1)} unit="kA" /></> : null}>
           <Pick field="src" label={tr('Source')} value={f.src} options={[['tx', tr('Transformer')], ['ka', tr('Known fault level')]]} onChange={(x) => setF('src', x)} />
           {f.src === 'tx' ? <><Field label={tr('Transformer')} v={f} k="kva" set={setF} unit="kVA" /><Field label={tr('Impedance')} v={f} k="z" set={setF} unit="%" width={60} /></> : <Field label={tr('Fault at start')} v={f} k="ka" set={setF} unit="kA" />}
@@ -547,13 +547,13 @@ export default function QuickCalcs({ project }: { project: Project }) {
         </Card>
 
         <Card id="ohm" title={tr('Ohm\'s law & power')} errors={oErrors} onReset={resetO} formula="V = I · R;  P = V · I = I² · R = V² ÷ R  (DC / resistive)"
-          result={oRes?.invalid ? <Warn>{oRes.invalid}</Warn> : oRes ? <><Out label={tr('Voltage')} value={fmt(oRes.v, 3)} unit="V" /><Out label={enEspanol() ? 'Corriente' : 'Current'} value={fmt(oRes.i, 3)} unit="A" /><Out label={tr('Resistance')} value={fmt(oRes.r, 3)} unit="Ω" /><Out label={enEspanol() ? 'Potencia' : 'Power'} value={fmt(oRes.p, 3)} unit="W" /></> : null}>
+          result={oRes?.invalid ? <Warn>{oRes.invalid}</Warn> : oRes ? <><Out label={tr('Voltage')} value={fmt(oRes.v, 3)} unit="V" /><Out label={enEspanol() ? tr('Corriente') : tr('Current')} value={fmt(oRes.i, 3)} unit="A" /><Out label={tr('Resistance')} value={fmt(oRes.r, 3)} unit="Ω" /><Out label={enEspanol() ? tr('Potencia') : tr('Power')} value={fmt(oRes.p, 3)} unit="W" /></> : null}>
           <Pick field="known" label={tr('You know')} value={o.known} options={Object.entries(oKnown).map(([k, x]) => [k, `${x[0]} and ${x[2]}`] as [string, string])} onChange={(x) => setO('known', x)} />
           <Field label={ok2[0]} v={o} k="x" set={setO} unit={ok2[1]} />
           <Field label={ok2[2]} v={o} k="y" set={setO} unit={ok2[3]} />
         </Card>
 
-        <Card id="energy" aside={asides.energy} title={tr('Energy & cost')} errors={nErrors} onReset={resetN} formula="kWh = kW × hours/day × days;  cost = kWh × tariff (use your tariff incl. fuel surcharge)"
+        <Card id="energy" aside={asides.energy} title={tr('Energy & cost')} errors={nErrors} onReset={resetN} formula={tr("kWh = kW × hours/day × days;  cost = kWh × tariff (use your tariff incl. fuel surcharge)")}
           result={nRes?.invalid ? <Warn>{nRes.invalid}</Warn> : nRes ? <><Out main label={tr('Energy')} value={fmt(nRes.kwh, 0)} unit="kWh" /><Out main label={tr('Cost')} value={fmt(nRes.cost, 2)} unit={n.cur} /></> : null}>
           <Field label={tr('Load')} v={n} k="kw" set={setN} unit="kW" />
           <Field label={tr('Hours per day')} v={n} k="h" set={setN} unit="h" width={60} />
@@ -564,7 +564,7 @@ export default function QuickCalcs({ project }: { project: Project }) {
 
         <Card id="lux" title={tr('Lighting — lux (lumen method)')} errors={xErrors} onReset={resetX}
           aside={xRes && !xRes.invalid ? <LuxLayoutPlan lengthM={num(x.l)!} widthM={num(x.w)!} rows={xRes.rows} cols={xRes.cols} /> : undefined}
-          formula="K = L·W ÷ (Hm·(L + W));  N = E·A ÷ (Φ·UF·MF);  E achieved = N·Φ·UF·MF ÷ A. Average only — use DIALux / Relux for uniformity, glare and point values. Estimated UF is indicative for a direct LED luminaire; use the manufacturer's UF table when you have it."
+          formula={tr("K = L·W ÷ (Hm·(L + W));  N = E·A ÷ (Φ·UF·MF);  E achieved = N·Φ·UF·MF ÷ A. Average only — use DIALux / Relux for uniformity, glare and point values. Estimated UF is indicative for a direct LED luminaire; use the manufacturer's UF table when you have it.")}
           result={xRes?.invalid ? <Warn>{xRes.invalid}</Warn> : xRes ? <>
             <Out main label={tr('Luminaires')} value={`${xRes.count} (${xRes.rows} × ${xRes.cols})`} />
             <Out main label={tr('Average illuminance')} value={fmt(xRes.achievedLux, 0)} unit="lx" />
@@ -603,7 +603,7 @@ export default function QuickCalcs({ project }: { project: Project }) {
             <Out label={tr`${u.mm2 || 0} mm²`} value={!uErrors.mm2 ? `≈ ${awgLabel(mm2ToAwg(num(u.mm2)!))}` : '—'} />
             <Out label={tr`${u.kcmil || 0} kcmil`} value={fmt(kcmilToMm2(num(u.kcmil) ?? NaN), 1)} unit="mm²" />
           </>}
-          formula="1 HP = 0.7457 kW; AWG per ASTM B258 (0 = 1/0, −1 = 2/0…); 1 kcmil = 0.5067 mm²">
+          formula={tr("1 HP = 0.7457 kW; AWG per ASTM B258 (0 = 1/0, −1 = 2/0…); 1 kcmil = 0.5067 mm²")}>
           <Field label={tr('HP')} v={u} k="hp" set={setU} width={70} />
           <Field label={tr('kW')} v={u} k="kw" set={setU} width={70} />
           <Field label={tr('AWG')} v={u} k="awg" set={setU} width={60} />

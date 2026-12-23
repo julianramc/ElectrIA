@@ -1,3 +1,4 @@
+import { tipoTablero } from '../../idioma/tipoTablero';
 import { tr } from '../../idioma';
 import { ChevronDown, ChevronRight, Link2 } from 'lucide-react';
 import { Fragment, useMemo, useState } from 'react';
@@ -209,7 +210,7 @@ export function TransformerGeneratorStudy({ project, onChange, onStatus, onOpen 
                     <label className="row">
                       <input type="checkbox" checked={on || !!within} disabled={!!within}
                         onChange={(e) => setGenBoard(b.id, e.target.checked ? 100 : pick?.auto ? 0 : undefined)} />
-                      {b.id} <span className="m">{b.kind}</span>
+                      {b.id} <span className="m">{tipoTablero(b.kind)}</span>
                     </label>
                     {pick?.auto && on && <span className="tag">{pick.auto === 'emdb' ? 'EMDB' : 'ATS'}</span>}
                     {on && !within && (

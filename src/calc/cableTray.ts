@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { cpcOf } from './cableTable';
 import { cableTypeOf } from '../model/cableTypes';
 import { brandOf, DEFAULT_CABLE_BRAND, typicalKgPerM } from '../data/cableBrands';
@@ -36,7 +37,7 @@ export const TRAY_DEFAULTS: Required<TraySettings> = {
   widths: TRAY_WIDTHS,
   maxWidthMm: 600,
   includeEcc: false,
-  trayType: 'Perforated tray (HDG)',
+  trayType: tr('Perforated tray (HDG)'),
   kind: 'perforated',
   applyGrouping: true,
   supportSpacingM: 1.5,
@@ -45,12 +46,12 @@ export const TRAY_DEFAULTS: Required<TraySettings> = {
 };
 
 export const SPACING_LABEL: Record<TraySpacing, string> = {
-  touching: 'Touching',
+  touching: tr('Touching'),
   quarter: '¼ D',
   half: '½ D',
   one: '1 D',
   two: '2 D',
-  mm: 'Fixed mm'
+  mm: tr('Fixed mm')
 };
 
 const SPACING_FACTOR: Record<Exclude<TraySpacing, 'mm'>, number> = { touching: 0, quarter: 0.25, half: 0.5, one: 1, two: 2 };
@@ -62,7 +63,7 @@ export const emptyTrayPlan = (): TrayPlan => ({ routes: [], settings: { ...TRAY_
 /** The plan's cable data: its own edited table, else its brand (DUCAB by default). */
 export const odsOf = (plan: TrayPlan) => plan.ods ?? brandOf(plan.brand).ods;
 /** What the cable data is, for notes on the exports. */
-export const odsSource = (plan: TrayPlan) => (plan.ods ? `project cable data (edited from ${brandOf(plan.brand).name})` : brandOf(plan.brand).note);
+export const odsSource = (plan: TrayPlan) => (plan.ods ? tr`project cable data (edited from ${brandOf(plan.brand).name})` : brandOf(plan.brand).note);
 
 /** The project's tray plan with every setting filled in (older projects
  * miss the newer settings). */
@@ -224,7 +225,7 @@ export function trayLines(project: Project, plan: TrayPlan, route: TrayRoute): T
     const id = c?.id ?? `f:${f!.id}`;
     out.push({
       id, cableId: c?.id, feederId: f?.id, from, to,
-      description: `${cores}C × ${csa} mm²${f ? ` ${cableTypeOf(project, f).code}` : ''}`,
+      description: tr`${cores}C × ${csa} mm²${f ? ` ${cableTypeOf(project, f).code}` : ''}`,
       fireRated: f ? !!cableTypeOf(project, f).fireRated : undefined,
       cores, csaMm2: csa, qty,
       odMm: c?.odMm ?? d.odMm,
@@ -233,20 +234,20 @@ export function trayLines(project: Project, plan: TrayPlan, route: TrayRoute): T
       bendEstimated: d.bendEstimated,
       ecc: false,
       path: f?.trayRoute,
-      missing: csa > 0 ? undefined : 'enter the cable size',
+      missing: csa > 0 ? undefined : tr('enter the cable size'),
       unknownSize: !c?.odMm && csa > 0 && !d.found
     });
     if (f && plan.settings.includeEcc) {
       const e = cpcOf(f);
       const de = lookupOd(ods, 1, e);
-      out.push({ id: `${id}:ecc`, cableId: c?.id, feederId: f.id, from, to, description: `1C × ${e} mm² ECC`, cores: 1, csaMm2: e, qty, odMm: de.odMm, kgPerM: de.kgPerM, bendMm: de.bendMm, bendEstimated: de.bendEstimated, ecc: true, unknownSize: !de.found });
+      out.push({ id: `${id}:ecc`, cableId: c?.id, feederId: f.id, from, to, description: tr`1C × ${e} mm² ECC`, cores: 1, csaMm2: e, qty, odMm: de.odMm, kgPerM: de.kgPerM, bendMm: de.bendMm, bendEstimated: de.bendEstimated, ecc: true, unknownSize: !de.found });
     }
   };
   for (const f of project.feeders) if (onRoute(route, f)) line(route.cables.find((c) => c.feederId === f.id), f);
   for (const c of route.cables) {
     if (!c.feederId) line(c, undefined);
     else if (!project.feeders.some((f) => f.id === c.feederId)) {
-      out.push({ id: c.id, cableId: c.id, feederId: c.feederId, from: c.from ?? '', to: c.to ?? '', description: `${c.feederId} (deleted from the design)`, cores: 0, csaMm2: 0, qty: 0, odMm: 0, kgPerM: 0, bendMm: 0, bendEstimated: false, ecc: false, missing: 'not in the design any more' });
+      out.push({ id: c.id, cableId: c.id, feederId: c.feederId, from: c.from ?? '', to: c.to ?? '', description: tr`${c.feederId} (deleted from the design)`, cores: 0, csaMm2: 0, qty: 0, odMm: 0, kgPerM: 0, bendMm: 0, bendEstimated: false, ecc: false, missing: tr('not in the design any more') });
     }
   }
   return out;
@@ -392,18 +393,18 @@ export function sizeRoute(project: Project, planIn: TrayPlan, route: TrayRoute):
   const groupFactor = groupingFactor(plan.settings.kind, arrangement, loadedPerTier, tiers);
 
   let status: TrayResult['status'] = 'ok';
-  if (total < occupied - 1e-6) { status = 'bad'; notes.push('The cables do not fit the selected tray'); }
-  else if (total < required - 1e-6) { status = 'warn'; notes.push(`Spare ${spareActual.toFixed(0)} % — less than ${s.sparePct} %`); }
-  if (s.method === 'spacing' && fillActual > 50) notes.push(`Fill ${fillActual.toFixed(0)} % of the tray depth`);
+  if (total < occupied - 1e-6) { status = 'bad'; notes.push(tr('The cables do not fit the selected tray')); }
+  else if (total < required - 1e-6) { status = 'warn'; notes.push(tr`Spare ${spareActual.toFixed(0)} % — less than ${s.sparePct} %`); }
+  if (s.method === 'spacing' && fillActual > 50) notes.push(tr`Fill ${fillActual.toFixed(0)} % of the tray depth`);
   const missing = lines.filter((l) => l.missing);
-  if (missing.length) { notes.push(`${missing.length} cable${missing.length === 1 ? '' : 's'} without a size`); if (status === 'ok') status = 'warn'; }
-  if (lines.some((l) => l.unknownSize)) notes.push('Some sizes are not in the cable data — the next size up is used');
-  if (tiers > 1) notes.push(`${tiers} tiers of ${widthMm} mm`);
+  if (missing.length) { notes.push(tr`${missing.length} cable${missing.length === 1 ? '' : 's'} without a size`); if (status === 'ok') status = 'warn'; }
+  if (lines.some((l) => l.unknownSize)) notes.push(tr('Some sizes are not in the cable data — the next size up is used'));
+  if (tiers > 1) notes.push(tr`${tiers} tiers of ${widthMm} mm`);
   if (ok.some((l) => l.fireRated) && ok.some((l) => !l.fireRated && !l.ecc)) {
-    notes.push('Fire-rated and other cables share this route — segregate them (separate tray or a divider)');
+    notes.push(tr('Fire-rated and other cables share this route — segregate them (separate tray or a divider)'));
     if (status === 'ok') status = 'warn';
   }
-  if (tiers > 3 && arrangement !== 'bunched') notes.push('Grouping for more than 3 tiers taken as 3 tiers');
+  if (tiers > 3 && arrangement !== 'bunched') notes.push(tr('Grouping for more than 3 tiers taken as 3 tiers'));
 
   return {
     route, lines,

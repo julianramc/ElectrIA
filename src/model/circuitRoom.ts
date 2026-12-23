@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { rule } from '../database/catalog';
 import type { Feeder, PointType } from '../types';
 
@@ -45,7 +46,7 @@ export function circuitRoom(f: Feeder, placing?: PointType): CircuitRoom {
     const n = count(f, type);
     return { type, n, max, full: n >= max, text: `${n} / ${max}` };
   }
-  return { n: total, full: false, text: total ? `${total} pt${total === 1 ? '' : 's'}` : 'empty' };
+  return { n: total, full: false, text: total ? tr`${total} pt${total === 1 ? '' : 's'}` : 'empty' };
 }
 
 /** The circuit to go on with when `current` is full for the type being placed: one that suits the type and has room —

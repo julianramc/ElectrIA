@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { buildingInfoOf, floorsOf } from '../calc/building';
 import { cableSizeText } from '../calc/electrical';
 import { circuitCategory } from '../calc/loadSchedule';
@@ -53,7 +54,7 @@ import { inkOf, pensFor, plotOf, type Pen, type PenKey } from '../model/plotSetu
 type Pt = [number, number];
 interface Box { x0: number; y0: number; x1: number; y1: number }
 
-export const PLAN_LABEL: Record<PlanType, string> = { lighting: 'Lighting layout', power: 'Power layout', elv: 'ELV layout', containment: 'Containment layout' };
+export const PLAN_LABEL: Record<PlanType, string> = { lighting: tr('Lighting layout'), power: tr('Power layout'), elv: tr('ELV layout'), containment: tr('Containment layout') };
 export const PLAN_TYPES = Object.keys(PLAN_PREFIX) as PlanType[];
 const SIZES: SheetSize[] = ['A3', 'A2', 'A1'];
 const MARGIN = 4, STRIP = 14; // mm: around the plan, and the strip under it (title, scale bar, north arrow)
@@ -371,7 +372,7 @@ function drawnSvg(items: Drawn[], X: (x: number) => number, Y: (y: number) => nu
     }
     let d = '', end = '';
     for (const [a, b] of segmentsOf(it, 1)) { const s = P(a); d += `${s === end ? '' : `M${s}`}L${(end = P(b))}`; }
-    if (d) body.push(`<path d="${d}" fill="none" stroke="${ink}" stroke-width="${n(thin || !lw ? pen.sketch.w : lw)}"${dash.length ? ` stroke-dasharray="${dash.join(' ')}"` : ''}/>`);
+    if (d) body.push(`<path d="${d}" fill="none" stroke="${ink}" stroke-width="${n(thin || !lw ? pen.sketch.w : lw)}"${dash.length ? tr` stroke-dasharray="${dash.join(' ')}"` : ''}/>`);
     if (it.kind === 'dim' && it.pts.length > 2) { const dl = dimOf(it, 1); text(dl.text, dl.label, dl.h, dl.angle, 'middle'); }
     // A multileader's words as a note's.
     const mn = it.kind === 'mleader' ? mleaderNote(it) : undefined;
@@ -539,7 +540,7 @@ export function planDrawing(p: Project, s: DrawingSheet, numberOf: (part: number
     if (!on) continue;
     const x1 = X(a[0]), y1 = Y(a[1]), x2 = X(b[0]), y2 = Y(b[1]), vertical = x1 === x2;
     out.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-width="0.5" stroke-dasharray="6 2 1 2"/>`);
-    const text = `MATCH LINE · SEE ${esc(numberOf(other) ?? `PART ${other + 1}`)}`;
+    const text = tr`MATCH LINE · SEE ${esc(numberOf(other) ?? `PART ${other + 1}`)}`;
     const mx = n((x1 + x2) / 2), my = n((y1 + y2) / 2);
     out.push(vertical
       ? `<text x="${mx}" y="${my}" transform="rotate(-90 ${mx} ${my})" dy="${x1 < area.w / 2 ? 4 : -1.5}" font-size="2.8" font-weight="700" text-anchor="middle" fill="#000">${text}</text>`
@@ -548,7 +549,7 @@ export function planDrawing(p: Project, s: DrawingSheet, numberOf: (part: number
   // Under the plan: title and scale, scale bar (5 segments, 50 mm long), north arrow (up the architect's plan), both left
   // of the notes box.
   const lv = planLevels(p, s.plan!).find((x) => x.buildingId === s.buildingId && x.levelId === s.levelId);
-  const title = `${(lv?.name ?? s.levelId!).toUpperCase()} · ${PLAN_LABEL[s.plan!].toUpperCase()}${fit.parts > 1 ? ` · PART ${part + 1} OF ${fit.parts}` : ''}`;
+  const title = `${(lv?.name ?? s.levelId!).toUpperCase()} · ${PLAN_LABEL[s.plan!].toUpperCase()}${fit.parts > 1 ? tr` · PART ${part + 1} OF ${fit.parts}` : ''}`;
   out.push(...stripSvg(p, area, fit.size, scale, title));
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(area.w)} ${n(area.h)}" width="${n(area.w)}mm" height="${n(area.h)}mm" font-family="Arial, sans-serif"${s.plan === 'containment' ? ' data-abbr="CT=Cable tray"' : ''}>${out.join('')}</svg>`;
   const fittings = fittingCounts(trayFittings(c.trays, 0.001).fittings.filter((x) => within(x.at, win)));
@@ -642,16 +643,16 @@ export interface LegendRow { label: string; sym: (y: number) => string; count?: 
  * cable route, DB, wiring and home run keys, and the references shown. */
 function legendRows(type: PlanType, used: { label: string; n: number; svg: Mark['svg'] }[], c: Content, win: Box, trayM: [string, number][], fittings: [string, number][], refs: { name: string; ink: string }[] = []): LegendRow[] {
   const rows: LegendRow[] = [];
-  const line = (w: number, dash = '', ink = '#000') => (y: number) => `<line x1="0.5" y1="${y}" x2="7.5" y2="${y}" stroke="${ink}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+  const line = (w: number, dash = '', ink = '#000') => (y: number) => `<line x1="0.5" y1="${y}" x2="7.5" y2="${y}" stroke="${ink}" stroke-width="${w}"${dash ? tr` stroke-dasharray="${dash}"` : ''}/>`;
   for (const u of used.sort((a, b) => a.label.localeCompare(b.label))) rows.push({ label: u.label, sym: (y) => u.svg(4, y, R), count: String(u.n) });
   for (const [label, m] of trayM.sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))) rows.push({ label, sym: line(0.5), count: `${txt.fixed(m, 1)} m` });
   for (const [label, k] of fittings) rows.push({ label, sym: () => '', count: String(k) });
-  if (c.cables.length) rows.push({ label: 'Cable route, with its cable and size', sym: line(0.25, '2 1') });
+  if (c.cables.length) rows.push({ label: tr('Cable route, with its cable and size'), sym: line(0.25, '2 1') });
   const drawn = new Set(c.boards.filter((d) => within([d.x, d.y], win)).map((d) => d.sym));
   for (const id of PLAN_SYMBOL_IDS) if (drawn.has(id)) rows.push({ label: PLAN_SYMBOLS[id].label, sym: (y) => planSymbolSvg(id, 4, y) });
-  if (type !== 'elv' && c.wiring.length) rows.push({ label: 'Circuit wiring', sym: line(0.25) });
-  if (type !== 'elv' && c.homes.length) rows.push({ label: 'Home run to DB: circuit · cable · length', sym: (y) => `${line(0.35)(y)}<path d="M7.5 ${y}L5.8 ${y - 0.7}L5.8 ${y + 0.7}Z" fill="#000"/>` });
-  for (const r of refs) rows.push({ label: `${r.name} (reference)`, sym: line(0.25, '', r.ink) });
+  if (type !== 'elv' && c.wiring.length) rows.push({ label: tr('Circuit wiring'), sym: line(0.25) });
+  if (type !== 'elv' && c.homes.length) rows.push({ label: tr('Home run to DB: circuit · cable · length'), sym: (y) => tr`${line(0.35)(y)}<path d="M7.5 ${y}L5.8 ${y - 0.7}L5.8 ${y + 0.7}Z" fill="#000"/>` });
+  for (const r of refs) rows.push({ label: tr`${r.name} (reference)`, sym: line(0.25, '', r.ink) });
   return rows;
 }
 /** The labels of a plan sheet's legend rows (the rows a placed legend table can hide); none for other sheets. */
@@ -693,7 +694,7 @@ function sheetTables(p: Project, s: DrawingSheet, rows: LegendRow[]): { tables?:
     const W = t.widthMm, tm = t.textMm ?? 2.5, pad = 2, step = +(tm * 2).toFixed(2), head = +(tm * 1.3).toFixed(2);
     const out: string[] = [];
     let y = pad + head;
-    const title = t.title ?? (t.kind === 'legend' ? `LEGEND · ${PLAN_LABEL[s.plan!].toUpperCase()}` : 'NOTES');
+    const title = t.title ?? (t.kind === 'legend' ? tr`LEGEND · ${PLAN_LABEL[s.plan!].toUpperCase()}` : 'NOTES');
     out.push(`<text x="${pad}" y="${n(y)}" font-size="${n(head)}" font-weight="700">${esc(title)}</text>`);
     y += pad; out.push(`<line x1="0" y1="${n(y)}" x2="${W}" y2="${n(y)}" stroke="#000" stroke-width="0.35"/>`); y += step;
     if (t.kind === 'legend') {
@@ -736,8 +737,8 @@ function refNotes(p: Project, s: DrawingSheet): string[] {
   const refs = refsOnSheet(p, s.buildingId, s.levelId);
   const shown = refs.filter((r) => r.segs).map((r) => r.ref.name), missing = refs.filter((r) => r.missing).map((r) => r.ref.name);
   return [
-    ...(shown.length ? [`References shown grey for coordination: ${shown.join(', ')}.`] : []),
-    ...(missing.length ? [`Not printed: reference${missing.length === 1 ? '' : 's'} ${missing.join(', ')} (not read in this session: open the plan in Design CAD, then print again).`] : [])
+    ...(shown.length ? [tr`References shown grey for coordination: ${shown.join(', ')}.`] : []),
+    ...(missing.length ? [tr`Not printed: reference${missing.length === 1 ? '' : 's'} ${missing.join(', ')} (not read in this session: open the plan in Design CAD, then print again).`] : [])
   ];
 }
 
@@ -745,12 +746,12 @@ function refNotes(p: Project, s: DrawingSheet): string[] {
 export function planNotes(p: Project, s: DrawingSheet): string[] {
   const lv = s.plan && planLevels(p, s.plan).find((x) => x.buildingId === s.buildingId && x.levelId === s.levelId);
   return [
-    ...(lv && lv.typical ? [`Typical floors ${lv.typical}: this level is drawn once and applies to each of those floors.`] : []),
-    'Architect\'s plan shown grey for reference; the electrical design in black.',
+    ...(lv && lv.typical ? [tr`Typical floors ${lv.typical}: this level is drawn once and applies to each of those floors.`] : []),
+    tr('Architect\'s plan shown grey for reference; the electrical design in black.'),
     ...refNotes(p, s),
-    ...(s.plan === 'lighting' || s.plan === 'power' ? ['Circuit tags: DB / circuit · cable · length (wiring, home run and a drop per device, with the allowance).'] : []),
-    ...(s.plan === 'containment' ? ['Cable trays as a single line: CT width in mm, service and tray route. Cable routes dashed, with the cable and its size.'] : []),
-    'Design stage layout: positions are indicative, not for construction or shop drawings.'
+    ...(s.plan === 'lighting' || s.plan === 'power' ? [tr('Circuit tags: DB / circuit · cable · length (wiring, home run and a drop per device, with the allowance).')] : []),
+    ...(s.plan === 'containment' ? [tr('Cable trays as a single line: CT width in mm, service and tray route. Cable routes dashed, with the cable and its size.')] : []),
+    tr('Design stage layout: positions are indicative, not for construction or shop drawings.')
   ];
 }
 
@@ -766,7 +767,7 @@ export function addPlanSheets(set: DrawingSet, p: Project, type: PlanType): { se
       if (sheets.some((x) => x.kind === 'plan' && x.plan === type && x.buildingId === lv.buildingId && x.levelId === lv.levelId && (x.part ?? 0) === part)) continue;
       let id = `pl-${type}-${lv.buildingId}-${lv.levelId}-${part}`;
       for (let k = 2; sheets.some((x) => x.id === id); k++) id = `pl-${type}-${lv.buildingId}-${lv.levelId}-${part}-${k}`;
-      const title = `${lv.name}${lv.typical ? ` (typical ${lv.typical})` : ''} · ${PLAN_LABEL[type]}${lay.fit.parts > 1 ? ` · part ${part + 1} of ${lay.fit.parts}` : ''}`;
+      const title = `${lv.name}${lv.typical ? tr` (typical ${lv.typical})` : ''} · ${PLAN_LABEL[type]}${lay.fit.parts > 1 ? tr` · part ${part + 1} of ${lay.fit.parts}` : ''}`;
       const at = sheets.reduce((a, x, i) => (x.kind === 'plan' && x.plan === type ? i + 1 : a), sheets.length);
       sheets.splice(at, 0, { id, number: '', title, kind: 'plan', ...base, part, boards: [], status: startStatus(set) });
       ids.push(id);

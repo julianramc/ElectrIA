@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { conductor } from '../calc/co/conductores';
 import { FRECUENCIA_HZ, SISTEMAS_BT, sistemaBt, type SistemaBtId } from '../calc/co/perfil';
 import type { AjustesPerfil, Project } from '../types';
@@ -11,7 +12,7 @@ import { esTrifilar } from '../calc/sistema';
  * guardar los ajustes, la app vuelve a dimensionar los circuitos automáticos, y al regresar recuperan sus tamaños. */
 
 export type PerfilId = 'co' | 'iec';
-export const PERFILES: readonly { id: PerfilId; texto: string }[] = [{ id: 'co', texto: 'Colombia' }, { id: 'iec', texto: 'IEC' }];
+export const PERFILES: readonly { id: PerfilId; texto: string }[] = [{ id: 'co', texto: tr('Colombia') }, { id: 'iec', texto: 'IEC' }];
 export const perfilDe = (p: Pick<Project, 'perfil'>): PerfilId => (p.perfil === 'co' ? 'co' : 'iec');
 
 /** Los de un proyecto nuevo en cada perfil. Colombia: base de 30 °C de las tablas, conductor a 75 °C, 5 % de caída total

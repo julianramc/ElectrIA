@@ -131,7 +131,7 @@ export const minMmPerPx = (f: SheetFurniture) => +((f.minTextMm ?? MIN_TEXT_MM[0
 export const SHEET_STATUSES = [tr('FOR CONCEPT REVIEW'), tr('FOR SCHEMATIC REVIEW'), tr('FOR APPROVAL'), tr('FOR AUTHORITY SUBMISSION'), tr('FOR TENDER'), tr('FOR CONSTRUCTION'), tr('AS-BUILT'), tr('PRELIMINARY')];
 
 /** The papers offered on a sheet, with what each is called. */
-export const PAPERS: { size: SheetSize; label: string }[] = [{ size: 'A4', label: 'A4 landscape' }, { size: 'A3', label: 'A3 landscape' }, { size: 'A3 portrait', label: 'A3 portrait' }, { size: 'A2', label: 'A2 landscape' }, { size: 'A1', label: 'A1 landscape' }];
+export const PAPERS: { size: SheetSize; label: string }[] = [{ size: 'A4', label: tr('A4 landscape') }, { size: 'A3', label: tr('A3 landscape') }, { size: 'A3 portrait', label: tr('A3 portrait') }, { size: 'A2', label: tr('A2 landscape') }, { size: 'A1', label: tr('A1 landscape') }];
 export const setOf = (p: Project): DrawingSet => p.drawingSet ?? { prefix: 'E-SLD-', sheets: [], register: true };
 export const RISER_PREFIX = 'E-RSR-';
 export const EARTH_PREFIX = 'E-ERT-';
@@ -169,7 +169,7 @@ export function addBoardSheets(set: DrawingSet, boardIds: string[], schedule = f
     if (have) { ids.push(have.id); if (schedule && !have.schedule) sheets = sheets.map((x) => (x.id === have.id ? { ...x, schedule: true } : x)); return; }
     const id = `sh-${Date.now().toString(36)}${i}`;
     ids.push(id);
-    sheets = [...sheets, { id, number: '', title: `${boardId} — circuit diagram${schedule ? ' and load schedule' : ''}`, kind: 'board', boards: [boardId], ...(schedule ? { schedule: true } : {}), size: 'auto', status: startStatus(set) }];
+    sheets = [...sheets, { id, number: '', title: tr`${boardId} — circuit diagram${schedule ? tr(' and load schedule') : ''}`, kind: 'board', boards: [boardId], ...(schedule ? { schedule: true } : {}), size: 'auto', status: startStatus(set) }];
   });
   return { ids, set: renumber({ ...set, sheets }) };
 }
@@ -178,7 +178,7 @@ export function addLegendSheet(set: DrawingSet): { set: DrawingSet; id: string }
   const have = set.sheets.find((x) => x.kind === 'legend');
   if (have) return { set, id: have.id };
   const id = `sh-${Date.now().toString(36)}`;
-  return { id, set: renumber({ ...set, sheets: [{ id, number: '', title: 'Legend, abbreviations and notes', kind: 'legend', boards: [], size: 'auto', status: startStatus(set) }, ...set.sheets] }) };
+  return { id, set: renumber({ ...set, sheets: [{ id, number: '', title: tr('Legend, abbreviations and notes'), kind: 'legend', boards: [], size: 'auto', status: startStatus(set) }, ...set.sheets] }) };
 }
 /** The earthing schematic: one sheet, or a sheet per part when it continues over several (with a project). Sheets
  * already in the set are kept; missing parts are added after them. Returns the first sheet. */
@@ -198,7 +198,7 @@ export function addEarthingSheet(set: DrawingSet, project?: Project): { set: Dra
   }
   return { id: first ?? '', set: renumber({ ...set, sheets }) };
 }
-const earthingTitle = (part: number, count: number) => `Earthing schematic diagram${count > 1 ? ` (${part + 1} of ${count})` : ''}`;
+const earthingTitle = (part: number, count: number) => tr`Earthing schematic diagram${count > 1 ? tr` (${part + 1} of ${count})` : ''}`;
 /** The paper an earthing schematic is drawn for: its first sheet's size, or A1 on auto (a big schematic goes up to A1
  * before it continues on more sheets). */
 const earthingPaper = (set?: DrawingSet): SheetSize => {
@@ -229,9 +229,9 @@ export function publishState(project: Project, set: DrawingSet, s: DrawingSheet,
   const next = issued ? nextRev(cur) : cur || 'A';
   return {
     changed,
-    label: !s.history?.length || changed ? `Rev ${next}…` : '',
-    title: !s.history?.length ? `Not issued yet — issuing gives this sheet Rev ${next}`
-      : changed ? `Changed since Rev ${cur} was issued — the next issue is Rev ${next}` : `No changes since Rev ${cur} was issued — exports and the issue register`
+    label: !s.history?.length || changed ? tr`Rev ${next}…` : '',
+    title: !s.history?.length ? tr`Not issued yet — issuing gives this sheet Rev ${next}`
+      : changed ? tr`Changed since Rev ${cur} was issued — the next issue is Rev ${next}` : tr`No changes since Rev ${cur} was issued — exports and the issue register`
   };
 }
 
@@ -267,7 +267,7 @@ export const statusText = (status?: string) => (status ? status.charAt(0) + stat
 /** A riser diagram sheet for a building. */
 export function addRiserSheet(set: DrawingSet, buildingId: string, buildingName: string, riserStyle?: 'feeders'): { set: DrawingSet; id: string } {
   const id = `sh-${Date.now().toString(36)}`;
-  return { id, set: renumber({ ...set, sheets: [...set.sheets, { id, number: '', title: `${riserStyle ? 'Riser schematic' : 'Riser diagram'} — ${buildingName}`, kind: 'riser', buildingId, ...(riserStyle ? { riserStyle } : {}), boards: [], size: 'auto', status: startStatus(set) }] }) };
+  return { id, set: renumber({ ...set, sheets: [...set.sheets, { id, number: '', title: `${riserStyle ? tr('Riser schematic') : tr('Riser diagram')} — ${buildingName}`, kind: 'riser', buildingId, ...(riserStyle ? { riserStyle } : {}), boards: [], size: 'auto', status: startStatus(set) }] }) };
 }
 /** A building's DB riser by level (every sheet of it). Sheets already in the set are kept; missing ones are added after them. Returns the first sheet. */
 export function addDbRiserSheets(set: DrawingSet, project: Project, buildingId: string): { set: DrawingSet; id: string } {
@@ -334,15 +334,15 @@ export function earthSheetGaps(p: Project, set: DrawingSet): { buildingId: strin
 const isDb = (b: Board) => (b.kind ?? (b.upstreamId ? 'DB' : 'MDB')) === 'DB';
 
 /** Title of the MV overview sheet (One sheet per substation). */
-export const MV_OVERVIEW_TITLE = 'MV supply — ring, substations and transformers';
+export const MV_OVERVIEW_TITLE = tr('MV supply — ring, substations and transformers');
 
 /** Title of a part's sheet: "SLD — SS-1 (TX-1, TX-2)", "SLD — MDB-5 (TX-5)", "SLD — MDB-8 (LV source)". */
 function partTitle(part: SldPart, mains: string[], tags: Map<string, string>, unsetSupply = false): string {
   const txs = mains.map((m) => tags.get(m) ?? m).join(', ');
   switch (part.kind) {
-    case 'substation': case 'rmu': return `SLD — ${part.name} (${txs})`;
-    case 'tx': return `SLD — ${part.id}${tags.has(part.id) ? ` (${tags.get(part.id)})` : ''}`;
-    case 'supply': return unsetSupply ? `SLD — ${part.id}` : `SLD — ${part.id} (LV source)`;
+    case 'substation': case 'rmu': return tr`SLD — ${part.name} (${txs})`;
+    case 'tx': return tr`SLD — ${part.id}${tags.has(part.id) ? ` (${tags.get(part.id)})` : ''}`;
+    case 'supply': return unsetSupply ? tr`SLD — ${part.id}` : tr`SLD — ${part.id} (LV source)`;
     default: return 'SLD';
   }
 }
@@ -361,8 +361,8 @@ export function autoSheets(p: Project, mode: 'perMdb' | 'perSmdb' | 'perSubstati
   const sheets: Omit<DrawingSheet, 'number'>[] = [];
   const id = () => `sh-${Math.random().toString(36).slice(2, 8)}`;
   if (mode === 'perMdb') {
-    if (mains.length > 1) sheets.push({ id: id(), title: 'SLD — overall (main boards and sub-mains)', kind: 'system', boards: order.filter((b) => !isDb(b)).map((b) => b.id), size: 'auto' });
-    for (const m of mains) sheets.push({ id: id(), title: `SLD — ${m.id}`, kind: 'system', boards: order.filter((b) => subtree(p, m.id).has(b.id)).map((b) => b.id), size: 'auto' });
+    if (mains.length > 1) sheets.push({ id: id(), title: tr('SLD — overall (main boards and sub-mains)'), kind: 'system', boards: order.filter((b) => !isDb(b)).map((b) => b.id), size: 'auto' });
+    for (const m of mains) sheets.push({ id: id(), title: tr`SLD — ${m.id}`, kind: 'system', boards: order.filter((b) => subtree(p, m.id).has(b.id)).map((b) => b.id), size: 'auto' });
   } else if (mode === 'perSubstation') {
     sheets.push({ id: id(), title: MV_OVERVIEW_TITLE, kind: 'system', view: 'mv', boards: [], size: 'auto' });
     const tags = txTags(p);
@@ -373,13 +373,13 @@ export function autoSheets(p: Project, mode: 'perMdb' | 'perSmdb' | 'perSubstati
     }
   } else {
     const subs = order.filter((b) => b.upstreamId && mains.some((m) => m.id === b.upstreamId) && !isDb(b));
-    sheets.push({ id: id(), title: 'SLD — main boards and sub-mains', kind: 'system', boards: [...mains, ...subs].map((b) => b.id), size: 'auto' });
+    sheets.push({ id: id(), title: tr('SLD — main boards and sub-mains'), kind: 'system', boards: [...mains, ...subs].map((b) => b.id), size: 'auto' });
     for (const s of subs) {
       const below = order.filter((b) => subtree(p, s.id).has(b.id));
-      if (below.length > 1) sheets.push({ id: id(), title: `SLD — ${s.id}`, kind: 'system', boards: below.map((b) => b.id), size: 'auto' });
+      if (below.length > 1) sheets.push({ id: id(), title: tr`SLD — ${s.id}`, kind: 'system', boards: below.map((b) => b.id), size: 'auto' });
     }
   }
-  if (dbSheets) for (const b of order.filter((x) => isDb(x) && p.feeders.some((f) => f.boardId === x.id))) sheets.push({ id: id(), title: `${b.id} — circuit diagram`, kind: 'board', boards: [b.id], size: 'auto' });
+  if (dbSheets) for (const b of order.filter((x) => isDb(x) && p.feeders.some((f) => f.boardId === x.id))) sheets.push({ id: id(), title: tr`${b.id} — circuit diagram`, kind: 'board', boards: [b.id], size: 'auto' });
   // The earthing schematic goes with the SLDs whenever there is a main board to earth.
   if (mains.length) {
     const n = earthingSheetCount(p);
@@ -408,7 +408,7 @@ export function sheetsByCount(p: Project, n: number, prefix = 'E-SLD-'): Drawing
   const list = sheets.filter((x) => x.length);
   return renumber({
     prefix, register: true,
-    sheets: list.map((boards, i) => ({ id: `sh-${Math.random().toString(36).slice(2, 8)}`, number: '', title: `SLD — ${boards[0]}${boards.length > 1 ? ` to ${boards[boards.length - 1]}` : ''}${list.length > 1 ? ` (${i + 1} of ${list.length})` : ''}`, kind: 'system' as const, boards, size: 'auto' as const }))
+    sheets: list.map((boards, i) => ({ id: `sh-${Math.random().toString(36).slice(2, 8)}`, number: '', title: tr`SLD — ${boards[0]}${boards.length > 1 ? tr` to ${boards[boards.length - 1]}` : ''}${list.length > 1 ? tr` (${i + 1} of ${list.length})` : ''}`, kind: 'system' as const, boards, size: 'auto' as const }))
   });
 }
 
@@ -608,10 +608,10 @@ export function filterSheets(set: DrawingSet, f: SheetFilter, sort: SheetSort = 
 /** Colour of a status badge (thumbnails, register). */
 export function statusColor(status?: string): string {
   const s = (status ?? '').toUpperCase();
-  if (s.includes('CONSTRUCTION')) return '#15803d';
-  if (s.includes('AS-BUILT') || s.includes('AS BUILT')) return '#0f766e';
-  if (s.includes('APPROV') || s.includes('AUTHORITY')) return '#b45309';
-  if (s.includes('TENDER')) return '#1d4ed8';
+  if (s.includes('CONSTRUC')) return '#15803d';
+  if (s.includes(tr('AS-BUILT')) || s.includes('AS-BUILT') || s.includes('AS BUILT')) return '#0f766e';
+  if (s.includes('APPROV') || s.includes('APROB') || s.includes('AUTHORITY') || s.includes('ENTIDAD')) return '#b45309';
+  if (s.includes('TENDER') || s.includes('LICITAC')) return '#1d4ed8';
   if (s.includes('PRELIM')) return '#64748b';
   return s ? '#6d28d9' : '#94a3b8';
 }
@@ -708,13 +708,13 @@ export interface SheetCheck { level: 'bad' | 'warn'; text: string; sheetId?: str
  * (Crowded sheets are found when the sheets are drawn.) */
 export function sheetChecks(p: Project, set: DrawingSet, failing: { feederId: string; boardId: string; status: string }[] = []): SheetCheck[] {
   const out: SheetCheck[] = [];
-  if (!set.sheets.length) return [{ level: 'bad', text: 'No sheets yet — add one with + or Split by panels.' }];
+  if (!set.sheets.length) return [{ level: 'bad', text: tr('No sheets yet — add one with + or Split by panels.') }];
   const drawn = new Set(set.sheets.filter((s) => s.kind === 'system').flatMap((s) => s.boards));
   for (const b of p.boards) if (!drawn.has(b.id)) {
     const db = (b.kind ?? (b.upstreamId ? 'DB' : 'MDB')) === 'DB';
-    out.push({ level: db ? 'warn' : 'bad', text: db ? `${b.id} is on no sheet (shown only as an outgoing way “To ${b.id}”)` : `${b.id} is on no sheet`, boardId: b.id });
+    out.push({ level: db ? 'warn' : 'bad', text: db ? tr`${b.id} is on no sheet (shown only as an outgoing way “To ${b.id}”)` : tr`${b.id} is on no sheet`, boardId: b.id });
   }
-  for (const s of set.sheets) if (!drawable(s)) out.push({ level: 'bad', text: `${s.number}: no panels on the sheet`, sheetId: s.id });
+  for (const s of set.sheets) if (!drawable(s)) out.push({ level: 'bad', text: tr`${s.number}: no panels on the sheet`, sheetId: s.id });
   const d = p.drawing ?? {}, info = p.info ?? {}, pp = p.params ?? {};
   const missing = [
     !(d.company || info.consultant) && 'company / consultant',
@@ -722,37 +722,37 @@ export function sheetChecks(p: Project, set: DrawingSet, failing: { feederId: st
     !(pp.drawnBy || d.drawnBy || set.sheets.every((s) => s.drawnBy)) && 'drawn by',
     !(pp.checkedBy || d.checkedBy || set.sheets.every((s) => s.checkedBy)) && 'checked by'
   ].filter(Boolean);
-  if (missing.length) out.push({ level: 'warn', text: `Title block: ${missing.join(', ')} not filled in` });
-  for (const s of set.sheets) if (s.issuedHash && s.issuedHash !== sheetHash(p, set, s)) out.push({ level: 'warn', text: `${s.number} changed since it was issued (Rev ${s.rev ?? '—'}) — issue a new revision`, sheetId: s.id });
+  if (missing.length) out.push({ level: 'warn', text: tr`Title block: ${missing.join(', ')} not filled in` });
+  for (const s of set.sheets) if (s.issuedHash && s.issuedHash !== sheetHash(p, set, s)) out.push({ level: 'warn', text: tr`${s.number} changed since it was issued (Rev ${s.rev ?? '—'}) — issue a new revision`, sheetId: s.id });
   // Cross-sheet references that point nowhere. (A panel on an overview and its own sheet is normal;
   // references go to the first sheet that draws it.)
   for (const sh of set.sheets) {
     const { outgoing, incoming } = sheetRefs(p, set, sh);
-    for (const r of outgoing) if (!r.sheet) out.push({ level: 'warn', text: `${sh.number}: “To ${r.boardId}” has no sheet to point to — ${r.boardId} is on no sheet`, sheetId: sh.id, boardId: r.boardId });
-    for (const r of incoming) if (!r.sheet) out.push({ level: 'warn', text: `${sh.number}: “From ${r.boardId}” has no sheet to point to — ${r.boardId} is on no sheet`, sheetId: sh.id, boardId: r.boardId });
+    for (const r of outgoing) if (!r.sheet) out.push({ level: 'warn', text: tr`${sh.number}: “To ${r.boardId}” has no sheet to point to — ${r.boardId} is on no sheet`, sheetId: sh.id, boardId: r.boardId });
+    for (const r of incoming) if (!r.sheet) out.push({ level: 'warn', text: tr`${sh.number}: “From ${r.boardId}” has no sheet to point to — ${r.boardId} is on no sheet`, sheetId: sh.id, boardId: r.boardId });
   }
   for (const buildingId of new Set(set.sheets.filter((s) => s.kind === 'riser' && s.riserStyle === 'byLevel' && s.buildingId).map((s) => s.buildingId!))) {
     const b = p.building?.buildings.find((x) => x.id === buildingId);
     if (!b) continue;
     const need = dbRiserTitles({ ...p, drawingSet: set }, buildingId).length;
     const parts = new Set(set.sheets.filter((s) => s.kind === 'riser' && s.riserStyle === 'byLevel' && s.buildingId === buildingId).map((s) => s.part ?? 0));
-    if (parts.size !== need || [...parts].some((x) => x >= need)) out.push({ level: 'warn', text: `${b.name}: the DB riser now needs ${need} sheet(s), the set has ${parts.size} — add it again from Drawings to add the missing ones; remove extra sheets` });
+    if (parts.size !== need || [...parts].some((x) => x >= need)) out.push({ level: 'warn', text: tr`${b.name}: the DB riser now needs ${need} sheet(s), the set has ${parts.size} — add it again from Drawings to add the missing ones; remove extra sheets` });
   }
   const earthing = set.sheets.filter((s) => s.kind === 'earthing');
   if (earthing.length) {
     const need = earthingSheetCount(p, set), parts = new Set(earthing.map((s) => s.part ?? 0));
-    if (parts.size !== need || [...parts].some((x) => x >= need)) out.push({ level: 'warn', text: `The earthing schematic now needs ${need} sheet(s), the set has ${parts.size} — add it again from Drawings to add the missing ones; remove extra sheets` });
+    if (parts.size !== need || [...parts].some((x) => x >= need)) out.push({ level: 'warn', text: tr`The earthing schematic now needs ${need} sheet(s), the set has ${parts.size} — add it again from Drawings to add the missing ones; remove extra sheets` });
   }
   for (const g of earthSheetGaps(p, set)) {
-    const name = p.building?.buildings.find((b) => b.id === g.buildingId)?.name ?? g.buildingId, what = g.kind === 'earthRiser' ? 'earthing riser diagram' : 'floor earthing';
-    out.push({ level: 'warn', text: `${name}: the ${what} now needs ${g.need} sheet(s), the set has ${g.have} — add it again from Drawings to add the missing ones; remove extra sheets` });
+    const name = p.building?.buildings.find((b) => b.id === g.buildingId)?.name ?? g.buildingId, what = g.kind === 'earthRiser' ? tr('earthing riser diagram') : 'floor earthing';
+    out.push({ level: 'warn', text: tr`${name}: the ${what} now needs ${g.need} sheet(s), the set has ${g.have} — add it again from Drawings to add the missing ones; remove extra sheets` });
   }
   const noLevel = boardsWithoutLevel(p);
-  if (noLevel.length) out.push({ level: 'warn', text: `${noLevel.length} panel(s) have no level (Building information): ${noLevel.slice(0, 6).map((b) => b.id).join(', ')}${noLevel.length > 6 ? ' …' : ''}`, boardId: noLevel[0].id });
+  if (noLevel.length) out.push({ level: 'warn', text: tr`${noLevel.length} panel(s) have no level (Building information): ${noLevel.slice(0, 6).map((b) => b.id).join(', ')}${noLevel.length > 6 ? ' …' : ''}`, boardId: noLevel[0].id });
   const onSheets = failing.filter((f) => drawn.has(f.boardId));
   const bad = onSheets.filter((f) => f.status === 'fail').length, warn = onSheets.filter((f) => f.status === 'warn').length;
-  if (bad) out.push({ level: 'bad', text: `${bad} circuit(s) fail a check (cable, breaker or voltage drop) — they print in red` });
-  if (warn) out.push({ level: 'warn', text: `${warn} circuit(s) need checking` });
+  if (bad) out.push({ level: 'bad', text: tr`${bad} circuit(s) fail a check (cable, breaker or voltage drop) — they print in red` });
+  if (warn) out.push({ level: 'warn', text: tr`${warn} circuit(s) need checking` });
   return out;
 }
 

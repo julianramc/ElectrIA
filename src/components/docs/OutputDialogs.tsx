@@ -112,7 +112,7 @@ export function PlotDialog({ project, sheet, run, onChange, onStatus, onClose }:
   </>);
 }
 
-const blankSetup = (p: Project): NamedSetup => ({ id: nextId(p.plot?.setups, 'ps'), name: 'New page setup', size: 'A3', scale: 100, plot: {} });
+const blankSetup = (p: Project): NamedSetup => ({ id: nextId(p.plot?.setups, 'ps'), name: tr('New page setup'), size: 'A3', scale: 100, plot: {} });
 
 /** Page setups: the project's named page setups; made, edited, deleted and applied to many sheets at once. Sheets a
  * setup was applied to follow it when it is edited. */
@@ -170,7 +170,7 @@ export function PageSetupsDialog({ project, current, onChange, onStatus, onClose
       <div className="modal-actions">
         <button className="chip" onClick={onClose}>{tr('Close')}</button>
         <button className="chip" onClick={() => { setDraft(blankSetup(project)); setApplying(undefined); }}>{tr('New')}</button>
-        {saved && !applying && <button className="chip" onClick={() => { onChange(withoutSetup(project, draft!.id), `Page setup ${draft!.name} deleted; its sheets keep their settings · ⌘Z to undo`); setDraft(undefined); }}>{tr('Delete')}</button>}
+        {saved && !applying && <button className="chip" onClick={() => { onChange(withoutSetup(project, draft!.id), tr`Page setup ${draft!.name} deleted; its sheets keep their settings · ⌘Z to undo`); setDraft(undefined); }}>{tr('Delete')}</button>}
         {!applying && <>
           <button className="chip" onClick={() => file.current?.click()}>{tr('Import…')}</button>
           <input ref={file} type="file" accept=".json,.dss" aria-label={tr('Page setup file')} hidden onChange={async (e) => {
@@ -236,7 +236,7 @@ export function BatchPlotDialog({ project, run, onChange, onStatus, onClose }: {
   const sheets = setOf(project).sheets, setups = setupsOf(project), lists = batchesOf(project);
   const [listId, setListId] = useState(lists[0]?.id ?? '');
   const list = lists.find((b) => b.id === listId);
-  const [name, setName] = useState(list?.name ?? 'Batch 1');
+  const [name, setName] = useState(list?.name ?? tr('Batch 1'));
   const [rows, setRows] = useState<Row[]>(() => rowsOf(sheets, list));
   const [output, setOutput] = useState<BatchList['output']>(list?.output ?? 'one');
   const [printer, setPrinter] = useState(list?.printer ?? plotPrinter());
@@ -244,7 +244,7 @@ export function BatchPlotDialog({ project, run, onChange, onStatus, onClose }: {
   const [busy, setBusy] = useState(false);
   const choose = (id: string) => {
     const b = lists.find((x) => x.id === id);
-    setListId(id); setName(b?.name ?? `Batch ${lists.length + 1}`); setRows(rowsOf(sheets, b)); setOutput(b?.output ?? 'one'); setPrinter(b?.printer ?? plotPrinter()); setCopies(b?.copies ?? 1);
+    setListId(id); setName(b?.name ?? tr`Batch ${lists.length + 1}`); setRows(rowsOf(sheets, b)); setOutput(b?.output ?? 'one'); setPrinter(b?.printer ?? plotPrinter()); setCopies(b?.copies ?? 1);
   };
   const on = rows.filter((r) => r.on);
   const byId = (id: string) => sheets.find((s) => s.id === id)!;

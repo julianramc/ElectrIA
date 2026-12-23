@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { isScheduleCircuit } from '../calc/loadSchedule';
 import type { FeederResult } from '../calc/electrical';
 import { applyRecommendation, recommend } from '../calc/sizing';
@@ -45,20 +46,20 @@ export function orderTarget(project: Project, item: MoveItem, how: 'left' | 'rig
 export function moveBlockedReason(project: Project, item: MoveItem, target: DropTarget): string | undefined {
   if (canMove(project, item, target)) return undefined;
   const f = moverOf(project, item);
-  if (!f) return item.kind === 'board' ? 'A main board has no incomer to move' : 'It can’t go there';
-  if (target.type === 'canvas') return 'Click a busbar or a load';
+  if (!f) return item.kind === 'board' ? tr('A main board has no incomer to move') : tr('It can’t go there');
+  if (target.type === 'canvas') return tr('Click a busbar or a load');
   const way = target.type === 'feeder' ? project.feeders.find((x) => x.id === target.feederId) : undefined;
   const to = target.type === 'bus' ? target.boardId : way?.boardId;
-  if (!to) return 'It can’t go there';
+  if (!to) return tr('It can’t go there');
   if (item.kind === 'board') {
-    if (way?.id === f.id) return `That is ${item.id}’s own incomer`;
-    if (to === item.id) return `${item.id} can't supply itself`;
-    if (below(project, item.id).has(to)) return `${to} is below ${item.id} — that would make a loop`;
+    if (way?.id === f.id) return tr`That is ${item.id}’s own incomer`;
+    if (to === item.id) return tr`${item.id} can't supply itself`;
+    if (below(project, item.id).has(to)) return tr`${to} is below ${item.id} — that would make a loop`;
   } else {
-    if (way?.id === f.id) return `That is ${item.id} itself`;
-    if (target.type === 'bus' && to === f.boardId) return `${item.id} is already last on ${to}`;
+    if (way?.id === f.id) return tr`That is ${item.id} itself`;
+    if (target.type === 'bus' && to === f.boardId) return tr`${item.id} is already last on ${to}`;
   }
-  return 'It can’t go there';
+  return tr('It can’t go there');
 }
 
 const newUid = (): string | undefined => globalThis.crypto?.randomUUID?.();
@@ -67,7 +68,7 @@ const newUid = (): string | undefined => globalThis.crypto?.randomUUID?.();
  * place or plan stays behind. */
 export function copyFeeder(project: Project, id: string): Feeder {
   const f = project.feeders.find((x) => x.id === id);
-  if (!f) throw new Error(`No load ${id}`);
+  if (!f) throw new Error(tr`No load ${id}`);
   const taken = new Set([...project.boards.map((b) => b.id), ...project.feeders.map((x) => x.id)]);
   let n = 2;
   while (taken.has(`${id}-${n}`)) n++;
@@ -79,11 +80,11 @@ export function copyFeeder(project: Project, id: string): Feeder {
 /** The copy of a load at the end of a busbar, or before another load. On another busbar it is re-sized as a move is. */
 export function pasteFeeder(project: Project, sourceId: string, target: DropTarget): DropResult {
   const src = project.feeders.find((x) => x.id === sourceId);
-  if (!src) return { project, message: `${sourceId} no longer exists` };
-  if (src.feedsBoardId) return { project, message: `${sourceId} feeds ${src.feedsBoardId}: copy the board to repeat it` };
+  if (!src) return { project, message: tr`${sourceId} no longer exists` };
+  if (src.feedsBoardId) return { project, message: tr`${sourceId} feeds ${src.feedsBoardId}: copy the board to repeat it` };
   const before = target.type === 'feeder' ? project.feeders.find((x) => x.id === target.feederId) : undefined;
   const toBoard = before ? before.boardId : target.type === 'bus' ? target.boardId : undefined;
-  if (!toBoard || !project.boards.some((b) => b.id === toBoard)) return { project, message: 'Paste a load on a board or before another load' };
+  if (!toBoard || !project.boards.some((b) => b.id === toBoard)) return { project, message: tr('Paste a load on a board or before another load') };
   let copy = { ...copyFeeder(project, sourceId), boardId: toBoard };
   const at = before ? project.feeders.findIndex((x) => x.id === before.id) : project.feeders.length;
   let p: Project = { ...project, feeders: [...project.feeders.slice(0, at), copy, ...project.feeders.slice(at)] };
@@ -91,13 +92,13 @@ export function pasteFeeder(project: Project, sourceId: string, target: DropTarg
     copy = applyRecommendation(copy, recommend(p, copy, 'fix'));
     p = { ...p, feeders: p.feeders.map((x) => (x.id === copy.id ? copy : x)) };
   }
-  return { project: p, select: { type: 'feeder', id: copy.id }, message: `Pasted ${copy.id}, a copy of ${sourceId}, ${before ? `before ${before.name || before.id}` : `at the end of ${toBoard}`}${toBoard !== src.boardId ? ' (cable and breaker re-checked for this busbar)' : ''}` };
+  return { project: p, select: { type: 'feeder', id: copy.id }, message: tr`Pasted ${copy.id}, a copy of ${sourceId}, ${before ? tr`before ${before.name || before.id}` : tr`at the end of ${toBoard}`}${toBoard !== src.boardId ? tr(' (cable and breaker re-checked for this busbar)') : ''}` };
 }
 
 /** A copy of a load right after the original on its busbar. */
 export function duplicateFeeder(project: Project, id: string): DropResult {
   const f = project.feeders.find((x) => x.id === id);
-  if (!f) return { project, message: `${id} no longer exists` };
+  if (!f) return { project, message: tr`${id} no longer exists` };
   const ways = busWays(project, f.boardId), next = ways[ways.findIndex((x) => x.id === id) + 1];
   return pasteFeeder(project, id, next ? { type: 'feeder', feederId: next.id } : { type: 'bus', boardId: f.boardId });
 }
@@ -105,7 +106,7 @@ export function duplicateFeeder(project: Project, id: string): DropResult {
 /** A board with everything below it, pasted on its own upstream board with new names (no dialog), right after the original. */
 export function duplicateBoard(project: Project, id: string): DropResult {
   const b = project.boards.find((x) => x.id === id);
-  if (!b?.upstreamId) return { project, message: 'A main board has no board above it to duplicate on' };
+  if (!b?.upstreamId) return { project, message: tr('A main board has no board above it to duplicate on') };
   // New ids by the app's "-2", "-3" rule: the dialog's suggested rename needs the replacement typed in.
   const pasted = pasteBoard(project, id, b.upstreamId, { idFind: '', idReplace: '', nameFind: '', nameReplace: '' });
   const way = pasted.project.feeders.find((f) => f.feedsBoardId === id && f.boardId === b.upstreamId);
@@ -116,16 +117,16 @@ export function duplicateBoard(project: Project, id: string): DropResult {
     const moved = applyMove(p, { kind: 'board', id: pasted.rootId }, { type: 'feeder', feederId: next.id });
     p = moved.project;
   }
-  return { project: p, select: { type: 'board', id: pasted.rootId }, message: `Duplicated ${id} as ${pasted.rootId} — ${pasted.message.replace(/^Pasted [^:]*: /, '')}` };
+  return { project: p, select: { type: 'board', id: pasted.rootId }, message: tr`Duplicated ${id} as ${pasted.rootId} — ${pasted.message.replace(/^Pasted [^:]*: /, '')}` };
 }
 
 /** What a setting is called in the status line. */
-const FIELD_WORDS: Record<string, string> = { device: 'switching device', rcdMa: 'earth leakage', kwhMeter: 'kWh meter', phase: 'phase', cableType: 'cable type', essential: 'essential', existing: 'existing', localIsolator: 'local isolator' };
+const FIELD_WORDS: Record<string, string> = { device: 'switching device', rcdMa: 'earth leakage', kwhMeter: tr('kWh meter'), phase: 'phase', cableType: 'cable type', essential: 'essential', existing: 'existing', localIsolator: 'local isolator' };
 
 /** One setting of a load, from its menu. `value` is the choice ('' = none / automatic); the three switches ignore it and toggle. */
 export function changeFeeder(project: Project, id: string, field: string, value = ''): DropResult {
   const f = project.feeders.find((x) => x.id === id);
-  if (!f) return { project, message: `${id} no longer exists` };
+  if (!f) return { project, message: tr`${id} no longer exists` };
   const done = (patch: Partial<Feeder>, what: string): DropResult => {
     const next: Feeder = { ...f, ...patch };
     for (const k of Object.keys(patch) as (keyof Feeder)[]) if (next[k] === undefined) delete next[k];
@@ -146,15 +147,15 @@ export function changeFeeder(project: Project, id: string, field: string, value 
     case 'phase': {
       if (value !== 'R' && value !== 'Y' && value !== 'B') break;
       const r = setCircuitPhase(project, id, value);
-      return { project: r.project, select: { type: 'feeder', id: r.id }, message: r.project === project ? `${id}: ${f.cores === 2 && !f.feedsBoardId ? `already on phase ${value}` : 'only a single-phase circuit has a phase to choose'}` : `${r.id}: phase ${value}` };
+      return { project: r.project, select: { type: 'feeder', id: r.id }, message: r.project === project ? `${id}: ${f.cores === 2 && !f.feedsBoardId ? tr`already on phase ${value}` : tr('only a single-phase circuit has a phase to choose')}` : tr`${r.id}: phase ${value}` };
     }
     case 'cableType':
-      return done({ cableType: value || undefined }, `${FIELD_WORDS.cableType} ${value ? cableTypeDef(value).label : 'automatic (fire-rated for life safety)'}`);
-    case 'essential': return done({ essential: f.essential ? undefined : true }, f.essential ? 'not essential (off the generator)' : 'essential (on the generator)');
-    case 'existing': return done({ existing: f.existing ? undefined : true }, f.existing ? 'new (not existing)' : 'existing');
-    case 'localIsolator': return done({ localIsolator: f.localIsolator ? undefined : true }, `local isolator ${f.localIsolator ? 'off' : 'on'}`);
+      return done({ cableType: value || undefined }, `${FIELD_WORDS.cableType} ${value ? cableTypeDef(value).label : tr('automatic (fire-rated for life safety)')}`);
+    case 'essential': return done({ essential: f.essential ? undefined : true }, f.essential ? tr('not essential (off the generator)') : tr('essential (on the generator)'));
+    case 'existing': return done({ existing: f.existing ? undefined : true }, f.existing ? tr('new (not existing)') : 'existing');
+    case 'localIsolator': return done({ localIsolator: f.localIsolator ? undefined : true }, tr`local isolator ${f.localIsolator ? tr('off') : tr('on')}`);
   }
-  return { project, message: `${id}: nothing changed` };
+  return { project, message: tr`${id}: nothing changed` };
 }
 
 // ---- Several picked (the SLD's Shift+click and window picks) ------------------------------------------------------
@@ -196,7 +197,7 @@ export function selectAll(project: Project, results: FeederResult[], what: 'load
 /** One setting on every picked load. The three switches go to the opposite of "all on". */
 export function changeFeeders(project: Project, ids: string[], field: string, value = ''): DropResult {
   const list = ids.map((id) => project.feeders.find((x) => x.id === id)).filter((f): f is Feeder => !!f && !f.feedsBoardId);
-  if (!list.length) return { project, message: 'No loads to change' };
+  if (!list.length) return { project, message: tr('No loads to change') };
   const toggle = field === 'essential' || field === 'existing' || field === 'localIsolator';
   const allOn = toggle && list.every((f) => !!f[field as 'essential' | 'existing' | 'localIsolator']);
   let p = project, done = 0, what = '';
@@ -206,7 +207,7 @@ export function changeFeeders(project: Project, ids: string[], field: string, va
     if (r.project === p) continue;
     p = r.project; done++; what ||= r.message.replace(/^[^:]*: /, '');
   }
-  if (!done) return { project, message: `${plural(list.length, 'load')}: nothing changed` };
+  if (!done) return { project, message: tr`${plural(list.length, 'load')}: nothing changed` };
   return { project: p, message: `${plural(done, 'load')}: ${what}` };
 }
 
@@ -219,8 +220,8 @@ export function duplicateMany(project: Project, targets: PickItem[]): DropResult
     p = r.project;
     if (t.kind === 'board') boards++; else loads++;
   }
-  if (p === project) return { project, message: 'Nothing to duplicate (a main board has no board above it to duplicate on)' };
-  return { project: p, message: `Duplicated ${countWords(loads, boards)}${skipped ? ` (${skipped} skipped)` : ''}` };
+  if (p === project) return { project, message: tr('Nothing to duplicate (a main board has no board above it to duplicate on)') };
+  return { project: p, message: tr`Duplicated ${countWords(loads, boards)}${skipped ? tr` (${skipped} skipped)` : ''}` };
 }
 
 /** Every picked item to the end of one busbar, in the order of the project's ways; those it can't take are skipped and named. */
@@ -235,8 +236,8 @@ export function moveMany(project: Project, targets: PickItem[], toBoard: string)
     p = applyMove(p, t, { type: 'bus', boardId: toBoard }).project;
     moved++;
   }
-  if (!moved) return { project, message: `Nothing moved: ${skipped.join(', ')} can't go on ${toBoard}` };
-  return { project: p, message: `Moved ${plural(moved, 'item')} to ${toBoard}${skipped.length ? `; left where they are: ${skipped.join(', ')}` : ''}` };
+  if (!moved) return { project, message: tr`Nothing moved: ${skipped.join(', ')} can't go on ${toBoard}` };
+  return { project: p, message: tr`Moved ${plural(moved, 'item')} to ${toBoard}${skipped.length ? tr`; left where they are: ${skipped.join(', ')}` : ''}` };
 }
 
 /** Delete the picked boards (with everything below them) and loads; a load under a deleted board is not counted twice. */
@@ -250,9 +251,9 @@ export function deleteMany(project: Project, targets: PickItem[]): DropResult {
   const alive = new Set(p.feeders.map((f) => f.id));
   const gone = new Set(loadIds(targets).filter((id) => alive.has(id) && !p.feeders.find((f) => f.id === id)?.feedsBoardId));
   if (gone.size) p = { ...p, feeders: p.feeders.filter((f) => !gone.has(f.id)) };
-  if (p === project) return { project, message: left.length ? `${left.join(', ')} can't be deleted: a project needs at least one main board` : 'Nothing to delete' };
+  if (p === project) return { project, message: left.length ? tr`${left.join(', ')} can't be deleted: a project needs at least one main board` : tr('Nothing to delete') };
   const main = p.boards.find((b) => !b.upstreamId) ?? p.boards[0];
-  return { project: p, ...(main ? { select: { type: 'board' as const, id: main.id } } : {}), message: `Deleted ${countWords(gone.size, boards)}${left.length ? `; kept ${left.join(', ')} (a project needs a main board)` : ''} (undo with ⌘Z)` };
+  return { project: p, ...(main ? { select: { type: 'board' as const, id: main.id } } : {}), message: tr`Deleted ${countWords(gone.size, boards)}${left.length ? tr`; kept ${left.join(', ')} (a project needs a main board)` : ''} (undo with ⌘Z)` };
 }
 
 /** The copies of several loads, in order, at the end of a busbar or before a load: one result, one undo step. */
@@ -263,7 +264,7 @@ export function pasteFeeders(project: Project, sourceIds: string[], target: Drop
     if (r.project === p) { last = last ?? r; continue; }
     p = r.project; last = r; n++;
   }
-  if (!last) return { project, message: 'Nothing to paste' };
+  if (!last) return { project, message: tr('Nothing to paste') };
   if (n <= 1) return last;
-  return { project: p, select: last.select, message: `Pasted ${n} loads ${target.type === 'bus' ? `at the end of ${target.boardId}` : 'before the load picked'}` };
+  return { project: p, select: last.select, message: tr`Pasted ${n} loads ${target.type === 'bus' ? tr`at the end of ${target.boardId}` : tr('before the load picked')}` };
 }

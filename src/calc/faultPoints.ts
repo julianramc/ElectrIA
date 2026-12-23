@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { busductZ } from './busduct';
 import { C_MAX, C_MV, cableFaultSides, cableImpedance, faultBranches, gridFaultMva, gridSourceOf, gridXr, impedanceToBoard, inIsland, inverterOnlyIsland, inverterShares, mvBusSources, mvInverterKa, mvInverterShares, mvMachineImpedance, parallelZ, runsOf, transformerZ } from './electrical';
 import type { FaultBranch, Impedance } from './electrical';
@@ -62,19 +63,19 @@ export const faultPointDistanceM = (point: FaultPoint, f: Pick<Feeder, 'lengthM'
  * network impedance, c · U² ÷ S″kQ, split by its X/R), in per unit on the project's base power at the MV voltage. */
 function mvFaultPointResult(project: Project, point: FaultPoint): FaultPointResult {
   const board = point.txBoardId ? boardOf(project, point.txBoardId) : undefined;
-  if (point.txBoardId && !board?.sourceKva) return { point, place: `${point.txBoardId} transformer primary`, problem: `${point.txBoardId} has no transformer in the project`, ...NONE };
+  if (point.txBoardId && !board?.sourceKva) return { point, place: tr`${point.txBoardId} transformer primary`, problem: tr`${point.txBoardId} has no transformer in the project`, ...NONE };
   const rmu = point.rmuName?.trim();
-  if (rmu && !rmuRecord(project, rmu) && !project.boards.some((b) => b.rmu?.trim() === rmu)) return { point, place: `${rmu} (MV)`, problem: `${rmu} is not in the project`, ...NONE };
-  const place = board ? `${txTag(project, board.id) ?? 'Transformer'} primary (MV), ${board.id}` : `${rmu} busbar (MV)`;
+  if (rmu && !rmuRecord(project, rmu) && !project.boards.some((b) => b.rmu?.trim() === rmu)) return { point, place: `${rmu} (MV)`, problem: tr`${rmu} is not in the project`, ...NONE };
+  const place = board ? tr`${txTag(project, board.id) ?? tr('Transformer')} primary (MV), ${board.id}` : tr`${rmu} busbar (MV)`;
   const g: GridSource | undefined = board ? gridSourceOf(project, board) : rmuSource(project, rmu!);
   const s = g && !g.off ? gridFaultMva(g) : undefined;
-  if (!g || (!s && !g.off)) return { point, place, problem: 'no MV supply fault level is entered (MV supply and RMUs)', ...NONE };
+  if (!g || (!s && !g.off)) return { point, place, problem: tr('no MV supply fault level is entered (MV supply and RMUs)'), ...NONE };
   const kv = g.kv, mva = baseMvaOf(project), mvBase = puBase(mva, kv);
   const xrGrid = gridXr(g);
   const mvBranches: { label: string; z: { r: number; x: number } }[] = [];
   if (s) {
     const zPu = (C_MV * mva) / s, r = zPu / Math.sqrt(1 + xrGrid * xrGrid);
-    mvBranches.push({ label: g.name || 'Source', z: { r, x: r * xrGrid } });
+    mvBranches.push({ label: g.name || tr('Source'), z: { r, x: r * xrGrid } });
   }
   const activeMv = mvBusSources(project, g);
   const invShares: { label: string; ka: number }[] = [];
@@ -94,14 +95,14 @@ function mvFaultPointResult(project: Project, point: FaultPoint): FaultPointResu
     const local = faultBranches(project, b.id).filter((x) => x.kind !== 'supply').map((x) => x.z);
     if (!local.length || !b.sourceKva || !b.sourceImpedancePct) continue;
     const tb = lvBaseAt(project, b.id), zt = transformerZ(b.sourceKva, b.sourceImpedancePct, boardVoltageV(project, b.id), b.sourceXr, b.sourcePkKw, 'max'), zl = parallelZ(local);
-    lv.push({ label: `through ${txTag(project, b.id) ?? b.id}`, z: { r: (zl.r + zt.r) / tb.zOhm, x: (zl.x + zt.x) / tb.zOhm } });
+    lv.push({ label: tr`through ${txTag(project, b.id) ?? b.id}`, z: { r: (zl.r + zt.r) / tb.zOhm, x: (zl.x + zt.x) / tb.zOhm } });
   }
   const all = [...mvBranches, ...lv];
   const sumInv = invShares.reduce((a, x) => a + x.ka, 0);
   const rated = rmu ? rmuRecord(project, rmu)?.ikKa : undefined;
   if (!all.length) {
     if (sumInv > 0) return { point, place, kv, pu: NONE.pu, xr: NaN, ikKa: sumInv, kappa: NaN, ipKa: Math.SQRT2 * sumInv, ...(rated && rated > 0 ? { icuKa: rated, icuOk: rated >= sumInv } : {}), fedBy: invShares };
-    return { point, place, problem: 'no MV supply is running', ...NONE };
+    return { point, place, problem: tr('no MV supply is running'), ...NONE };
   }
   const pu = all.length > 1 ? puOf(parallelZ(all.map((b) => b.z))) : puOf(all[0].z);
   const ikV = (C_MV * mvBase.ika) / pu.z, ikKa = ikV + sumInv, kappa = peakFactor(pu.r, pu.x);
@@ -119,14 +120,14 @@ export function faultPointResult(project: Project, point: FaultPoint): FaultPoin
   const f = point.feederId ? project.feeders.find((x) => x.id === point.feederId) : undefined;
   const boardId = f ? f.boardId : point.boardId;
   const board = boardId ? boardOf(project, boardId) : undefined;
-  if (point.feederId && !f) return { point, place: `circuit ${point.feederId}`, problem: `circuit ${point.feederId} is not in the project`, ...NONE };
-  if (!board) return { point, place: boardId ? `${boardId} busbar` : 'not placed', problem: boardId ? `board ${boardId} is not in the project` : 'the mark is on no board or circuit', ...NONE };
+  if (point.feederId && !f) return { point, place: `circuit ${point.feederId}`, problem: tr`circuit ${point.feederId} is not in the project`, ...NONE };
+  if (!board) return { point, place: boardId ? `${boardId} busbar` : 'not placed', problem: boardId ? tr`board ${boardId} is not in the project` : tr('the mark is on no board or circuit'), ...NONE };
   let z = impedanceToBoard(project, board.id), place = `${board.id} busbar`, fraction = 0;
   let split: { near: Impedance; far: Impedance; nearZ: Impedance; farZ: Impedance; farBranches: FaultBranch[] } | undefined;
   if (f) {
     const d = faultPointDistanceM(point, f);
-    place = d <= 0 ? `${f.id} cable, at ${board.id}` : d >= f.lengthM ? `${f.id} cable, far end (${m(f.lengthM)} m)` : `${f.id} cable, ${m(d)} m from ${board.id}`;
-    if (d < 0 || d > f.lengthM) return { point, place: `${f.id} cable`, problem: `${m(d)} m is not on the ${m(f.lengthM)} m cable of ${f.id}`, ...NONE };
+    place = d <= 0 ? `${f.id} cable, at ${board.id}` : d >= f.lengthM ? tr`${f.id} cable, far end (${m(f.lengthM)} m)` : `${f.id} cable, ${m(d)} m from ${board.id}`;
+    if (d < 0 || d > f.lengthM) return { point, place: `${f.id} cable`, problem: tr`${m(d)} m is not on the ${m(f.lengthM)} m cable of ${f.id}`, ...NONE };
     fraction = f.lengthM > 0 ? d / f.lengthM : 0;
     const zc = busductZ(f, 'max') ?? cableImpedance(f.cableCsaMm2, f.lengthM, runsOf(f), feederFamily(project, f));
     const loop = (f.cores >= 3 ? 1 : 2) * fraction; // a 2-core circuit: the fault returns in the neutral

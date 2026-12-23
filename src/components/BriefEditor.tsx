@@ -136,7 +136,7 @@ function AuthorityPicker({ choices, country, authId, setId, ruleSet, refs, forma
     v('voltageV') !== undefined && `${v('voltageV')} V${v('frequencyHz') ? ` · ${v('frequencyHz')} Hz` : ''}`,
     v('ambientC') !== undefined && tr`Ambient ${v('ambientC')} °C`,
     v('vdLimitPct') !== undefined && `VD ${v('vdLimitPct')} %`,
-    pair(v('minWireLightingMm2') ?? STUDY_DEFAULTS.minWireLightingMm2, v('minWirePowerMm2') ?? STUDY_DEFAULTS.minWirePowerMm2, ' mm²')?.replace(/^/, 'Min wire '),
+    pair(v('minWireLightingMm2') ?? STUDY_DEFAULTS.minWireLightingMm2, v('minWirePowerMm2') ?? STUDY_DEFAULTS.minWirePowerMm2, ' mm²')?.replace(/^/, tr('Min wire ')),
     pair(v('elcbLightingMa') ?? STUDY_DEFAULTS.elcbLightingMa, v('elcbPowerMa') ?? STUDY_DEFAULTS.elcbPowerMa, ' mA')?.replace(/^/, 'ELCB '),
     r.rules.length > 0 && tr`${r.rules.length} rule row${r.rules.length > 1 ? 's' : ''}`
   ].filter(Boolean) as string[] : [];

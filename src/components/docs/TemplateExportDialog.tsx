@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useEffect, useRef, useState } from 'react';
 import type { Project } from '../../types';
 import { Modal } from '../ui';
@@ -62,7 +63,7 @@ export default function TemplateExportDialog({ project, boardId, onStatus, onClo
   }, [tpl, project, scope, boardId]);
 
   async function choose(file: File) {
-    if (!/\.xlsx$/i.test(file.name)) { setError('Choose an Excel workbook (.xlsx).'); return; }
+    if (!/\.xlsx$/i.test(file.name)) { setError(tr('Choose an Excel workbook (.xlsx).')); return; }
     const bytes = new Uint8Array(await file.arrayBuffer());
     setTpl({ name: file.name, bytes });
     store(file.name, bytes);
@@ -76,10 +77,10 @@ export default function TemplateExportDialog({ project, boardId, onStatus, onClo
       const { workbook } = await m.fillLoadScheduleTemplate(project, tpl.bytes, { boardIds });
       const { workbookBytes } = await import('../../docs/formWorkbook');
       const stem = tpl.name.replace(/\.xlsx$/i, '');
-      const saved = await saveBinary(`${safeFileName(`${project.name} ${scope === 'this' ? boardId : 'DB schedules'} - ${stem}`)}.xlsx`, await workbookBytes(workbook), 'Excel workbook', 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'loadSchedule', project, values: scope === 'this' ? { Board: boardId } : undefined });
+      const saved = await saveBinary(`${safeFileName(`${project.name} ${scope === 'this' ? boardId : tr('DB schedules')} - ${stem}`)}.xlsx`, await workbookBytes(workbook), tr('Excel workbook'), 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'loadSchedule', project, values: scope === 'this' ? { Board: boardId } : undefined });
       if (saved) { onStatus(saved); onClose(); }
     } catch (e) {
-      setError(`Excel export failed: ${e instanceof Error ? e.message : String(e)}`);
+      setError(tr`Excel export failed: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
       setBusy(false);
     }
@@ -87,15 +88,15 @@ export default function TemplateExportDialog({ project, boardId, onStatus, onClo
 
   return (
     <Modal onClose={onClose} style={{ maxWidth: 560 }} onSubmit={(e) => { e.preventDefault(); void exportNow(); }}>
-      <h3>DB schedules in your own Excel template</h3>
+      <h3>{tr('DB schedules in your own Excel template')}</h3>
       <div className="tpl-file">
-        <span>{tpl ? tpl.name : <span className="m">No template chosen yet</span>}</span>
-        <button type="button" className="chip" onClick={() => fileRef.current?.click()}>{tpl ? 'Change…' : 'Choose…'}</button>
+        <span>{tpl ? tpl.name : <span className="m">{tr('No template chosen yet')}</span>}</span>
+        <button type="button" className="chip" onClick={() => fileRef.current?.click()}>{tpl ? tr('Change…') : tr('Choose…')}</button>
         <input ref={fileRef} type="file" hidden accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void choose(f); }} />
       </div>
       <div className="row">
-        <label className="row"><input type="radio" name="tpl-scope" checked={scope === 'this'} onChange={() => setScope('this')} /> This DB ({boardId})</label>
-        <label className="row"><input type="radio" name="tpl-scope" checked={scope === 'all'} onChange={() => setScope('all')} /> All DBs ({dbCount})</label>
+        <label className="row"><input type="radio" name="tpl-scope" checked={scope === 'this'} onChange={() => setScope('this')} />{tr` This DB (${boardId})`}</label>
+        <label className="row"><input type="radio" name="tpl-scope" checked={scope === 'all'} onChange={() => setScope('all')} />{tr` All DBs (${dbCount})`}</label>
       </div>
       {preview && (
         <div className="tpl-preview">
@@ -104,18 +105,18 @@ export default function TemplateExportDialog({ project, boardId, onStatus, onClo
           </tbody></table>
         </div>
       )}
-      <p className="m">The row with {'{{row.…}}'} placeholders repeats for every circuit and spare. The template is remembered on this computer for the next export.</p>
+      <p className="m">{tr('The row with {{row.…}} placeholders repeats for every circuit and spare. The template is remembered on this computer for the next export.')}</p>
       {error && <p className="warn">{error}</p>}
       {warnings.map((w) => <p key={w} className="warn">{w}</p>)}
       <details>
-        <summary>Placeholder guide</summary>
-        <p className="m">Write each one in braces, e.g. {'{{board.id}}'}.</p>
+        <summary>{tr('Placeholder guide')}</summary>
+        <p className="m">{tr('Write each one in braces, e.g. {{board.id}}.')}</p>
         <table className="compact"><tbody>{fields.map((f) => <tr key={f.key}><td><code>{f.key}</code></td><td>{f.about}</td></tr>)}</tbody></table>
       </details>
       <div className="modal-actions">
         <span className="sp" />
-        <button type="button" className="chip" onClick={onClose}>Cancel</button>
-        <button type="submit" className="chip primary" disabled={!tpl || !!error || busy}>{busy ? 'Exporting…' : 'Export'}</button>
+        <button type="button" className="chip" onClick={onClose}>{tr('Cancel')}</button>
+        <button type="submit" className="chip primary" disabled={!tpl || !!error || busy}>{busy ? tr('Exporting…') : tr('Export')}</button>
       </div>
     </Modal>
   );

@@ -95,12 +95,12 @@ export function PropertiesPalette({ items, devices, layers, styles, current, new
     const v = sharedValue(sel, def.key, k, vi);
     if (SELECTS.has(def.key)) {
       const opts = def.key === 'width' ? [...new Set([...TRAY_WIDTHS.map(String), ...(typeof v === 'string' && v !== 'varies' ? [v] : [])])].map((w) => [w, `${w} mm`])
-        : def.key === 'service' ? [['', tr('None')], ...[...new Set([...TRAY_SERVICES, ...(typeof v === 'string' && v && v !== 'varies' ? [v] : [])])].map((s) => [s, s])]
+        : def.key === 'service' ? [['', tr('None')], ...[...new Set([...TRAY_SERVICES, ...(typeof v === 'string' && v && v !== 'varies' ? [v] : [])])].map((s) => [s, tr(s)])]
         : def.key === 'just' ? TEXT_JUSTS.map((j) => [j.id, j.label])
         : def.key === 'attach' ? NOTE_ATTACHES.map((j) => [j.id, j.label])
         : def.key === 'mlarrow' ? DIM_ARROWS.map((a) => [a.id, a.label])
         : def.key === 'frame' ? TEXT_FRAMES.map((f) => [f.id, f.label])
-        : [[tr('Yes'), tr('Yes')], ['No', tr('No')]];
+        : [['Yes', tr('Yes')], ['No', tr('No')]];
       return row(def.label, (
         <select aria-label={def.label} value={v === 'varies' ? VARIES : String(v ?? '')} onChange={(e) => { if (e.target.value !== VARIES) setValue(def, e.target.value); }}>
           {v === 'varies' && <option value={VARIES} disabled>{tr('varies')}</option>}
@@ -184,7 +184,7 @@ export function PropertiesPalette({ items, devices, layers, styles, current, new
         </>) : <>
           {section('general', tr('General'), <>
             {row(tr('Layer'), (
-              <select aria-label={tr('Object layer')} value={lay === 'varies' ? VARIES : lay.v} disabled={trays} title={trays ? tr('Trays and cable routes stay on their own layers') : undefined} onChange={(e) => { if (e.target.value !== VARIES) general({ layer: e.target.value }, `Layer ${e.target.value}`); }}>
+              <select aria-label={tr('Object layer')} value={lay === 'varies' ? VARIES : lay.v} disabled={trays} title={trays ? tr('Trays and cable routes stay on their own layers') : undefined} onChange={(e) => { if (e.target.value !== VARIES) general({ layer: e.target.value }, tr`Layer ${e.target.value}`); }}>
                 {lay === 'varies' && <option value={VARIES} disabled>{tr('varies')}</option>}
                 {[...new Set([...layers, ...(lay !== 'varies' ? [lay.v] : [])])].map((l) => <option key={l} value={l}>{l}</option>)}
               </select>
@@ -224,7 +224,7 @@ export function PropertiesPalette({ items, devices, layers, styles, current, new
                   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setEdit(null); }
                   if (e.key !== 'Enter') return;
                   e.preventDefault();
-                  if (edit.draft !== v) onItems([{ ...one, attrs: { ...one.attrs, [tag]: edit.draft } }], `Block: ${tag} "${edit.draft}"`);
+                  if (edit.draft !== v) onItems([{ ...one, attrs: { ...one.attrs, [tag]: edit.draft } }], tr`Block: ${tag} "${edit.draft}"`);
                   setEdit(null);
                 }} />
             ) : <button type="button" className="cad-pp-val" aria-label={tag} onClick={() => setEdit({ key: `att:${tag}`, draft: v })}>{v || '—'}</button>, ad.prompt || undefined);

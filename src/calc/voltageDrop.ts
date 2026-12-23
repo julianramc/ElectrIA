@@ -269,10 +269,10 @@ export function vdFormula(project: Project, r: VdRow): string {
     : tr`+ ${fmtFixed(r.upstreamPct, 2)} % upstream`;
   const txPct = r.feeder.inlineTx ? inlineTxDropPct(project, r.feeder) : 0;
   if (r.feeder.inlineTx && r.feeder.lengthM === 0) {
-    return `${basis}Transformer regulation = ${fmtFixed(txPct, 2)} % (${fmtFixed(r.vdV, 2)} V of ${fmtFixed(base, 0)} V); ${upText} = ${fmtFixed(r.totalPct, 2)} %`;
+    return tr`${basis}Transformer regulation = ${fmtFixed(txPct, 2)} % (${fmtFixed(r.vdV, 2)} V of ${fmtFixed(base, 0)} V); ${upText} = ${fmtFixed(r.totalPct, 2)} %`;
   }
   const txNote = txPct ? tr` + ${fmtFixed(txPct, 2)} % tx regulation` : '';
-  return `${basis}ΔV = ${k} × I × L × (R cosφ + X sinφ)${runs > 1 ? ` ÷ ${runs} runs` : ''} = ${k} × ${fmtFixed(a, 1)} A × ${fmtFixed(cableLengthM(r.feeder.lengthM) / 1000, 3)} km × (${fmtFixed(r.rOhmPerKm, 3)} × ${fmtFixed(pf, 3)} + ${fmtFixed(r.xOhmPerKm, 3)} × ${fmtFixed(sin, 3)}) Ω/km${txNote} = ${fmtFixed(r.vdV, 2)} V = ${fmtFixed(r.vdPct, 2)} % of ${fmtFixed(base, 0)} V; ${upText} = ${fmtFixed(r.totalPct, 2)} %`;
+  return tr`${basis}ΔV = ${k} × I × L × (R cosφ + X sinφ)${runs > 1 ? ` ÷ ${runs} runs` : ''} = ${k} × ${fmtFixed(a, 1)} A × ${fmtFixed(cableLengthM(r.feeder.lengthM) / 1000, 3)} km × (${fmtFixed(r.rOhmPerKm, 3)} × ${fmtFixed(pf, 3)} + ${fmtFixed(r.xOhmPerKm, 3)} × ${fmtFixed(sin, 3)}) Ω/km${txNote} = ${fmtFixed(r.vdV, 2)} V = ${fmtFixed(r.vdPct, 2)} % of ${fmtFixed(base, 0)} V; ${upText} = ${fmtFixed(r.totalPct, 2)} %`;
 }
 
 /** Rows for the selected cables, in supply order. Ids that no longer exist

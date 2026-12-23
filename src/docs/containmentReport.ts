@@ -6,11 +6,11 @@ import { esc, fig } from './report';
 
 /** Custom containment report: inputs, cables, the selected size, cross-section and notes. */
 export function containmentReportHtml(project: Project, i: ContainmentInput, r: ContainmentResult): string {
-  const settings: [string, string][] = [['Containment', CONTAINMENT_LABEL[r.type]]];
-  if (r.type === 'tray' || r.type === 'ladder' || r.type === 'basket') settings.push(['Laying', i.layout === 'spaced' ? 'Spaced one diameter apart' : i.layout === 'touching' ? 'Touching, single layer' : `Fill ≤ ${i.fillPct} %`], ['Side height', `${i.depthMm} mm`], ['Spare', `${i.sparePct} %`]);
-  if (r.type === 'conduit') settings.push(['Fill limit', i.conduitFillPct !== undefined ? `${i.conduitFillPct} % (entered)` : '53 / 31 / 40 % by cables in each conduit']);
-  if (r.type === 'trunking') settings.push(['Space factor', `${i.fillPct} %`], ['Spare', `${i.sparePct} %`]);
-  if (r.type === 'trench' || r.type === 'ducts') settings.push(['Burial depth', `${i.burialDepthM} m`], ['Soil thermal resistivity', `${i.soilResistivity} K·m/W`], ['Ground temperature', `${i.groundTempC} °C`]);
+  const settings: [string, string][] = [[tr('Containment'), CONTAINMENT_LABEL[r.type]]];
+  if (r.type === 'tray' || r.type === 'ladder' || r.type === 'basket') settings.push([tr('Laying'), i.layout === 'spaced' ? tr('Spaced one diameter apart') : i.layout === 'touching' ? tr('Touching, single layer') : tr`Fill ≤ ${i.fillPct} %`], [tr('Side height'), `${i.depthMm} mm`], [tr('Spare'), `${i.sparePct} %`]);
+  if (r.type === 'conduit') settings.push([tr('Fill limit'), i.conduitFillPct !== undefined ? `${i.conduitFillPct} % (entered)` : tr('53 / 31 / 40 % by cables in each conduit')]);
+  if (r.type === 'trunking') settings.push([tr('Space factor'), `${i.fillPct} %`], [tr('Spare'), `${i.sparePct} %`]);
+  if (r.type === 'trench' || r.type === 'ducts') settings.push([tr('Burial depth'), `${i.burialDepthM} m`], [tr('Soil thermal resistivity'), `${i.soilResistivity} K·m/W`], [tr('Ground temperature'), `${i.groundTempC} °C`]);
   const body = `<style>
   h1 { font-size: 14pt; margin: 0 0 2mm; }
   h2 { font-size: 10pt; margin: 4mm 0 1.5mm; color: #000; border-bottom: 0.8pt solid #000; text-transform: none; letter-spacing: 0; } .m { color: #444; }

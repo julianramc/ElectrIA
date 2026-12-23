@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { buildingInfoOf, floorsOf } from '../calc/building';
 import { toDxf, type DxfPrimitive } from '../docs/dxf';
 import { buildSldSheetHtml, type SheetInfo } from '../docs/sldSheet';
@@ -97,13 +98,13 @@ export function legendSvg(p: Project, lv: PlanLevel): string {
 
 /** Sheet number and title for each level: ELV-101, ELV-102, … */
 export function sheetInfo(p: Project, lv: PlanLevel, index: number, count: number, notes: string[] = []): SheetInfo {
-  const typical = lv.count > 1 ? `Typical floors ${lv.floors}` : '';
+  const typical = lv.count > 1 ? tr`Typical floors ${lv.floors}` : '';
   return {
-    no: `ELV-${101 + index}`, title: `${lv.name}${typical ? ` (${typical})` : ''} · ELV layout`, index: index + 1, count, scale: 'NTS',
+    no: `ELV-${101 + index}`, title: tr`${lv.name}${typical ? ` (${typical})` : ''} · ELV layout`, index: index + 1, count, scale: 'NTS',
     legendSvg: legendSvg(p, lv),
     notes: [
-      ...(typical ? [`${typical}: this level is drawn once and applies to each of those floors.`] : []),
-      'Devices and approved cable routes from the ELV design on the floor plan; room outlines from the architect plan. Detector coverage to BS 5839-1 (smoke 7.5 m, heat 5.3 m radius).',
+      ...(typical ? [tr`${typical}: this level is drawn once and applies to each of those floors.`] : []),
+      tr('Devices and approved cable routes from the ELV design on the floor plan; room outlines from the architect plan. Detector coverage to BS 5839-1 (smoke 7.5 m, heat 5.3 m radius).'),
       ...notes
     ]
   };

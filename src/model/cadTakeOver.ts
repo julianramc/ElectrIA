@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { SketchItem } from '../types';
 import type { CadPiece, PieceDim, PieceStyle } from './cadCrop';
 import { blockDefOf, type CadBlockDef } from './cadBlocks';
@@ -76,8 +77,8 @@ export function takeOverSummary(pieces: CadPiece[], ctx: TakeOverCtx = {}): { sp
 /** The take-over message's tail for what stayed approximate: "2 splines as polylines" and so on; blank when nothing did. */
 export function takeOverNote(sum: ReturnType<typeof takeOverSummary>): string {
   const n = (c: number, one: string, many: string) => `${c} ${c === 1 ? one : many}`;
-  return [sum.splines ? `${n(sum.splines, 'spline', 'splines')} as polylines` : '', sum.ellipses ? `${n(sum.ellipses, 'partial ellipse', 'partial ellipses')} as polylines` : '',
-    sum.hatches ? `${n(sum.hatches, 'hatch pattern', 'hatch patterns')} not readable, ANSI31 used` : ''].filter(Boolean).join(' · ');
+  return [sum.splines ? tr`${n(sum.splines, 'spline', 'splines')} as polylines` : '', sum.ellipses ? tr`${n(sum.ellipses, 'partial ellipse', 'partial ellipses')} as polylines` : '',
+    sum.hatches ? tr`${n(sum.hatches, 'hatch pattern', 'hatch patterns')} not readable, ANSI31 used` : ''].filter(Boolean).join(' · ');
 }
 
 /** Taking over an opened drawing's object: the pieces the engine explodes it into become drawn objects of the app,

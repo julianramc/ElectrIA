@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { buildingInfoOf } from '../calc/building';
 import { pointMax, suits } from './circuitRoom';
 import type { BuildingRoom, Feeder, Project } from '../types';
@@ -42,12 +43,12 @@ export function planRoomLights(circuits: Feeder[], startId: string, rooms: Build
     const lit = lightsOf(room);
     const row: RoomLightRow = { room, points: lit?.points ?? [], lux: lit?.lux ?? 0 };
     rows.push(row);
-    if (!start) row.why = 'choose the circuit first';
-    else if (!lit) row.why = 'its lights cannot be worked out';
-    else if (lit.points.length > max) row.why = 'needs more than one circuit: light it on its own';
+    if (!start) row.why = tr('choose the circuit first');
+    else if (!lit) row.why = tr('its lights cannot be worked out');
+    else if (lit.points.length > max) row.why = tr('needs more than one circuit: light it on its own');
     else {
       const f = candidates.find((c) => (counts.get(c.id) ?? 0) + lit.points.length <= max);
-      if (!f) row.why = 'no lighting circuit with room';
+      if (!f) row.why = tr('no lighting circuit with room');
       else {
         row.feederId = f.id;
         counts.set(f.id, (counts.get(f.id) ?? 0) + lit.points.length);
@@ -75,8 +76,8 @@ export function planRoomSets(circuits: Feeder[], lightingId: string, rooms: Buil
   const rows: RoomSetRow[] = rooms.map((room) => {
     const o = got.get(room.id);
     const row: RoomSetRow = { room, lights: lv ? o?.lights.length ?? 0 : 0, sockets: lv ? o?.sockets ?? 0 : 0, elv: o?.elv ?? 0 };
-    if (!o) row.why = 'its devices cannot be worked out';
-    else if (o.limited) row.why = 'over the limit of one room: divide it or place it by hand';
+    if (!o) row.why = tr('its devices cannot be worked out');
+    else if (o.limited) row.why = tr('over the limit of one room: divide it or place it by hand');
     return row;
   });
   // The lights of the rooms still kept on the lighting circuits; a room with no lights needs no circuit.
@@ -95,7 +96,7 @@ export function planRoomSets(circuits: Feeder[], lightingId: string, rooms: Buil
   for (const r of rows) {
     if (r.why) continue;
     const n = r.lights + r.sockets + r.elv;
-    if (total + n > ROOM_SET_MAX) { r.why = `${ROOM_SET_MAX} devices a run`; delete r.feederId; cut = true; } else total += n;
+    if (total + n > ROOM_SET_MAX) { r.why = tr`${ROOM_SET_MAX} devices a run`; delete r.feederId; cut = true; } else total += n;
   }
   if (cut) share();
   const kept = rows.filter((r) => !r.why);

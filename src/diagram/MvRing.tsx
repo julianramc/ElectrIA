@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { FaultPoint, GridSource } from '../types';
 import { FaultMark } from './FaultMark';
 import MvSwitchboard from './MvSwitchboard';
@@ -30,7 +31,7 @@ export default function MvRing({ geom, rmuTitle, sourceTitle, onFrameOpen, onEdi
     <g className="mvRing-ring">
       {geom.frames.map((f) => (
         <g key={`ss-${f.name}-${f.x1}`} className="ss-frame" data-ss={f.name} onDoubleClick={onFrameOpen ? () => onFrameOpen(f.name) : undefined}>
-          <title>{`Substation ${f.name}${f.sub ? ` · ${f.sub}` : ''}${onFrameOpen ? ' — double-click to show it' : ''}`}</title>
+          <title>{tr`Substation ${f.name}${f.sub ? ` · ${f.sub}` : ''}${onFrameOpen ? tr(' — double-click to show it') : ''}`}</title>
           <rect x={f.x1} y={Y.frameTop + dy} width={f.x2 - f.x1} height={geom.frameBottom - (Y.frameTop + dy)} className="frame-ln" style={{ strokeDasharray: '12 4 2 4' }} />
           <text className="b" x={f.x1 + 9} y={Y.title + dy}>{f.name}</text>
           {f.sub && <text className="m" x={f.x1 + 9} y={Y.subtitle + dy}>{f.sub}</text>}
@@ -108,7 +109,7 @@ function Rmu({ g, s, dy, title, onEditRmu }: { g: RmuGeom; s: number; dy: number
         </g>
       ) : (
         <g key={i} className={w.kind === 'tee' ? 'rmu-tee' : 'rmu-ring-spare'}>
-          {w.kind === 'tee' && !w.boardId && <title>Spare tee-off: right-click → Add transformer and main board</title>}
+          {w.kind === 'tee' && !w.boardId && <title>{tr('Spare tee-off: right-click → Add transformer and main board')}</title>}
           <line x1={w.x} y1={Y.bus + dy} x2={w.x} y2={Y.teeSw + dy} className="ln" />
           <Sym id={w.kind === 'tee' ? teeSym : 'isolator'} x={w.x} y={Y.teeSw + dy + 16 * s} s={s} />
           {w.kind === 'tee' && w.boardId ? (

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { GotoView } from '../assistant/terms';
 import type { CalcRun } from '../calc/runs';
 import type { Project } from '../types';
@@ -68,18 +69,18 @@ export async function liveAnswer(method: string, params: Record<string, unknown>
     }
     case 'goto': {
       const view = text(params.view, 20) as GotoView | undefined;
-      if (view && !LIVE_VIEWS.includes(view)) throw new Error(`Unknown view "${view}". Views: ${LIVE_VIEWS.join(', ')}.`);
+      if (view && !LIVE_VIEWS.includes(view)) throw new Error(tr`Unknown view "${view}". Views: ${LIVE_VIEWS.join(', ')}.`);
       const panelRef = text(params.panel), circuitRef = text(params.circuit);
-      if (!view && !panelRef && !circuitRef) throw new Error('Give a view, a panel or a circuit.');
+      if (!view && !panelRef && !circuitRef) throw new Error(tr('Give a view, a panel or a circuit.'));
       const board = panelRef ? findPanel(p, panelRef) : undefined;
-      if (panelRef && !board) throw new Error(`No panel "${panelRef}" in the open project.`);
+      if (panelRef && !board) throw new Error(tr`No panel "${panelRef}" in the open project.`);
       const feeder = circuitRef ? p.feeders.find((f) => f.id === circuitRef && (!board || f.boardId === board.id)) : undefined;
-      if (circuitRef && !feeder) throw new Error(`No circuit "${circuitRef}"${board ? ` on ${board.id}` : ''} in the open project.`);
+      if (circuitRef && !feeder) throw new Error(tr`No circuit "${circuitRef}"${board ? tr` on ${board.id}` : ''} in the open project.`);
       const go: { view?: GotoView; panel?: string; circuit?: string } = { ...(view ? { view } : {}), ...(feeder ? { panel: feeder.boardId, circuit: feeder.id } : board ? { panel: board.id } : {}) };
       act.goTo(go);
       return { opened: [view, go.panel, go.circuit].filter(Boolean).join(' / ') };
     }
     default:
-      throw new Error(`Unknown request "${method}".`);
+      throw new Error(tr`Unknown request "${method}".`);
   }
 }

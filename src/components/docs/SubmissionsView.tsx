@@ -29,7 +29,7 @@ export default function SubmissionsView({ project, draft, me = '', onChange, onS
   const base = safeFileName(project.name);
 
   async function registerPdf() {
-    try { const m = await savePdf(`${base} - Submission register.pdf`, buildSubmissionRegisterHtml(project, now), { pageSize: 'A4', cssPages: true, selfNumbered: true }, { output: 'submissionRegister', project }); if (m) onStatus(m); }
+    try { const m = await savePdf(tr`${base} - Submission register.pdf`, buildSubmissionRegisterHtml(project, now), { pageSize: 'A4', cssPages: true, selfNumbered: true }, { output: 'submissionRegister', project }); if (m) onStatus(m); }
     catch (e) { onStatus(tr`PDF export failed: ${e instanceof Error ? e.message : String(e)}`); }
   }
   async function transmittal(s: Submission) {
@@ -56,7 +56,7 @@ export default function SubmissionsView({ project, draft, me = '', onChange, onS
       <div className="tool-panel">
         <div className="sub-strip">{strip.map(([k, v, warn]) => <div key={k} className={warn ? 'warn' : undefined}><b>{v}</b><span>{k}</span></div>)}</div>
         <div className="row" style={{ gap: 8, margin: '10px 0', flexWrap: 'wrap' }}>
-          <button className="chip" onClick={() => setEditing({ id: nextSubmissionId(project), kind: 'Other', title: '', docs: [], to: '', purpose: 'For approval', date: now, status: 'submitted', comments: [], sentBy: me || undefined })}>{tr('+ Submission')}</button>
+          <button className="chip" onClick={() => setEditing({ id: nextSubmissionId(project), kind: 'Other', title: '', docs: [], to: '', purpose: tr('For approval'), date: now, status: 'submitted', comments: [], sentBy: me || undefined })}>{tr('+ Submission')}</button>
           <button className="chip" onClick={() => setDays(!days)} aria-expanded={days}>{tr('Response times…')}</button>
           <span className="sp" />
           <button className="chip" onClick={excel}>{tr('Excel')}</button>

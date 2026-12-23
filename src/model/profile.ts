@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { STUDY_DEFAULTS, type DrawingInfo, type Project, type StudySettings } from '../types';
 import type { PalettePref, ThemePref } from '../theme/theme';
 
@@ -163,7 +164,7 @@ export function readLogo(file: File): Promise<string> {
       URL.revokeObjectURL(url);
       resolve(c.toDataURL('image/png'));
     };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('That file is not an image')); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(tr('That file is not an image'))); };
     img.src = url;
   });
 }

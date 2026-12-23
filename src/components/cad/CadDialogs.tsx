@@ -262,7 +262,7 @@ export function TextStyleDialog({ styles, annoMm, onSave, onClose }: { styles: C
   const { mark, at, body } = useMarks<TextPart>();
   return (
     <CadDialog id="style" title={tr('Text style')} alias="STYLE" wide cls="styles" onOk={() => onSave(d)} onClose={onClose}
-      help={`Text takes the current style. Height 0 asks each time (starting at ${annoMm} mm, the annotation text height). Fonts: those that print the same on the sheets and in Save DXF.`}>
+      help={tr`Text takes the current style. Height 0 asks each time (starting at ${annoMm} mm, the annotation text height). Fonts: those that print the same on the sheets and in Save DXF.`}>
       <StyleTop draft={d} sel={one.name} onSel={setSel} onDraft={setD} err={setMsg} preview={<TextPreview s={one} annoMm={annoMm} mark={mark?.part} />}
         mark={mark?.label} note={one.heightMm > 0 ? undefined : tr`Asked each time, from ${annoMm} mm`} />
       <div className="cad-dlg-body" {...body}>
@@ -325,24 +325,24 @@ export function DimStyleDialog({ styles, asBefore, onSave, onClose }: {
       <div className="cad-dlg-body" {...body}>
         {tab === 'lines' && <>
           <div className="cad-dlg-sec">{tr('Arrows')}</div>
-          {at('arrow', arrows('Arrow', one.arrow, (v) => patch({ arrow: v as DimArrow })))}
-          {at('arrow2', arrows('Second arrow', one.arrow2, (v) => patch({ arrow2: v as CadDimStyle['arrow2'] }), true))}
-          {at('arrow', mm('arrowMm', 'Arrow size'))}
+          {at('arrow', arrows(tr('Arrow'), one.arrow, (v) => patch({ arrow: v as DimArrow })))}
+          {at('arrow2', arrows(tr('Second arrow'), one.arrow2, (v) => patch({ arrow2: v as CadDimStyle['arrow2'] }), true))}
+          {at('arrow', mm('arrowMm', tr('Arrow size')))}
           <div className="cad-dlg-sec">{tr('Extension lines')}</div>
-          {at('off', mm('offsetMm', 'Offset from origin'))}
-          {at('ext', mm('extendMm', 'Extend beyond dimension line'))}
+          {at('off', mm('offsetMm', tr('Offset from origin')))}
+          {at('ext', mm('extendMm', tr('Extend beyond dimension line')))}
           {at('extline', <Row label={tr('Hide extension lines')} group>{hide('hideExt1', 1)}{hide('hideExt2', 2)}</Row>)}
           <div className="cad-dlg-sec">{tr('Dimension line')}</div>
-          {at('dle', mm('dleMm', 'Extend past extension lines'))}
+          {at('dle', mm('dleMm', tr('Extend past extension lines')))}
         </>}
         {tab === 'text' && <>
           <div className="cad-dlg-sec">{tr('Text')}</div>
-          {at('text', mm('textMm', 'Text height'))}
-          {at('gap', mm('gapMm', 'Gap from line'))}
+          {at('text', mm('textMm', tr('Text height')))}
+          {at('gap', mm('gapMm', tr('Gap from line')))}
           <div className="cad-dlg-sec">{tr('Placement')}</div>
           {at('text', <Row label={tr('Vertical')}><select aria-label={tr('Vertical')} value={one.textPos} onChange={(e) => patch({ textPos: e.target.value as DimTextPos })}>{DIM_TEXT_POS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}</select></Row>)}
           {at('text', <Row label={tr('Along the line')}><select aria-label={tr('Along the line')} value={one.textAlong} onChange={(e) => patch({ textAlong: e.target.value as DimTextAlong })}>{DIM_TEXT_ALONG.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}</select></Row>)}
-          {at('text', check('textFlat', 'Text always horizontal'))}
+          {at('text', check('textFlat', tr('Text always horizontal')))}
         </>}
         {tab === 'units' && <>
           <div className="cad-dlg-sec">{tr('Length')}</div>
@@ -351,9 +351,9 @@ export function DimStyleDialog({ styles, asBefore, onSave, onClose }: {
           {at('text', <Num label={tr('Round to (0 = off)')} unit={one.unit} value={one.round} onChange={(v) => patch({ round: Number(v) })} />)}
           {at('text', <Num label={tr('Measurement scale')} unit="×" value={one.scale} onChange={(v) => { if (Number(v) > 0) patch({ scale: Number(v) }); }} />)}
           <div className="cad-dlg-sec">{tr('Written as')}</div>
-          {at('text', check('trimZeros', 'Drop trailing zeros'))}
-          {at('text', check('comma', 'Decimal comma'))}
-          {at('text', <Row label={tr('Prefix · suffix')} group="Prefix and suffix">
+          {at('text', check('trimZeros', tr('Drop trailing zeros')))}
+          {at('text', check('comma', tr('Decimal comma')))}
+          {at('text', <Row label={tr('Prefix · suffix')} group={tr("Prefix and suffix")}>
             <input aria-label={tr('Prefix')} value={one.prefix} onChange={(e) => patch({ prefix: e.target.value })} />
             <input aria-label={tr('Suffix')} value={one.suffix} placeholder=" m" onChange={(e) => patch({ suffix: e.target.value })} />
           </Row>)}
@@ -369,20 +369,20 @@ type DimTab = 'lines' | 'text' | 'units';
 /** What a row changes in the preview: the arrowheads (the second end's only), the gap at the points measured, the
  * extension lines past the dimension line or whole, the dimension line past them, the text, or the gap under it. */
 type DimPart = 'arrow' | 'arrow2' | 'off' | 'ext' | 'extline' | 'dle' | 'text' | 'gap';
-const AS_BEFORE = 'Standard draws as before (sizes follow each dimension\'s length) until it is changed.';
+const AS_BEFORE = tr('Standard draws as before (sizes follow each dimension\'s length) until it is changed.');
 const DIM_TABS: { k: DimTab; label: string }[] = [{ k: 'lines', label: tr('Lines & arrows') }, { k: 'text', label: tr('Text') }, { k: 'units', label: tr('Units') }];
 const DIM_HELP: Record<DimTab, string> = {
-  lines: 'New dimensions take the current style; sizes are paper mm at the annotation scale. Dimensions drawn before keep their look. Import DXF reads the dimension styles of a drawing from another CAD program.',
+  lines: tr('New dimensions take the current style; sizes are paper mm at the annotation scale. Dimensions drawn before keep their look. Import DXF reads the dimension styles of a drawing from another CAD program.'),
   text: tr('Outside: over the line on the side away from the points, as before. Above and below are as the text reads; centred breaks the line round it.'),
-  units: 'The length measured, in the unit, times the measurement scale; rounded to the step (in the unit) when set. Prefix and suffix are written before and after it.'
+  units: tr('The length measured, in the unit, times the measurement scale; rounded to the step (in the unit) when set. Prefix and suffix are written before and after it.')
 };
 
 type MlTab = 'format' | 'structure' | 'content';
 const ML_TABS: { k: MlTab; label: string }[] = [{ k: 'format', label: tr('Leader format') }, { k: 'structure', label: tr('Leader structure') }, { k: 'content', label: tr('Content') }];
 const ML_HELP: Record<MlTab, string> = {
-  format: 'New multileaders take the current style; sizes are paper mm at the annotation scale. Multileaders drawn before keep their look.',
-  structure: 'The landing is the short level line between where the leaders meet and the words (0 length: none).',
-  content: 'Notes: the words are typed in the note editor. None: the leaders only. Text height 0 takes the annotation text height. A style with the circuit fill-in starts the words with the board and circuit of the device at the arrowhead.'
+  format: tr('New multileaders take the current style; sizes are paper mm at the annotation scale. Multileaders drawn before keep their look.'),
+  structure: tr('The landing is the short level line between where the leaders meet and the words (0 length: none).'),
+  content: tr('Notes: the words are typed in the note editor. None: the leaders only. Text height 0 takes the annotation text height. A style with the circuit fill-in starts the words with the board and circuit of the device at the arrowhead.')
 };
 
 /** MLEADERSTYLE: the project's multileader styles. */
@@ -410,16 +410,16 @@ export function MleaderStyleDialog({ styles, annoMm, onSave, onClose }: {
       <div className="cad-dlg-body" {...body}>
         {tab === 'format' && <>
           {at('arrow', <Row label={tr('Arrowhead')}><ArrowSwatch kind={one.arrow} /><select aria-label={tr('Arrowhead')} value={one.arrow} onChange={(e) => patch({ arrow: e.target.value as DimArrow })}>{DIM_ARROWS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}</select></Row>)}
-          {at('arrow', mm('arrowMm', 'Arrow size'))}
+          {at('arrow', mm('arrowMm', tr('Arrow size')))}
         </>}
         {tab === 'structure' && <>
           {at('landing', <Check label={tr('Landing')} value={one.landing} onChange={(v) => patch({ landing: v })} />)}
-          {at('landing', mm('landingMm', 'Landing length'))}
+          {at('landing', mm('landingMm', tr('Landing length')))}
         </>}
         {tab === 'content' && <>
           {at('text', <Row label={tr('Content')}><select aria-label={tr('Content')} value={one.content} onChange={(e) => patch({ content: e.target.value as CadMleaderStyle['content'] })}><option value="note">{tr('Notes')}</option><option value="none">{tr('None')}</option></select></Row>)}
-          {at('text', mm('textMm', 'Text height (0 = annotation height)'))}
-          {at('gap', mm('gapMm', 'Gap'))}
+          {at('text', mm('textMm', tr('Text height (0 = annotation height)')))}
+          {at('gap', mm('gapMm', tr('Gap')))}
           {at('frame', <Check label={tr('Frame')} value={one.frame} onChange={(v) => patch({ frame: v })} />)}
           {at('text', <Check lead label={tr('Fill in the circuit of the device at the arrowhead')} value={one.circuit} onChange={(v) => patch({ circuit: v })} />)}
         </>}
@@ -579,7 +579,7 @@ export function PointStyleDialog({ style, onSave, onClose }: { style: PointStyle
   const ok = () => { const n = Number(size.replace(',', '.')); onSave({ ...d, size: n > 0 ? n : style.size }); };
   return (
     <CadDialog id="ptype" title={tr('Point style')} alias="PTYPE" onOk={ok} onClose={onClose}
-      help="Every drawn point (POINT, DIVIDE, MEASURE) is shown and printed with this shape. Size relative to screen: a percentage of the view's height, so points keep their size as you zoom (2 mm across on the sheets). Size in absolute units: drawing units, so they scale with the plan. Saved to DXF / DWG as PDMODE and PDSIZE.">
+      help={tr("Every drawn point (POINT, DIVIDE, MEASURE) is shown and printed with this shape. Size relative to screen: a percentage of the view's height, so points keep their size as you zoom (2 mm across on the sheets). Size in absolute units: drawing units, so they scale with the plan. Saved to DXF / DWG as PDMODE and PDSIZE.")}>
       <div className="cad-ptype-grid" role="radiogroup" aria-label={tr('Point shape')}>
         {POINT_SHAPES.map((s) => (
           <button key={s.id} type="button" role="radio" aria-checked={d.mode === s.id} aria-label={s.label} title={s.label} onClick={() => setD({ ...d, mode: s.id })}><PointGlyph mode={s.id} /></button>
@@ -603,8 +603,8 @@ export function TableDialog({ spec, onOk, onClose }: { spec: TableSpec; onOk: (s
   const r = tableCount(rows, TABLE_MAX.rows), c = tableCount(cols, TABLE_MAX.cols);
   const ok = () => { if (r && c) onOk({ rows: r, cols: c, heading }); };
   return (
-    <CadDialog id="table" title={tr('Table')} alias="TABLE" onOk={ok} onClose={onClose} okDisabled={!r || !c} okTitle={!r || !c ? `Rows 1 to ${TABLE_MAX.rows}, columns 1 to ${TABLE_MAX.cols}` : undefined}
-      help="A table drawn as lines and texts on LV-ANNO, at the annotation text height. After OK, click its top left corner. The header says Column 1, Column 2… and each cell -: edit any of them with ED or a double-click. It prints and saves to DXF / DWG as lines and texts.">
+    <CadDialog id="table" title={tr('Table')} alias="TABLE" onOk={ok} onClose={onClose} okDisabled={!r || !c} okTitle={!r || !c ? tr`Rows 1 to ${TABLE_MAX.rows}, columns 1 to ${TABLE_MAX.cols}` : undefined}
+      help={tr("A table drawn as lines and texts on LV-ANNO, at the annotation text height. After OK, click its top left corner. The header says Column 1, Column 2… and each cell -: edit any of them with ED or a double-click. It prints and saves to DXF / DWG as lines and texts.")}>
       <Row label={tr('Heading')}><input aria-label={tr('Heading')} autoComplete="off" value={heading} onChange={(e) => setHeading(e.target.value)} /></Row>
       <Num label={tr('Rows')} value={rows} onChange={setRows} />
       <Num label={tr('Columns')} value={cols} onChange={setCols} />
@@ -618,7 +618,7 @@ export function TableDialog({ spec, onOk, onClose }: { spec: TableSpec; onOk: (s
  * already defined. */
 export interface BlockDraft { name: string; base: [number, number] | null; ids: string[]; mode: 'retain' | 'convert' | 'delete'; description: string; picking?: 'base' | 'objects'; redefine?: boolean }
 
-const BLOCK_HELP = 'A block is a named group of drawn objects you can insert again (Insert comes with the next step). The base point is where it is held when inserted. Convert to block replaces the objects with one insert; Retain leaves them as they are; Delete takes them away. The name cannot contain < > / \\ " : ; ? * | = or `.';
+const BLOCK_HELP = tr('A block is a named group of drawn objects you can insert again (Insert comes with the next step). The base point is where it is held when inserted. Convert to block replaces the objects with one insert; Retain leaves them as they are; Delete takes them away. The name cannot contain < > / \\ " : ; ? * | = or `.');
 /** BLOCK: a block defined from drawn objects: Name (the drawing's blocks listed to redefine one), Base point (Pick point,
  * X, Y in metres), Objects (Select objects, the count, Retain / Convert to block / Delete), Description, the drawing's
  * units, OK · Cancel. Redefining asks first. */
@@ -665,7 +665,7 @@ export function BlockDialog({ draft, names, archNames, units, k, onDraft, onPick
         <button type="button" className="chip" onClick={() => onPick('objects')}>{tr('Select objects')}</button>
         <span className="m" aria-label={tr('Objects selected')}>{tr`${draft.ids.length} selected`}</span>
       </Row>
-      <Row label="" group="What becomes of the objects">
+      <Row label="" group={tr("What becomes of the objects")}>
         {([['retain', tr('Retain')], ['convert', tr('Convert to block')], ['delete', tr('Delete')]] as const).map(([id, label]) => (
           <label key={id}><input type="radio" name="cad-block-mode" aria-label={label} checked={draft.mode === id} onChange={() => onDraft({ ...draft, mode: id })} /> {label}</label>
         ))}
@@ -718,9 +718,9 @@ export function AttDefDialog({ draft, styles, k, onDraft, onPick, onOk, onClose 
   const why = !cleanTag(draft.tag) ? tr('Type a tag (letters, digits, no spaces).') : !draft.at ? tr('Pick or type the insertion point.') : !(draft.heightMm > 0) ? tr('The height must be above 0.') : undefined;
   return (
     <CadDialog id="attdef" title={tr('Attribute definition')} alias="ATTDEF" onOk={() => { if (!why) onOk(); }} onClose={onClose}
-      help="An attribute is a tag drawn as text in a block: when the block is inserted, its value is asked (the prompt, with the default) and shown in place of the tag. Invisible: not drawn. Constant: never asked, the default always. Preset: not asked, the default taken. Lock position keeps its place. Make the block with BLOCK, the attribute among its objects.">
+      help={tr("An attribute is a tag drawn as text in a block: when the block is inserted, its value is asked (the prompt, with the default) and shown in place of the tag. Invisible: not drawn. Constant: never asked, the default always. Preset: not asked, the default taken. Lock position keeps its place. Make the block with BLOCK, the attribute among its objects.")}>
       <div className="cad-dlg-sec">{tr('Mode')}</div>
-      {mode('invisible', 'Invisible')}{mode('constant', 'Constant')}{mode('verify', 'Verify')}{mode('preset', 'Preset')}{mode('lock', 'Lock position')}{mode('mlines', 'Multiple lines')}
+      {mode('invisible', tr('Invisible'))}{mode('constant', tr('Constant'))}{mode('verify', tr('Verify'))}{mode('preset', tr('Preset'))}{mode('lock', tr('Lock position'))}{mode('mlines', tr('Multiple lines'))}
       <div className="cad-dlg-sec">{tr('Attribute')}</div>
       <Row label={tr('Tag')}><input aria-label={tr('Tag')} value={draft.tag} autoFocus onChange={(e) => onDraft({ ...draft, tag: e.target.value })} onBlur={() => onDraft({ ...draft, tag: cleanTag(draft.tag) })} /></Row>
       <Row label={tr('Prompt')}><input aria-label={tr('Prompt')} value={draft.prompt} onChange={(e) => onDraft({ ...draft, prompt: e.target.value })} /></Row>
@@ -732,7 +732,7 @@ export function AttDefDialog({ draft, styles, k, onDraft, onPick, onOk, onClose 
       <Num label={tr('Rotation')} unit="°" value={draft.rot} onChange={(v) => onDraft({ ...draft, rot: Number(v) || 0 })} signed />
       <div className="cad-dlg-sec">{tr('Insertion point')}</div>
       <Row label="" group><button type="button" className="chip" onClick={onPick}>{tr('Pick on plan')}</button></Row>
-      <Row label="" group="Insertion point">
+      <Row label="" group={tr("Insertion point")}>
         <u>X</u><input aria-label={tr('Insertion X')} className="r" value={xy[0]} onChange={(e) => coord(0, e.target.value)} />
         <u>Y</u><input aria-label={tr('Insertion Y')} className="r" value={xy[1]} onChange={(e) => coord(1, e.target.value)} />
         <u>m</u>
@@ -766,7 +766,7 @@ export function AttEditDialog({ insert, def, k, layers, onApply, onClose }: {
   return (
     <CadDialog id="attedit" title={tr('Edit attributes')} alias="EATTEDIT" onOk={() => onApply(ins, d, false)} onClose={onClose} wide
       extra={<button type="button" className="chip" onClick={() => onApply(ins, d, true)}>{tr('Apply')}</button>}
-      help="The values of this block's attributes: click a value and type. Text options change the attribute's text in the block's definition, so every insert of the block follows. Properties set the insert's layer and colour. Apply keeps the dialog open.">
+      help={tr("The values of this block's attributes: click a value and type. Text options change the attribute's text in the block's definition, so every insert of the block follows. Properties set the insert's layer and colour. Apply keeps the dialog open.")}>
       <Row label={tr('Block')}><b>{d.name}</b></Row>
       <div className="cad-dlg-tabs" role="tablist">
         {([['values', tr('Attribute')], ['text', tr('Text options')], ['props', tr('Properties')]] as [AttTab, string][]).map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}
@@ -805,7 +805,7 @@ export function AttPromptDialog({ def, values, onOk, onClose }: { def: CadBlockD
   const [v, setV] = useState(values);
   const asked = askedAttdefs(def);
   return (
-    <CadDialog id="attprompt" title={tr`Insert ${def.name}`} alias="INSERT" onOk={() => onOk(v)} onClose={onClose} help="The block's attributes, each with its default; Enter keeps them.">
+    <CadDialog id="attprompt" title={tr`Insert ${def.name}`} alias="INSERT" onOk={() => onOk(v)} onClose={onClose} help={tr("The block's attributes, each with its default; Enter keeps them.")}>
       {asked.map((a, i) => <Row key={a.id} label={a.prompt || a.tag || ''}><input aria-label={a.tag} autoFocus={i === 0} value={v[a.tag ?? ''] ?? a.text ?? ''} onChange={(e) => setV({ ...v, [a.tag ?? '']: e.target.value })} /></Row>)}
     </CadDialog>
   );

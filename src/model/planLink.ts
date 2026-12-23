@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 
 /** The project file's link to its drawn work file (.lvplan, model/planPackage.ts), written by the desktop app's main
@@ -19,4 +20,4 @@ export const withoutPlanLink = (p: Project): Project => {
 };
 
 /** Why a project whose drawn work could not be read is open read-only (decision P4). */
-export const planMissingNote = (link: PlanLink): string => `The drawn work for this project (${link.file}) is missing or out of date. Drawings open without it, and nothing is saved over it.`;
+export const planMissingNote = (link: PlanLink): string => tr`The drawn work for this project (${link.file}) is missing or out of date. Drawings open without it, and nothing is saved over it.`;

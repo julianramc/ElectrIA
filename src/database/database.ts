@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import spec from '../../electron/databaseSpec.json';
 import { REFERENCE_CABLE_TABLE, setCables, type CableSpec } from '../calc/cableTable';
 import { familyFromWords, familyKey, familyLabel, isDefaultFamily } from '../calc/cableFamily';
@@ -60,17 +61,17 @@ export interface BreakerRow {
 
 /** Design parameters Parameters.xlsx can set (blank = app default). */
 export const PARAMETERS: { key: string; label: string; unit: string }[] = [
-  { key: 'voltageV', label: 'System voltage (phase-phase)', unit: 'V' },
-  { key: 'ambientC', label: 'Design ambient temperature', unit: '°C' },
-  { key: 'vdLimitPct', label: 'Voltage drop limit, source to load', unit: '%' },
-  { key: 'pfTarget', label: 'Power factor target', unit: '' },
-  { key: 'futureGrowthPct', label: 'Future load growth', unit: '%' },
-  { key: 'transformerMaxLoadingPct', label: 'Transformer max loading', unit: '%' },
-  { key: 'generatorMaxLoadingPct', label: 'Generator max loading', unit: '%' },
-  { key: 'minWireLightingMm2', label: 'Lighting circuits - min wire', unit: 'mm²' },
-  { key: 'minWirePowerMm2', label: 'Power circuits - min wire', unit: 'mm²' },
-  { key: 'elcbLightingMa', label: 'Lighting circuits - ELCB', unit: 'mA' },
-  { key: 'elcbPowerMa', label: 'Power circuits - ELCB', unit: 'mA' }
+  { key: 'voltageV', label: tr('System voltage (phase-phase)'), unit: 'V' },
+  { key: 'ambientC', label: tr('Design ambient temperature'), unit: '°C' },
+  { key: 'vdLimitPct', label: tr('Voltage drop limit, source to load'), unit: '%' },
+  { key: 'pfTarget', label: tr('Power factor target'), unit: '' },
+  { key: 'futureGrowthPct', label: tr('Future load growth'), unit: '%' },
+  { key: 'transformerMaxLoadingPct', label: tr('Transformer max loading'), unit: '%' },
+  { key: 'generatorMaxLoadingPct', label: tr('Generator max loading'), unit: '%' },
+  { key: 'minWireLightingMm2', label: tr('Lighting circuits - min wire'), unit: 'mm²' },
+  { key: 'minWirePowerMm2', label: tr('Power circuits - min wire'), unit: 'mm²' },
+  { key: 'elcbLightingMa', label: tr('Lighting circuits - ELCB'), unit: 'mA' },
+  { key: 'elcbPowerMa', label: tr('Power circuits - ELCB'), unit: 'mA' }
 ];
 
 export interface Database {
@@ -101,7 +102,7 @@ export function parseDatabase(raw: RawDatabase): Database {
   const book = (id: string) => raw.books[id] ?? { file: id, rows: [] };
   for (const [, b] of Object.entries(raw.books)) {
     if (b.error) issues.push(`${b.file}: ${b.error}`);
-    if (b.missingColumns?.length) issues.push(`${b.file}: missing column(s) ${b.missingColumns.join(', ')}`);
+    if (b.missingColumns?.length) issues.push(tr`${b.file}: missing column(s) ${b.missingColumns.join(', ')}`);
   }
   const bad = (file: string, row: unknown, why: string) => issues.push(`${file} row ${row}: ${why} — skipped`);
 
@@ -113,15 +114,15 @@ export function parseDatabase(raw: RawDatabase): Database {
     const name = str(r.name);
     const watts = num(r.watts);
     if (!name) { bad(lb.file, r._row, 'no name'); continue; }
-    if (watts === undefined || Number.isNaN(watts) || watts < 0) { bad(lb.file, r._row, `"${name}" needs Power (W) as a number`); continue; }
-    if (seen.has(name.toLowerCase())) { bad(lb.file, r._row, `duplicate name "${name}"`); continue; }
+    if (watts === undefined || Number.isNaN(watts) || watts < 0) { bad(lb.file, r._row, tr`"${name}" needs Power (W) as a number`); continue; }
+    if (seen.has(name.toLowerCase())) { bad(lb.file, r._row, tr`duplicate name "${name}"`); continue; }
     seen.add(name.toLowerCase());
     // A repeated reference is reported and dropped from this row only: the item itself still loads (by name).
     let reference = str(r.reference) || undefined;
     if (reference) {
       const key = reference.toLowerCase();
       if (refRow.has(key)) {
-        issues.push(`${lb.file} row ${r._row}: duplicate reference "${reference}" (also row ${refRow.get(key)}) — reference ignored, "${name}" kept`);
+        issues.push(tr`${lb.file} row ${r._row}: duplicate reference "${reference}" (also row ${refRow.get(key)}) — reference ignored, "${name}" kept`);
         reference = undefined;
       } else refRow.set(key, r._row);
     }
@@ -155,13 +156,13 @@ export function parseDatabase(raw: RawDatabase): Database {
   for (const r of cb.rows) {
     const [csa, rr, x, amp, rate] = [num(r.csaMm2), num(r.rOhmPerKm20C), num(r.xOhmPerKm), num(r.ampacityA), num(r.ratePerM)];
     if ([csa, rr, x, amp].some((v) => v === undefined || Number.isNaN(v) || v! <= 0)) {
-      bad(cb.file, r._row, 'size, R, X and current rating must all be positive numbers');
+      bad(cb.file, r._row, tr('size, R, X and current rating must all be positive numbers'));
       continue;
     }
     const family = familyFromWords(str(r.conductor), str(r.insulation), str(r.form));
-    if (!family) { bad(cb.file, r._row, 'Conductor must be Cu or Al, Insulation XLPE or PVC, Form Multicore, Single-core trefoil or Single-core flat (or blank)'); continue; }
+    if (!family) { bad(cb.file, r._row, tr('Conductor must be Cu or Al, Insulation XLPE or PVC, Form Multicore, Single-core trefoil or Single-core flat (or blank)')); continue; }
     const own = isDefaultFamily(family);
-    if (cables.some((c) => c.csaMm2 === csa && (own ? !c.family : !!c.family && familyKey(c.family) === familyKey(family)))) { bad(cb.file, r._row, `duplicate size ${csa} mm²${own ? '' : ` for ${familyLabel(family)}`}`); continue; }
+    if (cables.some((c) => c.csaMm2 === csa && (own ? !c.family : !!c.family && familyKey(c.family) === familyKey(family)))) { bad(cb.file, r._row, tr`duplicate size ${csa} mm²${own ? '' : tr` for ${familyLabel(family)}`}`); continue; }
     cables.push({ ...(own ? {} : { family }), csaMm2: csa!, rOhmPerKm20C: rr!, xOhmPerKm: x!, ampacityA: amp!, ratePerM: rate !== undefined && !Number.isNaN(rate) ? rate : undefined,
       manufacturer: str(r.manufacturer) || undefined, cableType: str(r.cableType) || undefined, installMethod: str(r.installMethod) || undefined, referenceDoc: str(r.referenceDoc) || undefined,
       methodRatings: methodRatingsOf(r) });
@@ -171,7 +172,7 @@ export function parseDatabase(raw: RawDatabase): Database {
   const bb = book('breakers');
   for (const r of bb.rows) {
     const rating = num(r.ratingA);
-    if (rating === undefined || Number.isNaN(rating) || rating <= 0) { bad(bb.file, r._row, 'Rating (A) must be a positive number'); continue; }
+    if (rating === undefined || Number.isNaN(rating) || rating <= 0) { bad(bb.file, r._row, tr('Rating (A) must be a positive number')); continue; }
     const icu = num(r.icuKa);
     const price = num(r.price);
     breakers.push({
@@ -189,7 +190,7 @@ export function parseDatabase(raw: RawDatabase): Database {
     if (!PARAMETERS.some((p) => p.key === key)) continue;
     const v = num(r.value);
     if (v === undefined) continue;
-    if (Number.isNaN(v) || v <= 0) { bad(pb.file, r._row, `${str(r.parameter) || key}: value must be a positive number`); continue; }
+    if (Number.isNaN(v) || v <= 0) { bad(pb.file, r._row, tr`${str(r.parameter) || key}: value must be a positive number`); continue; }
     parameters[key] = v;
   }
 
@@ -206,33 +207,33 @@ function parseCatalog(raw: RawDatabase, bad: (file: string, row: unknown, why: s
   const c: Catalog = { transformers: [], generators: [], busbar: [], equipment: [], roomTypes: [], spaceStandards: [], luminaires: [], unitTypes: [], priceLists: [], rules: {}, cableRefs: [] };
   for (const r of rowsOf('transformers')) {
     const kva = pos(r.kva);
-    if (!kva) { bad(fileOf('transformers'), r._row, 'Rating (kVA) must be a positive number'); continue; }
-    if (c.transformers.some((t) => t.kva === kva)) { bad(fileOf('transformers'), r._row, `duplicate ${kva} kVA`); continue; }
+    if (!kva) { bad(fileOf('transformers'), r._row, tr('Rating (kVA) must be a positive number')); continue; }
+    if (c.transformers.some((t) => t.kva === kva)) { bad(fileOf('transformers'), r._row, tr`duplicate ${kva} kVA`); continue; }
     c.transformers.push({ kva, zPct: pos(r.zPct), xr: pos(r.xr), vectorGroup: str(r.vectorGroup) || undefined, noLoadW: opt(r.noLoadW), loadLossW: opt(r.loadLossW), dims: str(r.dims) || undefined, weightKg: opt(r.weightKg), price: opt(r.price), manufacturer: str(r.manufacturer) || undefined });
   }
   for (const r of rowsOf('generators')) {
     const kva = pos(r.kva);
-    if (!kva) { bad(fileOf('generators'), r._row, 'Rating (kVA) must be a positive number'); continue; }
-    if (c.generators.some((t) => t.kva === kva)) { bad(fileOf('generators'), r._row, `duplicate ${kva} kVA`); continue; }
+    if (!kva) { bad(fileOf('generators'), r._row, tr('Rating (kVA) must be a positive number')); continue; }
+    if (c.generators.some((t) => t.kva === kva)) { bad(fileOf('generators'), r._row, tr`duplicate ${kva} kVA`); continue; }
     c.generators.push({ kva, kw: opt(r.kw), xdPct: pos(r.xdPct), fuelLph: opt(r.fuelLph), dims: str(r.dims) || undefined, weightKg: opt(r.weightKg), price: opt(r.price), manufacturer: str(r.manufacturer) || undefined });
   }
   for (const r of rowsOf('busbar')) {
     const m = str(r.material).toLowerCase();
     const material = m.startsWith('cu') ? 'cu' : m.startsWith('al') ? 'al' : undefined;
     const ratingA = pos(r.ratingA), R = pos(r.rMohmPerM), X = opt(r.xMohmPerM);
-    if (!material || !ratingA || !R || X === undefined) { bad(fileOf('busbar'), r._row, 'Material (Cu / Al), Rating, R and X are needed'); continue; }
+    if (!material || !ratingA || !R || X === undefined) { bad(fileOf('busbar'), r._row, tr('Material (Cu / Al), Rating, R and X are needed')); continue; }
     const b: CatalogBusbar = { material, ratingA, csaMm2: opt(r.csaMm2) ?? 0, rMohmPerM: R, xMohmPerM: X, ...(pos(r.peMohmPerM) ? { peMohmPerM: pos(r.peMohmPerM) } : {}), icwKa: opt(r.icwKa) ?? 0, widthMm: opt(r.widthMm) ?? 0, heightMm: opt(r.heightMm) ?? 0, kgPerM: opt(r.kgPerM) ?? 0, ratePerM: opt(r.ratePerM), manufacturer: str(r.manufacturer) || undefined };
     c.busbar.push(b);
   }
   for (const r of rowsOf('equipment')) {
     const description = str(r.description);
     if (!description) { bad(fileOf('equipment'), r._row, 'no description'); continue; }
-    c.equipment.push({ category: str(r.category) || 'Other', description, rating: str(r.rating) || undefined, unit: str(r.unit) || undefined, price: opt(r.price), install: opt(r.install), boqKey: str(r.boqKey) || undefined, manufacturer: str(r.manufacturer) || undefined });
+    c.equipment.push({ category: str(r.category) || tr('Other'), description, rating: str(r.rating) || undefined, unit: str(r.unit) || undefined, price: opt(r.price), install: opt(r.install), boqKey: str(r.boqKey) || undefined, manufacturer: str(r.manufacturer) || undefined });
   }
   for (const r of rowsOf('roomTypes')) {
     const id = str(r.id).replace(/\s+/g, '-').toLowerCase(), label = str(r.label), w = opt(r.wPerM2);
-    if (!id || !label || w === undefined) { bad(fileOf('roomTypes'), r._row, 'Id, Name and Load (W/m²) are needed'); continue; }
-    if (c.roomTypes.some((t) => t.id === id)) { bad(fileOf('roomTypes'), r._row, `duplicate id ${id}`); continue; }
+    if (!id || !label || w === undefined) { bad(fileOf('roomTypes'), r._row, tr('Id, Name and Load (W/m²) are needed')); continue; }
+    if (c.roomTypes.some((t) => t.id === id)) { bad(fileOf('roomTypes'), r._row, tr`duplicate id ${id}`); continue; }
     const t: RoomType = { id, label, wPerM2: w, demandFactor: pos(r.demandFactor) ?? 0.8, lux: opt(r.lux),
       rules: { ltgM2PerPoint: pos(r.ltgM2PerPoint), s13M2PerPoint: pos(r.s13M2PerPoint), acM2PerUnit: pos(r.acM2PerUnit), acKwPerUnit: pos(r.acKwPerUnit), wh: opt(r.wh), cooker: opt(r.cooker), exfan: opt(r.exfan) },
       lpdMax: pos(r.lpdMax), benchWPerM2: pos(r.benchWPerM2), laSpace: str(r.laSpace).toLowerCase() || undefined };
@@ -240,27 +241,27 @@ function parseCatalog(raw: RawDatabase, bad: (file: string, row: unknown, why: s
   }
   for (const r of rowsOf('spaceDensities')) {
     const standard = str(r.standard), id = str(r.id).replace(/\s+/g, '-').toLowerCase(), label = str(r.label), ltg = opt(r.ltg), pwr = opt(r.pwr);
-    if (!standard || !id || !label || ltg === undefined || pwr === undefined) { bad(fileOf('spaceDensities'), r._row, 'Standard, Id, Space, Lighting and Power are needed'); continue; }
+    if (!standard || !id || !label || ltg === undefined || pwr === undefined) { bad(fileOf('spaceDensities'), r._row, tr('Standard, Id, Space, Lighting and Power are needed')); continue; }
     const locText = str(r.location);
     const loc = locText ? LA_LOCATIONS.find((l) => l.label.toLowerCase() === locText.toLowerCase()) : undefined;
-    if (locText && !loc) { bad(fileOf('spaceDensities'), r._row, `unknown location ${locText}`); continue; }
+    if (locText && !loc) { bad(fileOf('spaceDensities'), r._row, tr`unknown location ${locText}`); continue; }
     const location = loc && loc.value !== 'in' ? loc.value : undefined;
     let std = c.spaceStandards.find((s) => s.name === standard);
-    if (std?.spaces.some((x) => x.id === id && (x.location ?? 'in') === (location ?? 'in'))) { bad(fileOf('spaceDensities'), r._row, `duplicate ${id} in ${standard}`); continue; }
+    if (std?.spaces.some((x) => x.id === id && (x.location ?? 'in') === (location ?? 'in'))) { bad(fileOf('spaceDensities'), r._row, tr`duplicate ${id} in ${standard}`); continue; }
     if (!std) { std = { name: standard, spaces: [] }; c.spaceStandards.push(std); }
     if (str(r.acBasis).toLowerCase() === 'electrical load') std.acBasis = 'electrical';
     std.spaces.push({ id, label, ...(location ? { location } : {}), ltg, pwr, clg: opt(r.clg) ?? 0, ...(str(r.dwelling).toLowerCase() === 'yes' ? { dwelling: true } : {}), ...(str(r.reference) ? { reference: str(r.reference) } : {}) });
   }
   for (const r of rowsOf('luminaires')) {
     const id = str(r.id).replace(/\s+/g, '-').toLowerCase(), label = str(r.label), lumens = pos(r.lumens), watts = pos(r.watts);
-    if (!id || !label || !lumens || !watts) { bad(fileOf('luminaires'), r._row, 'Id, Name, Luminous flux (lm) and Power (W) are needed, as positive numbers'); continue; }
-    if (c.luminaires.some((t) => t.id === id)) { bad(fileOf('luminaires'), r._row, `duplicate id ${id}`); continue; }
+    if (!id || !label || !lumens || !watts) { bad(fileOf('luminaires'), r._row, tr('Id, Name, Luminous flux (lm) and Power (W) are needed, as positive numbers')); continue; }
+    if (c.luminaires.some((t) => t.id === id)) { bad(fileOf('luminaires'), r._row, tr`duplicate id ${id}`); continue; }
     c.luminaires.push({ id, label, lumens, watts, shrMax: pos(r.shrMax), manufacturer: str(r.manufacturer) || undefined });
   }
   const units = new Map<string, UnitType>();
   for (const r of rowsOf('unitTypes')) {
     const name = str(r.unitType), room = str(r.room), type = str(r.roomType).toLowerCase(), area = pos(r.areaM2);
-    if (!name || !room || !type || !area) { bad(fileOf('unitTypes'), r._row, 'Unit type, Room, Room type and Area are needed'); continue; }
+    if (!name || !room || !type || !area) { bad(fileOf('unitTypes'), r._row, tr('Unit type, Room, Room type and Area are needed')); continue; }
     const id = `lib-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
     const u = units.get(id) ?? { id, name, rooms: [] };
     u.rooms.push({ name: room, type, areaM2: area });
@@ -272,7 +273,7 @@ function parseCatalog(raw: RawDatabase, bad: (file: string, row: unknown, why: s
   const lists = new Map<string, PriceList>();
   for (const r of rowsOf('prices')) {
     const list = str(r.list), key = str(r.key), rate = opt(r.rate);
-    if (!list || !key || rate === undefined) { bad(fileOf('prices'), r._row, 'List, Key and Supply rate are needed'); continue; }
+    if (!list || !key || rate === undefined) { bad(fileOf('prices'), r._row, tr('List, Key and Supply rate are needed')); continue; }
     const id = `xl-${list.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
     const l = lists.get(id) ?? { id, name: `${list} (Excel)`, date: str(r.date) || new Date().toISOString().slice(0, 10), currency: str(r.currency) || 'AED', markupPct: 0, rates: {} };
     const install = opt(r.install);
@@ -285,17 +286,17 @@ function parseCatalog(raw: RawDatabase, bad: (file: string, row: unknown, why: s
     if (!RULES.some((x) => x.key === key)) continue;
     const v = opt(r.value);
     if (v === undefined) continue;
-    if (v <= 0) { bad(fileOf('rules'), r._row, `${str(r.parameter) || key}: value must be positive`); continue; }
+    if (v <= 0) { bad(fileOf('rules'), r._row, tr`${str(r.parameter) || key}: value must be positive`); continue; }
     c.rules[key] = v;
   }
   for (const r of rowsOf('cableSchedule')) {
     const ref = pos(r.ref), csa = pos(r.size);
     const m = str(r.cores).replace(/\s/g, '').match(/^(?:(\d+)[x×])?(\d+)C$/i);
-    if (!ref || !csa || !m) { bad(fileOf('cableSchedule'), r._row, 'Ref no., Cores (e.g. 4C, 2x1C) and Size are needed'); continue; }
-    if (c.cableRefs.some((x) => x.ref === ref)) { bad(fileOf('cableSchedule'), r._row, `duplicate Ref no. ${ref}`); continue; }
+    if (!ref || !csa || !m) { bad(fileOf('cableSchedule'), r._row, tr('Ref no., Cores (e.g. 4C, 2x1C) and Size are needed')); continue; }
+    if (c.cableRefs.some((x) => x.ref === ref)) { bad(fileOf('cableSchedule'), r._row, tr`duplicate Ref no. ${ref}`); continue; }
     const build = { runs: Number(m[1] ?? 1), cores: Number(m[2]), csa, type: str(r.construction) || 'XLPE/SWA/PVC', ecc: pos(r.ecc) };
     const key = cableKey(build);
-    if (c.cableRefs.some((x) => x.key === key)) { bad(fileOf('cableSchedule'), r._row, `same cable as Ref no. ${c.cableRefs.find((x) => x.key === key)!.ref}`); continue; }
+    if (c.cableRefs.some((x) => x.key === key)) { bad(fileOf('cableSchedule'), r._row, tr`same cable as Ref no. ${c.cableRefs.find((x) => x.key === key)!.ref}`); continue; }
     c.cableRefs.push({ ref, key, text: str(r.description) || cableBuildText(build), standard: true });
   }
   return c;
@@ -330,22 +331,22 @@ export function applyDatabase(db: Database): void {
 export function databaseSeeds(): Record<string, (string | number)[][]> {
   return {
     loads: [],
-    cables: REFERENCE_CABLE_TABLE.map((c) => ['', '', '', c.csaMm2, c.rOhmPerKm20C, c.xOhmPerKm, c.ampacityA, CABLE_RATE_PER_M[c.csaMm2] ?? '', '', '', '', '', 'App reference value — replace with manufacturer data']),
+    cables: REFERENCE_CABLE_TABLE.map((c) => ['', '', '', c.csaMm2, c.rOhmPerKm20C, c.xOhmPerKm, c.ampacityA, CABLE_RATE_PER_M[c.csaMm2] ?? '', '', '', '', '', tr('App reference value — replace with manufacturer data')]),
     breakers: STANDARD_BREAKER_A.map((a) => [a, a <= 63 ? 'MCB' : a <= 1600 ? 'MCCB' : 'ACB', '', breakerRateAed(a), '', '']),
     parameters: PARAMETERS.map((p) => [p.label, '', p.unit, p.key]),
-    transformers: MARKET_TX_KVA.map((k) => [k, typicalImpedancePct(k), 5, 'Dyn11', '', '', '', '', '', '', 'Typical — replace with your supplier data']),
-    generators: BUILT_IN.gen.map((k) => [k, Math.round(k * 0.8), 15, '', '', '', '', '', 'Typical — replace with your supplier data']),
-    busbar: (['cu', 'al'] as const).flatMap((m) => BUILT_IN.bus[m].map((b) => [m === 'cu' ? 'Cu' : 'Al', b.ratingA, b.csaMm2, b.rMohmPerM, b.xMohmPerM, b.peMohmPerM ?? '', b.icwKa, b.widthMm, b.heightMm, b.kgPerM, '', '', 'Typical — replace with your catalogue (e.g. RR)'])),
+    transformers: MARKET_TX_KVA.map((k) => [k, typicalImpedancePct(k), 5, 'Dyn11', '', '', '', '', '', '', tr('Typical — replace with your supplier data')]),
+    generators: BUILT_IN.gen.map((k) => [k, Math.round(k * 0.8), 15, '', '', '', '', '', tr('Typical — replace with your supplier data')]),
+    busbar: (['cu', 'al'] as const).flatMap((m) => BUILT_IN.bus[m].map((b) => [m === 'cu' ? 'Cu' : 'Al', b.ratingA, b.csaMm2, b.rMohmPerM, b.xMohmPerM, b.peMohmPerM ?? '', b.icwKa, b.widthMm, b.heightMm, b.kgPerM, '', '', tr('Typical — replace with your catalogue (e.g. RR)')])),
     equipment: [
-      ['Capacitor bank', 'Automatic capacitor bank with APFC relay, per kvar', '', 'no', '', '', '', '', 'Example row — set your price'],
-      ['SPD', 'Surge protection device Type 2, 4P', '', 'no', '', '', 'spd:T2', '', ''],
-      ['kWh meter', 'kWh meter, direct 3-phase', '', 'no', '', '', 'kwh:3-PH', '', ''],
-      ['kWh meter', 'kWh meter, CT operated, with CTs and test block', '', 'no', '', '', 'kwh:CT', '', '']
+      [tr('Capacitor bank'), tr('Automatic capacitor bank with APFC relay, per kvar'), '', 'no', '', '', '', '', tr('Example row — set your price')],
+      ['SPD', tr('Surge protection device Type 2, 4P'), '', 'no', '', '', 'spd:T2', '', ''],
+      [tr('kWh meter'), tr('kWh meter, direct 3-phase'), '', 'no', '', '', 'kwh:3-PH', '', ''],
+      [tr('kWh meter'), tr('kWh meter, CT operated, with CTs and test block'), '', 'no', '', '', 'kwh:CT', '', '']
     ],
     roomTypes: DEFAULT_ROOM_TYPES.map((t) => { const r = DEFAULT_RULES[t.id] ?? {}; return [t.id, t.label, t.wPerM2, t.demandFactor, t.lux ?? '', r.ltgM2PerPoint ?? '', r.s13M2PerPoint ?? '', r.acM2PerUnit ?? '', r.acKwPerUnit ?? '', r.wh ?? '', r.cooker ?? '', r.exfan ?? '', r.lpdMax ?? '', r.benchWPerM2 ?? '']; }),
-    spaceDensities: DEFAULT_SPACES.map((x) => ['Starting figures', x.id, x.label, LA_LOCATIONS.find((l) => l.value === x.location)?.label ?? '', x.ltg, x.pwr, x.clg, '', x.dwelling ? 'Yes' : '', 'Placeholder — replace with your own']),
+    spaceDensities: DEFAULT_SPACES.map((x) => [tr('Starting figures'), x.id, x.label, LA_LOCATIONS.find((l) => l.value === x.location)?.label ?? '', x.ltg, x.pwr, x.clg, '', x.dwelling ? 'Yes' : '', tr('Placeholder — replace with your own')]),
     luminaires: LUMINAIRES.map((l) => [l.id, l.label, l.lumens, l.watts, l.shrMax ?? '', '']),
-    unitTypes: [['2BR apartment', 'Living / dining', 'living', 35, ''], ['2BR apartment', 'Bedroom 1', 'bedroom', 16, ''], ['2BR apartment', 'Bedroom 2', 'bedroom', 14, ''], ['2BR apartment', 'Kitchen', 'kitchen', 10, ''], ['2BR apartment', 'Bathroom 1', 'bathroom', 5, ''], ['2BR apartment', 'Bathroom 2', 'bathroom', 4, '']],
+    unitTypes: [[tr('2BR apartment'), tr('Living / dining'), 'living', 35, ''], [tr('2BR apartment'), tr('Bedroom 1'), 'bedroom', 16, ''], [tr('2BR apartment'), tr('Bedroom 2'), 'bedroom', 14, ''], [tr('2BR apartment'), tr('Kitchen'), 'kitchen', 10, ''], [tr('2BR apartment'), tr('Bathroom 1'), 'bathroom', 5, ''], [tr('2BR apartment'), tr('Bathroom 2'), 'bathroom', 4, '']],
     prices: [],
     rules: RULES.map((r) => [r.label, '', r.unit, r.key]),
     cableSchedule: BUILT_IN_CABLES.map((c) => [c.ref, `${c.build.runs > 1 ? `${c.build.runs}x` : ''}${c.build.cores}C`, c.build.csa, c.build.type, c.build.ecc ?? '', '', c.note ?? ''])

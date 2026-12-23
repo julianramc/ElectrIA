@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { boardVoltageV } from './boardVoltage';
 import { busductZ } from './busduct';
 import { feederFamily } from './cableFamily';
@@ -29,7 +30,7 @@ const SQRT3 = Math.sqrt(3);
 const pos = (v: number | undefined): v is number => v !== undefined && Number.isFinite(v) && v > 0;
 
 export type StartOn = 'grid' | 'generator';
-export const START_ON_LABEL: Record<StartOn, string> = { grid: 'Grid', generator: 'Generator only' };
+export const START_ON_LABEL: Record<StartOn, string> = { grid: tr('Grid'), generator: tr('Generator only') };
 
 export interface StartLimits { terminalPct: number; busbarPct: number }
 /** The two limits of the project (Project settings), else 15 % at the terminals and 10 % at the busbar. */
@@ -92,7 +93,7 @@ function context(p: Project): Ctx {
   for (const board of p.boards) {
     const set = standbyMinSource(p, board);
     if (!set || !gridCase.boards.some((b) => b.id === board.id)) continue;
-    generators.push({ board, label: `Generator at ${board.id}`, subtree: subtreeOf(gridCase, board.id), z: set.z, zAtBoard: impedanceToBoard(gridCase, board.id) });
+    generators.push({ board, label: tr`Generator at ${board.id}`, subtree: subtreeOf(gridCase, board.id), z: set.z, zAtBoard: impedanceToBoard(gridCase, board.id) });
   }
   return { p, grid: gridCase, limits: startLimits(p), generators };
 }

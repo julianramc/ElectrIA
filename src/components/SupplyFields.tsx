@@ -185,7 +185,7 @@ export default function SupplyFields({ project, board, onChange, shortCircuit }:
         <>
           <div className="form-kv">
             <h4 className="kv-head">{tr('Feeding board')}</h4>
-            {text(tr('Feeding board'), 'fedFrom', 'e.g. SMDB-3F')}
+            {text(tr('Feeding board'), 'fedFrom', tr('e.g. SMDB-3F'))}
             {text(tr('Reference'), 'ref', tr('drawing or letter'))}
             {shared}
           </div>

@@ -1,6 +1,7 @@
 /** Form-4 MDB / SMDB enclosure drawing: front view with the plan view below it, dimensioned,
  * in real millimetres (y up). One geometry for the screen, the PDF (SVG) and the DXF (1:1),
  * so all three always agree. Illustrative, not a manufacturing drawing. */
+import { tr } from '../idioma';
 import { stackSections, type Form4Counts, type Form4Result } from '../calc/form4';
 import { toDxf, type DxfPrimitive } from '../docs/dxf';
 import { escapeHtmlAttr } from '../util/escape';
@@ -75,8 +76,8 @@ export function form4Drawing(counts: Form4Counts, r: Form4Result, title?: string
       sec++;
       out.push(text(`OUTGOING ${sec}`, x + w / 2, (pTop + pBot) / 2 - T / 2, 50));
     } else {
-      out.push(text('CABLE CHAMBER', x + w / 2 + 20, P + H / 2, 50, 'center', 90, CH));
-      out.push(text('CABLE CHAMBER', x + w / 2 + 20, (pTop + pBot) / 2, 45, 'center', 90, CH));
+      out.push(text(tr('CABLE CHAMBER'), x + w / 2 + 20, P + H / 2, 50, 'center', 90, CH));
+      out.push(text(tr('CABLE CHAMBER'), x + w / 2 + 20, (pTop + pBot) / 2, 45, 'center', 90, CH));
     }
     x += w;
   }
@@ -93,11 +94,11 @@ export function form4Drawing(counts: Form4Counts, r: Form4Result, title?: string
   for (const part of r.parts) { out.push(...hDim(cx, cx + part.mm, pBot - 250, pBot, String(part.mm))); cx += part.mm; }
 
   // View titles, front marker, drawing title
-  out.push(text('FRONT VIEW', W / 2, -250, 80));
+  out.push(text(tr('FRONT VIEW'), W / 2, -250, 80));
   out.push(text('FRONT', W / 2, pBot - 130, 50));
-  out.push(text('PLAN VIEW', W / 2, pBot - 520, 80));
+  out.push(text(tr('PLAN VIEW'), W / 2, pBot - 520, 80));
   // The DXF carries its own title and note; on screen and in the PDF the page says them.
-  if (title) out.push(text(title, 0, top + 560, 70, 'left'), text('FORM-4, INCOMING AND OUTGOING BOTTOM ENTRY - ILLUSTRATIVE, NOT A MANUFACTURING DRAWING - DIMENSIONS IN MM', 0, top + 450, 45, 'left'));
+  if (title) out.push(text(title, 0, top + 560, 70, 'left'), text(tr('FORM-4, INCOMING AND OUTGOING BOTTOM ENTRY - ILLUSTRATIVE, NOT A MANUFACTURING DRAWING - DIMENSIONS IN MM'), 0, top + 450, 45, 'left'));
   return out;
 }
 

@@ -45,7 +45,7 @@ const CATS: { id: string; label: string; groups: string[]; sym?: string; icon?: 
   { id: 'supply', label: tr('Supply'), groups: [tr('Supply')], sym: 'transformer' },
   { id: 'boards', label: tr('Boards'), groups: [tr('Distribution boards'), tr('Package panels')], sym: 'board:MDB' },
   { id: 'protection', label: tr('Protection'), groups: [tr('Protection')], sym: 'device:MCCB' },
-  { id: 'metering', label: tr('Metering'), groups: ['Metering & accessories'], sym: 'acc:meter' },
+  { id: 'metering', label: tr('Metering'), groups: [tr('Metering & accessories')], sym: 'acc:meter' },
   { id: 'cable', label: tr('Cable'), groups: [tr('Cable'), tr('Cable types')], sym: 'cable' },
   { id: 'starters', label: tr('Starters'), groups: [tr('Motor starters')], sym: 'load:motor' },
   { id: 'loads', label: tr('Loads'), groups: [tr('Loads')], sym: 'load:general' },

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { C_MV, DEFAULT_TRANSFORMER_XR, GENERATOR_XD_SUBTRANSIENT_PCT, GENERATOR_XR, INVERTER_FAULT_MULTIPLE, MV_INVERTER_FAULT_MULTIPLE, feedsFault, inIsland, inverterContribution, inverterOnlyIsland, invertersOn, motorsRun, gridAtMvBus, gridFaultMva, gridSourceOf, parallelGroup, runsOf, standbyXdPct, supplySourceLevel } from './electrical';
 import { mvRatedKva, mvSourceFormsIsland, mvSourceIsMachine, mvSourcesOf, stepUpOf } from './mvSources';
 import { boardVoltageV } from './boardVoltage';
@@ -105,7 +106,7 @@ function sketchOf(project: Project): Built {
       if (b.sourceKva && b.sourceImpedancePct) {
         // Grid source (its fault level, else an infinite MV network; omitted when off), then the transformer to the main board.
         const g = gridSourceOf(project, b), mva = g ? gridFaultMva(g) : undefined, gid = g?.id ?? `none:${b.id}`;
-        const mv = bus(`MV:${gid}`, g?.name || 'MV supply');
+        const mv = bus(`MV:${gid}`, g?.name || tr('MV supply'));
         if (!g?.off && !sketch.sources.some((s) => s.id === gid)) {
           sketch.sources.push({ id: gid, busId: mv, kv: g?.kv ?? transformerPrimaryKv(project, b), faultMva: mva ?? INFINITE_MVA, ...(mva ? (({ faultMvaMin, xr }) => ({ faultMvaMin, xr }))(gridAtMvBus(g!)) : {}) });
         }
@@ -113,7 +114,7 @@ function sketchOf(project: Project): Built {
       } else {
         // A supply with a stated, calculated or assumed level, and its incoming cable: the level's own impedance gives its fault MVA.
         const z = supplySourceLevel(project, b).z, zAbs = Math.hypot(z.r, z.x), v = boardVoltageV(project, b.id);
-        const cable = supplyIncomerFeeder(b), from = cable ? bus(`SRC:${b.id}`, `Source of ${b.id}`) : here;
+        const cable = supplyIncomerFeeder(b), from = cable ? bus(`SRC:${b.id}`, tr`Source of ${b.id}`) : here;
         sketch.sources.push({ id: `S:${b.id}`, busId: from, kv: v / 1000, faultMva: (C_MV * v * v) / zAbs / 1e6, xr: z.r > 0 ? z.x / z.r : XR_REACTIVE, zMinOhm: supplyMinZ(project, b) });
         if (cable) sketch.cables.push({ id: `${b.id}:supply`, fromBusId: from, toBusId: here, csaMm2: cable.cableCsaMm2, family: DEFAULT_FAMILY, lengthM: cable.lengthM, runs: runsOf(cable) });
       }
@@ -138,7 +139,7 @@ function sketchOf(project: Project): Built {
     if (!g || !positive(g.kv)) continue;
     const onB = s.section === 'B' && !!g.couplerOpen;
     if (!busFormed(g, onB)) continue;
-    const mvBus = onB ? bus(`MV:${g.id}:B`, `${g.name || g.id} (section B)`) : bus(`MV:${g.id}`, g.name || 'MV supply');
+    const mvBus = onB ? bus(`MV:${g.id}:B`, tr`${g.name || g.id} (section B)`) : bus(`MV:${g.id}`, g.name || tr('MV supply'));
     let srcBus = mvBus, srcKv = g.kv;
     const step = stepUpOf(s);
     if (step) {
@@ -172,7 +173,7 @@ function sketchOf(project: Project): Built {
       const a = boardBus(from), b = boardBus(child);
       if (f.inlineTx?.sourceKva && f.inlineTx.sourceImpedancePct) {
         // The transformer next to the board it leaves, the cable on its secondary side.
-        const t = f.inlineTx, secKv = kvOf(child), tx = f.lengthM > 0 ? bus(`TX:${f.id}`, `Transformer on ${f.id}`) : b;
+        const t = f.inlineTx, secKv = kvOf(child), tx = f.lengthM > 0 ? bus(`TX:${f.id}`, tr`Transformer on ${f.id}`) : b;
         sketch.transformers.push({ id: `T:${f.id}`, name: `Transformer on ${f.id}`, fromBusId: a, toBusId: tx, kva: t.sourceKva!, primaryKv: positive(t.sourcePrimaryKv) ? t.sourcePrimaryKv : kvOf(from), secondaryKv: secKv, zPct: t.sourceImpedancePct!, xr: t.sourceXr ?? DEFAULT_TRANSFORMER_XR, pkKw: t.sourcePkKw, vectorGroup: t.vectorGroup, tapPct: t.sourceTapPct });
         if (f.lengthM > 0) cable(b, tx);
       } else cable(b, a);
@@ -182,7 +183,7 @@ function sketchOf(project: Project): Built {
       cable(end, boardBus(from));
       if (motorsRun(project) && isMotor(f) && starterOf(f) !== 'VFD' && f.loadKw > 0) sketch.motors.push({ id: `M:${f.id}`, busId: end, kw: runningKva(f) * SC_MOTOR_PF });
       const island = inIsland(project, from), inv = invertersOn(project, from.id) ? inverterContribution(project, f, island) : undefined;
-      if (inv) sketch.inverters!.push({ id: `I:${f.id}`, name: `${inv.kind === 'pv' ? 'PV' : inv.kind === 'battery' ? 'Battery' : 'Wind'} ${f.id}`, busId: end, kva: inv.kva, k: inv.k, kv: boardVoltageV(project, from.id) / 1000, ...(inv.machine ? { xdPct: f.xdPct } : {}), ...(island ? { minOn: true } : {}) });
+      if (inv) sketch.inverters!.push({ id: `I:${f.id}`, name: `${inv.kind === 'pv' ? 'PV' : inv.kind === 'battery' ? tr('Battery') : tr('Wind')} ${f.id}`, busId: end, kva: inv.kva, k: inv.k, kv: boardVoltageV(project, from.id) / 1000, ...(inv.machine ? { xdPct: f.xdPct } : {}), ...(island ? { minOn: true } : {}) });
     }
   }
 
@@ -191,15 +192,15 @@ function sketchOf(project: Project): Built {
     if (p.rmuName || p.txBoardId) continue;
     const f = p.feederId ? project.feeders.find((x) => x.id === p.feederId) : undefined;
     const board = project.boards.find((x) => x.id === (f ? f.boardId : p.boardId));
-    if (p.feederId && !f) { problems.set(p.id, `circuit ${p.feederId} is not in the project`); continue; }
-    if (!board) { problems.set(p.id, p.boardId ? `board ${p.boardId} is not in the project` : 'the mark is on no board or circuit'); continue; }
+    if (p.feederId && !f) { problems.set(p.id, tr`circuit ${p.feederId} is not in the project`); continue; }
+    if (!board) { problems.set(p.id, p.boardId ? tr`board ${p.boardId} is not in the project` : tr('the mark is on no board or circuit')); continue; }
     const fp: ScFaultPoint = { id: p.id, name: p.id };
     if (f) {
       const d = p.distanceM ?? f.lengthM;
-      if (d < 0 || d > f.lengthM) { problems.set(p.id, `${m(d)} m is not on the ${m(f.lengthM)} m cable of ${f.id}`); continue; }
+      if (d < 0 || d > f.lengthM) { problems.set(p.id, tr`${m(d)} m is not on the ${m(f.lengthM)} m cable of ${f.id}`); continue; }
       if (sketch.cables.some((c) => c.id === f.id)) { fp.cableId = f.id; fp.distanceM = d; }
       else if (f.feedsBoardId && project.boards.some((b) => b.id === f.feedsBoardId)) fp.busId = busOf(project, f.feedsBoardId);
-      else { problems.set(p.id, `circuit ${f.id} has no cable in the network`); continue; }
+      else { problems.set(p.id, tr`circuit ${f.id} has no cable in the network`); continue; }
     } else fp.busId = busOf(project, board.id);
     sketch.faultPoints.push(fp);
   }
@@ -240,11 +241,11 @@ export function scFaultPointResult(project: Project, point: FaultPoint): FaultPo
   if (problem) return { point, place, problem, ...NONE };
   if (f) {
     const d = point.distanceM ?? f.lengthM;
-    place = d <= 0 ? `${f.id} cable, at ${boardId}` : d >= f.lengthM ? `${f.id} cable, far end (${m(f.lengthM)} m)` : `${f.id} cable, ${m(d)} m from ${boardId}`;
+    place = d <= 0 ? `${f.id} cable, at ${boardId}` : d >= f.lengthM ? tr`${f.id} cable, far end (${m(f.lengthM)} m)` : `${f.id} cable, ${m(d)} m from ${boardId}`;
   }
   const board = boardId ? project.boards.find((b) => b.id === boardId) : undefined;
   const r = study.solution.faultPoints.find((x) => x.id === point.id);
-  if (!r) return { point, place, problem: 'no source reaches it (check the supply and the voltages)', ...NONE };
+  if (!r) return { point, place, problem: tr('no source reaches it (check the supply and the voltages)'), ...NONE };
   const kappa = peakFactor(r.rPu, r.xPu);
   return { point, place, kv: r.kv, pu: { r: r.rPu, x: r.xPu, z: r.zPu }, xr: r.xr, ikKa: r.ikMaxKa, kappa, ipKa: r.ipKa, ...(Number.isFinite(r.ikMinKa) ? { ikMinKa: r.ikMinKa } : {}), ...(board && inverterOnlyIsland(project, board) ? { inverterOnly: true } : {}) };
 }

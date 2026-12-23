@@ -66,7 +66,7 @@ export function CopyLevelsDialog({ project, from, file, onCopy, onClose }: {
   const toggle = <T,>(list: T[], v: T, on: boolean) => (on ? [...list, v] : list.filter((x) => x !== v));
   const copy = () => {
     if (why) return;
-    onCopy(run.project, `CL  ${total} device${s(total)} copied to ${ticked.length} level${s(ticked.length)}${left ? ` — ${left} left out` : ''}${removed ? ` · ${removed} taken off first` : ''} · ⌘Z to undo`);
+    onCopy(run.project, tr`CL  ${total} device${s(total)} copied to ${ticked.length} level${s(ticked.length)}${left ? tr` — ${left} left out` : ''}${removed ? tr` · ${removed} taken off first` : ''} · ⌘Z to undo`);
   };
 
   return (
@@ -118,7 +118,7 @@ export function CopyLevelsDialog({ project, from, file, onCopy, onClose }: {
         {run.notes.length > 0 && <ul className="cad-cl-notes" aria-label={tr('Notes')}>{run.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
         {already.length > 0 && <p className="cad-cl-muted">{tr`Already there: ${already.map((x) => `${x.n} on ${x.label}`).join(', ')}. They stay unless Replace is ticked.`}</p>}
         <label className="cad-cl-replace"><input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} />{tr(' Replace the devices of these kinds already on those levels')}</label>
-        <p className="cad-cl-sum">{run.rows.map((r) => `${r.copied} device${s(r.copied)} to ${r.label}`).join(' · ')}</p>
+        <p className="cad-cl-sum">{run.rows.map((r) => tr`${r.copied} device${s(r.copied)} to ${r.label}`).join(' · ')}</p>
       </div>
     </CadDialog>
   );

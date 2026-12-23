@@ -104,7 +104,7 @@ export default function MvGridView({ project, onChange, onStatus, onSettings, on
   function removeLoop(id: string) {
     const name = loopName(id);
     onChange(removeMvLoop(project, id));
-    onStatus(`Removed ${name}; its RMUs are on no loop (undo with ⌘Z)`);
+    onStatus(tr`Removed ${name}; its RMUs are on no loop (undo with ⌘Z)`);
   }
 
   const srcCell = (y: number, x: number, value: string) => {

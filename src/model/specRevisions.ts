@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { captionText, fieldKeys, lineText, specFields, specView, type SpecClause, type SpecDoc, type SpecMarks, type SpecRevision, type SpecSnapLine, type SpecSnapSection, type SpecView } from './specDoc';
 
@@ -32,9 +33,9 @@ export function nextRevisionId(revs: SpecRevision[] = []): string {
 /** Why a revision id is not accepted. */
 export function revisionIdError(doc: SpecDoc, id: string): string | undefined {
   const t = id.trim();
-  if (!t) return 'Give the revision an id (A, B … or 0, 1 …).';
-  if (t.length > 8) return 'Keep the revision id to 8 characters.';
-  if ((doc.revisions ?? []).some((r) => r.id.trim().toLowerCase() === t.toLowerCase())) return `Revision ${t} is already issued.`;
+  if (!t) return tr('Give the revision an id (A, B … or 0, 1 …).');
+  if (t.length > 8) return tr('Keep the revision id to 8 characters.');
+  if ((doc.revisions ?? []).some((r) => r.id.trim().toLowerCase() === t.toLowerCase())) return tr`Revision ${t} is already issued.`;
   return undefined;
 }
 /** The project values currently filling the fields used by the included sections; empty fields are left out. */
@@ -166,7 +167,7 @@ export function specChanges(doc: SpecDoc, p?: Project): SpecChanges {
 export type ChangeKind = 'New' | 'Changed' | 'Moved' | 'Value changed' | 'Deleted' | 'Section added' | 'Section removed' | 'Title changed';
 export interface ChangeRow { ref: string; what: ChangeKind; text: string; sectionId?: string }
 const brief = (t: string) => { const x = t.replace(/\{\{\s*([^}\s]+)\s*\}\}/g, '[$1]').replace(/\s+/g, ' ').trim(); return x.length > 110 ? `${x.slice(0, 107)}…` : x; };
-const valueText = (diffs: ValueChange[]): string => diffs.map((d) => `${d.label}: ${d.was ?? 'DATA REQUIRED'} → ${d.now ?? 'DATA REQUIRED'}`).join('; ');
+const valueText = (diffs: ValueChange[]): string => diffs.map((d) => `${d.label}: ${d.was ?? tr('DATA REQUIRED')} → ${d.now ?? tr('DATA REQUIRED')}`).join('; ');
 // Clause numbers do not depend on project values, so a bare project numbers the base when none is given.
 const EMPTY_PROJECT = { boards: [] } as unknown as Project;
 function baseRefs(doc: SpecDoc, baseId: string, p?: Project): Map<string, string> {
@@ -203,25 +204,25 @@ export function changeRows(doc: SpecDoc, v: SpecView, ch?: SpecChanges, p?: Proj
   if (!diff.base) return [];
   const rows: ChangeRow[] = [], gone = deletedBySection(diff);
   const oldRefs = diff.moved.size ? baseRefs(doc, diff.base, p) : undefined;
-  const deleted = (sectionId: string, after: string, where: string) => { for (const l of gone.get(sectionId)?.get(after) ?? []) rows.push({ ref: where, what: 'Deleted', text: brief(l.text) || (l.kind === 'table' ? 'Table' : l.kind === 'image' ? 'Picture' : ''), sectionId }); };
+  const deleted = (sectionId: string, after: string, where: string) => { for (const l of gone.get(sectionId)?.get(after) ?? []) rows.push({ ref: where, what: 'Deleted', text: brief(l.text) || (l.kind === 'table' ? tr('Table') : l.kind === 'image' ? tr('Picture') : ''), sectionId }); };
   const shown = new Set(v.blocks.map((b) => b.id));
   for (const b of v.blocks) {
     if (diff.newSections.has(b.id)) rows.push({ ref: b.no, what: 'Section added', text: b.title, sectionId: b.id });
     else if (diff.titles.has(b.id)) rows.push({ ref: b.no, what: 'Title changed', text: b.heading, sectionId: b.id });
-    deleted(b.id, '', `${b.no}, at the top`);
+    deleted(b.id, '', tr`${b.no}, at the top`);
     for (const l of b.lines) {
       const c = diff.newSections.has(b.id) && !diff.moved.has(l.id) ? undefined : diff.lines.get(l.id);
       if (c) {
         const ref = l.label ?? (l.ref || b.no), from = diff.moved.has(l.id) ? oldRefs?.get(l.id) : undefined;
         const vals = diff.values.get(l.id);
         if (c === 'moved') {
-          const baseText = from ? `moved from ${from}` : 'moved';
+          const baseText = from ? tr`moved from ${from}` : 'moved';
           rows.push({ ref, what: 'Moved', text: vals?.length ? `${baseText}; ${valueText(vals)}` : baseText, sectionId: b.id });
         } else if (c === 'value') {
           rows.push({ ref, what: 'Value changed', text: vals?.length ? valueText(vals) : '', sectionId: b.id });
         } else {
           const t = brief(l.label ? captionText(l) : lineText(l));
-          rows.push({ ref, what: c === 'new' ? 'New' : 'Changed', text: c === 'changed' && from ? `${t} (moved from ${from})` : t, sectionId: b.id });
+          rows.push({ ref, what: c === 'new' ? 'New' : 'Changed', text: c === 'changed' && from ? tr`${t} (moved from ${from})` : t, sectionId: b.id });
         }
       }
       deleted(b.id, l.id, `after ${l.label ?? (l.ref || b.no)}`);

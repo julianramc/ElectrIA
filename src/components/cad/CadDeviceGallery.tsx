@@ -32,7 +32,7 @@ export default function CadDeviceGallery({ device, recent, onPick, onClose }: { 
         {last.length > 0 && <><span className="cad-pal-h">{tr('Recent')}</span>{last.map((x) => one(x, `recent:${x.id}`))}</>}
         {[...PALETTE_GROUPS, 'ELV'].map((name) => {
           const items = shown.filter((x) => groupOf(x) === name);
-          return items.length === 0 ? null : <div key={name} style={{ display: 'contents' }}><span className="cad-pal-h">{name}</span>{items.map((x) => one(x, x.id))}</div>;
+          return items.length === 0 ? null : <div key={name} style={{ display: 'contents' }}><span className="cad-pal-h">{tr(name)}</span>{items.map((x) => one(x, x.id))}</div>;
         })}
         {shown.length === 0 && <span className="cad-pal-h">{tr('No device matches')}</span>}
       </div>

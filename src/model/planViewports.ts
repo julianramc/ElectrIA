@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { DrawingSet, DrawingSheet, PlanType } from './drawingSet';
 import type { Project } from '../types';
 import { clipFromPaper, clipOnPaper, insidePolygon, type VpClip } from './viewportClip';
@@ -106,15 +107,15 @@ export const isFrozen = (v: Pick<PlanViewport, 'frozen'>, layer: string) => (v.f
 /** Viewport arrangements (VPORTS): frames as fractions of the region (left, top, width, height), the main one first. */
 export interface VpArrangement { id: string; label: string; title: string; boxes: [number, number, number, number][] }
 export const VP_ARRANGEMENTS: VpArrangement[] = [
-  { id: '1', label: 'Single', title: 'One viewport filling the paper', boxes: [[0, 0, 1, 1]] },
-  { id: '2V', label: 'Two: side by side', title: 'Two viewports next to each other, each half the width', boxes: [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]] },
-  { id: '2H', label: 'Two: stacked', title: 'Two viewports one above the other, each half the height', boxes: [[0, 0, 1, 0.5], [0, 0.5, 1, 0.5]] },
-  { id: '3L', label: 'Three: large on the left', title: 'A large viewport on the left and two small ones stacked on the right', boxes: [[0, 0, 2 / 3, 1], [2 / 3, 0, 1 / 3, 0.5], [2 / 3, 0.5, 1 / 3, 0.5]] },
-  { id: '3R', label: 'Three: large on the right', title: 'A large viewport on the right and two small ones stacked on the left', boxes: [[1 / 3, 0, 2 / 3, 1], [0, 0, 1 / 3, 0.5], [0, 0.5, 1 / 3, 0.5]] },
-  { id: '3A', label: 'Three: large above', title: 'A large viewport on top and two small ones side by side below it', boxes: [[0, 0, 1, 2 / 3], [0, 2 / 3, 0.5, 1 / 3], [0.5, 2 / 3, 0.5, 1 / 3]] },
-  { id: '3B', label: 'Three: large below', title: 'A large viewport at the bottom and two small ones side by side above it', boxes: [[0, 1 / 3, 1, 2 / 3], [0, 0, 0.5, 1 / 3], [0.5, 0, 0.5, 1 / 3]] },
-  { id: '4', label: 'Four: equal', title: 'Four viewports of the same size, two by two', boxes: [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]] },
-  { id: 'KEY', label: 'Plan and key plan', title: 'A large plan with a small key plan at the top right; the space under it is free for the legend and notes', boxes: [[0, 0, 0.78, 1], [0.78, 0, 0.22, 0.25]] }
+  { id: '1', label: tr('Single'), title: tr('One viewport filling the paper'), boxes: [[0, 0, 1, 1]] },
+  { id: '2V', label: tr('Two: side by side'), title: tr('Two viewports next to each other, each half the width'), boxes: [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]] },
+  { id: '2H', label: tr('Two: stacked'), title: tr('Two viewports one above the other, each half the height'), boxes: [[0, 0, 1, 0.5], [0, 0.5, 1, 0.5]] },
+  { id: '3L', label: tr('Three: large on the left'), title: tr('A large viewport on the left and two small ones stacked on the right'), boxes: [[0, 0, 2 / 3, 1], [2 / 3, 0, 1 / 3, 0.5], [2 / 3, 0.5, 1 / 3, 0.5]] },
+  { id: '3R', label: tr('Three: large on the right'), title: tr('A large viewport on the right and two small ones stacked on the left'), boxes: [[1 / 3, 0, 2 / 3, 1], [0, 0, 1 / 3, 0.5], [0, 0.5, 1 / 3, 0.5]] },
+  { id: '3A', label: tr('Three: large above'), title: tr('A large viewport on top and two small ones side by side below it'), boxes: [[0, 0, 1, 2 / 3], [0, 2 / 3, 0.5, 1 / 3], [0.5, 2 / 3, 0.5, 1 / 3]] },
+  { id: '3B', label: tr('Three: large below'), title: tr('A large viewport at the bottom and two small ones side by side above it'), boxes: [[0, 1 / 3, 1, 2 / 3], [0, 0, 0.5, 1 / 3], [0.5, 0, 0.5, 1 / 3]] },
+  { id: '4', label: tr('Four: equal'), title: tr('Four viewports of the same size, two by two'), boxes: [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]] },
+  { id: 'KEY', label: tr('Plan and key plan'), title: tr('A large plan with a small key plan at the top right; the space under it is free for the legend and notes'), boxes: [[0, 0, 0.78, 1], [0.78, 0, 0.22, 0.25]] }
 ];
 /** The gap left between the viewports of an arrangement (mm). */
 export const VP_GAP_MM = 5;

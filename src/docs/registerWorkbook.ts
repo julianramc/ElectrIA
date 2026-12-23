@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import ExcelJS from 'exceljs';
 import type { Project } from '../types';
 import { sheetRev, type DrawingIssue, type DrawingSet } from '../model/drawingSet';
@@ -49,10 +50,10 @@ function print(ws: ExcelJS.Worksheet, landscape: boolean, titleRow: number) {
 }
 
 const infoRows = (p: Project): [string, string][] => [
-  ['Project', p.name],
-  ['Owner / client', p.info?.owner ?? ''],
-  ['Consultant', p.info?.consultant ?? ''],
-  ['Plot no. / area', [p.info?.plotNo, p.info?.area].filter(Boolean).join(' · ')]
+  [tr('Project'), p.name],
+  [tr('Owner / client'), p.info?.owner ?? ''],
+  [tr('Consultant'), p.info?.consultant ?? ''],
+  [tr('Plot no. / area'), [p.info?.plotNo, p.info?.area].filter(Boolean).join(' · ')]
 ];
 
 export function buildRegisterWorkbook(p: Project, set: DrawingSet, sizes: [string, string][] = []): ExcelJS.Workbook {
@@ -62,9 +63,9 @@ export function buildRegisterWorkbook(p: Project, set: DrawingSet, sizes: [strin
   const rev = currentRevision(p);
   const company = d.company ?? p.info?.consultant ?? '';
   const sizeOf = new Map(sizes);
-  const ws = wb.addWorksheet('Drawing register');
-  const head = ['#', 'Drawing no.', 'Title', 'Size', 'Rev', 'Date', 'Status', 'Drawn', 'Checked', 'Approved', 'Scale', 'Remarks'];
-  const start = heading(ws, 'DRAWING REGISTER — SINGLE LINE DIAGRAMS', head.length, company, [...infoRows(p), ['Sheets', String(set.sheets.length)]]);
+  const ws = wb.addWorksheet(tr('Drawing register'));
+  const head = ['#', tr('Drawing no.'), tr('Title'), tr('Size'), tr('Rev'), tr('Date'), tr('Status'), tr('Drawn'), tr('Checked'), tr('Approved'), tr('Scale'), tr('Remarks')];
+  const start = heading(ws, tr('DRAWING REGISTER — SINGLE LINE DIAGRAMS'), head.length, company, [...infoRows(p), [tr('Sheets'), String(set.sheets.length)]]);
   const body = set.sheets.map((s, i) => [
     i + 1, s.number, s.title, sizeOf.get(s.id) ?? resolvedSheetSize(p, set, s), sheetRev(s, rev?.id), excelDate(s.date || s.history?.[s.history.length - 1]?.date || rev?.date || ''),
     s.status || set.status || '', s.drawnBy || d.drawnBy || '', s.checkedBy || d.checkedBy || '', s.approvedBy || d.approvedBy || '', s.scale || 'NTS', s.remarks ?? ''
@@ -77,9 +78,9 @@ export function buildRegisterWorkbook(p: Project, set: DrawingSet, sizes: [strin
 
   const issues = set.issues ?? [];
   if (issues.length) {
-    const hs = wb.addWorksheet('Issue history');
-    const hHead = ['Issue', 'Date', 'Purpose', 'Description', 'To', 'Drawing no.', 'Title', 'Rev'];
-    const hStart = heading(hs, 'ISSUE HISTORY', hHead.length, company, infoRows(p));
+    const hs = wb.addWorksheet(tr('Issue history'));
+    const hHead = [tr('Issue'), tr('Date'), tr('Purpose'), tr('Description'), 'To', tr('Drawing no.'), tr('Title'), tr('Rev')];
+    const hStart = heading(hs, tr('ISSUE HISTORY'), hHead.length, company, infoRows(p));
     const rows: (string | number | Date)[][] = [];
     for (const x of issues) x.sheets.forEach((s, k) => rows.push(k === 0 ? [x.id, excelDate(x.date), x.purpose, x.description, x.to ?? '', s.number, s.title, s.rev] : ['', '', '', '', '', s.number, s.title, s.rev]));
     const hEnd = table(hs, hStart, hHead, rows);
@@ -96,13 +97,13 @@ export function buildTransmittalWorkbook(p: Project, issue: DrawingIssue): Excel
   wb.creator = 'ElectrIA';
   const ws = wb.addWorksheet(issue.id);
   const company = p.drawing?.company ?? p.info?.consultant ?? '';
-  const head = ['#', 'Drawing no.', 'Title', 'Rev', 'Copies'];
-  const start = heading(ws, `DRAWING TRANSMITTAL ${issue.id}`, head.length, company, [
-    ...infoRows(p), ['To', issue.to ?? ''], ['Date', fmtDate(issue.date)], ['Purpose of issue', issue.purpose], ['Description', issue.description]
+  const head = ['#', tr('Drawing no.'), tr('Title'), tr('Rev'), tr('Copies')];
+  const start = heading(ws, tr`DRAWING TRANSMITTAL ${issue.id}`, head.length, company, [
+    ...infoRows(p), ['To', issue.to ?? ''], [tr('Date'), fmtDate(issue.date)], [tr('Purpose of issue'), issue.purpose], [tr('Description'), issue.description]
   ]);
   const end = table(ws, start, head, issue.sheets.map((s, i) => [i + 1, s.number, s.title, s.rev, '1 (PDF)']));
-  ws.getCell(end + 3, 1).value = 'Issued by:';
-  ws.getCell(end + 3, 3).value = 'Received by (name, signature, date):';
+  ws.getCell(end + 3, 1).value = tr('Issued by:');
+  ws.getCell(end + 3, 3).value = tr('Received by (name, signature, date):');
   ws.columns.forEach((c, i) => { c.width = [5, 20, 50, 7, 10][i]; });
   print(ws, false, start);
   return wb;

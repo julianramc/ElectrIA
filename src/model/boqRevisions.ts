@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import type { PricedBom, PricedItem } from './priceList';
 import { currentRevision } from './revisions';
@@ -47,7 +48,7 @@ export interface BoqRevision {
 export type BoqChangeKind = 'added' | 'omitted' | 'quantity' | 'rate' | 'description' | 'scope';
 export interface BoqLineChange { key: string; no: string; section: string; description: string; unit: string; kinds: BoqChangeKind[]; before?: BoqLine; after?: BoqLine; delta: number }
 
-export const CHANGE_LABEL: Record<BoqChangeKind, string> = { added: 'Added', omitted: 'Omitted', quantity: 'Quantity', rate: 'Rate', description: 'Description', scope: 'Scope' };
+export const CHANGE_LABEL: Record<BoqChangeKind, string> = { added: tr('Added'), omitted: tr('Omitted'), quantity: tr('Quantity'), rate: tr('Rate'), description: tr('Description'), scope: tr('Scope') };
 
 export const boqRevisionsOf = (p: Project): BoqRevision[] => p.boqRevisions ?? [];
 export const nextBoqRevisionId = (p: Project): string => String(boqRevisionsOf(p).length);
@@ -166,7 +167,7 @@ export function issueBoqRevision(project: Project, bom: PricedBom, r: { descript
 /** "qty 4 → 6 · rate 98,000.00 → 95,000.00" — the short note of a changed line. */
 export function changeNote(c: BoqLineChange, money: (n: number) => string, qty: (n: number) => string): string {
   if (c.kinds.includes('added')) return 'added';
-  if (c.kinds.includes('omitted')) return `omitted (was ${qty(c.before!.qty)} ${c.before!.unit}${c.before!.amount ? `, ${money(c.before!.amount)}` : ''})`;
+  if (c.kinds.includes('omitted')) return tr`omitted (was ${qty(c.before!.qty)} ${c.before!.unit}${c.before!.amount ? `, ${money(c.before!.amount)}` : ''})`;
   const b = c.before!, a = c.after!;
   const rate = (l: BoqLine) => (l.rate ?? 0) + (l.labour ?? 0);
   return c.kinds.map((k) => k === 'quantity' ? `qty ${qty(b.qty)} → ${qty(a.qty)}` : k === 'rate' ? `rate ${money(rate(b))} → ${money(rate(a))}` : k === 'description' ? 'description changed' : 'scope changed').join(' · ');

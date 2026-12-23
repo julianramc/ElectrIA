@@ -71,7 +71,7 @@ export default function BoardForm({
         <label>{tr('Cores')}
           <select value={cores} onChange={(e) => setCores(+e.target.value as 2 | 3 | 4)}>
             {!trifilar && <option value={4}>{tr('4 (3-phase)')}</option>}
-            <option value={3}>{trifilar ? '3 (dos fases y neutro)' : '3'}</option>
+            <option value={3}>{trifilar ? tr('3 (dos fases y neutro)') : '3'}</option>
             <option value={2}>{tr('2 (single-phase)')}</option>
           </select>
         </label>

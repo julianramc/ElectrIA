@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { sizeText } from '../calc/cableTable';
 import type { Project } from '../types';
 import { plainNotes } from './legendLayout';
@@ -127,24 +128,24 @@ export function earthRiserDrawing(project: Project, buildingId: string, opts: Ea
   const barTop = (k: number) => lineY(k) - 46;
   const termY = (k: number) => barTop(k) + BAR_H / 2;
   const first = (r: RiserRow) => floorIndex(L, r.floors[0].floor.key), last = (r: RiserRow) => floorIndex(L, r.floors[r.floors.length - 1].floor.key);
-  const no = (i: number) => opts.riserNos?.[i] || `SHEET ${i + 1} OF ${pages.length}`;
+  const no = (i: number) => opts.riserNos?.[i] || tr`SHEET ${i + 1} OF ${pages.length}`;
   const top = page.length - 1;
 
   page.forEach((r, k) => {
     const y = lineY(k);
     out.push(slab(X0 - 10, X1 - 30, y), levelMark(X0 + 6, y - 3), text(X0 + 18, y - 6, r.label, 'font-weight="bold"'));
     const e = r.floors[0].floor.elevationM;
-    if (!r.typical) out.push(text(X0 + 18, y + 12, `FFL ${e >= 0 ? (e === 0 ? '±' : '+') : '−'}${Math.abs(e).toFixed(2)} m`, `font-size="8" fill="${MUT}"`));
-    else out.push(text(X0 + 18, y + 12, `${r.floors.length} LEVELS — ONE FLOOR EARTH BAR ON EACH LEVEL`, `font-size="8" fill="${MUT}"`));
+    if (!r.typical) out.push(text(X0 + 18, y + 12, tr`FFL ${e >= 0 ? (e === 0 ? '±' : '+') : '−'}${Math.abs(e).toFixed(2)} m`, `font-size="8" fill="${MUT}"`));
+    else out.push(text(X0 + 18, y + 12, tr`${r.floors.length} LEVELS — ONE FLOOR EARTH BAR ON EACH LEVEL`, `font-size="8" fill="${MUT}"`));
   });
-  if (!page.length) out.push(text(cxOf(0), TOP + 60, 'No levels in this building — add them in Building information', `text-anchor="middle" fill="${RED}" font-weight="bold"`));
+  if (!page.length) out.push(text(cxOf(0), TOP + 60, tr('No levels in this building — add them in Building information'), `text-anchor="middle" fill="${RED}" font-weight="bold"`));
   if (page.length && pageIx < pages.length - 1) {
     const my = barTop(top) - 34;
-    out.push(matchLine(X0 - 10, X1 - 30, my), text(X0 + 120, my - 6, `MATCH LINE — CONTINUED ON ${no(pageIx + 1)}`, 'text-anchor="middle" font-size="8.5" font-weight="bold"'));
+    out.push(matchLine(X0 - 10, X1 - 30, my), text(X0 + 120, my - 6, tr`MATCH LINE — CONTINUED ON ${no(pageIx + 1)}`, 'text-anchor="middle" font-size="8.5" font-weight="bold"'));
   }
   if (page.length && pageIx > 0) {
     const my = lineY(0) + 26;
-    out.push(matchLine(X0 - 10, X1 - 30, my), text(X0 + 120, my + 14, `MATCH LINE — CONTINUED FROM ${no(pageIx - 1)}`, 'text-anchor="middle" font-size="8.5" font-weight="bold"'));
+    out.push(matchLine(X0 - 10, X1 - 30, my), text(X0 + 120, my + 14, tr`MATCH LINE — CONTINUED FROM ${no(pageIx - 1)}`, 'text-anchor="middle" font-size="8.5" font-weight="bold"'));
   }
 
   // Each riser: its bars, its cable bar to bar (sides alternate from the riser's lowest floor), match lines, cable size.
@@ -153,7 +154,7 @@ export function earthRiserDrawing(project: Project, buildingId: string, opts: Ea
     const cx = cxOf(i);
     const inLane = (r: RiserRow) => { const f = first(r); return f >= lane.lo && f <= lane.hi; };
     const side = (floorIx: number) => sideAbove(floorIx - lane.lo);
-    out.push(text(cx, TOP - 52, `ELECTRICAL RISER ${lane.name.toUpperCase()}`, 'text-anchor="middle" font-weight="bold" font-size="11"'));
+    out.push(text(cx, TOP - 52, tr`ELECTRICAL RISER ${lane.name.toUpperCase()}`, 'text-anchor="middle" font-weight="bold" font-size="11"'));
     const ks = page.map((r, k) => (inLane(r) ? k : -1)).filter((k) => k >= 0);
     for (const k of ks) {
       const r = page[k];
@@ -165,7 +166,7 @@ export function earthRiserDrawing(project: Project, buildingId: string, opts: Ea
         if (page[k + 1].typical || r.typical) out.push(text(x + side(last(r)) * 10, (termY(k) + termY(k + 1)) / 2 + 4, '⋮', 'text-anchor="middle" font-size="14"'));
       }
     }
-    if (!ks.length) { out.push(text(cx, TOP + 10, `NOT ON THESE LEVELS`, `text-anchor="middle" font-size="8.5" fill="${MUT}"`)); return; }
+    if (!ks.length) { out.push(text(cx, TOP + 10, tr('NOT ON THESE LEVELS'), `text-anchor="middle" font-size="8.5" fill="${MUT}"`)); return; }
     const lo = ks[0], hi = ks[ks.length - 1];
     if (hi === top && pageIx < pages.length - 1 && last(page[hi]) < lane.hi) {
       const x = cx + side(last(page[hi])) * TERM;
@@ -206,13 +207,13 @@ export function earthRiserDrawing(project: Project, buildingId: string, opts: Ea
         out.push(path(`M${lx + 3.6} ${y} H${vx} V${ry2} H${d.tx} V${d.ty + (d.straight ? 3.6 : 0)}`, 1.6));
       }
     });
-    out.push(text(lx - 6, y - 16, 'CONNECTED TO LV ROOM', 'text-anchor="end" font-size="8.5" font-weight="bold"'), text(lx - 6, y - 6, `EARTH BAR${mebs ? ` (${mebs})` : ''}`, 'text-anchor="end" font-size="8.5" font-weight="bold"'));
+    out.push(text(lx - 6, y - 16, tr('CONNECTED TO LV ROOM'), 'text-anchor="end" font-size="8.5" font-weight="bold"'), text(lx - 6, y - 6, tr`EARTH BAR${mebs ? ` (${mebs})` : ''}`, 'text-anchor="end" font-size="8.5" font-weight="bold"'));
     out.push(text(lx - 6, y + 6, `SEE ${schematicNo.toUpperCase()}`, `text-anchor="end" font-size="8" fill="${MUT}"`));
     const ax = lx + 24, ay = Math.max(y + 46, below + landing.length * 12 + 18);
     out.push(ln(ax, y + 2, ax, ay, 0.8), arrowUp(ax, y + 1), ln(ax, ay, ax - 20, ay, 0.8));
-    [...split2(L.lvRoomCable), ...(lanes.length > 1 ? ['(TO EACH RISER)'] : [])].forEach((t, n) => out.push(text(ax - 24, ay + 3 + n * 10, t, 'text-anchor="end" font-size="8.5"')));
+    [...split2(L.lvRoomCable), ...(lanes.length > 1 ? [tr('(TO EACH RISER)')] : [])].forEach((t, n) => out.push(text(ax - 24, ay + 3 + n * 10, t, 'text-anchor="end" font-size="8.5"')));
     bottom = Math.max(bottom, ay + 36);
-    if (!L.mains.length) out.push(text(lx - 6, y + 18, 'NO MAIN BOARD FEEDS THIS BUILDING', `text-anchor="end" font-size="8.5" fill="${RED}" font-weight="bold"`));
+    if (!L.mains.length) out.push(text(lx - 6, y + 18, tr('NO MAIN BOARD FEEDS THIS BUILDING'), `text-anchor="end" font-size="8.5" fill="${RED}" font-weight="bold"`));
   }
 
   // Right column: legend, notes, floor earth bar schedule (the legend and notes go to the sheet's column when asked).
@@ -222,9 +223,9 @@ export function earthRiserDrawing(project: Project, buildingId: string, opts: Ea
   if (!opts.working) {
     const RX = X1 + 10, RW = W - RX - 30;
     const legend: [string, string, number][] = [
-      [`<g transform="translate(60 -8) scale(0.55)">${floorBar(0, 0, '')}</g>`, 'Floor earth bar (EB-…) with two test links (TL)', 34],
-      [path('M12 0 H108', 1.6), `Riser earth cable, bar to bar — ${L.tape}`, 22],
-      [terminal(60, 0), 'Cable terminal on the bar', 22]
+      [`<g transform="translate(60 -8) scale(0.55)">${floorBar(0, 0, '')}</g>`, tr('Floor earth bar (EB-…) with two test links (TL)'), 34],
+      [path('M12 0 H108', 1.6), tr`Riser earth cable, bar to bar — ${L.tape}`, 22],
+      [terminal(60, 0), tr('Cable terminal on the bar'), 22]
     ];
     let body = '', ly = 30;
     for (const [sym, t, rh] of legend) {
@@ -236,27 +237,27 @@ export function earthRiserDrawing(project: Project, buildingId: string, opts: Ea
       out.push(`<g transform="translate(${RX} ${ry})"><rect x="0" y="0" width="${RW}" height="${ly + 8}" fill="#fff" stroke="#111"/>${text(10, 18, 'LEGEND', 'font-weight="bold"')}${ln(0, 24, RW, 24, 0.6)}${body}</g>`);
       ry += ly + 28;
     }
-    const pits = L.mains.map((m) => `${m.meb} → ${m.pits.map(tagOf).join(', ') || 'NO PIT'}`).join('; ');
+    const pits = L.mains.map((m) => `${m.meb} → ${m.pits.map(tagOf).join(', ') || tr('NO PIT')}`).join('; ');
     const laneVerts = lanes.map((x) => ({ name: x.name, verticalM: riserLaneVerticalM(L, x) })).filter((v) => v.verticalM > 0);
     const totalVerticalM = Math.round(laneVerts.reduce((s, v) => s + v.verticalM, 0) * 100) / 100;
     const verticalNote = laneVerts.length > 1
-      ? ` VERTICAL LENGTH FROM LEVEL HEIGHTS: ${laneVerts.map((v) => `${v.name.toUpperCase()} ${fmtUpTo(v.verticalM, 2)} m`).join(', ')} (TOTAL ${fmtUpTo(totalVerticalM, 2)} m).`
+      ? tr` VERTICAL LENGTH FROM LEVEL HEIGHTS: ${laneVerts.map((v) => `${v.name.toUpperCase()} ${fmtUpTo(v.verticalM, 2)} m`).join(', ')} (TOTAL ${fmtUpTo(totalVerticalM, 2)} m).`
       : totalVerticalM > 0
-        ? ` VERTICAL LENGTH FROM LEVEL HEIGHTS: ${fmtUpTo(totalVerticalM, 2)} m.`
+        ? tr` VERTICAL LENGTH FROM LEVEL HEIGHTS: ${fmtUpTo(totalVerticalM, 2)} m.`
         : '';
     const notes = [
       lanes.length > 1
-        ? `1. A FLOOR EARTH BAR WITH TWO TEST LINKS ON EVERY LEVEL EACH RISER SERVES: ${lanes.map((x) => `${x.name.toUpperCase()} ${shortOf(L, x.lo)} TO ${shortOf(L, x.hi)}`).join(', ')}.`
-        : `1. A FLOOR EARTH BAR WITH TWO TEST LINKS ON EVERY LEVEL OF RISER ${lanes[0].name.toUpperCase()}.`,
-      `2. RISER EARTH CABLE ${L.tape.toUpperCase()}, CONTINUOUS BAR TO BAR: IN THROUGH ONE TEST LINK, OUT THROUGH THE OTHER, SO EACH BAR CAN BE ISOLATED FOR TESTING.${verticalNote}`,
-      `3. LV ROOM EARTH BAR TO ${lanes.length > 1 ? 'EACH RISER' : 'THE RISER'}: ${L.lvRoomCable.toUpperCase()}.`,
-      `4. LV EARTH PITS: SEE EARTHING SCHEMATIC ${schematicNo.toUpperCase()}${pits ? ` (${pits})` : ''}.`,
-      `5. SMDB / DB EARTH BARS TO THE FLOOR EARTH BAR: SEE THE FLOOR EARTHING SHEETS.`,
-      '6. CABLE CONTAINMENT, BUSBAR TRUNKING AND RISER STEELWORK BONDED TO THE FLOOR EARTH BAR.',
-      ...(L.style === 'typical' ? ['7. TYPICAL LEVELS: ONE FLOOR EARTH BAR ON EACH LEVEL OF THE GROUP, CONNECTED AS SHOWN.'] : []),
-      ...(L.notOnLevel.length ? [`NOT SHOWN — NO LEVEL IN THIS BUILDING: ${L.notOnLevel.join(', ')}.`] : []),
-      ...(L.noRiser.length ? [`NOT SHOWN — NO RISER SERVES THEIR LEVEL: ${L.noRiser.join(', ')}.`] : []),
-      ...(L.wrongRiser.length ? [`CHOSEN RISER DOES NOT SERVE THEIR LEVEL — EARTHED TO THE FIRST RISER THAT DOES: ${L.wrongRiser.join(', ')}.`] : [])
+        ? tr`1. A FLOOR EARTH BAR WITH TWO TEST LINKS ON EVERY LEVEL EACH RISER SERVES: ${lanes.map((x) => `${x.name.toUpperCase()} ${shortOf(L, x.lo)} TO ${shortOf(L, x.hi)}`).join(', ')}.`
+        : tr`1. A FLOOR EARTH BAR WITH TWO TEST LINKS ON EVERY LEVEL OF RISER ${lanes[0].name.toUpperCase()}.`,
+      tr`2. RISER EARTH CABLE ${L.tape.toUpperCase()}, CONTINUOUS BAR TO BAR: IN THROUGH ONE TEST LINK, OUT THROUGH THE OTHER, SO EACH BAR CAN BE ISOLATED FOR TESTING.${verticalNote}`,
+      tr`3. LV ROOM EARTH BAR TO ${lanes.length > 1 ? tr('EACH RISER') : tr('THE RISER')}: ${L.lvRoomCable.toUpperCase()}.`,
+      tr`4. LV EARTH PITS: SEE EARTHING SCHEMATIC ${schematicNo.toUpperCase()}${pits ? ` (${pits})` : ''}.`,
+      tr('5. SMDB / DB EARTH BARS TO THE FLOOR EARTH BAR: SEE THE FLOOR EARTHING SHEETS.'),
+      tr('6. CABLE CONTAINMENT, BUSBAR TRUNKING AND RISER STEELWORK BONDED TO THE FLOOR EARTH BAR.'),
+      ...(L.style === 'typical' ? [tr('7. TYPICAL LEVELS: ONE FLOOR EARTH BAR ON EACH LEVEL OF THE GROUP, CONNECTED AS SHOWN.')] : []),
+      ...(L.notOnLevel.length ? [tr`NOT SHOWN — NO LEVEL IN THIS BUILDING: ${L.notOnLevel.join(', ')}.`] : []),
+      ...(L.noRiser.length ? [tr`NOT SHOWN — NO RISER SERVES THEIR LEVEL: ${L.noRiser.join(', ')}.`] : []),
+      ...(L.wrongRiser.length ? [tr`CHOSEN RISER DOES NOT SERVE THEIR LEVEL — EARTHED TO THE FIRST RISER THAT DOES: ${L.wrongRiser.join(', ')}.`] : [])
     ].map((t, i) => (/^\d+\. /.test(t) ? t : `${i + 1}. ${t}`));
     if (inColumn) {
       // The symbols are drawn 0–120 wide about x = 60 of their group.
@@ -267,9 +268,9 @@ export function earthRiserDrawing(project: Project, buildingId: string, opts: Ea
       notes.forEach((t, i) => out.push(text(RX, ry + 16 + i * 14, t, 'font-size="8.5"')));
       ry += 16 + notes.length * 14 + 24;
     }
-    out.push(text(RX, ry, 'FLOOR EARTH BAR SCHEDULE', 'font-weight="bold"'));
+    out.push(text(RX, ry, tr('FLOOR EARTH BAR SCHEDULE'), 'font-weight="bold"'));
     const cols = [0.21, 0.21, 0.14, 0.3, 0.14].map((f) => f * RW);
-    const rows = [['Level', 'Floor earth bar', 'Panels', 'Panel conductors', 'Floor sheet']];
+    const rows = [[tr('Level'), tr('Floor earth bar'), tr('Panels'), tr('Panel conductors'), tr('Floor sheet')]];
     for (const r of [...page].reverse()) {
       const fno = r.floors.map((f) => opts.floorNo?.(f.floor.key)).find(Boolean);
       r.bars.forEach((bar, n) => {
@@ -279,14 +280,14 @@ export function earthRiserDrawing(project: Project, buildingId: string, opts: Ea
         const conductors = r.typical && cond !== '—' ? `${cond} / level` : cond;
         rows.push([n ? '' : r.typical ? r.label.replace(/^TYPICAL /, '') : r.label, bar.tag, r.typical ? `${panels} (${r.floors.length} levels)` : String(panels), conductors, panels ? fno ?? '—' : '—']);
       });
-      if (!r.bars.length) rows.push([r.typical ? r.label.replace(/^TYPICAL /, '') : r.label, '— no riser', '—', '—', '—']);
+      if (!r.bars.length) rows.push([r.typical ? r.label.replace(/^TYPICAL /, '') : r.label, tr('— no riser'), '—', '—', '—']);
     }
     ry = table(out, RX, ry + 8, cols, rows) + 10;
   }
 
   const h = Math.max(bottom, ry) + 30;
-  const sub = `Floor earth bar on every level, earth cable bar to bar${pages.length > 1 ? ` — sheet ${pageIx + 1} of ${pages.length}` : ''}${L.style === 'typical' ? ' — typical floors grouped' : ''}`;
-  return { ...svgOf(`EARTHING RISER DIAGRAM — ${L.buildingName.toUpperCase()}`, sub, W, h, out, opts.mono), pages: pages.length, ...furniture };
+  const sub = tr`Floor earth bar on every level, earth cable bar to bar${pages.length > 1 ? tr` — sheet ${pageIx + 1} of ${pages.length}` : ''}${L.style === 'typical' ? tr(' — typical floors grouped') : ''}`;
+  return { ...svgOf(tr`EARTHING RISER DIAGRAM — ${L.buildingName.toUpperCase()}`, sub, W, h, out, opts.mono), pages: pages.length, ...furniture };
 }
 
 /** Floor earthing sheet: one floor (or typical group) of the building (part = group, lowest first). */
@@ -300,8 +301,8 @@ export function earthFloorDrawing(project: Project, buildingId: string, opts: Ea
   const boards = f?.boards ?? [];
   const W = Math.max(BX0 + boards.length * PITCH + 40, 150 + Math.max(0, (g?.floors[0]?.febs.length ?? 1) - 1) * 260 + 140, 1200);
   if (!g || !f) {
-    out.push(text(W / 2, TOP + 40, 'No panels on any level of this building — set each panel’s Level in its properties', `text-anchor="middle" fill="${RED}" font-weight="bold"`));
-    return { ...svgOf(`FLOOR EARTHING — ${L.buildingName.toUpperCase()}`, 'SMDB / DB earth bars to the floor earth bar', W, TOP + 80, out, opts.mono), groups: 0 };
+    out.push(text(W / 2, TOP + 40, tr('No panels on any level of this building — set each panel’s Level in its properties'), `text-anchor="middle" fill="${RED}" font-weight="bold"`));
+    return { ...svgOf(tr`FLOOR EARTHING — ${L.buildingName.toUpperCase()}`, tr('SMDB / DB earth bars to the floor earth bar'), W, TOP + 80, out, opts.mono), groups: 0 };
   }
   out.push(text(40, TOP, g.label, 'font-weight="bold" font-size="12"'));
   if (g.typical) out.push(text(40, TOP + 16, `${g.floors.length} LEVELS WITH THE SAME EARTHING — DRAWN FOR ${f.feb}; PANELS OF EACH LEVEL IN THE SCHEDULE`, `font-size="8.5" fill="${MUT}"`));
@@ -315,7 +316,7 @@ export function earthFloorDrawing(project: Project, buildingId: string, opts: Ea
     out.push(`<rect x="${x}" y="${by}" width="${BOX_W}" height="${BOX_H}" fill="#fff" stroke="#111" stroke-width="1.3"/>`);
     out.push(text(x + BOX_W / 2, by + 15, b.board.id, 'text-anchor="middle" font-weight="bold"'));
     out.push(text(x + BOX_W / 2, by + 27, [b.board.kind ?? 'DB', b.board.ratedCurrentA ? `${b.board.ratedCurrentA} A` : ''].filter(Boolean).join(' · '), `text-anchor="middle" font-size="8.5" fill="${MUT}"`));
-    out.push(text(x + BOX_W / 2, by + 39, 'EARTH BAR', 'text-anchor="middle" font-size="8"'));
+    out.push(text(x + BOX_W / 2, by + 39, tr('EARTH BAR'), 'text-anchor="middle" font-size="8"'));
     out.push(panelBar(x + BOX_W / 2 - 30, barY, 60));
   });
   // Panel to the panels it feeds on this floor.
@@ -335,7 +336,7 @@ export function earthFloorDrawing(project: Project, buildingId: string, opts: Ea
   f.febs.forEach((x) => {
     const fx = febXOf.get(x.riser)!, name = lanes.get(x.riser)?.name ?? L.riserName;
     out.push(floorBar(fx, febY, ''), text(fx, febY + BAR_H + 14, x.tag, 'text-anchor="middle" font-weight="bold"'));
-    out.push(text(fx, febY + BAR_H + 28, `TO RISER ${name.toUpperCase()}${opts.riserNos?.length ? ` — SEE ${opts.riserNos.join(', ')}` : ''}`, 'text-anchor="middle" font-size="8"'));
+    out.push(text(fx, febY + BAR_H + 28, tr`TO RISER ${name.toUpperCase()}${opts.riserNos?.length ? tr` — SEE ${opts.riserNos.join(', ')}` : ''}`, 'text-anchor="middle" font-size="8"'));
   });
   fromFeb.forEach((b, j) => {
     const cx = xOf.get(b.board.id)! + BOX_W / 2 - 18, ly = laneTop + j * 14;
@@ -350,23 +351,23 @@ export function earthFloorDrawing(project: Project, buildingId: string, opts: Ea
   if (!opts.working) {
     const notes = [
       'NOTES',
-      '1. EACH SMDB / DB EARTH BAR CONNECTED TO THE FLOOR EARTH BAR WITH A SEPARATE CONDUCTOR, SIZE AS ITS INCOMING CPC (Cu/PVC G/Y).',
-      '2. A PANEL FED FROM ANOTHER PANEL ON THE SAME FLOOR CONNECTS TO THAT PANEL\'S EARTH BAR.',
-      `3. FLOOR EARTH BAR ON THE RISER EARTH CABLE (${L.tape.toUpperCase()}) THROUGH ITS TEST LINKS — SEE THE EARTHING RISER DIAGRAM.`,
-      ...(g.typical ? ['4. TYPICAL: EACH LEVEL OF THE GROUP IS EARTHED AS DRAWN, WITH ITS OWN PANELS AND FLOOR EARTH BAR (SCHEDULE).'] : [])
+      tr('1. EACH SMDB / DB EARTH BAR CONNECTED TO THE FLOOR EARTH BAR WITH A SEPARATE CONDUCTOR, SIZE AS ITS INCOMING CPC (Cu/PVC G/Y).'),
+      tr('2. A PANEL FED FROM ANOTHER PANEL ON THE SAME FLOOR CONNECTS TO THAT PANEL\'S EARTH BAR.'),
+      tr`3. FLOOR EARTH BAR ON THE RISER EARTH CABLE (${L.tape.toUpperCase()}) THROUGH ITS TEST LINKS — SEE THE EARTHING RISER DIAGRAM.`,
+      ...(g.typical ? [tr('4. TYPICAL: EACH LEVEL OF THE GROUP IS EARTHED AS DRAWN, WITH ITS OWN PANELS AND FLOOR EARTH BAR (SCHEDULE).')] : [])
     ];
     if (opts.furniture === 'column') floorNotes = plainNotes(notes);
     else {
       notes.forEach((t, i) => out.push(text(40, y + i * 14, t, `font-size="8.5"${i ? '' : ' font-weight="bold"'}`)));
       y += notes.length * 14 + 30;
     }
-    out.push(text(40, y - 10, 'PANEL EARTHING SCHEDULE', 'font-weight="bold" font-size="11"'));
+    out.push(text(40, y - 10, tr('PANEL EARTHING SCHEDULE'), 'font-weight="bold" font-size="11"'));
     const lv = (fl: EarthRiserFloor) => (fl.floor.tag === 'G' ? 'GF' : fl.floor.tag === 'R' ? 'RF' : fl.floor.tag);
     if (!g.typical) {
-      const rows = [['Level', 'Panel', 'Fed from', 'Incoming feeder', 'PE conductor', 'Earth bar connected to']];
+      const rows = [[tr('Level'), tr('Panel'), tr('Fed from'), tr('Incoming feeder'), tr('PE conductor'), tr('Earth bar connected to')]];
       for (const b of f.boards) {
         const fd = b.feeder;
-        rows.push([lv(f), b.board.id, b.board.upstreamId ?? '—', fd ? `${fd.cores}C ${sizeText(fd.cableCsaMm2)} · ${fd.lengthM} m` : '—', b.cpcMm2 ? `1C ${sizeText(b.cpcMm2)} Cu G/Y` : '—', b.toBoard ? `${b.toBoard} earth bar` : f.febs.find((x) => x.riser === b.riser)?.tag ?? f.feb]);
+        rows.push([lv(f), b.board.id, b.board.upstreamId ?? '—', fd ? `${fd.cores}C ${sizeText(fd.cableCsaMm2)} · ${fd.lengthM} m` : '—', b.cpcMm2 ? tr`1C ${sizeText(b.cpcMm2)} Cu G/Y` : '—', b.toBoard ? tr`${b.toBoard} earth bar` : f.febs.find((x) => x.riser === b.riser)?.tag ?? f.feb]);
       }
       y = table(out, 40, y, [0.08, 0.16, 0.16, 0.2, 0.16, 0.24].map((x) => x * (W - 80)), rows) + 10;
     } else {
@@ -375,12 +376,12 @@ export function earthFloorDrawing(project: Project, buildingId: string, opts: Ea
       const per = 50, n = Math.min(2, Math.max(1, Math.ceil(body.length / per))), rowsPer = Math.ceil(body.length / n);
       const colW = (W - 80 - (n - 1) * 20) / n, cols = [0.1, 0.24, 0.66].map((x) => x * colW);
       let yEnd = y;
-      for (let c = 0; c < n; c++) yEnd = Math.max(yEnd, table(out, 40 + c * (colW + 20), y, cols, [['Level', 'Floor earth bar', 'Panel earth bars (PE conductor → bar)'], ...body.slice(c * rowsPer, (c + 1) * rowsPer)]));
+      for (let c = 0; c < n; c++) yEnd = Math.max(yEnd, table(out, 40 + c * (colW + 20), y, cols, [[tr('Level'), tr('Floor earth bar'), tr('Panel earth bars (PE conductor → bar)')], ...body.slice(c * rowsPer, (c + 1) * rowsPer)]));
       y = yEnd + 10;
     }
   }
   const h = y + 20;
-  return { ...svgOf(`FLOOR EARTHING — ${L.buildingName.toUpperCase()}`, 'SMDB / DB earth bars to the floor earth bar', W, h, out, opts.mono), groups: groups.length, ...(floorNotes ? { notes: floorNotes } : {}) };
+  return { ...svgOf(tr`FLOOR EARTHING — ${L.buildingName.toUpperCase()}`, tr('SMDB / DB earth bars to the floor earth bar'), W, h, out, opts.mono), groups: groups.length, ...(floorNotes ? { notes: floorNotes } : {}) };
 }
 
 /** Sheet numbers for the match lines and cross references, from the drawing set. */

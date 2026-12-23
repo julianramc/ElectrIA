@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import type { SheetTable } from './sheetTable';
 import { mvPlan, onMvSide } from '../diagram/mvArrangement';
@@ -21,10 +22,10 @@ export function rmuSchedule(project: Project): SheetTable | undefined {
     const rating = [rec?.ratedKv ? `${rec.ratedKv} kV` : undefined, rec?.ratedA ? `${rec.ratedA} A` : undefined].filter(Boolean).join(' · ');
     const tOff = it.tOff === 'vcb' ? 'CB, relay 50/51, 50N/51N' : it.tOff === 'fuse' ? `switch-fuse${it.fuseA ? ` ${it.fuseA} A` : ''}` : undefined;
     const feeds = it.tees.map((t, i) => (t ? tags.get(t) ?? t : `T${i + 1} spare`)).join(', ') + (it.normallyOpen ? ` · N/O on ${it.normallyOpen}` : '');
-    return [[it.name, dash(it.substation), dash(it.config), dash(rating), rec?.ikKa ? `${rec.ikKa} kA ${rec.ikDurationS ?? 1} s` : '—', dash(tOff), feeds]];
+    return [[it.name, dash(it.substation), dash(it.config), dash(rating), rec?.ikKa ? tr`${rec.ikKa} kA ${rec.ikDurationS ?? 1} s` : '—', dash(tOff), feeds]];
   });
   if (!rows.length) return undefined;
-  return { title: 'RMU SCHEDULE', lines: [], head: ['RMU', 'S/S', 'Ways', 'Rating', 'Short-time', 'Tee-off protection', 'Feeds'], rows, foot: [], widths: [58, 46, 50, 96, 76, 162, 160], left: [0, 5, 6] };
+  return { title: tr('RMU SCHEDULE'), lines: [], head: ['RMU', 'S/S', tr('Ways'), tr('Rating'), tr('Short-time'), tr('Tee-off protection'), tr('Feeds')], rows, foot: [], widths: [58, 46, 50, 96, 76, 162, 160], left: [0, 5, 6] };
 }
 
 /** TRANSFORMER SCHEDULE: TX, kVA, Z %, vector group, ratio (as the SLD labels it), S/S, RMU and way, main board and the
@@ -43,5 +44,5 @@ export function txSchedule(project: Project, sheetOf: Record<string, string> = {
     return [tags.get(b.id) ?? '—', String(b.sourceKva), dash(b.sourceImpedancePct), b.vectorGroup ?? 'Dyn11', txRatio(project, b), dash(w.ss), dash(w.way), b.id, dash(sheetOf[b.id])];
   });
   if (!rows.length) return undefined;
-  return { title: 'TRANSFORMER SCHEDULE', lines: [], head: ['TX', 'kVA', 'Z %', 'Group', 'Ratio', 'S/S', 'RMU / way', 'Main board', 'Sheet'], rows, foot: [], widths: [46, 46, 38, 52, 80, 44, 84, 78, 76], left: [0, 7] };
+  return { title: tr('TRANSFORMER SCHEDULE'), lines: [], head: ['TX', 'kVA', 'Z %', tr('Group'), tr('Ratio'), 'S/S', 'RMU / way', tr('Main board'), tr('Sheet')], rows, foot: [], widths: [46, 46, 38, 52, 80, 44, 84, 78, 76], left: [0, 7] };
 }

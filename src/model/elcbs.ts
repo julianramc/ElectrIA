@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { circuitosPorDiferencial } from '../calc/perfilActivo';
 import { elcbGroups, isScheduleCircuit, rcbosOf, scheduleCircuits, type ElcbGroup, type RcboKind } from '../calc/loadSchedule';
 import type { BoardElcb, Project, RcdType } from '../types';
@@ -17,19 +18,19 @@ export type ElcbSize = 0 | (typeof ELCB_SIZES)[number];
 
 export interface ElcbResult { project: Project; id: string; message: string }
 
-const waysText = (a: number, b: number) => (a === b ? `way ${a}` : `ways ${a}–${b}`);
+const waysText = (a: number, b: number) => (a === b ? tr`way ${a}` : tr`ways ${a}–${b}`);
 
 function boardOf(project: Project, boardId: string) {
   const board = project.boards.find((b) => b.id === boardId);
-  if (!board) throw new Error(`${boardId} is no longer in the project`);
-  if (!isDbBoard(board)) throw new Error(`${boardId} has no load schedule of final circuits`);
+  if (!board) throw new Error(tr`${boardId} is no longer in the project`);
+  if (!isDbBoard(board)) throw new Error(tr`${boardId} has no load schedule of final circuits`);
   return board;
 }
 
 /** Why these ways cannot hold an ELCB: not whole numbers from 1, in order. Undefined when they are fine (ELCBs already
  * over some of them give those ways up). */
 export function elcbWaysProblem(e: Pick<BoardElcb, 'fromWay' | 'toWay'>): string | undefined {
-  if (!Number.isInteger(e.fromWay) || !Number.isInteger(e.toWay) || e.fromWay < 1 || e.toWay < e.fromWay) return 'Give whole way numbers, from 1, with the first way not after the last';
+  if (!Number.isInteger(e.fromWay) || !Number.isInteger(e.toWay) || e.fromWay < 1 || e.toWay < e.fromWay) return tr('Give whole way numbers, from 1, with the first way not after the last');
   return undefined;
 }
 
@@ -98,7 +99,7 @@ function numberOf(project: Project, boardId: string, id: string): { n: number; l
   return g && { n: g.index, label: g.label };
 }
 
-const INCOMER_ONLY = 'This DB has one ELCB at the incomer over every way. Re-group all ELCBs… cuts it into ELCBs over ways first';
+const INCOMER_ONLY = tr('This DB has one ELCB at the incomer over every way. Re-group all ELCBs… cuts it into ELCBs over ways first');
 /** Stops a change that would put an ELCB over ways next to (or cut) the one at the incomer. */
 function noIncomer(project: Project, boardId: string) {
   if (boardOf(project, boardId).elcbs?.some((x) => x.incomer)) throw new Error(INCOMER_ONLY);
@@ -113,21 +114,21 @@ export function addBoardElcb(project: Project, boardId: string, e: Omit<BoardElc
   const id = nextId(list);
   const next = withElcbs(fixed, boardId, [...list, { ...clean(e), id } as BoardElcb].sort(byWay));
   const g = numberOf(next, boardId, id);
-  return { project: next, id, message: `ELCB-${g?.n ?? ''} ${g?.label ?? ''} placed over ${waysText(e.fromWay, e.toWay)}`.replace(/\s+placed/, ' placed') };
+  return { project: next, id, message: tr`ELCB-${g?.n ?? ''} ${g?.label ?? ''} placed over ${waysText(e.fromWay, e.toWay)}`.replace(/\s+placed/, ' placed') };
 }
 
 export function updateBoardElcb(project: Project, boardId: string, id: string, patch: Partial<Omit<BoardElcb, 'id'>>): ElcbResult {
   const board = boardOf(project, boardId);
   const list = board.elcbs ?? [];
   const cur = list.find((x) => x.id === id);
-  if (!cur) throw new Error('That ELCB is no longer on the board');
+  if (!cur) throw new Error(tr('That ELCB is no longer on the board'));
   const merged: BoardElcb = { ...cur, ...patch };
   for (const k of Object.keys(patch) as (keyof BoardElcb)[]) if (patch[k as keyof typeof patch] === undefined) delete merged[k];
   if (cur.incomer) {
     // The ELCB at the incomer keeps covering every way: only its poles, rating, mA, type and S-type change.
     const next = withElcbs(project, boardId, [{ ...merged, fromWay: cur.fromWay, toWay: cur.toWay, incomer: true }]);
     const g = numberOf(next, boardId, id);
-    return { project: next, id, message: `ELCB-${g?.n ?? ''} at the incomer: ${g?.label ?? ''}` };
+    return { project: next, id, message: tr`ELCB-${g?.n ?? ''} at the incomer: ${g?.label ?? ''}` };
   }
   if (merged.incomer) throw new Error(INCOMER_ONLY);
   checkWays(merged);
@@ -151,7 +152,7 @@ function fixedAt(project: Project, boardId: string, way: number): { project: Pro
   boardOf(project, boardId);
   const fixed = fixElcbs(project, boardId);
   const e = (boardOf(fixed, boardId).elcbs ?? []).find(covers(way));
-  if (!e) throw new Error(`Way ${way} has no ELCB`);
+  if (!e) throw new Error(tr`Way ${way} has no ELCB`);
   return { project: fixed, id: e.id };
 }
 
@@ -164,14 +165,14 @@ export function editElcbAt(project: Project, boardId: string, way: number, patch
 /** Makes the ELCB over `way` cover 3, 6, 9 or 12 circuits from its first way. Bigger takes the next ways from the ELCBs
  * there (one left with no ways goes); smaller gives the ways it frees an ELCB of their own. No other ELCB moves. */
 export function resizeElcb(project: Project, boardId: string, way: number, circuits: number): ElcbResult {
-  if (!(ELCB_SIZES as readonly number[]).includes(circuits)) throw new Error('An ELCB covers 3, 6, 9 or 12 circuits (1 to 4 ways)');
+  if (!(ELCB_SIZES as readonly number[]).includes(circuits)) throw new Error(tr('An ELCB covers 3, 6, 9 or 12 circuits (1 to 4 ways)'));
   noIncomer(project, boardId);
   const at = fixedAt(project, boardId, way);
   const e = boardOf(at.project, boardId).elcbs!.find((x) => x.id === at.id)!;
   const toWay = e.fromWay + circuits / 3 - 1;
-  if (toWay === e.toWay) return { project, id: e.id, message: `ELCB-${numberOf(at.project, boardId, e.id)?.n ?? ''} already covers ${circuits} circuits` };
+  if (toWay === e.toWay) return { project, id: e.id, message: tr`ELCB-${numberOf(at.project, boardId, e.id)?.n ?? ''} already covers ${circuits} circuits` };
   const r = updateBoardElcb(at.project, boardId, e.id, { toWay });
-  return { ...r, message: `${r.message} (${circuits} circuits)` };
+  return { ...r, message: tr`${r.message} (${circuits} circuits)` };
 }
 
 /** Takes the ELCB over `way` off: its ways get ELCBs of the "New ELCBs" size (none with No ELCB). */
@@ -255,7 +256,7 @@ export function regroupPreview(project: Project, boardId: string, o: RegroupOpti
   const inc = elcbGroups(next, nb).find((g) => g.incomer);
   const incomerA = next.feeders.find((f) => f.feedsBoardId === boardId && f.boardId === nb.upstreamId)?.breakerRatingA ?? nb.ratedCurrentA ?? 0;
   const warning = inc && !inc.byHand?.ratingA && incomerA > inc.ratingA
-    ? `The incomer is ${incomerA} A and an ELCB goes up to ${inc.ratingA} A: use an earth leakage relay on the incomer breaker instead` : undefined;
+    ? tr`The incomer is ${incomerA} A and an ELCB goes up to ${inc.ratingA} A: use an earth leakage relay on the incomer breaker instead` : undefined;
   return { before: sizes(project), after: sizes(next), moved, rcbos: rcbosOf(next, nb).length, incomer: inc && `ELCB-${inc.index} ${inc.label}`, warning };
 }
 
@@ -265,9 +266,9 @@ export function regroupPreview(project: Project, boardId: string, o: RegroupOpti
  * replaces No RCD. */
 export function setRcbo(project: Project, feederId: string, on: boolean, rcdMa?: number, kind?: RcboKind, rcdType?: RcdType | null): Project {
   const f = project.feeders.find((x) => x.id === feederId);
-  if (!f || !isScheduleCircuit(f)) throw new Error('That circuit is no longer on a load schedule');
+  if (!f || !isScheduleCircuit(f)) throw new Error(tr('That circuit is no longer on a load schedule'));
   const k = kind ?? f.rcboKind ?? 'rcbo';
-  if (on && k === 'afdd' && f.phase === 'RYB') throw new Error('An AFDD + RCBO is for 1-phase circuits; give a 3-phase circuit a 4P RCBO or an RCD add-on block');
+  if (on && k === 'afdd' && f.phase === 'RYB') throw new Error(tr('An AFDD + RCBO is for 1-phase circuits; give a 3-phase circuit a 4P RCBO or an RCD add-on block'));
   const next = { ...f };
   if (on) {
     next.rcbo = true;
@@ -292,7 +293,7 @@ export function setRcbo(project: Project, feederId: string, on: boolean, rcdMa?:
  * of its ways and an RCBO it had. No reason puts it back on its ELCB. The earth fault check then rests on the MCB alone. */
 export function setNoRcd(project: Project, feederId: string, reason?: string): Project {
   const f = project.feeders.find((x) => x.id === feederId);
-  if (!f || !isScheduleCircuit(f)) throw new Error('That circuit is no longer on a load schedule');
+  if (!f || !isScheduleCircuit(f)) throw new Error(tr('That circuit is no longer on a load schedule'));
   const next = { ...f };
   const why = reason?.trim();
   if (why) {

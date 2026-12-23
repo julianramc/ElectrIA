@@ -124,12 +124,12 @@ export function useCadRefs({ project, view, tabOf, change, say }: {
     confirm(r: CadRef) {
       if (!host) return;
       const g = refGeometry(r.file);
-      change(withRef(project, host, r), `XATTACH  ${r.name} (${r.file}) on ${host} — ${r.type === 'overlay' ? 'overlay' : 'attach'} at ${fmt(r.at[0])}, ${fmt(r.at[1])}, ×${fmt(r.scale)}, ${fmt(r.rot)}°${g ? `, ${g.segLayers.length.toLocaleString('en-GB')} lines` : ''}, faded ${r.fade} % · ⌘Z to undo`);
+      change(withRef(project, host, r), tr`XATTACH  ${r.name} (${r.file}) on ${host} — ${r.type === 'overlay' ? tr('overlay') : tr('attach')} at ${fmt(r.at[0])}, ${fmt(r.at[1])}, ×${fmt(r.scale)}, ${fmt(r.rot)}°${g ? tr`, ${g.segLayers.length.toLocaleString('en-GB')} lines` : ''}, faded ${r.fade} % · ⌘Z to undo`);
     },
     reload(r: CadRef) {
       if (!host) return;
       dropRefGeometry(r.file);
-      if (r.unloaded) change(updateRef(project, host, r.name, { unloaded: undefined }), `XREF  ${r.name} reloaded · ⌘Z to undo`);
+      if (r.unloaded) change(updateRef(project, host, r.name, { unloaded: undefined }), tr`XREF  ${r.name} reloaded · ⌘Z to undo`);
       void load(r.file, true);
     },
     /** XCOMPARE: a newer revision of a reference chosen and read (kept, so Accept shows it at once). */
@@ -137,11 +137,11 @@ export function useCadRefs({ project, view, tabOf, change, say }: {
       try { return await choose(); } catch (e) { say(e instanceof Error ? e.message : String(e)); return null; }
     },
     reloadAll() { for (const r of refs) if (!r.unloaded) { dropRefGeometry(r.file); void load(r.file, true); } },
-    unload(r: CadRef) { if (host) change(updateRef(project, host, r.name, { unloaded: r.unloaded ? undefined : true }), `XREF  ${r.name} ${r.unloaded ? 'loaded' : 'unloaded: kept in the list, not drawn'} · ⌘Z to undo`); },
+    unload(r: CadRef) { if (host) change(updateRef(project, host, r.name, { unloaded: r.unloaded ? undefined : true }), tr`XREF  ${r.name} ${r.unloaded ? tr('loaded') : tr('unloaded: kept in the list, not drawn')} · ⌘Z to undo`); },
     detach(r: CadRef) {
       if (!host) return;
       if (r.found) skipRef(project.id, host, r.name, true);
-      change(withoutRef(project, host, r.name), `XREF  ${r.name} detached from ${host}. ${r.file} is not changed · ⌘Z to undo`);
+      change(withoutRef(project, host, r.name), tr`XREF  ${r.name} detached from ${host}. ${r.file} is not changed · ⌘Z to undo`);
     },
     /** Repath: the reference (or one found inside the plan's drawing) found on this computer. */
     async repath(r: CadRef | CadXref) {
@@ -151,16 +151,16 @@ export function useCadRefs({ project, view, tabOf, change, say }: {
         if (!g) return;
         if ('file' in r) {
           const next = same(g.file, r.file) ? project : updateRef(project, host, r.name, { file: g.file });
-          change(updateRef(next, host, r.name, { unloaded: undefined }), `XREF  ${r.name} found: ${g.file} · ⌘Z to undo`);
+          change(updateRef(next, host, r.name, { unloaded: undefined }), tr`XREF  ${r.name} found: ${g.file} · ⌘Z to undo`);
           return;
         }
         const ref = refFromXref(project, host, r, g.file, g.units, view.info.units);
         skipRef(project.id, host, r.name, false);
-        change(withRef(project, host, ref), `XREF  ${r.name} (found inside ${host}) shown from ${g.file}${r.inserts.length > 1 ? ` — at its first insert of ${r.inserts.length}` : ''} · ⌘Z to undo`);
+        change(withRef(project, host, ref), tr`XREF  ${r.name} (found inside ${host}) shown from ${g.file}${r.inserts.length > 1 ? tr` — at its first insert of ${r.inserts.length}` : ''} · ⌘Z to undo`);
       } catch (e) { say(e instanceof Error ? e.message : String(e)); }
     },
-    update(r: CadRef, patch: Partial<CadRef>, what: string) { if (host) change(updateRef(project, host, r.name, patch), `XREF  ${r.name}: ${what} · ⌘Z to undo`); },
-    layer(r: CadRef, layer: string, patch: Parameters<typeof withRefLayer>[4]) { if (host) change(withRefLayer(project, host, r.name, layer, patch), `Layer ${r.name}|${layer} changed · ⌘Z to undo`); }
+    update(r: CadRef, patch: Partial<CadRef>, what: string) { if (host) change(updateRef(project, host, r.name, patch), tr`XREF  ${r.name}: ${what} · ⌘Z to undo`); },
+    layer(r: CadRef, layer: string, patch: Parameters<typeof withRefLayer>[4]) { if (host) change(withRefLayer(project, host, r.name, layer, patch), tr`Layer ${r.name}|${layer} changed · ⌘Z to undo`); }
   };
 
   /** References inside the plan's own drawing that are not on the plan yet (their file to be found). */
@@ -215,7 +215,7 @@ export function useCadRefs({ project, view, tabOf, change, say }: {
         next = withRef(next, host, refFromXref(next, host, h.x, h.g.file, h.g.units, units));
         shown.push(`${h.x.name}${h.path ? ` (${h.path})` : ''}`);
       }
-      if (shown.length) { setTick((t) => t + 1); change(next, `XREF  Found inside ${host} and shown under it: ${shown.join(', ')} · ⌘Z to undo`); }
+      if (shown.length) { setTick((t) => t + 1); change(next, tr`XREF  Found inside ${host} and shown under it: ${shown.join(', ')} · ⌘Z to undo`); }
       if (missed.length) say(tr`XREF  Not found on this computer: ${missed.join(', ')} (inside ${host}). References → Repath… finds ${missed.length > 1 ? tr('them') : tr('it')}.`);
     })();
   }, [host, foundKey]); // eslint-disable-line react-hooks/exhaustive-deps -- once per plan and its references
@@ -268,7 +268,7 @@ export function RefManager({ file, level, x, onAttach, onClip, onBind, onClose }
                 <td><NumberField label={tr`${it.name} scale`} value={it.scale} min={1e-9} onSet={(v) => x.actions.update(it, { scale: v }, `scale ×${fmt(v)}`)} /></td>
                 <td><NumberField label={tr`${it.name} rotation`} value={it.rot} onSet={(v) => x.actions.update(it, { rot: v }, `rotation ${fmt(v)}°`)} />°</td>
                 <td><select aria-label={tr`${it.name} fade`} value={it.fade} onChange={(e) => x.actions.update(it, { fade: Number(e.target.value) }, `faded ${e.target.value} %`)}>{FADES.map((f) => <option key={f} value={f}>{f} %</option>)}</select></td>
-                <td><input type="checkbox" aria-label={tr`${it.name} prints`} checked={it.print} onChange={(e) => x.actions.update(it, { print: e.target.checked }, e.target.checked ? 'prints on the plan sheets' : 'stays off the plan sheets')} /></td>
+                <td><input type="checkbox" aria-label={tr`${it.name} prints`} checked={it.print} onChange={(e) => x.actions.update(it, { print: e.target.checked }, e.target.checked ? tr('prints on the plan sheets') : tr('stays off the plan sheets'))} /></td>
               </tr>
             );
           })}

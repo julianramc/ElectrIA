@@ -60,8 +60,8 @@ const validQuantity = (it: PricedItem) => Number.isFinite(it.qty) && it.qty >= 0
 const responsibilityDetails = (it: PricedItem) => `${it.action ?? 'new'} · supply: ${it.supplyBy ?? 'contractor'} · installation: ${it.installBy ?? 'contractor'}`;
 const quantityDetails = (it: PricedItem) => [
   it.quantitySource ? tr`Quantity source: ${it.quantitySource}` : undefined,
-  it.evidence ? `Evidence: ${it.evidence}` : undefined,
-  it.includedIn ? `Package: ${it.includedIn}` : undefined,
+  it.evidence ? tr`Evidence: ${it.evidence}` : undefined,
+  it.includedIn ? tr`Package: ${it.includedIn}` : undefined,
   it.note,
   it.where.slice(0, 6).join(', ') + (it.where.length > 6 ? '…' : '')
 ].filter(Boolean).join(' · ');
@@ -130,7 +130,7 @@ export function buildBoqWorkbook(project: Project, bom: PricedBom, list?: PriceL
   for (const l of pricingBasis(bom, list).lines) sum.getCell(r++, 2).value = l;
   if (template) {
     sum.getCell(r++, 2).value = tr`Scope template: ${template}`;
-    sum.getCell(r++, 2).value = `${review.length} scope check(s) need review; see Scope review sheet.`;
+    sum.getCell(r++, 2).value = tr`${review.length} scope check(s) need review; see Scope review sheet.`;
   } else if (review.length) {
     sum.getCell(r++, 2).value = tr`${review.length} BOQ data check(s) need review.`;
     for (const check of review) {
@@ -139,7 +139,7 @@ export function buildBoqWorkbook(project: Project, bom: PricedBom, list?: PriceL
     }
   }
   if (project.boq?.scopeNotes) sum.getCell(r++, 2).value = tr`Scope exclusions / assumptions: ${project.boq.scopeNotes}`;
-  sum.getCell(r++, 2).value = 'Quantities from the design as it is; to be checked before tender.';
+  sum.getCell(r++, 2).value = tr('Quantities from the design as it is; to be checked before tender.');
   sum.getColumn(2).alignment = { wrapText: true, vertical: 'top' };
 
   // Bill
@@ -219,7 +219,7 @@ export function buildBoqWorkbook(project: Project, bom: PricedBom, list?: PriceL
     const scope = wb.addWorksheet(tr('Scope review'), { views: [{ state: 'frozen', ySplit: 4 }], pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '4:4' } });
     header(scope, project, tr`BOQ scope and quantity evidence — ${template}`, 7);
     scope.columns = [{ width: 28 }, { width: 50 }, { width: 28 }, { width: 28 }, { width: 35 }, { width: 45 }, { width: 30 }];
-    scope.getRow(4).values = [tr('Item key'), tr('Description'), 'Action / responsibility', tr('Quantity source'), tr('Evidence'), tr('Package'), tr('Location')];
+    scope.getRow(4).values = [tr('Item key'), tr('Description'), tr('Action / responsibility'), tr('Quantity source'), tr('Evidence'), tr('Package'), tr('Location')];
     head(scope.getRow(4));
     let scopeRow = 5;
     for (const it of bom.items) {
@@ -244,7 +244,7 @@ export function buildBoqWorkbook(project: Project, bom: PricedBom, list?: PriceL
       scope.getCell(scopeRow++, 2).alignment = { wrapText: true, vertical: 'top' };
     }
     else scope.getCell(scopeRow++, 2).value = tr('No pending checklist entries. Validate quantities, specification and contract documents before tender.');
-    scope.getCell(scopeRow, 2).value = 'This is a design-based estimate; checklist completion is not contract approval.';
+    scope.getCell(scopeRow, 2).value = tr('This is a design-based estimate; checklist completion is not contract approval.');
     if (project.boq?.scopeNotes) scope.getCell(scopeRow + 2, 2).value = tr`Scope exclusions / assumptions: ${project.boq.scopeNotes}`;
   }
 
@@ -378,7 +378,7 @@ export function amountInWords(amount: number, currency: string): string {
   const cents = Math.round(Math.abs(amount) * 100);
   if (enEspanol()) {
     const letras = `${amount < 0 ? 'menos ' : ''}${enLetras(Math.floor(cents / 100))}`, moneda = CURRENCY_NAMES[currency.toUpperCase()] ?? currency;
-    return `${letras.charAt(0).toUpperCase()}${letras.slice(1)}${/mill(ón|ones)$/.test(letras) ? ' de' : ''} ${moneda}${cents % 100 ? ` con ${cents % 100}/100` : ''}`;
+    return `${letras.charAt(0).toUpperCase()}${letras.slice(1)}${/mill(ón|ones)$/.test(letras) ? tr(' de') : ''} ${moneda}${cents % 100 ? tr` con ${cents % 100}/100` : ''}`;
   }
   let whole = Math.floor(cents / 100);
   const parts: string[] = [];
@@ -389,7 +389,7 @@ export function amountInWords(amount: number, currency: string): string {
   return tr`${CURRENCY_NAMES[currency.toUpperCase()] ?? currency} ${text.charAt(0).toUpperCase()}${text.slice(1)} only`;
 }
 
-const ACTIONS: Record<string, string> = { retain: 'Existing — retain', relocate: 'Existing — relocate', remove: 'Existing — remove', replace: tr('Replace existing') };
+const ACTIONS: Record<string, string> = { retain: tr('Existing — retain'), relocate: tr('Existing — relocate'), remove: tr('Existing — remove'), replace: tr('Replace existing') };
 /** The small grey line under a description: what a tenderer needs (where, by whom, evidence), not the takeoff trail. */
 function itemNotes(it: PricedItem): string {
   return [
@@ -397,7 +397,7 @@ function itemNotes(it: PricedItem): string {
     (it.supplyBy ?? 'contractor') !== 'contractor' ? tr`Supply by ${it.supplyBy}` : undefined,
     (it.installBy ?? 'contractor') !== 'contractor' ? tr`Installation by ${it.installBy}` : undefined,
     it.where.length ? `Ref: ${it.where.slice(0, 6).join(', ')}${it.where.length > 6 ? ' …' : ''}` : undefined,
-    it.evidence ? `Evidence: ${it.evidence}` : undefined,
+    it.evidence ? tr`Evidence: ${it.evidence}` : undefined,
     it.note,
     it.designQty !== undefined ? tr`Qty adjusted (design ${qtyH(it.designQty)})${it.changed ? tr(' — design changed, review') : ''}` : undefined,
     !validQuantity(it) ? tr('Invalid quantity — omitted from the total') : undefined
@@ -417,7 +417,7 @@ function billRow(it: PricedItem, number: string, mark?: Mark): string {
     : !valid ? '<i>Omitted</i>'
     : unpriced(it) ? (it.amount ? `${m2(it.amount)}<sup>*</sup>` : '<i>Not priced</i>')
     : m2(it.amount);
-  const makes = [it.specRef ? `Spec ${it.specRef}` : '', it.makes ? `Makes: ${it.makes}` : ''].filter(Boolean).join(' · ');
+  const makes = [it.specRef ? tr`Spec ${it.specRef}` : '', it.makes ? tr`Makes: ${it.makes}` : ''].filter(Boolean).join(' · ');
   const notes = [mark ? escH(`Rev ${mark.rev}: ${changeNote(mark.change, m2, qtyH)}`) : '', escH(makes), itemNotes(it)].filter(Boolean).join(' · ');
   return `<tr${mark ? ' class="chg"' : ''}><td>${mark ? `${tri(mark.rev)} ` : ''}${escH(number)}</td><td>${escH(it.description)}${it.source === 'typical' ? '<sup>†</sup>' : ''}${notes ? `<div class="ref">${notes}</div>` : ''}</td><td class="c">${escH(it.unit)}</td><td class="n">${valid ? qtyH(it.qty) : '<i>Invalid</i>'}</td><td class="n">${rate(supplyCharge(it), it.supplyRateMissing, it.rate)}</td><td class="n">${rate(installCharge(it), it.installRateMissing, it.labour)}</td><td class="n">${amount}</td></tr>`;
 }
@@ -473,15 +473,15 @@ export function buildBoqHtml(project: Project, bom: PricedBom, list?: PriceList,
     <tbody class="gt"><tr><td></td><td colspan="${span}">GRAND TOTAL (${escH(cur)}, ${vatPct ? 'including' : 'excluding'} VAT)</td><td class="n">${m2(bom.grandTotal)}</td></tr></tbody>`;
   const summary = `<section id="boq-summary" class="${summaryOnly ? '' : tr('page')}">
     <h2>${summaryOnly ? tr('Bill of quantities — summary') : tr('Grand summary')}</h2>
-    <table class="b sum"><colgroup><col style="width:14mm"><col>${hasPages ? tr('<col style="width:14mm">') : ''}<col style="width:34mm"></colgroup>
-      <thead><tr><th>${tr('Bill')}</th><th>${tr('Description')}</th>${hasPages ? tr('<th>Page</th>') : ''}<th>Amount (${escH(cur)})</th></tr></thead>
+    <table class="b sum"><colgroup><col style="width:14mm"><col>${hasPages ? '<col style="width:14mm">' : ''}<col style="width:34mm"></colgroup>
+      <thead><tr><th>${tr('Bill')}</th><th>${tr('Description')}</th>${hasPages ? '<th>Page</th>' : ''}<th>Amount (${escH(cur)})</th></tr></thead>
       <tbody>${bom.sections.map((s) => `<tr><td class="c">${escH(s.section)}</td><td>${summaryOnly ? escH(s.title) : `<a href="#${billId(s.section)}">${escH(s.title)}</a>`}</td>${hasPages ? `<td class="c">${pg(billId(s.section))}</td>` : ''}<td class="n">${m2(s.amount)}</td></tr>`).join('')}</tbody>
       ${totals}
     </table>
     <div class="words"><b>${tr('Amount in words:')}</b> ${escH(amountInWords(bom.grandTotal, cur))}.</div>
     ${bom.missing ? `<p class="small">${bom.missing} item(s) have a rate to be advised (TBA); their unpriced part is not included in the total.</p>` : ''}
-    ${summaryOnly && prev ? `<p class="small">${escH(`${revLabel}: net change from ${prevLabel} ${signed(bom.total - prev.total)} ${cur} excluding VAT; changed items are listed in the full BOQ.`)}</p>` : ''}
-    ${status && /tender|licitaci/i.test(status) ? tr('<table class="grid sign"><tbody><tr><td style="width:42mm">Tenderer’s name</td><td></td></tr><tr><td>Signature and stamp</td><td class="sig"></td></tr><tr><td>Date</td><td></td></tr></tbody></table>') : ''}
+    ${summaryOnly && prev ? `<p class="small">${escH(tr`${revLabel}: net change from ${prevLabel} ${signed(bom.total - prev.total)} ${cur} excluding VAT; changed items are listed in the full BOQ.`)}</p>` : ''}
+    ${status && /tender|licitaci/i.test(status) ? '<table class="grid sign"><tbody><tr><td style="width:42mm">Tenderer’s name</td><td></td></tr><tr><td>Signature and stamp</td><td class="sig"></td></tr><tr><td>Date</td><td></td></tr></tbody></table>' : ''}
   </section>`;
 
   const decisions = template ? scopeDecisions(project) : [];
@@ -491,8 +491,8 @@ export function buildBoqHtml(project: Project, bom: PricedBom, list?: PriceList,
     const category = reviewCategories[check.id.split(':')[0]] ?? tr('Other checks');
     categories.set(category, (categories.get(category) ?? 0) + 1);
   }
-  const scopeBrief = template || review.length ? `<div class="box scope-brief"><b>${template ? tr`Scope template: ${escH(template)}` : tr('BOQ data review')}</b>${review.length ? `<p>${review.length} ${template ? `scope check(s) need review; ${unreviewed} checklist area(s) not reviewed` : tr('data check(s) need review')}.</p><ul>${[...categories].slice(0, 3).map(([category, count]) => `<li>${escH(category)}: ${count}</li>`).join('')}</ul>` : '<p>No pending checklist entries. Validate quantities, specification and contract documents before tender.</p>'}<p>${summaryOnly ? tr('Full review details and complete exclusions are in the full BOQ appendix.') : tr('Full review details are in the appendix.')} This is a design-based estimate; checklist completion is not contract approval.</p></div>` : '';
-  const scopeNotes = project.boq?.scopeNotes ? `<div class="box"><b>${tr('Scope exclusions / assumptions')}</b><p class="pre">${escH(summaryOnly ? briefText(project.boq.scopeNotes) : project.boq.scopeNotes)}</p>${summaryOnly && project.boq.scopeNotes.length > 200 ? tr('<p>See the full BOQ appendix for complete notes.</p>') : ''}</div>` : '';
+  const scopeBrief = template || review.length ? `<div class="box scope-brief"><b>${template ? tr`Scope template: ${escH(template)}` : tr('BOQ data review')}</b>${review.length ? `<p>${review.length} ${template ? tr`scope check(s) need review; ${unreviewed} checklist area(s) not reviewed` : tr('data check(s) need review')}.</p><ul>${[...categories].slice(0, 3).map(([category, count]) => `<li>${escH(category)}: ${count}</li>`).join('')}</ul>` : '<p>No pending checklist entries. Validate quantities, specification and contract documents before tender.</p>'}<p>${summaryOnly ? tr('Full review details and complete exclusions are in the full BOQ appendix.') : tr('Full review details are in the appendix.')} This is a design-based estimate; checklist completion is not contract approval.</p></div>` : '';
+  const scopeNotes = project.boq?.scopeNotes ? `<div class="box"><b>${tr('Scope exclusions / assumptions')}</b><p class="pre">${escH(summaryOnly ? briefText(project.boq.scopeNotes) : project.boq.scopeNotes)}</p>${summaryOnly && project.boq.scopeNotes.length > 200 ? '<p>See the full BOQ appendix for complete notes.</p>' : ''}</div>` : '';
   const legend = `<table class="legend"><tbody>
     <tr><td>†</td><td>${tr('Priced at a built-in typical rate — illustrative; replace with a quoted rate.')}</td></tr>
     <tr><td><i>TBA</i></td><td>${tr('Rate to be advised; not included in the total.')}</td></tr>
@@ -503,12 +503,12 @@ export function buildBoqHtml(project: Project, bom: PricedBom, list?: PriceList,
   const basisList = `<ol class="notes">
       <li>${tr('This bill of quantities shall be read with the drawings, specification and conditions of contract. Quantities are taken from the design model and are approximate; the tenderer shall verify them before pricing.')}</li>
       <li>${tr('Rates include supply, delivery, installation, termination, testing and commissioning, and all labour, plant and sundries needed to complete the work, unless stated otherwise.')}</li>
-      <li>Amount = quantity × (supply rate + installation rate). Amounts are in ${escH(cur)}${vatPct ? `; VAT at ${vatPct} % is added in the grand summary` : tr(' and exclude VAT')}.</li>
+      <li>Amount = quantity × (supply rate + installation rate). Amounts are in ${escH(cur)}${vatPct ? tr`; VAT at ${vatPct} % is added in the grand summary` : tr(' and exclude VAT')}.</li>
       ${basis.lines.map((l) => `<li>${escH(l)}</li>`).join('')}
     </ol>`;
 
   if (summaryOnly) return page(`
-    ${summary.replace('</h2>', `</h2><p class="small sub">${escH([d.client ? `Client: ${d.client}` : '', footer].filter(Boolean).join(' · '))}</p>`)}
+    ${summary.replace('</h2>', `</h2><p class="small sub">${escH([d.client ? tr`Client: ${d.client}` : '', footer].filter(Boolean).join(' · '))}</p>`)}
     <h3>${tr('Pricing basis')}</h3>${basisList}
     ${summaryOnly && (basis.missing || basis.typical) ? '<p class="small">Items without a list rate are named in the full BOQ.</p>' : ''}
     ${scopeBrief}${scopeNotes}`);
@@ -570,7 +570,7 @@ export function buildBoqHtml(project: Project, bom: PricedBom, list?: PriceList,
     ${state.changes.length ? `<table class="b"><colgroup><col style="width:13mm"><col><col style="width:20mm"><col style="width:22mm"><col style="width:36mm"><col style="width:24mm"></colgroup>
       <thead><tr><th>${tr('Item')}</th><th>${tr('Description')}</th><th>${tr('Change')}</th><th>Qty<br>was → now</th><th>Rate<br>was → now</th><th>Amount<br>change</th></tr></thead>
       <tbody>${state.changes.map((c) => `<tr><td>${escH(c.no)}</td><td>${c.kinds.includes('omitted') ? `<s>${escH(c.description)}</s>` : escH(c.description)}</td><td>${escH(c.kinds.map((k) => CHANGE_LABEL[k]).join(', '))}</td><td class="n">${c.before ? qtyH(c.before.qty) : '—'} → ${c.after ? qtyH(c.after.qty) : '—'}</td><td class="n">${lineRate(c.before)} → ${lineRate(c.after)}</td><td class="n">${c.delta ? signed(c.delta) : '—'}</td></tr>`).join('')}</tbody>
-      <tbody class="tot"><tr><td></td><td colspan="4">${tr('Net change of the items')}</td><td class="n">${signed(state.changes.reduce((a, c) => a + c.delta, 0))}</td></tr></tbody></table>` : tr('<p>No item changed; only markup, discount or VAT differ — see the totals below.</p>')}
+      <tbody class="tot"><tr><td></td><td colspan="4">${tr('Net change of the items')}</td><td class="n">${signed(state.changes.reduce((a, c) => a + c.delta, 0))}</td></tr></tbody></table>` : '<p>No item changed; only markup, discount or VAT differ — see the totals below.</p>'}
     <h3>${tr('Bill totals')}</h3>
     <table class="b"><colgroup><col style="width:13mm"><col><col style="width:30mm"><col style="width:30mm"><col style="width:26mm"></colgroup>
       <thead><tr><th>${tr('Bill')}</th><th>${tr('Description')}</th><th>${escH(prevLabel)}</th><th>${escH(`Rev ${state.rev}`)}</th><th>${tr('Change')}</th></tr></thead>

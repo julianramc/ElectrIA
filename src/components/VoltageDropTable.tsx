@@ -10,7 +10,7 @@ export function vdRowCells(r: VdRow): string[] {
   return [r.feeder.id, `${r.from.id} → ${r.toName}`, txt.current(r.ib), `${sizeText(r.feeder.cableCsaMm2)}`, String(r.feeder.lengthM), txt.pct(r.vdPct), txt.pct(r.totalPct), r.status === 'bad' ? '✕' : '✓'];
 }
 
-const HEADERS = [tr('Cable'), 'From → to', tr('Ib (A)'), tr('Size'), tr('Length (m)'), tr('Own (%)'), tr('Total (%)'), tr('Limit')];
+const HEADERS = [tr('Cable'), tr('From → to'), tr('Ib (A)'), tr('Size'), tr('Length (m)'), tr('Own (%)'), tr('Total (%)'), tr('Limit')];
 const NUM = [2, 4, 5, 6];
 
 /** Voltage drop of the cables of the Voltage drop tab, source to load, the worst path first; a click on a row selects the

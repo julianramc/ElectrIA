@@ -128,10 +128,10 @@ export function groupUnresolved(items: Unresolved[]): GroupedUnresolved {
     const partial = list.every((u) => /Short circuit:\s*Partial/i.test(u.check));
     if (partial) {
       const limits = [...new Set(list.map((u) => /Selectivity limit \(kA\):\s*([^\s·]+)/i.exec(u.check)?.[1]).filter(Boolean))];
-      const limitNote = limits.length === 1 ? ` (limit ${limits[0]} kA)` : '';
+      const limitNote = limits.length === 1 ? tr` (limit ${limits[0]} kA)` : '';
       warnings.push({
         study: first.study, board: first.board, item: first.board!, status, count: list.length,
-        check: `${list.length} pairs — partial selectivity${limitNote}`, value: REPORT_STATUS_TEXT[status]
+        check: tr`${list.length} pairs — partial selectivity${limitNote}`, value: REPORT_STATUS_TEXT[status]
       });
       continue;
     }
@@ -167,7 +167,7 @@ export const packageStamp = (project: Project, m: PackageMeta) => {
  * failures only) and prepared / checked / approved sign-off. */
 export function packageCoverHtml(project: Project, m: PackageMeta, parts: PackagePart[], coverPages: number, sections: Section[]): string {
   const doc = reportDoc(project, {
-    title: `${m.title} — issue package`,
+    title: tr`${m.title} — issue package`,
     docNo: m.docNo,
     projectNo: m.projectNo || projectNumber(project) || undefined,
     preparedBy: m.preparedBy,
@@ -244,5 +244,5 @@ export function packageCoverHtml(project: Project, m: PackageMeta, parts: Packag
   <h2>${tr('Prepared, checked and approved')}</h2>
   ${signOffHtml(doc)}
   <p class="note">Every document in this package was produced from snapshot <b>${esc(m.snapshot)}</b>. The snapshot ID is printed at the foot of every page; a page with a different ID is not part of this issue.</p>`;
-  return printDoc(project, { title: `${project.name} — issue package`, headRight: `${m.title} — issue package`, footer: docFooter(project, { docNo: m.docNo, date: new Date(m.calculatedAt) }), body });
+  return printDoc(project, { title: tr`${project.name} — issue package`, headRight: tr`${m.title} — issue package`, footer: docFooter(project, { docNo: m.docNo, date: new Date(m.calculatedAt) }), body });
 }

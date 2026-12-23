@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project, SketchItem } from '../types';
 
 /** Design CAD → the drawing's own blocks (BLOCK, S9 of the 2D gap plan): a block definition is a name and the drawn
@@ -28,10 +29,10 @@ export const BAD_NAME_CHARS = /[<>/\\":;?*|=`]/;
  * app does not redefine). A name already defined here is allowed: the caller asks whether to redefine it. */
 export function blockNameError(name: string, archNames: string[] = []): string | undefined {
   const t = name.trim();
-  if (!t) return 'Type a name for the block.';
-  if (t.length > 255) return 'A block name has at most 255 characters.';
-  if (BAD_NAME_CHARS.test(t)) return 'A block name cannot contain < > / \\ " : ; ? * | = or `.';
-  if (archNames.some((n) => same(n, t))) return `The drawing already has a block "${t}" of its own: choose another name.`;
+  if (!t) return tr('Type a name for the block.');
+  if (t.length > 255) return tr('A block name has at most 255 characters.');
+  if (BAD_NAME_CHARS.test(t)) return tr('A block name cannot contain < > / \\ " : ; ? * | = or `.');
+  if (archNames.some((n) => same(n, t))) return tr`The drawing already has a block "${t}" of its own: choose another name.`;
   return undefined;
 }
 /** An attribute definition drawn as text: on the drawing it shows its tag (in a block, its value). */

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Seg } from './cadBoundary';
 
 type Pt = [number, number];
@@ -161,7 +162,7 @@ class MinHeap {
 /** Finds the shortest orthogonal LV route first, then up to two bounded alternatives. All geometry is in metres. */
 export function planLvRoutes({ start, end, walls, avoid = [], preferred = [], metresPerUnit = 1, settings }: LvRouteInput): LvRoutePlan {
   if (!finitePoint(start) || !finitePoint(end) || !(metresPerUnit > 0) || !Number.isFinite(metresPerUnit) || Math.hypot(end[0] - start[0], end[1] - start[1]) < 0.05) {
-    return { ok: false, code: 'invalid', message: 'Choose two different route points.' };
+    return { ok: false, code: 'invalid', message: tr('Choose two different route points.') };
   }
   const options = clamp(Math.floor(settings.options || 1), 1, LV_ROUTE_LIMITS.maxOptions);
   const desiredCell = CELL_M[settings.precision] ?? CELL_M.balanced;
@@ -193,10 +194,10 @@ export function planLvRoutes({ start, end, walls, avoid = [], preferred = [], me
   count(walls, 'wall'); count(avoid, 'avoid'); count(preferred, 'preferred');
   const obstacleSegments = wallSegments + avoidSegments + preferredSegments;
   if (obstacleSegments > LV_ROUTE_LIMITS.maxWallSegments) {
-    return { ok: false, code: 'limit', message: `The route area has more than ${LV_ROUTE_LIMITS.maxWallSegments.toLocaleString()} obstacle and containment segments. Isolate or simplify the relevant layers, then try again.`, stats: { cells, gridM: cell, wallSegments, avoidSegments, preferredSegments, rasterSamples } };
+    return { ok: false, code: 'limit', message: tr`The route area has more than ${LV_ROUTE_LIMITS.maxWallSegments.toLocaleString()} obstacle and containment segments. Isolate or simplify the relevant layers, then try again.`, stats: { cells, gridM: cell, wallSegments, avoidSegments, preferredSegments, rasterSamples } };
   }
   if (rasterSamples > LV_ROUTE_LIMITS.maxRasterSamples) {
-    return { ok: false, code: 'limit', message: 'The route geometry is too detailed for the bounded search. Use Fast precision, isolate the required layers, or shorten the route area.', stats: { cells, gridM: cell, wallSegments, avoidSegments, preferredSegments, rasterSamples } };
+    return { ok: false, code: 'limit', message: tr('The route geometry is too detailed for the bounded search. Use Fast precision, isolate the required layers, or shorten the route area.'), stats: { cells, gridM: cell, wallSegments, avoidSegments, preferredSegments, rasterSamples } };
   }
 
   const blocked = new Uint8Array(cells), penalty = new Float32Array(cells), cost = new Float32Array(cells);
@@ -289,6 +290,6 @@ export function planLvRoutes({ start, end, walls, avoid = [], preferred = [], me
     }
   }
   const stats: LvRouteStats = { cells, gridM: cell, wallSegments, avoidSegments, preferredSegments, rasterSamples, visited: totalVisited, approxBytes };
-  if (!routes.length) return { ok: false, code: 'no-route', message: 'No route was found inside the bounded search area. Check the Wall layers or choose endpoints in connected spaces.', stats };
+  if (!routes.length) return { ok: false, code: 'no-route', message: tr('No route was found inside the bounded search area. Check the Wall layers or choose endpoints in connected spaces.'), stats };
   return { ok: true, routes, stats };
 }

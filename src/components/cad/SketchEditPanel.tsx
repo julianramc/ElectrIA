@@ -125,32 +125,32 @@ export const EDIT_TITLE: Record<EditTool, string> = {
   talign: tr('Align text'), tcase: tr('Text case'), tprefix: tr('Text prefix'), tsuffix: tr('Text suffix'), torient: tr('Orient text'), tcen: tr('Centre text'), tcopy: tr('Copy words'), tframe: tr('Frame text'), tmask: tr('Mask text'), draworder: tr('Draw order'), texttofront: tr('Text to front')
 };
 export const EDIT_HELP: Record<EditTool, string> = {
-  trim: 'Click the part to cut away: it is cut at the nearest lines crossing it, drawn or the architect\'s (shown layers), which are never changed. Shift-click extends instead.',
-  extend: 'Click near the end to lengthen: it runs on to the next line ahead, drawn or the architect\'s. Shift-click trims instead.',
-  offset: 'Click the object, then the side for the copy. A tray is copied as a tray of the same width and route; a cable route as a plain line.',
-  fillet: 'Click the two lines near the ends that make the corner. 0 joins them in a sharp corner; two trays always meet in a sharp corner (the bend fitting).',
-  chamfer: 'Click the two lines: the corner is cut at the distances along each.',
-  break: 'Click the object where it breaks, then the second point (the part between is taken out), or Enter to split it at the first point.',
-  join: 'Click the lines and polylines that meet end to end (or pick them first), then Enter: they become one.',
-  explode: 'Click a polyline or rectangle: it becomes separate lines.',
-  mirror: 'Pick the objects (click them, then Enter), then two points of the mirror line.',
-  scale: 'Pick the objects (click them, then Enter), then the base point.',
-  align: 'Pick the objects (click them, then Enter), then a source and a destination point. A second pair turns them onto it; Yes to the last question also scales them.',
-  stretch: 'Drag a window round the points to move (right to left), then the base point and the second point. A tray end moves, its far end stays.',
-  array: 'Pick the objects (click them, then Enter), then Rectangular or Polar on the command line: rectangular copies are made at once, polar ones round the centre clicked.',
-  tjust: 'Pick the texts (click them, then Enter), then the justification on the command line (Left, Centre, Right, or TL … BR): each text stays where it is; only its anchor point moves on it.',
-  th: 'Pick the texts and dimensions (click them, then Enter), then the height on paper in mm (1.8, 2.5, 3.5, 5, 7, 10): each keeps its anchor point. Enter with nothing picked sets the height for new text.',
-  talign: 'Pick the texts (click them, then Enter), then Left, Right, Centre, Top or Bottom and the text or point to line up with; or Spacing and the gap on paper to space them evenly down the page.',
-  tcase: 'Pick the texts (click them, then Enter), then Upper, Lower, Title or Sentence.',
-  tprefix: 'Pick the texts (click them, then Enter), then type the words to put before each (Space types a space).',
-  tsuffix: 'Pick the texts (click them, then Enter), then type the words to put after each (Space types a space).',
-  torient: 'Pick the texts (click them, then Enter), then Bottom, Right or Both: each turns about its centre so it reads from the bottom of the sheet, from the right, or whichever of the two it is nearer.',
-  tcen: 'Pick one text (click it, then Enter), then two points (snaps help): its centre goes to their midpoint.',
-  tcopy: 'Pick the texts to change (click them, then Enter), then click the text whose words they take.',
-  tframe: 'Pick the texts (click them, then Enter), then Circle, Box, Hexagon or None: a frame round each, sized from its height, that moves and scales with it.',
-  tmask: 'Pick the texts (click them, then Enter), then Yes or No: a paper-colour fill under the text so it reads over hatches, trays and underlays.',
+  trim: tr('Click the part to cut away: it is cut at the nearest lines crossing it, drawn or the architect\'s (shown layers), which are never changed. Shift-click extends instead.'),
+  extend: tr('Click near the end to lengthen: it runs on to the next line ahead, drawn or the architect\'s. Shift-click trims instead.'),
+  offset: tr('Click the object, then the side for the copy. A tray is copied as a tray of the same width and route; a cable route as a plain line.'),
+  fillet: tr('Click the two lines near the ends that make the corner. 0 joins them in a sharp corner; two trays always meet in a sharp corner (the bend fitting).'),
+  chamfer: tr('Click the two lines: the corner is cut at the distances along each.'),
+  break: tr('Click the object where it breaks, then the second point (the part between is taken out), or Enter to split it at the first point.'),
+  join: tr('Click the lines and polylines that meet end to end (or pick them first), then Enter: they become one.'),
+  explode: tr('Click a polyline or rectangle: it becomes separate lines.'),
+  mirror: tr('Pick the objects (click them, then Enter), then two points of the mirror line.'),
+  scale: tr('Pick the objects (click them, then Enter), then the base point.'),
+  align: tr('Pick the objects (click them, then Enter), then a source and a destination point. A second pair turns them onto it; Yes to the last question also scales them.'),
+  stretch: tr('Drag a window round the points to move (right to left), then the base point and the second point. A tray end moves, its far end stays.'),
+  array: tr('Pick the objects (click them, then Enter), then Rectangular or Polar on the command line: rectangular copies are made at once, polar ones round the centre clicked.'),
+  tjust: tr('Pick the texts (click them, then Enter), then the justification on the command line (Left, Centre, Right, or TL … BR): each text stays where it is; only its anchor point moves on it.'),
+  th: tr('Pick the texts and dimensions (click them, then Enter), then the height on paper in mm (1.8, 2.5, 3.5, 5, 7, 10): each keeps its anchor point. Enter with nothing picked sets the height for new text.'),
+  talign: tr('Pick the texts (click them, then Enter), then Left, Right, Centre, Top or Bottom and the text or point to line up with; or Spacing and the gap on paper to space them evenly down the page.'),
+  tcase: tr('Pick the texts (click them, then Enter), then Upper, Lower, Title or Sentence.'),
+  tprefix: tr('Pick the texts (click them, then Enter), then type the words to put before each (Space types a space).'),
+  tsuffix: tr('Pick the texts (click them, then Enter), then type the words to put after each (Space types a space).'),
+  torient: tr('Pick the texts (click them, then Enter), then Bottom, Right or Both: each turns about its centre so it reads from the bottom of the sheet, from the right, or whichever of the two it is nearer.'),
+  tcen: tr('Pick one text (click it, then Enter), then two points (snaps help): its centre goes to their midpoint.'),
+  tcopy: tr('Pick the texts to change (click them, then Enter), then click the text whose words they take.'),
+  tframe: tr('Pick the texts (click them, then Enter), then Circle, Box, Hexagon or None: a frame round each, sized from its height, that moves and scales with it.'),
+  tmask: tr('Pick the texts (click them, then Enter), then Yes or No: a paper-colour fill under the text so it reads over hatches, trays and underlays.'),
   draworder: 'Pick the objects (click them, then Enter), then Front, Back, Above or Under on the command line; Above and Under then ask for the reference object. Later in the order is on top: a solid hatch sent to the back no longer hides the symbols and texts over it. The order prints on the sheets and saves to DXF / DWG.',
-  texttofront: 'Text, Dimensions, Leaders or All on the command line: those objects go over everything else, in their order.'
+  texttofront: tr('Text, Dimensions, Leaders or All on the command line: those objects go over everything else, in their order.')
 };
 
 /** The side panel of an edit tool: what it does, its distances, and what has been picked so far. */
@@ -169,15 +169,15 @@ export function EditToolPanel({ tool, settings, onSettings, step, picked, onAppl
     <>
       <h4>{EDIT_TITLE[tool]} <span className="m">{toolAlias(tool)}</span></h4>
       <div className="cad-devform">
-        {tool === 'offset' && field('offset', 'Distance (m)')}
-        {tool === 'fillet' && field('radius', 'Radius (m)')}
-        {tool === 'chamfer' && <>{field('d1', 'First distance (m)')}{field('d2', 'Second distance (m)')}</>}
+        {tool === 'offset' && field('offset', tr('Distance (m)'))}
+        {tool === 'fillet' && field('radius', tr('Radius (m)'))}
+        {tool === 'chamfer' && <>{field('d1', tr('First distance (m)'))}{field('d2', tr('Second distance (m)'))}</>}
         {tool === 'mirror' && <label><input type="checkbox" checked={settings.keep} onChange={(e) => onSettings({ ...settings, keep: e.target.checked })} />{tr(' Keep the originals')}</label>}
-        {tool === 'scale' && field('factor', 'Factor', 0.1)}
+        {tool === 'scale' && field('factor', tr('Factor'), 0.1)}
         {tool === 'array' && (
           <>
             <label>{tr('Kind')}<select aria-label={tr('Array kind')} value={settings.polar ? 'polar' : 'rect'} onChange={(e) => onSettings({ ...settings, polar: e.target.value === 'polar' })}><option value="rect">{tr('Rectangular')}</option><option value="polar">{tr('Polar')}</option></select></label>
-            {settings.polar ? <>{field('n', 'Number in all', 1)}{field('angle', 'Angle to fill (°)', 15)}</> : <>{field('rows', 'Rows', 1)}{field('cols', 'Columns', 1)}{field('dx', 'Column spacing (m)', 0.1)}{field('dy', 'Row spacing (m)', 0.1)}</>}
+            {settings.polar ? <>{field('n', tr('Number in all'), 1)}{field('angle', tr('Angle to fill (°)'), 15)}</> : <>{field('rows', tr('Rows'), 1)}{field('cols', tr('Columns'), 1)}{field('dx', tr('Column spacing (m)'), 0.1)}{field('dy', tr('Row spacing (m)'), 0.1)}</>}
           </>
         )}
         <span className="m">{EDIT_HELP[tool]}</span>

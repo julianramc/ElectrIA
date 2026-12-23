@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project, SketchItem } from '../types';
 import { deleteRefusal, withoutLayer, type CadLayerFile, type LayerGroup, type LayerRef } from './cadLayerState';
 import { sketchOf, withSketchItems } from './cadSketch';
@@ -40,11 +41,11 @@ export function copiesToLayer(items: readonly SketchItem[], ids: readonly string
  * comes from (undefined: no such layer). */
 export function mergeRefusal(file: CadLayerFile, from: string, into: string, groupOf: (name: string) => LayerGroup | undefined): string | undefined {
   const gFrom = groupOf(from), gInto = groupOf(into);
-  if (!gFrom) return `No layer ${from}.`;
-  if (!gInto) return `No layer ${into}.`;
-  if (gFrom === 'arch' || gInto === 'arch') return 'The architect\'s layers cannot be merged.';
-  if (gFrom === 'ref' || gInto === 'ref') return 'A reference\'s layers cannot be merged.';
-  if (same(from, into)) return 'Pick two different layers.';
+  if (!gFrom) return tr`No layer ${from}.`;
+  if (!gInto) return tr`No layer ${into}.`;
+  if (gFrom === 'arch' || gInto === 'arch') return tr('The architect\'s layers cannot be merged.');
+  if (gFrom === 'ref' || gInto === 'ref') return tr('A reference\'s layers cannot be merged.');
+  if (same(from, into)) return tr('Pick two different layers.');
   // The app's own layers keep their names, and the current layer is not removed (the delete refusal's texts).
   return deleteRefusal({ name: from, group: 'drawn' }, 0, file.current ?? 'LV-SKETCH');
 }

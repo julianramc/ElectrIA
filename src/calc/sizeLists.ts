@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { catalog } from '../database/catalog';
 
 /** The lists transformer and generator sizes are picked from: one definition for Load
@@ -13,9 +14,9 @@ export const DEWA_TX_KVA = [500, 1000, 1500];
 export const MARKET_TX_KVA = [100, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1500, 1600, 2000, 2500, 3150];
 
 export const TX_SIZE_LISTS: { value: TxSizeList; label: string }[] = [
-  { value: 'dewa', label: 'DEWA — 500, 1,000, 1,500 kVA' },
-  { value: 'market', label: 'Market standard — 100 to 3,150 kVA' },
-  { value: 'catalogue', label: 'My catalogue' }
+  { value: 'dewa', label: tr('DEWA — 500, 1,000, 1,500 kVA') },
+  { value: 'market', label: tr('Market standard — 100 to 3,150 kVA') },
+  { value: 'catalogue', label: tr('My catalogue') }
 ];
 
 /** The sizes in the Transformers catalogue, smallest first. */
@@ -47,7 +48,7 @@ export const typicalImpedancePct = (kva: number): number => catalog().transforme
 export const txSizeChoices = (inUse?: TxSizeList) => TX_SIZE_LISTS.filter((l) => l.value !== 'catalogue' || inUse === 'catalogue' || catalogueTxKva().length > 0);
 
 /** A list as a report names it: "next … size". */
-export const txSizeListText = (kind: TxSizeList): string => (kind === 'dewa' ? 'DEWA standard size (500 / 1000 / 1500 kVA)' : kind === 'catalogue' ? 'size of the Transformers catalogue' : 'market standard size (100 to 3150 kVA)');
+export const txSizeListText = (kind: TxSizeList): string => (kind === 'dewa' ? tr('DEWA standard size (500 / 1000 / 1500 kVA)') : kind === 'catalogue' ? tr('size of the Transformers catalogue') : tr('market standard size (100 to 3150 kVA)'));
 
 /** Standard generator set sizes. */
 export const GENERATOR_KVA = [20, 30, 45, 60, 80, 100, 125, 150, 200, 250, 300, 350, 400, 500, 630, 750, 800, 1000, 1250, 1500, 2000, 2500];

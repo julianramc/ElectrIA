@@ -22,21 +22,21 @@ type App = { theme: ThemePref; palette: PalettePref; cadLabels: boolean; ribbonO
 const PLACE_KEY = 'lvds.cad.optPage';
 /** The find box's key, as the app names the modifier elsewhere. */
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
-const FIND_KEY = MAC ? '⌘F' : 'Ctrl F';
+const FIND_KEY = MAC ? '⌘F' : tr('Ctrl F');
 const BY_ID = new Map(OPT_SETTINGS.map((s) => [s.id, s]));
 const HELP: Record<Exclude<OptPage, 'drafting'> | 'drafting/snap' | 'drafting/polar' | 'drafting/osnap' | 'drafting/dyn' | 'found', string> = {
-  general: "The ribbon's tool names and the order of its panels, as in Profile & preferences. Mouse: what a right-click and the wheel do in the drawing. Your settings: one file with the options and libraries, for another computer.",
-  files: 'The folders the app uses, and how a drawing is saved. Kept for you on this computer, for every drawing.',
-  display: 'The crosshair and its colour, the outline that keeps the cursor visible over any line, and line widths on screen. Colour theme and palette are the app\'s own. The preview shows the result before OK.',
-  'drafting/snap': 'Snap (F9) steps the cursor by the spacing; 0 follows the grid on screen. Grid (F7): 0 adapts to the zoom.',
-  'drafting/polar': 'Polar tracking (F10) holds the next point on the angles from the last one. ORTHO (F8) and polar turn each other off. Object snap tracking (F11): rest the cursor on a snap point to acquire it (again to let it go), then follow its alignment lines.',
-  'drafting/osnap': 'The snap points the cursor finds (F3 turns them all on or off), the snap aperture (how near a snap point must be) and the marker. Perpendicular is from the last point picked. Shift-click and a window select, as before.',
-  'drafting/dyn': 'Dynamic input (F12): the boxes, the short prompt and its options at the cursor.',
-  selection: 'Left to right: only what is fully inside. Right to left: what the window crosses. Shift-click adds or removes. A click picks what is inside the pick box. The preview shows the result before OK.',
-  plot: 'A new layout starts with the paper chosen here. The printer plots go to on this computer. Page setups and pen tables belong to the project.',
-  shortcuts: 'Typed names and keys of your own for any command. The standard ones stay; one already in use is refused and its command is named. Kept on this computer.',
-  drawing: 'Level and units belong to this drawing; each change is one undo step on OK.',
-  found: 'An amber dot marks a setting that is not at its default; the arrow beside it puts it back.'
+  general: tr('The ribbon\'s tool names and the order of its panels, as in Profile & preferences. Mouse: what a right-click and the wheel do in the drawing. Your settings: one file with the options and libraries, for another computer.'),
+  files: tr('The folders the app uses, and how a drawing is saved. Kept for you on this computer, for every drawing.'),
+  display: tr('The crosshair and its colour, the outline that keeps the cursor visible over any line, and line widths on screen. Colour theme and palette are the app\'s own. The preview shows the result before OK.'),
+  'drafting/snap': tr('Snap (F9) steps the cursor by the spacing; 0 follows the grid on screen. Grid (F7): 0 adapts to the zoom.'),
+  'drafting/polar': tr('Polar tracking (F10) holds the next point on the angles from the last one. ORTHO (F8) and polar turn each other off. Object snap tracking (F11): rest the cursor on a snap point to acquire it (again to let it go), then follow its alignment lines.'),
+  'drafting/osnap': tr('The snap points the cursor finds (F3 turns them all on or off), the snap aperture (how near a snap point must be) and the marker. Perpendicular is from the last point picked. Shift-click and a window select, as before.'),
+  'drafting/dyn': tr('Dynamic input (F12): the boxes, the short prompt and its options at the cursor.'),
+  selection: tr('Left to right: only what is fully inside. Right to left: what the window crosses. Shift-click adds or removes. A click picks what is inside the pick box. The preview shows the result before OK.'),
+  plot: tr('A new layout starts with the paper chosen here. The printer plots go to on this computer. Page setups and pen tables belong to the project.'),
+  shortcuts: tr('Typed names and keys of your own for any command. The standard ones stay; one already in use is refused and its command is named. Kept on this computer.'),
+  drawing: tr('Level and units belong to this drawing; each change is one undo step on OK.'),
+  found: tr('An amber dot marks a setting that is not at its default; the arrow beside it puts it back.')
 };
 /** The 12 x 12 marker of each snap mode. */
 const MODE_MARK: Record<OsnapMode, ReactNode> = {
@@ -158,7 +158,7 @@ export default function CadOptions({ at = 'last', draft, toggles, gridDots, leve
   const resetOf = (l: OptSetting[]) => { const nv = resetSettings(cur, l); setV(nv); if (!nv.ribbonOrder) setOrder([]); if (l.some((s) => s.id === 'polarExtra')) setExtra(''); };
   const exportFile = async () => {
     const o = { draft: cur.draft, autosaveMin: cur.autosaveMin, theme: cur.theme, palette: cur.palette, cadLabels: cur.cadLabels, ribbonOrder: order, aliases: cur.aliases, keys: cur.keys };
-    try { const m = await saveText('Design CAD settings.json', JSON.stringify(settingsFile(o, librariesNow(), __APP_VERSION__), null, 2), 'Design CAD settings', 'json', { output: 'cadSettings' }); setNote(m ? { text: m, bad: false } : null); } catch (err) { setNote({ text: tr`Could not save: ${err instanceof Error ? err.message : String(err)}`, bad: true }); }
+    try { const m = await saveText(tr('Design CAD settings.json'), JSON.stringify(settingsFile(o, librariesNow(), __APP_VERSION__), null, 2), tr('Design CAD settings'), 'json', { output: 'cadSettings' }); setNote(m ? { text: m, bad: false } : null); } catch (err) { setNote({ text: tr`Could not save: ${err instanceof Error ? err.message : String(err)}`, bad: true }); }
   };
   const importFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const input = e.target, file = input.files?.[0];
@@ -397,7 +397,7 @@ export default function CadOptions({ at = 'last', draft, toggles, gridDots, leve
       <div className="cad-dlg-tabs" role="tablist" aria-label={tr('Shortcuts & aliases')} ref={tabs}>
         {(['names', 'keys'] as const).map((k, i) => <button key={k} type="button" role="tab" aria-selected={sub === k} onClick={() => { setSub(k); setAddName(null); setAddKey(null); }} onKeyDown={(e) => stepSub(e, i)}>{k === 'names' ? tr('Typed names') : tr('Keys')}</button>)}
       </div>
-      {sec(names ? 'Commands and their typed names' : 'Commands and their keys', 'on this computer')}
+      {sec(names ? tr('Commands and their typed names') : tr('Commands and their keys'), tr('on this computer'))}
       <div className="cad-dlg-find cad-dlg-filter">
         <Search size={11} aria-hidden />
         <input aria-label={tr('Filter commands')} placeholder={tr`Filter ${CAD_COMMANDS.length} commands`} value={filter} onChange={(e) => setFilter(e.target.value)} />
@@ -426,15 +426,15 @@ export default function CadOptions({ at = 'last', draft, toggles, gridDots, leve
   const pageBody = (): ReactNode => {
     switch (page) {
       case 'general': return <>
-        {sec('Ribbon', 'on this computer')}
+        {sec(tr('Ribbon'), tr('on this computer'))}
         {r('cadLabels')}
         <p className="cad-dlg-note">{tr('The tools then take four sub-tabs.')}</p>
         {r('ribbonOrder')}
-        {sec('Mouse', 'on this computer')}
+        {sec(tr('Mouse'), tr('on this computer'))}
         {r('rightClick')}
         <p className="cad-dlg-note">{tr('Repeats: as Space does, it also ends the input of a running command. Shift + right-click then opens the menu.')}</p>
         {r('wheelPct')}{r('wheelReverse')}
-        {sec('Your settings', 'one file')}
+        {sec(tr('Your settings'), 'one file')}
         <p className="cad-dlg-note">{tr('Options, typed names, keys and the libraries of this computer (layer templates, layout templates, page setups with their pen tables, hatch patterns) in one file, to set up another computer the same way.')}</p>
         <div className="cad-dlg-btns" role="group" aria-label={tr('Your settings file')}>
           <button type="button" onClick={() => void exportFile()}>{tr('Export…')}</button><button type="button" onClick={() => fileInput.current?.click()}>{tr('Import…')}</button>
@@ -443,12 +443,12 @@ export default function CadOptions({ at = 'last', draft, toggles, gridDots, leve
         {noteLine}
       </>;
       case 'files': return <>
-        {sec('Folders', 'on this computer')}
+        {sec(tr('Folders'), tr('on this computer'))}
         {bridge ? <>
           {r('folderProjects')}{r('folderDatabase')}{r('folderBlocks')}{r('folderRecovery')}
           <p className="cad-dlg-note">{tr('A folder changes at once, without OK.')}</p>
         </> : <p className="cad-dlg-note">{tr('Folders belong to the desktop app.')}</p>}
-        {sec('Saving a drawing', 'on this computer, for every drawing')}
+        {sec(tr('Saving a drawing'), tr('on this computer, for every drawing'))}
         {r('saveFormat')}
         <p className="cad-dlg-note">{tr('A drawing saved before starts with the format of its last copy.')}</p>
         {r('keepBak')}
@@ -456,14 +456,14 @@ export default function CadOptions({ at = 'last', draft, toggles, gridDots, leve
         <p className="cad-dlg-note">{tr('0 = off. The same setting as Recovery copy of unsaved work in Profile & preferences.')}</p>
       </>;
       case 'display': return <div className="cad-dlg-two"><div>
-        {sec('Screen colours', 'the whole app')}
+        {sec(tr('Screen colours'), tr('the whole app'))}
         {r('theme')}{r('palette')}
         <p className="cad-dlg-note">{tr('Changes the screen only. Drawings, PDFs and DXF files are always black on white.')}</p>
-        {sec('Crosshair', 'on this computer')}
+        {sec(tr('Crosshair'), tr('on this computer'))}
         {r('crossPct')}
         <p className="cad-dlg-note">{tr('100 = across the drawing')}</p>
         {r('crossColor')}{r('cursorOutline')}
-        {sec('Drawing', 'a status-bar switch')}
+        {sec(tr('Drawing'), tr('a status-bar switch'))}
         {r('lwt')}
       </div>{preview(<DisplayPreview draft={d} lwt={t.lwt !== false} />)}</div>;
       case 'drafting': return <>
@@ -471,54 +471,54 @@ export default function CadOptions({ at = 'last', draft, toggles, gridDots, leve
           {DRAFT_TABS.map((x, i) => <button key={x.k} type="button" role="tab" aria-selected={tab === x.k} onClick={() => setPlace((p) => ({ ...p, tab: x.k }))} onKeyDown={(e) => stepTab(e, i)}>{x.label}</button>)}
         </div>
         {tab === 'snap' && <>
-          {sec('Snap (F9)', 'on this computer')}
+          {sec(tr('Snap (F9)'), tr('on this computer'))}
           {r('snapOn')}{r('snapX')}{r('snapY')}
-          {sec('Grid (F7)', 'on this computer')}
+          {sec(tr('Grid (F7)'), tr('on this computer'))}
           {r('gridOn')}{r('gridStyle')}{r('gridMm')}{r('gridMajor')}
         </>}
         {tab === 'polar' && <>
-          {sec('Polar tracking (F10)', 'on this computer')}
+          {sec(tr('Polar tracking (F10)'), tr('on this computer'))}
           {r('polarOn')}{r('polarInc')}{r('polarExtra')}
-          {sec('Object snap tracking (F11)', 'on this computer')}
+          {sec(tr('Object snap tracking (F11)'), tr('on this computer'))}
           {r('otrackOn')}{r('trackAllPolar')}
         </>}
         {tab === 'osnap' && <>
           {r('osnapOn')}
           <div className="cad-dlg-sec two">{tr('Snap modes')}<span className="cad-dlg-sb"><button type="button" onClick={() => patch({ osnap: ALL_MODES })}>{tr('Select all')}</button><button type="button" onClick={() => patch({ osnap: 0 })}>{tr('Clear all')}</button></span></div>
           {modes}
-          {sec('Marker and aperture', 'on this computer')}
+          {sec(tr('Marker and aperture'), tr('on this computer'))}
           {r('aperturePx')}{r('markerPx')}{r('snapTip')}
           <p className="cad-dlg-note">{tr('Perpendicular is from the last point picked.')}</p>
         </>}
         {tab === 'dyn' && <>
           {r('dynOn')}
-          {sec('At the cursor', 'on this computer')}
+          {sec(tr('At the cursor'), tr('on this computer'))}
           {r('dynBoxes')}{r('dynPrompt')}{r('dynOptions')}
-          {sec('Blocks', 'on this computer')}
+          {sec(tr('Blocks'), tr('on this computer'))}
           {r('attDialog')}
           <p className="cad-dlg-note">{tr('A point typed: x,y from the last point; # before it for an absolute point; @ for relative; length<angle for polar.')}</p>
         </>}
       </>;
       case 'selection': return <div className="cad-dlg-two"><div>
-        {sec('Picking', 'on this computer')}
+        {sec(tr('Picking'), tr('on this computer'))}
         {r('pickBoxPx')}{r('hoverMark')}{r('hoverTag')}{r('windowFill')}
-        {sec('Picked objects', 'on this computer')}
+        {sec(tr('Picked objects'), tr('on this computer'))}
         {r('pickLook')}{r('selColor')}
-        {sec('Grips', 'on this computer')}
+        {sec(tr('Grips'), tr('on this computer'))}
         {r('grips')}{r('gripPx')}{r('gripMax')}
       </div>{preview(<SelectionPreview draft={d} />)}</div>;
       case 'plot': return <>
-        {sec('A new layout starts with', 'on this computer')}
+        {sec(tr('A new layout starts with'), tr('on this computer'))}
         {r('layoutPaper')}{r('layoutPortrait')}{r('layoutSetupOpen')}
-        {sec('Plotting', 'on this computer')}
+        {sec(tr('Plotting'), tr('on this computer'))}
         {r('printer')}
         <p className="cad-dlg-note">{tr('The printer chosen last in Plot. Printing is always black-and-white.')}</p>
-        {sec('Page setups and pen tables', 'this project')}
+        {sec(tr('Page setups and pen tables'), 'this project')}
         {r('pageSetups')}{r('penTables')}
       </>;
       case 'shortcuts': return shortcutsPage();
       default: return <>
-        {sec('This drawing', 'each change is one undo step')}
+        {sec(tr('This drawing'), tr('each change is one undo step'))}
         {r('level')}
         <p className="cad-dlg-note">{tr('The level this drawing is the plan of.')}</p>
         {r('units')}

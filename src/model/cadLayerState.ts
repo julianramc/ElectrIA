@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project, SketchItem } from '../types';
 import { styleOf, withLayerStyle, layerStylesOf, type LayerStyle, type LinetypeId, type ObjectProps } from './cadLayerStyle';
 import { withRefLayer } from './cadRefs';
@@ -84,7 +85,7 @@ export function matchesFilter(name: string, pattern: string): boolean {
 
 /** The first free name Layer1, Layer2 … */
 export function newLayerName(taken: string[]): string {
-  for (let i = 1; ; i++) if (!taken.some((t) => same(t, `Layer${i}`))) return `Layer${i}`;
+  for (let i = 1; ; i++) if (!taken.some((t) => same(t, tr`Layer${i}`))) return tr`Layer${i}`;
 }
 /** A new, empty drawn layer (kept so it lists before anything is drawn on it). */
 export function withNewLayer(p: Project, file: string, name: string): Project {
@@ -94,16 +95,16 @@ export function withNewLayer(p: Project, file: string, name: string): Project {
 
 /** Why a layer cannot be renamed, if it cannot. */
 export function renameRefusal(r: LayerRef): string | undefined {
-  if (r.group === 'arch') return 'The architect\'s layers keep their names.';
-  if (r.group === 'ref') return 'A reference\'s layers keep their names.';
-  if (isApp(r.name)) return `${r.name} is one of the app's own layers; it keeps its name.`;
+  if (r.group === 'arch') return tr('The architect\'s layers keep their names.');
+  if (r.group === 'ref') return tr('A reference\'s layers keep their names.');
+  if (isApp(r.name)) return tr`${r.name} is one of the app's own layers; it keeps its name.`;
   return undefined;
 }
 export const BAD_CHARS = /[<>/\\":;?*|,=`]/;
 /** Why `LAYER N <name>` cannot add a layer with this name, if it cannot: the naming rules of Rename. `taken`: every layer name of the drawing. */
 export function newLayerRefusal(name: string, taken: string[]): string | undefined {
-  if (BAD_CHARS.test(name)) return 'LAYER  A layer name cannot have < > / \\ " : ; ? * | , = or `.';
-  if (isApp(name) || taken.some((t) => same(t, name))) return `LAYER  ${name} already exists.`;
+  if (BAD_CHARS.test(name)) return tr('LAYER  A layer name cannot have < > / \\ " : ; ? * | , = or `.');
+  if (isApp(name) || taken.some((t) => same(t, name))) return tr`LAYER  ${name} already exists.`;
   return undefined;
 }
 /** A drawn layer renamed: the objects on it, its style, the current layer, the states, Isolate's set and the layouts'
@@ -112,9 +113,9 @@ export function renameLayer(p: Project, file: string, from: string, to: string, 
   const name = to.trim();
   const refused = renameRefusal({ name: from, group: 'drawn' });
   if (refused) return { error: refused };
-  if (!name) return { error: 'A layer needs a name.' };
-  if (BAD_CHARS.test(name)) return { error: 'A layer name cannot have < > / \\ " : ; ? * | , = or `.' };
-  if (isApp(name) || taken.some((t) => same(t, name) && !same(t, from))) return { error: `There is already a layer ${name}.` };
+  if (!name) return { error: tr('A layer needs a name.') };
+  if (BAD_CHARS.test(name)) return { error: tr('A layer name cannot have < > / \\ " : ; ? * | , = or `.') };
+  if (isApp(name) || taken.some((t) => same(t, name) && !same(t, from))) return { error: tr`There is already a layer ${name}.` };
   if (name === from) return { project: p };
   const ren = (l: string) => (same(l, from) ? name : l);
   let q = withSketchItems(p, file, sketchOf(p, file).map((it): SketchItem => (same(it.layer, from) ? { ...it, layer: name } : it)));
@@ -140,10 +141,10 @@ export function renameLayer(p: Project, file: string, from: string, to: string, 
 
 /** Why a layer cannot be deleted, if it cannot: only an empty drawn layer that is not current. */
 export function deleteRefusal(r: LayerRef, objects: number, current: string): string | undefined {
-  if (r.group !== 'drawn') return `${r.name}: ${r.group === 'arch' ? 'the architect\'s layers' : 'a reference\'s layers'} cannot be deleted.`;
-  if (isApp(r.name)) return `${r.name} is one of the app's own layers.`;
-  if (same(r.name, current)) return `${r.name} is the current layer; set another one current first.`;
-  if (objects) return `${r.name} has ${objects} object${objects === 1 ? '' : 's'} on it; erase or move them first.`;
+  if (r.group !== 'drawn') return tr`${r.name}: ${r.group === 'arch' ? tr('the architect\'s layers') : tr('a reference\'s layers')} cannot be deleted.`;
+  if (isApp(r.name)) return tr`${r.name} is one of the app's own layers.`;
+  if (same(r.name, current)) return tr`${r.name} is the current layer; set another one current first.`;
+  if (objects) return tr`${r.name} has ${objects} object${objects === 1 ? '' : 's'} on it; erase or move them first.`;
   return undefined;
 }
 export function withoutLayer(p: Project, file: string, name: string): Project {

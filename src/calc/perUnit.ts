@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { busductZ } from './busduct';
 import { C_MAX, C_MV, GENERATOR_XD_SUBTRANSIENT_PCT, GENERATOR_XR, peakFactor, generatorKg, inverterShares, inverterZ, localSources, mvBusSources, mvInverterMultiple, mvMachineImpedance, standbyXdPct, MOTOR_LOCKED_ROTOR_MULTIPLE, cableImpedance, cableSizeText, DEFAULT_TRANSFORMER_XR, faultWithUnits, gridFaultMva, gridImpedance, gridXr, gridSourceOf, impedanceToBoard, runsOf, supplySourceLevel, transformerZ, type Impedance } from './electrical';
 import { mvRatedKva, mvSourceIsMachine, stepUpOf } from './mvSources';
@@ -43,7 +44,7 @@ export function puElements(project: Project, boardIds?: Set<string>): PuElement[
   const grids = new Set<string>();
   const cableRow = (name: string, f: Feeder): PuElement => ({
     element: name, data: `${cableSizeText(f)}, ${n(f.lengthM)} m`, baseKv: lvKv,
-    pu: toPu(busductZ(f, 'max') ?? cableImpedance(f.cableCsaMm2, f.lengthM, runsOf(f), feederFamily(project, f)), base), how: 'ohms ÷ base Z'
+    pu: toPu(busductZ(f, 'max') ?? cableImpedance(f.cableCsaMm2, f.lengthM, runsOf(f), feederFamily(project, f)), base), how: tr('ohms ÷ base Z')
   });
   for (const b of project.boards) {
     if (b.upstreamId || !inScope(b.id)) continue;
@@ -52,7 +53,7 @@ export function puElements(project: Project, boardIds?: Set<string>): PuElement[
       if (g && !grids.has(g.id)) {
         grids.add(g.id);
         if (zq) {
-          out.push({ element: `Source ${g.name || g.id}`, data: `${n(g.kv)} kV, ${n(gridFaultMva(g)!)} MVA, X/R ${n(gridXr(g))}`, baseKv: n(g.kv), pu: toPu(zq, base), how: `c (${C_MV}) × base MVA ÷ fault MVA` });
+          out.push({ element: `Source ${g.name || g.id}`, data: `${n(g.kv)} kV, ${n(gridFaultMva(g)!)} MVA, X/R ${n(gridXr(g))}`, baseKv: n(g.kv), pu: toPu(zq, base), how: tr`c (${C_MV}) × base MVA ÷ fault MVA` });
         }
         if (zq || g.off) {
           for (const s of mvBusSources(project, g)) {
@@ -64,28 +65,28 @@ export function puElements(project: Project, boardIds?: Set<string>): PuElement[
               const xr = s.xr && s.xr > 0 ? s.xr : GENERATOR_XR;
               const ra = s.raPct && s.raPct > 0 ? s.raPct : undefined;
               const zGen = mvMachineImpedance({ ...s, stepUp: undefined }, srcKv, project.voltageV, 'max');
-              out.push({ element: s.name || s.id, data: `${n(kva)} kVA, X″d ${n(xd)} %, KG ${n(generatorKg(xd, srcKv * 1000))}, ${ra ? `ra ${n(ra)} %` : `X/R ${n(xr)}`}`, baseKv: n(srcKv), pu: toPu(zGen, base), how: 'X″d × base MVA ÷ rated MVA' });
+              out.push({ element: s.name || s.id, data: `${n(kva)} kVA, X″d ${n(xd)} %, KG ${n(generatorKg(xd, srcKv * 1000))}, ${ra ? `ra ${n(ra)} %` : `X/R ${n(xr)}`}`, baseKv: n(srcKv), pu: toPu(zGen, base), how: tr('X″d × base MVA ÷ rated MVA') });
               if (step) {
-                out.push({ element: `Step-up ${s.name || s.id}`, data: `${n(step.kva)} kVA, ${n(step.zPct)} %, X/R ${n(step.xr && step.xr > 0 ? step.xr : DEFAULT_TRANSFORMER_XR)}`, baseKv: `${n(g.kv)} / ${n(step.lvKv)}`, pu: toPu(transformerZ(step.kva, step.zPct, project.voltageV, step.xr && step.xr > 0 ? step.xr : undefined, undefined, 'max'), base), how: 'Z % × base MVA ÷ rated MVA' });
+                out.push({ element: `Step-up ${s.name || s.id}`, data: `${n(step.kva)} kVA, ${n(step.zPct)} %, X/R ${n(step.xr && step.xr > 0 ? step.xr : DEFAULT_TRANSFORMER_XR)}`, baseKv: `${n(g.kv)} / ${n(step.lvKv)}`, pu: toPu(transformerZ(step.kva, step.zPct, project.voltageV, step.xr && step.xr > 0 ? step.xr : undefined, undefined, 'max'), base), how: tr('Z % × base MVA ÷ rated MVA') });
               }
             } else {
               const k = mvInverterMultiple(s), c = srcKv > 1 ? C_MV : C_MAX;
-              out.push({ element: s.name || s.id, data: `${n(kva)} kVA, current source ${n(k)} × rated`, baseKv: n(srcKv), pu: toPu(inverterZ(kva, project.voltageV, k, c), base), how: 'current source (k × rated)' });
+              out.push({ element: s.name || s.id, data: tr`${n(kva)} kVA, current source ${n(k)} × rated`, baseKv: n(srcKv), pu: toPu(inverterZ(kva, project.voltageV, k, c), base), how: tr('current source (k × rated)') });
             }
           }
         }
       }
       out.push({
-        element: `Transformer at ${b.id}`, data: `${n(b.sourceKva)} kVA, ${n(b.sourceImpedancePct)} %, ${b.sourcePkKw ? `Pk ${n(b.sourcePkKw)} kW` : `X/R ${n(b.sourceXr ?? DEFAULT_TRANSFORMER_XR)}`}`, baseKv: `${n(transformerPrimaryKv(project, b))} / ${lvKv}`,
-        pu: toPu(transformerZ(b.sourceKva, b.sourceImpedancePct, project.voltageV, b.sourceXr, b.sourcePkKw, 'max'), base), how: 'Z % × base MVA ÷ rated MVA'
+        element: tr`Transformer at ${b.id}`, data: `${n(b.sourceKva)} kVA, ${n(b.sourceImpedancePct)} %, ${b.sourcePkKw ? tr`Pk ${n(b.sourcePkKw)} kW` : `X/R ${n(b.sourceXr ?? DEFAULT_TRANSFORMER_XR)}`}`, baseKv: `${n(transformerPrimaryKv(project, b))} / ${lvKv}`,
+        pu: toPu(transformerZ(b.sourceKva, b.sourceImpedancePct, project.voltageV, b.sourceXr, b.sourcePkKw, 'max'), base), how: tr('Z % × base MVA ÷ rated MVA')
       });
     } else if (lvSupplied(b)) {
       const level = supplySourceLevel(project, b);
-      const data = level.basis === 'given' ? `Ik″ ${n(level.ka)} kA, X/R ${n(supplyXr(b) ?? DEFAULT_TRANSFORMER_XR)}` : level.basis === 'calculated' ? level.text ?? 'source rating' : `no source data: ${n(level.ka)} kA assumed`;
-      const how = level.basis === 'calculated' ? (level.z.x === 0 ? `c (${C_MAX}) × base current ÷ fault current` : 'X″d × base MVA ÷ rated MVA') : `c (${C_MAX}) × base current ÷ Ik″`;
-      out.push({ element: `Source at ${b.id}`, data, baseKv: lvKv, pu: toPu(level.z, base), how });
+      const data = level.basis === 'given' ? `Ik″ ${n(level.ka)} kA, X/R ${n(supplyXr(b) ?? DEFAULT_TRANSFORMER_XR)}` : level.basis === 'calculated' ? level.text ?? 'source rating' : tr`no source data: ${n(level.ka)} kA assumed`;
+      const how = level.basis === 'calculated' ? (level.z.x === 0 ? tr`c (${C_MAX}) × base current ÷ fault current` : tr('X″d × base MVA ÷ rated MVA')) : tr`c (${C_MAX}) × base current ÷ Ik″`;
+      out.push({ element: tr`Source at ${b.id}`, data, baseKv: lvKv, pu: toPu(level.z, base), how });
       const incomer = supplyIncomerFeeder(b);
-      if (incomer) out.push(cableRow(`Incoming cable of ${b.id}`, incomer));
+      if (incomer) out.push(cableRow(tr`Incoming cable of ${b.id}`, incomer));
     }
   }
   for (const f of project.feeders) if (f.feedsBoardId && inScope(f.feedsBoardId)) out.push(cableRow(`Cable ${f.boardId} → ${f.feedsBoardId}`, f));
@@ -94,7 +95,7 @@ export function puElements(project: Project, boardIds?: Set<string>): PuElement[
     if (!inScope(b.id)) continue;
     for (const s of localSources(project, b)) {
       const motor = s.kind === 'motor', inverter = s.kind === 'wind';
-      out.push({ element: s.label, data: `${n(s.kva)} kVA${motor ? `, ${MOTOR_LOCKED_ROTOR_MULTIPLE} × rated, with its cable` : inverter ? ', machine on its X″d, with its cable' : `, X″d ${n(standbyXdPct(b))} %, KG ${n(generatorKg(standbyXdPct(b), boardVoltageV(project, b.id)))}, ${b.standby?.raPct && b.standby.raPct > 0 ? `ra ${n(b.standby.raPct)} %` : 'X/R 10'}`}`, baseKv: lvKv, pu: toPu(s.z, base), how: motor ? 'base MVA ÷ (multiple × rated MVA), plus the cable' : inverter ? 'X″d × base MVA ÷ rated MVA, plus the cable' : 'X″d × base MVA ÷ rated MVA' });
+      out.push({ element: s.label, data: `${n(s.kva)} kVA${motor ? tr`, ${MOTOR_LOCKED_ROTOR_MULTIPLE} × rated, with its cable` : inverter ? tr(', machine on its X″d, with its cable') : `, X″d ${n(standbyXdPct(b))} %, KG ${n(generatorKg(standbyXdPct(b), boardVoltageV(project, b.id)))}, ${b.standby?.raPct && b.standby.raPct > 0 ? `ra ${n(b.standby.raPct)} %` : 'X/R 10'}`}`, baseKv: lvKv, pu: toPu(s.z, base), how: motor ? tr('base MVA ÷ (multiple × rated MVA), plus the cable') : inverter ? tr('X″d × base MVA ÷ rated MVA, plus the cable') : tr('X″d × base MVA ÷ rated MVA') });
     }
   }
   return out;

@@ -182,7 +182,7 @@ const hex = (rgb: number) => (rgb === 0xff000007 ? 'var(--cad-ink)' : `#${rgb.to
 const DOCK_W = 280, DOCK_MIN = 220, DOCK_MAX = 480, DOCK_KEY = 'lvds.cad.dock';
 /** Tools whose next point has a length and angle from the last one: the boxes of dynamic input. */
 const POINT_TOOLS: CadTool[] = ['line', 'xline', 'ray', 'pline', 'tray', 'cable', 'dim', 'dimlin', 'dimal', 'move', 'copy', 'dist', 'area', 'trace', 'leader'];
-const HELP = 'Commands: OPEN · CLOSE · CLOSEALL · SAVE (DXF) · SAVEDWG · ROOMS (add found rooms) · RA (click inside a room) · TRACE (trace a room) · PN (pick its name) · CT (cable tray run) · CR (cable route) · LR (link a line as a cable route) · SCHED (update schedules) · WC (wire circuits) · W1 (wire one) · TAGS · FILL (fill a room with an ELV device) · LUX (light a room by the lumen method) · RDT (room device template) · EM (emergency lighting) · SEL (select devices: Shift-click, or a window) · QS (quick select) · SELECTSIMILAR · ARL (array on line) · MA (match) · ALIGNH / ALIGNV / SPACE (the devices selected) · AL (align objects by points) · TR (trim) · EX (extend) · O (offset) · F (fillet) · CHA (chamfer) · BR (break) · J (join) · X (explode) · B (block from drawn objects: the dialog; -BLOCK on the command line) · I (the Blocks palette: this drawing, Recent, Library; -INSERT by name) · ATT (attribute definition for a block) · ATE (edit a block\'s attributes; or double-click it) · ATTEXT (the attributes as a table) · PO (point) · DIV (points at the divisions of an object) · ME (points every length along it) · PTYPE (point style) · DR (draw order: Front, Back, Above or Under an object) · TEXTTOFRONT (texts, dimensions, leaders over the rest) · MI (mirror) · SC (scale) · S (stretch) · AR (array) · CROP (BCROP, cut a block along an outline) · MP (match properties) · H (hatch) · HE (edit a hatch: pattern, spacing, angle, origin, islands; or double-click it) · BO (boundary: a closed polyline round an area) · LE (leader) · RT (room tag) · NORTH · PLANBASE (base point of the level) · LEVELBELOW (the level below, in grey) · LA (layer palette) · CLAYER (current layer) · LAYISO / LAYUNISO · OVERKILL · TSUM · TXT2MTXT · JUMP (CROSSOVER) · SWLINK (CONTROL) · LAYCUR / COPYTOLAYER / LAYMRG / LAYWALK (layer tools) · ID (point) · ANGLE (between two lines) · RESTOREDWG (erased drawing objects back) · COV (coverage) · L (line) · XL (XLINE, construction line) · RAY · PL (polyline, C closes) · REC · C (circle) · A (arc, 3 points) · T (text) · MT (notes in a box, lines wrapped to its width) · MLD (multileader) · MLEADERADD / MLEADERREMOVE · MLA (align multileaders) · MLEADERLAYER (layer of new multileaders) · MASK / WIPEOUT (a paper-colour area) · TABLE (TB, a table typed by hand) · CENTERMARK / CENTERLINE (centre lines) · MLC (collect them) · MLS (multileader style) · ED (edit a text, dimension or multileader in place, or double-click it) · TJ (justify texts) · TH (text height; TH and mm sets new text or the texts picked) · FIND (find and replace words in the texts; FIND and words) · TA (align or space texts) · TC (text case) · TPREFIX / TSUFFIX · TOR (readable text) · TCEN (centre between two points) · TCOPY (words of another text) · TFRAME (circle, box or hexagon round texts) · TMASK (mask under texts) · TCOUNT (numbered texts) · DTAG (tags that follow devices; DTAG U brings them up to date) · KN (keynote with a legend) · RTALL (tag all rooms) · DIM (click a line, arc or circle, or two points) · DLI (linear) · DAL (aligned) · DRA (radius) · DDI (diameter) · DAN (angular) · DAR (arc length) · DJO (jogged radius) · DOR (ordinate; D sets its datum) · QDIM (a row of dimensions over a pick) · DIMSPACE (space rows of dimensions) · DIMBREAK (gaps where lines cross a dimension) · DIMTEDIT (move or turn a dimension\'s text) · DIMLAYER (layer of new dimensions) · ST (text style; STYLE R and a name makes it current) · D (dimension style; DIMSTYLE A updates the dimensions picked) · M (move) · CO (copy) · COPYCLIP (Ctrl+C) · COPYBASE (Ctrl+Shift+C) · PASTECLIP (Ctrl+V) · PASTEORIG · RO (rotate) · E (erase) · DI (distance) · AREA (O = object) · RA (room area) · DEV (add device) · M (move) · E (delete) · LI (inspect) · FIT (ZE) · Z (zoom: W window, P previous, S scale) · LAYERS (layers panel) · OSNAP (F3) · GRID (F7) · ORTHO (F8) · SNAP (F9) · POLAR (F10) · OTRACK (F11) · DYN (F12) · LWT · DS (drafting settings) · LEGEND (LG) / NOTES (a legend or notes table on a layout, moved by its frame) · SAVEAS · EXPORT · PUBLISH · F2 history · Esc cancels, Enter or Space ends a step or repeats the last command.';
+const HELP = tr('Commands: OPEN · CLOSE · CLOSEALL · SAVE (DXF) · SAVEDWG · ROOMS (add found rooms) · RA (click inside a room) · TRACE (trace a room) · PN (pick its name) · CT (cable tray run) · CR (cable route) · LR (link a line as a cable route) · SCHED (update schedules) · WC (wire circuits) · W1 (wire one) · TAGS · FILL (fill a room with an ELV device) · LUX (light a room by the lumen method) · RDT (room device template) · EM (emergency lighting) · SEL (select devices: Shift-click, or a window) · QS (quick select) · SELECTSIMILAR · ARL (array on line) · MA (match) · ALIGNH / ALIGNV / SPACE (the devices selected) · AL (align objects by points) · TR (trim) · EX (extend) · O (offset) · F (fillet) · CHA (chamfer) · BR (break) · J (join) · X (explode) · B (block from drawn objects: the dialog; -BLOCK on the command line) · I (the Blocks palette: this drawing, Recent, Library; -INSERT by name) · ATT (attribute definition for a block) · ATE (edit a block\'s attributes; or double-click it) · ATTEXT (the attributes as a table) · PO (point) · DIV (points at the divisions of an object) · ME (points every length along it) · PTYPE (point style) · DR (draw order: Front, Back, Above or Under an object) · TEXTTOFRONT (texts, dimensions, leaders over the rest) · MI (mirror) · SC (scale) · S (stretch) · AR (array) · CROP (BCROP, cut a block along an outline) · MP (match properties) · H (hatch) · HE (edit a hatch: pattern, spacing, angle, origin, islands; or double-click it) · BO (boundary: a closed polyline round an area) · LE (leader) · RT (room tag) · NORTH · PLANBASE (base point of the level) · LEVELBELOW (the level below, in grey) · LA (layer palette) · CLAYER (current layer) · LAYISO / LAYUNISO · OVERKILL · TSUM · TXT2MTXT · JUMP (CROSSOVER) · SWLINK (CONTROL) · LAYCUR / COPYTOLAYER / LAYMRG / LAYWALK (layer tools) · ID (point) · ANGLE (between two lines) · RESTOREDWG (erased drawing objects back) · COV (coverage) · L (line) · XL (XLINE, construction line) · RAY · PL (polyline, C closes) · REC · C (circle) · A (arc, 3 points) · T (text) · MT (notes in a box, lines wrapped to its width) · MLD (multileader) · MLEADERADD / MLEADERREMOVE · MLA (align multileaders) · MLEADERLAYER (layer of new multileaders) · MASK / WIPEOUT (a paper-colour area) · TABLE (TB, a table typed by hand) · CENTERMARK / CENTERLINE (centre lines) · MLC (collect them) · MLS (multileader style) · ED (edit a text, dimension or multileader in place, or double-click it) · TJ (justify texts) · TH (text height; TH and mm sets new text or the texts picked) · FIND (find and replace words in the texts; FIND and words) · TA (align or space texts) · TC (text case) · TPREFIX / TSUFFIX · TOR (readable text) · TCEN (centre between two points) · TCOPY (words of another text) · TFRAME (circle, box or hexagon round texts) · TMASK (mask under texts) · TCOUNT (numbered texts) · DTAG (tags that follow devices; DTAG U brings them up to date) · KN (keynote with a legend) · RTALL (tag all rooms) · DIM (click a line, arc or circle, or two points) · DLI (linear) · DAL (aligned) · DRA (radius) · DDI (diameter) · DAN (angular) · DAR (arc length) · DJO (jogged radius) · DOR (ordinate; D sets its datum) · QDIM (a row of dimensions over a pick) · DIMSPACE (space rows of dimensions) · DIMBREAK (gaps where lines cross a dimension) · DIMTEDIT (move or turn a dimension\'s text) · DIMLAYER (layer of new dimensions) · ST (text style; STYLE R and a name makes it current) · D (dimension style; DIMSTYLE A updates the dimensions picked) · M (move) · CO (copy) · COPYCLIP (Ctrl+C) · COPYBASE (Ctrl+Shift+C) · PASTECLIP (Ctrl+V) · PASTEORIG · RO (rotate) · E (erase) · DI (distance) · AREA (O = object) · RA (room area) · DEV (add device) · M (move) · E (delete) · LI (inspect) · FIT (ZE) · Z (zoom: W window, P previous, S scale) · LAYERS (layers panel) · OSNAP (F3) · GRID (F7) · ORTHO (F8) · SNAP (F9) · POLAR (F10) · OTRACK (F11) · DYN (F12) · LWT · DS (drafting settings) · LEGEND (LG) / NOTES (a legend or notes table on a layout, moved by its frame) · SAVEAS · EXPORT · PUBLISH · F2 history · Esc cancels, Enter or Space ends a step or repeats the last command.');
 /** Bind's count in the Save line: reference lines, texts and hatches. */
 const boundText = (shapes: { kind: string }[]) => {
   const n = (k: string) => shapes.filter((x) => x.kind === k).length, en = (v: number) => v.toLocaleString('en-GB');
@@ -345,31 +345,31 @@ const f2 = (s: string) => (s.trim() !== '' && Number.isFinite(Number(s)) ? Numbe
 /** No command, after one has ended: Space or Enter starts it again, and the command line says so. */
 const repeatHint = (label: string) => tr`${PROMPT.none.replace(/\.$/, '')} · Space repeats ${label}`;
 function editPrompt(tool: CadTool, s: EditSettings): string {
-  if (tool === 'offset') return `OFFSET  Specify offset distance or [Through/Erase/Layer] <${s.through ? 'Through' : f2(s.offset)}>:`;
-  if (tool === 'fillet') return `FILLET  Select first object or [Radius/Trim] <R ${f2(s.radius)}${s.trim ? '' : ', No trim'}>:`;
-  if (tool === 'chamfer') return `CHAMFER  Select first line or [Distance/Trim] <${f2(s.d1)}, ${f2(s.d2)}${s.trim ? '' : ', No trim'}>:`;
+  if (tool === 'offset') return tr`OFFSET  Specify offset distance or [Through/Erase/Layer] <${s.through ? tr('Through') : f2(s.offset)}>:`;
+  if (tool === 'fillet') return tr`FILLET  Select first object or [Radius/Trim] <R ${f2(s.radius)}${s.trim ? '' : tr(', No trim')}>:`;
+  if (tool === 'chamfer') return tr`CHAMFER  Select first line or [Distance/Trim] <${f2(s.d1)}, ${f2(s.d2)}${s.trim ? '' : tr(', No trim')}>:`;
   return PROMPT[tool];
 }
-const OFFSET_SIDE = 'OFFSET  Specify point on side to offset:';
-const CROP_OUTLINE = 'CROP  Click the corners of the crop outline, Enter to finish (two corners: a rectangle), or [Circle/Object]:';
+const OFFSET_SIDE = tr('OFFSET  Specify point on side to offset:');
+const CROP_OUTLINE = tr('CROP  Click the corners of the crop outline, Enter to finish (two corners: a rectangle), or [Circle/Object]:');
 const NO_PARTS: ErasedParts = { objects: [], ranges: [] };
 /** CROP: the block of the drawing (or the drawn items) being cut, and where the command is. */
 type CropTarget = { handle: string; label: string } | { items: string[]; label: string };
 type CropState = { step: 'pick' | 'confirm' | 'outline' | 'centre' | 'radius' | 'object' | 'side'; target?: CropTarget; centre?: Pt; outline?: CropBoundary };
-const arrayType = (s: EditSettings) => `ARRAY  Enter array type [Rectangular/Polar] <${s.polar ? 'Polar' : 'Rectangular'}>:`;
-const ALIGN_SAY = ['ALIGN  Specify first source point:', tr('ALIGN  Specify first destination point:'), tr('ALIGN  Specify second source point or <continue>:'), tr('ALIGN  Specify second destination point:')];
-const ALIGN_ASK = 'ALIGN  Scale objects to the alignment points? [Yes/No] <No>:';
+const arrayType = (s: EditSettings) => tr`ARRAY  Enter array type [Rectangular/Polar] <${s.polar ? tr('Polar') : tr('Rectangular')}>:`;
+const ALIGN_SAY = [tr('ALIGN  Specify first source point:'), tr('ALIGN  Specify first destination point:'), tr('ALIGN  Specify second source point or <continue>:'), tr('ALIGN  Specify second destination point:')];
+const ALIGN_ASK = tr('ALIGN  Scale objects to the alignment points? [Yes/No] <No>:');
 /** Quick dimension: where the row goes, with the way it is laid; and the most it draws at once. */
-const qdimWhere = (mode: QdimMode) => `QDIM  Specify dimension line position, or [Continuous/Baseline] <${mode === 'continuous' ? 'Continuous' : 'Baseline'}>:`;
+const qdimWhere = (mode: QdimMode) => tr`QDIM  Specify dimension line position, or [Continuous/Baseline] <${mode === 'continuous' ? tr('Continuous') : tr('Baseline')}>:`;
 const QDIM_MAX = 300;
-const DIMSPACE_GAP = 'DIMSPACE  Enter value or [Auto] <Auto>:';
-const BRK_BY = 'DIMBREAK  Select objects to break the dimensions or [Auto/Remove] <Auto>:';
-const TEDIT_WHERE = 'DIMTEDIT  Specify new location for dimension text or [Left/Right/Center/Home/Angle]:';
+const DIMSPACE_GAP = tr('DIMSPACE  Enter value or [Auto] <Auto>:');
+const BRK_BY = tr('DIMBREAK  Select objects to break the dimensions or [Auto/Remove] <Auto>:');
+const TEDIT_WHERE = tr('DIMTEDIT  Specify new location for dimension text or [Left/Right/Center/Home/Angle]:');
 /** The Dimensions panel's pick-and-place tools (Quick, Adjust space, Break, Text position): their own steps. */
 const DQ_TOOLS: CadTool[] = ['qdim', 'dimspace', 'dimbreak', 'dimtedit'];
 /** Objects of the opened drawing that Break does not break at: their words, fills and points. */
 const NO_BREAK_KINDS = new Set(['text', 'mtext', 'attrib', 'hatch', 'solid', 'point']);
-const mirrorAsk = (s: EditSettings) => `MIRROR  Erase source objects? [Yes/No] <${s.keep ? 'No' : 'Yes'}>:`;
+const mirrorAsk = (s: EditSettings) => tr`MIRROR  Erase source objects? [Yes/No] <${s.keep ? tr('No') : tr('Yes')}>:`;
 /** Layer of the cable routes drawn or linked in the app. */
 const CABLE_LAYER = 'E-CABLE';
 type RouteService = 'lv' | 'elv';
@@ -411,25 +411,25 @@ const ML_TOOLS: CadTool[] = ['mleader', 'mleaderadd', 'mleaderremove', 'mleadera
 /** What a multileader tool is waiting for: the multileaders to work on (pick), the one to align to (ref), the direction
  * (dir), or where the collected one goes (where); `target` is the multileader Add and Remove work on. */
 type MlState = { step: 'pick' | 'ref' | 'dir' | 'where'; ref?: string; target?: string; mode: 'vertical' | 'horizontal' };
-const ML_WHERE = 'MLEADERCOLLECT  Specify collected multileader location or [Vertical/Horizontal] <Vertical>:';
-const MTEXT_CORNER = 'MTEXT  Opposite corner or [Height/Justify/Width]:';
-const MTEXT_JUST = (j?: NoteAttach) => `MTEXT  Justify [TL/TC/TR/ML/MC/MR/BL/BC/BR] <${j ?? 'TL'}>:`;
-const MTEXT_TYPE = (isNew: boolean) => `MTEXT  Type the note (Enter starts a new line); Ctrl/⌘+Enter or OK keeps it, Esc ${isNew ? 'cancels' : 'leaves it as it was'}:`;
+const ML_WHERE = tr('MLEADERCOLLECT  Specify collected multileader location or [Vertical/Horizontal] <Vertical>:');
+const MTEXT_CORNER = tr('MTEXT  Opposite corner or [Height/Justify/Width]:');
+const MTEXT_JUST = (j?: NoteAttach) => tr`MTEXT  Justify [TL/TC/TR/ML/MC/MR/BL/BC/BR] <${j ?? 'TL'}>:`;
+const MTEXT_TYPE = (isNew: boolean) => tr`MTEXT  Type the note (Enter starts a new line); Ctrl/⌘+Enter or OK keeps it, Esc ${isNew ? 'cancels' : tr('leaves it as it was')}:`;
 type DrMode = 'front' | 'back' | 'above' | 'under';
 /** Where the Blocks palette's library folder is remembered on this computer. */
 const LIB_KEY = 'lvds.cad.blockFolder';
-const DR_OPTIONS = 'DRAWORDER  [Above objects/Under objects/Front/Back] <Back>:';
-const DR_REF = 'DRAWORDER  Select reference objects:';
-const TFRAME_PROMPT = 'TFRAME  Frame [Circle/Box/Hexagon/None] <Circle>:';
-const TMASK_PROMPT = 'TMASK  Mask behind the text [Yes/No] <Yes>:';
-const TCOUNT_PLACE = 'TCOUNT  Place text or [Select existing/Undo]:';
-const TALIGN_PROMPT = 'TALIGN  Align [Left/Right/Centre/Top/Bottom/Spacing] <Left>:';
-const TCASE_PROMPT = 'TCASE  Case [Upper/Lower/Title/Sentence] <Upper>:';
-const TORIENT_PROMPT = 'TORIENT  Readable from [Bottom/Right/Both] <Both>:';
-const TJUST_PROMPT = (now: string) => `TJUST  Justify [Left/Centre/Right/TL/TC/TR/ML/MC/MR/BL/BC/BR] <${now}>:`;
+const DR_OPTIONS = tr('DRAWORDER  [Above objects/Under objects/Front/Back] <Back>:');
+const DR_REF = tr('DRAWORDER  Select reference objects:');
+const TFRAME_PROMPT = tr('TFRAME  Frame [Circle/Box/Hexagon/None] <Circle>:');
+const TMASK_PROMPT = tr('TMASK  Mask behind the text [Yes/No] <Yes>:');
+const TCOUNT_PLACE = tr('TCOUNT  Place text or [Select existing/Undo]:');
+const TALIGN_PROMPT = tr('TALIGN  Align [Left/Right/Centre/Top/Bottom/Spacing] <Left>:');
+const TCASE_PROMPT = tr('TCASE  Case [Upper/Lower/Title/Sentence] <Upper>:');
+const TORIENT_PROMPT = tr('TORIENT  Readable from [Bottom/Right/Both] <Both>:');
+const TJUST_PROMPT = (now: string) => tr`TJUST  Justify [Left/Centre/Right/TL/TC/TR/ML/MC/MR/BL/BC/BR] <${now}>:`;
 /** The objects TXTHEIGHT sets the height of. */
 const hasTextHeight = (it: SketchItem) => it.kind === 'text' || it.kind === 'mtext' || it.kind === 'dim';
-const TH_PROMPT = (mm: number, forNew: boolean) => `TXTHEIGHT  Height on paper (mm)${forNew ? ' for new text' : ''} ${ISO_TEXT_MM.join(' · ')} <${mm}>:`;
+const TH_PROMPT = (mm: number, forNew: boolean) => tr`TXTHEIGHT  Height on paper (mm)${forNew ? tr(' for new text') : ''} ${ISO_TEXT_MM.join(' · ')} <${mm}>:`;
 const DRAW_TOOLS: CadTool[] = ['point', 'line', 'xline', 'ray', 'pline', 'tray', 'cable', 'rect', 'circle', 'arc', 'text', 'dim', 'dimlin', 'dimal', 'dimcont', 'dimbase', 'move', 'copy', 'rotate', 'polygon', 'ellipse', 'circle2p', 'circle3p', 'circled', 'arcsce', 'revcloud', 'wipeout'];
 
 /** The CAD view: a DWG / DXF drawing opened natively, as a CAD program shows it — model space, crosshair, snaps, layers,
@@ -811,11 +811,11 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const v = !file ? await chooseDrawing() : SAMPLE_PLANS.some((s) => s.file === file) ? await sampleDrawing(file) : await reopenDrawing(pathOfPlan(project.id, file)!);
     if (v && !file) setPlanLevel(project, v.file, floor, change, v.info.units);
     return v;
-  }, 'That drawing is no longer where it was. Open it from Plans.');
+  }, tr('That drawing is no longer where it was. Open it from Plans.'));
   // Show on plan (from the SLD): the target waits for its drawing to be the one shown, then it is picked and zoomed to.
   const [showTarget, setShowTarget] = useState<PlanTarget | null>(null);
   const showOnPlan = (t: PlanTarget) => {
-    if (!canOpenPlan(t.file)) { onStatus(`${t.file}: open it from Plans (its folder is not known on this computer)`); return; }
+    if (!canOpenPlan(t.file)) { onStatus(tr`${t.file}: open it from Plans (its folder is not known on this computer)`); return; }
     const floor = plansOf(project).find((x) => x.file === t.file)?.floor;
     if (!floor) return;
     setShowTarget(t);
@@ -859,7 +859,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   useEffect(() => {
     // LAYWALK left any way but Done (Esc, another command): every layer back as it was, joined to the walk's undo step.
     const walking = walkRef.current;
-    if (walking && tool !== 'laywalk') { walkRef.current = null; onChange(walking.base, 'LAYWALK  Every layer back as it was', true); cad.say(tr('LAYWALK  Every layer is back as it was.')); }
+    if (walking && tool !== 'laywalk') { walkRef.current = null; onChange(walking.base, tr('LAYWALK  Every layer back as it was'), true); cad.say(tr('LAYWALK  Every layer is back as it was.')); }
     // Objects of the opened drawing picked: the first edit takes them over as drawn objects, then the tool goes on as if
     // drawn objects had been picked. A tool given up after that undoes the take-over.
     if (tool === 'none') { if (takenRef.current?.seen) cancelTakeOver(); }
@@ -960,7 +960,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const checkArmed = useRef(false);
   const checkLevelOf = (n: LevelNode) => {
     if (view && levelSet && floor?.key === n.key) { cad.setTool('check'); return; }
-    if (!n.file) { onStatus(`${n.floor.name} has no plan yet: open a drawing for it first`); return; }
+    if (!n.file) { onStatus(tr`${n.floor.name} has no plan yet: open a drawing for it first`); return; }
     checkArmed.current = false;
     setCheckAfter(n.key);
     openPlan(n.file, n.floor);
@@ -1007,13 +1007,13 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const belowPlaced = useMemo(() => {
     if (!belowOn || !belowG || !view || !floor || !levelSet) return undefined;
     const at = belowPlacement(project, { level: floor.ref, file: view.file, units: view.info.units }, { level: belowG.level.ref, file: belowG.file, units: belowG.units });
-    const ref: CadRef = { name: 'Level below', file: belowG.file, type: 'overlay', at: at.at, scale: at.scale, rot: 0, fade: 70, print: false };
+    const ref: CadRef = { name: tr('Level below'), file: belowG.file, type: 'overlay', at: at.at, scale: at.scale, rot: 0, fade: 70, print: false };
     return { ...placeRef(belowG.g, ref), missing: at.missing, below: belowG.level };
   }, [belowOn, belowG, view, floor, levelSet, project.cadPlans]); // eslint-disable-line react-hooks/exhaustive-deps -- by the plans' base points and units
   useEffect(() => {
     if (!belowPlaced?.missing || !floor) return;
     const name = belowPlaced.missing === 'below' ? belowPlaced.below.name : floor.name;
-    const m = `no base point on ${name}: PLANBASE sets it. The two origins are laid together.`;
+    const m = tr`no base point on ${name}: PLANBASE sets it. The two origins are laid together.`;
     if (belowSaid.current !== m) { belowSaid.current = m; cad.say(tr`LEVELBELOW  ${m}`); }
   }, [belowPlaced?.missing, belowPlaced?.below.key]); // eslint-disable-line react-hooks/exhaustive-deps -- said once
   // Plans from a folder (desktop): the folder chosen, and the levels whose folder holds a newer revision of their plan.
@@ -1022,7 +1022,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const applyFolder = (rows: { file: string; path: string; floor: Floor }[]) => {
     const r = withFolderPlans(project, rows);
     for (const x of rows) rememberPath(project.id, x.file, x.path);
-    change(r.project, `${rows.length} plan${rows.length === 1 ? '' : 's'} set from ${folderDlg?.folder.split(/[\\/]/).filter(Boolean).pop() ?? 'the folder'} · ⌘Z to undo`);
+    change(r.project, tr`${rows.length} plan${rows.length === 1 ? '' : 's'} set from ${folderDlg?.folder.split(/[\\/]/).filter(Boolean).pop() ?? tr('the folder')} · ⌘Z to undo`);
     setFolderDlg(null);
   };
   const [newer, setNewer] = useState<Record<string, { file: string; path: string }>>({});
@@ -1070,10 +1070,10 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     else if (x.arg === 'newer' && newer[n.key]) {
       const f = newer[n.key], r = replacePlan(project, f.file, n.floor.ref);
       rememberPath(project.id, f.file, f.path);
-      change(r.project, `${f.file} is the plan of ${n.floor.name}${r.replaced ? ` in place of ${r.replaced} (what you drew moved to it)` : ''} · ⌘Z to undo`);
+      change(r.project, tr`${f.file} is the plan of ${n.floor.name}${r.replaced ? tr` in place of ${r.replaced} (what you drew moved to it)` : ''} · ⌘Z to undo`);
       setNewer(({ [n.key]: _gone, ...rest }) => rest);
     }
-    else if (x.arg === 'remove') change(withoutLevelPlan(project, n.floor.ref), `${n.file} is no longer the plan of ${n.floor.name} · ⌘Z to undo`);
+    else if (x.arg === 'remove') change(withoutLevelPlan(project, n.floor.ref), tr`${n.file} is no longer the plan of ${n.floor.name} · ⌘Z to undo`);
     else if (x.arg === 'folder') { const path = n.file ? pathOfPlan(project.id, n.file) : undefined; if (path) void window.lvds?.cadFile?.showInFolder?.(path); }
     else if (x.arg === 'base') cad.setTool('planbase');
     else if (x.arg === 'below') toggleBelow();
@@ -1390,7 +1390,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!view || linesOnly) { keep(undefined); return; }
     let live = true;
     const t = setTimeout(() => void view.pick(at[0], at[1], pickR * px, pickOn).then((o) => {
-      if (live) keep(o ? { seg: [o.seg_start, o.seg_end], picked: pickedKeys.has(`dw:${o.handle}`), label: `${o.kind}${o.block ? ` ${o.block}` : ''} · ${view.info.layers[o.layer]?.name ?? '?'}` } : undefined);
+      if (live) keep(o ? { seg: [o.seg_start, o.seg_end], picked: pickedKeys.has(`dw:${o.handle}`), label: `${tr(o.kind)}${o.block ? ` ${o.block}` : ''} · ${view.info.layers[o.layer]?.name ?? '?'}` } : undefined);
     }), 40);
     return () => { live = false; clearTimeout(t); };
   }, [cursor.at, cursor.pixel, cursorMode, tool, view, pickable, pickOn, pickR, placed, pickedItems, pickedSk, pickedDw]); // eslint-disable-line react-hooks/exhaustive-deps -- deviceAt and pickedKeys follow placed and the picks
@@ -1416,7 +1416,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const next = withLinksFollowed(next0);
     // A hatch that lost its boundary in this change says so.
     const lost = view ? lostAssociation(sketchOf(project, view.file), sketchOf(next, view.file)) : 0;
-    const said = lost && !message.includes('No longer associative') ? `${message} · HATCH  No longer associative` : message;
+    const said = lost && !message.includes(tr('No longer associative')) ? tr`${message} · HATCH  No longer associative` : message;
     // The edit after a take-over joins the take-over's undo step (`keep`: this change is the take-over).
     const join = !keep && !!takenRef.current;
     if (join) takenRef.current = null;
@@ -1441,28 +1441,28 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const lRows = useMemo(() => (view ? layerRows({ view, layersOn: archOn, sketch, styles, added: layerFile.layers, current: curLayer, refs: xr.placed }) : []), [view, archOn, sketch, styles, layerFile.layers, curLayer, xr.placed]);
   const layerChange = (next: Project, what: string) => {
     if (!view) return;
-    if (next !== project) change(next, `${what} · ⌘Z to undo`); else cad.say(what);
+    if (next !== project) change(next, tr`${what} · ⌘Z to undo`); else cad.say(what);
   };
   // The same name can be a drawn layer and one of the architect's: it counts once.
-  const layerNames = (list: { name: string }[]) => { const n = new Set(list.map((r) => r.name.toLowerCase())).size; return n === 1 ? `Layer ${list[0].name}` : `${n} layers`; };
+  const layerNames = (list: { name: string }[]) => { const n = new Set(list.map((r) => r.name.toLowerCase())).size; return n === 1 ? tr`Layer ${list[0].name}` : `${n} layers`; };
   const isolateLayers = (keep: string[]) => {
     if (!view) return;
     const r = isolate(project, view.file, lRows, keep);
-    layerChange(r.project, `LAYISO  ${keep.join(', ')} kept on, ${r.off} other layer${r.off === 1 ? '' : 's'} off (LAYUNISO puts them back)`);
+    layerChange(r.project, tr`LAYISO  ${keep.join(', ')} kept on, ${r.off} other layer${r.off === 1 ? '' : 's'} off (LAYUNISO puts them back)`);
   };
   const unisolateLayers = () => {
     const r = view && unisolate(project, view.file, lRows);
-    if (!r) cad.say(tr('LAYUNISO  Nothing is isolated.')); else layerChange(r, 'LAYUNISO  The layers Isolate turned off are back on');
+    if (!r) cad.say(tr('LAYUNISO  Nothing is isolated.')); else layerChange(r, tr('LAYUNISO  The layers Isolate turned off are back on'));
   };
   // A frozen layer cannot be current (what is drawn on it would not show): every way of setting it comes here.
   const setCurrentLayer = (name: string) => {
     if (!view) return;
     if (styleOf(styles, name).freeze) { cad.say(tr`CLAYER  ${name} is frozen: thaw it first to make it current.`); return; }
-    change(withCurrentLayer(project, view.file, name), `CLAYER  Current layer: ${name} · ⌘Z to undo`);
+    change(withCurrentLayer(project, view.file, name), tr`CLAYER  Current layer: ${name} · ⌘Z to undo`);
   };
   const addLayer = () => {
     const name = newLayerName(lRows.map((r) => r.name));
-    if (view) change(withNewLayer(project, view.file, name), `LAYER  ${name} added · ⌘Z to undo`);
+    if (view) change(withNewLayer(project, view.file, name), tr`LAYER  ${name} added · ⌘Z to undo`);
     return name;
   };
   // The layers of the objects picked: the drawn objects', and the architect's object clicked.
@@ -1489,12 +1489,12 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const propLabel = (patch: ObjectProps) => ('color' in patch ? colourLabel(patch.color) : 'lt' in patch ? (patch.lt ? LINETYPES[patch.lt].label : tr('ByLayer')) : patch.lw === undefined ? tr('ByLayer') : tr`${patch.lw.toFixed(2)} mm`);
   const setProps = (patch: ObjectProps) => {
     if (!view) { cad.say(tr('Open a drawing first.')); return; }
-    const what = 'color' in patch ? 'Colour' : 'lt' in patch ? 'Linetype' : 'Lineweight';
+    const what = 'color' in patch ? tr('Colour') : 'lt' in patch ? tr('Linetype') : tr('Lineweight');
     if (pickedSk.length + dwItems.length) {
       // Objects of the opened drawing picked are taken over with the new property, in the one change.
       const n = pickedSk.length + pickedDw.length, mine = pickedSk.map((it) => withProps(it, patch)), msg = tr`${what} ${propLabel(patch)}: ${n} object${n === 1 ? '' : 's'} · ⌘Z to undo`;
       if (dwItems.length) changeStandIns(dwItems.map((it) => withProps(it, patch)), msg, mine); else change(mine.reduce((q, it) => updateSketch(q, view.file, it), project), msg);
-    } else change(withNewProps(project, view.file, patch), `${what} of new objects: ${propLabel(patch)} · ⌘Z to undo`);
+    } else change(withNewProps(project, view.file, patch), tr`${what} of new objects: ${propLabel(patch)} · ⌘Z to undo`);
   };
   // Model and layouts (paper space, src/components/cad/CadLayouts.tsx): the level's layouts, the one showing, its
   // viewports, the one picked and the one worked in (MS).
@@ -1520,18 +1520,18 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const designB = floor?.ref.building, designL = floor?.ref.level;
   const paperDesign = useMemo(() => (view && paperL ? layoutDesign(project, view.file, view.info.units, paperL, designB && designL ? { building: designB, level: designL } : undefined) : undefined), [project, view, paperL, designB, designL]);
   const layoutNames = [...(view?.layouts ?? []).map((l) => l.name), ...dwgLayouts.map((l) => l.name)];
-  const setDwgLayouts = (list: typeof dwgLayouts, what: string) => { if (view) change(withDrawingLayouts(project, view.file, list), `LAYOUT  ${what} · ⌘Z to undo`); };
+  const setDwgLayouts = (list: typeof dwgLayouts, what: string) => { if (view) change(withDrawingLayouts(project, view.file, list), tr`LAYOUT  ${what} · ⌘Z to undo`); };
   /** A layout made on the drawing (+): renamed, copied, moved along the tabs or deleted (its tab's menu and its paper's). */
   const drawingTabActs: { rename: (d: DrawingTab) => void; copy: (d: DrawingTab) => void; move: (d: DrawingTab, dir: -1 | 1) => void; remove: (d: DrawingTab) => void } = {
     rename: (d) => { setRenamingLayout(d.id); cad.say(tr`RENAME  Type the new name of ${d.name}:`); input.current?.focus(); },
-    copy: (d) => { const l = drawingLayoutOf(dwgLayouts, d.id); if (!l) return; const c = { ...l, name: nextLayoutName(layoutNames), viewports: l.viewports.map((v) => ({ ...v })) }; setDwgLayouts([...dwgLayouts, c], `${l.name} copied as ${c.name}`); cad.setLayout(drawingLayoutId(c.name)); },
+    copy: (d) => { const l = drawingLayoutOf(dwgLayouts, d.id); if (!l) return; const c = { ...l, name: nextLayoutName(layoutNames), viewports: l.viewports.map((v) => ({ ...v })) }; setDwgLayouts([...dwgLayouts, c], tr`${l.name} copied as ${c.name}`); cad.setLayout(drawingLayoutId(c.name)); },
     move: (d, dir) => { const i = dwgLayouts.findIndex((l) => drawingLayoutId(l.name) === d.id), j = i + dir; if (i < 0 || j < 0 || j >= dwgLayouts.length) return; const list = [...dwgLayouts]; [list[i], list[j]] = [list[j], list[i]]; setDwgLayouts(list, `${d.name} moved ${dir < 0 ? 'left' : 'right'}`); },
     remove: (d) => { setDwgLayouts(dwgLayouts.filter((l) => drawingLayoutId(l.name) !== d.id), `${d.name} deleted`); if (cad.layout === d.id) cad.setLayout(null); }
   };
   const addDrawingLayout = (fromManager = false) => {
     if (!view) return;
     const l = newDrawingLayout(nextLayoutName(layoutNames), view.info.extents, units.factor * 1000, layoutPaperMm(draft.layoutPaper, draft.layoutPortrait));
-    setDwgLayouts([...dwgLayouts, l], `${l.name} — ${paperName(l.paper).replace(' landscape', '')} paper, the whole drawing in one viewport at ${fileLayoutTitle(asFileLayout(l, 0), units.factor * 1000).split(' at ')[1] ?? '1:100'} · Page setup changes the paper`);
+    setDwgLayouts([...dwgLayouts, l], tr`${l.name} — ${paperName(l.paper).replace(' landscape', '')} paper, the whole drawing in one viewport at ${fileLayoutTitle(asFileLayout(l, 0), units.factor * 1000).split(' at ')[1] ?? '1:100'} · Page setup changes the paper`);
     cad.setLayout(drawingLayoutId(l.name));
     // Options → Plot & publish: its Page setup opens as it is made (not from the Layout manager, which stays open).
     if (draft.layoutSetupOpen && !fromManager) setLayoutDlg('paper');
@@ -1553,24 +1553,24 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     rename: (id: string, name: string): string | undefined => {
       const r = renameManaged(project, mgrCtx, id, name);
       if ('error' in r) return r.error;
-      change(r.project, `LAYOUT  ${mgrName(id)} renamed ${name.trim()} · ⌘Z to undo`);
+      change(r.project, tr`LAYOUT  ${mgrName(id)} renamed ${name.trim()} · ⌘Z to undo`);
       if (cad.layout === id) cad.setLayout(r.id);
       return undefined;
     },
     copy: (ids: string[]) => {
       const r = copyManaged(project, mgrCtx, ids);
-      if (r.made.length) change(r.project, `LAYOUT  ${mgrList(r.made)} copied: ${r.made.join(', ')} · ⌘Z to undo`); else cad.say(tr('LAYOUT  Nothing to copy: the drawing file\'s own layouts are as saved.'));
+      if (r.made.length) change(r.project, tr`LAYOUT  ${mgrList(r.made)} copied: ${r.made.join(', ')} · ⌘Z to undo`); else cad.say(tr('LAYOUT  Nothing to copy: the drawing file\'s own layouts are as saved.'));
     },
-    move: (id: string, dir: -1 | 1) => { const next = moveManaged(project, mgrCtx, id, dir); if (next) change(next, `LAYOUT  ${mgrName(id)} moved ${dir < 0 ? 'up' : 'down'} · ⌘Z to undo`); },
+    move: (id: string, dir: -1 | 1) => { const next = moveManaged(project, mgrCtx, id, dir); if (next) change(next, tr`LAYOUT  ${mgrName(id)} moved ${dir < 0 ? tr('up') : tr('down')} · ⌘Z to undo`); },
     remove: (ids: string[]) => {
       const r = deleteManaged(project, mgrCtx, ids);
       if (!r.gone.length) { cad.say(tr('LAYOUT  Nothing to delete: the drawing file\'s own layouts are as saved.')); return; }
-      change(r.project, `LAYOUT  ${mgrList(r.gone)} deleted: ${r.gone.join(', ')} · ⌘Z to undo`);
+      change(r.project, tr`LAYOUT  ${mgrList(r.gone)} deleted: ${r.gone.join(', ')} · ⌘Z to undo`);
       if (cad.layout && ids.includes(cad.layout)) cad.setLayout(null);
     },
     apply: (setupId: string, ids: string[]) => {
       const r = applySetupManaged(project, mgrCtx, setupId, ids), name = setupsOf(project).find((x) => x.id === setupId)?.name ?? setupId;
-      if (r.applied) change(r.project, `LAYOUT  Page setup ${name} given to ${r.applied} plan sheet${r.applied === 1 ? '' : 's'}${r.skipped ? ` (${r.skipped} layout${r.skipped === 1 ? '' : 's'} skipped: paper only)` : ''} · ⌘Z to undo`);
+      if (r.applied) change(r.project, tr`LAYOUT  Page setup ${name} given to ${r.applied} plan sheet${r.applied === 1 ? '' : 's'}${r.skipped ? tr` (${r.skipped} layout${r.skipped === 1 ? '' : 's'} skipped: paper only)` : ''} · ⌘Z to undo`);
     }
   };
   useEffect(() => { if (cad.layout && !sheetL && !fileL && !dwgL) cad.setLayout(null); }, [cad.layout, sheetL, fileL, dwgL]); // eslint-disable-line react-hooks/exhaustive-deps -- a layout gone (deleted, another level)
@@ -1579,7 +1579,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const msV = vps.find((v) => v.id === cad.msVp), selV = vps.find((v) => v.id === cad.vpSel);
   // The tables placed on the layout (src/model/sheetTables.ts); a picked one shares the viewport pick.
   const tables = sheetL ? tablesOf(sheetL) : [], selT = tables.find((t) => t.id === cad.vpSel);
-  const setTables = (f: (list: typeof tables) => typeof tables, what: string) => { if (sheetL) change({ ...project, drawingSet: withTables(setOf(project), sheetL.id, f(tablesOf(sheetL))) }, `${sheetL.number || 'Layout'}  ${what} · ⌘Z to undo`); };
+  const setTables = (f: (list: typeof tables) => typeof tables, what: string) => { if (sheetL) change({ ...project, drawingSet: withTables(setOf(project), sheetL.id, f(tablesOf(sheetL))) }, tr`${sheetL.number || tr('Layout')}  ${what} · ⌘Z to undo`); };
   const legendLabels = useMemo(() => (sheetL && selT?.kind === 'legend' ? planLegendLabels(project, sheetL) : []), [project, sheetL, selT?.kind]);
   /** The viewport a command acts on: the one worked in, else the one picked, else the only one. */
   const vpTarget = msV ?? selV ?? (vps.length === 1 ? vps[0] : undefined);
@@ -1607,12 +1607,12 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   useEffect(() => { cad.setRibbonInfo(ribbonInfo); }, [ribbonKey]); // eslint-disable-line react-hooks/exhaustive-deps -- by value
   useEffect(() => () => cad.setRibbonInfo(null), []); // eslint-disable-line react-hooks/exhaustive-deps -- on leaving the page
 
-  const setVps = (f: (list: PlanViewport[]) => PlanViewport[], what: string) => { if (sheetL) change(changeViewports(project, sheetL, f), `${sheetL.number || 'Layout'}  ${what} · ⌘Z to undo`); };
+  const setVps = (f: (list: PlanViewport[]) => PlanViewport[], what: string) => { if (sheetL) change(changeViewports(project, sheetL, f), tr`${sheetL.number || tr('Layout')}  ${what} · ⌘Z to undo`); };
   const patchVp = (v: PlanViewport, patch: Partial<PlanViewport>, what: string) => setVps((l) => patchViewport(l, v.id, patch), `${vpName(vps, v.id)}: ${what}`);
   const addLayout = (type: PlanType) => {
     if (!lv) { cad.say(tr('LAYOUT  Add the building and its levels in Building information first: a layout is a plan sheet of a level.')); return; }
     const r = newLayout(setOf(project), lv, type);
-    change({ ...project, drawingSet: r.set }, `LAYOUT  ${r.set.sheets.find((x) => x.id === r.id)?.number ?? ''} ${lv.name} · ${PLAN_LABEL[type]} — a new layout and plan sheet · ⌘Z to undo`);
+    change({ ...project, drawingSet: r.set }, tr`LAYOUT  ${r.set.sheets.find((x) => x.id === r.id)?.number ?? ''} ${lv.name} · ${PLAN_LABEL[type]} — a new layout and plan sheet · ⌘Z to undo`);
     cad.setLayout(r.id);
   };
   // Viewports of a layout made here (src/model/drawingLayouts.ts), named by their place: Viewport 1, 2 …
@@ -1626,21 +1626,21 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   };
   const dvLock = (i: number) => {
     const v = dwgL?.viewports[i];
-    if (dwgL && v) setDwgL(patchDrawingViewport(dwgL, i, { locked: v.locked ? undefined : true }), v.locked ? `Viewport ${i + 1}: unlocked: the wheel and a drag inside it move its view` : `Viewport ${i + 1}: locked`);
+    if (dwgL && v) setDwgL(patchDrawingViewport(dwgL, i, { locked: v.locked ? undefined : true }), v.locked ? tr`Viewport ${i + 1}: unlocked: the wheel and a drag inside it move its view` : tr`Viewport ${i + 1}: locked`);
   };
   const dvFrame = (i: number) => {
     const v = dwgL?.viewports[i];
-    if (dwgL && v) setDwgL(patchDrawingViewport(dwgL, i, { frame: v.frame ? undefined : true }), v.frame ? `Viewport ${i + 1}: frame on screen only` : `Viewport ${i + 1}: frame prints`);
+    if (dwgL && v) setDwgL(patchDrawingViewport(dwgL, i, { frame: v.frame ? undefined : true }), v.frame ? tr`Viewport ${i + 1}: frame on screen only` : tr`Viewport ${i + 1}: frame prints`);
   };
-  const dvScaleTo = (i: number, n: number) => { if (dwgL && dwgL.viewports[i] && n > 0) setDwgL(scaleDrawingViewport(dwgL, i, n, units.factor * 1000), `Viewport ${i + 1} at 1:${n}`); };
-  const dvErase = (i: number) => { if (dwgL && dwgL.viewports[i]) { setDwgL(removeDrawingViewport(dwgL, i), `Viewport ${i + 1} deleted`); cad.setVpSel(null); cad.setMsVp(null); } };
+  const dvScaleTo = (i: number, n: number) => { if (dwgL && dwgL.viewports[i] && n > 0) setDwgL(scaleDrawingViewport(dwgL, i, n, units.factor * 1000), tr`Viewport ${i + 1} at 1:${n}`); };
+  const dvErase = (i: number) => { if (dwgL && dwgL.viewports[i]) { setDwgL(removeDrawingViewport(dwgL, i), tr`Viewport ${i + 1} deleted`); cad.setVpSel(null); cad.setMsVp(null); } };
   // VPCLIP: a viewport cut to an outline clicked corner by corner on the paper (Enter closes it, U takes a corner back).
-  const clipName = (id: string) => (sheetL ? vpName(vps, id) : `Viewport ${dvIndex(dwgL, id) + 1}`);
+  const clipName = (id: string) => (sheetL ? vpName(vps, id) : tr`Viewport ${dvIndex(dwgL, id) + 1}`);
   const clipHas = (id: string) => (sheetL ? !!vps.find((v) => v.id === id)?.clip : !!dwgL?.viewports[dvIndex(dwgL, id)]?.clip);
   const clipStart = (id: string) => { cad.setMsVp(null); cad.setVpSel(id); setVpClip({ layout: cad.layout, id, pts: [] }); cad.say(tr('VPCLIP  Click the corners of the outline on the paper. Enter closes it (three corners or more), U takes the last corner back, Esc cancels.')); };
   const clipOff = (id: string) => {
     if (!clipHas(id)) { cad.say(tr`VPCLIP  ${clipName(id)} has no outline.`); return; }
-    const what = `${clipName(id)}: outline removed, it is its frame again`;
+    const what = tr`${clipName(id)}: outline removed, it is its frame again`;
     if (sheetL) setVps((l) => unclipViewport(l, id), what); else if (dwgL) setDwgL(unclipDrawingViewport(dwgL, dvIndex(dwgL, id)), what);
   };
   const clipPoint = (at: Pt) => { if (!vpClip) return; const pts = [...vpClip.pts, at]; setVpClip({ ...vpClip, pts }); cad.say(tr`VPCLIP  Corner ${pts.length}: click the next, Enter to close, U to take it back.`); };
@@ -1652,7 +1652,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   };
   const clipClose = () => {
     if (!vpClip) return;
-    const { id, pts } = vpClip, what = (n: number) => `${clipName(id)} clipped to an outline of ${n} corners`;
+    const { id, pts } = vpClip, what = (n: number) => tr`${clipName(id)} clipped to an outline of ${n} corners`;
     if (sheetL) { const n = clipViewport(vps, id, pts)?.find((v) => v.id === id)?.clip?.length; if (!n) { cad.say(tr('VPCLIP  An outline needs three corners that enclose an area: click more corners, or Esc.')); return; } setVps((l) => clipViewport(l, id, pts) ?? l, what(n)); }
     else if (dwgL) { const i = dvIndex(dwgL, id), next = clipDrawingViewport(dwgL, i, pts), n = next?.viewports[i].clip?.length; if (!next || !n) { cad.say(tr('VPCLIP  An outline needs three corners that enclose an area: click more corners, or Esc.')); return; } setDwgL(next, what(n)); }
     setVpClip(null);
@@ -1662,15 +1662,15 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     sel: dvSel >= 0 ? dvSel : null, ms: dvMs >= 0 ? dvMs : null, mv, outline: vpClip?.layout === cad.layout ? vpClip?.pts : null, onOutlinePoint: clipPoint,
     onSelect: (i) => cad.setVpSel(i === null ? null : dvId(i)),
     onMs: (i) => { if (i === null) { cad.setMsVp(null); cad.say(tr('PSPACE  On the paper.')); } else dvWorkIn(i); },
-    onBox: (i, box, how) => setDwgL(withViewportBox(dwgL, i, box, how), `Viewport ${i + 1} ${how === 'move' ? 'moved' : 'resized'}`),
+    onBox: (i, box, how) => setDwgL(withViewportBox(dwgL, i, box, how), tr`Viewport ${i + 1} ${how === 'move' ? 'moved' : 'resized'}`),
     onNew: (box) => {
       setMv(false);
       const ext = view!.info.extents, next = addDrawingViewport(dwgL, box, ext, units.factor * 1000);
-      setDwgL(next, `Viewport ${next.viewports.length} added at 1:${dvScale(next.viewports[next.viewports.length - 1])}`);
+      setDwgL(next, tr`Viewport ${next.viewports.length} added at 1:${dvScale(next.viewports[next.viewports.length - 1])}`);
       cad.setVpSel(dvId(next.viewports.length - 1));
     },
-    onPan: (i, dx, dy) => setDwgL(patchDrawingViewport(dwgL, i, panDrawingView(dwgL.viewports[i], dx, dy)), `Viewport ${i + 1}: view moved`),
-    onZoom: (i, f, at) => { const v = dwgL.viewports[i], z = zoomDrawingView(v, f, at); setDwgL(patchDrawingViewport(dwgL, i, z), `Viewport ${i + 1}: view at 1:${dvScale({ ...v, ...z })}`); }
+    onPan: (i, dx, dy) => setDwgL(patchDrawingViewport(dwgL, i, panDrawingView(dwgL.viewports[i], dx, dy)), tr`Viewport ${i + 1}: view moved`),
+    onZoom: (i, f, at) => { const v = dwgL.viewports[i], z = zoomDrawingView(v, f, at); setDwgL(patchDrawingViewport(dwgL, i, z), tr`Viewport ${i + 1}: view at 1:${dvScale({ ...v, ...z })}`); }
   } : undefined;
   /** LAYOUT I: the layouts of another drawing, read and listed to pick from (that drawing is closed again at once). */
   async function importLayouts() {
@@ -1688,7 +1688,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!view || !importList) return;
     const made = layoutsFromTemplates(ticked, layoutNames, view.info.extents, units.factor * 1000);
     if (!made.length) return;
-    setDwgLayouts([...dwgLayouts, ...made], `${made.length} layout${made.length === 1 ? '' : 's'} from ${importList.file}: ${made.map((l) => l.name).join(', ')}`);
+    setDwgLayouts([...dwgLayouts, ...made], tr`${made.length} layout${made.length === 1 ? '' : 's'} from ${importList.file}: ${made.map((l) => l.name).join(', ')}`);
     cad.setLayout(drawingLayoutId(made[0].name));
     if (keep) saveLayoutTemplates(ticked.reduce((l, t) => withLayoutTemplate(l, t), loadLayoutTemplates()));
   };
@@ -1697,7 +1697,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   function layoutCmd(c: string): boolean {
     const [w, arg] = c.split(' ');
     const layoutShowing = !!(sheetL || fileL || dwgL), mpu = units.factor * 1000;
-    const PORTS_HELP = 'VPORTS  Type VPORTS and an arrangement: 1, 2V, 2H, 3L, 3R, 3A, 3B, 4 or KEY (Output → Layout viewports → Arrange lists them).';
+    const PORTS_HELP = tr('VPORTS  Type VPORTS and an arrangement: 1, 2V, 2H, 3L, 3R, 3A, 3B, 4 or KEY (Output → Layout viewports → Arrange lists them).');
     if ((w === 'LAYOUT' || w === 'LO') && (arg === 'T' || arg === 'TEMPLATE')) { if (view) setLayoutDlg('templates'); else cad.say(tr('LAYOUT  Open a drawing first.')); return true; }
     if ((w === 'LAYOUT' || w === 'LO') && (arg === 'S' || arg === 'SAVEAS')) { if (layoutShowing) setLayoutDlg('templates'); else cad.say(tr('LAYOUT  Open a layout tab first: a template keeps its paper, viewports and tables.')); return true; }
     if (w === 'SCALELISTEDIT') { setLayoutDlg('scales'); return true; }
@@ -1721,12 +1721,12 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (w === 'VPORTS') {
         const a = arrangementOf(arg ?? '');
         if (!a) cad.say(PORTS_HELP);
-        else { setDwgL(arrangeDrawingViewports(dwgL, a, ext, mpu), `viewports arranged, ${a.label.toLowerCase()}`); cad.setVpSel(null); cad.setMsVp(null); }
+        else { setDwgL(arrangeDrawingViewports(dwgL, a, ext, mpu), tr`viewports arranged, ${a.label.toLowerCase()}`); cad.setVpSel(null); cad.setMsVp(null); }
         return true;
       }
       if (w === 'VPFIT') {
-        if (t >= 0) setDwgL(fitDrawingViewports(dwgL, ext, mpu, t), `Viewport ${t + 1}: the whole drawing at 1:${dvScale(fitDrawingViewports(dwgL, ext, mpu, t).viewports[t])}`);
-        else setDwgL(fitDrawingViewports(dwgL, ext, mpu), `the whole drawing in ${vs.length} viewport${vs.length === 1 ? '' : 's'}`);
+        if (t >= 0) setDwgL(fitDrawingViewports(dwgL, ext, mpu, t), tr`Viewport ${t + 1}: the whole drawing at 1:${dvScale(fitDrawingViewports(dwgL, ext, mpu, t).viewports[t])}`);
+        else setDwgL(fitDrawingViewports(dwgL, ext, mpu), tr`the whole drawing in ${vs.length} viewport${vs.length === 1 ? '' : 's'}`);
         return true;
       }
       if (w === 'VPSCALE') {
@@ -1740,7 +1740,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (w === 'VPFRAME') { if (t < 0) cad.say(tr('VPFRAME  Pick a viewport first (click its frame).')); else dvFrame(t); return true; }
       if (w === 'VPCOPY') {
         if (t < 0) cad.say(tr('VPCOPY  Pick a viewport first (click its frame).'));
-        else { setDwgL(copyDrawingViewport(dwgL, t), `Viewport ${t + 1} copied as Viewport ${vs.length + 1}`); cad.setVpSel(dvId(vs.length)); }
+        else { setDwgL(copyDrawingViewport(dwgL, t), tr`Viewport ${t + 1} copied as Viewport ${vs.length + 1}`); cad.setVpSel(dvId(vs.length)); }
         return true;
       }
       if (w === 'VPALIGN') {
@@ -1748,7 +1748,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         if (t < 0) cad.say(tr('VPALIGN  Pick a viewport first (click its frame).'));
         else if (t === 0) cad.say(tr('VPALIGN  Pick another viewport: the others line up with Viewport 1.'));
         else if (!dir) cad.say(tr('VPALIGN  Type VPALIGN H (side by side) or VPALIGN V (stacked).'));
-        else setDwgL(alignDrawingView(dwgL, t, dir), `Viewport ${t + 1} lined up with Viewport 1 (${dir === 'h' ? 'side by side' : 'stacked'})`);
+        else setDwgL(alignDrawingView(dwgL, t, dir), tr`Viewport ${t + 1} lined up with Viewport 1 (${dir === 'h' ? tr('side by side') : tr('stacked')})`);
         return true;
       }
       if (w === 'VPMAX') {
@@ -1794,14 +1794,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       else patchVp(v, { scale: k }, `scale 1:${k}`);
       return true;
     }
-    if (w === 'VPLOCK') { const v = vpTarget; if (!v) cad.say(tr('VPLOCK  Pick a viewport first (click its frame).')); else patchVp(v, isLocked(v) ? { locked: false } : { locked: undefined }, isLocked(v) ? 'unlocked: pan and zoom inside it move its view' : 'locked'); return true; }
+    if (w === 'VPLOCK') { const v = vpTarget; if (!v) cad.say(tr('VPLOCK  Pick a viewport first (click its frame).')); else patchVp(v, isLocked(v) ? { locked: false } : { locked: undefined }, isLocked(v) ? tr('unlocked: pan and zoom inside it move its view') : 'locked'); return true; }
     if (w === 'VPORTS') {
       const a = arrangementOf(arg ?? ''), region = layoutRegion(project, sheetL), ext = layoutExtent(project, sheetL);
       if (!a) cad.say(PORTS_HELP);
       else if (!region || !ext) cad.say(tr('VPORTS  This layout\'s level has nothing on it yet.'));
       else {
         const centre: Pt = [(ext.x0 + ext.x1) / 2, (ext.y0 + ext.y1) / 2];
-        setVps((l) => arrangeViewports(l, a, region, { at: centre, scale: sheetScale(sheetL.scale) }, centre), `viewports arranged: ${a.label.toLowerCase()}`);
+        setVps((l) => arrangeViewports(l, a, region, { at: centre, scale: sheetScale(sheetL.scale) }, centre), tr`viewports arranged: ${a.label.toLowerCase()}`);
         cad.setVpSel(null); cad.setMsVp(null);
       }
       return true;
@@ -1809,14 +1809,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (w === 'VPCOPY') {
       const v = vpTarget, area = layoutPaper(project, sheetL)?.area;
       if (!v || !area) cad.say(tr('VPCOPY  Pick a viewport first (click its frame).'));
-      else { const n = vps.length + 1; setVps((l) => copyViewport(l, v.id, area), `${vpName(vps, v.id)} copied as Viewport ${n}`); cad.setVpSel(vpId(vps)); }
+      else { const n = vps.length + 1; setVps((l) => copyViewport(l, v.id, area), tr`${vpName(vps, v.id)} copied as Viewport ${n}`); cad.setVpSel(vpId(vps)); }
       return true;
     }
     if (w === 'VPFIT') {
       const v = vpTarget, ext = layoutExtent(project, sheetL);
       if (!v) cad.say(tr('VPFIT  Pick a viewport first (click its frame).'));
       else if (!ext) cad.say(tr('VPFIT  This layout\'s level has nothing on it yet.'));
-      else { const f = fitView(v, ext, scalesOf(project)); patchVp(v, f, `the whole level at 1:${f.scale}`); }
+      else { const f = fitView(v, ext, scalesOf(project)); patchVp(v, f, tr`the whole level at 1:${f.scale}`); }
       return true;
     }
     if (w === 'VPALIGN') {
@@ -1824,10 +1824,10 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (!v) cad.say(tr('VPALIGN  Pick a viewport first (click its frame).'));
       else if (v.id === vps[0].id) cad.say(tr('VPALIGN  Pick another viewport: the others line up with Viewport 1.'));
       else if (!dir) cad.say(tr('VPALIGN  Type VPALIGN H (side by side) or VPALIGN V (stacked).'));
-      else patchVp(v, { at: alignView(vps[0], v, dir) }, `lined up with Viewport 1 (${dir === 'h' ? 'side by side' : 'stacked'})`);
+      else patchVp(v, { at: alignView(vps[0], v, dir) }, tr`lined up with Viewport 1 (${dir === 'h' ? tr('side by side') : tr('stacked')})`);
       return true;
     }
-    if (w === 'VPFRAME') { const v = vpTarget; if (!v) cad.say(tr('VPFRAME  Pick a viewport first (click its frame).')); else patchVp(v, { frame: v.frame ? undefined : true }, v.frame ? 'frame on screen only' : 'frame prints'); return true; }
+    if (w === 'VPFRAME') { const v = vpTarget; if (!v) cad.say(tr('VPFRAME  Pick a viewport first (click its frame).')); else patchVp(v, { frame: v.frame ? undefined : true }, v.frame ? tr('frame on screen only') : 'frame prints'); return true; }
     if (w === 'VPMAX') {
       const v = vpTarget;
       if (!v) { cad.say(tr('VPMAX  Pick a viewport first (click its frame).')); return true; }
@@ -1865,14 +1865,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!r) { cad.setTool('none'); return; }
     const outline = pts.length === 2 ? rectangle(pts[0], pts[1]) : pts;
     if (outline.length < 3) { cad.say(tr('XCLIP  Click two corners (a rectangle) or three or more, then Enter:')); return; }
-    xr.actions.update(r, { clip: outline }, `clipped to ${pts.length === 2 ? 'a rectangle' : `an outline of ${outline.length} corners`}`);
+    xr.actions.update(r, { clip: outline }, tr`clipped to ${pts.length === 2 ? tr('a rectangle') : tr`an outline of ${outline.length} corners`}`);
     setPoints([]); setXClip(null); cad.setTool('none');
   }
   /** CROP on a block of the drawing: asked first when it is on a circuit (Loads from CAD counts it), else its outline. */
   function cropOf(o: CadObject): { state: CropState; say: string } {
     const target = { handle: o.handle, label: o.block ?? tr('The block') };
     const cct = Object.entries(o.attrs ?? {}).find(([k, v]) => CIRCUIT_ATTRIBUTES.includes(k.toUpperCase()) && v.trim());
-    return cct ? { state: { step: 'confirm', target }, say: `CROP  ${target.label} is on circuit ${cct[1]} (counted in Loads from CAD). Cropped, it is plain geometry and no longer counts as a load. Crop it? [Yes/No] <No>:` }
+    return cct ? { state: { step: 'confirm', target }, say: tr`CROP  ${target.label} is on circuit ${cct[1]} (counted in Loads from CAD). Cropped, it is plain geometry and no longer counts as a load. Crop it? [Yes/No] <No>:` }
       : { state: { step: 'outline', target }, say: CROP_OUTLINE };
   }
   /** CROP: a click picks the block (or a drawn item), a corner, the circle's centre or radius, or a closed object. */
@@ -1882,7 +1882,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const sk = hitAt(pickable, at, pickR * pixel);
       if (sk) { setCrop({ step: 'outline', target: { items: [sk.id], label: tr('1 drawn object') } }); cad.say(CROP_OUTLINE); return; }
       const o = await view.pick(at[0], at[1], pickR * pixel, pickOn);
-      if (!o || o.kind !== 'Block') { cad.say(o ? tr`CROP  That is a ${o.kind.toLowerCase()}, not a block (references: XCLIP). Select a block to crop:` : tr('CROP  No block there. Select a block to crop:')); return; }
+      if (!o || o.kind !== 'Block') { cad.say(o ? tr`CROP  That is a ${tr(o.kind).toLowerCase()}, not a block (references: XCLIP). Select a block to crop:` : tr('CROP  No block there. Select a block to crop:')); return; }
       const c = cropOf(o); setCrop(c.state); cad.say(c.say); return;
     }
     if (crop.step === 'outline') { setPoints((p) => [...p, at]); cad.say(tr`CROP  Next corner${points.length ? tr(', Enter to finish') : ''}:`); return; }
@@ -1953,7 +1953,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** HATCH → Export .pat…: every pattern in the list (built in, this project's, those kept on this computer) as a .pat file. */
   async function exportPat() {
     const all = withPatterns(withPatterns(builtInAsCustom(), computerPats), project.cadPatterns ?? []);
-    const done = await saveText('hatch-patterns.pat', formatPat(all), 'Hatch pattern file', 'pat', { output: 'hatchPatterns' });
+    const done = await saveText('hatch-patterns.pat', formatPat(all), tr('Hatch pattern file'), 'pat', { output: 'hatchPatterns' });
     cad.say(done ? tr`HATCH  ${all.length} patterns exported. ${done}` : tr('HATCH  Export cancelled.'));
   }
   /** The room outlines of this level (drawing units). */
@@ -1984,15 +1984,15 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (tool === 'hatchedit') { setHeIds(ids); setHePhase(phase); cad.say(hatchEditSay(phase, ids.length)); }
     else { heNext.current = { ids, phase }; cad.setTool('hatchedit'); setTimeout(() => cad.say(hatchEditSay(phase, ids.length))); }
   }
-  const hatchEditSay = (phase: HePhase | null, n: number) => (phase === 'origin' ? 'HATCHEDIT  Click the pattern\'s origin:'
-    : phase === 'add' ? 'HATCHEDIT  Click inside closed objects in the hatch to keep clear (Enter ends):'
-    : phase === 'remove' ? 'HATCHEDIT  Click inside an island to hatch it again (Enter ends):'
-    : phase === 'match' ? 'HATCHEDIT  Click the hatch to copy the pattern from (Esc steps back):'
-    : `HATCHEDIT  ${n} hatch${n === 1 ? '' : 'es'} selected: change ${n === 1 ? 'it' : 'them'} in the Hatch strip, or click another hatch (Enter ends)`);
+  const hatchEditSay = (phase: HePhase | null, n: number) => (phase === 'origin' ? tr('HATCHEDIT  Click the pattern\'s origin:')
+    : phase === 'add' ? tr('HATCHEDIT  Click inside closed objects in the hatch to keep clear (Enter ends):')
+    : phase === 'remove' ? tr('HATCHEDIT  Click inside an island to hatch it again (Enter ends):')
+    : phase === 'match' ? tr('HATCHEDIT  Click the hatch to copy the pattern from (Esc steps back):')
+    : tr`HATCHEDIT  ${n} hatch${n === 1 ? '' : tr('es')} selected: change ${n === 1 ? tr('it') : tr('them')} in the Hatch strip, or click another hatch (Enter ends)`);
   /** One undo step: the hatches being edited changed by `fn`. */
   function heUpdate(fn: (it: SketchItem) => SketchItem, what: string) {
     if (!view || !heItems.length) return;
-    change(heItems.reduce((p, it) => updateSketch(p, fileOf(), fn(it)), project), `HATCHEDIT  ${what} · ⌘Z to undo`);
+    change(heItems.reduce((p, it) => updateSketch(p, fileOf(), fn(it)), project), tr`HATCHEDIT  ${what} · ⌘Z to undo`);
   }
   /** The panel changed the pattern, spacing or angle: only what changed goes to every hatch edited. */
   function heSpec(next: HatchSpec) {
@@ -2002,7 +2002,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     heUpdate((it) => {
       const { custom: _c, ...own } = it.hatch!, custom = pat ? next.custom : it.hatch!.custom;
       return { ...it, hatch: { ...own, pattern: pat ? next.pattern : own.pattern, scale: sc ? next.scale : own.scale, angle: !pat && !sc ? next.angle : own.angle, ...(custom ? { custom } : {}) } };
-    }, pat ? `Pattern ${next.custom?.name ?? next.pattern.toUpperCase()}` : sc ? `Spacing ${next.scale} mm` : `Angle ${next.angle}°`);
+    }, pat ? tr`Pattern ${next.custom?.name ?? next.pattern.toUpperCase()}` : sc ? tr`Spacing ${next.scale} mm` : tr`Angle ${next.angle}°`);
   }
   /** A click while HATCHEDIT asks for one: the origin, an island to keep clear, or an island to hatch again. */
   function heClick(at: Pt, pixel: number) {
@@ -2012,25 +2012,25 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         const src = hatchAtPoint(at, pixel);
         if (!src?.hatch) { cad.say(tr('HATCHEDIT  No hatch there. Click a hatch to copy from, or Esc:')); return; }
         const from = src.hatch;
-        heUpdate((it) => ({ ...it, hatch: specCopy(from) }), `Matched to ${from.custom?.name ?? from.pattern.toUpperCase()}: scale ${from.scale} mm, angle ${from.angle}°`);
+        heUpdate((it) => ({ ...it, hatch: specCopy(from) }), tr`Matched to ${from.custom?.name ?? from.pattern.toUpperCase()}: scale ${from.scale} mm, angle ${from.angle}°`);
         setHePhase(null);
         return;
       }
-      if (hePhase === 'origin') { heUpdate((it) => ({ ...it, hatch: { ...it.hatch!, origin: at } }), `Origin ${m(toM(at[0]))}, ${m(toM(at[1]))}`); setHePhase(null); return; }
+      if (hePhase === 'origin') { heUpdate((it) => ({ ...it, hatch: { ...it.hatch!, origin: at } }), tr`Origin ${m(toM(at[0]))}, ${m(toM(at[1]))}`); setHePhase(null); return; }
       if (hePhase === 'add') {
         const o = hatchOutline(pickable.filter((x) => x.id !== h.id), at, [], false);
         const loop = o ? (o.circle ? circlePts(o.circle.c, o.circle.r, 32) : o.pts) : undefined, id = o?.ids?.[0];
         if (!loop || !loop.every((q) => inside(q, hatchOutlinePts(h)))) { cad.say(tr('HATCHEDIT  No closed object inside the hatch there. Click inside one, or Enter:')); return; }
         if ((id && h.assoc?.includes(id)) || (h.holes ?? []).some((x) => x.length === loop.length && x.every((q, i) => q[0] === loop[i][0] && q[1] === loop[i][1]))) { cad.say(tr('HATCHEDIT  That object is an island already. Click another, or Enter:')); return; }
         const follows = isAssociative(h, sketch) && !!id;
-        heUpdate((it) => ({ ...it, holes: [...(it.holes ?? []), loop], ...(follows ? { assoc: [...it.assoc!, id!] } : {}) }), `Island added (${(h.holes?.length ?? 0) + 1})`);
+        heUpdate((it) => ({ ...it, holes: [...(it.holes ?? []), loop], ...(follows ? { assoc: [...it.assoc!, id!] } : {}) }), tr`Island added (${(h.holes?.length ?? 0) + 1})`);
         return;
       }
       // Remove: the smallest island around the click.
       const i = (h.holes ?? []).map((x, j) => ({ x, j })).filter(({ x }) => inside(at, x)).sort((a, b) => hatchArea({ kind: 'pline', pts: a.x }) - hatchArea({ kind: 'pline', pts: b.x }))[0]?.j;
       if (i === undefined) { cad.say(tr('HATCHEDIT  No island there. Click inside one, or Enter:')); return; }
       const follows = isAssociative(h, sketch);
-      heUpdate((it) => { const holes = it.holes!.filter((_, j) => j !== i), { holes: _h, ...rest } = it; return { ...rest, ...(holes.length ? { holes } : {}), ...(follows ? { assoc: it.assoc!.filter((_, j) => j !== i + 1) } : {}) }; }, `Island hatched again (${(h.holes?.length ?? 1) - 1} left)`);
+      heUpdate((it) => { const holes = it.holes!.filter((_, j) => j !== i), { holes: _h, ...rest } = it; return { ...rest, ...(holes.length ? { holes } : {}), ...(follows ? { assoc: it.assoc!.filter((_, j) => j !== i + 1) } : {}) }; }, tr`Island hatched again (${(h.holes?.length ?? 1) - 1} left)`);
       return;
     }
     const hit = hatchAtPoint(at, pixel);
@@ -2055,29 +2055,29 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   function hatchOrigin(k: HatchOriginAt) {
     if (k === 'reset') {
       if (tool === 'hatch') { setHatchSet(({ origin: _o, ...rest }) => rest); cad.say(tr('HATCH  The pattern origin is 0, 0 again.')); return; }
-      heUpdate((it) => { const { origin: _o, ...rest } = it.hatch!; return { ...it, hatch: rest }; }, 'Origin reset to 0, 0');
+      heUpdate((it) => { const { origin: _o, ...rest } = it.hatch!; return { ...it, hatch: rest }; }, tr('Origin reset to 0, 0'));
       return;
     }
     const h = heItems[0];
     if (!h || heItems.length !== 1) return;
     const at = hatchBox(h)[k === 'corner' ? 'corner' : 'centre'];
-    heUpdate((it) => ({ ...it, hatch: { ...it.hatch!, origin: at } }), `Origin ${m(toM(at[0]))}, ${m(toM(at[1]))} (${k === 'corner' ? 'bottom left' : 'centre'} of the boundary)`);
+    heUpdate((it) => ({ ...it, hatch: { ...it.hatch!, origin: at } }), tr`Origin ${m(toM(at[0]))}, ${m(toM(at[1]))} (${k === 'corner' ? tr('bottom left') : tr('centre')} of the boundary)`);
   }
   /** The strip's Outline: a closed polyline (a circle for a round hatch) along the outline of each hatch edited, on the current layer. */
   function outlineHatches() {
     if (!view || !heItems.length) return;
     const made = hatchBoundaryItems(heItems, curLayer);
-    change(made.reduce((q, x) => addSketch(q, fileOf(), x).project, project), `HATCHEDIT  ${made.length} outline${made.length === 1 ? '' : 's'} drawn on ${curLayer} · ⌘Z to undo`);
+    change(made.reduce((q, x) => addSketch(q, fileOf(), x).project, project), tr`HATCHEDIT  ${made.length} outline${made.length === 1 ? '' : 's'} drawn on ${curLayer} · ⌘Z to undo`);
   }
   /** The strip's Follow boundary: for the next hatches on or off; for a hatch edited, let go of its boundary objects. */
   function hatchFollow() {
     if (tool === 'hatch') { setHatchOpts((o) => ({ ...o, assoc: !o.assoc })); return; }
-    heUpdate((it) => { const { assoc: _a, ...rest } = it; return rest; }, 'No longer associative');
+    heUpdate((it) => { const { assoc: _a, ...rest } = it; return rest; }, tr('No longer associative'));
   }
   /** A new hatch on an outline found (a point inside it, or a drawn object selected), with its islands as asked. */
   function makeHatch(o: NonNullable<ReturnType<typeof hatchOutline>>) {
     const assoc = hatchOpts.assoc ? o.ids : undefined, item = hatchItem(o, hatchSet, assoc), n = o.holes.length;
-    draw(item, `Hatch ${hatchSet.pattern.toUpperCase()}${o.from === 'room' ? ' in the room' : ''}, ${m2(toM2(hatchArea(item)))}${n ? ` · ${n} island${n === 1 ? '' : 's'}` : ''}${assoc ? ' · associative' : ''}`);
+    draw(item, tr`Hatch ${hatchSet.pattern.toUpperCase()}${o.from === 'room' ? tr(' in the room') : ''}, ${m2(toM2(hatchArea(item)))}${n ? ` · ${n} island${n === 1 ? '' : 's'}` : ''}${assoc ? ' · associative' : ''}`);
   }
   /** HATCH with Set point, Match or Select chosen: the click sets the origin, copies a hatch, or hatches the closed object clicked. */
   function hatchClick(at: Pt, pixel: number) {
@@ -2112,20 +2112,20 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         const its = sketch.filter((x) => target.items.includes(x.id)), r = cropItems(its, outline, side);
         if (r.error) { again(r.error); return; }
         const next = r.items!.reduce((q, x) => addSketch(q, file, x).project, its.reduce((q, x) => removeSketch(q, file, x.id), project));
-        change(next, `CROP  ${cropNote(r)} · ${its.length} drawn object${its.length === 1 ? '' : 's'} replaced · ⌘Z to undo`);
+        change(next, tr`CROP  ${cropNote(r)} · ${its.length} drawn object${its.length === 1 ? '' : 's'} replaced · ⌘Z to undo`);
       } else {
         const { pieces, truncated } = await explodeObjects(view, [target.handle]);
         // Hatches keep the drawing's pattern lines (at 1:100, as drawn hatches are spaced).
         const r = cropPieces(pieces[target.handle] ?? [], outline, side, hatchLookup(view, 0.1 / units.factor));
         if (r.error) { again(r.error); return; }
         const next = r.items!.reduce((q, x) => addSketch(q, file, x).project, withErased(project, file, [target.handle]));
-        change(next, `CROP  ${cropNote(r)}${truncated ? ' (a very large array: its first 200,000 pieces)' : ''} · original block erased · ⌘Z to undo`);
+        change(next, tr`CROP  ${cropNote(r)}${truncated ? tr(' (a very large array: its first 200,000 pieces)') : ''} · original block erased · ⌘Z to undo`);
       }
     } catch (e) { cad.say(tr`CROP  ${e instanceof Error ? e.message : String(e)}`); }
     setCrop(null); setPicked([]); cad.setSelected(null); setResult(null); cad.setTool('none');
   }
   /** What an object of the opened drawing is called in a message: "Line on A-WALL", "Block L1 on E-LIGHT". */
-  const dwLabel = (o: CadObject) => tr`${o.kind}${o.block ? ` ${o.block}` : ''} on ${view?.info.layers[o.layer]?.name ?? '?'}`;
+  const dwLabel = (o: CadObject) => tr`${tr(o.kind)}${o.block ? ` ${o.block}` : ''} on ${view?.info.layers[o.layer]?.name ?? '?'}`;
   /** The pieces of these objects of the drawing as drawn stand-ins (read once per object, kept while the file and its erased list stay).
    * `items` / `by`: a block that the app's insert shows exactly as one insert (with its definition in `defs`), every other object as its
    * pieces; `loose` / `byLoose`: the pieces of every object. */
@@ -2194,7 +2194,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const r = await standInsOf(objs), by = loose ? r.byLoose : r.by;
       if (takeOverRefusal(cmd, objs, by)) return null;
       const t = withTakenOver(projRef.current, objs, by, undefined, loose ? [] : r.defs);
-      change(t.next, `${cmd}  ${objs.length} object${objs.length === 1 ? '' : 's'} of ${view.file} taken over as drawn objects${r.note ? ` · ${r.note}` : ''}`, true);
+      change(t.next, tr`${cmd}  ${objs.length} object${objs.length === 1 ? '' : 's'} of ${view.file} taken over as drawn objects${r.note ? ` · ${r.note}` : ''}`, true);
       takenRef.current = { file: view.file, handle: objs[0].handle.toUpperCase(), cmd, seen: false };
       pick(pickedItems, [...pickedSk, ...t.items]);
       return t;
@@ -2238,24 +2238,24 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (pickedItems.length) next = deleteDevices(next, pickedItems);
       for (const it of pickedSk) next = removeSketch(next, view.file, it.id);
       const n = pickedDw.length + pickedItems.length + pickedSk.length;
-      change(next, `${n === 1 ? dwLabel(pickedDw[0]) : `${n} objects`} erased (the drawing file is unchanged; RESTOREDWG brings erased drawing objects back)${pickedItems.length ? ' — point counts updated' : ''} · ⌘Z to undo`);
+      change(next, tr`${n === 1 ? dwLabel(pickedDw[0]) : `${n} objects`} erased (the drawing file is unchanged; RESTOREDWG brings erased drawing objects back)${pickedItems.length ? tr(' — point counts updated') : ''} · ⌘Z to undo`);
       setPicked([]); cad.setSelected(null); setResult(null); return;
     }
     if (selSketch && view) {
       lastErasedRef.current.record(captureErased(project, { file: view.file, sketch: [selSketch] }));
-      change(removeSketch(project, view.file, selSketch.id), `${selSketch.tray ? 'Cable tray' : selSketch.cable ? 'Cable route' : selSketch.kind === 'pline' ? 'Polyline' : selSketch.kind[0].toUpperCase() + selSketch.kind.slice(1)} erased · ⌘Z to undo`);
+      change(removeSketch(project, view.file, selSketch.id), tr`${selSketch.tray ? tr('Cable tray') : selSketch.cable ? tr('Cable route') : selSketch.kind === 'pline' ? tr('Polyline') : selSketch.kind[0].toUpperCase() + selSketch.kind.slice(1)} erased · ⌘Z to undo`);
       cad.setSelected(null); setResult(null); return;
     }
     if (many) {
       lastErasedRef.current.record(captureErased(project, { file: view?.file, sketch: view ? pickedSk : [], devices: pickedItems }));
       let next = pickedItems.length ? deleteDevices(project, pickedItems) : project;
       if (view) for (const it of pickedSk) next = removeSketch(next, view.file, it.id);
-      change(next, `${pickedItems.length + pickedSk.length} objects erased${pickedItems.length ? ' — point counts updated' : ''} · ⌘Z to undo`);
+      change(next, tr`${pickedItems.length + pickedSk.length} objects erased${pickedItems.length ? tr(' — point counts updated') : ''} · ⌘Z to undo`);
       setPicked([]); cad.setSelected(null); setResult(null); return;
     }
     if (!selectedItem) { cad.say(tr('ERASE  Select an object first (click it).')); return; }
     lastErasedRef.current.record(captureErased(project, { file: view?.file, devices: [selectedItem] }));
-    change(selectedItem.what === 'elv' ? removeElv(project, selectedItem.id) : removeItem(project, selectedItem), `${selectedItem.label} deleted${selectedItem.what === 'lv' ? ` — taken off ${selectedItem.detail.split(' · ')[0]}` : ''} · ⌘Z to undo`);
+    change(selectedItem.what === 'elv' ? removeElv(project, selectedItem.id) : removeItem(project, selectedItem), tr`${selectedItem.label} deleted${selectedItem.what === 'lv' ? tr` — taken off ${selectedItem.detail.split(' · ')[0]}` : ''} · ⌘Z to undo`);
     cad.setSelected(null); setResult(null);
   }
   function runOops() {
@@ -2264,7 +2264,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const r = restoreErased(project, saved);
     if (!r.count) { cad.say(OOPS_EMPTY); return; }
     setPicked([]); cad.setSelected(null); setResult(null);
-    change(r.project, `OOPS  ${r.count === 1 ? '1 object' : `${r.count} objects`} brought back${r.lvCount ? ' — point counts updated' : ''} · ⌘Z to undo`);
+    change(r.project, tr`OOPS  ${r.count === 1 ? tr('1 object') : tr`${r.count} objects`} brought back${r.lvCount ? tr(' — point counts updated') : ''} · ⌘Z to undo`);
   }
   /** Save / Save As: the drawing as received with what was drawn, the devices placed and the wiring (as chosen), as a
    * copy — the architect's drawing is never written. `again` writes over the copy saved before (the desktop app: only a
@@ -2282,7 +2282,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const over = again && c.path ? window.lvds?.files?.overwriteBinary : undefined;
       let r: { message: string; path?: string; name: string } | null;
       if (over && c.path) { await over({ file: c.path, bytes, bak: draft.keepBak }); r = { message: tr`Saved ${c.name}`, path: c.path, name: c.name }; }
-      else r = await saveBinaryAt(c.name, bytes, c.as === 'dwg' ? 'DWG drawing' : 'DXF drawing', c.as, c.as === 'dwg' ? 'application/acad' : 'application/dxf', { output: 'cadDrawing', project });
+      else r = await saveBinaryAt(c.name, bytes, c.as === 'dwg' ? tr('DWG drawing') : tr('DXF drawing'), c.as, c.as === 'dwg' ? 'application/acad' : 'application/dxf', { output: 'cadDrawing', project });
       if (!r) return false;
       if (keep) { cad.saved.current.set(view.file.toLowerCase(), { ...c, name: r.name, path: r.path }); cad.markDirty(view.file, false); }
       cad.say(tr`SAVE  ${r.message} (${shownDevices.length} device${shownDevices.length === 1 ? '' : 's'} on E-LV-POINTS / E-ELV-DEVICES / E-BOARDS, ${drawn.length} drawn object${drawn.length === 1 ? '' : 's'} on ${DRAW_LAYER} / ${ANNO_LAYER}${refLines.length ? tr`, ${boundText(refLines)} bound on NAME$0$LAYER layers` : ''}${wired.length ? tr`, ${wired.length} circuit${wired.length === 1 ? '' : 's'} wired on ${WIRING_LAYER} / ${TAG_LAYER}` : ''})`);
@@ -2297,7 +2297,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const last = cad.saved.current.get(view.file.toLowerCase());
     const own = /^DXF/i.test(view.info.format) ? 'dxf' : 'dwg';
     const fmt = as ?? last?.as ?? (draft.saveFormat === 'own' ? own : draft.saveFormat);
-    const base = last ? last.name.replace(/\.(dwg|dxf)$/i, '') : `${view.file.replace(/\.(dwg|dxf)$/i, '')} - with devices${bind ? ' and references' : ''}`;
+    const base = last ? last.name.replace(/\.(dwg|dxf)$/i, '') : tr`${view.file.replace(/\.(dwg|dxf)$/i, '')} - with devices${bind ? tr(' and references') : ''}`;
     return { ...(last ?? { drawn: true, devices: true, wiring: true }), bind: bind || !!last?.bind, path: last?.path, name: `${base}.${fmt}`, as: fmt, version: as && as !== last?.as ? '' : last?.version ?? '' };
   };
   const startSaveAs = (as?: 'dwg' | 'dxf', bind = false) => { const c = copyOf(as, bind); if (c) { setSaveAs(c); cad.say(tr('SAVEAS  The file name, format and what goes in:')); } else cad.say(tr('SAVEAS  Open a drawing first.')); };
@@ -2336,7 +2336,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (kind === 'pdfView' || kind === 'png') {
         const img = viewImage(kind === 'pdfView');
         if (!img) { cad.say(tr('EXPORT  The view could not be read.')); return; }
-        if (kind === 'png') { const bin = atob(img.split(',')[1]); say(await saveBinary(`${base}.png`, Uint8Array.from(bin, (ch) => ch.charCodeAt(0)), 'PNG image', 'png', 'image/png', { output: 'cadDrawing', project })); return; }
+        if (kind === 'png') { const bin = atob(img.split(',')[1]); say(await saveBinary(`${base}.png`, Uint8Array.from(bin, (ch) => ch.charCodeAt(0)), tr('PNG image'), 'png', 'image/png', { output: 'cadDrawing', project })); return; }
         const esc = (t: string) => t.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]!);
         const title = `${view.file}${floor ? ` · ${floorLabel(project.building, floor)}` : ''} · ${new Date().toISOString().slice(0, 10)}`;
         say(await savePdf(`${base}.pdf`, `<!doctype html><html><head><meta charset="utf-8"><title>${esc(view.file)}</title><style>body{margin:0;font:10pt sans-serif;color:black}img{display:block;max-width:100%;max-height:180mm;margin:0 auto;border:0.3mm solid black}p{margin:2mm 0}</style></head><body><p>${esc(title)}</p><img src="${img}" alt=""></body></html>`, { pageSize: 'A3', landscape: true }, { output: 'cadDrawing', project }));
@@ -2347,7 +2347,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         if (!items.length && !pickedItems.length) { cad.say(tr('WBLOCK  Pick the drawn objects or devices first, then WBLOCK.')); return; }
         const { devs, symbols } = devicesOut(pickedItems);
         const bytes = await drawingWithDevices({ bytes: new TextEncoder().encode(toDxf([])) }, devs, [...shapesOut(items, units.factor), ...blockDefsOut(defs, units.factor), pointStyleOut(pointStyleOf(project)), ...symbols], 'dxf');
-        say(await saveBinary(`${base} - objects.dxf`, bytes, 'DXF drawing', 'dxf', 'application/dxf', { output: 'cadDrawing', project }));
+        say(await saveBinary(`${base} - objects.dxf`, bytes, tr('DXF drawing'), 'dxf', 'application/dxf', { output: 'cadDrawing', project }));
         return;
       }
       const { default: ExcelJS } = await import('exceljs');
@@ -2357,30 +2357,30 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (kind === 'attributes' || kind === 'attributesCsv') {
         const rows = attributeRows(sketch, defs, units.factor, project.feeders);
         if (!rows.length) { cad.say(tr('EXPORT  No blocks with attributes on this plan.')); return; }
-        if (kind === 'attributesCsv') { say(await saveBinary(`${base} - attributes.csv`, new TextEncoder().encode(attributesCsv(rows)), 'CSV file', 'csv', 'text/csv', { output: 'cadDrawing', project })); return; }
-        const ws = wb.addWorksheet('Attributes');
+        if (kind === 'attributesCsv') { say(await saveBinary(`${base} - attributes.csv`, new TextEncoder().encode(attributesCsv(rows)), tr('CSV file'), 'csv', 'text/csv', { output: 'cadDrawing', project })); return; }
+        const ws = wb.addWorksheet(tr('Attributes'));
         ws.addRow([`${view.file}${floor ? ` · ${floorLabel(project.building, floor)}` : ''}`]);
-        ws.addRow([...ATTRIBUTE_HEAD, 'Feeder']).font = { bold: true };
+        ws.addRow([...ATTRIBUTE_HEAD, tr('Feeder')]).font = { bold: true };
         for (const r of rows) ws.addRow([r.block, r.tag, r.value, r.layer, Math.round(r.x * 1000) / 1000, Math.round(r.y * 1000) / 1000, r.feeder ?? '']);
         ws.columns.forEach((col) => { col.width = 18; });
-        say(await saveBinary(`${base} - attributes.xlsx`, await workbookBytes(wb), 'Excel workbook', 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'cadDrawing', project }));
+        say(await saveBinary(`${base} - attributes.xlsx`, await workbookBytes(wb), tr('Excel workbook'), 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'cadDrawing', project }));
         return;
       }
-      const ws = wb.addWorksheet(kind === 'devices' ? 'Devices' : 'Cable routes');
+      const ws = wb.addWorksheet(kind === 'devices' ? tr('Devices') : tr('Cable routes'));
       ws.addRow([`${view.file}${floor ? ` · ${floorLabel(project.building, floor)}` : ''}`]);
       ws.addRow(kind === 'devices' ? DEVICE_HEAD : CABLE_HEAD).font = { bold: true };
       const rows = kind === 'devices' ? deviceRows(placed) : cableRows(sketch, (id) => cableLabels[id] ?? id, units.factor);
       for (const r of rows) ws.addRow(r);
       ws.columns.forEach((col) => { col.width = 18; });
       if (!rows.length) { cad.say(tr`EXPORT  No ${kind === 'devices' ? tr('devices placed') : tr('cable routes drawn')} on this plan.`); return; }
-      say(await saveBinary(`${base} - ${kind === 'devices' ? 'devices' : 'cable routes'}.xlsx`, await workbookBytes(wb), 'Excel workbook', 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'cadDrawing', project }));
+      say(await saveBinary(`${base} - ${kind === 'devices' ? 'devices' : 'cable routes'}.xlsx`, await workbookBytes(wb), tr('Excel workbook'), 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'cadDrawing', project }));
     } catch (e) { const msg = e instanceof Error ? e.message : String(e); cad.say(msg); onStatus(msg); }
   }
   // Options (OP) open at a page (DS: Drafting, UN: This drawing); Publish (the sheets of this drawing's layouts ticked).
   const [optAt, setOptAt] = useState<OptAt | null>(null);
   const [publishing, setPublishing] = useState(false)
 ;
-  cad.actions.current = { newDrawing: newFile, save: () => void saveNow(), saveDwg: () => startSaveAs('dwg'), saveAs: () => startSaveAs(), exportAs: (k) => void exportAs(k), publish: () => setPublishing(true), settings: (t) => setOptAt(t ?? 'snap'), close: () => { if (view) closeDrawings([view]); }, closeOthers: () => { if (view) closeDrawings(cad.drawings.filter((v) => v !== view)); }, remove: removeSelected, addFound: () => addFound(), schedules: () => schedules(), copyLevels: () => copyLevels(), wireAll: () => wireAll(), layerManager: () => { if (view) setShowLM((v) => !v); else cad.say(tr('LAYER  Open a drawing first.')); }, refs: () => { if (view) setShowXR(true); else cad.say(tr('XREF  Open a drawing first.')); }, layoutCmd: (c) => { if (!layoutCmd(c)) cad.say(tr`${c}  Open a layout tab first.`); }, command: (t) => run(t), setProps, showOnPlan, plansFromFolder: () => void chooseFolder(), reopen: () => { if (last) void load(() => reopenDrawing(last), 'That drawing is no longer where it was. Open it again.'); } };
+  cad.actions.current = { newDrawing: newFile, save: () => void saveNow(), saveDwg: () => startSaveAs('dwg'), saveAs: () => startSaveAs(), exportAs: (k) => void exportAs(k), publish: () => setPublishing(true), settings: (t) => setOptAt(t ?? 'snap'), close: () => { if (view) closeDrawings([view]); }, closeOthers: () => { if (view) closeDrawings(cad.drawings.filter((v) => v !== view)); }, remove: removeSelected, addFound: () => addFound(), schedules: () => schedules(), copyLevels: () => copyLevels(), wireAll: () => wireAll(), layerManager: () => { if (view) setShowLM((v) => !v); else cad.say(tr('LAYER  Open a drawing first.')); }, refs: () => { if (view) setShowXR(true); else cad.say(tr('XREF  Open a drawing first.')); }, layoutCmd: (c) => { if (!layoutCmd(c)) cad.say(tr`${c}  Open a layout tab first.`); }, command: (t) => run(t), setProps, showOnPlan, plansFromFolder: () => void chooseFolder(), reopen: () => { if (last) void load(() => reopenDrawing(last), tr('That drawing is no longer where it was. Open it again.')); } };
   // While the page is not shown the ribbon's actions do nothing (they would work on a project as it was).
   useEffect(() => () => { cad.actions.current = NO_ACTIONS; }, []); // eslint-disable-line react-hooks/exhaustive-deps -- on leaving the page
   // Show on plan: once the target's drawing is the one shown, pick the target and zoom to it.
@@ -2410,13 +2410,13 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         let next = project;
         for (const row of got) next = placeRoomLights(next, floor.ref, row.room.id, row.feederId!, row.points, luxSet.replace, lit.luminaire).project;
         const out = luxPlan.rows.length - got.length;
-        change(next, `${luxPlan.lights} light${luxPlan.lights === 1 ? '' : 's'} placed in ${got.length} room${got.length === 1 ? '' : 's'} on ${luxPlan.circuits.length} circuit${luxPlan.circuits.length === 1 ? '' : 's'}${out ? ` — ${out} room${out === 1 ? '' : 's'} left out` : ''} · ⌘Z to undo`);
+        change(next, tr`${luxPlan.lights} light${luxPlan.lights === 1 ? '' : 's'} placed in ${got.length} room${got.length === 1 ? '' : 's'} on ${luxPlan.circuits.length} circuit${luxPlan.circuits.length === 1 ? '' : 's'}${out ? tr` — ${out} room${out === 1 ? '' : 's'} left out` : ''} · ⌘Z to undo`);
         setLuxRoom(null);
         return;
       }
       const r = placeRoomLights(project, floor.ref, luxOf.id, cad.feederId, lit.result.points, luxSet.replace, lit.luminaire);
       const f = project.feeders.find((x) => x.id === cad.feederId)!;
-      change(r.project, `${r.ids.length} light${r.ids.length === 1 ? '' : 's'} placed in ${luxOf.name} on ${circuitLabel(project, f).split(' · ')[0]} — ${Math.round(lit.result.achievedLux)} lx${r.removed ? ` (${r.removed} taken off first)` : ''} · ⌘Z to undo`);
+      change(r.project, tr`${r.ids.length} light${r.ids.length === 1 ? '' : 's'} placed in ${luxOf.name} on ${circuitLabel(project, f).split(' · ')[0]} — ${Math.round(lit.result.achievedLux)} lx${r.removed ? tr` (${r.removed} taken off first)` : ''} · ⌘Z to undo`);
       setLuxRoom(null);
     } catch (e) { cad.say(tr`LUX  ${e instanceof Error ? e.message : String(e)}`); }
   }
@@ -2426,7 +2426,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     try {
       const r = placeRoomSockets(project, floor.ref, sockOf.id, sockType.type, sockType.variant, sockLayout.sockets, sockShare, sockSet.replace);
       const n = r.ids.length, c = sockShare.rows.length, left = sockShare.left.length;
-      change(r.project, `${n} socket${n === 1 ? '' : 's'} placed in ${sockOf.name} on ${c} circuit${c === 1 ? '' : 's'}${r.removed ? ` (${r.removed} taken off first)` : ''}${left ? ` — ${left} without a circuit with room` : ''} · ⌘Z to undo`);
+      change(r.project, tr`${n} socket${n === 1 ? '' : 's'} placed in ${sockOf.name} on ${c} circuit${c === 1 ? '' : 's'}${r.removed ? tr` (${r.removed} taken off first)` : ''}${left ? tr` — ${left} without a circuit with room` : ''} · ⌘Z to undo`);
       setSockRoom(null); setSockSkip([]); setSockOff([]);
     } catch (e) { cad.say(tr`SOCK  ${e instanceof Error ? e.message : String(e)}`); }
   }
@@ -2444,7 +2444,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
           if (x.elv) { const r = approveElvRoomTemplate(next, row.room, x.elv, roomTemplateReplace); next = r.project; removed += r.removed; }
         }
         const out = rdtPlan.rows.length - got.length;
-        change(next, `RDT  ${rdtPlan.devices} device${rdtPlan.devices === 1 ? '' : 's'} approved in ${got.length} room${got.length === 1 ? '' : 's'}${out ? ` — ${out} room${out === 1 ? '' : 's'} left out` : ''}${removed ? ` · ${removed} replaced` : ''} · ⌘Z to undo`);
+        change(next, tr`RDT  ${rdtPlan.devices} device${rdtPlan.devices === 1 ? '' : 's'} approved in ${got.length} room${got.length === 1 ? '' : 's'}${out ? tr` — ${out} room${out === 1 ? '' : 's'} left out` : ''}${removed ? tr` · ${removed} replaced` : ''} · ⌘Z to undo`);
         setRoomTemplateRoom(null);
       } catch (e) { cad.say(tr`RDT  ${e instanceof Error ? e.message : String(e)}`); }
       return;
@@ -2461,7 +2461,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         const r = approveElvRoomTemplate(next, roomTemplateOf, elvRoomTemplate, roomTemplateReplace);
         next = r.project; placed += r.placed; elvPlaced = r.placed; removed += r.removed;
       }
-      change(next, `RDT  ${placed} device${placed === 1 ? '' : 's'} approved in ${roomTemplateOf.name}${lvPlaced && elvPlaced ? ` (${lvPlaced} LV, ${elvPlaced} ELV)` : ''}${removed ? ` · ${removed} replaced` : ''} · ⌘Z to undo`);
+      change(next, tr`RDT  ${placed} device${placed === 1 ? '' : 's'} approved in ${roomTemplateOf.name}${lvPlaced && elvPlaced ? tr` (${lvPlaced} LV, ${elvPlaced} ELV)` : ''}${removed ? tr` · ${removed} replaced` : ''} · ⌘Z to undo`);
       setRoomTemplateRoom(null);
     } catch (e) { cad.say(tr`RDT  ${e instanceof Error ? e.message : String(e)}`); }
   }
@@ -2470,7 +2470,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!view || !segment.recommendedWidthMm || segment.recommendedTiers !== 1) return;
     const item = sketch.find((candidate) => candidate.id === segment.id && candidate.tray);
     if (!item?.tray || item.tray.widthMm === segment.recommendedWidthMm) return;
-    change(updateSketch(project, view.file, { ...item, tray: { ...item.tray, widthMm: segment.recommendedWidthMm } }), `CONTAINMENTCHECK  ${segment.name} changed to ${segment.recommendedWidthMm} mm · ⌘Z to undo`);
+    change(updateSketch(project, view.file, { ...item, tray: { ...item.tray, widthMm: segment.recommendedWidthMm } }), tr`CONTAINMENTCHECK  ${segment.name} changed to ${segment.recommendedWidthMm} mm · ⌘Z to undo`);
   }
   /** Emergency: the escape route being drawn becomes one of the routes. */
   function finishRoute() {
@@ -2487,7 +2487,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     try {
       const r = placeEmergency(project, floor.ref, cad.feederId, emLayout);
       const f = project.feeders.find((x) => x.id === cad.feederId)!;
-      change(r.project, `${r.fittings} emergency light${r.fittings === 1 ? '' : 's'} and ${r.signs} sign${r.signs === 1 ? '' : 's'} placed on ${circuitLabel(project, f).split(' · ')[0]} · ⌘Z to undo`);
+      change(r.project, tr`${r.fittings} emergency light${r.fittings === 1 ? '' : 's'} and ${r.signs} sign${r.signs === 1 ? '' : 's'} placed on ${circuitLabel(project, f).split(' · ')[0]} · ⌘Z to undo`);
       setEm({ routes: [], points: [], rooms: [] }); setPoints([]);
     } catch (e) { cad.say(tr`EM  ${e instanceof Error ? e.message : String(e)}`); }
   }
@@ -2497,7 +2497,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const r = wireLevel(project, floor.ref);
     if (!r.added.length) { cad.say(wiring.length ? tr`WIRE  Every circuit on this level is wired (${wiring.length}).` : tr('WIRE  No circuit has devices on this level: place lights or sockets on circuits first.')); return; }
     const missing = levelWiring(r.project, floor.ref).filter((w) => r.added.includes(w.feederId) && w.warning).length;
-    change(r.project, `${r.added.length} circuit${r.added.length === 1 ? '' : 's'} wired on ${floorLabel(project.building, floor)}${missing ? ` (${missing} without a home run: place the DB on this level)` : ''} · Update schedules sends the lengths to the cable schedule · ⌘Z to undo`);
+    change(r.project, tr`${r.added.length} circuit${r.added.length === 1 ? '' : 's'} wired on ${floorLabel(project.building, floor)}${missing ? tr` (${missing} without a home run: place the DB on this level)` : ''} · Update schedules sends the lengths to the cable schedule · ⌘Z to undo`);
   }
   /** Wire one: the circuit of the device clicked, on or off. */
   function wireOne(at: Pt, pixel: number) {
@@ -2507,7 +2507,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!f || !floor) { cad.say(tr('WIRE  Click a light, socket or other device on a circuit:')); return; }
     const r = toggleWiring(project, f.id);
     const w = r.wired ? levelWiring(r.project, floor.ref).find((x) => x.feederId === f.id) : undefined;
-    change(r.project, r.wired ? `${w?.tag ?? circuitLabel(project, f)} wired${w?.warning ? ` — ${w.warning}` : ''} · ⌘Z to undo` : `Wiring of ${circuitLabel(project, f).split(' · ')[0]} taken off · ⌘Z to undo`);
+    change(r.project, r.wired ? tr`${w?.tag ?? circuitLabel(project, f)} wired${w?.warning ? ` — ${w.warning}` : ''} · ⌘Z to undo` : tr`Wiring of ${circuitLabel(project, f).split(' · ')[0]} taken off · ⌘Z to undo`);
   }
 
   /** Copy to levels (CL): opens the window that copies this level's devices to other levels. */
@@ -2531,7 +2531,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     }
     setPicked([...items.map((d) => d.key), ...sks.map((it) => `sk:${it.id}`)]); cad.setSelected(null); setResult(null);
   }
-  const picks = (n: number) => `${n} object${n === 1 ? '' : 's'} selected`;
+  const picks = (n: number) => tr`${n} object${n === 1 ? '' : 's'} selected`;
   /** A window (drawing units): the devices and drawn objects in it, added to those picked with Shift. Stretch keeps it
    * as the points to move. */
   async function pickWindow(a: Pt, b: Pt, crossing: boolean, add: boolean) {
@@ -2575,7 +2575,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     setEdText(null);
     if (!ed) return;
     const it = sketch.find((x) => x.id === ed.id), next = it && commit ? withText(it, ed.value, units.factor) : it;
-    if (it && next && next !== it) change(updateSketch(project, fileOf(), next), `TEXTEDIT  ${it.kind === 'dim' ? (next.text === undefined ? 'Dimension measured again' : `Dimension text "${next.text}"`) : `Text "${next.text}"`} · ⌘Z to undo`);
+    if (it && next && next !== it) change(updateSketch(project, fileOf(), next), tr`TEXTEDIT  ${it.kind === 'dim' ? (next.text === undefined ? tr('Dimension measured again') : tr`Dimension text "${next.text}"`) : tr`Text "${next.text}"`} · ⌘Z to undo`);
     else { if (!commit) cad.say('*Cancel*'); cancelTakeOver(); } // a text of the drawing taken over and left as it was is given back
     if (tool === 'textedit') cad.say(PROMPT.textedit);
   }
@@ -2598,17 +2598,17 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const row = qdimRow(at);
     if (!row.length) { cad.say(tr('QDIM  What is picked lies at one place along that line: nothing to dimension.')); return; }
     if (row.length > QDIM_MAX) { cad.say(tr`QDIM  ${row.length} dimensions is more than ${QDIM_MAX}: pick fewer objects.`); return; }
-    change(row.reduce((q, x) => addSketch(q, view.file, x).project, project), `QDIM  ${row.length} dimension${row.length === 1 ? '' : 's'}, ${qdMode} · ⌘Z to undo`);
+    change(row.reduce((q, x) => addSketch(q, view.file, x).project, project), tr`QDIM  ${row.length} dimension${row.length === 1 ? '' : 's'}, ${qdMode} · ⌘Z to undo`);
     pick([], []); cad.setTool('none');
   }
   /** DIMSPACE: the dimensions picked spaced `gap` (drawing units) apart from the base, one undo step. */
   function dimspaceApply(gap: number) {
     const base = sketch.find((x) => x.id === dq?.base);
     if (!base) { cad.setTool('none'); return; }
-    const r = spacedDims(base, pickedSk, gap), left = r.skipped ? `; ${r.skipped} at another angle, or radial, left as ${r.skipped === 1 ? 'it was' : 'they were'}` : '';
+    const r = spacedDims(base, pickedSk, gap), left = r.skipped ? tr`; ${r.skipped} at another angle, or radial, left as ${r.skipped === 1 ? 'it was' : 'they were'}` : '';
     if (!r.spaced) cad.say(tr`DIMSPACE  No dimension picked lies parallel to the base${left}.`);
     else if (!r.moved.length) cad.say(tr`DIMSPACE  The dimensions are spaced so already${left}.`);
-    else change(r.moved.reduce((q, x) => updateSketch(q, fileOf(), x), project), `DIMSPACE  ${r.spaced} dimension${r.spaced === 1 ? '' : 's'} ${gap ? `spaced ${m(toM(gap))} apart` : 'lined up with the base'}${left} · ⌘Z to undo`);
+    else change(r.moved.reduce((q, x) => updateSketch(q, fileOf(), x), project), tr`DIMSPACE  ${r.spaced} dimension${r.spaced === 1 ? '' : 's'} ${gap ? tr`spaced ${m(toM(gap))} apart` : tr('lined up with the base')}${left} · ⌘Z to undo`);
     pick([], []); cad.setTool('none');
   }
   /** DIMBREAK: gaps in the dimensions picked where the objects chosen cross them, or (Auto) everything shown that does;
@@ -2619,7 +2619,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const n = (k: number, w: string) => `${k} ${w}${k === 1 ? '' : 's'}`;
     if (mode === 'remove') {
       const had = dims.filter((d) => d.brk?.length);
-      if (had.length) change(had.reduce((q, d) => updateSketch(q, fileOf(), withBreaks(d, [])), project), `DIMBREAK  Breaks taken off ${n(had.length, 'dimension')} · ⌘Z to undo`);
+      if (had.length) change(had.reduce((q, d) => updateSketch(q, fileOf(), withBreaks(d, [])), project), tr`DIMBREAK  Breaks taken off ${n(had.length, 'dimension')} · ⌘Z to undo`);
       else cad.say(tr('DIMBREAK  The dimensions picked have no breaks.'));
       pick([], []); cad.setTool('none'); return;
     }
@@ -2641,13 +2641,13 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     }
     const gaps = out.reduce((k, d) => k + (d.brk?.length ?? 0), 0);
     if (!gaps && !out.length) cad.say(tr`DIMBREAK  Nothing crosses the ${dims.length === 1 ? tr('dimension') : tr('dimensions')} picked.`);
-    else change(out.reduce((q, d) => updateSketch(q, fileOf(), d), project), `DIMBREAK  ${n(gaps, 'break')} in ${n(out.length, 'dimension')} · ⌘Z to undo`);
+    else change(out.reduce((q, d) => updateSketch(q, fileOf(), d), project), tr`DIMBREAK  ${n(gaps, 'break')} in ${n(out.length, 'dimension')} · ⌘Z to undo`);
     pick([], []); cad.setTool('none');
   }
   /** DIMTEDIT: the dimension with its text placed, one undo step; undefined says why not. */
   function dimteditApply(next: SketchItem | undefined, what: string) {
     if (!next) { cad.say(tr('DIMTEDIT  This dimension was drawn before dimension styles: give it a style first (Update), then Left, Right or Center.')); return; }
-    change(updateSketch(project, fileOf(), next), `DIMTEDIT  ${what} · ⌘Z to undo`);
+    change(updateSketch(project, fileOf(), next), tr`DIMTEDIT  ${what} · ⌘Z to undo`);
     pick([], []); cad.setTool('none');
   }
   /** A click with Quick dimension, Adjust space, Break or Text position (Annotate → Dimensions). A second click on an
@@ -2681,7 +2681,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       }
       if (dq.step === 'angle') { cad.say(tr('DIMTEDIT  Type the angle of the text (degrees), or Enter for as drawn:')); return; }
       if (!movesDimText(it)) { cad.say(tr('DIMTEDIT  A radius, diameter or angle keeps its text where it is drawn (move it by its grip): Home or Angle.')); return; }
-      dimteditApply(dimTextAt(it, at), 'Text moved'); return;
+      dimteditApply(dimTextAt(it, at), tr('Text moved')); return;
     }
     if (tool === 'qdim') {
       if (dq.step === 'where') { qdimPlace(at); return; }
@@ -2724,16 +2724,16 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const it = sketch.find((x) => x.id === dq.base);
       if (dq.step === 'pick' || !it) { if (!c) cad.setTool('none'); else cad.say(tr`DIMTEDIT  Click a dimension. ${PROMPT.dimtedit.slice(10)}`); return true; }
       if (dq.step === 'angle') {
-        if (!c) { dimteditApply(dimTextAngle(it, undefined), 'Text at its angle as drawn'); return true; }
+        if (!c) { dimteditApply(dimTextAngle(it, undefined), tr('Text at its angle as drawn')); return true; }
         if (!isNumber(c)) { cad.say(tr`DIMTEDIT  "${c}" is not an angle: type it in degrees, or Enter for as drawn.`); return true; }
-        dimteditApply(dimTextAngle(it, Number(c)), `Text turned to ${Number(c)}°`); return true;
+        dimteditApply(dimTextAngle(it, Number(c)), tr`Text turned to ${Number(c)}°`); return true;
       }
       const along = ({ L: 'first', LEFT: 'first', R: 'second', RIGHT: 'second', C: 'centre', CENTER: 'centre', CENTRE: 'centre' } as Record<string, 'first' | 'second' | 'centre'>)[c];
       if (along) {
         if (!movesDimText(it)) { cad.say(tr('DIMTEDIT  Left, Right and Center are for linear and aligned dimensions: Home or Angle.')); return true; }
-        dimteditApply(dimTextAlong(it, along === 'centre' ? undefined : along), along === 'centre' ? 'Text centred' : `Text next to the ${along} extension line`); return true;
+        dimteditApply(dimTextAlong(it, along === 'centre' ? undefined : along), along === 'centre' ? tr('Text centred') : tr`Text next to the ${along} extension line`); return true;
       }
-      if (c === 'H' || c === 'HOME') { dimteditApply(dimTextHome(it, styleTextAlong(project, it)), 'Text back where its style puts it'); return true; }
+      if (c === 'H' || c === 'HOME') { dimteditApply(dimTextHome(it, styleTextAlong(project, it)), tr('Text back where its style puts it')); return true; }
       if (c === 'A' || c === 'ANGLE') { setDq({ ...dq, step: 'angle' }); cad.say(tr('DIMTEDIT  Specify angle for dimension text (degrees, Enter: as drawn):')); return true; }
       if (!c) { cad.setTool('none'); return true; }
       return false;
@@ -2777,10 +2777,10 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         cad.say(tool === 'mleaderadd' ? tr('MLEADERADD  Specify leader arrowhead location:') : tr('MLEADERREMOVE  Specify leaders to remove:')); return;
       }
       if (effective(t, styles).lock) { cad.say(tr`${name}  Multileader on layer ${t.layer}, which is locked: unlock it first (LAYULK).`); return; }
-      if (tool === 'mleaderadd') { change(updateSketch(project, fileOf(), withLeaderAdded(t, at)), 'MLEADERADD  Leader added · ⌘Z to undo'); cad.say(tr('MLEADERADD  Specify leader arrowhead location:')); return; }
+      if (tool === 'mleaderadd') { change(updateSketch(project, fileOf(), withLeaderAdded(t, at)), tr('MLEADERADD  Leader added · ⌘Z to undo')); cad.say(tr('MLEADERADD  Specify leader arrowhead location:')); return; }
       const next = withLeaderRemoved(t, nearestLeader(t, at));
       if (!next) { cad.say(tr('MLEADERREMOVE  A multileader keeps at least one leader.')); return; }
-      change(updateSketch(project, fileOf(), next), 'MLEADERREMOVE  Leader removed · ⌘Z to undo'); cad.say(tr('MLEADERREMOVE  Specify leaders to remove:')); return;
+      change(updateSketch(project, fileOf(), next), tr('MLEADERREMOVE  Leader removed · ⌘Z to undo')); cad.say(tr('MLEADERREMOVE  Specify leaders to remove:')); return;
     }
     const name = tool === 'mleaderalign' ? 'MLEADERALIGN' : 'MLEADERCOLLECT';
     if (!ml || ml.step === 'pick') {
@@ -2818,7 +2818,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!ref || !items.length) { cad.say(tr('MLEADERALIGN  Nothing to align: pick other multileaders than the one aligned to.')); cad.setTool('none'); return; }
     if (items.some((x) => effective(x, styles).lock)) { cad.say(tr('MLEADERALIGN  A multileader is on a locked layer: unlock it first (LAYULK).')); return; }
     const out = alignedMleaders(items, ref, dirPt);
-    change(out.reduce((q, x) => updateSketch(q, fileOf(), x), project), `MLEADERALIGN  ${out.length} multileader${out.length === 1 ? '' : 's'} aligned · ⌘Z to undo`);
+    change(out.reduce((q, x) => updateSketch(q, fileOf(), x), project), tr`MLEADERALIGN  ${out.length} multileader${out.length === 1 ? '' : 's'} aligned · ⌘Z to undo`);
     pick([], []); cad.setTool('none');
   }
   /** The multileaders picked made one, its landing at the point clicked; the others are erased. */
@@ -2828,7 +2828,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (items.some((x) => effective(x, styles).lock)) { cad.say(tr('MLEADERCOLLECT  A multileader is on a locked layer: unlock it first (LAYULK).')); return; }
     const made = collectedMleaders(items, at, ml?.mode ?? 'vertical');
     const next = addSketch(items.reduce((q, x) => removeSketch(q, fileOf(), x.id), project), fileOf(), made).project;
-    change(next, `MLEADERCOLLECT  ${items.length} multileaders collected · ⌘Z to undo`);
+    change(next, tr`MLEADERCOLLECT  ${items.length} multileaders collected · ⌘Z to undo`);
     pick([], []); cad.setTool('none');
   }
   /** MLEADER's second click: the landing. With words (the style's content is Notes) the note editor opens at their place, filled in with
@@ -2836,7 +2836,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   function mlFinish(tip: Pt, land: Pt, pixel: number) {
     const style = currentMleaderStyle(project), k = tb ? 1 : unitsPerPaperMm(anno, units.factor), layer = tb ? TB_LAYERS.text : mleaderLayerOf(project, view?.file, curLayer);
     const tpl = newMleader(tip, land, undefined, style, k, layer, anno.textMm);
-    if (style.content === 'none') { draw({ ...tpl, ...newProps }, 'MLEADER  Multileader'); setPoints([]); cad.say(PROMPT.mleader); return; }
+    if (style.content === 'none') { draw({ ...tpl, ...newProps }, tr('MLEADER  Multileader')); setPoints([]); cad.say(PROMPT.mleader); return; }
     let words: NotePara[] = [{ runs: [] }];
     if (style.circuit) {
       const d = deviceAt(tip, pixel), pt = d?.what === 'lv' ? project.lvPoints?.find((x) => x.id === d.id) : undefined, f = pt ? project.feeders.find((x) => x.id === pt.feederId) : undefined;
@@ -2875,17 +2875,17 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (ed.ml || sketch.find((x) => x.id === ed.id)?.kind === 'mleader') {
       const was = ed.id ? sketch.find((x) => x.id === ed.id) : undefined;
       if (!commit) cad.say('*Cancel*');
-      else if (ed.ml) { if (words) draw({ ...ed.ml, ...newProps, h: ed.draft.h, ...(ed.draft.w !== undefined ? { w: ed.draft.w } : {}), note: paras }, 'MLEADER  Multileader'); else cad.say(tr('MLEADER  Nothing typed: no multileader drawn.')); }
-      else if (was && words) change(updateSketch(project, fileOf(), { ...was, h: ed.draft.h, ...(ed.draft.w !== undefined ? { w: ed.draft.w } : {}), note: paras }), 'MLEADER  Multileader words changed · ⌘Z to undo');
+      else if (ed.ml) { if (words) draw({ ...ed.ml, ...newProps, h: ed.draft.h, ...(ed.draft.w !== undefined ? { w: ed.draft.w } : {}), note: paras }, tr('MLEADER  Multileader')); else cad.say(tr('MLEADER  Nothing typed: no multileader drawn.')); }
+      else if (was && words) change(updateSketch(project, fileOf(), { ...was, h: ed.draft.h, ...(ed.draft.w !== undefined ? { w: ed.draft.w } : {}), note: paras }), tr('MLEADER  Multileader words changed · ⌘Z to undo'));
       else if (was) cad.say(tr('MLEADER  Nothing typed: the multileader is as it was.'));
       if (ed.ml) { setPoints([]); cad.say(PROMPT.mleader); }
       return;
     }
     if (!commit) cad.say('*Cancel*');
-    else if (!ed.id) { const { id: _id, ...rest } = ed.draft; if (words) draw({ ...rest, note: paras }, 'Note'); else cad.say(tr('MTEXT  Nothing typed: no note drawn.')); }
+    else if (!ed.id) { const { id: _id, ...rest } = ed.draft; if (words) draw({ ...rest, note: paras }, tr('Note')); else cad.say(tr('MTEXT  Nothing typed: no note drawn.')); }
     else {
       const was = sketch.find((x) => x.id === ed.id), next = words ? { ...ed.draft, note: paras } : ed.draft;
-      if (was && JSON.stringify(next) !== JSON.stringify(was)) change(updateSketch(project, fileOf(), next), 'MTEXT  Note changed · ⌘Z to undo');
+      if (was && JSON.stringify(next) !== JSON.stringify(was)) change(updateSketch(project, fileOf(), next), tr('MTEXT  Note changed · ⌘Z to undo'));
       else if (!words) cad.say(tr('MTEXT  Nothing typed: the note is as it was.'));
     }
     if (tool === 'mtext') cad.setTool('none');
@@ -2933,9 +2933,9 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
           const only = stand.length === 1 ? stand[0] : undefined, block = one?.kind === 'Block' ? one.block ?? '' : undefined;
           const st = { ...mc, items: stand, devices: 0, repeat: recent[0]?.label, canShow: !!onShow, blocks: defs.map((x) => x.name), dimStyles: dimStylesOf(project).styles.map((x) => x.name),
             withAtts: (it: SketchItem) => attdefsOf(blockDefOf(standDefs, it.block)).length > 0, lengthM: only && isPath(only) ? toM(pathLength(only.pts)) : undefined, dwBlock: block };
-          setPromptMenu({ at: screen, items: drawnMenu(st), head: only && block === undefined ? { ...drawnHead(st), detail: tr`opened drawing · ${layer ?? ''}` } : drawingObjectHead({ kind: one?.kind ?? 'Object', layer, picked: n }), label: tr('Edit drawn objects') }); return;
+          setPromptMenu({ at: screen, items: drawnMenu(st), head: only && block === undefined ? { ...drawnHead(st), detail: tr`opened drawing · ${layer ?? ''}` } : drawingObjectHead({ kind: one?.kind ?? tr('Object'), layer, picked: n }), label: tr('Edit drawn objects') }); return;
         }
-        setPromptMenu({ at: screen, items: drawingObjectMenu({ ...mc, block: one?.kind === 'Block' ? one.block : undefined, picked: n, zoomSel }), head: drawingObjectHead({ kind: one?.kind ?? 'Object', layer, picked: n }) }); return;
+        setPromptMenu({ at: screen, items: drawingObjectMenu({ ...mc, block: one?.kind === 'Block' ? one.block : undefined, picked: n, zoomSel }), head: drawingObjectHead({ kind: one?.kind ?? tr('Object'), layer, picked: n }) }); return;
       }
       // A reference drawing's lines (phase 3).
       const r = refNear(xr.placed, at, pickR * pixel);
@@ -2947,7 +2947,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const rt = room ? roomTypesOf(buildingInfoOf(project)).find((t) => t.id === room.type) : undefined;
       const editing = blockEditorOf(view?.file);
       const top: CtxEntry[] = editing ? [{ label: tr`Save block "${editing.name}"`, key: 'BSAVE', cmd: 'BSAVE' }, { label: tr('Close block editor'), key: 'BCLOSE', cmd: 'BCLOSE' }, '-']
-        : re ? [{ label: tr`Save back to "${re.insert.block}"`, key: 'REFCLOSE', act: 'option', arg: 'REFCLOSE SAVE' }, { label: tr('Discard changes'), act: 'option', arg: 'REFCLOSE DISCARD' }, '-'] : [];
+        : re ? [{ label: tr`Save back to "${re.insert.block}"`, key: 'REFCLOSE', act: 'option', arg: tr('REFCLOSE SAVE') }, { label: tr('Discard changes'), act: 'option', arg: tr('REFCLOSE DISCARD') }, '-'] : [];
       setPromptMenu({ at: screen, items: room ? [...top, roomEntry({ room, typeLabel: rt?.label, elv: fillItem.label }), '-', ...blank] : [...top, ...blank] });
       return;
     }
@@ -3024,7 +3024,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!f || !floor) return;
     const r = toggleWiring(project, f.id);
     const w = r.wired ? levelWiring(r.project, floor.ref).find((x) => x.feederId === f.id) : undefined;
-    change(r.project, r.wired ? `${w?.tag ?? circuitLabel(project, f)} wired${w?.warning ? ` — ${w.warning}` : ''} · ⌘Z to undo` : `Wiring of ${circuitLabel(project, f).split(' · ')[0]} taken off · ⌘Z to undo`);
+    change(r.project, r.wired ? tr`${w?.tag ?? circuitLabel(project, f)} wired${w?.warning ? ` — ${w.warning}` : ''} · ⌘Z to undo` : tr`Wiring of ${circuitLabel(project, f).split(' · ')[0]} taken off · ⌘Z to undo`);
   }
   /** A device entry of the right-click menu: an edit of the toolbar, or one the menu adds. */
   function deviceAct(edit: DeviceEdit | DeviceMore, value?: string) {
@@ -3048,14 +3048,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       case 'homeruns': {
         const r = wireBoard(project, floor.ref, one.id);
         if (!r.added.length) { cad.say(tr`WIRE  Every circuit of ${one.id} with devices on this level is wired.`); return; }
-        change(r.project, `${r.added.length} circuit${r.added.length === 1 ? '' : 's'} of ${one.id} wired on ${floorLabel(project.building, floor)} · ⌘Z to undo`); return;
+        change(r.project, tr`${r.added.length} circuit${r.added.length === 1 ? '' : 's'} of ${one.id} wired on ${floorLabel(project.building, floor)} · ⌘Z to undo`); return;
       }
-      case 'schedule': if (board) show({ to: 'load-schedule', board }, `Load schedule of ${board}`); return;
+      case 'schedule': if (board) show({ to: 'load-schedule', board }, tr`Load schedule of ${board}`); return;
       case 'sld': show(f ? { to: 'sld', feeder: f.id, board: f.boardId } : { to: 'sld', board }, `SLD: ${f ? circuitLabel(project, f).split(' · ')[0] : board}`); return;
-      case 'board': show({ to: 'board', board }, `Board diagram of ${board}`); return;
-      case 'riser': show({ to: 'riser', board }, `Riser diagram: ${board}`); return;
-      case 'feeder': show({ to: 'cable-schedule', board }, `Cable schedule of ${board}`); return;
-      case 'elvschedule': show({ to: 'elv' }, 'ELV schedule'); return;
+      case 'board': show({ to: 'board', board }, tr`Board diagram of ${board}`); return;
+      case 'riser': show({ to: 'riser', board }, tr`Riser diagram: ${board}`); return;
+      case 'feeder': show({ to: 'cable-schedule', board }, tr`Cable schedule of ${board}`); return;
+      case 'elvschedule': show({ to: 'elv' }, tr('ELV schedule')); return;
       case 'rotate': cad.setSelected(one.key); setResult({ kind: 'device', it: one }); cad.setTool('rotate'); setTimeout(() => cad.say(tr('ROTATE  Click where it faces:'))); return;
       default: editDevices(edit, value);
     }
@@ -3108,7 +3108,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
           const items = defFromPieces(name ?? 'block', list, [0, 0], view.info.units).items;
           if (!items.length) { cad.say(tr`EXPLODE  ${what} has nothing the app can draw.`); return; }
           const next = items.reduce((q, { id: _id, ...x }) => addSketch(q, view.file, x).project, withErased(project, view.file, [o.handle]));
-          pick([]); change(next, `EXPLODE  ${what}: ${items.length} drawn objects${truncated ? ' (a very large array: its first 200,000 pieces)' : ''}, the block erased from the drawing · ⌘Z to undo`);
+          pick([]); change(next, tr`EXPLODE  ${what}: ${items.length} drawn objects${truncated ? tr(' (a very large array: its first 200,000 pieces)') : ''}, the block erased from the drawing · ⌘Z to undo`);
         } catch (e) { cad.say(tr`EXPLODE  ${e instanceof Error ? e.message : String(e)}`); }
       }
     }
@@ -3123,7 +3123,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         const tab = cad.tabOf(r.file), path = pathOfPlan(project.id, r.file);
         if (tab) { cad.show(tab); return; }
         if (SAMPLE_PLANS.some((x) => x.file === r.file)) { showOrLoad(r.file, () => sampleDrawing(r.file)); return; }
-        if (path && window.lvds?.cadFile?.readBytes) { showOrLoad(r.file, () => reopenDrawing(path), `XREF  ${r.file} is no longer where it was: Repath it in References (XR).`); return; }
+        if (path && window.lvds?.cadFile?.readBytes) { showOrLoad(r.file, () => reopenDrawing(path), tr`XREF  ${r.file} is no longer where it was: Repath it in References (XR).`); return; }
         cad.say(tr`XREF  ${r.file}: where it is on this computer is not known — open it with OPEN, or Repath it in References (XR).`); return;
       }
       case 'clip': startClip(r); return;
@@ -3135,7 +3135,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       case 'compare': void startCompare(r); return;
       case 'rooms': detectRoomsFrom(r); return;
       case 'bind': { const c = copyOf(/^DXF/i.test(view.info.format) ? 'dxf' : 'dwg', true); if (c) void writeCopy({ ...c, path: undefined }, false, false); return; }
-      case 'print': xr.actions.update(r, { print: !r.print }, r.print ? 'does not print on the plan sheets' : 'prints on the plan sheets'); return;
+      case 'print': xr.actions.update(r, { print: !r.print }, r.print ? tr('does not print on the plan sheets') : tr('prints on the plan sheets')); return;
       case 'layers': setShowLM(true); return;
       case 'manager': setShowXR(true); return;
     }
@@ -3167,10 +3167,10 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (a === 'C' && n && view) {
       const arc = 15 * unitsPerPaperMm(anno, units.factor);
       const next = cmp.d.areas.reduce((q, [x0, y0, x1, y1]) => addSketch(q, view.file, { kind: 'pline', layer: ANNO_LAYER, closed: true, cloud: arc, pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] }).project, project);
-      change(next, `XCOMPARE  ${n} revision cloud${n === 1 ? '' : 's'} round the changes of ${cmp.ref} · ⌘Z to undo`);
+      change(next, tr`XCOMPARE  ${n} revision cloud${n === 1 ? '' : 's'} round the changes of ${cmp.ref} · ⌘Z to undo`);
       cad.say(tr`XCOMPARE  ${ask}`); return;
     }
-    if (a === 'A' && r) { setCmp(null); xr.actions.update(r, { file: cmp.file, unloaded: undefined }, `now the new revision ${cmp.file}`); return; }
+    if (a === 'A' && r) { setCmp(null); xr.actions.update(r, { file: cmp.file, unloaded: undefined }, tr`now the new revision ${cmp.file}`); return; }
     if (a === 'E' || a === 'X') { setCmp(null); cad.say(tr`XCOMPARE  Done: ${cmp.ref} is still ${r?.file ?? ''}.`); return; }
     cad.say(tr`XCOMPARE  ${ask}`);
   }
@@ -3183,7 +3183,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (action === 'register') { if (onShow) { onShow({ to: 'drawing-register' }); cad.say(tr('Drawing register: the sheet list')); } return; }
       if (action === 'status' && value) {
         const set = setOf(project);
-        change({ ...project, drawingSet: { ...set, sheets: set.sheets.map((x) => (x.id === sheetL.id ? { ...x, status: value } : x)) } }, `${sheetL.number || 'Layout'}  issue status ${value} · ⌘Z to undo`);
+        change({ ...project, drawingSet: { ...set, sheets: set.sheets.map((x) => (x.id === sheetL.id ? { ...x, status: value } : x)) } }, tr`${sheetL.number || tr('Layout')}  issue status ${value} · ⌘Z to undo`);
       }
       return;
     }
@@ -3199,12 +3199,12 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         cad.say(tr`${name}: its area on the Model tab (1:${v.scale}). The layout tab goes back to the paper.`); return;
       }
       case 'scale': patchVp(v, { scale: Number(value) }, `scale 1:${value}`); return;
-      case 'lock': patchVp(v, isLocked(v) ? { locked: false } : { locked: undefined }, isLocked(v) ? 'unlocked: pan and zoom inside it move its view' : 'locked'); return;
-      case 'frame': patchVp(v, { frame: v.frame ? undefined : true }, v.frame ? 'frame on screen only' : 'frame prints'); return;
+      case 'lock': patchVp(v, isLocked(v) ? { locked: false } : { locked: undefined }, isLocked(v) ? tr('unlocked: pan and zoom inside it move its view') : 'locked'); return;
+      case 'frame': patchVp(v, { frame: v.frame ? undefined : true }, v.frame ? tr('frame on screen only') : 'frame prints'); return;
       case 'clip': clipStart(v.id); return;
       case 'unclip': clipOff(v.id); return;
       case 'layers': cad.setVpSel(v.id); setShowLM(true); return;
-      case 'erase': setVps((l) => l.filter((x) => x.id !== v.id), `${name} deleted${vps.length === 1 ? ' (the layout shows the level as worked out again)' : ''}`); cad.setVpSel(null); cad.setMsVp(null); return;
+      case 'erase': setVps((l) => l.filter((x) => x.id !== v.id), `${name} deleted${vps.length === 1 ? tr(' (the layout shows the level as worked out again)') : ''}`); cad.setVpSel(null); cad.setMsVp(null); return;
     }
   }
   /** Right-click on a layout of the drawing (its own or one made here): inside a viewport (its index) or on the paper. */
@@ -3302,7 +3302,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       void takeOver(e.toUpperCase(), pickedDw, !WHOLE_EDITS.includes(e)).then((r) => { if (r) { pendingEdit.current = { e, arg, cmd: e.toUpperCase() }; setEditTick((n) => n + 1); } });
       return;
     }
-    if (e === 'width' && one?.tray && arg) { change(updateSketch(project, fileOf(), { ...one, tray: { ...one.tray, widthMm: Number(arg) } }), `Cable tray ${arg} mm · ⌘Z to undo`); return; }
+    if (e === 'width' && one?.tray && arg) { change(updateSketch(project, fileOf(), { ...one, tray: { ...one.tray, widthMm: Number(arg) } }), tr`Cable tray ${arg} mm · ⌘Z to undo`); return; }
     if (e === 'clipboard') { if (arg) run(arg === 'cut' ? 'CUTCLIP' : arg === 'copy' ? 'COPYCLIP' : arg === 'copybase' ? 'COPYBASE' : arg === 'paste' ? 'PASTECLIP' : 'PASTEORIG'); return; }
     if (e === 'props') { setShowProps(true); return; }
     if (e === 'repeat') { if (recent[0]) repeat(recent[0]); return; }
@@ -3320,14 +3320,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       return;
     }
     if (e === 'hedit' || e === 'horigin') { if (one?.hatch) startHatchEdit([one], e === 'horigin' ? 'origin' : null); return; }
-    if (e === 'hislands') { if (one?.hatch && one.holes?.length) { const { holes: _h, ...rest } = one; change(updateSketch(project, fileOf(), { ...rest, ...(one.assoc?.length ? { assoc: one.assoc.slice(0, 1) } : {}) }), 'HATCH  Islands removed · ⌘Z to undo'); } return; }
+    if (e === 'hislands') { if (one?.hatch && one.holes?.length) { const { holes: _h, ...rest } = one; change(updateSketch(project, fileOf(), { ...rest, ...(one.assoc?.length ? { assoc: one.assoc.slice(0, 1) } : {}) }), tr('HATCH  Islands removed · ⌘Z to undo')); } return; }
     if (e === 'jointool') { cad.setTool('join'); return; }
     if (e === 'txjust' || e === 'txheight' || e === 'txcase' || e === 'txframe' || e === 'txmask' || e === 'dimstyle' || e === 'dimprec' || e === 'dimpos' || e === 'dimreset'
       || e === 'hscale' || e === 'hangle' || e === 'hboundary' || e === 'plclose' || e === 'explode1' || e === 'roomfrom' || e === 'tocable') { if (one) drawnEdit(e, one, arg); return; }
     if (e === 'selblock') { if (one?.kind === 'insert') { pick([], sketch.filter((it) => it.kind === 'insert' && it.block === one.block)); cad.say(tr`SELECT  Every "${one.block}" block picked`); } return; }
     if (e === 'mkblock') { openBlockDialog(); return; }
     if (e === 'draworder') { const mode = arg as DrMode | undefined; if (!mode) return; if (mode === 'front' || mode === 'back') applyDrawOrder(mode); else { setDrMode(mode); cad.setTool('draworder'); } return; }
-    if (e === 'ntjust') { const j = arg ? parseAttach(arg) : undefined; if (one?.kind === 'mtext' && j) change(updateSketch(project, fileOf(), noteAttached(one, j)), `MTEXT  Note justified ${attachLabel(j).toLowerCase()} · ⌘Z to undo`); return; }
+    if (e === 'ntjust') { const j = arg ? parseAttach(arg) : undefined; if (one?.kind === 'mtext' && j) change(updateSketch(project, fileOf(), noteAttached(one, j)), tr`MTEXT  Note justified ${attachLabel(j).toLowerCase()} · ⌘Z to undo`); return; }
     if (e === 'similar') { run('SELECTSIMILAR'); return; }
     if (e === 'qselect') { run('QSELECT'); return; }
     if (e === 'isolate') { run(arg === 'hide' ? 'HIDEOBJECTS' : arg === 'end' ? 'UNISOLATEOBJECTS' : 'ISOLATEOBJECTS'); return; }
@@ -3345,7 +3345,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** The LV tools of a cable tray or cable route picked (its right-click menu). */
   function routeEdit(e: 'traysize' | 'traycables' | 'trayfill' | 'reverse' | 'trace' | 'routesld', it: SketchItem) {
     if (e === 'reverse') {
-      change(updateSketch(project, fileOf(), { ...it, pts: [...it.pts].reverse() }), `${it.tray ? 'Cable tray' : it.cable ? 'Cable route' : kindOf(it)} reversed · ⌘Z to undo`); return;
+      change(updateSketch(project, fileOf(), { ...it, pts: [...it.pts].reverse() }), tr`${it.tray ? tr('Cable tray') : it.cable ? tr('Cable route') : kindOf(it)} reversed · ⌘Z to undo`); return;
     }
     const f = it.cable ? project.feeders.find((x) => x.id === it.cable!.feederId) : undefined;
     if (e === 'trace' || e === 'routesld') {
@@ -3365,7 +3365,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!auto.cableCount) { cad.say(tr`TRAY  Route ${route.name} has no cables yet: nothing to size it from.`); return; }
     if (e === 'traysize') {
       if (auto.autoWidthMm === tray.widthMm) { cad.say(tr`TRAY  ${tray.widthMm} mm is already the size the cables of route ${route.name} need.`); return; }
-      change(updateSketch(project, fileOf(), { ...it, tray: { ...tray, widthMm: auto.autoWidthMm } }), `TRAY  Route ${route.name}: ${auto.cableCount} cables need ${auto.autoWidthMm} mm${auto.autoTiers > 1 ? ` in ${auto.autoTiers} tiers` : ''} (was ${tray.widthMm} mm) · ⌘Z to undo`);
+      change(updateSketch(project, fileOf(), { ...it, tray: { ...tray, widthMm: auto.autoWidthMm } }), tr`TRAY  Route ${route.name}: ${auto.cableCount} cables need ${auto.autoWidthMm} mm${auto.autoTiers > 1 ? tr` in ${auto.autoTiers} tiers` : ''} (was ${tray.widthMm} mm) · ⌘Z to undo`);
       return;
     }
     const drawn = sizeRoute(project, plan, { ...route, widthMm: tray.widthMm });
@@ -3381,13 +3381,13 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     }
     if (e === 'blkexplode') {
       const r = explode(it, defs);
-      if (!failed(r, 'EXPLODE')) change(replaced(project, it, r.items!), `EXPLODE  "${name}": ${r.items!.length} objects · ⌘Z to undo`);
+      if (!failed(r, 'EXPLODE')) change(replaced(project, it, r.items!), tr`EXPLODE  "${name}": ${r.items!.length} objects · ⌘Z to undo`);
       return;
     }
     if (e === 'blkreset') {
       if (!it.attrs && !it.attrAt) { cad.say(tr`ATTRIBUTES  "${name}" already shows its block's default values.`); return; }
       const { attrs: _attrs, attrAt: _attrAt, ...rest } = it;
-      change(updateSketch(project, fileOf(), rest as SketchItem), `ATTRIBUTES  "${name}": back to the block's default values · ⌘Z to undo`); return;
+      change(updateSketch(project, fileOf(), rest as SketchItem), tr`ATTRIBUTES  "${name}": back to the block's default values · ⌘Z to undo`); return;
     }
     const def = arg ? blockByName(arg) : undefined;
     if (!def) { cad.say(tr('REPLACE  That block is not in this drawing.')); return; }
@@ -3397,31 +3397,31 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const { attrs: _old, attrAt: _oldAt, ...rest } = it;
     let next = blockDefOf(defs, def.name) ? project : withBlockDef(project, fileOf(), def);
     next = updateSketch(next, fileOf(), { ...rest, block: def.name, ...(Object.keys(kept).length ? { attrs: kept } : {}), ...(Object.keys(keptAt).length ? { attrAt: keptAt } : {}) } as SketchItem);
-    change(next, `REPLACE  "${name}" → "${def.name}"${Object.keys(kept).length ? `, ${Object.keys(kept).length} attribute value${Object.keys(kept).length === 1 ? '' : 's'} kept` : ''} · ⌘Z to undo`);
+    change(next, tr`REPLACE  "${name}" → "${def.name}"${Object.keys(kept).length ? tr`, ${Object.keys(kept).length} attribute value${Object.keys(kept).length === 1 ? '' : 's'} kept` : ''} · ⌘Z to undo`);
   }
   /** A text, dimension, hatch, polyline or line picked, from its right-click menu (phase 4): one undo step each. */
   function drawnEdit(e: 'txjust' | 'txheight' | 'txcase' | 'txframe' | 'txmask' | 'dimstyle' | 'dimprec' | 'dimpos' | 'dimreset' | 'hscale' | 'hangle' | 'hboundary' | 'plclose' | 'explode1' | 'roomfrom' | 'tocable', it: SketchItem, arg?: string) {
-    const k = unitsPerPaperMm(anno, units.factor), put = (next: SketchItem, what: string) => change(updateSketch(project, fileOf(), next), `${what} · ⌘Z to undo`);
+    const k = unitsPerPaperMm(anno, units.factor), put = (next: SketchItem, what: string) => change(updateSketch(project, fileOf(), next), tr`${what} · ⌘Z to undo`);
     const baseLook = () => it.look ?? lookOf(currentDimStyle(project), k);
     switch (e) {
-      case 'txjust': { const j = arg ? parseJust(arg) : undefined; if (j) put(rejustified(it, j), `TJUST  Text justified ${justLabel(j).toLowerCase()}`); return; }
-      case 'txheight': { const mm = Number(arg); if (mm > 0) put(withTextHeight(it, mm * k), `TXTHEIGHT  Text ${mm} mm on paper`); return; }
-      case 'txcase': if (it.text && arg) put(unlinkIfEdited(it, { ...it, text: cased(it.text, arg as CaseMode) }), `TCASE  ${arg} case`); return;
-      case 'txframe': { const { frame: _f, ...rest } = it; put(arg && arg !== 'none' ? { ...rest, frame: arg as SketchItem['frame'] } : rest as SketchItem, arg && arg !== 'none' ? `TFRAME  ${arg} frame` : 'TFRAME  Frame taken off'); return; }
-      case 'txmask': { const { mask: _m, ...rest } = it; put(it.mask ? rest as SketchItem : { ...rest, mask: true }, it.mask ? 'TMASK  Text unmasked' : 'TMASK  Text masked'); return; }
-      case 'dimreset': { const { text: _t, ...rest } = it; put(rest as SketchItem, 'DIM  Text override removed: the measurement shows'); return; }
-      case 'dimprec': put({ ...it, look: { ...baseLook(), decimals: Number(arg) } }, `DIM  Precision ${Number(arg) ? `0.${'0'.repeat(Number(arg))}` : '0'}`); return;
+      case 'txjust': { const j = arg ? parseJust(arg) : undefined; if (j) put(rejustified(it, j), tr`TJUST  Text justified ${justLabel(j).toLowerCase()}`); return; }
+      case 'txheight': { const mm = Number(arg); if (mm > 0) put(withTextHeight(it, mm * k), tr`TXTHEIGHT  Text ${mm} mm on paper`); return; }
+      case 'txcase': if (it.text && arg) put(unlinkIfEdited(it, { ...it, text: cased(it.text, arg as CaseMode) }), tr`TCASE  ${arg} case`); return;
+      case 'txframe': { const { frame: _f, ...rest } = it; put(arg && arg !== 'none' ? { ...rest, frame: arg as SketchItem['frame'] } : rest as SketchItem, arg && arg !== 'none' ? tr`TFRAME  ${arg} frame` : tr('TFRAME  Frame taken off')); return; }
+      case 'txmask': { const { mask: _m, ...rest } = it; put(it.mask ? rest as SketchItem : { ...rest, mask: true }, it.mask ? tr('TMASK  Text unmasked') : tr('TMASK  Text masked')); return; }
+      case 'dimreset': { const { text: _t, ...rest } = it; put(rest as SketchItem, tr('DIM  Text override removed: the measurement shows')); return; }
+      case 'dimprec': put({ ...it, look: { ...baseLook(), decimals: Number(arg) } }, tr`DIM  Precision ${Number(arg) ? `0.${'0'.repeat(Number(arg))}` : '0'}`); return;
       case 'dimpos': {
         const b = baseLook(), { textPos: _p, gap: _g, ...rest } = b;
-        put({ ...it, look: arg === 'outside' ? rest : { ...rest, textPos: arg as 'above' | 'centered' | 'below', gap: b.gap ?? currentDimStyle(project).gapMm * k } }, `DIM  Text ${arg === 'centered' ? 'centred' : arg}`); return;
+        put({ ...it, look: arg === 'outside' ? rest : { ...rest, textPos: arg as 'above' | 'centered' | 'below', gap: b.gap ?? currentDimStyle(project).gapMm * k } }, tr`DIM  Text ${arg === 'centered' ? tr('centred') : arg}`); return;
       }
       case 'dimstyle': {
         const [next] = arg ? restyledDims(project, [it], arg, k, units.factor) ?? [] : [];
-        if (next) put(next, `DIM  Style "${next.dimStyle ?? STANDARD}"`);
+        if (next) put(next, tr`DIM  Style "${next.dimStyle ?? STANDARD}"`);
         return;
       }
-      case 'hscale': if (it.hatch) put({ ...it, hatch: { ...it.hatch, scale: +(it.hatch.scale * Number(arg)).toPrecision(6) } }, `HATCH  Scale ${+(it.hatch.scale * Number(arg)).toPrecision(6)}`); return;
-      case 'hangle': if (it.hatch) put({ ...it, hatch: { ...it.hatch, angle: Number(arg) } }, `HATCH  Angle ${arg}°`); return;
+      case 'hscale': if (it.hatch) put({ ...it, hatch: { ...it.hatch, scale: +(it.hatch.scale * Number(arg)).toPrecision(6) } }, tr`HATCH  Scale ${+(it.hatch.scale * Number(arg)).toPrecision(6)}`); return;
+      case 'hangle': if (it.hatch) put({ ...it, hatch: { ...it.hatch, angle: Number(arg) } }, tr`HATCH  Angle ${arg}°`); return;
       case 'hboundary': {
         // The outline and each island drawn as closed polylines (a circle stays a circle) on the hatch's layer; the hatch
         // follows them from now on.
@@ -3430,11 +3430,11 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         const ids: string[] = [], add = (item: Omit<SketchItem, 'id'>) => { const r = addSketch(next, fileOf(), item); next = r.project; ids.push(r.id); };
         add(it.kind === 'circle' ? base : { ...base, kind: 'pline', closed: true });
         for (const h of it.holes ?? []) add({ layer: it.layer, kind: 'pline', pts: h, closed: true, ...(it.color ? { color: it.color } : {}), ...(it.lt ? { lt: it.lt } : {}), ...(it.lw !== undefined ? { lw: it.lw } : {}) });
-        change(updateSketch(next, fileOf(), { ...it, assoc: ids }), `HATCH  Its boundary drawn as ${ids.length} closed polyline${ids.length === 1 ? '' : 's'}; the hatch is associative with ${ids.length === 1 ? 'it' : 'them'} · ⌘Z to undo`);
+        change(updateSketch(next, fileOf(), { ...it, assoc: ids }), tr`HATCH  Its boundary drawn as ${ids.length} closed polyline${ids.length === 1 ? '' : 's'}; the hatch is associative with ${ids.length === 1 ? 'it' : 'them'} · ⌘Z to undo`);
         return;
       }
-      case 'plclose': put(closedToggled(it), it.closed ? 'PEDIT  Polyline opened' : 'PEDIT  Polyline closed'); return;
-      case 'explode1': { const r = explode(it, defs); if (!failed(r, 'EXPLODE')) change(replaced(project, it, r.items!), `EXPLODE  ${r.items!.length} lines · ⌘Z to undo`); return; }
+      case 'plclose': put(closedToggled(it), it.closed ? tr('PEDIT  Polyline opened') : tr('PEDIT  Polyline closed')); return;
+      case 'explode1': { const r = explode(it, defs); if (!failed(r, 'EXPLODE')) change(replaced(project, it, r.items!), tr`EXPLODE  ${r.items!.length} lines · ⌘Z to undo`); return; }
       case 'roomfrom': {
         const { area } = areaOf(it.pts);
         setResult({ kind: 'area', points: it.pts, how: 'room', name: nameInside(it.pts) });
@@ -3443,7 +3443,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       case 'tocable': {
         const f = project.feeders.find((x) => x.id === cad.cableFeeder);
         if (!f) { cad.setTool('cable'); setTimeout(() => cad.say(tr('ROUTE  Choose the cable in the panel on the right, then right-click the polyline again: Convert to cable route.'))); return; }
-        put({ ...it, kind: 'pline', layer: CABLE_LAYER, cable: { feederId: f.id } }, `Cable route of ${cableLabel(project, f)}: ${m(toM(pathLength(it.pts)))}`); return;
+        put({ ...it, kind: 'pline', layer: CABLE_LAYER, cable: { feederId: f.id } }, tr`Cable route of ${cableLabel(project, f)}: ${m(toM(pathLength(it.pts)))}`); return;
       }
     }
   }
@@ -3459,7 +3459,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     }
     const next = action === 'add' ? withVertexAdded(it, i) : action === 'remove' ? withVertexRemoved(it, i) : closedToggled(it);
     if (next === it) return;
-    const said = `${action === 'add' ? 'GRIP  Vertex added' : action === 'remove' ? 'GRIP  Vertex removed' : it.closed ? 'PEDIT  Polyline opened' : 'PEDIT  Polyline closed'} · ⌘Z to undo`;
+    const said = tr`${action === 'add' ? tr('GRIP  Vertex added') : action === 'remove' ? tr('GRIP  Vertex removed') : it.closed ? tr('PEDIT  Polyline opened') : tr('PEDIT  Polyline closed')} · ⌘Z to undo`;
     if (standInHandle(it.id)) changeStandIns([next], said); else change(updateSketch(project, fileOf(), next), said);
   }
   /** REFEDIT: the block picked taken apart where it stands, to edit among the drawing's objects. */
@@ -3471,7 +3471,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const r = startRefEdit(project, view.file, one.id);
     if ('error' in r) { cad.say(r.error); return; }
     pick([]);
-    change(r.project, `REFEDIT  Editing "${r.block}" in place: its ${r.n} object${r.n === 1 ? '' : 's'} picked out, the rest faded and locked. Draw, erase or change them; REFCLOSE saves them back into the block or discards them`);
+    change(r.project, tr`REFEDIT  Editing "${r.block}" in place: its ${r.n} object${r.n === 1 ? '' : 's'} picked out, the rest faded and locked. Draw, erase or change them; REFCLOSE saves them back into the block or discards them`);
   }
   /** REFCLOSE: the edit in place ended, saved into the block or discarded (asked when not said). */
   function refClose(save?: boolean) {
@@ -3480,7 +3480,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const r = closeRefEdit(project, save);
     if ('error' in r) { cad.say(r.error); return; }
     pick([]);
-    change(r.project, `${r.message} · ⌘Z to undo`);
+    change(r.project, tr`${r.message} · ⌘Z to undo`);
   }
   /** BEDIT: a block of this drawing opened in the block editor (its tab, if open already, shown). */
   function blockEdit(name?: string) {
@@ -3494,14 +3494,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!r) { cad.say(tr`BEDIT  No block "${want}" in this drawing.`); return; }
     const tab = cad.tabOf(r.file);
     if (tab) { cad.show(tab); return; }
-    change(r.project, `BEDIT  "${r.def.name}" open in the block editor: ${r.def.items.length} object${r.def.items.length === 1 ? '' : 's'}, base point at 0, 0 · BSAVE saves it into ${view.file}, BCLOSE closes`);
+    change(r.project, tr`BEDIT  "${r.def.name}" open in the block editor: ${r.def.items.length} object${r.def.items.length === 1 ? '' : 's'}, base point at 0, 0 · BSAVE saves it into ${view.file}, BCLOSE closes`);
     void load(() => openDrawing(r.file, new TextEncoder().encode(r.dxf)));
   }
   /** BSAVE: the block editor's objects into the block. */
   function blockSave(): boolean {
     if (!view) return false;
     const r = saveBlockEditor(project, view.file);
-    if (r.changed) change(r.project, `${r.message} · ⌘Z to undo`); else cad.say(r.message);
+    if (r.changed) change(r.project, tr`${r.message} · ⌘Z to undo`); else cad.say(r.message);
     return r.changed;
   }
   /** BCLOSE: the block editor closed, its copies taken out of the project (saved first, or not, when asked). */
@@ -3512,7 +3512,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (save === undefined && blockEditorChanged(project, view.file)) { setBeClose(true); cad.say(tr`BCLOSE  Save the changes to "${be.name}"? [Yes/No/Cancel] <Yes>:`); input.current?.focus(); return; }
     const saved = save ? saveBlockEditor(project, view.file) : undefined;
     const next = closeBlockEditor(saved?.project ?? project, view.file), editor = view, host = cad.tabOf(be.host);
-    change(next, saved ? `${saved.message} · block editor closed · ⌘Z to undo` : `BCLOSE  Block editor of "${be.name}" closed${save === false ? ', changes not saved' : ''}`);
+    change(next, saved ? tr`${saved.message} · block editor closed · ⌘Z to undo` : tr`BCLOSE  Block editor of "${be.name}" closed${save === false ? tr(', changes not saved') : ''}`);
     closeNow([editor]);
     if (host) cad.show(host);
   }
@@ -3542,7 +3542,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const ins: SketchItem = { id: '_', kind: 'insert', layer: curLayer, pts: [at], block: def.name, ...(insSet.scale !== 1 ? { sc: insSet.scale } : {}), ...(insSet.rot ? { rot: (insSet.rot * Math.PI) / 180 } : {}), ...(Object.keys(attrs).length ? { attrs } : {}), ...newProps };
     if (insSet.explode) for (const it of explodeInsert(ins, allDefs)) next = addSketch(next, fileOf(), it).project;
     else { const { id: _id, ...rest } = ins; next = addSketch(next, fileOf(), rest).project; }
-    change(next, `INSERT  "${def.name}"${insSet.explode ? ', exploded,' : ''} at ${m(toM(at[0]))}, ${m(toM(at[1]))} · ⌘Z to undo`);
+    change(next, tr`INSERT  "${def.name}"${insSet.explode ? tr(', exploded,') : ''} at ${m(toM(at[0]))}, ${m(toM(at[1]))} · ⌘Z to undo`);
     setRecentBlocks((r) => pushRecentBlock(def, r));
     if (insSet.repeat) cad.say(PROMPT.insert); else { setInsBlock(null); cad.setTool('none'); }
   }
@@ -3595,7 +3595,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     let next = withBlockDef(project, fileOf(), def);
     if (mode !== 'retain') for (const it of items) next = removeSketch(next, fileOf(), it.id);
     if (mode === 'convert') next = addSketch(next, fileOf(), { kind: 'insert', layer: curLayer, pts: [base], block: def.name }).project;
-    change(next, `BLOCK  "${def.name}" defined from ${picks(items.length).replace(' selected', '')}${mode === 'convert' ? ' and inserted' : mode === 'delete' ? ', the objects removed' : ''} · ⌘Z to undo`);
+    change(next, tr`BLOCK  "${def.name}" defined from ${picks(items.length).replace(' selected', '')}${mode === 'convert' ? tr(' and inserted') : mode === 'delete' ? tr(', the objects removed') : ''} · ⌘Z to undo`);
     setBlockDlg(null); setBlk(null); pick([], []); cad.setTool('none');
   }
   /** DRAWORDER: the drawn objects picked to the front, the back, or just above or under the reference object; the list's
@@ -3603,19 +3603,19 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   function applyDrawOrder(mode: DrMode, ref?: SketchItem) {
     const ids = drTargets().map((it) => it.id), n = ids.length, what = `${n} object${n === 1 ? '' : 's'}`;
     const next = mode === 'front' ? toFront(sketch, ids) : mode === 'back' ? toBack(sketch, ids) : ref ? (mode === 'above' ? above : under)(sketch, ids, [ref.id]) : sketch;
-    const where = mode === 'front' ? 'in front' : mode === 'back' ? 'at the back' : `${mode} the ${kindOf(ref ?? sketch[0]).toLowerCase()}`;
+    const where = mode === 'front' ? 'in front' : mode === 'back' ? tr('at the back') : `${mode} the ${kindOf(ref ?? sketch[0]).toLowerCase()}`;
     if (!n) cad.say(tr('DRAWORDER  Nothing picked.'));
     else if (sameOrder(sketch, next)) cad.say(tr`DRAWORDER  ${what} already ${where}.`);
-    else change(withSketchItems(project, fileOf(), next), `DRAWORDER  ${what} ${mode === 'front' ? 'brought to the front' : mode === 'back' ? 'sent to the back' : `put ${where}`} · ⌘Z to undo`);
+    else change(withSketchItems(project, fileOf(), next), tr`DRAWORDER  ${what} ${mode === 'front' ? tr('brought to the front') : mode === 'back' ? tr('sent to the back') : tr`put ${where}`} · ⌘Z to undo`);
     setDrMode(null); pick([], []); cad.setTool('none');
   }
   /** The drawn objects DRAWORDER moves: those picked, else the one selected. */
   const drTargets = () => (pickedSk.length ? pickedSk : selSketch ? [selSketch] : []);
   /** TEXTTOFRONT: the texts and notes, dimensions, leaders, or all three, over everything else. */
   function applyTextToFront(which: TextKind) {
-    const next = textToFront(sketch, which), name = { text: 'texts', dims: 'dimensions', leaders: 'leaders', all: 'texts, dimensions and leaders' }[which];
+    const next = textToFront(sketch, which), name = { text: 'texts', dims: 'dimensions', leaders: 'leaders', all: tr('texts, dimensions and leaders') }[which];
     if (sameOrder(sketch, next)) cad.say(tr`TEXTTOFRONT  The ${name} are in front already.`);
-    else change(withSketchItems(project, fileOf(), next), `TEXTTOFRONT  The ${name} brought to the front · ⌘Z to undo`);
+    else change(withSketchItems(project, fileOf(), next), tr`TEXTTOFRONT  The ${name} brought to the front · ⌘Z to undo`);
     cad.setTool('none');
   }
   /** Join: the drawn objects picked that meet end to end become one. */
@@ -3625,7 +3625,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const [first, ...rest] = pickedSk.filter((it) => r.joined!.includes(it.id));
     let next = replaced(project, first, r.items!);
     for (const it of rest) next = removeSketch(next, fileOf(), it.id);
-    change(next, `JOIN  ${r.joined!.length} objects joined into one polyline${pickedSk.length > r.joined!.length ? ` (${pickedSk.length - r.joined!.length} did not meet the others)` : ''} · ⌘Z to undo`);
+    change(next, tr`JOIN  ${r.joined!.length} objects joined into one polyline${pickedSk.length > r.joined!.length ? tr` (${pickedSk.length - r.joined!.length} did not meet the others)` : ''} · ⌘Z to undo`);
     pick([], []); cad.setTool('none');
   }
   /** Array: copies of the drawn objects picked (rectangular, or polar round `centre`). */
@@ -3633,7 +3633,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const f = units.factor, n = (s: string, d: number) => (Number.isFinite(Number(s)) && s.trim() !== '' ? Number(s) : d);
     const copies = srcSk.flatMap((it) => (polar ? arrayPolar(it, centre!, n(edSet.n, 6), n(edSet.angle, 360), edSet.rotate) : arrayRect(it, n(edSet.rows, 2), n(edSet.cols, 3), n(edSet.dx, 1) / f, n(edSet.dy, 1) / f)));
     if (!copies.length) { cad.say(tr('ARRAY  Nothing to copy: more rows, columns or items.')); return; }
-    change(withStandDefs(added(project, copies), srcSk, dwDefs), `ARRAY  ${copies.length} cop${copies.length === 1 ? 'y' : 'ies'} made · ⌘Z to undo`);
+    change(withStandDefs(added(project, copies), srcSk, dwDefs), tr`ARRAY  ${copies.length} cop${copies.length === 1 ? 'y' : tr('ies')} made · ⌘Z to undo`);
     pick([], []); cad.setTool('none');
   }
   /** Mirror: the drawn objects picked about the line from `a` to `b`, the originals erased or kept. */
@@ -3644,7 +3644,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const flipped = src.map((it) => mirrored(it, a, b));
     let next = base;
     src.forEach((it, i) => { next = erase ? updateSketch(next, fileOf(), { ...flipped[i], id: it.id } as SketchItem) : addSketch(next, fileOf(), flipped[i]).project; });
-    change(next, `MIRROR  ${picks(src.length).replace(' selected', '')} mirrored${erase ? '' : ', originals kept'} · ⌘Z to undo`);
+    change(next, tr`MIRROR  ${picks(src.length).replace(' selected', '')} mirrored${erase ? '' : tr(', originals kept')} · ⌘Z to undo`);
     setEdSet({ ...edSet, keep: !erase }); setEdAsk(null);
     setPoints([]); pick([], []); cad.setTool('none');
   }
@@ -3652,7 +3652,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   function applyScale(base: Pt, factor: string) {
     const k = Number(factor);
     if (!(k > 0)) { cad.say(tr`SCALE  The factor must be above 0. Specify scale factor <${edSet.factor}>:`); return; }
-    change(pickedSk.reduce((q, it) => updateSketch(q, fileOf(), scaled(it, base, k)), project), `SCALE  ${picks(pickedSk.length).replace(' selected', '')} scaled × ${k} · ⌘Z to undo`);
+    change(pickedSk.reduce((q, it) => updateSketch(q, fileOf(), scaled(it, base, k)), project), tr`SCALE  ${picks(pickedSk.length).replace(' selected', '')} scaled × ${k} · ⌘Z to undo`);
     setEdSet({ ...edSet, factor }); setEdAsk(null);
     setPoints([]); pick([], []); cad.setTool('none');
   }
@@ -3662,7 +3662,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const f = units.factor;
     let next = pickedItems.length && floor ? rotateDevices(project, pickedItems, [base[0] * f, base[1] * f], a, floor.ref) : project;
     for (const it of pickedSk) next = updateSketch(next, fileOf(), rotated(it, base, a));
-    change(next, `${pickedItems.length + pickedSk.length} objects rotated ${((a * 180) / Math.PI).toFixed(2)}° · ⌘Z to undo`);
+    change(next, tr`${pickedItems.length + pickedSk.length} objects rotated ${((a * 180) / Math.PI).toFixed(2)}° · ⌘Z to undo`);
     setPoints([]); cad.setTool('none');
   }
   /** Align: the drawn objects picked moved by the first pair of points and, with a second pair, turned (and, if asked, scaled) onto it. */
@@ -3671,7 +3671,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!t) { cad.say(tr('ALIGN  The two source points, or the two destination points, are the same.')); return; }
     const r2 = (x: number) => String(Math.round(x * 100) / 100 || 0), n = pickedSk.length;
     const deg = ((((t.a * 180) / Math.PI + 180) % 360) + 360) % 360 - 180;
-    change(pickedSk.reduce((q, it) => updateSketch(q, fileOf(), aligned(it, p[0], t)), project), `ALIGN  ${n} object${n === 1 ? '' : 's'} aligned${p.length < 4 ? ' (moved)' : `, turned ${r2(deg === -180 ? 180 : deg)}°${scale ? `, scaled ${r2(t.k)}` : ''}`} · ⌘Z to undo`);
+    change(pickedSk.reduce((q, it) => updateSketch(q, fileOf(), aligned(it, p[0], t)), project), tr`ALIGN  ${n} object${n === 1 ? '' : 's'} aligned${p.length < 4 ? tr(' (moved)') : tr`, turned ${r2(deg === -180 ? 180 : deg)}°${scale ? tr`, scaled ${r2(t.k)}` : ''}`} · ⌘Z to undo`);
     setEdAsk(null); setPoints([]); pick([], []); cad.setTool('none');
   }
   /** A click with an edit tool (drawing units). */
@@ -3691,32 +3691,32 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (tool === 'talign' && tAsk?.step === 'ref') {
       const mode = tAsk.mode as AlignMode, texts = pickedSk.filter((it) => it.kind === 'text');
       const ref = sk?.kind === 'text' ? alignEdge(sk, mode) : mode === 'top' || mode === 'bottom' ? at[1] : at[0];
-      changeTexts('TALIGN', texts.filter((it) => it.id !== sk?.id).map((it) => alignedTo(it, mode, ref)), `lined up ${mode} on ${sk?.kind === 'text' ? `"${sk.text}"` : 'the point'}`); return;
+      changeTexts('TALIGN', texts.filter((it) => it.id !== sk?.id).map((it) => alignedTo(it, mode, ref)), tr`lined up ${mode} on ${sk?.kind === 'text' ? `"${sk.text}"` : tr('the point')}`); return;
     }
     if (tool === 'tcen' && edPhase === 'points') {
       const texts = pickedSk.filter((it) => it.kind === 'text');
       if (texts.length !== 1) { cad.say(textToolPrompt(tool)); return; }
       if (!points.length) { setPoints([at]); cad.say(tr('TCEN  Specify second point:')); return; }
       const mid: Pt = [(points[0][0] + at[0]) / 2, (points[0][1] + at[1]) / 2];
-      setPoints([]); changeTexts('TCEN', [centredAt(texts[0], mid)], 'centred between the points'); return;
+      setPoints([]); changeTexts('TCEN', [centredAt(texts[0], mid)], tr('centred between the points')); return;
     }
     if (tool === 'tcopy' && edPhase === 'points') {
       if (sk?.kind !== 'text') { cad.say(tr('TCOPY  Click a drawn text to copy the words from:')); return; }
       const texts = pickedSk.filter((it) => it.kind === 'text' && it.id !== sk.id);
-      changeTexts('TCOPY', texts.map((it) => ({ ...it, text: sk.text })), `given the words "${sk.text}"`); return;
+      changeTexts('TCOPY', texts.map((it) => ({ ...it, text: sk.text })), tr`given the words "${sk.text}"`); return;
     }
     if (tool === 'trim' || tool === 'extend') {
       if (!sk) { cad.say(tr`${cmd}  Click a drawn line (the architect's lines are not changed):`); return; }
       const asTrim = (tool === 'trim') !== shiftKey, edges = edgesFor(sketch, sk.id, drawingSegs);
       const r = asTrim ? trim(sk, at, edges) : extend(sk, at, edges);
       if (failed(r, asTrim ? 'TRIM' : 'EXTEND')) return;
-      change(replaced(project, sk, r.items!), asTrim ? `TRIM  ${m(toM((r as { cut?: number }).cut ?? 0))} cut off · ⌘Z to undo` : `EXTEND  ${m(toM((r as { gain?: number }).gain ?? 0))} longer · ⌘Z to undo`);
+      change(replaced(project, sk, r.items!), asTrim ? tr`TRIM  ${m(toM((r as { cut?: number }).cut ?? 0))} cut off · ⌘Z to undo` : tr`EXTEND  ${m(toM((r as { gain?: number }).gain ?? 0))} longer · ⌘Z to undo`);
       return;
     }
     if (tool === 'explode') {
       if (!sk) { cad.say(tr('EXPLODE  Click a polyline or rectangle:')); return; }
       const r = explode(sk, defs);
-      if (!failed(r, 'EXPLODE')) change(replaced(project, sk, r.items!), `EXPLODE  ${r.items!.length} ${sk.kind === 'mtext' ? 'texts' : sk.kind === 'insert' ? 'objects' : 'lines'} · ⌘Z to undo`);
+      if (!failed(r, 'EXPLODE')) change(replaced(project, sk, r.items!), tr`EXPLODE  ${r.items!.length} ${sk.kind === 'mtext' ? tr('texts') : sk.kind === 'insert' ? tr('objects') : tr('lines')} · ⌘Z to undo`);
       return;
     }
     if (tool === 'offset' || tool === 'fillet' || tool === 'chamfer' || tool === 'break') {
@@ -3736,12 +3736,12 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         // itself moves: a cable route stays the route of its circuit, on its layer.
         const items = r.items?.map((x, i) => (edSet.erase && i === 0 && first.cable ? { ...x, cable: first.cable, layer: first.layer }
           : edSet.layer === 'current' && !x.tray ? { ...x, layer: DRAW_LAYER } : x));
-        if (!failed(r, 'OFFSET')) change(edSet.erase ? replaced(project, first, items!) : added(project, items!), `OFFSET  ${first.tray ? `Cable tray ${first.tray.widthMm} mm` : kindOf(first)} ${edSet.erase ? 'moved' : 'copied'} ${m(toM(d))} to the side${edSet.through ? ' (through the point)' : ''} · ⌘Z to undo`);
+        if (!failed(r, 'OFFSET')) change(edSet.erase ? replaced(project, first, items!) : added(project, items!), tr`OFFSET  ${first.tray ? tr`Cable tray ${first.tray.widthMm} mm` : kindOf(first)} ${edSet.erase ? tr('moved') : tr('copied')} ${m(toM(d))} to the side${edSet.through ? tr(' (through the point)') : ''} · ⌘Z to undo`);
         cad.say(PROMPT.offset); return;
       }
       if (tool === 'break') {
         const r = breakAt(first, edStep.at, at);
-        if (!failed(r, 'BREAK')) change(replaced(project, first, r.items!), `BREAK  ${kindOf(first)} broken · ⌘Z to undo`);
+        if (!failed(r, 'BREAK')) change(replaced(project, first, r.items!), tr`BREAK  ${kindOf(first)} broken · ⌘Z to undo`);
         return;
       }
       if (!sk) { cad.say(tr`${cmd}  Click the second line:`); setEdStep(edStep); return; }
@@ -3750,7 +3750,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const [a, b, ...extra] = r.items!;
       // No trim: the lines stay as they are, only the arc (or the chamfer line) is added.
       if (!edSet.trim && !extra.length) { cad.say(tr`${cmd}  Nothing to add with no trim at 0: set the ${tool === 'fillet' ? tr('radius') : tr('distances')} first.`); return; }
-      change(edSet.trim ? added(replaced(replaced(project, first, [a]), sk, [b]), extra) : added(project, extra), `${cmd}  ${tool === 'fillet' ? (extra.length ? `radius ${m(num(edSet.radius))}` : 'sharp corner') : `${m(num(edSet.d1))} × ${m(num(edSet.d2))}`}${edSet.trim ? '' : ', lines not trimmed'}${r.note ? ` — ${r.note}` : ''} · ⌘Z to undo`);
+      change(edSet.trim ? added(replaced(replaced(project, first, [a]), sk, [b]), extra) : added(project, extra), tr`${cmd}  ${tool === 'fillet' ? (extra.length ? tr`radius ${m(num(edSet.radius))}` : tr('sharp corner')) : `${m(num(edSet.d1))} × ${m(num(edSet.d2))}`}${edSet.trim ? '' : tr(', lines not trimmed')}${r.note ? ` — ${r.note}` : ''} · ⌘Z to undo`);
       return;
     }
     if (tool === 'mirror') {
@@ -3787,7 +3787,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const inBox = inWindow(placed, [a[0] * f, a[1] * f], [b[0] * f, b[1] * f], false, 0);
       if (inBox.length && floor) next = moveDevices(next, inBox, new Map(inBox.map((d): [string, Pt] => [d.key, [d.x + dx * f, d.y + dy * f]])), floor.ref);
       if (!n && !inBox.length) cad.say(tr('STRETCH  Nothing has points in the window.'));
-      else change(next, `STRETCH  ${n} drawn object${n === 1 ? '' : 's'}${inBox.length ? ` and ${inBox.length} device${inBox.length === 1 ? '' : 's'}` : ''} by ${m(toM(Math.hypot(dx, dy)))} · ⌘Z to undo`);
+      else change(next, tr`STRETCH  ${n} drawn object${n === 1 ? '' : 's'}${inBox.length ? tr` and ${inBox.length} device${inBox.length === 1 ? '' : 's'}` : ''} by ${m(toM(Math.hypot(dx, dy)))} · ⌘Z to undo`);
       setPoints([]); setStretchBox(null); cad.setTool('none');
     }
   }
@@ -3800,7 +3800,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (e === 'filter' && arg) { const keep = items.filter((d) => typeOf(project, d) === arg); pick(keep); cad.say(tr`SEL  ${keep.length} × ${keep[0]?.label ?? arg} kept`); }
       else if (e === 'row' || e === 'column' || e === 'space') {
         const to = arranged(items, e);
-        change(moveDevices(project, items, to, floor.ref), `${e === 'space' ? `SPACE  ${items.length} devices spaced equally` : `${e === 'row' ? 'ALIGNH' : 'ALIGNV'}  ${items.length} devices in a ${e}`} · ⌘Z to undo`);
+        change(moveDevices(project, items, to, floor.ref), tr`${e === 'space' ? tr`SPACE  ${items.length} devices spaced equally` : tr`${e === 'row' ? tr('ALIGNH') : tr('ALIGNV')}  ${items.length} devices in a ${e}`} · ⌘Z to undo`);
       } else if (e === 'array') {
         const d = (project.lvPoints ?? []).find((x) => x.id === items[0].id);
         setArlSet((s) => ({ ...s, device: typeOf(project, items[0]) }));
@@ -3810,12 +3810,12 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         const r = replaceDevices(project, items, arg);
         const to = palette.find((x) => x.id === arg)?.label ?? arg;
         const lighting = items.some((d) => /^ltg$/.test(typeOf(project, d))) && arg !== 'ltg' && items[0].what === 'lv';
-        if (r.changed) change(r.project, `REPLACE  ${what} → ${to}${lighting ? ' — check the circuit: it was a lighting point' : ''} · ⌘Z to undo`); else cad.say(tr`REPLACE  Nothing to change: already ${to}, or an emergency light or sign.`);
+        if (r.changed) change(r.project, tr`REPLACE  ${what} → ${to}${lighting ? tr(' — check the circuit: it was a lighting point') : ''} · ⌘Z to undo`); else cad.say(tr`REPLACE  Nothing to change: already ${to}, or an emergency light or sign.`);
       } else if (e === 'circuit' && arg) {
         const f = project.feeders.find((x) => x.id === arg);
         const after = circuitAfter(project, items, arg);
         const r = toCircuit(project, items, arg);
-        if (r.changed && f) change(r.project, `CIRCUIT  ${what} on ${circuitLabel(project, f).split(' · ')[0]} (${after.points} points${after.over ? `; ${after.over.n} of this type, over the ${after.over.max} allowed` : ''}) · ⌘Z to undo`);
+        if (r.changed && f) change(r.project, tr`CIRCUIT  ${what} on ${circuitLabel(project, f).split(' · ')[0]} (${after.points} points${after.over ? tr`; ${after.over.n} of this type, over the ${after.over.max} allowed` : ''}) · ⌘Z to undo`);
         else cad.say(tr('CIRCUIT  Already on that circuit.'));
       } else if (e === 'coverage') {
         const t = typeOf(project, items[0]); if (isElvType(t)) cad.setCoverageSystem(elvSystemOf(t));
@@ -3842,7 +3842,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     try {
       const r = placeAlong(project, floor.ref, arlSet.device, cad.feederId, arlAt);
       const f = 'lv' in arlItem.kind ? project.feeders.find((x) => x.id === cad.feederId) : undefined;
-      change(r.project, `ARL  ${r.placed} × ${arlItem.label} placed${f ? ` on ${circuitLabel(project, f).split(' · ')[0]}` : ''} · ⌘Z to undo`);
+      change(r.project, tr`ARL  ${r.placed} × ${arlItem.label} placed${f ? tr` on ${circuitLabel(project, f).split(' · ')[0]}` : ''} · ⌘Z to undo`);
       setPoints([]);
     } catch (err) { cad.say(tr`ARL  ${err instanceof Error ? err.message : String(err)}`); }
   }
@@ -3869,7 +3869,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const draw = (item: Omit<SketchItem, 'id'>, what: string) => {
     if (!view) return;
     const { project: next, id } = addSketch(project, view.file, item);
-    change(next, `${what} · ⌘Z to undo`);
+    change(next, tr`${what} · ⌘Z to undo`);
     return id;
   };
   /** The object a modify tool works on: the drawn object or the device under the click. */
@@ -3884,22 +3884,22 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   function shift(dx: number, dy: number, copy: boolean) {
     if (!view || !floor && !selSketch) return;
     if (selSketch) {
-      if (copy) draw({ ...moved(selSketch, dx, dy), id: undefined } as Omit<SketchItem, 'id'>, 'Copied');
-      else change(updateSketch(project, view.file, moved(selSketch, dx, dy)), 'Moved · ⌘Z to undo');
+      if (copy) draw({ ...moved(selSketch, dx, dy), id: undefined } as Omit<SketchItem, 'id'>, tr('Copied'));
+      else change(updateSketch(project, view.file, moved(selSketch, dx, dy)), tr('Moved · ⌘Z to undo'));
       return;
     }
     if (!selectedItem || !floor) return;
     const [x, y] = [selectedItem.x + dx * units.factor, selectedItem.y + dy * units.factor];
-    if (!copy) { change(selectedItem.what === 'elv' ? moveElv(project, selectedItem.id, x, y) : moveItem(project, selectedItem, x, y, floor.ref), `${selectedItem.label} moved · ⌘Z to undo`); return; }
+    if (!copy) { change(selectedItem.what === 'elv' ? moveElv(project, selectedItem.id, x, y) : moveItem(project, selectedItem, x, y, floor.ref), tr`${selectedItem.label} moved · ⌘Z to undo`); return; }
     if (selectedItem.what === 'lv') {
       const src = (project.lvPoints ?? []).find((p) => p.id === selectedItem.id)!;
-      change(placeLvPoint(project, floor.ref, src.type, src.feederId, x, y, src.emergency, src.luminaire, src.rot, src.variant).project, `${selectedItem.label} copied onto ${selectedItem.detail.split(' · ')[0]} · ⌘Z to undo`);
+      change(placeLvPoint(project, floor.ref, src.type, src.feederId, x, y, src.emergency, src.luminaire, src.rot, src.variant).project, tr`${selectedItem.label} copied onto ${selectedItem.detail.split(' · ')[0]} · ⌘Z to undo`);
     } else if (selectedItem.what === 'elv') {
       const src = (project.elvDevices ?? []).find((p) => p.id === selectedItem.id)!;
-      change(placeElv(project, src.type, floor.ref, x, y).project, `${selectedItem.label} copied · ⌘Z to undo`);
+      change(placeElv(project, src.type, floor.ref, x, y).project, tr`${selectedItem.label} copied · ⌘Z to undo`);
     } else if (selectedItem.what === 'acc') {
       const src = (project.cadAccessories ?? []).find((p) => p.id === selectedItem.id)!;
-      change(placeAccessory(project, floor.ref, src.type, x, y, { feederId: src.feederId, rot: src.rot }).project, `${selectedItem.label} copied · ⌘Z to undo`);
+      change(placeAccessory(project, floor.ref, src.type, x, y, { feederId: src.feederId, rot: src.rot }).project, tr`${selectedItem.label} copied · ⌘Z to undo`);
     } else cad.say(tr('COPY  A board is one item; place another board with Add device.'));
   }
 
@@ -3924,7 +3924,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (clipRefusal('CUTCLIP') || !view) return;
     putClip(clipText(clipPayload(withStandDefs(project, srcSk, dwDefs), view.file, srcSk, lowerLeft(srcSk), unitCode)));
     const n = pickedSk.length + pickedDw.length, d = pickedItems.length;
-    change(pickedSk.reduce((q, it) => removeSketch(q, view.file, it.id), pickedDw.length ? withErased(project, view.file, pickedDw.map((o) => o.handle)) : project), `CUTCLIP  ${n} object${n === 1 ? '' : 's'} cut to the clipboard${d ? ` · ${d} device${d === 1 ? '' : 's'} left (devices stay on their plan)` : ''} · ⌘Z to undo`);
+    change(pickedSk.reduce((q, it) => removeSketch(q, view.file, it.id), pickedDw.length ? withErased(project, view.file, pickedDw.map((o) => o.handle)) : project), tr`CUTCLIP  ${n} object${n === 1 ? '' : 's'} cut to the clipboard${d ? tr` · ${d} device${d === 1 ? '' : 's'} left (devices stay on their plan)` : ''} · ⌘Z to undo`);
     setPicked([]); cad.setSelected(null); setResult(null);
   }
   /** PASTECLIP: the copied objects follow the cursor to the insertion point. PASTEORIG: the same coordinates, into
@@ -3948,9 +3948,9 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!view) return;
     const name = at === 'orig' ? 'PASTEORIG' : 'PASTECLIP';
     const r = pastedItems(c, view.file, unitCode, at), w = withPasted(project, view.file, c, r.items), n = r.items.length;
-    const plain = r.plain ? ` · ${r.plain} tray${r.plain === 1 ? ' or cable route pasted as a polyline' : 's or cable routes pasted as polylines'} (their data stays in its own drawing)` : '';
-    const layers = w.layersAdded.length ? ` · layer${w.layersAdded.length === 1 ? '' : 's'} ${w.layersAdded.join(', ')} added` : '';
-    change(w.project, `${name}  ${n} object${n === 1 ? '' : 's'} pasted${plain}${layers} · ⌘Z to undo`);
+    const plain = r.plain ? tr` · ${r.plain} tray${r.plain === 1 ? tr(' or cable route pasted as a polyline') : tr('s or cable routes pasted as polylines')} (their data stays in its own drawing)` : '';
+    const layers = w.layersAdded.length ? tr` · layer${w.layersAdded.length === 1 ? '' : 's'} ${w.layersAdded.join(', ')} added` : '';
+    change(w.project, tr`${name}  ${n} object${n === 1 ? '' : 's'} pasted${plain}${layers} · ⌘Z to undo`);
   }
 
   // ---- zoom (ZOOM Window / Previous / Scale, S2 of the 2D gap plan; src/model/cadView.ts, cadViewHistory.ts)
@@ -4097,7 +4097,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (tool === 'centermark') {
         if (!round) { cad.say(tr('CENTERMARK  No arc or circle there. Select circle or arc to add centre mark:')); return; }
         if (!view) return;
-        change(centreMark(round.c, round.r, ext, ANNO_LAYER).reduce((q, x) => addSketch(q, view.file, x).project, project), 'Centre mark · ⌘Z to undo');
+        change(centreMark(round.c, round.r, ext, ANNO_LAYER).reduce((q, x) => addSketch(q, view.file, x).project, project), tr('Centre mark · ⌘Z to undo'));
         cad.say(PROMPT.centermark); return;
       }
       if (!line) { cad.say(tr`CENTERLINE  No line there. Select ${clFirst ? tr('second') : tr('first')} line:`); return; }
@@ -4105,7 +4105,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const cl = centreLine(clFirst, line, ext, ANNO_LAYER);
       setClFirst(null);
       if (!cl) { cad.say(tr('CENTERLINE  Those have no length; there is no centre line. Select first line:')); return; }
-      draw(cl, 'Centre line'); cad.say(PROMPT.centerline); return;
+      draw(cl, tr('Centre line')); cad.say(PROMPT.centerline); return;
     }
     if (tool === 'dimrad' || tool === 'dimdia') {
       const name = tool === 'dimrad' ? 'DIMRADIUS' : 'DIMDIAMETER';
@@ -4115,7 +4115,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         setRadPick(round); cad.say(tr`${name}  Dimension line location:`); return;
       }
       const item = radialItem(radPick, at, tool === 'dimrad' ? 'radius' : 'diameter');
-      draw(item, `${tool === 'dimrad' ? 'Radius' : 'Diameter'} dimension ${dimLabel(item as SketchItem, units.factor)}`);
+      draw(item, `${tool === 'dimrad' ? tr('Radius') : tr('Diameter')} dimension ${dimLabel(item as SketchItem, units.factor)}`);
       setRadPick(null); cad.say(PROMPT[tool]); return;
     }
     if (tool === 'dimarc') {
@@ -4126,7 +4126,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         setArcPick({ c: round.c, r: round.r, ends: round.ends }); cad.say(tr('DIMARC  Specify arc length dimension location:')); return;
       }
       const item = dimItem([arcPick.c, arcPick.ends[0], arcPick.ends[1], at], 'arclen');
-      draw(item, `Arc length dimension ${dimLabel(item as SketchItem, units.factor)}`);
+      draw(item, tr`Arc length dimension ${dimLabel(item as SketchItem, units.factor)}`);
       setArcPick(null); cad.say(PROMPT.dimarc); return;
     }
     if (tool === 'dimjog') {
@@ -4137,25 +4137,25 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       }
       if (!jogPick.o) { setJogPick({ ...jogPick, o: at }); cad.say(tr('DIMJOGGED  Specify dimension line location:')); return; }
       const item = dimItem([jogPick.c, onRound(jogPick.c, jogPick.r, at), at, jogPick.o], 'jogged');
-      draw(item, `Jogged radius dimension ${dimLabel(item as SketchItem, units.factor)}`);
+      draw(item, tr`Jogged radius dimension ${dimLabel(item as SketchItem, units.factor)}`);
       setJogPick(null); cad.say(PROMPT.dimjog); return;
     }
     if (tool === 'dimord') {
       const P = ordPick ?? {};
       if (P.datum) {
-        if (view) change(withOrdDatum(project, view.file, at), `DIMORDINATE  Datum set at ${Math.round(at[0])},${Math.round(at[1])} · ⌘Z to undo`);
+        if (view) change(withOrdDatum(project, view.file, at), tr`DIMORDINATE  Datum set at ${Math.round(at[0])},${Math.round(at[1])} · ⌘Z to undo`);
         setOrdPick({}); cad.say(PROMPT.dimord); return;
       }
       if (!P.f) { setOrdPick({ f: at }); cad.say(tr('DIMORDINATE  Specify leader endpoint or [Xdatum/Ydatum]:')); return; }
       const item = { ...dimItem([P.f, at, ordDatumOf(project, view.file)], 'ordinate'), dir: ordinateDir(P.f, at, P.force) };
-      draw(item, `Ordinate dimension ${dimLabel(item as SketchItem, units.factor)}`);
+      draw(item, tr`Ordinate dimension ${dimLabel(item as SketchItem, units.factor)}`);
       setOrdPick({}); cad.say(PROMPT.dimord); return;
     }
     if (tool === 'dimang') {
       const P = angPick ?? {};
       if (P.v && P.p1 && P.p2) {
         const item = dimItem([P.v, P.p1, P.p2, at], 'angular');
-        draw(item, `Angular dimension ${dimLabel(item as SketchItem, units.factor)}`);
+        draw(item, tr`Angular dimension ${dimLabel(item as SketchItem, units.factor)}`);
         setAngPick(null); cad.say(PROMPT.dimang); return;
       }
       if (P.v && P.p1) { setAngPick({ ...P, p2: at }); cad.say(tr('DIMANGULAR  Dimension arc line location:')); return; }
@@ -4202,15 +4202,15 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (tool === 'count' && ct) {
       if (ct.step !== 'where') { cad.say(COUNT_AFTER); return; }
       if (!view) return;
-      const rows = countRows(ct.names), items = drawnTable(`COUNT · ${ct.names.length} in all`, COUNT_HEAD, rows, at, textH, ANNO_LAYER);
-      change(items.reduce((q, x) => addSketch(q, view.file, x).project, project), `COUNT  Table written (${rows.length - 1} item${rows.length === 2 ? '' : 's'} with the total) · ⌘Z to undo`);
+      const rows = countRows(ct.names), items = drawnTable(tr`COUNT · ${ct.names.length} in all`, COUNT_HEAD, rows, at, textH, ANNO_LAYER);
+      change(items.reduce((q, x) => addSketch(q, view.file, x).project, project), tr`COUNT  Table written (${rows.length - 1} item${rows.length === 2 ? '' : 's'} with the total) · ⌘Z to undo`);
       cad.setTool('none'); return;
     }
     if (tool === 'table') {
       if (!tbl) { cad.say(tr('TABLE  Give the rows, columns and heading in the dialog first.')); return; }
       if (!view) return;
       const items = typedTable(tbl, at, textH, ANNO_LAYER);
-      change(items.reduce((q, x) => addSketch(q, view.file, x).project, project), `TABLE  ${tbl.rows} row${tbl.rows === 1 ? '' : 's'} × ${tbl.cols} column${tbl.cols === 1 ? '' : 's'}: edit a cell with ED or a double-click · ⌘Z to undo`);
+      change(items.reduce((q, x) => addSketch(q, view.file, x).project, project), tr`TABLE  ${tbl.rows} row${tbl.rows === 1 ? '' : 's'} × ${tbl.cols} column${tbl.cols === 1 ? '' : 's'}: edit a cell with ED or a double-click · ⌘Z to undo`);
       cad.setTool('none'); return;
     }
     if ((tool === 'lensum' || tool === 'lentxt' || tool === 'traytag' || tool === 'lbl') && lw) { lwClick(at, pixel); return; }
@@ -4227,7 +4227,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const sk = hitAt(pickable, at, pickR * pixel), from = sketch.find((x) => x.id === mpFrom);
       if (!sk) { cad.say(from ? tr('MATCHPROP  Select destination object:') : PROMPT.matchprop); return; }
       if (!from || sk.id === from.id) { setMpFrom(sk.id); cad.say(tr('MATCHPROP  Select destination object(s):')); return; }
-      change(updateSketch(project, fileOf(), matchedProps(from, sk)), `MATCHPROP  Properties copied to the ${kindOf(sk).toLowerCase()} · ⌘Z to undo`);
+      change(updateSketch(project, fileOf(), matchedProps(from, sk)), tr`MATCHPROP  Properties copied to the ${kindOf(sk).toLowerCase()} · ⌘Z to undo`);
       return;
     }
     if (DQ_TOOLS.includes(tool)) { await dqClick(at, pixel); return; }
@@ -4238,7 +4238,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (!dwItems.length) { cad.say(tr('COPY  Reading the objects of the drawing…')); return; }
       if (!points.length) { setPoints([at]); cad.say(tr('COPY  Specify second point:')); return; }
       const [ux, uy] = [at[0] - points[0][0], at[1] - points[0][1]], src = srcSk;
-      change(withStandDefs(added(project, src.map((it) => { const { id: _id, ...rest } = moved(it, ux, uy); return rest; })), src, dwDefs), `COPY  ${pickedDw.length + pickedSk.length} object${pickedDw.length + pickedSk.length === 1 ? '' : 's'} copied as drawn objects, the drawing's own stay · Enter stops · ⌘Z to undo`);
+      change(withStandDefs(added(project, src.map((it) => { const { id: _id, ...rest } = moved(it, ux, uy); return rest; })), src, dwDefs), tr`COPY  ${pickedDw.length + pickedSk.length} object${pickedDw.length + pickedSk.length === 1 ? '' : 's'} copied as drawn objects, the drawing's own stay · Enter stops · ⌘Z to undo`);
       return;
     }
     if ((tool === 'move' || tool === 'copy') && many && (floor || !pickedItems.length)) {
@@ -4248,12 +4248,12 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (tool === 'move') {
         let next = pickedItems.length && floor ? moveDevices(project, pickedItems, new Map(pickedItems.map((d): [string, Pt] => [d.key, [d.x + dx, d.y + dy]])), floor.ref) : project;
         for (const it of pickedSk) next = updateSketch(next, fileOf(), moved(it, ux, uy));
-        change(next, `${n} objects moved · ⌘Z to undo`);
+        change(next, tr`${n} objects moved · ⌘Z to undo`);
         setPoints([]); cad.setTool('none');
       } else {
         const r = pickedItems.length && floor ? copyDevices(project, pickedItems, dx, dy, floor.ref) : { project, copied: 0 };
         const next = added(r.project, pickedSk.map((it) => { const { id: _id, ...rest } = moved(it, ux, uy); return rest; }));
-        change(next, `${r.copied + pickedSk.length} object${r.copied + pickedSk.length === 1 ? '' : 's'} copied${r.copied ? ' — point counts updated' : ''} · Enter stops · ⌘Z to undo`);
+        change(next, tr`${r.copied + pickedSk.length} object${r.copied + pickedSk.length === 1 ? '' : 's'} copied${r.copied ? tr(' — point counts updated') : ''} · Enter stops · ⌘Z to undo`);
       }
       return;
     }
@@ -4279,7 +4279,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (!from || d.key === from.key) { setMatchFrom(d.key); cad.say(tr`MA  From ${d.label}${d.detail ? ` · ${d.detail.split(' · ')[0]}` : ''}: click each device to change.`); return; }
       const next = matchDevice(project, from, d, matchSet);
       if (next === project) cad.say(tr`MA  ${d.label}: nothing to take from ${from.label}.`);
-      else change(next, `MA  ${d.label} matched to ${from.label}${from.what === 'lv' && matchSet.circuit ? ` on ${from.detail.split(' · ')[0]}` : ''} · ⌘Z to undo`);
+      else change(next, tr`MA  ${d.label} matched to ${from.label}${from.what === 'lv' && matchSet.circuit ? tr` on ${from.detail.split(' · ')[0]}` : ''} · ⌘Z to undo`);
       return;
     }
     if (tool === 'move' || tool === 'copy' || tool === 'rotate') {
@@ -4298,7 +4298,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const base = points[0];
       if (tool === 'rotate') {
         const a = Math.atan2(at[1] - base[1], at[0] - base[0]);
-        change(updateSketch(project, view.file, rotated(selSketch!, base, a)), `Rotated ${(a * 180 / Math.PI).toFixed(2)}° · ⌘Z to undo`);
+        change(updateSketch(project, view.file, rotated(selSketch!, base, a)), tr`Rotated ${(a * 180 / Math.PI).toFixed(2)}° · ⌘Z to undo`);
         setPoints([]); cad.setSelected(null); setResult(null); cad.setTool('none'); return;
       }
       shift(at[0] - base[0], at[1] - base[1], tool === 'copy');
@@ -4306,14 +4306,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       return;
     }
     if (tool === 'line') {
-      if (last) draw({ kind: 'line', layer: curLayer, pts: [last, at], ...newProps }, `Line ${m(toM(distance(last, at)))}`);
+      if (last) draw({ kind: 'line', layer: curLayer, pts: [last, at], ...newProps }, tr`Line ${m(toM(distance(last, at)))}`);
       setPoints([at]); cad.say(tr('LINE  Specify next point or Enter to stop:')); return;
     }
     if (tool === 'xline' || tool === 'ray') {
       const cmd = tool === 'xline' ? 'XLINE' : 'RAY';
       if (!last) { setPoints([at]); cad.say(tr`${cmd}  Specify through point:`); return; }
       if (distance(last, at) < 1e-9) { cad.say(tr`${cmd}  The through point must differ from the base point:`); return; }
-      draw({ kind: 'line', infinite: tool, layer: curLayer, pts: [last, at], ...newProps }, cmd === 'XLINE' ? 'Construction line' : 'Ray');
+      draw({ kind: 'line', infinite: tool, layer: curLayer, pts: [last, at], ...newProps }, cmd === 'XLINE' ? tr('Construction line') : tr('Ray'));
       cad.say(tr`${cmd}  Specify through point or Enter to stop:`); return;
     }
     if (tool === 'cable' && routeService === 'elv') {
@@ -4339,7 +4339,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const o = await view.pick(at[0], at[1], pickR * pixel, pickOn);
       const pts = o ? objectPath(view, o) : [];
       if (pts.length < 2) { cad.say(tr('LINK  That is not a line or polyline. Click a line of the drawing:')); return; }
-      draw({ kind: 'pline', layer: CABLE_LAYER, pts, cable: { feederId: feeder.id } }, `Cable route of ${cableLabel(project, feeder)}: ${m(toM(pathLength(pts)))} (linked from ${view.info.layers[o!.layer]?.name ?? 'the drawing'})`);
+      draw({ kind: 'pline', layer: CABLE_LAYER, pts, cable: { feederId: feeder.id } }, tr`Cable route of ${cableLabel(project, feeder)}: ${m(toM(pathLength(pts)))} (linked from ${view.info.layers[o!.layer]?.name ?? tr('the drawing')})`);
       return;
     }
     if (tool === 'pline') {
@@ -4375,9 +4375,9 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const sks = pickedKeys.has(`sk:${sk.id}`) ? pickedSk.filter((x) => x.id !== sk.id) : [...pickedSk, sk];
       pick([], sks); cad.say(tr`BLOCK  ${picks(sks.length)} — Enter when done`); return;
     }
-    if (tool === 'point') { draw({ kind: 'point', layer: curLayer, pts: [at], ...newProps }, 'Point'); cad.say(PROMPT.point); return; }
+    if (tool === 'point') { draw({ kind: 'point', layer: curLayer, pts: [at], ...newProps }, tr('Point')); cad.say(PROMPT.point); return; }
     if (tool === 'divide' || tool === 'measure') {
-      const ask = tool === 'divide' ? 'DIVIDE  Number of segments or [Block]:' : 'MEASURE  Segment length or [Block]:';
+      const ask = tool === 'divide' ? tr('DIVIDE  Number of segments or [Block]:') : tr('MEASURE  Segment length or [Block]:');
       if (divPick) { cad.say(ask); return; }
       const sk = hitAt(pickable, at, pickR * pixel);
       if (!sk || !canDivide(sk)) { cad.say(tr`${tool.toUpperCase()}  ${sk ? tr`A ${kindOf(sk).toLowerCase()} cannot be ${tool === 'divide' ? tr('divided') : tr('measured out')}. ` : ''}Click a line, polyline, arc, circle or ellipse:`); return; }
@@ -4387,7 +4387,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (tool === 'rect') {
       if (!last) { setPoints([at]); cad.say(tr('RECTANG  Specify other corner point:')); return; }
       const pts = rectangle(last, at);
-      draw({ kind: 'pline', layer: curLayer, pts, closed: true, ...newProps }, `Rectangle ${m(toM(Math.abs(at[0] - last[0])))} × ${m(toM(Math.abs(at[1] - last[1])))}`);
+      draw({ kind: 'pline', layer: curLayer, pts, closed: true, ...newProps }, tr`Rectangle ${m(toM(Math.abs(at[0] - last[0])))} × ${m(toM(Math.abs(at[1] - last[1])))}`);
       setPoints([]); cad.say(PROMPT.rect); return;
     }
     if (tool === 'circle') {
@@ -4398,20 +4398,20 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (points.length < 2) { setPoints((p) => [...p, at]); cad.say(points.length ? tr('ARC  Specify end point:') : tr('ARC  Specify second point:')); return; }
       const a = arcThrough(points[0], points[1], at);
       if (!a) cad.say(tr('ARC  The three points are in line; pick another end point.'));
-      else { draw({ ...a, layer: curLayer, ...newProps } as Omit<SketchItem, 'id'>, `Arc radius ${m(toM(a.r ?? 0))}`); setPoints([]); cad.say(PROMPT.arc); }
+      else { draw({ ...a, layer: curLayer, ...newProps } as Omit<SketchItem, 'id'>, tr`Arc radius ${m(toM(a.r ?? 0))}`); setPoints([]); cad.say(PROMPT.arc); }
       return;
     }
     if (tool === 'circle2p') {
       if (!last) { setPoints([at]); cad.say(tr('CIRCLE  Specify other end of the diameter:')); return; }
       const q = circle2P(last, at);
-      if (q.r > 0) draw({ kind: 'circle', layer: curLayer, pts: [q.c], r: q.r, ...newProps }, `Circle radius ${m(toM(q.r))}`);
+      if (q.r > 0) draw({ kind: 'circle', layer: curLayer, pts: [q.c], r: q.r, ...newProps }, tr`Circle radius ${m(toM(q.r))}`);
       setPoints([]); cad.say(PROMPT.circle2p); return;
     }
     if (tool === 'circle3p') {
       if (points.length < 2) { setPoints((p) => [...p, at]); cad.say(points.length ? tr('CIRCLE  Specify third point on the circle:') : tr('CIRCLE  Specify second point on the circle:')); return; }
       const q = circleThrough(points[0], points[1], at);
       if (!q) { cad.say(tr('CIRCLE  The three points are in line; pick another third point.')); return; }
-      draw({ kind: 'circle', layer: curLayer, pts: [q.c], r: q.r, ...newProps }, `Circle radius ${m(toM(q.r))}`);
+      draw({ kind: 'circle', layer: curLayer, pts: [q.c], r: q.r, ...newProps }, tr`Circle radius ${m(toM(q.r))}`);
       setPoints([]); cad.say(PROMPT.circle3p); return;
     }
     if (tool === 'circled') {
@@ -4422,7 +4422,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (points.length < 2) { setPoints((p) => [...p, at]); cad.say(points.length ? tr('ARC  Specify end point (anticlockwise):') : tr('ARC  Specify center point:')); return; }
       const a = arcStartCentreEnd(points[0], points[1], at);
       if (!a) cad.say(tr('ARC  Pick an end point away from the centre.'));
-      else { draw({ ...a, layer: curLayer, ...newProps } as Omit<SketchItem, 'id'>, `Arc radius ${m(toM(a.r ?? 0))}`); setPoints([]); cad.say(PROMPT.arcsce); }
+      else { draw({ ...a, layer: curLayer, ...newProps } as Omit<SketchItem, 'id'>, tr`Arc radius ${m(toM(a.r ?? 0))}`); setPoints([]); cad.say(PROMPT.arcsce); }
       return;
     }
     if (tool === 'polygon') {
@@ -4462,8 +4462,8 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
           // The logo area: a dashed rectangle about the point with the field at its centre; stretch it to size.
           let next = project;
           for (const it of logoItems({ x: at[0] - LOGO_BOX.w / 2, y: at[1] - LOGO_BOX.h / 2, w: LOGO_BOX.w, h: LOGO_BOX.h }, () => '')) next = addSketch(next, view.file, { ...it, layer: pre.layer }).project;
-          change(next, 'Logo area · stretch the rectangle to size · ⌘Z to undo');
-        } else draw({ kind: 'text', layer: pre.layer, pts: [at], text: pre.text, h: pre.h }, `Field ${pre.text}`);
+          change(next, tr('Logo area · stretch the rectangle to size · ⌘Z to undo'));
+        } else draw({ kind: 'text', layer: pre.layer, pts: [at], text: pre.text, h: pre.h }, tr`Field ${pre.text}`);
         cad.setTextPreset(null); cad.say(PROMPT.text); return;
       }
       // The current text style's height, else (0) asked each time from the annotation text height.
@@ -4483,7 +4483,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         const src = sketch.find((x) => x.id === o.islandIds[i]);
         return src?.kind === 'circle' && src.r ? { kind: 'circle', layer: curLayer, pts: [src.pts[0]], r: src.r } : { kind: 'pline', layer: curLayer, pts: h, closed: true };
       });
-      change([outer, ...isl].reduce((q, x) => addSketch(q, fileOf(), x).project, project), `BOUNDARY  1 polyline${isl.length ? ` and ${isl.length} island${isl.length === 1 ? '' : 's'}` : ''} made · ⌘Z to undo`);
+      change([outer, ...isl].reduce((q, x) => addSketch(q, fileOf(), x).project, project), tr`BOUNDARY  1 polyline${isl.length ? tr` and ${isl.length} island${isl.length === 1 ? '' : 's'}` : ''} made · ⌘Z to undo`);
       return;
     }
     if (tool === 'hatch') {
@@ -4498,23 +4498,23 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const room = roomAtPoint(at);
       if (!room) { cad.say(tr('ROOMTAG  No room with an outline there: add it first (Room area, Trace or Rooms).')); return; }
       const c = centreOf(room.outline!.map(([x, y]): Pt => [x / units.factor, y / units.factor]));
-      if (view) change(roomTagItems(room.name, room.areaM2, c, textH).reduce((q, x) => addSketch(q, view.file, x).project, project), `Room tag ${room.name} · ⌘Z to undo`);
+      if (view) change(roomTagItems(room.name, room.areaM2, c, textH).reduce((q, x) => addSketch(q, view.file, x).project, project), tr`Room tag ${room.name} · ⌘Z to undo`);
       return;
     }
     if (tool === 'planbase') {
       cad.setTool('none');
       if (!view || !floor || !levelSet) { cad.say(tr('PLANBASE  This drawing is not a level\'s plan yet: choose its Level first.')); return; }
-      change(withPlanBase(project, floor.ref, { x: at[0], y: at[1] }), `Base point of ${floorLabel(project.building, floor)} set · ⌘Z to undo`);
+      change(withPlanBase(project, floor.ref, { x: at[0], y: at[1] }), tr`Base point of ${floorLabel(project.building, floor)} set · ⌘Z to undo`);
       return;
     }
-    if (tool === 'north') { if (view) change(northArrowItems(at, textH).reduce((q, x) => addSketch(q, view.file, x).project, project), 'North arrow · ⌘Z to undo'); cad.setTool('none'); return; }
+    if (tool === 'north') { if (view) change(northArrowItems(at, textH).reduce((q, x) => addSketch(q, view.file, x).project, project), tr('North arrow · ⌘Z to undo')); cad.setTool('none'); return; }
     if (tool === 'dim' || tool === 'dimlin' || tool === 'dimal') {
       const name = tool === 'dim' ? 'DIM' : tool === 'dimlin' ? 'DIMLINEAR' : 'DIMALIGNED';
       // DIM takes its kind from what is clicked first: an arc its radius, a circle its diameter, a line its two ends;
       // a snapped point, a typed one or nothing under the click starts one between two points.
       if (tool === 'dim' && radPick) {
         const item = radialItem(radPick, at, radPick.k ?? 'diameter');
-        draw(item, `${radPick.k === 'radius' ? 'Radius' : 'Diameter'} dimension ${dimLabel(item as SketchItem, units.factor)}`);
+        draw(item, `${radPick.k === 'radius' ? tr('Radius') : tr('Diameter')} dimension ${dimLabel(item as SketchItem, units.factor)}`);
         setRadPick(null); cad.say(PROMPT.dim); return;
       }
       if (tool === 'dim' && !points.length && pixel > 1e-6 && dimPicksObject(cursor.snap)) {
@@ -4528,7 +4528,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const dir = tool === 'dimlin' ? linearDir(points[0], points[1], at) : tool === 'dim' ? dimDirFor(points[0], points[1], at) : undefined;
       const len = dimMeasure({ pts: points, dir });
       // A dimension of a style keeps no text: it is measured (in the style's unit) wherever it is drawn or saved.
-      draw({ kind: 'dim', layer: dimLayerNow, pts: [points[0], points[1], at], ...(dir !== undefined ? { dir } : {}), ...(newDim() ?? { text: toM(len).toFixed(2), h: textH * 0.8 }) }, `${dir === undefined ? 'Aligned dimension' : 'Linear dimension'} ${m(toM(len))}`);
+      draw({ kind: 'dim', layer: dimLayerNow, pts: [points[0], points[1], at], ...(dir !== undefined ? { dir } : {}), ...(newDim() ?? { text: toM(len).toFixed(2), h: textH * 0.8 }) }, `${dir === undefined ? tr('Aligned dimension') : tr('Linear dimension')} ${m(toM(len))}`);
       setPoints([]); cad.say(PROMPT[tool]); return;
     }
     if (tool === 'dimcont' || tool === 'dimbase') {
@@ -4538,7 +4538,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (!next) { cad.say(tr`${name}  That point measures nothing along the dimension line.`); return; }
       const len = dimMeasure(next);
       // One drawn before dimension styles carries its length as text: so does the next.
-      draw({ ...(next.look ? next : { ...next, text: toM(len).toFixed(2) }), layer: dimLayerNow }, `${tool === 'dimcont' ? 'Continued' : 'Baseline'} dimension ${m(toM(len))}`);
+      draw({ ...(next.look ? next : { ...next, text: toM(len).toFixed(2) }), layer: dimLayerNow }, `${tool === 'dimcont' ? tr('Continued') : tr('Baseline')} dimension ${m(toM(len))}`);
       cad.say(PROMPT[tool]); return;
     }
     if (tool === 'none') {
@@ -4565,7 +4565,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (sk) { cad.setSelected(`sk:${sk.id}`); setResult({ kind: 'sketch', it: sk }); cad.say(tr`LIST  ${sk.tray ? tr`Cable tray ${sk.tray.widthMm} mm, ${m(toM(trayLength(sk)))}${sk.tray.route ? tr` on route ${sk.tray.route}` : tr(', no route')}` : sk.cable ? tr`Cable route of ${cableLabels[sk.id] ?? sk.cable.feederId}, ${m(toM(pathLength(sk.pts)))}` : sk.kind === 'pline' ? tr('Polyline') : sk.kind} on ${sk.layer} (drawn here)`); return; }
       const o = await view.pick(at[0], at[1], pickR * pixel, pickOn);
       setResult(o ? { kind: 'object', o } : null);
-      if (o) cad.say(tr`LIST  ${o.kind}${o.block ? ` ${o.block}` : ''} on ${view.info.layers[o.layer]?.name ?? '?'}${o.length !== undefined && !o.closed ? tr`, length ${m(toM(o.length))}` : ''}${o.area !== undefined ? tr`, area ${m2(toM2(o.area))}` : ''}`);
+      if (o) cad.say(tr`LIST  ${tr(o.kind)}${o.block ? ` ${o.block}` : ''} on ${view.info.layers[o.layer]?.name ?? '?'}${o.length !== undefined && !o.closed ? tr`, length ${m(toM(o.length))}` : ''}${o.area !== undefined ? tr`, area ${m2(toM2(o.area))}` : ''}`);
     } else if (tool === 'dist') {
       if (points.length === 0) { setPoints([at]); setResult(null); cad.say(tr('DI  Specify second point:')); return; }
       const a = points[0];
@@ -4592,7 +4592,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         const [x, y] = [at[0] * units.factor, at[1] * units.factor];
         const r = 'elv' in item.kind ? placeElv(project, (ELV_PALETTE.find((e) => e.id === item.id) ?? ELV_PALETTE[0]).kind.elv, floor.ref, x, y)
           : placeItem(project, item, floor.ref, x, y, { feederId: cad.feederId, boardId: cad.boardId, rot: devRot });
-        change(r.project, `${r.message} · ⌘Z to undo`); cad.usedDevice(item.id);
+        change(r.project, tr`${r.message} · ⌘Z to undo`); cad.usedDevice(item.id);
         // A circuit at or over the most the Rules sheet allows says so, and names the next one with room.
         const max = pointMax(devType), now = r.project.feeders.find((f) => f.id === cad.feederId);
         if (devType && max !== undefined && now && (now.points?.[devType] ?? 0) >= max) {
@@ -4609,7 +4609,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (here && roomScope !== 'room') {
         const { rooms, left } = roomsInScope(project, here, roomScope);
         const r = fillRooms(project, level, fillItem.kind.elv, rooms.map((x) => ({ name: x.name, outline: x.outline! })));
-        const message = left ? r.message.replace(' · ⌘Z to undo', ` — ${left} more over ${ROOM_SCOPE_MAX} rooms a run · ⌘Z to undo`) : r.message;
+        const message = left ? r.message.replace(' · ⌘Z to undo', tr` — ${left} more over ${ROOM_SCOPE_MAX} rooms a run · ⌘Z to undo`) : r.message;
         if (r.next) change(r.next, message); else cad.say(tr`FILL  ${message}`);
         return;
       }
@@ -4669,7 +4669,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const room = floor && roomAtPoint(at);
       if (!room) { cad.say(tr`NAME  “${text}” is not inside a room yet: find the room first (Click inside or Trace).`); return; }
       if (room.name.toLowerCase() === text.toLowerCase()) { cad.say(tr`NAME  ${room.name} already`); return; }
-      change(renameRoom(project, room.id, text), `${room.name} renamed ${text} · ⌘Z to undo`);
+      change(renameRoom(project, room.id, text), tr`${room.name} renamed ${text} · ⌘Z to undo`);
     }
   }
 
@@ -4694,7 +4694,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!found.length) { cad.say(tr('DETECTROOMS  No closed room round any room name: the walls may be open, or on a layer that is off. Use RA (click inside) or Trace.')); return; }
     const k = units.factor, rooms = found.map((f) => pickedRoom(project, f.name, f.area * k * k, view.file, floor.ref, f.points.map(([x, y]): Pt => [Math.round(x * k * 1000) / 1000, Math.round(y * k * 1000) / 1000])));
     const { project: next } = putRooms(project, rooms, floor.ref, roles);
-    change(next, `DETECTROOMS  ${rooms.length} room${rooms.length === 1 ? '' : 's'} found from the walls${r ? ` of ${r.name}` : ''} on ${floorLabel(project.building, floor)}, ${m2(rooms.reduce((t, x) => t + x.areaM2, 0))} in all${capped ? ' (the first 400 room names tried)' : ''} · ⌘Z to undo`);
+    change(next, tr`DETECTROOMS  ${rooms.length} room${rooms.length === 1 ? '' : 's'} found from the walls${r ? tr` of ${r.name}` : ''} on ${floorLabel(project.building, floor)}, ${m2(rooms.reduce((t, x) => t + x.areaM2, 0))} in all${capped ? tr(' (the first 400 room names tried)') : ''} · ⌘Z to undo`);
   }
   function addFound() {
     if (!view) return;
@@ -4705,18 +4705,18 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!rooms.length) { cad.say(tr('ROOMS  No closed outlines on the room-outline layers that are shown. Use Click inside or Trace.')); return; }
     const { project: next } = putRooms(project, rooms.map((r) => ({ ...r, file: view.file })), floor.ref, roles);
     const label = floorLabel(project.building, floor);
-    change(next, `${rooms.length} room${rooms.length === 1 ? '' : 's'} from the plan on ${label}${rooms.some((r) => !r.named) ? ` (${rooms.filter((r) => !r.named).length} without a name: Pick name)` : ''}${zones ? ` · ${zones} zone outline${zones === 1 ? '' : 's'} left out` : ''}${levelSet ? '' : ' — level not set: File → Level'} · ⌘Z to undo`);
+    change(next, tr`${rooms.length} room${rooms.length === 1 ? '' : 's'} from the plan on ${label}${rooms.some((r) => !r.named) ? tr` (${rooms.filter((r) => !r.named).length} without a name: Pick name)` : ''}${zones ? tr` · ${zones} zone outline${zones === 1 ? '' : 's'} left out` : ''}${levelSet ? '' : tr(' — level not set: File → Level')} · ⌘Z to undo`);
   }
 
   function finishPline(closed: boolean) {
-    if (points.length >= 2) draw({ kind: 'pline', layer: curLayer, pts: points, closed, ...newProps }, `Polyline (${points.length} points${closed ? ', closed' : ''})`);
+    if (points.length >= 2) draw({ kind: 'pline', layer: curLayer, pts: points, closed, ...newProps }, tr`Polyline (${points.length} points${closed ? tr(', closed') : ''})`);
     setPoints([]); cad.say(PROMPT.pline);
   }
   /** A cable route along the points clicked, for the cable chosen. */
   function finishCable() {
     const feeder = project.feeders.find((f) => f.id === cad.cableFeeder);
     if (!feeder) cad.say(tr('ROUTE  Choose the cable first (the panel on the right).'));
-    else if (points.length >= 2) draw({ kind: 'pline', layer: CABLE_LAYER, pts: points, cable: { feederId: feeder.id } }, `Cable route of ${cableLabel(project, feeder)}: ${m(toM(pathLength(points)))}`);
+    else if (points.length >= 2) draw({ kind: 'pline', layer: CABLE_LAYER, pts: points, cable: { feederId: feeder.id } }, tr`Cable route of ${cableLabel(project, feeder)}: ${m(toM(pathLength(points)))}`);
     setPoints([]); cad.say(PROMPT.cable);
   }
   /** Bounded LV-only route search between two clicked points. The planner keeps no grid after this result is made. */
@@ -4774,7 +4774,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const updated = updateSchedules(added, planDrawings(added, { file: view.file, insunits: view.info.units }));
     const letter = String.fromCharCode(65 + Math.min(lvRouteSelected, lvRoutePlan.routes.length - 1));
     const summary = updated.lengths || updated.feederTrays || updated.trays.length ? scheduleSummary(updated) : tr('schedules already matched');
-    change(updated.project, `LV route ${letter} approved for ${cableLabel(project, feeder)}: ${route.lengthM.toFixed(1)} m${old ? ` · replaced ${old} earlier route piece${old === 1 ? '' : 's'}` : ''} · ${summary} · ⌘Z to undo`);
+    change(updated.project, tr`LV route ${letter} approved for ${cableLabel(project, feeder)}: ${route.lengthM.toFixed(1)} m${old ? tr` · replaced ${old} earlier route piece${old === 1 ? '' : 's'}` : ''} · ${summary} · ⌘Z to undo`);
     setPoints([]); setLvRoutePlan(null); setLvRouteSelected(0);
   }
   /** Stores only the approved ELV route in metres; alternatives and search arrays are discarded. */
@@ -4786,7 +4786,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (check.status === 'fail') { cad.say(tr`ROUTE  ${check.text}; choose another route.`); return; }
     const saved = approveElvCadRoute(project, { building: floor.ref.building, level: floor.ref.level }, elvRouteSystem, route.points, elvPreferredSegments.length > 0);
     const letter = String.fromCharCode(65 + Math.min(lvRouteSelected, lvRoutePlan.routes.length - 1));
-    change(saved.project, `${saved.route.id} · ${SYSTEM_LABEL[elvRouteSystem]} route ${letter} approved: ${route.lengthM.toFixed(1)} m · ${check.status === 'review' ? 'length review required' : 'length check passed'} · ELV cable route schedule updated · ⌘Z to undo`);
+    change(saved.project, tr`${saved.route.id} · ${SYSTEM_LABEL[elvRouteSystem]} route ${letter} approved: ${route.lengthM.toFixed(1)} m · ${check.status === 'review' ? tr('length review required') : tr('length check passed')} · ELV cable route schedule updated · ⌘Z to undo`);
     setPoints([]); setLvRoutePlan(null); setLvRouteSelected(0);
   }
   /** Update schedules: tray route lengths and fittings, feeder lengths and tray routes, from every level's plan. */
@@ -4795,27 +4795,27 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const u = updateSchedules(project, planDrawings(project, { file: view.file, insunits: view.info.units }));
     const same = JSON.stringify([u.project.trays, u.project.feeders]) === JSON.stringify([project.trays, project.feeders]);
     if (same) { cad.say(tr`SCHED  Up to date: ${scheduleSummary(u)}`); return; }
-    change(u.project, `Schedules updated: ${scheduleSummary(u)} · ⌘Z to undo`);
+    change(u.project, tr`Schedules updated: ${scheduleSummary(u)} · ⌘Z to undo`);
   }
   /** A cable tray run along the points clicked, at the chosen width; on a tray route only once one is chosen. */
   function finishTray() {
     if (points.length >= 2) {
       const { widthMm, service, route } = cad.tray;
       const it = { kind: 'pline' as const, layer: TRAY_LAYER, pts: points, tray: { widthMm, service, ...(route ? { route } : {}) } };
-      draw(it, `Cable tray ${widthMm} mm ${service.toLowerCase()}, ${m(toM(trayLength({ ...it, id: '' })))}${route ? ` on route ${route}` : ' (no route: assign one when you know it)'}`);
+      draw(it, tr`Cable tray ${widthMm} mm ${service.toLowerCase()}, ${m(toM(trayLength({ ...it, id: '' })))}${route ? tr` on route ${route}` : tr(' (no route: assign one when you know it)')}`);
     }
     setPoints([]); cad.say(PROMPT.tray);
   }
   function finishCircle(r: number) {
     if (!points[0] || r <= 0) return;
-    draw({ kind: 'circle', layer: curLayer, pts: [points[0]], r, ...newProps }, `Circle radius ${m(toM(r))}`);
+    draw({ kind: 'circle', layer: curLayer, pts: [points[0]], r, ...newProps }, tr`Circle radius ${m(toM(r))}`);
     setPoints([]); setCircleDia(false); cad.say(PROMPT[tool] ?? PROMPT.circle);
   }
   /** A regular polygon round the centre clicked, its corners (or its sides' middles) on the circle through `at`. */
   function finishPolygon(at: Pt) {
     const c = points[0];
     if (!c || distance(c, at) <= 0) return;
-    draw({ kind: 'pline', layer: curLayer, pts: polygonPts(c, at, polySides, polyIn), closed: true, ...newProps }, `Polygon of ${polySides} sides, ${polyIn ? 'inscribed in' : 'circumscribed about'} radius ${m(toM(distance(c, at)))}`);
+    draw({ kind: 'pline', layer: curLayer, pts: polygonPts(c, at, polySides, polyIn), closed: true, ...newProps }, tr`Polygon of ${polySides} sides, ${polyIn ? tr('inscribed in') : tr('circumscribed about')} radius ${m(toM(distance(c, at)))}`);
     setPoints([]); cad.say(PROMPT.polygon);
   }
   /** An ellipse: from its centre and one axis's end, or from that axis's two ends; `other` gives the other axis. */
@@ -4825,7 +4825,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const e = ellAxis ? ellipseOf([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b, other) : ellipseOf(a, b, other);
     if (!e) { cad.say(tr('ELLIPSE  The other axis has no length; pick a point away from the first axis.')); return; }
     const r = Math.hypot(e.ax![0], e.ax![1]);
-    draw({ ...e, layer: curLayer, ...newProps } as Omit<SketchItem, 'id'>, `Ellipse ${m(toM(2 * r))} × ${m(toM(2 * r * (e.ratio ?? 1)))}`);
+    draw({ ...e, layer: curLayer, ...newProps } as Omit<SketchItem, 'id'>, tr`Ellipse ${m(toM(2 * r))} × ${m(toM(2 * r * (e.ratio ?? 1)))}`);
     setPoints([]); setEllAxis(false); cad.say(PROMPT.ellipse);
   }
   /** A revision cloud round the outline (a rectangle, or the points clicked) on the annotation layer: its arcs as typed,
@@ -4833,14 +4833,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   function finishCloud(outline: Pt[]) {
     const arc = cloudArc ?? 15 * unitsPerPaperMm(anno, units.factor);
     if (outline.length < 3 || areaOf(outline).area <= 0) { cad.say(tr('REVCLOUD  The outline has no area; pick another corner.')); return; }
-    draw({ kind: 'pline', layer: ANNO_LAYER, pts: outline, closed: true, cloud: arc }, `Revision cloud, arcs ${m(toM(arc))} long`);
+    draw({ kind: 'pline', layer: ANNO_LAYER, pts: outline, closed: true, cloud: arc }, tr`Revision cloud, arcs ${m(toM(arc))} long`);
     setPoints([]); cad.say(PROMPT.revcloud);
   }
   /** A Mask (MASK, WIPEOUT) over the outline (a rectangle, or the points clicked) on the annotation layer: the paper
    * colour over what was drawn before it; TEXTTOFRONT brings texts, dimensions and leaders back over it. */
   function finishMask(outline: Pt[]) {
     if (outline.length < 3 || areaOf(outline).area <= 0) { cad.say(tr('MASK  The outline has no area; pick another corner.')); return; }
-    draw({ kind: 'pline', layer: ANNO_LAYER, pts: outline, closed: true, mask: true }, 'Mask');
+    draw({ kind: 'pline', layer: ANNO_LAYER, pts: outline, closed: true, mask: true }, tr('Mask'));
     setPoints([]); cad.say(PROMPT.wipeout);
   }
 
@@ -4918,7 +4918,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const r = it ? breakAt(it, edStep.at) : undefined;
       if (!edStep) { cad.setTool('none'); return true; }
       setEdStep(null);
-      if (it && r && !failed(r, 'BREAK')) change(replaced(project, it, r.items!), `BREAK  ${kindOf(it)} split in two · ⌘Z to undo`);
+      if (it && r && !failed(r, 'BREAK')) change(replaced(project, it, r.items!), tr`BREAK  ${kindOf(it)} split in two · ⌘Z to undo`);
       return true;
     }
     if (tool === 'join') { if (pickedSk.length || pickedDw.length) applyJoin(); else cad.setTool('none'); return true; }
@@ -4939,9 +4939,9 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** The edit tool's prompt as it is now, with the values in < > as they are now: the command line shows it in place
    * of the one said before, so a value changed in the dialog shows there at once. */
   const promptNow = (s: EditSettings): string | undefined => (tool === 'offset' ? (edStep ? undefined : edAsk === 'offset' ? editPrompt(tool, s) : PROMPT.offset)
-    : tool === 'fillet' || tool === 'chamfer' ? (edStep ? undefined : edAsk === 'radius' ? `FILLET  Specify fillet radius <${f2(s.radius)}>:` : edAsk === 'd1' ? `CHAMFER  Specify first chamfer distance <${f2(s.d1)}>:`
-      : edAsk === 'd2' ? `CHAMFER  Specify second chamfer distance <${f2(s.d2)}>:` : editPrompt(tool, s))
-    : tool === 'mirror' && edAsk === 'erase' ? mirrorAsk(s) : tool === 'scale' && edAsk === 'factor' ? `SCALE  Specify scale factor <${s.factor}>:` : tool === 'align' && edAsk === 'ascale' ? ALIGN_ASK : tool === 'array' && edAsk === 'type' ? arrayType(s) : undefined);
+    : tool === 'fillet' || tool === 'chamfer' ? (edStep ? undefined : edAsk === 'radius' ? tr`FILLET  Specify fillet radius <${f2(s.radius)}>:` : edAsk === 'd1' ? tr`CHAMFER  Specify first chamfer distance <${f2(s.d1)}>:`
+      : edAsk === 'd2' ? tr`CHAMFER  Specify second chamfer distance <${f2(s.d2)}>:` : editPrompt(tool, s))
+    : tool === 'mirror' && edAsk === 'erase' ? mirrorAsk(s) : tool === 'scale' && edAsk === 'factor' ? tr`SCALE  Specify scale factor <${s.factor}>:` : tool === 'align' && edAsk === 'ascale' ? ALIGN_ASK : tool === 'array' && edAsk === 'type' ? arrayType(s) : undefined);
   /** Runs a recent command again (Enter or Space with no tool, Repeat in the right-click menu). */
   const repeat = (x: { tool?: CadTool; text?: string }) => { if (x.tool) cad.setTool(x.tool); else if (x.text) run(x.text); };
 
@@ -5039,7 +5039,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const it = sketch.find((x) => x.id === mtAsk.id), n = Number(raw.replace(',', '.'));
       if (!raw || !it) { setMtAsk(null); cad.say('*Cancel*'); return; }
       if (!(n > 0)) { cad.say(tr('MTEXT  Type the width in metres.')); return; }
-      setMtAsk(null); change(updateSketch(project, fileOf(), noteWithWidth(it, n / units.factor)), `MTEXT  Note ${m(n)} wide · ⌘Z to undo`); return;
+      setMtAsk(null); change(updateSketch(project, fileOf(), noteWithWidth(it, n / units.factor)), tr`MTEXT  Note ${m(n)} wide · ⌘Z to undo`); return;
     }
     // Typed input for the tool in use: the text of TEXT, a radius, an angle, a point or a distance.
     if (renamingLayout && raw) {
@@ -5052,7 +5052,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         if (cad.layout === id) cad.setLayout(drawingLayoutId(raw));
         return;
       }
-      change({ ...project, drawingSet: { ...set, sheets: set.sheets.map((x) => (x.id === id ? { ...x, title: raw } : x)) } }, `LAYOUT  renamed "${raw}" · ⌘Z to undo`);
+      change({ ...project, drawingSet: { ...set, sheets: set.sheets.map((x) => (x.id === id ? { ...x, title: raw } : x)) } }, tr`LAYOUT  renamed "${raw}" · ⌘Z to undo`);
       return;
     }
     if (cmp) { compareOption(c); return; }
@@ -5073,29 +5073,29 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (findAsk.step === 'what') { findWhat(raw); return; }
       const r = findReplace(sketch, findAsk.what, raw);
       setFindAsk(null);
-      change(r.changed.reduce((q, x) => updateSketch(q, fileOf(), unlinkIfEdited(sketch.find((o) => o.id === x.id) ?? x, x)), project), `FIND  ${r.n} replaced: "${findAsk.what}" → "${raw}" in ${r.changed.length} object${r.changed.length === 1 ? '' : 's'} · ⌘Z to undo`); return;
+      change(r.changed.reduce((q, x) => updateSketch(q, fileOf(), unlinkIfEdited(sketch.find((o) => o.id === x.id) ?? x, x)), project), tr`FIND  ${r.n} replaced: "${findAsk.what}" → "${raw}" in ${r.changed.length} object${r.changed.length === 1 ? '' : 's'} · ⌘Z to undo`); return;
     }
     if (roomAsk) {
       const room = buildingInfoOf(project).rooms.find((r) => r.id === roomAsk.id);
       setRoomAsk(null);
       if (!raw || !room) { cad.say('*Cancel*'); return; }
-      if (roomAsk.step === 'name') { change(renameRoom(project, room.id, raw), `${room.name} renamed ${raw} · ⌘Z to undo`); return; }
+      if (roomAsk.step === 'name') { change(renameRoom(project, room.id, raw), tr`${room.name} renamed ${raw} · ⌘Z to undo`); return; }
       const types = roomTypesOf(buildingInfoOf(project)), low = raw.toLowerCase();
       const t = types.find((x) => x.label.toLowerCase() === low || x.id.toLowerCase() === low) ?? types.find((x) => x.label.toLowerCase().startsWith(low));
       if (!t) { cad.say(tr`ROOM TYPE  No room type "${raw}" (the types are in Building information).`); return; }
-      change(setRoomType(project, room.id, t.id), `${room.name}: ${t.label} · ⌘Z to undo`); return;
+      change(setRoomType(project, room.id, t.id), tr`${room.name}: ${t.label} · ⌘Z to undo`); return;
     }
     if (renaming && raw) {
       const id = renaming;
       setRenaming(null);
-      try { change(renameBoard(project, id, raw), `${id} renamed ${raw} · ⌘Z to undo`); } catch (e) { cad.say(tr`RENAME  ${e instanceof Error ? e.message : String(e)}`); }
+      try { change(renameBoard(project, id, raw), tr`${id} renamed ${raw} · ⌘Z to undo`); } catch (e) { cad.say(tr`RENAME  ${e instanceof Error ? e.message : String(e)}`); }
       return;
     }
     if (tool === 'crop' && crop && cropTyped(c, raw)) return;
     if (tool === 'xclip' && (c === '' || c === 'C')) { finishClip(points); return; }
     if (tool === 'xclip' && c === 'O' && xClip) { setXClip({ ...xClip, outline: true }); setPoints([]); cad.say(tr('XCLIP  Click inside a closed outline (a closed polyline, or a room):')); return; }
     if (tool === 'leader' && points.length >= 2 && raw) {
-      if (view) change(leaderItems(points, raw, textH).reduce((q, x) => addSketch(q, view.file, x).project, project), `Leader "${raw}" · ⌘Z to undo`);
+      if (view) change(leaderItems(points, raw, textH).reduce((q, x) => addSketch(q, view.file, x).project, project), tr`Leader "${raw}" · ⌘Z to undo`);
       setPoints([]); cad.say(PROMPT.leader); return;
     }
     // TEXT: its height (paper mm) and rotation (degrees) after the point, then the text. A word typed at either is the text.
@@ -5148,7 +5148,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (tool === 'blockpick' && blockDlg?.picking === 'objects' && !c) { setBlockDlg({ ...blockDlg, ids: pickedSk.map((it) => it.id), picking: undefined }); cad.setTool('none'); return; }
     // DIVIDE / MEASURE after the object: the number of parts, or the length in metres; Block waits for Steps 9 and 10.
     if ((tool === 'divide' || tool === 'measure') && divPick) {
-      const CMD = tool.toUpperCase(), ask = tool === 'divide' ? 'DIVIDE  Number of segments or [Block]:' : 'MEASURE  Segment length or [Block]:';
+      const CMD = tool.toUpperCase(), ask = tool === 'divide' ? tr('DIVIDE  Number of segments or [Block]:') : tr('MEASURE  Segment length or [Block]:');
       // Block: its name (one of the drawing's, or a recent one), then whether it turns with the object, then the number.
       if (divPick.step === 'bname') { if (!raw) { setDivPick({ ...divPick, step: undefined }); cad.say(ask); return; } const def = blockByName(raw); if (!def) { cad.say(tr`${CMD}  No block "${raw.trim()}" in this drawing or Recent. Block name:`); return; } setDivPick({ ...divPick, block: def.name, step: 'align' }); cad.say(tr`${CMD}  Align block with object? [Yes/No] <Yes>:`); return; }
       if (divPick.step === 'align') { if (c && c !== 'Y' && c !== 'YES' && c !== 'N' && c !== 'NO') { cad.say(tr`${CMD}  Yes or No. Align block with object? [Yes/No] <Yes>:`); return; } setDivPick({ ...divPick, align: !c || c === 'Y' || c === 'YES', step: undefined }); cad.say(ask.replace(' or [Block]', '')); return; }
@@ -5163,7 +5163,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const def = divPick.block ? blockByName(divPick.block) : undefined;
       let next = def && !blockDefOf(defs, def.name) ? withBlockDef(project, fileOf(), def) : project;
       for (const q of pts) next = addSketch(next, fileOf(), def ? { kind: 'insert', layer: curLayer, pts: [q.at], block: def.name, ...(divPick.align && q.angle ? { rot: q.angle } : {}), ...newProps } : { kind: 'point', layer: curLayer, pts: [q.at], ...newProps }).project;
-      change(next, `${CMD}  ${pts.length} ${def ? `"${def.name}" block${pts.length === 1 ? '' : 's'}` : `point${pts.length === 1 ? '' : 's'}`} on the ${kindOf(divPick.it).toLowerCase()} · ⌘Z to undo`);
+      change(next, tr`${CMD}  ${pts.length} ${def ? tr`"${def.name}" block${pts.length === 1 ? '' : 's'}` : tr`point${pts.length === 1 ? '' : 's'}`} on the ${kindOf(divPick.it).toLowerCase()} · ⌘Z to undo`);
       if (def) setRecentBlocks((r) => pushRecentBlock(def, r));
       setDivPick(null); cad.setTool('none'); return;
     }
@@ -5251,7 +5251,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     }
     if (tool === 'text' && cad.textAt && raw) {
       const t = textAsk ?? { mm: anno.textMm, rot: 0 };
-      draw({ kind: 'text', layer: tb ? (/\{[^}]+\}/.test(raw) ? TB_LAYERS.field : TB_LAYERS.text) : ANNO_LAYER, pts: [cad.textAt], text: raw, h: tb ? t.mm : textUnits({ ...anno, textMm: t.mm }, units.factor), ...(t.rot ? { rot: (t.rot * Math.PI) / 180 } : {}) }, `Text "${raw}"`);
+      draw({ kind: 'text', layer: tb ? (/\{[^}]+\}/.test(raw) ? TB_LAYERS.field : TB_LAYERS.text) : ANNO_LAYER, pts: [cad.textAt], text: raw, h: tb ? t.mm : textUnits({ ...anno, textMm: t.mm }, units.factor), ...(t.rot ? { rot: (t.rot * Math.PI) / 180 } : {}) }, tr`Text "${raw}"`);
       cad.setTextAt(null); setTextAsk(null); cad.say(PROMPT.text); return;
     }
     if (!renaming && EDIT_TOOLS.includes(tool) && editInput(c)) return;
@@ -5279,7 +5279,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       setTyped((t) => [...t.filter((x) => x !== c), c].slice(-30));
       const name = ln[1].trim(), why = newLayerRefusal(name, lRows.map((r) => r.name));
       cad.say(tr`Command: LAYER N ${name}`);
-      if (why) cad.say(why); else change(withNewLayer(project, view.file, name), `LAYER  ${name} added · ⌘Z to undo`);
+      if (why) cad.say(why); else change(withNewLayer(project, view.file, name), tr`LAYER  ${name} added · ⌘Z to undo`);
       return;
     }
     const cl = /^CLAYER\s+(.+)$/i.exec(raw.trim());
@@ -5299,7 +5299,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const want = cms[1].trim(), st = mleaderStylesOf(project), row = st.styles.find((x) => x.name.toLowerCase() === want.toLowerCase());
       cad.say(tr`Command: CMLEADERSTYLE ${want}`);
       if (!row) cad.say(tr`CMLEADERSTYLE  There is no multileader style ${want}. MLS opens the styles.`);
-      else if (row.name !== st.current) { const keep = mleaderStylesToStore({ ...st, current: row.name }), { cadMleaderStyles: _m, ...rest } = project; change(keep ? { ...project, cadMleaderStyles: keep } : rest, `CMLEADERSTYLE  Current multileader style: ${row.name} · ⌘Z to undo`); }
+      else if (row.name !== st.current) { const keep = mleaderStylesToStore({ ...st, current: row.name }), { cadMleaderStyles: _m, ...rest } = project; change(keep ? { ...project, cadMleaderStyles: keep } : rest, tr`CMLEADERSTYLE  Current multileader style: ${row.name} · ⌘Z to undo`); }
       return;
     }
     // STYLE R and a name: new text takes that text style (the Text panel's list). TH and mm: the height on paper of the
@@ -5311,7 +5311,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (!row) { cad.say(tr`STYLE  There is no text style ${want}. ST opens the styles.`); return; }
       const keep = textStylesToStore({ ...st, current: row.name }), { cadTextStyles: _t, ...rest } = project;
       if (JSON.stringify(keep) === JSON.stringify(project.cadTextStyles)) cad.say(tr`STYLE  ${row.name} is the current text style.`);
-      else change(keep ? { ...project, cadTextStyles: keep } : rest, `STYLE  ${row.name} is the current text style · ⌘Z to undo`);
+      else change(keep ? { ...project, cadTextStyles: keep } : rest, tr`STYLE  ${row.name} is the current text style · ⌘Z to undo`);
       return;
     }
     const thm = /^(?:TH|TXTHEIGHT|TEXTHEIGHT)\s+(\S+)$/i.exec(raw.trim());
@@ -5337,12 +5337,12 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       cad.say(tr`Command: ${raw.trim()}`);
       if (!row) { cad.say(want ? tr`DIMSTYLE  There is no dimension style ${want}. D opens the styles.` : tr('DIMSTYLE  Type R and a style name, or A to update the dimensions picked.')); return; }
       if (!apply) {
-        if (row.name !== st.current) { const keep = dimStylesToStore(project, { ...st, current: row.name }), { cadDimStyles: _d, ...rest } = project; change(keep ? { ...project, cadDimStyles: keep } : rest, `DIMSTYLE  Current dimension style: ${row.name} · ⌘Z to undo`); }
+        if (row.name !== st.current) { const keep = dimStylesToStore(project, { ...st, current: row.name }), { cadDimStyles: _d, ...rest } = project; change(keep ? { ...project, cadDimStyles: keep } : rest, tr`DIMSTYLE  Current dimension style: ${row.name} · ⌘Z to undo`); }
         return;
       }
       const dims = restyledDims(project, pickedSk, row.name, unitsPerPaperMm(anno, units.factor), units.factor) ?? [];
       if (!dims.length) { cad.say(tr('DIMSTYLE  Pick the dimensions first, then Update (DIMSTYLE A).')); return; }
-      change(dims.reduce((q, x) => updateSketch(q, view.file, x), project), `DIMSTYLE  ${dims.length} dimension${dims.length === 1 ? '' : 's'} in "${row.name}" · ⌘Z to undo`);
+      change(dims.reduce((q, x) => updateSketch(q, view.file, x), project), tr`DIMSTYLE  ${dims.length} dimension${dims.length === 1 ? '' : 's'} in "${row.name}" · ⌘Z to undo`);
       return;
     }
     // DIMLAYER (MLEADERLAYER) and a layer's name (or . for the current layer): where new dimensions (multileaders) go.
@@ -5352,11 +5352,11 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const put = (v: string) => isDim ? withDimLayer(project, view.file, v) : withMleaderLayer(project, view.file, v);
       const want = dl[2].trim(), row = lRows.find((r) => r.name.toLowerCase() === want.toLowerCase());
       cad.say(tr`Command: ${cmd} ${want}`);
-      if (want === USE_CURRENT) { change(put(USE_CURRENT), `${cmd}  New ${what} go on the current layer (${curLayer}) · ⌘Z to undo`); return; }
+      if (want === USE_CURRENT) { change(put(USE_CURRENT), tr`${cmd}  New ${what} go on the current layer (${curLayer}) · ⌘Z to undo`); return; }
       if (!row && want.toUpperCase() !== ANNO_LAYER) { cad.say(tr`${cmd}  There is no layer ${want}. Add it with New layer in the layer palette (LM).`); return; }
       if (row && row.group !== 'drawn') { cad.say(tr`${cmd}  ${row.name} is ${row.group === 'arch' ? tr('the architect\'s') : tr('a reference\'s')}; new ${what} go on the app's drawn layers.`); return; }
       if (row?.freeze) { cad.say(tr`${cmd}  ${row.name} is frozen; thaw it first.`); return; }
-      change(put(row?.name ?? ANNO_LAYER), `${cmd}  New ${what} go on ${row?.name ?? ANNO_LAYER} · ⌘Z to undo`);
+      change(put(row?.name ?? ANNO_LAYER), tr`${cmd}  New ${what} go on ${row?.name ?? ANNO_LAYER} · ⌘Z to undo`);
       return;
     }
     if (DQ_TOOLS.includes(tool) && dqTyped(c)) return;
@@ -5381,7 +5381,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       else if (tool === 'point') cad.setTool('none');
       else if (tool === 'line') { setPoints([]); cad.say(PROMPT.line); }
       else if (tool === 'xline' || tool === 'ray') { setPoints([]); cad.setTool('none'); cad.say(tr`${tool === 'xline' ? tr('XLINE') : tr('RAY')}  Ended.`); }
-      else if (tool === 'leader') { if (points.length >= 2 && view) change(addSketch(project, view.file, leaderItems(points, '', textH)[0]).project, 'Leader · ⌘Z to undo'); setPoints([]); cad.say(PROMPT.leader); }
+      else if (tool === 'leader') { if (points.length >= 2 && view) change(addSketch(project, view.file, leaderItems(points, '', textH)[0]).project, tr('Leader · ⌘Z to undo')); setPoints([]); cad.say(PROMPT.leader); }
       else if (tool === 'copy') { setPoints([]); cad.setSelected(null); setResult(null); cad.setTool('none'); }
       else if ((tool === 'move' || tool === 'rotate') && !points.length && !selSketch && !selectedItem && !many && !pickedDw.length) cad.setTool('none');
       else if (tool === 'none' && recent[0]) repeat(recent[0]);
@@ -5427,7 +5427,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (tool === 'rotate' && many && (floor || !pickedItems.length) && points.length === 1 && isNumber(c)) { applyRotate(points[0], (Number(c) * Math.PI) / 180); return; }
     if (tool === 'rotate' && selSketch && points.length === 1 && isNumber(c)) {
       const a = (Number(c) * Math.PI) / 180;
-      if (view) change(updateSketch(project, view.file, rotated(selSketch, points[0], a)), `Rotated ${Number(c).toFixed(2)}° · ⌘Z to undo`);
+      if (view) change(updateSketch(project, view.file, rotated(selSketch, points[0], a)), tr`Rotated ${Number(c).toFixed(2)}° · ⌘Z to undo`);
       setPoints([]); cad.setSelected(null); setResult(null); cad.setTool('none'); return;
     }
     // A number typed with Scale (before its base point) sets the factor.
@@ -5484,7 +5484,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         const n = view ? erasedOf(project, view.file).length : 0;
         if (!view || !n) { cad.say(tr('RESTOREDWG  Nothing of this drawing is erased.')); return; }
         setPicked([]); setResult(null);
-        change(restoredErased(project, view.file), `RESTOREDWG  ${n} erased drawing object${n === 1 ? '' : 's'} back · ⌘Z to undo`);
+        change(restoredErased(project, view.file), tr`RESTOREDWG  ${n} erased drawing object${n === 1 ? '' : 's'} back · ⌘Z to undo`);
       },
       save: () => void saveNow(),
       saveDwg: () => startSaveAs('dwg'),
@@ -5511,7 +5511,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         if (!kept) { cad.say(STOP_NOT_RECORDING); return; }
         recRef.current = null;
         if (!kept.length) { cad.say(STOP_NOTHING); return; }
-        void saveText('recorded.scr', recordedText(kept), 'Design CAD script (.scr)', 'scr', { output: 'cadScript' }).then((m) => cad.say(m ? stopKept(kept.length, m.replace(/^(Saved|Downloaded) /, '')) : STOP_DROPPED));
+        void saveText('recorded.scr', recordedText(kept), tr('Design CAD script (.scr)'), 'scr', { output: 'cadScript' }).then((m) => cad.say(m ? stopKept(kept.length, m.replace(/^(Saved|Downloaded) /, '')) : STOP_DROPPED));
       },
       regen: () => cad.say(tr`${c}  Nothing to regenerate: the view redraws by itself.`),
       osnapSettings: () => setOptAt('osnap'),
@@ -5570,7 +5570,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       count: () => {
         const any = pickedSk.length + pickedItems.length + pickedDw.length > 0;
         const sks = any ? pickedSk : pickable, devs = any ? pickedItems : cad.showDevices ? placed.filter((d) => shown(d.key)) : [];
-        const names = [...pickedDw.map((o) => (o.kind === 'Block' && o.block ? `${o.block} (block)` : o.kind)), ...sks.map((it) => (it.kind === 'insert' && it.block ? `${it.block} (block)` : kindOf(it))), ...devs.map((d) => deviceTypeName(typeOf(project, d) || d.what))];
+        const names = [...pickedDw.map((o) => (o.kind === 'Block' && o.block ? `${o.block} (block)` : tr(o.kind))), ...sks.map((it) => (it.kind === 'insert' && it.block ? `${it.block} (block)` : kindOf(it))), ...devs.map((d) => deviceTypeName(typeOf(project, d) || d.what))];
         // The layer each is on: devices on the layers Save DXF gives them.
         const layers = [...pickedDw.map((o) => view?.info.layers[o.layer]?.name ?? '?'), ...sks.map((it) => it.layer), ...devs.map((d) => (d.what === 'lv' || d.what === 'acc' ? 'E-LV-POINTS' : d.what === 'elv' ? 'E-ELV-DEVICES' : 'E-BOARDS'))];
         cad.say(names.length ? tr`COUNT  ${any ? tr('Picked') : tr('In view')}: ${countLine(names, 0)} — ${names.length} in all` : tr('COUNT  Nothing to count.'));
@@ -5617,18 +5617,18 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (t === 'talign') return TALIGN_PROMPT;
     if (t === 'tcase') return TCASE_PROMPT;
     if (t === 'torient') return TORIENT_PROMPT;
-    if (t === 'tprefix' || t === 'tsuffix') return `${t.toUpperCase()}  Type the words to add ${t === 'tprefix' ? 'before' : 'after'} each text, Enter:`;
-    if (t === 'tcen') return texts.length === 1 ? 'TCEN  Specify first point:' : `TCEN  Pick one text (${texts.length} picked).`;
+    if (t === 'tprefix' || t === 'tsuffix') return tr`${t.toUpperCase()}  Type the words to add ${t === 'tprefix' ? tr('before') : tr('after')} each text, Enter:`;
+    if (t === 'tcen') return texts.length === 1 ? tr('TCEN  Specify first point:') : tr`TCEN  Pick one text (${texts.length} picked).`;
     if (t === 'tframe') return TFRAME_PROMPT;
     if (t === 'tmask') return TMASK_PROMPT;
-    return 'TCOPY  Click the text to copy the words from:';
+    return tr('TCOPY  Click the text to copy the words from:');
   }
   /** The texts picked changed by a text tool, as one undo step; the other objects picked are left as they are. */
   function changeTexts(name: string, texts: SketchItem[], what: string) {
     const others = pickedSk.length - texts.length;
     let next = project;
     for (const it of texts) next = updateSketch(next, fileOf(), unlinkIfEdited(sketch.find((x) => x.id === it.id) ?? it, it));
-    change(next, `${name}  ${texts.length} text${texts.length === 1 ? '' : 's'} ${what}${others ? ` (${others} other object${others === 1 ? '' : 's'} left as ${others === 1 ? 'it is' : 'they are'})` : ''} · ⌘Z to undo`);
+    change(next, tr`${name}  ${texts.length} text${texts.length === 1 ? '' : 's'} ${what}${others ? tr` (${others} other object${others === 1 ? '' : 's'} left as ${others === 1 ? tr('it is') : tr('they are')})` : ''} · ⌘Z to undo`);
     cad.setTool('none');
   }
   /** The gap TALIGN's Spacing offers: 1.5 × the first text's height, in paper mm. */
@@ -5637,30 +5637,30 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
    * sets the height of the texts and dimensions picked, or of new text when none is. One undo step. */
   function textToolInput(c: string) {
     const texts = pickedSk.filter((it) => it.kind === 'text'), others = pickedSk.length - texts.length;
-    const left = (n: number) => (n ? ` (${n} other object${n === 1 ? '' : 's'} left as ${n === 1 ? 'it is' : 'they are'})` : '');
+    const left = (n: number) => (n ? tr` (${n} other object${n === 1 ? '' : 's'} left as ${n === 1 ? tr('it is') : tr('they are')})` : '');
     if (tool === 'tjust') {
       const j = c ? parseJust(c) : texts[0]?.just ?? 'L';
       if (!j) { cad.say(tr`TJUST  "${c}" is not a justification. ${textToolPrompt(tool)}`); return; }
       let next = project;
       for (const it of texts) next = updateSketch(next, fileOf(), rejustified(it, j));
-      change(next, `TJUST  ${texts.length} text${texts.length === 1 ? '' : 's'} justified ${justLabel(j).toLowerCase()}${left(others)} · ⌘Z to undo`);
+      change(next, tr`TJUST  ${texts.length} text${texts.length === 1 ? '' : 's'} justified ${justLabel(j).toLowerCase()}${left(others)} · ⌘Z to undo`);
       cad.setTool('none'); return;
     }
     if (tool === 'tcase') {
       const mode = ({ U: 'upper', L: 'lower', T: 'title', S: 'sentence' } as Record<string, CaseMode>)[c || 'U'];
       if (!mode) { cad.say(tr`TCASE  "${c}" is not a case. ${TCASE_PROMPT}`); return; }
-      changeTexts('TCASE', texts.map((it) => ({ ...it, text: cased(it.text ?? '', mode) })), `in ${mode} case`); return;
+      changeTexts('TCASE', texts.map((it) => ({ ...it, text: cased(it.text ?? '', mode) })), tr`in ${mode} case`); return;
     }
     if (tool === 'torient') {
       const mode = ({ B: 'bottom', R: 'right', BO: 'both' } as Record<string, OrientMode>)[c || 'BO'];
       if (!mode) { cad.say(tr`TORIENT  "${c}" is not a side. ${TORIENT_PROMPT}`); return; }
-      changeTexts('TORIENT', texts.map((it) => oriented(it, mode)), `readable from the ${mode === 'both' ? 'bottom or the right' : mode}`); return;
+      changeTexts('TORIENT', texts.map((it) => oriented(it, mode)), tr`readable from the ${mode === 'both' ? tr('bottom or the right') : mode}`); return;
     }
     if (tool === 'talign') {
       if (tAsk?.step === 'gap') {
         const mm = c ? Number(c) : spacingDefault();
         if (c && (!isNumber(c) || !(mm > 0))) { cad.say(tr`TALIGN  Type the gap on paper in mm <${spacingDefault()}>:`); return; }
-        changeTexts('TALIGN', spaced(texts, mm * unitsPerPaperMm(anno, units.factor)), `spaced ${mm} mm apart on paper`); return;
+        changeTexts('TALIGN', spaced(texts, mm * unitsPerPaperMm(anno, units.factor)), tr`spaced ${mm} mm apart on paper`); return;
       }
       if (tAsk) { cad.say(tr('TALIGN  Click the text to line up with, or a point:')); return; }
       const mode = ({ L: 'left', R: 'right', C: 'centre', T: 'top', B: 'bottom', S: 'spacing' } as Record<string, AlignMode | 'spacing'>)[c || 'L'];
@@ -5671,7 +5671,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (tool === 'tframe') {
       const f = parseFrame(c || 'C');
       if (!f) { cad.say(tr`TFRAME  "${c}" is not a frame. ${TFRAME_PROMPT}`); return; }
-      changeTexts('TFRAME', texts.map((it) => { const { frame: _f, ...rest } = it; return f === 'none' ? rest : { ...rest, frame: f }; }), f === 'none' ? 'without a frame' : `framed with a ${f}`); return;
+      changeTexts('TFRAME', texts.map((it) => { const { frame: _f, ...rest } = it; return f === 'none' ? rest : { ...rest, frame: f }; }), f === 'none' ? tr('without a frame') : tr`framed with a ${f}`); return;
     }
     if (tool === 'tmask') {
       if (c && c !== 'Y' && c !== 'N') { cad.say(tr`TMASK  Yes or No. ${TMASK_PROMPT}`); return; }
@@ -5687,12 +5687,12 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** TXTHEIGHT's result (also TH and mm typed): the texts, notes and dimensions picked take the height on paper, or with
    * none picked it is the height for new text. One undo step. */
   function applyTextHeight(mm: number) {
-    const sized = pickedSk.filter(hasTextHeight), left = (n: number) => (n ? ` (${n} other object${n === 1 ? '' : 's'} left as ${n === 1 ? 'it is' : 'they are'})` : '');
-    if (!sized.length) { change({ ...project, cadAnno: { ...anno, textMm: mm } }, `TXTHEIGHT  New text ${mm} mm on paper at 1:${anno.scale} · ⌘Z to undo`); cad.setTool('none'); return; }
+    const sized = pickedSk.filter(hasTextHeight), left = (n: number) => (n ? tr` (${n} other object${n === 1 ? '' : 's'} left as ${n === 1 ? tr('it is') : tr('they are')})` : '');
+    if (!sized.length) { change({ ...project, cadAnno: { ...anno, textMm: mm } }, tr`TXTHEIGHT  New text ${mm} mm on paper at 1:${anno.scale} · ⌘Z to undo`); cad.setTool('none'); return; }
     const h = textUnits({ ...anno, textMm: mm }, units.factor);
     let next = project;
     for (const it of sized) next = updateSketch(next, fileOf(), withTextHeight(it, h));
-    change(next, `TXTHEIGHT  ${sized.length} object${sized.length === 1 ? '' : 's'} ${mm} mm on paper at 1:${anno.scale}${left(pickedSk.length - sized.length)} · ⌘Z to undo`);
+    change(next, tr`TXTHEIGHT  ${sized.length} object${sized.length === 1 ? '' : 's'} ${mm} mm on paper at 1:${anno.scale}${left(pickedSk.length - sized.length)} · ⌘Z to undo`);
     cad.setTool('none');
   }
 
@@ -5718,13 +5718,13 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (c && c !== 'S') { say(tr('TCOUNT  Enter renumbers the texts picked, Esc cancels.')); return; }
       let next = project, n = tc.n;
       for (const it of texts) { next = updateSketch(next, fileOf(), { ...it, text: numberText(tc.prefix, n, tc.pad, tc.suffix) }); n += tc.inc; }
-      change(next, `TCOUNT  ${texts.length} text${texts.length === 1 ? '' : 's'} renumbered from ${numberText(tc.prefix, tc.n, tc.pad, tc.suffix)} · ⌘Z to undo`);
+      change(next, tr`TCOUNT  ${texts.length} text${texts.length === 1 ? '' : 's'} renumbered from ${numberText(tc.prefix, tc.n, tc.pad, tc.suffix)} · ⌘Z to undo`);
       cad.setTool('none'); return;
     }
     if (c === 'U') {
       const last = tc.placed[tc.placed.length - 1];
       if (!last) { say(tr('TCOUNT  Nothing placed yet.')); return; }
-      change(removeSketch(project, fileOf(), last), 'TCOUNT  Last text taken back · ⌘Z to undo');
+      change(removeSketch(project, fileOf(), last), tr('TCOUNT  Last text taken back · ⌘Z to undo'));
       setTc({ ...tc, n: tc.n - tc.inc, placed: tc.placed.slice(0, -1) }); say(TCOUNT_PLACE); return;
     }
     if (!c) { cad.setTool('none'); return; }
@@ -5734,10 +5734,10 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   }
   // ---- DTAG (src/model/cadDeviceTags.ts)
 
-  const DTAG_ASK = 'DTAG  [Update/Select] <Update>:';
+  const DTAG_ASK = tr('DTAG  [Update/Select] <Update>:');
   const dtShowWord = (s: DtagShow) => DTAG_SHOWS.find((x) => x.id === s)!.label;
-  const dtShowAsk = () => `DTAG  Show [Circuit/Load/Type/Room/All] <${dtShowWord(dtLast.current.show)}>:`;
-  const dtPlaceAsk = () => `DTAG  Place [Beside/Leader/Frame] <${dtLast.current.place[0].toUpperCase()}${dtLast.current.place.slice(1)}>:`;
+  const dtShowAsk = () => tr`DTAG  Show [Circuit/Load/Type/Room/All] <${dtShowWord(dtLast.current.show)}>:`;
+  const dtPlaceAsk = () => tr`DTAG  Place [Beside/Leader/Frame] <${dtLast.current.place[0].toUpperCase()}${dtLast.current.place.slice(1)}>:`;
   const dtTags = (n: number) => `${n} tag${n === 1 ? '' : 's'}`;
   /** The clearance a tag keeps from a device's symbol (a board's is twice a point's). */
   const dtR = (d: PlacedItem) => rUnits * (d.what === 'board' ? 2 : 1);
@@ -5765,7 +5765,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!view || !floor) return;
     const items = keys.flatMap((k) => { const d = placed.find((x) => x.key === k), t = d ? dtagText(project, floor.ref, k, show, placed) : undefined; return d && t !== undefined ? [dtagPlace(d, t, mode, textH, units.factor, dtR(d), show)] : []; });
     if (!items.length) { cad.say(tr('DTAG  No device or board is picked.')); cad.setTool('none'); return; }
-    change(items.reduce((q, x) => addSketch(q, view.file, x).project, project), `DTAG  ${dtTags(items.length)} written · ⌘Z to undo`);
+    change(items.reduce((q, x) => addSketch(q, view.file, x).project, project), tr`DTAG  ${dtTags(items.length)} written · ⌘Z to undo`);
     cad.setTool('none');
   }
   /** A click with DTAG: a device to pick (or take off), or where a leader's tag goes. */
@@ -5779,7 +5779,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     }
     if (dt.step !== 'click') { cad.say(dt.step === 'ask' ? DTAG_ASK : dt.step === 'show' ? dtShowAsk() : dtPlaceAsk()); return; }
     const d = placed.find((x) => x.key === dt.keys[dt.idx]), t = d ? dtagText(project, floor.ref, d.key, dt.show, placed) : undefined;
-    if (d && t !== undefined) change(dtagLeader(d, at, t, textH, units.factor, dtR(d), dt.show).reduce((q, x) => addSketch(q, view.file, x).project, project), `DTAG  ${dtTags(1)} written · ⌘Z to undo`);
+    if (d && t !== undefined) change(dtagLeader(d, at, t, textH, units.factor, dtR(d), dt.show).reduce((q, x) => addSketch(q, view.file, x).project, project), tr`DTAG  ${dtTags(1)} written · ⌘Z to undo`);
     if (dt.idx + 1 >= dt.keys.length) { cad.setTool('none'); return; }
     setDt({ ...dt, idx: dt.idx + 1 }); cad.say(tr('DTAG  Click where the tag goes:'));
   }
@@ -5821,19 +5821,19 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const isLight = (d: PlacedItem) => d.what === 'lv' && project.lvPoints?.find((p) => p.id === d.id)?.type === 'ltg';
   const ckPrompt = (h: CleanHk): string => {
     switch (h.step) {
-      case 'tol': return `OVERKILL  Tolerance <${ckLast.current.tol} mm>:`;
-      case 'after': return 'TSUM  [Write at a point/Done] <Done>:';
-      case 'where': return 'TSUM  Click where the total goes:';
-      case 'mode': return `JUMP  [Arc/Gap] <${ckLast.current.jump === 'arc' ? 'Arc' : 'Gap'}>:`;
-      case 'lights': return 'SWLINK  Select the lights it controls, then Enter:';
-      case 'rsFrom': return `RESCALE  From 1:<${anno.scale}> to 1:<${anno.scale * 2}>:`;
-      case 'rsScope': return 'RESCALE  [All annotation/Selection] <All>:';
-      case 'rsSel': return 'RESCALE  Select objects:';
+      case 'tol': return tr`OVERKILL  Tolerance <${ckLast.current.tol} mm>:`;
+      case 'after': return tr('TSUM  [Write at a point/Done] <Done>:');
+      case 'where': return tr('TSUM  Click where the total goes:');
+      case 'mode': return tr`JUMP  [Arc/Gap] <${ckLast.current.jump === 'arc' ? tr('Arc') : tr('Gap')}>:`;
+      case 'lights': return tr('SWLINK  Select the lights it controls, then Enter:');
+      case 'rsFrom': return tr`RESCALE  From 1:<${anno.scale}> to 1:<${anno.scale * 2}>:`;
+      case 'rsScope': return tr('RESCALE  [All annotation/Selection] <All>:');
+      case 'rsSel': return tr('RESCALE  Select objects:');
       case 'acSrc': return PROMPT.annocheck;
-      case 'acPaper': return 'ANNOCHECK  Paper [A0/A1/A2/A3/A4] <A1>:';
-      case 'acScale': return `ANNOCHECK  Print scale 1:<${anno.scale}>:`;
-      case 'acMin': return `ANNOCHECK  Smallest text [1.8/2.5] <${ckLast.current.min}>:`;
-      case 'acLoop': { const n = h.finds?.length ?? 0; return `ANNOCHECK  ${n} finding${n === 1 ? '' : 's'}. [Next/Zoom to n/Pick all/Fix/Done] <Next>:`; }
+      case 'acPaper': return tr('ANNOCHECK  Paper [A0/A1/A2/A3/A4] <A1>:');
+      case 'acScale': return tr`ANNOCHECK  Print scale 1:<${anno.scale}>:`;
+      case 'acMin': return tr`ANNOCHECK  Smallest text [1.8/2.5] <${ckLast.current.min}>:`;
+      case 'acLoop': { const n = h.finds?.length ?? 0; return tr`ANNOCHECK  ${n} finding${n === 1 ? '' : 's'}. [Next/Zoom to n/Pick all/Fix/Done] <Next>:`; }
       default: return PROMPT[tool];
     }
   };
@@ -5869,7 +5869,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const j = joinTexts(texts);
       if (!j) { cad.say(tr('TXT2MTXT  The texts are at different angles.')); cad.setTool('none'); return; }
       const rest = withSketchItems(project, view.file, sketch.filter((it) => !texts.includes(it)));
-      change(addSketch(rest, view.file, j).project, `TXT2MTXT  ${texts.length} texts joined into one note · ⌘Z to undo`);
+      change(addSketch(rest, view.file, j).project, tr`TXT2MTXT  ${texts.length} texts joined into one note · ⌘Z to undo`);
       cad.setTool('none'); return;
     }
     // TSUM
@@ -5884,7 +5884,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const r = overkill(sketch, ids, mm / 1000 / units.factor, idMaker(project));
     ckLast.current.tol = mm;
     if (!r.removed && !r.cut) { cad.say(tr('OVERKILL  No duplicate or overlapping lines found.')); cad.setTool('none'); return; }
-    change(withSketchItems(project, view.file, r.items), `OVERKILL  ${ckN(r.removed, 'duplicate line', 'duplicate lines')} removed, ${ckN(r.cut, 'overlap', 'overlaps')} cut back · ⌘Z to undo`);
+    change(withSketchItems(project, view.file, r.items), tr`OVERKILL  ${ckN(r.removed, 'duplicate line', 'duplicate lines')} removed, ${ckN(r.cut, 'overlap', 'overlaps')} cut back · ⌘Z to undo`);
     cad.setTool('none');
   }
   /** JUMP: the line is chosen, Arc or Gap is asked. */
@@ -5897,10 +5897,10 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const sk = sketch.find((it) => it.id === id), res = sk && view ? jumpLine(sk, sketch, textH / 2, mode) : undefined;
     ckLast.current.jump = mode;
     if (!sk || !view || !res) { cad.setTool('none'); return; }
-    const near = res.skipped ? ` · ${ckN(res.skipped, 'crossing', 'crossings')} too near an end or each other skipped` : '';
+    const near = res.skipped ? tr` · ${ckN(res.skipped, 'crossing', 'crossings')} too near an end or each other skipped` : '';
     if (!res.jumps) { cad.say(tr`JUMP  No crossing to jump${near}.`); cad.setTool('none'); return; }
     const rest = withSketchItems(project, view.file, sketch.filter((it) => it.id !== sk.id));
-    change(res.items.reduce((q, x) => addSketch(q, view.file, x).project, rest), `JUMP  ${ckN(res.jumps, 'jump', 'jumps')} made${near} · ⌘Z to undo`);
+    change(res.items.reduce((q, x) => addSketch(q, view.file, x).project, rest), tr`JUMP  ${ckN(res.jumps, 'jump', 'jumps')} made${near} · ⌘Z to undo`);
     cad.setTool('none');
   }
   /** SWLINK: the dashed path from the switch to its lights, one undo step. */
@@ -5909,7 +5909,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!view || !sw || !lights.length) { cad.say(tr('SWLINK  Select at least one light.')); return; }
     const at = (d: PlacedItem): Pt => [d.x / units.factor, d.y / units.factor];
     const { item } = swlinkItems({ key: sw.key, at: at(sw) }, lights.map((d) => ({ key: d.key, at: at(d) })), textH);
-    change(addSketch(project, view.file, item).project, `SWLINK  Switch ${sw.label} → ${ckN(lights.length, 'light', 'lights')} · ⌘Z to undo`);
+    change(addSketch(project, view.file, item).project, tr`SWLINK  Switch ${sw.label} → ${ckN(lights.length, 'light', 'lights')} · ⌘Z to undo`);
     cad.setTool('none');
   }
   // ---- RESCALE and ANNOCHECK (src/model/cadRescale.ts)
@@ -5926,8 +5926,8 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!view || !h.from || !h.to) return;
     const r = rescaleItems(sketch, ids, h.from, h.to), k = r.counts, total = rescaleTotal(k), na = r.left.northArrows;
     const parts = [rcN(k.texts, 'text', 'texts'), rcN(k.dimensions, 'dimension', 'dimensions'), rcN(k.leaders, 'leader', 'leaders'), rcN(k.tags, 'tag', 'tags'), rcN(k.keynotes, 'keynote', 'keynotes'), rcN(k.clouds, 'cloud', 'clouds'), rcN(k.frames, 'frame', 'frames')].filter((x) => !x.startsWith('0 '));
-    const left = na ? ` · ${na === 1 ? '1 north arrow left: redraw it' : `${na} north arrows left: redraw them`} at 1:${h.to}` : '';
-    const said = total ? `${rcN(total, 'object', 'objects')} resized for 1:${h.to} (${parts.join(', ')}) · ⌘Z to undo${left}` : `no annotation to resize; annotation scale set to 1:${h.to} · ⌘Z to undo${left}`;
+    const left = na ? ` · ${na === 1 ? tr('1 north arrow left: redraw it') : tr`${na} north arrows left: redraw them`} at 1:${h.to}` : '';
+    const said = total ? tr`${rcN(total, 'object', 'objects')} resized for 1:${h.to} (${parts.join(', ')}) · ⌘Z to undo${left}` : tr`no annotation to resize; annotation scale set to 1:${h.to} · ⌘Z to undo${left}`;
     change({ ...withSketchItems(project, view.file, r.items), cadAnno: { ...anno, scale: h.to } }, `RESCALE  ${said}`);
     cad.setTool('none');
   }
@@ -6007,7 +6007,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         if (c === 'F' || c === 'FIX') {
           const min = ck.min ?? 1.8, r = fixHeights(sketch, fs, acCtxOf(ck), min);
           if (!r.fixed) { cad.say(tr('ANNOCHECK  No texts printing too small to fix.')); cad.say(ckPrompt(ck)); return; }
-          change(withSketchItems(project, view.file, r.items), `ANNOCHECK  ${rcN(r.fixed, 'text', 'texts')} raised to ${isoAtLeast(min)} mm · ⌘Z to undo`); cad.setTool('none'); return;
+          change(withSketchItems(project, view.file, r.items), tr`ANNOCHECK  ${rcN(r.fixed, 'text', 'texts')} raised to ${isoAtLeast(min)} mm · ⌘Z to undo`); cad.setTool('none'); return;
         }
         if (c === 'D' || c === 'DONE') { cad.setTool('none'); return; }
         bad(); return;
@@ -6032,7 +6032,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     }
     if (ck.step === 'where') {
       const parts = ck.parts ?? [], total = tsumTotal(parts);
-      change(addSketch(project, view.file, { kind: 'text', layer: ANNO_LAYER, pts: [at], text: total, h: textH }).project, `TSUM  Total ${total} written · ⌘Z to undo`);
+      change(addSketch(project, view.file, { kind: 'text', layer: ANNO_LAYER, pts: [at], text: total, h: textH }).project, tr`TSUM  Total ${total} written · ⌘Z to undo`);
       cad.setTool('none'); return;
     }
     if (ck.step === 'line') {
@@ -6097,20 +6097,20 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const lhGroupOf = (n: string) => { const rs = lRows.filter((r) => lhSame(r.name, n)); return rs.find((r) => r.group === 'drawn')?.group ?? rs[0]?.group; };
   const lhNameOf = (n: string) => lRows.find((r) => lhSame(r.name, n))?.name;
   const lhObjs = (n: number) => `${n} object${n === 1 ? '' : 's'}`;
-  const lhKept = (n: number) => (n ? ` · ${n === 1 ? '1 tray or route stays on its own layer' : `${n} trays and routes stay on their own layers`}` : '');
+  const lhKept = (n: number) => (n ? ` · ${n === 1 ? tr('1 tray or route stays on its own layer') : tr`${n} trays and routes stay on their own layers`}` : '');
   /** What the step waits for. */
   const lhPrompt = (h: LayerHk): string => {
     const name = LH_NAME[tool] ?? '';
     switch (h.step) {
-      case 'layer': return `COPYTOLAYER  Layer name or [Pick an object] <${curLayer}>:`;
-      case 'obj': return 'COPYTOLAYER  Select an object on the layer:';
-      case 'create': return `COPYTOLAYER  No layer ${h.name}. [Create/Retype] <Retype>:`;
-      case 'fromName': return 'LAYMRG  Layer to merge:';
-      case 'into': return 'LAYMRG  Select an object on the layer to merge into:';
-      case 'intoName': return 'LAYMRG  Layer to merge into:';
-      case 'confirm': return `LAYMRG  Merge ${lhObjs(objectsOn(sketch, h.from ?? ''))} of ${h.from} into ${h.into} and remove ${h.from}? [Yes/No] <No>:`;
-      case 'second': return 'ANGLE  Select the second line:';
-      case 'walk': { const w = walkRef.current; return w ? `LAYWALK  ${w.order[w.i]} (${w.i + 1} of ${w.order.length}) [Next/Previous/Done] <Next>:` : PROMPT.laywalk; }
+      case 'layer': return tr`COPYTOLAYER  Layer name or [Pick an object] <${curLayer}>:`;
+      case 'obj': return tr('COPYTOLAYER  Select an object on the layer:');
+      case 'create': return tr`COPYTOLAYER  No layer ${h.name}. [Create/Retype] <Retype>:`;
+      case 'fromName': return tr('LAYMRG  Layer to merge:');
+      case 'into': return tr('LAYMRG  Select an object on the layer to merge into:');
+      case 'intoName': return tr('LAYMRG  Layer to merge into:');
+      case 'confirm': return tr`LAYMRG  Merge ${lhObjs(objectsOn(sketch, h.from ?? ''))} of ${h.from} into ${h.into} and remove ${h.from}? [Yes/No] <No>:`;
+      case 'second': return tr('ANGLE  Select the second line:');
+      case 'walk': { const w = walkRef.current; return w ? tr`LAYWALK  ${w.order[w.i]} (${w.i + 1} of ${w.order.length}) [Next/Previous/Done] <Next>:` : PROMPT.laywalk; }
       default: return PROMPT[tool] || name;
     }
   };
@@ -6131,7 +6131,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!view) return;
     if (tool === 'copytolayer') { setLh({ step: 'layer', ids }); cad.say(tr`COPYTOLAYER  Layer name or [Pick an object] <${curLayer}>:`); return; }
     const r = toLayer(sketch, ids, curLayer);
-    if (r.moved) change(withSketchItems(project, view.file, r.items), `LAYCUR  ${lhObjs(r.moved)} moved to ${curLayer}${lhKept(r.kept)} · ⌘Z to undo`);
+    if (r.moved) change(withSketchItems(project, view.file, r.items), tr`LAYCUR  ${lhObjs(r.moved)} moved to ${curLayer}${lhKept(r.kept)} · ⌘Z to undo`);
     else cad.say(r.already ? tr`LAYCUR  ${r.already === 1 ? tr('The object is') : tr('The objects are')} on ${curLayer} already.` : tr('LAYCUR  Trays and cable routes stay on their own layers: nothing to move.'));
     cad.setTool('none');
   }
@@ -6141,7 +6141,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const r = copiesToLayer(sketch, ids, layer, idMaker(project));
     if (!r.added.length) { cad.say(r.kept ? tr('COPYTOLAYER  Trays and cable routes stay on their own layers: nothing to copy.') : tr('COPYTOLAYER  Nothing to copy.')); cad.setTool('none'); return; }
     const next = withSketchItems(project, view.file, [...sketch, ...r.added]);
-    change(create ? withNewLayer(next, view.file, layer) : next, `COPYTOLAYER  ${lhObjs(r.added.length)} copied to ${layer}${lhKept(r.kept)} · ⌘Z to undo`);
+    change(create ? withNewLayer(next, view.file, layer) : next, tr`COPYTOLAYER  ${lhObjs(r.added.length)} copied to ${layer}${lhKept(r.kept)} · ⌘Z to undo`);
     cad.setTool('none');
   }
   /** LAYMRG: both layers known: refused, or confirmed first. */
@@ -6184,7 +6184,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     let q = isolate(w.base, view.file, w.rows, [name]).project;
     const off = mine.filter((r) => !r.on || r.freeze);
     if (off.length) q = applyLayerPatch(q, view.file, off, { on: true, freeze: false });
-    onChange(q, 'LAYWALK  Layers shown one at a time', w.shown);
+    onChange(q, tr('LAYWALK  Layers shown one at a time'), w.shown);
     w.i = i; w.shown = true;
     setLh({ step: 'walk' }); cad.say(tr`LAYWALK  ${name} (${i + 1} of ${w.order.length}) [Next/Previous/Done] <Next>:`);
   }
@@ -6292,7 +6292,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       case 'confirm': {
         if (c === 'Y' || c === 'YES') {
           const from = lh.from ?? '', into = lh.into ?? '', r = mergeLayers(project, view.file, from, into);
-          change(r.project, `LAYMRG  ${from} merged into ${into} (${lhObjs(r.count)}); ${from} removed · ⌘Z to undo`);
+          change(r.project, tr`LAYMRG  ${from} merged into ${into} (${lhObjs(r.count)}); ${from} removed · ⌘Z to undo`);
           cad.setTool('none'); return;
         }
         if (c === '' || c === 'N' || c === 'NO') { cad.say(tr('LAYMRG  Cancelled.')); cad.setTool('none'); return; }
@@ -6312,13 +6312,13 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
 
   // ---- LENSUM, LENTXT, LBL (src/model/cadLengthTools.ts)
 
-  const LENTXT_SIDE = 'LENTXT  [Above/Below] <Above>:';
-  const LENSUM_AFTER = 'LENSUM  [Write at a point/Copy/Done] <Done>:';
-  const LENSUM_WHERE = 'LENSUM  Click where the table\'s top left corner goes:';
+  const LENTXT_SIDE = tr('LENTXT  [Above/Below] <Above>:');
+  const LENSUM_AFTER = tr('LENSUM  [Write at a point/Copy/Done] <Done>:');
+  const LENSUM_WHERE = tr('LENSUM  Click where the table\'s top left corner goes:');
   const lblText = (def: string) => tr`LBL  Text${def ? ` <${def}>` : ''}:`;
-  const COUNT_AFTER = 'COUNT  [Layer/Table/Copy] <Done>:';
-  const COUNT_WHERE = 'COUNT  Click where the table\'s top left corner goes:';
-  const traytagEvery = () => `TRAYTAG  Every <${trayEvery.current} m>:`;
+  const COUNT_AFTER = tr('COUNT  [Layer/Table/Copy] <Done>:');
+  const COUNT_WHERE = tr('COUNT  Click where the table\'s top left corner goes:');
+  const traytagEvery = () => tr`TRAYTAG  Every <${trayEvery.current} m>:`;
   /** TRAYTAG: only the trays picked count; then the spacing is asked. */
   function traytagPicked(items: SketchItem[]) {
     const trays = items.filter((x) => x.tray);
@@ -6348,7 +6348,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (lw.step === 'where') {
       if (!view || !lw.rows) return;
       const items = drawnTable(lw.heading ?? 'LENGTHS', SUM_HEAD, lw.rows, at, textH, ANNO_LAYER);
-      change(items.reduce((q, x) => addSketch(q, view.file, x).project, project), `LENSUM  Table written (${lw.rows.length - 1} row${lw.rows.length === 2 ? '' : 's'} with the total) · ⌘Z to undo`);
+      change(items.reduce((q, x) => addSketch(q, view.file, x).project, project), tr`LENSUM  Table written (${lw.rows.length - 1} row${lw.rows.length === 2 ? '' : 's'} with the total) · ⌘Z to undo`);
       setLw({ ...lw, step: 'after' }); cad.say(LENSUM_AFTER); return;
     }
     if (lw.step !== 'pick') { cad.say(lw.step === 'after' ? LENSUM_AFTER : lw.step === 'every' ? traytagEvery() : LENTXT_SIDE); return; }
@@ -6359,7 +6359,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** What is typed for LENSUM, LENTXT and LBL: Enter ends the pick, an option, the text of a label, or a point. */
   function lwInput(raw: string, c: string) {
     if (!lw) return;
-    const word = (s: LabelSide) => (s === 'above' ? 'Above' : 'Below');
+    const word = (s: LabelSide) => (s === 'above' ? tr('Above') : tr('Below'));
     const pickSide = (): LabelSide | undefined => (c === '' ? lw.side : c === 'A' || c === 'ABOVE' ? 'above' : c === 'B' || c === 'BELOW' ? 'below' : undefined);
     if (tool === 'lensum') {
       if (lw.step === 'pick') {
@@ -6387,7 +6387,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (every === undefined) { cad.say(tr`TRAYTAG  "${raw}" is not a spacing: type metres above zero. ${traytagEvery()}`); return; }
       const trays = pickedSk.filter((x) => x.tray), tags = trays.flatMap((x) => trayTags(x, every, units.factor, textH));
       trayEvery.current = every;
-      const said = `TRAYTAG  ${tags.length} tag${tags.length === 1 ? '' : 's'} on ${trays.length} run${trays.length === 1 ? '' : 's'}`;
+      const said = tr`TRAYTAG  ${tags.length} tag${tags.length === 1 ? '' : 's'} on ${trays.length} run${trays.length === 1 ? '' : 's'}`;
       if (view && tags.length) change(tags.reduce((q, x) => addSketch(q, view.file, x).project, project), said); else cad.say(said);
       cad.setTool('none'); return;
     }
@@ -6400,7 +6400,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (!sd) { cad.say(tr`LENTXT  "${raw}" is not an option. ${LENTXT_SIDE}`); return; }
       const labels = pickedSk.map((it) => lengthLabel(it, sd, units.factor, textH)).filter((x): x is NonNullable<typeof x> => !!x);
       if (!view || !labels.length) { cad.say(tr('LENTXT  Nothing to label: pick trays, routes, lines or polylines.')); cad.setTool('none'); return; }
-      change(labels.reduce((q, x) => addSketch(q, view.file, x).project, project), `LENTXT  ${labels.length} length label${labels.length === 1 ? '' : 's'} written · ⌘Z to undo`);
+      change(labels.reduce((q, x) => addSketch(q, view.file, x).project, project), tr`LENTXT  ${labels.length} length label${labels.length === 1 ? '' : 's'} written · ⌘Z to undo`);
       cad.setTool('none'); return;
     }
     // LBL
@@ -6414,7 +6414,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const sd = pickSide();
     if (!sd) { cad.say(tr`LBL  "${raw}" is not an option. [Above/Below] <${word(lw.side)}>:`); return; }
     if (!view) return;
-    change(addSketch(project, view.file, alongLabel(lw.seg.a, lw.seg.b, lw.seg.def, sd, textH)).project, `LBL  "${lw.seg.def}" written · ⌘Z to undo`);
+    change(addSketch(project, view.file, alongLabel(lw.seg.a, lw.seg.b, lw.seg.def, sd, textH)).project, tr`LBL  "${lw.seg.def}" written · ⌘Z to undo`);
     setLw({ step: 'segment', side: sd, last: lw.seg.def }); cad.say(tr('LBL  Select the next segment or Enter:'));
   }
   /** KEYNOTE: the hexagon bubble at its point and its line in the legend (the title too when the legend starts), one
@@ -6423,7 +6423,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!view) return;
     const items = keynoteItems(n, at, note, textH, ANNO_LAYER, sketch, legendAt);
     const next = items.reduce((q, x) => addSketch(q, view.file, x).project, project);
-    change(next, `KEYNOTE  ${n} "${note}"${items.length > 2 ? ' · legend started' : ''} · ⌘Z to undo`);
+    change(next, tr`KEYNOTE  ${n} "${note}"${items.length > 2 ? tr(' · legend started') : ''} · ⌘Z to undo`);
     const nn = n + 1;
     setKn({ step: 'number', n: nn }); cad.say(tr`KEYNOTE  Number <${nn}>:`);
   }
@@ -6437,7 +6437,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!todo.length) { cad.say(rooms.length ? tr('ROOMTAGALL  Every room of the level is tagged.') : tr('ROOMTAGALL  No room with an outline on this level: add them first (Room area, Trace or Rooms).')); cad.setTool('none'); return; }
     let next = project;
     for (const r of todo) for (const it of roomTagItems(r.name, r.areaM2, centreOf(r.outline!.map(([x, y]): Pt => [x / units.factor, y / units.factor])), textH)) next = addSketch(next, view.file, it).project;
-    change(next, `ROOMTAGALL  ${todo.length} room tag${todo.length === 1 ? '' : 's'} · ⌘Z to undo`);
+    change(next, tr`ROOMTAGALL  ${todo.length} room tag${todo.length === 1 ? '' : 's'} · ⌘Z to undo`);
     cad.setTool('none');
   }
 
@@ -6695,7 +6695,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const dynBoxes: DynBox[] = !dynOn || !cur || !draft.dynBoxes ? []
     : lastPt && POINT_TOOLS.includes(tool) ? [{ label: tr('Length'), live: fmtFixed(toM(distance(lastPt, cur)), 2), unit: 'm' }, { label: tr('Angle'), live: angleDeg(lastPt, cur).toFixed(1), unit: '°' }]
     : lastPt && tool === 'circle' ? [{ label: tr('Radius'), live: fmtFixed(toM(distance(lastPt, cur)), 2), unit: 'm' }]
-    : tool === 'offset' && !edStep ? [{ label: tr('Distance'), live: edSet.through ? 'Through' : f2(edSet.offset), unit: 'm' }]
+    : tool === 'offset' && !edStep ? [{ label: tr('Distance'), live: edSet.through ? tr('Through') : f2(edSet.offset), unit: 'm' }]
     : tool === 'fillet' && !edStep && !edAsk ? [{ label: tr('Radius'), live: f2(edSet.radius), unit: 'm' }]
     : tool === 'scale' && edAsk === 'factor' ? [{ label: tr('Factor'), live: edSet.factor, unit: '×' }] : [];
   const dynLine = cad.history[cad.history.length - 1] ?? '';
@@ -6720,19 +6720,19 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const label = dynBoxes[0]?.label;
     // A point typed in a box ("x,y", "@dx,dy", "@d<angle") works as on the command line, in drawing units.
     if (/[,<@]/.test(a)) {
-      const p = label === 'Length' || label === 'Radius' ? typedPoint(a, lastPt, cur) : undefined;
+      const p = label === tr('Length') || label === tr('Radius') ? typedPoint(a, lastPt, cur) : undefined;
       if (p) { cad.say(`  ${a}`); void click(p, 1e-9); }
-      else cad.say(label === 'Length' || label === 'Radius' ? tr`  ${a}: type a point as x,y, @dx,dy or @distance<angle (drawing units), or a length in metres.` : tr`${tool.toUpperCase()}  Type the ${label?.toLowerCase() ?? tr('value')} as a number.`);
+      else cad.say(label === tr('Length') || label === tr('Radius') ? tr`  ${a}: type a point as x,y, @dx,dy or @distance<angle (drawing units), or a length in metres.` : tr`${tool.toUpperCase()}  Type the ${label?.toLowerCase() ?? tr('value')} as a number.`);
       return;
     }
-    if (label === 'Length' && lastPt) {
+    if (label === tr('Length') && lastPt) {
       if ((a && !isNumber(a)) || (b && !isNumber(b))) { cad.say(tr('Type a length in metres and an angle in degrees.')); return; }
       const d = a ? Number(a) / units.factor : distance(lastPt, cur), deg = b ? Number(b) : angleDeg(lastPt, cur);
       cad.say(`  ${fmtFixed(d * units.factor, 2)} m < ${fmtFixed(deg, 1)}°`);
       void click([lastPt[0] + d * Math.cos((deg * Math.PI) / 180), lastPt[1] + d * Math.sin((deg * Math.PI) / 180)], 1e-9);
       return;
     }
-    if (label === 'Radius' && tool === 'circle') { const r = isNumber(a) ? Number(a) / units.factor : NaN; if (r > 0) finishCircle(r); else cad.say(tr('CIRCLE  Type a radius above 0 (metres).')); return; }
+    if (label === tr('Radius') && tool === 'circle') { const r = isNumber(a) ? Number(a) / units.factor : NaN; if (r > 0) finishCircle(r); else cad.say(tr('CIRCLE  Type a radius above 0 (metres).')); return; }
     run(a);
   }
   /** Keys while the options under the prompt box are open: arrows move, Enter takes one, Esc closes. */
@@ -6759,7 +6759,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
                 // Clicked, not dragged: the grip is hot (its right-click menu, phase 4).
                 if (moved === false) { setHotGrip({ id: gr.id, i: gr.i }); cad.say(tr('GRIP  Hot grip: drag it, or right-click for its menu (Move, Copy, Rotate, Mirror from it; vertices).')); return; }
                 setHotGrip(null);
-                const next = gripMoved(it, gr.i, at, defsAll), said = `GRIP  ${kindOf(it)} ${gr.tag ? `attribute ${gr.tag} moved` : gr.kind === 'mid' ? 'side moved' : 'changed'}${isPath(next) ? ` — now ${m(toM(next.pts.slice(1).reduce((t, q, k) => t + distance(next.pts[k], q), 0)))}` : ''} · ⌘Z to undo`;
+                const next = gripMoved(it, gr.i, at, defsAll), said = tr`GRIP  ${kindOf(it)} ${gr.tag ? tr`attribute ${gr.tag} moved` : gr.kind === 'mid' ? tr('side moved') : tr('changed')}${isPath(next) ? tr` — now ${m(toM(next.pts.slice(1).reduce((t, q, k) => t + distance(next.pts[k], q), 0)))}` : ''} · ⌘Z to undo`;
                 // An object of the opened drawing: taken over with its stand-in moved, in the one change.
                 if (standInHandle(it.id)) changeStandIns([next], said); else change(updateSketch(project, fileOf(), next), said);
               }}
@@ -6821,7 +6821,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const pickedName = many ? `${pickedSk.length + pickedItems.length} picked`
     : selSketch ? kindOf(selSketch)
     : result?.kind === 'device' ? result.it.label
-    : result?.kind === 'object' ? `${result.o.kind}${result.o.block ? ` · ${result.o.block}` : ''}` : '';
+    : result?.kind === 'object' ? `${tr(result.o.kind)}${result.o.block ? ` · ${result.o.block}` : ''}` : '';
   const dockCol = showProps ? `${dockState.w}px` : '26px';
   const workColumns = [dockSide === 'left' ? dockCol : '260px', showLM && view ? '420px' : '', cad.showBlocks && view ? '300px' : '', 'minmax(0,1fr)', dockSide === 'right' ? dockCol : '260px'].filter(Boolean).join(' ');
   const dock = !showProps ? (
@@ -6842,16 +6842,16 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
             {dwgL && dvSel >= 0 && <DrawingViewportPanel name={dwgL.name} index={dvSel} scale={dvScale(dwgL.viewports[dvSel])} scales={scalesOf(project)} locked={!!dwgL.viewports[dvSel].locked} frame={!!dwgL.viewports[dvSel].frame} clip={dwgL.viewports[dvSel].clip?.length}
               onClip={() => clipStart(dvId(dvSel))} onUnclip={() => clipOff(dvId(dvSel))} onScale={(n) => dvScaleTo(dvSel, n)} onLocked={(b) => { if (!!dwgL.viewports[dvSel].locked !== b) dvLock(dvSel); }} onFrame={(b) => { if (!!dwgL.viewports[dvSel].frame !== b) dvFrame(dvSel); }} onDelete={() => dvErase(dvSel)} />}
             {sheetL && selV && <ViewportPanel project={project} sheet={sheetL} vp={selV} refs={xr.refs.map((r) => r.name)} onChange={(patch, what) => patchVp(selV, patch, what)}
-            onDelete={() => { setVps((l) => l.filter((x) => x.id !== selV.id), `${vpName(vps, selV.id)} deleted${vps.length === 1 ? ' (the layout shows the level as worked out again)' : ''}`); cad.setVpSel(null); cad.setMsVp(null); }}
+            onDelete={() => { setVps((l) => l.filter((x) => x.id !== selV.id), `${vpName(vps, selV.id)} deleted${vps.length === 1 ? tr(' (the layout shows the level as worked out again)') : ''}`); cad.setVpSel(null); cad.setMsVp(null); }}
             onLayers={() => setShowLM(true)} onClip={() => clipStart(selV.id)} onUnclip={() => clipOff(selV.id)} />}
           {view && (srcSk.length > 0 || !pickedName) && <PropertiesPalette blocks={defsAll} key={srcSk.map((it) => it.id).join()} items={srcSk} devices={pickedItems.length} layers={drawnLayers(sketch, [...(layerFile.layers ?? []), curLayer])} styles={styles} current={curLayer} textMm={anno.textMm} k={units.factor}
                   onItems={(next, what) => {
                     // Objects of the opened drawing changed are taken over with their changes, in the one change.
                     const mine = next.filter((it) => !standInHandle(it.id)), theirs = next.filter((it) => standInHandle(it.id));
-                    if (theirs.length && !changeStandIns(theirs, `${what} · ⌘Z to undo`, mine)) return;
-                    if (!theirs.length) change(mine.reduce((q, it) => updateSketch(q, fileOf(), it), project), `${what} · ⌘Z to undo`);
+                    if (theirs.length && !changeStandIns(theirs, tr`${what} · ⌘Z to undo`, mine)) return;
+                    if (!theirs.length) change(mine.reduce((q, it) => updateSketch(q, fileOf(), it), project), tr`${what} · ⌘Z to undo`);
                   }}
-                  onCurrent={setCurrentLayer} newProps={newProps} onNewProps={setProps} onTextMm={(mm) => change({ ...project, cadAnno: { ...anno, textMm: mm } }, `Annotation: ${mm} mm text at 1:${anno.scale} · ⌘Z to undo`)}
+                  onCurrent={setCurrentLayer} newProps={newProps} onNewProps={setProps} onTextMm={(mm) => change({ ...project, cadAnno: { ...anno, textMm: mm } }, tr`Annotation: ${mm} mm text at 1:${anno.scale} · ⌘Z to undo`)}
                   titleBlock={tb ? { name: project.titleTemplates?.find((x) => x.id === tbIdOf(view.file))?.name ?? '', fields: TB_FIELDS, onField: (f) => { cad.setTextPreset({ text: f, h: 2.5, layer: TB_LAYERS.field }); cad.setTool('text'); cad.say(tr`TEXT  Click where ${f} goes:`); }, onSave: () => { const r = saveTitleBlockFromCad(project, view.file); if (r.project !== project) change(r.project, r.message); else cad.say(r.message); } } : undefined}
                   bare />}
           {(pickedName || result) && <>
@@ -6974,11 +6974,11 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
           )}
           {EDIT_TOOLS.includes(tool) && !DIALOG_TOOLS.includes(tool as EditTool) && view && (
             <EditToolPanel tool={tool as EditTool} settings={edSet} onSettings={setEdSet} picked={pickedSk.length}
-              step={edStep ? `${kindOf(sketch.find((x) => x.id === edStep.id) ?? sketch[0])} picked — ${tool === 'offset' ? 'click the side' : tool === 'break' ? 'click the second point, or Enter' : 'click the second line'}` : stretchBox ? 'Window set — click the base point, then the second point' : PICK_FIRST.includes(tool) && edPhase === 'points' ? (TEXT_TOOLS.includes(tool) ? 'Picked — type the value on the command line' : 'Objects picked — now the points') : undefined}
+              step={edStep ? `${kindOf(sketch.find((x) => x.id === edStep.id) ?? sketch[0])} picked — ${tool === 'offset' ? tr('click the side') : tool === 'break' ? tr('click the second point, or Enter') : tr('click the second line')}` : stretchBox ? tr('Window set — click the base point, then the second point') : PICK_FIRST.includes(tool) && edPhase === 'points' ? (TEXT_TOOLS.includes(tool) ? tr('Picked — type the value on the command line') : tr('Objects picked — now the points')) : undefined}
               onApply={tool === 'join' ? applyJoin : tool === 'array' && !edSet.polar ? () => applyArray() : undefined} />
           )}
           {(tool === 'text' || tool === 'mtext' || tool === 'dim' || tool === 'dimlin' || tool === 'dimal' || tool === 'dimcont' || tool === 'dimbase' || tool === 'qdim' || tool === 'dimspace' || tool === 'dimbreak' || tool === 'dimtedit' || tool === 'dimarc' || tool === 'dimjog' || tool === 'dimord' || tool === 'leader' || tool === 'mleader' || tool === 'mleaderadd' || tool === 'mleaderremove' || tool === 'mleaderalign' || tool === 'mleadercollect' || tool === 'rtag' || tool === 'rtall' || tool === 'north') && view && (
-            <AnnoPanel anno={anno} onAnno={(a) => onChange({ ...project, cadAnno: a }, `Annotation: ${a.textMm} mm text at 1:${a.scale}`)}
+            <AnnoPanel anno={anno} onAnno={(a) => onChange({ ...project, cadAnno: a }, tr`Annotation: ${a.textMm} mm text at 1:${a.scale}`)}
               {...({ text: { title: tr('Text'), cmd: 'T', help: tr('Click where it goes, type it on the command line, Enter.') }, mtext: { title: tr('Notes'), cmd: 'MT', help: tr('Two corners for the box, then type; lines wrap to its width.') }, dim: { title: tr('Dimension'), cmd: 'DIM', help: tr('Click a line, arc or circle, or two points; then where the dimension goes. An arc gives its radius, a circle its diameter; two points or a line give a horizontal or vertical one by where you drag, aligned beside a sloping one.') }, dimal: { title: tr('Aligned dimension'), cmd: 'DAL', help: tr('Two points, then where the dimension line goes: along the two points.') }, dimlin: { title: tr('Linear dimension'), cmd: 'DLI', help: tr('Two points, then where the dimension line goes: above or below them it is horizontal, beside them vertical.') }, dimcont: { title: tr('Continue dimension'), cmd: 'DCO', help: tr('Click each next point: a dimension from the last one\'s second point, in line with it. Esc stops.') }, dimbase: { title: tr('Baseline dimension'), cmd: 'DBA', help: tr('Click each next point: a dimension from the last one\'s first point, one step further out. Esc stops.') }, qdim: { title: tr('Quick dimension'), cmd: 'QDIM', help: tr('Pick lines, polylines, arcs and circles (a window too), Enter, then click where the row goes: above or below them it is horizontal, beside them vertical. C or B first: Continuous or Baseline.') }, dimspace: { title: tr('Adjust space'), cmd: 'DIMSPACE', help: tr('Click the base dimension, then the ones to space (a window too), Enter, then the gap in metres: Enter for Auto (twice the text), 0 lines them up with the base.') }, dimbreak: { title: tr('Dimension break'), cmd: 'DIMBREAK', help: tr('Pick the dimensions (a window too), Enter; then Enter for a gap wherever a line crosses them (Auto), or click the objects to break at and Enter. R takes their gaps off.') }, dimarc: { title: tr('Arc length'), cmd: 'DAR', help: tr('Click an arc, then where the dimension arc goes.') }, dimjog: { title: tr('Jogged radius'), cmd: 'DJO', help: tr('Click an arc or circle, then the centre the line starts from, then where the text goes.') }, dimord: { title: tr('Ordinate'), cmd: 'DOR', help: tr('Click a point, then where the leader ends: up or down gives its x, across its y from the datum. D sets the datum; X or Y forces the axis.') }, dimtedit: { title: tr('Text position'), cmd: 'DIMTEDIT', help: tr('Click a dimension, then where its text goes; or L, R or C for next to an extension line or centred, H for where its style puts it, A to turn it.') }, leader: { title: tr('Leader'), cmd: 'LE', help: tr('Click the arrow point, then the text point (more points bend it); type the text and Enter.') }, mleader: { title: tr('Multileader'), cmd: 'MLD', help: tr('Click the arrowhead, then the landing; type the words in the note editor (several leaders, one note).') }, mleaderadd: { title: tr('Add leader'), cmd: 'MLEADERADD', help: tr('Pick a multileader, then click each arrowhead to add; Enter ends.') }, mleaderremove: { title: tr('Remove leader'), cmd: 'MLEADERREMOVE', help: tr('Pick a multileader, then click the leader to remove; one always stays.') }, mleaderalign: { title: tr('Align multileaders'), cmd: 'MLA', help: tr('Pick the multileaders, Enter, the one to align to, then a direction (Enter: vertical).') }, mleadercollect: { title: tr('Collect multileaders'), cmd: 'MLC', help: tr('Pick two or more multileaders, Enter, then click where the collected one goes.') }, rtag: { title: tr('Room tag'), cmd: 'RT', help: tr('Click inside a room: its name and area at its centre.') }, rtall: { title: tr('Tag all rooms'), cmd: 'RTALL', help: tr('Enter tags every room of the level with no tag yet; A tags them all again.') }, north: { title: tr('North arrow'), cmd: 'NORTH', help: tr('Click where it goes; it points up the plan.') } } as const)[tool]} />
           )}
           {tool === 'matchprop' && view && <><h4>{tr('Match properties ')}<span className="m">{tr('MP')}</span></h4><div className="cad-devform"><span className="m">{mpFrom ? tr('Click each object to give it the layer, colour, linetype and lineweight of the first; Esc stops. Trays and cable routes keep their layers.') : tr('Click the object to copy from.')}</span></div></>}
@@ -6994,7 +6994,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
                   const items = palette.filter((x) => (('group' in x && x.group) || 'ELV') === name);
                   return items.length === 0 ? null : (
                     <Fragment key={name}>
-                      <span className="cad-pal-h">{name}</span>
+                      <span className="cad-pal-h">{tr(name)}</span>
                       {items.map((x) => {
                         const s = x.symbol as PaletteItem['symbol'], icon = s.plan ?? s.icon;
                         return <button key={x.id} aria-pressed={tool === 'fill' ? x.id === cad.fillDevice : cad.device === x.id} className={'elv' in x.kind ? 'elv' : 'lv'} onClick={() => { if (tool === 'fill' && 'elv' in x.kind && isElvType(x.kind.elv) && canFill(x.kind.elv)) { cad.setFillDevice(x.kind.elv); return; } cad.setDevice(x.id); cad.setTool('dev'); }}>{icon ? <PlanSymbolIcon id={icon} tag={s.tag} /> : x.symbol.text || '●'}<span>{x.label}</span></button>;
@@ -7017,7 +7017,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
                   <label>{tr('Rotation')}<select aria-label={tr('Rotation')} value={devRot} onChange={(e) => {
                     const rot = Number(e.target.value), turned = pickedItems.filter((d) => (d.what === 'lv' || d.what === 'acc') && 'plan' in d.symbol && d.symbol.plan), ids = (w: string) => turned.filter((d) => d.what === w).map((d) => d.id);
                     setDevRot(rot);
-                    if (turned.length) change(rotateAccessories(rotateLvPoints(project, ids('lv'), rot), ids('acc'), rot), `${turned.length} device${turned.length === 1 ? '' : 's'} turned to ${rot}° · ⌘Z to undo`);
+                    if (turned.length) change(rotateAccessories(rotateLvPoints(project, ids('lv'), rot), ids('acc'), rot), tr`${turned.length} device${turned.length === 1 ? '' : 's'} turned to ${rot}° · ⌘Z to undo`);
                   }}>
                     {[0, 90, 180, 270].map((r) => <option key={r} value={r}>{r}°</option>)}
                   </select></label>
@@ -7054,13 +7054,13 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
               <h4>{tr('Layer roles')}</h4>
               <div>
                 <CadLayerTable layers={layerStats} roles={roles}
-                  onChange={(layer: string, role: CadLayerRole) => change(withLayerMap(project, roles.map((x) => (x.layer === layer ? { ...x, role } : x))), `Layer ${layer}: ${role} · ⌘Z to undo`)}
-                  onApplyMap={(m: CadLayerMap[]) => change(withLayerMap(project, m), 'Layer template applied · ⌘Z to undo')} />
+                  onChange={(layer: string, role: CadLayerRole) => change(withLayerMap(project, roles.map((x) => (x.layer === layer ? { ...x, role } : x))), tr`Layer ${layer}: ${role} · ⌘Z to undo`)}
+                  onApplyMap={(m: CadLayerMap[]) => change(withLayerMap(project, m), tr('Layer template applied · ⌘Z to undo'))} />
               </div>
             </>
           )}
           {cad.showLayers && <>
-          <h4>{tr('Layers ')}{view && <span className="cad-lyr-all"><button onClick={() => layerChange(applyLayerPatch(project, view.file, lRows.filter((r) => r.group === 'arch'), { on: true }), 'LAYER  All layers on')}>{tr('All on')}</button></span>}</h4>
+          <h4>{tr('Layers ')}{view && <span className="cad-lyr-all"><button onClick={() => layerChange(applyLayerPatch(project, view.file, lRows.filter((r) => r.group === 'arch'), { on: true }), tr('LAYER  All layers on'))}>{tr('All on')}</button></span>}</h4>
           <div className="cad-layers">
             {view && placed.length > 0 && (
               <button className={`cad-lyr${cad.showDevices ? '' : ' off'}`} aria-pressed={cad.showDevices} onClick={() => cad.setShowDevices(!cad.showDevices)}>
@@ -7068,7 +7068,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
               </button>
             )}
             {view?.info.layers.map((l, i) => l.count > 0 || textLayers.has(i) ? (
-              <button key={l.name} className={`cad-lyr${archOn[i] ? '' : ' off'}`} aria-pressed={!!archOn[i]} title={tr`${fmtUpTo(l.count, 0)} lines`} onClick={() => layerChange(applyLayerPatch(project, view.file, [{ name: l.name, group: 'arch', drawingOn: l.on }], { on: !archOn[i] }), `Layer ${l.name} ${archOn[i] ? 'off' : 'on'}`)}>
+              <button key={l.name} className={`cad-lyr${archOn[i] ? '' : ' off'}`} aria-pressed={!!archOn[i]} title={tr`${fmtUpTo(l.count, 0)} lines`} onClick={() => layerChange(applyLayerPatch(project, view.file, [{ name: l.name, group: 'arch', drawingOn: l.on }], { on: !archOn[i] }), tr`Layer ${l.name} ${archOn[i] ? 'off' : 'on'}`)}>
                 <i style={{ background: hex(l.rgb) }} />{l.name}<span className="m">{tr(archOn[i] ? 'on' : 'off')}</span>
               </button>
             ) : null)}
@@ -7103,7 +7103,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         {cad.showBlocks && view && (
           <BlocksPalette defs={defs} archNames={archBlockNames} recent={recentBlocks} library={library} chosen={tool === 'insert' ? insBlock?.name : undefined} settings={insSet} onSettings={setInsSet}
             onPick={startInsert} onPickArch={(n) => void insertArchBlock(n)} onLibraryFolder={window.lvds?.cadFile?.chooseBlockFolder ? () => void chooseLibraryFolder() : undefined}
-            onLibraryFiles={(files) => setLibrary({ folder: `${files.length} file${files.length === 1 ? '' : 's'} chosen`, files: files.map((b) => ({ file: b.name, blob: b })) })} onLibraryFile={(f) => void insertLibraryFile(f)}
+            onLibraryFiles={(files) => setLibrary({ folder: tr`${files.length} file${files.length === 1 ? '' : 's'} chosen`, files: files.map((b) => ({ file: b.name, blob: b })) })} onLibraryFile={(f) => void insertLibraryFile(f)}
             onInsertAt={() => { const x = Number(insSet.x.replace(',', '.')), y = Number(insSet.y.replace(',', '.')); if (!insBlock) cad.say(tr('INSERT  Choose a block first.')); else if (!Number.isFinite(x) || !Number.isFinite(y) || !insSet.x.trim() || !insSet.y.trim()) cad.say(tr('INSERT  Type X and Y in metres.')); else placeInsert(insBlock, [x / units.factor, y / units.factor]); }}
             onClose={() => cad.setShowBlocks(false)} />
         )}
@@ -7115,16 +7115,16 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
             onRename={(from, to) => {
               const r = renameLayer(project, view.file, from, to, lRows.map((x) => x.name));
               if ('error' in r) return r.error;
-              change(r.project, `Layer ${from} renamed ${to} · ⌘Z to undo`);
+              change(r.project, tr`Layer ${from} renamed ${to} · ⌘Z to undo`);
               return undefined;
             }}
-            onDelete={(rows) => change(rows.reduce((q, r) => withoutLayer(q, view.file, r.name), project), `${layerNames(rows)} deleted · ⌘Z to undo`)}
+            onDelete={(rows) => change(rows.reduce((q, r) => withoutLayer(q, view.file, r.name), project), tr`${layerNames(rows)} deleted · ⌘Z to undo`)}
             onCurrent={setCurrentLayer}
             onIsolate={(rows: LayerRow[]) => isolateLayers(rows.map((r) => r.name))}
             onUnisolate={unisolateLayers}
-            onSaveState={(name) => change(withSavedState(project, view.file, name, lRows), `Layer state ${name} saved · ⌘Z to undo`)}
-            onRestoreState={(name) => { const r = restoreState(project, view.file, name, lRows); if (r) layerChange(r.project, `Layer state ${name} restored${r.kept ? ` (${r.kept} stays thawed: it is the current layer)` : ''}`); }}
-            onDeleteState={(name) => change(withoutState(project, view.file, name), `Layer state ${name} deleted · ⌘Z to undo`)}
+            onSaveState={(name) => change(withSavedState(project, view.file, name, lRows), tr`Layer state ${name} saved · ⌘Z to undo`)}
+            onRestoreState={(name) => { const r = restoreState(project, view.file, name, lRows); if (r) layerChange(r.project, tr`Layer state ${name} restored${r.kept ? tr` (${r.kept} stays thawed: it is the current layer)` : ''}`); }}
+            onDeleteState={(name) => change(withoutState(project, view.file, name), tr`Layer state ${name} deleted · ⌘Z to undo`)}
             onClose={() => setShowLM(false)} />
         )}
         {/* Save As, Close with changes and Options float over the drawing, as the other CAD dialogs do. */}
@@ -7154,7 +7154,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
             if (!attDlg.at) return;
             const flags = Object.fromEntries(Object.entries(attDlg.modes).filter(([, on]) => on).map(([k]) => [k, true])) as NonNullable<SketchItem['att']>;
             draw({ kind: 'attdef', layer: curLayer, pts: [attDlg.at], tag: cleanTag(attDlg.tag), prompt: attDlg.prompt.trim(), text: attDlg.def, h: tb ? attDlg.heightMm : textUnits({ ...anno, textMm: attDlg.heightMm }, units.factor),
-              ...(attDlg.rot ? { rot: (attDlg.rot * Math.PI) / 180 } : {}), ...(attDlg.just !== 'L' ? { just: attDlg.just } : {}), ...(Object.keys(flags).length ? { att: flags } : {}), ...newProps }, `Attribute ${cleanTag(attDlg.tag)}`);
+              ...(attDlg.rot ? { rot: (attDlg.rot * Math.PI) / 180 } : {}), ...(attDlg.just !== 'L' ? { just: attDlg.just } : {}), ...(Object.keys(flags).length ? { att: flags } : {}), ...newProps }, tr`Attribute ${cleanTag(attDlg.tag)}`);
             setAttDlg(null);
           }} />}
         {attEdit && (() => {
@@ -7163,7 +7163,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
             onApply={(ins, d, keep) => {
               let next = updateSketch(project, fileOf(), ins);
               if (JSON.stringify(d) !== JSON.stringify(def)) next = withBlockDef(next, fileOf(), d);
-              if (JSON.stringify(next) !== JSON.stringify(project)) change(next, `ATTEDIT  "${def.name}" attributes · ⌘Z to undo`);
+              if (JSON.stringify(next) !== JSON.stringify(project)) change(next, tr`ATTEDIT  "${def.name}" attributes · ⌘Z to undo`);
               if (!keep) setAttEdit(null);
             }} /> : null;
         })()}
@@ -7176,14 +7176,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         {dlg === 'table' && tool === 'table' && <TableDialog spec={tblLast.current} onClose={() => { setDlg(null); cad.setTool('none'); cad.say('*Cancel*'); }}
           onOk={(sp) => { tblLast.current = sp; setTbl(sp); setDlg(null); cad.say(tr('TABLE  Specify insertion point (top left corner):')); }} />}
         {dlg === 'ptype' && <PointStyleDialog style={pointStyleOf(project)} onClose={() => setDlg(null)}
-          onSave={(s) => { setDlg(null); change({ ...project, cadPointStyle: s }, `PTYPE  Points shown as ${pointShapeLabel(s.mode).toLowerCase()}, ${s.size}${s.relative ? ' % of the view' : ' drawing units'} · ⌘Z to undo`); }} />}
+          onSave={(s) => { setDlg(null); change({ ...project, cadPointStyle: s }, tr`PTYPE  Points shown as ${pointShapeLabel(s.mode).toLowerCase()}, ${s.size}${s.relative ? tr(' % of the view') : tr(' drawing units')} · ⌘Z to undo`); }} />}
         {dlg === 'style' && <TextStyleDialog styles={textStylesOf(project)} annoMm={anno.textMm} onClose={() => setDlg(null)}
           onSave={(s) => {
             setDlg(null);
             // Standard unchanged is not kept; saved with nothing changed, nothing changes.
             const keep = textStylesToStore(s), { cadTextStyles: _t, ...rest } = project;
             if (JSON.stringify(keep) === JSON.stringify(project.cadTextStyles)) { cad.say(tr('STYLE  No change.')); return; }
-            change(keep ? { ...project, cadTextStyles: keep } : rest, `STYLE  ${s.styles.length} text style${s.styles.length === 1 ? '' : 's'}, current "${s.current}" · ⌘Z to undo`);
+            change(keep ? { ...project, cadTextStyles: keep } : rest, tr`STYLE  ${s.styles.length} text style${s.styles.length === 1 ? '' : 's'}, current "${s.current}" · ⌘Z to undo`);
           }} />}
         {dlg === 'qselect' && view && <QuickSelectDialog items={pickable} picked={pickedSk} metresPerUnit={units.factor} onClose={() => setDlg(null)} onApply={applyQuickSelect} />}
         {dlg === 'mlstyle' && <MleaderStyleDialog styles={mleaderStylesOf(project)} annoMm={anno.textMm} onClose={() => setDlg(null)}
@@ -7191,14 +7191,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
             setDlg(null);
             const keep = mleaderStylesToStore(s), { cadMleaderStyles: _m, ...rest } = project;
             if (JSON.stringify(keep) === JSON.stringify(project.cadMleaderStyles)) { cad.say(tr('MLEADERSTYLE  No change.')); return; }
-            change(keep ? { ...project, cadMleaderStyles: keep } : rest, `MLEADERSTYLE  ${s.styles.length} multileader style${s.styles.length === 1 ? '' : 's'}, current "${s.current}" · ⌘Z to undo`);
+            change(keep ? { ...project, cadMleaderStyles: keep } : rest, tr`MLEADERSTYLE  ${s.styles.length} multileader style${s.styles.length === 1 ? '' : 's'}, current "${s.current}" · ⌘Z to undo`);
           }} />}
         {dlg === 'dimstyle' && <DimStyleDialog styles={dimStylesOf(project)} asBefore={dimStandardAsBefore(project)} onClose={() => setDlg(null)}
           onSave={(s) => {
             setDlg(null);
             const keep = dimStylesToStore(project, s), { cadDimStyles: _d, ...rest } = project;
             if (JSON.stringify(keep) === JSON.stringify(project.cadDimStyles)) { cad.say(tr('DIMSTYLE  No change.')); return; }
-            change(keep ? { ...project, cadDimStyles: keep } : rest, `DIMSTYLE  ${s.styles.length} dimension style${s.styles.length === 1 ? '' : 's'}, current "${s.current}" · ⌘Z to undo`);
+            change(keep ? { ...project, cadDimStyles: keep } : rest, tr`DIMSTYLE  ${s.styles.length} dimension style${s.styles.length === 1 ? '' : 's'}, current "${s.current}" · ⌘Z to undo`);
           }} />}
         {view && paperL ? (
           <div className="cad-stage cad-paper" ref={paperStage} onMouseDown={() => setPaperCtx(null)}>
@@ -7207,24 +7207,24 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
           </div>
         ) : view && sheetL ? (
           <div className="cad-stage cad-paper" ref={paperStage} onMouseDown={() => setPaperCtx(null)}>
-            {sheetUi ? <SheetWorkspace bare project={project} run={calcRun} sheetId={sheetL.id} design={null} ui={sheetUi} onChange={(next) => change(next, `${sheetL.number || 'Layout'}  paper changed · ⌘Z to undo`)} onStatus={onStatus} onActive={() => {}} overlay={layoutOverlay({
+            {sheetUi ? <SheetWorkspace bare project={project} run={calcRun} sheetId={sheetL.id} design={null} ui={sheetUi} onChange={(next) => change(next, tr`${sheetL.number || tr('Layout')}  paper changed · ⌘Z to undo`)} onStatus={onStatus} onActive={() => {}} overlay={layoutOverlay({
               project, sheet: sheetL, sel: cad.vpSel, ms: cad.msVp, mv, outline: vpClip?.layout === cad.layout ? vpClip?.pts : null, onOutlinePoint: clipPoint, place: placing,
               onSelect: cad.setVpSel,
               onPlace: (kind, at) => {
                 setPlacing(null);
                 const id = tableId(tables);
-                setTables((l) => [...l, { id, kind, at, widthMm: TABLE_WIDTH }], `${kind === 'legend' ? 'Legend' : 'Notes'} table placed at ${at[0]}, ${at[1]} mm`);
+                setTables((l) => [...l, { id, kind, at, widthMm: TABLE_WIDTH }], tr`${kind === 'legend' ? tr('Legend') : tr('Notes')} table placed at ${at[0]}, ${at[1]} mm`);
                 cad.setVpSel(id);
               },
               onTableAt: (id, at) => setTables((l) => patchTable(l, id, { at }), `${tableName(tables, id)} moved`),
               onContext: paperContext,
               onMs: (id) => { cad.setMsVp(id); if (id) cad.setVpSel(id); cad.say(id ? tr`MSPACE  Working in the model through ${vpName(vps, id)}. A double-click outside (or PS) returns to the paper.` : tr('PSPACE  On the paper.')); },
-              onBox: (id, box) => setVps((l) => patchViewport(l, id, { box }), `${vpName(vps, id)} moved or resized`),
+              onBox: (id, box) => setVps((l) => patchViewport(l, id, { box }), tr`${vpName(vps, id)} moved or resized`),
               onNew: (box) => {
                 setMv(false);
                 const base = vpTarget ?? vps[0], id = vpId(vps);
                 const at = base ? vpToModel(base, [box[0] + box[2] / 2, box[1] + box[3] / 2]) : [0, 0] as [number, number];
-                setVps((l) => [...l, { id, box, at, scale: base?.scale ?? 100 }], `${vpName([...vps, { id } as PlanViewport], id)} added at 1:${base?.scale ?? 100}`);
+                setVps((l) => [...l, { id, box, at, scale: base?.scale ?? 100 }], tr`${vpName([...vps, { id } as PlanViewport], id)} added at 1:${base?.scale ?? 100}`);
                 cad.setVpSel(id);
               },
               canvas: (v, pxPerMm) => {
@@ -7233,7 +7233,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
                   fitBox: [w.x0 / k, w.y0 / k, w.x1 / k, w.y1 / k], fixed: isLocked(v),
                   onView: (c, pxPerUnit) => {
                     const scale = Math.max(1, Math.round((1000 * pxPerMm * k) / pxPerUnit));
-                    patchVp(v, { at: [+(c[0] * k).toFixed(3), +(c[1] * k).toFixed(3)], scale }, `view moved (1:${scale})`);
+                    patchVp(v, { at: [+(c[0] * k).toFixed(3), +(c[1] * k).toFixed(3)], scale }, tr`view moved (1:${scale})`);
                   }
                 });
               }
@@ -7251,7 +7251,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
             <div className="cad-actions">
               <button className="chip primary" disabled={busy} onClick={openFile}>{busy ? tr('Opening…') : tr('Open drawing…')}</button>
               <button className="chip" disabled={busy} onClick={newFile}>{tr('New drawing')}</button>
-              {last && window.lvds?.cadFile?.readBytes && <button className="chip" disabled={busy} onClick={() => void load(() => reopenDrawing(last), 'That drawing is no longer where it was. Open it again.')}>{tr('Reopen ')}{last.split(/[\\/]/).pop()}</button>}
+              {last && window.lvds?.cadFile?.readBytes && <button className="chip" disabled={busy} onClick={() => void load(() => reopenDrawing(last), tr('That drawing is no longer where it was. Open it again.'))}>{tr('Reopen ')}{last.split(/[\\/]/).pop()}</button>}
               {SAMPLE_PLANS.map((x) => <button key={x.file} className="chip" disabled={busy} onClick={() => void load(() => sampleDrawing(x.file))}>{x.label}</button>)}
             </div>
           </div>
@@ -7264,9 +7264,9 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         onDrawing={{ ...drawingTabActs, pageSetup: (d) => { cad.setLayout(d.id); setLayoutDlg('paper'); } }}
         onTemplates={() => layoutCmd('LAYOUT T')} onImport={() => layoutCmd('LAYOUT I')} onManager={() => layoutCmd('LAYOUTMANAGER')} onPlotLayout={(id) => { cad.setLayout(id); setLayoutDlg('plot'); }} onSaveTemplate={(id) => { cad.setLayout(id); setLayoutDlg('templates'); }}
         onRename={(x) => { setRenamingLayout(x.id); cad.say(tr`RENAME  Type the new title of ${x.number} (now "${x.title}"):`); input.current?.focus(); }}
-        onCopy={(x) => { if (!lv) return; const r = newLayout(setOf(project), lv, x.plan ?? 'lighting', x); change({ ...project, drawingSet: r.set }, `LAYOUT  ${x.number} copied · ⌘Z to undo`); cad.setLayout(r.id); }}
-        onMove={(x, dir) => change({ ...project, drawingSet: renumber(moveLayout(setOf(project), x.id, dir)) }, `LAYOUT  ${x.number} moved ${dir < 0 ? 'left' : 'right'} · ⌘Z to undo`)}
-        onDelete={(x) => { const set = setOf(project); change({ ...project, drawingSet: { ...set, sheets: set.sheets.filter((y) => y.id !== x.id) } }, `LAYOUT  ${x.number} ${x.title} deleted (its sheet too) · ⌘Z to undo`); if (cad.layout === x.id) cad.setLayout(null); }}
+        onCopy={(x) => { if (!lv) return; const r = newLayout(setOf(project), lv, x.plan ?? 'lighting', x); change({ ...project, drawingSet: r.set }, tr`LAYOUT  ${x.number} copied · ⌘Z to undo`); cad.setLayout(r.id); }}
+        onMove={(x, dir) => change({ ...project, drawingSet: renumber(moveLayout(setOf(project), x.id, dir)) }, tr`LAYOUT  ${x.number} moved ${dir < 0 ? tr('left') : tr('right')} · ⌘Z to undo`)}
+        onDelete={(x) => { const set = setOf(project); change({ ...project, drawingSet: { ...set, sheets: set.sheets.filter((y) => y.id !== x.id) } }, tr`LAYOUT  ${x.number} ${x.title} deleted (its sheet too) · ⌘Z to undo`); if (cad.layout === x.id) cad.setLayout(null); }}
         onPageSetup={(x) => onSheet?.(x.id)} onPlot={(x) => onPlot(x.id)} />}
       <div className="cad-status">
         <CadStatusToggles toggles={cad.toggles} gridDots={cad.gridDots} draft={draft} canFit={!!view} onToggle={cad.toggle} onCycleGrid={cad.cycleGrid} onSettings={setOptAt} onFit={() => cad.fit()}
@@ -7283,7 +7283,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
           {vpTarget && <span>{`${vpName(vps, vpTarget.id)} · 1:${vpTarget.scale}${isLocked(vpTarget) ? tr(' · locked') : ''}`}</span>}
           <span>{tr`${sheetL.number} · ${layoutPaper(project, sheetL)?.size ?? ''} · mm`}</span>
         </> : <>
-          <span>{cursor.snap ?? ''}</span>
+          <span>{tr(cursor.snap ?? '')}</span>
           <span>{view ? `${view.file} · ${view.info.format} · ${units.label} · 1 : 1` : ''}</span>
         </>}
       </div>
@@ -7297,7 +7297,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         onNew={(t, as) => {
           if (as === 'drawing') {
             const l = drawingLayoutFromTemplate(t, nextLayoutName(layoutNames), view.info.extents, units.factor * 1000);
-            setDwgLayouts([...dwgLayouts, l], `${l.name} — from the template ${t.name}: ${paperName(t.paper)}, ${l.viewports.length} viewport${l.viewports.length === 1 ? '' : 's'}`);
+            setDwgLayouts([...dwgLayouts, l], tr`${l.name} — from the template ${t.name}: ${paperName(t.paper)}, ${l.viewports.length} viewport${l.viewports.length === 1 ? '' : 's'}`);
             cad.setLayout(drawingLayoutId(l.name));
             return;
           }
@@ -7305,7 +7305,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
           const r = newLayout(setOf(project), lv, as), made = r.set.sheets.find((x) => x.id === r.id);
           if (!made) return;
           const set = { ...r.set, sheets: r.set.sheets.map((x) => (x.id === r.id ? sheetWithTemplate({ ...project, drawingSet: r.set }, x, t) : x)) };
-          change({ ...project, drawingSet: set }, `LAYOUT  ${made.number} ${lv.name} · ${PLAN_LABEL[as]} — from the template ${t.name} · ⌘Z to undo`);
+          change({ ...project, drawingSet: set }, tr`LAYOUT  ${made.number} ${lv.name} · ${PLAN_LABEL[as]} — from the template ${t.name} · ⌘Z to undo`);
           cad.setLayout(r.id);
         }} />}
       {layoutDlg === 'plot' && view && paperL && <LayoutPlotDialog name={paperL.name} about={fileLayoutTitle(paperL, units.factor * 1000)} paper={[paperOf(paperL).w, paperOf(paperL).h]}
@@ -7315,9 +7315,9 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       {layoutDlg === 'paper' && dwgL && <LayoutPaperDialog layout={dwgL} onClose={() => setLayoutDlg(null)} onSave={(paper) => setDwgLayouts(dwgLayouts.map((l) => (l === dwgL ? withPaper(dwgL, paper) : l)), `${dwgL.name}: ${paperName(paper)}`)} />}
       {layoutDlg === 'manager' && view && mgrCtx && managerActs && <LayoutManagerDialog file={view.file} rows={managerRows(project, mgrCtx, view.layouts, units.factor * 1000)} active={cad.layout} setups={setupsOf(project).map((x) => ({ id: x.id, name: x.name }))}
         onOpen={pickLayout} onRename={managerActs.rename} onCopy={managerActs.copy} onMove={managerActs.move} onDelete={managerActs.remove} onApplySetup={managerActs.apply} onNew={() => addDrawingLayout(true)} onClose={() => setLayoutDlg(null)} />}
-      {layoutDlg === 'scales' && <ScaleListDialog scales={scalesOf(project)} onClose={() => setLayoutDlg(null)} onSave={(list) => change(withScales(project, list), `SCALELISTEDIT  ${list.length} scales in the list · ⌘Z to undo`)} />}
+      {layoutDlg === 'scales' && <ScaleListDialog scales={scalesOf(project)} onClose={() => setLayoutDlg(null)} onSave={(list) => change(withScales(project, list), tr`SCALELISTEDIT  ${list.length} scales in the list · ⌘Z to undo`)} />}
       <input ref={scrFile} type="file" accept=".scr,.txt" hidden aria-label={tr('Script file')} onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) startScript(f.name, await f.text()); }} />
-      {publishing && <PublishDialog project={project} run={calcRun} current={sheetL?.id} ticked={layouts.map((x) => x.id)} onClose={() => setPublishing(false)} onChange={(p) => onChange(p, 'Sheets issued · ⌘Z to undo')} onStatus={onStatus} onOpen={(id) => { setPublishing(false); onSheet?.(id); }} />}
+      {publishing && <PublishDialog project={project} run={calcRun} current={sheetL?.id} ticked={layouts.map((x) => x.id)} onClose={() => setPublishing(false)} onChange={(p) => onChange(p, tr('Sheets issued · ⌘Z to undo'))} onStatus={onStatus} onOpen={(id) => { setPublishing(false); onSheet?.(id); }} />}
       {folderDlg && <PlansFromFolder project={project} folder={folderDlg.folder} files={folderDlg.files} onApply={applyFolder} onClose={() => setFolderDlg(null)} />}
       {showXR && view && <RefManager file={view.file} level={floor ? floorLabel(project.building, floor) : undefined} x={xr} onAttach={() => void startAttach()} onClip={startClip} onBind={() => { setShowXR(false); const c = copyOf(/^DXF/i.test(view.info.format) ? 'dxf' : 'dwg', true); if (c) void writeCopy({ ...c, path: undefined }, false, false); }} onClose={() => setShowXR(false)} />}
       {xDraft && tool !== 'xattach' && view && (
@@ -7347,7 +7347,7 @@ function ResultView({ r, view, toM, toM2, project, onChange, onMove, onRemove, o
         <div className="cad-devform">
           <label>{tr('Cable')}<select aria-label={tr('Cable of this route')} value={cable.feederId} onChange={(e) => {
             const g = project.feeders.find((x) => x.id === e.target.value);
-            if (g) onChange(updateSketch(project, view.file, { ...it, cable: { feederId: g.id } }), `Cable route now for ${cableLabel(project, g)} · ⌘Z to undo`);
+            if (g) onChange(updateSketch(project, view.file, { ...it, cable: { feederId: g.id } }), tr`Cable route now for ${cableLabel(project, g)} · ⌘Z to undo`);
           }}>{cablesOf(project).map((x) => <option key={x.id} value={x.id}>{cableLabel(project, x)}</option>)}</select></label>
         </div>
         <div className="cad-devbtns"><button className="chip" onClick={onMove}>{tr('Move')}</button><button className="chip" onClick={onCopy}>{tr('Copy')}</button><button className="chip" onClick={onRotate}>{tr('Rotate')}</button><button className="chip" onClick={onRemove}>{tr('Erase')}</button></div>
@@ -7368,7 +7368,7 @@ function ResultView({ r, view, toM, toM2, project, onChange, onMove, onRemove, o
           <TrayFields project={project} widthMm={tray.widthMm} service={tray.service ?? ''} route={tray.route ?? ''} onChange={(t) => {
             const next = { ...tray, ...t };
             const { route, service, ...rest } = next;
-            onChange(updateSketch(project, view.file, { ...it, tray: { ...rest, ...(service ? { service } : {}), ...(route ? { route } : {}) } }), `Cable tray ${next.widthMm} mm${service ? ` ${service.toLowerCase()}` : ''}${route ? ` on route ${route}` : ', no route'} · ⌘Z to undo`);
+            onChange(updateSketch(project, view.file, { ...it, tray: { ...rest, ...(service ? { service } : {}), ...(route ? { route } : {}) } }), tr`Cable tray ${next.widthMm} mm${service ? ` ${service.toLowerCase()}` : ''}${route ? tr` on route ${route}` : tr(', no route')} · ⌘Z to undo`);
           }} />
         </div>
         <Fittings fittings={fittings.filter((f) => f.runs.includes(it.id))} title={tr('Fittings on this run')} />
@@ -7431,7 +7431,7 @@ function ResultView({ r, view, toM, toM2, project, onChange, onMove, onRemove, o
   const layer = view.info.layers[o.layer];
   return (
     <>
-      <div><b>{o.kind}{o.block ? ` · ${o.block}` : ''}</b></div>
+      <div><b>{tr(o.kind)}{o.block ? ` · ${o.block}` : ''}</b></div>
       <dl className="cad-props">
         <dt>{tr('Layer')}</dt><dd><i style={{ background: hex(layer?.rgb ?? 0) }} />{layer?.name ?? '—'}</dd>
         <dt>{tr('Handle')}</dt><dd>{o.handle}</dd>
@@ -7468,7 +7468,7 @@ function TrayFields({ project, widthMm, service, route, onChange }: { project: P
       </select></label>
       <label>{tr('Carries')}<select aria-label={tr('Tray service')} value={service} onChange={(e) => onChange({ service: e.target.value })}>
         {!service && <option value="">{tr('Not set')}</option>}
-        {TRAY_SERVICES.map((x) => <option key={x} value={x}>{x}</option>)}
+        {TRAY_SERVICES.map((x) => <option key={x} value={x}>{tr(x)}</option>)}
       </select></label>
       <label>{tr('Route')}<select aria-label={tr('Tray route')} value={route} onChange={(e) => onChange({ route: e.target.value })}>
         <option value="">{tr('Not assigned')}</option>
@@ -7497,7 +7497,7 @@ function AddRoom({ project, areaM2, name: initial, file, level, outline, startOp
       <button className="chip primary" disabled={!floor} onClick={() => {
         const room = pickedRoom(project, name.trim(), areaM2, file, floor!.ref, outline);
         const { project: next } = putRooms(project, [room], floor!.ref, []);
-        onChange(next, `${room.name} · ${m2(room.areaM2)} added to ${floorLabel(project.building, floor!)} · ⌘Z to undo`);
+        onChange(next, tr`${room.name} · ${m2(room.areaM2)} added to ${floorLabel(project.building, floor!)} · ⌘Z to undo`);
         setOpen(false); onAdded();
       }}>{tr('Add')}</button>
     </div>

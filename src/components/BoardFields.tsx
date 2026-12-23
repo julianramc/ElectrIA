@@ -97,7 +97,7 @@ export default function BoardFields({ board, onChange, section, building, groups
               ))}
             </select>
           </label>
-          {!shortCircuit && <label>{tr('Rated current (A)')}{num('ratedCurrentA', 1, 'e.g. 400')}</label>}
+          {!shortCircuit && <label>{tr('Rated current (A)')}{num('ratedCurrentA', 1, tr('e.g. 400'))}</label>}
           {!shortCircuit && <fieldset className="relays">
             <legend>{tr('Existing installation')}</legend>
             <label className="row" title={tr('Already installed (an extension / retrofit): drawn dashed and tagged EXISTING, left out of the BOQ, checked against its recorded demand plus the new load')}>
@@ -118,7 +118,7 @@ export default function BoardFields({ board, onChange, section, building, groups
                   <label>{tr('or as current (A)')}<input inputMode="decimal" value={ex.recordedA ?? ''} placeholder={tr('if read in A')} onChange={(e) => setEx({ recordedA: n(e.target.value) })} /></label>
                   <label>{tr('Power factor')}<input inputMode="decimal" value={ex.powerFactor ?? ''} placeholder="0.9" onChange={(e) => setEx({ powerFactor: n(e.target.value) })} /></label>
                   <label>{tr('Margin (%)')}<input inputMode="decimal" value={ex.marginPct ?? ''} placeholder="0" onChange={(e) => setEx({ marginPct: n(e.target.value) })} /></label>
-                  <label>{tr('Recorded on')}<input value={ex.recordedOn ?? ''} placeholder="e.g. 2026-08-12" onChange={(e) => setEx({ recordedOn: e.target.value || undefined })} /></label>
+                  <label>{tr('Recorded on')}<input value={ex.recordedOn ?? ''} placeholder={tr('e.g. 2026-08-12')} onChange={(e) => setEx({ recordedOn: e.target.value || undefined })} /></label>
                   <label>{tr('Source')}<input value={ex.source ?? ''} placeholder={tr('meter reading / logger 7 days')} onChange={(e) => setEx({ source: e.target.value || undefined })} /></label>
                   <label>{tr('Spare ways at survey')}<input inputMode="numeric" value={ex.spareWays ?? ''} placeholder={tr('count')} onChange={(e) => setEx({ spareWays: n(e.target.value) })} /></label>
                   <fieldset className="relays" title={tr('Buildings supplied from this board that are not drawn in the project: the higher of allocated and recorded load is kept for each')}>
@@ -141,7 +141,7 @@ export default function BoardFields({ board, onChange, section, building, groups
           </fieldset>}
           {!shortCircuit && board.kind === 'UPS' && (
             <label>{tr('UPS rating (kVA)')}
-              <input inputMode="decimal" value={board.upsKva ?? ''} placeholder="e.g. 20"
+              <input inputMode="decimal" value={board.upsKva ?? ''} placeholder={tr('e.g. 20')}
                 onChange={(e) => set('upsKva', e.target.value === '' || Number.isNaN(+e.target.value) ? undefined : +e.target.value)} />
             </label>
           )}
@@ -163,7 +163,7 @@ export default function BoardFields({ board, onChange, section, building, groups
               title={tr('This panel\'s own DF: MDL = TCL × DF on the SLD summary box and the MD form. Blank = its loads\' maximum demand ÷ connected load.')}
               onChange={(e) => set('mdDemandFactor', e.target.value === '' || Number.isNaN(+e.target.value) ? undefined : +e.target.value)} />
           </label>
-          <label>{tr('IP rating')}{text('ipRating', 'e.g. IP42')}</label></>}
+          <label>{tr('IP rating')}{text('ipRating', tr('e.g. IP42'))}</label></>}
         </>
       )}
       {show('incomer') && (
@@ -241,11 +241,11 @@ export default function BoardFields({ board, onChange, section, building, groups
             <label className="row"><input type="checkbox" checked={inc?.iiMultiple === 'off'} onChange={(e) => setInc({ iiMultiple: e.target.checked ? 'off' : undefined })} />{tr('Incomer Ii off')}</label>
           </>}
           <label>{tr('Incomer CT ratio')}
-            <input value={board.protection?.ctRatio ?? ''} placeholder={board.supply?.ctRatio ?? 'e.g. 1600/5A'}
+            <input value={board.protection?.ctRatio ?? ''} placeholder={board.supply?.ctRatio ?? tr('e.g. 1600/5A')}
               onChange={(e) => setProt({ ctRatio: e.target.value || undefined })} />
           </label>
           <label>{tr('Incomer Ir setting (× In)')}
-            <input inputMode="decimal" value={board.protection?.irSetting ?? ''} placeholder={board.supply?.irSetting ? String(board.supply.irSetting) : 'e.g. 0.9'}
+            <input inputMode="decimal" value={board.protection?.irSetting ?? ''} placeholder={board.supply?.irSetting ? String(board.supply.irSetting) : tr('e.g. 0.9')}
               onChange={(e) => setProt({ irSetting: e.target.value === '' || Number.isNaN(+e.target.value) ? undefined : +e.target.value })} />
           </label>
           <fieldset className="relays">
@@ -332,7 +332,7 @@ export default function BoardFields({ board, onChange, section, building, groups
               </label>
             );
           })()}
-          <label>{tr('Room / place')}{text('location', 'e.g. Elec. room 3.01')}</label>
+          <label>{tr('Room / place')}{text('location', tr('e.g. Elec. room 3.01'))}</label>
           <label>{tr('Manufacturer')}{text('manufacturer')}</label>
           <label>{tr('Model')}{text('model')}</label>
         </>

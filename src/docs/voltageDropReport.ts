@@ -80,7 +80,7 @@ export function buildVdReportHtml(project: Project, rows: VdRow[], scope: string
   const cls = (h: string) => (NUMERIC.has(h) ? ' class="n"' : '');
   const panelIds = new Set(loadRows.map((r) => r.from.id));
   const rawCases = vdCases(project);
-  const cases = rawCases && loadRows.length > 0 && (scope === 'Entire system' || rawCases.generation.some((id) => panelIds.has(project.feeders.find((f) => f.id === id)?.boardId ?? '')))
+  const cases = rawCases && loadRows.length > 0 && (scope === tr('Entire system') || rawCases.generation.some((id) => panelIds.has(project.feeders.find((f) => f.id === id)?.boardId ?? '')))
     ? rawCases
     : undefined;
 
@@ -160,7 +160,7 @@ export function buildVdReportHtml(project: Project, rows: VdRow[], scope: string
   })() : '';
 
   const body = `${PLAIN_CSS}<style>table.vd th, table.vd td { white-space: nowrap; } table.vd td:nth-child(2), table.vd td:last-child { white-space: normal; } .n { text-align: right; }</style>
-${reportHead(project, tr('Voltage drop calculation'), project.vdReportDocNo, `Scope: ${scope}`)}
+${reportHead(project, tr('Voltage drop calculation'), project.vdReportDocNo, tr`Scope: ${scope}`)}
 
 <h2>${tr('Results summary')}</h2>
 ${summary}

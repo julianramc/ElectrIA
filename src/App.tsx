@@ -1099,7 +1099,7 @@ export default function App() {
     if (!hasBridge) {
       try {
         const r = await chooseProjectFile();
-        if (r) guard(tr('opening another project'), () => loadIntoApp(r.project, undefined, `Opened ${r.name} — saved in this browser when you press Save; Download file keeps a copy on your computer`));
+        if (r) guard(tr('opening another project'), () => loadIntoApp(r.project, undefined, tr`Opened ${r.name} — saved in this browser when you press Save; Download file keeps a copy on your computer`));
       } catch (e) { setStatus(tr`Could not open the file: ${e instanceof Error ? e.message : String(e)}`); }
       return;
     }
@@ -1140,7 +1140,7 @@ export default function App() {
     guard(tr('opening another project'), async () => {
       try {
         const { project: p, stamp } = await loadProjectStamped(file);
-        loadIntoApp(p, file, `Opened ${p.name}`, stamp);
+        loadIntoApp(p, file, tr`Opened ${p.name}`, stamp);
         setRecent(touchRecent(file));
       } catch (e) {
         setStatus(tr`Could not open ${file}: ${e instanceof Error ? e.message : String(e)}`);
@@ -1482,7 +1482,7 @@ export default function App() {
     cmd(tr('Design CAD…'), () => setView('cad'), undefined, tr('floor plan open DWG DXF architect plan CAD drawing measure'));
     cmd(tr('Open drawing in Design CAD…'), () => void openCad(), undefined, tr('CAD DWG DXF open drawing model space layers snap'));
     cmd(tr('New drawing in Design CAD'), () => cadDo((x) => x.newDrawing()), undefined, tr('CAD DWG DXF new blank drawing NEW QNEW'));
-    cmd('What\'s new…', showLatestRelease, undefined, tr('release notes update changes new features version'));
+    cmd(tr('What\'s new…'), showLatestRelease, undefined, tr('release notes update changes new features version'));
     cmd(tr('Cable routes in Design CAD…'), () => cadTool('cable'), undefined, tr('Floor plan DWG DXF route measure length cable lengths'));
     cmd(tr('Board locations in Design CAD…'), () => { cadS.setDevice('db'); cadTool('dev'); }, undefined, tr('Floor plan DWG DXF room level position place board'));
     cmd(tr('Cable trays in Design CAD…'), () => cadTool('tray'), undefined, tr('Floor plan DWG DXF cable tray route length fittings'));
@@ -1911,7 +1911,7 @@ export default function App() {
           output: { onPlot: () => { if ((view === 'cad' || cs.slot !== 'a') && (isDrawingLayoutId(cs.layout) || isFileLayoutId(cs.layout))) cadDo((x) => x.layoutCmd('PLOT'), cs); else setOutputDlg('plot'); }, onSetups: () => setOutputDlg('setups'), onPrinters: () => setOutputDlg('printers'), onPens: () => setOutputDlg('pens'), onBatch: () => setOutputDlg('batch'), onRegister: () => setOutputDlg('register') },
           onProfile: () => setShowPrefs(true),
           onChooseFolder: chooseFolder,
-          folderLabel: hasBridge ? `Folder: ${projectsFolder.split(/[\\/]/).pop() || 'choose…'}` : tr('This browser'),
+          folderLabel: hasBridge ? tr`Folder: ${projectsFolder.split(/[\\/]/).pop() || 'choose…'}` : tr('This browser'),
           dirty,
           recent: navRecent.map((m) => ({ file: m.file, name: m.name, when: whenText(m.updatedAt) })),
           currentFile,
@@ -1939,7 +1939,7 @@ export default function App() {
           onAdvanceStage: issueStage,
           route: tenderRoute(project),
           onRoute: (r) => setProject(setTenderRoute(project, r), { step: true }),
-          onConceptReport: async () => { const m = await savePdf(`${safeFileName(project.name)} - concept design report.pdf`, (await import('./docs/conceptReport')).buildConceptReportHtml(project, { preparedBy: prefs.profile.name }), { pageSize: 'A4', landscape: false, cssPages: true }, { output: 'conceptReport', project }); if (m) setStatus(m); }
+          onConceptReport: async () => { const m = await savePdf(tr`${safeFileName(project.name)} - concept design report.pdf`, (await import('./docs/conceptReport')).buildConceptReportHtml(project, { preparedBy: prefs.profile.name }), { pageSize: 'A4', landscape: false, cssPages: true }, { output: 'conceptReport', project }); if (m) setStatus(m); }
         });
 
   // The Design CAD page, drawn in this window or in its own (`dock`: it is in its own, so it offers Put back).
@@ -2298,7 +2298,7 @@ export default function App() {
                         selectedBoardId={panel === 'board' ? board.id : null}
                         onSelectBoard={(id) => { selectBoard(id); setSldFocus({ kind: 'board', id, n: Date.now() }); }}
                         annotations={engineFresh ? annotations : undefined}
-                        sourceLabel={engineFresh ? `${EXTERNAL_ENGINES.find((e) => e.id === resultSource)?.name} load flow: voltages include the transformer's own drop; fault levels from the engine's fault study.` : undefined}
+                        sourceLabel={engineFresh ? tr`${EXTERNAL_ENGINES.find((e) => e.id === resultSource)?.name} load flow: voltages include the transformer's own drop; fault levels from the engine's fault study.` : undefined}
                       />
                     ) : (
                       <ResultsTable results={boardResults} vdLimitPct={project.vdLimitPct} selected={selected} onSelect={(id) => { selectFeeder(id); setSldFocus({ kind: 'feeder', id, n: Date.now() }); }} />

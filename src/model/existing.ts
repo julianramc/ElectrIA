@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { factorPotencia } from '../calc/sistema';
 import type { Board, OtherBuilding, Project } from '../types';
 import { fmtDate, fmtFixed } from '../util/format';
@@ -77,5 +78,5 @@ export function recordedText(project: Project, b: Board): string | undefined {
   if (kva === undefined) return undefined;
   const e = b.existing!;
   const how = [e.source, fmtDate(e.recordedOn)].filter(Boolean).join(', ');
-  return `MD ${fmtFixed(kva, 0)} kVA${e.marginPct ? ` incl. ${e.marginPct} %` : ''}${how ? ` (${how})` : ''}`;
+  return tr`MD ${fmtFixed(kva, 0)} kVA${e.marginPct ? tr` incl. ${e.marginPct} %` : ''}${how ? ` (${how})` : ''}`;
 }

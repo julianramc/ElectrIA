@@ -2,6 +2,7 @@
  * ("{ProjectNo}-{Discipline}-{Type}-{Seq:3}-{Rev}") filled from the project and the document. Pure; the
  * extension is added by whoever saves the file. */
 
+import { tr } from '../idioma';
 import { DOC_TYPES, type DocType } from './folderRoles';
 import { safeNamePart, type NamingPreset, type NamingRule } from './folderTemplates';
 
@@ -49,13 +50,13 @@ const RESERVED = /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i;
 /** What is wrong with a pattern, in plain words; empty when it can be used. */
 export function patternIssues(pattern: string): string[] {
   const out: string[] = [];
-  if (!pattern.trim()) return ['The pattern is empty'];
-  for (const m of pattern.matchAll(/\{(\w*)(?::[^}]*)?\}/g)) if (!isToken(m[1])) out.push(`{${m[1]}} is not a field a file name can use`);
+  if (!pattern.trim()) return [tr('The pattern is empty')];
+  for (const m of pattern.matchAll(/\{(\w*)(?::[^}]*)?\}/g)) if (!isToken(m[1])) out.push(tr`{${m[1]}} is not a field a file name can use`);
   const text = parsePattern(pattern).filter((p): p is { text: string } => 'text' in p).map((p) => p.text.replace(/\{\w*(?::[^}]*)?\}/g, '')).join('');
   const bad = text.match(ILLEGAL);
-  if (bad) out.push(`Remove ${bad[0]} (not allowed in file names)`);
-  if (/[{}]/.test(text)) out.push('A { or } is not part of a field');
-  if (!parsePattern(pattern).some((p) => 'token' in p)) out.push('The pattern has no field, so every file would get the same name');
+  if (bad) out.push(tr`Remove ${bad[0]} (not allowed in file names)`);
+  if (/[{}]/.test(text)) out.push(tr('A { or } is not part of a field'));
+  if (!parsePattern(pattern).some((p) => 'token' in p)) out.push(tr('The pattern has no field, so every file would get the same name'));
   return out;
 }
 
@@ -155,6 +156,6 @@ export function duplicateNames(names: readonly string[]): string[] {
 export function namingIssues(rule: NamingRule): string[] {
   return [
     ...patternIssues(rule.pattern).map((m) => `File naming: ${m}`),
-    ...DOC_TYPES.flatMap((d) => (rule.perType?.[d] ? patternIssues(rule.perType[d]!).map((m) => `File naming for ${d}: ${m}`) : []))
+    ...DOC_TYPES.flatMap((d) => (rule.perType?.[d] ? patternIssues(rule.perType[d]!).map((m) => tr`File naming for ${d}: ${m}`) : []))
   ];
 }

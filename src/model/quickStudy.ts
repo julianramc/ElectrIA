@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Feeder, Project } from '../types';
 import { applyStartLevel } from './startLevel';
 import { setFedFrom } from './supplyEdit';
@@ -5,9 +6,9 @@ import { withUids } from './stableIds';
 
 /** Quick study on Projects home: one study, no project setup. All three are built. */
 export const QUICK_STUDIES = [
-  { id: 'shortCircuit', label: 'Short circuit', ready: true },
-  { id: 'voltageDrop', label: 'Voltage drop', ready: true },
-  { id: 'motorStarting', label: 'Motor starting', ready: true }
+  { id: 'shortCircuit', label: tr('Short circuit'), ready: true },
+  { id: 'voltageDrop', label: tr('Voltage drop'), ready: true },
+  { id: 'motorStarting', label: tr('Motor starting'), ready: true }
 ] as const;
 
 /** Where the start network comes from: the grid, transformer and main board; an LV supply with its declared fault level; or a copy of another project's network. */
@@ -52,7 +53,7 @@ export function buildQuickStudy(base: Project, spec: QuickStudySpec, from?: Proj
   const purpose: QuickStudyId = spec.study ?? 'shortCircuit';
   const sized: Project = { ...base, name: spec.name.trim(), voltageV: spec.voltageV };
   if (spec.start === 'copy') {
-    if (!from) throw new Error('Choose a project to copy the network from.');
+    if (!from) throw new Error(tr('Choose a project to copy the network from.'));
     return { ...copyNetwork(sized, from), purpose };
   }
   if (spec.start === 'grid') return { ...applyStartLevel(sized, { level: 'shortCircuit' }), purpose };

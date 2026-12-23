@@ -383,7 +383,7 @@ export default function SingleLineDiagram({
                     return (
                       <g className={`ph-tag ${!tag ? 'unset' : red.perfil === 'co' ? 'co' : `ph-${tag.toLowerCase()}`}${single ? ' click' : ''}`}
                         onClick={single ? (e) => { e.stopPropagation(); onPhase(f.id); } : undefined}>
-                        <title>{single ? tr`Phase ${letrasFase(red, tag) || tr('not set')} — click to move to ${letraFase(red, nextPhase(tag, project))}` : esTrifilar(red) ? 'Circuito de 2 polos a 240 V' : tr('3-phase circuit')}</title>
+                        <title>{single ? tr`Phase ${letrasFase(red, tag) || tr('not set')} — click to move to ${letraFase(red, nextPhase(tag, project))}` : esTrifilar(red) ? tr('Circuito de 2 polos a 240 V') : tr('3-phase circuit')}</title>
                         <rect x={right - w} y={top + 6} width={w} height={17} rx="4" />
                         <text x={right - w / 2} y={top + 18} textAnchor="middle" className="b">{letrasFase(red, tag) || tr('PH ?')}</text>
                       </g>

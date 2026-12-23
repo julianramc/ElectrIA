@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Feeder, Project } from '../types';
 
 /** What kind of change an edit is, so "has the design changed?" can be answered honestly:
@@ -12,7 +13,7 @@ import type { Board, Feeder, Project } from '../types';
 export type ChangeClass = 'engineering' | 'drawing' | 'commercial' | 'admin' | 'bookkeeping';
 
 export const CLASS_LABEL: Record<ChangeClass, string> = {
-  engineering: 'Engineering', drawing: 'Drawings and documents', commercial: 'Commercial (BOQ, rates)', admin: 'Project details', bookkeeping: 'Automatic bookkeeping'
+  engineering: tr('Engineering'), drawing: tr('Drawings and documents'), commercial: tr('Commercial (BOQ, rates)'), admin: tr('Project details'), bookkeeping: tr('Automatic bookkeeping')
 };
 
 const E = 'engineering', D = 'drawing', C = 'commercial', A = 'admin', B = 'bookkeeping';

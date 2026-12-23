@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { isMotor } from '../calc/motor';
 import { feedsFault, motorsRun } from '../calc/electrical';
@@ -53,7 +54,7 @@ export function voltageLevelsV(p: Project): number[] {
 /** Turn into a full project is always allowed: the full studies read each board's voltage and an in-line transformer's impedance
  * (step 7). The note stays for a caller that wants to say why the button was off. */
 export const canTurnIntoFull = (_p: Project): boolean => true;
-export const SEVERAL_VOLTAGES_NOTE = 'This drawing has more than one voltage level. It can turn into a full project once a voltage per board is supported in every study.';
+export const SEVERAL_VOLTAGES_NOTE = tr('This drawing has more than one voltage level. It can turn into a full project once a voltage per board is supported in every study.');
 
 /** The same project with the purpose cleared: everything drawn stays, the hidden parts come back (the motors keep counting when they did). */
 export function turnIntoFull(p: Project): Project {

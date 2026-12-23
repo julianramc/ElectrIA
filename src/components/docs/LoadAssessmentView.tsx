@@ -106,7 +106,7 @@ export default function LoadAssessmentView({ project, onChange, onStatus, onOpen
     if (earlier && !(await ask(tr`Replace the ${earlier} feeders made earlier from the load assessment on ${on.join(', ')}? Your own feeders on ${on.length > 1 ? tr('them') : tr('it')} are kept.`))) return;
     const res = createMdbFromAssessment(project, a, to);
     onChange(res.project);
-    const made = res.createdIds.length ? `Created ${res.createdIds.join(', ')}` : '';
+    const made = res.createdIds.length ? tr`Created ${res.createdIds.join(', ')}` : '';
     const updated = res.boardIds.filter((id) => !res.createdIds.includes(id));
     const over = res.loading.filter((x) => x.pct > a.supply.maxLoadingPct);
     onStatus(tr`${[made, updated.length ? tr`Updated ${updated.join(', ')}` : ''].filter(Boolean).join('; ')}: ${res.added} feeders from the load assessment${res.designedKw > 0 ? tr`, ${Math.round(res.designedKw).toLocaleString('en-US')} kW already designed left out` : ''}${res.boardIds.length > 1 ? tr`, demand balanced over ${res.boardIds.length} transformers` : ''}${res.replaced ? tr` (replaced ${res.replaced})` : ''} — check the cable lengths`
@@ -329,10 +329,10 @@ export default function LoadAssessmentView({ project, onChange, onStatus, onOpen
                 <div className="la-inline"><Num value={a.services.itKw} onSet={(v) => setSvc({ itKw: v })} width={60} /><span className="m">{tr('kW (UPS-backed)')}</span></div>
               </div>
               {check('fire', tr('Fire & life-safety pumps / fans'), tr('Generator only — not in the normal MD'), 'fire', editFactors && <>{fac(tr('fire pump kW'), a.factors.firePumpKw, (v) => setFac({ firePumpKw: v }))}{fac(tr('jockey kW'), a.factors.jockeyKw, (v) => setFac({ jockeyKw: v }))}{fac(tr('stair fan kW (×2)'), a.factors.stairFanKw, (v) => setFac({ stairFanKw: v }))}</>)}
-              {check('pool', tr('Swimming pool plant'), 'Filtration, heating, lighting', 'pool', fac('kW', a.factors.poolKw, (v) => setFac({ poolKw: v })))}
+              {check('pool', tr('Swimming pool plant'), tr('Filtration, heating, lighting'), 'pool', fac('kW', a.factors.poolKw, (v) => setFac({ poolKw: v })))}
               {check('kitchen', tr('Commercial kitchen'), tr('Exhaust, cold rooms, dishwash'), 'kitchen', fac('W/m² GFA', a.factors.kitchen, (v) => setFac({ kitchen: v })))}
-              {check('laundry', tr('Laundry'), 'Washers, dryers, ironers', 'laundry', fac('W/m² GFA', a.factors.laundry, (v) => setFac({ laundry: v })))}
-              {check('medical', tr('Medical equipment'), 'Imaging, sterilisation', 'medical', fac('W/m² GFA', a.factors.medical, (v) => setFac({ medical: v })))}
+              {check('laundry', tr('Laundry'), tr('Washers, dryers, ironers'), 'laundry', fac('W/m² GFA', a.factors.laundry, (v) => setFac({ laundry: v })))}
+              {check('medical', tr('Medical equipment'), tr('Imaging, sterilisation'), 'medical', fac('W/m² GFA', a.factors.medical, (v) => setFac({ medical: v })))}
               {check('facade', tr('Façade / feature lighting'), tr('Scales with height'), 'facade', fac('kW / floor', a.factors.facadeKwPerFloor, (v) => setFac({ facadeKwPerFloor: v })))}
             </div>
             {editFactors && (

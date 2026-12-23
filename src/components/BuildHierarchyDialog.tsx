@@ -1,3 +1,4 @@
+import { tipoTablero } from '../idioma/tipoTablero';
 import { tr } from '../idioma';
 import { useMemo, useRef, useState } from 'react';
 import { Modal } from './ui';
@@ -191,7 +192,7 @@ export default function BuildHierarchyDialog({ project, onCreate, onClose, onBui
               </section>
               <section className="card bh-side"><h4>{tr('Selected panel')}</h4>{selected ? <div className="form-kv">
                 <label>{tr('Panel tag')}<input value={edits[selected.key]?.tag ?? selected.board.id} onChange={(e) => updateDraft({ tag: e.target.value })} /></label>
-                <span className="m">{selected.board.kind}{tr` · ${children.get(selected.board.id)?.length ?? 0} downstream panels`}</span>
+                <span className="m">{tipoTablero(selected.board.kind)}{tr` · ${children.get(selected.board.id)?.length ?? 0} downstream panels`}</span>
                 {selected.parentKey ? <label>{tr('Fed from')}<select value={selected.parentKey} onChange={(e) => updateDraft({ parentKey: e.target.value })}>{[...project.boards.map((b) => ({ key: b.id, board: b })), ...plan.draft].filter((d) => d.key !== selected.key).map((d) => <option key={d.key} value={d.key}>{d.board.id || tr('(tag required)')} · {d.board.kind ?? 'board'}</option>)}</select></label> : <p className="warn">{tr('Main-board supply still to assign.')}</p>}
                 <label>{tr('Floor')}<select value={selected.board.level ? levelKey(selected.board.level) : ''} onChange={(e) => updateDraft({ floorKey: e.target.value })}><option value="">{tr('No floor assigned')}</option>{allFloors.map((f) => <option key={f.key} value={f.key}>{f.buildingName} · {levelRef(f.tag)}</option>)}</select></label>
                 <label>{tr('Location')}<input value={edits[selected.key]?.location ?? selected.board.location ?? ''} placeholder={tr('Electrical room, riser…')} onChange={(e) => updateDraft({ location: e.target.value })} /></label>

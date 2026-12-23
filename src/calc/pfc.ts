@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Feeder, Project } from '../types';
 import { boardVoltageV } from './boardVoltage';
 import { settingsOf } from '../types';
@@ -40,9 +41,9 @@ export const PFC_STEPS = [5, 10, 12.5, 25, 50];
 export const pfcPlanOf = (p: Project): PfcPlan => ({ ...PFC_DEFAULTS, ...p.pfc });
 
 export const STRATEGY_LABEL: Record<PfcStrategy, string> = {
-  central: 'Central — at the main board (MDB)',
-  group: 'Group — at the boards you choose',
-  individual: 'Individual — at the larger motors / HVAC'
+  central: tr('Central — at the main board (MDB)'),
+  group: tr('Group — at the boards you choose'),
+  individual: tr('Individual — at the larger motors / HVAC')
 };
 
 const SQRT3 = Math.sqrt(3);
@@ -155,7 +156,7 @@ export function capacitorFeeder(project: Project, boardId: string, id: string, n
   return applyRecommendation(f, recommend({ ...project, feeders: [...project.feeders, f] }, f, 'optimise'));
 }
 
-const cableText = (f: Feeder) => `${(f.parallel ?? 1) > 1 ? `${f.parallel} × ` : ''}${f.cores}C × ${f.cableCsaMm2} mm²`;
+const cableText = (f: Feeder) => tr`${(f.parallel ?? 1) > 1 ? `${f.parallel} × ` : ''}${f.cores}C × ${f.cableCsaMm2} mm²`;
 
 export function planPfc(project: Project, plan: PfcPlan = pfcPlanOf(project)): PfcResult {
   const rawTarget = settingsOf(project).pfTarget;
@@ -199,9 +200,9 @@ export function planPfc(project: Project, plan: PfcPlan = pfcPlanOf(project)): P
     const unit = step <= 5 ? step : 2.5;
     const bank = Math.max(0, Math.floor(need / unit + 1e-9) * unit);
     const notes = [
-      ...(vfd ? ['VFD: the drive keeps the supply PF ≈ 0.95 — no capacitor at a drive output'] : []),
-      ...(bank ? ['Fixed capacitor switched with the motor; keep it ≤ 90 % of the motor’s no-load kvar (maker’s data) to avoid self-excitation'] : []),
-      ...(f.starter === 'SD' && bank ? ['Star-delta: connect on the line side of the starter'] : [])
+      ...(vfd ? [tr('VFD: the drive keeps the supply PF ≈ 0.95 — no capacitor at a drive output')] : []),
+      ...(bank ? [tr('Fixed capacitor switched with the motor; keep it ≤ 90 % of the motor’s no-load kvar (maker’s data) to avoid self-excitation')] : []),
+      ...(f.starter === 'SD' && bank ? [tr('Star-delta: connect on the line side of the starter')] : [])
     ];
     rows.push(makeRow({ key: `load:${f.id}`, kind: 'load', boardId: f.boardId, feederId: f.id, label: `${f.name} (${f.id})`, p, q, existing: 0, downstream: 0, bank, switched: bank, steps: 1, stepKvar: bank, harmonic: vfd ? 1 : 0, detuned: 0, notes }));
   }
@@ -221,15 +222,15 @@ export function planPfc(project: Project, plan: PfcPlan = pfcPlanOf(project)): P
     const harmonic = harmonicShare(project, below);
     const detuned = plan.detuning === 'auto' ? (harmonic >= DETUNE_AT ? 7 : 0) : plan.detuning;
     const notes: string[] = [];
-    if (bank && plan.detuning === 'auto' && detuned) notes.push(`${Math.round(harmonic * 100)} % non-linear load — detuned bank (7 %, 189 Hz) recommended`);
-    else if (bank && !detuned && harmonic >= 0.1) notes.push(`${Math.round(harmonic * 100)} % non-linear load — check harmonics; consider a detuned bank`);
+    if (bank && plan.detuning === 'auto' && detuned) notes.push(tr`${Math.round(harmonic * 100)} % non-linear load — detuned bank (7 %, 189 Hz) recommended`);
+    else if (bank && !detuned && harmonic >= 0.1) notes.push(tr`${Math.round(harmonic * 100)} % non-linear load — check harmonics; consider a detuned bank`);
     // Light load: the first step alone mustn't take the board leading.
     const qLight = (q * plan.lightLoadPct) / 100;
-    if (bank && step > qLight) notes.push(`At ${plan.lightLoadPct} % load the reactive demand is ${fig.power(qLight)} kvar — a ${step} kvar step would go leading; use a smaller first step`);
+    if (bank && step > qLight) notes.push(tr`At ${plan.lightLoadPct} % load the reactive demand is ${fig.power(qLight)} kvar — a ${step} kvar step would go leading; use a smaller first step`);
     if (bank > 0 && switched < bank - 1e-9) {
       const k = Math.round(switched / step);
       const s = suggestStep(q, need, step);
-      notes.push(`With ${step} kvar steps the automatic bank switches ${k} of ${steps} step${steps === 1 ? '' : 's'} (${fig.power(switched)} kvar) at the design load without going leading: PF ${fig.pf3(pfOf(p, q - switched))}.${s ? ` A ${s} kvar step would reach the target.` : ''}`);
+      notes.push(tr`With ${step} kvar steps the automatic bank switches ${k} of ${steps} step${steps === 1 ? '' : 's'} (${fig.power(switched)} kvar) at the design load without going leading: PF ${fig.pf3(pfOf(p, q - switched))}.${s ? tr` A ${s} kvar step would reach the target.` : ''}`);
     }
     const isMain = !project.boards.find((b) => b.id === id)?.upstreamId;
     rows.push(makeRow({
@@ -302,7 +303,7 @@ export function addPfcBanks(project: Project, result: PfcResult, keys?: string[]
     } else {
       const load = r.feederId ? p.feeders.find((f) => f.id === r.feederId) : undefined;
       const id = unique(load ? `${load.id}-CAP` : `${r.boardId}-CAP`);
-      const f = capacitorFeeder(p, r.boardId, id, load ? `PFC for ${load.name}` : `PFC bank ${r.bankKvar} kvar`, r.bankKvar, r.steps, r.detunedPct);
+      const f = capacitorFeeder(p, r.boardId, id, load ? tr`PFC for ${load.name}` : tr`PFC bank ${r.bankKvar} kvar`, r.bankKvar, r.steps, r.detunedPct);
       // Next to the load it corrects, else at the end of the board.
       const at = load ? p.feeders.findIndex((x) => x.id === load.id) + 1 : p.feeders.length;
       p = { ...p, feeders: [...p.feeders.slice(0, at), f, ...p.feeders.slice(at)] };

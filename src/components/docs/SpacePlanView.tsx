@@ -1,3 +1,4 @@
+import { tipoTablero } from '../../idioma/tipoTablero';
 import { tr } from '../../idioma';
 import { X } from 'lucide-react';
 import { ask } from '../ConfirmDialog';
@@ -56,21 +57,21 @@ export default function SpacePlanView({ project, onChange, onStatus, onCreated, 
     const next = autoAssign(base);
     setPlan(next, true);
     const t = summarize(next);
-    onStatus(`${fresh ? 'Re-planned' : 'Assigned'}: ${next.panels.length} panels on ${t.transformers.length} × transformers, ${t.rmus.length} RMU${t.rmus.length === 1 ? '' : 's'}`);
+    onStatus(tr`${fresh ? tr('Re-planned') : tr('Assigned')}: ${next.panels.length} panels on ${t.transformers.length} × transformers, ${t.rmus.length} RMU${t.rmus.length === 1 ? '' : 's'}`);
   }
 
   async function createSld() {
     if (sum.unassignedAreas.length || sum.unfedPanels.length) {
-      onStatus('Assign every area to a panel and every panel to a transformer first — use Auto-assign');
+      onStatus(tr('Assign every area to a panel and every panel to a transformer first — use Auto-assign'));
       return;
     }
     const own = project.boards.filter((b) => !b.generated?.startsWith('sp:') && b.generated !== 'la:mdb').length;
-    if (!(await ask(`Create or update the supply from this plan? Its transformers, panels and load feeders are made or brought up to date.${own ? ` The ${own} other boards of the project and their feeders are kept.` : ''} The load assessment's own MDB feeders are removed: the plan's rows carry those loads. You can undo.`))) return;
+    if (!(await ask(tr`Create or update the supply from this plan? Its transformers, panels and load feeders are made or brought up to date.${own ? tr` The ${own} other boards of the project and their feeders are kept.` : ''} The load assessment's own MDB feeders are removed: the plan's rows carry those loads. You can undo.`))) return;
     const r = updateSupply(project, plan);
     onChange({ ...r.project, spacePlan: plan }, true);
-    onStatus(`Supply ${r.updated.length ? 'updated' : 'created'}: ${r.counts.rmus} RMU${r.counts.rmus === 1 ? '' : 's'}, ${r.counts.transformers} transformers, ${r.counts.panels} panels, ${r.counts.loads} planned loads — their incomers and load feeders sized`
+    onStatus(tr`Supply ${r.updated.length ? tr('updated') : tr('created')}: ${r.counts.rmus} RMU${r.counts.rmus === 1 ? '' : 's'}, ${r.counts.transformers} transformers, ${r.counts.panels} panels, ${r.counts.loads} planned loads — their incomers and load feeders sized`
       + (r.removed.length ? `; removed ${r.removed.join(', ')}` : '')
-      + (r.left.length ? `; ${r.left.join(', ')} ${r.left.length > 1 ? 'are' : 'is'} no longer in the plan but still feed${r.left.length > 1 ? '' : 's'} boards or loads of yours: move those, then delete ${r.left.length > 1 ? 'them' : 'it'}` : ''));
+      + (r.left.length ? tr`; ${r.left.join(', ')} ${r.left.length > 1 ? 'are' : 'is'} no longer in the plan but still feed${r.left.length > 1 ? '' : 's'} boards or loads of yours: move those, then delete ${r.left.length > 1 ? 'them' : 'it'}` : ''));
     onCreated();
   }
 
@@ -80,60 +81,60 @@ export default function SpacePlanView({ project, onChange, onStatus, onCreated, 
 
   return (
     <Page
-      title="Space planning — power density"
+      title={tr('Space planning — power density')}
       intro={tr('Enter the areas (m² × W/m², or a specific kW), then Auto-assign: areas go to an MDB per building, MDBs to transformers at the loading limit (a transformer may feed MDBs in several buildings), transformers to RMUs. Change any assignment in the tables, then Create / Update supply.')}
       actions={
         <>
           {!!project.building?.rooms.length && (
-            <button className="chip" title="One area per room of the Building information (area × its room type's W/m²); the room types become the use types"
-              onClick={async () => { if (!plan.areas.length || (await ask(`Replace the ${plan.areas.length} areas with the ${project.building!.rooms.length} rooms from Building information?`))) { setPlan(spaceAreasFromRooms(project.building!, plan), true); onStatus(`Took ${project.building!.rooms.length} rooms from Building information`); } }}>
-              Take areas from the rooms
+            <button className="chip" title={tr('One area per room of the Building information (area × its room type\'s W/m²); the room types become the use types')}
+              onClick={async () => { if (!plan.areas.length || (await ask(tr`Replace the ${plan.areas.length} areas with the ${project.building!.rooms.length} rooms from Building information?`))) { setPlan(spaceAreasFromRooms(project.building!, plan), true); onStatus(tr`Took ${project.building!.rooms.length} rooms from Building information`); } }}>
+              {tr('Take areas from the rooms')}
             </button>
           )}
-          <button className="chip" onClick={() => auto(false)} title="Fill in what's missing, keeping your assignments">Auto-assign</button>
-          <button className="chip" onClick={async () => (await ask('Clear all panels, transformers and assignments and plan again?')) && auto(true)}>Re-plan from scratch</button>
-          <button className="chip primary" onClick={createSld} title="Makes or updates the plan's transformers, panels and load feeders in the network; the boards and feeders you designed are kept">Create / Update supply</button>
+          <button className="chip" onClick={() => auto(false)} title={tr('Fill in what\'s missing, keeping your assignments')}>{tr('Auto-assign')}</button>
+          <button className="chip" onClick={async () => (await ask(tr('Clear all panels, transformers and assignments and plan again?'))) && auto(true)}>{tr('Re-plan from scratch')}</button>
+          <button className="chip primary" onClick={createSld} title={tr('Makes or updates the plan\'s transformers, panels and load feeders in the network; the boards and feeders you designed are kept')}>{tr('Create / Update supply')}</button>
         </>
       }
     >
       <PlanLinkStrip project={project} plan={plan} onPlan={setPlan} onStatus={onStatus} onOpenAssessment={onOpen && (() => onOpen('load-assessment'))} />
       <div className="plan-settings">
-        <label title="Where the transformer sizes come from: the DEWA sizes, the market standard sizes (100 to 3,150 kVA), or your Transformers catalogue. The same lists as on Load assessment and Tx &amp; Gen sizing">Size list
+        <label title={tr('Where the transformer sizes come from: the DEWA sizes, the market standard sizes (100 to 3,150 kVA), or your Transformers catalogue. The same lists as on Load assessment and Tx & Gen sizing')}>{tr('Size list')}
           <select value={s.sizeList ?? 'dewa'} onChange={(e) => setPlan({ ...plan, settings: withSizeList(s, e.target.value as PlanSizeList) })}>
             {txSizeChoices(s.sizeList).map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
           </select>
         </label>
         {s.sizeList && (
-          <label title="No transformer larger than this is planned">Largest size
+          <label title={tr('No transformer larger than this is planned')}>{tr('Largest size')}
             <select value={s.maxTransformerKva ?? 1500} onChange={(e) => { const next = { ...s, maxTransformerKva: +e.target.value }; setPlan({ ...plan, settings: planSizes(next).includes(next.transformerKva) ? next : { ...next, transformerKva: 0 } }); }}>
-              {[...new Set([...sizeListOf(s.sizeList), s.maxTransformerKva ?? 1500])].sort((x, y) => x - y).map((k) => <option key={k} value={k}>{k} kVA</option>)}
+              {[...new Set([...sizeListOf(s.sizeList), s.maxTransformerKva ?? 1500])].sort((x, y) => x - y).map((k) => <option key={k} value={k}>{tr`${k} kVA`}</option>)}
             </select>
           </label>
         )}
-        <label>Transformer size
+        <label>{tr('Transformer size')}
           <select value={s.transformerKva} onChange={(e) => setPlan({ ...plan, settings: { ...s, transformerKva: +e.target.value } })}>
-            <option value={0}>Automatic (fewest units)</option>
-            {[...new Set([...planSizes(s), ...(s.transformerKva ? [s.transformerKva] : [])])].sort((x, y) => x - y).map((k) => <option key={k} value={k}>{k} kVA</option>)}
+            <option value={0}>{tr('Automatic (fewest units)')}</option>
+            {[...new Set([...planSizes(s), ...(s.transformerKva ? [s.transformerKva] : [])])].sort((x, y) => x - y).map((k) => <option key={k} value={k}>{tr`${k} kVA`}</option>)}
           </select>
         </label>
-        <label>Max loading %<input inputMode="decimal" key={`maxLoadingPct-${s.maxLoadingPct}`} defaultValue={s.maxLoadingPct} onBlur={(e) => setPlan({ ...plan, settings: { ...s, maxLoadingPct: num(e.target.value, s.maxLoadingPct) } })} /></label>
-        <label>Transformers per RMU<input inputMode="numeric" key={`maxTransformersPerRmu-${s.maxTransformersPerRmu}`} defaultValue={s.maxTransformersPerRmu} onBlur={(e) => setPlan({ ...plan, settings: { ...s, maxTransformersPerRmu: Math.max(1, Math.round(num(e.target.value, s.maxTransformersPerRmu))) } })} /></label>
-        <label>Power factor<input inputMode="decimal" key={`powerFactor-${s.powerFactor}`} defaultValue={s.powerFactor} onBlur={(e) => setPlan({ ...plan, settings: { ...s, powerFactor: Math.min(1, Math.max(0.5, num(e.target.value, s.powerFactor))) } })} /></label>
-        <label>Future growth %<input inputMode="decimal" key={`growthPct-${s.growthPct}`} defaultValue={s.growthPct} onBlur={(e) => setPlan({ ...plan, settings: { ...s, growthPct: num(e.target.value, s.growthPct) } })} /></label>
-        <label title="Between the load categories; 1 = none. Taken from the load assessment with “Use the assessment's settings”">Coincidence<input inputMode="decimal" key={`coincidence-${s.coincidence ?? 1}`} defaultValue={s.coincidence ?? 1} onBlur={(e) => { const c = Math.min(1, Math.max(0.1, num(e.target.value, s.coincidence ?? 1))); setPlan({ ...plan, settings: { ...s, coincidence: c === 1 ? undefined : c } }); }} /></label>
-        <button className="chip" onClick={() => setShowUses(!showUses)}>{showUses ? 'Hide' : 'Edit'} use types (W/m²)</button>
-        <button className="chip" title="Fill the use types from the density standard of the load assessment: lighting, power and A/C W/m² together"
+        <label>{tr('Max loading %')}<input inputMode="decimal" key={`maxLoadingPct-${s.maxLoadingPct}`} defaultValue={s.maxLoadingPct} onBlur={(e) => setPlan({ ...plan, settings: { ...s, maxLoadingPct: num(e.target.value, s.maxLoadingPct) } })} /></label>
+        <label>{tr('Transformers per RMU')}<input inputMode="numeric" key={`maxTransformersPerRmu-${s.maxTransformersPerRmu}`} defaultValue={s.maxTransformersPerRmu} onBlur={(e) => setPlan({ ...plan, settings: { ...s, maxTransformersPerRmu: Math.max(1, Math.round(num(e.target.value, s.maxTransformersPerRmu))) } })} /></label>
+        <label>{tr('Power factor')}<input inputMode="decimal" key={`powerFactor-${s.powerFactor}`} defaultValue={s.powerFactor} onBlur={(e) => setPlan({ ...plan, settings: { ...s, powerFactor: Math.min(1, Math.max(0.5, num(e.target.value, s.powerFactor))) } })} /></label>
+        <label>{tr('Future growth %')}<input inputMode="decimal" key={`growthPct-${s.growthPct}`} defaultValue={s.growthPct} onBlur={(e) => setPlan({ ...plan, settings: { ...s, growthPct: num(e.target.value, s.growthPct) } })} /></label>
+        <label title={tr('Between the load categories; 1 = none. Taken from the load assessment with “Use the assessment\'s settings”')}>{tr('Coincidence')}<input inputMode="decimal" key={`coincidence-${s.coincidence ?? 1}`} defaultValue={s.coincidence ?? 1} onBlur={(e) => { const c = Math.min(1, Math.max(0.1, num(e.target.value, s.coincidence ?? 1))); setPlan({ ...plan, settings: { ...s, coincidence: c === 1 ? undefined : c } }); }} /></label>
+        <button className="chip" onClick={() => setShowUses(!showUses)}>{tr`${showUses ? tr('Hide') : tr('Edit')} use types (W/m²)`}</button>
+        <button className="chip" title={tr('Fill the use types from the density standard of the load assessment: lighting, power and A/C W/m² together')}
           onClick={async () => {
             const std = standardOf(project.loadAssessment?.standard, laStandards());
-            if (await ask(`Replace the use types with the ${std.spaces.length} spaces of “${std.name}”? Use types the areas refer to are kept.`)) { setPlan(withStandardUses(plan, std, project.loadAssessment), true); onStatus(`Use types taken from “${std.name}”`); }
-          }}>Use types from my density standard</button>
+            if (await ask(tr`Replace the use types with the ${std.spaces.length} spaces of “${std.name}”? Use types the areas refer to are kept.`)) { setPlan(withStandardUses(plan, std, project.loadAssessment), true); onStatus(tr`Use types taken from “${std.name}”`); }
+          }}>{tr('Use types from my density standard')}</button>
       </div>
 
       {showUses && (
         <div className="plan-uses">
-          <p className="warn m">{plan.uses ? 'Your values.' : 'PLACEHOLDER values — replace with your authority / company W/m² and demand factors.'}</p>
+          <p className="warn m">{plan.uses ? tr('Your values.') : tr('PLACEHOLDER values — replace with your authority / company W/m² and demand factors.')}</p>
           <table className="schedule">
-            <thead><tr><th>Use type</th><th>W/m²</th><th>Demand factor</th></tr></thead>
+            <thead><tr><th>{tr('Use type')}</th><th>W/m²</th><th>{tr('Demand factor')}</th></tr></thead>
             <tbody>
               {uses.map((u) => (
                 <tr key={u.id}>
@@ -144,25 +145,25 @@ export default function SpacePlanView({ project, onChange, onStatus, onCreated, 
               ))}
             </tbody>
           </table>
-          {plan.uses && <button className="chip" onClick={() => setPlan({ ...plan, uses: undefined })}>Back to defaults ({DEFAULT_USES.length} types)</button>}
+          {plan.uses && <button className="chip" onClick={() => setPlan({ ...plan, uses: undefined })}>{tr`Back to defaults (${DEFAULT_USES.length} types)`}</button>}
         </div>
       )}
 
       <div className="plan-cards">
-        <div><span>Connected load</span><b>{txt.power(sum.connectedKw)} kW</b></div>
-        <div><span>Maximum demand</span><b>{txt.power(sum.demandKw)} kW · {txt.power(sum.demandKva)} kVA</b></div>
-        <div><span>Transformers needed</span><b>{sum.requiredTransformers} × {sum.transformerKva} kVA</b><small>at ≤ {s.maxLoadingPct}% loading</small></div>
-        <div><span>RMUs needed</span><b>{sum.requiredRmus}</b><small>max {s.maxTransformersPerRmu} transformers each</small></div>
-        <div><span>In the plan</span><b>{plan.transformers.length} TX · {sum.rmus.length} RMU · {plan.panels.length} panels</b>
+        <div><span>{tr('Connected load')}</span><b>{tr`${txt.power(sum.connectedKw)} kW`}</b></div>
+        <div><span>{tr('Maximum demand')}</span><b>{tr`${txt.power(sum.demandKw)} kW · ${txt.power(sum.demandKva)} kVA`}</b></div>
+        <div><span>{tr('Transformers needed')}</span><b>{tr`${sum.requiredTransformers} × ${sum.transformerKva} kVA`}</b><small>{tr`at ≤ ${s.maxLoadingPct}% loading`}</small></div>
+        <div><span>{tr('RMUs needed')}</span><b>{sum.requiredRmus}</b><small>{tr`max ${s.maxTransformersPerRmu} transformers each`}</small></div>
+        <div><span>{tr('In the plan')}</span><b>{tr`${plan.transformers.length} TX · ${sum.rmus.length} RMU · ${plan.panels.length} panels`}</b>
           <small className={sum.unassignedAreas.length || sum.unfedPanels.length ? 'warn' : 'ok'}>
-            {sum.unassignedAreas.length || sum.unfedPanels.length ? `${sum.unassignedAreas.length} areas / ${sum.unfedPanels.length} panels not assigned` : 'All assigned'}
+            {sum.unassignedAreas.length || sum.unfedPanels.length ? tr`${sum.unassignedAreas.length} areas / ${sum.unfedPanels.length} panels not assigned` : tr('All assigned')}
           </small>
         </div>
       </div>
 
-      <SupplyConceptTable project={project} heading={<h3 className="section-title flush">Transformers: concept to design <span className="m">— the load assessment, this plan and the network side by side</span></h3>} />
+      <SupplyConceptTable project={project} heading={<h3 className="section-title flush">{tr('Transformers: concept to design ')}<span className="m">{tr('— the load assessment, this plan and the network side by side')}</span></h3>} />
 
-      <h3 className="section-title flush">1 · Areas</h3>
+      <h3 className="section-title flush">{tr('1 · Areas')}</h3>
       <ClassicGrid
         model={sheet}
         className="plan-areas-grid"
@@ -176,85 +177,85 @@ export default function SpacePlanView({ project, onChange, onStatus, onCreated, 
 
       <div className="plan-grid">
         <section>
-          <h3 className="section-title">2 · Panels <button className="chip" onClick={() => addPanel('MDB')}>+ MDB</button> <button className="chip" onClick={() => addPanel('SMDB')}>+ SMDB</button></h3>
+          <h3 className="section-title">{tr('2 · Panels ')}<button className="chip" onClick={() => addPanel('MDB')}>{tr('+ MDB')}</button> <button className="chip" onClick={() => addPanel('SMDB')}>{tr('+ SMDB')}</button></h3>
           <table className="schedule plan-table">
-            <thead><tr><th>Panel</th><th>Building</th><th>Type</th><th>Location</th><th>Fed from</th><th>MD (kVA)</th><th /></tr></thead>
+            <thead><tr><th>{tr('Panel')}</th><th>{tr('Building')}</th><th>{tr('Type')}</th><th>{tr('Location')}</th><th>{tr('Fed from')}</th><th>{tr('MD (kVA)')}</th><th /></tr></thead>
             <tbody>
               {plan.panels.map((p) => (
                 <tr key={p.id}>
                   <td><b>{p.id}</b></td>
                   <td>{project.building?.buildings.length
-                    ? <select value={p.building} onChange={(e) => setPanel(p.id, { building: e.target.value })}><option value="">—</option>{project.building.buildings.map((b) => <option key={b.id} value={b.name}>{b.name}</option>)}{p.building && !project.building.buildings.some((b) => b.name === p.building) && <option value={p.building}>{p.building} (not in Building information)</option>}</select>
+                    ? <select value={p.building} onChange={(e) => setPanel(p.id, { building: e.target.value })}><option value="">—</option>{project.building.buildings.map((b) => <option key={b.id} value={b.name}>{b.name}</option>)}{p.building && !project.building.buildings.some((b) => b.name === p.building) && <option value={p.building}>{tr`${p.building} (not in Building information)`}</option>}</select>
                     : <input value={p.building} onChange={(e) => setPanel(p.id, { building: e.target.value })} />}</td>
-                  <td>{p.kind}</td>
+                  <td>{tipoTablero(p.kind)}</td>
                   <td><input value={p.location ?? ''} onChange={(e) => setPanel(p.id, { location: e.target.value || undefined })} /></td>
                   <td>
                     {p.kind === 'MDB' ? (
                       <select value={p.transformer ?? ''} onChange={(e) => setPanel(p.id, { transformer: e.target.value || undefined })}>
-                        <option value="">— transformer —</option>
+                        <option value="">{tr('— transformer —')}</option>
                         {plan.transformers.map((t) => <option key={t.id} value={t.id}>{t.id}</option>)}
                       </select>
                     ) : (
                       <select value={p.parent ?? ''} onChange={(e) => setPanel(p.id, { parent: e.target.value || undefined })}>
-                        <option value="">— panel —</option>
+                        <option value="">{tr('— panel —')}</option>
                         {plan.panels.filter((x) => x.id !== p.id).map((x) => <option key={x.id} value={x.id}>{x.id}</option>)}
                       </select>
                     )}
                   </td>
                   <td>{txt.power(panelLoad(plan, p.id).demandKva)}</td>
-                  <td><button className="icon-btn" title={`Remove ${p.id}`} onClick={() => setPlan({ ...plan, panels: plan.panels.filter((x) => x.id !== p.id), areas: plan.areas.map((a) => (a.panel === p.id ? { ...a, panel: undefined } : a)) }, true)} aria-label={`Remove ${p.id}`}><X size={14} aria-hidden /></button></td>
+                  <td><button className="icon-btn" title={tr`Remove ${p.id}`} onClick={() => setPlan({ ...plan, panels: plan.panels.filter((x) => x.id !== p.id), areas: plan.areas.map((a) => (a.panel === p.id ? { ...a, panel: undefined } : a)) }, true)} aria-label={tr`Remove ${p.id}`}><X size={14} aria-hidden /></button></td>
                 </tr>
               ))}
-              {plan.panels.length === 0 && <tr><td colSpan={7} className="m">No panels yet — Auto-assign creates them from the areas.</td></tr>}
+              {plan.panels.length === 0 && <tr><td colSpan={7} className="m">{tr('No panels yet — Auto-assign creates them from the areas.')}</td></tr>}
             </tbody>
           </table>
         </section>
 
         <section>
-          <h3 className="section-title">3 · Transformers &amp; RMUs <button className="chip" onClick={addTransformer}>+ Transformer</button></h3>
+          <h3 className="section-title">{tr('3 · Transformers & RMUs ')}<button className="chip" onClick={addTransformer}>{tr('+ Transformer')}</button></h3>
           <table className="schedule plan-table">
-            <thead><tr><th>Transformer</th><th>Size</th><th>RMU</th><th>Panels</th><th>MD (kVA)</th><th>Loading</th><th /></tr></thead>
+            <thead><tr><th>{tr('Transformer')}</th><th>{tr('Size')}</th><th>{tr('RMU')}</th><th>{tr('Panels')}</th><th>{tr('MD (kVA)')}</th><th>{tr('Loading')}</th><th /></tr></thead>
             <tbody>
               {sum.transformers.map((t) => (
                 <tr key={t.transformer.id}>
                   <td><b>{t.transformer.id}</b></td>
                   <td>
                     <select value={t.transformer.kva} onChange={(e) => setPlan({ ...plan, transformers: plan.transformers.map((x) => (x.id === t.transformer.id ? { ...x, kva: +e.target.value } : x)) })}>
-                      {[...new Set([...planSizes(s), t.transformer.kva])].sort((x, y) => x - y).map((k) => <option key={k} value={k}>{k} kVA</option>)}
+                      {[...new Set([...planSizes(s), t.transformer.kva])].sort((x, y) => x - y).map((k) => <option key={k} value={k}>{tr`${k} kVA`}</option>)}
                     </select>
                   </td>
-                  <td><input value={t.transformer.rmu ?? ''} placeholder="RMU-1" onChange={(e) => setPlan({ ...plan, transformers: plan.transformers.map((x) => (x.id === t.transformer.id ? { ...x, rmu: e.target.value || undefined } : x)) })} /></td>
+                  <td><input value={t.transformer.rmu ?? ''} placeholder={tr('RMU-1')} onChange={(e) => setPlan({ ...plan, transformers: plan.transformers.map((x) => (x.id === t.transformer.id ? { ...x, rmu: e.target.value || undefined } : x)) })} /></td>
                   <td>{t.panels.map((p) => p.id).join(', ') || '—'}</td>
                   <td>{txt.power(t.demandKva)}</td>
                   <td className={t.status}><b>{txt.loading(t.loadingPct)}%</b></td>
-                  <td><button className="icon-btn" title={`Remove ${t.transformer.id}`} onClick={() => setPlan({ ...plan, transformers: plan.transformers.filter((x) => x.id !== t.transformer.id), panels: plan.panels.map((p) => (p.transformer === t.transformer.id ? { ...p, transformer: undefined } : p)) }, true)} aria-label={`Remove ${t.transformer.id}`}><X size={14} aria-hidden /></button></td>
+                  <td><button className="icon-btn" title={tr`Remove ${t.transformer.id}`} onClick={() => setPlan({ ...plan, transformers: plan.transformers.filter((x) => x.id !== t.transformer.id), panels: plan.panels.map((p) => (p.transformer === t.transformer.id ? { ...p, transformer: undefined } : p)) }, true)} aria-label={tr`Remove ${t.transformer.id}`}><X size={14} aria-hidden /></button></td>
                 </tr>
               ))}
-              {plan.transformers.length === 0 && <tr><td colSpan={7} className="m">No transformers yet — Auto-assign sizes them.</td></tr>}
+              {plan.transformers.length === 0 && <tr><td colSpan={7} className="m">{tr('No transformers yet — Auto-assign sizes them.')}</td></tr>}
             </tbody>
           </table>
           {sum.rmus.some((r) => r.transformers.length > s.maxTransformersPerRmu) && (
-            <p className="bad m">An RMU has more than {s.maxTransformersPerRmu} transformers.</p>
+            <p className="bad m">{tr`An RMU has more than ${s.maxTransformersPerRmu} transformers.`}</p>
           )}
         </section>
       </div>
 
-      <h3 className="section-title">Tree</h3>
+      <h3 className="section-title">{tr('Tree')}</h3>
       <div className="plan-tree">
-        {[...new Set(plan.transformers.map((t) => t.rmu ?? '(no RMU)'))].map((rmu) => (
+        {[...new Set(plan.transformers.map((t) => t.rmu ?? tr('(no RMU)')))].map((rmu) => (
           <div key={rmu} className="plan-rmu">
             <b>{rmu}</b>
-            {plan.transformers.filter((t) => (t.rmu ?? '(no RMU)') === rmu).map((t) => {
+            {plan.transformers.filter((t) => (t.rmu ?? tr('(no RMU)')) === rmu).map((t) => {
               const l = sum.transformers.find((x) => x.transformer.id === t.id)!;
               return (
                 <div key={t.id} className="plan-tx">
-                  <span className={l.status}>├─ {t.id} {t.kva} kVA ({txt.loading(l.loadingPct)} %)</span>
+                  <span className={l.status}>{tr`├─ ${t.id} ${t.kva} kVA (${txt.loading(l.loadingPct)} %)`}</span>
                   {panelsOf(t.id).map((p) => (
                     <div key={p.id} className="plan-panel">
-                      │   ├─ {p.id} · {p.building || '—'}{p.location ? ` ${p.location}` : ''} · {txt.power(panelLoad(plan, p.id).demandKva)} kVA
+                      {tr`│   ├─ ${p.id} · ${p.building || '—'}${p.location ? ` ${p.location}` : ''} · ${txt.power(panelLoad(plan, p.id).demandKva)} kVA`}
                       {areaNames(p.id) && <div className="plan-areas">│   │    └─ {areaNames(p.id)}</div>}
                       {childrenOf(p.id).map((c) => (
-                        <div key={c.id} className="plan-areas">│   │    ├─ {c.id} · {txt.power(panelLoad(plan, c.id).demandKva)} kVA{areaNames(c.id) ? ` — ${areaNames(c.id)}` : ''}</div>
+                        <div key={c.id} className="plan-areas">{tr`│   │    ├─ ${c.id} · ${txt.power(panelLoad(plan, c.id).demandKva)} kVA${areaNames(c.id) ? ` — ${areaNames(c.id)}` : ''}`}</div>
                       ))}
                     </div>
                   ))}
@@ -263,7 +264,7 @@ export default function SpacePlanView({ project, onChange, onStatus, onCreated, 
             })}
           </div>
         ))}
-        {plan.transformers.length === 0 && <p className="m">Add areas and press Auto-assign.</p>}
+        {plan.transformers.length === 0 && <p className="m">{tr('Add areas and press Auto-assign.')}</p>}
       </div>
     </Page>
   );

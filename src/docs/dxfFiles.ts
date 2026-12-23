@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { DxfSheetPage } from './sheetDxf';
 
 export interface DxfFile { name: string; data: string; continuation: boolean; warnings: string[] }
@@ -20,5 +21,5 @@ export function uniqueDxfFiles(files: DxfFile[]): DxfFile[] {
 export function dxfExportNotice(files: DxfFile[]): string {
   const count = files.filter((f) => f.continuation).length;
   const warnings = [...new Set(files.flatMap((f) => f.warnings))];
-  return [count ? `${count} continuation sheet${count > 1 ? 's' : ''} included` : '', ...warnings].filter(Boolean).join(' — ');
+  return [count ? tr`${count} continuation sheet${count > 1 ? 's' : ''} included` : '', ...warnings].filter(Boolean).join(' — ');
 }

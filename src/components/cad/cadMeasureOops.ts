@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import type { CadAccessory, LvPoint, PlacedItem } from '../../model/cadDevices';
 import { erasedOf } from '../../model/cadErased';
 import { angleBetween } from '../../model/cadLayerTools';
@@ -12,8 +13,8 @@ type Pt = [number, number];
 /** Pure helpers for Design CAD's MEASUREGEOM (MEA) and OOPS (OO) commands: option parsing, radius/angle maths,
  * formatting, and a single-slot last-erased store. */
 
-export const MEASUREGEOM_PROMPT = 'MEASUREGEOM  [Distance/Radius/Angle/Area] <Distance>:';
-export const OOPS_EMPTY = 'OOPS  Nothing erased to bring back.';
+export const MEASUREGEOM_PROMPT = tr('MEASUREGEOM  [Distance/Radius/Angle/Area] <Distance>:');
+export const OOPS_EMPTY = tr('OOPS  Nothing erased to bring back.');
 
 export type MeasureGeomOption = 'distance' | 'radius' | 'angle' | 'area';
 
@@ -36,8 +37,8 @@ export function measureRadius(r: number): { radius: number; diameter: number } |
 /** Formats MEASUREGEOM Radius output in drawing units rounded to 2 decimal places. */
 export function formatRadiusMeasure(r: number): string {
   const m = measureRadius(r);
-  if (!m) return 'MEASUREGEOM  No valid radius.';
-  return `MEASUREGEOM  Radius = ${m.radius.toFixed(2)}, Diameter = ${m.diameter.toFixed(2)}`;
+  if (!m) return tr('MEASUREGEOM  No valid radius.');
+  return tr`MEASUREGEOM  Radius = ${m.radius.toFixed(2)}, Diameter = ${m.diameter.toFixed(2)}`;
 }
 
 /** Included anticlockwise sweep angle of an arc in degrees, given its centre and anticlockwise start/end points. */
@@ -56,13 +57,13 @@ export function measureLinesAngle(a: [Pt, Pt], b: [Pt, Pt]): { deg: number; othe
 
 /** Formats MEASUREGEOM Angle output for an arc (degrees, 2 decimals). */
 export function formatArcAngleMeasure(deg: number): string {
-  return `MEASUREGEOM  Angle = ${deg.toFixed(2)}°`;
+  return tr`MEASUREGEOM  Angle = ${deg.toFixed(2)}°`;
 }
 
 /** Formats MEASUREGEOM Angle output for two lines (degrees, 2 decimals). */
 export function formatLinesAngleMeasure(angle: { deg: number; other: number } | undefined): string {
-  if (!angle) return 'MEASUREGEOM  The lines are parallel.';
-  return `MEASUREGEOM  Angle = ${angle.deg.toFixed(2)}° (the other side ${angle.other.toFixed(2)}°)`;
+  if (!angle) return tr('MEASUREGEOM  The lines are parallel.');
+  return tr`MEASUREGEOM  Angle = ${angle.deg.toFixed(2)}° (the other side ${angle.other.toFixed(2)}°)`;
 }
 
 // ---- OOPS last-erased store

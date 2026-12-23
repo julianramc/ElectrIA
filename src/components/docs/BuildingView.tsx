@@ -49,7 +49,7 @@ export default function BuildingView({ project, onChange, onStatus, onOpen }: { 
   const exportSummary = async (kind: 'pdf' | 'xlsx') => {
     const ids = info.buildings.map((x) => x.id);
     const m = kind === 'pdf'
-      ? await savePdf(`${safeFileName(project.name)} - building summary.pdf`, buildingSummaryHtml(project, ids), { pageSize: 'A4', cssPages: true }, { output: 'buildingSummary', project })
+      ? await savePdf(tr`${safeFileName(project.name)} - building summary.pdf`, buildingSummaryHtml(project, ids), { pageSize: 'A4', cssPages: true }, { output: 'buildingSummary', project })
       : await saveBinary(tr`${safeFileName(project.name)} - building summary.xlsx`, await workbookBytes(buildingSummaryWorkbook(project, ids)), tr('Excel'), 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'buildingSummary', project });
     if (m) onStatus(m);
   };
@@ -73,7 +73,7 @@ export default function BuildingView({ project, onChange, onStatus, onOpen }: { 
   const addBuilding = () => {
     let n = info.buildings.length + 1;
     while (info.buildings.some((x) => x.id === `BLD${n}`)) n++;
-    const nb = newBuilding(`BLD${n}`, info.buildings.length ? `Building ${n}` : project.name);
+    const nb = newBuilding(`BLD${n}`, info.buildings.length ? tr`Building ${n}` : project.name);
     set({ ...info, buildings: [...info.buildings, nb] });
     setSel(nb.id);
   };
@@ -99,7 +99,7 @@ export default function BuildingView({ project, onChange, onStatus, onOpen }: { 
     if (!b) return;
     const levelId = levelFilter || b.levels.find((l) => l.kind === 'typical')?.id || b.levels[0]?.id;
     if (!levelId) return;
-    set({ ...info, rooms: [...info.rooms, { id: nextRoomId(info.rooms), buildingId: b.id, levelId, name: 'Room', type: types[0]?.id ?? 'office', areaM2: 50 }] });
+    set({ ...info, rooms: [...info.rooms, { id: nextRoomId(info.rooms), buildingId: b.id, levelId, name: tr('Room'), type: types[0]?.id ?? 'office', areaM2: 50 }] });
   };
   function importRooms() {
     if (!b || !paste) return;

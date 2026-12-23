@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Feeder, Project } from '../types';
 import { addOp, currentValue, newModification, PROPOSABLE, withProposal, type ModInput, type ModificationRecord, type ModTarget } from './designChanges';
 import { boardLocation } from './levels';
@@ -63,31 +64,31 @@ export interface BulkEdit { target: Exclude<ModTarget, 'project'>; field: string
 export interface BulkRow { id: string; label: string; before: unknown; after: unknown; /** Why this item is not changed. */ skipped?: string; /** Worth knowing before applying. */ warning?: string }
 export interface BulkPreview { rows: BulkRow[]; record: ModificationRecord; changed: number; skipped: number; error?: string }
 
-const MODE_LABEL: Record<BulkMode, string> = { set: 'set to', scale: 'multiplied by', add: 'increased by' };
+const MODE_LABEL: Record<BulkMode, string> = { set: tr('set to'), scale: tr('multiplied by'), add: tr('increased by') };
 
 /** The proposed result for each selected item. Only `ids` are ever touched; unknown ids are reported, not ignored. */
 export function previewBulkEdit(p: Project, ids: string[], edit: BulkEdit, meta: ModInput): BulkPreview {
   const def = PROPOSABLE[edit.target].find((d) => d.key === edit.field);
   let record = newModification(p, meta);
   const fail = (error: string): BulkPreview => ({ rows: [], record, changed: 0, skipped: 0, error });
-  if (!def) return fail(`${edit.field} cannot be edited in bulk.`);
-  if (!ids.length) return fail('Select at least one item.');
-  if (def.kind !== 'number' && edit.mode !== 'set') return fail(`${def.label} can only be set to a value.`);
-  if (def.kind === 'number' && (typeof edit.value !== 'number' || !Number.isFinite(edit.value))) return fail(`${def.label} needs a number.`);
+  if (!def) return fail(tr`${edit.field} cannot be edited in bulk.`);
+  if (!ids.length) return fail(tr('Select at least one item.'));
+  if (def.kind !== 'number' && edit.mode !== 'set') return fail(tr`${def.label} can only be set to a value.`);
+  if (def.kind === 'number' && (typeof edit.value !== 'number' || !Number.isFinite(edit.value))) return fail(tr`${def.label} needs a number.`);
   const label = (id: string) => edit.target === 'feeder' ? (p.feeders.find((f) => f.id === id)?.name || id) : (p.boards.find((b) => b.id === id)?.name || id);
   const rows: BulkRow[] = [];
   for (const id of [...new Set(ids)]) {
     const cur = currentValue(p, { target: edit.target, targetId: id, field: edit.field });
-    if (!cur.exists) { rows.push({ id, label: id, before: undefined, after: undefined, skipped: 'no longer exists' }); continue; }
+    if (!cur.exists) { rows.push({ id, label: id, before: undefined, after: undefined, skipped: tr('no longer exists') }); continue; }
     let after: unknown = edit.value;
     if (def.kind === 'number' && edit.mode !== 'set') {
-      if (typeof cur.value !== 'number') { rows.push({ id, label: label(id), before: cur.value, after: undefined, skipped: `${def.label} is not set` }); continue; }
+      if (typeof cur.value !== 'number') { rows.push({ id, label: label(id), before: cur.value, after: undefined, skipped: tr`${def.label} is not set` }); continue; }
       after = Math.round((edit.mode === 'scale' ? cur.value * (edit.value as number) : cur.value + (edit.value as number)) * 1e6) / 1e6;
     }
-    if (after === cur.value) { rows.push({ id, label: label(id), before: cur.value, after, skipped: 'already this value' }); continue; }
-    if (def.kind === 'number' && typeof after === 'number' && after <= 0 && edit.field !== 'loadKw' && edit.field !== 'kvar') { rows.push({ id, label: label(id), before: cur.value, after, skipped: 'would be zero or negative' }); continue; }
+    if (after === cur.value) { rows.push({ id, label: label(id), before: cur.value, after, skipped: tr('already this value') }); continue; }
+    if (def.kind === 'number' && typeof after === 'number' && after <= 0 && edit.field !== 'loadKw' && edit.field !== 'kvar') { rows.push({ id, label: label(id), before: cur.value, after, skipped: tr('would be zero or negative') }); continue; }
     const f = edit.target === 'feeder' ? p.feeders.find((x) => x.id === id) : undefined;
-    const warning = f && !f.manualSize && ['cableCsaMm2', 'breakerRatingA', 'cpcMm2'].includes(edit.field) ? 'Automatic sizing may overwrite this the next time the load changes' : undefined;
+    const warning = f && !f.manualSize && ['cableCsaMm2', 'breakerRatingA', 'cpcMm2'].includes(edit.field) ? tr('Automatic sizing may overwrite this the next time the load changes') : undefined;
     rows.push({ id, label: label(id), before: cur.value, after, warning });
     record = addOp(p, record, edit.target, id, edit.field, after);
   }
@@ -114,8 +115,8 @@ export function identityIssues(p: Project): RefIssue[] {
       if (n) names.set(n, (names.get(n) ?? 0) + 1);
       if (f.phase && f.way != null) ways.set(`${f.phase}${f.way}`, (ways.get(`${f.phase}${f.way}`) ?? 0) + 1);
     }
-    for (const [n, c] of names) if (c > 1) out.push({ where: `Panel ${boardId}`, ref: n, problem: `has ${c} circuits named "${n}"`, view: 'design' });
-    for (const [w, c] of ways) if (c > 1) out.push({ where: `Panel ${boardId}`, ref: w, problem: `has ${c} circuits on way ${w}`, view: 'load-schedule' });
+    for (const [n, c] of names) if (c > 1) out.push({ where: `Panel ${boardId}`, ref: n, problem: tr`has ${c} circuits named "${n}"`, view: 'design' });
+    for (const [w, c] of ways) if (c > 1) out.push({ where: `Panel ${boardId}`, ref: w, problem: tr`has ${c} circuits on way ${w}`, view: 'load-schedule' });
   }
   return out;
 }

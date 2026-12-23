@@ -51,47 +51,47 @@ export function buildResults(data: CalcData, scope: Scope): Results {
 
   // ---- Equipment summary
   const equipment: Table[] = [];
-  if (tx.length) equipment.push({ title: 'Transformers', headers: ['Main board', 'Installed (kVA)', '%Z', 'Required (kVA)', 'Demand (kVA)', 'Loading (%)', 'Status'],
-    rows: tx.map((r) => [r.board.id, r.installedKva ?? 'Not defined', r.board.sourceImpedancePct ?? 'Not defined', fig.power(r.designKva), fig.power(r.demandKva), r.loadingPct !== undefined ? fig.loading(r.loadingPct) : '—',
+  if (tx.length) equipment.push({ title: tr('Transformers'), headers: [tr('Main board'), tr('Installed (kVA)'), '%Z', tr('Required (kVA)'), tr('Demand (kVA)'), tr('Loading (%)'), tr('Status')],
+    rows: tx.map((r) => [r.board.id, r.installedKva ?? tr('Not defined'), r.board.sourceImpedancePct ?? tr('Not defined'), fig.power(r.designKva), fig.power(r.demandKva), r.loadingPct !== undefined ? fig.loading(r.loadingPct) : '—',
       C(r.adequate === false || !r.recommendedKva ? 'bad' : r.installedKva ? 'ok' : 'data')]) });
-  if (genNeeded) equipment.push({ title: 'Standby generator', headers: ['Essential demand (kVA)', 'Required (kVA)', 'Recommended (kVA)', 'Installed (kVA)', 'Status'],
-    rows: [[fig.power(gen.demandKva), fig.power(Math.max(gen.runningDesignKva, gen.startDesignKva)), gen.recommendedKva ?? 'Above the largest set', gen.installedKva ?? 'Not defined',
+  if (genNeeded) equipment.push({ title: tr('Standby generator'), headers: [tr('Essential demand (kVA)'), tr('Required (kVA)'), tr('Recommended (kVA)'), tr('Installed (kVA)'), tr('Status')],
+    rows: [[fig.power(gen.demandKva), fig.power(Math.max(gen.runningDesignKva, gen.startDesignKva)), gen.recommendedKva ?? tr('Above the largest set'), gen.installedKva ?? tr('Not defined'),
       C(gen.installedOk === false || !gen.recommendedKva ? 'bad' : gen.installedKva ? 'ok' : 'data')]] });
-  equipment.push({ title: 'Distribution boards (MDB, SMDB, DB, MCC)', headers: ['Board', 'Type', 'Bus rating (A)', 'Demand (A)', 'Loading (%)', 'Ik″ (kA)', 'Status'],
-    rows: sums.map((s) => [s.board.id, s.board.kind ?? (s.board.upstreamId ? 'DB' : 'MDB'), boardRatedA(s.board) ?? 'Not defined', fig.current(s.currentA), s.loadingPct === undefined ? '—' : fig.loading(s.loadingPct), fig.fault(s.faultKA),
+  equipment.push({ title: tr('Distribution boards (MDB, SMDB, DB, MCC)'), headers: [tr('Board'), tr('Type'), tr('Bus rating (A)'), tr('Demand (A)'), tr('Loading (%)'), 'Ik″ (kA)', tr('Status')],
+    rows: sums.map((s) => [s.board.id, s.board.kind ?? (s.board.upstreamId ? 'DB' : 'MDB'), boardRatedA(s.board) ?? tr('Not defined'), fig.current(s.currentA), s.loadingPct === undefined ? '—' : fig.loading(s.loadingPct), fig.fault(s.faultKA),
       C(s.loadingStatus ?? 'data')]) });
-  if (ups.length) equipment.push({ title: 'UPS', headers: ['UPS', 'Board', 'Load (kVA)', 'Selected (kVA)', 'Loading (%)', 'Autonomy (min)', 'Status'],
-    rows: ups.map(({ u, r }) => [u.name, u.boardId ?? '—', fig.power(r.loadKva), r.upsKva ?? 'Above the data', r.loadingPct !== undefined ? fig.loading(r.loadingPct) : '—', u.autonomyMin,
+  if (ups.length) equipment.push({ title: 'UPS', headers: ['UPS', tr('Board'), tr('Load (kVA)'), tr('Selected (kVA)'), tr('Loading (%)'), tr('Autonomy (min)'), tr('Status')],
+    rows: ups.map(({ u, r }) => [u.name, u.boardId ?? '—', fig.power(r.loadKva), r.upsKva ?? tr('Above the data'), r.loadingPct !== undefined ? fig.loading(r.loadingPct) : '—', u.autonomyMin,
       C(!r.upsKva || r.busMismatch ? 'bad' : r.loadingPct !== undefined && r.loadingPct > u.maxLoadingPct ? 'warn' : 'ok')]) });
-  if (banks.length) equipment.push({ title: 'Capacitor banks', headers: ['Location', 'Bank (kvar)', 'Steps', 'PF before → after', 'Target PF', 'Status'],
-    rows: banks.map((r) => [r.label, fig.plain(r.bankKvar, 1), r.steps > 1 ? `${r.steps} × ${r.stepKvar}` : 'Fixed', `${fig.ratio(r.pfBefore)} → ${fig.pf3(r.pfAfter)}`, r.pfTarget, C(r.warn ? 'warn' : r.pfAfter >= r.pfTarget - 1e-6 ? 'ok' : 'warn')]) });
+  if (banks.length) equipment.push({ title: tr('Capacitor banks'), headers: [tr('Location'), tr('Bank (kvar)'), tr('Steps'), tr('PF before → after'), tr('Target PF'), tr('Status')],
+    rows: banks.map((r) => [r.label, fig.plain(r.bankKvar, 1), r.steps > 1 ? `${r.steps} × ${r.stepKvar}` : tr('Fixed'), `${fig.ratio(r.pfBefore)} → ${fig.pf3(r.pfAfter)}`, r.pfTarget, C(r.warn ? 'warn' : r.pfAfter >= r.pfTarget - 1e-6 ? 'ok' : 'warn')]) });
 
   // ---- Load summary
   const roots = sums.filter((s) => scope.roots.includes(s.board));
-  const load: Table = { title: 'Load summary', headers: ['Item', 'Value'], rows: [
-    ['Connected load', `${fig.power(roots.reduce((a, s) => a + s.connectedKw, 0))} kW`],
-    ['Maximum demand', `${fig.power(roots.reduce((a, s) => a + s.demandKw, 0))} kW · ${fig.power(roots.reduce((a, s) => a + s.demandKva, 0))} kVA`],
-    ...tx.map((r) => [`Transformer ${r.board.id} loading`, r.installedKva ? `${fig.loading(r.loadingPct!)} % of ${r.installedKva} kVA (design limit ${set.transformerMaxLoadingPct} %)` : 'Installed rating not defined'] as Cell[]),
-    ...tx.filter((r) => r.installedKva).map((r) => [`Transformer ${r.board.id} spare`, `${fig.power(r.installedKva! - r.demandKva)} kVA`] as Cell[]),
-    ...(genNeeded ? [['Generator loading', gen.installedKva ? `${fig.loading((gen.demandKva / gen.installedKva) * 100)} % of ${gen.installedKva} kVA` : 'Installed rating not defined'] as Cell[]] : []),
-    ...(genNeeded && gen.installedKva ? [['Generator spare', `${fig.power(gen.installedKva - gen.demandKva)} kVA`] as Cell[]] : [])
+  const load: Table = { title: tr('Load summary'), headers: [tr('Item'), tr('Value')], rows: [
+    [tr('Connected load'), `${fig.power(roots.reduce((a, s) => a + s.connectedKw, 0))} kW`],
+    [tr('Maximum demand'), `${fig.power(roots.reduce((a, s) => a + s.demandKw, 0))} kW · ${fig.power(roots.reduce((a, s) => a + s.demandKva, 0))} kVA`],
+    ...tx.map((r) => [tr`Transformer ${r.board.id} loading`, r.installedKva ? tr`${fig.loading(r.loadingPct!)} % of ${r.installedKva} kVA (design limit ${set.transformerMaxLoadingPct} %)` : tr('Installed rating not defined')] as Cell[]),
+    ...tx.filter((r) => r.installedKva).map((r) => [tr`Transformer ${r.board.id} spare`, `${fig.power(r.installedKva! - r.demandKva)} kVA`] as Cell[]),
+    ...(genNeeded ? [[tr('Generator loading'), gen.installedKva ? tr`${fig.loading((gen.demandKva / gen.installedKva) * 100)} % of ${gen.installedKva} kVA` : tr('Installed rating not defined')] as Cell[]] : []),
+    ...(genNeeded && gen.installedKva ? [[tr('Generator spare'), `${fig.power(gen.installedKva - gen.demandKva)} kVA`] as Cell[]] : [])
   ] };
 
   // ---- Cable summary (feeders and incomers; final circuits are on the DB schedules)
-  const cables: Table = { title: 'Cable summary', headers: ['From', 'To', 'Load (kW)', 'Current (A)', 'Cable', 'Protective device', 'Voltage drop (%)', 'Status'],
+  const cables: Table = { title: tr('Cable summary'), headers: [tr('From'), 'To', tr('Load (kW)'), tr('Current (A)'), tr('Cable'), tr('Protective device'), tr('Voltage drop (%)'), tr('Status')],
     rows: circuits.map((r) => [r.feeder.boardId, r.feeder.feedsBoardId ?? r.feeder.name, r.feeder.feedsBoardId ? '—' : fig.power(r.feeder.loadKw * r.feeder.demandFactor), fig.current(r.breakerIb ?? r.ib), cableSizeText(r.feeder),
       `${r.feeder.breakerRatingA} A ${breakerTypeOf(r.feeder)}`, fig.pct(r.vdTotalPct), C(icuOnly(r, [r.protectionStatus, r.ampacityStatus, r.vdStatus]))]) };
 
   // ---- Compliance summary: the governing (least margin) item of each check
   const compliance: ComplianceRow[] = [];
   for (const r of tx) compliance.push(r.installedKva
-    ? { check: 'Transformer loading', item: r.board.id, calculated: `${fig.power(r.demandKva)} kVA`, requirement: `${r.installedKva} kVA`, margin: `${fig.power(r.installedKva - r.demandKva)} kVA`, status: r.adequate === false ? 'bad' : 'ok' }
-    : { check: 'Transformer loading', item: r.board.id, calculated: `${fig.power(r.demandKva)} kVA`, requirement: 'Installed rating not defined', margin: '—', status: 'data' });
+    ? { check: tr('Transformer loading'), item: r.board.id, calculated: `${fig.power(r.demandKva)} kVA`, requirement: `${r.installedKva} kVA`, margin: `${fig.power(r.installedKva - r.demandKva)} kVA`, status: r.adequate === false ? 'bad' : 'ok' }
+    : { check: tr('Transformer loading'), item: r.board.id, calculated: `${fig.power(r.demandKva)} kVA`, requirement: tr('Installed rating not defined'), margin: '—', status: 'data' });
   if (genNeeded) compliance.push(gen.installedKva
-    ? { check: 'Generator loading', item: 'Standby generator', calculated: `${fig.power(gen.demandKva)} kVA`, requirement: `${gen.installedKva} kVA`, margin: `${fig.power(gen.installedKva - gen.demandKva)} kVA`, status: gen.installedOk === false ? 'bad' : 'ok' }
-    : { check: 'Generator loading', item: 'Standby generator', calculated: `${fig.power(gen.demandKva)} kVA`, requirement: 'Installed rating not defined', margin: '—', status: 'data' });
+    ? { check: tr('Generator loading'), item: tr('Standby generator'), calculated: `${fig.power(gen.demandKva)} kVA`, requirement: `${gen.installedKva} kVA`, margin: `${fig.power(gen.installedKva - gen.demandKva)} kVA`, status: gen.installedOk === false ? 'bad' : 'ok' }
+    : { check: tr('Generator loading'), item: tr('Standby generator'), calculated: `${fig.power(gen.demandKva)} kVA`, requirement: tr('Installed rating not defined'), margin: '—', status: 'data' });
   const fault = pick(circuits, (r) => r.breakerFaultKA - r.feeder.breakerIcuKa);
-  if (fault) compliance.push({ check: 'Fault level (breaking capacity)', item: fault.feeder.id, calculated: `${fig.fault(fault.breakerFaultKA)} kA`, requirement: `${fault.feeder.breakerIcuKa} kA`, margin: `${fig.fault(fault.feeder.breakerIcuKa - fault.breakerFaultKA)} kA`, status: circuits.some((r) => r.icuStatus === 'bad') ? 'bad' : circuits.some((r) => r.faultAssumed) ? 'nc' : worst(circuits.map((r) => r.icuStatus)) });
+  if (fault) compliance.push({ check: tr('Fault level (breaking capacity)'), item: fault.feeder.id, calculated: `${fig.fault(fault.breakerFaultKA)} kA`, requirement: `${fault.feeder.breakerIcuKa} kA`, margin: `${fig.fault(fault.feeder.breakerIcuKa - fault.breakerFaultKA)} kA`, status: circuits.some((r) => r.icuStatus === 'bad') ? 'bad' : circuits.some((r) => r.faultAssumed) ? 'nc' : worst(circuits.map((r) => r.icuStatus)) });
   const vdPool = withFinals.filter((r) => !r.feeder.generation);
   const vd = vdPool.reduce<FeederResult | undefined>((a, r) => {
     if (!a) return r;
@@ -100,45 +100,45 @@ export function buildResults(data: CalcData, scope: Scope): Results {
     return r.vdTotalPct > a.vdTotalPct ? r : a;
   }, undefined);
   if (vd) compliance.push({
-    check: 'Voltage drop', item: vd.feeder.id,
+    check: tr('Voltage drop'), item: vd.feeder.id,
     calculated: Number.isFinite(vd.vdTotalPct) ? `${fig.pct(vd.vdTotalPct)} %` : '—',
     requirement: `${p.vdLimitPct} %`,
     margin: Number.isFinite(vd.vdTotalPct) ? `${fig.pct(p.vdLimitPct - vd.vdTotalPct)} %` : '—',
     status: !Number.isFinite(vd.vdTotalPct) ? 'data' : worst(vdPool.map((r) => r.vdStatus))
   });
   const amp = pick(withFinals, (r) => r.ib / r.ampacity);
-  if (amp) compliance.push({ check: 'Cable capacity (Ib ≤ Iz)', item: amp.feeder.id, calculated: `${fig.current(amp.ib)} A`, requirement: `${fig.current(amp.ampacity)} A`, margin: `${fig.current(amp.ampacity - amp.ib)} A`, status: worst(withFinals.map((r) => r.ampacityStatus)) });
+  if (amp) compliance.push({ check: tr('Cable capacity (Ib ≤ Iz)'), item: amp.feeder.id, calculated: `${fig.current(amp.ib)} A`, requirement: `${fig.current(amp.ampacity)} A`, margin: `${fig.current(amp.ampacity - amp.ib)} A`, status: worst(withFinals.map((r) => r.ampacityStatus)) });
   if (withFinals.length) {
     const off = withFinals.filter((r) => r.protectionStatus !== 'ok').length;
-    compliance.push({ check: 'Overload protection (Ib ≤ In ≤ Iz)', item: `${withFinals.length} circuits`, calculated: `${withFinals.length - off} of ${withFinals.length} meet it`, requirement: 'All circuits', margin: off ? `${off} circuit(s)` : '—', status: worst(withFinals.map((r) => r.protectionStatus)) });
+    compliance.push({ check: tr('Overload protection (Ib ≤ In ≤ Iz)'), item: `${withFinals.length} circuits`, calculated: tr`${withFinals.length - off} of ${withFinals.length} meet it`, requirement: tr('All circuits'), margin: off ? `${off} circuit(s)` : '—', status: worst(withFinals.map((r) => r.protectionStatus)) });
   }
   const limited = withFinals.filter((r) => r.limits);
   if (limited.length) {
     const off = limited.filter((r) => r.limits!.status !== 'ok');
-    compliance.push({ check: 'Authority cable / breaker limits', item: off[0]?.feeder.id ?? `${limited.length} circuits`, calculated: `${limited.length - off.length} of ${limited.length} meet it`, requirement: 'All circuits', margin: off.length ? `${off.length} circuit(s)` : '—', status: off.length ? 'bad' : 'ok' });
+    compliance.push({ check: tr('Authority cable / breaker limits'), item: off[0]?.feeder.id ?? `${limited.length} circuits`, calculated: tr`${limited.length - off.length} of ${limited.length} meet it`, requirement: tr('All circuits'), margin: off.length ? `${off.length} circuit(s)` : '—', status: off.length ? 'bad' : 'ok' });
   }
   const rated = sums.filter((s) => s.loadingPct !== undefined);
   const busy = pick(rated, (s) => s.loadingPct!);
-  if (busy) compliance.push({ check: 'Board loading', item: busy.board.id, calculated: `${fig.current(busy.currentA)} A`, requirement: `${boardRatedA(busy.board)} A`, margin: `${fig.current(boardRatedA(busy.board)! - busy.currentA)} A`, status: worst(rated.map((s) => s.loadingStatus!)) });
-  if (rated.length < sums.length) compliance.push({ check: 'Board loading', item: sums.filter((s) => s.loadingPct === undefined).map((s) => s.board.id).join(', '), calculated: '—', requirement: 'Bus rating not defined', margin: '—', status: 'data' });
+  if (busy) compliance.push({ check: tr('Board loading'), item: busy.board.id, calculated: `${fig.current(busy.currentA)} A`, requirement: `${boardRatedA(busy.board)} A`, margin: `${fig.current(boardRatedA(busy.board)! - busy.currentA)} A`, status: worst(rated.map((s) => s.loadingStatus!)) });
+  if (rated.length < sums.length) compliance.push({ check: tr('Board loading'), item: sums.filter((s) => s.loadingPct === undefined).map((s) => s.board.id).join(', '), calculated: '—', requirement: tr('Bus rating not defined'), margin: '—', status: 'data' });
   const zs = pick(earth, (e) => e.zsOhm / e.maxZsOhm);
-  if (zs) compliance.push({ check: 'Earth fault disconnection', item: zs.feeder.id, calculated: `Zs ${fig.ohm(zs.zsOhm)} Ω`, requirement: zs.rcdMa && zs.maxZsOhm > 500 ? '> 500 Ω (RCD)' : `≤ ${fig.ohm(zs.maxZsOhm)} Ω`, margin: `${fig.ohm(zs.maxZsOhm - zs.zsOhm)} Ω`, status: worst(earth.map((e) => e.status)) });
+  if (zs) compliance.push({ check: tr('Earth fault disconnection'), item: zs.feeder.id, calculated: `Zs ${fig.ohm(zs.zsOhm)} Ω`, requirement: zs.rcdMa && zs.maxZsOhm > 500 ? '> 500 Ω (RCD)' : `≤ ${fig.ohm(zs.maxZsOhm)} Ω`, margin: `${fig.ohm(zs.maxZsOhm - zs.zsOhm)} Ω`, status: worst(earth.map((e) => e.status)) });
   if (sel.length) {
     const partial = sel.filter((s) => s.status !== 'ok').length;
-    compliance.push({ check: 'Selectivity', item: `${sel.length} breaker pairs`, calculated: `${sel.length - partial} total, ${partial} partial / to check`, requirement: 'Total selectivity', margin: '—', status: worst(sel.map((s) => s.status)) });
+    compliance.push({ check: tr('Selectivity'), item: tr`${sel.length} breaker pairs`, calculated: tr`${sel.length - partial} total, ${partial} partial / to check`, requirement: tr('Total selectivity'), margin: '—', status: worst(sel.map((s) => s.status)) });
   }
-  for (const m of pfc.mains.filter((x) => scope.ids.has(x.boardId))) compliance.push({ check: 'Power factor', item: m.boardId, calculated: fig.pf3(m.pfAfter).toString(), requirement: `≥ ${pfc.pfTarget}`, margin: fig.pf3(m.pfAfter - pfc.pfTarget).toString(), status: m.pfAfter >= pfc.pfTarget - 1e-6 ? 'ok' : 'warn' });
+  for (const m of pfc.mains.filter((x) => scope.ids.has(x.boardId))) compliance.push({ check: tr('Power factor'), item: m.boardId, calculated: fig.pf3(m.pfAfter).toString(), requirement: `≥ ${pfc.pfTarget}`, margin: fig.pf3(m.pfAfter - pfc.pfTarget).toString(), status: m.pfAfter >= pfc.pfTarget - 1e-6 ? 'ok' : 'warn' });
 
   // ---- Charts (only where they add engineering value)
   const charts: Results['charts'] = [];
   const shown = sums.filter((s) => s.depth <= 1).slice(0, 14);
-  if (shown.some((s) => s.connectedKw > 0)) charts.push({ title: 'Connected load vs maximum demand', caption: 'Per board, kW. The gap is the diversity applied by the demand factors.',
-    svg: barChart(shown.map((s) => ({ label: s.board.id, bars: [s.connectedKw, s.demandKw] })), ['Connected load', 'Maximum demand'], 'kW') });
+  if (shown.some((s) => s.connectedKw > 0)) charts.push({ title: tr('Connected load vs maximum demand'), caption: tr('Per board, kW. The gap is the diversity applied by the demand factors.'),
+    svg: barChart(shown.map((s) => ({ label: s.board.id, bars: [s.connectedKw, s.demandKw] })), [tr('Connected load'), tr('Maximum demand')], 'kW') });
   const txi = tx.filter((r) => r.installedKva);
-  if (txi.length) charts.push({ title: 'Transformer capacity vs demand', caption: `Demand against the installed rating (tick) and the ${set.transformerMaxLoadingPct} % design loading limit (dashed).`,
-    svg: barChart(txi.map((r) => ({ label: r.board.id, bars: [r.demandKva], cap: r.installedKva!, limit: (r.installedKva! * set.transformerMaxLoadingPct) / 100 })), ['Maximum demand'], 'kVA') });
-  if (rated.length) charts.push({ title: 'Board loading', caption: 'Demand current ÷ bus rating. Boards without a rating are not shown.',
-    svg: barChart(rated.map((s) => ({ label: s.board.id, bars: [s.loadingPct!], limit: 100 })), ['Loading'], '%') });
+  if (txi.length) charts.push({ title: tr('Transformer capacity vs demand'), caption: tr`Demand against the installed rating (tick) and the ${set.transformerMaxLoadingPct} % design loading limit (dashed).`,
+    svg: barChart(txi.map((r) => ({ label: r.board.id, bars: [r.demandKva], cap: r.installedKva!, limit: (r.installedKva! * set.transformerMaxLoadingPct) / 100 })), [tr('Maximum demand')], 'kVA') });
+  if (rated.length) charts.push({ title: tr('Board loading'), caption: tr('Demand current ÷ bus rating. Boards without a rating are not shown.'),
+    svg: barChart(rated.map((s) => ({ label: s.board.id, bars: [s.loadingPct!], limit: 100 })), [tr('Loading')], '%') });
 
   return { equipment, load, cables, compliance, charts };
 }
@@ -184,5 +184,5 @@ export function resultsSections(r: Results): { title: string; html: string }[] {
   ${r.compliance.map((c) => `<tr><td>${esc(c.check)}</td><td>${esc(c.item)}</td><td>${esc(c.calculated)}</td><td>${esc(c.requirement)}</td><td>${esc(c.margin)}</td><td class="${c.status}">${statusSpan(REPORT_STATUS_TEXT[c.status])}</td></tr>`).join('')}
   </tbody></table>
   <p class="caption">Each row shows the item with the least margin; the status is the worst over all items of that check. PASS / WARNING / FAIL are the app's calculated checks against the project limits; NOT CHECKED: nothing installed or selected to check against; DATA REQUIRED: a rating or input is missing. Engineering review and approval are separate.</p>`;
-  return [{ title: 'Compliance summary', html: compliance }];
+  return [{ title: tr('Compliance summary'), html: compliance }];
 }

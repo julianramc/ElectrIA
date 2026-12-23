@@ -3,11 +3,11 @@ import type { ContainmentCheckResult, ContainmentSegmentCheck, ContainmentSegmen
 import { CONTAINMENT_CHECK_LIMITS } from '../../model/cadContainmentCheck';
 
 const STATUS: Record<ContainmentSegmentStatus, string> = {
-  'within-limit': 'Within limit',
-  review: 'Review',
-  overloaded: 'Overloaded',
-  unassigned: 'Route not assigned',
-  limited: 'Check limit reached'
+  'within-limit': tr('Within limit'),
+  review: tr('Review'),
+  overloaded: tr('Overloaded'),
+  unassigned: tr('Route not assigned'),
+  limited: tr('Check limit reached')
 };
 
 const mark = (status: ContainmentSegmentStatus) => status === 'within-limit' ? '✓' : status === 'overloaded' ? '!' : '⚠';

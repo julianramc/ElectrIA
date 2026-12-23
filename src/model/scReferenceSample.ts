@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { newProject, type Project } from '../types';
 import { applyStartLevel } from './startLevel';
 import { applyDrop } from './sldEdit';
@@ -11,11 +12,11 @@ import { addInlineTx, setLevelVoltage } from '../calc/scFromSld';
  *   Source 11 kV, 500 MVA -> RMU-1 (F1) -> TX-1 1000 kVA 11/0.415 kV 5 % -> MDB-1 415 V (F2), GEN-1 800 kVA X"d 15 % X'd 25 %
  *   in parallel -> 4C 240 mm2 Cu/XLPE, 50 m -> SMDB-1 415 V (F3) -> TX-2 250 kVA 0.415/0.69 kV 4 % -> MCC-1 690 V (F4);
  *   SMDB-1 -> TX-3 100 kVA 0.415/0.208 kV 4 % -> DB-IT 208 V. */
-export const SC_SAMPLE_FILE = 'Short circuit reference drawing.lvds';
+export const SC_SAMPLE_FILE = tr('Short circuit reference drawing.lvds');
 export const SC_SAMPLE_DATE = '2026-12-04T00:00:00.000Z';
 
 export function scReferenceSample(): Project {
-  const start = applyStartLevel({ ...newProject('Short circuit reference drawing') }, { level: 'shortCircuit' });
+  const start = applyStartLevel({ ...newProject(tr('Short circuit reference drawing')) }, { level: 'shortCircuit' });
   let p: Project = {
     ...start,
     gridSources: [{ id: 'GRID-1', name: 'Source', kv: 11, faultMva: 500 }],

@@ -1,3 +1,5 @@
+import { enEspanol, tr } from '../idioma';
+import { NOVEDADES } from '../model/novedades';
 import { Modal } from './ui';
 import type { Release, WhatsNewAction } from '../model/whatsNew';
 import { fmtDate } from '../util/format';
@@ -14,20 +16,22 @@ const ICONS: Record<WhatsNewAction | 'cli', string> = {
 
 /** What's new: the features the releases added, each with a button that opens it. Shown once after an update, and
  * from Help. */
-export default function WhatsNewDialog({ releases, from, onAction, onClose }: {
+export default function WhatsNewDialog({ releases: original, from: anterior, onAction, onClose }: {
   releases: Release[];
   /** The version updated from, when known. */
   from?: string;
   onAction: (a: WhatsNewAction) => void;
   onClose: () => void;
 }) {
+  const propio = enEspanol(); // el historial del programa original solo se muestra en inglés
+  const releases = propio ? NOVEDADES : original, from = propio ? undefined : anterior;
   const newest = releases[0];
   if (!newest) return null;
   const when = fmtDate(newest.date);
   return (
-    <Modal onClose={onClose} className="modal whats-new" label="What's new">
-      <h3>What's new in v{newest.version}</h3>
-      <p className="m">{from ? `Updated from v${from} · ` : ''}{when}</p>
+    <Modal onClose={onClose} className="modal whats-new" label={tr('What\'s new')}>
+      <h3>{propio ? tr('What\'s new') : tr`What's new in v${newest.version}`}</h3>
+      <p className="m">{from ? tr`Updated from v${from} · ` : ''}{when}</p>
       {releases.map((r) => (
         <div key={r.version}>
           {releases.length > 1 && <h4>v{r.version}</h4>}
@@ -35,15 +39,15 @@ export default function WhatsNewDialog({ releases, from, onAction, onClose }: {
             <div key={it.title} className="wn-item">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[it.action ?? 'cli']} /></svg>
               <div><b>{it.title}</b><span className="m">{it.text}</span></div>
-              {it.action ? <button className={`chip${it.actionLabel?.startsWith('Open') ? ' primary' : ''}`} onClick={() => onAction(it.action!)}>{it.actionLabel ?? 'Show me'}</button> : <span />}
+              {it.action ? <button className={`chip${it.actionLabel?.startsWith('Open') ? ' primary' : ''}`} onClick={() => onAction(it.action!)}>{it.actionLabel ?? tr('Show me')}</button> : <span />}
             </div>
           ))}
         </div>
       ))}
       <div className="modal-actions">
-        <span className="m">Also in Help → What's new</span>
+        <span className="m">{tr('Also in Help → What\'s new')}</span>
         <span className="sp" />
-        <button className="chip" onClick={onClose}>Close</button>
+        <button className="chip" onClick={onClose}>{tr('Close')}</button>
       </div>
     </Modal>
   );

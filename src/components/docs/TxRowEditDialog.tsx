@@ -77,49 +77,49 @@ export default function TxRowEditDialog({ project = {}, row, substation, onSave,
 
   return (
     <Modal onClose={onClose} className="modal row-edit" onSubmit={submit} boxRef={form}>
-      <h3>Edit transformer: {initial.ref}</h3>
-      <p className="m">{r.manual ? 'Nothing drawn below yet — loads and meters are typed here.' : 'Loads and meters come from the boards below it.'} Changes apply on Save.</p>
+      <h3>{tr`Edit transformer: ${initial.ref}`}</h3>
+      <p className="m">{tr`${r.manual ? tr('Nothing drawn below yet — loads and meters are typed here.') : tr('Loads and meters come from the boards below it.')} Changes apply on Save.`}</p>
       <div className="ce-grid">
-        {field('ref', 'Transformer reference')}
-        {field('substation', 'Substation')}
+        {field('ref', tr('Transformer reference'))}
+        {field('substation', tr('Substation'))}
         {shown('SP/TP', r.poles)}
       </div>
       <fieldset>
-        <legend>Main breaker</legend>
+        <legend>{tr('Main breaker')}</legend>
         <div className="ce-grid">
-          {field('rating', `${r.device} rating (A)`)}
-          {r.device === 'ACB' && field('setting', 'Setting (× In)', { ph: '1.0' })}
-          {field('faultKa', 'Fault duty (kA)')}
+          {field('rating', tr`${r.device} rating (A)`)}
+          {r.device === 'ACB' && field('setting', tr('Setting (× In)'), { ph: '1.0' })}
+          {field('faultKa', tr('Fault duty (kA)'))}
         </div>
       </fieldset>
       <fieldset>
-        <legend>Cable</legend>
+        <legend>{tr('Cable')}</legend>
         <div className="ce-grid">
-          {field('cable', 'Cable size / type', { wide: true })}
-          {field('ecc', 'ECC size 1C, mm²', { ph: '2X150' })}
+          {field('cable', tr('Cable size / type'), { wide: true })}
+          {field('ecc', tr('ECC size 1C, mm²'), { ph: '2X150' })}
         </div>
       </fieldset>
       <fieldset>
-        <legend>Connection load</legend>
+        <legend>{tr('Connection load')}</legend>
         <div className="ce-grid">
           {(['R', 'Y', 'B'] as const).map((ph) => (r.manual ? field(ph, tr`${letraFase(project, ph)}-phase kW`, { ph: '0.00' }) : shown(tr`${letraFase(project, ph)}-phase kW`, txt.power(r.phases[ph]))))}
-          {shown('TCL (kW)', txt.power(r.tclKw))}
+          {shown(tr('TCL (kW)'), txt.power(r.tclKw))}
           {field('df', 'D.F')}
-          {shown('MDL (kW)', txt.power(r.mdlKw))}
+          {shown(tr('MDL (kW)'), txt.power(r.mdlKw))}
         </div>
       </fieldset>
       <fieldset>
-        <legend>kWh meters</legend>
+        <legend>{tr('kWh meters')}</legend>
         <div className="ce-grid">
           {(['1-PH', '3-PH', 'CT'] as const).map((m) => (r.manual ? field(m, m) : shown(m, String(r.meters[m] || ''))))}
         </div>
       </fieldset>
-      {field('remarks', 'Remarks (CT ratio)')}
+      {field('remarks', tr('Remarks (CT ratio)'))}
       <div className="modal-actions">
-        <button type="button" className="chip bad-btn" onClick={onDelete}>{r.manual ? 'Remove transformer' : 'Remove with everything below'}</button>
+        <button type="button" className="chip bad-btn" onClick={onDelete}>{r.manual ? tr('Remove transformer') : tr('Remove with everything below')}</button>
         <span className="sp" />
-        <button type="button" className="chip" onClick={onClose}>Cancel</button>
-        <button type="submit" className="chip primary">Save changes</button>
+        <button type="button" className="chip" onClick={onClose}>{tr('Cancel')}</button>
+        <button type="submit" className="chip primary">{tr('Save changes')}</button>
       </div>
     </Modal>
   );

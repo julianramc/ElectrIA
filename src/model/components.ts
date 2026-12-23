@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { pushLibrary } from '../database/librarySync';
 import type { Feeder, LoadType, Project, StarterType } from '../types';
 import { evaluate, fillParams } from './params';
@@ -37,7 +38,7 @@ export const newComponent = (id: string): UserComponent => ({
     { name: 'Current', formula: 'kW * 1000 / (sqrt(3) * Voltage * PF)', unit: 'A' },
     { name: 'kVA', formula: 'kW / PF', unit: 'kVA' }
   ],
-  label: '{Name} · {kW} kW · {Current} A'
+  label: tr('{Name} · {kW} kW · {Current} A')
 });
 
 /** Inputs (with a copy's own values) and results for one copy. */

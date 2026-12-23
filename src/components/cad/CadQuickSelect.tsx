@@ -29,7 +29,7 @@ export function QuickSelectDialog({ items, picked, metresPerUnit, onApply, onClo
   const n = found.length;
   return (
     <CadDialog id="qselect" title={tr('Quick select')} alias="QSELECT" onOk={() => onApply(found, add)} onClose={onClose}
-      help="Pick the kind, a property and how its value compares (* matches text with wildcards: * any run, ? one character). Exclude keeps the objects of the kind that do not match. Apply to the current selection narrows what is picked."
+      help={tr("Pick the kind, a property and how its value compares (* matches text with wildcards: * any run, ? one character). Exclude keeps the objects of the kind that do not match. Apply to the current selection narrows what is picked.")}
       extra={<span className="m" aria-live="polite">{tr`${n} object${n === 1 ? '' : 's'}`}</span>}>
       <Row label={tr('Apply to')}><select aria-label={tr('Apply to')} value={applyTo} onChange={(e) => setApplyTo(e.target.value as 'drawing' | 'selection')}><option value="drawing">{tr('Whole drawing')}</option><option value="selection" disabled={!picked.length}>{tr('Current selection')}</option></select></Row>
       <Row label={tr('Object type')}><select aria-label={tr('Object type')} value={kinds.some((k) => k.id === kind) ? kind : ''} onChange={(e) => setKind(e.target.value)}>{kinds.map((k) => <option key={k.id} value={k.id}>{`${k.id ? k.label : tr('Multiple')} (${k.n})`}</option>)}</select></Row>

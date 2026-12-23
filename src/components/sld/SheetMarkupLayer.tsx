@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { askText } from '../ConfirmDialog';
 import { useRef, useState } from 'react';
 import {
@@ -31,7 +32,7 @@ export const arrowFromDrag = (target: string, a: Pt, b: Pt, mmPerUnit: number, t
 const fromText = (s: string) => s.split('|').map((x) => x.trim()).join('\n').trim();
 /** Text typed in the dialog: Enter or | starts a new line. */
 const fromInput = (s: string) => fromText(s.replace(/\r?\n/g, '|'));
-const TEXT_HINT = 'Enter (or |) starts a new line; Ctrl+Enter / ⌘Enter saves';
+const TEXT_HINT = tr('Enter (or |) starts a new line; Ctrl+Enter / ⌘Enter saves');
 
 type Drag =
   | { mode: 'new'; a: Pt; b: Pt }
@@ -83,12 +84,12 @@ export default function SheetMarkupLayer({ markups, mmW, mmH, width, height, too
       return;
     }
     if (tool === 'text') {
-      const t = await askText('Add a note', { label: 'Note text', multiline: true, hint: TEXT_HINT, confirmLabel: 'Add note' });
+      const t = await askText(tr('Add a note'), { label: tr('Note text'), multiline: true, hint: TEXT_HINT, confirmLabel: tr('Add note') });
       const text = t ? fromInput(t) : '';
       if (text) { const m: SheetMarkup = { id: newMarkupId(), kind: 'text', x: p[0], y: p[1], text, color, size }; onChange([...markups, m]); onSelect(m.id); onTool('select'); }
       return;
     }
-    if (tool === 'parrow' && !anchorAt(anchors, p)) { onStatus?.('Press on a panel or a circuit to start the arrow'); return; }
+    if (tool === 'parrow' && !anchorAt(anchors, p)) { onStatus?.(tr('Press on a panel or a circuit to start the arrow')); return; }
     svg.current!.setPointerCapture(e.pointerId);
     setDrag({ mode: 'new', a: p, b: p });
   };
@@ -112,16 +113,16 @@ export default function SheetMarkupLayer({ markups, mmW, mmH, width, height, too
       if (tool === 'select' || tool === 'text') return;
       if (tool === 'pcloud') {
         const boards = panelsIn(anchors, d.a, d.b);
-        if (!boards.length) { onStatus?.('No panel inside — drag around the panels to cloud'); return; }
+        if (!boards.length) { onStatus?.(tr('No panel inside — drag around the panels to cloud')); return; }
         onPanelCloud?.({ boards, rev });
-        onStatus?.(`Revision cloud △${rev || '—'} around ${boards.join(', ')}`);
+        onStatus?.(tr`Revision cloud △${rev || '—'} around ${boards.join(', ')}`);
         onTool('select');
         return;
       }
       if (tool === 'parrow') {
         const t = anchorAt(anchors, d.a);
         if (!t || Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1]) < 3) return;
-        const text = await askText(`Arrow text for ${t.target.replace(/^f:/, 'circuit ')}`, { label: 'Arrow text', required: true, confirmLabel: 'Add arrow' });
+        const text = await askText(tr`Arrow text for ${t.target.replace(/^f:/, 'circuit ')}`, { label: tr('Arrow text'), required: true, confirmLabel: tr('Add arrow') });
         if (!text) return;
         onPanelArrow?.(arrowFromDrag(t.target, d.a, d.b, mmPerUnit, text));
         onTool('select');
@@ -130,7 +131,7 @@ export default function SheetMarkupLayer({ markups, mmW, mmH, width, height, too
       let m = markupFromDrag(tool, d.a, d.b, { color, rev: tool === 'cloud' ? rev : undefined, size: tool === 'callout' ? size : undefined });
       if (!m) return;
       if (tool === 'callout') {
-        const t = await askText('Add a callout', { label: 'Callout text', multiline: true, hint: TEXT_HINT, confirmLabel: 'Add callout' });
+        const t = await askText(tr('Add a callout'), { label: tr('Callout text'), multiline: true, hint: TEXT_HINT, confirmLabel: tr('Add callout') });
         const text = t ? fromInput(t) : '';
         if (!text) return;
         m = { ...m, text };
@@ -145,8 +146,8 @@ export default function SheetMarkupLayer({ markups, mmW, mmH, width, height, too
     if (tool !== 'select') return;
     const m = byId((e.target as Element).closest('[data-mid]')?.getAttribute('data-mid'));
     if (!m) return;
-    if (m.kind === 'cloud') { const r = await askText('Revision cloud', { label: 'Revision shown in the triangle', initial: m.rev ?? '', hint: 'Leave empty for none' }); if (r !== null) replace({ ...m, rev: r || undefined }); }
-    else if (m.kind === 'text' || m.kind === 'callout') { const t = await askText(m.kind === 'text' ? 'Edit the note' : 'Edit the callout', { label: 'Text', initial: m.text ?? '', multiline: true, hint: TEXT_HINT }); if (t !== null && fromInput(t)) replace({ ...m, text: fromInput(t) }); }
+    if (m.kind === 'cloud') { const r = await askText(tr('Revision cloud'), { label: tr('Revision shown in the triangle'), initial: m.rev ?? '', hint: tr('Leave empty for none') }); if (r !== null) replace({ ...m, rev: r || undefined }); }
+    else if (m.kind === 'text' || m.kind === 'callout') { const t = await askText(m.kind === 'text' ? tr('Edit the note') : tr('Edit the callout'), { label: tr('Text'), initial: m.text ?? '', multiline: true, hint: TEXT_HINT }); if (t !== null && fromInput(t)) replace({ ...m, text: fromInput(t) }); }
   };
 
   const drawing = tool !== 'select';

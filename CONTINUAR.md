@@ -2,8 +2,12 @@
 
 Actualizado: 23 dic 2026 · Rama: `fase-1-4-pantallas-espanol` · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 2.1, simulación solar** (portar de pvlib la posición solar y la irradiancia). La Fase 1 está terminada en
-`fase-1-4-pantallas-espanol`, pendiente de unir a `main`. Para la 2.1 hacen falta pvlib y SAM en `..\referencias\` y el CSV horario de PVGIS.
+**Siguiente tarea: 2.1, simulación solar** (portar de pvlib la posición solar y la irradiancia). La Fase 1 está terminada y unida a
+`main`. pvlib y SAM ya están en `..\referencias\`.
+
+**Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
+mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
+(TMY) y años reales de 1998 a 2025, sin clave: `https://nrel-pds-nsrdb.s3.amazonaws.com/GOES/`.
 
 **Tablas de la NTC 2050 revisadas** (23 dic 2026): 9, 310.15(B)(16), 310.15(B)(2)(a), 310.15(B)(3)(a), 240.6(A) y 250.122. Se
 transcribieron otra vez desde la imagen de cada página del PDF de ICONTEC y un programa comparó los 620 datos: sin diferencias.
@@ -188,21 +192,22 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   - Los plurales con "(s)" se resuelven solos: clave `{0} sheet{1}`, traducción `{0} hoja(s){1}` (`plural()` en `src/idioma/index.ts`).
   - **Colombia en pantalla y planos:** fases A, B y C; conductores con el color del RETIE en el unifilar (rayas sobre el
     alimentador, y en la leyenda); cuadro de cargas propio; polos 1P, 2P y 3P; "1φ 3H" en la hoja de un tablero 120/240 V.
-  - El RETIE no dice qué par de colores va en 120/240 V: se usó negro y rojo, con una nota. **Falta que Julián lo confirme.**
+  - El RETIE no dice qué par de colores va en 120/240 V: se usó negro y rojo, con una nota. Julián lo confirmó el 23 dic 2026.
   - En 120/240 V ya no sale ningún cortocircuito calculado con fórmulas trifásicas: dice "sin dato".
   - **Cantidades en Colombia:** moneda COP y conductores en tubería, sin cable armado ni prensaestopas. Los precios de muestra heredados
-    son dírhams y no se usan: los ítems salen "falta el precio" hasta cargar una lista. No se mide la tubería.
+    son dírhams y no se usan: los ítems salen "falta el precio" hasta cargar una lista. No se mide la tubería: va con la 2.7.
   - En el celular el unifilar tiene su propia distribución: barras compactas y el dibujo ajustado al ancho.
   - El asistente entiende en español (`src/assistant/espanol.ts`) crear, mover, copiar, renombrar y eliminar tableros; agregar y
     eliminar circuitos; los datos del proyecto; y preguntas como qué no cumple o la demanda. No cambia calibres, interruptores ni
     cargas: eso se hace en el cuadro o el unifilar.
-  - **Sigue en inglés:** herramientas especializadas (UPS, blindobarra, gabinetes, voz y datos, factor de potencia, base de datos,
-    diseñador de rótulos, plantillas de carpetas), el texto de las bases de diseño, los listados de revisiones, el Excel de cantidades,
-    las etiquetas MDB, SMDB, DB, ACB y MCCB, y las novedades de versiones.
+  - **Sigue en inglés a propósito:** los encabezados de los Excel de la base de datos (la app los lee por ese nombre), el formulario de
+    la DEWA y otros formatos propios del programa original, los dibujos DXF del diseñador de rótulos, las siglas MCB, MCCB, ACB y RCD, y
+    los mensajes de la línea de comandos. "Novedades" muestra las de ElectrIA (`src/model/novedades.ts`) y no el historial original.
+  - Los tipos de tablero se guardan como MDB, SMDB o DB y se muestran como General, Subtablero o Distribución (`src/idioma/tipoTablero.ts`).
 - [x] **1.5** Herramientas de bolsillo en Cálculos rápidos: ley de Ohm, potencia monofásica y trifásica, factor de potencia y AWG a mm², cada una
   como Tarjeta de cálculo (`src/components/HerramientasBolsillo.tsx`).
 - [x] **1.6** Vivienda de ejemplo a 120/240 V con 8 circuitos: `ejemplos/vivienda-120-240.lvds`, generada por `src/data/viviendaEjemplo.ts`.
   Es la que abre "Ver el ejemplo". Las pruebas comparan sus cargas con sumas hechas a mano.
 
 **La fase cierra cuando** el ejemplo se arma completo en español, el unifilar muestra los colores del RETIE y las pruebas IEC siguen
-pasando. Cumplido en esta rama, con lo que "Sigue en inglés" señala.
+pasando. Cumplido.

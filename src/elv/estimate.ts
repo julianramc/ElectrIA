@@ -1,3 +1,4 @@
+import { enEspanol, tr } from '../idioma';
 import { z } from 'zod';
 import { buildingInfoOf } from '../calc/building';
 import type { BuildingLevel, BuildingRoom, Project, ProjectBuilding } from '../types';
@@ -122,7 +123,9 @@ export function loopAlarmMa(items: { n: number; load: DeviceLoad }[], c: Catalog
 
 const many = (x: Density, areaM2: number) => Math.max(x.min, x.m2 > 0 ? Math.ceil(areaM2 / x.m2 - 1e-9) : 0);
 const kw = (w: number) => Math.round(w) / 1000;
-const plural = (n: number, s: string) => `${n} ${s}${n === 1 ? '' : /(s|sh|ch|x|z)$/.test(s) ? 'es' : 's'}`;
+const EN_PLURAL: Readonly<Record<string, string>> = { switch: 'switches', camera: 'cámaras', controller: 'controladores', door: 'puertas', 'data port': 'puertos de datos', 'access point': 'puntos Wi-Fi', panel: 'paneles', loop: 'lazos' };
+/** En español se escribe «nombre: cantidad»: así no hay que concordar género ni número. */
+const plural = (n: number, s: string) => enEspanol() ? `${EN_PLURAL[s] ?? s}: ${n}` : `${n} ${s}${n === 1 ? '' : /(s|sh|ch|x|z)$/.test(s) ? 'es' : 's'}`;
 
 function roomDevices(r: BuildingRoom, rule: RoomRule): DeviceCounts {
   const a = r.areaM2 > 0 ? r.areaM2 : 0;
@@ -193,7 +196,7 @@ export function estimateElv(project: Project, settings: ElvSettings | undefined 
       }
       if (placed.looseCount) {
         add(level, countsOf(placed.loose), 1);
-        warnings.push(`${b.name}, ${l.name}: ${plural(placed.looseCount, 'placed ELV device')} outside every room outline, counted on the level.`);
+        warnings.push(tr`${b.name}, ${l.name}: ${plural(placed.looseCount, tr('placed ELV device'))} outside every room outline, counted on the level.`);
       }
       if (!ids.length && !placed.looseCount) continue;
       add(building, level, floors);
@@ -204,8 +207,8 @@ export function estimateElv(project: Project, settings: ElvSettings | undefined 
     }
     if (buildingRooms.length) supplies.push(...buildingSupplies(b, building, buildingRooms, on, c, warnings, floorLoopDevices));
   }
-  if (!rows.length) warnings.push('No rooms in Building information: add buildings, levels and rooms (or import them) first.');
-  if (unknownTypes.size) warnings.push(`No ELV rule for room type ${[...unknownTypes].sort().join(', ')}: the default rule is used.`);
+  if (!rows.length) warnings.push(tr('No rooms in Building information: add buildings, levels and rooms (or import them) first.'));
+  if (unknownTypes.size) warnings.push(tr`No ELV rule for room type ${[...unknownTypes].sort().join(', ')}: the default rule is used.`);
   const totals: ElvEstimate['totals'] = {};
   for (const s of systems) {
     const list = supplies.filter((x) => x.system === s);
@@ -224,9 +227,9 @@ function floorSupplies(b: ProjectBuilding, l: BuildingLevel, floor: number | und
     const k = c.cctv;
     const units = Math.max(Math.ceil(cams / k.switchPorts), Math.ceil((cams * k.cameraW) / k.switchBudgetW));
     out.push({
-      ...base, id: id('CCTV'), system: 'cctv', equipment: `CCTV PoE switches, ${at} (${plural(units, 'switch')}, ${plural(cams, 'camera')})`, equipmentType: 'poe-switch',
+      ...base, id: id('CCTV'), system: 'cctv', equipment: tr`CCTV PoE switches, ${at} (${plural(units, 'switch')}, ${plural(cams, 'camera')})`, equipmentType: 'poe-switch',
       devices: only(d, 'cctv'), units, kW: kw(((cams * k.cameraW + units * k.switchSelfW) * k.spare) / k.upsEfficiency), pf: k.pf, supply: 'normal',
-      demandBasis: `${cams} × ${k.cameraW} W PoE + ${units} × ${k.switchSelfW} W switch, × ${k.spare} spare, ÷ ${k.upsEfficiency} UPS`, backup: 'UPS'
+      demandBasis: tr`${cams} × ${k.cameraW} W PoE + ${units} × ${k.switchSelfW} W switch, × ${k.spare} spare, ÷ ${k.upsEfficiency} UPS`, backup: 'UPS'
     });
   }
   // Area rules give doors (a reader and a lock each); placed devices give readers, locks and the doors they make.
@@ -240,9 +243,9 @@ function floorSupplies(b: ProjectBuilding, l: BuildingLevel, floor: number | und
       ? `${ruleDoors + readers} × ${k.readerW} W reader + ${ruleDoors + locks} × ${k.lockW} W lock`
       : `${doors} × (${k.readerW} W reader + ${k.lockW} W lock)`;
     out.push({
-      ...base, id: id('ACS'), system: 'access-control', equipment: `Access control door controllers and PSUs, ${at} (${plural(units, 'controller')}, ${plural(doors, 'door')})`, equipmentType: 'psu',
+      ...base, id: id('ACS'), system: 'access-control', equipment: tr`Access control door controllers and PSUs, ${at} (${plural(units, 'controller')}, ${plural(doors, 'door')})`, equipmentType: 'psu',
       devices: only(d, 'access-control'), units, kW: kw(((devicesW + units * k.controllerW) / k.psuEfficiency) * k.chargeAllowance * k.spare), pf: k.pf, supply: 'essential',
-      demandBasis: `${basis} + ${units} × ${k.controllerW} W, ÷ ${k.psuEfficiency} PSU, × ${k.chargeAllowance} charging, × ${k.spare} spare`, backup: 'PSU batteries (fail-safe locks release on mains failure)'
+      demandBasis: `${basis} + ${units} × ${k.controllerW} W, ÷ ${k.psuEfficiency} PSU, × ${k.chargeAllowance} charging, × ${k.spare} spare`, backup: tr('PSU batteries (fail-safe locks release on mains failure)')
     });
   }
   const ports = d.dataPort ?? 0, aps = d.accessPoint ?? 0;
@@ -250,9 +253,9 @@ function floorSupplies(b: ProjectBuilding, l: BuildingLevel, floor: number | und
     const k = c.ict;
     const units = Math.max(Math.ceil((ports + aps) / k.switchPorts), k.switchBudgetW > 0 ? Math.ceil((aps * k.accessPointW) / k.switchBudgetW) : 0);
     out.push({
-      ...base, id: id('ICT'), system: 'ict', equipment: `Floor rack and access switches, ${at} (${plural(units, 'switch')}, ${plural(ports, 'data port')}, ${plural(aps, 'access point')})`, equipmentType: 'rack',
+      ...base, id: id('ICT'), system: 'ict', equipment: tr`Floor rack and access switches, ${at} (${plural(units, 'switch')}, ${plural(ports, 'data port')}, ${plural(aps, 'access point')})`, equipmentType: 'rack',
       devices: only(d, 'ict'), units, kW: kw(((aps * k.accessPointW + units * k.switchSelfW + k.floorRackW) * k.spare) / k.upsEfficiency), pf: k.pf, supply: 'normal',
-      demandBasis: `${aps} × ${k.accessPointW} W PoE + ${units} × ${k.switchSelfW} W switch + ${k.floorRackW} W rack, × ${k.spare} spare, ÷ ${k.upsEfficiency} UPS`, backup: 'UPS'
+      demandBasis: tr`${aps} × ${k.accessPointW} W PoE + ${units} × ${k.switchSelfW} W switch + ${k.floorRackW} W rack, × ${k.spare} spare, ÷ ${k.upsEfficiency} UPS`, backup: 'UPS'
     });
   }
   return out;
@@ -286,12 +289,12 @@ function buildingSupplies(b: ProjectBuilding, d: DeviceCounts, rooms: string[], 
     const alarmA = (units * k.panelAlarmMa + loop.reduce((t, x) => t + x.n * (x.load.alarmMa ?? 0), 0)) / 1000;
     const ah = k.batteryFactor * (quiescentA * k.standbyH + alarmA * k.alarmH);
     const chargeA = (0.8 * ah) / k.rechargeH;
-    if (units > 1) warnings.push(`${b.name}: ${loops} fire alarm loops need ${units} networked panels; the load is shown as one supply.`);
+    if (units > 1) warnings.push(tr`${b.name}: ${loops} fire alarm loops need ${units} networked panels; the load is shown as one supply.`);
     out.push({
-      ...base, id: `FA-${b.id}`, system: 'fire-alarm', equipment: `Fire alarm control panel${units > 1 ? 's' : ''}, ${b.name} (${plural(units, 'panel')}, ${plural(loops, 'loop')}, ${onLoops} devices)`, equipmentType: 'panel',
+      ...base, id: `FA-${b.id}`, system: 'fire-alarm', equipment: tr`Fire alarm control panel${units > 1 ? 's' : ''}, ${b.name} (${plural(units, 'panel')}, ${plural(loops, 'loop')}, ${onLoops} devices)`, equipmentType: 'panel',
       devices: only(d, 'fire-alarm'), units, kW: kw((alarmA * 24 + chargeA * k.chargerV) / k.efficiency), pf: k.pf, supply: 'essential',
-      demandBasis: `alarm ${alarmA.toFixed(2)} A at 24 V + charging ${chargeA.toFixed(2)} A at ${k.chargerV} V, ÷ ${k.efficiency}`,
-      backup: `${Math.ceil(ah)} Ah batteries: ${k.standbyH} h standby + ${k.alarmH * 60} min alarm`
+      demandBasis: tr`alarm ${alarmA.toFixed(2)} A at 24 V + charging ${chargeA.toFixed(2)} A at ${k.chargerV} V, ÷ ${k.efficiency}`,
+      backup: tr`${Math.ceil(ah)} Ah batteries: ${k.standbyH} h standby + ${k.alarmH * 60} min alarm`
     });
   }
   const cams = d.camera ?? 0;
@@ -299,7 +302,7 @@ function buildingSupplies(b: ProjectBuilding, d: DeviceCounts, rooms: string[], 
     const k = c.cctv;
     const units = Math.ceil(cams / k.nvrChannels);
     out.push({
-      ...base, id: `CCTV-NVR-${b.id}`, system: 'cctv', equipment: `CCTV recorders, ${b.name} (${plural(units, 'NVR')}, ${plural(cams, 'camera')})`, equipmentType: 'other',
+      ...base, id: `CCTV-NVR-${b.id}`, system: 'cctv', equipment: tr`CCTV recorders, ${b.name} (${plural(units, 'NVR')}, ${plural(cams, 'camera')})`, equipmentType: 'other',
       devices: only(d, 'cctv'), units, kW: kw((units * k.nvrW * k.spare) / k.upsEfficiency), pf: k.pf, supply: 'normal',
       demandBasis: `${units} × ${k.nvrW} W NVR, × ${k.spare} spare, ÷ ${k.upsEfficiency} UPS`, backup: 'UPS'
     });
@@ -307,8 +310,8 @@ function buildingSupplies(b: ProjectBuilding, d: DeviceCounts, rooms: string[], 
   if (on.has('ict') && (d.dataPort ?? 0) + (d.accessPoint ?? 0)) {
     const k = c.ict;
     out.push({
-      ...base, id: `ICT-CORE-${b.id}`, system: 'ict', equipment: `Main ICT rack, ${b.name}`, equipmentType: 'rack', devices: {}, units: 1,
-      kW: kw((k.coreRackW * k.spare) / k.upsEfficiency), pf: k.pf, supply: 'normal', demandBasis: `${k.coreRackW} W core rack, × ${k.spare} spare, ÷ ${k.upsEfficiency} UPS (no servers)`, backup: 'UPS'
+      ...base, id: `ICT-CORE-${b.id}`, system: 'ict', equipment: tr`Main ICT rack, ${b.name}`, equipmentType: 'rack', devices: {}, units: 1,
+      kW: kw((k.coreRackW * k.spare) / k.upsEfficiency), pf: k.pf, supply: 'normal', demandBasis: tr`${k.coreRackW} W core rack, × ${k.spare} spare, ÷ ${k.upsEfficiency} UPS (no servers)`, backup: 'UPS'
     });
   }
   const ceiling = d.ceilingSpeaker ?? 0, horn = d.hornSpeaker ?? 0;
@@ -317,9 +320,9 @@ function buildingSupplies(b: ProjectBuilding, d: DeviceCounts, rooms: string[], 
     const taps = ceiling * k.ceilingTapW + horn * k.hornTapW;
     const units = Math.ceil((taps * k.headroom) / k.amplifierW);
     out.push({
-      ...base, id: `PA-${b.id}`, system: 'public-address', equipment: `Public address amplifiers, ${b.name} (${units} × ${k.amplifierW} W, ${ceiling + horn} speakers)`, equipmentType: 'amplifier',
+      ...base, id: `PA-${b.id}`, system: 'public-address', equipment: tr`Public address amplifiers, ${b.name} (${units} × ${k.amplifierW} W, ${ceiling + horn} speakers)`, equipmentType: 'amplifier',
       devices: only(d, 'public-address'), units, kW: kw(taps / k.efficiency + units * k.amplifierIdleW + k.rackW), pf: k.pf, supply: 'essential',
-      demandBasis: `${taps} W of taps at full output (evacuation) ÷ ${k.efficiency} + ${units} × ${k.amplifierIdleW} W idle + ${k.rackW} W rack`, backup: 'Voice alarm batteries or essential supply'
+      demandBasis: tr`${taps} W of taps at full output (evacuation) ÷ ${k.efficiency} + ${units} × ${k.amplifierIdleW} W idle + ${k.rackW} W rack`, backup: tr('Voice alarm batteries or essential supply')
     });
   }
   return out;

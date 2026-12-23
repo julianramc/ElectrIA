@@ -44,13 +44,13 @@ export function layerRows({ view, layersOn, sketch, styles, added = [], current,
 }
 
 const TIP = {
-  cur: 'Current layer: new lines, polylines, rectangles, circles and arcs go on it (a tray, cable route, hatch or text keeps its own). Double-click to set.',
-  on: 'On: shown and picked. Off hides a layer; it still counts for zoom extents.',
-  freeze: 'Freeze: hidden, not picked, and left out of zoom extents and the plan sheets.',
-  lock: 'Locked layers can be seen and snapped to, but not picked or edited.',
-  colour: 'Colours are for the screen; sheets print black-and-white with the pens (Output → Pen tables).',
-  print: 'Untick Print to keep a layer on screen but off the plan sheets.',
-  count: 'Objects on the layer (lines for the architect\'s and references\' layers).'
+  cur: tr('Current layer: new lines, polylines, rectangles, circles and arcs go on it (a tray, cable route, hatch or text keeps its own). Double-click to set.'),
+  on: tr('On: shown and picked. Off hides a layer; it still counts for zoom extents.'),
+  freeze: tr('Freeze: hidden, not picked, and left out of zoom extents and the plan sheets.'),
+  lock: tr('Locked layers can be seen and snapped to, but not picked or edited.'),
+  colour: tr('Colours are for the screen; sheets print black-and-white with the pens (Output → Pen tables).'),
+  print: tr('Untick Print to keep a layer on screen but off the plan sheets.'),
+  count: tr('Objects on the layer (lines for the architect\'s and references\' layers).')
 };
 
 type Tree = 'all' | 'used' | 'drawn' | 'arch' | `ref:${string}`;
@@ -197,7 +197,7 @@ export function LayerPalette({ file, rows, current, states, isolated, viewport, 
         <td className="c">{icon(r, 'on', r.on, <Lightbulb size={12} />, <LightbulbOff size={12} />, { on: !r.on }, ' bulb')}</td>
         <td className="c">{r.group === 'ref' ? none : icon(r, 'frozen', r.freeze, <Snowflake size={12} />, <Sun size={12} />, { freeze: !r.freeze })}</td>
         <td className="c">{r.group === 'ref' ? none : icon(r, 'locked', r.lock, <Lock size={12} />, <LockOpen size={12} />, { lock: !r.lock })}</td>
-        <td><ColourPicker label={tr`${r.name} colour`} value={r.color} blank={r.group === 'drawn' ? 'ByLayer' : 'As drawn'} onChange={(c) => apply(r, { color: c })} /></td>
+        <td><ColourPicker label={tr`${r.name} colour`} value={r.color} blank={r.group === 'drawn' ? 'ByLayer' : tr('As drawn')} onChange={(c) => apply(r, { color: c })} /></td>
         <td>{r.group === 'drawn' ? <CellList label={tr`${r.name} linetype`} value={r.lt ?? 'continuous'} options={LT_OPTIONS} onPick={(v) => apply(r, { lt: v === 'continuous' ? undefined : v })} /> : none}</td>
         <td>{r.group === 'drawn' ? <CellList label={tr`${r.name} lineweight`} value={r.lw ?? 0} options={LW_OPTIONS} onPick={(v) => apply(r, { lw: v || undefined })} /> : none}</td>
         <td className="c">{r.group === 'arch' ? none : icon(r, 'prints', r.print, <Printer size={12} />, <Printer size={12} />, { print: !r.print })}</td>
@@ -247,10 +247,10 @@ export function LayerPalette({ file, rows, current, states, isolated, viewport, 
       </div>
       <div className="cad-lp-body">
         <div className="cad-lp-tree" role="group" aria-label={tr('Layer filters')}>
-          {treeItem('all', 'All')}
-          {treeItem('used', 'In use')}
-          {treeItem('drawn', 'Drawn in the app', 1)}
-          {treeItem('arch', 'Architect\'s', 1)}
+          {treeItem('all', tr('All'))}
+          {treeItem('used', tr('In use'))}
+          {treeItem('drawn', tr('Drawn in the app'), 1)}
+          {treeItem('arch', tr('Architect\'s'), 1)}
           {refNames.map((n) => treeItem(`ref:${n}`, `Ref: ${n}`, 1))}
           {filter.trim() && <div className="cad-lp-tf">{tr`Filter: ${filter.trim()}`}</div>}
         </div>
@@ -258,13 +258,13 @@ export function LayerPalette({ file, rows, current, states, isolated, viewport, 
           <table aria-label={tr('Layers')}>
             <colgroup><col style={{ width: 18 }} /><col /><col style={{ width: 22 }} /><col style={{ width: 22 }} /><col style={{ width: 22 }} /><col style={{ width: 78 }} /><col style={{ width: 62 }} /><col style={{ width: 48 }} /><col style={{ width: 22 }} />{viewport && <col style={{ width: 24 }} />}<col style={{ width: 40 }} /></colgroup>
             <thead><tr>
-              {head('', TIP.cur)}<th>{tr('Name')}</th>{head('On', TIP.on)}{head('Fr', TIP.freeze)}{head('Lk', TIP.lock)}{head('Colour', TIP.colour)}<th>{tr('Linetype')}</th><th>{tr('Weight')}</th>{head('Pr', TIP.print)}
-              {viewport && head('VP', `Frozen in ${viewport.name} only (it still shows in the model and in other viewports).`)}{head('#', TIP.count, 'num')}
+              {head('', TIP.cur)}<th>{tr('Name')}</th>{head('On', TIP.on)}{head('Fr', TIP.freeze)}{head('Lk', TIP.lock)}{head(tr('Colour'), TIP.colour)}<th>{tr('Linetype')}</th><th>{tr('Weight')}</th>{head('Pr', TIP.print)}
+              {viewport && head('VP', tr`Frozen in ${viewport.name} only (it still shows in the model and in other viewports).`)}{head('#', TIP.count, 'num')}
             </tr></thead>
             <tbody>
-              {groupRows(shown.filter((r) => r.group === 'drawn'), 'Drawn in the app')}
-              {groupRows(shown.filter((r) => r.group === 'arch'), 'Architect\'s drawing')}
-              {refNames.flatMap((n) => groupRows(shown.filter((r) => r.group === 'ref' && r.ref === n), `Reference ${n}`))}
+              {groupRows(shown.filter((r) => r.group === 'drawn'), tr('Drawn in the app'))}
+              {groupRows(shown.filter((r) => r.group === 'arch'), tr('Architect\'s drawing'))}
+              {refNames.flatMap((n) => groupRows(shown.filter((r) => r.group === 'ref' && r.ref === n), tr`Reference ${n}`))}
             </tbody>
           </table>
         </div>

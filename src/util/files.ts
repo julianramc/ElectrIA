@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { choiceAfterSave, outputRole, saveTarget, type OutputKey, type SaveValues } from '../model/outputRoles';
 import { rememberChoice, rememberedChoice, rememberedFolder } from '../model/projectFolderPlan';
@@ -174,7 +175,7 @@ export async function renderPdf(html: string, page: PdfPage = {}, fallbackTitle 
   return finishPdf(doc, { title: htmlTitle(html) || fallbackTitle, author, bookmarks, frame: hasCssPages ? undefined : frame, stamp: hasCssPages ? false : undefined });
 }
 
-const PRINT_OPENED = 'Opened the print dialog — choose “Save as PDF”';
+const PRINT_OPENED = tr('Opened the print dialog — choose “Save as PDF”');
 
 /** Prints an HTML document from a hidden frame (the browser's print dialog, where
  * "Save as PDF" is offered). A frame, not a new window: exports finish after async

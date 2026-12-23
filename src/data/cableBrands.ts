@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { CableOd } from '../types';
 
 /** Cable outer diameters (and minimum bending radii) by brand, for cable
@@ -74,8 +75,8 @@ export const GENERIC_ODS: CableOd[] = [
 ];
 
 export const CABLE_BRANDS: CableBrand[] = [
-  { id: 'ducab', name: 'DUCAB', note: 'DUCAB 0.6/1 kV Cu XLPE/SWA/PVC — diameters and bending radii from DUCAB; weights typical', ods: DUCAB_ODS },
-  { id: 'generic', name: 'Generic (typical values)', note: 'Typical catalogue values — confirm with the manufacturer', ods: GENERIC_ODS }
+  { id: 'ducab', name: 'DUCAB', note: tr('DUCAB 0.6/1 kV Cu XLPE/SWA/PVC — diameters and bending radii from DUCAB; weights typical'), ods: DUCAB_ODS },
+  { id: 'generic', name: tr('Generic (typical values)'), note: tr('Typical catalogue values — confirm with the manufacturer'), ods: GENERIC_ODS }
 ];
 
 export const DEFAULT_CABLE_BRAND = 'ducab';

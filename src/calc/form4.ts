@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 /** Form-4 MDB / SMDB enclosure sizing (incoming and outgoing bottom entry).
  *
  * The rules of the owner's worksheet "LV PANEL SIZE SELECTION.xlsx", sheet
@@ -32,38 +33,38 @@ export interface Form4Column {
 }
 
 export const FORM4_COLUMNS: Form4Column[] = [
-  { id: 'D', group: 'incomer', label: '2500 A 4P ACB', device: 'ACB', ratings: [2500], poles: '4P', widthMm: 800, short: '2500' },
-  { id: 'E', group: 'incomer', label: '1600 A 4P ACB', device: 'ACB', ratings: [1600], poles: '4P', widthMm: 800, short: '1600' },
-  { id: 'F', group: 'riser', label: '2500 A TP ACB', device: 'ACB', ratings: [2500], poles: 'TP', widthMm: 800, short: '2500' },
-  { id: 'G', group: 'riser', label: '2000 A TP ACB', device: 'ACB', ratings: [2000], poles: 'TP', widthMm: 800, short: '2000' },
-  { id: 'H', group: 'riser', label: '1600 A TP ACB', device: 'ACB', ratings: [1600], poles: 'TP', widthMm: 800, short: '1600' },
-  { id: 'I', group: 'riser', label: '1250 A TP ACB', device: 'ACB', ratings: [1250], poles: 'TP', widthMm: 800, short: '1250' },
-  { id: 'J', group: 'riser', label: '1250 / 1000 A TP MCCB', device: 'MCCB', ratings: [1250, 1000], poles: 'TP', widthMm: 600, short: '1250' },
-  { id: 'K', group: 'riser', label: '800 A TP MCCB', device: 'MCCB', ratings: [800], poles: 'TP', widthMm: 600, short: '800' },
-  { id: 'L', group: 'capacitor', label: '1250 A TP ACB', device: 'ACB', ratings: [1250], poles: 'TP', widthMm: 800, short: 'C 1250' },
-  { id: 'M', group: 'capacitor', label: '1250 / 1000 A TP MCCB', device: 'MCCB', ratings: [1250, 1000], poles: 'TP', widthMm: 500, short: 'C 1250' },
-  { id: 'N', group: 'capacitor', label: '800 A TP MCCB', device: 'MCCB', ratings: [800], poles: 'TP', widthMm: 500, short: 'C 800' },
-  { id: 'O', group: 'capacitor', label: '630 A TP MCCB', device: 'MCCB', ratings: [630], poles: 'TP', widthMm: 500, short: 'C 630' },
-  { id: 'P', group: 'outgoing', label: '1250 A ACB', device: 'ACB', ratings: [1250], widthMm: 800, short: '1250' },
-  { id: 'Q', group: 'outgoing', label: '1000 A MCCB', device: 'MCCB', ratings: [1000], widthMm: 500, short: '1000' },
-  { id: 'R', group: 'outgoing', label: '800 A MCCB', device: 'MCCB', ratings: [800], widthMm: 500, short: '800' },
-  { id: 'S', group: 'stacked', label: '630 / 500 A MCCB', device: 'MCCB', ratings: [630, 500], heightMm: 400, short: '630 A' },
-  { id: 'T', group: 'stacked', label: '400 / 350 / 300 A MCCB', device: 'MCCB', ratings: [400, 350, 300], heightMm: 300, short: '400 A' },
-  { id: 'U', group: 'stacked', label: '250 / 225 / 200 A MCCB', device: 'MCCB', ratings: [250, 225, 200], heightMm: 250, short: '250 A' },
-  { id: 'V', group: 'stacked', label: '160 / 125 A MCCB', device: 'MCCB', ratings: [160, 125], heightMm: 200, short: '160 A' },
-  { id: 'W', group: 'stacked', label: 'Harmonic feeder', device: 'Harmonic', ratings: [], heightMm: 200, short: 'HF' },
-  { id: 'X', group: 'stacked', label: 'Up to 100 A MCCB', device: 'MCCB', ratings: [100], heightMm: 200, short: '≤100 A' }
+  { id: 'D', group: 'incomer', label: tr('2500 A 4P ACB'), device: 'ACB', ratings: [2500], poles: '4P', widthMm: 800, short: '2500' },
+  { id: 'E', group: 'incomer', label: tr('1600 A 4P ACB'), device: 'ACB', ratings: [1600], poles: '4P', widthMm: 800, short: '1600' },
+  { id: 'F', group: 'riser', label: tr('2500 A TP ACB'), device: 'ACB', ratings: [2500], poles: 'TP', widthMm: 800, short: '2500' },
+  { id: 'G', group: 'riser', label: tr('2000 A TP ACB'), device: 'ACB', ratings: [2000], poles: 'TP', widthMm: 800, short: '2000' },
+  { id: 'H', group: 'riser', label: tr('1600 A TP ACB'), device: 'ACB', ratings: [1600], poles: 'TP', widthMm: 800, short: '1600' },
+  { id: 'I', group: 'riser', label: tr('1250 A TP ACB'), device: 'ACB', ratings: [1250], poles: 'TP', widthMm: 800, short: '1250' },
+  { id: 'J', group: 'riser', label: tr('1250 / 1000 A TP MCCB'), device: 'MCCB', ratings: [1250, 1000], poles: 'TP', widthMm: 600, short: '1250' },
+  { id: 'K', group: 'riser', label: tr('800 A TP MCCB'), device: 'MCCB', ratings: [800], poles: 'TP', widthMm: 600, short: '800' },
+  { id: 'L', group: 'capacitor', label: tr('1250 A TP ACB'), device: 'ACB', ratings: [1250], poles: 'TP', widthMm: 800, short: 'C 1250' },
+  { id: 'M', group: 'capacitor', label: tr('1250 / 1000 A TP MCCB'), device: 'MCCB', ratings: [1250, 1000], poles: 'TP', widthMm: 500, short: 'C 1250' },
+  { id: 'N', group: 'capacitor', label: tr('800 A TP MCCB'), device: 'MCCB', ratings: [800], poles: 'TP', widthMm: 500, short: 'C 800' },
+  { id: 'O', group: 'capacitor', label: tr('630 A TP MCCB'), device: 'MCCB', ratings: [630], poles: 'TP', widthMm: 500, short: 'C 630' },
+  { id: 'P', group: 'outgoing', label: tr('1250 A ACB'), device: 'ACB', ratings: [1250], widthMm: 800, short: '1250' },
+  { id: 'Q', group: 'outgoing', label: tr('1000 A MCCB'), device: 'MCCB', ratings: [1000], widthMm: 500, short: '1000' },
+  { id: 'R', group: 'outgoing', label: tr('800 A MCCB'), device: 'MCCB', ratings: [800], widthMm: 500, short: '800' },
+  { id: 'S', group: 'stacked', label: tr('630 / 500 A MCCB'), device: 'MCCB', ratings: [630, 500], heightMm: 400, short: '630 A' },
+  { id: 'T', group: 'stacked', label: tr('400 / 350 / 300 A MCCB'), device: 'MCCB', ratings: [400, 350, 300], heightMm: 300, short: '400 A' },
+  { id: 'U', group: 'stacked', label: tr('250 / 225 / 200 A MCCB'), device: 'MCCB', ratings: [250, 225, 200], heightMm: 250, short: '250 A' },
+  { id: 'V', group: 'stacked', label: tr('160 / 125 A MCCB'), device: 'MCCB', ratings: [160, 125], heightMm: 200, short: '160 A' },
+  { id: 'W', group: 'stacked', label: tr('Harmonic feeder'), device: 'Harmonic', ratings: [], heightMm: 200, short: 'HF' },
+  { id: 'X', group: 'stacked', label: tr('Up to 100 A MCCB'), device: 'MCCB', ratings: [100], heightMm: 200, short: '≤100 A' }
 ];
 
 export const FORM4_GROUPS: { id: Form4Group; label: string }[] = [
-  { id: 'incomer', label: 'Incomer (utility / generator)' },
-  { id: 'riser', label: 'Bus bar riser' },
-  { id: 'capacitor', label: 'Capacitor bank' },
-  { id: 'outgoing', label: 'Outgoings — full-width cubicles' },
-  { id: 'stacked', label: 'Outgoings — stacked in a 600 mm section (1800 mm usable height)' }
+  { id: 'incomer', label: tr('Incomer (utility / generator)') },
+  { id: 'riser', label: tr('Bus bar riser') },
+  { id: 'capacitor', label: tr('Capacitor bank') },
+  { id: 'outgoing', label: tr('Outgoings — full-width cubicles') },
+  { id: 'stacked', label: tr('Outgoings — stacked in a 600 mm section (1800 mm usable height)') }
 ];
 
-export const FORM4_SOURCE = 'LV PANEL SIZE SELECTION.xlsx — FORM-4 Design Work Sheet';
+export const FORM4_SOURCE = tr('LV PANEL SIZE SELECTION.xlsx — FORM-4 Design Work Sheet');
 export const FORM4_REVISION = '1';
 export const FORM4_HEIGHT = 2100;
 export const FORM4_PLINTH = 100;
@@ -110,16 +111,16 @@ export function sizeForm4(counts: Form4Counts): Form4Result {
 
   devices('incomer');
   devices('riser');
-  if (riser) parts.push({ label: 'Riser cable chamber', mm: 300, kind: 'chamber' });
+  if (riser) parts.push({ label: tr('Riser cable chamber'), mm: 300, kind: 'chamber' });
   devices('capacitor');
   devices('outgoing');
   if (stacked) {
-    parts.push({ label: 'Outgoing section 1', mm: 600, kind: 'section' });
+    parts.push({ label: tr('Outgoing section 1'), mm: 600, kind: 'section' });
     // No riser: the worksheet's +300 chamber and −300 cancel once extra sections are needed.
-    if (!riser && extra === 0) parts.push({ label: 'Outgoing cable chamber', mm: 300, kind: 'chamber' });
+    if (!riser && extra === 0) parts.push({ label: tr('Outgoing cable chamber'), mm: 300, kind: 'chamber' });
     for (let i = 0; i < extra; i++) {
-      parts.push({ label: `Outgoing section ${i + 2}`, mm: 600, kind: 'section' });
-      parts.push({ label: 'Cable chamber', mm: 300, kind: 'chamber' });
+      parts.push({ label: tr`Outgoing section ${i + 2}`, mm: 600, kind: 'section' });
+      parts.push({ label: tr('Cable chamber'), mm: 300, kind: 'chamber' });
     }
   }
   const widthMm = parts.reduce((s, p) => s + p.mm, 0);
@@ -157,4 +158,4 @@ export function form4Selection(counts: Form4Counts, method: Form4Selection['meth
   return { revision: FORM4_REVISION, counts: clean, method, dims: sizeForm4(clean).dims, selectedOn: new Date().toISOString().slice(0, 10) };
 }
 
-export const form4SizeText = (d: Form4Selection['dims']) => `H${d.h} + ${d.plinth} plinth × W${d.w} × D${d.d} mm`;
+export const form4SizeText = (d: Form4Selection['dims']) => tr`H${d.h} + ${d.plinth} plinth × W${d.w} × D${d.d} mm`;

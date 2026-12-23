@@ -137,7 +137,7 @@ function angle(i: LpsInputs): AirResult {
   return {
     method: 'angle', status: 'ok', missing: [], terminals: nx * ny, radiusM: r2(radius), gridM: [r2(i.lengthM / nx), r2(i.widthM / ny)], bays: [nx, ny],
     roofConductorM: r2(ny * i.lengthM + nx * i.widthM),
-    working: `Radius at roof level = h · tan α = ${r2(i.rodHeightM!)} × tan ${r2(i.angleDeg!)}° = ${r2(radius)} m; one rod at the centre of each ${r2(i.lengthM / nx)} × ${r2(i.widthM / ny)} m bay`
+    working: tr`Radius at roof level = h · tan α = ${r2(i.rodHeightM!)} × tan ${r2(i.angleDeg!)}° = ${r2(radius)} m; one rod at the centre of each ${r2(i.lengthM / nx)} × ${r2(i.widthM / ny)} m bay`
   };
 }
 
@@ -153,7 +153,7 @@ function sphere(i: LpsInputs): AirResult {
   return {
     method: 'sphere', status: 'ok', missing: [], terminals: g.count, radiusM: r2(diagonal / 2), gridM: g.grid, bays: [g.nx, g.ny],
     roofConductorM: r2(gridConductorM(i.lengthM, i.widthM, g.nx, g.ny)),
-    working: `Largest bay diagonal = 2 · √(2rh − h²) = 2 × √(2 × ${r2(r)} × ${r2(h)} − ${r2(h)}²) = ${r2(diagonal)} m; rods on a ${g.grid[0]} × ${g.grid[1]} m grid`
+    working: tr`Largest bay diagonal = 2 · √(2rh − h²) = 2 × √(2 × ${r2(r)} × ${r2(h)} − ${r2(h)}²) = ${r2(diagonal)} m; rods on a ${g.grid[0]} × ${g.grid[1]} m grid`
   };
 }
 
@@ -177,7 +177,7 @@ function ese(i: LpsInputs, halfDiagonalM: number): AirResult {
   return {
     method: 'ese', status: 'warn', missing: [], terminals: nx * ny, radiusM: r2(rp), gridM: one ? undefined : [r2(i.lengthM / nx), r2(i.widthM / ny)], bays: [nx, ny],
     roofConductorM: 0,
-    working: `Rp = √(2rh − h² + ΔL(2r + ΔL)) with r ${r2(i.sphereRadiusM!)} m, h ${r2(i.eseMastM!)} m, ΔL ${r2(i.eseDeltaTUs!)} m = ${r2(rp)} m; the roof's far corner is ${r2(halfDiagonalM)} m from its centre`,
+    working: tr`Rp = √(2rh − h² + ΔL(2r + ΔL)) with r ${r2(i.sphereRadiusM!)} m, h ${r2(i.eseMastM!)} m, ΔL ${r2(i.eseDeltaTUs!)} m = ${r2(rp)} m; the roof's far corner is ${r2(halfDiagonalM)} m from its centre`,
     note: tr('NFC 17-102 method, not an IEC 62305 method: confirm that the authority accepts it')
   };
 }

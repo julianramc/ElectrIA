@@ -14,14 +14,14 @@ import { useOwnerWindow } from '../detached/ownerWindow';
 
 type K = keyof CadToggles;
 const SWITCHES: { k: K; label: string; name: string; key: string; tab: OptAt; icon: (dots: boolean) => ReactNode }[][] = [
-  [{ k: 'grid', label: 'GRID', name: 'Grid', key: 'F7', tab: 'snap', icon: (dots) => <GridIcon dots={dots} /> },
-    { k: 'snap', label: 'SNAP', name: 'Snap', key: 'F9', tab: 'snap', icon: () => <SnapIcon /> }],
-  [{ k: 'ortho', label: 'ORTHO', name: 'Ortho', key: 'F8', tab: 'polar', icon: () => <OrthoIcon /> },
-    { k: 'polar', label: 'POLAR', name: 'Polar tracking', key: 'F10', tab: 'polar', icon: () => <PolarIcon /> }],
-  [{ k: 'osnap', label: 'OSNAP', name: 'Object snap', key: 'F3', tab: 'osnap', icon: () => <OsnapIcon /> },
-    { k: 'otrack', label: 'OTRACK', name: 'Object snap tracking', key: 'F11', tab: 'polar', icon: () => <OtrackIcon /> }],
-  [{ k: 'dyn', label: 'DYN', name: 'Dynamic input', key: 'F12', tab: 'dyn', icon: () => <DynIcon /> },
-    { k: 'lwt', label: 'LWT', name: 'Show lineweights', key: 'LWT', tab: 'display', icon: () => <LwtIcon /> }]
+  [{ k: 'grid', label: 'GRID', name: tr('Grid'), key: 'F7', tab: 'snap', icon: (dots) => <GridIcon dots={dots} /> },
+    { k: 'snap', label: 'SNAP', name: tr('Snap'), key: 'F9', tab: 'snap', icon: () => <SnapIcon /> }],
+  [{ k: 'ortho', label: 'ORTHO', name: tr('Ortho'), key: 'F8', tab: 'polar', icon: () => <OrthoIcon /> },
+    { k: 'polar', label: 'POLAR', name: tr('Polar tracking'), key: 'F10', tab: 'polar', icon: () => <PolarIcon /> }],
+  [{ k: 'osnap', label: 'OSNAP', name: tr('Object snap'), key: 'F3', tab: 'osnap', icon: () => <OsnapIcon /> },
+    { k: 'otrack', label: 'OTRACK', name: tr('Object snap tracking'), key: 'F11', tab: 'polar', icon: () => <OtrackIcon /> }],
+  [{ k: 'dyn', label: 'DYN', name: tr('Dynamic input'), key: 'F12', tab: 'dyn', icon: () => <DynIcon /> },
+    { k: 'lwt', label: 'LWT', name: tr('Show lineweights'), key: 'LWT', tab: 'display', icon: () => <LwtIcon /> }]
 ];
 /** The switches with a ▾ menu. */
 type MenuK = 'osnap' | 'polar';

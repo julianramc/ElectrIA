@@ -12,9 +12,9 @@ export const EM_START: EmSettings = {
   signMm: '150', lit: '200', hours: String(durationH(true)) as '3'
 };
 export const EM_PROMPT: Record<EmMode, string> = {
-  route: 'EM  Escape route: click its points from the far end to the exit, Enter to finish:',
-  open: 'EM  Open area: click inside a room (over 60 m², or one the route passes through); click again to take it off:',
-  point: 'EM  Point of emphasis: choose what it is, then click where it is:'
+  route: tr('EM  Escape route: click its points from the far end to the exit, Enter to finish:'),
+  open: tr('EM  Open area: click inside a room (over 60 m², or one the route passes through); click again to take it off:'),
+  point: tr('EM  Point of emphasis: choose what it is, then click where it is:')
 };
 
 const num = (s: string, d: number) => (s.trim() !== '' && Number.isFinite(Number(s)) ? Number(s) : d);
@@ -46,13 +46,13 @@ export default function EmergencyPanel({ project, settings, onSettings, layout, 
   const { fitting, signViewM } = emFitting(settings);
   const n = (why: string) => layout.fittings.filter((f) => f.why === why).length;
   const total = layout.fittings.length, signs = layout.signs.length;
-  const warnings = [...layout.warnings, ...(typical(settings) ? ['Spacings typical — enter the manufacturer\'s spacing table'] : [])];
+  const warnings = [...layout.warnings, ...(typical(settings) ? [tr('Spacings typical — enter the manufacturer\'s spacing table')] : [])];
   return (
     <>
       <h4>{tr('Emergency lighting ')}<span className="m">{tr('BS 5266-1 / EN 1838')}</span></h4>
       <div className="cad-pal" role="group" aria-label={tr('What to add')}>
         {(['route', 'open', 'point'] as const).map((md) => (
-          <button key={md} aria-pressed={settings.mode === md} onClick={() => onSettings({ ...settings, mode: md })}>{{ route: 'Escape route', open: 'Open area', point: 'Point of emphasis' }[md]}</button>
+          <button key={md} aria-pressed={settings.mode === md} onClick={() => onSettings({ ...settings, mode: md })}>{{ route: tr('Escape route'), open: tr('Open area'), point: tr('Point of emphasis') }[md]}</button>
         ))}
       </div>
       <div className="cad-devform">

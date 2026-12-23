@@ -150,7 +150,7 @@ export function reportHead(project: Project, title: string, docNo?: string, extr
   const rev = currentRevision(project);
   const prm = project.params ?? {};
   const cell = (v?: string, span = 1) => `<td${span > 1 ? ` colspan="${span}"` : ''}${v?.trim() ? '' : ' class="sig"'}>${esc(v?.trim() ?? '')}</td>`;
-  const place = [project.info?.plotNo && `Plot ${project.info.plotNo}`, project.info?.area].filter(Boolean).join(', ');
+  const place = [project.info?.plotNo && tr`Plot ${project.info.plotNo}`, project.info?.area].filter(Boolean).join(', ');
   return `<div class="head"><div><div class="k">${tr('LV electrical')}</div><h1>${esc(title)}</h1><p>${esc(project.name)}${place ? ` · ${esc(place)}` : ''}${extra ? ` · ${esc(extra)}` : ''}</p></div>
 <table class="grid doc">
     <tr><th>${tr('Doc no.')}</th>${cell(docNo)}<th>${tr('Rev')}</th>${cell(rev?.id)}</tr>

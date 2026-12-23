@@ -28,7 +28,7 @@ export default function ExportCentre({ project, run, stale, onStatus }: { projec
       for (const e of chosen) {
         try {
           for (const part of e.build(ctx)) {
-            onStatus(`Exporting ${done.length + 1}: ${part.title}…`);
+            onStatus(tr`Exporting ${done.length + 1}: ${part.title}…`);
             const bytes = await renderPdf(part.html, part.page, part.title);
             if (bytes) done.push({ title: part.title, file: part.file, bytes });
           }
@@ -36,7 +36,7 @@ export default function ExportCentre({ project, run, stale, onStatus }: { projec
           failed.push(`${e.title} (${err instanceof Error ? err.message : String(err)})`);
         }
       }
-      if (!done.length) { onStatus(failed.length ? `Nothing exported — failed: ${failed.join('; ')}` : 'Nothing exported'); return; }
+      if (!done.length) { onStatus(failed.length ? tr`Nothing exported — failed: ${failed.join('; ')}` : tr('Nothing exported')); return; }
       const base = safeFileName(`${project.name} - documents ${revisionStamp(project)}`);
       let m: string | null;
       if (kind === 'zip') {
@@ -61,19 +61,19 @@ export default function ExportCentre({ project, run, stale, onStatus }: { projec
 
   return (
     <Page
-      title="Export centre"
+      title={tr('Export centre')}
       intro={tr('Every PDF document of the project in one list. Tick what you need and export a zip of PDFs, or one PDF with a bookmark per document. Each document is the same as from its own page, built from the saved settings and the last calculation run. Drawings and the issue package are exported from their own pages.')}
     >
       <ExportBar
-        scope={chosen.length ? `${chosen.length} document${chosen.length === 1 ? '' : 's'} ticked` : 'Nothing ticked yet'}
+        scope={chosen.length ? tr`${chosen.length} document${chosen.length === 1 ? '' : 's'} ticked` : tr('Nothing ticked yet')}
         revision={revisionStamp(project)}
-        blocked={!desktop ? 'PDF export needs the desktop app. In the browser, export each document from its own page (the print dialog).' : !chosen.length ? 'Tick the documents to export below.' : undefined}
+        blocked={!desktop ? tr('PDF export needs the desktop app. In the browser, export each document from its own page (the print dialog).') : !chosen.length ? tr('Tick the documents to export below.') : undefined}
         lead={<>
-          <button className="chip" onClick={() => pickAll(true)}>Select all available</button>
-          <button className="chip" onClick={() => pickAll(false)} disabled={!picked.size}>Clear</button>
+          <button className="chip" onClick={() => pickAll(true)}>{tr('Select all available')}</button>
+          <button className="chip" onClick={() => pickAll(false)} disabled={!picked.size}>{tr('Clear')}</button>
         </>}>
-        <button className="chip" disabled={!desktop || !chosen.length || !!busy} onClick={() => exportAs('zip')} title={desktop ? undefined : 'PDF export needs the desktop app'}>{busy === 'zip' ? 'Exporting…' : `Zip of PDFs (${chosen.length})`}</button>
-        <button className="chip primary" disabled={!desktop || !chosen.length || !!busy} onClick={() => exportAs('merged')} title={desktop ? undefined : 'PDF export needs the desktop app'}>{busy === 'merged' ? 'Exporting…' : 'One PDF'}</button>
+        <button className="chip" disabled={!desktop || !chosen.length || !!busy} onClick={() => exportAs('zip')} title={desktop ? undefined : tr('PDF export needs the desktop app')}>{busy === 'zip' ? tr('Exporting…') : tr`Zip of PDFs (${chosen.length})`}</button>
+        <button className="chip primary" disabled={!desktop || !chosen.length || !!busy} onClick={() => exportAs('merged')} title={desktop ? undefined : tr('PDF export needs the desktop app')}>{busy === 'merged' ? tr('Exporting…') : tr('One PDF')}</button>
       </ExportBar>
       {CATEGORIES.map((cat, i) => {
         const entries = CATALOGUE.filter((e) => e.category === cat);

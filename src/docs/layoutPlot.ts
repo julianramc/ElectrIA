@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { CadText, CadView, FileLayout } from '../engines/cad/cadEngine';
 import { paperOf, viewportMap } from '../model/fileLayouts';
 import { EM_PER_CAP } from '../model/cadText';
@@ -123,7 +124,7 @@ export function layoutPlotSvg(layout: FileLayout, model: Pick<CadView, 'segs' | 
 /** The layout as a page to print: one page the size of its paper, no margins (the PDF is made with the page's own size). */
 export function layoutPlotHtml(title: string, layout: FileLayout, model: Pick<CadView, 'segs' | 'segLayers' | 'info'>, options: LayoutPlotOptions = {}): { html: string; w: number; h: number } {
   const { svg, w, h } = layoutPlotSvg(layout, model, options);
-  const size = `${n2(w)}mm ${n2(h)}mm`;
+  const size = tr`${n2(w)}mm ${n2(h)}mm`;
   return {
     w, h,
     html: `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page { size: ${size}; margin: 0; } html, body { margin: 0; width: ${n2(w)}mm; height: ${n2(h)}mm; background: #fff; overflow: hidden; } svg { display: block; }</style></head><body>${svg}</body></html>`

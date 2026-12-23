@@ -48,144 +48,30 @@ const ROOT = '{ProjectNo}_{ProjectShort}';
 
 const consultant: FolderTemplate = {
   id: 'consultant-full', name: 'Electrical consultant full', version: 1, builtIn: true, layout: 'discipline', root: ROOT, numbering: '01_', naming: OFFICE,
-  folders: fromOutline('cf', `
-01_Admin
-  01_Programme [programme]
-  02_Minutes [minutes]
-  03_Timesheets [timesheets]
-02_Received
-  01_Architect [receivedArch]
-  02_Datasheets [datasheets]
-03_Project_File [projectFile]
-  Backups [backups]
-04_CAD
-  01_Working [cadWorking]
-  02_Xrefs [xrefs]
-  03_Title_Blocks [titleBlocks]
-05_Calcs
-  01_Load [calcLoad]
-  02_Volt_Drop [calcVd]
-  03_Fault [calcFault]
-  04_Cable_Sizing [calcCable]
-  05_Earthing [calcEarthing]
-  06_Lighting [calcLighting]
-  07_PV [calcPv] @scope:pv
-  08_Standby [calcStandby] @scope:standby
-  09_Study_Reports [studyReports]
-06_Drawings
-  01_WIP [drawingsWip]
-  02_Issued [drawingsIssued] >{Stage}/Rev-{Rev}
-  03_Superseded [drawingsSuperseded]
-  04_ELV @scope:elv
-07_Schedules
-  01_Load_Schedules [loadSchedules]
-  02_Cable_Schedule [cableSchedule]
-  03_Equipment [equipmentSchedule]
-  04_Luminaires [luminaireSchedule]
-08_Specs [specs]
-09_BOQ_Cost
-  01_BOQ [boq] >Rev-{BoqRev}
-  02_Estimates [costEstimates]
-  03_Quotes [quotes]
-10_Authority
-  01_DEWA [authDewa]
-  02_DM [authDm]
-  03_Civil_Defence [authCd] @scope:fire
-  04_Responses [submissionResponses]
-11_Transmittals [transmittals] >TR-{TrNo}
-12_Review
-  01_Internal [internalReview]
-  02_CRS [crs]
-13_Tender @stage:tender
-  01_Issued [tenderIssued]
-  02_Bids [bids]
-  03_Evaluation [tenderEvaluation]
-14_Construction @service:supervision
-  01_Shop_Drawings [shopDrawings]
-  02_Material_Submittals [materialSubmittals]
-  03_RFIs [rfis]
-  04_Site_Inspections [siteInspections]
-  05_Snags [snags]
-  06_Variations [variations]
-  07_Valuations [valuations]
-  08_Test_Records [testRecords]
-  09_As_Built [asBuilt]
-15_Archive [archive]`)
+  folders: fromOutline('cf', '\n01_Admin\n  01_Programme [programme]\n  02_Minutes [minutes]\n  03_Timesheets [timesheets]\n02_Received\n  01_Architect [receivedArch]\n  02_Datasheets [datasheets]\n03_Project_File [projectFile]\n  Backups [backups]\n04_CAD\n  01_Working [cadWorking]\n  02_Xrefs [xrefs]\n  03_Title_Blocks [titleBlocks]\n05_Calcs\n  01_Load [calcLoad]\n  02_Volt_Drop [calcVd]\n  03_Fault [calcFault]\n  04_Cable_Sizing [calcCable]\n  05_Earthing [calcEarthing]\n  06_Lighting [calcLighting]\n  07_PV [calcPv] @scope:pv\n  08_Standby [calcStandby] @scope:standby\n  09_Study_Reports [studyReports]\n06_Drawings\n  01_WIP [drawingsWip]\n  02_Issued [drawingsIssued] >{Stage}/Rev-{Rev}\n  03_Superseded [drawingsSuperseded]\n  04_ELV @scope:elv\n07_Schedules\n  01_Load_Schedules [loadSchedules]\n  02_Cable_Schedule [cableSchedule]\n  03_Equipment [equipmentSchedule]\n  04_Luminaires [luminaireSchedule]\n08_Specs [specs]\n09_BOQ_Cost\n  01_BOQ [boq] >Rev-{BoqRev}\n  02_Estimates [costEstimates]\n  03_Quotes [quotes]\n10_Authority\n  01_DEWA [authDewa]\n  02_DM [authDm]\n  03_Civil_Defence [authCd] @scope:fire\n  04_Responses [submissionResponses]\n11_Transmittals [transmittals] >TR-{TrNo}\n12_Review\n  01_Internal [internalReview]\n  02_CRS [crs]\n13_Tender @stage:tender\n  01_Issued [tenderIssued]\n  02_Bids [bids]\n  03_Evaluation [tenderEvaluation]\n14_Construction @service:supervision\n  01_Shop_Drawings [shopDrawings]\n  02_Material_Submittals [materialSubmittals]\n  03_RFIs [rfis]\n  04_Site_Inspections [siteInspections]\n  05_Snags [snags]\n  06_Variations [variations]\n  07_Valuations [valuations]\n  08_Test_Records [testRecords]\n  09_As_Built [asBuilt]\n15_Archive [archive]')
 };
 
 const villa: FolderTemplate = {
   id: 'villa-small', name: 'Villa / small building', version: 1, builtIn: true, layout: 'flat', root: ROOT, numbering: '01_',
   naming: { preset: 'simple', pattern: '{ProjectShort}_{Type}_{Rev}', separator: '_' },
-  folders: fromOutline('vs', `
-01_Admin [programme,minutes,timesheets]
-02_Received [receivedArch,datasheets]
-03_Calcs [calcLoad,calcVd,calcFault,calcCable,calcEarthing,calcLighting,calcPv,calcStandby,studyReports]
-04_Drawings [drawingsWip,cadWorking,xrefs,titleBlocks]
-  Issued [drawingsIssued] >Rev-{Rev}
-  Superseded [drawingsSuperseded]
-05_Schedules [loadSchedules,cableSchedule,equipmentSchedule,luminaireSchedule]
-06_BOQ [boq,costEstimates,quotes,specs]
-07_DEWA [authDewa,authDm,authCd,submissionResponses]
-08_Transmittals [transmittals] >TR-{TrNo}
-09_Project_File [projectFile,backups]`)
+  folders: fromOutline('vs', '\n01_Admin [programme,minutes,timesheets]\n02_Received [receivedArch,datasheets]\n03_Calcs [calcLoad,calcVd,calcFault,calcCable,calcEarthing,calcLighting,calcPv,calcStandby,studyReports]\n04_Drawings [drawingsWip,cadWorking,xrefs,titleBlocks]\n  Issued [drawingsIssued] >Rev-{Rev}\n  Superseded [drawingsSuperseded]\n05_Schedules [loadSchedules,cableSchedule,equipmentSchedule,luminaireSchedule]\n06_BOQ [boq,costEstimates,quotes,specs]\n07_DEWA [authDewa,authDm,authCd,submissionResponses]\n08_Transmittals [transmittals] >TR-{TrNo}\n09_Project_File [projectFile,backups]')
 };
 
 const contractor: FolderTemplate = {
   id: 'contractor-shop', name: 'Contractor shop drawings', version: 1, builtIn: true, layout: 'discipline', root: ROOT, numbering: '01_', naming: OFFICE,
-  folders: fromOutline('cs', `
-01_Contract_Docs [receivedArch,specs,boq]
-02_Shop_Drawings [shopDrawings,drawingsWip,cadWorking]
-  Issued [drawingsIssued] >{YYYYMMDD}_Rev{Rev}
-  Superseded [drawingsSuperseded]
-03_Calcs [calcLoad,calcVd,calcFault,calcCable,calcEarthing,calcLighting,studyReports]
-04_Material_Submittals [materialSubmittals,datasheets]
-05_RFIs [rfis]
-06_Transmittals [transmittals] >TR-{TrNo}
-07_Inspections [siteInspections,snags,testRecords]
-08_As_Built [asBuilt]
-09_Variations [variations,valuations]
-10_Admin [programme,minutes,timesheets,projectFile,backups]`)
+  folders: fromOutline('cs', '\n01_Contract_Docs [receivedArch,specs,boq]\n02_Shop_Drawings [shopDrawings,drawingsWip,cadWorking]\n  Issued [drawingsIssued] >{YYYYMMDD}_Rev{Rev}\n  Superseded [drawingsSuperseded]\n03_Calcs [calcLoad,calcVd,calcFault,calcCable,calcEarthing,calcLighting,studyReports]\n04_Material_Submittals [materialSubmittals,datasheets]\n05_RFIs [rfis]\n06_Transmittals [transmittals] >TR-{TrNo}\n07_Inspections [siteInspections,snags,testRecords]\n08_As_Built [asBuilt]\n09_Variations [variations,valuations]\n10_Admin [programme,minutes,timesheets,projectFile,backups]')
 };
 
 const iso: FolderTemplate = {
   id: 'iso19650', name: 'ISO 19650', version: 1, builtIn: true, layout: 'iso19650', root: ROOT, numbering: 'none',
   naming: { preset: 'iso19650', pattern: '{Project}-{Originator}-{Volume}-{Level}-{Type}-{Role}-{Number}', separator: '-', discipline: 'E' },
-  folders: fromOutline('iso', `
-00_WIP
-  E-Electrical [cadWorking,drawingsWip,calcLoad,calcVd,calcFault,calcCable,calcEarthing,calcLighting,calcPv,calcStandby,loadSchedules,cableSchedule,projectFile]
-  A-Architectural
-  M-Mechanical
-  S-Structural
-01_SHARED
-  E-Electrical [internalReview,crs]
-  A-Architectural [receivedArch]
-  M-Mechanical
-  S-Structural
-02_PUBLISHED
-  E-Electrical [drawingsIssued,studyReports,transmittals] >{Stage}/Rev-{Rev}
-  A-Architectural
-  M-Mechanical
-  S-Structural
-03_ARCHIVE
-  E-Electrical [drawingsSuperseded,archive]
-  A-Architectural
-  M-Mechanical
-  S-Structural`)
+  folders: fromOutline('iso', '\n00_WIP\n  E-Electrical [cadWorking,drawingsWip,calcLoad,calcVd,calcFault,calcCable,calcEarthing,calcLighting,calcPv,calcStandby,loadSchedules,cableSchedule,projectFile]\n  A-Architectural\n  M-Mechanical\n  S-Structural\n01_SHARED\n  E-Electrical [internalReview,crs]\n  A-Architectural [receivedArch]\n  M-Mechanical\n  S-Structural\n02_PUBLISHED\n  E-Electrical [drawingsIssued,studyReports,transmittals] >{Stage}/Rev-{Rev}\n  A-Architectural\n  M-Mechanical\n  S-Structural\n03_ARCHIVE\n  E-Electrical [drawingsSuperseded,archive]\n  A-Architectural\n  M-Mechanical\n  S-Structural')
 };
 
 const multi: FolderTemplate = {
   id: 'multi-building', name: 'Multi-building', version: 1, builtIn: true, layout: 'building', root: ROOT, numbering: 'none',
   repeat: { source: 'buildings', name: '{BuildingCode}_{BuildingName}', shared: ['mb.common'] }, naming: OFFICE,
-  folders: fromOutline('mb', `
-00_Common
-  Admin [programme,minutes,timesheets,projectFile,backups]
-  DEWA [authDewa,authDm,authCd,submissionResponses]
-  Transmittals [transmittals] >TR-{TrNo}
-{BuildingCode}_{BuildingName} @building:each
-  Calcs [calcLoad,calcVd,calcFault,calcCable,calcEarthing,calcLighting]
-  Drawings [cadWorking,drawingsWip,drawingsIssued]
-  Schedules [loadSchedules,cableSchedule,equipmentSchedule,luminaireSchedule]
-  BOQ [boq]`)
+  folders: fromOutline('mb', '\n00_Common\n  Admin [programme,minutes,timesheets,projectFile,backups]\n  DEWA [authDewa,authDm,authCd,submissionResponses]\n  Transmittals [transmittals] >TR-{TrNo}\n{BuildingCode}_{BuildingName} @building:each\n  Calcs [calcLoad,calcVd,calcFault,calcCable,calcEarthing,calcLighting]\n  Drawings [cadWorking,drawingsWip,drawingsIssued]\n  Schedules [loadSchedules,cableSchedule,equipmentSchedule,luminaireSchedule]\n  BOQ [boq]')
 };
 
 const deepFreeze = <T>(o: T): T => { if (o && typeof o === 'object') { Object.values(o).forEach(deepFreeze); Object.freeze(o); } return o; };

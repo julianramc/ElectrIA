@@ -309,7 +309,7 @@ function arrangementRows(project: Project, b: Board): CtxItem[] {
     },
     {
       label: 'RMU', icon: 'hv', key: rmu ?? 'none',
-      sub: [row(tr('None'), 'txrmu|', { now: !rmu, off: !rmu }), ...rmuChoices(project, b.id).map((c) => row(c.name, `txrmu|${c.name}`, { now: c.current, off: c.current || (c.full && !c.grow), key: rmuKey(c) })), '-', row(tr('New RMU'), 'txrmu|+', { key: 'starts as RRT' })]
+      sub: [row(tr('None'), 'txrmu|', { now: !rmu, off: !rmu }), ...rmuChoices(project, b.id).map((c) => row(c.name, `txrmu|${c.name}`, { now: c.current, off: c.current || (c.full && !c.grow), key: rmuKey(c) })), '-', row(tr('New RMU'), 'txrmu|+', { key: tr('starts as RRT') })]
     }
   ];
 }

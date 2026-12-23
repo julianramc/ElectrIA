@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { exportDss } from './opendss/exportDss';
 import type { CalcEngine, EngineProbe, StudyResults } from './types';
 import type { Project } from '../types';
@@ -19,7 +20,7 @@ let probeCache: Promise<EngineProbe | { error: string }> | null = null;
 /** Asks the Python helper which engines are installed. Cached until
  * `refresh` is set (e.g. after the user picks a different Python). */
 export function probeEngines(refresh = false): Promise<EngineProbe | { error: string }> {
-  if (!hasBridge()) return Promise.resolve({ error: 'External engines are only available in the desktop app.' });
+  if (!hasBridge()) return Promise.resolve({ error: tr('External engines are only available in the desktop app.') });
   if (!probeCache || refresh) probeCache = window.lvds.engines.probe();
   return probeCache;
 }
@@ -46,7 +47,7 @@ function pythonEngine(id: EngineRequest['engine'], name: string): CalcEngine {
       return !('error' in probe) && !!probe.engines[id]?.available;
     },
     async run(project): Promise<StudyResults> {
-      if (!hasBridge()) throw new Error('External engines are only available in the desktop app.');
+      if (!hasBridge()) throw new Error(tr('External engines are only available in the desktop app.'));
       const res = await window.lvds.engines.run(engineRequest(id, project));
       if ('error' in res) throw new Error(res.error);
       return res;
@@ -58,4 +59,4 @@ function pythonEngine(id: EngineRequest['engine'], name: string): CalcEngine {
 export const openDssEngine = pythonEngine('opendss', 'OpenDSS');
 
 /** pandapower: Newton-Raphson load flow + IEC 60909 short circuit. */
-export const pandapowerEngine = pythonEngine('pandapower', 'pandapower (IEC 60909)');
+export const pandapowerEngine = pythonEngine('pandapower', tr('pandapower (IEC 60909)'));

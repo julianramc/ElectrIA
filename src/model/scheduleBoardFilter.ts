@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Project } from '../types';
 import { findFloor, floorLabel } from './levels';
 import { SCHEDULE_GROUPS, emergencyRank, type ScheduleGroup } from './scheduleGroups';
@@ -10,9 +11,9 @@ export type NewExisting = 'new' | 'existing';
 export interface BoardFilters { floor?: string; fedFrom?: string; status?: StatusKey; building?: string; existing?: NewExisting }
 export type FilterKey = keyof BoardFilters;
 export const FILTER_KEYS: FilterKey[] = ['floor', 'fedFrom', 'status', 'building', 'existing'];
-export const FILTER_TITLE: Record<FilterKey, string> = { floor: 'Floor', fedFrom: 'Fed from', status: 'Status', building: 'Building', existing: 'New / existing' };
-export const STATUS_TEXT: Record<StatusKey, string> = { notFilled: 'Not filled', fails: 'Fails a check', done: 'Done' };
-export const EXISTING_TEXT: Record<NewExisting, string> = { new: 'New', existing: 'Existing' };
+export const FILTER_TITLE: Record<FilterKey, string> = { floor: tr('Floor'), fedFrom: tr('Fed from'), status: tr('Status'), building: tr('Building'), existing: tr('New / existing') };
+export const STATUS_TEXT: Record<StatusKey, string> = { notFilled: tr('Not filled'), fails: tr('Fails a check'), done: tr('Done') };
+export const EXISTING_TEXT: Record<NewExisting, string> = { new: tr('New'), existing: tr('Existing') };
 
 /** Natural compare: DB-2 before DB-10, DB-1 before DB-GF1. */
 export const naturalCompare = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }) || (a < b ? -1 : a > b ? 1 : 0);
@@ -40,9 +41,9 @@ export function boardFacts(project: Project, boards: Board[], incomplete: Set<st
     const fl = findFloor(project.building, board.level);
     return {
       board,
-      floorKey: fl ? fl.key : NO_FLOOR, floorLabel: fl ? floorLabel(project.building, fl) : 'No floor', floorOrder: fl ? fl.order : Number.MAX_SAFE_INTEGER,
+      floorKey: fl ? fl.key : NO_FLOOR, floorLabel: fl ? floorLabel(project.building, fl) : tr('No floor'), floorOrder: fl ? fl.order : Number.MAX_SAFE_INTEGER,
       building: fl?.buildingName ?? '',
-      fedFrom: board.upstreamId ?? 'Transformer',
+      fedFrom: board.upstreamId ?? tr('Transformer'),
       existing: board.existing ? 'existing' : 'new',
       notFilled: incomplete.has(board.id), fails: failing.has(board.id)
     };
@@ -80,7 +81,7 @@ export function filterOptions(facts: BoardFacts[], filters: BoardFilters = {}): 
     floor: floors.map((f) => count('floor', f.floorKey, f.floorLabel)),
     fedFrom: distinct((f) => f.fedFrom).sort(naturalCompare).map((v) => count('fedFrom', v, v)),
     status: (['notFilled', 'fails', 'done'] as StatusKey[]).map((s) => count('status', s, STATUS_TEXT[s])),
-    building: buildings.filter(Boolean).length > 1 ? buildings.map((v) => count('building', v, v || 'No building')) : [],
+    building: buildings.filter(Boolean).length > 1 ? buildings.map((v) => count('building', v, v || tr('No building'))) : [],
     existing: kinds.length > 1 ? (['new', 'existing'] as NewExisting[]).map((v) => count('existing', v, EXISTING_TEXT[v])) : []
   };
 }
@@ -93,8 +94,8 @@ export function filterValueLabel(facts: BoardFacts[], filters: BoardFilters, k: 
   if (v === undefined) return '';
   if (k === 'status') return STATUS_TEXT[v as StatusKey];
   if (k === 'existing') return EXISTING_TEXT[v as NewExisting];
-  if (k === 'floor') return facts.find((f) => f.floorKey === v)?.floorLabel ?? 'No floor';
-  return v || 'No building';
+  if (k === 'floor') return facts.find((f) => f.floorKey === v)?.floorLabel ?? tr('No floor');
+  return v || tr('No building');
 }
 
 /** Panels whose number, name or room matches (case-insensitive, every word); `rooms` gives a panel's room names. */

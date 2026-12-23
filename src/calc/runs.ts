@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { withNetwork } from './network';
 import { evaluateProject, type FeederResult } from './electrical';
 import { evaluateEarthingAll, type EarthingResult } from './earthing';
@@ -16,12 +17,12 @@ import type { Board, Feeder, Project } from '../types';
 export type StudyKey = 'vd' | 'fault' | 'checks' | 'earthing' | 'protection' | 'sizing';
 
 export const STUDY_LABEL: Record<StudyKey, string> = {
-  vd: 'Voltage drop',
-  fault: 'Short circuit',
-  checks: 'Cable & breaker checks',
-  earthing: 'Earth fault loop',
-  protection: 'Discrimination',
-  sizing: 'Transformer & generator'
+  vd: tr('Voltage drop'),
+  fault: tr('Short circuit'),
+  checks: tr('Cable & breaker checks'),
+  earthing: tr('Earth fault loop'),
+  protection: tr('Discrimination'),
+  sizing: tr('Transformer & generator')
 };
 
 export const STUDY_KEYS = Object.keys(STUDY_LABEL) as StudyKey[];

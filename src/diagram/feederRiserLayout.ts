@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { sizeText } from '../calc/cableTable';
 import type { Board, Feeder, Project } from '../types';
 import { boardsInSupplyOrder, boardTotals } from '../calc/summary';
@@ -50,9 +51,9 @@ export interface FeederRiserLayout {
 }
 
 const kw = (v: number) => `${fmtFixed(v, v < 10 ? 2 : 1)} kW`;
-const deviceText = (project: Project, f: Feeder | undefined) => (f ? [`${f.breakerRatingA} A ${devicePoles(f, project)}`, `${deviceKind(f)}${f.breakerIcuKa ? ` ${f.breakerIcuKa} kA` : ''}`] : []);
+const deviceText = (project: Project, f: Feeder | undefined) => (f ? [`${f.breakerRatingA} A ${devicePoles(f, project)}`, `${deviceKind(f)}${f.breakerIcuKa ? tr` ${f.breakerIcuKa} kA` : ''}`] : []);
 const cableText = (f: Feeder | undefined) => (f ? `${runsOf(f) > 1 ? `${runsOf(f)}× ` : ''}${f.cores}C ${sizeText(f.cableCsaMm2)} · ${f.lengthM} m` : '');
-const INCOMER_TEXT: Record<string, string> = { MCCB: 'MCCB', 'MCCB-NA': 'MCCB (NA)', ISOL: 'Isolator', ACB: 'ACB' };
+const INCOMER_TEXT: Record<string, string> = { MCCB: 'MCCB', 'MCCB-NA': tr('MCCB (NA)'), ISOL: tr('Isolator'), ACB: 'ACB' };
 
 export function feederRiserLayout(project: Project, buildingId: string): FeederRiserLayout {
   const order = boardsInSupplyOrder(project);
@@ -141,7 +142,7 @@ export function feederRiserLayout(project: Project, buildingId: string): FeederR
     const titleTop = !parent || parent.busY >= y1; // incomer from below: title in the free top corner
     const t = boardTotals(project, b.id);
     panels.set(b.id, { board: b, x1: ix - 0.4 * COL, x2: last + 0.62 * COL, y1, y2, busY: y1 + BUS_FROM_TOP, incomerX: ix, titleTop,
-      lines: [b.id, b.ratedCurrentA ? `${b.ratedCurrentA} A ${b.busbarMaterial === 'aluminium' ? 'Al' : 'Cu'} busbar` : 'Busbar', `TCL ${kw(t.connectedKw)}`] });
+      lines: [b.id, b.ratedCurrentA ? `${b.ratedCurrentA} A ${b.busbarMaterial === 'aluminium' ? 'Al' : 'Cu'} busbar` : tr('Busbar'), `TCL ${kw(t.connectedKw)}`] });
     used.add('panel');
   }
 
@@ -186,7 +187,7 @@ export function feederRiserLayout(project: Project, buildingId: string): FeederR
     const taps: FRTap[] = childrenOf(p.board).filter((c) => onBus.get(c.id) === r).map((c) => {
       const cp = panels.get(c.id), lf = leaves.get(c.id);
       const a = tapA.get(c.id) ?? feederTo(c)?.breakerRatingA;
-      const text = a ? `${a} A TOU` : 'TOU';
+      const text = a ? tr`${a} A TOU` : 'TOU';
       return cp ? { y: cp.y2 + 0.3 * U, x2: cp.incomerX, up: cp.y2, text } : { y: lf!.y, x2: lf!.x - 0.8 * U, text };
     });
     const top = Math.min(...taps.map((t) => t.y)), bottom = Math.max(...taps.map((t) => t.y));
@@ -195,7 +196,7 @@ export function feederRiserLayout(project: Project, buildingId: string): FeederR
     const a = res?.feederBreakerA;
     feeders.push({ x, yBus: p.busY, brk: up ? [p.busY - 0.5 * U, p.busY - 1.3 * U] : [p.busY + 0.25 * U, p.busY + 0.95 * U], yTo: edge,
       device: a ? [`${a} A TPN`, `${a > 1600 ? 'ACB' : 'MCCB'}${res?.faultKa ? ` ${res.faultKa.toFixed(0)} kA` : ''}`] : [], cable: '' });
-    busways.push({ id: r.id, x, y1: up ? edge : Math.min(edge, top), y2: up ? Math.min(top, bottom) : bottom, label: `${r.name}${res?.type ? ` · ${res.type.ratingA} A ${r.material === 'cu' ? 'Cu' : 'Al'}` : ''}`, taps });
+    busways.push({ id: r.id, x, y1: up ? edge : Math.min(edge, top), y2: up ? Math.min(top, bottom) : bottom, label: `${r.name}${res?.type ? ` · ${res.type.ratingA} A ${r.material === 'cu' ? tr('Cu') : tr('Al')}` : ''}`, taps });
     used.add('bus'); used.add('tap'); used.add('breaker');
   }
 
@@ -219,19 +220,19 @@ export function feederRiserLayout(project: Project, buildingId: string): FeederR
     const yIn = p ? p.y2 : leaves.get(r.id)!.y + 0.45 * U;
     if (p) feeders.push({ x, yBus: p.busY, brk: [p.busY + 0.2 * U, p.busY + 0.95 * U], yTo: p.y2, device: [r.incomerDevice === 'ACB' || (r.ratedCurrentA ?? 0) > 1600 ? 'ACB' : 'MCCB'], cable: '', incomer: true });
     if (r.sourceKva) {
-      sources.push({ kind: 'tx', x, y: srcY, title: r.txRef ?? `TX-${r.id}`, sub: `${r.sourceKva} kVA` });
+      sources.push({ kind: 'tx', x, y: srcY, title: r.txRef ?? tr`TX-${r.id}`, sub: tr`${r.sourceKva} kVA` });
       wires.push({ points: [[x, yIn], [x, srcY - 0.82 * U]] });
       used.add('tx');
     } else if (r.supply) {
       // Any first board with a supply draws its source: "From <name>", or "Source" when no name is typed.
       const from = r.supply.fedFrom?.trim();
-      sources.push({ kind: 'tx', x, y: srcY, title: from ? `From ${from}` : 'Source', sub: r.supply.ratingA ? `${r.supply.ratingA} A` : '' });
+      sources.push({ kind: 'tx', x, y: srcY, title: from ? tr`From ${from}` : tr('Source'), sub: r.supply.ratingA ? `${r.supply.ratingA} A` : '' });
       wires.push({ points: [[x, yIn], [x, srcY - 0.82 * U]] });
       used.add('tx');
     }
     if (r.standby) {
       const gx = x + 0.5 * COL, ay = yIn + 1.1 * U;
-      sources.push({ kind: 'gen', x: gx, y: srcY, title: 'GEN', sub: r.standby.kva ? `${r.standby.kva} kVA` : '' });
+      sources.push({ kind: 'gen', x: gx, y: srcY, title: 'GEN', sub: r.standby.kva ? tr`${r.standby.kva} kVA` : '' });
       ats.push({ x, y: ay });
       wires.push({ points: [[gx, srcY - 0.6 * U], [gx, ay], [x + 0.35 * U, ay]], standby: true });
       used.add('gen'); used.add('ats'); used.add('standby');

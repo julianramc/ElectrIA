@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { rmuRecord } from '../calc/hvSupply';
 import { updateRmu } from './hvSupply';
@@ -34,8 +35,8 @@ const known = (project: Project, rmu: string) => !!rmuRecord(project, rmu) || rm
 /** What "Add transformer and main board" on this RMU would do. */
 export function rmuAddPlan(project: Project, rmu: string): RmuAddPlan {
   const name = rmu.trim();
-  const title = `Add a transformer and main board on ${name}?`;
-  if (!known(project, name)) return { blocked: `No RMU ${name}`, title, lines: [] };
+  const title = tr`Add a transformer and main board on ${name}?`;
+  if (!known(project, name)) return { blocked: tr`No RMU ${name}`, title, lines: [] };
   const { next, id } = withNewBoard(project);
   const r = txRmu(next, id, name);
   if (r.project === next) return { blocked: r.message, title, lines: [] };
@@ -45,9 +46,9 @@ export function rmuAddPlan(project: Project, rmu: string): RmuAddPlan {
   return {
     ...(grow ? { grow } : {}), title,
     lines: [
-      ...(grow ? [`${name} is full (${config}): it becomes ${grow}.`] : []),
-      `A new main board ${id} gets a ${NEW_KVA} kVA transformer on ${name}.`,
-      ...(ss ? [`It is put in ${ss}, the substation of ${name}.`] : [])
+      ...(grow ? [tr`${name} is full (${config}): it becomes ${grow}.`] : []),
+      tr`A new main board ${id} gets a ${NEW_KVA} kVA transformer on ${name}.`,
+      ...(ss ? [tr`It is put in ${ss}, the substation of ${name}.`] : [])
     ]
   };
 }
@@ -61,16 +62,16 @@ export function addTransformerOnRmu(project: Project, rmu: string): DropResult {
   const r = txRmu(next, id, name);
   const grew = rmuRecord(r.project, name)?.config !== rmuRecord(project, name)?.config;
   const ss = r.project.boards.find((b) => b.id === id)?.substation;
-  const said = `Added ${txTag(r.project, id) ?? 'a transformer'} (${NEW_KVA} kVA) with ${id} on ${name}`
-    + (grew ? ` · ${name} is now ${rmuRecord(r.project, name)?.config}` : '') + (ss ? ` · in ${ss}` : '');
-  return { project: r.project, select: { type: 'board', id }, message: `${said} — set kVA and impedance on the Supply tab` };
+  const said = tr`Added ${txTag(r.project, id) ?? tr('a transformer')} (${NEW_KVA} kVA) with ${id} on ${name}`
+    + (grew ? tr` · ${name} is now ${rmuRecord(r.project, name)?.config}` : '') + (ss ? ` · in ${ss}` : '');
+  return { project: r.project, select: { type: 'board', id }, message: tr`${said} — set kVA and impedance on the Supply tab` };
 }
 
 /** A new RMU record (RRT, feeding nothing yet), on the first grid source; in `substation` when given. */
 export function addRmu(project: Project, substation?: string): DropResult {
   const name = nextRmus(project, 1)[0];
   const ss = substation?.trim();
-  return { project: updateRmu(project, name, { config: 'RRT', ...(ss ? { substation: ss } : {}) }), message: `Added ${name} (RRT, no transformer yet): right-click it → Add transformer and main board` };
+  return { project: updateRmu(project, name, { config: 'RRT', ...(ss ? { substation: ss } : {}) }), message: tr`Added ${name} (RRT, no transformer yet): right-click it → Add transformer and main board` };
 }
 
 /** A new RMU record on the MV side's RMUs tab (RRT, feeding nothing yet): named `name` (refused when it is taken) or the
@@ -78,22 +79,22 @@ export function addRmu(project: Project, substation?: string): DropResult {
 export function addRmuNamed(project: Project, opts: { name?: string; substation?: string; loopId?: string } = {}): DropResult & { name?: string } {
   const typed = opts.name?.trim();
   if (typed && (known(project, typed) || [...rmuNames(project), ...(project.rmus ?? []).map((r) => r.name)].some((n) => n.trim().toLowerCase() === typed.toLowerCase()))) {
-    return { project, message: `${typed} is already an RMU` };
+    return { project, message: tr`${typed} is already an RMU` };
   }
   const name = typed || nextRmus(project, 1)[0];
   const ss = opts.substation?.trim();
   let p = updateRmu(project, name, { config: 'RRT', ...(ss ? { substation: ss } : {}) });
   if (opts.loopId) p = assignRmuLoop(p, name, opts.loopId);
-  return { project: p, name, message: `Added ${name} (RRT, no transformer yet) (undo with ⌘Z)` };
+  return { project: p, name, message: tr`Added ${name} (RRT, no transformer yet) (undo with ⌘Z)` };
 }
 
 /** Remove an RMU record that feeds nothing (one undo step); refused while a board names it. */
 export function removeRmu(project: Project, rmu: string): DropResult {
   const name = rmu.trim();
-  if (!rmuRecord(project, name)) return { project, message: `No RMU ${name}` };
+  if (!rmuRecord(project, name)) return { project, message: tr`No RMU ${name}` };
   const user = project.boards.find((b) => b.rmu?.trim() === name);
-  if (user) return { project, message: `${name} feeds ${user.id}: it cannot be removed` };
+  if (user) return { project, message: tr`${name} feeds ${user.id}: it cannot be removed` };
   const rmus = (project.rmus ?? []).filter((r) => r.name.trim() !== name);
   const { rmus: _r, ...rest } = project;
-  return { project: rmus.length ? { ...rest, rmus } : rest, message: `Removed ${name}` };
+  return { project: rmus.length ? { ...rest, rmus } : rest, message: tr`Removed ${name}` };
 }

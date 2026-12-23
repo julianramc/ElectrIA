@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useEffect, useRef, useState } from 'react';
 import type { PDFDocumentProxy, PDFDocumentLoadingTask, RenderTask } from 'pdfjs-dist';
 import type { CalcRun } from '../../calc/runs';
@@ -35,7 +36,7 @@ export function PdfPreview({ title, load, onClose, save: saveAs = { output: 'dra
     const load = async () => {
       try {
         const toBytes = window.lvds?.files?.pdfBytes;
-        if (!toBytes) throw new Error('PDF preview requires the desktop app');
+        if (!toBytes) throw new Error(tr('PDF preview requires the desktop app'));
         const [pdfjs, worker, file] = await Promise.all([
           import('pdfjs-dist'),
           import('pdfjs-dist/build/pdf.worker.min.mjs?url&no-inline'),
@@ -92,32 +93,32 @@ export function PdfPreview({ title, load, onClose, save: saveAs = { output: 'dra
       const message = await saveBinary(pdf.name, pdf.bytes, 'PDF', 'pdf', 'application/pdf', saveAs);
       if (message) setSaveMessage(message);
     } catch (e) {
-      setSaveMessage(`PDF save failed: ${e instanceof Error ? e.message : String(e)}`);
+      setSaveMessage(tr`PDF save failed: ${e instanceof Error ? e.message : String(e)}`);
     } finally { setSaving(false); }
   }
 
   return (
-    <Modal onClose={onClose} className="modal" style={{ maxWidth: 1120 }} label="PDF preview">
-      <h3>PDF preview <span className="m">{title}</span></h3>
-      {error ? <p role="alert">PDF preview failed: {error}</p> : !pdf ? <p role="status">Preparing PDF…</p> : <>
+    <Modal onClose={onClose} className="modal" style={{ maxWidth: 1120 }} label={tr('PDF preview')}>
+      <h3>{tr('PDF preview ')}<span className="m">{title}</span></h3>
+      {error ? <p role="alert">{tr`PDF preview failed: ${error}`}</p> : !pdf ? <p role="status">{tr('Preparing PDF…')}</p> : <>
         <div className="modal-actions">
           {pdf.document.numPages > 1 && <>
-            <button className="chip" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous page</button>
-            <span className="m">Page {page} of {pdf.document.numPages}</span>
-            <button className="chip" disabled={page === pdf.document.numPages} onClick={() => setPage(page + 1)}>Next page</button>
+            <button className="chip" disabled={page === 1} onClick={() => setPage(page - 1)}>{tr('Previous page')}</button>
+            <span className="m">{tr`Page ${page} of ${pdf.document.numPages}`}</span>
+            <button className="chip" disabled={page === pdf.document.numPages} onClick={() => setPage(page + 1)}>{tr('Next page')}</button>
           </>}
-          <label>Zoom <select aria-label="Preview zoom" value={zoom} onChange={(e) => setZoom(Number(e.target.value))}>
-            <option value={0}>Fit page</option><option value={100}>100%</option><option value={150}>150%</option>
+          <label>{tr('Zoom ')}<select aria-label={tr('Preview zoom')} value={zoom} onChange={(e) => setZoom(Number(e.target.value))}>
+            <option value={0}>{tr('Fit page')}</option><option value={100}>100%</option><option value={150}>150%</option>
           </select></label>
         </div>
         <div style={{ overflow: 'auto', maxHeight: '60vh' }}>
-          <canvas ref={canvas} role="img" aria-label={`PDF page ${page}`} style={{ display: 'block', margin: '0 auto', maxWidth: zoom ? undefined : '100%', maxHeight: zoom ? undefined : '60vh', objectFit: 'contain' }} />
+          <canvas ref={canvas} role="img" aria-label={tr`PDF page ${page}`} style={{ display: 'block', margin: '0 auto', maxWidth: zoom ? undefined : '100%', maxHeight: zoom ? undefined : '60vh', objectFit: 'contain' }} />
         </div>
       </>}
       {saveMessage && <p role="status">{saveMessage}</p>}
       <div className="modal-actions">
-        <button className="chip" onClick={onClose}>Close</button>
-        <button className="chip primary" disabled={!pdf || saving || !!error} onClick={() => void save()}>{saving ? 'Saving…' : 'Save PDF'}</button>
+        <button className="chip" onClick={onClose}>{tr('Close')}</button>
+        <button className="chip primary" disabled={!pdf || saving || !!error} onClick={() => void save()}>{saving ? tr('Saving…') : tr('Save PDF')}</button>
       </div>
     </Modal>
   );

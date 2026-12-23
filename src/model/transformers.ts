@@ -98,8 +98,8 @@ export const setRmu = (project: Project, mainId: string, rmu: string | undefined
 
 export function planTransformers(project: Project, specs: TxSpec[], ties: boolean, perRmu: 1 | 2 = 1, substation?: string): TxPlan {
   const problems: string[] = [];
-  if (!specs.length) problems.push('Enter at least one transformer');
-  if (specs.length > 15) problems.push('15 transformers at most');
+  if (!specs.length) problems.push(tr('Enter at least one transformer'));
+  if (specs.length > 15) problems.push(tr('15 transformers at most'));
   const M = prefixOf(project, 'MDB');
   const seq = sequence({ ...project, boards: project.boards }, M, specs.length);
   const rmuIds = nextRmus(project, Math.ceil(specs.length / perRmu));
@@ -111,7 +111,7 @@ export function planTransformers(project: Project, specs: TxSpec[], ties: boolea
   });
   const taken = new Set(project.boards.map((b) => b.id));
   const clash = boards.filter((b) => taken.has(b.id));
-  if (clash.length) problems.push(`Already in the project: ${clash.map((b) => b.id).join(', ')}`);
+  if (clash.length) problems.push(tr`Already in the project: ${clash.map((b) => b.id).join(', ')}`);
   const tieList: BusTie[] = [];
   if (ties) for (let i = 0; i + 1 < boards.length; i += 2) {
     const a = boards[i], b = boards[i + 1];

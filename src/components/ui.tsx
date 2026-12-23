@@ -206,10 +206,10 @@ export function checkNumber(text: string, rule: NumRule = {}): { value?: number;
   const commas = (t.match(/,/g) ?? []).length;
   const s = commas > 1 || /,\d{3}(\.|$)/.test(t) ? t.replace(/,/g, '') : t.replace(',', '.');
   const n = s === '' ? NaN : Number(s);
-  if (!Number.isFinite(n)) return { error: rule.min !== undefined || rule.max !== undefined ? `Enter ${ruleText(rule)}` : tr('Enter a number') };
+  if (!Number.isFinite(n)) return { error: rule.min !== undefined || rule.max !== undefined ? tr`Enter ${ruleText(rule)}` : tr('Enter a number') };
   const { min, max, minExclusive, maxExclusive } = rule;
   const low = min !== undefined && (minExclusive ? n <= min : n < min), high = max !== undefined && (maxExclusive ? n >= max : n > max);
-  return low || high ? { error: `Enter ${ruleText(rule)}` } : { value: n };
+  return low || high ? { error: tr`Enter ${ruleText(rule)}` } : { value: n };
 }
 
 /** A number box that saves when you leave it (or press Enter). Text that is not a valid

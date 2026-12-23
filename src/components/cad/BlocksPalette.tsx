@@ -63,9 +63,9 @@ export default function BlocksPalette({ defs, archNames, recent, library, chosen
       <span>{name}</span>
     </button>
   );
-  const empty = tab === 'drawing' ? (defs.length || archNames.length ? 'No block matches.' : 'No blocks yet: Create one (B) from drawn objects.')
-    : tab === 'recent' ? (recent.length ? 'No block matches.' : 'The blocks inserted lately will be listed here.')
-    : library.folder ? (library.files.length ? 'No file matches.' : 'No DWG or DXF files in the folder.') : 'Folder… chooses a folder of DWG / DXF files, each one block.';
+  const empty = tab === 'drawing' ? (defs.length || archNames.length ? tr('No block matches.') : tr('No blocks yet: Create one (B) from drawn objects.'))
+    : tab === 'recent' ? (recent.length ? tr('No block matches.') : tr('The blocks inserted lately will be listed here.'))
+    : library.folder ? (library.files.length ? tr('No file matches.') : tr('No DWG or DXF files in the folder.')) : tr('Folder… chooses a folder of DWG / DXF files, each one block.');
   const shown = tab === 'drawing' ? own.length + arch.length : tab === 'recent' ? rec.length : files.length;
   return (
     <section className="cad-lpal cad-bkpal" aria-label={tr('Blocks palette')}>
@@ -82,10 +82,10 @@ export default function BlocksPalette({ defs, archNames, recent, library, chosen
         </div>
       )}
       <div className="cad-bk-grid" role="list" aria-label={TABS.find((t) => t.id === tab)!.label}>
-        {tab === 'drawing' && own.map((d) => item(`d:${d.name}`, d.name, `${d.name}${d.description ? `: ${d.description}` : ''} — click, then where it goes`, () => onPick(d), d, defs))}
-        {tab === 'drawing' && arch.map((a) => item(`a:${a.name}`, a.name, `${a.name}: one of the drawing's own blocks, inserted as a copy of what it shows`, () => onPickArch(a.name), undefined, defs))}
-        {tab === 'recent' && rec.map((d) => item(`r:${d.name}`, d.name, `${d.name}: inserted lately — click, then where it goes`, () => onPick(d), d, defs))}
-        {tab === 'library' && files.map((f) => item(`l:${f.file}`, f.file, `${f.file}: the whole drawing as one block`, () => onLibraryFile(f), undefined, defs))}
+        {tab === 'drawing' && own.map((d) => item(`d:${d.name}`, d.name, tr`${d.name}${d.description ? `: ${d.description}` : ''} — click, then where it goes`, () => onPick(d), d, defs))}
+        {tab === 'drawing' && arch.map((a) => item(`a:${a.name}`, a.name, tr`${a.name}: one of the drawing's own blocks, inserted as a copy of what it shows`, () => onPickArch(a.name), undefined, defs))}
+        {tab === 'recent' && rec.map((d) => item(`r:${d.name}`, d.name, tr`${d.name}: inserted lately — click, then where it goes`, () => onPick(d), d, defs))}
+        {tab === 'library' && files.map((f) => item(`l:${f.file}`, f.file, tr`${f.file}: the whole drawing as one block`, () => onLibraryFile(f), undefined, defs))}
         {!shown && <p className="m cad-bk-empty">{empty}</p>}
       </div>
       <div className="cad-bk-opts">

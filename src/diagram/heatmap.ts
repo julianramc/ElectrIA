@@ -15,7 +15,7 @@ export const COLOR_BY: { value: ColorBy; label: string; legend: string }[] = [
   { value: 'utilisation', label: tr('Cable utilisation'), legend: tr('Design current ÷ cable rating (Iz)') },
   { value: 'fault', label: tr('Fault duty'), legend: tr('Fault at the breaker ÷ its breaking capacity') },
   { value: 'earth', label: tr('Earth fault loop'), legend: tr('Zs ÷ largest Zs that still disconnects in time') },
-  { value: 'supply', label: tr('Supply'), legend: 'Emergency: on or below an emergency board or a board with a standby generator. UPS: on or below a UPS board. Screen only; prints black' }
+  { value: 'supply', label: tr('Supply'), legend: tr('Emergency: on or below an emergency board or a board with a standby generator. UPS: on or below a UPS board. Screen only; prints black') }
 ];
 
 /** Earth fault loop as a share of its limit, coloured by the check's own

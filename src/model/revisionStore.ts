@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project, Revision } from '../types';
 
 /** Issued revisions in the project file (file format version 4).
@@ -94,7 +95,7 @@ export function packRevisions<T extends Project>(project: T): T {
   return Object.assign({ ...project }, { revisions: packed, revisionStore: store });
 }
 
-const damaged = (what: string) => new Error(`This project's revision history cannot be read (${what}). Open the backup copy of the file (.bak) or an earlier backup.`);
+const damaged = (what: string) => new Error(tr`This project's revision history cannot be read (${what}). Open the backup copy of the file (.bak) or an earlier backup.`);
 
 /** The project as the app uses it: every revision with its whole snapshot again. The same object when nothing in
  * it is packed. Call it on what was read from a file before anything else changes the project. */
@@ -106,31 +107,31 @@ export function unpackRevisions<T>(project: T): T {
   const live = new Map<string, unknown>(Object.entries(out));
   let items: unknown[] = [];
   if (revisionStore !== undefined) {
-    if (!isObj(revisionStore) || !Array.isArray(revisionStore.items)) throw damaged('its store is not a list');
-    if (typeof revisionStore.format === 'number' && revisionStore.format > FORMAT) throw new Error('This project was saved by a newer version of ElectrIA. Update the app to read it.');
+    if (!isObj(revisionStore) || !Array.isArray(revisionStore.items)) throw damaged(tr('its store is not a list'));
+    if (typeof revisionStore.format === 'number' && revisionStore.format > FORMAT) throw new Error(tr('This project was saved by a newer version of ElectrIA. Update the app to read it.'));
     items = revisionStore.items;
   }
   const itemOf = (n: unknown): unknown => {
-    if (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n >= items.length) throw damaged('a revision points outside its store');
+    if (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n >= items.length) throw damaged(tr('a revision points outside its store'));
     return items[n];
   };
   const rawRevisions = live.get('revisions');
-  if (!Array.isArray(rawRevisions)) throw damaged('its revisions are not a list');
+  if (!Array.isArray(rawRevisions)) throw damaged(tr('its revisions are not a list'));
   const revisions = rawRevisions.map((rev) => {
     if (!isObj(rev) || !isPacked(rev.snapshot)) return rev;
-    if (rev.snapshot.$packed > FORMAT) throw new Error('This project was saved by a newer version of ElectrIA. Update the app to read it.');
+    if (rev.snapshot.$packed > FORMAT) throw new Error(tr('This project was saved by a newer version of ElectrIA. Update the app to read it.'));
     const snapshot: Rec = {};
     for (const [key, p] of Object.entries(rev.snapshot.sections)) {
       if (!Array.isArray(p)) throw damaged(`section ${key}`);
       if (p[0] === 'v') snapshot[key] = p[1];
-      else if (p[0] === 's') { const cur = live.get(key); if (cur === undefined) throw damaged(`section ${key} is missing`); snapshot[key] = cur; }
+      else if (p[0] === 's') { const cur = live.get(key); if (cur === undefined) throw damaged(tr`section ${key} is missing`); snapshot[key] = cur; }
       else if (p[0] === 'r') snapshot[key] = itemOf(p[1]);
       else if (p[0] === 'a' && Array.isArray(p[1])) {
         const now = live.get(key);
         snapshot[key] = p[1].map((n) => {
           if (typeof n === 'number' && n < 0) {
             const x = Array.isArray(now) ? now[-n - 1] : undefined;
-            if (x === undefined) throw damaged(`section ${key} points outside the design`);
+            if (x === undefined) throw damaged(tr`section ${key} points outside the design`);
             return x;
           }
           return itemOf(n);

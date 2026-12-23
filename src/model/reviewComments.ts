@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { BOARD_CLASS, FEEDER_CLASS } from './changeClass';
 
@@ -10,9 +11,9 @@ export type CommentSeverity = 'critical' | 'major' | 'minor' | 'observation';
 export type CommentCategory = 'calculation' | 'protection' | 'earthing' | 'drawing' | 'equipment' | 'documentation' | 'other';
 export type RefKind = 'feeder' | 'board' | 'sheet';
 
-export const STATUS_LABEL: Record<CommentStatus, string> = { open: 'Open', responded: 'Responded', 'awaiting-evidence': 'Awaiting evidence', closed: 'Closed', withdrawn: 'Withdrawn' };
-export const SEVERITY_LABEL: Record<CommentSeverity, string> = { critical: 'Critical', major: 'Major', minor: 'Minor', observation: 'Observation' };
-export const CATEGORY_LABEL: Record<CommentCategory, string> = { calculation: 'Calculation', protection: 'Protection', earthing: 'Earthing', drawing: 'Drawing', equipment: 'Equipment', documentation: 'Documentation', other: 'Other' };
+export const STATUS_LABEL: Record<CommentStatus, string> = { open: tr('Open'), responded: tr('Responded'), 'awaiting-evidence': tr('Awaiting evidence'), closed: tr('Closed'), withdrawn: tr('Withdrawn') };
+export const SEVERITY_LABEL: Record<CommentSeverity, string> = { critical: tr('Critical'), major: tr('Major'), minor: tr('Minor'), observation: tr('Observation') };
+export const CATEGORY_LABEL: Record<CommentCategory, string> = { calculation: tr('Calculation'), protection: tr('Protection'), earthing: tr('Earthing'), drawing: tr('Drawing'), equipment: tr('Equipment'), documentation: tr('Documentation'), other: tr('Other') };
 
 export interface CommentRef { kind: RefKind; id: string; /** The item's engineering values when the comment was raised, or when it was last closed. */ stamp: string }
 export interface CommentStep { status: CommentStatus; at: string; by?: string; note?: string; /** GUID of the BCF comment this note came from (exchange/bcf.ts). */ bcf?: string }
@@ -44,7 +45,7 @@ export interface ReviewComment {
 }
 
 export type CommentKind = 'finding' | 'question' | 'tender-query';
-export const KIND_LABEL: Record<CommentKind, string> = { finding: 'Finding', question: 'Question', 'tender-query': 'Tender query' };
+export const KIND_LABEL: Record<CommentKind, string> = { finding: tr('Finding'), question: tr('Question'), 'tender-query': tr('Tender query') };
 
 export class CommentError extends Error {}
 
@@ -64,11 +65,11 @@ const nextId = (p: Project) => `RC-${String(Math.max(0, ...(p.reviewComments ?? 
 export interface CommentInput { kind?: CommentKind; category: CommentCategory; severity: CommentSeverity; finding: string; criterion?: string; requiredAction?: string; assignedTo?: string; sheet?: string; revisionId?: string; ref?: { kind: RefKind; id: string }; raisedBy?: string; related?: string }
 
 export function newComment(p: Project, i: CommentInput, now = new Date()): ReviewComment {
-  if (!i.finding.trim()) throw new CommentError('Describe the finding.');
+  if (!i.finding.trim()) throw new CommentError(tr('Describe the finding.'));
   let ref: CommentRef | undefined;
   if (i.ref) {
     const stamp = stampOf(p, i.ref.kind, i.ref.id);
-    if (stamp === undefined) throw new CommentError(`${i.ref.id} does not exist.`);
+    if (stamp === undefined) throw new CommentError(tr`${i.ref.id} does not exist.`);
     ref = { ...i.ref, stamp };
   }
   const at = now.toISOString(), by = i.raisedBy?.trim() || undefined;
@@ -102,12 +103,12 @@ export interface MoveOpts { by?: string; note?: string; response?: string; evide
 /** Moves a comment on. Responding records the response but leaves the decision to the reviewer; closing is explicit and
  * restamps what the comment refers to; withdrawing needs a reason; reopening needs a note. */
 export function moveComment(p: Project, c: ReviewComment, to: CommentStatus, o: MoveOpts = {}): ReviewComment {
-  if (!NEXT[c.status].includes(to)) throw new CommentError(`A ${STATUS_LABEL[c.status].toLowerCase()} comment cannot become ${STATUS_LABEL[to].toLowerCase()}.`);
+  if (!NEXT[c.status].includes(to)) throw new CommentError(tr`A ${STATUS_LABEL[c.status].toLowerCase()} comment cannot become ${STATUS_LABEL[to].toLowerCase()}.`);
   const note = o.note?.trim() || undefined;
-  if (to === 'withdrawn' && !note) throw new CommentError('Say why it is withdrawn.');
-  if (to === 'open' && c.status !== 'responded' && c.status !== 'awaiting-evidence' && !note) throw new CommentError('Say why it is reopened.');
-  if (to === 'responded' && !(o.response?.trim() || c.response)) throw new CommentError('Write the response.');
-  if (to === 'closed' && !o.by?.trim()) throw new CommentError('Closing needs the reviewer’s name.');
+  if (to === 'withdrawn' && !note) throw new CommentError(tr('Say why it is withdrawn.'));
+  if (to === 'open' && c.status !== 'responded' && c.status !== 'awaiting-evidence' && !note) throw new CommentError(tr('Say why it is reopened.'));
+  if (to === 'responded' && !(o.response?.trim() || c.response)) throw new CommentError(tr('Write the response.'));
+  if (to === 'closed' && !o.by?.trim()) throw new CommentError(tr('Closing needs the reviewer’s name.'));
   const at = (o.now ?? new Date()).toISOString();
   let ref = c.ref;
   if (to === 'closed' && ref) { const stamp = stampOf(p, ref.kind, ref.id); if (stamp !== undefined) ref = { ...ref, stamp }; }

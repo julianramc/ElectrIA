@@ -36,7 +36,7 @@ export function startLevelText(c: StartChoice): string {
 /** A second main board, a copy of the first with its own id (and uid, which withUids makes). */
 function twin(b: Board): Board {
   const { uid: _u, ...rest } = b;
-  return { ...rest, id: 'MDB-2', name: 'Main Distribution Board 2' };
+  return { ...rest, id: 'MDB-2', name: tr('Main Distribution Board 2') };
 }
 
 /** A fresh project (one transformer-fed MDB-1, no feeders) set up for the chosen start; any other project is returned as it is. */
@@ -52,7 +52,7 @@ export function applyStartLevel(project: Project, choice: StartChoice): Project 
     }
     case 'rmu': {
       if (choice.transformers !== 2) return withUids(txRmu(project, first.id, '+').project);
-      const one = { ...first, name: 'Main Distribution Board 1' };
+      const one = { ...first, name: tr('Main Distribution Board 1') };
       let p: Project = { ...project, boards: [one, twin(one)] };
       p = txRmu(p, 'MDB-1', '+').project;
       const rmu = p.boards[0].rmu ?? 'RMU-1';
@@ -66,7 +66,7 @@ export function applyStartLevel(project: Project, choice: StartChoice): Project 
       return withUids({ ...p, purpose: 'shortCircuit' });
     }
     case 'ring': {
-      const one = { ...first, name: 'Main Distribution Board 1' };
+      const one = { ...first, name: tr('Main Distribution Board 1') };
       let p: Project = addGridSource({ ...project, boards: [one, twin(one)] });
       for (const id of ['MDB-1', 'MDB-2']) {
         const ss = addSubstation(p); p = ss.project;

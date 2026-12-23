@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Project } from '../types';
 import { txTag } from '../model/transformers';
 import { supplyPoint } from './supplyPoint';
@@ -162,7 +163,7 @@ export function partInfo(project: Project, part: SldPart): PartInfo {
   const tx = txCount(project, mains);
   const board = (id: string) => project.boards.find((b) => b.id === id);
   switch (part.kind) {
-    case 'all': return { name: 'Whole network', counts: `${plural(tx, 'transformer')} · ${plural(boards, 'board')}` };
+    case 'all': return { name: tr('Whole network'), counts: `${plural(tx, 'transformer')} · ${plural(boards, 'board')}` };
     case 'mv': {
       const ss = supplyTree(project).filter((n) => n.part.kind === 'substation').length;
       return { name: 'MV overview', counts: [ss ? plural(ss, 'substation') : '', plural(tx, 'transformer')].filter(Boolean).join(' · ') };
@@ -180,7 +181,7 @@ export function partInfo(project: Project, part: SldPart): PartInfo {
     case 'tx': {
       const b = board(part.id);
       const where = [b?.substation?.trim(), b?.rmu?.trim()].filter(Boolean).join(' / ');
-      return { name: txTag(project, part.id) ?? part.id, detail: [b?.sourceKva ? `${b.sourceKva} kVA` : '', where].filter(Boolean).join(' · ') || undefined, counts: plural(boards, 'board') };
+      return { name: txTag(project, part.id) ?? part.id, detail: [b?.sourceKva ? tr`${b.sourceKva} kVA` : '', where].filter(Boolean).join(' · ') || undefined, counts: plural(boards, 'board') };
     }
     case 'supply': return { name: part.id, detail: supplyText(project, board(part.id)), counts: plural(boards, 'board') };
   }
@@ -189,7 +190,7 @@ export function partInfo(project: Project, part: SldPart): PartInfo {
 /** What a first board's supply row says: "meter cabinet" for a utility, else the model's own title. */
 const supplyText = (project: Project, b?: Board): string | undefined => {
   const sp = b?.supply && supplyPoint(project, b, false);
-  return sp && sp.mode !== 'unset' ? `${sp.meter ? 'meter cabinet' : sp.title}${b?.supply?.ratingA ? ` ${b.supply.ratingA} A` : ''}` : undefined;
+  return sp && sp.mode !== 'unset' ? `${sp.meter ? tr('meter cabinet') : sp.title}${b?.supply?.ratingA ? ` ${b.supply.ratingA} A` : ''}` : undefined;
 };
 /** An RMU's configuration and its tee-offs with no transformer. */
 function rmuNode(project: Project, name: string): { config?: string; spares: number; substation?: string } | undefined {
@@ -235,56 +236,56 @@ export function showRows(project: Project, current: SldPart, selected?: string):
   const tree = supplyTree(project);
   const all = partInfo(project, WHOLE_NETWORK), mv = partInfo(project, { kind: 'mv' });
   const rows: ShowRow[] = [
-    { key: 'all', part: 'all', label: 'Whole network', note: all.counts, depth: 0, checked: now === 'all', title: 'Draw the whole network' },
-    { key: 'mv', part: 'mv', label: 'MV overview', note: mv.counts, depth: 0, checked: now === 'mv', disabled: !project.boards.some(onMvSide) && !spareRmus(project).length,
-      title: 'Only the MV side: the source, the ring, the substations with their RMUs and transformers, and each main board as its name' }
+    { key: 'all', part: 'all', label: tr('Whole network'), note: all.counts, depth: 0, checked: now === 'all', title: tr('Draw the whole network') },
+    { key: 'mv', part: 'mv', label: tr('MV overview'), note: mv.counts, depth: 0, checked: now === 'mv', disabled: !project.boards.some(onMvSide) && !spareRmus(project).length,
+      title: tr('Only the MV side: the source, the ring, the substations with their RMUs and transformers, and each main board as its name') }
   ];
   const named = tree.some((n) => n.part.kind === 'substation' || n.part.kind === 'rmu');
   const supply = tree.filter((n) => n.part.kind === 'supply');
   const walk = (n: SupplyNode, depth: 0 | 1 | 2) => {
     const p = n.part, key = partKey(p), mains = mainsOf(n), checked = key === now;
     if (p.kind === 'substation') {
-      rows.push({ key, part: key, label: p.name, detail: substationTitle(project, p.name).sub, note: `${txCount(project, mains)} TX · ${plural(count(mains), 'board')}`, depth, checked, ...(mains.length ? {} : { disabled: true }), title: mains.length ? `Show ${p.name} only: its RMUs, transformers and main boards with everything they feed` : `${p.name} feeds no main board yet: nothing to show` });
+      rows.push({ key, part: key, label: p.name, detail: substationTitle(project, p.name).sub, note: tr`${txCount(project, mains)} TX · ${plural(count(mains), 'board')}`, depth, checked, ...(mains.length ? {} : { disabled: true }), title: mains.length ? tr`Show ${p.name} only: its RMUs, transformers and main boards with everything they feed` : tr`${p.name} feeds no main board yet: nothing to show` });
     } else if (p.kind === 'rmu') {
       const it = rmuNode(project, p.name);
       const spare = it?.spares ? `${plural(it.spares, 'tee-off')} spare` : '';
-      rows.push({ key, part: key, label: p.name, detail: [it?.config, spare].filter(Boolean).join(' · ') || undefined, depth, checked, ...(mains.length ? {} : { disabled: true }), title: mains.length ? `Show ${p.name} only: its transformers and their main boards` : `${p.name} feeds no transformer yet: nothing to show` });
+      rows.push({ key, part: key, label: p.name, detail: [it?.config, spare].filter(Boolean).join(' · ') || undefined, depth, checked, ...(mains.length ? {} : { disabled: true }), title: mains.length ? tr`Show ${p.name} only: its transformers and their main boards` : tr`${p.name} feeds no transformer yet: nothing to show` });
     } else if (p.kind === 'tx') {
       const b = project.boards.find((x) => x.id === p.id);
-      rows.push({ key, part: key, label: txTag(project, p.id) ?? p.id, detail: `${b?.sourceKva ? `${b.sourceKva} kVA` : 'no source data'} → ${p.id}`, note: plural(count(mains), 'board'), depth, checked, title: `Show ${p.id}'s transformer only, with everything it feeds` });
+      rows.push({ key, part: key, label: txTag(project, p.id) ?? p.id, detail: `${b?.sourceKva ? tr`${b.sourceKva} kVA` : tr('no source data')} → ${p.id}`, note: plural(count(mains), 'board'), depth, checked, title: tr`Show ${p.id}'s transformer only, with everything it feeds` });
     }
     for (const c of n.children) walk(c, Math.min(depth + 1, 2) as 1 | 2);
   };
   const mvNodes = tree.filter((n) => n.part.kind !== 'supply');
   const mvLoops = project.mvLoops ?? [];
   if (mvLoops.length) {
-    rows.push({ key: 'head:loops', label: 'MV loops', depth: 0, head: true, sep: true, title: '' });
+    rows.push({ key: 'head:loops', label: tr('MV loops'), depth: 0, head: true, sep: true, title: '' });
     for (const lp of mvLoops) {
       const p: SldPart = { kind: 'loop', id: lp.id };
       const k = partKey(p);
       const mains = partMains(project, p);
       rows.push({
         key: k, part: k, label: lp.name, detail: lp.cable,
-        note: `${txCount(project, mains)} TX · ${plural(count(mains), 'board')}`,
+        note: tr`${txCount(project, mains)} TX · ${plural(count(mains), 'board')}`,
         depth: 0, checked: k === now, ...(mains.length ? {} : { disabled: true }),
-        title: mains.length ? `Show ${lp.name} only: its substations, RMUs and transformers` : `${lp.name} feeds no main board yet: nothing to show`
+        title: mains.length ? tr`Show ${lp.name} only: its substations, RMUs and transformers` : tr`${lp.name} feeds no main board yet: nothing to show`
       });
     }
   }
   if (mvNodes.length) {
-    rows.push({ key: 'head:mv', label: named ? 'Substations, RMUs and transformers' : 'Transformers', depth: 0, head: true, sep: true, title: '' });
+    rows.push({ key: 'head:mv', label: named ? tr('Substations, RMUs and transformers') : tr('Transformers'), depth: 0, head: true, sep: true, title: '' });
     for (const n of mvNodes) walk(n, 0);
   }
   if (supply.length) {
-    rows.push({ key: 'head:supply', label: 'LV source', depth: 0, head: true, sep: true, title: '' });
+    rows.push({ key: 'head:supply', label: tr('LV source'), depth: 0, head: true, sep: true, title: '' });
     for (const n of supply) {
       const id = (n.part as { id: string }).id;
-      rows.push({ key: partKey(n.part), part: partKey(n.part), label: id, detail: supplyText(project, project.boards.find((b) => b.id === id)), note: plural(count([id]), 'board'), depth: 1, checked: partKey(n.part) === now, title: `Show ${id} only, with everything it feeds` });
+      rows.push({ key: partKey(n.part), part: partKey(n.part), label: id, detail: supplyText(project, project.boards.find((b) => b.id === id)), note: plural(count([id]), 'board'), depth: 1, checked: partKey(n.part) === now, title: tr`Show ${id} only, with everything it feeds` });
     }
   }
   const sel = selected && project.boards.some((b) => b.id === selected) ? partOfBoard(project, selected) : undefined;
-  rows.push({ key: 'sel', part: sel && sel.kind !== 'all' ? partKey(sel) : undefined, label: 'Selection\'s substation', note: sel && sel.kind !== 'all' ? partInfo(project, sel).name : undefined, depth: 0, sep: true,
-    disabled: !sel || sel.kind === 'all', title: sel && sel.kind !== 'all' ? `Show the part of ${selected}: ${partInfo(project, sel).name}` : 'Select a board on the drawing first' });
+  rows.push({ key: 'sel', part: sel && sel.kind !== 'all' ? partKey(sel) : undefined, label: tr('Selection\'s substation'), note: sel && sel.kind !== 'all' ? partInfo(project, sel).name : undefined, depth: 0, sep: true,
+    disabled: !sel || sel.kind === 'all', title: sel && sel.kind !== 'all' ? tr`Show the part of ${selected}: ${partInfo(project, sel).name}` : tr('Select a board on the drawing first') });
   return rows;
 }
 
@@ -336,11 +337,11 @@ export function treeGroups(project: Project): TreeItem[] | undefined {
   loose.push(...project.boards.filter((b) => b.upstreamId && !ids.has(b.upstreamId)).map((b) => b.id));
   if (top.length && loose.length) {
     const mains = loose.flatMap(mainsIn);
-    top.push({ key: 'none', label: 'No substation', note: holds(mains, true), title: `In no substation · ${holds(mains)}`, items: loose });
+    top.push({ key: 'none', label: tr('No substation'), note: holds(mains, true), title: tr`In no substation · ${holds(mains)}`, items: loose });
   } else top.push(...loose);
   const supply = tree.flatMap((n) => (n.part.kind === 'supply' ? [n.part.id] : []));
   if (supply.length) {
-    top.push({ key: 'supply', label: 'LV source', note: boards(supply), title: `${plural(supply.length, 'main board')} on an LV source or with no supply set · ${boards(supply)}`, items: supply });
+    top.push({ key: 'supply', label: tr('LV source'), note: boards(supply), title: tr`${plural(supply.length, 'main board')} on an LV source or with no supply set · ${boards(supply)}`, items: supply });
   }
   return top;
 }

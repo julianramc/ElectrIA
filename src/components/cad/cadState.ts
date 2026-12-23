@@ -32,8 +32,8 @@ export type CadTool = 'none' | 'dist' | 'area' | 'containment' | 'check' | 'room
 /** Sample plans shipped with the app (electron/samples, made by scripts/make-sample-villa-plans.mjs), shown while no
  * drawing is open — a test aid. To remove: empty this list and delete the files and cad:sampleBytes. */
 export const SAMPLE_PLANS: { file: string; label: string }[] = [
-  { file: 'sample-villa-gf.dxf', label: 'Sample villa · Ground floor' },
-  { file: 'sample-villa-ff.dxf', label: 'Sample villa · First floor' }
+  { file: 'sample-villa-gf.dxf', label: tr('Sample villa · Ground floor') },
+  { file: 'sample-villa-ff.dxf', label: tr('Sample villa · First floor') }
 ];
 export const isSample = (file: string) => SAMPLE_PLANS.some((x) => x.file === file);
 
@@ -118,7 +118,7 @@ const sameBytes = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.e
 const MANY_LINES = 1_000_000;
 /** How much of a drawing cut off at the engine's limit is shown: "62 %" (rounded down, so never 100 %), or "part of it"
  * from an engine that does not count what it left out. */
-export const shownPart = (info: { segments: number; dropped?: number }): string => (info.dropped ? `${Math.min(99, Math.floor((100 * info.segments) / (info.segments + info.dropped)))} %` : 'part of it');
+export const shownPart = (info: { segments: number; dropped?: number }): string => (info.dropped ? `${Math.min(99, Math.floor((100 * info.segments) / (info.segments + info.dropped)))} %` : tr('part of it'));
 
 /** The drawings of the project and what belongs to all of them, whichever window shows them (`useCadDocs`). */
 export type CadDocs = ReturnType<typeof useCadDocs>;
@@ -215,7 +215,7 @@ export function useCadDocs(projectId: string | undefined) {
     if (same && same.view.path === v.path && sameBytes(same.view.bytes, v.bytes)) {
       v.close();
       show(same.view, slot);
-      say(`${same.view.file} is already open`);
+      say(tr`${same.view.file} is already open`);
       return;
     }
     // A file of the same name (changed, or from another folder) takes over its tab.
@@ -229,7 +229,7 @@ export function useCadDocs(projectId: string | undefined) {
     rememberPath(projectId, v.file, v.path);
     say(tr`Command: OPEN  ${v.file} — ${v.info.format}, ${v.info.layers.length} layers${v.info.truncated ? ` (very large: ${shownPart(v.info)} shown)` : ''}`);
     const lines = next.reduce((n, d) => n + d.view.info.segments, 0);
-    if (next.length > 1 && lines > MANY_LINES) say(`${next.length} drawings open use about ${(lines / MANY_LINES).toFixed(1)} GB of memory. Close the ones you do not need (CLOSE).`);
+    if (next.length > 1 && lines > MANY_LINES) say(tr`${next.length} drawings open use about ${(lines / MANY_LINES).toFixed(1)} GB of memory. Close the ones you do not need (CLOSE).`);
   }, [projectId, say, show, changeTabs, emit]);
   /** Closes drawings (all of them when none are named), giving back their memory: the tab to the right shows next, else
    * the last one. What was drawn stays in the project, by file name. Returns what was done, for the status line. */
@@ -242,7 +242,7 @@ export function useCadDocs(projectId: string | undefined) {
     for (const slot of new Set(list.map((d) => d.slot))) nextShown[slot] = nextIn(list, goingViews, shown[slot] ?? null, slot);
     for (const d of going) { d.view.close(); markDirty(d.view.file, false); }
     changeTabs({ open: left, shown: nextShown });
-    const done = `${going.length === 1 ? going[0].view.file : `${going.length} drawings`} closed. What you drew stays in the project.`;
+    const done = tr`${going.length === 1 ? going[0].view.file : tr`${going.length} drawings`} closed. What you drew stays in the project.`;
     say(done);
     return done;
   }, [say, changeTabs, markDirty]);
@@ -277,7 +277,7 @@ export function useCad(docs: CadDocs, slot: CadSlot = 'a') {
   const [msVp, setMsVp] = useState<string | null>(null);
   const setLayout = useCallback((id: string | null) => { setLayoutState(id); setVpSel(null); setMsVp(null); }, []);
   /** Cable tray runs: the width drawn, and the tray route (none until the engineer assigns one). */
-  const [tray, setTray] = useState<{ widthMm: number; service: string; route: string }>({ widthMm: 300, service: 'Power', route: '' });
+  const [tray, setTray] = useState<{ widthMm: number; service: string; route: string }>({ widthMm: 300, service: tr('Power'), route: '' });
   /** ELV coverage shown (Level → Coverage) for the system chosen on its arrow. */
   const [coverage, setCoverage] = useState(false);
   /** Circuit wiring tags shown on the plan (Wiring → Tags). */

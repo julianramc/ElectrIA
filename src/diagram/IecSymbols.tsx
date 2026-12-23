@@ -81,7 +81,7 @@ export function legendEntries(project: Project): LegendEntry[] {
   ));
   if (drawn.length) add('cable', tr`Cable ${cableTypeDef(DEFAULT_CABLE_TYPE).label.replace(/ \(.*\)$/, '')} unless marked`, (x, y) => <line x1={x} y1={y - 10} x2={x} y2={y + 10} className="ln" />);
   const colores = textoColores(project), muestra = drawn.find((f) => f.cores >= 3) ?? drawn[0];
-  if (colores && muestra) add('hilos', `Conductores: ${colores}`, (x, y) => (
+  if (colores && muestra) add('hilos', tr`Conductores: ${colores}`, (x, y) => (
     <g><line x1={x} y1={y - 13} x2={x} y2={y + 13} className="ln" /><MarcasConductores project={project} f={muestra} x={x} y={y - 9} /></g>
   ));
   if (drawn.some((f) => cableTypeOf(project, f).fireRated)) add('fr', tr('Fire-rated cable (FR, MICC)'), (x, y) => <line x1={x} y1={y - 10} x2={x} y2={y + 10} className="ln fr" />);
@@ -90,7 +90,7 @@ export function legendEntries(project: Project): LegendEntry[] {
   if (has('breaker')) add('cb', tr('Circuit breaker (MCB / MCCB)'), (x, y) => <Sym id="cb" x={x} y={y} s={SYM_SCALE.legend} />);
   if (has('acb')) add('acb', tr('Air circuit breaker, withdrawable'), (x, y) => <Sym id="acb" x={x} y={y} s={SYM_SCALE.legend} />);
   if (shown.some((b) => !b.standby && incomerDeviceOf(b) === 'MCCB-NA')) add('nonauto', tr('Non-automatic breaker (incomer isolation)'), (x, y) => <Sym id="nonauto" x={x} y={y} s={SYM_SCALE.legend} />);
-  if (has('isolator')) add('isol', 'Switch-disconnector', (x, y) => <Sym id="isolator" x={x} y={y} s={SYM_SCALE.legend} />);
+  if (has('isolator')) add('isol', tr('Switch-disconnector'), (x, y) => <Sym id="isolator" x={x} y={y} s={SYM_SCALE.legend} />);
   const switches = new Set(drawn.map(feederSwitchOf));
   if (switches.has('rcbo')) add('rcbo', tr('RCBO: breaker with earth leakage protection'), (x, y) => <Sym id="rcbo" x={x} y={y} s={SYM_SCALE.legend} />);
   if (drawn.some((f) => elcbUnitOf(f))) add('elcb', tr('Earth leakage: core-balance CT wired to the ELCB (or RCCB, ELR), sensitivity above'), (x, y) => (

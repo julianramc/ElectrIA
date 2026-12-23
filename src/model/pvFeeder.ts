@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Feeder, Project } from '../types';
 import { applyRecommendation, recommend } from '../calc/sizing';
 import type { PvResult, PvSystem } from '../calc/solar';
@@ -12,7 +13,7 @@ export function pvToSld(project: Project, pv: PvSystem, r: Pick<PvResult, 'inver
   const acKw = r.inverters * pv.inverter.acKw;
   const onePhase = pv.inverter.phases === 1;
   const base: Feeder = existing ?? {
-    id, boardId, name: 'Solar PV inverters', loadKw: 0, demandFactor: 1, powerFactor: 1,
+    id, boardId, name: tr('Solar PV inverters'), loadKw: 0, demandFactor: 1, powerFactor: 1,
     lengthM: 30, cableCsaMm2: 16, cores: 4, breakerRatingA: 100, breakerIcuKa: 25, loadType: 'pv', generation: true
   };
   // One-phase: the chosen R / Y / B, else the feeder's own explicit phase, else unspecified.
@@ -31,7 +32,7 @@ export function pvToSld(project: Project, pv: PvSystem, r: Pick<PvResult, 'inver
   // unchanged and the reason is returned, so a placeholder or old rating is never shown as sized.
   const rec = recommend(p0, f, 'optimise');
   if (!rec.breakerRatingA || !rec.cableCsaMm2) {
-    return { project, feeder: f, existing: !!existing, unresolved: rec.note ?? 'No breaker or cable fits this connection' };
+    return { project, feeder: f, existing: !!existing, unresolved: rec.note ?? tr('No breaker or cable fits this connection') };
   }
   const sized = applyRecommendation(f, rec);
   return { project: { ...p0, pv: { ...pv, boardId }, feeders: p0.feeders.map((x) => (x.id === id ? sized : x)) }, feeder: sized, existing: !!existing };
@@ -43,7 +44,7 @@ export function pvToSld(project: Project, pv: PvSystem, r: Pick<PvResult, 'inver
 export function pvConnection(project: Project, pv: PvSystem, r: Pick<PvResult, 'inverters' | 'kwp'>, boardId: string): { ok: boolean; text: string } | undefined {
   const res = pvToSld(project, pv, r, boardId);
   if (!res) return undefined;
-  if (res.unresolved) return { ok: false, text: `Can't be built as one connection on ${boardId}: ${res.unresolved}. Configure separate inverter groups / feeders explicitly.` };
+  if (res.unresolved) return { ok: false, text: tr`Can't be built as one connection on ${boardId}: ${res.unresolved}. Configure separate inverter groups / feeders explicitly.` };
   const f = res.feeder;
-  return { ok: true, text: `On ${boardId}: ${f.breakerRatingA} A breaker, ${f.parallel && f.parallel > 1 ? `${f.parallel} × ` : ''}${f.cores}C × ${f.cableCsaMm2} mm², ${f.lengthM} m (SLD sizing: I ÷ 0.85, cable for Iz and voltage drop)` };
+  return { ok: true, text: tr`On ${boardId}: ${f.breakerRatingA} A breaker, ${f.parallel && f.parallel > 1 ? `${f.parallel} × ` : ''}${f.cores}C × ${f.cableCsaMm2} mm², ${f.lengthM} m (SLD sizing: I ÷ 0.85, cable for Iz and voltage drop)` };
 }

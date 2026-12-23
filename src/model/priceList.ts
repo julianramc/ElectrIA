@@ -233,7 +233,7 @@ export function priceBom(items: BomItem[], list?: PriceList, custom?: BoqCustom)
     const extra = { designQty: o?.qty !== undefined && o.qty !== design ? design : undefined, changed: o?.designQty !== undefined && o.designQty !== design };
     const e = list?.rates[raw.key];
     const fb = e ? undefined : fallbackPriceEntry(raw.key);
-    return { ...applyScope({ ...it, quantitySource: o?.qty !== undefined ? `${raw.quantitySource ?? tr('Design model')}; BOQ quantity override` : raw.quantitySource }, o ?? {}, e ?? fb, e ? 'list' : fb ? 'typical' : 'missing', o?.excluded), ...extra, ...lineMakes(raw.key, custom?.makes, o) };
+    return { ...applyScope({ ...it, quantitySource: o?.qty !== undefined ? tr`${raw.quantitySource ?? tr('Design model')}; BOQ quantity override` : raw.quantitySource }, o ?? {}, e ?? fb, e ? 'list' : fb ? 'typical' : 'missing', o?.excluded), ...extra, ...lineMakes(raw.key, custom?.makes, o) };
   });
   for (const m of custom?.manual ?? []) {
     const scoped = applyScope({ key: `manual:${m.id}`, section: m.section, description: m.description, unit: m.unit, qty: m.qty, where: [], quantitySource: tr('Manual quantity') }, m, { rate: m.rate, labour: m.labour }, 'manual');
@@ -342,7 +342,7 @@ export function pricingBasis(bom: PricedBom, list?: PriceList): PricingBasis {
     list ? tr`${b.list} item(s) priced from ${list.name}${list.date ? ` (${fmtDate(list.date)})` : ''}.` : tr('No price list selected.'),
     ...(b.typical ? [tr`${b.typical} item(s) at built-in typical rates — illustrative, replace with quoted rates.`] : []),
     ...(b.manual ? [tr`${b.manual} item(s) with rates entered by hand.`] : []),
-    ...(b.missing ? [`${b.missing} item(s) have an unquoted supply or installation charge — the total is incomplete; known charges remain included.`] : []),
+    ...(b.missing ? [tr`${b.missing} item(s) have an unquoted supply or installation charge — the total is incomplete; known charges remain included.`] : []),
     ...(b.excluded ? [tr`${b.excluded} item(s) retained, by others or included in priced packages (not separately charged).`] : []),
     ...(b.qtyChanged ? [tr`${b.qtyChanged} quantity(ies) changed from the design${b.designMoved ? tr`; ${b.designMoved} of them where the design has moved since — review` : ''}.`] : [])
   ];

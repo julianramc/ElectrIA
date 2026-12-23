@@ -32,7 +32,7 @@ export const CALC_REPORT_STUDIES: StudyReportKind[] = ['load', 'sizing', 'cable'
 
 const LABEL: Record<ReportStatus, string> = REPORT_STATUS_TEXT;
 const worst = (xs: Status[]): Status => (xs.includes('bad') ? 'bad' : xs.includes('warn') ? 'warn' : 'ok');
-const counts = (xs: Status[]) => { const t = tally(xs); return `${t.ok} pass · ${t.warn} warning · ${t.bad} fail`; };
+const counts = (xs: Status[]) => { const t = tally(xs); return tr`${t.ok} pass · ${t.warn} warning · ${t.bad} fail`; };
 
 /** One calculation of the whole network: what the report prints and the pre-export check reads. Worked out once
  * for a project object (the report and its pre-export check ask for it one after the other), and again when the
@@ -59,14 +59,14 @@ function sectionHtml(s: Section, no: number, app?: Appendix): string {
 ${s.statuses.length ? `<p class="overall">Overall status: <span class="${w}">${statusSpan(LABEL[w])}</span> <span class="m">(${counts(s.statuses)})</span></p>` : ''}
 ${sectionBasisHtml(s)}
 ${mainTables.map(tableHtml).join('')}
-${s.verification ? tableHtml({ ...s.verification, title: `Verification — ${s.verification.title}` }) : ''}
+${s.verification ? tableHtml({ ...s.verification, title: tr`Verification — ${s.verification.title}` }) : ''}
 ${app ? `<p class="caption">Full listing: <a href="#app-${app.letter}">Appendix ${app.letter} — ${esc(app.title)}</a>.</p>` : ''}
 </section>`;
 }
 
 /** One titled appendix at the end of the calculation report, starting on a new page under the running frame. */
 function appendixHtml(a: Appendix): string {
-  const head = `<h2>${destMarker(`app-${a.letter}`, `Appendix ${a.letter} — ${a.title}`)}Appendix ${a.letter} — ${esc(a.title)}</h2>`;
+  const head = `<h2>${destMarker(`app-${a.letter}`, tr`Appendix ${a.letter} — ${a.title}`)}Appendix ${a.letter} — ${esc(a.title)}</h2>`;
   if (a.kind === 'record' && a.record) {
     return `<section class="calc appendix" id="app-${a.letter}">${calcRecordHtml(a.record, head)}</section>`;
   }
@@ -104,7 +104,7 @@ ${NOTE_CSS}${COVER_CSS}
 export function buildReportHtml(project: Project, calcOf: Project = project): string {
   const sections = calcReportSections(calcOf).filter(hasSectionContent);
   const statuses = sections.flatMap((s) => s.statuses);
-  const record = buildCalcRecord(project, { statuses, warningsAt: 'see the results summary' });
+  const record = buildCalcRecord(project, { statuses, warningsAt: tr('see the results summary') });
   const appendices = planAppendices(calcOf, sections, [], [], undefined, record);
   const appByKind = new Map(appendices.map((a) => [a.kind, a]));
   const sectionsHtml = perProject(calcOf, 'calcReportSectionsHtml', () => {
@@ -138,12 +138,12 @@ export function buildReportHtml(project: Project, calcOf: Project = project): st
     );
     const allRows = [...failRows, ...warnRows];
     const heading = !open.length
-      ? 'Nothing needs attention — every check passes'
+      ? tr('Nothing needs attention — every check passes')
       : fails.length && warnTotal
-        ? `Needs attention (${fails.length} fail · ${warnTotal} warning${warnTotal === 1 ? '' : 's'}, grouped by board)`
+        ? tr`Needs attention (${fails.length} fail · ${warnTotal} warning${warnTotal === 1 ? '' : 's'}, grouped by board)`
         : fails.length
-          ? `Needs attention (${fails.length} fail${fails.length === 1 ? '' : 's'})`
-          : `Needs attention (${warnTotal} warning${warnTotal === 1 ? '' : 's'}, grouped by board)`;
+          ? tr`Needs attention (${fails.length} fail${fails.length === 1 ? '' : 's'})`
+          : tr`Needs attention (${warnTotal} warning${warnTotal === 1 ? '' : 's'}, grouped by board)`;
 
     // When there are many individual FAILs, put the full list below the study table so it paginates cleanly.
     if (allRows.length > 10) {
@@ -154,40 +154,40 @@ export function buildReportHtml(project: Project, calcOf: Project = project): st
 
   const cableTypes = [...new Set(project.feeders.map((x) => x.cableType || DEFAULT_CABLE_TYPE))];
   const basis = [
-    ['System', `${systemVoltageText(project)}, ${fasesTexto(project)}, ${project.frequencyHz} Hz, TN-S`],
-    ['Design ambient temperature', `${project.ambientC} °C`],
-    ['Voltage drop limit (source to load)', `${project.vdLimitPct} %`],
-    ['Cable', `Copper; ${cableTypes.join(', ')}; rated per IEC 60364-5-52 installation method`],
-    ['Standards', 'IEC 60364-4-41, 4-43, 5-52, 5-54; IEC 60909-0 (simplified); IEC 60898 / 60947-2'],
-    ['Sizing targets', `Transformer ≤ ${settings.transformerMaxLoadingPct} % (+${settings.futureGrowthPct} % growth); generator ≤ ${settings.generatorMaxLoadingPct} %; PF ≥ ${settings.pfTarget}`]
+    [tr('System'), `${systemVoltageText(project)}, ${fasesTexto(project)}, ${project.frequencyHz} Hz, TN-S`],
+    [tr('Design ambient temperature'), `${project.ambientC} °C`],
+    [tr('Voltage drop limit (source to load)'), `${project.vdLimitPct} %`],
+    [tr('Cable'), tr`Copper; ${cableTypes.join(', ')}; rated per IEC 60364-5-52 installation method`],
+    [tr('Standards'), tr('IEC 60364-4-41, 4-43, 5-52, 5-54; IEC 60909-0 (simplified); IEC 60898 / 60947-2')],
+    [tr('Sizing targets'), tr`Transformer ≤ ${settings.transformerMaxLoadingPct} % (+${settings.futureGrowthPct} % growth); generator ≤ ${settings.generatorMaxLoadingPct} %; PF ≥ ${settings.pfTarget}`]
   ];
   const doc = reportDoc(project, {
-    title: 'Calculation report',
+    title: tr('Calculation report'),
     docNo: project.calcReportDocNo,
     projectNo: project.studyReport?.projectNo || projectNumber(project) || undefined,
     issueStatus: project.studyReport?.issueStatus
   });
   const cover = coverPageHtml(doc, [
-    ['Scope', `Whole installation (${project.boards.length} boards)`],
-    ['System', `${systemVoltageText(project)}, ${fasesTexto(project)}, ${project.frequencyHz} Hz, TN-S`]
+    [tr('Scope'), tr`Whole installation (${project.boards.length} boards)`],
+    [tr('System'), `${systemVoltageText(project)}, ${fasesTexto(project)}, ${project.frequencyHz} Hz, TN-S`]
   ], `<p class="note">${esc(CALC_DISCLAIMER)} Results must be checked by a qualified engineer before use.${cableDataNotice(project) ? ` <b>${esc(cableDataNotice(project))}</b>` : ''}</p>`);
 
   const body = `${PLAIN_CSS}${CALC_CSS}
 ${cover}
 
-<h2 id="summary">${destMarker('summary', 'Results summary')}Results summary</h2>${summary}
+<h2 id="summary">${destMarker('summary', tr('Results summary'))}Results summary</h2>${summary}
 
-<h2 id="basis">${destMarker('basis', 'Design basis')}Design basis</h2><table class="grid"><thead><tr><th>${tr('Parameter')}</th><th>${tr('Value')}</th></tr></thead><tbody>${basis.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
+<h2 id="basis">${destMarker('basis', tr('Design basis'))}Design basis</h2><table class="grid"><thead><tr><th>${tr('Parameter')}</th><th>${tr('Value')}</th></tr></thead><tbody>${basis.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
 
 ${sectionsHtml}
 
 <section class="calc" id="assumptions">
 <div class="end-note">
-<h2>${destMarker('assumptions', `${sections.length + 1}. Assumptions and limitations`)}${sections.length + 1}. Assumptions and limitations</h2><ul>
-  <li>${mvNetworkText(project) ? esc(`${mvNetworkText(project)}.`) : 'Upstream MV network treated as infinite.'} Fault levels follow simplified IEC 60909-0 (c<sub>max</sub> = 1.05 at 20 °C; c<sub>min</sub> = 0.95 at operating temp; K<sub>T</sub> not applied).</li>
-  <li>Cable ratings per IEC 60364-5-52 installation method with ambient/ground and grouping derating; resistance at operating temp = 1.2 × R20${project.vdTempC === undefined ? '' : ` (VD at ${project.vdTempC} °C = R20 × ${resistanceFactor(project.vdTempC).toFixed(3)})`}.</li>
+<h2>${destMarker('assumptions', tr`${sections.length + 1}. Assumptions and limitations`)}${sections.length + 1}. Assumptions and limitations</h2><ul>
+  <li>${mvNetworkText(project) ? esc(`${mvNetworkText(project)}.`) : tr('Upstream MV network treated as infinite.')} Fault levels follow simplified IEC 60909-0 (c<sub>max</sub> = 1.05 at 20 °C; c<sub>min</sub> = 0.95 at operating temp; K<sub>T</sub> not applied).</li>
+  <li>Cable ratings per IEC 60364-5-52 installation method with ambient/ground and grouping derating; resistance at operating temp = 1.2 × R20${project.vdTempC === undefined ? '' : tr` (VD at ${project.vdTempC} °C = R20 × ${resistanceFactor(project.vdTempC).toFixed(3)})`}.</li>
   <li>Selectivity is assessed from current thresholds only — confirm with the breaker manufacturer's selectivity tables.</li>
-  <li>Busbar voltages are measured from the main board busbar and exclude ${project.feeders.some((f) => f.inlineTx) ? 'main transformer regulation (in-line transformer regulation is included on in-line transformer feeders and downstream busbars)' : 'transformer regulation'}.</li>
+  <li>Busbar voltages are measured from the main board busbar and exclude ${project.feeders.some((f) => f.inlineTx) ? tr('main transformer regulation (in-line transformer regulation is included on in-line transformer feeders and downstream busbars)') : 'transformer regulation'}.</li>
 </ul>
 <p class="note">${esc(CALC_DISCLAIMER)} Results must be checked by a qualified engineer before use.${cableDataNotice(project) ? ` <b>${esc(cableDataNotice(project))}</b>` : ''}</p>
 </div>
@@ -196,6 +196,6 @@ ${studyAppsHtml}
 ${recordAppHtml}
 `;
 
-  return printDoc(project, { title: `${project.name} — LV calculation report`, headRight: 'Calculation report',
+  return printDoc(project, { title: tr`${project.name} — LV calculation report`, headRight: tr('Calculation report'),
     footer: docFooter(project, { docNo: project.calcReportDocNo }), body, landscape: true });
 }

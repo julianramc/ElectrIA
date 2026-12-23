@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { currentRevision } from '../model/revisions';
 import { fmtDate } from '../util/format';
@@ -12,7 +13,7 @@ export const cssImage = (v?: string) => (v && /^data:image\/(png|jpe?g|gif|webp|
 /** Standard left-footer line: doc no · rev · date (omitting blank parts). */
 export function docFooter(project: Project, o: { docNo?: string; rev?: string; date?: string | number | Date } = {}): string {
   const rev = o.rev !== undefined ? o.rev : currentRevision(project)?.id;
-  const revText = rev ? (/^rev\b/i.test(rev) ? rev : `Rev ${rev}`) : undefined;
+  const revText = rev ? (/^rev\b/i.test(rev) ? rev : tr`Rev ${rev}`) : undefined;
   const date = fmtDate(o.date ?? new Date());
   return [o.docNo?.trim(), revText, date].filter(Boolean).join(' · ');
 }
@@ -27,7 +28,7 @@ export function pageFrameCss(o: { company?: string; logo?: string; projectName: 
   const top = `${rule} vertical-align: bottom; padding-bottom: 2.5mm; border-bottom: 0.4pt solid ${PRINT.rule};`;
   const bottom = `${rule} vertical-align: top; padding-top: 2.5mm; border-top: 0.4pt solid ${PRINT.rule};`;
   const rightHead = o.projectName ? `${o.projectName}   ·   ${o.title}` : o.title;
-  return `@page { size: A4${o.landscape ? ' landscape' : ''}; margin: ${o.margin ?? '21mm 14mm 16mm 16mm'};
+  return `@page { size: A4${o.landscape ? ' landscape' : ''}; margin: ${o.margin ?? tr('21mm 14mm 16mm 16mm')};
   ${headLogo ? box('top-left', '""', `width: 45mm; background: url("${headLogo}") no-repeat left bottom 2.5mm / auto 9mm; ${top}`) : box('top-left', cssStr(company), top)}
   ${box('top-right', cssStr(rightHead), top)}
   ${box('bottom-left', cssStr(o.footer), bottom)}
@@ -44,7 +45,7 @@ export function printDoc(project: Project, o: { title: string; headRight: string
   const { body } = o;
   return `<!doctype html><html><head><meta charset="utf-8"><title>${escH(o.title)}</title><style>
 ${pageFrameCss({ company, logo: project.drawing?.logo, projectName: project.name, title: o.headRight, footer, landscape: o.landscape, margin: o.margin })}
-@page cover { size: A4${o.landscape ? ' landscape' : ''}; margin: ${o.landscape ? '16mm 14mm 14mm' : '16mm'}; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+@page cover { size: A4${o.landscape ? ' landscape' : ''}; margin: ${o.landscape ? tr('16mm 14mm 14mm') : '16mm'}; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
 * { box-sizing: border-box; }
 body { font: 8.5pt/1.35 ${PRINT.font}; color: ${PRINT.ink}; margin: 0; }
 a { color: inherit; text-decoration: none; } a.dest { display: block; height: 0; }

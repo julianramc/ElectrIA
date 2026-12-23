@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { DtagShow, Project, SketchItem } from '../types';
 import { connectedPhaseKw } from '../calc/panelDemand';
 import { circuitWatts, circuitRef } from '../calc/loadSchedule';
@@ -9,7 +10,7 @@ import type { LevelRef } from './levels';
 /** Design CAD → linked device tags (DTAG): a drawn text that remembers the placed device it follows and what it shows
  * (`SketchItem.dtag`), so it can be brought up to date when the circuit, load, type or room changes. */
 
-export const DTAG_SHOWS: { id: DtagShow; label: string }[] = [{ id: 'circuit', label: 'Circuit' }, { id: 'load', label: 'Load' }, { id: 'type', label: 'Type' }, { id: 'room', label: 'Room' }, { id: 'all', label: 'All' }];
+export const DTAG_SHOWS: { id: DtagShow; label: string }[] = [{ id: 'circuit', label: tr('Circuit') }, { id: 'load', label: tr('Load') }, { id: 'type', label: tr('Type') }, { id: 'room', label: tr('Room') }, { id: 'all', label: tr('All') }];
 export const parseShow = (s: string): DtagShow | undefined => {
   const t = s.trim().toUpperCase();
   return t ? DTAG_SHOWS.find((x) => x.label.toUpperCase().startsWith(t))?.id : undefined;
@@ -31,7 +32,7 @@ export function dtagText(p: Project, level: LevelRef, key: string, show: DtagSho
     const name = b?.name ? `${it.id} · ${b.name}` : it.id;
     if (show === 'type') return 'DB';
     if (show === 'room') return room ?? '—';
-    if (show === 'load') return `${it.id} · ${kw.toFixed(1)} kW`;
+    if (show === 'load') return tr`${it.id} · ${kw.toFixed(1)} kW`;
     return name;
   }
   const typeName = it.what === 'elv' ? it.label : deviceTypeName(deviceKind(p, it) || it.label);
@@ -41,7 +42,7 @@ export function dtagText(p: Project, level: LevelRef, key: string, show: DtagSho
   if (show === 'type') return typeName;
   if (show === 'room') return room ?? '—';
   if (show === 'circuit') return circuit ?? typeName;
-  if (show === 'load') return f ? `${circuitRef(f) ?? f.id} · ${(circuitWatts(f, p.boards.find((b) => b.id === f.boardId)) / 1000).toFixed(1)} kW` : typeName;
+  if (show === 'load') return f ? tr`${circuitRef(f) ?? f.id} · ${(circuitWatts(f, p.boards.find((b) => b.id === f.boardId)) / 1000).toFixed(1)} kW` : typeName;
   return [circuit, typeName, room].filter(Boolean).join(' · ');
 }
 const deviceKind = (p: Project, it: PlacedItem): string => (it.what === 'lv' ? p.lvPoints?.find((d) => d.id === it.id)?.type : it.what === 'acc' ? p.cadAccessories?.find((d) => d.id === it.id)?.type : undefined) ?? '';
@@ -97,5 +98,5 @@ export function unlinkIfEdited(before: SketchItem, after: SketchItem): SketchIte
 /** The history line after an update: "4 tags updated · 1 tag's device was removed (kept, marked)" (parts that are zero left out). */
 export function updateLine(updated: number, gone: number): string {
   const tags = (n: number) => `${n} tag${n === 1 ? '' : 's'}`;
-  return [updated ? `${tags(updated)} updated` : '', gone ? `${gone === 1 ? "1 tag's device was" : `${gone} tags' devices were`} removed (kept, marked)` : ''].filter(Boolean).join(' · ');
+  return [updated ? `${tags(updated)} updated` : '', gone ? tr`${gone === 1 ? tr('1 tag\'s device was') : tr`${gone} tags' devices were`} removed (kept, marked)` : ''].filter(Boolean).join(' · ');
 }

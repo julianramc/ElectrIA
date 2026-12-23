@@ -2,6 +2,7 @@
  * template's tree, used by src/components/FolderTemplatesPanel.tsx. Nothing here touches the disk: a template
  * only describes folders; deleting a folder here never deletes a folder a project already has. */
 
+import { tr } from '../idioma';
 import { isRole } from './folderRoles';
 import { nodeRoles, renumber, walkNodes, type FolderNode, type FolderNumbering, type FolderTemplate } from './folderTemplates';
 
@@ -61,7 +62,7 @@ export function siblingsOf(nodes: Nodes, id: string): FolderNode[] | undefined {
 }
 
 /** A name no folder in `siblings` has (compared without case): "New folder", "New folder 2"… */
-export function freeName(siblings: Nodes, base = 'New folder'): string {
+export function freeName(siblings: Nodes, base = tr('New folder')): string {
   const taken = new Set(siblings.map((s) => s.name.toLowerCase()));
   if (!taken.has(base.toLowerCase())) return base;
   let i = 2;

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { DrawingInfo, Project } from '../types';
 import { svgToDxf } from '../diagram/exportSvg';
 import { toDxf, type Dashed, type DxfPrimitive } from './dxf';
@@ -28,7 +29,7 @@ function sizeOf(svg: string) {
   const match = svg.match(/viewBox=["']([^"']+)["']/);
   if (!match) return { x: 0, y: 0, w: 1000, h: 700 };
   const a = match[1].trim().split(/[\s,]+/).map(Number);
-  if (a.length !== 4 || !a.every(Number.isFinite) || a[2] <= 0 || a[3] <= 0) throw new Error('The drawing has an invalid SVG viewBox.');
+  if (a.length !== 4 || !a.every(Number.isFinite) || a[2] <= 0 || a[3] <= 0) throw new Error(tr('The drawing has an invalid SVG viewBox.'));
   return { x: a[0], y: a[1], w: a[2], h: a[3] };
 }
 
@@ -42,7 +43,7 @@ function shift(p: DxfPrimitive, dx: number, dy = 0): DxfPrimitive {
 }
 
 function placeSvg(svg: string, box: DxfBox, layer?: string, centre = true): { items: DxfPrimitive[]; usedH: number; scale: number } {
-  if (box.w <= 0 || box.h <= 0) throw new Error('The title block leaves no room for the drawing.');
+  if (box.w <= 0 || box.h <= 0) throw new Error(tr('The title block leaves no room for the drawing.'));
   const source = sizeOf(svg);
   const s = Math.min(box.w / source.w, box.h / source.h);
   const dw = source.w * s, dh = source.h * s;
@@ -80,7 +81,7 @@ function sheetPages(project: Project, svg: string, size: SheetSize, one?: SheetI
   const frame = border ? { x: lay.frame.x, y: h - lay.frame.y - lay.frame.h, w: lay.frame.w, h: lay.frame.h } : { x: 20, y: 10, w: w - 30, h: h - 20 };
   const t = sheetTitleBlock(project, one);
   const dims = custom ? templateSize(custom) : { w: 180, h: 44 };
-  if (custom && [...custom.cols, ...custom.rows].some((v) => !Number.isFinite(v) || v <= 0)) throw new Error('The title block needs positive row heights and column widths.');
+  if (custom && [...custom.cols, ...custom.rows].some((v) => !Number.isFinite(v) || v <= 0)) throw new Error(tr('The title block needs positive row heights and column widths.'));
   const extra: Record<string, string> = {
     SheetNo: t.number, DrawingNo: t.number, SheetTitle: t.title, DrawingTitle: t.title,
     SheetCount: String(one?.count ?? 1), SheetIndex: String(one?.index ?? 1), SheetSize: size,
@@ -127,7 +128,7 @@ function sheetPages(project: Project, svg: string, size: SheetSize, one?: SheetI
   // band's foot and outer edges, one line its top.
   const titleH = border ? 0 : custom ? dims.h * k : rows.reduce((a, b) => a + b, 0);
   const band = border ? 0 : Math.max(titleH, (5 + history.length * 4.5) * k);
-  if (!border && (!Number.isFinite(band) || band > frame.h * 0.65 || !Number.isFinite(tbW) || tbW <= 0 || tbW >= frame.w)) throw new Error('The title block is too large for the selected paper size.');
+  if (!border && (!Number.isFinite(band) || band > frame.h * 0.65 || !Number.isFinite(tbW) || tbW <= 0 || tbW >= frame.w)) throw new Error(tr('The title block is too large for the selected paper size.'));
   const titleBox = { x: tbx, y: frame.y, w: tbW, h: titleH };
   const bandTop = frame.y + band, titleTop = frame.y + titleH;
   // A template draws its own grid, its top edge included; a revision table standing taller closes its side above it.
@@ -156,7 +157,7 @@ function sheetPages(project: Project, svg: string, size: SheetSize, one?: SheetI
       });
       top = bottom;
     });
-    if (t.logo) warnings.push('DXF omits the raster logo; the logo is available in the PDF.');
+    if (t.logo) warnings.push(tr('DXF omits the raster logo; the logo is available in the PDF.'));
   }
   const rvw = frame.w - tbW;
   const revCols = [0, 0.14, 0.36, 1];
@@ -314,7 +315,7 @@ function sheetPages(project: Project, svg: string, size: SheetSize, one?: SheetI
   const drawing = !hasDrawing ? { items: [] as DxfPrimitive[] } : placeSvg(svg, { x: frame.x + 3, y: tableY + tableOnFirstH, w: frame.w - 6 - (side ? colW : 0), h: bodyH - noticeH - stripH - tableOnFirstH });
   first.push(...drawing.items);
   first.push(...markupDxf(one?.markups ?? [], h)); // after the drawing, so they sit on top
-  if (drawing.items.some((p) => p.type === 'text' && p.text.trim() && p.height < 1.5)) warnings.push('Some diagram labels are smaller than 1.5 mm; use a larger paper size or split the drawing for readability.');
+  if (drawing.items.some((p) => p.type === 'text' && p.text.trim() && p.height < 1.5)) warnings.push(tr('Some diagram labels are smaller than 1.5 mm; use a larger paper size or split the drawing for readability.'));
   if (hasContinuation) {
     const columns = Math.max(1, Math.floor((frame.w - 6) / colW));
     while (cursor < flow.length) {
@@ -325,7 +326,7 @@ function sheetPages(project: Project, svg: string, size: SheetSize, one?: SheetI
         if (j) page.push({ type: 'line', layer: 'E-LEGEND', x1: x, y1: bodyBottom, x2: x, y2: bodyTop - noticeH });
         writeColumn(page, x, bodyTop - noticeH, bodyBottom);
       }
-      if (cursor === start) throw new Error('The title block leaves too little space for notes and schedules. Choose a larger paper size.');
+      if (cursor === start) throw new Error(tr('The title block leaves too little space for notes and schedules. Choose a larger paper size.'));
     }
     if (tableContinuation && table) {
       const contBox: DxfBox = { x: frame.x + 3, y: bodyBottom, w: frame.w - 6, h: bodyTop - noticeH - bodyBottom };
@@ -357,7 +358,7 @@ function sheetPages(project: Project, svg: string, size: SheetSize, one?: SheetI
         }
       }
     }
-    first.push(...textInBox('E-NOTES', { x: frame.x + 3, y: bodyBottom, w: frame.w - 6 - (side ? colW : 0), h: noticeH }, `Additional information: ${pages.length - 1} continuation sheet${pages.length > 2 ? 's' : ''}`, Math.max(1.5, 1.9 * k)));
+    first.push(...textInBox('E-NOTES', { x: frame.x + 3, y: bodyBottom, w: frame.w - 6 - (side ? colW : 0), h: noticeH }, tr`Additional information: ${pages.length - 1} continuation sheet${pages.length > 2 ? 's' : ''}`, Math.max(1.5, 1.9 * k)));
     pages.slice(1).forEach((page, i) => page.push(...textInBox('E-NOTES', { x: frame.x + 3, y: bodyTop - noticeH, w: frame.w - 6, h: noticeH }, `${t.number || 'SLD'} - CONTINUATION ${i + 1} OF ${pages.length - 1}`, headingCap)));
   }
   return { items: pages, warnings: [...new Set(warnings)] };

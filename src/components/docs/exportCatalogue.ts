@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import type { Project } from '../../types';
 import type { CalcRun, StudyKey } from '../../calc/runs';
 import type { PdfPage } from '../../util/files';
@@ -46,8 +47,8 @@ import { projectNumber } from '../../model/projectNumber';
  * sheets) and the issue package stay on their own pages: they need the drawing canvas. */
 
 export const CATEGORIES = [
-  'Engineering design reports', 'Electrical calculations', 'Electrical schedules', 'Authority submission forms',
-  'Electrical drawings', 'Commercial reports', 'Project and document management'
+  tr('Engineering design reports'), tr('Electrical calculations'), tr('Electrical schedules'), tr('Authority submission forms'),
+  tr('Electrical drawings'), tr('Commercial reports'), tr('Project and document management')
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 
@@ -84,11 +85,11 @@ const calc = (c: ExportContext) => (c.run && !c.stale.length ? c.run.project : c
 
 export const CATALOGUE: CatalogueEntry[] = [
   // 1. Engineering design reports
-  { key: 'calc-report', category: 'Engineering design reports', title: 'Calculation report', needsRun: true,
-    description: 'Results summary, design basis and every calculation section — the same as Reports → Calc report.',
-    build: (c) => one('Calculation report', name(c, 'calculation report'), buildReportHtml({ ...calc(c), calcReportDocNo: c.project.calcReportDocNo }), A4(true, SELF)) },
-  { key: 'study-report', category: 'Engineering design reports', title: 'Study report (as set up)', needsRun: true,
-    description: 'The study report with the studies, scope and document details chosen on Reports → Study reports. Single line diagrams are left out here — export from that page to include them.',
+  { key: 'calc-report', category: tr('Engineering design reports'), title: tr('Calculation report'), needsRun: true,
+    description: tr('Results summary, design basis and every calculation section — the same as Reports → Calc report.'),
+    build: (c) => one(tr('Calculation report'), name(c, 'calculation report'), buildReportHtml({ ...calc(c), calcReportDocNo: c.project.calcReportDocNo }), A4(true, SELF)) },
+  { key: 'study-report', category: tr('Engineering design reports'), title: tr('Study report (as set up)'), needsRun: true,
+    description: tr('The study report with the studies, scope and document details chosen on Reports → Study reports. Single line diagrams are left out here — export from that page to include them.'),
     build: (c) => {
       const p = calc(c), run = c.run!;
       const setup = setupOf(c.project);
@@ -104,110 +105,110 @@ export const CATALOGUE: CatalogueEntry[] = [
     } },
 
   // 2. Electrical calculations
-  { key: 'voltage-drop', category: 'Electrical calculations', title: 'Voltage drop calculation (whole system)', needsRun: true,
-    description: 'Every panel-to-panel and equipment cable, with busbar risers and, if chosen, each DB’s worst final circuit.',
+  { key: 'voltage-drop', category: tr('Electrical calculations'), title: tr('Voltage drop calculation (whole system)'), needsRun: true,
+    description: tr('Every panel-to-panel and equipment cable, with busbar risers and, if chosen, each DB’s worst final circuit.'),
     build: (c) => {
       const p = calc(c);
       const rows = [...vdRows(p, vdCandidates(p).map((f) => f.id)), ...(c.project.vdFinalCircuits ? worstFinalCircuits(p) : [])];
       const risers = (p.busRisers ?? []).map((r) => riserVd(p, r));
-      return one('Voltage drop calculation', name(c, 'voltage drop system'), buildVdReportHtml({ ...p, vdReportDocNo: c.project.vdReportDocNo }, rows, 'Entire system', risers), A4(true, SELF));
+      return one(tr('Voltage drop calculation'), name(c, tr('voltage drop system')), buildVdReportHtml({ ...p, vdReportDocNo: c.project.vdReportDocNo }, rows, tr('Entire system'), risers), A4(true, SELF));
     } },
-  { key: 'pfc-calc', category: 'Electrical calculations', title: 'Power factor correction calculation',
-    description: 'The standalone PFC calculator (Calculate → PFC calculator) as last entered.',
-    missing: (c) => (c.project.pfcCalc ? undefined : 'No PFC calculation entered'),
-    build: (c) => one('Power factor correction', name(c, 'power factor correction'), pfcReportHtml(c.project, c.project.pfcCalc!, calcPfc(c.project.pfcCalc!)), A4(false, SELF)) },
-  { key: 'ups', category: 'Electrical calculations', title: 'UPS and battery sizing',
-    description: 'Every UPS system on the UPS & battery page.',
-    missing: (c) => (c.project.upsSystems?.length ? undefined : 'No UPS system entered'),
-    build: (c) => one('UPS and battery sizing', name(c, 'UPS and battery sizing'), buildUpsReportHtml(c.project, c.project.upsSystems!), A4(false, SELF)) },
-  { key: 'specification', category: 'Engineering design reports', title: 'Specification',
-    description: 'The project specification as written on the Specification page: the included sections with their numbered clauses, values from the project filled in.',
-    missing: (c) => (c.project.spec?.sections.some((s) => s.included) ? undefined : 'No specification written yet (Specification page)'),
-    build: (c) => one('Specification', name(c, c.project.spec!.title), buildSpecHtml(c.project, c.project.spec!), specPdfPage(c.project, c.project.spec!)) },
-  { key: 'lightning', category: 'Electrical calculations', title: 'Lightning protection calculation',
-    description: 'The Lightning protection page: inputs as entered, the four air termination methods, roof layout, down conductors, quantities and checks.',
-    missing: (c) => (!c.project.lightning || lightningProtection(c.project.lightning).invalid ? 'No lightning protection study entered' : undefined),
-    build: (c) => one('Lightning protection', name(c, 'Lightning protection'), buildLightningReportHtml(c.project), A4(false, SELF)) },
-  { key: 'solar', category: 'Electrical calculations', title: 'Solar PV sizing',
-    description: 'The PV array and inverters on the Solar PV page.',
-    missing: (c) => (c.project.pv ? undefined : 'No PV system entered'),
-    build: (c) => one('Solar PV sizing', name(c, 'Solar PV sizing'), buildPvReportHtml(c.project, c.project.pv!, sizePv(c.project.pv!, c.project.voltageV)), A4(false, SELF)) },
-  { key: 'containment', category: 'Electrical calculations', title: 'Containment calculation',
-    description: 'The tray / trunking / conduit / buried calculation as last entered.',
-    missing: (c) => (c.project.containmentCalc ? undefined : 'No containment calculation entered'),
-    build: (c) => one('Containment calculation', name(c, 'containment'), containmentReportHtml(c.project, c.project.containmentCalc!, calcContainment(c.project.containmentCalc!)), A4(false, SELF)) },
+  { key: 'pfc-calc', category: tr('Electrical calculations'), title: tr('Power factor correction calculation'),
+    description: tr('The standalone PFC calculator (Calculate → PFC calculator) as last entered.'),
+    missing: (c) => (c.project.pfcCalc ? undefined : tr('No PFC calculation entered')),
+    build: (c) => one(tr('Power factor correction'), name(c, tr('power factor correction')), pfcReportHtml(c.project, c.project.pfcCalc!, calcPfc(c.project.pfcCalc!)), A4(false, SELF)) },
+  { key: 'ups', category: tr('Electrical calculations'), title: tr('UPS and battery sizing'),
+    description: tr('Every UPS system on the UPS & battery page.'),
+    missing: (c) => (c.project.upsSystems?.length ? undefined : tr('No UPS system entered')),
+    build: (c) => one(tr('UPS and battery sizing'), name(c, tr('UPS and battery sizing')), buildUpsReportHtml(c.project, c.project.upsSystems!), A4(false, SELF)) },
+  { key: 'specification', category: tr('Engineering design reports'), title: tr('Specification'),
+    description: tr('The project specification as written on the Specification page: the included sections with their numbered clauses, values from the project filled in.'),
+    missing: (c) => (c.project.spec?.sections.some((s) => s.included) ? undefined : tr('No specification written yet (Specification page)')),
+    build: (c) => one(tr('Specification'), name(c, c.project.spec!.title), buildSpecHtml(c.project, c.project.spec!), specPdfPage(c.project, c.project.spec!)) },
+  { key: 'lightning', category: tr('Electrical calculations'), title: tr('Lightning protection calculation'),
+    description: tr('The Lightning protection page: inputs as entered, the four air termination methods, roof layout, down conductors, quantities and checks.'),
+    missing: (c) => (!c.project.lightning || lightningProtection(c.project.lightning).invalid ? tr('No lightning protection study entered') : undefined),
+    build: (c) => one(tr('Lightning protection'), name(c, tr('Lightning protection')), buildLightningReportHtml(c.project), A4(false, SELF)) },
+  { key: 'solar', category: tr('Electrical calculations'), title: tr('Solar PV sizing'),
+    description: tr('The PV array and inverters on the Solar PV page.'),
+    missing: (c) => (c.project.pv ? undefined : tr('No PV system entered')),
+    build: (c) => one(tr('Solar PV sizing'), name(c, tr('Solar PV sizing')), buildPvReportHtml(c.project, c.project.pv!, sizePv(c.project.pv!, c.project.voltageV)), A4(false, SELF)) },
+  { key: 'containment', category: tr('Electrical calculations'), title: tr('Containment calculation'),
+    description: tr('The tray / trunking / conduit / buried calculation as last entered.'),
+    missing: (c) => (c.project.containmentCalc ? undefined : tr('No containment calculation entered')),
+    build: (c) => one(tr('Containment calculation'), name(c, 'containment'), containmentReportHtml(c.project, c.project.containmentCalc!, calcContainment(c.project.containmentCalc!)), A4(false, SELF)) },
 
   // 3. Electrical schedules
-  { key: 'load-schedules', category: 'Electrical schedules', title: 'DB load distribution schedules',
-    description: 'The DEWA load distribution schedule of every board with schedule circuits, one PDF each.',
-    missing: (c) => (c.project.feeders.some(isScheduleCircuit) ? undefined : 'No board has schedule circuits'),
+  { key: 'load-schedules', category: tr('Electrical schedules'), title: tr('DB load distribution schedules'),
+    description: tr('The DEWA load distribution schedule of every board with schedule circuits, one PDF each.'),
+    missing: (c) => (c.project.feeders.some(isScheduleCircuit) ? undefined : tr('No board has schedule circuits')),
     build: (c) => c.project.boards.filter((b) => c.project.feeders.some((f) => f.boardId === b.id && isScheduleCircuit(f)))
-      .map((b) => ({ title: `Load schedule — ${b.id}`, file: safeFileName(`${b.id}-load-schedule`), html: buildLoadScheduleHtml(c.project, b.id), page: A4(true, { cssPages: true }) })) },
-  { key: 'cable-schedule', category: 'Electrical schedules', title: 'Cable schedule', needsRun: true,
-    description: 'Every cable in the installation.',
-    build: (c) => one('Cable schedule', name(c, 'cable schedule'), scheduleHtml(calc(c), cableSchedule(calc(c)), 'Cable schedule'), A4(true, SELF)) },
-  { key: 'equipment-schedule', category: 'Electrical schedules', title: 'Equipment schedule', needsRun: true,
-    description: 'Transformers and boards.',
-    build: (c) => one('Equipment schedule', name(c, 'equipment schedule'), scheduleHtml(calc(c), equipmentSchedule(calc(c)), 'Equipment schedule'), A4(true, SELF)) },
-  { key: 'tray-schedule', category: 'Electrical schedules', title: 'Cable tray schedule',
-    description: 'Every tray route with its cables, cross-section, summary and tray BOQ.',
-    missing: (c) => (c.project.trays?.routes.length ? undefined : 'No tray routes entered'),
-    build: (c) => one('Cable tray schedule', name(c, 'cable tray schedule'), buildTrayReportHtml(c.project, c.project.trays!, sizeAll(c.project, c.project.trays!)), A4(true, SELF)) },
+      .map((b) => ({ title: tr`Load schedule — ${b.id}`, file: safeFileName(`${b.id}-load-schedule`), html: buildLoadScheduleHtml(c.project, b.id), page: A4(true, { cssPages: true }) })) },
+  { key: 'cable-schedule', category: tr('Electrical schedules'), title: tr('Cable schedule'), needsRun: true,
+    description: tr('Every cable in the installation.'),
+    build: (c) => one(tr('Cable schedule'), name(c, 'cable schedule'), scheduleHtml(calc(c), cableSchedule(calc(c)), tr('Cable schedule')), A4(true, SELF)) },
+  { key: 'equipment-schedule', category: tr('Electrical schedules'), title: tr('Equipment schedule'), needsRun: true,
+    description: tr('Transformers and boards.'),
+    build: (c) => one(tr('Equipment schedule'), name(c, 'equipment schedule'), scheduleHtml(calc(c), equipmentSchedule(calc(c)), tr('Equipment schedule')), A4(true, SELF)) },
+  { key: 'tray-schedule', category: tr('Electrical schedules'), title: tr('Cable tray schedule'),
+    description: tr('Every tray route with its cables, cross-section, summary and tray BOQ.'),
+    missing: (c) => (c.project.trays?.routes.length ? undefined : tr('No tray routes entered')),
+    build: (c) => one(tr('Cable tray schedule'), name(c, tr('cable tray schedule')), buildTrayReportHtml(c.project, c.project.trays!, sizeAll(c.project, c.project.trays!)), A4(true, SELF)) },
 
   // 4. Authority submission forms
-  { key: 'md-forms', category: 'Authority submission forms', title: 'Connected load, maximum demand and TCL forms',
-    description: 'The DEWA forms of the whole project in one workbook PDF (layout as prescribed).',
-    build: (c) => one('DEWA load forms', name(c, 'DEWA load forms'), workbookHtml(c.project, buildFormWorkbook(c.project), 'DEWA load forms'), A4(true, { cssPages: true })) },
-  { key: 'dm-form', category: 'Authority submission forms', title: 'DM-D-013 substation areas',
-    description: 'Minimum substation and LV room areas, one page per substation.',
-    missing: (c) => (c.project.substations?.length ? undefined : 'No substation entered'),
-    build: (c) => one('DM-D-013 substation areas', name(c, 'DM-D-013 substation areas'), buildDmFormHtml(c.project, c.project.substations!), A4(false, { cssPages: true })) },
+  { key: 'md-forms', category: tr('Authority submission forms'), title: tr('Connected load, maximum demand and TCL forms'),
+    description: tr('The DEWA forms of the whole project in one workbook PDF (layout as prescribed).'),
+    build: (c) => one(tr('DEWA load forms'), name(c, tr('DEWA load forms')), workbookHtml(c.project, buildFormWorkbook(c.project), tr('DEWA load forms')), A4(true, { cssPages: true })) },
+  { key: 'dm-form', category: tr('Authority submission forms'), title: tr('DM-D-013 substation areas'),
+    description: tr('Minimum substation and LV room areas, one page per substation.'),
+    missing: (c) => (c.project.substations?.length ? undefined : tr('No substation entered')),
+    build: (c) => one(tr('DM-D-013 substation areas'), name(c, tr('DM-D-013 substation areas')), buildDmFormHtml(c.project, c.project.substations!), A4(false, { cssPages: true })) },
 
   // 5. Electrical drawings
-  { key: 'drawing-register', category: 'Electrical drawings', title: 'Drawing register',
-    description: 'Every sheet with revision, date and status, and the issue history. The sheets themselves are exported from Reports → Drawings.',
-    missing: (c) => (c.project.drawingSet?.sheets.length ? undefined : 'No drawing sheets set up'),
+  { key: 'drawing-register', category: tr('Electrical drawings'), title: tr('Drawing register'),
+    description: tr('Every sheet with revision, date and status, and the issue history. The sheets themselves are exported from Reports → Drawings.'),
+    missing: (c) => (c.project.drawingSet?.sheets.length ? undefined : tr('No drawing sheets set up')),
     build: (c) => {
       const set = c.project.drawingSet!, rev = currentRevision(c.project);
-      return one('Drawing register', name(c, 'drawing register'), registerHtml(c.project, registerRows(set, [], rev?.id, c.project), rev?.id ?? '—', rev?.date ?? new Date().toISOString().slice(0, 10), set.issues, c.project.drawing?.company ?? c.project.info?.consultant ?? ''), A4(false, SELF));
+      return one(tr('Drawing register'), name(c, 'drawing register'), registerHtml(c.project, registerRows(set, [], rev?.id, c.project), rev?.id ?? '—', rev?.date ?? new Date().toISOString().slice(0, 10), set.issues, c.project.drawing?.company ?? c.project.info?.consultant ?? ''), A4(false, SELF));
     } },
 
   // 6. Commercial reports
-  { key: 'boq', category: 'Commercial reports', title: 'Bill of quantities',
-    description: 'The full BOQ by tender section, priced from the project price list.',
+  { key: 'boq', category: tr('Commercial reports'), title: tr('Bill of quantities'),
+    description: tr('The full BOQ by tender section, priced from the project price list.'),
     build: (c) => {
       const bom = numberBom(priceBom(buildBom(c.project), c.project.priceList, c.project.boq), c.project.boqRevisions);
       const make = (pages: Record<string, number>) => buildBoqHtml(c.project, bom, c.project.priceList, false, pages);
-      return one('Bill of quantities', name(c, 'BOQ'), make({}), A4(false, { ...SELF, paginate: make, bookmarks: boqBookmarks(bom) }));
+      return one(tr('Bill of quantities'), name(c, 'BOQ'), make({}), A4(false, { ...SELF, paginate: make, bookmarks: boqBookmarks(bom) }));
     } },
-  { key: 'boq-summary', category: 'Commercial reports', title: 'BOQ summary',
-    description: 'The BOQ grand summary only.',
+  { key: 'boq-summary', category: tr('Commercial reports'), title: tr('BOQ summary'),
+    description: tr('The BOQ grand summary only.'),
     build: (c) => {
       const bom = numberBom(priceBom(buildBom(c.project), c.project.priceList, c.project.boq), c.project.boqRevisions);
-      return one('BOQ summary', name(c, 'BOQ summary'), buildBoqHtml(c.project, bom, c.project.priceList, true), A4(false, SELF));
+      return one(tr('BOQ summary'), name(c, tr('BOQ summary')), buildBoqHtml(c.project, bom, c.project.priceList, true), A4(false, SELF));
     } },
-  { key: 'variations', category: 'Commercial reports', title: 'Variation register',
-    description: 'Every variation with its value and status.',
-    missing: (c) => (c.project.variations?.length ? undefined : 'No variations recorded'),
-    build: (c) => one('Variation register', name(c, 'Variation register'), buildVariationHtml(c.project), A4(false, SELF)) },
+  { key: 'variations', category: tr('Commercial reports'), title: tr('Variation register'),
+    description: tr('Every variation with its value and status.'),
+    missing: (c) => (c.project.variations?.length ? undefined : tr('No variations recorded')),
+    build: (c) => one(tr('Variation register'), name(c, tr('Variation register')), buildVariationHtml(c.project), A4(false, SELF)) },
 
   // 7. Project and document management
-  { key: 'project-summary', category: 'Project and document management', title: 'Project summary', needsRun: true,
-    description: 'The one-page project dashboard: loads, transformers, studies and what is left to do.',
-    build: (c) => one('Project summary', name(c, 'project summary'), buildDashboardHtml(calc(c), buildDashboard(calc(c), c.run, c.stale)), A4(true, SELF)) },
-  { key: 'building-summary', category: 'Project and document management', title: 'Building summary',
-    description: 'The load summary of every building.',
-    missing: (c) => (buildingInfoOf(c.project).buildings.length ? undefined : 'No buildings set up'),
-    build: (c) => one('Building summary', name(c, 'building summary'), buildingSummaryHtml(c.project, buildingInfoOf(c.project).buildings.map((b) => b.id)), A4(false, SELF)) },
-  { key: 'submissions', category: 'Project and document management', title: 'Submission register',
-    description: 'Every document submitted, with responses and the comments log.',
-    missing: (c) => ((c.project.submissions?.length || c.project.drawingSet?.issues?.length) ? undefined : 'Nothing submitted yet'),
-    build: (c) => one('Submission register', name(c, 'Submission register'), buildSubmissionRegisterHtml(c.project), A4(false, SELF)) }
+  { key: 'project-summary', category: tr('Project and document management'), title: tr('Project summary'), needsRun: true,
+    description: tr('The one-page project dashboard: loads, transformers, studies and what is left to do.'),
+    build: (c) => one(tr('Project summary'), name(c, 'project summary'), buildDashboardHtml(calc(c), buildDashboard(calc(c), c.run, c.stale)), A4(true, SELF)) },
+  { key: 'building-summary', category: tr('Project and document management'), title: tr('Building summary'),
+    description: tr('The load summary of every building.'),
+    missing: (c) => (buildingInfoOf(c.project).buildings.length ? undefined : tr('No buildings set up')),
+    build: (c) => one(tr('Building summary'), name(c, 'building summary'), buildingSummaryHtml(c.project, buildingInfoOf(c.project).buildings.map((b) => b.id)), A4(false, SELF)) },
+  { key: 'submissions', category: tr('Project and document management'), title: tr('Submission register'),
+    description: tr('Every document submitted, with responses and the comments log.'),
+    missing: (c) => ((c.project.submissions?.length || c.project.drawingSet?.issues?.length) ? undefined : tr('Nothing submitted yet')),
+    build: (c) => one(tr('Submission register'), name(c, tr('Submission register')), buildSubmissionRegisterHtml(c.project), A4(false, SELF)) }
 ];
 
 /** Why an entry cannot be exported now, or undefined when it can. */
 export function unavailable(e: CatalogueEntry, c: ExportContext): string | undefined {
-  if (e.needsRun && !c.run) return 'Run the calculations first (F5)';
-  if (e.needsRun && c.stale.length) return 'Results out of date — run the calculations (F5)';
+  if (e.needsRun && !c.run) return tr('Run the calculations first (F5)');
+  if (e.needsRun && c.stale.length) return tr('Results out of date — run the calculations (F5)');
   return e.missing?.(c);
 }

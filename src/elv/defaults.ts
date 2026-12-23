@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 /** Default rules and device data for the ELV estimate (src/elv/estimate.ts). TYPICAL VALUES — VERIFY for each
  * project against the authority's requirements (UAE Fire and Life Safety Code, SIRA, TDRA) and the chosen products.
  * A project overrides any of them in `project.elv`. Room-based counts are estimates for loads, not layouts. */
@@ -79,28 +80,28 @@ export const DEFAULT_CATALOGUE: Catalogue = {
 /** The basis of the defaults, listed with every estimate. */
 export const DEFAULT_ASSUMPTIONS: Record<ElvSystem, string[]> = {
   'fire-alarm': [
-    'Smoke detector per 75 m², heat detector per 36 m² (kitchens, car parks), at least one per room; toilets and bathrooms none (BS 5839-1 coverage, reduced for walls and beams) — verify against the Fire and Life Safety Code.',
-    'Addressable loops of 125 devices and 500 mA in alarm, each used to 80 % (20 % spare); loop alarm current = every device quiescent + all sounders, beacons and modules in alarm + 5 detectors / call points in alarm (verify with the panel\'s loop calculator); panels of 4 loops, one panel per building (networked panels beyond 4 loops).',
-    'Short-circuit isolators: no more than 32 devices between two (EN 54-2). Detection zones: one floor each, at most 2,000 m² (BS 5839-1).',
-    'Batteries: 1.25 × (quiescent × 24 h + alarm × 0.5 h); recharged to 80 % in 24 h. Panel input = (alarm load + charging) ÷ 0.8 at 27.6 V.',
-    'Call points (by exits) are not counted from rooms.'
+    tr('Smoke detector per 75 m², heat detector per 36 m² (kitchens, car parks), at least one per room; toilets and bathrooms none (BS 5839-1 coverage, reduced for walls and beams) — verify against the Fire and Life Safety Code.'),
+    tr('Addressable loops of 125 devices and 500 mA in alarm, each used to 80 % (20 % spare); loop alarm current = every device quiescent + all sounders, beacons and modules in alarm + 5 detectors / call points in alarm (verify with the panel\'s loop calculator); panels of 4 loops, one panel per building (networked panels beyond 4 loops).'),
+    tr('Short-circuit isolators: no more than 32 devices between two (EN 54-2). Detection zones: one floor each, at most 2,000 m² (BS 5839-1).'),
+    tr('Batteries: 1.25 × (quiescent × 24 h + alarm × 0.5 h); recharged to 80 % in 24 h. Panel input = (alarm load + charging) ÷ 0.8 at 27.6 V.'),
+    tr('Call points (by exits) are not counted from rooms.')
   ],
   cctv: [
-    'Cameras by room type (retail 1 per 50 m², lobbies 1 per 100 m², car parks 1 per 250 m², plant rooms 1 each) — verify against SIRA for the building category.',
-    'PoE class 3 (12.95 W) per camera; 24-port PoE switches used to 20 ports, 370 W PoE budget, 30 W each; NVR per 64 cameras, 150 W.',
-    'Supply through UPS (90 % efficient), 25 % spare.'
+    tr('Cameras by room type (retail 1 per 50 m², lobbies 1 per 100 m², car parks 1 per 250 m², plant rooms 1 each) — verify against SIRA for the building category.'),
+    tr('PoE class 3 (12.95 W) per camera; 24-port PoE switches used to 20 ports, 370 W PoE budget, 30 W each; NVR per 64 cameras, 150 W.'),
+    tr('Supply through UPS (90 % efficient), 25 % spare.')
   ],
   'access-control': [
-    'Controlled doors: one per office, shop, gym and plant room, one per lobby (entrance).',
-    'Per door: reader 1.8 W and maglock 6 W at 12 V; controller with PSU per 4 doors, 5 W; PSU 80 % efficient, 10 % battery charging, 25 % spare.'
+    tr('Controlled doors: one per office, shop, gym and plant room, one per lobby (entrance).'),
+    tr('Per door: reader 1.8 W and maglock 6 W at 12 V; controller with PSU per 4 doors, 5 W; PSU 80 % efficient, 10 % battery charging, 25 % spare.')
   ],
   ict: [
-    'Data ports by area (offices 1 per 6 m², at least 2 per office) and Wi-Fi access points (offices 1 per 150 m²), PoE+ 25.5 W per access point.',
-    '48-port switches used to 40 ports, 740 W PoE budget, 60 W each; floor rack 100 W per floor with ports; core rack 600 W per building (no servers).',
-    'Supply through UPS (90 % efficient), 25 % spare.'
+    tr('Data ports by area (offices 1 per 6 m², at least 2 per office) and Wi-Fi access points (offices 1 per 150 m²), PoE+ 25.5 W per access point.'),
+    tr('48-port switches used to 40 ports, 740 W PoE budget, 60 W each; floor rack 100 W per floor with ports; core rack 600 W per building (no servers).'),
+    tr('Supply through UPS (90 % efficient), 25 % spare.')
   ],
   'public-address': [
-    'Ceiling speakers 1 per 30–40 m² at 6 W tap; car parks horns 1 per 200 m² at 15 W; plant rooms one horn.',
-    'Amplifiers 480 W, sized for taps × 1.25 headroom; input at full output (evacuation) = taps ÷ 0.8 + 20 W idle per amplifier; rack 100 W per building.'
+    tr('Ceiling speakers 1 per 30–40 m² at 6 W tap; car parks horns 1 per 200 m² at 15 W; plant rooms one horn.'),
+    tr('Amplifiers 480 W, sized for taps × 1.25 headroom; input at full output (evacuation) = taps ÷ 0.8 + 20 W idle per amplifier; rack 100 W per building.')
   ]
 };

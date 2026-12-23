@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useEffect, useMemo, useState } from 'react';
 import type { FolderBuilding, FolderTemplate, FolderVars, FolderWhen, ProjectFolder } from '../model/folderTemplates';
 import { allTemplates, defaultTemplateId, templatesClient, type TemplatesClient, type TemplatesState } from '../model/folderTemplatesClient';
@@ -44,8 +45,8 @@ export async function createChosenFolders(disk: FolderDisk, projectId: string | 
   const { paths } = planFolders(c.template, overrides, vars, buildings, c.unticked, root);
   const r = await disk.create(root, paths);
   rememberFolder(projectId, { root: r.root, unticked: c.unticked, buildings: [...buildings] });
-  const failed = r.failed.length ? ` ${plural(r.failed.length, 'folder')} could not be made: ${r.failed[0].reason}` : '';
-  return `${r.created + (r.rootMade ? 1 : 0) ? `Created ${plural(r.created + (r.rootMade ? 1 : 0), 'folder')}` : 'Every folder was already there'} in ${r.root}.${failed}`;
+  const failed = r.failed.length ? tr` ${plural(r.failed.length, 'folder')} could not be made: ${r.failed[0].reason}` : '';
+  return `${r.created + (r.rootMade ? 1 : 0) ? tr`Created ${plural(r.created + (r.rootMade ? 1 : 0), 'folder')}` : tr('Every folder was already there')} in ${r.root}.${failed}`;
 }
 
 /** The project's folder setting for a chosen template: the project keeps its own copy of the template. */
@@ -86,6 +87,6 @@ export async function copyProjectFileToFolder(p: Pick<Project, 'id' | 'name' | '
     const key = p.id ?? '';
     if (copyWarned.has(key)) return undefined;
     copyWarned.add(key);
-    return `The copy in the project folder was not saved: ${(e instanceof Error ? e.message : String(e)).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')}`;
+    return tr`The copy in the project folder was not saved: ${(e instanceof Error ? e.message : String(e)).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')}`;
   }
 }

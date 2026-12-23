@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { DrawingSet, DrawingSheet } from './drawingSet';
 
 /** Legend and notes tables placed by hand on a plan sheet's layout (Design CAD → layout tab, LEGEND / NOTES): paper
@@ -35,9 +36,9 @@ export const hasTable = (s: Pick<DrawingSheet, 'tables'>, kind: TableKind) => ta
 /** "Legend 1", "Notes 2" …: a table's name, numbered among those of its kind on the sheet. */
 export const tableName = (list: PlacedTable[], id: string) => {
   const t = list.find((x) => x.id === id);
-  if (!t) return 'Table';
+  if (!t) return tr('Table');
   const same = list.filter((x) => x.kind === t.kind);
-  return `${t.kind === 'legend' ? 'Legend' : 'Notes'}${same.length > 1 ? ` ${same.indexOf(t) + 1}` : ''}`;
+  return `${t.kind === 'legend' ? tr('Legend') : tr('Notes')}${same.length > 1 ? ` ${same.indexOf(t) + 1}` : ''}`;
 };
 /** A new table's id: tb1, tb2 … */
 export const tableId = (list: PlacedTable[]) => { let k = 1; while (list.some((t) => t.id === `tb${k}`)) k++; return `tb${k}`; };

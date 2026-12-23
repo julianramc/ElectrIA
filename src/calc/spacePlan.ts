@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { PlanPanel, PlanTransformer, SpaceArea, SpacePlan, SpacePlanSettings, SpaceUse } from '../types';
 import { txSizeList, type TxSizeList } from './sizeLists';
 
@@ -9,15 +10,15 @@ import { txSizeList, type TxSizeList } from './sizeLists';
  * Replace them with your authority / company values (Space planning →
  * Use types). */
 export const DEFAULT_USES: SpaceUse[] = [
-  { id: 'residential', label: 'Residential (apartments)', wPerM2: 80, demandFactor: 0.7 },
-  { id: 'villa', label: 'Villa', wPerM2: 70, demandFactor: 0.7 },
-  { id: 'office', label: 'Office', wPerM2: 100, demandFactor: 0.8 },
-  { id: 'retail', label: 'Retail', wPerM2: 120, demandFactor: 0.8 },
-  { id: 'fnb', label: 'F&B / restaurant', wPerM2: 150, demandFactor: 0.8 },
-  { id: 'hotel', label: 'Hotel rooms', wPerM2: 90, demandFactor: 0.7 },
-  { id: 'common', label: 'Common areas / lobbies', wPerM2: 40, demandFactor: 0.9 },
-  { id: 'parking', label: 'Car park', wPerM2: 10, demandFactor: 0.9 },
-  { id: 'services', label: 'Plant / services (specific kW)', wPerM2: 0, demandFactor: 1 }
+  { id: 'residential', label: tr('Residential (apartments)'), wPerM2: 80, demandFactor: 0.7 },
+  { id: 'villa', label: tr('Villa'), wPerM2: 70, demandFactor: 0.7 },
+  { id: 'office', label: tr('Office'), wPerM2: 100, demandFactor: 0.8 },
+  { id: 'retail', label: tr('Retail'), wPerM2: 120, demandFactor: 0.8 },
+  { id: 'fnb', label: tr('F&B / restaurant'), wPerM2: 150, demandFactor: 0.8 },
+  { id: 'hotel', label: tr('Hotel rooms'), wPerM2: 90, demandFactor: 0.7 },
+  { id: 'common', label: tr('Common areas / lobbies'), wPerM2: 40, demandFactor: 0.9 },
+  { id: 'parking', label: tr('Car park'), wPerM2: 10, demandFactor: 0.9 },
+  { id: 'services', label: tr('Plant / services (specific kW)'), wPerM2: 0, demandFactor: 1 }
 ];
 
 export const DEFAULT_PLAN_SETTINGS: SpacePlanSettings = {
@@ -193,8 +194,8 @@ export function autoAssign(plan: SpacePlan): SpacePlan {
   // 1. Areas → MDBs, per building.
   const valid = new Set(p.panels.map((x) => x.id));
   const loose = p.areas.filter((a) => !a.panel || !valid.has(a.panel));
-  for (const building of [...new Set(loose.map((a) => a.building || 'Site'))]) {
-    const areas = loose.filter((a) => (a.building || 'Site') === building).sort((x, y) => areaLoad(p, y).demandKw - areaLoad(p, x).demandKw);
+  for (const building of [...new Set(loose.map((a) => a.building || tr('Site')))]) {
+    const areas = loose.filter((a) => (a.building || tr('Site')) === building).sort((x, y) => areaLoad(p, y).demandKw - areaLoad(p, x).demandKw);
     const bins: { id: string; kva: number }[] = [];
     for (const a of areas) {
       const kva = kvaOf(p, areaLoad(p, a).demandKw);

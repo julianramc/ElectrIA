@@ -88,8 +88,8 @@ export const registerRows = (set: DrawingSet, sizes: [string, string][] = [], pr
 export function registerHtml(p: Project, rows: RegisterRow[], rev: string, date: string, issues: DrawingIssue[] = [], company = ''): string {
   const recent = issues.slice(-8).reverse();
   const info: [string, string][] = [
-    ['Project', p.name], ['Owner / client', p.info?.owner ?? ''], ['Consultant', p.info?.consultant ?? company],
-    ['Plot no. / area', [p.info?.plotNo, p.info?.area].filter(Boolean).join(' · ')], ['Sheets', String(rows.length)]
+    [tr('Project'), p.name], [tr('Owner / client'), p.info?.owner ?? ''], [tr('Consultant'), p.info?.consultant ?? company],
+    [tr('Plot no. / area'), [p.info?.plotNo, p.info?.area].filter(Boolean).join(' · ')], [tr('Sheets'), String(rows.length)]
   ];
   const body = `<section>
     <h2>${tr('Drawing register — single line diagrams')}</h2>
@@ -105,5 +105,5 @@ export function registerHtml(p: Project, rows: RegisterRow[], rev: string, date:
       <tbody>${recent.map((x) => `<tr><td>${esc(x.id)}</td><td class="nw">${esc(fmtDate(x.date))}</td><td>${esc(x.purpose)}</td><td>${esc(x.description)}</td><td>${esc(x.to ?? '')}</td><td class="c">${x.sheets.length}</td></tr>`).join('')}</tbody>
     </table>` : ''}
   </section>`;
-  return printDoc(p, { title: `${p.name} — Drawing register`, headRight: 'DRAWING REGISTER', footer: `Drawing register · Rev ${rev} · ${fmtDate(date)}`, body });
+  return printDoc(p, { title: tr`${p.name} — Drawing register`, headRight: tr('DRAWING REGISTER'), footer: tr`Drawing register · Rev ${rev} · ${fmtDate(date)}`, body });
 }

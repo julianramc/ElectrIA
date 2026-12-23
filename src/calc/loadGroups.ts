@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { LaCategory } from './loadAssessment';
 
 /**
@@ -204,10 +205,10 @@ export function groupIssues(groups: LaGroup[]): GroupIssue[] {
   const out: GroupIssue[] = [];
   for (const g of groups) {
     for (const t of g.types) {
-      if (t.qty <= 0) out.push({ group: g.name, text: `${t.label}: quantity is 0, so it adds no load` });
+      if (t.qty <= 0) out.push({ group: g.name, text: tr`${t.label}: quantity is 0, so it adds no load` });
       for (const r of t.rows) {
-        if (r.pf !== undefined && !(r.pf > 0 && r.pf <= 1)) out.push({ group: g.name, text: `${r.label}: power factor must be between 0 and 1` });
-        for (const [k, v] of [['demand factor', r.uf], ['diversity factor', r.df]] as const) if (v !== undefined && (v < 0 || v > 1)) out.push({ group: g.name, text: `${r.label}: ${k} must be between 0 and 1` });
+        if (r.pf !== undefined && !(r.pf > 0 && r.pf <= 1)) out.push({ group: g.name, text: tr`${r.label}: power factor must be between 0 and 1` });
+        for (const [k, v] of [['demand factor', r.uf], ['diversity factor', r.df]] as const) if (v !== undefined && (v < 0 || v > 1)) out.push({ group: g.name, text: tr`${r.label}: ${k} must be between 0 and 1` });
       }
     }
   }

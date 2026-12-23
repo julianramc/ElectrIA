@@ -51,7 +51,7 @@ export default function CadSheets({ project, calcProject, results, annotations, 
       outlines={sheetOutlines(project)} onOutline={onActive}
       onMoveToSheet={(boardId, to) => {
         onChange({ ...project, drawingSet: movePanelToSheet(set, boardId, to, boardsInSupplyOrder(project).map((b) => b.id)) });
-        onStatus(`${boardId} moved to ${set.sheets.find((x) => x.id === to)?.number}`);
+        onStatus(tr`${boardId} moved to ${set.sheets.find((x) => x.id === to)?.number}`);
       }} />
   );
   return (

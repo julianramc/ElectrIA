@@ -145,8 +145,8 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
       const name = `${safeFileName(project.name)} - ${safeFileName(doc.title)}`;
       const m = kind === 'pdf'
         ? await savePdf(`${name}.pdf`, buildSpecHtml(project, doc), specPdfPage(project, doc), { output: 'specDoc', project })
-        : await saveBinary(`${name}.docx`, await (await import('../../docs/specWord')).specDocxBytes(project, doc), 'Word document', 'docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', { output: 'specDoc', project });
-      if (m) onStatus?.(view.missing.length ? `${m} — ${view.missing.length} value${view.missing.length === 1 ? '' : 's'} in it are DATA REQUIRED` : m);
+        : await saveBinary(`${name}.docx`, await (await import('../../docs/specWord')).specDocxBytes(project, doc), tr('Word document'), 'docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', { output: 'specDoc', project });
+      if (m) onStatus?.(view.missing.length ? tr`${m} — ${view.missing.length} value${view.missing.length === 1 ? '' : 's'} in it are DATA REQUIRED` : m);
     } finally {
       setBusy(false);
     }
@@ -166,15 +166,15 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
   const addCells = (text: string, from: string): boolean => {
     const rows = tableFromText(text);
     if (!rows) return false;
-    addBlock('table', { table: { rows } }, `Table added from ${from}: ${rows.length} row${rows.length === 1 ? '' : 's'} × ${rows[0].length} column${rows[0].length === 1 ? '' : 's'}`);
+    addBlock('table', { table: { rows } }, tr`Table added from ${from}: ${rows.length} row${rows.length === 1 ? '' : 's'} × ${rows[0].length} column${rows[0].length === 1 ? '' : 's'}`);
     return true;
   };
   const addPicture = (file: File | undefined | null) => {
     if (!file) return;
-    if (!/^image\/(png|jpeg)$/.test(file.type)) { onStatus?.('Picture: choose a PNG or JPEG picture'); return; }
-    if (file.size > IMAGE_MAX_BYTES) { onStatus?.(`Picture: the file is ${Math.round(file.size / 1000)} kB; use one under ${IMAGE_MAX_BYTES / 1000} kB (it is kept in the project file)`); return; }
+    if (!/^image\/(png|jpeg)$/.test(file.type)) { onStatus?.(tr('Picture: choose a PNG or JPEG picture')); return; }
+    if (file.size > IMAGE_MAX_BYTES) { onStatus?.(tr`Picture: the file is ${Math.round(file.size / 1000)} kB; use one under ${IMAGE_MAX_BYTES / 1000} kB (it is kept in the project file)`); return; }
     const r = new FileReader();
-    r.onload = () => { const image = imageFromDataUrl(String(r.result)); if (image) addBlock('image', { image }, `Picture added: ${image.w} × ${image.h} pixels`); else onStatus?.('Picture: the file could not be read as a PNG or JPEG picture'); };
+    r.onload = () => { const image = imageFromDataUrl(String(r.result)); if (image) addBlock('image', { image }, tr`Picture added: ${image.w} × ${image.h} pixels`); else onStatus?.(tr('Picture: the file could not be read as a PNG or JPEG picture')); };
     r.readAsDataURL(file);
   };
   /** Paste on the page: copied cells (Sheets, Excel) become a table, a copied picture a picture; plain text is left
@@ -182,53 +182,53 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
   const onPaste = (e: ClipboardEvent) => {
     const pic = [...(e.clipboardData?.files ?? [])].find((f) => /^image\/(png|jpeg)$/.test(f.type));
     if (e.target instanceof HTMLInputElement) return; // a table cell or a caption: paste as text
-    if (addCells(e.clipboardData?.getData('text/plain') ?? '', 'the copied cells')) { e.preventDefault(); return; }
+    if (addCells(e.clipboardData?.getData('text/plain') ?? '', tr('the copied cells'))) { e.preventDefault(); return; }
     if (pic) { e.preventDefault(); addPicture(pic); }
   };
   const pasteCells = () => {
     const read = navigator.clipboard?.readText?.();
-    if (!read) { onStatus?.('Paste cells: click the page and press Ctrl+V'); return; }
-    void read.then((text) => { if (!addCells(text, 'the copied cells')) onStatus?.('Paste cells: nothing copied from a sheet — copy two or more cells in Sheets or Excel first'); }).catch(() => onStatus?.('Paste cells: click the page and press Ctrl+V'));
+    if (!read) { onStatus?.(tr('Paste cells: click the page and press Ctrl+V')); return; }
+    void read.then((text) => { if (!addCells(text, tr('the copied cells'))) onStatus?.(tr('Paste cells: nothing copied from a sheet — copy two or more cells in Sheets or Excel first')); }).catch(() => onStatus?.(tr('Paste cells: click the page and press Ctrl+V')));
   };
   const fromSheet = (id: string) => {
     const sheet = project.sheets?.sheets.find((x) => x.id === id), rows = sheet && tableFromSheet(sheet);
     if (!sheet) return;
-    if (!rows) { onStatus?.(`Table from sheet: ${sheet.name} is empty`); return; }
-    addBlock('table', { table: { rows } }, `Table added from sheet ${sheet.name}: ${rows.length} × ${rows[0].length} (a copy — it does not follow the sheet)`);
+    if (!rows) { onStatus?.(tr`Table from sheet: ${sheet.name} is empty`); return; }
+    addBlock('table', { table: { rows } }, tr`Table added from sheet ${sheet.name}: ${rows.length} × ${rows[0].length} (a copy — it does not follow the sheet)`);
   };
   // ---- templates and the specification's own file
   const keepTemplates = (list: SpecTemplate[]): boolean => {
-    if (!saveTemplates(list)) { onStatus?.('Templates: this computer’s storage did not take the library (it may be full)'); return false; }
+    if (!saveTemplates(list)) { onStatus?.(tr('Templates: this computer’s storage did not take the library (it may be full)')); return false; }
     setTemplates(list);
     return true;
   };
-  const tplError = templateNameError(tplName) ?? (tplKind === 'clauses' && !clause ? 'Click the heading or clause to save first.' : undefined);
+  const tplError = templateNameError(tplName) ?? (tplKind === 'clauses' && !clause ? tr('Click the heading or clause to save first.') : undefined);
   const saveTemplate = () => {
     const t = tplError ? undefined : templateOf(doc, tplKind, tplName, { sectionId: section!.id, clauseId: clause?.id });
     if (!t) return;
-    if (JSON.stringify(t).length > TEMPLATE_MAX_CHARS) { onStatus?.('Template not saved: it is too large for the library (its pictures) — remove or shrink the pictures, or use Save specification as'); return; }
+    if (JSON.stringify(t).length > TEMPLATE_MAX_CHARS) { onStatus?.(tr('Template not saved: it is too large for the library (its pictures) — remove or shrink the pictures, or use Save specification as')); return; }
     const next = withTemplate(templates, t);
     if (!keepTemplates(next.list)) return;
-    onStatus?.(`Template ${next.updated ? 'updated' : 'saved'}: ${t.name} (${TEMPLATE_KINDS[t.kind].toLowerCase()}, ${templateSummary(t)})`);
+    onStatus?.(tr`Template ${next.updated ? 'updated' : 'saved'}: ${t.name} (${TEMPLATE_KINDS[t.kind].toLowerCase()}, ${templateSummary(t)})`);
     setTplName(''); setPanel('library');
   };
   const putTemplate = (t: SpecTemplate) => {
     const r = applyTemplate(doc, t, { sectionId: section!.id, clauseId: clause?.id });
     save(r.doc);
     if (t.kind === 'clauses') setClauseId(null); else { setSectionId(r.added[0]); setClauseId(null); }
-    onStatus?.(t.kind === 'spec' ? `Specification replaced by the template ${t.name} (undo to return to yours)` : `Template added: ${t.name} (${templateSummary(t)})`);
+    onStatus?.(t.kind === 'spec' ? tr`Specification replaced by the template ${t.name} (undo to return to yours)` : tr`Template added: ${t.name} (${templateSummary(t)})`);
   };
   const saveSpecFile = async () => {
     const name = `${safeFileName(project.name)} — ${safeFileName(doc.title)}.${SPEC_FILE_EXT}`;
-    try { const path = await saveText(name, specFileText(doc), 'ElectrIA specification', SPEC_FILE_EXT, { output: 'specFile' }); if (path !== null) onStatus?.(`Specification saved as a file: ${path || name}`); }
-    catch (e) { onStatus?.(`Save failed: ${String((e as Error)?.message ?? e)}`); }
+    try { const path = await saveText(name, specFileText(doc), tr('ElectrIA specification'), SPEC_FILE_EXT, { output: 'specFile' }); if (path !== null) onStatus?.(tr`Specification saved as a file: ${path || name}`); }
+    catch (e) { onStatus?.(tr`Save failed: ${String((e as Error)?.message ?? e)}`); }
   };
   const openSpecFile = async (file: File | undefined) => {
     if (!file) return;
     const next = specFromFileText(await file.text());
-    if (!next) { onStatus?.(`${file.name}: not a specification saved by ElectrIA`); return; }
+    if (!next) { onStatus?.(tr`${file.name}: not a specification saved by ElectrIA`); return; }
     save(next); setSectionId(next.sections[0].id); setClauseId(null);
-    onStatus?.(`Specification opened from ${file.name}: ${next.sections.length} section${next.sections.length === 1 ? '' : 's'} (undo to return to the one before)`);
+    onStatus?.(tr`Specification opened from ${file.name}: ${next.sections.length} section${next.sections.length === 1 ? '' : 's'} (undo to return to the one before)`);
   };
   // ---- a Word document, and linking typed values to the project
   const openWord = async (file: File | undefined) => {
@@ -241,14 +241,14 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
       save(next); setSectionId(next.sections[0].id); setClauseId(null);
       const found = linkSuggestions(next, specFields(project, next)).length;
       setLinkOff(new Set()); setPanel(found ? 'link' : null);
-      onStatus?.(`Word document opened — ${file.name}: ${wordReadText(report)}${found ? `. ${found} project value${found === 1 ? '' : 's'} found in the wording: choose which to link` : ''} (undo to return to the specification before)`);
+      onStatus?.(tr`Word document opened — ${file.name}: ${wordReadText(report)}${found ? tr`. ${found} project value${found === 1 ? '' : 's'} found in the wording: choose which to link` : ''} (undo to return to the specification before)`);
     } catch (e) { onStatus?.(`${file.name}: ${String((e as Error)?.message ?? e)}`); }
   };
   const suggestions = useMemo(() => (panel === 'link' ? linkSuggestions(doc, fields) : []), [panel, doc, fields]);
   const linkChosen = () => {
     const r = linkFields(doc, suggestions.filter((x) => !linkOff.has(x.key)).map((x) => x.key), fields);
     if (r.replaced) save(r.doc);
-    onStatus?.(r.replaced ? `Linked to the project: ${r.replaced} place${r.replaced === 1 ? '' : 's'} now follow${r.replaced === 1 ? 's' : ''} the project values` : 'Nothing was chosen to link');
+    onStatus?.(r.replaced ? tr`Linked to the project: ${r.replaced} place${r.replaced === 1 ? '' : 's'} now follow${r.replaced === 1 ? 's' : ''} the project values` : tr('Nothing was chosen to link'));
     setPanel(null);
   };
   // ---- the specification's own revisions
@@ -257,14 +257,14 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
   const changeList = useMemo(() => changeRows(doc, view, changes, project), [doc, view, changes, project]);
   const [revId, setRevId] = useState(''), [revNote, setRevNote] = useState(''), [revBy, setRevBy] = useState('');
   const idToIssue = revId.trim() || nextRevisionId(revs);
-  const issueError = revisionIdError(doc, idToIssue) ?? (!revNote.trim() ? 'Say what this revision is (e.g. Issued for tender).' : !changedSinceIssue(doc, project) ? `Nothing has changed since revision ${lastRev?.id}.` : !included ? 'Include a section first.' : undefined);
+  const issueError = revisionIdError(doc, idToIssue) ?? (!revNote.trim() ? tr('Say what this revision is (e.g. Issued for tender).') : !changedSinceIssue(doc, project) ? tr`Nothing has changed since revision ${lastRev?.id}.` : !included ? tr('Include a section first.') : undefined);
   const issue = () => {
     if (issueError) return;
     save(issueRevision(doc, { id: idToIssue, description: revNote, by: revBy }, new Date(), project));
-    onStatus?.(`Specification revision ${idToIssue} issued${changes.base ? ` — ${changes.count} change${changes.count === 1 ? '' : 's'} against revision ${changes.base}` : ''}`);
+    onStatus?.(tr`Specification revision ${idToIssue} issued${changes.base ? tr` — ${changes.count} change${changes.count === 1 ? '' : 's'} against revision ${changes.base}` : ''}`);
     setRevId(''); setRevNote('');
   };
-  const withdraw = () => { if (!lastRev) return; save(withdrawLast(doc)); onStatus?.(`Revision ${lastRev.id} withdrawn — the wording is unchanged (undo to bring it back)`); };
+  const withdraw = () => { if (!lastRev) return; save(withdrawLast(doc)); onStatus?.(tr`Revision ${lastRev.id} withdrawn — the wording is unchanged (undo to bring it back)`); };
   /** The revision a line's change belongs to, when changes are shown at all (any of the marks on). */
   const lineMark = (id: string): string | undefined => (changes.base && (marks.highlight || marks.cloud || marks.triangle) && (changes.lines.has(id) || changes.newSections.has(section!.id)) ? changes.rev : undefined);
   const isBlock = clause?.kind === 'table' || clause?.kind === 'image';
@@ -274,13 +274,13 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
   const setMargin = (side: keyof SpecMargins, v: string) => { const n = Number(v); if (Number.isFinite(n)) save(withSetup(doc, { marginsMm: { ...setup.marginsMm, [side]: Math.min(60, Math.max(5, n)) } })); };
   const readLogo = (file: File | undefined) => {
     if (!file) return;
-    if (!/^image\/(png|jpeg)$/.test(file.type)) { onStatus?.('Logo: choose a PNG or JPEG picture'); return; }
-    if (file.size > LOGO_MAX) { onStatus?.(`Logo: the picture is ${Math.round(file.size / 1000)} kB; use one under ${LOGO_MAX / 1000} kB`); return; }
+    if (!/^image\/(png|jpeg)$/.test(file.type)) { onStatus?.(tr('Logo: choose a PNG or JPEG picture')); return; }
+    if (file.size > LOGO_MAX) { onStatus?.(tr`Logo: the picture is ${Math.round(file.size / 1000)} kB; use one under ${LOGO_MAX / 1000} kB`); return; }
     const r = new FileReader();
-    r.onload = () => { save(withSetup(doc, { logo: String(r.result), ...(setup.logoPlace === 'none' ? { logoPlace: 'header-left' as const } : {}) })); onStatus?.('Logo: set for this specification'); };
+    r.onload = () => { save(withSetup(doc, { logo: String(r.result), ...(setup.logoPlace === 'none' ? { logoPlace: 'header-left' as const } : {}) })); onStatus?.(tr('Logo: set for this specification')); };
     r.readAsDataURL(file);
   };
-  const dropDetail = (id: string) => { const n = fieldUses(doc, `detail.${id}`); save(removeDetail(doc, id)); if (n) onStatus?.(`Detail removed — ${n} clause${n === 1 ? '' : 's'} used it and now show DATA REQUIRED (undo to bring it back)`); };
+  const dropDetail = (id: string) => { const n = fieldUses(doc, `detail.${id}`); save(removeDetail(doc, id)); if (n) onStatus?.(tr`Detail removed — ${n} clause${n === 1 ? '' : 's'} used it and now show DATA REQUIRED (undo to bring it back)`); };
   const pick = (id: string | null) => { setClauseId(id); caret.current = null; };
   const commitText = (id: string, text: string) => { const c = section.clauses.find((x) => x.id === id); if (c && c.text !== text) save(withClause(doc, section.id, id, { text })); };
   const add = (kind: SpecKind) => {
@@ -298,7 +298,7 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
     caret.current = at + key.length + 4;
   };
   const addNewSection = () => {
-    const next = addSection(doc, 'New section');
+    const next = addSection(doc, tr('New section'));
     save(next);
     setSectionId(next.sections[next.sections.length - 1].id); pick(null); setRenaming(true);
   };
@@ -309,7 +309,7 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
     setSectionId(rest.sections[0].id); pick(null);
   };
   const rename = (v: string) => { setRenaming(false); if (v.trim() && v.trim() !== section.title) save(withSectionTitle(doc, section.id, v)); };
-  const startOver = () => { save(starterSpec()); setSectionId('S1'); pick(null); onStatus?.('Specification: the starter wording is back (undo to return to yours)'); };
+  const startOver = () => { save(starterSpec()); setSectionId('S1'); pick(null); onStatus?.(tr('Specification: the starter wording is back (undo to return to yours)')); };
 
   if (!section || !block) return <div className="spx"><style>{CSS}</style><h3>{tr('Specification')}</h3><p className="spx-note">{tr('No sections.')}</p></div>;
   const numberOf = (id: string) => view.blocks.find((b) => b.id === id)?.no ?? '–';
@@ -321,7 +321,7 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
       <h3>{tr('Specification')}</h3>
       <p className="spx-note">{tr('The project specification, electrical and ELV. Tick the sections, edit the clauses in your own wording, and put project values in a clause as fields — they follow the design. The starter text is plain wording to edit, not text of any standard. Export Word gives a file to finish in Word; Export PDF a black-and-white document.')}</p>
 
-      <PageRibbon label={tr('Specification tools')} tab={tab} onTab={setTab} tabs={[{ id: 'file', name: 'File' }, { id: 'home', name: 'Home' }, { id: 'setup', name: 'Specification' }, { id: null, name: 'Insert' }, { id: 'review', name: 'Review' }]}>
+      <PageRibbon label={tr('Specification tools')} tab={tab} onTab={setTab} tabs={[{ id: 'file', name: tr('File') }, { id: 'home', name: 'Home' }, { id: 'setup', name: tr('Specification') }, { id: null, name: tr('Insert') }, { id: 'review', name: tr('Review') }]}>
         {tab === 'file' ? (
           <>
             <Group name="Specification">
@@ -444,7 +444,7 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
               </Rows>
             </Group>
             <Group name="Tables and pictures">
-              <Big icon={TableIcon} label={tr('Add table')} onClick={() => addBlock('table', { table: { rows: [['', '', ''], ['', '', ''], ['', '', '']] } }, 'Table added: 3 × 3')} />
+              <Big icon={TableIcon} label={tr('Add table')} onClick={() => addBlock('table', { table: { rows: [['', '', ''], ['', '', ''], ['', '', '']] } }, tr('Table added: 3 × 3'))} />
               <Rows>
                 <Small icon={ClipboardPaste} label={tr('Paste cells')} onClick={pasteCells} />
                 <Small icon={ImageIcon} label={tr('Add picture')} onClick={() => picFile.current?.click()} />
@@ -536,7 +536,7 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
             <div key={t.id} className="spx-tpl">
               <span><b>{t.name}</b><br /><span className="spx-note">{tr`${TEMPLATE_KINDS[t.kind]} · ${templateSummary(t)} · saved ${t.updatedAt}`}</span></span>
               <button type="button" aria-label={tr`Use template ${t.name}`} onClick={() => putTemplate(t)}>{t.kind === 'spec' ? tr('Replace specification') : t.kind === 'section' ? tr('Add after this section') : tr('Add here')}</button>
-              <button type="button" aria-label={tr`Delete template ${t.name}`} title={tr('Delete this template from the library')} onClick={() => { if (keepTemplates(removeTemplate(templates, t.id))) onStatus?.(`Template deleted: ${t.name}`); }}><Trash2 size={15} aria-hidden /></button>
+              <button type="button" aria-label={tr`Delete template ${t.name}`} title={tr('Delete this template from the library')} onClick={() => { if (keepTemplates(removeTemplate(templates, t.id))) onStatus?.(tr`Template deleted: ${t.name}`); }}><Trash2 size={15} aria-hidden /></button>
             </div>
           ))}
           <p className="spx-note">{tr('Clauses go in after the clause being edited (at the end of the section when none). The library is kept on this computer and synced with your LV Database library file.')}</p>

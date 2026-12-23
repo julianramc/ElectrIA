@@ -486,7 +486,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
     [`<path d="M8 -8 V4 H44 V-2" stroke="${GREEN}" stroke-width="1.6" fill="none"/>`, tr('Transformer tank / body earth bar to its stud on the RMU earth bar'), 26],
     [`${ln(8, -5, 44, -5, 2.6)}${ln(8, 5, 44, 5, 2.6, GREEN)}${ln(20, 5, 20, 12, 1.4, GREEN)}`, tr('Panel N bar (isolated from earth) and E bar with the panel body bonded to it'), 26],
     [separation(8, 44, 4, '≥ 6 m'), tr('6 m minimum separation between pits'), 26],
-    [`<rect x="12" y="-7" width="30" height="13" rx="2" fill="#e8f5ec" stroke="${GREEN}" stroke-width="0.8"/>`, opts.mono ? 'Measured resistance of the pit; FAIL when its pit group is above the limit' : tr('Measured resistance: green within the limit for its pit group, red above'), 26],
+    [`<rect x="12" y="-7" width="30" height="13" rx="2" fill="#e8f5ec" stroke="${GREEN}" stroke-width="0.8"/>`, opts.mono ? tr('Measured resistance of the pit; FAIL when its pit group is above the limit') : tr('Measured resistance: green within the limit for its pit group, red above'), 26],
     [`<path d="M8 0 H44" stroke="${GREEN}" stroke-width="1.6"/>`, tr`Earth conductor 1C ${mm} mm² CU/PVC`, 26],
     [tr`${ln(14, -10, 14, 10, 1.6, GREEN)}<circle cx="14" cy="2" r="2" fill="${GREEN}"/><path d="M14 2 L22 -6 H26" stroke="#5b6b82" stroke-width="0.9" fill="none"/><rect x="26" y="-13" width="22" height="13" rx="3" fill="#fff" stroke="#5b6b82" stroke-width="0.8"/>`, tr('Cable tag: number and size of the cables from that bar'), 26],
     [`<path d="M8 6 L18 -4 H34 L44 6" stroke="${GREEN}" stroke-width="1.6" fill="none"/>`, tr`Pit-to-pit link 1C ${mm} mm² Cu in the soil (same system, same substation)`, 26],
@@ -531,7 +531,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
   };
   // Untested pits print a line to fill in on site.
   const blank = opts.mono ? '__________' : '';
-  const scheduleRows = [[tr('Pit'), 'Equipment / connection', tr('Earth system / substation'), tr('Limit'), 'Conductor / electrode', tr('Measured'), tr('Tested (date, by)'), tr('Result')], ...L.pits.map((p) => {
+  const scheduleRows = [[tr('Pit'), tr('Equipment / connection'), tr('Earth system / substation'), tr('Limit'), tr('Conductor / electrode'), tr('Measured'), tr('Tested (date, by)'), tr('Result')], ...L.pits.map((p) => {
     const it = L.items.find((item) => item.key === p.itemKey)!;
     const st = pitStatus(p);
     return [`${p.id} ${tagOf.get(p.id) ?? ''}`.trim(), `${it.equipment} / ${it.point}`, `${kindInfo(p.kind).label}${p.kind === 'lp' ? '' : ` / ${it.group}`}`, p.limitOhm !== undefined ? `${p.limitOhm} ohm` : tr('Not entered'), tr`1C ${mm} mm² Cu/PVC, ${L.electrodeM} m Cu-bonded rod`,

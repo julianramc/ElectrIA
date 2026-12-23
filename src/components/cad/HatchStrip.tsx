@@ -155,9 +155,9 @@ export function HatchStrip(p: HatchStripProps) {
   const file = useRef<HTMLInputElement>(null);
 
   const why = {
-    edit: 'Needs a hatch being edited: use Edit hatch (HE)',
-    some: 'Select a hatch first',
-    one: 'Select one hatch first'
+    edit: tr('Needs a hatch being edited: use Edit hatch (HE)'),
+    some: tr('Select a hatch first'),
+    one: tr('Select one hatch first')
   };
   const needsEdit = !edit ? why.edit : edited === 0 ? why.some : '';
   const needsOne = !edit ? why.edit : edited !== 1 ? (edited === 0 ? why.some : why.one) : '';
@@ -173,9 +173,9 @@ export function HatchStrip(p: HatchStripProps) {
     <div className="hatch-strip" role="toolbar" aria-label={edit ? tr('Edit hatch') : tr('Hatch')}>
       <div className="hatch-strip-panel" role="group" aria-label={tr('Boundary')}>
         <div className="hatch-strip-tools">
-          {modeBtn('point', 'Pick point', '', 'click inside a closed area or a room; the hatch stops at the nearest closed outline and leaves islands clear', <IcPick />, true, edit ? 'Starts a new hatch: use Hatch (H)' : '')}
+          {modeBtn('point', tr('Pick point'), '', tr('click inside a closed area or a room; the hatch stops at the nearest closed outline and leaves islands clear'), <IcPick />, true, edit ? tr('Starts a new hatch: use Hatch (H)') : '')}
           <div className="hatch-strip-col">
-            {modeBtn('select', 'Select', '', edit ? 'click another hatch to edit it' : 'click a closed polyline, rectangle or circle to hatch it', <IcSelect />, false)}
+            {modeBtn('select', tr('Select'), '', edit ? tr('click another hatch to edit it') : tr('click a closed polyline, rectangle or circle to hatch it'), <IcSelect />, false)}
             <span className="hatch-strip-split">
               <button type="button" className={`hatch-strip-b row${pick === 'keep' || pick === 'again' ? ' on' : ''}`} aria-pressed={pick === 'keep' || pick === 'again'} disabled={!!removeReason}
                 title={removeReason ? tr`Remove: ${removeReason}` : tr('Remove: click a closed object inside the hatch to keep it clear')} onClick={() => p.onPick('keep')}><IcRemove /><span>{tr('Remove')}</span></button>

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Feeder, Project } from '../types';
 import type { PlanCheck } from './hierarchy';
 import { sequence } from './hierarchyBuilder';
@@ -16,10 +17,10 @@ import { boardOf } from '../calc/network';
 
 export type PanelRole = 'LV-ACB' | 'MDB' | 'LV-MDB' | 'SMDB' | 'DB' | 'LV-EMDB' | 'EMDB' | 'ESMDB' | 'EDB' | 'MCC' | 'EMCC' | 'FP';
 export const PANEL_ROLES: { role: PanelRole; label: string }[] = [
-  { role: 'LV-ACB', label: 'LV ACB at the substation' }, { role: 'MDB', label: 'Main distribution board' }, { role: 'LV-MDB', label: 'LV main distribution board' },
-  { role: 'SMDB', label: 'Sub-main distribution board' }, { role: 'DB', label: 'Distribution board' },
-  { role: 'LV-EMDB', label: 'LV emergency main board' }, { role: 'EMDB', label: 'Emergency main board (ATS)' }, { role: 'ESMDB', label: 'Emergency sub-main board' }, { role: 'EDB', label: 'Emergency distribution board' },
-  { role: 'MCC', label: 'Motor control centre (package panel)' }, { role: 'EMCC', label: 'Emergency motor control centre (package panel)' }
+  { role: 'LV-ACB', label: tr('LV ACB at the substation') }, { role: 'MDB', label: tr('Main distribution board') }, { role: 'LV-MDB', label: tr('LV main distribution board') },
+  { role: 'SMDB', label: tr('Sub-main distribution board') }, { role: 'DB', label: tr('Distribution board') },
+  { role: 'LV-EMDB', label: tr('LV emergency main board') }, { role: 'EMDB', label: tr('Emergency main board (ATS)') }, { role: 'ESMDB', label: tr('Emergency sub-main board') }, { role: 'EDB', label: tr('Emergency distribution board') },
+  { role: 'MCC', label: tr('Motor control centre (package panel)') }, { role: 'EMCC', label: tr('Emergency motor control centre (package panel)') }
 ];
 
 export const prefixOf = (project: Project, role: string): string => (project.panelPrefixes as Record<string, string> | undefined)?.[role]?.trim() || role;
@@ -53,11 +54,11 @@ const whole = (n: number, min: number, max: number) => Number.isInteger(n) && n 
 export function planEmergency(project: Project, spec: EmergencySpec): { boards: Board[]; feeders: Feeder[]; checks: PlanCheck[]; ok: boolean } {
   const checks: PlanCheck[] = [];
   const bad = (text: string) => checks.push({ level: 'bad', text });
-  if (!whole(spec.count, 1, 10)) bad('Emergency main boards: a whole number from 1 to 10 (normally 1).');
-  if (!whole(spec.esmdb, 0, 500) || !whole(spec.edb, 0, 2000)) bad('Emergency sub-panel counts must be whole numbers of 0 or more.');
-  if (spec.generatorKva !== undefined && !(spec.generatorKva > 0)) bad('Generator rating must be above 0 kVA, or leave it blank to assign later.');
+  if (!whole(spec.count, 1, 10)) bad(tr('Emergency main boards: a whole number from 1 to 10 (normally 1).'));
+  if (!whole(spec.esmdb, 0, 500) || !whole(spec.edb, 0, 2000)) bad(tr('Emergency sub-panel counts must be whole numbers of 0 or more.'));
+  if (spec.generatorKva !== undefined && !(spec.generatorKva > 0)) bad(tr('Generator rating must be above 0 kVA, or leave it blank to assign later.'));
   const mains = project.boards.find((b) => b.id === spec.mainsFrom);
-  if (!mains) bad('Choose the normal panel that gives the ATS its mains supply.');
+  if (!mains) bad(tr('Choose the normal panel that gives the ATS its mains supply.'));
   if (checks.some((c) => c.level === 'bad')) return { boards: [], feeders: [], checks, ok: false };
   const E = prefixOf(project, 'EMDB'), ES = prefixOf(project, 'ESMDB'), ED = prefixOf(project, 'EDB');
   const eSeq = sequence(project, E, spec.count), sSeq = sequence(project, ES, spec.esmdb), dSeq = sequence(project, ED, spec.edb);
@@ -75,16 +76,16 @@ export function planEmergency(project: Project, spec: EmergencySpec): { boards: 
   spread(spec.edb, dbParents.length).forEach((n, g) => { for (let k = 0; k < n; k++) { const id = `${ED}-${dSeq(++dN)}`; boards.push({ id, name: id, kind: 'DB', upstreamId: dbParents[g].id }); } });
   const taken = new Set([...project.boards.map((b) => b.id), ...project.feeders.map((f) => f.id)]);
   const clash = boards.filter((b) => taken.has(b.id));
-  if (clash.length) bad(`Already in the project: ${clash.slice(0, 5).map((b) => b.id).join(', ')}`);
+  if (clash.length) bad(tr`Already in the project: ${clash.slice(0, 5).map((b) => b.id).join(', ')}`);
   const feeders: Feeder[] = spec.incomers ? boards.map((b) => ({
-    id: `INC-${b.id}`, boardId: b.upstreamId!, feedsBoardId: b.id, name: b.kind === 'EMDB' ? `To ${b.id} (ATS mains)` : `To ${b.id}`,
+    id: `INC-${b.id}`, boardId: b.upstreamId!, feedsBoardId: b.id, name: b.kind === 'EMDB' ? tr`To ${b.id} (ATS mains)` : `To ${b.id}`,
     lengthM: 10, lengthToCheck: true, cableCsaMm2: b.kind === 'DB' ? 16 : 35, breakerRatingA: b.kind === 'DB' ? 63 : 100, breakerIcuKa: b.kind === 'DB' ? 10 : 25,
     loadKw: 0, demandFactor: 1, powerFactor: 0.9, cores: 4 as const, sizingPending: true
   })) : [];
-  if (feeders.some((f) => taken.has(f.id))) bad('An incomer id is already used — rename the existing feeder first.');
-  checks.push({ level: 'warn', text: `ATS: mains from ${mains!.id}, standby ${spec.generatorKva ? `generator ${spec.generatorKva} kVA` : 'generator to assign (enter its kVA on the EMDB)'} — everything on and below ${emdbs.map((b) => b.id).join(', ')} counts as essential load.` });
-  if (spec.count > 1) checks.push({ level: 'warn', text: 'More than one EMDB — usual practice is normally one dedicated emergency panel.' });
-  if (feeders.length) checks.push({ level: 'warn', text: `${feeders.length} incomers are placeholders: sizing pending, lengths to check.` });
-  if (!checks.some((c) => c.level === 'bad')) checks.push({ level: 'ok', text: 'Names are unique and every panel has a parent.' });
+  if (feeders.some((f) => taken.has(f.id))) bad(tr('An incomer id is already used — rename the existing feeder first.'));
+  checks.push({ level: 'warn', text: tr`ATS: mains from ${mains!.id}, standby ${spec.generatorKva ? tr`generator ${spec.generatorKva} kVA` : tr('generator to assign (enter its kVA on the EMDB)')} — everything on and below ${emdbs.map((b) => b.id).join(', ')} counts as essential load.` });
+  if (spec.count > 1) checks.push({ level: 'warn', text: tr('More than one EMDB — usual practice is normally one dedicated emergency panel.') });
+  if (feeders.length) checks.push({ level: 'warn', text: tr`${feeders.length} incomers are placeholders: sizing pending, lengths to check.` });
+  if (!checks.some((c) => c.level === 'bad')) checks.push({ level: 'ok', text: tr('Names are unique and every panel has a parent.') });
   return { boards, feeders, checks, ok: !checks.some((c) => c.level === 'bad') };
 }

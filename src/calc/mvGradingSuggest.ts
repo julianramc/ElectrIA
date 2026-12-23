@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { settingsOf, type GridSource, type MvRelay, type Project, type RelayCurve } from '../types';
 import { onMvSide } from '../diagram/mvArrangement';
 import { updateGridSource, updateRmu } from '../model/hvSupply';
@@ -21,7 +22,7 @@ const EPS = 1e-9;
 
 export type MvRelayField = 'pickupA' | 'tms' | 'earthPickupA' | 'earthTms';
 
-export const MV_FIELD_LABEL: Record<MvRelayField, string> = { pickupA: 'I> A', tms: 'TMS', earthPickupA: 'Ie> A', earthTms: 'Ie TMS' };
+export const MV_FIELD_LABEL: Record<MvRelayField, string> = { pickupA: 'I> A', tms: 'TMS', earthPickupA: tr('Ie> A'), earthTms: tr('Ie TMS') };
 
 export interface MvProposal {
   /** Label shown to the user, e.g. "RMU-1 tee-off relay", "MV incomer relay". */
@@ -105,9 +106,9 @@ function suggestAll(project: Project): { proposals: MvProposal[]; unmet: { text:
     const ok = pos(cur) && cur >= minPickup - EPS && (minFaultA === undefined || minFaultA >= 1.5 * cur - EPS);
     if (ok) return cur;
     const to = roundUp(minPickup, pickupStepA(relay));
-    push({ device, field: 'pickupA', from: cur, to, why: `at least 1.2 × FLC (${fmt(flcA)} A), in ${fmt(pickupStepA(relay))} A steps`, target });
+    push({ device, field: 'pickupA', from: cur, to, why: tr`at least 1.2 × FLC (${fmt(flcA)} A), in ${fmt(pickupStepA(relay))} A steps`, target });
     if (minFaultA !== undefined && minFaultA < 1.5 * to - EPS) {
-      unmet.push({ text: `${device}: minimum fault ${fmt(minFaultA)} A is below 1.5 × the lowest allowed pick-up (${fmt(to)} A)`, ...tag });
+      unmet.push({ text: tr`${device}: minimum fault ${fmt(minFaultA)} A is below 1.5 × the lowest allowed pick-up (${fmt(to)} A)`, ...tag });
     }
     return to;
   };
@@ -123,22 +124,22 @@ function suggestAll(project: Project): { proposals: MvProposal[]; unmet: { text:
         const flc = c.tx.flcMvA;
         const fuseT = (a: number) => fuseTimeS(rmu.fuseA ?? 0, a, rmu.fusePoints);
         if (!(rmu.fuseA && rmu.fuseA > 0) && !(rmu.fusePoints && rmu.fusePoints.length >= 2)) continue;
-        const dev = `${name} tee-off fuse`;
-        if (!(fuseT(settings.inrushMultiple * flc) > settings.inrushTimeS)) unmet.push({ text: `${dev} operates at the transformer inrush (G1): choose another fuse`, ...tag });
+        const dev = tr`${name} tee-off fuse`;
+        if (!(fuseT(settings.inrushMultiple * flc) > settings.inrushTimeS)) unmet.push({ text: tr`${dev} operates at the transformer inrush (G1): choose another fuse`, ...tag });
         const lvMv = c.faults.lvMaxKaAtMv;
-        if (lvMv !== undefined && !(fuseT(lvMv * 1000) <= 2 + EPS)) unmet.push({ text: `${dev} does not clear the LV through-fault within 2 s (G2): choose another fuse`, ...tag });
+        if (lvMv !== undefined && !(fuseT(lvMv * 1000) <= 2 + EPS)) unmet.push({ text: tr`${dev} does not clear the LV through-fault within 2 s (G2): choose another fuse`, ...tag });
         const lvKa = lvMaxKaOf(c);
         const tLv = lvKa !== undefined ? lvBreakerTimeAtS(c.board, lvKa * 1000) : undefined;
         if (lvMv !== undefined && tLv !== undefined) {
           const t = fuseT(lvMv * 1000);
-          if (Number.isFinite(t) && t - tLv < marginFuse - EPS) unmet.push({ text: `${dev} does not grade with the ${c.board.id} main breaker (G3): choose another fuse`, ...tag });
+          if (Number.isFinite(t) && t - tLv < marginFuse - EPS) unmet.push({ text: tr`${dev} does not grade with the ${c.board.id} main breaker (G3): choose another fuse`, ...tag });
         }
       }
       continue;
     }
     if (rmu.tOff !== 'vcb') continue;
 
-    const device = `${name} tee-off relay`;
+    const device = tr`${name} tee-off relay`;
     const target = { rmu: name };
     const relay = rmu.relay;
     const flcA = Math.max(...cs.map((c) => c.tx.flcMvA));
@@ -180,11 +181,11 @@ function suggestAll(project: Project): { proposals: MvProposal[]; unmet: { text:
     if (!(pos(curTms) && lower(mk(curTms)) && upper(mk(curTms)))) {
       const pick = steps.find((s) => lower(mk(s)));
       if (pick === undefined) {
-        unmet.push({ text: `${device}: no ${curve === 'DT' ? 'time' : 'TMS'} up to ${fmt(steps[steps.length - 1])} avoids inrush trip and grades with the LV breaker (G1, G3)`, ...tag });
+        unmet.push({ text: tr`${device}: no ${curve === 'DT' ? tr('time') : tr('TMS')} up to ${fmt(steps[steps.length - 1])} avoids inrush trip and grades with the LV breaker (G1, G3)`, ...tag });
       } else {
         finalTms = pick;
-        push({ device, field: 'tms', from: curTms, to: pick, why: 'no trip at inrush and grades with the LV main breaker', target });
-        if (!upper(mk(pick))) unmet.push({ text: `${device}: with ${fmt(pick)} it exceeds 2 s at the LV through-fault or cannot grade below the upstream relay (G2, G4)`, ...tag });
+        push({ device, field: 'tms', from: curTms, to: pick, why: tr('no trip at inrush and grades with the LV main breaker'), target });
+        if (!upper(mk(pick))) unmet.push({ text: tr`${device}: with ${fmt(pick)} it exceeds 2 s at the LV through-fault or cannot grade below the upstream relay (G2, G4)`, ...tag });
       }
     }
     teeFinal.set(name, { ...relay, pickupA, tms: finalTms });
@@ -197,8 +198,8 @@ function suggestAll(project: Project): { proposals: MvProposal[]; unmet: { text:
     if (pos(cur) && cur <= max + EPS) return cur;
     const step = max >= 25 ? 5 : 1;
     const to = roundDown(max, step);
-    if (!(to > 0)) { unmet.push({ text: `${device}: 30 % of the earth fault current (${fmt(max)} A) is below the lowest earth pick-up step`, ...tag }); return cur; }
-    push({ device, field: 'earthPickupA', from: cur, to, why: `at most 30 % of the earth fault current (${fmt(efA)} A), in ${step} A steps`, target });
+    if (!(to > 0)) { unmet.push({ text: tr`${device}: 30 % of the earth fault current (${fmt(max)} A) is below the lowest earth pick-up step`, ...tag }); return cur; }
+    push({ device, field: 'earthPickupA', from: cur, to, why: tr`at most 30 % of the earth fault current (${fmt(efA)} A), in ${step} A steps`, target });
     return to;
   };
 
@@ -217,7 +218,7 @@ function suggestAll(project: Project): { proposals: MvProposal[]; unmet: { text:
       const rmu = cs.find((c) => c.rmu.name === rn)!.rmu;
       if (rmu.tOff !== 'vcb' || earthDone.has(rn)) continue;
       earthDone.add(rn);
-      const device = `${rn} tee-off relay`;
+      const device = tr`${rn} tee-off relay`;
       const target = { rmu: rn };
       const relay = teeFinal.get(rn) ?? rmu.relay;
       const ep = earthPickup(device, target, relay, efA, { rmu: rn });
@@ -232,8 +233,8 @@ function suggestAll(project: Project): { proposals: MvProposal[]; unmet: { text:
       let tms = cur;
       if (!(pos(cur) && okUp(cur))) {
         tms = steps.find(okUp);
-        if (tms === undefined) { unmet.push({ text: `${device}: earth TMS cannot grade below the upstream relay (G7)`, rmu: rn }); tms = cur; }
-        else push({ device, field: 'earthTms', from: cur, to: tms, why: 'earth fault graded below the upstream relay', target });
+        if (tms === undefined) { unmet.push({ text: tr`${device}: earth TMS cannot grade below the upstream relay (G7)`, rmu: rn }); tms = cur; }
+        else push({ device, field: 'earthTms', from: cur, to: tms, why: tr('earth fault graded below the upstream relay'), target });
       }
       const fin: MvRelay = { ...base, earthTms: tms };
       const t = pos(tms) ? relayEarthTimeS(fin, efA) : undefined;
@@ -241,7 +242,7 @@ function suggestAll(project: Project): { proposals: MvProposal[]; unmet: { text:
     }
     if (hasInc) {
       const inc = grid.incomerRelay!;
-      const device = `${multiGrid ? `${grid.name} ` : ''}MV incomer relay`;
+      const device = tr`${multiGrid ? `${grid.name} ` : ''}MV incomer relay`;
       const target = { gridId: gid, relay: 'incomerRelay' as const };
       const ep = earthPickup(device, target, inc, efA, { gridId: gid });
       if (pos(ep)) {
@@ -256,10 +257,10 @@ function suggestAll(project: Project): { proposals: MvProposal[]; unmet: { text:
           const steps = stepsFor(inc.earthCurve ?? inc.curve);
           const lowerOnly = (tms: number) => { const t = relayEarthTimeS({ ...base, earthTms: tms }, efA); return t !== undefined && t >= need - EPS; };
           const pick = steps.find(lowerOnly);
-          if (pick === undefined) unmet.push({ text: `${device}: no earth TMS grades above the tee-off relays (G7)`, gridId: gid });
+          if (pick === undefined) unmet.push({ text: tr`${device}: no earth TMS grades above the tee-off relays (G7)`, gridId: gid });
           else {
-            push({ device, field: 'earthTms', from: cur, to: pick, why: `earth fault graded ${fmt(marginRelay)} s above the tee-off relays`, target });
-            if (!ok(pick)) unmet.push({ text: `${device}: earth TMS ${fmt(pick)} cannot also grade below the grid upstream relay (G7) — ask the network operator`, gridId: gid });
+            push({ device, field: 'earthTms', from: cur, to: pick, why: tr`earth fault graded ${fmt(marginRelay)} s above the tee-off relays`, target });
+            if (!ok(pick)) unmet.push({ text: tr`${device}: earth TMS ${fmt(pick)} cannot also grade below the grid upstream relay (G7) — ask the network operator`, gridId: gid });
           }
         }
       }
@@ -272,7 +273,7 @@ function suggestAll(project: Project): { proposals: MvProposal[]; unmet: { text:
     if (!inc) continue;
     const cs = chains.filter((c) => c.grid?.id === grid.id);
     if (!cs.length) continue;
-    const device = `${multiGrid ? `${grid.name} ` : ''}MV incomer relay`;
+    const device = tr`${multiGrid ? `${grid.name} ` : ''}MV incomer relay`;
     const target = { gridId: grid.id, relay: 'incomerRelay' as const };
     const tag = { gridId: grid.id };
     const sumFlc = gridFlcSum.get(grid.id) ?? Math.max(...cs.map((c) => c.tx.flcMvA));
@@ -306,11 +307,11 @@ function suggestAll(project: Project): { proposals: MvProposal[]; unmet: { text:
     if (pos(cur) && lower(mk(cur)) && upper(mk(cur))) continue;
     const pick = stepsFor(inc.curve).find((s) => lower(mk(s)));
     if (pick === undefined) {
-      unmet.push({ text: `${device}: no ${inc.curve === 'DT' ? 'time' : 'TMS'} grades above the tee-off devices (G4)`, ...tag });
+      unmet.push({ text: tr`${device}: no ${inc.curve === 'DT' ? tr('time') : tr('TMS')} grades above the tee-off devices (G4)`, ...tag });
       continue;
     }
-    push({ device, field: 'tms', from: cur, to: pick, why: `grades ${fmt(marginRelay)} s above the tee-off relays (${fmt(marginFuse)} s above fuses)`, target });
-    if (!upper(mk(pick))) unmet.push({ text: `${device}: TMS ${fmt(pick)} cannot also grade below the grid upstream relay (G4) — the operator's setting is fixed: ask the network operator`, ...tag });
+    push({ device, field: 'tms', from: cur, to: pick, why: tr`grades ${fmt(marginRelay)} s above the tee-off relays (${fmt(marginFuse)} s above fuses)`, target });
+    if (!upper(mk(pick))) unmet.push({ text: tr`${device}: TMS ${fmt(pick)} cannot also grade below the grid upstream relay (G4) — the operator's setting is fixed: ask the network operator`, ...tag });
   }
   return { proposals, unmet };
 }

@@ -34,7 +34,7 @@ export const LOAD_PRESETS: LoadPreset[] = [
   { id: 'chiller', label: tr('Chiller'), name: 'Chiller', loadType: 'hvac', loadKw: 150, powerFactor: 0.88, demandFactor: 1 },
   { id: 'fire-pump', label: tr('Fire pump'), name: 'Fire pump', loadType: 'fire-pump', loadKw: 45, powerFactor: 0.86, demandFactor: 1 },
   { id: 'ev', label: tr('EV charger'), name: 'EV charger', loadType: 'ev', loadKw: 22, powerFactor: 0.98, demandFactor: 1 },
-  { id: 'pv', label: tr('Solar PV'), name: 'Solar PV inverter', loadType: 'pv', loadKw: 50, powerFactor: 1, demandFactor: 1, generation: true },
+  { id: 'pv', label: tr('Solar PV'), name: tr('Solar PV inverter'), loadType: 'pv', loadKw: 50, powerFactor: 1, demandFactor: 1, generation: true },
   { id: 'battery', label: tr('Battery (BESS)'), name: 'Battery inverter', loadType: 'pv', loadKw: 50, powerFactor: 1, demandFactor: 1, generation: true, genKind: 'battery' },
   { id: 'lighting', label: tr('Lighting'), name: 'Lighting', loadType: 'lighting', loadKw: 10, powerFactor: 0.9, demandFactor: 0.9 },
   { id: 'it', label: tr('IT / data'), name: 'IT room', loadType: 'it', loadKw: 10, powerFactor: 0.95, demandFactor: 1 },

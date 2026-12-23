@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useEffect, useState } from 'react';
 import type { Project } from '../types';
 import type { EngineFeederResult, EngineProbe, StudyResults } from '../engines/types';
@@ -8,10 +9,10 @@ import { fmtFixed } from '../util/format';
 type Key = keyof EngineFeederResult;
 
 const COLUMNS: { key: Key; label: string; digits: number; relative: boolean; tolerance: number }[] = [
-  { key: 'ib', label: 'Ib (A)', digits: 1, relative: true, tolerance: 5 },
-  { key: 'vdTotalPct', label: 'Vd total (%)', digits: 2, relative: false, tolerance: 0.25 },
-  { key: 'breakerFaultKA', label: 'Ik″ at breaker (kA)', digits: 2, relative: true, tolerance: 5 },
-  { key: 'endFaultKA', label: 'Ik″ at cable end (kA)', digits: 2, relative: true, tolerance: 5 }
+  { key: 'ib', label: tr('Ib (A)'), digits: 1, relative: true, tolerance: 5 },
+  { key: 'vdTotalPct', label: tr('Vd total (%)'), digits: 2, relative: false, tolerance: 0.25 },
+  { key: 'breakerFaultKA', label: tr('Ik″ at breaker (kA)'), digits: 2, relative: true, tolerance: 5 },
+  { key: 'endFaultKA', label: tr('Ik″ at cable end (kA)'), digits: 2, relative: true, tolerance: 5 }
 ];
 
 /** Difference of the external engine from the built-in one: percent for
@@ -43,7 +44,7 @@ export default function EngineCompare({ project }: { project: Project }) {
   const engine = EXTERNAL_ENGINES.find((e) => e.id === engineId)!;
   const available = !!probeOk?.engines[engineId]?.available;
   const tested = probeOk?.engines[engineId]?.tested;
-  const installCommand = `pip install ${engineId === 'opendss' ? 'opendssdirect.py' : 'pandapower'}${tested ? `==${tested}` : ''}`;
+  const installCommand = tr`pip install ${engineId === 'opendss' ? tr('opendssdirect.py') : tr('pandapower')}${tested ? `==${tested}` : ''}`;
 
   async function runStudy() {
     setRunning(true);
@@ -71,7 +72,7 @@ export default function EngineCompare({ project }: { project: Project }) {
       <div className="boq-head">
         <div className="engine-controls">
           <label>
-            Compare built-in with{' '}
+            {tr('Compare built-in with ')}
             <select value={engineId} onChange={(e) => setEngineId(e.target.value)}>
               {EXTERNAL_ENGINES.map((e) => (
                 <option key={e.id} value={e.id}>
@@ -81,16 +82,16 @@ export default function EngineCompare({ project }: { project: Project }) {
             </select>
           </label>
           <button className="chip primary" disabled={!available || running} onClick={runStudy}>
-            {running ? 'Running…' : 'Run study'}
+            {running ? tr('Running…') : tr('Run study')}
           </button>
         </div>
         <span className="m">
-          {!probe && 'Checking Python engines…'}
+          {!probe && tr('Checking Python engines…')}
           {probe && 'error' in probe && probe.error}
-          {probeOk && `Python ${probeOk.python} · ${engine.name}: ${available ? probeOk.engines[engineId].version : 'not installed'}`}
+          {probeOk && tr`Python ${probeOk.python} · ${engine.name}: ${available ? probeOk.engines[engineId].version : tr('not installed')}`}
           {hasBridge && (
             <button className="linkish" onClick={choosePython}>
-              Choose Python…
+              {tr('Choose Python…')}
             </button>
           )}
         </span>
@@ -98,8 +99,8 @@ export default function EngineCompare({ project }: { project: Project }) {
 
       {probeOk && !available && (
         <p className="m">
-          {engine.name} isn't installed for this Python. Install it with{' '}
-          <code>{installCommand}</code>, or choose a different Python.
+          {tr`${engine.name} isn't installed for this Python. Install it with `}
+          <code>{installCommand}</code>{tr(', or choose a different Python.')}
         </p>
       )}
       {probeOk && available && probeOk.engines[engineId].note && <p className="warn">{probeOk.engines[engineId].note}</p>}
@@ -107,11 +108,11 @@ export default function EngineCompare({ project }: { project: Project }) {
 
       {run && (
         <>
-          {run.project !== project && <p className="warn">The project has changed since this run — run the study again.</p>}
+          {run.project !== project && <p className="warn">{tr('The project has changed since this run — run the study again.')}</p>}
           <table className="compare">
             <thead>
               <tr>
-                <th rowSpan={2}>Circuit</th>
+                <th rowSpan={2}>{tr('Circuit')}</th>
                 {COLUMNS.map((c) => (
                   <th key={c.key} colSpan={3}>
                     {c.label}
@@ -120,9 +121,9 @@ export default function EngineCompare({ project }: { project: Project }) {
               </tr>
               <tr>
                 {COLUMNS.map((c) => [
-                  <th key={`${c.key}-a`}>Built-in</th>,
+                  <th key={`${c.key}-a`}>{tr('Built-in')}</th>,
                   <th key={`${c.key}-b`}>{engine.name.split(' ')[0]}</th>,
-                  <th key={`${c.key}-d`}>{c.relative ? 'Δ %' : 'Δ pts'}</th>
+                  <th key={`${c.key}-d`}>{c.relative ? 'Δ %' : tr('Δ pts')}</th>
                 ])}
               </tr>
             </thead>
@@ -155,9 +156,7 @@ export default function EngineCompare({ project }: { project: Project }) {
               <li key={m}>{m}</li>
             ))}
             <li>
-              Expected differences: the external engines solve the actual load flow, so currents come out a few percent
-              higher than the built-in engine's nominal-voltage figure; PV feeders show a voltage rise; pandapower fault
-              levels use c = 1.10 and the transformer correction KT, the built-in engine c = 1.05 without KT.
+              {tr('Expected differences: the external engines solve the actual load flow, so currents come out a few percent higher than the built-in engine\'s nominal-voltage figure; PV feeders show a voltage rise; pandapower fault levels use c = 1.10 and the transformer correction KT, the built-in engine c = 1.05 without KT.')}
             </li>
           </ul>
         </>

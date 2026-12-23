@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Feeder, Project, SwitchDevice } from '../types';
 import { riserIncomerBreakerType, sizeRiser, type BusRiser, type RiserFloor, type RiserFloorResult, type RiserResult } from '../calc/busbar';
 import { breakerTypeOf } from '../calc/earthing';
@@ -117,11 +118,11 @@ function formatTapOffList(tapOffs: RiserTapOffItem[]): string {
     const run = j - i;
     if (run >= 3) {
       const last = tapOffs[j - 1];
-      parts.push(`${t.board.id} to ${last.board.id} (${run} × ${rating} A, ${md} kW MD each)`);
+      parts.push(tr`${t.board.id} to ${last.board.id} (${run} × ${rating} A, ${md} kW MD each)`);
     } else {
       for (let k = i; k < j; k++) {
         const cur = tapOffs[k];
-        parts.push(`${cur.board.id} (${cur.tapOffA ?? cur.breakerRatingA} A, ${cur.mdlKw.toFixed(2)} kW MD)`);
+        parts.push(tr`${cur.board.id} (${cur.tapOffA ?? cur.breakerRatingA} A, ${cur.mdlKw.toFixed(2)} kW MD)`);
       }
     }
     i = j;
@@ -133,13 +134,13 @@ function formatRiserNote(g: Omit<RiserWayGroup, 'noteText'>): string {
   const specs = [
     g.breakerRatingA !== undefined ? `${g.breakerRatingA} A TP ${g.breakerDevice}` : `TP ${g.breakerDevice}`,
     g.buswayRatingA !== undefined ? `${g.buswayRatingA} A ${g.materialLabel} busway, ${g.lengthM.toFixed(1)} m` : `${g.materialLabel} busway, ${g.lengthM.toFixed(1)} m`,
-    g.icwKa !== undefined ? `Icw ${g.icwKa} kA` : undefined
+    g.icwKa !== undefined ? tr`Icw ${g.icwKa} kA` : undefined
   ].filter(Boolean).join(', ');
   const tapList = formatTapOffList(g.tapOffs);
   const divNote = g.result.diversity < 1 - 1e-9
-    ? ` Riser diversity ${g.result.diversity.toFixed(2)} (${g.result.demandKw.toFixed(1)} kW on Busbar Riser MD form).`
+    ? tr` Riser diversity ${g.result.diversity.toFixed(2)} (${g.result.demandKw.toFixed(1)} kW on Busbar Riser MD form).`
     : '';
-  return `Note ${g.noteIndex}: ${g.riser.name} (${specs}) supplies ${g.tapOffCount} tap-off${g.tapOffCount === 1 ? '' : 's'}: ${tapList}.${divNote} Refer to the Busbar Riser MD form for the per-floor schedule.`;
+  return tr`Note ${g.noteIndex}: ${g.riser.name} (${specs}) supplies ${g.tapOffCount} tap-off${g.tapOffCount === 1 ? '' : 's'}: ${tapList}.${divNote} Refer to the Busbar Riser MD form for the per-floor schedule.`;
 }
 
 /** Groups a board's outgoing feeders by busbar riser so the screen MD form,
@@ -228,7 +229,7 @@ export function groupBoardWays(project: Project, boardId: string): BoardWaysGrou
         const lvl = findFloor(project.building, toBoard.level);
         const floorLabel = lvl?.tag ?? fr.floor.name;
         const runs = runsOf(f);
-        const cableText = `${runs > 1 ? `${runs}×` : ''}${f.cores}C ${f.cableCsaMm2} mm² · ${f.lengthM} m`;
+        const cableText = tr`${runs > 1 ? `${runs}×` : ''}${f.cores}C ${f.cableCsaMm2} mm² · ${f.lengthM} m`;
         tapOffs.push({
           feeder: f,
           board: toBoard,
@@ -263,11 +264,11 @@ export function groupBoardWays(project: Project, boardId: string): BoardWaysGrou
     const materialLabel: 'Cu' | 'Al' = r.material === 'cu' ? 'Cu' : 'Al';
     const lengthM = result.lengthM;
     const buswayText = buswayRatingA !== undefined
-      ? `${buswayRatingA} A TPN+E ${materialLabel} BUSWAY`
-      : `TPN+E ${materialLabel} BUSWAY`;
+      ? tr`${buswayRatingA} A TPN+E ${materialLabel} BUSWAY`
+      : tr`TPN+E ${materialLabel} BUSWAY`;
     const buswaySummary = buswayRatingA !== undefined
-      ? `${buswayRatingA} A ${materialLabel} busway · ${lengthM.toFixed(1)} m`
-      : `${materialLabel} busway · ${lengthM.toFixed(1)} m`;
+      ? tr`${buswayRatingA} A ${materialLabel} busway · ${lengthM.toFixed(1)} m`
+      : tr`${materialLabel} busway · ${lengthM.toFixed(1)} m`;
 
     const base: Omit<RiserWayGroup, 'noteText'> = {
       riser: r,

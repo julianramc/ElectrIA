@@ -187,7 +187,7 @@ export default function BoardSheetView({ project, board, results, selected, onSe
 
       <div className="bs-table">
         <table className="compact">
-          <thead><tr><th>{tr('Ref')}</th><th>{tr('Description')}</th><th>{tr('Breaker')}</th><th>{tr('Cable')}</th><th className="num">m</th>{PH.map((p) => <th key={p} className="num"><EtiquetaFase project={project} fase={p}>{letraFase(project, p)} kW</EtiquetaFase></th>)}<th className="num">{tr('Ib A')}</th><th className="num">{tr('Vd %')}</th><th /></tr></thead>
+          <thead><tr><th>{tr('Ref')}</th><th>{tr('Description')}</th><th>{tr('Breaker')}</th><th>{tr('Cable')}</th><th className="num">m</th>{PH.map((p) => <th key={p} className="num"><EtiquetaFase project={project} fase={p}>{tr`${letraFase(project, p)} kW`}</EtiquetaFase></th>)}<th className="num">{tr('Ib A')}</th><th className="num">{tr('Vd %')}</th><th /></tr></thead>
           <tbody>
             {own.map((r) => {
               const f = r.feeder, k = feederPhaseKw(project, f), tag = phaseTag(f);

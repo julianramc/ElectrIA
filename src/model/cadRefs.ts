@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { CAD_UNITS } from './cadUnits';
 import type { LayerStyle } from './cadLayerStyle';
 import type { Project } from '../types';
@@ -253,7 +254,7 @@ export const dropRefGeometry = (file: string) => { geometry.delete(keyOf(file));
 
 /** A reference's status in the manager: drawn, changed on disk since it was read, unloaded, or its file not found. */
 export type RefStatus = 'loaded' | 'changed' | 'unloaded' | 'missing';
-export const REF_STATUS: Record<RefStatus, string> = { loaded: 'Loaded', changed: 'Changed — reload', unloaded: 'Unloaded', missing: 'Not found' };
+export const REF_STATUS: Record<RefStatus, string> = { loaded: tr('Loaded'), changed: 'Changed — reload', unloaded: tr('Unloaded'), missing: tr('Not found') };
 
 /** The references of a plan that print on its sheets, each with its lines (metres) or why it cannot print. */
 export function printedRefs(p: Project, host: string, metresPerUnit: number): { ref: CadRef; segs?: Float64Array; segLayers?: Uint16Array; layerNames?: string[]; missing?: boolean }[] {

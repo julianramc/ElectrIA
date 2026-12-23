@@ -31,9 +31,9 @@ const money = (n: number) => (n === 0 && enColombia() ? '—' : fmtFixed(n, 2));
 
 /** The circuit bill as CSV rows, with a grand-total row. */
 function csvRows(rows: Row[]): { headers: string[]; data: unknown[][] } {
-  const headers = ['Circuit', 'Description', 'Cable type', 'Cable (mm²)', 'Length (m)', `Cable rate (${monedaBase()}/m)`, `Cable cost (${monedaBase()})`, 'Breaker (A)', `Breaker cost (${monedaBase()})`, `Total (${monedaBase()})`];
+  const headers = [tr('Circuit'), tr('Description'), tr('Cable type'), tr('Cable (mm²)'), tr('Length (m)'), tr`Cable rate (${monedaBase()}/m)`, tr`Cable cost (${monedaBase()})`, tr('Breaker (A)'), tr`Breaker cost (${monedaBase()})`, tr`Total (${monedaBase()})`];
   const data: unknown[][] = rows.map((r) => [r.id, r.name, r.type, r.runs > 1 ? `${r.runs} x ${r.cableCsaMm2}` : r.cableCsaMm2, r.lengthM, r.cableRate, r.cableCost.toFixed(2), r.breakerRatingA, r.breakerCost.toFixed(2), r.total.toFixed(2)]);
-  data.push(['', '', '', '', '', '', '', '', 'Grand total', rows.reduce((s, r) => s + r.total, 0).toFixed(2)]);
+  data.push(['', '', '', '', '', '', '', '', tr('Grand total'), rows.reduce((s, r) => s + r.total, 0).toFixed(2)]);
   return { headers, data };
 }
 

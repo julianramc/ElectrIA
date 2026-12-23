@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { lightningProtection, lpsLayout, type LpsInputs } from '../calc/lightningProtection';
 import type { Project, SketchItem } from '../types';
 import { withBlockDef, type CadBlockDef } from './cadBlocks';
@@ -30,9 +31,9 @@ export function lightningRoofBlock(i: LpsInputs, metresPerUnit: number): CadBloc
   for (const [x, y] of plan.terminals) items.push(item({ kind: 'pline', pts: [at(x - 0.15, y - 0.15), at(x + 0.15, y - 0.15), at(x + 0.15, y + 0.15), at(x - 0.15, y + 0.15)], closed: true }));
   plan.downs.forEach(([x, y], k) => {
     items.push(item({ kind: 'circle', pts: [at(x, y)], r: u(0.25) }));
-    items.push(item({ kind: 'text', pts: [at(x + 0.4, y + 0.4)], text: `DC${k + 1}`, h: u(0.4) }));
+    items.push(item({ kind: 'text', pts: [at(x + 0.4, y + 0.4)], text: tr`DC${k + 1}`, h: u(0.4) }));
   });
-  return { name: LP_BLOCK, description: 'Lightning protection roof layout (concept), from the Lightning protection study', items, explodable: true };
+  return { name: LP_BLOCK, description: tr('Lightning protection roof layout (concept), from the Lightning protection study'), items, explodable: true };
 }
 
 /** Drawings that are a level's plan, the roof's first when a level is named so. */

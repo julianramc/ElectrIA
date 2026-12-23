@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import type { EarthRiserBoard, EarthRiserLayout, RiserLane } from '../model/earthRiser';
 import { cables, defaultCpcMm2 } from './cableTable';
@@ -89,7 +90,7 @@ function checkConductor(
   ambientC: number
 ): EarthRiserCheck | undefined {
   if (!panels.length) return undefined; // nothing earthed through this conductor (e.g. every panel on the LV room's floor)
-  const label = conductor === 'riser' ? 'Riser cable' : 'LV room cable';
+  const label = conductor === 'riser' ? tr('Riser cable') : tr('LV room cable');
   const parsed = parseEarthCable(text);
   const k = kSeparateCpc(parsed.insulation, parsed.mm2, ambientC);
 
@@ -136,31 +137,31 @@ function checkConductor(
   };
 
   if (matched === 0 && buswayPanels === panels.length) {
-    return { ...base, status: 'ok', message: `${label} ${lane.name}: every panel is on a busway with an integral PE — not sized from them` };
+    return { ...base, status: 'ok', message: tr`${label} ${lane.name}: every panel is on a busway with an integral PE — not sized from them` };
   }
   if (matched === 0) {
-    return { ...base, status: 'warn', message: `${label} ${lane.name}: no panels with an earth fault result` };
+    return { ...base, status: 'warn', message: tr`${label} ${lane.name}: no panels with an earth fault result` };
   }
-  const busNote = buswayPanels ? `; ${buswayPanels} on a busway with an integral PE left out` : '';
+  const busNote = buswayPanels ? tr`; ${buswayPanels} on a busway with an integral PE left out` : '';
   const detail = `(${governing}, ${basis}, k ${Number.isFinite(k) ? k.toFixed(1) : '—'}${busNote})`;
   if (parsed.mm2 === undefined) {
     return {
       ...base,
       status: 'warn',
-      message: `${label} ${lane.name}: cable size not readable — needs ${fmtMm2(requiredMm2)} mm² ${detail}, use ${suggestMm2} mm²`
+      message: tr`${label} ${lane.name}: cable size not readable — needs ${fmtMm2(requiredMm2)} mm² ${detail}, use ${suggestMm2} mm²`
     };
   }
   if (parsed.mm2 >= requiredMm2) {
     return {
       ...base,
       status: 'ok',
-      message: `${label} ${lane.name}: ${parsed.mm2} mm² ≥ ${fmtMm2(requiredMm2)} mm² needed ${detail}`
+      message: tr`${label} ${lane.name}: ${parsed.mm2} mm² ≥ ${fmtMm2(requiredMm2)} mm² needed ${detail}`
     };
   }
   return {
     ...base,
     status: 'bad',
-    message: `${label} ${lane.name}: ${parsed.mm2} mm² < ${fmtMm2(requiredMm2)} mm² needed ${detail} — use ${suggestMm2} mm²`
+    message: tr`${label} ${lane.name}: ${parsed.mm2} mm² < ${fmtMm2(requiredMm2)} mm² needed ${detail} — use ${suggestMm2} mm²`
   };
 }
 
@@ -203,9 +204,9 @@ export function earthRiserChecks(
     }
   }
 
-  if (layout.notOnLevel.length) out.push(layoutWarn(`Not shown — no level in this building: ${layout.notOnLevel.join(', ')}`));
-  if (layout.noRiser.length) out.push(layoutWarn(`Not shown — no riser serves their level: ${layout.noRiser.join(', ')}`));
-  if (layout.wrongRiser.length) out.push(layoutWarn(`Chosen riser does not serve their level — earthed to the first riser that does: ${layout.wrongRiser.join(', ')}`));
+  if (layout.notOnLevel.length) out.push(layoutWarn(tr`Not shown — no level in this building: ${layout.notOnLevel.join(', ')}`));
+  if (layout.noRiser.length) out.push(layoutWarn(tr`Not shown — no riser serves their level: ${layout.noRiser.join(', ')}`));
+  if (layout.wrongRiser.length) out.push(layoutWarn(tr`Chosen riser does not serve their level — earthed to the first riser that does: ${layout.wrongRiser.join(', ')}`));
 
   return out;
 }

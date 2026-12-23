@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useState } from 'react';
 import { cleanMakes, DEFAULT_PREAMBLES, loadMakeLists, MAKE_CATEGORIES, MAX_MAKES, newMakeList, saveMakeLists, type BoqMakeList, type MakeEntry } from '../../model/boqMakes';
 
@@ -12,7 +13,7 @@ export default function BoqMakesForm({ value, used, titles, onSave, onClose, onS
   onClose: () => void;
   onStatus: (msg: string) => void;
 }) {
-  const [list, setList] = useState<BoqMakeList>(() => value ?? newMakeList('Project makes'));
+  const [list, setList] = useState<BoqMakeList>(() => value ?? newMakeList(tr('Project makes')));
   const [tab, setTab] = useState<'makes' | 'preambles'>('makes');
   const [onlyUsed, setOnlyUsed] = useState(Object.keys(used).length > 0);
   const [office, setOffice] = useState(loadMakeLists);
@@ -32,7 +33,7 @@ export default function BoqMakesForm({ value, used, titles, onSave, onClose, onS
 
   /** Empty makes and spec references dropped, so the saved list holds what was typed. */
   const cleaned = (): BoqMakeList => ({
-    ...list, name: list.name.trim() || 'Project makes',
+    ...list, name: list.name.trim() || tr('Project makes'),
     categories: Object.fromEntries(Object.entries(list.categories)
       .map(([id, e]) => [id, { makes: cleanMakes(e.makes), ...(e.specRef?.trim() ? { specRef: e.specRef.trim() } : {}) }] as const)
       .filter(([, e]) => e.makes.length || e.specRef)),
@@ -44,61 +45,61 @@ export default function BoqMakesForm({ value, used, titles, onSave, onClose, onS
     saveMakeLists(next);
     setOffice(next);
     setList(l);
-    onStatus(`Office list “${l.name}” saved — use it on your other projects`);
+    onStatus(tr`Office list “${l.name}” saved — use it on your other projects`);
   };
   const load = (id: string) => { const l = office.find((x) => x.id === id); if (l) setList(structuredClone(l)); };
 
   return (
     <>
-      <h3>Approved makes and preambles</h3>
+      <h3>{tr('Approved makes and preambles')}</h3>
       <div className="bom-tabs">
-        <button className={`chip${tab === 'makes' ? ' on' : ''}`} aria-pressed={tab === 'makes'} onClick={() => setTab('makes')}>Approved makes</button>
-        <button className={`chip${tab === 'preambles' ? ' on' : ''}`} aria-pressed={tab === 'preambles'} onClick={() => setTab('preambles')}>Preambles</button>
+        <button className={`chip${tab === 'makes' ? ' on' : ''}`} aria-pressed={tab === 'makes'} onClick={() => setTab('makes')}>{tr('Approved makes')}</button>
+        <button className={`chip${tab === 'preambles' ? ' on' : ''}`} aria-pressed={tab === 'preambles'} onClick={() => setTab('preambles')}>{tr('Preambles')}</button>
       </div>
       <div className="bom-prices">
-        <label>List name <input className="bi-text" value={list.name} onChange={(e) => setList({ ...list, name: e.target.value })} /></label>
-        <label><input type="checkbox" checked={list.orEqual !== false} onChange={(e) => setList({ ...list, orEqual: e.target.checked })} /> Print “or approved equal”</label>
+        <label>{tr('List name ')}<input className="bi-text" value={list.name} onChange={(e) => setList({ ...list, name: e.target.value })} /></label>
+        <label><input type="checkbox" checked={list.orEqual !== false} onChange={(e) => setList({ ...list, orEqual: e.target.checked })} />{tr(' Print “or approved equal”')}</label>
         <select className="chip" value="" onChange={(e) => e.target.value && load(e.target.value)}>
-          <option value="">Load office list…</option>
-          {office.map((l) => <option key={l.id} value={l.id}>{l.name} ({Object.keys(l.categories).length} categories, {l.date})</option>)}
+          <option value="">{tr('Load office list…')}</option>
+          {office.map((l) => <option key={l.id} value={l.id}>{tr`${l.name} (${Object.keys(l.categories).length} categories, ${l.date})`}</option>)}
         </select>
-        <button className="chip" onClick={saveOffice}>Save as office list</button>
+        <button className="chip" onClick={saveOffice}>{tr('Save as office list')}</button>
       </div>
 
       {tab === 'makes' && <>
-        <label><input type="checkbox" checked={onlyUsed} onChange={(e) => setOnlyUsed(e.target.checked)} /> Only categories used in this BOQ</label>
+        <label><input type="checkbox" checked={onlyUsed} onChange={(e) => setOnlyUsed(e.target.checked)} />{tr(' Only categories used in this BOQ')}</label>
         <div className="table-scroll">
           <table className="bom-table">
-            <thead><tr><th>Category</th><th>Make 1</th><th>Make 2</th><th>Make 3</th><th>Specification ref.</th><th className="num">Lines</th></tr></thead>
+            <thead><tr><th>{tr('Category')}</th><th>{tr('Make 1')}</th><th>{tr('Make 2')}</th><th>{tr('Make 3')}</th><th>{tr('Specification ref.')}</th><th className="num">{tr('Lines')}</th></tr></thead>
             <tbody>
               {cats.map((c, i) => <FragmentRows key={c.id} head={i === 0 || cats[i - 1].section !== c.section ? `${c.section} · ${titles[c.section] ?? c.section}` : undefined}>
                 <tr>
                   <td>{c.label}</td>
-                  {[0, 1, 2].map((n) => <td key={n}><input className="bi-text" aria-label={`${c.label}: make ${n + 1}`} value={entry(c.id).makes[n] ?? ''} placeholder="—" onChange={(e) => setMake(c.id, n, e.target.value)} /></td>)}
-                  <td><input className="bi-text" aria-label={`${c.label}: specification reference`} value={entry(c.id).specRef ?? ''} placeholder="—" onChange={(e) => setEntry(c.id, { ...entry(c.id), specRef: e.target.value })} /></td>
+                  {[0, 1, 2].map((n) => <td key={n}><input className="bi-text" aria-label={tr`${c.label}: make ${n + 1}`} value={entry(c.id).makes[n] ?? ''} placeholder="—" onChange={(e) => setMake(c.id, n, e.target.value)} /></td>)}
+                  <td><input className="bi-text" aria-label={tr`${c.label}: specification reference`} value={entry(c.id).specRef ?? ''} placeholder="—" onChange={(e) => setEntry(c.id, { ...entry(c.id), specRef: e.target.value })} /></td>
                   <td className="num m">{used[c.id] ?? 0}</td>
                 </tr>
               </FragmentRows>)}
             </tbody>
           </table>
         </div>
-        <p className="m">Categories come from the BOQ lines (every MCCB line is in MCCB, and so on). A line can have its own makes in its pencil (Edit item) dialog. Make names are yours to type; the app ships none.</p>
+        <p className="m">{tr('Categories come from the BOQ lines (every MCCB line is in MCCB, and so on). A line can have its own makes in its pencil (Edit item) dialog. Make names are yours to type; the app ships none.')}</p>
       </>}
 
       {tab === 'preambles' && <div className="form-kv">
-        <label>Preamble
+        <label>{tr('Preamble')}
           <select value={section} onChange={(e) => setSection(e.target.value)}>
-            {sections.map((s) => <option key={s} value={s}>{s === 'general' ? 'General preamble' : `${s} · ${titles[s]}`}{list.preambles[s]?.trim() ? '' : ' (empty)'}</option>)}
+            {sections.map((s) => <option key={s} value={s}>{s === 'general' ? tr('General preamble') : `${s} · ${titles[s]}`}{list.preambles[s]?.trim() ? '' : tr(' (empty)')}</option>)}
           </select>
         </label>
-        <button className="chip" onClick={() => setList({ ...list, preambles: { ...list.preambles, [section]: officeText(section) } })}>Reset to office text</button>
-        <label style={{ gridColumn: '1 / -1' }}>Text <textarea rows={8} value={list.preambles[section] ?? ''} onChange={(e) => setList({ ...list, preambles: { ...list.preambles, [section]: e.target.value } })} /></label>
-        <p className="m" style={{ gridColumn: '1 / -1' }}>The general preamble prints before the first bill; a section's text prints under its heading, in the Excel and PDF BOQ.</p>
+        <button className="chip" onClick={() => setList({ ...list, preambles: { ...list.preambles, [section]: officeText(section) } })}>{tr('Reset to office text')}</button>
+        <label style={{ gridColumn: '1 / -1' }}>{tr('Text ')}<textarea rows={8} value={list.preambles[section] ?? ''} onChange={(e) => setList({ ...list, preambles: { ...list.preambles, [section]: e.target.value } })} /></label>
+        <p className="m" style={{ gridColumn: '1 / -1' }}>{tr('The general preamble prints before the first bill; a section\'s text prints under its heading, in the Excel and PDF BOQ.')}</p>
       </div>}
 
       <div className="modal-actions">
-        {value && <button className="chip" onClick={() => onSave(undefined)}>Remove from this BOQ</button>}
-        <span className="sp" /><button className="chip" onClick={onClose}>Cancel</button><button className="chip primary" onClick={() => onSave(cleaned())}>Save</button>
+        {value && <button className="chip" onClick={() => onSave(undefined)}>{tr('Remove from this BOQ')}</button>}
+        <span className="sp" /><button className="chip" onClick={onClose}>{tr('Cancel')}</button><button className="chip primary" onClick={() => onSave(cleaned())}>{tr('Save')}</button>
       </div>
     </>
   );

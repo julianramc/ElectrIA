@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import type { CalcRun } from '../calc/runs';
 import type { TodoItem } from '../calc/dashboard';
@@ -20,11 +21,11 @@ export function proposalOutstanding(p: Project, run?: CalcRun): ProposalOutstand
   const go = { view: 'modifications' as const };
   for (const r of p.modifications ?? []) {
     const bad = validateRecord(r);
-    if (bad.length) { out.counts.unsound++; out.todo.push({ status: 'warn', text: `${r.id} is not a sound record (${bad[0]}) and cannot be advanced`, go }); continue; }
+    if (bad.length) { out.counts.unsound++; out.todo.push({ status: 'warn', text: tr`${r.id} is not a sound record (${bad[0]}) and cannot be advanced`, go }); continue; }
     if (r.status === 'rejected' || r.status === 'superseded') continue;
     if (r.applied?.source === 'applied') {
       const f = appliedFollowUp(p, r, run);
-      if (f && f.studies !== 'current') { out.counts.needRerun++; out.todo.push({ status: 'warn', text: `${r.id} was applied — ${f.studies === 'not run' ? 'run the studies' : 'the study results are out of date; run them again'} and review the results`, go }); }
+      if (f && f.studies !== 'current') { out.counts.needRerun++; out.todo.push({ status: 'warn', text: tr`${r.id} was applied — ${f.studies === 'not run' ? tr('run the studies') : tr('the study results are out of date; run them again')} and review the results`, go }); }
       continue;
     }
     if (r.applied) continue; // recorded from edits already made in the draft
@@ -32,11 +33,11 @@ export function proposalOutstanding(p: Project, run?: CalcRun): ProposalOutstand
     if (r.status === 'draft') out.counts.draft++;
     else if (r.status === 'accepted') out.counts.acceptedNotApplied++;
     else out.counts.awaitingDecision++;
-    out.pending.push({ id: r.id, text: `${r.id} ${r.title} — ${STATUS_LABEL[r.status].toLowerCase()}${r.status === 'accepted' ? ', not yet applied' : ''}` });
+    out.pending.push({ id: r.id, text: `${r.id} ${r.title} — ${STATUS_LABEL[r.status].toLowerCase()}${r.status === 'accepted' ? tr(', not yet applied') : ''}` });
     if (bm) out.todo.push({ status: 'warn', text: `${r.id}: ${bm}`, go });
     if (r.status !== 'draft') {
       const c = conflictsOf(p, r);
-      if (c.length) { out.counts.conflicts++; out.todo.push({ status: 'warn', text: `${r.id}: ${c.length} value${c.length === 1 ? '' : 's'} changed since it was proposed — reconcile before ${r.status === 'accepted' ? 'applying' : 'deciding'}`, go }); }
+      if (c.length) { out.counts.conflicts++; out.todo.push({ status: 'warn', text: tr`${r.id}: ${c.length} value${c.length === 1 ? '' : 's'} changed since it was proposed — reconcile before ${r.status === 'accepted' ? tr('applying') : tr('deciding')}`, go }); }
     }
   }
   return out;

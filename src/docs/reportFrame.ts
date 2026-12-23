@@ -14,7 +14,7 @@ import { fmtDate, fmtDateLong } from '../util/format';
  * Missing identification data is never filled in: it shows as "Not defined"
  * (highlighted) so the gap is visible before the report is issued. */
 
-export const NOT_DEFINED = 'Not defined';
+export const NOT_DEFINED = tr('Not defined');
 
 export const ISSUE_STATUSES: ReportIssueStatus[] = ['For information', 'For review', 'For approval', 'For construction', 'As built'];
 
@@ -90,8 +90,8 @@ export const valueOrMissing = (v?: string) => (v ? esc(v) : `<span class="missin
 
 /** Identification fields the report should carry but doesn't (for the warning on the Output tab). */
 export function missingFields(d: ReportDoc): string[] {
-  const req: [string, string | undefined][] = [['Project no.', d.projectNo], ['Client', d.client], ['Document no.', d.docNo], ['Revision', d.revision],
-    ['Prepared by', d.preparedBy], ['Checked by', d.checkedBy], ['Approved by', d.approvedBy], ['Issue status', d.issueStatus]];
+  const req: [string, string | undefined][] = [[tr('Project no.'), d.projectNo], [tr('Client'), d.client], [tr('Document no.'), d.docNo], [tr('Revision'), d.revision],
+    [tr('Prepared by'), d.preparedBy], [tr('Checked by'), d.checkedBy], [tr('Approved by'), d.approvedBy], [tr('Issue status'), d.issueStatus && tr(d.issueStatus)]];
   return req.filter(([, v]) => !v).map(([k]) => k);
 }
 
@@ -113,7 +113,7 @@ export function revisionHistoryHtml(d: ReportDoc, max = 4): string {
 export function signOffHtml(d: ReportDoc): string {
   return `<table class="sign">
     <thead><tr><th>${tr('Role')}</th><th>${tr('Name')}</th><th>${tr('Signature')}</th><th>${tr('Date')}</th></tr></thead>
-    <tbody>${([['Prepared by', d.preparedBy], ['Checked by', d.checkedBy], ['Approved by', d.approvedBy]] as const)
+    <tbody>${([[tr('Prepared by'), d.preparedBy], [tr('Checked by'), d.checkedBy], [tr('Approved by'), d.approvedBy]] as const)
       .map(([k, v]) => `<tr><th>${k}</th><td>${valueOrMissing(v)}</td><td class="sig"></td><td class="sig"></td></tr>`).join('')}</tbody>
   </table>`;
 }
@@ -130,11 +130,11 @@ export function coverPageHtml(d: ReportDoc, extra: [string, string][], foot = ''
   </div>
   <table class="meta">
     ${rows([
-      ['Project', esc(d.projectName)], ['Project no.', valueOrMissing(d.projectNo)],
-      ['Client', valueOrMissing(d.client)], ['Consultant', valueOrMissing(d.consultant)], ['Contractor', valueOrMissing(d.contractor)],
-      ...(d.location ? [['Plot / area', esc(d.location)] as [string, string]] : []),
+      [tr('Project'), esc(d.projectName)], [tr('Project no.'), valueOrMissing(d.projectNo)],
+      [tr('Client'), valueOrMissing(d.client)], [tr('Consultant'), valueOrMissing(d.consultant)], [tr('Contractor'), valueOrMissing(d.contractor)],
+      ...(d.location ? [[tr('Plot / area'), esc(d.location)] as [string, string]] : []),
       ...extra.map(([k, v]) => [k, esc(v)] as [string, string]),
-      ['Document no.', valueOrMissing(d.docNo)], ['Revision', valueOrMissing(revText(d))], ['Date', esc(d.date)], ['Issue status', valueOrMissing(d.issueStatus)]
+      [tr('Document no.'), valueOrMissing(d.docNo)], [tr('Revision'), valueOrMissing(revText(d))], [tr('Date'), esc(d.date)], [tr('Issue status'), valueOrMissing(d.issueStatus && tr(d.issueStatus))]
     ])}
   </table>
   <p class="cover-sub">${tr('Revision history')}</p>
@@ -166,7 +166,7 @@ export function numberSections(tree: { title: string; children?: { title: string
 export function tocHtml(entries: TocEntry[], pages?: Record<string, number>): string {
   return `
 <section class="toc" id="contents">
-  <h2 class="unnumbered">${destMarker('contents', 'Contents')}Contents</h2>
+  <h2 class="unnumbered">${destMarker('contents', tr('Contents'))}Contents</h2>
   <ol class="toc-list">${entries.map((e) => `<li class="l${e.level}"><a href="#${e.anchor}"><span class="n">${esc(e.number)}</span>${esc(e.title)}${pages ? `<span class="pg">${pages[e.anchor] ?? ''}</span>` : ''}</a></li>`).join('')}</ol>
 </section>`;
 }

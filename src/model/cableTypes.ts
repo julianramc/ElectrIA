@@ -22,26 +22,26 @@ export interface CableTypeDef {
 }
 
 export const CABLE_TYPE_DEFS: CableTypeDef[] = [
-  { value: 'XLPE/PVC/SWA', label: 'Cu/XLPE/SWA/PVC (armoured)', code: 'XLPE/SWA', armoured: true },
-  { value: 'XLPE/SWA/PVC', label: 'Cu/XLPE/SWA/PVC (armoured, alt. name)', code: 'XLPE/SWA', armoured: true },
-  { value: 'XLPE/SWA/LSZH', label: 'Cu/XLPE/SWA/LSZH (armoured, low smoke zero halogen)', code: 'LSZH', lszh: true, armoured: true },
-  { value: 'XLPE/LSF/SWA', label: 'Cu/XLPE/LSF/SWA (low smoke and fume)', code: 'LSF', lszh: true, armoured: true },
-  { value: 'XLPE/PVC', label: 'Cu/XLPE/PVC (unarmoured)', code: 'XLPE' },
-  { value: 'XLPE 1C', label: 'Cu/XLPE single-core', code: '1C XLPE' },
-  { value: 'XLPE 1C FLAT', label: 'Cu/XLPE single-core, laid flat', code: '1C XLPE' },
-  { value: 'AL/XLPE/SWA/PVC', label: 'Al/XLPE/SWA/PVC (aluminium, armoured)', code: 'AL XLPE/SWA', armoured: true },
-  { value: 'AL/XLPE 1C', label: 'Al/XLPE single-core (aluminium)', code: '1C AL XLPE' },
-  { value: 'PVC/PVC', label: 'Cu/PVC/PVC (flexible / wiring)', code: 'PVC' },
-  { value: 'PVC/SWA/PVC', label: 'Cu/PVC/SWA/PVC (armoured)', code: 'PVC/SWA', armoured: true },
-  { value: 'PVC 1C', label: 'Cu/PVC single-core wires in conduit', code: '1C PVC' },
-  { value: 'FR BS 8491', label: 'Fire-rated, BS 8491 (120 min, large cables)', code: 'FR', fireRated: true, lszh: true, armoured: true },
-  { value: 'FR BS 6387 CWZ', label: 'Fire-rated, BS 6387 CWZ', code: 'FR', fireRated: true, lszh: true },
-  { value: 'FR IEC 60331', label: 'Fire-rated, IEC 60331', code: 'FR', fireRated: true, lszh: true },
-  { value: 'MICC', label: 'Mineral insulated (MICC), fire-rated', code: 'MICC', fireRated: true },
-  { value: 'H1Z2Z2-K', label: 'Solar DC cable H1Z2Z2-K', code: 'PV DC' }
+  { value: 'XLPE/PVC/SWA', label: tr('Cu/XLPE/SWA/PVC (armoured)'), code: 'XLPE/SWA', armoured: true },
+  { value: 'XLPE/SWA/PVC', label: tr('Cu/XLPE/SWA/PVC (armoured, alt. name)'), code: 'XLPE/SWA', armoured: true },
+  { value: 'XLPE/SWA/LSZH', label: tr('Cu/XLPE/SWA/LSZH (armoured, low smoke zero halogen)'), code: 'LSZH', lszh: true, armoured: true },
+  { value: 'XLPE/LSF/SWA', label: tr('Cu/XLPE/LSF/SWA (low smoke and fume)'), code: 'LSF', lszh: true, armoured: true },
+  { value: 'XLPE/PVC', label: tr('Cu/XLPE/PVC (unarmoured)'), code: 'XLPE' },
+  { value: 'XLPE 1C', label: tr('Cu/XLPE single-core'), code: '1C XLPE' },
+  { value: 'XLPE 1C FLAT', label: tr('Cu/XLPE single-core, laid flat'), code: '1C XLPE' },
+  { value: 'AL/XLPE/SWA/PVC', label: tr('Al/XLPE/SWA/PVC (aluminium, armoured)'), code: tr('AL XLPE/SWA'), armoured: true },
+  { value: 'AL/XLPE 1C', label: tr('Al/XLPE single-core (aluminium)'), code: tr('1C AL XLPE') },
+  { value: 'PVC/PVC', label: tr('Cu/PVC/PVC (flexible / wiring)'), code: 'PVC' },
+  { value: 'PVC/SWA/PVC', label: tr('Cu/PVC/SWA/PVC (armoured)'), code: 'PVC/SWA', armoured: true },
+  { value: 'PVC 1C', label: tr('Cu/PVC single-core wires in conduit'), code: '1C PVC' },
+  { value: 'FR BS 8491', label: tr('Fire-rated, BS 8491 (120 min, large cables)'), code: 'FR', fireRated: true, lszh: true, armoured: true },
+  { value: 'FR BS 6387 CWZ', label: tr('Fire-rated, BS 6387 CWZ'), code: 'FR', fireRated: true, lszh: true },
+  { value: 'FR IEC 60331', label: tr('Fire-rated, IEC 60331'), code: 'FR', fireRated: true, lszh: true },
+  { value: 'MICC', label: tr('Mineral insulated (MICC), fire-rated'), code: 'MICC', fireRated: true },
+  { value: 'H1Z2Z2-K', label: tr('Solar DC cable H1Z2Z2-K'), code: tr('PV DC') }
 ];
 
-export const FIRE_RATED_DEFAULT = 'FR BS 8491';
+export const FIRE_RATED_DEFAULT = tr('FR BS 8491');
 export const CABLE_TYPES_ALL = CABLE_TYPE_DEFS.map((d) => d.value);
 
 export const cableTypeDef = (value: string | undefined): CableTypeDef =>

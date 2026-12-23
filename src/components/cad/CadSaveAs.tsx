@@ -27,7 +27,7 @@ export default function CadSaveAs({ initial, own, hasRefs, onSave, onClose }: {
   const options = formatOptions(own);
   return (
     <CadDialog id="saveas" title={tr('Save As')} alias="SAVEAS" okLabel={tr('Save')} wide
-      help="Save writes to this copy again. The architect's drawing is not changed. What you drew stays in the project either way."
+      help={tr("Save writes to this copy again. The architect's drawing is not changed. What you drew stays in the project either way.")}
       onOk={() => onSave({ ...c, name: `${base.trim() || 'drawing'}.${c.as}` })} onClose={onClose}>
       <Row label={tr('File name')} unit={`.${c.as}`}><input aria-label={tr('File name')} autoFocus value={base} onChange={(e) => setC({ ...c, name: `${e.target.value}.${c.as}` })} /></Row>
       <Row label={tr('Format')}>

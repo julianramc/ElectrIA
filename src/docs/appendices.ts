@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project, StudyReportKind } from '../types';
 import type { CalcRecord } from './calcRecord';
 import type { DesignBasis } from './designBasis';
@@ -11,24 +12,24 @@ import type { Section, Table } from './studyReport';
 export type AppendixKind = StudyReportKind | 'equipment' | 'sld' | 'refs' | 'record';
 
 export const STUDY_APPENDIX_TITLE: Partial<Record<StudyReportKind, string>> = {
-  load: 'Load assessment — detailed schedules',
-  sizing: 'Transformer and standby generator sizing — detailed schedules',
-  cable: 'Cable and breaker sizing — full circuit listing',
-  lf: 'Load flow and voltage drop — full feeder listing',
-  sc: 'Short circuit study — detailed fault tables',
-  earth: 'Earth fault loop — full circuit listing',
-  disc: 'Protection discrimination — full breaker pairs',
-  phase: 'Phase balance — full circuit listing',
-  busbar: 'Busbar trunking risers — tap-off schedules',
-  schedules: 'Cable schedule'
+  load: tr('Load assessment — detailed schedules'),
+  sizing: tr('Transformer and standby generator sizing — detailed schedules'),
+  cable: tr('Cable and breaker sizing — full circuit listing'),
+  lf: tr('Load flow and voltage drop — full feeder listing'),
+  sc: tr('Short circuit study — detailed fault tables'),
+  earth: tr('Earth fault loop — full circuit listing'),
+  disc: tr('Protection discrimination — full breaker pairs'),
+  phase: tr('Phase balance — full circuit listing'),
+  busbar: tr('Busbar trunking risers — tap-off schedules'),
+  schedules: tr('Cable schedule')
 };
 
 export const APPENDIX_TITLE: Record<string, string> = {
   ...STUDY_APPENDIX_TITLE,
-  equipment: 'Equipment data',
-  sld: 'Single line diagrams',
-  refs: 'Reference documents',
-  record: 'Calculation record'
+  equipment: tr('Equipment data'),
+  sld: tr('Single line diagrams'),
+  refs: tr('Reference documents'),
+  record: tr('Calculation record')
 };
 
 /** Where a section's detail tables go when marked `appendix`. */
@@ -59,7 +60,7 @@ export function planAppendices(project: Project, sections: Section[], sldKeys: S
     if (s.key === 'schedules' && hasCableStudy) continue;
     const rows = s.tables.filter((t) => t.appendix && t.rows.length > 0).map((table) => ({ section: s, table }));
     if (!rows.length) continue;
-    push({ kind: s.key, title: STUDY_APPENDIX_TITLE[s.key] ?? `${s.title} — full listing`, tables: rows, slds: [], refs: [] });
+    push({ kind: s.key, title: STUDY_APPENDIX_TITLE[s.key] ?? tr`${s.title} — full listing`, tables: rows, slds: [], refs: [] });
   }
 
   const nonEmptyEquipment = equipment.filter((t) => t.rows.length > 0);
@@ -73,11 +74,11 @@ export function planAppendices(project: Project, sections: Section[], sldKeys: S
 
   const refs: Appendix['refs'] = [];
   const std = (project.standards ?? []).filter((x) => x.trim());
-  if (std.length) refs.push({ title: 'Project standards and specifications', headers: ['Document'], rows: std.map((x) => [x]) });
+  if (std.length) refs.push({ title: tr('Project standards and specifications'), headers: [tr('Document')], rows: std.map((x) => [x]) });
   // Avoid duplicating the Calculation basis standards table when Design basis already prints it in the body.
-  if (!basisInBody && basis?.standards.methods.length) refs.push({ title: 'Calculation basis', headers: ['Standard', 'Used for'], rows: basis.standards.methods.map((m) => [m.standard, m.used]) });
+  if (!basisInBody && basis?.standards.methods.length) refs.push({ title: tr('Calculation basis'), headers: [tr('Standard'), tr('Used for')], rows: basis.standards.methods.map((m) => [m.standard, m.used]) });
   const docs = (project.receivedDocs ?? []).filter((d) => !d.supersededBy);
-  if (docs.length) refs.push({ title: 'Documents received', headers: ['Ref.', 'Title', 'Number', 'Rev.', 'Received', 'From'], rows: docs.map((d) => [d.id, d.title, d.number, d.revision, d.dateReceived ?? '—', d.originator ?? '—']) });
+  if (docs.length) refs.push({ title: tr('Documents received'), headers: ['Ref.', tr('Title'), tr('Number'), 'Rev.', tr('Received'), tr('From')], rows: docs.map((d) => [d.id, d.title, d.number, d.revision, d.dateReceived ?? '—', d.originator ?? '—']) });
   if (refs.length) {
     push({ kind: 'refs', title: APPENDIX_TITLE.refs, tables: [], slds: [], refs });
   }
@@ -92,14 +93,14 @@ export function planAppendices(project: Project, sections: Section[], sldKeys: S
 /** Equipment data from the project (what is drawn, not calculated): boards and their transformers. */
 export function equipmentData(project: Project, ids: Set<string>): Table[] {
   const boards = project.boards.filter((b) => ids.has(b.id));
-  const nd = 'Not defined';
+  const nd = tr('Not defined');
   const anyMfg = boards.some((b) => b.manufacturer?.trim());
   const anyModel = boards.some((b) => b.model?.trim());
-  const out: Table[] = [{ title: 'Boards', headers: ['Board', 'Type', 'Rating (A)', 'Busbar', 'IP', ...(anyMfg ? ['Manufacturer'] : []), ...(anyModel ? ['Model'] : []), 'Location'],
+  const out: Table[] = [{ title: tr('Boards'), headers: [tr('Board'), tr('Type'), tr('Rating (A)'), tr('Busbar'), 'IP', ...(anyMfg ? [tr('Manufacturer')] : []), ...(anyModel ? [tr('Model')] : []), tr('Location')],
     rows: boards.map((b) => [b.id, b.kind ?? (b.upstreamId ? 'DB' : 'MDB'), b.ratedCurrentA ?? nd, b.busbarMaterial ?? nd, b.ipRating ?? nd, ...(anyMfg ? [b.manufacturer ?? nd] : []), ...(anyModel ? [b.model ?? nd] : []), b.location ?? nd]) }];
   const tx = boards.filter((b) => b.sourceKva);
   const anySub = tx.some((b) => b.substation?.trim());
-  if (tx.length) out.push({ title: 'Transformers', headers: ['Reference', 'Main board', 'Rating (kVA)', '%Z', 'X/R', 'Vector group', ...(anySub ? ['Substation'] : [])],
+  if (tx.length) out.push({ title: tr('Transformers'), headers: [tr('Reference'), tr('Main board'), tr('Rating (kVA)'), '%Z', 'X/R', tr('Vector group'), ...(anySub ? [tr('Substation')] : [])],
     rows: tx.map((b) => [b.txRef ?? b.id, b.id, b.sourceKva!, b.sourceImpedancePct ?? nd, b.sourceXr ?? 5, b.vectorGroup ?? 'Dyn11', ...(anySub ? [b.substation ?? nd] : [])]) });
   return out;
 }

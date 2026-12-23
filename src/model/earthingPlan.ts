@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { mainBoards, txTag } from './transformers';
 import { sizesOf, sizeTransformers, txGenPlanOf } from '../calc/txGen';
@@ -41,22 +42,22 @@ export const unitName = (tag: string, u: number, n: number) => (n > 1 ? `${tag}$
 /** Earthing systems the schematic can be drawn to. One for now; a new arrangement is added here
  * and selected per project (EarthingPlan.system), so existing projects keep theirs. */
 export const EARTHING_SYSTEMS = [
-  { id: 'shared-hv-body', name: 'Shared MV body earth', description: 'Each RMU has 2 body-earth pits; the tank / body earth bar of each transformer it feeds (max. 2) connects to the RMU earth bar. One neutral pit per transformer. LV earth separate. Pits linked pit to pit.' }
+  { id: 'shared-hv-body', name: tr('Shared MV body earth'), description: tr('Each RMU has 2 body-earth pits; the tank / body earth bar of each transformer it feeds (max. 2) connects to the RMU earth bar. One neutral pit per transformer. LV earth separate. Pits linked pit to pit.') }
 ] as const;
 export type EarthingSystemId = (typeof EARTHING_SYSTEMS)[number]['id'];
 export const earthingSystemOf = (id?: string) => EARTHING_SYSTEMS.find((s) => s.id === id) ?? EARTHING_SYSTEMS[0];
 
 export type EarthKind = 'rmu' | 'txn' | 'txb' | 'lv' | 'sub' | 'gn' | 'gb' | 'lp';
 export const EARTH_KINDS: { kind: EarthKind; label: string; limitOhm: number }[] = [
-  { kind: 'rmu', label: 'RMU and transformer body earth', limitOhm: 2 },
-  { kind: 'txn', label: 'Transformer neutral earth', limitOhm: 2 },
-  { kind: 'txb', label: 'Transformer body earth (own pits)', limitOhm: 2 },
-  { kind: 'lv', label: 'LV earth (main board MET)', limitOhm: 1 },
-  { kind: 'sub', label: 'SMDB earth (own pits)', limitOhm: 1 },
-  { kind: 'gn', label: 'Generator neutral earth', limitOhm: 1 },
-  { kind: 'gb', label: 'Generator body earth', limitOhm: 1 },
+  { kind: 'rmu', label: tr('RMU and transformer body earth'), limitOhm: 2 },
+  { kind: 'txn', label: tr('Transformer neutral earth'), limitOhm: 2 },
+  { kind: 'txb', label: tr('Transformer body earth (own pits)'), limitOhm: 2 },
+  { kind: 'lv', label: tr('LV earth (main board MET)'), limitOhm: 1 },
+  { kind: 'sub', label: tr('SMDB earth (own pits)'), limitOhm: 1 },
+  { kind: 'gn', label: tr('Generator neutral earth'), limitOhm: 1 },
+  { kind: 'gb', label: tr('Generator body earth'), limitOhm: 1 },
   // No built-in limit: the engineer enters it on the Lightning protection page (see EarthPit.limitOhm).
-  { kind: 'lp', label: 'Lightning protection earth', limitOhm: NaN }
+  { kind: 'lp', label: tr('Lightning protection earth'), limitOhm: NaN }
 ];
 export const kindInfo = (k: EarthKind) => EARTH_KINDS.find((x) => x.kind === k)!;
 
@@ -68,7 +69,7 @@ export interface EarthCheck { level: 'ok' | 'warn' | 'bad'; text: string }
 export interface EarthLayout { items: EarthItem[]; pits: EarthPit[]; links: [string, string][]; nets: EarthNet[]; checks: EarthCheck[]; electrodeM: number; conductorMm2: number; bonding: string[]; system: (typeof EARTHING_SYSTEMS)[number] }
 
 /** Metal parts bonded to each main earth bar unless the project lists its own. */
-export const DEFAULT_BONDING = ['Room earth bar', 'Cable containment', 'Sprinkler / pipework', 'Ductwork / mechanical'];
+export const DEFAULT_BONDING = [tr('Room earth bar'), tr('Cable containment'), tr('Sprinkler / pipework'), tr('Ductwork / mechanical')];
 
 export const LP_EARTH_KEY = 'lp:building';
 /** Earth pits the lightning protection study asks for (0: no study, data missing, or ring conductor only). */
@@ -92,7 +93,7 @@ function equipmentOf(project: Project): Omit<EarthItem, 'pits' | 'linked'>[] {
   const out: Omit<EarthItem, 'pits' | 'linked'>[] = [];
   const lv = mains.filter((b) => (b.kind ?? 'MDB') !== 'MC');
   const subOf = (b: { substation?: string }) => b.substation?.trim() || 'SUBSTATION';
-  const rmuOf = (b: { id: string; rmu?: string }) => b.rmu?.trim() || `RMU (${txTag(project, b.id)})`;
+  const rmuOf = (b: { id: string; rmu?: string }) => b.rmu?.trim() || tr`RMU (${txTag(project, b.id)})`;
   // Substation by substation, so pits are numbered and drawn together: RMUs, transformers, then their LV.
   const groups = [...new Set(lv.map(subOf))];
   for (const g of groups) {
@@ -105,7 +106,7 @@ function equipmentOf(project: Project): Omit<EarthItem, 'pits' | 'linked'>[] {
       // can change when boards are reordered; ownership uses the board ID.
       const key = owner.rmu?.trim() ? legacyKey : `rmu:${g}:@${owner.id}`;
       rmuKey.set(r, key);
-      out.push({ key, legacyKey, kind: 'rmu', group: g, equipment: r, point: 'Body', defaultPits: 2 });
+      out.push({ key, legacyKey, kind: 'rmu', group: g, equipment: r, point: tr('Body'), defaultPits: 2 });
     }
     // Neutral then body of each transformer. The body earth runs to the RMU's body-earth pits and
     // shares them (no pits of its own unless the user adds them).
@@ -113,14 +114,14 @@ function equipmentOf(project: Project): Omit<EarthItem, 'pits' | 'linked'>[] {
       const n = units.get(b.id) ?? 1;
       for (let u = 1; u <= n; u++) {
         const name = `${unitName(txTag(project, b.id) ?? b.id, u, n)} ${b.sourceKva} kVA`;
-        out.push({ key: unitKey(`txn:${b.id}`, u), kind: 'txn', group: g, equipment: name, point: 'Neutral (star point)', defaultPits: 1 });
+        out.push({ key: unitKey(`txn:${b.id}`, u), kind: 'txn', group: g, equipment: name, point: tr('Neutral (star point)'), defaultPits: 1 });
         out.push({ key: unitKey(`txb:${b.id}`, u), kind: 'txb', group: g, equipment: name, point: 'Tank / body', defaultPits: 0, sharesPitsOf: rmuKey.get(rmuOf(b)) });
       }
     }
     const gLv = lv.filter((b) => subOf(b) === g);
-    for (const b of gLv) out.push({ key: `lv:${b.id}`, kind: 'lv', group: g, equipment: b.id, point: 'Main earth bar (MET)', defaultPits: supplyMode(b) === 'board' && b.earthing?.show !== true ? 0 : lv.length === 1 ? 2 : 1 });
+    for (const b of gLv) out.push({ key: `lv:${b.id}`, kind: 'lv', group: g, equipment: b.id, point: tr('Main earth bar (MET)'), defaultPits: supplyMode(b) === 'board' && b.earthing?.show !== true ? 0 : lv.length === 1 ? 2 : 1 });
     // SMDBs may have their own pits where the design asks for it (none by default).
-    for (const b of project.boards.filter((x) => (x.kind === 'SMDB' || x.kind === 'ESMDB') && gLv.some((m) => m.id === mainOfId(project, x.id)))) out.push({ key: `sub:${b.id}`, kind: 'sub', group: g, equipment: b.id, point: 'Earth bar', defaultPits: 0 });
+    for (const b of project.boards.filter((x) => (x.kind === 'SMDB' || x.kind === 'ESMDB') && gLv.some((m) => m.id === mainOfId(project, x.id)))) out.push({ key: `sub:${b.id}`, kind: 'sub', group: g, equipment: b.id, point: tr('Earth bar'), defaultPits: 0 });
   }
   // Standby generators (a board fed through an ATS): neutral and frame earths, each to its own pit, never joined.
   // Listed after everything else, so adding a generator never renumbers pits that already have IDs.
@@ -128,13 +129,13 @@ function equipmentOf(project: Project): Omit<EarthItem, 'pits' | 'linked'>[] {
     const main = mains.find((m) => m.id === mainOfId(project, b.id));
     const g = main ? subOf(main) : 'SUBSTATION';
     const name = `${genTag(n)} ${b.standby!.kva} kVA`;
-    out.push({ key: `gn:${b.id}`, kind: 'gn', group: g, equipment: name, point: 'Neutral (star point)', defaultPits: 1 });
+    out.push({ key: `gn:${b.id}`, kind: 'gn', group: g, equipment: name, point: tr('Neutral (star point)'), defaultPits: 1 });
     out.push({ key: `gb:${b.id}`, kind: 'gb', group: g, equipment: name, point: 'Frame / body', defaultPits: 1 });
   });
   // Lightning protection earth pits, from the study (one at each down conductor, when it asks for them). Last, so
   // they never renumber the other pits; in the first substation's group, so no drawing gains a substation.
   const lpPits = lightningEarthPits(project);
-  if (lpPits > 0) out.push({ key: LP_EARTH_KEY, kind: 'lp', group: groups[0] ?? 'SUBSTATION', equipment: 'Lightning protection', point: 'Down conductors (ring earth conductor)', defaultPits: lpPits });
+  if (lpPits > 0) out.push({ key: LP_EARTH_KEY, kind: 'lp', group: groups[0] ?? 'SUBSTATION', equipment: tr('Lightning protection'), point: tr('Down conductors (ring earth conductor)'), defaultPits: lpPits });
   return out;
 }
 
@@ -220,39 +221,39 @@ export function earthingLayout(project: Project): EarthLayout {
   }
 
   const checks: EarthCheck[] = [];
-  for (const it of items) if (it.pits === 0 && it.kind !== 'sub' && !it.sharesPitsOf) checks.push({ level: 'bad', text: `${it.equipment} — ${it.point}: no earth pit` });
+  for (const it of items) if (it.pits === 0 && it.kind !== 'sub' && !it.sharesPitsOf) checks.push({ level: 'bad', text: tr`${it.equipment} — ${it.point}: no earth pit` });
   for (const r of items.filter((i) => i.kind === 'rmu')) {
     const n = bodiesOf([r]).length;
-    if (n > 2) checks.push({ level: 'bad', text: `${r.equipment} feeds ${n} transformers — an RMU feeds at most 2` });
+    if (n > 2) checks.push({ level: 'bad', text: tr`${r.equipment} feeds ${n} transformers — an RMU feeds at most 2` });
   }
   const lv = items.filter((i) => i.kind === 'lv');
-  if (lv.length === 1 && lv[0].pits < 2) checks.push({ level: 'warn', text: `${lv[0].equipment} is the only main board: the utility usually asks for 2 pits` });
+  if (lv.length === 1 && lv[0].pits < 2) checks.push({ level: 'warn', text: tr`${lv[0].equipment} is the only main board: the utility usually asks for 2 pits` });
   const multi = new Set(items.map((i) => i.group)).size > 1;
   for (const net of nets) {
     const k = kindInfo(net.kind);
     if (net.effectiveOhm === undefined || net.ok === undefined) continue;
-    checks.push({ level: net.ok ? 'ok' : 'bad', text: `${multi ? `${net.group} · ` : ''}${k.label} ${net.pits.join(', ')}: ${net.effectiveOhm.toFixed(2)} Ω ${net.ok ? '≤' : '>'} ${net.limitOhm} Ω${net.ok ? '' : ' — add pits or improve the electrodes'}` });
+    checks.push({ level: net.ok ? 'ok' : 'bad', text: `${multi ? `${net.group} · ` : ''}${k.label} ${net.pits.join(', ')}: ${net.effectiveOhm.toFixed(2)} Ω ${net.ok ? '≤' : '>'} ${net.limitOhm} Ω${net.ok ? '' : tr(' — add pits or improve the electrodes')}` });
   }
-  if (!items.length) checks.push({ level: 'warn', text: 'No transformers or main boards yet — add them in Panels → Transformers' });
-  else if (!items.some((i) => i.kind === 'txn')) checks.push({ level: 'warn', text: 'No transformer on any main board — only the LV earth is shown' });
-  if (pits.length) checks.push({ level: 'ok', text: 'Transformer neutral and body earths are separate (never interconnected)' });
-  if (items.some((i) => i.sharesPitsOf)) checks.push({ level: 'ok', text: 'Transformer tank / body earth bars connected to their RMU earth bar (2 shared body-earth pits per RMU)' });
-  if (items.some((i) => i.kind === 'gn')) checks.push({ level: 'ok', text: 'Generator neutral and body earths are separate (never interconnected)' });
+  if (!items.length) checks.push({ level: 'warn', text: tr('No transformers or main boards yet — add them in Panels → Transformers') });
+  else if (!items.some((i) => i.kind === 'txn')) checks.push({ level: 'warn', text: tr('No transformer on any main board — only the LV earth is shown') });
+  if (pits.length) checks.push({ level: 'ok', text: tr('Transformer neutral and body earths are separate (never interconnected)') });
+  if (items.some((i) => i.sharesPitsOf)) checks.push({ level: 'ok', text: tr('Transformer tank / body earth bars connected to their RMU earth bar (2 shared body-earth pits per RMU)') });
+  if (items.some((i) => i.kind === 'gn')) checks.push({ level: 'ok', text: tr('Generator neutral and body earths are separate (never interconnected)') });
   // The SLD's earth pit detail follows this plan unless a board sets its own count.
   for (const it of lv) {
     const own = project.boards.find((b) => b.id === it.equipment)?.earthing?.pits;
-    if (own !== undefined && own !== it.pits) checks.push({ level: 'warn', text: `${it.equipment}: the SLD earth pit detail shows ${own} pits, this plan has ${it.pits} — clear Pits in the board's properties to follow the plan` });
+    if (own !== undefined && own !== it.pits) checks.push({ level: 'warn', text: tr`${it.equipment}: the SLD earth pit detail shows ${own} pits, this plan has ${it.pits} — clear Pits in the board's properties to follow the plan` });
   }
   const lp = items.find((i) => i.kind === 'lp');
   if (lp) {
     const study = lightningEarthPits(project);
-    if (lp.pits !== study) checks.push({ level: 'warn', text: `Lightning protection: this plan has ${lp.pits} earth pit${lp.pits === 1 ? '' : 's'}, the study gives ${study} (one at each down conductor)` });
-    if (lp.pits > 0 && earthLimitOhm(project, 'lp') === undefined) checks.push({ level: 'bad', text: 'Lightning protection earth: DATA REQUIRED — resistance limit not entered on the Lightning protection page' });
+    if (lp.pits !== study) checks.push({ level: 'warn', text: tr`Lightning protection: this plan has ${lp.pits} earth pit${lp.pits === 1 ? '' : 's'}, the study gives ${study} (one at each down conductor)` });
+    if (lp.pits > 0 && earthLimitOhm(project, 'lp') === undefined) checks.push({ level: 'bad', text: tr('Lightning protection earth: DATA REQUIRED — resistance limit not entered on the Lightning protection page') });
     checks.push(project.lightning?.bondedToMet
-      ? { level: 'ok', text: 'Lightning protection earth bonded to the main earth bar' }
-      : { level: 'warn', text: 'Lightning protection earth is not bonded to the main earth bar — confirm that this is intended' });
+      ? { level: 'ok', text: tr('Lightning protection earth bonded to the main earth bar') }
+      : { level: 'warn', text: tr('Lightning protection earth is not bonded to the main earth bar — confirm that this is intended') });
   }
-  if (pits.length > 1) checks.push({ level: 'warn', text: 'Layout: keep earth pits at least 6 m apart' });
+  if (pits.length > 1) checks.push({ level: 'warn', text: tr('Layout: keep earth pits at least 6 m apart') });
   return { items, pits, links, nets, checks, electrodeM: plan.electrodeM ?? 3, conductorMm2: plan.conductorMm2 ?? 70, bonding: plan.bonding ?? DEFAULT_BONDING, system: earthingSystemOf(plan.system) };
 }
 

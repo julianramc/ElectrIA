@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { STANDARD_BREAKER_A } from './sizing';
 import { fig } from '../util/format';
 
@@ -71,18 +72,18 @@ export interface PvSystem {
 /** The AC connection's voltage: phase-to-neutral for one-phase inverters, line-to-line for three-phase. */
 export function acConnection(pv: Pick<PvSystem, 'inverter'>, systemV: number): { volts: number; text: string } {
   return pv.inverter.phases === 3
-    ? { volts: systemV, text: `3-phase, ${systemV} V line-to-line` }
-    : { volts: systemV / Math.sqrt(3), text: `1-phase, ${Math.round(systemV / Math.sqrt(3))} V phase-to-neutral` };
+    ? { volts: systemV, text: tr`3-phase, ${systemV} V line-to-line` }
+    : { volts: systemV / Math.sqrt(3), text: tr`1-phase, ${Math.round(systemV / Math.sqrt(3))} V phase-to-neutral` };
 }
 
 // Generic 550 W monocrystalline panel and a generic 3-phase string inverter —
 // replace with the chosen products' datasheets.
 export const DEFAULT_PANEL: PvPanel = {
-  name: 'Mono PERC 550 W (generic)', pmaxW: 550, vocV: 49.6, vmpV: 41.7, iscA: 14.0, impA: 13.2,
+  name: tr('Mono PERC 550 W (generic)'), pmaxW: 550, vocV: 49.6, vmpV: 41.7, iscA: 14.0, impA: 13.2,
   betaVocPct: -0.27, gammaPmaxPct: -0.35, noctC: 45, lengthM: 2.278, widthM: 1.134
 };
 export const DEFAULT_INVERTER: PvInverter = {
-  name: 'String inverter (generic)', acKw: 50, maxDcV: 1100, mpptMinV: 200, mpptMaxV: 1000, mppts: 4, maxInputA: 40, efficiencyPct: 98.2, phases: 3
+  name: tr('String inverter (generic)'), acKw: 50, maxDcV: 1100, mpptMinV: 200, mpptMaxV: 1000, mppts: 4, maxInputA: 40, efficiencyPct: 98.2, phases: 3
 };
 /** Generic Vmp temperature coefficient used only when the datasheet value is missing: a typical value for
  * crystalline-silicon modules (an assumption, not a manufacturer figure). The Voc coefficient is not used for Vmp. */
@@ -178,10 +179,10 @@ export function sizePv(s: PvSystem, voltageV = 400): PvResult {
   const vocCold = p.vocV * (1 + beta * (s.tMinC - 25));
   const vmpHot = p.vmpV * (1 + betaVmp * (tCellMax - 25));
   const vmpCold = p.vmpV * (1 + betaVmp * (s.tMinC - 25));
-  if (vmpBasis === 'estimated') warn(`MPPT window not verified: no Vmp temperature coefficient for the panel — estimated at ${VMP_COEFF_ESTIMATE_PCT} %/°C (typical crystalline silicon). Enter the datasheet value.`);
+  if (vmpBasis === 'estimated') warn(tr`MPPT window not verified: no Vmp temperature coefficient for the panel — estimated at ${VMP_COEFF_ESTIMATE_PCT} %/°C (typical crystalline silicon). Enter the datasheet value.`);
   const maxPerString = Math.floor(Math.min(inv.maxDcV / vocCold, inv.mpptMaxV / vmpCold));
   const minPerString = Math.ceil(inv.mpptMinV / vmpHot);
-  if (minPerString > maxPerString) bad('No string length fits this inverter — check the panel and inverter voltages');
+  if (minPerString > maxPerString) bad(tr('No string length fits this inverter — check the panel and inverter voltages'));
 
   // String length: of the lengths that fit, the one that matches the target
   // best — whole strings, rounded up for a kWp / energy target, down for a
@@ -200,7 +201,7 @@ export function sizePv(s: PvSystem, voltageV = 400): PvResult {
     if (best) { perString = best.len; strings = best.n; }
   }
   panels = perString * strings;
-  if (wanted && panels !== wanted) notes.push(`${panels} panels (${strings} strings of ${perString}) instead of ${wanted} — whole strings`);
+  if (wanted && panels !== wanted) notes.push(tr`${panels} panels (${strings} strings of ${perString}) instead of ${wanted} — whole strings`);
   // Inverters: total AC for the DC/AC ratio, in units of the chosen inverter.
   const kwpRaw = (panels * p.pmaxW) / 1000;
   const inverters = panels ? Math.max(1, Math.ceil(kwpRaw / s.dcAcRatio / inv.acKw - 1e-9)) : 0;
@@ -208,10 +209,10 @@ export function sizePv(s: PvSystem, voltageV = 400): PvResult {
   const mpptTotal = inverters * inv.mppts;
   const stringsPerMppt = mpptTotal ? Math.ceil(strings / mpptTotal) : 0;
   const mpptCurrentA = stringsPerMppt * p.iscA * 1.25;
-  if (mpptCurrentA > inv.maxInputA) warn(`MPPT current ${fig.current(mpptCurrentA)} A > ${inv.maxInputA} A — add inverters or use more MPPTs`);
+  if (mpptCurrentA > inv.maxInputA) warn(tr`MPPT current ${fig.current(mpptCurrentA)} A > ${inv.maxInputA} A — add inverters or use more MPPTs`);
   const ratio = inverters ? kwp / (inverters * inv.acKw) : 0;
-  if (ratio > 1.35) warn(`DC/AC ratio ${ratio.toFixed(2)} — the inverters will clip`);
-  if (ratio > 0 && ratio < 0.9) warn(`DC/AC ratio ${ratio.toFixed(2)} — inverters oversized`);
+  if (ratio > 1.35) warn(tr`DC/AC ratio ${ratio.toFixed(2)} — the inverters will clip`);
+  if (ratio > 0 && ratio < 0.9) warn(tr`DC/AC ratio ${ratio.toFixed(2)} — inverters oversized`);
 
   const dailyKwh = kwp * perKwpDaily;
   const annualKwh = dailyKwh * 365;
@@ -222,8 +223,8 @@ export function sizePv(s: PvSystem, voltageV = 400): PvResult {
   const acBreakerMaxA = list[list.length - 1];
   const acBreakerA = acCurrentA > 0 ? list.find((b) => b >= acBreakerRequiredA - 1e-9) : undefined;
   const acBreakerNoFit = acCurrentA > 0 && acBreakerA === undefined;
-  if (acBreakerNoFit) bad(`No suitable AC breaker in the available list: ${fig.current(acBreakerRequiredA)} A needed (1.25 × ${fig.current(acCurrentA)} A), largest available ${acBreakerMaxA} A. One aggregate connection can't be protected — configure separate inverter groups / feeders explicitly.`);
-  if (s.mode === 'area' && !panels) bad('The roof area is too small for one string');
+  if (acBreakerNoFit) bad(tr`No suitable AC breaker in the available list: ${fig.current(acBreakerRequiredA)} A needed (1.25 × ${fig.current(acCurrentA)} A), largest available ${acBreakerMaxA} A. One aggregate connection can't be protected — configure separate inverter groups / feeders explicitly.`);
+  if (s.mode === 'area' && !panels) bad(tr('The roof area is too small for one string'));
 
   return {
     panels, kwp, arrayAreaM2: panels * panelArea, roofNeededM2: (panels * panelArea) / (s.roofUsePct / 100),

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { cableLabel } from './cadDevices';
 import { levelOfPlan, planOfLevel } from './cadPlans';
@@ -49,13 +50,13 @@ const levelName = (p: Project, l: LevelRef) => {
 
 function onPlan(p: Project, level: LevelRef, rest: Omit<PlanTarget, 'level' | 'file'>): PlanTarget | string {
   const plan = planOfLevel(p, level);
-  if (!plan) return `No plan drawing is set for ${levelName(p, level)}`;
+  if (!plan) return tr`No plan drawing is set for ${levelName(p, level)}`;
   return { level, file: plan.file, ...rest };
 }
 
 function boardTarget(p: Project, boardId: string, note?: string): PlanTarget | string {
   const b = p.boards.find((x) => x.id === boardId);
-  if (!b?.planPoint || !b.level) return `${boardId} is not placed on a plan (Design CAD → Place board)`;
+  if (!b?.planPoint || !b.level) return tr`${boardId} is not placed on a plan (Design CAD → Place board)`;
   return onPlan(p, b.level, {
     kind: 'board', keys: [`board:${b.id}`], itemIds: [], box: windowOf([[b.planPoint.x, b.planPoint.y]]),
     label: [b.id, boardLocation(p, b)].filter(Boolean).join(' · '), note
@@ -70,7 +71,7 @@ function boardTarget(p: Project, boardId: string, note?: string): PlanTarget | s
 export function planTarget(p: Project, pick: { board?: string; feeder?: string }): PlanTarget | string {
   if (pick.board) return boardTarget(p, pick.board);
   const f = p.feeders.find((x) => x.id === pick.feeder);
-  if (!f) return 'Nothing is selected';
+  if (!f) return tr('Nothing is selected');
 
   // Drawn cable route pieces and routes linked by handle, by drawing file.
   const routed = new Map<string, { items: { id: string; pts: Pt[] }[] }>();
@@ -109,7 +110,7 @@ export function planTarget(p: Project, pick: { board?: string; feeder?: string }
   // The board it feeds, when that is placed.
   if (f.feedsBoardId) {
     const b = p.boards.find((x) => x.id === f.feedsBoardId);
-    if (b?.planPoint && b.level) return boardTarget(p, b.id, `${cableLabel(p, f)} has no route or devices on a plan; showing the board it feeds`);
+    if (b?.planPoint && b.level) return boardTarget(p, b.id, tr`${cableLabel(p, f)} has no route or devices on a plan; showing the board it feeds`);
   }
-  return `${cableLabel(p, f)} has no route or devices on a plan`;
+  return tr`${cableLabel(p, f)} has no route or devices on a plan`;
 }

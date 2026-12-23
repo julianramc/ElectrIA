@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { lvSupplied, type Board, type GridSource, type MvLoop, type Project, type Rmu } from '../types';
 import { gridLabel, rmuRecord, rmuSource, rmuWays, txRatio } from '../calc/hvSupply';
 import { mvSourcesOf } from '../calc/mvSources';
@@ -246,15 +247,15 @@ export function substationTitle(project: Project, name: string): { name: string;
 /** How far a transformer's text reaches right of its drop (as drawn beside it on the SLD). */
 export function txLabelReach(project: Project, b: Board): number {
   const rows = [
-    `${txName(project, b.id) ?? 'Transformer'}${b.existing ? ' — EXISTING' : ''}`,
-    b.sourceKva ? `${b.sourceKva} kVA · ${b.sourceImpedancePct ?? '—'}% Z` : 'no source data',
+    `${txName(project, b.id) ?? tr('Transformer')}${b.existing ? ' — EXISTING' : ''}`,
+    b.sourceKva ? `${b.sourceKva} kVA · ${b.sourceImpedancePct ?? '—'}% Z` : tr('no source data'),
     ...(b.sourceKva ? [`${b.vectorGroup ?? 'Dyn11'} · ${txRatio(project, b)}`] : []),
     ...(b.existing ? [recordedText(project, b) ?? ''] : [])
   ];
   return 24 + Math.max(...rows.map((t, i) => textWidth(t, i ? M : B, !i)));
 }
 
-const itemName = (project: Project, it: RingItem) => (it.kind === 'rmu' ? it.name : `${txName(project, it.boardId) ?? 'Transformer'} · ${it.boardId}`) + (it.substation ? ` · ${it.substation}` : '');
+const itemName = (project: Project, it: RingItem) => (it.kind === 'rmu' ? it.name : `${txName(project, it.boardId) ?? tr('Transformer')} · ${it.boardId}`) + (it.substation ? ` · ${it.substation}` : '');
 
 /** A level-0 block (a frame, or an RMU or tap outside one) or a level-1 block (an RMU or tap inside a frame), and
  * the main board whose lead moves it. Used to keep them apart (mvLeads). */
@@ -400,7 +401,7 @@ export function mvGeometry(project: Project, plan: MvPlan, x: Map<string, number
         headLeft = sx - 13;
         start = sx + 11;
       } else {
-        const text = `from ${itemName(project, ring.items[first - 1])}`;
+        const text = tr`from ${itemName(project, ring.items[first - 1])}`;
         start = L - textWidth(text, M) - 20;
         head = { kind: 'from', x: start, text };
         headLeft = start - 4;
@@ -409,7 +410,7 @@ export function mvGeometry(project: Project, plan: MvPlan, x: Map<string, number
       const lastItem = ring.items[last];
       // The ring stops at an RT unit at its end; otherwise it runs on, or to the item drawn elsewhere.
       const stops = atEnd && lastItem.kind === 'rmu' && lastItem.ringWays < 2;
-      const tailText = atEnd ? 'ring continues' : `to ${itemName(project, ring.items[last + 1])}`;
+      const tailText = atEnd ? tr('ring continues') : tr`to ${itemName(project, ring.items[last + 1])}`;
       const end = stops ? R : R + Math.max(24, textWidth(tailText, M) + 10);
       const tail: RunGeom['tail'] = stops ? undefined : { kind: atEnd ? 'end' : 'to', x: end, text: tailText };
       const runRight = Math.max(end + 4, swb ? swb.right + 4 : -Infinity);
@@ -443,13 +444,13 @@ export function sourceLabels(g?: GridSource, loop?: MvLoop, project?: Project): 
     const kv = loop.kv && loop.kv > 0 ? loop.kv : g?.kv && g.kv > 0 ? g.kv : 11;
     const fk = loop.feedKind ?? (loop.mvSourceId ? 'mv-source' : loop.txBoardId ? 'transformer' : 'grid');
     let feed = g ? `${g.operator || g.name} · ${gridLabel(g)}` : `${kv} kV`;
-    if (fk === 'mv-switchboard') feed = `${g ? g.operator || g.name : 'MV SWB'} · Bus ${loop.section ?? 'A'} · ${kv} kV`;
+    if (fk === 'mv-switchboard') feed = `${g ? g.operator || g.name : tr('MV SWB')} · Bus ${loop.section ?? 'A'} · ${kv} kV`;
     else if (fk === 'mv-source') {
       const src = project?.mvSources?.find((s) => s.id === loop.mvSourceId);
-      feed = src ? `${src.name} (${src.kva * (src.units ?? 1)} kVA) · ${kv} kV` : `MV source · ${kv} kV`;
+      feed = src ? `${src.name} (${src.kva * (src.units ?? 1)} kVA) · ${kv} kV` : tr`MV source · ${kv} kV`;
     } else if (fk === 'transformer') {
       const b = project?.boards.find((x) => x.id === loop.txBoardId);
-      feed = b ? `${b.id}${b.sourceKva ? ` (${b.sourceKva} kVA)` : ''} · ${kv} kV` : `Transformer · ${kv} kV`;
+      feed = b ? `${b.id}${b.sourceKva ? ` (${b.sourceKva} kVA)` : ''} · ${kv} kV` : tr`Transformer · ${kv} kV`;
     }
     const spec = [loop.cable, loop.ratedA ? `${loop.ratedA} A` : undefined].filter(Boolean).join(' · ');
     return [
@@ -458,12 +459,12 @@ export function sourceLabels(g?: GridSource, loop?: MvLoop, project?: Project): 
       ...(spec ? [{ text: spec, below: true }] : [])
     ];
   }
-  if (!g) return [{ text: 'MV source', b: true }, { text: '11 kV' }];
+  if (!g) return [{ text: tr('MV source'), b: true }, { text: tr('11 kV') }];
   return [
     { text: g.operator || g.name, b: true },
     { text: gridLabel(g) },
     ...(g.primarySubstation ? [{ text: g.primarySubstation, below: true }] : []),
-    ...(g.feederRef ? [{ text: `feeder ${g.feederRef}`, below: true }] : [])
+    ...(g.feederRef ? [{ text: tr`feeder ${g.feederRef}`, below: true }] : [])
   ];
 }
 
@@ -507,7 +508,7 @@ function rmuGeom(project: Project, it: RmuItem, x: Map<string, number>, anchor?:
   // A tee-off to a transformer drawn elsewhere: a stub away from the drawn ones.
   const firstDrawn = drawnTees[0]?.i ?? 0;
   const stubs = tees.flatMap((w, i) => (w.boardId && !x.has(w.boardId)
-    ? [{ x: w.x, dir: (i < firstDrawn ? -1 : 1) as -1 | 1, text: `to ${txName(project, w.boardId) ?? 'Transformer'} · ${w.boardId}` }]
+    ? [{ x: w.x, dir: (i < firstDrawn ? -1 : 1) as -1 | 1, text: tr`to ${txName(project, w.boardId) ?? tr('Transformer')} · ${w.boardId}` }]
     : []));
   const g: RmuGeom = { item: it, x1, x2, ways, inX: r1, outX: r2 ?? r1, textX, note, ...(nop ? { nop } : {}), stubs, txX: new Map(drawnTees.map((d) => [d.t, x.get(d.t)!])) };
   if (anchor === undefined || drawnTees.length) return g;

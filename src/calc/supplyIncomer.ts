@@ -1,4 +1,5 @@
 
+import { tr } from '../idioma';
 import { withNetwork } from './network';
 import { faultWithUnits, feederRating, impedanceToBoard, incomerBasis, izText, sourceAssumed, supplySourceLevel, supplyVdUsedPct, voltageDropPct, type Status } from './electrical';
 import type { RatingBasis } from './installation';
@@ -55,13 +56,13 @@ export function evaluateSupplyIncomer(project: Project, board: Board): SupplyInc
   const faultBoardKA = faultWithUnits(project, board.id, impedanceToBoard(project, board.id)).ikKa;
 
   const reasons: string[] = [];
-  if (rating.missing) reasons.push(`no rating for the incoming cable (${rating.missing})`);
-  else if (ampacityStatus === 'bad') reasons.push(`Iz ${izText(izA)} A is below Ib ${fmtFixed(ibA, 1)} A`);
-  if (inA === undefined) reasons.push('supply device rating not given: Ib ≤ In ≤ Iz not checked');
-  else if (ibA > inA) reasons.push(`Ib ${fmtFixed(ibA, 1)} A is above the supply device ${fmtFixed(inA, 0)} A`);
-  else if (isolator) reasons.push('the supply device is an isolator: protection of the incoming cable not verified (Ib ≤ In ≤ Iz not checked)');
-  else if (!rating.missing && !(inA <= izA)) reasons.push(`the supply device ${fmtFixed(inA, 0)} A is above Iz ${izText(izA)} A: the cable is not protected`);
-  if (vdStatus !== 'ok') reasons.push(`voltage drop ${fmtFixed(vdTotalPct, 2)} % (${fmtFixed(vdUsedPct, 2)} % used upstream) ${vdStatus === 'bad' ? 'above' : 'close to'} the ${project.vdLimitPct} % limit`);
+  if (rating.missing) reasons.push(tr`no rating for the incoming cable (${rating.missing})`);
+  else if (ampacityStatus === 'bad') reasons.push(tr`Iz ${izText(izA)} A is below Ib ${fmtFixed(ibA, 1)} A`);
+  if (inA === undefined) reasons.push(tr('supply device rating not given: Ib ≤ In ≤ Iz not checked'));
+  else if (ibA > inA) reasons.push(tr`Ib ${fmtFixed(ibA, 1)} A is above the supply device ${fmtFixed(inA, 0)} A`);
+  else if (isolator) reasons.push(tr('the supply device is an isolator: protection of the incoming cable not verified (Ib ≤ In ≤ Iz not checked)'));
+  else if (!rating.missing && !(inA <= izA)) reasons.push(tr`the supply device ${fmtFixed(inA, 0)} A is above Iz ${izText(izA)} A: the cable is not protected`);
+  if (vdStatus !== 'ok') reasons.push(tr`voltage drop ${fmtFixed(vdTotalPct, 2)} % (${fmtFixed(vdUsedPct, 2)} % used upstream) ${vdStatus === 'bad' ? tr('above') : tr('close to')} the ${project.vdLimitPct} % limit`);
 
   const statuses: Status[] = [vdStatus, ampacityStatus, protectionStatus];
   const status: Status = statuses.includes('bad') ? 'bad' : statuses.includes('warn') ? 'warn' : 'ok';

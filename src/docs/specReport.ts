@@ -137,7 +137,7 @@ ${c.note ? `<div class="cnote">${esc(c.note)}</div>` : ''}</section>`;
   const ch = specChanges(doc, project), mk = marksOf(doc), on = ch.base !== undefined, gone = on && mk.deleted ? deletedBySection(ch) : new Map<string, Map<string, { text: string; kind: string; level?: number }[]>>();
   const tri = on && mk.triangle ? `<svg class="rv" viewBox="0 0 24 21"><path d="M12 1.5 22.5 19.5h-21z" fill="none" stroke="#000" stroke-width="1.2"/><text x="12" y="16.5" text-anchor="middle" font-size="9" font-family="Arial, sans-serif">${esc(ch.rev)}</text></svg>` : '';
   const marked = (changed: boolean) => (on && changed ? { cls: `${mk.highlight ? ' chg' : ''}${mk.cloud ? ' cld' : ''}`, tri } : { cls: '', tri: '' });
-  const struck = (sectionId: string, after: string) => (gone.get(sectionId)?.get(after) ?? []).map((l) => `<div class="cl del${l.level ? ` l${l.level}` : ''}"><span>${tri}</span><span><s>${esc(l.text.replace(/\{\{\s*([^}\s]+)\s*\}\}/g, (_, k: string) => fields.get(k) ?? k) || (l.kind === 'table' ? 'Table' : 'Picture'))}</s></span></div>`).join('');
+  const struck = (sectionId: string, after: string) => (gone.get(sectionId)?.get(after) ?? []).map((l) => `<div class="cl del${l.level ? ` l${l.level}` : ''}"><span>${tri}</span><span><s>${esc(l.text.replace(/\{\{\s*([^}\s]+)\s*\}\}/g, (_, k: string) => fields.get(k) ?? k) || (l.kind === 'table' ? tr('Table') : tr('Picture')))}</s></span></div>`).join('');
   const sections = v.blocks.map((b) => {
     const fresh = ch.newSections.has(b.id), head = marked(fresh || ch.titles.has(b.id));
     return `<section id="${specAnchor(b.id)}">${destMarker(specAnchor(b.id), b.heading)}<h2${head.cls ? ` class="${head.cls.trim()}"` : ''}>${head.tri}${esc(b.heading)}</h2>${struck(b.id, '')}${b.lines.map((l) => {

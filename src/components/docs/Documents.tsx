@@ -105,7 +105,7 @@ export function ReportView({ project, onStatus, stale = false, docNo, onDocNo }:
       title={tr('Calculation report')}
       intro={tr('Results summary and design basis, then load assessment, transformer and generator sizing, cable and breaker sizing, load flow and voltage drop, short circuit, earth fault loop, discrimination, power factor correction, the cable schedule, and assumptions — the same sections and figures as the study reports, A4 landscape, black and white. Prepared / checked / approved come from Parameters; blank ones are left for signing.')}
     >
-      <ExportBar scope="Whole installation · every section of the calculation report" revision={revisionStamp(project)}
+      <ExportBar scope={tr("Whole installation · every section of the calculation report")} revision={revisionStamp(project)}
         blocked={stale ? tr('Run the calculations first (F5): the report would show out-of-date results.') : undefined}
         lead={onDocNo && <input className="chip" value={docNo ?? ''} placeholder={tr('Doc no.')} aria-label={tr('Document number')} onChange={(e) => onDocNo(e.target.value)} />}>
         <button className="chip primary" disabled={busy || stale} onClick={exportPdf}>{busy ? tr('Exporting…') : tr('Export PDF')}</button>

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import ExcelJS from 'exceljs';
 import { APP_FUNCTIONS, cellAt, cellName, colName, formulaFunctions, SHEET_FUNCTIONS, type CellValue } from '../calc/sheetFormula';
 import { headingRows, usedRange } from './sheetPrint';
@@ -47,9 +48,9 @@ function borderOf(c: ExcelJS.Cell): string {
   return (['top', 'right', 'bottom', 'left'] as const).map((side) => { const st = b[side]?.style; return st ? (THICK.has(st) ? side[0].toUpperCase() : side[0]) : ''; }).join('');
 }
 /** The first line of the note that carries an app formula in a saved file; the formula follows on the next line. */
-export const APP_FORMULA_NOTE = 'ElectrIA formula:';
+export const APP_FORMULA_NOTE = tr('ElectrIA formula:');
 /** The same line in files saved before the app was renamed: still read, never written. */
-const FORMER_FORMULA_NOTE = 'LV Design Studio formula:';
+const FORMER_FORMULA_NOTE = tr('LV Design Studio formula:');
 /** The app formula a cell's note carries, if any. */
 function appFormula(c: ExcelJS.Cell): string | undefined {
   const n = c.note as unknown;
@@ -83,7 +84,7 @@ function styleOf(c: ExcelJS.Cell): SheetStyle | undefined {
 function beyond(formula: string): string {
   const bare = formula.replace(/"(?:[^"]|"")*"/g, '');
   if (bare.includes('!')) return 'another sheet';
-  if (/[[\]{}]/.test(bare)) return 'a table or array';
+  if (/[[\]{}]/.test(bare)) return tr('a table or array');
   const unknown = formulaFunctions(formula).filter((f) => !SHEET_FUNCTIONS.includes(f));
   return unknown.length ? unknown.join(', ') : 'a name';
 }
@@ -97,8 +98,8 @@ export async function readXlsx(data: ArrayBuffer, fileName: string, existing: Sh
   const why = new Set<string>();
   for (const ws of wb.worksheets) {
     const all = [...existing, ...out];
-    let name = ws.name.trim().slice(0, 31) || 'Sheet';
-    for (let n = 2; sheetNameError(name, all); n++) name = `${ws.name.trim().slice(0, 27) || 'Sheet'} (${n})`;
+    let name = ws.name.trim().slice(0, 31) || tr('Sheet');
+    for (let n = 2; sheetNameError(name, all); n++) name = `${ws.name.trim().slice(0, 27) || tr('Sheet')} (${n})`;
     const s: Sheet = { ...newSheet(all, name), source: fileName };
     const cells: Record<string, string> = {}, styles: Record<string, SheetStyle> = {}, results: Record<string, CellValue> = {};
     let rows = 0, cols = 0, cut = false;
@@ -174,10 +175,10 @@ export async function readXlsx(data: ArrayBuffer, fileName: string, existing: Sh
 
 /** One line for the status bar after a file is opened. */
 export function reportText(fileName: string, r: XlsxReport): string {
-  const parts = [`Opened ${fileName}: ${r.sheets} sheet${r.sheets === 1 ? '' : 's'}, ${r.cells} cells, ${r.formulas} formula${r.formulas === 1 ? '' : 's'}`];
-  if (r.keptFormulas) parts.push(`${r.keptFormulas} kept with the file's value (${r.keptBecause.join('; ')})`);
-  if (r.mergedAreas) parts.push(`${r.mergedAreas} merged area${r.mergedAreas === 1 ? '' : 's'}`);
-  if (r.cut.length) parts.push(`cut at ${MAX_ROWS} rows / ${MAX_COLS} columns: ${r.cut.join(', ')}`);
+  const parts = [tr`Opened ${fileName}: ${r.sheets} sheet${r.sheets === 1 ? '' : 's'}, ${r.cells} cells, ${r.formulas} formula${r.formulas === 1 ? '' : 's'}`];
+  if (r.keptFormulas) parts.push(tr`${r.keptFormulas} kept with the file's value (${r.keptBecause.join('; ')})`);
+  if (r.mergedAreas) parts.push(tr`${r.mergedAreas} merged area${r.mergedAreas === 1 ? '' : 's'}`);
+  if (r.cut.length) parts.push(tr`cut at ${MAX_ROWS} rows / ${MAX_COLS} columns: ${r.cut.join(', ')}`);
   return `${parts.join(' · ')}.`;
 }
 

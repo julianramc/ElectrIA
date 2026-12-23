@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { areaLoad, usesOf } from '../calc/spacePlan';
 import type { BuildingInfo, SpaceArea, SpacePlan } from '../types';
 import { findFloor, floorList, matchFloor } from '../model/levels';
@@ -52,7 +53,7 @@ export function buildPlanSheet(plan: SpacePlan, info?: BuildingInfo): PlanSheet 
     rows,
     data,
     merges: {},
-    groups: [{ title: 'WHERE', colspan: 3 }, { title: 'LOAD', colspan: 5 }, { title: '', colspan: 1 }, { title: 'CALCULATED (kW)', colspan: 2 }, { title: '', colspan: 1 }],
+    groups: [{ title: 'WHERE', colspan: 3 }, { title: 'LOAD', colspan: 5 }, { title: '', colspan: 1 }, { title: tr('CALCULATED (kW)'), colspan: 2 }, { title: '', colspan: 1 }],
     totals,
     styles,
     editable,
@@ -61,13 +62,13 @@ export function buildPlanSheet(plan: SpacePlan, info?: BuildingInfo): PlanSheet 
     cols: [
       { title: 'BUILDING', width: 120, input: true, align: 'left' },
       { title: 'FLOOR', width: 70, input: true },
-      { title: 'AREA / ZONE', width: 150, input: true, align: 'left' },
+      { title: tr('AREA / ZONE'), width: 150, input: true, align: 'left' },
       { title: 'USE', width: 170, input: true, source: uses.map((u) => u.label), align: 'left' },
-      { title: 'AREA (m²)', width: 80, input: true },
-      { title: 'W/m² (blank = use type)', width: 90, input: true },
-      { title: 'SPECIFIC LOAD (kW)', width: 90, input: true },
-      { title: 'DEMAND FACTOR (blank = use type)', width: 100, input: true },
-      { title: 'FED FROM PANEL', width: 120, input: true, source: ['', ...panels] },
+      { title: tr('AREA (m²)'), width: 80, input: true },
+      { title: tr('W/m² (blank = use type)'), width: 90, input: true },
+      { title: tr('SPECIFIC LOAD (kW)'), width: 90, input: true },
+      { title: tr('DEMAND FACTOR (blank = use type)'), width: 100, input: true },
+      { title: tr('FED FROM PANEL'), width: 120, input: true, source: ['', ...panels] },
       { title: 'CONNECTED', width: 85, input: false },
       { title: 'DEMAND', width: 85, input: false },
       { title: 'FROM', width: 90, input: false, align: 'left' }
@@ -103,7 +104,7 @@ export function applyPlanEdits(plan: SpacePlan, sheet: PlanSheet, edits: SheetEd
     const num = (label: string, allowBlank = true) => {
       if (v === '' && allowBlank) return undefined;
       const x = parsePositive(v) ?? (v === '0' ? 0 : null);
-      if (x === null) rejected.push(`${cellName(e.x, e.y)}: "${v}" is not ${label}`);
+      if (x === null) rejected.push(tr`${cellName(e.x, e.y)}: "${v}" is not ${label}`);
       return x;
     };
     if (k === 'building' || k === 'floor') {
@@ -112,19 +113,19 @@ export function applyPlanEdits(plan: SpacePlan, sheet: PlanSheet, edits: SheetEd
       if (hasLevels && next.floor) {
         const f = matchFloor(info, next.building, next.floor);
         if (f) { next.level = f.ref; next.building = f.buildingName; next.floor = f.name; }
-        else { delete next.level; rejected.push(`${cellName(e.x, e.y)}: "${next.floor}" is not a level of ${next.building || 'the building'} in Building information`); }
+        else { delete next.level; rejected.push(tr`${cellName(e.x, e.y)}: "${next.floor}" is not a level of ${next.building || tr('the building')} in Building information`); }
       } else if (k === 'floor' && !v) delete next.level;
     }
     else if (k === 'name') next.name = v;
     else if (k === 'use') {
       const u = uses.find((x) => x.label.toLowerCase() === v.toLowerCase() || x.id === v.toLowerCase());
       if (u) next.use = u.id;
-      else if (v) rejected.push(`${cellName(e.x, e.y)}: "${v}" is not a use type`);
+      else if (v) rejected.push(tr`${cellName(e.x, e.y)}: "${v}" is not a use type`);
     } else if (k === 'panel') next.panel = v || undefined;
     else {
-      const x = num(k === 'df' ? 'a demand factor' : k === 'areaM2' ? 'an area in m²' : k === 'wPerM2' ? 'W/m²' : 'kW');
+      const x = num(k === 'df' ? tr('a demand factor') : k === 'areaM2' ? tr('an area in m²') : k === 'wPerM2' ? 'W/m²' : 'kW');
       if (x === null) continue;
-      if (k === 'df' && x !== undefined && x > 1) { rejected.push(`${cellName(e.x, e.y)}: demand factor ${v} is above 1`); continue; }
+      if (k === 'df' && x !== undefined && x > 1) { rejected.push(tr`${cellName(e.x, e.y)}: demand factor ${v} is above 1`); continue; }
       if (k === 'areaM2') next.areaM2 = x;
       if (k === 'wPerM2') next.wPerM2 = x;
       if (k === 'kw') next.kw = x;

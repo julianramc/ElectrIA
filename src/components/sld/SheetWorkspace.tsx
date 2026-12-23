@@ -72,7 +72,7 @@ export function SheetList({ project, active, selectedBoardId, onActive, onChange
     const s = set.sheets.find((x) => x.id === id)!;
     const i = idx(id);
     close();
-    if (what === 'rename') { const t = await askText(`Rename ${s.number}`, { label: tr('Sheet title'), initial: s.title, required: true, confirmLabel: tr('Rename') }); if (t) save({ ...set, sheets: set.sheets.map((x) => (x.id === id ? { ...x, title: t } : x)) }); }
+    if (what === 'rename') { const t = await askText(tr`Rename ${s.number}`, { label: tr('Sheet title'), initial: s.title, required: true, confirmLabel: tr('Rename') }); if (t) save({ ...set, sheets: set.sheets.map((x) => (x.id === id ? { ...x, title: t } : x)) }); }
     if (what === 'number') { const n = await askText(tr('Drawing number'), { label: tr('Drawing number'), initial: s.number, hint: tr('Typed numbers are kept when sheets move'), required: true }); if (n) save({ ...set, manualNumbers: true, sheets: set.sheets.map((x) => (x.id === id ? { ...x, number: n } : x)) }); }
     if (what === 'dup') { const copy = { ...s, id: `sh-${Date.now().toString(36)}`, number: '', title: tr`${s.title} (copy)`, history: undefined, issuedHash: undefined, rev: undefined }; const sheets = [...set.sheets]; sheets.splice(i + 1, 0, copy); save(renumber({ ...set, sheets })); onActive(copy.id); }
     if (what === 'del' && (await ask(tr`Delete ${s.number}?`))) { save(renumber({ ...set, sheets: set.sheets.filter((x) => x.id !== id) })); if (active === id) onActive(null); }
@@ -372,7 +372,7 @@ export function SheetWorkspace({ project, run, sheetId, design, settingsHost, ui
           const chip = (r: SheetRef, dir: 'From' | 'To') => (
             <button key={`${dir}-${r.boardId}-${r.feederId ?? ''}`} className={`chip${r.sheet ? '' : ' bad-btn'}`} disabled={!r.sheet || r.sheet.id === s.id}
               title={r.sheet ? tr`Open ${r.sheet.number} — ${r.sheet.title}` : tr`${r.boardId} is on no sheet — add it to a sheet`} onClick={() => r.sheet && onActive(r.sheet.id)}>
-              {dir === 'From' ? '←' : '→'} {dir} {r.boardId}{r.sheet ? ` · ${r.sheet.number}` : tr(' · no sheet')}
+              {dir === 'From' ? '←' : '→'} {tr(dir)} {r.boardId}{r.sheet ? ` · ${r.sheet.number}` : tr(' · no sheet')}
             </button>
           );
           return incoming.length + outgoing.length ? <span className="sheet-refs">{incoming.map((r) => chip(r, 'From'))}{outgoing.map((r) => chip(r, 'To'))}</span> : null;
@@ -506,7 +506,7 @@ export function SheetWorkspace({ project, run, sheetId, design, settingsHost, ui
           </details>
           <details><summary>{tr('Template')}</summary>
             <div className="ds-tools">
-              <select className="chip" value="" onChange={(e) => { const t = templates.find((x) => x.id === e.target.value); if (t) { save({ ...set, sheets: set.sheets.map((x) => (x.id === s.id ? applyTemplate(x, t) : x)) }); onStatus(`Template “${t.name}” applied`); } }}>
+              <select className="chip" value="" onChange={(e) => { const t = templates.find((x) => x.id === e.target.value); if (t) { save({ ...set, sheets: set.sheets.map((x) => (x.id === s.id ? applyTemplate(x, t) : x)) }); onStatus(tr`Template “${t.name}” applied`); } }}>
                 <option value="">{tr('Apply a template…')}</option>{templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
               <button className="chip" onClick={async () => { const n = await askText(tr('Save this sheet as a template'), { label: tr('Template name'), initial: s.title, hint: tr('Keeps paper, cable text, values printed, notes, status and scale'), required: true }); if (!n) return; saveSheetTemplates([...templates, templateFromSheet(s, n)]); onStatus(tr`Saved template “${n}”`); }}>{tr('Save this sheet as a template')}</button>
@@ -702,7 +702,7 @@ export function PublishDialog({ project, run, current, ticked: first, onClose, o
         const next = { ...project, drawingSet: r.set };
         onChange(next);
         setIssuing(false);
-        onStatus(`Issued ${r.issue.id}: ${r.issue.sheets.length} sheet(s) — ${o.purpose}`);
+        onStatus(tr`Issued ${r.issue.id}: ${r.issue.sheets.length} sheet(s) — ${o.purpose}`);
         if (pdf) { setBusy('set'); try { await exportDrawingSet(next, r.set, run, false, onStatus, undefined, undefined, issueValues(project, r.issue.sheets)); } finally { setBusy(''); } }
         onClose();
       }} />}

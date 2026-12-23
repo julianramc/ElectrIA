@@ -104,7 +104,7 @@ function RoomsLighting({ plan, scope, levelName, typeLabel, onPlace, onCancel }:
   return (
     <>
       <dl className="cad-props" aria-label={tr('Lighting of the rooms')}>
-        <dt>{tr('Rooms')}</dt><dd>{(scope === 'type' ? `${n} ${typeLabel ?? ''} room${s(n)} on ${levelName ?? ''}` : `${n} room${s(n)} on ${levelName ?? ''}`).replace(/ {2,}/g, ' ').trim()}</dd>
+        <dt>{tr('Rooms')}</dt><dd>{(scope === 'type' ? tr`${n} ${typeLabel ?? ''} room${s(n)} on ${levelName ?? ''}` : tr`${n} room${s(n)} on ${levelName ?? ''}`).replace(/ {2,}/g, ' ').trim()}</dd>
         <dt>{tr('Lights')}</dt><dd>{plan.lights}{per.length ? ` (${per.slice(0, 12).join(' · ')}${per.length > 12 ? ' …' : ''})` : ''}</dd>
         <dt>{tr('Circuits')}</dt><dd>{plan.circuits.map((c) => <div key={c.feeder.id}>{circuitWay(c.feeder)} +{c.added} → {c.after} / {max}</div>)}</dd>
         {out.length > 0 && <><dt>{tr('Left out')}</dt><dd>{out.map((r) => <div key={r.room.id}>{r.room.name}: {r.why}</div>)}</dd></>}

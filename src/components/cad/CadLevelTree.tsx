@@ -85,8 +85,8 @@ export default function CadLevelTree(p: LevelTreeProps) {
     return (
       <div className="cad-lt-in">
         {line ? <div className="m cad-lt-counts">{line}</div> : <div className="m cad-lt-counts">{tr('Nothing on this level yet')}</div>}
-        {list(n, 'r', 'Rooms', rows.rooms)}
-        {list(n, 'b', 'Boards', rows.boards)}
+        {list(n, 'r', tr('Rooms'), rows.rooms)}
+        {list(n, 'b', tr('Boards'), rows.boards)}
         {devicesOf(n.counts) > 0 && (
           <div className="cad-lt-sub">
             <button className="cad-lt-fold cad-lt-title" aria-expanded={open.includes(`d:${n.key}`)} onClick={() => flip(`d:${n.key}`)}>{tr`${open.includes(`d:${n.key}`) ? '▾' : '▸'} Devices (${devicesOf(n.counts)})`}</button>

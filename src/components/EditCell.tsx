@@ -40,8 +40,8 @@ export default function EditCell(p: Props) {
     if (!editing || p.kind !== 'number') return '';
     const v = parseNumber(draft);
     if (v === null) return tr('Enter a number');
-    if (p.min !== undefined && v < p.min) return `Minimum ${p.min}`;
-    if (p.max !== undefined && v > p.max) return `Maximum ${p.max}`;
+    if (p.min !== undefined && v < p.min) return tr`Minimum ${p.min}`;
+    if (p.max !== undefined && v > p.max) return tr`Maximum ${p.max}`;
     return '';
   })();
 

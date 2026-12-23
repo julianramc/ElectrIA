@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { pushLibrary } from '../database/librarySync';
 import type { DrawingSheet } from './drawingSet';
 import type { Project } from '../types';
@@ -34,9 +35,9 @@ export interface ProjectPlot {
 export const PEN_WIDTHS = [0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1, 1.4, 2];
 export const PEN_INKS = [100, 80, 60, 45, 30];
 export const PEN_LABEL: Record<PenKey, string> = {
-  frame: 'Sheet frame and title block outline', title: 'Title block, legend and table lines', arch: "Architect's plan (room outlines)", refs: 'References (other drawings under the plan)',
-  devices: 'Devices and DBs', trays: 'Cable trays', routes: 'Cable routes and wiring',
-  sketch: 'Your drawn lines (text, dimensions, leaders)', hatch: 'Hatch (pattern lines; Solid prints 30 %)', sld: 'SLD and diagram lines', bus: 'Busbars'
+  frame: tr('Sheet frame and title block outline'), title: tr('Title block, legend and table lines'), arch: tr('Architect\'s plan (room outlines)'), refs: tr('References (other drawings under the plan)'),
+  devices: tr('Devices and DBs'), trays: tr('Cable trays'), routes: tr('Cable routes and wiring'),
+  sketch: tr('Your drawn lines (text, dimensions, leaders)'), hatch: tr('Hatch (pattern lines; Solid prints 30 %)'), sld: tr('SLD and diagram lines'), bus: tr('Busbars')
 };
 /** The colour each kind of line has on the app's DXF layers (src/docs/sheetDxf.ts): a CTB's widths go by it. */
 export const PEN_ACI: Record<PenKey, number> = { frame: 7, title: 7, arch: 8, refs: 9, devices: 3, trays: 3, routes: 7, sketch: 7, hatch: 8, sld: 7, bus: 1 };
@@ -101,7 +102,7 @@ export function plotStyleKind(bytes: Uint8Array): 'ctb' | 'stb' | undefined {
 async function plotStyles(bytes: Uint8Array, kind: 'CTB' | 'STB'): Promise<{ i: number; name: string; w?: number; grey: number }[]> {
   let at = 48;
   while (at < Math.min(bytes.length - 1, 80) && !(bytes[at] === 0x78 && [0x01, 0x5e, 0x9c, 0xda].includes(bytes[at + 1]))) at += 1;
-  if (at >= Math.min(bytes.length - 1, 80)) throw new Error(`The ${kind} file could not be read (no compressed data).`);
+  if (at >= Math.min(bytes.length - 1, 80)) throw new Error(tr`The ${kind} file could not be read (no compressed data).`);
   const stream = new Blob([bytes.slice(at) as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate'));
   const text = await new Response(stream).text();
   const custom = /custom_lineweight_table\s*\{([^}]*)\}/.exec(text)?.[1];
@@ -119,23 +120,23 @@ async function plotStyles(bytes: Uint8Array, kind: 'CTB' | 'STB'): Promise<{ i: 
 
 /** Reads a CTB file (plot styles by colour). */
 export async function parseCtb(bytes: Uint8Array): Promise<Ctb> {
-  if (plotStyleKind(bytes) !== 'ctb') throw new Error('Not a CTB plot style table (colour-dependent).');
+  if (plotStyleKind(bytes) !== 'ctb') throw new Error(tr('Not a CTB plot style table (colour-dependent).'));
   const colours: Ctb['colours'] = {};
   for (const s of await plotStyles(bytes, 'CTB')) if (s.i >= 0 && s.i <= 254) colours[s.i + 1] = { ...(s.w !== undefined ? { w: s.w } : {}), grey: s.grey };
-  if (!Object.keys(colours).length) throw new Error('The CTB file has no plot styles.');
+  if (!Object.keys(colours).length) throw new Error(tr('The CTB file has no plot styles.'));
   return { colours };
 }
 
 /** Reads an STB file (named plot styles): its styles in the file's order, each name once. */
 export async function parseStb(bytes: Uint8Array): Promise<Stb> {
-  if (plotStyleKind(bytes) !== 'stb') throw new Error('Not an STB plot style table (named plot styles).');
+  if (plotStyleKind(bytes) !== 'stb') throw new Error(tr('Not an STB plot style table (named plot styles).'));
   const seen = new Set<string>(), styles: NamedStyle[] = [];
   for (const s of (await plotStyles(bytes, 'STB')).sort((a, b) => a.i - b.i)) {
     if (!s.name || seen.has(s.name.toLowerCase())) continue;
     seen.add(s.name.toLowerCase());
     styles.push({ name: s.name, w: s.w ?? 0, grey: s.grey });
   }
-  if (!styles.length) throw new Error('The STB file has no plot styles.');
+  if (!styles.length) throw new Error(tr('The STB file has no plot styles.'));
   return { styles };
 }
 /** A pen table from a CTB: each kind of line takes the width and screening of its layer's colour; a colour that uses the

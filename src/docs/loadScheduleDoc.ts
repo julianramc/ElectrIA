@@ -26,7 +26,7 @@ const esc = (v: unknown) =>
  * else the supplying feeder's breaker when the drawing hides the incomer. */
 export function incomerDeviceText(board: Board, incomer: Feeder | undefined): string {
   const dev = incomerDeviceOf(board);
-  if (dev === 'MCCB-NA') return 'MCCB (NA)';
+  if (dev === 'MCCB-NA') return tr('MCCB (NA)');
   if (dev === 'ISOL') return tr('ISOLATOR');
   return dev ?? (incomer ? breakerTypeOf(incomer) : '');
 }
@@ -43,9 +43,9 @@ export const boardIncomerLabel = (project: Project, board: Board): string =>
 
 /** The incoming cable as on the cable schedule: parallel runs, construction (fire-rated / LSZH) and ECC. */
 export function incomerCableText(project: Project, incomer: Feeder | undefined): string {
-  if (!incomer) return 'CABLE SIZE: —';
-  const fr = cableTypeOf(project, incomer).fireRated ? ' (fire rated)' : '';
-  return `CABLE SIZE: ${cableBuildText(feederBuild(project, incomer))}${fr}, ${incomer.lengthM} m`;
+  if (!incomer) return tr('CABLE SIZE: —');
+  const fr = cableTypeOf(project, incomer).fireRated ? tr(' (fire rated)') : '';
+  return tr`CABLE SIZE: ${cableBuildText(feederBuild(project, incomer))}${fr}, ${incomer.lengthM} m`;
 }
 
 const PH = { R: 0, Y: 1, B: 2, RYB: 0 } as const;
@@ -79,7 +79,7 @@ export function elcbColumn(entries: ElcbCellOf[]): ({ span: number } & ElcbCellO
 /** The ELCB column text of a row: "ELCB-2 40 A 30 mA 4P", "RCBO-1 20 A 30 mA 2P", "RCD-1 20 A 30 mA 2P add-on",
  * "No RCD (fire alarm panel)", or blank. */
 export const elcbText = (e: ElcbCellOf): string =>
-  e.rcbo ? `${e.rcbo.name} ${e.rcbo.label}` : e.none ? `No RCD (${e.none})` : e.group ? `ELCB-${e.group.index} ${e.group.label}` : '';
+  e.rcbo ? `${e.rcbo.name} ${e.rcbo.label}` : e.none ? tr`No RCD (${e.none})` : e.group ? tr`ELCB-${e.group.index} ${e.group.label}` : '';
 
 /** Remarks as printed: the user's remarks, then the mixed load items (e.g. "6×L1 10 W + 4×L2 20 W"). */
 export const remarksText = (f: Feeder) => [f.remarks, loadItemsText(f)].filter(Boolean).join('; ');
@@ -145,17 +145,17 @@ export function scheduleTable(project: Project, boardId: string): SheetTable {
     : [String(e.sl), e.row.ref, elcb(e, i), String(e.row.f.breakerRatingA), String(e.row.f.cableCsaMm2), String(cpcOf(e.row.f)), e.row.f.room ?? e.row.f.name ?? '', ...columns.map((t) => String(e.row.f.points?.[t.value] || '')), w(e.row.ph.R), w(e.row.ph.Y), w(e.row.ph.B), `${remarksText(e.row.f)}${e.row.status !== 'ok' ? ` (${e.row.status === 'bad' ? 'fails check' : 'check'})` : ''}`]));
   const blank = (n: number) => Array<string>(n).fill('');
   const foot = [
-    [...blank(6), 'TOTAL CONNECTED LOAD (W)', ...columns.map(() => ''), fmtFixed(connectedW.R, 0), fmtFixed(connectedW.Y, 0), fmtFixed(connectedW.B, 0), `${fmtFixed(connectedW.R + connectedW.Y + connectedW.B, 0)} W`],
-    [...blank(6), `MAXIMUM DEMAND (W)${others.length ? `, incl. ${others.length} other way(s)` : ''}`, ...columns.map(() => ''), kw(phaseW.R), kw(phaseW.Y), kw(phaseW.B), `${kw(phaseW.R + phaseW.Y + phaseW.B)} W · imbalance ${imbalance.toFixed(0)} %`]
+    [...blank(6), tr('TOTAL CONNECTED LOAD (W)'), ...columns.map(() => ''), fmtFixed(connectedW.R, 0), fmtFixed(connectedW.Y, 0), fmtFixed(connectedW.B, 0), `${fmtFixed(connectedW.R + connectedW.Y + connectedW.B, 0)} W`],
+    [...blank(6), tr`MAXIMUM DEMAND (W)${others.length ? tr`, incl. ${others.length} other way(s)` : ''}`, ...columns.map(() => ''), kw(phaseW.R), kw(phaseW.Y), kw(phaseW.B), `${kw(phaseW.R + phaseW.Y + phaseW.B)} W · imbalance ${imbalance.toFixed(0)} %`]
   ];
   return {
-    title: `LOAD DISTRIBUTION SCHEDULE — ${board.id} (${fasesTexto(project, '3-phase')}, ${boardVoltageV(project, board.id)} V)`,
+    title: tr`LOAD DISTRIBUTION SCHEDULE — ${board.id} (${fasesTexto(project, '3-phase')}, ${boardVoltageV(project, board.id)} V)`,
     lines: [
-      `DB: ${board.id} — ${board.name} · FED FROM: ${board.upstreamId ?? '—'} · INCOMER: ${incomerLabel(board, incomer) || '—'} · LOCATION: ${boardLocation(project, board)}`,
+      tr`DB: ${board.id} — ${board.name} · FED FROM: ${board.upstreamId ?? '—'} · INCOMER: ${incomerLabel(board, incomer) || '—'} · LOCATION: ${boardLocation(project, board)}`,
       incomerCableText(project, incomer),
       ...(columns.length ? [`WATT / UNIT: ${columns.map((t) => `${t.label} ${wattUnitText(project, board, t.value)}`).join(' · ')}`] : [])
     ],
-    head: ['Sl.', 'Cct', 'ELCB', 'MCB A', 'Wire mm²', 'ECC mm²', 'Room / area', ...columns.map((t) => t.label), 'R (W)', 'Y (W)', 'B (W)', 'Remarks'],
+    head: ['Sl.', tr('Cct'), 'ELCB', 'MCB A', tr('Wire mm²'), tr('ECC mm²'), tr('Room / area'), ...columns.map((t) => t.label), 'R (W)', 'Y (W)', 'B (W)', tr('Remarks')],
     rows, foot,
     widths: [3, 4, 10, 4, 5, 5, 12, ...columns.map(() => 4.5), 5, 5, 5, 14],
     left: [2, 6, 7 + columns.length + 3]
@@ -244,7 +244,7 @@ export function buildLoadScheduleHtml(project: Project, boardId: string): string
       <tr class="total"><td colspan="${8 + pointCols.length}" style="text-align:right">TOTAL CONNECTED LOAD (W) — the circuits above</td>
         <td class="shade">${fmtFixed(connectedW.R, 0)}</td><td class="shade">${fmtFixed(connectedW.Y, 0)}</td><td class="shade">${fmtFixed(connectedW.B, 0)}</td>
         <td class="l">${fmtFixed(connectedW.R + connectedW.Y + connectedW.B, 0)} W</td></tr>
-      <tr class="total"><td colspan="${8 + pointCols.length}" style="text-align:right">MAXIMUM DEMAND (W) — after demand factors${others.length ? `, incl. ${others.length} other way(s) not listed: ${esc(others.map((f) => f.feedsBoardId ?? f.id).join(', '))}` : ''}</td>
+      <tr class="total"><td colspan="${8 + pointCols.length}" style="text-align:right">MAXIMUM DEMAND (W) — after demand factors${others.length ? tr`, incl. ${others.length} other way(s) not listed: ${esc(others.map((f) => f.feedsBoardId ?? f.id).join(', '))}` : ''}</td>
         <td class="shade">${kw(phaseW.R)}</td><td class="shade">${kw(phaseW.Y)}</td><td class="shade">${kw(phaseW.B)}</td>
         <td class="l">${kw(phaseW.R + phaseW.Y + phaseW.B)} W · imbalance ${imbalance.toFixed(0)} %</td></tr>
     </tbody>
@@ -263,7 +263,7 @@ export function loadScheduleCsv(project: Project, boardId: string): { headers: s
   const { board, entries, phaseW, connectedW, others } = loadScheduleRows(project, boardId);
   const columns = pointColumns(project, board);
   const pointCols = columns.map((t) => t.value);
-  const headers = ['ELCB', 'Sl. No.', 'Cir No.', 'MCB (A)', 'CCT wire (mm²)', 'ECC wire (mm²)', 'Room / area', ...columns.map((t) => t.label), 'R (W)', 'Y (W)', 'B (W)', 'Remarks'];
+  const headers = ['ELCB', 'Sl. No.', tr('Cir No.'), tr('MCB (A)'), tr('CCT wire (mm²)'), tr('ECC wire (mm²)'), tr('Room / area'), ...columns.map((t) => t.label), 'R (W)', 'Y (W)', 'B (W)', tr('Remarks')];
   const out: (string | number)[][] = [['', '', '', '', '', '', 'WATT / UNIT', ...pointCols.map((t) => wattUnitText(project, board, t)), '', '', '', '']];
   for (const e of entries) {
     if (e.type === 'spare') {
@@ -277,8 +277,8 @@ export function loadScheduleCsv(project: Project, boardId: string): { headers: s
       ...pointCols.map((t) => r.f.points?.[t] ?? ''), r.ph.R, r.ph.Y, r.ph.B, remarksText(r.f)
     ]);
   }
-  out.push(['', '', '', '', '', '', 'TOTAL CONNECTED', ...pointCols.map(() => ''), Math.round(connectedW.R), Math.round(connectedW.Y), Math.round(connectedW.B), 'circuits above']);
-  out.push(['', '', '', '', '', '', 'MAXIMUM DEMAND', ...pointCols.map(() => ''), Math.round(phaseW.R * 1000), Math.round(phaseW.Y * 1000), Math.round(phaseW.B * 1000),
-    `after demand factors${others.length ? `; incl. ${others.length} other way(s) not listed` : ''}`]);
+  out.push(['', '', '', '', '', '', tr('TOTAL CONNECTED'), ...pointCols.map(() => ''), Math.round(connectedW.R), Math.round(connectedW.Y), Math.round(connectedW.B), 'circuits above']);
+  out.push(['', '', '', '', '', '', tr('MAXIMUM DEMAND'), ...pointCols.map(() => ''), Math.round(phaseW.R * 1000), Math.round(phaseW.Y * 1000), Math.round(phaseW.B * 1000),
+    tr`after demand factors${others.length ? tr`; incl. ${others.length} other way(s) not listed` : ''}`]);
   return { headers, rows: out };
 }

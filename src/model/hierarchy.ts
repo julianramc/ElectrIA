@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, BoardKind, Feeder, Project } from '../types';
 import { floorList, type Floor } from './levels';
 import { incomerLengthM } from '../calc/buildingDesign';
@@ -65,11 +66,11 @@ export function planHierarchy(project: Project, spec: HierarchySpec): HierarchyP
   const all = floorList(project.building).filter((f) => f.buildingId === spec.buildingId);
   const floors = spec.floors ? all.filter((f) => spec.floors!.includes(f.key)) : all;
   const empty = (): HierarchyPlan => ({ boards: [], feeders: [], mdbIds: [], assignment: [], checks, ok: false });
-  if (!building) { checks.push({ level: 'bad', text: 'Choose a building (Building information)' }); return empty(); }
-  if (!floors.length) { checks.push({ level: 'bad', text: `${building.name} has no levels yet — add them in Building information` }); return empty(); }
-  if (spec.floors && spec.floors.length !== floors.length) checks.push({ level: 'bad', text: `${spec.floors.length - floors.length} chosen floor(s) no longer exist in ${building.name}` });
-  if (!(spec.smdbPerFloor >= 1 && spec.smdbPerFloor <= MAX_PER_FLOOR && Number.isInteger(spec.smdbPerFloor))) checks.push({ level: 'bad', text: `SMDBs per floor must be a whole number from 1 to ${MAX_PER_FLOOR}` });
-  if (!(spec.dbPerSmdb >= 0 && spec.dbPerSmdb <= MAX_PER_FLOOR && Number.isInteger(spec.dbPerSmdb))) checks.push({ level: 'bad', text: `DBs per SMDB must be a whole number from 0 to ${MAX_PER_FLOOR}` });
+  if (!building) { checks.push({ level: 'bad', text: tr('Choose a building (Building information)') }); return empty(); }
+  if (!floors.length) { checks.push({ level: 'bad', text: tr`${building.name} has no levels yet — add them in Building information` }); return empty(); }
+  if (spec.floors && spec.floors.length !== floors.length) checks.push({ level: 'bad', text: tr`${spec.floors.length - floors.length} chosen floor(s) no longer exist in ${building.name}` });
+  if (!(spec.smdbPerFloor >= 1 && spec.smdbPerFloor <= MAX_PER_FLOOR && Number.isInteger(spec.smdbPerFloor))) checks.push({ level: 'bad', text: tr`SMDBs per floor must be a whole number from 1 to ${MAX_PER_FLOOR}` });
+  if (!(spec.dbPerSmdb >= 0 && spec.dbPerSmdb <= MAX_PER_FLOOR && Number.isInteger(spec.dbPerSmdb))) checks.push({ level: 'bad', text: tr`DBs per SMDB must be a whole number from 0 to ${MAX_PER_FLOOR}` });
 
   // MDBs: existing main boards, or new ones.
   const taken = new Set(project.boards.map((b) => b.id));
@@ -77,21 +78,21 @@ export function planHierarchy(project: Project, spec: HierarchySpec): HierarchyP
   let mdbIds: string[];
   if ('existing' in spec.mdbs) {
     mdbIds = spec.mdbs.existing;
-    for (const id of mdbIds) if (!taken.has(id)) checks.push({ level: 'bad', text: `${id} is not a board in the project` });
-    if (!mdbIds.length) checks.push({ level: 'bad', text: 'Choose at least one board to feed from' });
+    for (const id of mdbIds) if (!taken.has(id)) checks.push({ level: 'bad', text: tr`${id} is not a board in the project` });
+    if (!mdbIds.length) checks.push({ level: 'bad', text: tr('Choose at least one board to feed from') });
   } else {
     const n = spec.mdbs.create;
-    if (!(n >= 1 && n <= 20 && Number.isInteger(n))) checks.push({ level: 'bad', text: 'MDBs to create must be a whole number from 1 to 20' });
+    if (!(n >= 1 && n <= 20 && Number.isInteger(n))) checks.push({ level: 'bad', text: tr('MDBs to create must be a whole number from 1 to 20') });
     mdbIds = Array.from({ length: Math.max(0, Math.min(20, Math.floor(n) || 0)) }, (_, i) => (n > 1 ? `MDB-${String(i + 1).padStart(2, '0')}` : 'MDB'));
     for (const id of mdbIds) boards.push({ id, name: id, kind: 'MDB' });
-    checks.push({ level: 'warn', text: `${mdbIds.length} new MDB${mdbIds.length > 1 ? 's' : ''}: supply (transformer or authority) still to assign` });
+    checks.push({ level: 'warn', text: tr`${mdbIds.length} new MDB${mdbIds.length > 1 ? 's' : ''}: supply (transformer or authority) still to assign` });
   }
   if (checks.some((c) => c.level === 'bad')) return { ...empty(), checks };
 
   const assign = { ...evenAssignment(floors, mdbIds.length), ...(spec.assign ?? {}) };
   const assignment = floors.map((floor) => ({ floor, mdbId: mdbIds[assign[floor.key]] }));
   const unassigned = assignment.filter((a) => !a.mdbId);
-  if (unassigned.length) checks.push({ level: 'bad', text: `No MDB for ${unassigned.map((a) => levelRef(a.floor.tag)).join(', ')}` });
+  if (unassigned.length) checks.push({ level: 'bad', text: tr`No MDB for ${unassigned.map((a) => levelRef(a.floor.tag)).join(', ')}` });
 
   const feeders: Feeder[] = [];
   const pending = { sizingPending: true as const, loadKw: 0, demandFactor: 1, powerFactor: 0.9, cores: 4 as const };
@@ -116,20 +117,20 @@ export function planHierarchy(project: Project, spec: HierarchySpec): HierarchyP
   const ids = boards.map((b) => b.id);
   const dupPlan = ids.filter((id, i) => ids.indexOf(id) !== i);
   const clash = ids.filter((id) => taken.has(id) && !('existing' in spec.mdbs && spec.mdbs.existing.includes(id)));
-  if (dupPlan.length) checks.push({ level: 'bad', text: `Repeated names in the plan: ${[...new Set(dupPlan)].slice(0, 6).join(', ')}` });
-  if (clash.length) checks.push({ level: 'bad', text: `Already in the project: ${clash.slice(0, 6).join(', ')}${clash.length > 6 ? ` and ${clash.length - 6} more` : ''} — rename or remove them first` });
-  else if (!dupPlan.length) checks.push({ level: 'ok', text: 'Panel names are unique' });
+  if (dupPlan.length) checks.push({ level: 'bad', text: tr`Repeated names in the plan: ${[...new Set(dupPlan)].slice(0, 6).join(', ')}` });
+  if (clash.length) checks.push({ level: 'bad', text: tr`Already in the project: ${clash.slice(0, 6).join(', ')}${clash.length > 6 ? tr` and ${clash.length - 6} more` : ''} — rename or remove them first` });
+  else if (!dupPlan.length) checks.push({ level: 'ok', text: tr('Panel names are unique') });
   const known = new Set([...taken, ...ids]);
   const orphans = boards.filter((b) => b.upstreamId && !known.has(b.upstreamId));
-  checks.push(orphans.length ? { level: 'bad', text: `Missing parent for ${orphans.length} panel(s)` } : { level: 'ok', text: 'Every panel has a valid parent' });
-  if (spec.incomers && feeders.length) checks.push({ level: 'warn', text: `${feeders.length} incomers created as placeholders (35 / 16 mm², 100 / 63 A): sizing pending` });
-  if (!spec.incomers) checks.push({ level: 'warn', text: 'No incomer feeders: the panels are not connected electrically until you add them' });
+  checks.push(orphans.length ? { level: 'bad', text: tr`Missing parent for ${orphans.length} panel(s)` } : { level: 'ok', text: tr('Every panel has a valid parent') });
+  if (spec.incomers && feeders.length) checks.push({ level: 'warn', text: tr`${feeders.length} incomers created as placeholders (35 / 16 mm², 100 / 63 A): sizing pending` });
+  if (!spec.incomers) checks.push({ level: 'warn', text: tr('No incomer feeders: the panels are not connected electrically until you add them') });
   const ok = !checks.some((c) => c.level === 'bad');
   return { boards, feeders, mdbIds, assignment: assignment.filter((a) => a.mdbId), checks, ok };
 }
 
 /** The project with the plan added (one change, so one undo removes it all). */
 export function applyHierarchy(project: Project, plan: HierarchyPlan): Project {
-  if (!plan.ok) throw new Error('The plan has errors — fix them before creating');
+  if (!plan.ok) throw new Error(tr('The plan has errors — fix them before creating'));
   return { ...project, boards: [...project.boards, ...plan.boards], feeders: [...project.feeders, ...plan.feeders] };
 }

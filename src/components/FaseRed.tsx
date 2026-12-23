@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { COLOR } from '../ui/design/coloresConductor';
 import type { ReactNode } from 'react';
 import { conductoresCircuito, coloresRed, letrasFase } from '../calc/co/tablero';
@@ -29,7 +30,7 @@ export function MarcasConductores({ project, f, x, y }: { project: Project; f: F
   if (!hilos.length) return null;
   return (
     <g className="marcas-hilos">
-      <title>{hilos.map((h) => `${h.rol === 'fase' ? 'Fase' : h.rol === 'neutro' ? 'Neutro' : 'Tierra'}: ${h.color === 'cafe' ? 'café' : h.color}`).join(' · ')}</title>
+      <title>{hilos.map((h) => `${h.rol === 'fase' ? tr('Fase') : h.rol === 'neutro' ? tr('Neutro') : tr('Tierra')}: ${h.color === 'cafe' ? 'café' : h.color}`).join(' · ')}</title>
       {hilos.map((h, i) => {
         const cy = y + i * PASO;
         return (

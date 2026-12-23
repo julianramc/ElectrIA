@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Feeder, Project } from '../types';
 import { breakerTypeOf } from '../calc/earthing';
 import { discriminationChain } from '../calc/protection';
@@ -15,8 +16,8 @@ export default function DiscriminationPanel({ project, feeder }: { project: Proj
   if (!chain.length) {
     return (
       <div className="pn disc">
-        <h3>Discrimination</h3>
-        <p className="m">{feeder.id} is fed straight from a main board — no breaker above it to discriminate with.</p>
+        <h3>{tr('Discrimination')}</h3>
+        <p className="m">{tr`${feeder.id} is fed straight from a main board — no breaker above it to discriminate with.`}</p>
       </div>
     );
   }
@@ -24,25 +25,24 @@ export default function DiscriminationPanel({ project, feeder }: { project: Proj
   const faultKA = faultWithUnits(project, feeder.boardId, impedanceToBoard(project, feeder.boardId)).ikKa;
   return (
     <div className="pn disc">
-      <h3>Discrimination <span className="m">up to the main board</span></h3>
+      <h3>{tr('Discrimination ')}<span className="m">{tr('up to the main board')}</span></h3>
       <ol className="disc-chain">
         {chain.map((r) => (
           <li key={`${r.upstream.id}-${r.downstream.id}`} className={r.status}>
             <div>
-              <b>{r.downstream.id}</b> {r.downstream.breakerRatingA} A {breakerTypeOf(r.downstream)} under <b>{r.upstream.id}</b> {r.upstream.breakerRatingA} A {breakerTypeOf(r.upstream)}
+              <b>{r.downstream.id}</b>{tr` ${r.downstream.breakerRatingA} A ${breakerTypeOf(r.downstream)} under `}<b>{r.upstream.id}</b> {r.upstream.breakerRatingA} A {breakerTypeOf(r.upstream)}
               <span className={`pill ${r.status}`}>{STATUS_LABEL[r.status]}</span>
             </div>
             <div className="m">
-              Ratio {r.ratio.toFixed(2)} {r.ratioOk ? '≥ 1.6 (overload OK)' : '< 1.6 — overload not selective'} ·{' '}
-              {r.shortCircuit === 'total'
-                ? `short circuit total (limit ${txt.fault(r.limitKA)} kA ≥ fault ${txt.fault(r.faultKA)} kA)`
-                : `short circuit partial to ${txt.fault(r.limitKA)} kA (fault ${txt.fault(r.faultKA)} kA)`}
+              {tr`Ratio ${r.ratio.toFixed(2)} ${r.ratioOk ? tr('≥ 1.6 (overload OK)') : '< 1.6 — overload not selective'} · ${r.shortCircuit === 'total'
+                ? tr`short circuit total (limit ${txt.fault(r.limitKA)} kA ≥ fault ${txt.fault(r.faultKA)} kA)`
+                : tr`short circuit partial to ${txt.fault(r.limitKA)} kA (fault ${txt.fault(r.faultKA)} kA)`}`}
             </div>
           </li>
         ))}
       </ol>
       <TccChart compact feeders={breakers} faultKA={faultKA} bold={feeder.id} label={(f) => `${f.id} — ${f.breakerRatingA} A ${breakerTypeOf(f)}`} />
-      <p className="m note">Generic curve shapes: confirm with the manufacturer's selectivity tables.</p>
+      <p className="m note">{tr('Generic curve shapes: confirm with the manufacturer\'s selectivity tables.')}</p>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { cellName, STYLE, type SheetEdit, type SheetModel } from '../../docs/sheet';
 import { cellKey } from './excelGrid';
@@ -45,7 +46,7 @@ export default function ClassicGrid({ model, onEdits, onStatus, children, classN
   const apply = (edits: SheetEdit[]) => {
     if (!edits.length) return;
     const { rejected } = onEdits(edits);
-    if (rejected.length) onStatus(`Not applied — ${rejected.slice(0, 3).join('; ')}${rejected.length > 3 ? ` (+${rejected.length - 3} more)` : ''}`);
+    if (rejected.length) onStatus(tr`Not applied — ${rejected.slice(0, 3).join('; ')}${rejected.length > 3 ? tr` (+${rejected.length - 3} more)` : ''}`);
   };
   const cmds = useExcelGrid(root, apply, onActive && ((p) => onActive(p?.y ?? null)));
   // Row open in the double-click edit dialog, and the column to focus.

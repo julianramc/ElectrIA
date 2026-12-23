@@ -66,7 +66,7 @@ export function coloresRed(p: Proyecto): ColoresRed | undefined {
   const comun = { neutro: fila.neutro[0], tierra: 'verde' };
   if (fila.fases) return { ...comun, fases: Object.fromEntries(fasesDe(p).map((f, i) => [f, fila.fases![i]])) };
   // La tabla no fija los dos colores de la red trifilar: pide el de las fases de donde deriva, o una en negro.
-  return { ...comun, fases: { R: 'negro', Y: 'rojo' }, nota: 'El RETIE pide el color de las fases de la red de donde deriva, o una en negro. Aquí se dibujan negro y rojo: confirma la segunda con tu red.' };
+  return { ...comun, fases: { R: 'negro', Y: 'rojo' }, nota: 'El RETIE pide el color de las fases de la red de donde deriva, o una en negro. ElectrIA usa negro y rojo.' };
 }
 
 /** Lo contrario de nombreCircuito, para leer lo que alguien escribe en una hoja: '3' o '1-3' en Colombia, 'R1' en los demás. */

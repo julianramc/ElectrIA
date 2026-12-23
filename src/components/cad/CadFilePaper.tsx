@@ -302,7 +302,7 @@ export function CadFilePaper({ layout, model, layersOn, design, onDblClick, onCo
           } : undefined}>
           {layout.viewports.map((v, i) => {
             if (!v.on) return null;
-            const [l, b, w, h] = drag?.i === i ? drag.box : frameOf(v), on = edit.sel === i, inside = edit.ms === i, name = `Viewport ${i + 1}`;
+            const [l, b, w, h] = drag?.i === i ? drag.box : frameOf(v), on = edit.sel === i, inside = edit.ms === i, name = tr`Viewport ${i + 1}`;
             const grab = (how: 'move' | 'nw' | 'ne' | 'sw' | 'se') => (e: React.PointerEvent) => {
               if (edit.mv || edit.outline) return;
               e.stopPropagation(); e.currentTarget.setPointerCapture?.(e.pointerId);

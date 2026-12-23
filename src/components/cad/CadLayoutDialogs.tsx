@@ -40,7 +40,7 @@ export function LayoutTemplatesDialog({ current, canSheet, onNew, onStatus, onCl
     if (!current || !name.trim()) return;
     const made = current.make(name.trim()), next = withLayoutTemplate(list, made);
     keep(next); setPicked(next.find((x) => x.name.toLowerCase() === made.name.toLowerCase())?.id);
-    onStatus(`Layout template ${made.name} saved to your library`);
+    onStatus(tr`Layout template ${made.name} saved to your library`);
   };
   return (
     <Modal onClose={onClose} className="modal" style={{ maxWidth: 640 }} label={tr('Layout templates')}>
@@ -72,13 +72,13 @@ export function LayoutTemplatesDialog({ current, canSheet, onNew, onStatus, onCl
           const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
           let v: LayoutTemplate | undefined;
           try { v = parseLayoutTemplate(JSON.parse(await f.text())); } catch { v = undefined; }
-          if (!v) { onStatus('That file is not a layout template'); return; }
+          if (!v) { onStatus(tr('That file is not a layout template')); return; }
           const next = withLayoutTemplate(list, v);
           keep(next); setPicked(next.find((x) => x.name.toLowerCase() === v!.name.toLowerCase())?.id);
-          onStatus(`Layout template ${v.name} imported`);
+          onStatus(tr`Layout template ${v.name} imported`);
         }} />
-        <button className="chip" disabled={!t} onClick={async () => { if (!t) return; const m = await saveText(`${safeFileName(t.name)}.layout.json`, JSON.stringify(t, null, 2), 'Layout template', 'json', { output: 'layoutTemplate' }); if (m) onStatus(m); }}>{tr('Export…')}</button>
-        <button className="chip" disabled={!t} onClick={() => { if (!t) return; const next = list.filter((x) => x.id !== t.id); keep(next); setPicked(next[0]?.id); onStatus(`Layout template ${t.name} deleted`); }}>{tr('Delete')}</button>
+        <button className="chip" disabled={!t} onClick={async () => { if (!t) return; const m = await saveText(`${safeFileName(t.name)}.layout.json`, JSON.stringify(t, null, 2), tr('Layout template'), 'json', { output: 'layoutTemplate' }); if (m) onStatus(m); }}>{tr('Export…')}</button>
+        <button className="chip" disabled={!t} onClick={() => { if (!t) return; const next = list.filter((x) => x.id !== t.id); keep(next); setPicked(next[0]?.id); onStatus(tr`Layout template ${t.name} deleted`); }}>{tr('Delete')}</button>
         <span className="sp" />
         <button className="chip primary" disabled={!t} onClick={() => { if (!t) return; onNew(t, as); onClose(); }}>{tr('New layout')}</button>
       </div>
@@ -224,7 +224,7 @@ export function LayoutPlotDialog({ name, about, paper, html, fileName, onStatus,
     try {
       if (printer) {
         await window.lvds.files.printHtml!({ html: html(), deviceName: printer, copies, ...pp });
-        onStatus(`Sent ${name} to ${printer}${copies > 1 ? `, ${copies} copies` : ''}`);
+        onStatus(tr`Sent ${name} to ${printer}${copies > 1 ? tr`, ${copies} copies` : ''}`);
       } else {
         const toBytes = window.lvds?.files?.pdfBytes;
         const m = toBytes ? await saveBinary(fileName, await toBytes({ html: html(), cssPages: true }), 'PDF', 'pdf', 'application/pdf', { output: 'drawingPdf' }) : await savePdf(fileName, html(), { cssPages: true }, { output: 'drawingPdf' });
@@ -232,7 +232,7 @@ export function LayoutPlotDialog({ name, about, paper, html, fileName, onStatus,
       }
       onClose();
     } catch (e) {
-      onStatus(`${printer ? 'Printing' : 'Plot'} failed: ${e instanceof Error ? e.message : String(e)}`);
+      onStatus(`${printer ? tr('Printing') : tr('Plot')} failed: ${e instanceof Error ? e.message : String(e)}`);
     } finally { setBusy(false); }
   }
   return (<>

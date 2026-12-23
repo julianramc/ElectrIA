@@ -1,3 +1,4 @@
+import { tipoTablero } from '../../idioma/tipoTablero';
 import { tr } from '../../idioma';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { Fragment, useMemo, useState } from 'react';
@@ -234,7 +235,7 @@ export default function VoltageDropStudy({ project, calcProject = project, stale
               <tbody>
                 {groupByPanel(shown).map(({ board, rows: rs }) => [
                   <tr key={`h-${board.id}`} className="vd-group">
-                    <td colSpan={VD_HEADERS.length + 2}>{board.id} – {board.name}{board.kind ? ` (${board.kind})` : ''}</td>
+                    <td colSpan={VD_HEADERS.length + 2}>{board.id} – {board.name}{board.kind ? ` (${tipoTablero(board.kind)})` : ''}</td>
                   </tr>,
                   ...rs.map((r) => {
                     const fix = r.status !== 'ok' && !r.finalCircuit ? suggestCable(calcProject, calcProject.feeders.find((f) => f.id === r.feeder.id) ?? r.feeder) : undefined;
@@ -246,7 +247,7 @@ export default function VoltageDropStudy({ project, calcProject = project, stale
                       <td>{r.feeder.id}{fc && <span className="bom-tag" title={tr('The DB\'s worst final circuit — edit it on the load schedule')}>{tr('final circuit')}</span>}</td>
                       <td>{r.from.id}</td>
                       {r.toBoard || fc ? (
-                        <EditCell kind="text" value="" onCommit={() => undefined} display={r.toName} locked={fc ? tr('Final circuit — edit it on the load schedule') : `Panel ${r.toBoard!.id} – ${r.toBoard!.name}`} />
+                        <EditCell kind="text" value="" onCommit={() => undefined} display={r.toName} locked={fc ? tr('Final circuit — edit it on the load schedule') : tr`Panel ${r.toBoard!.id} – ${r.toBoard!.name}`} />
                       ) : (
                         <EditCell kind="text" value={r.feeder.name} display={r.toName} title={tr('Equipment name (e.g. AHU-01, isolator) — double-click to edit')} onCommit={(v) => edit(r.feeder.id, { name: v || r.feeder.id })} />
                       )}

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Feeder, LoadType, MeterType, PointType, Project, ProjectBuilding, RoomRules, RoomType } from '../types';
 import { buildingInfoOf, carParkAreaOf, floorsOf, roomTypesOf, summarizeBuilding, type FloorInstance } from './building';
 import { addCircuit, balancePhases, updateCircuit } from '../model/schedule';
@@ -191,20 +192,20 @@ export function defaultServices(project: Project, buildingId: string): ServiceIt
   const lifts = floors > 12 ? 3 : floors > 4 ? 2 : floors > 2 ? 1 : 0;
   return [
     { id: 'lift', label: 'Lift', kw: floors > 12 ? 22 : 15, qty: lifts, loadType: 'motor', essential: true },
-    { id: 'booster', label: 'Booster pump set', kw: 7.5, qty: 2, loadType: 'motor', standby: 1 },
-    { id: 'transfer', label: 'Water transfer pump', kw: 5.5, qty: 2, loadType: 'motor', standby: 1 },
-    { id: 'fire', label: 'Fire pump (electric)', kw: 55, qty: floors > 4 ? 1 : 0, loadType: 'fire-pump', essential: true },
+    { id: 'booster', label: tr('Booster pump set'), kw: 7.5, qty: 2, loadType: 'motor', standby: 1 },
+    { id: 'transfer', label: tr('Water transfer pump'), kw: 5.5, qty: 2, loadType: 'motor', standby: 1 },
+    { id: 'fire', label: tr('Fire pump (electric)'), kw: 55, qty: floors > 4 ? 1 : 0, loadType: 'fire-pump', essential: true },
     { id: 'jockey', label: 'Jockey pump', kw: 3, qty: floors > 4 ? 1 : 0, loadType: 'motor', essential: true },
-    { id: 'carpark', label: 'Car park ventilation fans', kw: parkingM2 ? Math.max(5.5, Math.round(parkingM2 * 0.006 * 10) / 10) : 11, qty: parkingM2 ? 1 : 0, loadType: 'motor', essential: true },
-    { id: 'stair', label: 'Stair pressurisation fan', kw: 7.5, qty: floors > 4 ? 1 : 0, loadType: 'motor', essential: true },
-    { id: 'facade', label: 'Façade lighting', kw: 10, qty: 0, loadType: 'lighting' },
-    { id: 'external', label: 'External / landscape lighting', kw: 5, qty: 1, loadType: 'lighting' },
-    { id: 'ev', label: 'EV charger 7.4 kW', kw: 7.4, qty: 0, loadType: 'ev' },
-    { id: 'pool', label: 'Swimming pool plant', kw: 15, qty: 0, loadType: 'motor' },
+    { id: 'carpark', label: tr('Car park ventilation fans'), kw: parkingM2 ? Math.max(5.5, Math.round(parkingM2 * 0.006 * 10) / 10) : 11, qty: parkingM2 ? 1 : 0, loadType: 'motor', essential: true },
+    { id: 'stair', label: tr('Stair pressurisation fan'), kw: 7.5, qty: floors > 4 ? 1 : 0, loadType: 'motor', essential: true },
+    { id: 'facade', label: tr('Façade lighting'), kw: 10, qty: 0, loadType: 'lighting' },
+    { id: 'external', label: tr('External / landscape lighting'), kw: 5, qty: 1, loadType: 'lighting' },
+    { id: 'ev', label: tr('EV charger 7.4 kW'), kw: 7.4, qty: 0, loadType: 'ev' },
+    { id: 'pool', label: tr('Swimming pool plant'), kw: 15, qty: 0, loadType: 'motor' },
     { id: 'irrigation', label: 'Irrigation pump', kw: 3, qty: 0, loadType: 'motor' },
     // Placeholder until ELV loads are placed as circuits (src/calc/elvPlacement.ts).
-    { id: 'elv', label: 'ELV / BMS / security', kw: 3, qty: buildingsWithElvCircuits(project).has(buildingId) ? 0 : 1, loadType: 'it', essential: true },
-    { id: 'kitchen-exh', label: 'Kitchen exhaust fan', kw: 5.5, qty: 0, loadType: 'motor' }
+    { id: 'elv', label: tr('ELV / BMS / security'), kw: 3, qty: buildingsWithElvCircuits(project).has(buildingId) ? 0 : 1, loadType: 'it', essential: true },
+    { id: 'kitchen-exh', label: tr('Kitchen exhaust fan'), kw: 5.5, qty: 0, loadType: 'motor' }
   ];
 }
 
@@ -219,15 +220,15 @@ export function servicesFromAssessment(project: Project, buildingId: string): Se
   const patch = (id: string): Partial<ServiceItem> => {
     const d = base.find((x) => x.id === id)!;
     switch (id) {
-      case 'lift': return { qty: r.liftCount, kw: floors > 12 ? f.liftKwHigh : f.liftKw, from: s.lifts === 'none' ? 'no lifts' : s.lifts === 'custom' ? 'count set in the assessment' : `auto from ${floors} floors` };
+      case 'lift': return { qty: r.liftCount, kw: floors > 12 ? f.liftKwHigh : f.liftKw, from: s.lifts === 'none' ? 'no lifts' : s.lifts === 'custom' ? 'count set in the assessment' : tr`auto from ${floors} floors` };
       case 'booster': return { qty: 2, kw: f.boosterKw, from: `2 × ${f.boosterKw} kW` };
       case 'transfer': return { qty: floors > 2 ? 2 : 0, kw: f.transferKw, from: floors > 2 ? `2 × ${f.transferKw} kW` : 'not above 2 floors' };
       case 'fire': return { qty: s.fire ? 1 : 0, kw: f.firePumpKw, from: fire };
       case 'jockey': return { qty: s.fire ? 1 : 0, kw: f.jockeyKw, from: fire };
       case 'stair': return { qty: s.fire && floors > 4 ? 2 : 0, kw: f.stairFanKw, from: fire };
       case 'carpark': return { qty: park ? 1 : 0, kw: park ? Math.round(Math.max(11, park * f.carParkFanKwPerM2) * 10) / 10 : d.kw, from: park ? `${Math.round(park).toLocaleString('en-US')} m² × ${f.carParkFanKwPerM2} kW/m²` : 'no car park' };
-      case 'facade': return { qty: s.facade ? 1 : 0, kw: s.facade ? floors * f.facadeKwPerFloor : d.kw, from: s.facade ? `${f.facadeKwPerFloor} kW × ${floors} floors` : 'façade lighting not ticked' };
-      case 'ev': return { qty: Math.round((bays * s.evPct) / 100), kw: f.evKw, label: `EV charger ${f.evKw} kW`, from: `${s.evPct} % of ${Math.round(bays)} bays` };
+      case 'facade': return { qty: s.facade ? 1 : 0, kw: s.facade ? floors * f.facadeKwPerFloor : d.kw, from: s.facade ? `${f.facadeKwPerFloor} kW × ${floors} floors` : tr('façade lighting not ticked') };
+      case 'ev': return { qty: Math.round((bays * s.evPct) / 100), kw: f.evKw, label: tr`EV charger ${f.evKw} kW`, from: `${s.evPct} % of ${Math.round(bays)} bays` };
       case 'pool': return { qty: s.pool ? 1 : 0, kw: f.poolKw, from: s.pool ? 'pool ticked' : 'pool not ticked' };
       default: return {};
     }
@@ -295,7 +296,7 @@ export function roomDensities(project: Project, buildingId: string): RoomDensity
       const exp = benchOf(r.type);
       const notes: string[] = [];
       if (lpdMax && lpd > lpdMax) notes.push(`lighting ${lpd.toFixed(1)} W/m² above ${lpdMax}`);
-      if (exp && (wPerM2 > exp * 1.5 || wPerM2 < exp * 0.5)) notes.push(`${wPerM2.toFixed(0)} W/m² vs typical ${exp} for ${r.type!.label}`);
+      if (exp && (wPerM2 > exp * 1.5 || wPerM2 < exp * 0.5)) notes.push(tr`${wPerM2.toFixed(0)} W/m² vs typical ${exp} for ${r.type!.label}`);
       out.push({ key: r.key, name: r.name, floor: d.floor.name, db: d.id, type: r.type, areaM2: r.areaM2, lightingW, powerW, acW, totalW, lpd, lpdMax, wPerM2, expectedWPerM2: exp, status: notes.length ? 'warn' : 'ok', note: notes.join('; ') || undefined });
     }
   }

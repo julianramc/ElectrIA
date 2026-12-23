@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 
 /** Checkpoints: named copies of the working design kept beside the project so you can go back. They are not revisions: a
@@ -16,9 +17,9 @@ export interface CheckpointStore {
 }
 
 export function newCheckpoint(p: Project, label: string, opts: { auto?: boolean; now?: Date } = {}): Checkpoint {
-  if (!p.id) throw new Error('This project has no identity yet; save it first.');
+  if (!p.id) throw new Error(tr('This project has no identity yet; save it first.'));
   const now = opts.now ?? new Date();
-  return { id: `cp-${now.getTime().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, projectId: p.id, at: now.toISOString(), label: label.trim() || 'Checkpoint', ...(opts.auto ? { auto: true } : {}), project: JSON.parse(JSON.stringify(p)) };
+  return { id: `cp-${now.getTime().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, projectId: p.id, at: now.toISOString(), label: label.trim() || tr('Checkpoint'), ...(opts.auto ? { auto: true } : {}), project: JSON.parse(JSON.stringify(p)) };
 }
 
 /** The checkpoints to delete: the oldest automatic ones beyond `maxAuto`. A checkpoint the engineer made (labelled) is never
@@ -52,7 +53,7 @@ export async function autoCheckpoint(p: Project, label: string, store: Checkpoin
     await saveCheckpoint(store, newCheckpoint(p, label, { auto: true }));
     // An open Checkpoints panel shows the new one straight away.
     if (typeof window !== 'undefined' && typeof CustomEvent !== 'undefined') window.dispatchEvent(new CustomEvent(CHECKPOINTS_CHANGED, { detail: p.id }));
-  } catch (e) { onError?.(`Automatic checkpoint not saved: ${e instanceof Error ? e.message : String(e)}`); }
+  } catch (e) { onError?.(tr`Automatic checkpoint not saved: ${e instanceof Error ? e.message : String(e)}`); }
 }
 /** Window event sent after an automatic checkpoint is saved (detail: the project id). */
 export const CHECKPOINTS_CHANGED = 'lvds-checkpoints-changed';

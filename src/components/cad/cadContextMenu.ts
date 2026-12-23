@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { OSNAP_MODES, type OsnapMode } from '../../model/cadDraft';
 import { closedArea, itemLength } from '../../model/cadCrop';
 import { hatchArea } from '../../model/cadAnnotate';
@@ -79,26 +80,26 @@ export function groups(...gs: CtxEntry[][]): CtxEntry[] {
 export interface MenuCommon { canUndo: boolean; canRedo: boolean; undoLabel?: string; redoLabel?: string; propsOn: boolean; canPaste: boolean }
 
 /** Group 1: Repeat the last command. */
-export const repeatGroup = (repeat?: string): CtxEntry[] => (repeat ? [{ label: `Repeat ${repeat}`, key: 'Enter', act: 'repeat', arg: '0', icon: 'repeat' }] : []);
+export const repeatGroup = (repeat?: string): CtxEntry[] => (repeat ? [{ label: tr`Repeat ${repeat}`, key: 'Enter', act: 'repeat', arg: '0', icon: 'repeat' }] : []);
 /** Undo and Redo, each with the name of its step. */
 export const undoEntries = (c: MenuCommon): CtxEntry[] => [
-  { label: c.undoLabel ? `Undo ${c.undoLabel}` : 'Undo', key: 'Ctrl+Z', cmd: 'UNDO', off: !c.canUndo, icon: 'undo' },
-  { label: c.redoLabel ? `Redo ${c.redoLabel}` : 'Redo', key: 'Ctrl+Y', cmd: 'REDO', off: !c.canRedo, icon: 'redo' }
+  { label: c.undoLabel ? tr`Undo ${c.undoLabel}` : tr('Undo'), key: 'Ctrl+Z', cmd: 'UNDO', off: !c.canUndo, icon: 'undo' },
+  { label: c.redoLabel ? tr`Redo ${c.redoLabel}` : tr('Redo'), key: 'Ctrl+Y', cmd: 'REDO', off: !c.canRedo, icon: 'redo' }
 ];
 /** Isolate ▸ of the objects picked. */
-export const isolateList = (): CtxItem => ({ label: 'Isolate', icon: 'isolate', sub: [{ label: 'Isolate objects', cmd: 'ISOLATEOBJECTS' }, { label: 'Hide objects', cmd: 'HIDEOBJECTS' }, { label: 'End object isolation', cmd: 'UNISOLATEOBJECTS' }] });
+export const isolateList = (): CtxItem => ({ label: tr('Isolate'), icon: 'isolate', sub: [{ label: tr('Isolate objects'), cmd: 'ISOLATEOBJECTS' }, { label: tr('Hide objects'), cmd: 'HIDEOBJECTS' }, { label: tr('End object isolation'), cmd: 'UNISOLATEOBJECTS' }] });
 /** Zoom ▸: window, to the selection (when something is picked), previous, extents. */
-export const zoomList = (selection: boolean): CtxItem => ({ label: 'Zoom', icon: 'zoom', sub: [{ label: 'Zoom window', key: 'Z W', cmd: 'Z W' }, ...(selection ? [{ label: 'Zoom to selection', key: 'Z O', cmd: 'Z O' }] : []),
-  { label: 'Zoom previous', key: 'Z P', cmd: 'Z P' }, { label: 'Zoom extents', key: 'ZE', cmd: 'ZE' }] });
+export const zoomList = (selection: boolean): CtxItem => ({ label: tr('Zoom'), icon: 'zoom', sub: [{ label: tr('Zoom window'), key: 'Z W', cmd: 'Z W' }, ...(selection ? [{ label: tr('Zoom to selection'), key: 'Z O', cmd: 'Z O' }] : []),
+  { label: tr('Zoom previous'), key: 'Z P', cmd: 'Z P' }, { label: tr('Zoom extents'), key: 'ZE', cmd: 'ZE' }] });
 /** Group 5 of the object menus: Isolate, Pan, Zoom. */
-export const viewGroup = (): CtxEntry[] => [isolateList(), { label: 'Pan', key: 'P', cmd: 'PAN', icon: 'pan' }, zoomList(true)];
+export const viewGroup = (): CtxEntry[] => [isolateList(), { label: tr('Pan'), key: 'P', cmd: 'PAN', icon: 'pan' }, zoomList(true)];
 /** Group 7: Properties (a check when the palette shows) and Options. */
-export const paletteGroup = (c: MenuCommon): CtxEntry[] => [{ label: 'Properties', key: 'Ctrl+1', act: 'properties', on: c.propsOn, icon: 'properties' }, { label: 'Options…', key: 'OP', cmd: 'OPTIONS', icon: 'options' }];
+export const paletteGroup = (c: MenuCommon): CtxEntry[] => [{ label: tr('Properties'), key: 'Ctrl+1', act: 'properties', on: c.propsOn, icon: 'properties' }, { label: tr('Options…'), key: 'OP', cmd: 'OPTIONS', icon: 'options' }];
 /** Repeat (the last command) and Recent commands ▸ (the ones before it). */
 function recentEntries(recent: readonly string[]): CtxEntry[] {
   if (!recent.length) return [];
   return [...repeatGroup(recent[0]),
-    { label: 'Recent commands', icon: 'history', sub: recent.slice(1, 7).map((r, i) => ({ label: r, act: 'repeat' as const, arg: String(i + 1) })) }];
+    { label: tr('Recent commands'), icon: 'history', sub: recent.slice(1, 7).map((r, i) => ({ label: r, act: 'repeat' as const, arg: String(i + 1) })) }];
 }
 
 export interface BlankState extends MenuCommon {
@@ -112,11 +113,11 @@ export interface BlankState extends MenuCommon {
 export function blankMenu(s: BlankState): CtxEntry[] {
   return groups(
     recentEntries(s.recent),
-    [{ label: 'Paste', key: 'Ctrl+V', cmd: 'PASTECLIP', off: !s.canPaste, icon: 'paste' }, { label: 'Paste to original coordinates', cmd: 'PASTEORIG', off: !s.canPaste }, ...undoEntries(s)],
-    [{ label: 'Isolate', icon: 'isolate', sub: [{ label: 'End object isolation', cmd: 'UNISOLATEOBJECTS', off: !s.objectsHidden }, { label: 'Layers back as before Isolate', cmd: 'LAYUNISO' }] },
-      { label: 'Pan', key: 'P', cmd: 'PAN', icon: 'pan' }, zoomList(false)],
-    [{ label: 'Select all', key: 'Ctrl+A', cmd: 'SELECTALL', icon: 'selectall' }, { label: 'Quick select…', key: 'QS', cmd: 'QSELECT', icon: 'qselect' }, { label: 'Count', cmd: 'COUNT', icon: 'count' }],
-    [{ label: 'Place device', key: 'DEV', cmd: 'DEV', icon: 'device', lv: true }, { label: 'Cable route', key: 'CR', cmd: 'CR', icon: 'route', lv: true }, { label: 'Cable tray', key: 'CT', cmd: 'CT', icon: 'tray', lv: true }],
+    [{ label: tr('Paste'), key: 'Ctrl+V', cmd: 'PASTECLIP', off: !s.canPaste, icon: 'paste' }, { label: tr('Paste to original coordinates'), cmd: 'PASTEORIG', off: !s.canPaste }, ...undoEntries(s)],
+    [{ label: tr('Isolate'), icon: 'isolate', sub: [{ label: tr('End object isolation'), cmd: 'UNISOLATEOBJECTS', off: !s.objectsHidden }, { label: tr('Layers back as before Isolate'), cmd: 'LAYUNISO' }] },
+      { label: tr('Pan'), key: 'P', cmd: 'PAN', icon: 'pan' }, zoomList(false)],
+    [{ label: tr('Select all'), key: 'Ctrl+A', cmd: 'SELECTALL', icon: 'selectall' }, { label: tr('Quick select…'), key: 'QS', cmd: 'QSELECT', icon: 'qselect' }, { label: tr('Count'), cmd: 'COUNT', icon: 'count' }],
+    [{ label: tr('Place device'), key: 'DEV', cmd: 'DEV', icon: 'device', lv: true }, { label: tr('Cable route'), key: 'CR', cmd: 'CR', icon: 'route', lv: true }, { label: tr('Cable tray'), key: 'CT', cmd: 'CT', icon: 'tray', lv: true }],
     paletteGroup(s)
   );
 }
@@ -132,17 +133,17 @@ export interface CommandState {
 }
 
 /** The one-shot snap modes (Snap overrides ▸), with None (no snap for the next point). */
-export const SNAP_OVERRIDES: { mode: OsnapMode | 'none'; label: string }[] = [...OSNAP_MODES.map((m) => ({ mode: m.k, label: m.label })), { mode: 'none', label: 'None' }];
+export const SNAP_OVERRIDES: { mode: OsnapMode | 'none'; label: string }[] = [...OSNAP_MODES.map((m) => ({ mode: m.k, label: m.label })), { mode: 'none', label: tr('None') }];
 
 /** Right-click while a command waits for input (with options), or Shift+right-click at any prompt. */
 export function commandMenu(s: CommandState): CtxEntry[] {
   return groups(
-    [{ label: 'Enter', key: 'Enter', act: 'enter', icon: 'enter' }, { label: 'Cancel', key: 'Esc', act: 'cancel', icon: 'cancel' }],
+    [{ label: tr('Enter'), key: 'Enter', act: 'enter', icon: 'enter' }, { label: tr('Cancel'), key: 'Esc', act: 'cancel', icon: 'cancel' }],
     s.options.map((o): CtxItem => ({ label: o.option, key: o.key, act: 'option', arg: o.key })),
-    [{ label: 'Recent input', icon: 'input', sub: s.inputs.slice(0, 8).map((v) => ({ label: v, act: 'input' as const, arg: v })) },
-      { label: 'Snap overrides', icon: 'snap', sub: SNAP_OVERRIDES.map((m): CtxItem => ({ label: m.label, act: 'snap', arg: m.mode, ...(s.snapOnce === m.mode ? { now: true, key: 'next' } : {}) })) }],
-    [{ label: 'Object snap', key: 'F3', cmd: 'OSNAP', on: !!s.toggles.osnap, icon: 'osnap' }, { label: 'Ortho', key: 'F8', cmd: 'ORTHO', on: !!s.toggles.ortho, icon: 'ortho' }, { label: 'Polar tracking', key: 'F10', cmd: 'POLAR', on: !!s.toggles.polar, icon: 'polar' }],
-    [{ label: 'Zoom', icon: 'zoom', sub: [{ label: 'Zoom previous', key: 'Z P', cmd: 'Z P' }, { label: 'Zoom extents', key: 'ZE', cmd: 'ZE' }] }]
+    [{ label: tr('Recent input'), icon: 'input', sub: s.inputs.slice(0, 8).map((v) => ({ label: v, act: 'input' as const, arg: v })) },
+      { label: tr('Snap overrides'), icon: 'snap', sub: SNAP_OVERRIDES.map((m): CtxItem => ({ label: m.label, act: 'snap', arg: m.mode, ...(s.snapOnce === m.mode ? { now: true, key: 'next' } : {}) })) }],
+    [{ label: tr('Object snap'), key: 'F3', cmd: 'OSNAP', on: !!s.toggles.osnap, icon: 'osnap' }, { label: tr('Ortho'), key: 'F8', cmd: 'ORTHO', on: !!s.toggles.ortho, icon: 'ortho' }, { label: tr('Polar tracking'), key: 'F10', cmd: 'POLAR', on: !!s.toggles.polar, icon: 'polar' }],
+    [{ label: tr('Zoom'), icon: 'zoom', sub: [{ label: tr('Zoom previous'), key: 'Z P', cmd: 'Z P' }, { label: tr('Zoom extents'), key: 'ZE', cmd: 'ZE' }] }]
   );
 }
 

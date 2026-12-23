@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import { baselineOf } from '../model/designBaseline';
 import { impactBetween } from '../model/designImpact';
@@ -19,8 +20,8 @@ export interface ReviewDoc { title: string; project: string; sections: ReportSec
 export const SECTION_IDS = ['control', 'executive', 'documents', 'basis', 'modifications', 'comments', 'consistency', 'diagrams', 'conclusion'] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 export const SECTION_LABEL: Record<SectionId, string> = {
-  control: 'Document control', executive: 'Executive assessment', documents: 'Documents reviewed', basis: 'Design basis', modifications: 'Modification summary',
-  comments: 'Review-comment register', consistency: 'Drawing and schedule consistency', diagrams: 'Single line diagrams', conclusion: 'Conclusion and limitations'
+  control: tr('Document control'), executive: tr('Executive assessment'), documents: tr('Documents reviewed'), basis: tr('Design basis'), modifications: tr('Modification summary'),
+  comments: tr('Review-comment register'), consistency: tr('Drawing and schedule consistency'), diagrams: tr('Single line diagrams'), conclusion: tr('Conclusion and limitations')
 };
 
 /** Saved in the project so the same report can be produced again. */
@@ -34,7 +35,7 @@ export const defaultSetup = (): ReviewReportSetup => ({ sections: [...SECTION_ID
 
 export interface ReportEvidence { /** Whether calculations have been run for this design. */ ran: boolean; /** Studies whose results are older than the inputs. */ stale: string[]; /** Studies not yet verified or failing, as readable lines. */ findings: string[] }
 
-const MISSING = 'Not recorded';
+const MISSING = tr('Not recorded');
 const v = (x: string | number | undefined | null) => (x === undefined || x === null || x === '' ? MISSING : String(x));
 
 export function buildReviewDoc(source: Project, setup: ReviewReportSetup, ev: ReportEvidence, now = new Date()): ReviewDoc {
@@ -42,73 +43,73 @@ export function buildReviewDoc(source: Project, setup: ReviewReportSetup, ev: Re
   const base = baselineOf(p), cur = currentRevision(p), info = p.info ?? {};
   const comments = p.reviewComments ?? [], mods = p.modifications ?? [], sum = reviewSummary(p);
   const impact = base ? impactBetween(base.revision.snapshot, p) : undefined;
-  const title = setup.title?.trim() || 'Design review report';
+  const title = setup.title?.trim() || tr('Design review report');
   const out: ReportSection[] = [];
   const add = (id: SectionId, blocks: Block[]) => { if (setup.sections.includes(id)) out.push({ id, title: SECTION_LABEL[id], blocks }); };
 
-  add('control', [{ kind: 'table', headers: ['Item', 'Value'], rows: [
-    ['Project', p.name], ['Report', title], ['Document no.', v(setup.docNo)], ['Purpose', v(setup.purpose)], ['Date', fmtDateLong(now)],
-    ['Owner', v(info.owner)], ['Consultant', v(info.consultant)], ['Contractor', v(info.contractor)], ['Prepared by', v(setup.preparedBy)], ['Checked by', v(setup.checkedBy)],
-    ['Baseline', base ? `Rev ${base.revision.id} (${fmtDate(base.revision.date)})${base.chosen ? '' : ' — latest issued'}` : 'No revision issued'],
-    ['Reviewed state', `Working design${cur ? `, after Rev ${cur.id}` : ''}`]
+  add('control', [{ kind: 'table', headers: [tr('Item'), tr('Value')], rows: [
+    [tr('Project'), p.name], [tr('Report'), title], [tr('Document no.'), v(setup.docNo)], [tr('Purpose'), v(setup.purpose)], [tr('Date'), fmtDateLong(now)],
+    [tr('Owner'), v(info.owner)], [tr('Consultant'), v(info.consultant)], [tr('Contractor'), v(info.contractor)], [tr('Prepared by'), v(setup.preparedBy)], [tr('Checked by'), v(setup.checkedBy)],
+    [tr('Baseline'), base ? tr`Rev ${base.revision.id} (${fmtDate(base.revision.date)})${base.chosen ? '' : tr(' — latest issued')}` : tr('No revision issued')],
+    [tr('Reviewed state'), tr`Working design${cur ? tr`, after Rev ${cur.id}` : ''}`]
   ] }]);
 
   const blocking = sum.critical + sum.reReview;
   const executive: Block[] = [
-    { kind: 'para', text: `${comments.length} review comment${comments.length === 1 ? '' : 's'}: ${sum.open} unresolved (${sum.critical} critical, ${sum.major} major), ${sum.awaiting} awaiting evidence, ${sum.reReview} closed but to be re-reviewed because the design changed.` },
-    { kind: 'para', text: !ev.ran ? 'Calculations have not been run for this design: no calculation results are included.' : ev.stale.length ? `Calculation results are out of date for: ${ev.stale.join(', ')}. They are not included as current.` : 'Calculation results are current.' },
-    ev.findings.length ? { kind: 'bullets', items: ev.findings } : { kind: 'para', text: ev.ran ? 'No failed or unverified calculation checks.' : '', muted: true },
-    { kind: 'para', text: blocking ? `Unresolved matters remain (${blocking} critical or to be re-reviewed).` : 'No critical matter is unresolved.' }
+    { kind: 'para', text: tr`${comments.length} review comment${comments.length === 1 ? '' : 's'}: ${sum.open} unresolved (${sum.critical} critical, ${sum.major} major), ${sum.awaiting} awaiting evidence, ${sum.reReview} closed but to be re-reviewed because the design changed.` },
+    { kind: 'para', text: !ev.ran ? tr('Calculations have not been run for this design: no calculation results are included.') : ev.stale.length ? tr`Calculation results are out of date for: ${ev.stale.join(', ')}. They are not included as current.` : tr('Calculation results are current.') },
+    ev.findings.length ? { kind: 'bullets', items: ev.findings } : { kind: 'para', text: ev.ran ? tr('No failed or unverified calculation checks.') : '', muted: true },
+    { kind: 'para', text: blocking ? tr`Unresolved matters remain (${blocking} critical or to be re-reviewed).` : tr('No critical matter is unresolved.') }
   ];
   add('executive', executive.filter((b) => b.kind !== 'para' || b.text));
 
   const sheets = p.drawingSet?.sheets ?? [];
   add('documents', [sheets.length
-    ? { kind: 'table', headers: ['Drawing no.', 'Title', 'Revision', 'Status'], rows: sheets.map((s) => [s.number, s.title, v(s.rev ?? cur?.id), v(s.status)]) }
-    : { kind: 'para', text: 'No drawing set has been created. Specifications and datasheets are not recorded in the project.' }]);
+    ? { kind: 'table', headers: [tr('Drawing no.'), tr('Title'), tr('Revision'), tr('Status')], rows: sheets.map((s) => [s.number, s.title, v(s.rev ?? cur?.id), v(s.status)]) }
+    : { kind: 'para', text: tr('No drawing set has been created. Specifications and datasheets are not recorded in the project.') }]);
 
-  add('basis', [{ kind: 'table', headers: ['Item', 'Value'], rows: [
-    ['Supply', `${p.voltageV} V, ${p.frequencyHz} Hz`], ['Voltage-drop limit', v(p.vdLimitPct !== undefined ? `${p.vdLimitPct} %` : undefined)], ['Ambient', v(p.ambientC !== undefined ? `${p.ambientC} °C` : undefined)],
-    ['Panels', String(p.boards.length)], ['Circuits', String(p.feeders.length)], ['Authority', v(p.brief?.authority)]
-  ] }, { kind: 'para', text: 'Operating scenarios and exclusions are not recorded in the project.', muted: true }]);
+  add('basis', [{ kind: 'table', headers: [tr('Item'), tr('Value')], rows: [
+    [tr('Supply'), `${p.voltageV} V, ${p.frequencyHz} Hz`], [tr('Voltage-drop limit'), v(p.vdLimitPct !== undefined ? `${p.vdLimitPct} %` : undefined)], [tr('Ambient'), v(p.ambientC !== undefined ? `${p.ambientC} °C` : undefined)],
+    [tr('Panels'), String(p.boards.length)], [tr('Circuits'), String(p.feeders.length)], [tr('Authority'), v(p.brief?.authority)]
+  ] }, { kind: 'para', text: tr('Operating scenarios and exclusions are not recorded in the project.'), muted: true }]);
 
   add('modifications', [
     mods.length
-      ? { kind: 'table', headers: ['Record', 'Title', 'Status', 'Item', 'Before', 'After'], rows: mods.flatMap((m) => (m.ops.length ? m.ops : [undefined]).map((op) => { const d = op && describeOp(op); return [m.id, m.title, `${MOD_STATUS[m.status]}${m.applied ? ' · applied' : ''}`, d?.item ?? '—', d?.from ?? '—', d?.to ?? '—']; })) }
-      : { kind: 'para', text: 'No modification records.' },
-    impact ? { kind: 'para', text: `Working design against Rev ${base!.revision.id}: ${impact.empty ? 'no engineering or drawing differences.' : `${impact.changes.length} change${impact.changes.length === 1 ? '' : 's'}; studies to run again: ${impact.studies.map((s) => s.label).join(', ') || 'none'}.`}` } : { kind: 'para', text: 'No baseline revision: the working design is not compared.' }
+      ? { kind: 'table', headers: [tr('Record'), tr('Title'), tr('Status'), tr('Item'), tr('Before'), tr('After')], rows: mods.flatMap((m) => (m.ops.length ? m.ops : [undefined]).map((op) => { const d = op && describeOp(op); return [m.id, m.title, `${MOD_STATUS[m.status]}${m.applied ? ' · applied' : ''}`, d?.item ?? '—', d?.from ?? '—', d?.to ?? '—']; })) }
+      : { kind: 'para', text: tr('No modification records.') },
+    impact ? { kind: 'para', text: tr`Working design against Rev ${base!.revision.id}: ${impact.empty ? tr('no engineering or drawing differences.') : tr`${impact.changes.length} change${impact.changes.length === 1 ? '' : 's'}; studies to run again: ${impact.studies.map((s) => s.label).join(', ') || tr('none')}.`}` } : { kind: 'para', text: tr('No baseline revision: the working design is not compared.') }
   ]);
 
   add('comments', [comments.length
-    ? { kind: 'table', headers: ['ID', 'Category', 'Severity', 'Finding', 'About', 'Criterion', 'Required action', 'Assigned', 'Status', 'Response / evidence'], rows: comments.map((c) => {
+    ? { kind: 'table', headers: ['ID', tr('Category'), tr('Severity'), tr('Finding'), tr('About'), tr('Criterion'), tr('Required action'), tr('Assigned'), tr('Status'), tr('Response / evidence')], rows: comments.map((c) => {
       const rs = refState(p, c);
       return [c.id, CATEGORY_LABEL[c.category], SEVERITY_LABEL[c.severity], c.finding, c.ref ? `${c.ref.id}${rs === 'missing' ? ' (deleted)' : ''}` : '—', v(c.criterion), v(c.requiredAction), v(c.assignedTo),
-        `${STATUS_LABEL[c.status]}${needsReReview(p, c) ? ' — re-review: design changed since closed' : ''}`, [c.response, c.evidence].filter(Boolean).join(' / ') || MISSING];
+        `${STATUS_LABEL[c.status]}${needsReReview(p, c) ? tr(' — re-review: design changed since closed') : ''}`, [c.response, c.evidence].filter(Boolean).join(' / ') || MISSING];
     }) }
-    : { kind: 'para', text: 'No review comments have been recorded.' }]);
+    : { kind: 'para', text: tr('No review comments have been recorded.') }]);
 
   const unnumbered = sheets.filter((s) => !s.number?.trim()).length;
   add('consistency', [{ kind: 'bullets', items: [
-    `${sheets.length} drawing sheet${sheets.length === 1 ? '' : 's'}${unnumbered ? `, ${unnumbered} without a drawing number` : ''}.`,
-    impact?.documents.length ? `Documents to regenerate after the changes: ${impact.documents.map((d) => d.label).join(', ')}.` : 'No schedule or drawing regeneration is flagged by the changes.',
-    impact?.quantities.length ? `${impact.quantities.length} design quantit${impact.quantities.length === 1 ? 'y' : 'ies'} change (BOQ to be rechecked).` : 'No design quantity changes against the baseline.'
+    tr`${sheets.length} drawing sheet${sheets.length === 1 ? '' : 's'}${unnumbered ? tr`, ${unnumbered} without a drawing number` : ''}.`,
+    impact?.documents.length ? tr`Documents to regenerate after the changes: ${impact.documents.map((d) => d.label).join(', ')}.` : tr('No schedule or drawing regeneration is flagged by the changes.'),
+    impact?.quantities.length ? tr`${impact.quantities.length} design quantit${impact.quantities.length === 1 ? 'y' : tr('ies')} change (BOQ to be rechecked).` : tr('No design quantity changes against the baseline.')
   ] }]);
 
   add('diagrams', [sheets.length
-    ? { kind: 'table', headers: ['Sheet', 'Title', 'Revision', 'Status'], rows: sheets.map((s) => [s.number, s.title, v(s.rev ?? cur?.id), v(s.status)]) }
-    : { kind: 'para', text: 'No drawing set has been created, so there are no diagrams to attach.' },
-    { kind: 'para', text: 'In the PDF (desktop app) these sheets follow the report as full drawing sheets with their title blocks, drawn from the current design. The Word file lists them only.', muted: true }]);
+    ? { kind: 'table', headers: [tr('Sheet'), tr('Title'), tr('Revision'), tr('Status')], rows: sheets.map((s) => [s.number, s.title, v(s.rev ?? cur?.id), v(s.status)]) }
+    : { kind: 'para', text: tr('No drawing set has been created, so there are no diagrams to attach.') },
+    { kind: 'para', text: tr('In the PDF (desktop app) these sheets follow the report as full drawing sheets with their title blocks, drawn from the current design. The Word file lists them only.'), muted: true }]);
 
   const d = setup.decision;
   add('conclusion', [
-    d ? { kind: 'para', text: `Reviewer decision: ${d.outcome}. Recorded by ${d.by} on ${fmtDate(d.at)}.${d.conditions ? ` Conditions: ${d.conditions}` : ''}` }
-      : { kind: 'para', text: 'No reviewer decision has been recorded. This report makes no statement of approval.' },
-    { kind: 'para', text: 'Names are typed text; the application does not verify identity. Calculation outputs are the application’s and must be checked by a qualified engineer. Appendices (detailed calculations, diagrams) are issued separately from the study reports.', muted: true }
+    d ? { kind: 'para', text: tr`Reviewer decision: ${d.outcome}. Recorded by ${d.by} on ${fmtDate(d.at)}.${d.conditions ? tr` Conditions: ${d.conditions}` : ''}` }
+      : { kind: 'para', text: tr('No reviewer decision has been recorded. This report makes no statement of approval.') },
+    { kind: 'para', text: tr('Names are typed text; the application does not verify identity. Calculation outputs are the application’s and must be checked by a qualified engineer. Appendices (detailed calculations, diagrams) are issued separately from the study reports.'), muted: true }
   ]);
   const company = p.drawing?.company?.trim() || info.consultant?.trim() || undefined;
   return {
     title, project: p.name, sections: out,
-    footer: `Prepared from a frozen copy of the project on ${fmtDate(now)}.`,
+    footer: tr`Prepared from a frozen copy of the project on ${fmtDate(now)}.`,
     company, logo: p.drawing?.logo, frameFooter: docFooter(p, { docNo: setup.docNo, date: now })
   };
 }

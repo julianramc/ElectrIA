@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { buildingInfoOf } from '../calc/building';
 import { EMERGENCY_ITEMS, type EmergencyKind, type LvPoint } from './cadDevices';
 import { floorLabel, floorList } from './levels';
@@ -21,9 +22,9 @@ export interface LuminaireType {
 
 const EM_CODE: Record<EmergencyKind, string> = { fitting: 'EM1', 'exit-sign': 'EX1', 'direction-sign': 'DS1' };
 const EM_TEXT: Record<EmergencyKind, string> = {
-  fitting: 'self-contained LED emergency luminaire; mode (maintained / non-maintained) and duration to the emergency lighting design',
-  'exit-sign': 'self-contained LED exit sign, ISO 7010 pictogram, viewing distance to the design',
-  'direction-sign': 'self-contained LED directional exit sign, ISO 7010 pictogram with arrow, viewing distance to the design'
+  fitting: tr('self-contained LED emergency luminaire; mode (maintained / non-maintained) and duration to the emergency lighting design'),
+  'exit-sign': tr('self-contained LED exit sign, ISO 7010 pictogram, viewing distance to the design'),
+  'direction-sign': tr('self-contained LED directional exit sign, ISO 7010 pictogram with arrow, viewing distance to the design')
 };
 
 const pointNo = (d: LvPoint) => Number(d.id.replace(/\D/g, '')) || 0;

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { sizeText } from '../calc/cableTable';
 import type { Board, Project } from '../types';
 import { boardsInSupplyOrder, boardSummary } from '../calc/summary';
@@ -88,7 +89,7 @@ function rowsOf(project: Project, buildingId: string, boards: Board[], topMargin
     const y = topMargin + (n - 1 - i) * ROW_H + ROW_H / 2;
     const e = g[0].elevationM;
     const label = g.length > 1 ? `${g[0].tag}–${g[g.length - 1].tag}` : g[0].name.includes('(') ? g[0].tag : g[0].name;
-    rows.push({ label, sub: g.length > 1 ? `typical ×${g.length}` : `${e >= 0 ? (e === 0 ? '±' : '+') : '−'}${Math.abs(e).toFixed(2)}`, y, height: ROW_H, floors: g });
+    rows.push({ label, sub: g.length > 1 ? tr`typical ×${g.length}` : `${e >= 0 ? (e === 0 ? '±' : '+') : '−'}${Math.abs(e).toFixed(2)}`, y, height: ROW_H, floors: g });
     for (const f of g) rowOfFloor.set(f.key, rows.length - 1);
   });
   void boards;
@@ -119,7 +120,7 @@ export function downstreamSummary(project: Project, boardId: string): string {
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
   }
   const parts = [...counts.entries()].map(([k, n]) => (n > 1 ? `${k} ×${n}` : k));
-  return `${boardId} + ${below.length} panel${below.length === 1 ? '' : 's'} (${parts.join(', ')})`;
+  return tr`${boardId} + ${below.length} panel${below.length === 1 ? '' : 's'} (${parts.join(', ')})`;
 }
 
 /** True riser TCL (matching riserForm.ts buildRiserForm): sum of board TCLs (typed floors use their kW), times count. */
@@ -138,18 +139,18 @@ function buildLoadBox(project: Project, r: BusRiser, res: RiserResult | undefine
   const tcl = riserTclKw(project, res);
   const df = tcl > 0 ? res.demandKw / tcl : undefined;
   const line1 = [
-    Number.isFinite(tcl) ? `TCL ${fmtFixed(tcl, 1)} kW` : undefined,
+    Number.isFinite(tcl) ? tr`TCL ${fmtFixed(tcl, 1)} kW` : undefined,
     df !== undefined && Number.isFinite(df) ? `DF ${fmtFixed(df, 2)}` : undefined,
-    Number.isFinite(res.demandKw) ? `MD ${fmtFixed(res.demandKw, 1)} kW` : undefined,
-    Number.isFinite(res.designA) ? `Ib ${fmtFixed(res.designA, 1)} A` : undefined
+    Number.isFinite(res.demandKw) ? tr`MD ${fmtFixed(res.demandKw, 1)} kW` : undefined,
+    Number.isFinite(res.designA) ? tr`Ib ${fmtFixed(res.designA, 1)} A` : undefined
   ].filter(Boolean).join(' · ');
   const brkType = riserIncomerBreakerType(project, r);
   const line2 = [
     res.feederBreakerA !== undefined ? `${res.feederBreakerA} A ${brkType}` : undefined,
-    res.type ? `busway ${res.type.ratingA} A ${r.material === 'cu' ? 'Cu' : 'Al'}` : undefined
+    res.type ? tr`busway ${res.type.ratingA} A ${r.material === 'cu' ? tr('Cu') : tr('Al')}` : undefined
   ].filter(Boolean).join(' — ');
   const line3 = (res.diversityRule === 'iec' || res.diversityRule === 'typed') && res.diversity < 1 - 1e-9
-    ? `Riser diversity ${fmtFixed(res.diversity, 2)} → MD ${fmtFixed(res.demandKw, 1)} kW`
+    ? tr`Riser diversity ${fmtFixed(res.diversity, 2)} → MD ${fmtFixed(res.demandKw, 1)} kW`
     : undefined;
   return [line1, line2, line3].filter((s): s is string => !!s);
 }
@@ -199,7 +200,7 @@ function buildScheduleRows(project: Project, r: BusRiser, res: RiserResult | und
           tapOffA: fr.tapOffA,
           iscKa
         });
-        notes.push(`TAP-OFF ${fr.floor.name} HAS A LOAD BUT NO BOARD.`);
+        notes.push(tr`TAP-OFF ${fr.floor.name} HAS A LOAD BUT NO BOARD.`);
       }
     }
   } else {
@@ -211,7 +212,7 @@ function buildScheduleRows(project: Project, r: BusRiser, res: RiserResult | und
         rows.push({ floor: fl.name, board: downstreamSummary(project, b.id), tclKw: ps.tclKw, df: ps.df, mdKw: ps.mdlKw, vdPct: Number.isFinite(vd) ? vd : undefined });
       } else {
         rows.push({ floor: fl.name, board: '—', mdKw: fl.kw });
-        notes.push(`TAP-OFF ${fl.name} HAS A LOAD BUT NO BOARD.`);
+        notes.push(tr`TAP-OFF ${fl.name} HAS A LOAD BUT NO BOARD.`);
       }
     }
   }
@@ -286,7 +287,7 @@ export function riserLayout(project: Project, buildingId: string): RiserLayout {
     const twins = row.floors.length > 1 ? boards.filter((o) => o.id !== b.id && o.upstreamId === b.upstreamId && rowIdx(o) === rowIdx(b) && !placed.has(o.id)) : [];
     twins.forEach((t) => placed.add(t.id));
     placed.add(b.id);
-    const node: RiserNode = { board: b, x, y, title: twins.length ? `${b.id} …` : b.id, sub: [fmtA(b), sm.demandKw ? `${fmtFixed(sm.demandKw, 0)} kW` : ''].filter(Boolean).join(' · '), count: twins.length ? twins.length + 1 : undefined, panel: boardSymbolOf(project, b) };
+    const node: RiserNode = { board: b, x, y, title: twins.length ? `${b.id} …` : b.id, sub: [fmtA(b), sm.demandKw ? tr`${fmtFixed(sm.demandKw, 0)} kW` : ''].filter(Boolean).join(' · '), count: twins.length ? twins.length + 1 : undefined, panel: boardSymbolOf(project, b) };
     nodes.push(node);
     used.add(node.panel);
     return node;
@@ -310,7 +311,7 @@ export function riserLayout(project: Project, buildingId: string): RiserLayout {
       const res = (() => { try { return sizeRiser(project, r); } catch { return undefined; } })();
       const childNodes = list.map((c) => place(c, bx + 1.8 * U));
       const ys = [...childNodes.map((n) => n.y), parent.y];
-      const bus: RiserBus = { id: rid, label: `${r.name}${res?.type ? ` · ${res.type.ratingA} A ${r.material === 'cu' ? 'Cu' : 'Al'}` : ''}`, x: bx, y1: Math.max(...ys), y2: Math.min(...childNodes.map((n) => n.y)), taps: childNodes.map((n) => n.y) };
+      const bus: RiserBus = { id: rid, label: `${r.name}${res?.type ? ` · ${res.type.ratingA} A ${r.material === 'cu' ? tr('Cu') : tr('Al')}` : ''}`, x: bx, y1: Math.max(...ys), y2: Math.min(...childNodes.map((n) => n.y)), taps: childNodes.map((n) => n.y) };
       buses.push(bus);
       pendingSchedules.push({ riser: r, res, bus });
       links.push({ points: [[parent.x + 0.8 * U, parent.y], [bx, parent.y]], label: '', labelAt: [0, 0], vertical: false });
@@ -391,19 +392,19 @@ export function riserLayout(project: Project, buildingId: string): RiserLayout {
     const n = place(root, x);
     const ps = panelSummary(project, root);
     if (ps.tclKw > 0) {
-      const extra = `TCL ${fmtFixed(ps.tclKw, 1)} kW · DF ${fmtFixed(ps.df, 2)} · MDL ${fmtFixed(ps.mdlKw, 1)} kW`;
+      const extra = tr`TCL ${fmtFixed(ps.tclKw, 1)} kW · DF ${fmtFixed(ps.df, 2)} · MDL ${fmtFixed(ps.mdlKw, 1)} kW`;
       const joined = n.sub ? `${n.sub} · ${extra}` : extra;
       if (joined.length <= 24) n.sub = joined;
       else n.sub2 = extra;
     }
     if (root.sourceKva) {
-      sources.push({ kind: 'tx', x: x - 3.4 * U, y: n.y, title: `TX-${root.id}`, sub: `${root.sourceKva} kVA` });
+      sources.push({ kind: 'tx', x: x - 3.4 * U, y: n.y, title: tr`TX-${root.id}`, sub: tr`${root.sourceKva} kVA` });
       links.push({ points: [[x - 2.9 * U, n.y], [x - 0.8 * U, n.y]], label: '', labelAt: [0, 0], vertical: false });
       used.add('tx');
     }
     if (root.standby) {
       const gx = x - 1.5 * U, gy = n.y + 1.6 * U;
-      sources.push({ kind: 'gen', x: gx, y: gy, title: 'GEN', sub: root.standby.kva ? `${root.standby.kva} kVA` : '' });
+      sources.push({ kind: 'gen', x: gx, y: gy, title: 'GEN', sub: root.standby.kva ? tr`${root.standby.kva} kVA` : '' });
       ats.push({ x: x - 1.5 * U, y: n.y });
       links.push({ points: [[gx, gy - 0.6 * U], [gx, n.y + 0.25 * U]], label: '', labelAt: [0, 0], vertical: false, standby: true });
       used.add('gen'); used.add('ats'); used.add('standby');
@@ -433,14 +434,14 @@ export function riserLayout(project: Project, buildingId: string): RiserLayout {
     const boxW = loadBox.length ? Math.max(12 * U, maxChars * 0.34 * U + 0.8 * U) : 0;
     const loadBoxGeom: RiserLoadBoxGeom = { x: bus.x, y: bus.y2 - 0.9 * U - boxH, w: boxW, h: boxH, lineH };
     const { rows: sRows, notes } = buildScheduleRows(project, r, res);
-    if (notOnLevel.length) notes.push(`PANELS WITH NO LEVEL: ${notOnLevel.join(', ')}`);
+    if (notOnLevel.length) notes.push(tr`PANELS WITH NO LEVEL: ${notOnLevel.join(', ')}`);
     const headerY = schedY + 1.1 * U;
     const tableBottom = headerY + (1 + sRows.length) * SCHED_ROW_H;
     const notesY = tableBottom + 0.9 * U;
     const height = (tableBottom - schedY) + (notes.length ? 0.5 * U + notes.length * 0.75 * U : 0);
     schedules.push({
       riserId: r.id,
-      title: `TAP-OFF SCHEDULE — ${r.name}`,
+      title: tr`TAP-OFF SCHEDULE — ${r.name}`,
       loadBox,
       loadBoxGeom,
       rows: sRows,

@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import type { FileLayout } from '../../engines/cad/cadEngine';
 import { layoutPaper, PLAN_LABEL, planScale } from '../../docs/planLayout';
 import { asFileLayout, drawingLayoutId, drawingLayoutsOf, nextLayoutName, paperName, withDrawingLayouts, type DrawingLayout } from '../../model/drawingLayouts';
@@ -34,11 +35,11 @@ const showsOf = (l: FileLayout, mm: number) => fileLayoutTitle(l, mm).split(' ·
 export function managerRows(project: Project, ctx: ManagerCtx, files: FileLayout[], mmPerUnit: number): ManagerRow[] {
   const dwg = drawingLayoutsOf(project, ctx.file), setups = setupsOf(project);
   return [
-    ...files.map((l): ManagerRow => ({ id: fileLayoutId(l.name), kind: 'file', name: l.name, paper: paperName([paperOf(l).w, paperOf(l).h]), shows: showsOf(l, mmPerUnit), setup: 'Paper only' })),
-    ...dwg.map((l, n): ManagerRow => ({ id: drawingLayoutId(l.name), kind: 'drawing', name: l.name, paper: paperName(l.paper), shows: showsOf(asFileLayout(l, n), mmPerUnit), setup: 'Paper only' })),
+    ...files.map((l): ManagerRow => ({ id: fileLayoutId(l.name), kind: 'file', name: l.name, paper: paperName([paperOf(l).w, paperOf(l).h]), shows: showsOf(l, mmPerUnit), setup: tr('Paper only') })),
+    ...dwg.map((l, n): ManagerRow => ({ id: drawingLayoutId(l.name), kind: 'drawing', name: l.name, paper: paperName(l.paper), shows: showsOf(asFileLayout(l, n), mmPerUnit), setup: tr('Paper only') })),
     ...layoutsOf(project, ctx.lv).map((s): ManagerRow => ({
       id: s.id, kind: 'sheet', name: sheetName(s), paper: layoutPaper(project, s)?.size ?? s.size, shows: `${PLAN_LABEL[s.plan ?? 'lighting']} · 1:${planScale(s.scale)}`,
-      setup: s.plot?.named ? setups.find((x) => x.id === s.plot?.named)?.name ?? 'Its own' : s.plot ? 'Its own' : "Set's default"
+      setup: s.plot?.named ? setups.find((x) => x.id === s.plot?.named)?.name ?? tr('Its own') : s.plot ? tr('Its own') : tr("Set's default")
     }))
   ];
 }
@@ -49,12 +50,12 @@ const withSheets = (p: Project, f: (sheets: DrawingSheet[]) => DrawingSheet[]): 
 export function renameManaged(project: Project, ctx: ManagerCtx, id: string, raw: string): { project: Project; id: string } | { error: string } {
   const name = raw.trim(), dwg = drawingLayoutsOf(project, ctx.file), d = dwg.find((l) => drawingLayoutId(l.name) === id);
   if (d) {
-    if (!name) return { error: 'Type a name for the layout.' };
-    if ([...ctx.fileNames, ...dwg.filter((l) => l !== d).map((l) => l.name)].some((n) => n.toLowerCase() === name.toLowerCase())) return { error: `There is a layout "${name}" already.` };
+    if (!name) return { error: tr('Type a name for the layout.') };
+    if ([...ctx.fileNames, ...dwg.filter((l) => l !== d).map((l) => l.name)].some((n) => n.toLowerCase() === name.toLowerCase())) return { error: tr`There is a layout "${name}" already.` };
     return { project: withDrawingLayouts(project, ctx.file, dwg.map((l) => (l === d ? { ...l, name } : l))), id: drawingLayoutId(name) };
   }
-  if (!layoutsOf(project, ctx.lv).some((s) => s.id === id)) return { error: 'That layout cannot be renamed here: it is as saved in the drawing file.' };
-  if (!name) return { error: 'Type a title for the sheet.' };
+  if (!layoutsOf(project, ctx.lv).some((s) => s.id === id)) return { error: tr('That layout cannot be renamed here: it is as saved in the drawing file.') };
+  if (!name) return { error: tr('Type a title for the sheet.') };
   return { project: withSheets(project, (sheets) => sheets.map((s) => (s.id === id ? { ...s, title: name } : s))), id };
 }
 

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { boardVoltageV } from './boardVoltage';
 import { buswayTapOf } from './busway';
 import { boardOf, feedersOn, withNetwork } from './network';
@@ -72,12 +73,12 @@ export function disconnectionBasis(f: Feeder, project?: Pick<Project, 'voltageV'
   const u0 = project ? faseNeutro_V(project, boardVoltageV(project, f.boardId)) : 230;
   const supported = u0 > 120 && u0 <= 250;
   const where = `TN, U0 ${u0.toFixed(0)} V`;
-  if (f.feedsBoardId) return { requiredS: 5, purpose, supported, basis: `Distribution circuit: 5 s (${where})` };
-  if (project?.strictFinalDisconnection && f.breakerRatingA <= 63) return { requiredS: 0.4, purpose, supported, basis: 'Project rule (stricter than IEC 60364-4-41): every final circuit up to 63 A in 0.4 s' };
+  if (f.feedsBoardId) return { requiredS: 5, purpose, supported, basis: tr`Distribution circuit: 5 s (${where})` };
+  if (project?.strictFinalDisconnection && f.breakerRatingA <= 63) return { requiredS: 0.4, purpose, supported, basis: tr('Project rule (stricter than IEC 60364-4-41): every final circuit up to 63 A in 0.4 s') };
   const limit = purpose === 'fixed' ? 32 : 63;
-  const label = purpose === 'fixed' ? 'fixed equipment only' : purpose === 'sockets' ? 'with socket-outlets' : 'purpose not set — treated as socket-outlets';
+  const label = purpose === 'fixed' ? tr('fixed equipment only') : purpose === 'sockets' ? tr('with socket-outlets') : tr('purpose not set — treated as socket-outlets');
   const requiredS = f.breakerRatingA <= limit ? 0.4 : 5;
-  return { requiredS, purpose, supported, basis: `Final circuit ${label}, ${f.breakerRatingA} A ${f.breakerRatingA <= limit ? '≤' : '>'} ${limit} A: ${requiredS} s (${where})${supported ? '' : ' — outside the supported 230 V band, not verified'}` };
+  return { requiredS, purpose, supported, basis: tr`Final circuit ${label}, ${f.breakerRatingA} A ${f.breakerRatingA <= limit ? '≤' : '>'} ${limit} A: ${requiredS} s (${where})${supported ? '' : tr(' — outside the supported 230 V band, not verified')}` };
 }
 
 /** The project's sensitivity margin on the earth fault trip check: If ≥ margin × Ia. Blank, or below 1: 1 (no margin). */
@@ -120,15 +121,15 @@ function supplyEarthLoop(project: Project, board: Board): { z: Impedance; missin
   const inverter = level.z.x === 0;
   // A generator: its transient reactance (or typed sustained current), not the sub-transient level.
   const gen = generatorMinSource(project, board);
-  const from = inverter || !gen ? `the inverter fault current at ${board.id}` : `the generator's ${gen.text} at ${board.id}${gen.assumed ? ' (assumed: type X′d, the sustained fault current or the minimum fault level)' : ''}`;
+  const from = inverter || !gen ? tr`the inverter fault current at ${board.id}` : tr`the generator's ${gen.text} at ${board.id}${gen.assumed ? tr(' (assumed: type X′d, the sustained fault current or the minimum fault level)') : ''}`;
   const base = ze !== undefined ? { z: { r: ze, x: 0 } } : ka || kaMin
-    ? { z: supplyImpedance(kaMin ?? ka!, boardVoltageV(project, board.id), supplyXr(board)), estimated: `Ze estimated from the supply ${kaMin ? 'minimum ' : ''}fault level at ${board.id}` }
+    ? { z: supplyImpedance(kaMin ?? ka!, boardVoltageV(project, board.id), supplyXr(board)), estimated: tr`Ze estimated from the supply ${kaMin ? tr('minimum ') : ''}fault level at ${board.id}` }
     : level.basis === 'calculated'
-      ? { z: gen?.z ?? level.z, estimated: `Ze estimated from ${from}`, ...(gen?.assumed ? { subTransient: true } : {}) }
+      ? { z: gen?.z ?? level.z, estimated: tr`Ze estimated from ${from}`, ...(gen?.assumed ? { subTransient: true } : {}) }
       : undefined;
   const cable = supplyIncomerFeeder(board);
   const c = cable ? cableLoop(project, cable) : { r: 0, x: 0 }; // the known part, even when there is no source data
-  if (!base) return { z: c, missing: `no source data at ${board.id} (transformer kVA and impedance %, or the supply fault level${sourceRatingHint(board)})` };
+  if (!base) return { z: c, missing: tr`no source data at ${board.id} (transformer kVA and impedance %, or the supply fault level${sourceRatingHint(board)})` };
   return cable ? { ...base, z: { r: base.z.r + c.r, x: base.z.x + c.x } } : base;
 }
 
@@ -152,16 +153,16 @@ export const opensEarthLoop = (vectorGroup: string | undefined): boolean => {
  * that is known — a lower bound, never a verified Ze. */
 export function earthLoopPath(project: Project, boardId: string, seen = new Set<string>()): { z: Impedance; missing?: string; estimated?: string; subTransient?: boolean } {
   const board = boardOf(project, boardId);
-  if (!board) return { z: { r: 0, x: 0 }, missing: `board ${boardId} not found` };
+  if (!board) return { z: { r: 0, x: 0 }, missing: tr`board ${boardId} not found` };
   if (esTrifilar(project)) return { z: { r: 0, x: 0 }, missing: FALTA_CORTO };
-  if (seen.has(boardId)) return { z: { r: 0, x: 0 }, missing: `the supply path loops back to ${boardId}` };
+  if (seen.has(boardId)) return { z: { r: 0, x: 0 }, missing: tr`the supply path loops back to ${boardId}` };
   seen.add(boardId);
   if (!board.upstreamId) {
     if (!board.sourceKva || !board.sourceImpedancePct) {
       const ka = supplyFaultKa(board);
       if (lvSupplied(board)) return supplyEarthLoop(project, board);
-      if (ka) return { z: supplyImpedance(ka, boardVoltageV(project, board.id)), estimated: `Ze estimated from the supply fault level at ${board.id}` };
-      return { z: { r: 0, x: 0 }, missing: `no source data at ${board.id} (transformer kVA and impedance %, or the supply fault level)` };
+      if (ka) return { z: supplyImpedance(ka, boardVoltageV(project, board.id)), estimated: tr`Ze estimated from the supply fault level at ${board.id}` };
+      return { z: { r: 0, x: 0 }, missing: tr`no source data at ${board.id} (transformer kVA and impedance %, or the supply fault level)` };
     }
     const zt = transformerZ(board.sourceKva, board.sourceImpedancePct, boardVoltageV(project, board.id), board.sourceXr, board.sourcePkKw, 'min');
     // MV network: in the positive and negative sequence only (the Dyn transformer blocks its zero
@@ -173,7 +174,7 @@ export function earthLoopPath(project: Project, boardId: string, seen = new Set<
   const up = earthLoopPath(project, board.upstreamId, seen);
   const incomer = feedersOn(project, board.upstreamId!).find((f) => f.feedsBoardId === board.id);
   const est = up.estimated ? { estimated: up.estimated, ...(up.subTransient ? { subTransient: true } : {}) } : {};
-  if (!incomer) return { z: up.z, missing: up.missing ?? `no incomer feeder from ${board.upstreamId} to ${board.id}`, ...est };
+  if (!incomer) return { z: up.z, missing: up.missing ?? tr`no incomer feeder from ${board.upstreamId} to ${board.id}`, ...est };
   const c = incomerLoop(project, incomer, board.id);
   const tx = inlineTxImpedance(project, incomer, board.id, 'min');
   if (tx && incomer.inlineTx && opensEarthLoop(incomer.inlineTx.vectorGroup)) {
@@ -201,7 +202,7 @@ export function standbyLoopPath(project: Project, boardId: string, seen = new Se
   if (!upLoop) return undefined;
   const up = { ...upLoop, z: referredZ(project, upLoop.z, board.upstreamId, board.id) };
   const incomer = feedersOn(project, board.upstreamId).find((f) => f.feedsBoardId === board.id);
-  if (!incomer) return { ...up, missing: up.missing ?? `no incomer feeder from ${board.upstreamId} to ${board.id}` };
+  if (!incomer) return { ...up, missing: up.missing ?? tr`no incomer feeder from ${board.upstreamId} to ${board.id}` };
   const c = incomerLoop(project, incomer, board.id), tx = inlineTxImpedance(project, incomer, board.id, 'min');
   return { ...up, z: { r: up.z.r + c.r + (tx?.r ?? 0), x: up.z.x + c.x + (tx?.x ?? 0) } };
 }
@@ -356,7 +357,7 @@ export function evaluateEarthing(project: Project, f: Feeder, standby?: ReturnTy
   // Unknown fault current and duration: the thermal check can't be decided either way.
   const adiabatic: Status = noLength ? 'bad' : sourceMissing ? 'warn' : cpcMm2 >= adiabaticWholeMm2 || adiabaticByI2t ? 'ok' : cpcMm2 >= adiabaticMinMm2 ? 'warn' : 'bad';
   const adiabaticNote = runs > 1
-    ? `${runs} parallel runs: each ${cpcMm2} mm² CPC carries ${fmtFixed(cpcCurrentA, 1)} A of the ${fmtFixed(faultA, 1)} A end-of-circuit fault (needs ${adiabaticMinMm2.toFixed(1)} mm² each, ${(adiabaticMinMm2 * runs).toFixed(1)} of ${cpcMm2 * runs} mm² together). Assumes identical runs and lengths bonded at both ends; ${adiabatic === 'ok' ? 'one CPC alone also carries the whole fault current, so a fault within one run is covered too' : `not verified for a fault within one run, unequal runs or a shared CPC (one CPC alone would need ${adiabaticWholeMm2.toFixed(1)} mm²)`}.`
+    ? tr`${runs} parallel runs: each ${cpcMm2} mm² CPC carries ${fmtFixed(cpcCurrentA, 1)} A of the ${fmtFixed(faultA, 1)} A end-of-circuit fault (needs ${adiabaticMinMm2.toFixed(1)} mm² each, ${(adiabaticMinMm2 * runs).toFixed(1)} of ${cpcMm2 * runs} mm² together). Assumes identical runs and lengths bonded at both ends; ${adiabatic === 'ok' ? tr('one CPC alone also carries the whole fault current, so a fault within one run is covered too') : tr`not verified for a fault within one run, unequal runs or a shared CPC (one CPC alone would need ${adiabaticWholeMm2.toFixed(1)} mm²)`}.`
     : undefined;
 
   const phaseAdiabatic = standby ? undefined : phaseAdiabaticOf(project, f);
@@ -397,13 +398,13 @@ export function evaluateEarthing(project: Project, f: Feeder, standby?: ReturnTy
 
 /** The disconnection result in words — the same on the page and in the reports. */
 export function disconnectionLabel(r: EarthingResult): string {
-  if (r.lengthMissing) return 'Not verified — cable length required';
-  if (r.sourceMissing) return r.disconnection === 'bad' ? 'Too slow (even without the missing source impedance)' : 'Not verified — supply loop incomplete';
+  if (r.lengthMissing) return tr('Not verified — cable length required');
+  if (r.sourceMissing) return r.disconnection === 'bad' ? tr('Too slow (even without the missing source impedance)') : tr('Not verified — supply loop incomplete');
   if (r.disconnection === 'ok') return '< 0.1 s';
-  if (r.belowRating) return `Will not disconnect — If ${fmtFixed(r.faultA, 1)} A is not above the ${r.feeder.breakerRatingA} A device rating`;
-  if (r.disconnection === 'bad') return 'Too slow';
-  if (r.subTransientOnly && r.faultA >= (r.margin ?? 1) * r.tripA) return r.standbySet ? 'Not verified — standby set X′d assumed, type X′d' : 'Not verified — generator X′d assumed, type X′d or the minimum fault level';
-  return r.basisSupported ? `Thermal — check curve for ${r.requiredS} s` : 'Required time not determined for this supply';
+  if (r.belowRating) return tr`Will not disconnect — If ${fmtFixed(r.faultA, 1)} A is not above the ${r.feeder.breakerRatingA} A device rating`;
+  if (r.disconnection === 'bad') return tr('Too slow');
+  if (r.subTransientOnly && r.faultA >= (r.margin ?? 1) * r.tripA) return r.standbySet ? tr('Not verified — standby set X′d assumed, type X′d') : tr('Not verified — generator X′d assumed, type X′d or the minimum fault level');
+  return r.basisSupported ? tr`Thermal — check curve for ${r.requiredS} s` : tr('Required time not determined for this supply');
 }
 /** Ze, Zs and If as text: an incomplete loop shows Ze unknown, Zs as a minimum and If as a maximum. */
 export function loopFigures(r: EarthingResult, d = 4): { ze: string; zs: string; fault: string } {

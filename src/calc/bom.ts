@@ -323,10 +323,10 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
     if (isFinal(f)) {
       // Procurement metres of each conductor, not metres of a complete circuit.
       // Distinct keys prevent legacy circuit-route rates from silently transferring.
-      const basis = { quantitySource: 'Conductor metres: circuit route length × parallel runs × conductor count; rounded up after aggregation' };
-      add('E', `wire-conductor:${f.cableCsaMm2}`, `Single-core live / neutral wiring ${f.cableCsaMm2} mm² Cu/PVC (conductor metres; conduit measured separately)`, 'm', len * f.cores, f.boardId, basis);
+      const basis = { quantitySource: tr('Conductor metres: circuit route length × parallel runs × conductor count; rounded up after aggregation') };
+      add('E', `wire-conductor:${f.cableCsaMm2}`, tr`Single-core live / neutral wiring ${f.cableCsaMm2} mm² Cu/PVC (conductor metres; conduit measured separately)`, 'm', len * f.cores, f.boardId, basis);
       add('I', `cpc:${cpcOf(f)}`, tr`Circuit protective conductor 1C × ${cpcOf(f)} mm² Cu/PVC, green/yellow (conductor metres)`, 'm', len, f.boardId,
-        { quantitySource: 'CPC conductor metres: circuit route length × parallel runs; rounded up after aggregation' });
+        { quantitySource: tr('CPC conductor metres: circuit route length × parallel runs; rounded up after aggregation') });
       continue;
     }
     add('E', `cable:${t.value}:${f.cores}C:${f.cableCsaMm2}`, `${f.cores}C × ${f.cableCsaMm2} mm² Cu ${t.label.replace(/ \(.*\)$/, '')}`, 'm', len, f.boardId);
@@ -361,7 +361,7 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
       pvLine('pv-mount', tr('mounting structure per module (rails, clamps and roof fixings to the roof type)'), 'no', r.panels);
       pvLine(`pv-inverter:${inverter.acKw}:${inverter.phases}:${inverter.mppts}`,
         tr`grid-tie string inverter ${inverter.name}, ${inverter.acKw} kW ${inverter.phases === 3 ? tr('three-phase') : tr('single-phase')}, ${inverter.mppts} MPPT, ${inverter.maxDcV} V DC max.`, 'no', r.inverters);
-      pvLine('pv-dc-cable', `DC solar cable H1Z2Z2-K 1C, positive and negative per string (${r.strings} strings of ${r.perString} modules; length to site)`, 'set', r.strings);
+      pvLine('pv-dc-cable', tr`DC solar cable H1Z2Z2-K 1C, positive and negative per string (${r.strings} strings of ${r.perString} modules; length to site)`, 'set', r.strings);
       pvLine('pv-connector', tr('PV connector pair (male + female), matched to the module connectors'), 'set', 2 * r.strings);
       pvLine(`pv-dc-isol:${inverter.maxDcV}`, tr`DC switch-disconnector ${inverter.maxDcV} V DC per MPPT input in use (IEC 60364-7-712)`, 'no', Math.min(r.strings, r.inverters * inverter.mppts));
       pvLine(`pv-dc-spd:${inverter.maxDcV}`, tr`DC surge protection device Type 2, ${inverter.maxDcV} V DC, per inverter`, 'no', r.inverters);

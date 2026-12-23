@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { metresPerUnit } from './cadLengths';
 import { findCircuit } from './cadLoads';
 import { layersWith } from './cadRooms';
@@ -85,15 +86,15 @@ export function autoRoutes(project: Project, plan: CadPlan, map: CadLayerMap[]):
     let feederId: string | undefined;
     if (ba && bb) {
       feederId = project.feeders.find((f) => (f.boardId === ba.id && f.feedsBoardId === bb.id) || (f.boardId === bb.id && f.feedsBoardId === ba.id))?.id;
-      if (!feederId) { miss(`no feeder between ${ba.id} and ${bb.id}`); continue; }
+      if (!feederId) { miss(tr`no feeder between ${ba.id} and ${bb.id}`); continue; }
     } else if (ba || bb) {
       const board = (ba ?? bb)!;
       const fixture = fixtureAt(ba ? b : a);
       const circuit = fixture && findCircuit(project, fixture.cct);
-      if (!fixture) { miss(`starts at ${board.id}, the other end touches no fixture or board`); continue; }
-      if (!circuit || circuit.boardId !== board.id) { miss(`fixture circuit ${fixture.cct} is not on ${board.id}`); continue; }
+      if (!fixture) { miss(tr`starts at ${board.id}, the other end touches no fixture or board`); continue; }
+      if (!circuit || circuit.boardId !== board.id) { miss(tr`fixture circuit ${fixture.cct} is not on ${board.id}`); continue; }
       feederId = circuit.id;
-    } else { miss('touches no board'); continue; }
+    } else { miss(tr('touches no board')); continue; }
     if (handLinked.has(feederId)) continue;
     const at = routes.get(feederId);
     // One path from the end at the feeder's own board, so trays along it are listed in order from that board.

@@ -1,3 +1,4 @@
+import { tipoTablero } from '../../idioma/tipoTablero';
 import { tr } from '../../idioma';
 import { X, ChevronDown } from 'lucide-react';
 import { ask } from '../ConfirmDialog';
@@ -130,7 +131,7 @@ export default function DrawingsView({ project, run, initialTab = 'sheets', scop
 
   async function run1(key: string, f: () => Promise<void>) { setBusy(key); setExportOpen(false); try { await f(); } finally { setBusy(''); } }
   const exportSet = (each: boolean, only?: string[]) => run1('set', () => exportDrawingSet(project, set, run, each, onStatus, only ?? scoped.map((s) => s.id), true));
-  const exportRegisterPdf = () => run1('reg', async () => { const m = await savePdf(`${safeFileName(project.name)} - drawing register.pdf`, registerHtml(project, registerRows(scopedSet, [], rev?.id, project), rev?.id ?? '—', rev?.date ?? new Date().toISOString().slice(0, 10), set.issues, company), { pageSize: 'A4', cssPages: true, selfNumbered: true }, { output: 'drawingRegister', project }); if (m) onStatus(m); });
+  const exportRegisterPdf = () => run1('reg', async () => { const m = await savePdf(tr`${safeFileName(project.name)} - drawing register.pdf`, registerHtml(project, registerRows(scopedSet, [], rev?.id, project), rev?.id ?? '—', rev?.date ?? new Date().toISOString().slice(0, 10), set.issues, company), { pageSize: 'A4', cssPages: true, selfNumbered: true }, { output: 'drawingRegister', project }); if (m) onStatus(m); });
   const exportRegisterXlsx = () => run1('reg', async () => { const m = await saveBinary(tr`${safeFileName(project.name)} - drawing register.xlsx`, await excel().then((x) => x.workbookBytes(x.buildRegisterWorkbook(project, scopedSet))), tr('Excel'), 'xlsx', XLSX, { output: 'drawingRegister', project }); if (m) onStatus(m); });
   async function transmittalPdf(x: DrawingIssue) { const m = await savePdf(`${safeFileName(`${project.name} - transmittal ${x.id}`)}.pdf`, buildTransmittalHtml(project, submissionForIssue(project, x)), { pageSize: 'A4', cssPages: true, selfNumbered: true }, { output: 'transmittal', project, values: { TrNo: x.id, Seq: x.id } }); if (m) onStatus(m); }
   async function transmittalExcel(x: DrawingIssue) { const m = await saveBinary(`${safeFileName(`${project.name} - transmittal ${x.id}`)}.xlsx`, await excel().then((e) => e.workbookBytes(e.buildTransmittalWorkbook(project, x))), tr('Excel'), 'xlsx', XLSX, { output: 'transmittal', project, values: { TrNo: x.id, Seq: x.id } }); if (m) onStatus(m); }
@@ -145,7 +146,7 @@ export default function DrawingsView({ project, run, initialTab = 'sheets', scop
     const withDb = (x: DrawingSet) => (dbSheets ? autoSheets(project, 'perMdb', true, set.prefix).sheets.filter((s) => s.kind === 'board') : []).reduce((acc, s) => ({ ...acc, sheets: [...acc.sheets, s] }), x);
     return [
       { key: 'split', title: tr('Split by panels'), about: tr('Fills each sheet with up to the number of panels below, in supply order, keeping a branch together where it fits. Best for authority submissions.'), set: withEarthing(renumber(withDb(sheetsByCount(project, perSheet, set.prefix))), project) },
-      { key: 'mdb', title: tr('One sheet per MDB'), about: 'Each main board with everything it feeds; an overview sheet when there are several MDBs.', set: autoSheets(project, 'perMdb', dbSheets, set.prefix) },
+      { key: 'mdb', title: tr('One sheet per MDB'), about: tr('Each main board with everything it feeds; an overview sheet when there are several MDBs.'), set: autoSheets(project, 'perMdb', dbSheets, set.prefix) },
       { key: 'smdb', title: tr('Overview + one per SMDB'), about: tr('An overview of the main boards and sub-mains, then a sheet per SMDB / MCC with its DBs.'), set: autoSheets(project, 'perSmdb', dbSheets, set.prefix) },
       ...(mvRingOn(project) ? [{ key: 'ss', title: tr('One sheet per substation'), about: tr('An MV overview (ring, substations, RMUs, transformers, with their schedules), then each substation with its main boards and everything they feed. A bus coupler between two main boards stays on their sheet.'), set: autoSheets(project, 'perSubstation', dbSheets, set.prefix) }] : [])
     ];
@@ -387,7 +388,7 @@ export default function DrawingsView({ project, run, initialTab = 'sheets', scop
               <label>{tr('Drawn by')}{txt(pp.drawnBy ?? d.drawnBy, (v) => setPerson('drawnBy', v))}</label>
               <label>{tr('Checked by')}{txt(pp.checkedBy ?? d.checkedBy, (v) => setPerson('checkedBy', v))}</label>
               <label>{tr('Approved by')}{txt(pp.approvedBy ?? d.approvedBy, (v) => setPerson('approvedBy', v))}</label>
-              <label>{tr('Submission date')}{txt(pp.submissionDate, (v) => setParam('submissionDate', v), 'e.g. 15 Oct 2026')}</label>
+              <label>{tr('Submission date')}{txt(pp.submissionDate, (v) => setParam('submissionDate', v), tr('e.g. 15 Oct 2026'))}</label>
               <label>{tr('Authority ref.')}{txt(pp.authorityRef, (v) => setParam('authorityRef', v), tr('Authority / municipality reference'))}</label>
             </div>
             <div className="dr-line">
@@ -418,7 +419,7 @@ export default function DrawingsView({ project, run, initialTab = 'sheets', scop
               <label>{tr('Prefix')}{txt(set.prefix, (v) => setNumbering({ prefix: v || 'E-SLD-' }), 'E-SLD-')}</label>
               <label>{tr('First number')}<input className="bi-text" inputMode="numeric" defaultValue={set.start ?? 1} key={`s${set.start}`} onBlur={(e) => { const n = Math.max(0, Math.round(Number(e.target.value))); if (Number.isFinite(n) && n !== (set.start ?? 1)) setNumbering({ start: n }); }} /></label>
               <label>{tr('Digits')}<select value={set.digits ?? 3} onChange={(e) => setNumbering({ digits: Number(e.target.value) })}>{[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} ({'0'.repeat(n - 1)}1)</option>)}</select></label>
-              <label>{tr('Suffix')}{txt(set.suffix, (v) => setNumbering({ suffix: v || undefined }), 'e.g. -EL')}</label>
+              <label>{tr('Suffix')}{txt(set.suffix, (v) => setNumbering({ suffix: v || undefined }), tr('e.g. -EL'))}</label>
               <label>{tr('Riser prefix')}{txt(set.riserPrefix, (v) => setNumbering({ riserPrefix: v || undefined }), 'E-RSR-')}</label>
               <label>{tr('Earthing prefix')}{txt(set.earthPrefix, (v) => setNumbering({ earthPrefix: v || undefined }), 'E-ERT-')}</label>
               <label title={tr('Board sheets: Design ▸ SLD ▸ Board ▸ Export sheets, one per board')}>{tr('Board sheet prefix')}{txt(set.dbPrefix, (v) => setNumbering({ dbPrefix: v || undefined }), 'E-DB-')}</label>
@@ -492,7 +493,7 @@ export default function DrawingsView({ project, run, initialTab = 'sheets', scop
         save(r.set);
         setIssuing(false);
         setSelected(new Set());
-        onStatus(`Issued ${r.issue.id}: ${r.issue.sheets.length} sheet(s) — ${o.purpose}`);
+        onStatus(tr`Issued ${r.issue.id}: ${r.issue.sheets.length} sheet(s) — ${o.purpose}`);
         if (pdf) {
           await transmittalPdf(r.issue);
           await run1('set', () => exportDrawingSet({ ...project, drawingSet: r.set }, r.set, run, false, onStatus, r.issue.sheets.map((s) => s.id), true, issueValues(project, r.issue.sheets)));
@@ -561,7 +562,7 @@ function SheetPanel({ sheet: s, set, project, boards, rev, onPatch, onClose, onR
                 return (
                   <label key={b.id} className="row" style={{ paddingLeft: depth(b.id) * 14 }}>
                     <input type="checkbox" checked={on} onChange={() => onPatch({ boards: on ? s.boards.filter((y) => y !== b.id) : boards.filter((y) => y.id === b.id || s.boards.includes(y.id)).map((y) => y.id) })} />
-                    {b.id} <span className="m">{b.kind}{other ? tr` · on ${other.number}` : ''}</span>
+                    {b.id} <span className="m">{tipoTablero(b.kind)}{other ? tr` · on ${other.number}` : ''}</span>
                   </label>
                 );
               })}

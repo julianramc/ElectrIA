@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { joinPath, routeNames, trayPlanOf } from '../calc/cableTray';
 import { applyCadLengths, pullCadLengths } from './cadLengths';
 import { plansOf } from './cadPlans';
@@ -120,8 +121,8 @@ export function scheduleSummary(u: ScheduleUpdate): string {
   const n = (k: number, one: string, many = `${one}s`) => `${k} ${k === 1 ? one : many}`;
   const trays = u.trays.map((t) => {
     const f = [t.fittings.bends && n(t.fittings.bends, 'bend'), t.fittings.tees && n(t.fittings.tees, 'tee'), t.fittings.reducers && n(t.fittings.reducers, 'reducer')].filter(Boolean).join(', ');
-    return `route ${t.name} ${t.lengthM.toFixed(1)} m${f ? ` (${f})` : ''}`;
+    return tr`route ${t.name} ${t.lengthM.toFixed(1)} m${f ? ` (${f})` : ''}`;
   });
-  const parts = [...trays, u.lengths && n(u.lengths, 'cable length'), u.feederTrays && `${n(u.feederTrays, 'feeder')} on trays`].filter(Boolean);
-  return parts.length ? parts.join(' · ') : 'nothing drawn to take: assign tray routes to the tray runs, and draw cable routes';
+  const parts = [...trays, u.lengths && n(u.lengths, 'cable length'), u.feederTrays && tr`${n(u.feederTrays, 'feeder')} on trays`].filter(Boolean);
+  return parts.length ? parts.join(' · ') : tr('nothing drawn to take: assign tray routes to the tray runs, and draw cable routes');
 }

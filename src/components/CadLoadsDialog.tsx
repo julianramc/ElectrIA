@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { Modal } from './ui';
 import { useState } from 'react';
 import type { LibraryLoad } from '../database/database';
@@ -51,47 +52,45 @@ export default function CadLoadsDialog({ project, library, view, onOpenCad, onAp
     const accepted = pull.proposals.filter((x) => !skip.has(x.feederId));
     const mapped = map.length || project.cadBlocks?.length ? { cadBlocks: map.length ? map : undefined } : {};
     onApply({ ...applyCadLoads(project, accepted), ...mapped }, accepted.length
-      ? `Loads from CAD: updated ${accepted.length} circuit${accepted.length === 1 ? '' : 's'}`
-      : 'Loads from CAD: block mapping saved, no circuits changed');
+      ? tr`Loads from CAD: updated ${accepted.length} circuit${accepted.length === 1 ? '' : 's'}`
+      : tr('Loads from CAD: block mapping saved, no circuits changed'));
   }
 
   if (!view) {
     return (
       <Modal onClose={onClose} className="modal">
-        <h3>Loads from CAD floor plan</h3>
-        <p className="m">Open the floor plan in Design CAD first; its fixture blocks are then counted here.</p>
-        <div className="modal-actions"><span className="sp" /><button className="chip" onClick={onClose}>Close</button><button className="chip primary" onClick={onOpenCad}>Open Design CAD</button></div>
+        <h3>{tr('Loads from CAD floor plan')}</h3>
+        <p className="m">{tr('Open the floor plan in Design CAD first; its fixture blocks are then counted here.')}</p>
+        <div className="modal-actions"><span className="sp" /><button className="chip" onClick={onClose}>{tr('Close')}</button><button className="chip primary" onClick={onOpenCad}>{tr('Open Design CAD')}</button></div>
       </Modal>
     );
   }
 
   return (
     <Modal onClose={onClose} className="modal cad-loads">
-      <h3>Loads from CAD floor plan</h3>
+      <h3>{tr('Loads from CAD floor plan')}</h3>
       <p className="m">
-        Fixtures on <b>{view.file}</b> (open in Design CAD) are counted per circuit. A block named like a library reference
-        (L1, S13…) is that item; other block names are mapped once below. The circuit comes from the block’s
-        CCT attribute, e.g. <b>DB-GF1/R3</b>. Nothing changes until you apply.
+        {tr('Fixtures on ')}<b>{view.file}</b>{tr(' (open in Design CAD) are counted per circuit. A block named like a library reference (L1, S13…) is that item; other block names are mapped once below. The circuit comes from the block’s CCT attribute, e.g. ')}<b>{tr('DB-GF1/R3')}</b>{tr('. Nothing changes until you apply.')}
       </p>
       <div className="modal-actions">
-        <button className="chip" disabled={!!busy} onClick={onOpenCad}>Open another plan…</button>
-        <button className="chip primary" disabled={!!busy} onClick={read}>{busy === 'pull' ? 'Reading…' : blocks ? 'Pull again' : 'Pull loads'}</button>
+        <button className="chip" disabled={!!busy} onClick={onOpenCad}>{tr('Open another plan…')}</button>
+        <button className="chip primary" disabled={!!busy} onClick={read}>{busy === 'pull' ? tr('Reading…') : blocks ? tr('Pull again') : tr('Pull loads')}</button>
       </div>
       {note && <p className="m">{note}</p>}
-      {!mappable.length && <p className="m">The load library has no items with a reference and schedule column, so no block can be counted yet. Connect the LV Database, or add the standard set: Database → Loads.xlsx → Add standard loads….</p>}
+      {!mappable.length && <p className="m">{tr('The load library has no items with a reference and schedule column, so no block can be counted yet. Connect the LV Database, or add the standard set: Database → Loads.xlsx → Add standard loads….')}</p>}
 
       {pull && (
         <>
           <p className="m">
-            {blocks!.length} blocks read · {pull.proposals.length} circuit{pull.proposals.length === 1 ? '' : 's'} differ · {pull.matching} already match
+            {tr`${blocks!.length} blocks read · ${pull.proposals.length} circuit${pull.proposals.length === 1 ? '' : 's'} differ · ${pull.matching} already match`}
           </p>
           {pull.proposals.length > 0 && (
             <table className="bi-table compact">
-              <thead><tr><th /><th>Circuit</th><th>Design now</th><th>From CAD</th><th>W</th></tr></thead>
+              <thead><tr><th /><th>{tr('Circuit')}</th><th>{tr('Design now')}</th><th>{tr('From CAD')}</th><th>W</th></tr></thead>
               <tbody>
                 {pull.proposals.map((x) => (
                   <tr key={x.feederId}>
-                    <td><input type="checkbox" aria-label={`Accept ${x.ref}`} checked={!skip.has(x.feederId)} onChange={(e) => setSkip((s) => { const n = new Set(s); if (e.target.checked) n.delete(x.feederId); else n.add(x.feederId); return n; })} /></td>
+                    <td><input type="checkbox" aria-label={tr`Accept ${x.ref}`} checked={!skip.has(x.feederId)} onChange={(e) => setSkip((s) => { const n = new Set(s); if (e.target.checked) n.delete(x.feederId); else n.add(x.feederId); return n; })} /></td>
                     <td>{x.ref}</td>
                     <td>{x.currentText}</td>
                     <td>{x.proposedText}</td>
@@ -103,22 +102,22 @@ export default function CadLoadsDialog({ project, library, view, onOpenCad, onAp
           )}
           {mapRows.length > 0 && (
             <>
-              <h4>Block mapping{pull.unmapped.length ? ` — ${pull.unmapped.length} to map` : ''}</h4>
+              <h4>{tr`Block mapping${pull.unmapped.length ? tr` — ${pull.unmapped.length} to map` : ''}`}</h4>
               <table className="bi-table compact">
-                <thead><tr><th>Block</th><th>Count</th><th>Library item</th><th title="How many of the item one block stands for, e.g. 2 for a twin socket mapped to a single socket">Each block is</th></tr></thead>
+                <thead><tr><th>{tr('Block')}</th><th>{tr('Count')}</th><th>{tr('Library item')}</th><th title={tr('How many of the item one block stands for, e.g. 2 for a twin socket mapped to a single socket')}>{tr('Each block is')}</th></tr></thead>
                 <tbody>
                   {mapRows.map((u) => (
                     <tr key={u.block}>
                       <td>{u.block}</td>
                       <td>{u.count}</td>
                       <td>
-                        <select aria-label={`Library item for ${u.block}`} value={rowOf(u.block)?.reference ?? ''} onChange={(e) => mapBlock(u.block, e.target.value)}>
-                          <option value="">— not a load —</option>
+                        <select aria-label={tr`Library item for ${u.block}`} value={rowOf(u.block)?.reference ?? ''} onChange={(e) => mapBlock(u.block, e.target.value)}>
+                          <option value="">{tr('— not a load —')}</option>
                           {mappable.map((l) => <option key={l.reference} value={l.reference}>{l.reference} · {l.name} ({l.watts} W)</option>)}
                         </select>
                       </td>
                       <td>
-                        <input aria-label={`Items per ${u.block} block`} type="number" min={1} step={1} style={{ width: '4em' }} disabled={!rowOf(u.block)}
+                        <input aria-label={tr`Items per ${u.block} block`} type="number" min={1} step={1} style={{ width: '4em' }} disabled={!rowOf(u.block)}
                           value={rowOf(u.block)?.per ?? 1} onChange={(e) => mapBlock(u.block, rowOf(u.block)!.reference, Math.max(1, Math.round(Number(e.target.value) || 1)))} /> ×
                       </td>
                     </tr>
@@ -127,16 +126,16 @@ export default function CadLoadsDialog({ project, library, view, onOpenCad, onAp
               </table>
             </>
           )}
-          {pull.noCircuit.length > 0 && <p className="m">No CCT attribute (not counted): {pull.noCircuit.map((x) => `${x.count} × ${x.block}`).join(', ')}</p>}
-          {pull.unknownCircuits.length > 0 && <p className="m">Circuit not in the design (not counted): {pull.unknownCircuits.map((x) => `${x.ref} (${x.count})`).join(', ')}</p>}
+          {pull.noCircuit.length > 0 && <p className="m">{tr`No CCT attribute (not counted): ${pull.noCircuit.map((x) => `${x.count} × ${x.block}`).join(', ')}`}</p>}
+          {pull.unknownCircuits.length > 0 && <p className="m">{tr`Circuit not in the design (not counted): ${pull.unknownCircuits.map((x) => `${x.ref} (${x.count})`).join(', ')}`}</p>}
         </>
       )}
 
       <div className="modal-actions">
         <span className="sp" />
-        <button className="chip" onClick={onClose}>Cancel</button>
+        <button className="chip" onClick={onClose}>{tr('Cancel')}</button>
         <button className="chip primary" disabled={!pull || !!busy} onClick={apply}>
-          Apply {pull ? pull.proposals.filter((x) => !skip.has(x.feederId)).length : 0} circuit changes
+          {tr`Apply ${pull ? pull.proposals.filter((x) => !skip.has(x.feederId)).length : 0} circuit changes`}
         </button>
       </div>
     </Modal>

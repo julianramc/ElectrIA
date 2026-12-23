@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 
 /** What a project file is at a moment: modified time, size and a content hash (made by the desktop app's main process). */
@@ -42,9 +43,9 @@ function hashOf(s: string): string {
 }
 
 const SECTION_LABEL: Record<string, string> = {
-  name: 'Project name', boards: 'Panels', feeders: 'Circuits', revisions: 'Issued revisions', drawingSet: 'Drawing sheets', drawing: 'SLD title block', info: 'Project information',
-  params: 'Parameters', trays: 'Cable trays', upsSystems: 'UPS systems', pv: 'Solar PV', lightning: 'Lightning protection', sheets: 'Sheets', spec: 'Specification', building: 'Building information', boq: 'BOQ changes', priceList: 'Price list', earthingPlan: 'Earthing plan',
-  studyReport: 'Study report setup', status: 'Status', ties: 'Bus couplers', components: 'Own components', titleTemplates: 'Title block templates', voltageV: 'System voltage', ambientC: 'Ambient temperature'
+  name: tr('Project name'), boards: tr('Panels'), feeders: tr('Circuits'), revisions: tr('Issued revisions'), drawingSet: tr('Drawing sheets'), drawing: tr('SLD title block'), info: tr('Project information'),
+  params: tr('Parameters'), trays: tr('Cable trays'), upsSystems: tr('UPS systems'), pv: tr('Solar PV'), lightning: tr('Lightning protection'), sheets: tr('Sheets'), spec: tr('Specification'), building: tr('Building information'), boq: tr('BOQ changes'), priceList: tr('Price list'), earthingPlan: tr('Earthing plan'),
+  studyReport: tr('Study report setup'), status: tr('Status'), ties: tr('Bus couplers'), components: tr('Own components'), titleTemplates: tr('Title block templates'), voltageV: tr('System voltage'), ambientC: tr('Ambient temperature')
 };
 const IGNORED = new Set(['updatedAt', 'updatedBy']);
 
@@ -65,9 +66,9 @@ export function diffSections(mine: Project, theirs: Project): SectionChange[] {
       const ia = new Map(x.map((v) => [idOf(v), JSON.stringify(v)])), ib = new Map(y.map((v) => [idOf(v), JSON.stringify(v)]));
       const added = [...ib.keys()].filter((k) => !ia.has(k)).length, removed = [...ia.keys()].filter((k) => !ib.has(k)).length;
       const edited = [...ia.keys()].filter((k) => ib.has(k) && ia.get(k) !== ib.get(k)).length;
-      detail = [`${x.length} → ${y.length}`, added && `${added} only in the other`, removed && `${removed} only in yours`, edited && `${edited} edited`].filter(Boolean).join(', ');
-    } else if (x === undefined) detail = 'only in the other';
-    else if (y === undefined) detail = 'only in yours';
+      detail = [`${x.length} → ${y.length}`, added && tr`${added} only in the other`, removed && tr`${removed} only in yours`, edited && `${edited} edited`].filter(Boolean).join(', ');
+    } else if (x === undefined) detail = tr('only in the other');
+    else if (y === undefined) detail = tr('only in yours');
     out.push({ key, label, detail });
   }
   return out;

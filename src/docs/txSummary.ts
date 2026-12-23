@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { factorPotencia } from '../calc/sistema';
 import { calculatedLevelCell, faultWithUnits, impedanceToBoard } from '../calc/electrical';
 import { boardLocation } from '../model/levels';
@@ -145,7 +146,7 @@ export function addTransformerRow(project: Project, substation: string): { proje
   let n = project.boards.filter((b) => !b.upstreamId).length + 1;
   while (taken.has(`MDB-${n}`)) n++;
   const id = `MDB-${n}`;
-  const board: Board = { id, name: 'Main Distribution Board', kind: 'MDB', sourceKva: 1500, sourceImpedancePct: typicalImpedancePct(1500), ratedCurrentA: 2500, substation };
+  const board: Board = { id, name: tr('Main Distribution Board'), kind: 'MDB', sourceKva: 1500, sourceImpedancePct: typicalImpedancePct(1500), ratedCurrentA: 2500, substation };
   return { project: { ...project, boards: [...project.boards, board] }, id };
 }
 

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { BuildingInfo, BuildingRoom, ProjectBuilding, RoomType, UnitType } from '../types';
 import { roomTypesOf, summarizeBuilding } from '../calc/building';
 import { catalog } from '../database/catalog';
@@ -57,7 +58,7 @@ export function roomTypeDiff(here: RoomType, there: RoomType): string | undefine
   if (here.wPerM2 !== there.wPerM2) parts.push(`${here.wPerM2} → ${there.wPerM2} W/m²`);
   if (here.demandFactor !== there.demandFactor) parts.push(`DF ${here.demandFactor} → ${there.demandFactor}`);
   if ((here.lux ?? null) !== (there.lux ?? null)) parts.push(`${here.lux ?? '—'} → ${there.lux ?? '—'} lux`);
-  if (JSON.stringify(here.rules ?? {}) !== JSON.stringify(there.rules ?? {}) || (here.lpdMax ?? null) !== (there.lpdMax ?? null) || (here.benchWPerM2 ?? null) !== (there.benchWPerM2 ?? null)) parts.push('load schedule rules');
+  if (JSON.stringify(here.rules ?? {}) !== JSON.stringify(there.rules ?? {}) || (here.lpdMax ?? null) !== (there.lpdMax ?? null) || (here.benchWPerM2 ?? null) !== (there.benchWPerM2 ?? null)) parts.push(tr('load schedule rules'));
   return parts.length ? parts.join(', ') : undefined;
 }
 
@@ -121,7 +122,7 @@ export function mergeBundle(info: BuildingInfo, bundle: BuildingBundle, opts: { 
     let n = buildings.length + 1;
     while (buildings.some((x) => x.id === `BLD${n}`)) n++;
     const id = `BLD${n}`;
-    let name = src.name.trim() || 'Building';
+    let name = src.name.trim() || tr('Building');
     while (buildings.some((x) => x.name.trim().toLowerCase() === name.toLowerCase())) name = `${name} (copy)`;
     const levelMap = new Map<string, string>();
     const levels = src.levels.map((l, i) => {
@@ -202,8 +203,8 @@ export function saveBuildingPresets(list: BuildingPreset[]): boolean {
 
 /** A name not used by another preset. */
 export function presetNameIssue(name: string, list: BuildingPreset[], exceptId?: string): string | undefined {
-  if (!name.trim()) return 'Give the preset a name.';
-  if (list.some((p) => p.id !== exceptId && p.name.trim().toLowerCase() === name.trim().toLowerCase())) return `A preset is already called "${name.trim()}".`;
+  if (!name.trim()) return tr('Give the preset a name.');
+  if (list.some((p) => p.id !== exceptId && p.name.trim().toLowerCase() === name.trim().toLowerCase())) return tr`A preset is already called "${name.trim()}".`;
   return undefined;
 }
 
@@ -214,9 +215,9 @@ export function exportBuildingPresets(list: BuildingPreset[]): string {
 /** Reads an exported file; a preset whose id or name is taken comes in as a new copy. */
 export function importBuildingPresets(text: string, existing: BuildingPreset[]): { added: BuildingPreset[]; error?: string } {
   let data: unknown;
-  try { data = JSON.parse(text); } catch { return { added: [], error: 'The file is not valid JSON.' }; }
+  try { data = JSON.parse(text); } catch { return { added: [], error: tr('The file is not valid JSON.') }; }
   const raw = Array.isArray(data) ? data : (data as { presets?: unknown })?.presets;
-  if (!Array.isArray(raw)) return { added: [], error: 'No building presets found in the file.' };
+  if (!Array.isArray(raw)) return { added: [], error: tr('No building presets found in the file.') };
   const names = new Set(existing.map((p) => p.name.trim().toLowerCase()));
   const ids = new Set(existing.map((p) => p.id));
   const added: BuildingPreset[] = [];
@@ -229,7 +230,7 @@ export function importBuildingPresets(text: string, existing: BuildingPreset[]):
     ids.add(id);
     added.push({ ...p, id, name });
   }
-  return added.length ? { added } : { added, error: 'No building presets found in the file.' };
+  return added.length ? { added } : { added, error: tr('No building presets found in the file.') };
 }
 
 // ---- Flat / tenant layout library ------------------------------------------------

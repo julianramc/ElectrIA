@@ -64,7 +64,7 @@ export default function PreferencesDialog({ prefs, project, onSave, onApplyToPro
           <div className="grid2">
             {text('name', tr('Your name'), tr('Full name, as on drawings'))}
             {text('designation', tr('Designation'), tr('e.g. Senior Electrical Engineer'))}
-            {text('company', 'Company / consultant', '', true)}
+            {text('company', tr('Company / consultant'), '', true)}
             {text('phone', tr('Phone'))}
             {text('email', tr('Email'))}
             {text('checkedBy', tr('Usually checked by'))}

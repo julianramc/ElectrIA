@@ -134,7 +134,7 @@ export default function BomView({ command, project, results, me = '', onChange, 
         onStatus(m);
         const state = boqRevisionState(project, bom);
         const status = custom?.document?.status ?? '';
-        offerSubmission({ kind: 'BOQ', title: tr`Bill of quantities${summaryOnly ? tr(' — summary') : ''}`, purpose: /tender|licitaci/i.test(status) ? 'For tender' : 'For approval',
+        offerSubmission({ kind: 'BOQ', title: tr`Bill of quantities${summaryOnly ? tr(' — summary') : ''}`, purpose: /tender|licitaci/i.test(status) ? tr('For tender') : tr('For approval'),
           docs: [{ number: custom?.document?.docNo ?? 'BOQ', title: tr`Bill of quantities${summaryOnly ? tr(' — summary') : ''}`, rev: state.rev === undefined ? tr('Draft') : `${state.rev}${state.draft ? ' (draft)' : ''}` }] });
       }
     } catch (e) {
@@ -448,7 +448,7 @@ function ItemForm({ item, isNew, titles, packages, onSave, onDelete, onClose }: 
   const [labour, setLabour] = useState(item.labour === undefined ? '' : String(item.labour));
   const q = numOr(qty), r = numOr(rate), l = numOr(labour);
   const ok = !!m.description.trim() && q !== undefined && q >= 0 && !Number.isNaN(q) && !Number.isNaN(r) && !Number.isNaN(l) && (r === undefined || r >= 0) && (l === undefined || l >= 0);
-  const sections = { ...EXTRA_SECTIONS, ...titles, ...(m.section in titles ? {} : { [m.section]: EXTRA_SECTIONS[m.section] ?? `Section ${m.section}` }) };
+  const sections = { ...EXTRA_SECTIONS, ...titles, ...(m.section in titles ? {} : { [m.section]: EXTRA_SECTIONS[m.section] ?? tr`Section ${m.section}` }) };
   return (
     <>
       <h3>{isNew ? tr('Add a BOQ item') : tr('Edit item')}</h3>
@@ -591,7 +591,7 @@ function DocumentForm({ value, fallback, onSave, onClose }: { value: BoqDocument
       <h3>{tr('BOQ document')}</h3>
       <p className="m">{tr('Cover page and page footer of the PDF BOQ. Names left empty use the project parameters and the drawing title block; the revision comes from the project’s issued revisions.')}</p>
       <div className="form-kv">
-        {field('docNo', tr('Document no.'), 'e.g. VC-ELE-BOQ-001')}
+        {field('docNo', tr('Document no.'), tr('e.g. VC-ELE-BOQ-001'))}
         {field('status', tr('Status'), tr('e.g. Issued for tender'), 'boq-statuses')}
         {field('preparedBy', tr('Prepared by'), fallback.preparedBy)}
         {field('checkedBy', tr('Checked by'), fallback.checkedBy)}

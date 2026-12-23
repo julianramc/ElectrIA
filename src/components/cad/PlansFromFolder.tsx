@@ -21,7 +21,7 @@ export default function PlansFromFolder({ project, folder, files, onApply, onClo
   const floorOf = (key: string) => floors.find((f) => f.key === key);
   const what = (file: string, key: string) => {
     const k = kindFor(project, file, floorOf(key));
-    return k.kind === 'new' ? 'New plan' : k.kind === 'same' ? 'Already its plan' : k.kind === 'replaces' ? `Replaces ${k.replaces} — drawn work moves` : 'Not used';
+    return k.kind === 'new' ? tr('New plan') : k.kind === 'same' ? tr('Already its plan') : k.kind === 'replaces' ? tr`Replaces ${k.replaces} — drawn work moves` : tr('Not used');
   };
   const chosen = rows.filter((r) => r.on && floorOf(r.key) && ['new', 'replaces'].includes(kindFor(project, r.file, floorOf(r.key)).kind));
   const where = folder.split(/[\\/]/).filter(Boolean).pop() ?? folder;

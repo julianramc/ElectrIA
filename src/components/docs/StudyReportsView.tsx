@@ -147,14 +147,14 @@ export default function StudyReportsView({ project, me, run, stale, onRun, onCha
           if (m) saved++;
         }
         onStatus(tr`Saved ${saved} of ${sections.length} study reports`);
-        if (saved) offerSubmission({ kind: 'Report', title: title || tr('Study reports'), purpose: 'For approval', docs: sections.map((s) => ({ number: setup.docNo ?? '', title: s.title, rev: currentRevision(project)?.id ?? '' })) });
+        if (saved) offerSubmission({ kind: 'Report', title: title || tr('Study reports'), purpose: tr('For approval'), docs: sections.map((s) => ({ number: setup.docNo ?? '', title: s.title, rev: currentRevision(project)?.id ?? '' })) });
       } else {
         const single = sections.length === 1;
         const page = single
           ? { cssPages: true, selfNumbered: true }
           : { cssPages: true, frame: pageFrame(reportDoc(project, meta)), paginate: (pages: Record<string, number>) => buildStudyReportHtml(project, scope, sections, meta, slds, { ...basisOpt, pages }) };
         const m = await savePdf(`${base} - ${safeFileName(title + scopeTag)}.pdf`, buildStudyReportHtml(project, scope, sections, meta, slds, { ...basisOpt, pages: {} }), page, { output: 'studyReport', project });
-        if (m) { onStatus(m); offerSubmission({ kind: 'Report', title: title || tr('Study report'), purpose: 'For approval', docs: [{ number: setup.docNo ?? '', title: title || tr('Study report'), rev: currentRevision(project)?.id ?? '' }] }); }
+        if (m) { onStatus(m); offerSubmission({ kind: 'Report', title: title || tr('Study report'), purpose: tr('For approval'), docs: [{ number: setup.docNo ?? '', title: title || tr('Study report'), rev: currentRevision(project)?.id ?? '' }] }); }
       }
     } catch (e) {
       onStatus(tr`Export failed: ${e instanceof Error ? e.message : String(e)}`);
@@ -258,7 +258,7 @@ export default function StudyReportsView({ project, me, run, stale, onRun, onCha
     const preset: StudyReportPreset = { ...setup, id: `p-${Date.now().toString(36)}`, name };
     onChange({ ...project, studyReportPresets: [...presets.filter((p) => p.name !== name), preset] });
     setPresetName('');
-    onStatus(`Saved "${name}"`);
+    onStatus(tr`Saved "${name}"`);
   }
 
   const tab = (tabPicked === 'sld' && !(previewKey && setup.sld && run)) || (tabPicked === 'contents' && !sections.length) || (tabPicked === 'preview' && !(data && sections.length)) ? 'studies' : tabPicked;
@@ -378,14 +378,14 @@ export default function StudyReportsView({ project, me, run, stale, onRun, onCha
           <label className="sr-check"><input type="checkbox" checked={setup.packageDrawings !== false} onChange={(e) => set({ packageDrawings: e.target.checked })} />{tr(' Issue package: the drawing set (register and every sheet of Documents → Drawings, from the same calculation run)')}</label>
           <div className="sr-fields">
             {text('title', tr('Report title'), defaultTitle(setup.studies, matchingType(setup)))}
-            {text('docNo', tr('Document no.'), 'e.g. E-CALC-003')}
+            {text('docNo', tr('Document no.'), tr('e.g. E-CALC-003'))}
             {text('projectNo', tr('Project no.'))}
             {text('preparedBy', tr('Prepared by'))}
             {text('checkedBy', tr('Checked by'))}
             {text('approvedBy', tr('Approved by'))}
             <label>{tr('Issue status')}<select value={setup.issueStatus ?? ''} onChange={(e) => set({ issueStatus: (e.target.value || undefined) as StudyReportSetup['issueStatus'] })}>
               <option value="">{tr('Not defined')}</option>
-              {ISSUE_STATUSES.map((x) => <option key={x} value={x}>{x}</option>)}
+              {ISSUE_STATUSES.map((x) => <option key={x} value={x}>{tr(x)}</option>)}
             </select></label>
           </div>
           {(() => {
@@ -405,7 +405,7 @@ export default function StudyReportsView({ project, me, run, stale, onRun, onCha
                   const kept = rest.boards.filter((id) => !gone.includes(id));
                   // A set made for chosen boards stays a "selected boards" report — never silently the whole installation.
                   set({ ...rest, mode: rest.mode ?? (rest.boards.length ? 'selected' : 'all'), boards: kept });
-                  onStatus(gone.length ? tr`Loaded "${p.name}" — ${gone.length} board(s) no longer exist and were left out: ${gone.join(', ')}${kept.length ? '' : '. Tick the boards again.'}` : `Loaded "${p.name}"`);
+                  onStatus(gone.length ? tr`Loaded "${p.name}" — ${gone.length} board(s) no longer exist and were left out: ${gone.join(', ')}${kept.length ? '' : '. Tick the boards again.'}` : tr`Loaded "${p.name}"`);
                 }}>{p.name}</button>
                 <button className="icon-btn" title={tr`Delete "${p.name}"`} onClick={() => onChange({ ...project, studyReportPresets: presets.filter((x) => x.id !== p.id) })} aria-label={tr`Delete "${p.name}"`}><X size={14} aria-hidden /></button>
               </span>

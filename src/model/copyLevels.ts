@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { circuitRef } from '../calc/loadSchedule';
 import { LIGHTING_POINTS, type Board, type Feeder, type PointType, type Project } from '../types';
 import { finalCircuits, placeAccessory, placeLvPoint, removeAccessory, removeLvPoint, type LvPoint } from './cadDevices';
@@ -82,13 +83,13 @@ export function copyLvToLevels(p: Project, from: LevelRef, targets: CopyTarget[]
           if (!said.has(g.board)) {
             said.add(g.board);
             const n = [...groups.values()].filter((x) => x.board === g.board).reduce((s, x) => s + x.list.length, 0);
-            notes.push(`No board chosen for ${g.board}: ${n} ${nounOf([...groups.values()].filter((x) => x.board === g.board).flatMap((x) => x.list.map((d) => d.type)), n)} left out on ${t.label}`);
+            notes.push(tr`No board chosen for ${g.board}: ${n} ${nounOf([...groups.values()].filter((x) => x.board === g.board).flatMap((x) => x.list.map((d) => d.type)), n)} left out on ${t.label}`);
           }
           continue;
         }
         const partner = partnerOf(afterReplace, to, feederOf(g.list[0].feederId)!);
-        if (!partner) { row.leftOut += g.list.length; notes.push(`${to} has no way ${g.way}: ${g.list.length} ${noun} left out on ${t.label}`); continue; }
-        if (types.some((ty) => !suits(afterReplace.feeders.find((x) => x.id === partner.id)!, ty))) notes.push(`${to} ${g.way} carries other points: ${g.list.length} ${noun} added to it on ${t.label}`);
+        if (!partner) { row.leftOut += g.list.length; notes.push(tr`${to} has no way ${g.way}: ${g.list.length} ${noun} left out on ${t.label}`); continue; }
+        if (types.some((ty) => !suits(afterReplace.feeders.find((x) => x.id === partner.id)!, ty))) notes.push(tr`${to} ${g.way} carries other points: ${g.list.length} ${noun} added to it on ${t.label}`);
         for (const d of g.list) {
           cur = placeLvPoint(cur, t.level, d.type, partner.id, d.x, d.y, d.emergency, d.luminaire, d.rot, d.variant).project;
           row.points++;

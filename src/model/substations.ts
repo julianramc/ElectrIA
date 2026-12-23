@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { DmSubstationRoom, Project, Rmu } from '../types';
 import { dmType, type DmSubstationType } from '../calc/dmSubstation';
 import type { Status } from '../calc/electrical';
@@ -20,7 +21,7 @@ let seq = 0;
 const newId = () => `ss-${Date.now().toString(36)}-${(seq++).toString(36)}`;
 
 /** The two DM-D-013 types that hold fewer transformers than the form's 15. */
-const LIMITED: Partial<Record<DmSubstationType, string>> = { pocket: 'POCKET type', 'conventional-open': 'Open roof' };
+const LIMITED: Partial<Record<DmSubstationType, string>> = { pocket: tr('POCKET type'), 'conventional-open': tr('Open roof') };
 
 export interface SubstationRmu {
   name: string;
@@ -99,25 +100,25 @@ function checksOf(project: Project, r: SubstationRow, unitsOf: (ids: string[]) =
   // The DM-D-013 type: a POCKET type takes 2 transformers, an open roof substation 1, the form covers 15.
   if (r.record) {
     const t = dmType(r.record.type), short = LIMITED[r.record.type];
-    if (n > t.maxTransformers) checks.push({ status: 'bad', text: short ? `${plural(n, 'transformer')}: ${short} takes ${t.maxTransformers}` : `${plural(n, 'transformer')}: the DM-D-013 form covers ${t.maxTransformers}` });
-    else if (short) checks.push({ status: 'ok', text: `${short}: up to ${plural(t.maxTransformers, 'transformer')}` });
-    if (n && r.record.transformers !== n && n <= t.maxTransformers) checks.push({ status: 'warn', text: `Substation area form: ${plural(r.record.transformers, 'transformer')}` });
+    if (n > t.maxTransformers) checks.push({ status: 'bad', text: short ? tr`${plural(n, 'transformer')}: ${short} takes ${t.maxTransformers}` : tr`${plural(n, 'transformer')}: the DM-D-013 form covers ${t.maxTransformers}` });
+    else if (short) checks.push({ status: 'ok', text: tr`${short}: up to ${plural(t.maxTransformers, 'transformer')}` });
+    if (n && r.record.transformers !== n && n <= t.maxTransformers) checks.push({ status: 'warn', text: tr`Substation area form: ${plural(r.record.transformers, 'transformer')}` });
   }
   // Tee-offs: an RMU with more transformers than its configuration has tee-offs, else what is free.
   const withConfig = r.rmus.filter((m) => m.config);
   const over = withConfig.filter((m) => unitsOf(m.feeds) > rmuWays(m.config!).tOff);
-  for (const m of over) checks.push({ status: 'bad', text: `${m.name}: ${plural(unitsOf(m.feeds), 'transformer')} on ${plural(rmuWays(m.config!).tOff, 'tee-off')}` });
+  for (const m of over) checks.push({ status: 'bad', text: tr`${m.name}: ${plural(unitsOf(m.feeds), 'transformer')} on ${plural(rmuWays(m.config!).tOff, 'tee-off')}` });
   if (withConfig.length && !over.length) {
     const spares = withConfig.reduce((s, m) => s + m.spares, 0);
     const total = withConfig.reduce((s, m) => s + rmuWays(m.config!).tOff, 0);
-    checks.push({ status: 'ok', text: spares ? `${plural(spares, 'tee-off')} spare` : `${total - spares} of ${plural(total, 'tee-off')} used` });
+    checks.push({ status: 'ok', text: spares ? tr`${plural(spares, 'tee-off')} spare` : tr`${total - spares} of ${plural(total, 'tee-off')} used` });
   }
   // An RMU feeding transformers named in another substation (it is drawn in the first one's).
   for (const m of r.rmus) {
     const others = [...new Set(m.feeds.map((id) => clean(byId.get(id)?.substation)).filter((s) => !s || key(s) !== key(r.name)).map((s) => s ?? 'no substation'))];
-    if (others.length) checks.push({ status: 'warn', text: `${m.name} also feeds ${others.join(', ')}` });
+    if (others.length) checks.push({ status: 'warn', text: tr`${m.name} also feeds ${others.join(', ')}` });
   }
-  if (ringNops > 1 && r.rmus.some((m) => m.normallyOpen && m.feeds.length)) checks.push({ status: 'warn', text: `${ringNops} normally open points on this ring` });
+  if (ringNops > 1 && r.rmus.some((m) => m.normallyOpen && m.feeds.length)) checks.push({ status: 'warn', text: tr`${ringNops} normally open points on this ring` });
   return checks;
 }
 
@@ -213,7 +214,7 @@ export function substationIsEmpty(project: Project, name: string): boolean {
 
 /** Delete an empty substation (its record); refused while it holds an RMU or a transformer. */
 export function deleteSubstation(project: Project, name: string): { project: Project; problem?: string } {
-  if (!substationIsEmpty(project, name)) return { project, problem: `${name.trim()} still holds an RMU or a transformer` };
+  if (!substationIsEmpty(project, name)) return { project, problem: tr`${name.trim()} still holds an RMU or a transformer` };
   const substations = (project.substations ?? []).filter((s) => key(s.name) !== key(name));
   const { substations: _s, ...rest } = project;
   return { project: substations.length ? { ...rest, substations } : rest };
@@ -223,7 +224,7 @@ export function deleteSubstation(project: Project, name: string): { project: Pro
 export function renameSubstation(project: Project, from: string, to: string): { project: Project; problem?: string } {
   const t = to.trim();
   if (!t || t === from.trim()) return { project };
-  if (substationRows(project).some((r) => key(r.name) === key(t) && key(r.name) !== key(from))) return { project, problem: `${t} is already a substation` };
+  if (substationRows(project).some((r) => key(r.name) === key(t) && key(r.name) !== key(from))) return { project, problem: tr`${t} is already a substation` };
   const same = (s?: string) => !!s && key(s) === key(from);
   return {
     project: {
@@ -293,7 +294,7 @@ export function rmuChoiceText(c: RmuChoice): string {
   const head = [c.name, c.config].filter(Boolean).join(' · ');
   if (c.current) return head;
   if (c.grow) return `${head} → ${c.grow}`;
-  return c.full ? `${head} · full` : `${head} · ${c.max - c.count} free`;
+  return c.full ? tr`${head} · full` : tr`${head} · ${c.max - c.count} free`;
 }
 
 /** The substation an RMU is in for a transformer joining it: its first other transformer's, else its record's. */
@@ -308,17 +309,17 @@ export function txRmu(project: Project, mainId: string, value: string): DropResu
   const b = project.boards.find((x) => x.id === mainId);
   const tag = txTag(project, mainId) ?? mainId;
   if (!b) return { project, message: '' };
-  if (!value) return { project: setRmu(project, mainId, undefined), message: `${tag} is on no RMU now` };
+  if (!value) return { project: setRmu(project, mainId, undefined), message: tr`${tag} is on no RMU now` };
   if (value === '+') {
     const name = nextRmus(project, 1)[0];
-    return { project: setRmu(updateRmu(project, name, { config: 'RRT' }), mainId, name), message: `${tag} now on a new RMU, ${name} (RRT)` };
+    return { project: setRmu(updateRmu(project, name, { config: 'RRT' }), mainId, name), message: tr`${tag} now on a new RMU, ${name} (RRT)` };
   }
   const c = rmuChoices(project, mainId).find((x) => x.name === value);
-  if (!c || c.current) return { project, message: c ? `${tag} is on ${value} already` : `No RMU ${value}` };
-  if (c.full && !c.grow) return { project, message: `${value} is full: ${c.count} of ${plural(c.max, 'tee-off')} in use` };
+  if (!c || c.current) return { project, message: c ? tr`${tag} is on ${value} already` : tr`No RMU ${value}` };
+  if (c.full && !c.grow) return { project, message: tr`${value} is full: ${c.count} of ${plural(c.max, 'tee-off')} in use` };
   let p = setRmu(project, mainId, value);
-  const said = [`${tag} now on ${value}`];
-  if (c.grow) { p = updateRmu(p, value, { config: c.grow }); said.push(`${value} is now ${c.grow}`); }
+  const said = [tr`${tag} now on ${value}`];
+  if (c.grow) { p = updateRmu(p, value, { config: c.grow }); said.push(tr`${value} is now ${c.grow}`); }
   const ss = rmuSubstation(project, value, mainId);
   if (ss && ss !== clean(b.substation)) { p = setSubstation(p, mainId, ss); said.push(`in ${ss}`); }
   return { project: p, message: said.join(' · ') };
@@ -331,13 +332,13 @@ export function txSubstation(project: Project, mainId: string, name: string): Dr
   const tag = txTag(project, mainId) ?? mainId;
   const to = name.trim();
   if (!b) return { project, message: '' };
-  if (key(to) === key(b.substation ?? '')) return { project, message: to ? `${tag} is in ${to} already` : `${tag} is in no substation` };
+  if (key(to) === key(b.substation ?? '')) return { project, message: to ? tr`${tag} is in ${to} already` : tr`${tag} is in no substation` };
   let p = setSubstation(project, mainId, to);
-  const said = [to ? `${tag} is now in ${to}` : `${tag} is in no substation now`];
+  const said = [to ? tr`${tag} is now in ${to}` : tr`${tag} is in no substation now`];
   const rmu = clean(b.rmu);
   if (rmu) {
     const shared = mainBoards(project).some((x) => x.id !== mainId && clean(x.rmu) === rmu);
-    if (shared) { p = setRmu(p, mainId, undefined); said.push(`off ${rmu}, which stays`); }
+    if (shared) { p = setRmu(p, mainId, undefined); said.push(tr`off ${rmu}, which stays`); }
     else if (rmuRecord(project, rmu)?.substation) p = updateRmu(p, rmu, { substation: to || undefined });
   }
   return { project: p, message: said.join(' · ') };
@@ -347,10 +348,10 @@ export function txSubstation(project: Project, mainId: string, name: string): Dr
 export function rmuConfig(project: Project, name: string, config: string): DropResult {
   let p = updateRmu(project, name, { config });
   if (rmuWays(config).ring < 2 && rmuRecord(p, name)?.normallyOpen) p = updateRmu(p, name, { normallyOpen: undefined });
-  return { project: p, message: `${name} is now ${config}` };
+  return { project: p, message: tr`${name} is now ${config}` };
 }
 
 /** An RMU's normally open ring switch (none, R1 or R2). */
 export function rmuNormallyOpen(project: Project, name: string, way: Rmu['normallyOpen']): DropResult {
-  return { project: updateRmu(project, name, { normallyOpen: way }), message: way ? `${name}: ${way} normally open` : `${name}: no normally open switch` };
+  return { project: updateRmu(project, name, { normallyOpen: way }), message: way ? tr`${name}: ${way} normally open` : tr`${name}: no normally open switch` };
 }

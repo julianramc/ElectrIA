@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Project } from '../types';
 import { scheduleCircuits } from '../calc/loadSchedule';
 import { buildFormWorkbook } from './formWorkbook';
@@ -19,11 +20,11 @@ export function panelScheduleDocs(project: Project, boards: Board[]): PanelSched
   return boards.flatMap((board) => {
     const docs: PanelScheduleDoc[] = [];
     if (hasMdSheet(project, board.id)) {
-      const title = `Connected load / MD — ${board.id}`;
+      const title = tr`Connected load / MD — ${board.id}`;
       docs.push({ boardId: board.id, kind: 'md', title, html: workbookHtml(project, buildFormWorkbook(project, { boardIds: [board.id], forms: ['md'] }), title) });
     }
     if (scheduleCircuits(project, board.id).length) {
-      docs.push({ boardId: board.id, kind: 'db', title: `Load schedule — ${board.id}`, html: buildLoadScheduleHtml(project, board.id) });
+      docs.push({ boardId: board.id, kind: 'db', title: tr`Load schedule — ${board.id}`, html: buildLoadScheduleHtml(project, board.id) });
     }
     return docs;
   });

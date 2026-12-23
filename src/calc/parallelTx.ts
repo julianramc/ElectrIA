@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Project, BusTie } from '../types';
 import { settingsOf } from '../types';
 import { boardTotals } from './summary';
@@ -90,11 +91,11 @@ export function parallelOperation(project: Project): ParallelGroupResult[] {
 
     const conditions: ParallelGroupResult['conditions'] = [];
     const groups = new Set(transformers.map((t) => t.vectorGroup.toUpperCase()));
-    if (groups.size > 1) conditions.push({ text: `Vector groups differ (${transformers.map((t) => `${t.boardId} ${t.vectorGroup}`).join(', ')}): they must be the same to run in parallel`, status: 'bad' });
+    if (groups.size > 1) conditions.push({ text: tr`Vector groups differ (${transformers.map((t) => `${t.boardId} ${t.vectorGroup}`).join(', ')}): they must be the same to run in parallel`, status: 'bad' });
     const z = transformers.map((t) => t.impedancePct);
-    if (Math.max(...z) > Math.min(...z) * 1.1 + 1e-9) conditions.push({ text: `Impedances ${z.map((x) => `${x} %`).join(' / ')} differ by more than 10 %: the load shares unequally`, status: 'warn' });
+    if (Math.max(...z) > Math.min(...z) * 1.1 + 1e-9) conditions.push({ text: tr`Impedances ${z.map((x) => `${x} %`).join(' / ')} differ by more than 10 %: the load shares unequally`, status: 'warn' });
     const s = transformers.map((t) => t.kva);
-    if (Math.max(...s) > Math.min(...s) * 2 + 1e-9) conditions.push({ text: `Ratings ${s.map((x) => `${x} kVA`).join(' / ')} differ by more than 2 : 1`, status: 'warn' });
+    if (Math.max(...s) > Math.min(...s) * 2 + 1e-9) conditions.push({ text: tr`Ratings ${s.map((x) => `${x} kVA`).join(' / ')} differ by more than 2 : 1`, status: 'warn' });
 
     const faultKA = faultCurrentKA(impedanceToBoard(project, group[0].id), project.voltageV);
     out.push({

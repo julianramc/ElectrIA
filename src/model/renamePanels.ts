@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Project } from '../types';
 import { findFloor } from './levels';
 import { levelRef, panelName } from './hierarchy';
@@ -45,9 +46,9 @@ export function renameProblems(project: Project, pairs: { from: string; to: stri
   const seen = new Set<string>();
   const out: string[] = [];
   for (const p of pairs) {
-    if (!p.to.trim()) out.push(`${p.from}: the new name is empty`);
-    else if (staying.has(p.to)) out.push(`${p.to} already exists — ${p.from} can't take that name`);
-    else if (seen.has(p.to)) out.push(`${p.to} would be used twice`);
+    if (!p.to.trim()) out.push(tr`${p.from}: the new name is empty`);
+    else if (staying.has(p.to)) out.push(tr`${p.to} already exists — ${p.from} can't take that name`);
+    else if (seen.has(p.to)) out.push(tr`${p.to} would be used twice`);
     seen.add(p.to);
   }
   return out;

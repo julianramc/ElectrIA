@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, GridSource, Project, Rmu } from '../types';
 import { boardVoltageV } from './boardVoltage';
 import { transformerPrimaryKv } from './transformerVoltage';
@@ -63,18 +64,18 @@ export function rmuChecks(project: Project): RmuChecks[] {
     const checks: RmuCheck[] = [];
     if (r?.config) {
       const { tOff } = rmuWays(r.config);
-      checks.push({ label: 'Tee-off ways', status: transformers.length <= tOff ? 'ok' : 'bad', text: `${transformers.length} transformer${transformers.length === 1 ? '' : 's'} on ${tOff} T-off way${tOff === 1 ? '' : 's'} (${r.config})` });
+      checks.push({ label: tr('Tee-off ways'), status: transformers.length <= tOff ? 'ok' : 'bad', text: tr`${transformers.length} transformer${transformers.length === 1 ? '' : 's'} on ${tOff} T-off way${tOff === 1 ? '' : 's'} (${r.config})` });
     }
     if (r?.ratedKv && source?.kv) {
-      checks.push({ label: 'Rated voltage', status: r.ratedKv >= source.kv ? 'ok' : 'bad', text: `${num(r.ratedKv, 1)} kV for a ${num(source.kv, 1)} kV supply` });
+      checks.push({ label: tr('Rated voltage'), status: r.ratedKv >= source.kv ? 'ok' : 'bad', text: tr`${num(r.ratedKv, 1)} kV for a ${num(source.kv, 1)} kV supply` });
     }
     const ik = source && gridFaultKa(source);
     if (r?.ikKa && ik) {
-      const tr = r.ikDurationS ?? 1;
-      const tf = source.faultDurationS ?? tr;
-      const eq = r.ikKa * Math.sqrt(tr / tf); // same I²t over the supply's fault duration
-      const dur = tf === tr ? `${tr} s` : `${tr} s (${num(eq, 1)} kA for ${tf} s)`;
-      checks.push({ label: 'Short-time rating', status: eq >= ik - 1e-9 ? 'ok' : 'bad', text: `${num(r.ikKa, 1)} kA ${dur} against ${num(ik, 1)} kA from ${source.name}` });
+      const tRating = r.ikDurationS ?? 1;
+      const tf = source.faultDurationS ?? tRating;
+      const eq = r.ikKa * Math.sqrt(tRating / tf); // same I²t over the supply's fault duration
+      const dur = tf === tRating ? `${tRating} s` : tr`${tRating} s (${num(eq, 1)} kA for ${tf} s)`;
+      checks.push({ label: tr('Short-time rating'), status: eq >= ik - 1e-9 ? 'ok' : 'bad', text: tr`${num(r.ikKa, 1)} kA ${dur} against ${num(ik, 1)} kA from ${source.name}` });
     }
     return { rmu: name, source, transformers, checks };
   });
@@ -85,8 +86,8 @@ export function rmuChecks(project: Project): RmuChecks[] {
 export function mvNetworkText(project: Project): string | undefined {
   const used = (project.gridSources ?? []).filter((g) => gridFaultMva(g));
   if (!used.length) return undefined;
-  const one = (g: GridSource) => { const t = intakeTxOf(g); return `${g.name}${g.operator ? ` (${g.operator})` : ''} ${num(g.kv, 1)} kV${t ? ` (fed from ${num(t.hvKv, 1)} kV through ${(t.units ?? 1) > 1 ? `${t.units} × ` : ''}${num(t.kva / 1000, 2)} MVA, uk ${num(t.zPct, 1)} %)` : ''}, S″kQ ${num(gridFaultMva(g)!, 1)} MVA (${num(gridFaultKa(g)!, 1)} kA), X/R ${num(gridXr(g), 1)}`; };
-  return `MV network from the grid fault level: ${used.map(one).join('; ')}; c max = ${C_MV} on the MV side, impedance referred to the LV side through each transformer`;
+  const one = (g: GridSource) => { const t = intakeTxOf(g); return tr`${g.name}${g.operator ? ` (${g.operator})` : ''} ${num(g.kv, 1)} kV${t ? tr` (fed from ${num(t.hvKv, 1)} kV through ${(t.units ?? 1) > 1 ? `${t.units} × ` : ''}${num(t.kva / 1000, 2)} MVA, uk ${num(t.zPct, 1)} %)` : ''}, S″kQ ${num(gridFaultMva(g)!, 1)} MVA (${num(gridFaultKa(g)!, 1)} kA), X/R ${num(gridXr(g), 1)}`; };
+  return tr`MV network from the grid fault level: ${used.map(one).join('; ')}; c max = ${C_MV} on the MV side, impedance referred to the LV side through each transformer`;
 }
 
 /** The minimum-case MV network for the report's method line: the sources with a minimum fault level, else the note
@@ -94,23 +95,23 @@ export function mvNetworkText(project: Project): string | undefined {
 export function mvMinNetworkText(project: Project): string {
   const used = (project.gridSources ?? []).filter((g) => gridFaultMva(g));
   const low = used.filter((g) => gridFaultMvaMin(g));
-  if (!low.length) return 'The MV source and the transformers are taken as in the maximum case (no minimum MV fault level is entered).';
-  const one = (g: GridSource) => `${g.name} S″kQ min ${num(gridFaultMvaMin(g)!, 1)} MVA`;
-  const rest = used.length > low.length ? ', the other sources on their maximum level' : '';
-  return `The MV network on its minimum fault level (${low.map(one).join('; ')}), c min = ${C_MV_MIN.toFixed(1)} on the MV side${rest}; the transformers as in the maximum case.`;
+  if (!low.length) return tr('The MV source and the transformers are taken as in the maximum case (no minimum MV fault level is entered).');
+  const one = (g: GridSource) => tr`${g.name} S″kQ min ${num(gridFaultMvaMin(g)!, 1)} MVA`;
+  const rest = used.length > low.length ? tr(', the other sources on their maximum level') : '';
+  return tr`The MV network on its minimum fault level (${low.map(one).join('; ')}), c min = ${C_MV_MIN.toFixed(1)} on the MV side${rest}; the transformers as in the maximum case.`;
 }
 
 /** Short label of a grid source for the SLD: operator, voltage and fault level. */
 export function gridLabel(g: GridSource): string {
   const s = gridFaultMva(g), t = intakeTxOf(g);
-  return [t ? `${num(t.hvKv, 1)}/${num(g.kv, 1)} kV ${num(t.kva / 1000, 2)} MVA` : `${num(g.kv, 1)} kV`, s ? `${num(s, 1)} MVA` : undefined].filter(Boolean).join(' · ');
+  return [t ? tr`${num(t.hvKv, 1)}/${num(g.kv, 1)} kV ${num(t.kva / 1000, 2)} MVA` : tr`${num(g.kv, 1)} kV`, s ? tr`${num(s, 1)} MVA` : undefined].filter(Boolean).join(' · ');
 }
 
 /** Short label of an RMU for the SLD box: name, configuration and voltage. */
 export function rmuLabel(project: Project, name: string): string {
   const r = rmuRecord(project, name);
   const kv = rmuSource(project, name)?.kv;
-  return [name, r?.config, kv ? `${num(kv)} kV` : '11 kV'].filter(Boolean).join(' · ');
+  return [name, r?.config, kv ? tr`${num(kv)} kV` : tr('11 kV')].filter(Boolean).join(' · ');
 }
 
 /** MV voltage of a main board's transformer primary as the labels write it (11, 22, 6.6): the typed primary voltage,
@@ -137,10 +138,10 @@ export function rmuRatings(project: Project, name: string): string {
   return [
     r.ratedKv ? `${num(r.ratedKv)} kV` : undefined,
     r.ratedA ? `${num(r.ratedA, 0)} A` : undefined,
-    r.ikKa ? `${num(r.ikKa)} kA ${r.ikDurationS ?? 1} s` : undefined,
+    r.ikKa ? tr`${num(r.ikKa)} kA ${r.ikDurationS ?? 1} s` : undefined,
     r.insulation ? (r.insulation === 'eco-gas' ? 'eco-gas' : r.insulation === 'SF6' ? 'SF6' : `${r.insulation} insulated`) : undefined,
-    r.tOff === 'vcb' ? 'T-off circuit breaker + relay' : r.tOff === 'fuse' ? `T-off switch-fuse${r.fuseA ? ` ${num(r.fuseA, 0)} A` : ''}` : undefined,
+    r.tOff === 'vcb' ? tr('T-off circuit breaker + relay') : r.tOff === 'fuse' ? tr`T-off switch-fuse${r.fuseA ? ` ${num(r.fuseA, 0)} A` : ''}` : undefined,
     r.owner ? `${r.owner === 'authority' ? 'authority' : 'consumer'} owned` : undefined,
-    r.normallyOpen ? `${r.normallyOpen} normally open` : undefined
+    r.normallyOpen ? tr`${r.normallyOpen} normally open` : undefined
   ].filter(Boolean).join(', ');
 }

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project, SpaceArea, SpacePlan, SpacePlanSettings, SpaceUse } from '../types';
 import { buildingInfoOf } from './building';
 import { assess, buildingFigures, clgInBasis, DEFAULT_DIVERSITY, DEFAULT_FACTORS, isCooled, LA_LOCATIONS, type LaStandard, type LoadAssessment } from './loadAssessment';
@@ -18,7 +19,7 @@ export function assessmentLoads(project: Project, a: LoadAssessment): SpaceArea[
   const info = buildingInfoOf(project);
   const ids = a.from?.buildingIds;
   const counted = ids?.length ? info.buildings.filter((b) => ids.includes(b.id)) : info.buildings;
-  const parts = counted.length ? counted.map((b) => ({ id: b.id, name: b.name, gfa: buildingFigures(project, [b.id]).gfaM2 ?? 0 })) : [{ id: 'all', name: project.name || 'Building', gfa: 1 }];
+  const parts = counted.length ? counted.map((b) => ({ id: b.id, name: b.name, gfa: buildingFigures(project, [b.id]).gfaM2 ?? 0 })) : [{ id: 'all', name: project.name || tr('Building'), gfa: 1 }];
   const total = parts.reduce((s, p) => s + p.gfa, 0);
   const out: SpaceArea[] = [];
   for (const p of parts) {
@@ -61,7 +62,7 @@ export interface PlanLink {
 }
 
 const n0 = (x: number) => Math.round(x).toLocaleString('en-US');
-const range = (xs: number[]) => (xs.length > 2 ? `${n0(xs[0])} to ${n0(xs[xs.length - 1])} kVA` : `${xs.map(n0).join(' or ')} kVA`);
+const range = (xs: number[]) => (xs.length > 2 ? tr`${n0(xs[0])} to ${n0(xs[xs.length - 1])} kVA` : `${xs.map(n0).join(' or ')} kVA`);
 const settingsText = (loading: number, pf: number, spare: number, coincidence: number) => `${n0(loading)} % · ${pf.toFixed(2)} · ${n0(spare)} % · ${coincidence.toFixed(2)}`;
 
 function signature(a: LoadAssessment): string {

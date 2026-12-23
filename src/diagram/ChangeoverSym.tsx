@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { breakerLines, CO_GEN_REACH, type IncomerBreaker } from '../model/changeover';
 import type { SpdType } from '../types';
 import { SwitchSym } from './IecSymbols';
@@ -69,7 +70,7 @@ function Incomer({ x, top, busY, side, breaker, instruments, pmu, spd }: {
           <Sym id="pmu" x={pmuX} y={y('pmu')} s={SYM_SCALE.device} />
           <line x1={pmuEnd} y1={y('pmu')} x2={bmsX} y2={y('pmu')} className="ln" />
           <path d={`M${bmsX} ${y('pmu')} l${-side * 6} -3.5 v7 z`} className="sym-fill" />
-          <text x={bmsX + side * 5} y={y('pmu') + 3} textAnchor={anchor} className="acc-t">TO BMS</text>
+          <text x={bmsX + side * 5} y={y('pmu') + 3} textAnchor={anchor} className="acc-t">{tr('TO BMS')}</text>
         </>
       )}
       {instruments && <Row x={x} y={y('volts')} side={side} cells={['V', 'SS']} />}
@@ -78,7 +79,7 @@ function Incomer({ x, top, busY, side, breaker, instruments, pmu, spd }: {
           {!instruments && <line x1={x} y1={y('volts')} x2={sx} y2={y('volts')} className="ln" />}
           <line x1={sx} y1={y('volts') + (instruments ? 7 : 0)} x2={sx} y2={y('spd') - 8} className="ln" />
           <Sym id="spd" x={sx} y={y('spd')} s={SYM_SCALE.device} />
-          <text x={sx + side * 7} y={y('spd') + 3} textAnchor={anchor} className="acc-t b" style={{ fontSize: 8 }}>SPD</text>
+          <text x={sx + side * 7} y={y('spd') + 3} textAnchor={anchor} className="acc-t b" style={{ fontSize: 8 }}>{tr('SPD')}</text>
         </g>
       )}
       <rect x={x - 2} y={y('breaker') - 9} width="4" height="33" className="bg-fill" />
@@ -101,18 +102,18 @@ export function ChangeoverIncomers({ x, genX, headY, busY, kva, mains, generator
   const gy = headY - 40;
   return (
     <g className="acc changeover">
-      <title>{`Mains / generator changeover: ${breakerLines(mains).join(' ')} and ${breakerLines(generator).join(' ')}, electro-mechanically interlocked`}</title>
+      <title>{tr`Mains / generator changeover: ${breakerLines(mains).join(' ')} and ${breakerLines(generator).join(' ')}, electro-mechanically interlocked`}</title>
       <Incomer x={x} top={headY - 22} busY={busY} side={-1} breaker={mains} instruments={instruments} pmu={pmu} spd={spd} />
       <Incomer x={genX} top={gy + 11} busY={busY} side={1} breaker={generator} instruments={instruments} pmu={pmu} spd={spd} />
-      <text x={x - 6} y={busY - CO_ROWS.amps - 13} textAnchor="end" className="acc-t b">MAINS (N)</text>
-      <text x={genX + 6} y={busY - CO_ROWS.amps - 13} className="acc-t b">GENERATOR (E)</text>
+      <text x={x - 6} y={busY - CO_ROWS.amps - 13} textAnchor="end" className="acc-t b">{tr('MAINS (N)')}</text>
+      <text x={genX + 6} y={busY - CO_ROWS.amps - 13} className="acc-t b">{tr('GENERATOR (E)')}</text>
       <Sym id="gen" x={genX} y={gy} s={SYM_SCALE.load} />
-      <text x={genX + 15} y={gy - 2} className="m">STANDBY GENERATOR</text>
-      <text x={genX + 15} y={gy + 11} className="m">{kva} kVA</text>
+      <text x={genX + 15} y={gy - 2} className="m">{tr('STANDBY GENERATOR')}</text>
+      <text x={genX + 15} y={gy + 11} className="m">{tr`${kva} kVA`}</text>
       <path d={`M${x + 5} ${by} L${x + 28} ${ly} H${genX - 28} L${genX - 5} ${by}`} className="ln" />
       <path d={`M${mid - 7} ${ly} l7 7 l7 -7 z`} className="sym-ln" />
-      <text x={mid} y={ly - 18} textAnchor="middle" className="acc-t b" style={{ fontSize: 9 }}>ELECTRO MECHANICAL</text>
-      <text x={mid} y={ly - 7} textAnchor="middle" className="acc-t b" style={{ fontSize: 9 }}>INTERLOCK</text>
+      <text x={mid} y={ly - 18} textAnchor="middle" className="acc-t b" style={{ fontSize: 9 }}>{tr('ELECTRO MECHANICAL')}</text>
+      <text x={mid} y={ly - 7} textAnchor="middle" className="acc-t b" style={{ fontSize: 9 }}>{tr('INTERLOCK')}</text>
     </g>
   );
 }

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useLayoutEffect, useRef, useState } from 'react';
 
 const SHEETS: Record<string, [number, number]> = { A4: [210, 297], A3: [297, 420], A2: [420, 594], A1: [594, 841] };
@@ -45,10 +46,10 @@ export function PaperPreview({ html, title }: { html: string; title: string }) {
   }, [wPx]);
   const screenCss = `<style>@media screen{html{background:#fff}body{margin:0!important;padding:${t}mm ${r}mm ${b}mm ${l}mm!important;box-sizing:border-box}}</style>`;
   const doc = html.includes('</head>') ? html.replace('</head>', `${screenCss}</head>`) : screenCss + html;
-  const label = `${page.size} ${page.landscape ? 'landscape' : 'portrait'} · margins ${t} / ${r} / ${b} / ${l} mm`;
+  const label = tr`${page.size} ${page.landscape ? tr('landscape') : tr('portrait')} · margins ${t} / ${r} / ${b} / ${l} mm`;
   return (
     <figure className="paper-preview">
-      <figcaption className="m">{label} <span>· dashed lines = page margins</span></figcaption>
+      <figcaption className="m">{label} <span>{tr('· dashed lines = page margins')}</span></figcaption>
       <div className="paper-desk" ref={desk}>
         <div className="paper-sheet" style={{ width: wPx, height: (fit.h - 32) / fit.scale, transform: `scale(${fit.scale})` }}>
           <iframe title={title} sandbox="" srcDoc={doc} />

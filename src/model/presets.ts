@@ -44,18 +44,18 @@ export interface FeederPreset {
 }
 
 export const BUILT_IN_PRESETS: FeederPreset[] = [
-  { id: 'bi-sockets', name: 'MCB + RCD 30 mA → sockets 3 kW', kind: 'load', loadType: 'sockets', loadName: tr('Sockets'), loadKw: 3, powerFactor: 0.9, demandFactor: 0.6, singlePhase: true, breaker: 'MCB', rcdMa: 30, lengthM: 25 },
-  { id: 'bi-heater', name: 'MCB + RCD 30 mA + isolator → water heater 3 kW', kind: 'load', loadType: 'general', loadName: tr('Water heater'), loadKw: 3, powerFactor: 1, demandFactor: 1, singlePhase: true, breaker: 'MCB', rcdMa: 30, localIsolator: true, lengthM: 20 },
-  { id: 'bi-split', name: 'MCB + isolator → split AC 3.5 kW', kind: 'load', loadType: 'hvac', loadName: tr('Split AC'), loadKw: 3.5, powerFactor: 0.85, demandFactor: 1, singlePhase: true, breaker: 'MCB', localIsolator: true, lengthM: 20 },
-  { id: 'bi-ahu', name: 'MCCB + RCD 300 mA + isolator → AHU 30 kW', kind: 'load', loadType: 'hvac', loadName: 'AHU', loadKw: 30, powerFactor: 0.85, demandFactor: 1, breaker: 'MCCB', rcdMa: 300, localIsolator: true, lengthM: 40 },
-  { id: 'bi-fcu', name: 'MCB + isolator → FCU group 5 kW', kind: 'load', loadType: 'hvac', loadName: tr('FCU group'), loadKw: 5, powerFactor: 0.85, demandFactor: 0.9, breaker: 'MCB', localIsolator: true, lengthM: 30 },
-  { id: 'bi-pump', name: 'MCCB + isolator → pump 15 kW (star-delta)', kind: 'load', loadType: 'motor', loadName: tr('Pump'), loadKw: 15, powerFactor: 0.86, demandFactor: 1, starter: 'SD', breaker: 'MCCB', localIsolator: true, lengthM: 30 },
-  { id: 'bi-chiller', name: 'MCCB + CT meter → chiller 150 kW (soft starter)', kind: 'load', loadType: 'hvac', loadName: tr('Chiller'), loadKw: 150, powerFactor: 0.9, demandFactor: 1, starter: 'SS', breaker: 'MCCB', kwhMeter: 'CT', lengthM: 50 },
-  { id: 'bi-ev', name: 'MCB + RCD 30 mA + kWh meter → EV charger 22 kW', kind: 'load', loadType: 'ev', loadName: tr('EV charger'), loadKw: 22, powerFactor: 0.98, demandFactor: 1, breaker: 'MCB', rcdMa: 30, kwhMeter: '3-PH', lengthM: 30 },
-  { id: 'bi-db', name: 'MCCB + kWh meter → DB 63 A', kind: 'board', boardKind: 'DB', boardRatingA: 63, breaker: 'MCCB', breakerRatingA: 63, kwhMeter: '3-PH', lengthM: 30 },
-  { id: 'bi-smdb', name: 'MCCB + CT meter → SMDB 250 A', kind: 'board', boardKind: 'SMDB', boardRatingA: 250, breaker: 'MCCB', breakerRatingA: 250, kwhMeter: 'CT', lengthM: 40 },
-  { id: 'bi-mcc', name: 'MCCB + CT meter → MCC 400 A', kind: 'board', boardKind: 'MCC', boardRatingA: 400, breaker: 'MCCB', breakerRatingA: 400, kwhMeter: 'CT', lengthM: 40 },
-  { id: 'bi-emdb', name: 'MCCB → EMDB 250 A (essential)', kind: 'board', boardKind: 'EMDB', boardRatingA: 250, breaker: 'MCCB', breakerRatingA: 250, lengthM: 30 }
+  { id: 'bi-sockets', name: tr('MCB + RCD 30 mA → sockets 3 kW'), kind: 'load', loadType: 'sockets', loadName: tr('Sockets'), loadKw: 3, powerFactor: 0.9, demandFactor: 0.6, singlePhase: true, breaker: 'MCB', rcdMa: 30, lengthM: 25 },
+  { id: 'bi-heater', name: tr('MCB + RCD 30 mA + isolator → water heater 3 kW'), kind: 'load', loadType: 'general', loadName: tr('Water heater'), loadKw: 3, powerFactor: 1, demandFactor: 1, singlePhase: true, breaker: 'MCB', rcdMa: 30, localIsolator: true, lengthM: 20 },
+  { id: 'bi-split', name: tr('MCB + isolator → split AC 3.5 kW'), kind: 'load', loadType: 'hvac', loadName: tr('Split AC'), loadKw: 3.5, powerFactor: 0.85, demandFactor: 1, singlePhase: true, breaker: 'MCB', localIsolator: true, lengthM: 20 },
+  { id: 'bi-ahu', name: tr('MCCB + RCD 300 mA + isolator → AHU 30 kW'), kind: 'load', loadType: 'hvac', loadName: 'AHU', loadKw: 30, powerFactor: 0.85, demandFactor: 1, breaker: 'MCCB', rcdMa: 300, localIsolator: true, lengthM: 40 },
+  { id: 'bi-fcu', name: tr('MCB + isolator → FCU group 5 kW'), kind: 'load', loadType: 'hvac', loadName: tr('FCU group'), loadKw: 5, powerFactor: 0.85, demandFactor: 0.9, breaker: 'MCB', localIsolator: true, lengthM: 30 },
+  { id: 'bi-pump', name: tr('MCCB + isolator → pump 15 kW (star-delta)'), kind: 'load', loadType: 'motor', loadName: tr('Pump'), loadKw: 15, powerFactor: 0.86, demandFactor: 1, starter: 'SD', breaker: 'MCCB', localIsolator: true, lengthM: 30 },
+  { id: 'bi-chiller', name: tr('MCCB + CT meter → chiller 150 kW (soft starter)'), kind: 'load', loadType: 'hvac', loadName: tr('Chiller'), loadKw: 150, powerFactor: 0.9, demandFactor: 1, starter: 'SS', breaker: 'MCCB', kwhMeter: 'CT', lengthM: 50 },
+  { id: 'bi-ev', name: tr('MCB + RCD 30 mA + kWh meter → EV charger 22 kW'), kind: 'load', loadType: 'ev', loadName: tr('EV charger'), loadKw: 22, powerFactor: 0.98, demandFactor: 1, breaker: 'MCB', rcdMa: 30, kwhMeter: '3-PH', lengthM: 30 },
+  { id: 'bi-db', name: tr('MCCB + kWh meter → DB 63 A'), kind: 'board', boardKind: 'DB', boardRatingA: 63, breaker: 'MCCB', breakerRatingA: 63, kwhMeter: '3-PH', lengthM: 30 },
+  { id: 'bi-smdb', name: tr('MCCB + CT meter → SMDB 250 A'), kind: 'board', boardKind: 'SMDB', boardRatingA: 250, breaker: 'MCCB', breakerRatingA: 250, kwhMeter: 'CT', lengthM: 40 },
+  { id: 'bi-mcc', name: tr('MCCB + CT meter → MCC 400 A'), kind: 'board', boardKind: 'MCC', boardRatingA: 400, breaker: 'MCCB', breakerRatingA: 400, kwhMeter: 'CT', lengthM: 40 },
+  { id: 'bi-emdb', name: tr('MCCB → EMDB 250 A (essential)'), kind: 'board', boardKind: 'EMDB', boardRatingA: 250, breaker: 'MCCB', breakerRatingA: 250, lengthM: 30 }
 ];
 
 // ---- The user's presets (this computer) --------------------------------------

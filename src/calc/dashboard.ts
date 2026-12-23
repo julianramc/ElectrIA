@@ -233,7 +233,7 @@ export function buildDashboard(project: Project, run?: CalcRun, stale: StudyKey[
     if (!r.blockAh && !r.batteryIssue) add('bad', tr('no battery size fits'));
     if (r.blockAh && (r.runtimeMin === undefined || r.runtimeMin < u.autonomyMin - 1e-6)) add('bad', tr('battery backup does not meet the requested time'));
     if (r.dcBreakerNoFit) add('bad', tr('no listed DC breaker fits'));
-    if (!u.powerTable) add('warn', 'battery sizing uses a preliminary capacity estimate; confirm manufacturer discharge data');
+    if (!u.powerTable) add('warn', tr('battery sizing uses a preliminary capacity estimate; confirm manufacturer discharge data'));
     if (u.chem === 'li-ion' && r.bmsOk !== true) add(r.bmsOk === false ? 'bad' : 'warn', r.bmsOk === false ? tr('BMS continuous current check failed') : tr('BMS continuous current is not verified'));
     if (r.surge.status !== 'pass') add(r.surge.status === 'fail' ? 'bad' : 'warn', tr`inverter surge ${r.surge.status}: ${r.surge.issue}`);
     if (r.leading.status === 'fail') add('warn', tr`input filters ${fig.power(r.leading.totalKvar)} kvar leading, above the ${fig.power(r.leading.limitKvar)} kvar the ${r.leading.genKva} kVA generator absorbs`);
@@ -254,7 +254,7 @@ export function buildDashboard(project: Project, run?: CalcRun, stale: StudyKey[
     if (r.status !== 'ok') todo.push({ status: r.status, text: tr`Solar PV: ${r.notes.join(' · ') || tr('solar design needs review')}`, go: { view: 'solar' } });
   }
   if (full && project.drawingSet) for (const c of sheetChecks(project, project.drawingSet)) todo.push({ status: c.level, text: tr`Drawings: ${c.text}`, go: { view: 'drawings' } });
-  const missing = [['owner', info.owner], [tr('plot no.'), info.plotNo], ['consultant', info.consultant], ['area', info.area]].filter(([, v]) => !v).map(([k]) => k);
+  const missing = [[tr('owner'), info.owner], [tr('plot no.'), info.plotNo], [tr('consultant'), info.consultant], [tr('area'), info.area]].filter(([, v]) => !v).map(([k]) => k);
   if (full && missing.length) todo.push({ status: 'warn', text: tr`Submission forms: ${missing.join(', ')} not filled in (Project settings)` });
 
   return {

@@ -1,3 +1,4 @@
+import { tipoTablero } from '../../idioma/tipoTablero';
 import { tr } from '../../idioma';
 import { useMemo, useState } from 'react';
 import { SPD_TYPES, type Project } from '../../types';
@@ -319,7 +320,7 @@ export default function LightningStudy({ project, onChange, onStatus }: { projec
                 <thead><tr><th>{tr('Incoming line')}</th><th>{tr('Risk component')}</th><th>{tr('Probability for this line')}</th></tr></thead>
                 <tbody>
                   {lines.flatMap((line, n) => ownLine.map((c) => {
-                    const own = line.probabilities?.[c.id], tag = line.name?.trim() || `Line ${n + 1}`;
+                    const own = line.probabilities?.[c.id], tag = line.name?.trim() || tr`Line ${n + 1}`;
                     return (
                       <tr key={`${n}-${c.id}`}>
                         <td>{tag}</td>
@@ -498,7 +499,7 @@ export default function LightningStudy({ project, onChange, onStatus }: { projec
           <table>
             <thead><tr><th>{tr('Board')}</th><th>{tr('Kind')}</th><th>{tr('Surge protection (set on the SLD)')}</th></tr></thead>
             <tbody>
-              {boards.map((b) => <tr key={b.id}><td>{b.id}</td><td>{b.kind}</td><td className={b.spd ? '' : 'warn'}>{spdLabel(b.spd) ?? tr('Not set')}</td></tr>)}
+              {boards.map((b) => <tr key={b.id}><td>{b.id}</td><td>{tipoTablero(b.kind)}</td><td className={b.spd ? '' : 'warn'}>{spdLabel(b.spd) ?? tr('Not set')}</td></tr>)}
             </tbody>
           </table>
         ) : <p className="m">{tr('No boards on the SLD yet.')}</p>}

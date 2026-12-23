@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { boardTotals } from './summary';
 import { STANDARD_UPS_KVA } from './sizing';
 import type { Project } from '../types';
@@ -238,17 +239,17 @@ export function upsLoad(project: Project, s: UpsSystem): { kva: number; kw: numb
 
 export function checkUpsSurge(s: UpsSystem, loadKw: number, loadKva: number): UpsSurgeResult {
   const x = s.surge;
-  if (!x) return { status: 'not checked', issue: 'Starting scenario and inverter overload data not entered.' };
+  if (!x) return { status: 'not checked', issue: tr('Starting scenario and inverter overload data not entered.') };
   const values = [x.totalKw, x.totalKva, x.durationSeconds, x.ratedKw, x.ratedKva, x.ratedSeconds];
-  if (values.some(v => v === undefined) || !x.source.trim()) return { status: 'not checked', issue: 'Enter total starting kW/kVA, duration, inverter peak kW/kVA, supported duration and model/datasheet source.' };
-  if (values.some(v => !Number.isFinite(v) || v! <= 0) || x.totalKw! > x.totalKva! || x.ratedKw! > x.ratedKva! || x.totalKw! < loadKw - 1e-9 || x.totalKva! < loadKva - 1e-9 || !Number.isFinite(s.growthPct) || s.growthPct < 0) return { status: 'fail', issue: 'Invalid surge data: positive values required, kW ≤ kVA, and total starting demand must include the running load.' };
+  if (values.some(v => v === undefined) || !x.source.trim()) return { status: 'not checked', issue: tr('Enter total starting kW/kVA, duration, inverter peak kW/kVA, supported duration and model/datasheet source.') };
+  if (values.some(v => !Number.isFinite(v) || v! <= 0) || x.totalKw! > x.totalKva! || x.ratedKw! > x.ratedKva! || x.totalKw! < loadKw - 1e-9 || x.totalKva! < loadKva - 1e-9 || !Number.isFinite(s.growthPct) || s.growthPct < 0) return { status: 'fail', issue: tr('Invalid surge data: positive values required, kW ≤ kVA, and total starting demand must include the running load.') };
   const g = 1 + s.growthPct / 100;
   const kw = x.totalKw! * g, kva = x.totalKva! * g;
   const failures: string[] = [];
-  if (kw > x.ratedKw! + 1e-9) failures.push('starting kW exceeds peak kW');
-  if (kva > x.ratedKva! + 1e-9) failures.push('starting kVA exceeds peak kVA');
-  if (x.durationSeconds! > x.ratedSeconds! + 1e-9) failures.push('starting duration exceeds supported overload duration');
-  return { status: failures.length ? 'fail' : 'pass', kw, kva, issue: failures.length ? failures.join('; ') : 'Within entered inverter peak power and duration. Battery/BMS transient current, voltage dip and overload curve are separate checks.' };
+  if (kw > x.ratedKw! + 1e-9) failures.push(tr('starting kW exceeds peak kW'));
+  if (kva > x.ratedKva! + 1e-9) failures.push(tr('starting kVA exceeds peak kVA'));
+  if (x.durationSeconds! > x.ratedSeconds! + 1e-9) failures.push(tr('starting duration exceeds supported overload duration'));
+  return { status: failures.length ? 'fail' : 'pass', kw, kva, issue: failures.length ? failures.join('; ') : tr('Within entered inverter peak power and duration. Battery/BMS transient current, voltage dip and overload curve are separate checks.') };
 }
 
 /** Leading kvar of a UPS's input filter, for the rating it has on the SLD (or the size selected). */
@@ -272,17 +273,17 @@ function generatorBoard(project: Project, boardId?: string) {
 export function checkUpsLeading(project: Project, s: UpsSystem, selectedKva?: number): UpsLeadingResult {
   const own = filterKvar(project, s, selectedKva);
   const gen = generatorBoard(project, s.boardId);
-  if (!gen) return { status: 'not checked', ...own, issue: s.boardId ? 'No standby generator above this UPS: on the mains the transformer absorbs the leading kvar.' : 'Link the UPS to its board to check its leading kvar on the standby generator.' };
+  if (!gen) return { status: 'not checked', ...own, issue: s.boardId ? tr('No standby generator above this UPS: on the mains the transformer absorbs the leading kvar.') : tr('Link the UPS to its board to check its leading kvar on the standby generator.') };
   const pct = s.genLeadingPct !== undefined && Number.isFinite(s.genLeadingPct) && s.genLeadingPct > 0 ? s.genLeadingPct : GEN_LEADING_KVAR_PCT;
   // Other UPSs on the same generator at their SLD rating (or their own datasheet filter kvar).
   const others = (project.upsSystems ?? []).filter((u) => u.id !== s.id && u.boardId && generatorBoard(project, u.boardId)?.id === gen.id);
   const totalKvar = own.kvar + others.reduce((a, u) => a + filterKvar(project, u).kvar, 0);
   const genKva = gen.standby!.kva, limitKvar = (genKva * pct) / 100;
   const fail = totalKvar > limitKvar + 1e-9;
-  const basis = `${fig.power(totalKvar)} kvar leading from ${others.length ? `${others.length + 1} UPSs` : 'the UPS'} input filter${others.length ? 's' : ''} on the ${genKva} kVA generator at ${gen.id} (${fig.loading((totalKvar / genKva) * 100)} %; it absorbs about ${fig.power(limitKvar)} kvar, ${pct} % of its rating${s.genLeadingPct === undefined ? ', typical — confirm from its reactive capability curve' : ''})`;
+  const basis = tr`${fig.power(totalKvar)} kvar leading from ${others.length ? `${others.length + 1} UPSs` : tr('the UPS')} input filter${others.length ? 's' : ''} on the ${genKva} kVA generator at ${gen.id} (${fig.loading((totalKvar / genKva) * 100)} %; it absorbs about ${fig.power(limitKvar)} kvar, ${pct} % of its rating${s.genLeadingPct === undefined ? tr(', typical — confirm from its reactive capability curve') : ''})`;
   const issue = fail
-    ? `${basis}: the generator may lose voltage control at light load. Use a UPS that disconnects its input filter on generator, start lagging load first, or a larger generator.`
-    : `${basis}.${own.estimate ? ` Filter kvar estimated as ${UPS_FILTER_KVAR_PCT} % of the UPS kVA — enter the datasheet value.` : ''}`;
+    ? tr`${basis}: the generator may lose voltage control at light load. Use a UPS that disconnects its input filter on generator, start lagging load first, or a larger generator.`
+    : `${basis}.${own.estimate ? tr` Filter kvar estimated as ${UPS_FILTER_KVAR_PCT} % of the UPS kVA — enter the datasheet value.` : ''}`;
   return { status: fail ? 'fail' : 'pass', ...own, genBoardId: gen.id, genKva, totalKvar, limitKvar, issue };
 }
 
@@ -302,7 +303,7 @@ export function sizeUps(project: Project, s: UpsSystem): UpsResult {
     && positive(s.ageing) && positive(s.tempFactor) && positive(s.designMargin)
     && (s.rateCapacityPct === undefined || percentage(s.rateCapacityPct))
     && loadsValid && optionsValid && Number.isFinite(kva) && kva >= 0 && Number.isFinite(kw) && kw >= 0;
-  const inputIssue = coreValid ? undefined : 'Invalid UPS sizing inputs: use finite non-negative loads and growth, positive voltages, autonomy and factors, and percentages/efficiencies within their supported ranges.';
+  const inputIssue = coreValid ? undefined : tr('Invalid UPS sizing inputs: use finite non-negative loads and growth, positive voltages, autonomy and factors, and percentages/efficiencies within their supported ranges.');
   if (inputIssue) notes.push(inputIssue);
   const g = 1 + s.growthPct / 100;
   const lim = s.maxLoadingPct / 100;
@@ -310,8 +311,8 @@ export function sizeUps(project: Project, s: UpsSystem): UpsResult {
   const designKw = (kw * g) / lim;
   // Smallest standard UPS whose kVA and kW (kVA × output PF) both cover the design.
   const upsKva = upsSourceMissing(project, s) || inputIssue ? undefined : STANDARD_UPS_KVA.find((k) => k >= designKva - 1e-9 && k * s.outputPf >= designKw - 1e-9);
-  if (!upsKva && !upsSourceMissing(project, s) && !inputIssue) notes.push(`Above ${STANDARD_UPS_KVA[STANDARD_UPS_KVA.length - 1]} kVA — use UPS modules in parallel`);
-  if (upsKva && upsKva * s.outputPf < designKw * 1.0001 && upsKva >= designKva) notes.push('Sized by kW (the UPS output power factor), not kVA');
+  if (!upsKva && !upsSourceMissing(project, s) && !inputIssue) notes.push(tr`Above ${STANDARD_UPS_KVA[STANDARD_UPS_KVA.length - 1]} kVA — use UPS modules in parallel`);
+  if (upsKva && upsKva * s.outputPf < designKw * 1.0001 && upsKva >= designKva) notes.push(tr('Sized by kW (the UPS output power factor), not kVA'));
 
   // Battery sized for the load with growth (not the UPS rating).
   const dcKw = (kw * g) / Math.max(0.5, s.inverterEff);
@@ -319,13 +320,13 @@ export function sizeUps(project: Project, s: UpsSystem): UpsResult {
   // Series voltages add: the string is what's built, the bus is what's requested — they must agree.
   const stringV = blocksPerString * s.blockV;
   const busMismatch = Math.abs(stringV - s.dcVoltage) > 1e-6 * Math.max(1, s.dcVoltage)
-    ? `${blocksPerString} × ${s.blockV} V = ${+stringV.toFixed(2)} V, not the ${s.dcVoltage} V DC bus — no whole number of ${s.blockV} V ${s.chem === 'vrla' ? 'blocks' : 'modules'} makes ${s.dcVoltage} V. Change the DC bus or the ${s.chem === 'vrla' ? 'block' : 'module'} voltage; figures below are for the ${+stringV.toFixed(2)} V string and its UPS compatibility is not verified.`
+    ? tr`${blocksPerString} × ${s.blockV} V = ${+stringV.toFixed(2)} V, not the ${s.dcVoltage} V DC bus — no whole number of ${s.blockV} V ${s.chem === 'vrla' ? 'blocks' : 'modules'} makes ${s.dcVoltage} V. Change the DC bus or the ${s.chem === 'vrla' ? 'block' : 'module'} voltage; figures below are for the ${+stringV.toFixed(2)} V string and its UPS compatibility is not verified.`
     : undefined;
   if (busMismatch) notes.push(busMismatch);
   const rate = s.rateCapacityPct ? s.rateCapacityPct / 100 : capacityAtRate(s.chem, s.autonomyMin);
   const h = s.autonomyMin / 60;
   const usableFraction = s.chem === 'li-ion' ? ((s.startSocPct ?? 100) - (s.minSocPct ?? 0)) / 100 : 1;
-  let batteryIssue = usableFraction > 0 && usableFraction <= 1 && (s.minSocPct ?? 0) >= 0 && (s.startSocPct ?? 100) <= 100 ? undefined : 'Invalid SOC window: require 0 ≤ minimum SOC < starting SOC ≤ 100.';
+  let batteryIssue = usableFraction > 0 && usableFraction <= 1 && (s.minSocPct ?? 0) >= 0 && (s.startSocPct ?? 100) <= 100 ? undefined : tr('Invalid SOC window: require 0 ≤ minimum SOC < starting SOC ≤ 100.');
   const requiredAh = ((dcKw * 1000 * h) / stringV / Math.max(0.05, rate)) * s.ageing * s.tempFactor * s.designMargin / (usableFraction > 0 ? usableFraction : 1);
   const sizes = [...(s.blockAhOptions ?? (s.chem === 'vrla' ? VRLA_BLOCK_AH : LI_MODULE_AH))].sort((a, b) => a - b);
   let strings = 1;
@@ -341,33 +342,33 @@ export function sizeUps(project: Project, s: UpsSystem): UpsResult {
     const valid = s.chem === 'vrla' && table.model.trim() && table.source.trim() && Number.isFinite(table.temperatureC) && table.blockAh > 0 && Number.isFinite(table.blockAh)
       && Math.abs(table.blockV - s.blockV) < 1e-6 && Math.abs(table.endCellV - (s.endCellV ?? 1.75)) < 1e-6
       && table.points.length >= 2 && table.points.every((p, i, a) => Number.isFinite(p.minutes) && p.minutes > 0 && Number.isFinite(p.wattsPerBlock) && p.wattsPerBlock > 0 && (!i || p.minutes > a[i - 1].minutes && p.wattsPerBlock <= a[i - 1].wattsPerBlock));
-    if (!valid) batteryIssue = 'Invalid manufacturer table: enter model/source, matching VRLA block/end voltage, temperature and increasing durations with positive, non-increasing W/block.';
-    else if (s.autonomyMin < table.points[0].minutes || s.autonomyMin > table.points[table.points.length - 1].minutes) batteryIssue = 'Backup time is outside the manufacturer table; extrapolation is disabled.';
+    if (!valid) batteryIssue = tr('Invalid manufacturer table: enter model/source, matching VRLA block/end voltage, temperature and increasing durations with positive, non-increasing W/block.');
+    else if (s.autonomyMin < table.points[0].minutes || s.autonomyMin > table.points[table.points.length - 1].minutes) batteryIssue = tr('Backup time is outside the manufacturer table; extrapolation is disabled.');
     else {
       const point = table.points.find(p => p.minutes >= s.autonomyMin)!;
       tableWattsPerBlock = point.wattsPerBlock;
       tableMinutes = point.minutes;
       strings = Math.max(1, Math.ceil(dcKw * 1000 * s.ageing * s.tempFactor * s.designMargin / (blocksPerString * point.wattsPerBlock) - 1e-9));
       blockAh = strings <= 8 ? table.blockAh : undefined;
-      notes.push(`Manufacturer table: ${table.model}, ${table.temperatureC} °C, ${table.endCellV} V/cell. Conservative next-duration row (${point.minutes} min); no interpolation or scaling to other Ah sizes. Confirm temperature factor against this table's reference temperature.`);
+      notes.push(tr`Manufacturer table: ${table.model}, ${table.temperatureC} °C, ${table.endCellV} V/cell. Conservative next-duration row (${point.minutes} min); no interpolation or scaling to other Ah sizes. Confirm temperature factor against this table's reference temperature.`);
     }
   }
   const vEnd = s.chem === 'vrla' ? (stringV / 2) * (s.endCellV ?? 1.75) : blocksPerString * (s.endModuleV ?? s.blockV * (2.8 / 3.2));
   const dcCurrentMaxA = (dcKw * 1000) / vEnd;
-  if (!(vEnd > 0 && vEnd <= stringV)) batteryIssue = 'End-of-discharge voltage must be positive and no greater than nominal voltage.';
+  if (!(vEnd > 0 && vEnd <= stringV)) batteryIssue = tr('End-of-discharge voltage must be positive and no greater than nominal voltage.');
   if (s.chem === 'li-ion' && s.bmsDischargeA !== undefined) {
-    if (!(s.bmsDischargeA > 0 && Number.isFinite(s.bmsDischargeA))) batteryIssue = 'BMS continuous discharge current must be positive.';
+    if (!(s.bmsDischargeA > 0 && Number.isFinite(s.bmsDischargeA))) batteryIssue = tr('BMS continuous discharge current must be positive.');
     else {
       strings = Math.max(strings, Math.ceil(dcCurrentMaxA / s.bmsDischargeA - 1e-9));
       blockAh = strings <= 8 ? sizes.find(a => a >= requiredAh / strings) : undefined;
     }
   }
-  const sourceIssue = upsSourceMissing(project, s) ? `The linked panel ${s.boardId} no longer exists — assign this UPS to a panel (or remove the link and enter its loads) before relying on this study.` : undefined;
+  const sourceIssue = upsSourceMissing(project, s) ? tr`The linked panel ${s.boardId} no longer exists — assign this UPS to a panel (or remove the link and enter its loads) before relying on this study.` : undefined;
   if (sourceIssue) batteryIssue = sourceIssue;
   else if (inputIssue) batteryIssue = inputIssue;
   if (batteryIssue) { blockAh = undefined; notes.push(batteryIssue); }
-  if (!blockAh && !batteryIssue) notes.push('More than 8 strings — use a larger block or a higher DC voltage');
-  if (strings > 1) notes.push(`${strings} strings in parallel`);
+  if (!blockAh && !batteryIssue) notes.push(tr('More than 8 strings — use a larger block or a higher DC voltage'));
+  if (strings > 1) notes.push(tr`${strings} strings in parallel`);
   const installedAh = (blockAh ?? 0) * strings;
   const energyKwh = (installedAh * stringV) / 1000;
   // End of discharge: VRLA at the end-cell voltage; Li-ion ≈ 2.8 V of 3.2 V per cell.
@@ -379,7 +380,7 @@ export function sizeUps(project: Project, s: UpsSystem): UpsResult {
   const dcBreakerMaxA = DC_BREAKERS[DC_BREAKERS.length - 1];
   const dcBreakerA = dcCurrentMaxA > 0 ? DC_BREAKERS.find((a) => a >= dcBreakerRequiredA - 1e-9) : undefined;
   const dcBreakerNoFit = dcCurrentMaxA > 0 && dcBreakerA === undefined;
-  if (dcBreakerNoFit) notes.push(`No suitable DC breaker in the list for the battery bus: ${fig.current(dcBreakerRequiredA)} A needed (1.25 × ${fig.current(dcCurrentMaxA)} A), largest listed ${dcBreakerMaxA} A — choose a DC-rated device for this current (or a different DC arrangement) explicitly.`);
+  if (dcBreakerNoFit) notes.push(tr`No suitable DC breaker in the list for the battery bus: ${fig.current(dcBreakerRequiredA)} A needed (1.25 × ${fig.current(dcCurrentMaxA)} A), largest listed ${dcBreakerMaxA} A — choose a DC-rated device for this current (or a different DC arrangement) explicitly.`);
   // Runtime with the chosen battery (same factors, solved for t; rate at that t).
   let runtimeMin: number | undefined;
   if (installedAh > 0 && dcKw > 0) {
@@ -396,20 +397,20 @@ export function sizeUps(project: Project, s: UpsSystem): UpsResult {
   }
   const stringCurrentA = dcCurrentMaxA / strings;
   const bmsOk = s.chem === 'li-ion' && s.bmsDischargeA !== undefined ? !!blockAh && stringCurrentA <= s.bmsDischargeA && !batteryIssue : undefined;
-  if (s.chem === 'li-ion' && s.bmsDischargeA !== undefined) notes.push('BMS check covers continuous current with equal sharing only; confirm permitted series/parallel counts, cutoff voltage and transient capability with the manufacturer.');
-  if (s.chem === 'li-ion' && s.bmsDischargeA === undefined) notes.push('BMS current limit not entered: discharge capability and permitted series/parallel configuration are not verified.');
+  if (s.chem === 'li-ion' && s.bmsDischargeA !== undefined) notes.push(tr('BMS check covers continuous current with equal sharing only; confirm permitted series/parallel counts, cutoff voltage and transient capability with the manufacturer.'));
+  if (s.chem === 'li-ion' && s.bmsDischargeA === undefined) notes.push(tr('BMS current limit not entered: discharge capability and permitted series/parallel configuration are not verified.'));
   let rechargeHours: number | undefined, rechargeNetA: number | undefined, rechargeIssue: string | undefined;
   if (s.chargerCurrentA !== undefined) {
     rechargeNetA = s.chargerCurrentA - (s.rechargeLoadA ?? 0);
     const from = s.rechargeFromSocPct ?? 20, to = s.rechargeToSocPct ?? 100, efficiency = (s.chargeEfficiencyPct ?? 95) / 100;
-    if (![s.chargerCurrentA, rechargeNetA, from, to, efficiency, s.absorptionHours ?? 0, s.rechargeLoadA ?? 0].every(Number.isFinite) || rechargeNetA <= 0 || (s.rechargeLoadA ?? 0) < 0 || from < 0 || to > 100 || to <= from || efficiency <= 0 || efficiency > 1 || (s.absorptionHours ?? 0) < 0) rechargeIssue = 'Invalid recharge inputs: charger must exceed concurrent load; require 0 ≤ starting SOC < target SOC ≤ 100 and positive efficiency ≤ 100%.';
+    if (![s.chargerCurrentA, rechargeNetA, from, to, efficiency, s.absorptionHours ?? 0, s.rechargeLoadA ?? 0].every(Number.isFinite) || rechargeNetA <= 0 || (s.rechargeLoadA ?? 0) < 0 || from < 0 || to > 100 || to <= from || efficiency <= 0 || efficiency > 1 || (s.absorptionHours ?? 0) < 0) rechargeIssue = tr('Invalid recharge inputs: charger must exceed concurrent load; require 0 ≤ starting SOC < target SOC ≤ 100 and positive efficiency ≤ 100%.');
     else if (blockAh) rechargeHours = installedAh * (to - from) / 100 / (rechargeNetA * efficiency) + (s.absorptionHours ?? 0);
     if (rechargeIssue) notes.push(rechargeIssue);
-    notes.push('Recharge is a constant-current bulk estimate plus the entered absorption/taper allowance; confirm charge-current limits and the charger profile with the battery manufacturer.');
+    notes.push(tr('Recharge is a constant-current bulk estimate plus the entered absorption/taper allowance; confirm charge-current limits and the charger profile with the battery manufacturer.'));
   }
   const leading = checkUpsLeading(project, s, upsKva);
   if (leading.status !== 'not checked') notes.push(leading.issue);
-  if (s.chem === 'vrla' && s.autonomyMin < 5) notes.push('VRLA capacity below 5 minutes is very rate-dependent — check the manufacturer\'s table');
+  if (s.chem === 'vrla' && s.autonomyMin < 5) notes.push(tr('VRLA capacity below 5 minutes is very rate-dependent — check the manufacturer\'s table'));
 
   return {
     surge: checkUpsSurge(s, kw, kva), leading,

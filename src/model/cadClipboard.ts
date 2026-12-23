@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { scaled } from './cadEdit';
 import { validCustom } from './cadHatch';
 import { layerFileOf, withNewLayer } from './cadLayerState';
@@ -114,19 +115,19 @@ function layerStyleOf(v: unknown): Pick<LayerStyle, 'color' | 'lt' | 'lw' | 'noP
 
 /** The payload in clipboard text, or why it is not one (text from elsewhere is simply "not drawn objects"). */
 export function parseClip(text: string): { clip: ClipPayload } | { error: string } {
-  if (text.length > MAX_JSON) return { error: 'The clipboard holds too much to paste.' };
+  if (text.length > MAX_JSON) return { error: tr('The clipboard holds too much to paste.') };
   let v: unknown;
-  try { v = JSON.parse(text); } catch { return { error: 'The clipboard holds no drawn objects.' }; }
-  if (!obj(v) || v.app !== 'lvds-cad') return { error: 'The clipboard holds no drawn objects.' };
-  if (v.v !== 1) return { error: 'The objects were copied by a newer version of the app.' };
-  if (!CAD_UNITS.some((u) => u.code === v.units) || !pt(v.base) || !str(v.file, 1024)) return { error: 'The clipboard data is damaged.' };
-  if (!Array.isArray(v.items) || !v.items.length || v.items.length > MAX_ITEMS) return { error: 'The clipboard data is damaged.' };
+  try { v = JSON.parse(text); } catch { return { error: tr('The clipboard holds no drawn objects.') }; }
+  if (!obj(v) || v.app !== 'lvds-cad') return { error: tr('The clipboard holds no drawn objects.') };
+  if (v.v !== 1) return { error: tr('The objects were copied by a newer version of the app.') };
+  if (!CAD_UNITS.some((u) => u.code === v.units) || !pt(v.base) || !str(v.file, 1024)) return { error: tr('The clipboard data is damaged.') };
+  if (!Array.isArray(v.items) || !v.items.length || v.items.length > MAX_ITEMS) return { error: tr('The clipboard data is damaged.') };
   const items = v.items.map(itemOf);
-  if (items.some((x) => !x)) return { error: 'The clipboard holds an object the app cannot read; nothing pasted.' };
+  if (items.some((x) => !x)) return { error: tr('The clipboard holds an object the app cannot read; nothing pasted.') };
   const layers: NonNullable<ClipPayload['layers']> = {};
   if (v.layers !== undefined) {
-    if (!obj(v.layers)) return { error: 'The clipboard data is damaged.' };
-    for (const [k, s] of Object.entries(v.layers)) { const l = layerStyleOf(s); if (!str(k) || !l) return { error: 'The clipboard data is damaged.' }; layers[k] = l; }
+    if (!obj(v.layers)) return { error: tr('The clipboard data is damaged.') };
+    for (const [k, s] of Object.entries(v.layers)) { const l = layerStyleOf(s); if (!str(k) || !l) return { error: tr('The clipboard data is damaged.') }; layers[k] = l; }
   }
   return { clip: { app: 'lvds-cad', v: 1, units: v.units as number, base: [v.base[0], v.base[1]], file: v.file as string, items: items as Omit<SketchItem, 'id'>[], ...(Object.keys(layers).length ? { layers } : {}) } };
 }

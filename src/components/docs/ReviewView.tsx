@@ -20,7 +20,7 @@ import {
 } from '../../model/reviewComments';
 import { fmtDate } from '../../util/format';
 
-const ACTION: Record<CommentStatus, string> = { open: tr('Reopen'), responded: tr('Record response'), 'awaiting-evidence': tr('Request evidence'), closed: tr('Close (reviewer)'), withdrawn: 'Withdraw…' };
+const ACTION: Record<CommentStatus, string> = { open: tr('Reopen'), responded: tr('Record response'), 'awaiting-evidence': tr('Request evidence'), closed: tr('Close (reviewer)'), withdrawn: tr('Withdraw…') };
 const when = (iso: string) => fmtDate(iso);
 const FILTERS = ['active', 'all', 'closed', 'withdrawn'] as const;
 
@@ -77,7 +77,7 @@ export default function ReviewView({ project, me = "", run, stale = [], onChange
   const raise = () => guard(() => {
     const c = newComment(project, { kind: f.type, category: f.category, severity: f.severity, finding: f.finding, criterion: f.criterion, requiredAction: f.requiredAction, assignedTo: f.assignedTo, sheet: f.sheet, raisedBy: me,
       revisionId: project.revisions?.[project.revisions.length - 1]?.id, ref: f.kind && f.refId ? { kind: f.kind, id: f.refId } : undefined });
-    onChange(withComment(project, c)); setSel(c.id); setF({ ...f, finding: '', criterion: '', requiredAction: '', refId: '' }); onStatus(`Raised ${c.id}.`);
+    onChange(withComment(project, c)); setSel(c.id); setF({ ...f, finding: '', criterion: '', requiredAction: '', refId: '' }); onStatus(tr`Raised ${c.id}.`);
   });
   const move = async (c: ReviewComment, to: CommentStatus) => {
     // Ask first (a reason to withdraw or reopen; the reviewer's name when closing without a profile name), then record.

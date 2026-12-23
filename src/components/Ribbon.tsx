@@ -714,7 +714,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
   }, [moreOpen, ow]);
 
   const go = (v: MainView) => () => a.onView(v);
-  const addTo = `to ${a.boardId}`;
+  const addTo = tr`to ${a.boardId}`;
   const view = (v: MainView, label: string, icon: Icon, title: string): Tool => ({ label, icon, title, onClick: go(v), active: a.view === v, page: true });
   const sm = (t: Tool): Tool => ({ ...t, small: true });
   const cadTool = (t: CadTool, label: string, icon: Icon, title: string, cmd = toolAlias(t)): Tool => ({ label, icon, title, cmd, onClick: () => a.cad?.onTool(t), active: a.cad?.tool === t, disabled: !a.cad?.hasDrawing });
@@ -834,7 +834,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
         menu: [...supplyItems.map((e) => armItem(e)), { label: tr('MV supply and RMUs…'), title: tr('MV side: the authority MV supply and each RMU'), onClick: () => s?.onHvSupply(), sep: true }] },
       ...equipment,
       { label: tr('Devices'), icon: ShieldCheck, title: tr('Protection, metering and a capacitor bank from the equipment library: choose one, then click the feeder or busbar it goes on'), onClick: () => {}, menuOnly: true, disabled: !s,
-        menu: [...lib(tr('Protection')).map((e) => armItem(e)), ...lib('Metering & accessories').map((e, i) => armItem(e, i === 0)), ...lib(tr('Loads')).filter((e) => e.item.kind === 'capacitor').map((e) => armItem(e, true))] }
+        menu: [...lib(tr('Protection')).map((e) => armItem(e)), ...lib(tr('Metering & accessories')).map((e, i) => armItem(e, i === 0)), ...lib(tr('Loads')).filter((e) => e.item.kind === 'capacitor').map((e) => armItem(e, true))] }
     ],
     [
       sm({ label: tr('Values'), icon: Tags, sub: s ? tr`${LAYER_LABELS.filter(([k]) => s.layers[k]).length} shown` : undefined, title: offSystem ? onSystemOnly : tr('The result values shown on the drawing'), onClick: () => {}, menuOnly: true, disabled: offSystem,
@@ -1028,14 +1028,14 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
       ],
       [
         { label: tr('Boards'), icon: AddBoardIcon, title: tr`Add a board fed from ${a.boardId || tr('an existing board')} — the arrow beside it for an SMDB, MCC or EMDB with its usual rating, or Build hierarchy to create many at once`, onClick: () => a.onAddBoard(), page: true, menu: boardMenu },
-        view('panels', tr('Build hierarchy'), ListTree, 'Panels: create by count, edit levels and connections in one list, rename by level; typical floors, repeat group, templates'),
+        view('panels', tr('Build hierarchy'), ListTree, tr('Panels: create by count, edit levels and connections in one list, rename by level; typical floors, repeat group, templates')),
         view('design', tr('SLD'), Network, tr('Single line diagram — main boards and risers at this stage')),
         view('drawings', tr('Sheets'), Files, tr('The SLD, riser and earthing sheets of this design, opened here on this tab: title blocks, clouds and notes; plan sheets are in Design CAD → Sheets')),
         view('busbar', tr('Busbar riser'), AlignVerticalSpaceAround, tr('Busbar trunking risers for high-rise buildings: rating (Cu / Al), area, voltage drop per floor, size and weight'))
       ],
       [
         view('pfc', tr('Power factor'), BatteryCharging, tr('Power factor correction: capacitor banks from the maximum demand')),
-        view('ups', 'UPS & battery', BatteryFull, tr('UPS rating and battery sizing for the backup time')),
+        view('ups', tr('UPS & battery'), BatteryFull, tr('UPS rating and battery sizing for the backup time')),
         view('solar', tr('Solar PV'), Sun, tr('Solar PV array, string design, inverters and yield')),
         view('lightning', tr('Lightning'), Zap, tr('Lightning protection at concept stage: roof mesh, rods or ESE terminal, down conductors and earth pits')),
         view('earth-schematic', tr('Earth pits'), Network, tr('Earthing schematic: earth pits of the RMUs, transformers and main boards, and how they are linked'))
@@ -1059,9 +1059,9 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
     cad: [
       // Draw: the four main drawing tools and Hatch, then Rectangle, Polygon and Ellipse.
       [
-        cadTool('line', tr('Line'), Slash, 'Line (L): click points; type a length, x,y or @dx,dy; Enter stops'),
-        cadTool('pline', tr('Polyline'), Spline, 'Polyline (PL): click points; C or the first point closes it; Enter finishes'),
-        withList(cadTool('circle', tr('Circle'), Circle, 'Circle (C): centre, then radius (a point or typed; D for the diameter). The arrow: by its diameter, two or three points'), [
+        cadTool('line', tr('Line'), Slash, tr('Line (L): click points; type a length, x,y or @dx,dy; Enter stops')),
+        cadTool('pline', tr('Polyline'), Spline, tr('Polyline (PL): click points; C or the first point closes it; Enter finishes')),
+        withList(cadTool('circle', tr('Circle'), Circle, tr('Circle (C): centre, then radius (a point or typed; D for the diameter). The arrow: by its diameter, two or three points')), [
           ['circle', tr('Centre, radius (C)'), tr('Centre, then radius')], ['circled', tr('Centre, diameter'), tr('Centre, then the diameter')],
           ['circle2p', tr('2 points'), tr('The two ends of a diameter')], ['circle3p', tr('3 points'), tr('Three points on the circle')]]),
         withList(cadTool('arc', tr('Arc'), Rainbow, tr('Arc (A): start, a point on it, end. The arrow: start, centre, end')), [
@@ -1071,9 +1071,9 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
           ['boundary', tr('Boundary (BO)'), tr('A closed polyline round an area')]]),
         sm(cadTool('rect', tr('Rectangle'), RectangleHorizontal, tr('Rectangle (REC): two opposite corners'))),
         sm(cadTool('polygon', tr('Polygon'), Pentagon, tr('Polygon (POL): the number of sides, the centre, then the radius (I: corners on it, C: sides touching it)'))),
-        sm(cadTool('ellipse', tr('Ellipse'), EllipseIcon, 'Ellipse (EL): centre, the end of one axis, then the other axis; A for the two ends of an axis')),
+        sm(cadTool('ellipse', tr('Ellipse'), EllipseIcon, tr('Ellipse (EL): centre, the end of one axis, then the other axis; A for the two ends of an axis'))),
         // Under Draw's ▾ (S8 of the 2D gap plan): points, and points set out along an object.
-        { ...cadTool('point', tr('Point'), Dot, 'Point (PO): click each point; Enter stops'), more: true },
+        { ...cadTool('point', tr('Point'), Dot, tr('Point (PO): click each point; Enter stops')), more: true },
         { ...cadTool('divide', tr('Divide'), Divide, tr('Divide (DIV): pick an object, then the number of parts: points (or a block) at the divisions')), more: true },
         { ...cadTool('measure', tr('Measure out'), Ruler, tr('Measure out (ME): pick an object, then the length: points (or a block) every length along it')), more: true },
         { ...cadCmd(tr('Point style…'), Target, 'PTYPE', tr('Point style (PTYPE): the shape and size of drawn points')), more: true }
@@ -1082,19 +1082,19 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
       // Chamfer, Join · Offset, Array, Explode · Erase); Quick select under Modify ▾.
       [
         sm(cadTool('move', tr('Move'), Move, tr('Move (M): select an object (drawn or a device), base point, second point'))),
-        sm(cadTool('copy', tr('Copy'), Copy, 'Copy (CO): select, base point, then as many copies as you click; Enter stops. A copied light or socket is counted on its circuit')),
+        sm(cadTool('copy', tr('Copy'), Copy, tr('Copy (CO): select, base point, then as many copies as you click; Enter stops. A copied light or socket is counted on its circuit'))),
         sm(cadTool('stretch', tr('Stretch'), StretchHorizontal, tr('Stretch (S): a window round the points to move, then base point and second point — a tray end moves, its far end stays'))),
         sm(cadTool('rotate', tr('Rotate'), RotateCw, tr('Rotate (RO): select a drawn object, base point, then an angle (typed degrees or a point)'))),
-        sm(cadTool('mirror', tr('Mirror'), FlipHorizontal2, 'Mirror (MI): pick drawn objects, Enter, then two points of the mirror line; keep the originals or not')),
-        sm(cadTool('scale', tr('Scale'), Scaling, 'Scale (SC): pick drawn objects, Enter, then the base point; the factor is on the right')),
-        sm(cadTool('trim', tr('Trim'), Scissors, 'Trim (TRIM): click the part to cut away — cut at the nearest lines crossing it, drawn or the architect\'s (never changed); Shift-click extends')),
+        sm(cadTool('mirror', tr('Mirror'), FlipHorizontal2, tr('Mirror (MI): pick drawn objects, Enter, then two points of the mirror line; keep the originals or not'))),
+        sm(cadTool('scale', tr('Scale'), Scaling, tr('Scale (SC): pick drawn objects, Enter, then the base point; the factor is on the right'))),
+        sm(cadTool('trim', tr('Trim'), Scissors, tr('Trim (TRIM): click the part to cut away — cut at the nearest lines crossing it, drawn or the architect\'s (never changed); Shift-click extends'))),
         sm(cadTool('extend', tr('Extend'), ArrowRightToLine, tr('Extend (EX): click near an end: it runs on to the next line or wall ahead'))),
         sm(cadTool('break', tr('Break'), Unlink2, tr('Break (BR): click the object where it breaks, then a second point (the part between goes), or Enter to split it there'))),
-        sm(cadTool('fillet', tr('Fillet'), CornerUpRight, 'Fillet (F): click two lines near the corner; joined with the radius on the right (0 = sharp corner; trays meet in a bend)')),
-        sm(cadTool('chamfer', tr('Chamfer'), TriangleRight, 'Chamfer (CHA): click two lines; the corner cut at the two distances on the right')),
+        sm(cadTool('fillet', tr('Fillet'), CornerUpRight, tr('Fillet (F): click two lines near the corner; joined with the radius on the right (0 = sharp corner; trays meet in a bend)'))),
+        sm(cadTool('chamfer', tr('Chamfer'), TriangleRight, tr('Chamfer (CHA): click two lines; the corner cut at the two distances on the right'))),
         sm(cadTool('join', tr('Join'), Link2, tr('Join (J): pick lines and polylines that meet end to end, then Enter: one polyline'))),
-        sm(cadTool('offset', tr('Offset'), Rows2, 'Offset (O): the distance on the right, click the object, then the side; a tray is copied as a tray of the same width and route')),
-        sm(cadTool('array', tr('Array'), Grid2x2, 'Array (AR): pick drawn objects, Enter; rectangular copies (Apply) or polar round a centre clicked')),
+        sm(cadTool('offset', tr('Offset'), Rows2, tr('Offset (O): the distance on the right, click the object, then the side; a tray is copied as a tray of the same width and route'))),
+        sm(cadTool('array', tr('Array'), Grid2x2, tr('Array (AR): pick drawn objects, Enter; rectangular copies (Apply) or polar round a centre clicked'))),
         sm(cadTool('explode', tr('Explode'), Ungroup, tr('Explode (X): click a polyline or rectangle: separate lines'))),
         sm({ label: tr('Erase'), icon: Eraser, cmd: 'E', title: tr('Erase the selected object (E or Delete); a light or socket is taken off its circuit. The architect\'s drawing is not changed'), onClick: () => a.cad?.onDelete(), disabled: !a.cad?.hasSelection }),
         { ...cadCmd(tr('Quick select…'), ListFilter, 'QSELECT', tr('Quick select (QS): pick objects by type, layer and property')), more: true },
@@ -1111,7 +1111,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
       [
         { ...formsTool(TEXT_FORMS, dimForms.text), small: false },
         ...TEXT_TOOLS.map(([k, label, title, icon]) => ({ ...cadTool(k, label, icon, title), more: true })),
-        { ...cadCmd(tr('Find and replace… (FIND)'), Search, 'FIND', 'Find and replace (FIND): words in the texts, notes, attributes and dimension texts drawn here; or type FIND and the words'), more: true, sepBefore: true }
+        { ...cadCmd(tr('Find and replace… (FIND)'), Search, 'FIND', tr('Find and replace (FIND): words in the texts, notes, attributes and dimension texts drawn here; or type FIND and the words')), more: true, sepBefore: true }
       ],
       // Blocks (S9 of the 2D gap plan): the drawing's own blocks. Create first; Insert and the palette come with S10.
       [
@@ -1121,22 +1121,22 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
         sm({ label: tr('Create'), icon: Box, cmd: 'B', title: tr('Create block (B): name it, pick its base point and objects'), onClick: () => a.cad?.onCommand?.('BLOCK'), disabled: !a.cad?.hasDrawing }),
         // Attributes (S11): a definition drawn for a block; Edit attributes under the panel's ▾.
         sm({ label: tr('Attribute'), icon: Tags, cmd: 'ATT', title: tr('Attribute definition (ATT): a tag, prompt and default value, drawn as text for a block'), onClick: () => a.cad?.onCommand?.('ATTDEF'), disabled: !a.cad?.hasDrawing }),
-        { ...cadCmd(tr('Edit attributes'), ClipboardList, 'EATTEDIT', 'Edit attributes (EATTEDIT): pick a block, then type its values; a double-click on the block opens it too'), more: true }
+        { ...cadCmd(tr('Edit attributes'), ClipboardList, 'EATTEDIT', tr('Edit attributes (EATTEDIT): pick a block, then type its values; a double-click on the block opens it too')), more: true }
       ],
       // Layers: the layer palette; the current layer list (PANEL) over two rows of three, column by column (Off, All on ·
       // Freeze, Thaw all · Lock, Unlock), then Isolate, Unisolate and Make current beside them; Layer roles, New layer and
       // the layers panel under Layers ▾.
       [
         { label: tr('Layers'), icon: Layers, cmd: 'LM', title: tr('Layers (LM): the layer palette, docked beside the drawing — each layer on, frozen, locked, its colour, linetype and lineweight; the app\'s drawn layers, the architect\'s and the references\'; new layers, isolate and layer states'), onClick: () => a.cad?.onLayerManager?.(), disabled: !a.cad?.hasDrawing },
-        sm(cadCmd(tr('Off'), LightbulbOff, 'LAYOFF', 'Layer off (LAYOFF): pick objects first; their layers go off')),
+        sm(cadCmd(tr('Off'), LightbulbOff, 'LAYOFF', tr('Layer off (LAYOFF): pick objects first; their layers go off'))),
         sm(cadCmd(tr('All on'), Lightbulb, 'LAYON', tr('All on (LAYON): every layer on again'))),
-        sm(cadCmd(tr('Freeze'), Snowflake, 'LAYFRZ', 'Freeze (LAYFRZ): pick objects first; their layers are frozen: hidden, not picked, left out of zoom and the sheets')),
+        sm(cadCmd(tr('Freeze'), Snowflake, 'LAYFRZ', tr('Freeze (LAYFRZ): pick objects first; their layers are frozen: hidden, not picked, left out of zoom and the sheets'))),
         sm(cadCmd(tr('Thaw all'), Sun, 'LAYTHW', tr('Thaw all (LAYTHW): every layer thawed'))),
-        sm(cadCmd(tr('Lock'), Lock, 'LAYLCK', 'Lock (LAYLCK): pick objects first; their layers are locked: shown, not changed')),
-        sm(cadCmd(tr('Unlock'), LockOpen, 'LAYULK', 'Unlock (LAYULK): pick objects first; their layers are unlocked')),
+        sm(cadCmd(tr('Lock'), Lock, 'LAYLCK', tr('Lock (LAYLCK): pick objects first; their layers are locked: shown, not changed'))),
+        sm(cadCmd(tr('Unlock'), LockOpen, 'LAYULK', tr('Unlock (LAYULK): pick objects first; their layers are unlocked'))),
         sm(cadCmd(tr('Isolate'), Focus, 'LAYISO', tr('Isolate (LAYISO): only the layers of the objects picked stay on'))),
         sm(cadCmd(tr('Unisolate'), Layers2, 'LAYUNISO', tr('Unisolate (LAYUNISO): the layers Isolate turned off come back on'))),
-        sm(cadCmd(tr('Make current'), CircleCheck, 'LAYMCUR', 'Make current (LAYMCUR): pick an object first; its layer becomes the current one')),
+        sm(cadCmd(tr('Make current'), CircleCheck, 'LAYMCUR', tr('Make current (LAYMCUR): pick an object first; its layer becomes the current one'))),
         { label: tr('Layer roles'), icon: Layers3, title: tr('Layer roles: what each layer is — wall, room outline, room name, tray, route… (used to find rooms and walls)'), onClick: () => a.cad?.onRoles(), active: a.cad?.rolesOn, disabled: !a.cad?.hasDrawing, more: true },
         { ...cadCmd(tr('New layer'), Plus, 'LAYER N', tr('New layer (LAYER N): a new drawn layer in the layer palette, to rename')), more: true },
         { label: tr('Layers panel'), icon: Layers, cmd: 'LAYERS', title: tr('Layers panel (LAYERS): show or hide the list of the architect\'s layers'), onClick: () => a.cad?.onLayers(), active: a.cad?.layersOn, more: true }
@@ -1145,7 +1145,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
       [cadTool('matchprop', tr('Match properties'), PaintRoller, tr('Match properties (MP): click the drawn object to copy from, then each to change: layer, colour, linetype, lineweight'))],
       // Measure and view: Distance, Area, Room area · Inspect, Zoom extents, Drafting settings.
       [
-        sm(cadTool('dist', tr('Distance'), Ruler, 'Distance (DI): between two snapped points; ORTHO keeps it straight')),
+        sm(cadTool('dist', tr('Distance'), Ruler, tr('Distance (DI): between two snapped points; ORTHO keeps it straight'))),
         sm(cadTool('area', tr('Area'), LandPlot, tr('Area (AREA): area and perimeter from snapped corners, or a closed object (AREA, then O)'))),
         sm(cadTool('room', tr('Room area'), DoorOpen, tr('Room area (RA): click inside a room: its area'))),
         sm(cadCmd(tr('Inspect'), ScanSearch, 'LIST', tr('Inspect (LIST): click an object: what it is'))),
@@ -1180,7 +1180,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
         sm(cadTool('name', tr('Pick name'), Type, tr('Click the room name on the drawing: it names the room found, or renames the room it is in (PN)')))
       ],
       [
-        cadTool('tray', tr('Cable tray'), Rows3, 'Draw a cable tray run (CT): its points, Enter to finish, at the width chosen; the tray route can be assigned later'),
+        cadTool('tray', tr('Cable tray'), Rows3, tr('Draw a cable tray run (CT): its points, Enter to finish, at the width chosen; the tray route can be assigned later')),
         sm(cadTool('containment', tr('Containment check'), ListChecks, tr('Check the LV cable loading of each tray segment on this drawing, on demand and within fixed memory limits (CC)'))),
         cadTool('cable', tr('Cable route'), Cable, tr('Draw the route of a cable (CR): choose the cable, click its points, Enter to finish')),
         sm(cadTool('link', tr('Link route'), Route, tr('Click a line or polyline of the drawing: it becomes the chosen cable\'s route (LR)'))),
@@ -1193,9 +1193,9 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
           pop: a.cad?.onDevice ? (close) => <CadDeviceGallery device={a.cad!.device ?? ''} recent={a.cad!.recentDevices ?? []} onPick={(id) => { close(); a.cad!.onDevice!(id); }} onClose={close} /> : undefined },
         { ...cadTool('fill', tr('Fill room'), Grid3x3, tr('Point at a room to see the device chosen on the arrow at its coverage spacing, click to place them all (FILL)')), why: NO_DRAWING, menu: fillMenu },
         { ...cadTool('lux', tr('Light room'), Lightbulb, tr('Point at a room: its luminaires by the lumen method for its outline, then placed as lights on a circuit (LUX)')), why: NO_DRAWING },
-        sm({ ...cadTool('sockroom', tr('Socket room'), PlugZap, 'Point at a room: sockets along its walls at the spacing set, each facing into the room; click a wall to leave it out, a socket to take it off (SOCK)'), why: NO_DRAWING }),
+        sm({ ...cadTool('sockroom', tr('Socket room'), PlugZap, tr('Point at a room: sockets along its walls at the spacing set, each facing into the room; click a wall to leave it out, a socket to take it off (SOCK)')), why: NO_DRAWING }),
         sm({ ...cadTool('roomtemplate', tr('Room devices'), LayoutTemplate, tr('Click one room, preview a bounded LV and ELV device template, then approve it (RDT)')), why: NO_DRAWING }),
-        sm({ ...cadTool('em', tr('Emergency'), DoorOpen, 'Emergency lighting (BS 5266-1 / EN 1838): draw the escape routes, mark the points of emphasis and open areas; fittings and exit signs are placed at their spacing (EM)'), why: NO_DRAWING })
+        sm({ ...cadTool('em', tr('Emergency'), DoorOpen, tr('Emergency lighting (BS 5266-1 / EN 1838): draw the escape routes, mark the points of emphasis and open areas; fittings and exit signs are placed at their spacing (EM)')), why: NO_DRAWING })
       ],
       // Level: what acts on the whole level.
       [
@@ -1204,8 +1204,8 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
         sm({ label: tr('Copy to levels'), icon: Copy, cmd: 'CL', title: tr('Copy this level\'s lights, sockets, switches and ELV devices to other levels: same plan positions, same ways of the boards you choose (CL)'), onClick: () => a.cad?.onCopyLevels(), disabled: !a.cad?.hasDrawing || !!a.cad.copyWhy, why: a.cad?.hasDrawing ? a.cad.copyWhy : NO_DRAWING })
       ],
       [
-        sm(cadTool('none', tr('Select'), BoxSelect, 'Select devices (SEL): click one, Shift-click to add or remove, or drag a window — left to right picks what is inside, right to left also what it crosses; a toolbar beside them has the edits that suit them', 'SEL')),
-        sm(cadTool('arl', tr('Array on line'), Ellipsis, 'Array on line (ARL): click the start and the end of a line; N devices evenly along it, by number or spacing, on a circuit')),
+        sm(cadTool('none', tr('Select'), BoxSelect, tr('Select devices (SEL): click one, Shift-click to add or remove, or drag a window — left to right picks what is inside, right to left also what it crosses; a toolbar beside them has the edits that suit them'), 'SEL')),
+        sm(cadTool('arl', tr('Array on line'), Ellipsis, tr('Array on line (ARL): click the start and the end of a line; N devices evenly along it, by number or spacing, on a circuit'))),
         sm(cadTool('match', tr('Match'), Paintbrush, tr('Match (MA): click the device to copy from, then each device to change: its circuit, and its type if chosen. Click a drawn object first to copy its properties instead (as MP)')))
       ],
       [
@@ -1215,7 +1215,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
       ],
       // Reference: other drawings shown under the plan.
       [
-        { ...cadCmd(tr('Attach'), FilePlus2, 'XA', 'Attach a reference (XA): another drawing shown under this plan — the structure, other services, a site plan; its file is never changed', 'XATTACH') },
+        { ...cadCmd(tr('Attach'), FilePlus2, 'XA', tr('Attach a reference (XA): another drawing shown under this plan — the structure, other services, a site plan; its file is never changed'), 'XATTACH') },
         sm(cadCmd(tr('Clip'), Crop, 'XCLIP', tr('Clip a reference (XCLIP): show part of it only, inside a window or a closed outline'))),
         sm({ ...cadCmd(tr('Crop'), SquareScissors, 'CROP', tr('Crop a block (CROP): cut it along a window, circle or closed outline — what is inside stays as drawn lines, the rest is deleted, not hidden')), active: a.cad?.tool === 'crop' }),
         sm({ label: tr('References'), icon: Paperclip, cmd: 'XR', title: tr('References (XR): other drawings shown under this plan — the structure, other services, a site plan. Attach (XA), reload, unload, detach, repath, clip, bind; the files are never changed'), onClick: () => a.cad?.onRefs?.(), disabled: !a.cad?.hasDrawing })
@@ -1283,24 +1283,24 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
       // (PANEL) Break and Adjust space, beside the layer list Update and Text position (v2.305, v2.306); under them Linear
       // and Continue, each keeping the form used last, with Quick between them. ↘: Dimension style.
       [
-        cadTool('dim', tr('Dimension'), MoveHorizontal, 'Dimension (DIM): click a line, arc or circle, or two points, then where the dimension goes. An arc gives its radius, a circle its diameter; a line or two points one horizontal or vertical by where you drag, aligned beside a sloping one'),
+        cadTool('dim', tr('Dimension'), MoveHorizontal, tr('Dimension (DIM): click a line, arc or circle, or two points, then where the dimension goes. An arc gives its radius, a circle its diameter; a line or two points one horizontal or vertical by where you drag, aligned beside a sloping one')),
         sm({ ...cadTool('dimbreak', tr('Dimension break'), DimBreakIcon, tr('Dimension break (DIMBREAK): pick the dimensions, Enter, then Enter for a gap wherever a line crosses them, or click the objects to break at. R takes the gaps off')), bare: true }),
-        sm({ ...cadTool('dimspace', tr('Adjust space'), AlignVerticalSpaceAround, 'Adjust space (DIMSPACE): click the base dimension, then the ones to space, Enter, then the gap (Enter: Auto, twice the text; 0 lines them up)'), bare: true }),
+        sm({ ...cadTool('dimspace', tr('Adjust space'), AlignVerticalSpaceAround, tr('Adjust space (DIMSPACE): click the base dimension, then the ones to space, Enter, then the gap (Enter: Auto, twice the text; 0 lines them up)')), bare: true }),
         sm({ ...cadCmd(tr('Update'), RefreshCw, 'DIMSTYLE A', tr('Update (DIMSTYLE A): the dimensions picked take the current dimension style')), bare: true, disabled: !a.cad?.info?.dimStyles?.picked || !a.cad.onCommand }),
-        sm({ ...cadTool('dimtedit', tr('Text position'), DimTextIcon, 'Text position (DIMTEDIT): click a dimension, then where its text goes; or Left, Right, Center, Home or Angle on the command line'), bare: true }),
+        sm({ ...cadTool('dimtedit', tr('Text position'), DimTextIcon, tr('Text position (DIMTEDIT): click a dimension, then where its text goes; or Left, Right, Center, Home or Angle on the command line')), bare: true }),
         formsTool(LIN_FORMS, dimForms.lin),
         sm(cadTool('qdim', tr('Quick'), DimQuickIcon, tr('Quick dimension (QDIM): pick lines, polylines, arcs and circles (a window too), Enter, then click where the row goes. C or B on the command line: Continuous or Baseline'))),
         formsTool(CONT_FORMS, dimForms.cont)
       ],
       // Centre lines (v2.409, step 5 of the Annotate plan): Centre mark on a circle or arc, Centre line between two lines.
       [
-        cadTool('centermark', tr('Centre mark'), Crosshair, 'Centre mark (CENTERMARK): click a circle or arc; a horizontal and a vertical centre line through its centre, 3 mm on paper past it', 'CENTERMARK'),
-        cadTool('centerline', tr('Centre line'), AlignCenterVertical, 'Centre line (CENTERLINE): click two lines; a centre line midway between them, 3 mm on paper past their ends', 'CENTERLINE')
+        cadTool('centermark', tr('Centre mark'), Crosshair, tr('Centre mark (CENTERMARK): click a circle or arc; a horizontal and a vertical centre line through its centre, 3 mm on paper past it'), 'CENTERMARK'),
+        cadTool('centerline', tr('Centre line'), AlignCenterVertical, tr('Centre line (CENTERLINE): click two lines; a centre line midway between them, 3 mm on paper past their ends'), 'CENTERLINE')
       ],
       // Leaders (v2.385, step 3 of the Annotate plan): Multileader (its forms under the arrow); beside the style
       // list (PANEL) Add leader and Remove leader, beside the layer list (MLEADERLAYER) Align and Collect.
       [
-        { ...cadTool('mleader', tr('Multileader'), MessageSquareText, 'Multileader (MLD): click the arrowhead, then the landing, then type the words; several leaders can share one note. The arrow: Leader, Add, Remove, Align, Collect and the styles', 'MLD'),
+        { ...cadTool('mleader', tr('Multileader'), MessageSquareText, tr('Multileader (MLD): click the arrowhead, then the landing, then type the words; several leaders can share one note. The arrow: Leader, Add, Remove, Align, Collect and the styles'), 'MLD'),
           active: ML_FORMS.some((k) => a.cad?.tool === k), menu: [
             { label: tr('Multileader (MLD)'), title: tr('Arrowhead, landing, then the words'), onClick: () => a.cad?.onTool('mleader') },
             { label: tr('Leader (LE)'), title: tr('One arrow and a line, with the text typed at its end'), onClick: () => a.cad?.onTool('leader') },
@@ -1310,7 +1310,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
             { label: tr('Collect (MLC)'), title: tr('Make the multileaders picked one, with all their arrowheads'), onClick: () => a.cad?.onTool('mleadercollect') },
             { label: tr('Multileader style… (MLS)'), title: tr('The multileader styles: arrowhead, landing, text height, frame, circuit fill-in'), onClick: () => a.cad?.onCommand?.('MLEADERSTYLE'), sep: true }] },
         sm({ ...cadTool('mleaderadd', tr('Add leader'), Plus, tr('Add leader (MLEADERADD): pick a multileader, then click each arrowhead to add'), 'MLEADERADD'), bare: true }),
-        sm({ ...cadTool('mleaderremove', tr('Remove leader'), Minus, 'Remove leader (MLEADERREMOVE): pick a multileader, then click the leaders to take off; one always stays', 'MLEADERREMOVE'), bare: true }),
+        sm({ ...cadTool('mleaderremove', tr('Remove leader'), Minus, tr('Remove leader (MLEADERREMOVE): pick a multileader, then click the leaders to take off; one always stays'), 'MLEADERREMOVE'), bare: true }),
         sm({ ...cadTool('mleaderalign', tr('Align'), AlignStartVertical, tr('Align (MLA): pick multileaders, Enter, the one to align to, then a direction (Enter: vertical)')), bare: true }),
         sm({ ...cadTool('mleadercollect', tr('Collect'), Group, tr('Collect (MLC): pick multileaders, Enter, then where the landing goes: one multileader with all their arrowheads')), bare: true })
       ],
@@ -1323,14 +1323,14 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
       // Tables (v2.416, step 6 of the Annotate plan, PR 1 of 3): Table (rows, columns and a heading in a dialog, then
       // its top left corner), Count and Lengths (COUNT and LENSUM) small beside it.
       [
-        cadTool('table', tr('Table'), Table2, 'Table (TABLE, TB): the rows, columns and heading, then click its top left corner; the cells are texts, edited with ED or a double-click', 'TABLE'),
-        sm(cadCmd(tr('Count'), Sigma, 'COUNT', 'Count (COUNT): the objects picked, or all that show, by kind and block name; then By layer, a Table or Copy')),
-        sm(cadTool('lensum', tr('Lengths'), Ruler, 'Lengths (LENSUM): pick trays, routes, lines and polylines, Enter; their lengths by tray, route and layer as a table, or copied'))
+        cadTool('table', tr('Table'), Table2, tr('Table (TABLE, TB): the rows, columns and heading, then click its top left corner; the cells are texts, edited with ED or a double-click'), 'TABLE'),
+        sm(cadCmd(tr('Count'), Sigma, 'COUNT', tr('Count (COUNT): the objects picked, or all that show, by kind and block name; then By layer, a Table or Copy'))),
+        sm(cadTool('lensum', tr('Lengths'), Ruler, tr('Lengths (LENSUM): pick trays, routes, lines and polylines, Enter; their lengths by tray, route and layer as a table, or copied')))
       ],
       // Markup (v2.398, step 4 of the Annotate plan): Mask and Revision cloud, North arrow small beside them.
       [
-        cadTool('wipeout', tr('Mask'), BoxSelect, 'Mask (MASK, WIPEOUT): two corners, or P and its points; the paper colour over what is under it, to keep tags readable over trays and the underlay. TEXTTOFRONT brings texts back over it', 'MASK'),
-        cadTool('revcloud', tr('Revision cloud'), Cloud, 'Revision cloud (REVCLOUD): two corners, or P and the points round the change; arcs 15 mm long on paper, or type a length'),
+        cadTool('wipeout', tr('Mask'), BoxSelect, tr('Mask (MASK, WIPEOUT): two corners, or P and its points; the paper colour over what is under it, to keep tags readable over trays and the underlay. TEXTTOFRONT brings texts back over it'), 'MASK'),
+        cadTool('revcloud', tr('Revision cloud'), Cloud, tr('Revision cloud (REVCLOUD): two corners, or P and the points round the change; arcs 15 mm long on paper, or type a length')),
         sm(cadTool('north', tr('North arrow'), Navigation, tr('North arrow (NORTH): click where it goes')))
       ],
       // Canvas (SLD and Schematic tabs, sheets page only): back to the diagram, or the sheets on show.
@@ -1359,7 +1359,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
             { label: tr('IFC used for tender'), title: tr('Detailed design → IFC; the IFC package goes to tender'), onClick: () => a.onRoute('from-ifc') }
           ] }
       ],
-      [view('revisions', tr('Revisions'), History, tr('Issue Rev A, B, C… and see what changed')), view('modifications', tr('Changes'), GitCompare, tr('What the working draft changes against its baseline (the last stage issue): panels, studies to run again, drawings, schedules and BOQ quantities')), view('review', tr('Review'), MessageSquareWarning, 'Design review comments: raise, answer and close them; closed ones are flagged when the design changes'), view('received-docs', tr('Received docs'), Inbox, tr('Register of documents received from others, with revisions and the baseline the work started from'))],
+      [view('revisions', tr('Revisions'), History, tr('Issue Rev A, B, C… and see what changed')), view('modifications', tr('Changes'), GitCompare, tr('What the working draft changes against its baseline (the last stage issue): panels, studies to run again, drawings, schedules and BOQ quantities')), view('review', tr('Review'), MessageSquareWarning, tr('Design review comments: raise, answer and close them; closed ones are flagged when the design changes')), view('received-docs', tr('Received docs'), Inbox, tr('Register of documents received from others, with revisions and the baseline the work started from'))],
       [view('submissions', tr('Submissions'), Send, tr('Documents sent out — BOQ, drawings, reports, variations — with due dates, responses, comments and transmittals'))],
       [gate('ifc')]
     ],
@@ -1410,7 +1410,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
   const scTools = (g: Tool[]) => (sc ? g.filter((t) => !SC_OFF_SLD.includes(t.label)) : g);
   const groups: Record<RibbonTab, Tool[][]> = {
     ...stageGroups,
-    ...(sc ? { reports: [[...(vdStudy ? [view('voltage-drop', tr('Voltage drop'), TrendingDown, tr('Voltage drop calculation: panels and equipment cables, with report'))] : []), ...stageGroups.reports.flat().filter((t) => t.label === 'Study reports' || t.label === 'Calc report')]] } : {}),
+    ...(sc ? { reports: [[...(vdStudy ? [view('voltage-drop', tr('Voltage drop'), TrendingDown, tr('Voltage drop calculation: panels and equipment cables, with report'))] : []), ...stageGroups.reports.flat().filter((t) => t.label === tr('Study reports') || t.label === tr('Calc report'))]] } : {}),
     schedule: [lsRun, lsSchedule, lsCircuits, lsRows, lsBalance, lsCopyUndo, lsOutput],
     sld: [...[sldRun, canvas, boards, sldEquipment, selection, results, copyUndo, sldView, output].map(scTools),
       // The Voltage drop tab: its layers, then the study (run, suggest sizes, report).
@@ -1524,15 +1524,15 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
     ] : [];
     return (
       <div className="ribbon-file-menu" role="menu" aria-label={tr('File')}>
-        {item(tr('New'), 'NEW', 'A blank drawing in millimetres to draw from scratch (Drawing1.dxf…); Save As names it the first time', c?.onNew)}
+        {item(tr('New'), 'NEW', tr('A blank drawing in millimetres to draw from scratch (Drawing1.dxf…); Save As names it the first time'), c?.onNew)}
         {list('open', tr('Open'), 'OPEN', tr('Open a drawing file, the plan of a level, or the drawing open last'), openItems)}
         {list('close', tr('Close'), 'CLOSE', tr('Close this drawing, all of them, or all but this one. What you drew stays in the project'), closeItems, !has)}
         <hr />
-        {item(tr('Save'), 'SAVE', 'Save to the copy saved last; the first time, Save As. The architect\'s drawing is not changed', c?.onSave, !has)}
+        {item(tr('Save'), 'SAVE', tr('Save to the copy saved last; the first time, Save As. The architect\'s drawing is not changed'), c?.onSave, !has)}
         {item(tr('Save As…'), 'SAVEAS', tr('The file name, DWG or DXF and its version, and what goes in: what you drew, the devices placed, the wiring, references bound'), c?.onSaveAs, !has)}
         <hr />
         {list('export', tr('Export'), 'EXPORT', tr('A PDF of the view or the layout, an image, the objects picked as DXF, or the device and cable lists'), exportItems, !has)}
-        {item('Publish…', 'PUBLISH', tr('Publish the sheets: this drawing\'s layouts ticked, as PDF, DXF or DWG'), c?.onPublish)}
+        {item(tr('Publish…'), 'PUBLISH', tr('Publish the sheets: this drawing\'s layouts ticked, as PDF, DXF or DWG'), c?.onPublish)}
       </div>
     );
   };
@@ -1544,7 +1544,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
   const layerList = (
     <>
       <button type="button" className="ribbon-layer" aria-haspopup="menu" aria-expanded={splitOpen === 'layer:list'} disabled={!info} onClick={listAt('layer:list')}
-        {...(cadNamed ? tipAttrs(tr('Current layer'), tr`Current layer (CLAYER) · ${info?.current ?? tr('no drawing')}`, 'New lines, polylines, rectangles, circles and arcs go on it; the list makes another current')
+        {...(cadNamed ? tipAttrs(tr('Current layer'), tr`Current layer (CLAYER) · ${info?.current ?? tr('no drawing')}`, tr('New lines, polylines, rectangles, circles and arcs go on it; the list makes another current'))
           : { title: tr('The current layer (CLAYER): new lines, polylines, rectangles, circles and arcs go on it'), 'aria-label': tr('Current layer') })}>
         <i className="sw" style={{ background: cur?.color ?? 'transparent' }} />
         <span className="nm">{info?.current ?? tr('No drawing')}</span>
@@ -1570,7 +1570,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
   const mleaderList = (
     <>
       <button type="button" className="ribbon-layer" aria-haspopup="menu" aria-expanded={splitOpen === 'mls:list'} disabled={!mls} onClick={listAt('mls:list')}
-        {...(cadNamed ? tipAttrs(tr('Multileader style'), tr`Multileader style (CMLEADERSTYLE) · ${mls?.current ?? tr('no drawing')}`, 'New multileaders take it; the list makes another current')
+        {...(cadNamed ? tipAttrs(tr('Multileader style'), tr`Multileader style (CMLEADERSTYLE) · ${mls?.current ?? tr('no drawing')}`, tr('New multileaders take it; the list makes another current'))
           : { title: tr('The current multileader style: new multileaders take it'), 'aria-label': tr('Multileader style') })}>
         <span className="nm">{mls?.current ?? tr('No drawing')}</span>
         <ChevronDown size={10} strokeWidth={1.8} aria-hidden />
@@ -1592,7 +1592,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
   const dimStyleList = (
     <>
       <button type="button" className="ribbon-layer" aria-haspopup="menu" aria-expanded={splitOpen === 'dst:list'} disabled={!dst} onClick={listAt('dst:list')}
-        {...(cadNamed ? tipAttrs(tr('Dimension style'), tr`Dimension style · ${dst?.picked ? tr`${dstShown} (the dimensions picked)` : dst?.current ?? tr('no drawing')}`, dst?.picked ? 'The style of the dimensions picked; the list gives them another' : 'New dimensions take it; the list makes another current')
+        {...(cadNamed ? tipAttrs(tr('Dimension style'), tr`Dimension style · ${dst?.picked ? tr`${dstShown} (the dimensions picked)` : dst?.current ?? tr('no drawing')}`, dst?.picked ? tr('The style of the dimensions picked; the list gives them another') : tr('New dimensions take it; the list makes another current'))
           : { title: dst?.picked ? tr('The style of the dimensions picked: the list gives them another') : tr('The current dimension style: new dimensions take it'), 'aria-label': tr('Dimension style') })}>
         <SlidersHorizontal size={14} strokeWidth={1.6} className="lead" aria-hidden />
         <span className="nm">{dstShown ?? tr('No drawing')}</span>
@@ -1618,7 +1618,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
     return (
       <>
         <button type="button" className="ribbon-layer" aria-haspopup="menu" aria-expanded={splitOpen === key} disabled={!info} onClick={listAt(key)}
-          {...(cadNamed ? tipAttrs(name, `${name} (${cmd}) · ${dly === '.' ? tr`the current layer, ${info?.current}` : dlyName ?? 'no drawing'}`, `New ${what} go on it; the list sets another, or the current layer`)
+          {...(cadNamed ? tipAttrs(name, `${name} (${cmd}) · ${dly === '.' ? tr`the current layer, ${info?.current}` : dlyName ?? 'no drawing'}`, tr`New ${what} go on it; the list sets another, or the current layer`)
             : { title: tr`The layer new ${what} go on (${cmd})`, 'aria-label': name })}>
           <Layers size={14} strokeWidth={1.6} className="lead" aria-hidden />
           <i className="sw" style={{ background: dlyRow?.color ?? 'transparent' }} />
@@ -1648,7 +1648,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
   const textStyleList = (
     <>
       <button type="button" className="ribbon-layer" aria-haspopup="menu" aria-expanded={splitOpen === 'tst:list'} disabled={!tst} onClick={listAt('tst:list')}
-        {...(cadNamed ? tipAttrs(tr('Text style'), tr`Text style · ${tst?.current ?? tr('no drawing')}`, 'New text takes it; the list makes another current')
+        {...(cadNamed ? tipAttrs(tr('Text style'), tr`Text style · ${tst?.current ?? tr('no drawing')}`, tr('New text takes it; the list makes another current'))
           : { title: tr('The current text style: new text takes it'), 'aria-label': tr('Text style') })}>
         <CaseSensitive size={14} strokeWidth={1.6} className="lead" aria-hidden />
         <span className="nm">{tst?.current ?? tr('No drawing')}</span>
@@ -1678,10 +1678,10 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
   const textHeightList = (
     <>
       <button type="button" className="ribbon-layer" aria-haspopup="menu" aria-expanded={splitOpen === 'tth:list'} disabled={!tth} onClick={listAt('tth:list')}
-        {...(cadNamed ? tipAttrs(tr('Text height'), tr`Text height · ${tth ? (tth.mm === 'varies' ? tr('varies') : tr`${tth.mm} mm`) : tr('no drawing')}`, tth?.picked ? 'The height on paper of the texts picked; the list gives them another' : 'The height on paper of new text; the list sets another')
+        {...(cadNamed ? tipAttrs(tr('Text height'), tr`Text height · ${tth ? (tth.mm === 'varies' ? tr('varies') : tr`${tth.mm} mm`) : tr('no drawing')}`, tth?.picked ? tr('The height on paper of the texts picked; the list gives them another') : tr('The height on paper of new text; the list sets another'))
           : { title: tth?.picked ? tr('The height on paper of the texts picked: the list gives them another') : tr('The height on paper of new text'), 'aria-label': tr('Text height') })}>
         <ALargeSmall size={14} strokeWidth={1.6} className="lead" aria-hidden />
-        <span className="nm">{tth ? (tth.mm === 'varies' ? 'varies' : tr`${tth.mm} mm`) : tr('No drawing')}</span>
+        <span className="nm">{tth ? (tth.mm === 'varies' ? tr('varies') : tr`${tth.mm} mm`) : tr('No drawing')}</span>
         <ChevronDown size={10} strokeWidth={1.8} aria-hidden />
       </button>
       {splitOpen === 'tth:list' && tth && (
@@ -1728,10 +1728,10 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
   // under them (Dimensions).
   const PANEL: Partial<Record<number, { head?: React.ReactNode; under?: number; side?: React.ReactNode; lists?: { el: React.ReactNode; n: number }[]; launch?: { name: string; head: string; text: string; on?: boolean; onClick: () => void } }>> = {
     [G.layers]: { head: layerList, under: 6 },
-    [G.dims]: { lists: [{ el: dimStyleList, n: 2 }, { el: dimLayerList, n: 2 }], launch: { name: 'Dimension styles', head: tr('Dimension style (D)'), text: tr('The arrows, sizes, unit and decimals of new dimensions'), onClick: () => a.cad?.onCommand?.('DIMSTYLE') } },
-    [G.annotate]: { lists: [{ el: textStyleList, n: 0 }, { el: findBox, n: 0 }, { el: textHeightList, n: 0 }], launch: { name: 'Text styles', head: tr('Text style (ST)'), text: tr('Fonts and heights of named text styles; new text takes the current one'), onClick: () => a.cad?.onCommand?.('STYLE') } },
+    [G.dims]: { lists: [{ el: dimStyleList, n: 2 }, { el: dimLayerList, n: 2 }], launch: { name: tr('Dimension styles'), head: tr('Dimension style (D)'), text: tr('The arrows, sizes, unit and decimals of new dimensions'), onClick: () => a.cad?.onCommand?.('DIMSTYLE') } },
+    [G.annotate]: { lists: [{ el: textStyleList, n: 0 }, { el: findBox, n: 0 }, { el: textHeightList, n: 0 }], launch: { name: tr('Text styles'), head: tr('Text style (ST)'), text: tr('Fonts and heights of named text styles; new text takes the current one'), onClick: () => a.cad?.onCommand?.('STYLE') } },
     [G.leaders]: { lists: [{ el: mleaderList, n: 2 }, { el: mlLayerList, n: 2 }] },
-    [G.props]: { side: propLists, launch: { name: 'Properties palette', head: tr('Properties palette (Ctrl+1)'), text: tr('The layer, colour, linetype and shape of the objects picked, docked on the right'), on: a.cad?.propsOn, onClick: () => a.cad?.onProps?.() } }
+    [G.props]: { side: propLists, launch: { name: tr('Properties palette'), head: tr('Properties palette (Ctrl+1)'), text: tr('The layer, colour, linetype and shape of the objects picked, docked on the right'), on: a.cad?.propsOn, onClick: () => a.cad?.onProps?.() } }
   };
 
   // The SLD groups moved under More, filled as the row is drawn.

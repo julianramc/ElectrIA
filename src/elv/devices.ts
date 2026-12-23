@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Catalogue, ElvSystem } from './defaults';
 
 /** The ELV device library for designing on the floor plan: every device the engineer places, with its system, its
@@ -47,77 +48,77 @@ export interface ElvDeviceSpec {
   coverage?: Coverage;
 }
 
-const BS5839 = 'BS 5839-1 / EN 54 practice';
+const BS5839 = tr('BS 5839-1 / EN 54 practice');
 
 export const ELV_DEVICES: Record<ElvDeviceType, ElvDeviceSpec> = {
   'smoke-detector': {
-    type: 'smoke-detector', system: 'fire-alarm', label: 'Smoke detector', symbol: { shape: 'circle', text: 'S' },
+    type: 'smoke-detector', system: 'fire-alarm', label: tr('Smoke detector'), symbol: { shape: 'circle', text: 'S' },
     load: (c) => ({ loop: true, quiescentMa: c.fireAlarm.detectorQuiescentMa, alarmMa: c.fireAlarm.detectorAlarmMa }),
-    coverage: { kind: 'radius', m: 7.5, basis: `Point smoke detector, flat ceiling: 7.5 m radius (${BS5839})` }
+    coverage: { kind: 'radius', m: 7.5, basis: tr`Point smoke detector, flat ceiling: 7.5 m radius (${BS5839})` }
   },
   'heat-detector': {
-    type: 'heat-detector', system: 'fire-alarm', label: 'Heat detector', symbol: { shape: 'circle', text: 'H' },
+    type: 'heat-detector', system: 'fire-alarm', label: tr('Heat detector'), symbol: { shape: 'circle', text: 'H' },
     load: (c) => ({ loop: true, quiescentMa: c.fireAlarm.detectorQuiescentMa, alarmMa: c.fireAlarm.detectorAlarmMa }),
-    coverage: { kind: 'radius', m: 5.3, basis: `Point heat detector, flat ceiling: 5.3 m radius (${BS5839})` }
+    coverage: { kind: 'radius', m: 5.3, basis: tr`Point heat detector, flat ceiling: 5.3 m radius (${BS5839})` }
   },
   'multi-detector': {
-    type: 'multi-detector', system: 'fire-alarm', label: 'Multi-sensor detector', symbol: { shape: 'circle', text: 'M' },
+    type: 'multi-detector', system: 'fire-alarm', label: tr('Multi-sensor detector'), symbol: { shape: 'circle', text: 'M' },
     load: (c) => ({ loop: true, quiescentMa: c.fireAlarm.detectorQuiescentMa, alarmMa: c.fireAlarm.detectorAlarmMa }),
-    coverage: { kind: 'radius', m: 7.5, basis: `Multi-sensor in smoke mode: 7.5 m radius (${BS5839})` }
+    coverage: { kind: 'radius', m: 7.5, basis: tr`Multi-sensor in smoke mode: 7.5 m radius (${BS5839})` }
   },
   'call-point': {
-    type: 'call-point', system: 'fire-alarm', label: 'Manual call point', symbol: { shape: 'square', text: 'CP' },
+    type: 'call-point', system: 'fire-alarm', label: tr('Manual call point'), symbol: { shape: 'square', text: 'CP' },
     load: (c) => ({ loop: true, quiescentMa: c.fireAlarm.callPointQuiescentMa, alarmMa: c.fireAlarm.callPointAlarmMa }),
-    coverage: { kind: 'travel', m: 45, basis: `At each exit; nobody more than 45 m travel distance from one (${BS5839})` }
+    coverage: { kind: 'travel', m: 45, basis: tr`At each exit; nobody more than 45 m travel distance from one (${BS5839})` }
   },
   sounder: {
-    type: 'sounder', system: 'fire-alarm', label: 'Sounder', symbol: { shape: 'triangle', text: 'SD' },
+    type: 'sounder', system: 'fire-alarm', label: tr('Sounder'), symbol: { shape: 'triangle', text: 'SD' },
     load: (c) => ({ loop: true, output: true, quiescentMa: c.fireAlarm.sounderQuiescentMa, alarmMa: c.fireAlarm.sounderAlarmMa })
     // Coverage is a sound level (65 dB(A), or 5 dB above ambient; 75 dB(A) at the bedhead), not a distance.
   },
   'sounder-beacon': {
-    type: 'sounder-beacon', system: 'fire-alarm', label: 'Sounder beacon', symbol: { shape: 'triangle', text: 'SB', filled: true },
+    type: 'sounder-beacon', system: 'fire-alarm', label: tr('Sounder beacon'), symbol: { shape: 'triangle', text: 'SB', filled: true },
     load: (c) => ({ loop: true, output: true, quiescentMa: c.fireAlarm.sounderQuiescentMa, alarmMa: c.fireAlarm.sounderAlarmMa + c.fireAlarm.beaconAlarmMa })
   },
   'interface-module': {
-    type: 'interface-module', system: 'fire-alarm', label: 'Interface module', symbol: { shape: 'square', text: 'IM' },
+    type: 'interface-module', system: 'fire-alarm', label: tr('Interface module'), symbol: { shape: 'square', text: 'IM' },
     load: (c) => ({ loop: true, output: true, quiescentMa: c.fireAlarm.moduleQuiescentMa, alarmMa: c.fireAlarm.moduleAlarmMa })
   },
   camera: {
-    type: 'camera', system: 'cctv', label: 'CCTV camera', symbol: { shape: 'camera', text: 'C' },
+    type: 'camera', system: 'cctv', label: tr('CCTV camera'), symbol: { shape: 'camera', text: 'C' },
     load: (c) => ({ port: true, watts: c.cctv.cameraW }),
-    coverage: { kind: 'cone', fovDeg: 100, pixelsH: 1920, basis: '1080p, 100° horizontal view; range per IEC 62676-4 class' }
+    coverage: { kind: 'cone', fovDeg: 100, pixelsH: 1920, basis: tr('1080p, 100° horizontal view; range per IEC 62676-4 class') }
   },
   'card-reader': {
-    type: 'card-reader', system: 'access-control', label: 'Card reader', symbol: { shape: 'square', text: 'CR' },
+    type: 'card-reader', system: 'access-control', label: tr('Card reader'), symbol: { shape: 'square', text: 'CR' },
     load: (c) => ({ watts: c.access.readerW })
   },
   maglock: {
-    type: 'maglock', system: 'access-control', label: 'Magnetic lock', symbol: { shape: 'square', text: 'ML', filled: true },
+    type: 'maglock', system: 'access-control', label: tr('Magnetic lock'), symbol: { shape: 'square', text: 'ML', filled: true },
     load: (c) => ({ watts: c.access.lockW })
   },
   'exit-button': {
-    type: 'exit-button', system: 'access-control', label: 'Exit button', symbol: { shape: 'circle', text: 'EX' },
+    type: 'exit-button', system: 'access-control', label: tr('Exit button'), symbol: { shape: 'circle', text: 'EX' },
     load: () => ({ watts: 0 })
   },
   'data-outlet': {
-    type: 'data-outlet', system: 'ict', label: 'Data outlet', symbol: { shape: 'triangle', text: 'D' },
+    type: 'data-outlet', system: 'ict', label: tr('Data outlet'), symbol: { shape: 'triangle', text: 'D' },
     load: () => ({ port: true, watts: 0 })
   },
   'access-point': {
-    type: 'access-point', system: 'ict', label: 'Wi-Fi access point', symbol: { shape: 'hexagon', text: 'AP' },
+    type: 'access-point', system: 'ict', label: tr('Wi-Fi access point'), symbol: { shape: 'hexagon', text: 'AP' },
     load: (c) => ({ port: true, watts: c.ict.accessPointW }),
-    coverage: { kind: 'radius', m: 12, basis: 'Typical indoor cell, 12 m radius; verify with a survey or predictive design' }
+    coverage: { kind: 'radius', m: 12, basis: tr('Typical indoor cell, 12 m radius; verify with a survey or predictive design') }
   },
   'ceiling-speaker': {
-    type: 'ceiling-speaker', system: 'public-address', label: 'Ceiling speaker', symbol: { shape: 'speaker', text: 'SP' },
+    type: 'ceiling-speaker', system: 'public-address', label: tr('Ceiling speaker'), symbol: { shape: 'speaker', text: 'SP' },
     load: (c) => ({ watts: c.pa.ceilingTapW }),
-    coverage: { kind: 'spacing', m: 6, basis: 'About 2 × ceiling height (3 m); verify intelligibility (STI ≥ 0.5, EN 54-32 / BS 5839-8)' }
+    coverage: { kind: 'spacing', m: 6, basis: tr('About 2 × ceiling height (3 m); verify intelligibility (STI ≥ 0.5, EN 54-32 / BS 5839-8)') }
   },
   'horn-speaker': {
-    type: 'horn-speaker', system: 'public-address', label: 'Horn speaker', symbol: { shape: 'speaker', text: 'HS', filled: true },
+    type: 'horn-speaker', system: 'public-address', label: tr('Horn speaker'), symbol: { shape: 'speaker', text: 'HS', filled: true },
     load: (c) => ({ watts: c.pa.hornTapW }),
-    coverage: { kind: 'spacing', m: 20, basis: 'Car parks and plant: up to 20 m apart; verify intelligibility (STI ≥ 0.5)' }
+    coverage: { kind: 'spacing', m: 20, basis: tr('Car parks and plant: up to 20 m apart; verify intelligibility (STI ≥ 0.5)') }
   }
 };
 

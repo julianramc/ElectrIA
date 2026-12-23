@@ -66,11 +66,11 @@ function riskBlocks(k: RiskInputs, risk: RiskResult): LpsBlock[] {
       const e = k.components![c.id]!;
       const shown = (q: { probability?: number; classProbability?: Partial<Record<(typeof RISK_LEVELS)[number], number>> } | undefined) => (e.byClass ? RISK_LEVELS.map((l) => `${riskLevelLabel(l)}: ${fac(q?.classProbability?.[l])}`).join('; ') : fac(q?.probability));
       const lineBased = e.byLine && (c.events === 'line' || c.events === 'nearLine');
-      return [c.label, fac(e.loss), lineBased ? (k.lines ?? []).map((line, n) => `${line.name?.trim() || `Line ${n + 1}`} — ${shown(line.probabilities?.[c.id])}`).join(' | ') || NOT : shown(e)];
+      return [c.label, fac(e.loss), lineBased ? (k.lines ?? []).map((line, n) => `${line.name?.trim() || tr`Line ${n + 1}`} — ${shown(line.probabilities?.[c.id])}`).join(' | ') || NOT : shown(e)];
     }) } }] : []),
     ...(needs('line', 'nearLine') ? [{ key: 'risk' as const, title: tr('Risk assessment — incoming lines as entered'), table: {
       headers: [tr('Line'), tr('Length (m)'), tr('Width, strikes on it (m)'), tr('Width, strikes near it (m)'), tr('Installation factor'), tr('Environment factor'), tr('Line type factor'), tr('Far-end structure area (m²)'), tr('Far-end location factor')],
-      rows: (k.lines ?? []).map((line, n) => [line.name?.trim() || `Line ${n + 1}`, ...[line.lengthM, line.strikeWidthM, line.nearWidthM, line.installationFactor, line.environmentFactor, line.typeFactor, line.farEndAreaM2, line.farEndLocationFactor].map((v) => (v !== undefined && Number.isFinite(v) ? n2(v) : '—'))])
+      rows: (k.lines ?? []).map((line, n) => [line.name?.trim() || tr`Line ${n + 1}`, ...[line.lengthM, line.strikeWidthM, line.nearWidthM, line.installationFactor, line.environmentFactor, line.typeFactor, line.farEndAreaM2, line.farEndLocationFactor].map((v) => (v !== undefined && Number.isFinite(v) ? n2(v) : '—'))])
     } }] : [])
   ];
   return [
@@ -78,7 +78,7 @@ function riskBlocks(k: RiskInputs, risk: RiskResult): LpsBlock[] {
       [tr('Thunderstorm days'), val(k.thunderDays, 'days/yr')],
       [tr('Strike point ratio'), fac(k.strikeRatio)],
       ...(k.strikeDensity !== undefined ? [[tr('Measured strike density'), val(k.strikeDensity, '/km²/yr')] as [string, string]] : []),
-      [tr('Collection area'), k.shape === 'area' ? `Entered: ${val(k.collectionAreaM2, 'm²')}` : k.shape === 'outline' ? (k.parts?.length ? tr('Roof outline and its parts, each pushed out by 3 × its own height') : tr('Roof outline pushed out by 3 × height')) : tr('Building rectangle pushed out by 3 × height')],
+      [tr('Collection area'), k.shape === 'area' ? tr`Entered: ${val(k.collectionAreaM2, 'm²')}` : k.shape === 'outline' ? (k.parts?.length ? tr('Roof outline and its parts, each pushed out by 3 × its own height') : tr('Roof outline pushed out by 3 × height')) : tr('Building rectangle pushed out by 3 × height')],
       ...(k.shape === 'outline' && k.parts?.length ? [[tr('Parts with their own height'), k.parts.map((part, n) => `${n + 1}: ${n2(areaOf(part.outline).area)} m² roof, ${val(part.heightM, 'm')} high`).join('; ')] as [string, string]] : []),
       [tr('Location factor'), fac(k.locationFactor)],
       [tr('Fire risk factor'), fac(k.fireRisk)],
@@ -145,7 +145,7 @@ export function lightningReportBlocks(project: Project, i: LpsInputs, keys: LpsS
     ...(risk ? riskBlocks(k, risk) : []),
     { key: 'inputs', title: tr('Inputs as entered'), pairs: [
       [tr('Building (length × width × height)'), r.invalid ? NOT : `${n2(i.lengthM)} × ${n2(i.widthM)} × ${n2(i.heightM)} m`],
-      [tr('Protection class'), i.lpsClass ? `Class ${i.lpsClass}` : NOT],
+      [tr('Protection class'), i.lpsClass ? tr`Class ${i.lpsClass}` : NOT],
       [tr('Risk assessment reference'), i.riskRef?.trim() || NOT],
       [tr('Air termination method'), `${sel.label} (${sel.reference})`],
       ...methodInputs,

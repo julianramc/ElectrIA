@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { SketchItem } from '../types';
 
 type Pt = [number, number];
@@ -106,10 +107,10 @@ export function trayFittings(items: SketchItem[], unitsPerMm: number): { fitting
 
 /** "Bend 90° 300", "Tee 300 × 150", "Cross 300", "Reducer 300 → 150". */
 export function fittingLabel(f: TrayFitting): string {
-  if (f.kind === 'bend') return `Bend ${f.angle}° ${f.sizes[0]}`;
-  if (f.kind === 'reducer') return `Reducer ${f.sizes[0]} → ${f.sizes[1]}`;
-  if (f.kind === 'tee') return f.sizes[0] === f.sizes[1] ? `Tee ${f.sizes[0]}` : `Tee ${f.sizes[0]} × ${f.sizes[1]}`;
-  return new Set(f.sizes).size === 1 ? `Cross ${f.sizes[0]}` : `Cross ${f.sizes.join(' × ')}`;
+  if (f.kind === 'bend') return tr`Bend ${f.angle}° ${f.sizes[0]}`;
+  if (f.kind === 'reducer') return tr`Reducer ${f.sizes[0]} → ${f.sizes[1]}`;
+  if (f.kind === 'tee') return f.sizes[0] === f.sizes[1] ? tr`Tee ${f.sizes[0]}` : tr`Tee ${f.sizes[0]} × ${f.sizes[1]}`;
+  return new Set(f.sizes).size === 1 ? tr`Cross ${f.sizes[0]}` : tr`Cross ${f.sizes.join(' × ')}`;
 }
 
 /** Fittings counted by their label, most first: [label, count]. */

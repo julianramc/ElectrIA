@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import ExcelJS from 'exceljs';
 import { scheduleCircuits } from '../calc/loadSchedule';
 import { SCHEDULE_GROUPS, scheduleGroups } from '../model/scheduleGroups';
@@ -177,14 +178,14 @@ export async function fillLoadScheduleTemplate(project: Project, template: Array
   try {
     await wb.xlsx.load(template as ArrayBuffer);
   } catch {
-    throw new Error('The template is not a readable .xlsx file.');
+    throw new Error(tr('The template is not a readable .xlsx file.'));
   }
   const tpl = wb.worksheets.find((w) => findRowTemplate(w) !== undefined) ?? wb.worksheets[0];
-  if (!tpl) throw new Error('The template has no sheets.');
+  if (!tpl) throw new Error(tr('The template has no sheets.'));
   const boards = templateBoards(project, opts.boardIds);
-  if (!boards.length) throw new Error('No DB with schedule circuits to fill the template with.');
+  if (!boards.length) throw new Error(tr('No DB with schedule circuits to fill the template with.'));
   const warnings: string[] = [];
-  if (findRowTemplate(tpl) === undefined) warnings.push('No row with {{row.…}} placeholders: circuits are not listed.');
+  if (findRowTemplate(tpl) === undefined) warnings.push(tr('No row with {{row.…}} placeholders: circuits are not listed.'));
   const unknown = new Set<string>();
   const model = tpl.model;
   const made = new Set<number>();
@@ -201,16 +202,16 @@ export async function fillLoadScheduleTemplate(project: Project, template: Array
   const fields = templateData(project, boards[0], opts.at).fields;
   const projectOnly = Object.fromEntries(Object.entries(fields).filter(([k]) => k.startsWith('project.') || k === 'date'));
   for (const ws of wb.worksheets) if (!made.has(ws.id)) ws.eachRow((row) => row.eachCell((cell) => fillCell(cell, projectOnly, unknown)));
-  if (unknown.size) warnings.push(`Unknown placeholders left as they are: ${[...unknown].map((k) => `{{${k}}}`).join(', ')}.`);
+  if (unknown.size) warnings.push(tr`Unknown placeholders left as they are: ${[...unknown].map((k) => `{{${k}}}`).join(', ')}.`);
   return { workbook: wb, boards, warnings };
 }
 
 /** The top of the template sheet as text, down to the repeated row (at most 8 rows and 8 columns), for a preview. */
 export async function templatePreview(template: ArrayBuffer | Uint8Array): Promise<{ rows: string[][]; repeatRow?: number }> {
   const wb = new ExcelJS.Workbook();
-  try { await wb.xlsx.load(template as ArrayBuffer); } catch { throw new Error('The template is not a readable .xlsx file.'); }
+  try { await wb.xlsx.load(template as ArrayBuffer); } catch { throw new Error(tr('The template is not a readable .xlsx file.')); }
   const ws = wb.worksheets.find((w) => findRowTemplate(w) !== undefined) ?? wb.worksheets[0];
-  if (!ws) throw new Error('The template has no sheets.');
+  if (!ws) throw new Error(tr('The template has no sheets.'));
   const at = findRowTemplate(ws);
   const last = Math.min(at ?? ws.rowCount, 8);
   const first = Math.max(1, last - 7);

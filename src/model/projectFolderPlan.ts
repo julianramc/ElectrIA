@@ -3,6 +3,7 @@
  * Pure, except the last part, which reads and writes this computer's own storage. The folder's place on
  * disk is never written into the project file: it differs from computer to computer. */
 
+import { tr } from '../idioma';
 import { applyOverrides, expandTemplate, fillName, FOLDER_LIMITS, FOLDER_WHEN, safeNamePart, walkNodes, type FolderBuilding, type FolderNode, type FolderTemplate, type FolderVars, type FolderWhen, type ProjectFolder } from './folderTemplates';
 import type { Project } from '../types';
 import type { ScopeId } from './brief';
@@ -35,15 +36,15 @@ export function folderFlags(project: Pick<Project, 'brief'>): FolderWhen[] {
  * name), or, when the template repeats for phases, the phases typed in the template (P1, P2…). */
 export function folderBuildings(project: Pick<Project, 'building'>, t?: Pick<FolderTemplate, 'repeat'>): FolderBuilding[] {
   const clean = (s: string, i: number, w: string) => safeNamePart(s).replace(/\s+/g, '-') || `${w}-${i + 1}`;
-  if (t?.repeat?.source === 'phases') return (t.repeat.phases ?? []).map((p, i) => ({ code: `P${i + 1}`, name: clean(p, i, 'Phase'), id: `phase:${i + 1}` }));
-  return (project.building?.buildings ?? []).map((b, i) => ({ code: `B${i + 1}`, name: clean(b.name, i, 'Building'), id: b.id }));
+  if (t?.repeat?.source === 'phases') return (t.repeat.phases ?? []).map((p, i) => ({ code: `P${i + 1}`, name: clean(p, i, tr('Phase')), id: `phase:${i + 1}` }));
+  return (project.building?.buildings ?? []).map((b, i) => ({ code: `B${i + 1}`, name: clean(b.name, i, tr('Building')), id: b.id }));
 }
 
 /** A folder name made safe for Windows as it is typed: reserved characters become "-", no trailing dot or space. */
 export const cleanFolderName = (name: string): string => safeNamePart(name).replace(/[. ]+$/, '').slice(0, 120);
 
 /** The project folder's suggested name: the template's root pattern filled; "Project" when nothing is known. */
-export const suggestedRootName = (t: FolderTemplate, vars: FolderVars): string => cleanFolderName(fillName(t.root, vars)) || 'Project';
+export const suggestedRootName = (t: FolderTemplate, vars: FolderVars): string => cleanFolderName(fillName(t.root, vars)) || tr('Project');
 
 /** Ids of the folders that start unticked: those whose condition is off, with everything inside them. */
 export function offByDefault(nodes: readonly FolderNode[], flags: Iterable<FolderWhen>): string[] {

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { BusbarType } from '../calc/busbar';
 import type { LaStandard } from '../calc/loadAssessment';
 import type { RoomType, UnitType } from '../types';
@@ -37,17 +38,17 @@ export function setCatalog(c: Catalog): void { current = c; forgetNetworks(); }
 
 /** Authority / company rules (Rules.xlsx), with the app's defaults. */
 export const RULES: { key: string; label: string; unit: string; value: number }[] = [
-  { key: 'pfMinimum', label: 'Minimum power factor (authority)', unit: '', value: 0.9 },
-  { key: 'motorStartVdLimitPct', label: 'Voltage drop while a motor starts', unit: '%', value: 10 },
-  { key: 'maxLtgPerCircuit', label: 'Lighting points per circuit (max)', unit: 'points', value: 10 },
-  { key: 'maxS13PerCircuit', label: '13 A socket-outlets per circuit (max)', unit: 'points', value: 6 },
-  { key: 'meter1PhMaxKw', label: '1-phase kWh meter up to', unit: 'kW', value: 13 },
-  { key: 'meter3PhMaxKw', label: '3-phase direct kWh meter up to (above: CT)', unit: 'kW', value: 70 },
-  { key: 'wattsLtg', label: 'Lighting point (generated DBs)', unit: 'W', value: 40 },
-  { key: 'wattsS13', label: '13 A socket-outlet (generated DBs)', unit: 'W', value: 200 },
-  { key: 'wattsWh', label: 'Water heater (generated DBs)', unit: 'W', value: 1500 },
-  { key: 'wattsCooker', label: 'Cooker (generated DBs)', unit: 'W', value: 3000 },
-  { key: 'wattsExfan', label: 'Exhaust fan (generated DBs)', unit: 'W', value: 40 }
+  { key: 'pfMinimum', label: tr('Minimum power factor (authority)'), unit: '', value: 0.9 },
+  { key: 'motorStartVdLimitPct', label: tr('Voltage drop while a motor starts'), unit: '%', value: 10 },
+  { key: 'maxLtgPerCircuit', label: tr('Lighting points per circuit (max)'), unit: 'points', value: 10 },
+  { key: 'maxS13PerCircuit', label: tr('13 A socket-outlets per circuit (max)'), unit: 'points', value: 6 },
+  { key: 'meter1PhMaxKw', label: tr('1-phase kWh meter up to'), unit: 'kW', value: 13 },
+  { key: 'meter3PhMaxKw', label: tr('3-phase direct kWh meter up to (above: CT)'), unit: 'kW', value: 70 },
+  { key: 'wattsLtg', label: tr('Lighting point (generated DBs)'), unit: 'W', value: 40 },
+  { key: 'wattsS13', label: tr('13 A socket-outlet (generated DBs)'), unit: 'W', value: 200 },
+  { key: 'wattsWh', label: tr('Water heater (generated DBs)'), unit: 'W', value: 1500 },
+  { key: 'wattsCooker', label: tr('Cooker (generated DBs)'), unit: 'W', value: 3000 },
+  { key: 'wattsExfan', label: tr('Exhaust fan (generated DBs)'), unit: 'W', value: 40 }
 ];
 export const rule = (key: string): number => current.rules[key] ?? RULES.find((r) => r.key === key)?.value ?? NaN;
 

@@ -84,7 +84,7 @@ function RoomsDevices({ plan, lvOn, elvOn, rooms, levelName, typeLabel, missingC
   return (
     <>
       <dl className="cad-props" aria-label={tr('Room devices of the rooms')}>
-        <dt>{tr('Rooms')}</dt><dd>{rooms === 'type' ? `${all} ${typeLabel ?? ''} room${s(all)} on ${levelName ?? ''}`.replace(/ {2,}/g, ' ').trim() : `${all} room${s(all)} on ${levelName ?? ''}`.trim()}</dd>
+        <dt>{tr('Rooms')}</dt><dd>{rooms === 'type' ? tr`${all} ${typeLabel ?? ''} room${s(all)} on ${levelName ?? ''}`.replace(/ {2,}/g, ' ').trim() : tr`${all} room${s(all)} on ${levelName ?? ''}`.trim()}</dd>
         {lvOn && <><dt>{tr('Lights')}</dt><dd>{plan.lights}</dd><dt>{tr('Twin sockets')}</dt><dd>{plan.sockets}</dd></>}
         {elvOn && <><dt>{tr('ELV devices')}</dt><dd>{plan.elv}</dd></>}
         {plan.circuits.length > 0 && <><dt>{tr('Circuits')}</dt><dd>{plan.circuits.map((c) => <div key={c.feeder.id}>{circuitWay(c.feeder)} +{c.added} → {c.after} / {max}</div>)}</dd></>}

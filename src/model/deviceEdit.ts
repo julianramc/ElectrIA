@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { rule } from '../database/catalog';
 import { copyElv, elvAlike, isElvType, moveElv, placeElvAt, removeElvs, replaceElv, turnElv } from '../components/elv/elvCadDevices';
 import { LV_PALETTE, lvItemOf, moveItem, placeAccessory, placeLvPoint, removeItem, type PlacedItem } from './cadDevices';
@@ -151,7 +152,7 @@ export function replaceDevices(p: Project, items: PlacedItem[], type: string): {
 
 /** Moves LV points to another circuit: off the old circuit's count, onto the new one's. */
 export function toCircuit(p: Project, items: PlacedItem[], feederId: string): { project: Project; changed: number } {
-  if (!p.feeders.some((f) => f.id === feederId)) throw new Error('Choose the circuit.');
+  if (!p.feeders.some((f) => f.id === feederId)) throw new Error(tr('Choose the circuit.'));
   let next = p, changed = 0;
   for (const it of items) {
     const d = it.what === 'lv' ? lvOf(next, it.id) : undefined;
@@ -202,7 +203,7 @@ export function alongLine(a: Pt, b: Pt, by: { count: number } | { spacing: numbe
 
 /** Places devices along a line: LV points on the circuit chosen, or ELV devices. */
 export function placeAlong(p: Project, level: LevelRef, type: string, feederId: string, at: Pt[]): { project: Project; placed: number } {
-  if (!at.length) throw new Error('Draw the line first.');
+  if (!at.length) throw new Error(tr('Draw the line first.'));
   if (isElvType(type)) return { project: placeElvAt(p, type, level, at), placed: at.length };
   let next = p;
   for (const [x, y] of at) next = placeLvPoint(next, level, type as PointType, feederId, x, y).project;
@@ -216,7 +217,7 @@ export const onBoard = (p: Project, items: PlacedItem[], boardId: string): Place
 /** Renames a board (its name; the ID stays, as circuits and cables refer to it). */
 export function renameBoard(p: Project, boardId: string, name: string): Project {
   const n = name.trim();
-  if (!n) throw new Error('Type the new name.');
+  if (!n) throw new Error(tr('Type the new name.'));
   return { ...p, boards: p.boards.map((b) => (b.id === boardId ? { ...b, name: n } : b)) };
 }
 

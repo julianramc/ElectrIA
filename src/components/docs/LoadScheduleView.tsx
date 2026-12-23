@@ -305,7 +305,7 @@ export default function LoadScheduleView({
       onChange(next, { step: true });
       const r = rcbosOf(next, next.boards.find((b) => b.id === board.id)!).find((x) => x.circuit.id === activeRow.f.id)!;
       const what = kind === 'addon' ? tr`RCD add-on block ${r.label} on its MCB (${r.name})` : tr`${RCBO_KIND_TEXT[kind]} ${r.label} in place of the MCB (${r.name})`;
-      onStatus(`${activeRow.ref}: ${what}${activeRow.group ? `; it leaves ELCB-${activeRow.group.index}` : ''}`);
+      onStatus(`${activeRow.ref}: ${what}${activeRow.group ? tr`; it leaves ELCB-${activeRow.group.index}` : ''}`);
     } catch (e) {
       onStatus(e instanceof Error ? e.message : String(e));
     }
@@ -418,7 +418,7 @@ export default function LoadScheduleView({
       info={form === 'riser' ? <p>{tr('For high-rise buildings: the busbar riser from the MDB and each floor’s tap-off to its SMDB / DB, with connected load per phase, TCL, D.F, MD and kWh meters.')}</p> : form === 'tx' ? <p>{tr('Authority summary of every transformer: main breaker and setting, fault duty, connected load per phase, TCL, demand factor, MDL and the kWh meters it feeds. Loads and meters come from the MD forms and load schedules below each transformer.')}</p> : form === 'md'
         ? <p>{tr('Authority form for a meter cabinet, MDB, SMDB or MCC: its incomer and every outgoing feeder. Connected load per phase, TCL and MDL come from everything below each feeder, down to the DB load schedules. Type ratings, cable type, meters and remarks in the white cells.')}</p>
         : <>
-        <p>{co ? 'Escribe los circuitos aquí o en el unifilar: son los mismos datos. Cada circuito lleva su posición en el tablero (1, 3, 5 a la izquierda; 2, 4, 6 a la derecha); los de varios polos, todas las suyas (1-3). Carga por circuito = puntos × vatios por unidad.' : tr('Enter circuits here or on the SLD — both edit the same data. Circuit references are phase + way (R1, Y1, B1, R2…; RYB = 3-phase). Load per circuit = points × WATT/UNIT (your input).')}</p>
+        <p>{co ? tr('Escribe los circuitos aquí o en el unifilar: son los mismos datos. Cada circuito lleva su posición en el tablero (1, 3, 5 a la izquierda; 2, 4, 6 a la derecha); los de varios polos, todas las suyas (1-3). Carga por circuito = puntos × vatios por unidad.') : tr('Enter circuits here or on the SLD — both edit the same data. Circuit references are phase + way (R1, Y1, B1, R2…; RYB = 3-phase). Load per circuit = points × WATT/UNIT (your input).')}</p>
         <p>{tr`Lighting circuits (LTG / fans only): min ${settings.minWireLightingMm2} mm², ${settings.elcbLightingMa} mA ELCB; power circuits: min ${settings.minWirePowerMm2} mm², ${settings.elcbPowerMa} mA ELCB — change these in Project settings.`}</p>
         <p>{tr('MCB and wire are sized from the load, voltage drop and earth fault; a size chosen by hand is kept.')}</p>
       </>}
@@ -732,7 +732,7 @@ export default function LoadScheduleView({
                           onBlur={(e) => { const v = Number(e.target.value.replace(',', '.')); if (v > 0 && v !== f.lengthM) patch(f.id, { lengthM: v }); else e.target.value = String(f.lengthM); }}
                           aria-label={tr`${r.ref} length`} /></td>
                         <td className={r.status} title={r.belowMin ? tr`Wire below the ${r.minWire} mm² minimum for ${r.category} circuits` : odd.has(f.id) ? oddTitle(f, odd.get(f.id)!) : undefined}>
-                          {r.belowMin ? tr`< ${r.minWire} mm²` : STATUS_LABEL[r.status]}
+                          {r.belowMin ? `< ${r.minWire} mm²` : STATUS_LABEL[r.status]}
                           {odd.has(f.id) && <>{' '}<button className="chip" title={oddTitle(f, odd.get(f.id)!)} onClick={() => makeOddRcbo(f, r.ref, odd.get(f.id)!)}>{tr('Make RCBO')}</button></>}
                         </td>
                         <td><input className="room" data-cell={cell(f.id, 'remarks')} value={f.remarks ?? ''} onChange={(e) => patch(f.id, { remarks: e.target.value || undefined })} aria-label={tr`${r.ref} remarks`} /></td>

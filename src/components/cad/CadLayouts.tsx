@@ -338,15 +338,15 @@ export function TablePanel({ sheet, table, labels, onChange, onDelete }: {
     <div className="cad-devform cad-vpform" aria-label={tr('Table properties')}>
       <b>{name} <span className="m">{sheet.number}</span></b>
       <label>{tr('Width')}
-        <select aria-label={tr('Table width')} value={TABLE_WIDTHS.includes(table.widthMm) ? table.widthMm : 'custom'} onChange={(e) => e.target.value !== 'custom' && onChange({ widthMm: Number(e.target.value) }, `${e.target.value} mm wide`)}>
+        <select aria-label={tr('Table width')} value={TABLE_WIDTHS.includes(table.widthMm) ? table.widthMm : 'custom'} onChange={(e) => e.target.value !== 'custom' && onChange({ widthMm: Number(e.target.value) }, tr`${e.target.value} mm wide`)}>
           {TABLE_WIDTHS.map((k) => <option key={k} value={k}>{tr`${k} mm`}</option>)}
           <option value="custom">{TABLE_WIDTHS.includes(table.widthMm) ? tr('Custom…') : tr`${table.widthMm} mm`}</option>
         </select>
       </label>
       <label>{tr('Custom (mm)')}<input aria-label={tr('Custom width')} inputMode="numeric" value={custom} placeholder={String(table.widthMm)} onChange={(e) => setCustom(e.target.value)}
-        onBlur={() => { const k = Math.round(Number(custom)); if (k >= 40 && k !== table.widthMm) onChange({ widthMm: k }, `${k} mm wide`); setCustom(''); }} /></label>
+        onBlur={() => { const k = Math.round(Number(custom)); if (k >= 40 && k !== table.widthMm) onChange({ widthMm: k }, tr`${k} mm wide`); setCustom(''); }} /></label>
       <div className="seg" role="group" aria-label={tr('Text height')}>
-        {([2.5, 3.5] as const).map((h) => <button key={h} className={(table.textMm ?? 2.5) === h ? 'on' : ''} onClick={() => (table.textMm ?? 2.5) !== h && onChange({ textMm: h === 2.5 ? undefined : h }, `${h} mm text`)}>{tr`${h} mm`}</button>)}
+        {([2.5, 3.5] as const).map((h) => <button key={h} className={(table.textMm ?? 2.5) === h ? 'on' : ''} onClick={() => (table.textMm ?? 2.5) !== h && onChange({ textMm: h === 2.5 ? undefined : h }, tr`${h} mm text`)}>{tr`${h} mm`}</button>)}
       </div>
       {legend && <div className="seg" role="group" aria-label={tr('Columns')}>
         {([1, 2] as const).map((c) => <button key={c} className={(table.cols ?? 1) === c ? 'on' : ''} onClick={() => (table.cols ?? 1) !== c && onChange({ cols: c === 1 ? undefined : c }, `${c} column${c === 1 ? '' : 's'}`)}>{c} {c === 1 ? 'column' : 'columns'}</button>)}
@@ -390,16 +390,16 @@ export function ViewportPanel({ project, sheet, vp, refs, onChange, onDelete, on
         onBlur={() => { const k = Math.round(Number(custom)); if (k > 0 && k !== vp.scale) onChange({ scale: k }, `scale 1:${k}`); setCustom(''); }} /></label>
       <div className="seg" role="group" aria-label={tr('Locked')}>
         <button className={isLocked(vp) ? 'on' : ''} onClick={() => !isLocked(vp) && onChange({ locked: undefined }, 'locked')}>{tr('Locked')}</button>
-        <button className={!isLocked(vp) ? 'on' : ''} onClick={() => isLocked(vp) && onChange({ locked: false }, 'unlocked: pan and zoom inside it move its view')}>{tr('Unlocked')}</button>
+        <button className={!isLocked(vp) ? 'on' : ''} onClick={() => isLocked(vp) && onChange({ locked: false }, tr('unlocked: pan and zoom inside it move its view'))}>{tr('Unlocked')}</button>
       </div>
       <div className="seg" role="group" aria-label={tr('Shows')}>
-        {PLAN_TYPES.map((t) => <button key={t} className={(vp.shows ?? sheet.plan) === t ? 'on' : ''} onClick={() => onChange({ shows: t === sheet.plan ? undefined : t }, `shows the ${PLAN_LABEL[t].toLowerCase()}`)}>{PLAN_LABEL[t].replace(' layout', '')}</button>)}
+        {PLAN_TYPES.map((t) => <button key={t} className={(vp.shows ?? sheet.plan) === t ? 'on' : ''} onClick={() => onChange({ shows: t === sheet.plan ? undefined : t }, tr`shows the ${PLAN_LABEL[t].toLowerCase()}`)}>{PLAN_LABEL[t].replace(' layout', '')}</button>)}
       </div>
       {refs.length > 0 && <div role="group" aria-label={tr('References in this viewport')}>{refs.map((r) => {
         const off = vp.refsOff?.includes(r) ?? false;
-        return <label key={r}><input type="checkbox" checked={!off} onChange={() => { const next = off ? (vp.refsOff ?? []).filter((x) => x !== r) : [...(vp.refsOff ?? []), r]; onChange({ refsOff: next.length ? next : undefined }, `reference ${r} ${off ? 'shown' : 'hidden'} here`); }} /> {r}</label>;
+        return <label key={r}><input type="checkbox" checked={!off} onChange={() => { const next = off ? (vp.refsOff ?? []).filter((x) => x !== r) : [...(vp.refsOff ?? []), r]; onChange({ refsOff: next.length ? next : undefined }, tr`reference ${r} ${off ? tr('shown') : tr('hidden')} here`); }} /> {r}</label>;
       })}</div>}
-      <label><input type="checkbox" checked={!!vp.frame} onChange={() => onChange({ frame: vp.frame ? undefined : true }, vp.frame ? 'frame not printed' : 'frame printed')} />{tr(' Frame prints')}</label>
+      <label><input type="checkbox" checked={!!vp.frame} onChange={() => onChange({ frame: vp.frame ? undefined : true }, vp.frame ? tr('frame not printed') : 'frame printed')} />{tr(' Frame prints')}</label>
       <div className="cad-devbtns"><span>{tr('Outline: ')}<span className="m">{vp.clip ? tr`clipped, ${vp.clip.length} corners` : tr('its frame')}</span></span><button className="chip" onClick={onClip}>{tr('Clip…')}</button>{vp.clip && <button className="chip" onClick={onUnclip}>{tr('Remove')}</button>}</div>
       <div className="cad-devbtns"><button className="chip" onClick={onLayers}>{tr('Layers in this viewport…')}</button><button className="chip" onClick={onDelete}>{tr('Delete viewport')}</button></div>
     </div>

@@ -1,3 +1,4 @@
+import { tipoTablero } from '../idioma/tipoTablero';
 import { tr } from '../idioma';
 import { useMemo, useState } from 'react';
 import type { Board, Project } from '../types';
@@ -143,7 +144,7 @@ function QuickCreate({ project, emergencyKva, onCreate, onList }: { project: Pro
               <div key={m}>
                 <div className="bh-row"><b>{m}</b> <span className="chip-lite">{tr('MDB')}</span></div>
                 {(kids.get(m) ?? []).slice(0, 60).map((s) => (
-                  <div key={s.id} className="bh-row" style={{ paddingLeft: 26 }}><b>{s.id}</b> <span className="chip-lite">{s.kind}</span>{kids.get(s.id)?.length ? <span className="m">{tr` → ${kids.get(s.id)!.length} DB: ${kids.get(s.id)![0].id}${kids.get(s.id)!.length > 1 ? ` … ${kids.get(s.id)![kids.get(s.id)!.length - 1].id}` : ''}`}</span> : null}</div>
+                  <div key={s.id} className="bh-row" style={{ paddingLeft: 26 }}><b>{s.id}</b> <span className="chip-lite">{tipoTablero(s.kind)}</span>{kids.get(s.id)?.length ? <span className="m">{tr` → ${kids.get(s.id)!.length} DB: ${kids.get(s.id)![0].id}${kids.get(s.id)!.length > 1 ? ` … ${kids.get(s.id)![kids.get(s.id)!.length - 1].id}` : ''}`}</span> : null}</div>
                 ))}
               </div>
             ))}

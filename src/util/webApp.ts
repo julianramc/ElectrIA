@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useEffect, useState } from 'react';
 import type { Project } from '../types';
 import { safeFileName } from './files';
@@ -83,7 +84,7 @@ export function useWebApp(): { offline: OfflineState; canInstall: boolean; insta
 export async function downloadProjectFile(project: Project): Promise<string | null> {
   const text = JSON.stringify({ ...project, format: 'lvds.project' }, null, 2);
   const name = `${safeFileName(project.name || 'project')}.lvds`;
-  const about = `keep it safe; open it here or in the desktop app. ${backupContents(project)}`;
+  const about = tr`keep it safe; open it here or in the desktop app. ${backupContents(project)}`;
   if (isPhoneApp()) {
     const saved = await saveOnPhone(name, text);
     return saved === null ? null : `Saved ${saved} — ${about}`;
@@ -109,7 +110,7 @@ export function chooseProjectFile(): Promise<{ project: Project; name: string } 
       if (!f) return resolve(null);
       try {
         const p = JSON.parse(await f.text()) as Project;
-        if (!p || !Array.isArray(p.boards) || !Array.isArray(p.feeders)) throw new Error(`${f.name} is not an ElectrIA project`);
+        if (!p || !Array.isArray(p.boards) || !Array.isArray(p.feeders)) throw new Error(tr`${f.name} is not an ElectrIA project`);
         resolve({ project: p, name: f.name });
       } catch (e) { reject(e); }
     };
@@ -121,5 +122,5 @@ export function chooseProjectFile(): Promise<{ project: Project; name: string } 
 export function backupContents(p: Project): string {
   const linked = (p.receivedDocs ?? []).filter((d) => d.link && !d.supersededBy).length;
   const docs = (p.receivedDocs ?? []).length;
-  return `Includes the design, drawings, revisions, modification records, review comments and the register of received documents${docs ? ` (${docs})` : ''}. Does not include the files themselves${linked ? ` (${linked} linked document${linked === 1 ? '' : 's'}: only the paths are kept)` : ''}, or checkpoints.`;
+  return tr`Includes the design, drawings, revisions, modification records, review comments and the register of received documents${docs ? ` (${docs})` : ''}. Does not include the files themselves${linked ? tr` (${linked} linked document${linked === 1 ? '' : 's'}: only the paths are kept)` : ''}, or checkpoints.`;
 }

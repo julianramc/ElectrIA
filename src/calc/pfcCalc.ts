@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { capVoltage } from './pfc';
 import { rule } from '../database/catalog';
 import { breakerRatings } from './sizing';
@@ -56,7 +57,7 @@ export function suggestStep(q1: number, need: number, step: number): number | un
 }
 
 /** A power factor with its direction, e.g. "0.800 lagging" / "0.800 leading" / "1.000". */
-export const pfText = (pf: number, leading: boolean, d = 3) => (pf >= 1 - 1e-9 ? (1).toFixed(d) : `${pf.toFixed(d)} ${leading ? 'leading' : 'lagging'}`);
+export const pfText = (pf: number, leading: boolean, d = 3) => (pf >= 1 - 1e-9 ? (1).toFixed(d) : `${pf.toFixed(d)} ${leading ? tr('leading') : tr('lagging')}`);
 /** Signed phase angle from P and Q: atan2(Q, P) — negative when leading. */
 const angleDeg = (p: number, q: number) => (Math.atan2(q, p) * 180) / Math.PI;
 
@@ -92,14 +93,14 @@ export function loadOf(i: PfcCalcInput): { p: number; q: number; how: string[] }
       const h = Math.max(1, Number.isFinite(i.hours) ? (i.hours as number) : 720);
       const kwh = nn(i.kwh), kvarh = kwh > 0 && Number.isFinite(i.kvarh) ? (i.kvarh as number) : 0;
       const pfAvg = kwh > 0 ? kwh / Math.hypot(kwh, kvarh) : 1;
-      return { p: kwh / h, q: kvarh / h, how: [`Average PF = kWh ÷ √(kWh² + kvarh²) = ${kwh} ÷ √(${kwh}² + ${kvarh}²) = ${pfAvg.toFixed(3)}`, `Average P = ${kwh} kWh ÷ ${h} h = ${fig.power(kwh / h)} kW (Q = ${fig.power(kvarh / h)} kvar)`] };
+      return { p: kwh / h, q: kvarh / h, how: [tr`Average PF = kWh ÷ √(kWh² + kvarh²) = ${kwh} ÷ √(${kwh}² + ${kvarh}²) = ${pfAvg.toFixed(3)}`, tr`Average P = ${kwh} kWh ÷ ${h} h = ${fig.power(kwh / h)} kW (Q = ${fig.power(kvarh / h)} kvar)`] };
     }
     case 'loads': {
       let p = 0, q = 0;
       for (const r of i.loads ?? []) { const kw = nn(r.kw) * nn(r.qty); p += kw; q += kw * tan(r.pf); }
-      return { p, q, how: [`P = Σ kW = ${fig.power(p)} kW; Q = Σ kW × tan φ = ${fig.power(q)} kvar (${(i.loads ?? []).length} loads)`] };
+      return { p, q, how: [tr`P = Σ kW = ${fig.power(p)} kW; Q = Σ kW × tan φ = ${fig.power(q)} kvar (${(i.loads ?? []).length} loads)`] };
     }
-    default: { const p = nn(i.kw); return { p, q: p * tan(pf), how: [`Q = P × tan φ1 = ${p} × tan(acos ${pf}) = ${fig.power(p * tan(pf))} kvar`] }; }
+    default: { const p = nn(i.kw); return { p, q: p * tan(pf), how: [tr`Q = P × tan φ1 = ${p} × tan(acos ${pf}) = ${fig.power(p * tan(pf))} kvar`] }; }
   }
 }
 
@@ -125,9 +126,9 @@ export function calcPfc(i: PfcCalcInput): PfcCalcResult {
   const q2 = q1 - activeKvar;
   const suggestedStepKvar = !targetReached && requiredKvar > 0 ? suggestStep(q1, requiredKvar, step) : undefined;
   if (!targetReached && requiredKvar > 0) {
-    warnings.push(`Target ${target} not achievable with ${step} kvar steps without going leading: ${activeSteps ? `${activeSteps} of ${steps} step${steps > 1 ? 's' : ''} (${activeKvar} kvar) switched in gives PF ${(p / Math.hypot(p, q2)).toFixed(3)}` : `the ${step} kvar step stays off (switching it in would give ${fig.power(q1 - step)} kvar, leading), so nothing changes`}.${suggestedStepKvar ? ` A ${suggestedStepKvar} kvar step would reach it.` : ''}`);
+    warnings.push(tr`Target ${target} not achievable with ${step} kvar steps without going leading: ${activeSteps ? tr`${activeSteps} of ${steps} step${steps > 1 ? 's' : ''} (${activeKvar} kvar) switched in gives PF ${(p / Math.hypot(p, q2)).toFixed(3)}` : tr`the ${step} kvar step stays off (switching it in would give ${fig.power(q1 - step)} kvar, leading), so nothing changes`}.${suggestedStepKvar ? tr` A ${suggestedStepKvar} kvar step would reach it.` : ''}`);
   }
-  if (bankKvar > activeKvar && targetReached) warnings.push(`At this load ${activeSteps} of ${steps} steps (${activeKvar} of ${bankKvar} kvar) are switched in; the rest is spare for higher load`);
+  if (bankKvar > activeKvar && targetReached) warnings.push(tr`At this load ${activeSteps} of ${steps} steps (${activeKvar} of ${bankKvar} kvar) are switched in; the rest is spare for higher load`);
   const s2 = Math.hypot(p, q2);
   const pf2 = s2 > 0 ? p / s2 : 1;
   const i1 = I(s1), i2 = I(s2);
@@ -136,10 +137,10 @@ export function calcPfc(i: PfcCalcInput): PfcCalcResult {
   const thd = Number.isFinite(i.thdIPct) ? i.thdIPct : undefined;
   const detunedPct: 0 | 7 | 14 = (thd !== undefined ? thd > 40 : i.harmonics === 'high') ? 14 : (thd !== undefined ? thd > 10 : i.harmonics !== 'none') ? 7 : 0;
   const detuneReason = thd !== undefined
-    ? `Measured current THD ${thd} %: ${detunedPct ? `${detunedPct} % detuned reactors (tuned to ${detunedPct === 7 ? 189 : 134} Hz)` : 'plain capacitors'}`
-    : i.harmonics === 'none' ? 'No significant non-linear load: plain capacitors'
-      : i.harmonics === 'some' ? 'Some non-linear load (VFDs, UPS, LED): 7 % detuned reactors (189 Hz) to avoid resonance'
-        : 'High non-linear load: 14 % detuned reactors (134 Hz) — confirm with a harmonic survey';
+    ? tr`Measured current THD ${thd} %: ${detunedPct ? tr`${detunedPct} % detuned reactors (tuned to ${detunedPct === 7 ? 189 : 134} Hz)` : tr('plain capacitors')}`
+    : i.harmonics === 'none' ? tr('No significant non-linear load: plain capacitors')
+      : i.harmonics === 'some' ? tr('Some non-linear load (VFDs, UPS, LED): 7 % detuned reactors (189 Hz) to avoid resonance')
+        : tr('High non-linear load: 14 % detuned reactors (134 Hz) — confirm with a harmonic survey');
   const capV = capVoltage(v, detunedPct);
   const bankCurrentA = (bankKvar * 1000) / (SQRT3 * v);
   const breakerA = bankKvar ? breakerRatings().find((r) => r >= bankCurrentA * 1.43) : undefined;
@@ -149,10 +150,10 @@ export function calcPfc(i: PfcCalcInput): PfcCalcResult {
     const s = Math.hypot(p, q);
     return { steps: k, kvar, pf: s > 0 ? (q < 0 ? -p / s : p / s) : 1, kva: s, a: I(s) };
   });
-  if (q1 < -1e-9) warnings.push(`The load is net leading (capacitive): Q = ${fig.power(q1)} kvar, PF ${pf1.toFixed(3)} leading. Capacitors add leading kvar, so none is selected and nothing changes. A leading PF needs a different remedy (e.g. switching existing capacitors off, a shunt reactor) — not designed here.`);
-  else if (pf1 >= target) warnings.push(`The power factor is already ${pf1.toFixed(3)} — at or above the target ${target}`);
-  if (i.mode === 'bill') warnings.push('From a bill, P and Q are averages over the period (net kvarh): they can hide times of leading and lagging operation. Check a switched bank against measured load conditions before relying on it.');
-  if (pf1 < rule('pfMinimum')) warnings.push(`PF ${pf1.toFixed(2)} is below the authority's ${rule('pfMinimum').toFixed(2)} minimum`);
+  if (q1 < -1e-9) warnings.push(tr`The load is net leading (capacitive): Q = ${fig.power(q1)} kvar, PF ${pf1.toFixed(3)} leading. Capacitors add leading kvar, so none is selected and nothing changes. A leading PF needs a different remedy (e.g. switching existing capacitors off, a shunt reactor) — not designed here.`);
+  else if (pf1 >= target) warnings.push(tr`The power factor is already ${pf1.toFixed(3)} — at or above the target ${target}`);
+  if (i.mode === 'bill') warnings.push(tr('From a bill, P and Q are averages over the period (net kvarh): they can hide times of leading and lagging operation. Check a switched bank against measured load conditions before relying on it.'));
+  if (pf1 < rule('pfMinimum')) warnings.push(tr`PF ${pf1.toFixed(2)} is below the authority's ${rule('pfMinimum').toFixed(2)} minimum`);
   const t = nn(i.transformerKva);
   return {
     p, q1, s1, pf1, phi1Deg: angleDeg(p, q1), i1, leading1: q1 < -1e-9, leading2: q2 < -1e-9,
@@ -170,9 +171,9 @@ export function calcPfc(i: PfcCalcInput): PfcCalcResult {
       return { pf, kvar: k, bank, activeKvar: o.k * step, achievedPf: Math.hypot(p, qa) > 0 ? p / Math.hypot(p, qa) : 1, reached: k <= 0 || o.reached };
     }),
     activeSteps, activeKvar, targetReached, suggestedStepKvar,
-    derivation: [...how, `Qc = P × (tan φ1 − tan φ2) = ${fig.power(p)} × (${(p > 0 ? q1 / p : 0).toFixed(3)} − ${tan(target).toFixed(3)}) = ${fig.power(p * ((p > 0 ? q1 / p : 0) - tan(target)))} kvar${requiredKvar > 0 ? '' : ' → none needed (≤ 0)'}`,
-      `Installed ${bankKvar} kvar = ${steps} × ${step} kvar; switched in at this load: ${activeSteps} step${activeSteps === 1 ? '' : 's'} = ${activeKvar} kvar (fewest steps reaching the target without going leading${targetReached ? '' : ' — target not reached'})`,
-      `Q2 = Q1 − switched kvar = ${fig.power(q1)} − ${activeKvar} = ${fig.power(q2)} kvar → PF2 = P ÷ √(P² + Q2²)`],
+    derivation: [...how, tr`Qc = P × (tan φ1 − tan φ2) = ${fig.power(p)} × (${(p > 0 ? q1 / p : 0).toFixed(3)} − ${tan(target).toFixed(3)}) = ${fig.power(p * ((p > 0 ? q1 / p : 0) - tan(target)))} kvar${requiredKvar > 0 ? '' : tr(' → none needed (≤ 0)')}`,
+      tr`Installed ${bankKvar} kvar = ${steps} × ${step} kvar; switched in at this load: ${activeSteps} step${activeSteps === 1 ? '' : 's'} = ${activeKvar} kvar (fewest steps reaching the target without going leading${targetReached ? '' : tr(' — target not reached')})`,
+      tr`Q2 = Q1 − switched kvar = ${fig.power(q1)} − ${activeKvar} = ${fig.power(q2)} kvar → PF2 = P ÷ √(P² + Q2²)`],
     warnings
   };
 }
@@ -261,7 +262,7 @@ export function phasorSvg(r: PfcCalcResult, voltageV: number, mono = false): str
   <text x="${Math.min(b1x + 6, W - 70)}" y="${b1y + 16}" fill="${c.before}" font-weight="700">I1 ${n0(r.i1)} A</text>
   ${r.activeKvar > 0 ? `<line x1="${cx}" y1="${cy}" x2="${a1x}" y2="${a1y}" stroke="${c.after}" stroke-width="2.5" marker-end="url(#ar-a)"/>
   <text x="${a1x + 6}" y="${a1y - 4}" fill="${c.after}" font-weight="700">I2 ${n0(r.i2)} A</text>` : ''}
-  <text x="${cx}" y="${H - 8}" fill="currentColor" opacity=".7" font-size="11">${r.leading1 ? 'I leads V (drawn above V): the load is capacitive.' : 'I lags V by φ; the bank pulls it in and down.'}</text>
+  <text x="${cx}" y="${H - 8}" fill="currentColor" opacity=".7" font-size="11">${r.leading1 ? tr('I leads V (drawn above V): the load is capacitive.') : tr('I lags V by φ; the bank pulls it in and down.')}</text>
   </svg>`;
 }
 

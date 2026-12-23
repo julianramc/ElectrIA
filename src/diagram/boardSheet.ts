@@ -223,7 +223,7 @@ export function boardSheetSvg(project: Project, board: Board, results: FeederRes
   const rows: [string, string][] = [
     ['BOARD', cut(`${board.id}${board.name && board.name !== board.id ? ` — ${board.name}` : ''}`, 40)],
     ['LOCATION', cut(boardLocation(project, board) || '—', 40)],
-    ['SUPPLY', riser ? tr`Tap-off from ${riser.name} (${board.upstreamId})${opts.fromSheet ? tr`, sheet ${opts.fromSheet}` : ''}` : board.upstreamId ? `From ${board.upstreamId}${opts.fromSheet ? `, sheet ${opts.fromSheet}` : ''}` : sp ? supplyRow(sp, board) : tr`Transformer ${board.sourceKva ?? '—'} kVA`],
+    ['SUPPLY', riser ? tr`Tap-off from ${riser.name} (${board.upstreamId})${opts.fromSheet ? tr`, sheet ${opts.fromSheet}` : ''}` : board.upstreamId ? tr`From ${board.upstreamId}${opts.fromSheet ? `, sheet ${opts.fromSheet}` : ''}` : sp ? supplyRow(sp, board) : tr`Transformer ${board.sourceKva ?? '—'} kVA`],
     ['TCL / DF / MDL', `${fmtFixed(ps.tclKw, 2)} kW / ${ps.df.toFixed(2)} / ${fmtFixed(ps.mdlKw, 2)} kW`],
     [tr('DEMAND CURRENT'), `${fmtFixed(s.currentA, 1)} A${boardRatedA(board) ? tr` of ${boardRatedA(board)} A (${fmtFixed(s.loadingPct ?? 0, 0)} %)` : ''}`],
     [tr('FAULT LEVEL'), Number.isFinite(s.faultKA) ? `${fmtFixed(s.faultKA, 1)} kA` : tr('not calculated')],

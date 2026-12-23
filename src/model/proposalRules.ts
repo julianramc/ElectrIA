@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import type { ModificationRecord, ModOp, ModStatus, ModTarget } from './designChanges';
 import { PROPOSABLE } from './designChanges';
@@ -22,39 +23,39 @@ const UNSAFE = new Set(['__proto__', 'constructor', 'prototype']);
 
 /** Why one change cannot be applied (undefined when it can). Checked for every change before any is applied. */
 export function opProblem(op: ModOp): string | undefined {
-  if (!TARGETS.includes(op.target)) return `${op.label ?? op.field}: unknown kind of item “${String(op.target)}”`;
-  if (UNSAFE.has(op.field) || UNSAFE.has(String(op.targetId))) return 'a forbidden name';
+  if (!TARGETS.includes(op.target)) return tr`${op.label ?? op.field}: unknown kind of item “${String(op.target)}”`;
+  if (UNSAFE.has(op.field) || UNSAFE.has(String(op.targetId))) return tr('a forbidden name');
   const def = PROPOSABLE[op.target].find((f) => f.key === op.field);
-  if (!def) return `${op.field} cannot be changed by a modification`;
-  if ((op.target === 'project') !== (op.targetId === undefined)) return op.target === 'project' ? 'a project setting names no item' : `${def.label} needs an item`;
+  if (!def) return tr`${op.field} cannot be changed by a modification`;
+  if ((op.target === 'project') !== (op.targetId === undefined)) return op.target === 'project' ? tr('a project setting names no item') : tr`${def.label} needs an item`;
   const a = op.after;
-  if (def.kind === 'number' && (typeof a !== 'number' || !Number.isFinite(a))) return `${def.label} needs a number`;
-  if (def.kind === 'bool' && typeof a !== 'boolean') return `${def.label} is yes or no`;
-  if (def.kind === 'text' && (typeof a !== 'string' || !a.trim())) return `${def.label} needs a value`;
+  if (def.kind === 'number' && (typeof a !== 'number' || !Number.isFinite(a))) return tr`${def.label} needs a number`;
+  if (def.kind === 'bool' && typeof a !== 'boolean') return tr`${def.label} is yes or no`;
+  if (def.kind === 'text' && (typeof a !== 'string' || !a.trim())) return tr`${def.label} needs a value`;
   return undefined;
 }
 
 /** Everything wrong with a record's structure; an empty list means it is sound. */
 export function validateRecord(rec: ModificationRecord): string[] {
   const out: string[] = [];
-  if (!rec || typeof rec !== 'object') return ['not a record'];
-  if (!/^MOD-\d+$/.test(String(rec.id))) out.push('the record number is not MOD-nnn');
-  if (!STATUSES.includes(rec.status)) out.push(`unknown status “${String(rec.status)}”`);
-  if (!Array.isArray(rec.history) || !rec.history.length) out.push('there is no history');
-  else if (rec.history[rec.history.length - 1].status !== rec.status) out.push('the history does not end at the current status');
-  if (!Array.isArray(rec.ops)) return [...out, 'the changes are missing'];
+  if (!rec || typeof rec !== 'object') return [tr('not a record')];
+  if (!/^MOD-\d+$/.test(String(rec.id))) out.push(tr('the record number is not MOD-nnn'));
+  if (!STATUSES.includes(rec.status)) out.push(tr`unknown status “${String(rec.status)}”`);
+  if (!Array.isArray(rec.history) || !rec.history.length) out.push(tr('there is no history'));
+  else if (rec.history[rec.history.length - 1].status !== rec.status) out.push(tr('the history does not end at the current status'));
+  if (!Array.isArray(rec.ops)) return [...out, tr('the changes are missing')];
   const seen = new Set<string>();
   for (const op of rec.ops) {
-    if (!op || typeof op.id !== 'string' || seen.has(op.id)) { out.push('a change has a missing or repeated id'); continue; }
+    if (!op || typeof op.id !== 'string' || seen.has(op.id)) { out.push(tr('a change has a missing or repeated id')); continue; }
     seen.add(op.id);
     const bad = opProblem(op);
     if (bad) out.push(`${op.id}: ${bad}`);
   }
   if (rec.applied) {
-    if (rec.status !== 'accepted' && rec.status !== 'superseded' && rec.applied.source !== 'draft') out.push('it is marked applied but was never accepted');
-    for (const id of rec.applied.opIds ?? []) if (!seen.has(id)) out.push(`the applied list names a change (${id}) that is not in the record`);
+    if (rec.status !== 'accepted' && rec.status !== 'superseded' && rec.applied.source !== 'draft') out.push(tr('it is marked applied but was never accepted'));
+    for (const id of rec.applied.opIds ?? []) if (!seen.has(id)) out.push(tr`the applied list names a change (${id}) that is not in the record`);
   }
-  if (rec.decision && rec.decision.outcome !== 'accepted' && rec.decision.outcome !== 'rejected') out.push('the decision is neither accepted nor rejected');
+  if (rec.decision && rec.decision.outcome !== 'accepted' && rec.decision.outcome !== 'rejected') out.push(tr('the decision is neither accepted nor rejected'));
   return out;
 }
 
@@ -67,5 +68,5 @@ export function baselineStatus(p: Project, rec: ModificationRecord): BaselineSta
   return rec.baselineFingerprint && rec.baselineFingerprint !== stableHash(r.snapshot) ? 'changed' : 'ok';
 }
 export const baselineMessage = (s: BaselineStatus, rec: ModificationRecord): string | undefined =>
-  s === 'unavailable' ? `Baseline unavailable: Rev ${rec.baselineRevisionId} is no longer in this project.` : s === 'changed' ? `The content of Rev ${rec.baselineRevisionId} is not what this was proposed against.` : undefined;
+  s === 'unavailable' ? tr`Baseline unavailable: Rev ${rec.baselineRevisionId} is no longer in this project.` : s === 'changed' ? tr`The content of Rev ${rec.baselineRevisionId} is not what this was proposed against.` : undefined;
 
