@@ -5,8 +5,8 @@ Actualizado: 23 dic 2026 · Rama: `fase-1-4-pantallas-espanol` · Base: LV Desig
 **Siguiente tarea: 1.5, herramientas de bolsillo.** De la 1.1 a la 1.3 están en `main`; la 1.4 está hecha, pendiente de unir
 (`fase-1-4-pantallas-espanol`).
 
-**Por confirmar con la NTC 2050 impresa:** tablas 9 (página 963), 310.15(B)(16) (191), 310.15(B)(2)(a) (188),
-310.15(B)(3)(a) (189), 240.6(A) (109) y 250.122 (154). Hasta entonces la app avisa en los ajustes del proyecto.
+**Tablas de la NTC 2050 revisadas** (23 dic 2026): 9, 310.15(B)(16), 310.15(B)(2)(a), 310.15(B)(3)(a), 240.6(A) y 250.122. Se
+transcribieron otra vez desde la imagen de cada página del PDF de ICONTEC y un programa comparó los 620 datos: sin diferencias.
 
 Subir a GitHub y compilar allá el APK quedó aplazado hasta que la app tenga algo útil que instalar (decisión del 22 dic 2026).
 Antes de subir, resolver "Pendiente de decisión".

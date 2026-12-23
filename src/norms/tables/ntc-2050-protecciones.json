@@ -2,8 +2,8 @@
   "norma": "NTC 2050",
   "edicion": "Segunda actualización, 2020",
   "tablas": {
-    "interruptores": {"tabla": "240.6(A)", "pagina": 109, "paginaPdf": 110, "confirmado": false},
-    "tierraEquipos": {"tabla": "250.122", "pagina": 154, "paginaPdf": 155, "confirmado": false}
+    "interruptores": {"tabla": "240.6(A)", "pagina": 109, "paginaPdf": 110, "confirmado": true, "revisadoContra": "imagen de la página en el PDF de ICONTEC, 23 dic 2026"},
+    "tierraEquipos": {"tabla": "250.122", "pagina": 154, "paginaPdf": 155, "confirmado": true, "revisadoContra": "imagen de la página en el PDF de ICONTEC, 23 dic 2026"}
   },
   "interruptores_A": [15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 110, 125, 150, 175, 200, 225, 250, 300, 350, 400, 450, 500, 600, 700, 800, 1000, 1200, 1600, 2000, 2500, 3000, 4000, 5000, 6000],
   "tierraEquipos": [
