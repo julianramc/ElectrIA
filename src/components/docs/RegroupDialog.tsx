@@ -1,10 +1,11 @@
+import { tr } from '../../idioma';
 import { useMemo, useState } from 'react';
 import { Modal } from '../ui';
 import { scheduleCircuits } from '../../calc/loadSchedule';
 import { ELCB_SIZES, regroupPreview, type ElcbScheme, type ElcbSize, type RegroupOptions } from '../../model/elcbs';
 import type { Board, Project } from '../../types';
 
-const elcbList = (sizes: number[]) => (sizes.length ? `${sizes.length} ELCB${sizes.length === 1 ? '' : 's'} (${sizes.join(' · ')} circuits)` : 'no ELCB');
+const elcbList = (sizes: number[]) => (sizes.length ? tr`${sizes.length} ELCB${sizes.length === 1 ? '' : 's'} (${sizes.join(' · ')} circuits)` : tr('no ELCB'));
 const rcboList = (n: number) => (n ? `, ${n} RCBO${n === 1 ? '' : 's'}` : '');
 
 /** Re-group all ELCBs: the whole DB cut again into ELCBs of one size, or a whole-board scheme (one ELCB at the incomer,
@@ -28,29 +29,29 @@ export default function RegroupDialog({ project, board, onApply, onClose }: {
     onApply(options);
     onClose();
   };
-  const title = `Re-group all ELCBs — ${board.id}`;
-  const after = preview.incomer ? `${preview.incomer} at the incomer over every circuit${preview.rcbos ? `${rcboList(preview.rcbos)} below it` : ''}` : `${elcbList(preview.after)}${rcboList(preview.rcbos)}`;
+  const title = tr`Re-group all ELCBs — ${board.id}`;
+  const after = preview.incomer ? tr`${preview.incomer} at the incomer over every circuit${preview.rcbos ? tr`${rcboList(preview.rcbos)} below it` : ''}` : `${elcbList(preview.after)}${rcboList(preview.rcbos)}`;
   return (
     <Modal onClose={onClose} className="modal elcb-dialog" onSubmit={submit} label={title}>
       <h3>{title}</h3>
       <fieldset>
-        <legend>Cut every way into</legend>
+        <legend>{tr('Cut every way into')}</legend>
         {ELCB_SIZES.map((n) => (
-          <label key={n} className="row"><input type="radio" name="regroup-size" checked={choice === n} onChange={() => setChoice(n)} /> ELCBs of {n} circuits ({n / 3} way{n > 3 ? 's' : ''})</label>
+          <label key={n} className="row"><input type="radio" name="regroup-size" checked={choice === n} onChange={() => setChoice(n)} />{tr` ELCBs of ${n} circuits (${n / 3} way${n > 3 ? 's' : ''})`}</label>
         ))}
-        <label className="row"><input type="radio" name="regroup-size" checked={choice === 'incomer'} onChange={() => setChoice('incomer')} /> One ELCB at the incomer (S-type when 30 mA RCBOs sit below it)</label>
-        <label className="row"><input type="radio" name="regroup-size" checked={choice === 'rcbo'} onChange={() => setChoice('rcbo')} /> RCBO on every circuit (new circuits too)</label>
-        <label className="row"><input type="radio" name="regroup-size" checked={choice === 0} onChange={() => setChoice(0)} /> No ELCB</label>
+        <label className="row"><input type="radio" name="regroup-size" checked={choice === 'incomer'} onChange={() => setChoice('incomer')} />{tr(' One ELCB at the incomer (S-type when 30 mA RCBOs sit below it)')}</label>
+        <label className="row"><input type="radio" name="regroup-size" checked={choice === 'rcbo'} onChange={() => setChoice('rcbo')} />{tr(' RCBO on every circuit (new circuits too)')}</label>
+        <label className="row"><input type="radio" name="regroup-size" checked={choice === 0} onChange={() => setChoice(0)} />{tr(' No ELCB')}</label>
       </fieldset>
-      <label className="row"><input type="checkbox" checked={keepApart && size > 0} disabled={!size} onChange={(e) => setKeepApart(e.target.checked)} /> Keep lighting and power circuits apart (circuits move, so their numbers change)</label>
-      {hasRcbos && <label className="row"><input type="checkbox" checked={keepRcbos} onChange={(e) => setKeepRcbos(e.target.checked)} /> Keep the RCBOs and No RCD circuits</label>}
-      <p className="m">Now: {elcbList(preview.before)}.<br />After: {after}{preview.moved ? `; ${preview.moved} circuit${preview.moved === 1 ? '' : 's'} change reference` : ''}.</p>
+      <label className="row"><input type="checkbox" checked={keepApart && size > 0} disabled={!size} onChange={(e) => setKeepApart(e.target.checked)} />{tr(' Keep lighting and power circuits apart (circuits move, so their numbers change)')}</label>
+      {hasRcbos && <label className="row"><input type="checkbox" checked={keepRcbos} onChange={(e) => setKeepRcbos(e.target.checked)} />{tr(' Keep the RCBOs and No RCD circuits')}</label>}
+      <p className="m">{tr`Now: ${elcbList(preview.before)}.`}<br />{tr`After: ${after}${preview.moved ? tr`; ${preview.moved} circuit${preview.moved === 1 ? '' : 's'} change reference` : ''}.`}</p>
       {preview.warning && <p className="warn" role="alert">{preview.warning}.</p>}
-      <p className="m">Ratings, mA and the numbers ELCB-1, 2 … are worked out again. Undo puts it back.</p>
+      <p className="m">{tr('Ratings, mA and the numbers ELCB-1, 2 … are worked out again. Undo puts it back.')}</p>
       <div className="modal-actions">
         <span className="sp" />
-        <button type="button" className="chip" onClick={onClose}>Cancel</button>
-        <button type="submit" className="chip primary">Re-group</button>
+        <button type="button" className="chip" onClick={onClose}>{tr('Cancel')}</button>
+        <button type="submit" className="chip primary">{tr('Re-group')}</button>
       </div>
     </Modal>
   );

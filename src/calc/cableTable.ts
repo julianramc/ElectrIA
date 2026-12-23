@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { supplyIncomerFeeder, type Feeder, type Project } from '../types';
 import { forgetNetworks } from './network';
 import { enColombia } from './perfilActivo';
@@ -31,14 +32,14 @@ export interface CableSpec {
 /** IEC 60364-5-52 reference installation methods. `ampacityA` is method E. */
 export type InstallMethod = 'E' | 'C' | 'B1' | 'B2' | 'A1' | 'A2' | 'D1' | 'D2';
 export const INSTALL_METHODS: { id: InstallMethod; label: string; ground: boolean }[] = [
-  { id: 'E', label: 'E — in free air / on a tray', ground: false },
-  { id: 'C', label: 'C — clipped direct to a wall', ground: false },
-  { id: 'B1', label: 'B1 — single cores in conduit / trunking on a wall', ground: false },
-  { id: 'B2', label: 'B2 — multicore in conduit / trunking on a wall', ground: false },
-  { id: 'A1', label: 'A1 — single cores in conduit in an insulated wall', ground: false },
-  { id: 'A2', label: 'A2 — multicore in conduit in an insulated wall', ground: false },
-  { id: 'D1', label: 'D1 — in ducts in the ground', ground: true },
-  { id: 'D2', label: 'D2 — direct in the ground', ground: true }
+  { id: 'E', label: tr('E — in free air / on a tray'), ground: false },
+  { id: 'C', label: tr('C — clipped direct to a wall'), ground: false },
+  { id: 'B1', label: tr('B1 — single cores in conduit / trunking on a wall'), ground: false },
+  { id: 'B2', label: tr('B2 — multicore in conduit / trunking on a wall'), ground: false },
+  { id: 'A1', label: tr('A1 — single cores in conduit in an insulated wall'), ground: false },
+  { id: 'A2', label: tr('A2 — multicore in conduit in an insulated wall'), ground: false },
+  { id: 'D1', label: tr('D1 — in ducts in the ground'), ground: true },
+  { id: 'D2', label: tr('D2 — direct in the ground'), ground: true }
 ];
 export const methodOf = (f: Pick<Feeder, 'installMethod'>): InstallMethod => f.installMethod ?? 'E';
 export const isBuried = (m: InstallMethod) => m === 'D1' || m === 'D2';
@@ -56,11 +57,11 @@ export const REFERENCE_METHOD_RATINGS: Partial<Record<Exclude<InstallMethod, 'E'
  * - norma: calibre AWG o kcmil de la NTC 2050 (proyectos con perfil Colombia). */
 export type CableSource = 'reference' | 'user' | 'manufacturer' | 'fallback' | 'norma';
 export const CABLE_SOURCE_TEXT: Record<CableSource, string> = {
-  reference: 'app reference value (approximate, not manufacturer-verified)',
-  user: 'user-entered in Cables.xlsx (no manufacturer / reference document given)',
-  manufacturer: 'manufacturer data (Cables.xlsx)',
-  fallback: 'not in Cables.xlsx; app reference value used instead (approximate)',
-  norma: 'valor de la NTC 2050 (tablas 8, 9 y 310.15(B)(16))'
+  reference: tr('app reference value (approximate, not manufacturer-verified)'),
+  user: tr('user-entered in Cables.xlsx (no manufacturer / reference document given)'),
+  manufacturer: tr('manufacturer data (Cables.xlsx)'),
+  fallback: tr('not in Cables.xlsx; app reference value used instead (approximate)'),
+  norma: tr('valor de la NTC 2050 (tablas 8, 9 y 310.15(B)(16))')
 };
 
 /** Built-in reference data; replaced by Cables.xlsx when that has rows. */
@@ -133,11 +134,11 @@ export function iecAmbientFactor(ambientC: number, family?: CableFamily): number
  * using it means: 'bad' when the factor would be optimistic or there is no
  * number, 'warn' when it is held at the (conservative) 25 °C value. */
 export function ambientCheck(ambientC: number): { status: 'ok' | 'warn' | 'bad'; problem?: string } {
-  if (enColombia()) return Number.isNaN(factorAmbiente(ambientC)) ? { status: 'bad', problem: 'La temperatura ambiente de diseño debe ser un número de hasta 70 °C: la NTC 2050 no da factor para más' } : { status: 'ok' };
+  if (enColombia()) return Number.isNaN(factorAmbiente(ambientC)) ? { status: 'bad', problem: tr('La temperatura ambiente de diseño debe ser un número de hasta 70 °C: la NTC 2050 no da factor para más') } : { status: 'ok' };
   const { min, max } = AMBIENT_RANGE_C;
-  if (!Number.isFinite(ambientC)) return { status: 'bad', problem: 'Design ambient temperature is not a number — cable ratings cannot be derated' };
-  if (ambientC > max) return { status: 'bad', problem: `Design ambient ${ambientC} °C is above the ${max} °C the derating table covers — the ${max} °C factor would overstate the cable rating` };
-  if (ambientC < min) return { status: 'warn', problem: `Design ambient ${ambientC} °C is below the ${min} °C the derating table covers — the ${min} °C factor is used (conservative)` };
+  if (!Number.isFinite(ambientC)) return { status: 'bad', problem: tr('Design ambient temperature is not a number — cable ratings cannot be derated') };
+  if (ambientC > max) return { status: 'bad', problem: tr`Design ambient ${ambientC} °C is above the ${max} °C the derating table covers — the ${max} °C factor would overstate the cable rating` };
+  if (ambientC < min) return { status: 'warn', problem: tr`Design ambient ${ambientC} °C is below the ${min} °C the derating table covers — the ${min} °C factor is used (conservative)` };
   return { status: 'ok' };
 }
 
@@ -183,7 +184,7 @@ const mergeRows = () => { merged = withOwn(active); };
 /** Una sección como se nombra en el perfil abierto: "12 AWG" en Colombia; "4 mm²" en IEC o si no es un calibre. */
 export function sizeText(csaMm2: number): string {
   const c = enColombia() ? calibreDe(csaMm2) : undefined;
-  return c ? `${c.calibre} ${c.unidad}` : `${csaMm2} mm²`;
+  return c ? `${c.calibre} ${c.unidad}` : tr`${csaMm2} mm²`;
 }
 
 const finPos = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
@@ -191,19 +192,19 @@ const METHOD_IDS = ['E', 'C', 'B1', 'B2', 'A1', 'A2', 'D1', 'D2'];
 
 /** Why a saved project cable row cannot be used; '' when it can. */
 export function projectCableRowIssue(r: unknown): string {
-  if (typeof r !== 'object' || r === null || Array.isArray(r)) return 'not a row';
+  if (typeof r !== 'object' || r === null || Array.isArray(r)) return tr('not a row');
   const x = r as Record<string, unknown>;
-  if (!finPos(x.csaMm2)) return `size ${String(x.csaMm2)} mm² (must be above 0)`;
-  if (!finPos(x.rOhmPerKm20C)) return `${x.csaMm2} mm²: R at 20 °C ${String(x.rOhmPerKm20C)} (must be above 0)`;
-  if (typeof x.xOhmPerKm !== 'number' || !Number.isFinite(x.xOhmPerKm) || x.xOhmPerKm < 0) return `${x.csaMm2} mm²: X ${String(x.xOhmPerKm)} (must be 0 or more)`;
-  if (!finPos(x.ampacityA)) return `${x.csaMm2} mm²: current rating ${String(x.ampacityA)} A (must be above 0)`;
+  if (!finPos(x.csaMm2)) return tr`size ${String(x.csaMm2)} mm² (must be above 0)`;
+  if (!finPos(x.rOhmPerKm20C)) return tr`${x.csaMm2} mm²: R at 20 °C ${String(x.rOhmPerKm20C)} (must be above 0)`;
+  if (typeof x.xOhmPerKm !== 'number' || !Number.isFinite(x.xOhmPerKm) || x.xOhmPerKm < 0) return tr`${x.csaMm2} mm²: X ${String(x.xOhmPerKm)} (must be 0 or more)`;
+  if (!finPos(x.ampacityA)) return tr`${x.csaMm2} mm²: current rating ${String(x.ampacityA)} A (must be above 0)`;
   if (x.family !== undefined) {
     const f = x.family as Record<string, unknown> | null;
-    if (!f || !['cu', 'al'].includes(String(f.conductor)) || !['xlpe', 'pvc'].includes(String(f.insulation)) || !['multi', 'trefoil', 'flat'].includes(String(f.form))) return `${x.csaMm2} mm²: unknown cable family`;
+    if (!f || !['cu', 'al'].includes(String(f.conductor)) || !['xlpe', 'pvc'].includes(String(f.insulation)) || !['multi', 'trefoil', 'flat'].includes(String(f.form))) return tr`${x.csaMm2} mm²: unknown cable family`;
   }
   if (x.methodRatings !== undefined) {
     const m = x.methodRatings as Record<string, unknown> | null;
-    if (!m || typeof m !== 'object' || Object.entries(m).some(([k, v]) => !METHOD_IDS.includes(k) || !finPos(v))) return `${x.csaMm2} mm²: installation-method ratings must be amps above 0`;
+    if (!m || typeof m !== 'object' || Object.entries(m).some(([k, v]) => !METHOD_IDS.includes(k) || !finPos(v))) return tr`${x.csaMm2} mm²: installation-method ratings must be amps above 0`;
   }
   return '';
 }
@@ -211,13 +212,13 @@ export function projectCableRowIssue(r: unknown): string {
 /** Problems with the project's saved cable rows (bad rows and repeated size / family), one text each. */
 export function projectCableIssues(rows: unknown): string[] {
   if (rows === undefined) return [];
-  if (!Array.isArray(rows)) return ['project cable rows are not a list'];
+  if (!Array.isArray(rows)) return [tr('project cable rows are not a list')];
   const out: string[] = [], seen = new Set<string>();
   for (const r of rows) {
     const why = projectCableRowIssue(r);
     if (why) { out.push(why); continue; }
     const row = r as CableSpec, key = `${isDefaultFamily(row.family) ? '' : familyKey(row.family!)}|${row.csaMm2}`;
-    if (seen.has(key)) out.push(`${row.csaMm2} mm²: listed twice`); else seen.add(key);
+    if (seen.has(key)) out.push(tr`${row.csaMm2} mm²: listed twice`); else seen.add(key);
   }
   return out;
 }
@@ -251,9 +252,9 @@ export function setCables(rows: CableSpec[] | null): void {
 /** True when the calculations use the app's built-in reference cable values
  * (approximations — replace with manufacturer data via Cables.xlsx). */
 export const usingReferenceCables = () => active === REFERENCE_CABLE_TABLE;
-export const cablesSource = () => (usingReferenceCables() ? 'app reference values (approximate, not manufacturer data)' : 'Cables.xlsx (LV Database)');
+export const cablesSource = () => (usingReferenceCables() ? tr('app reference values (approximate, not manufacturer data)') : tr('Cables.xlsx (LV Database)'));
 /** Notice printed on outputs made with the reference values. */
-export const REFERENCE_DATA_NOTICE = 'Cable data: app reference values (approximate, not manufacturer-verified). Replace them in Cables.xlsx before relying on these results.';
+export const REFERENCE_DATA_NOTICE = tr('Cable data: app reference values (approximate, not manufacturer-verified). Replace them in Cables.xlsx before relying on these results.');
 
 const sameValues = (a: CableSpec, b: CableSpec) => a.rOhmPerKm20C === b.rOhmPerKm20C && a.xOhmPerKm === b.xOhmPerKm && a.ampacityA === b.ampacityA;
 
@@ -306,7 +307,7 @@ export function getCable(csaMm2: number, family?: CableFamily): CableSpec {
   // is used for it rather than failing the whole calculation — resolveCable /
   // cableDataStatus report that it happened.
   const c = resolveCable(csaMm2, family);
-  if (!c) throw new Error(`No cable data for ${csaMm2} mm²${isDefaultFamily(family) ? '' : ` ${familyLabel(family!)}`}`);
+  if (!c) throw new Error(tr`No cable data for ${csaMm2} mm²${isDefaultFamily(family) ? '' : ` ${familyLabel(family!)}`}`);
   return c.spec;
 }
 
@@ -370,7 +371,7 @@ export function cableDataStatus(project: CableUse): { sizes: { csaMm2: number; s
 /** A size of another cable family the project uses, on one installation method: where its R and X come from
  * (`source`; absent = no data for the size) and its current rating (`rating`; absent = none, DATA REQUIRED). */
 export interface FamilyUse { csaMm2: number; method: InstallMethod; family: CableFamily; label: string; source?: CableSource; rating?: CableSource }
-const familyText = (x: FamilyUse) => `${x.csaMm2} mm² ${x.label}${x.method === 'E' ? '' : ` (${x.method})`}`;
+const familyText = (x: FamilyUse) => tr`${x.csaMm2} mm² ${x.label}${x.method === 'E' ? '' : ` (${x.method})`}`;
 
 /** Cables whose type has its own family data while the project still calculates every cable as copper / XLPE /
  * multicore ("Cable data by type" off): the type labels, for a to-do line. */
@@ -385,14 +386,14 @@ export function cableDataNotice(project: CableUse): string {
   const by = (s: CableSource) => [...sizes.filter((x) => x.source === s).map((x) => `${x.csaMm2}`), ...methods.filter((x) => x.source === s).map((x) => `${x.csaMm2} (${x.method})`)];
   const list = (xs: string[]) => `${xs.join(', ')} mm²`;
   const parts = (['reference', 'fallback', 'user'] as const).filter((s) => by(s).length).map((s) => `${list(by(s))}: ${CABLE_SOURCE_TEXT[s]}`);
-  if (missing.length) parts.push(`${list(missing.map(String))}: no cable data`);
+  if (missing.length) parts.push(tr`${list(missing.map(String))}: no cable data`);
   const noRating = methods.filter((x) => !x.source);
-  if (noRating.length) parts.push(`${list(noRating.map((x) => `${x.csaMm2} (${x.method})`))}: no rating for the installation method`);
+  if (noRating.length) parts.push(tr`${list(noRating.map((x) => `${x.csaMm2} (${x.method})`))}: no rating for the installation method`);
   const famRef = families.filter((x) => x.source && x.source !== 'manufacturer');
-  if (famRef.length) parts.push(`${[...new Set(famRef.map((x) => `${x.csaMm2} mm² ${x.label}`))].join(', ')}: R and X not manufacturer data (app values or user-entered)`);
+  if (famRef.length) parts.push(tr`${[...new Set(famRef.map((x) => `${x.csaMm2} mm² ${x.label}`))].join(', ')}: R and X not manufacturer data (app values or user-entered)`);
   const famNone = families.filter((x) => !x.source || !x.rating);
-  if (famNone.length) parts.push(`${famNone.map(familyText).join(', ')}: no ${famNone.some((x) => !x.source) ? 'cable data or ' : ''}current rating`);
-  return parts.length ? `Cable data — ${parts.join('; ')}. Verify against the manufacturer's datasheet before relying on these results.` : '';
+  if (famNone.length) parts.push(tr`${famNone.map(familyText).join(', ')}: no ${famNone.some((x) => !x.source) ? tr('cable data or ') : ''}current rating`);
+  return parts.length ? tr`Cable data — ${parts.join('; ')}. Verify against the manufacturer's datasheet before relying on these results.` : '';
 }
 
 /** To-do findings about the cable data: a size taken from the reference table
@@ -404,23 +405,23 @@ export function cableDataFindings(project: CableUse & Pick<Project, 'strictCable
   const strict = !!project.strictCableData;
   const out: { status: 'warn' | 'bad'; text: string }[] = [];
   const of = (s: CableSource) => [...sizes.filter((x) => x.source === s).map((x) => `${x.csaMm2}`), ...methods.filter((x) => x.source === s).map((x) => `${x.csaMm2} (${x.method})`)];
-  if (missing.length) out.push({ status: 'bad', text: `Cable data: ${missing.join(', ')} mm² not in Cables.xlsx or the reference table` });
+  if (missing.length) out.push({ status: 'bad', text: tr`Cable data: ${missing.join(', ')} mm² not in Cables.xlsx or the reference table` });
   const noRating = methods.filter((x) => !x.source).map((x) => `${x.csaMm2} mm² ${x.method}`);
-  if (noRating.length) out.push({ status: 'bad', text: `Cable data required: no current rating for ${noRating.join(', ')} — add the installation-method rating in Cables.xlsx` });
-  if (of('fallback').length) out.push({ status: strict ? 'bad' : 'warn', text: `Cable data: ${of('fallback').join(', ')} mm² missing from Cables.xlsx — approximate app reference values used` });
+  if (noRating.length) out.push({ status: 'bad', text: tr`Cable data required: no current rating for ${noRating.join(', ')} — add the installation-method rating in Cables.xlsx` });
+  if (of('fallback').length) out.push({ status: strict ? 'bad' : 'warn', text: tr`Cable data: ${of('fallback').join(', ')} mm² missing from Cables.xlsx — approximate app reference values used` });
   const famNoData = families.filter((x) => !x.source);
-  if (famNoData.length) out.push({ status: 'bad', text: `Cable data: no data for ${[...new Set(famNoData.map((x) => `${x.csaMm2} mm² ${x.label}`))].join(', ')} — add the rows in Cables.xlsx` });
+  if (famNoData.length) out.push({ status: 'bad', text: tr`Cable data: no data for ${[...new Set(famNoData.map((x) => `${x.csaMm2} mm² ${x.label}`))].join(', ')} — add the rows in Cables.xlsx` });
   const famNoRating = families.filter((x) => x.source && !x.rating);
-  if (famNoRating.length) out.push({ status: 'bad', text: `Cable data required: no current rating for ${famNoRating.map(familyText).join(', ')} — add the rows (Conductor, Insulation, Form) in Cables.xlsx` });
+  if (famNoRating.length) out.push({ status: 'bad', text: tr`Cable data required: no current rating for ${famNoRating.map(familyText).join(', ')} — add the rows (Conductor, Insulation, Form) in Cables.xlsx` });
   const onDefault = typesOnDefaultData(project);
-  if (onDefault.length) out.push({ status: 'warn', text: `Cable data by type is off: ${onDefault.join(', ')} cables are calculated with copper / XLPE / multicore data — turn it on in Project settings` });
+  if (onDefault.length) out.push({ status: 'warn', text: tr`Cable data by type is off: ${onDefault.join(', ')} cables are calculated with copper / XLPE / multicore data — turn it on in Project settings` });
   const noAwg = enColombia() ? sizes.filter((x) => x.source !== 'norma' && !calibreDe(x.csaMm2)).map((x) => `${x.csaMm2}`) : [];
-  if (noAwg.length) out.push({ status: 'warn', text: `Conductores: ${noAwg.join(', ')} mm² no son calibres AWG ni kcmil. Se conservan y se calculan con datos IEC; elige el calibre equivalente` });
+  if (noAwg.length) out.push({ status: 'warn', text: tr`Conductores: ${noAwg.join(', ')} mm² no son calibres AWG ni kcmil. Se conservan y se calculan con datos IEC; elige el calibre equivalente` });
   if (strict) {
     const famUnverified = [...new Set(families.filter((x) => x.source && x.source !== 'manufacturer').map((x) => `${x.csaMm2} mm² ${x.label}`))];
-    if (famUnverified.length) out.push({ status: 'bad', text: `Cable data: ${famUnverified.join(', ')} without manufacturer data (manufacturer and reference document in Cables.xlsx) — required for final design` });
+    if (famUnverified.length) out.push({ status: 'bad', text: tr`Cable data: ${famUnverified.join(', ')} without manufacturer data (manufacturer and reference document in Cables.xlsx) — required for final design` });
     const unverified = [...of('reference'), ...of('user')];
-    if (unverified.length) out.push({ status: 'bad', text: `Cable data: ${unverified.join(', ')} mm² without manufacturer data (manufacturer and reference document in Cables.xlsx) — required for final design` });
+    if (unverified.length) out.push({ status: 'bad', text: tr`Cable data: ${unverified.join(', ')} mm² without manufacturer data (manufacturer and reference document in Cables.xlsx) — required for final design` });
   }
   return out;
 }

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 
 /** Parses a typed number: digits with an optional decimal point or comma.
@@ -38,7 +39,7 @@ export default function EditCell(p: Props) {
   const invalid = (() => {
     if (!editing || p.kind !== 'number') return '';
     const v = parseNumber(draft);
-    if (v === null) return 'Enter a number';
+    if (v === null) return tr('Enter a number');
     if (p.min !== undefined && v < p.min) return `Minimum ${p.min}`;
     if (p.max !== undefined && v > p.max) return `Maximum ${p.max}`;
     return '';
@@ -68,7 +69,7 @@ export default function EditCell(p: Props) {
     return (
       <td
         className={cls}
-        title={p.locked ?? p.title ?? 'Double-click to edit'}
+        title={p.locked ?? p.title ?? tr('Double-click to edit')}
         tabIndex={p.locked ? undefined : 0}
         onDoubleClick={start}
         onKeyDown={(e) => (e.key === 'Enter' || e.key === 'F2') && (e.preventDefault(), start())}

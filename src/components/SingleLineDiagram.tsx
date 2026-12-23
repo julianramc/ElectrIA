@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import CadMenu from './cad/CadMenu';
 import { useOwnerWindow } from './detached/ownerWindow';
@@ -258,7 +259,7 @@ export default function SingleLineDiagram({
         if (el.closest('[data-way], button, a, input, select')) return;
         if (el.closest('[data-menu="bus"]')) onSelectBoard?.(); else onSelectNone?.();
       }}
-      onContextMenu={menuFor ? onContextMenu : undefined} viewBox={`0 0 ${width} ${H}`} style={{ minWidth, width: '100%', height: 'auto', display: 'block' }} role="img" aria-label={`Single line diagram of ${board.name}`}>
+      onContextMenu={menuFor ? onContextMenu : undefined} viewBox={`0 0 ${width} ${H}`} style={{ minWidth, width: '100%', height: 'auto', display: 'block' }} role="img" aria-label={tr`Single line diagram of ${board.name}`}>
       {isMain ? (
         <>
           {sp ? (
@@ -274,31 +275,31 @@ export default function SingleLineDiagram({
             <>
               <line x1={cx} y1="0" x2={cx} y2="17" className="ln" />
               <text className="m" x={cx + 10} y="10">
-                {`${project ? txKv(project, board) : '11'} kV incoming`}
+                {tr`${project ? txKv(project, board) : '11'} kV incoming`}
               </text>
               <circle cx={cx} cy="30" r="13" className="tr" />
               <circle cx={cx} cy="44" r="13" className="tr" />
               <text className="b" x={cx + 22} y="32">
-                TX · {board.sourceKva ?? '—'} kVA
+                {tr`TX · ${board.sourceKva ?? '—'} kVA`}
               </text>
               <text className="m" x={cx + 22} y="46">
-                11/{(boardV / 1000).toFixed(3)} kV · Z {board.sourceImpedancePct ?? '—'}%
+                {tr`11/${(boardV / 1000).toFixed(3)} kV · Z ${board.sourceImpedancePct ?? '—'}%`}
               </text>
             </>
           )}
           <line x1={cx} y1="57" x2={cx} y2="68" className="ln" />
           {dev ? <SwitchSym x={cx} y={68} kind={incKind} /> : <line x1={cx} y1="68" x2={cx} y2="84" className="ln" />}
           <line x1={cx} y1="84" x2={cx} y2="118" className="ln" />
-          {incomerLabel && <text className="m" x={cx + 22} y="79">Incomer {incomerLabel}</text>}
+          {incomerLabel && <text className="m" x={cx + 22} y="79">{tr`Incomer ${incomerLabel}`}</text>}
         </>
       ) : (
         <>
           <line x1={cx} y1="10" x2={cx} y2={dev ? 70 : 118} className="ln" />
           <text className="b" x={cx + 22} y="40">
-            Incomer
+            {tr('Incomer')}
           </text>
           <text className="m" x={cx + 22} y="54">
-            {incomerLabel ? `${incomerLabel} · from ${board.upstreamId}` : `from ${board.upstreamId}`}
+            {incomerLabel ? tr`${incomerLabel} · from ${board.upstreamId}` : tr`from ${board.upstreamId}`}
           </text>
           {/* Incomer breaker clear of the busbar, with a run of line below it as on the outgoing ways. */}
           {dev && <SwitchSym x={cx} y={70} kind={incKind} />}
@@ -307,7 +308,7 @@ export default function SingleLineDiagram({
       )}
       {summary && (
         <g className="panel-sum" data-menu="bus">
-          <title>{`${board.id}: TCL ${fmtFixed(summary.tclKw, 2)} kW × DF ${summary.df.toFixed(2)} = MDL ${fmtFixed(summary.mdlKw, 2)} kW`}</title>
+          <title>{tr`${board.id}: TCL ${fmtFixed(summary.tclKw, 2)} kW × DF ${summary.df.toFixed(2)} = MDL ${fmtFixed(summary.mdlKw, 2)} kW`}</title>
           <rect x="8" y="8" width="214" height={sumH} rx="6" className="sum-box" />
           <text x="14" y="21" className="b" style={{ textDecoration: 'underline' }}>{board.id.length > 32 ? `${board.id.slice(0, 31)}…` : board.id}</text>
           {[...locLines, `TCL : ${fmtFixed(summary.tclKw, 2)} kW`, `DF : ${summary.df.toFixed(2)}`, `MDL : ${fmtFixed(summary.mdlKw, 2)} kW`].map((t, i) => (
@@ -316,7 +317,7 @@ export default function SingleLineDiagram({
         </g>
       )}
       <text className="b" x={cx - 16} y="106" textAnchor="end" style={{ fill: 'var(--bus)' }} data-menu="bus">
-        {board.id} · {boardV} V{board.ratedCurrentA ? ` · ${board.ratedCurrentA} A` : ''} busbar
+        {tr`${board.id} · ${boardV} V${board.ratedCurrentA ? ` · ${board.ratedCurrentA} A` : ''} busbar`}
       </text>
       {onDropItem && hover === busKey && <line className="bus-glow" x1={busX1} y1="118" x2={busX2} y2="118" />}
       <line data-dxf-layer="BUSBAR" data-menu="bus" x1={busX1} y1="118" x2={busX2} y2="118" style={{ stroke: 'var(--bus)', strokeWidth: 4, strokeLinecap: 'round' }} />
@@ -344,8 +345,8 @@ export default function SingleLineDiagram({
               ) : <line x1={x} y1="168" x2={x} y2={CARD_Y} className="ln" />;
             })()}
             {/* Protective device: rating, poles and kind, then breaking capacity and any RCD */}
-            <text className="b" x={x + 11} y="160">{f.breakerRatingA} A {devicePoles(f)} {deviceKind(f)}</text>
-            <text className="m" x={x + 11} y="173">{f.breakerIcuKa ? `${f.breakerIcuKa} kA` : ''}{f.rcdMa ? `${f.breakerIcuKa ? ' · ' : ''}${f.rcdMa} mA RCD` : ''}</text>
+            <text className="b" x={x + 11} y="160">{f.breakerRatingA} A {devicePoles(f, project)} {deviceKind(f)}</text>
+            <text className="m" x={x + 11} y="173">{f.breakerIcuKa ? tr`${f.breakerIcuKa} kA` : ''}{f.rcdMa ? tr`${f.breakerIcuKa ? ' · ' : ''}${f.rcdMa} mA RCD` : ''}</text>
             {/* Cable: size and length, its type, then the voltage drop */}
             {(() => {
               const t = project ? cableTypeOf(project, f) : undefined;
@@ -378,27 +379,27 @@ export default function SingleLineDiagram({
                     return (
                       <g className={`ph-tag ${tag ? `ph-${tag.toLowerCase()}` : 'unset'}${single ? ' click' : ''}`}
                         onClick={single ? (e) => { e.stopPropagation(); onPhase(f.id); } : undefined}>
-                        <title>{single ? `Phase ${tag || 'not set'} — click to move to ${nextPhase(tag, project)}` : '3-phase circuit'}</title>
+                        <title>{single ? tr`Phase ${tag || 'not set'} — click to move to ${nextPhase(tag, project)}` : tr('3-phase circuit')}</title>
                         <rect x={right - w} y={top + 6} width={w} height={17} rx="4" />
-                        <text x={right - w / 2} y={top + 18} textAnchor="middle" className="b">{tag || 'PH ?'}</text>
+                        <text x={right - w / 2} y={top + 18} textAnchor="middle" className="b">{tag || tr('PH ?')}</text>
                       </g>
                     );
                   })()}
                   {name.map((l, k) => <text key={k} className="m" x={x - CARD_W / 2 + 8} y={top + 35 + k * 13}>{l}</text>)}
                   {sm ? (
                     <>
-                      <text x={x - CARD_W / 2 + 8} y={bottom - 25}>TCL {fmtFixed(sm.tclKw, 2)} kW</text>
-                      <text x={x - CARD_W / 2 + 8} y={bottom - 12}>MDL {fmtFixed(sm.mdlKw, 2)} kW · {fmtFixed(r.ib, 0)} A</text>
+                      <text x={x - CARD_W / 2 + 8} y={bottom - 25}>{tr`TCL ${fmtFixed(sm.tclKw, 2)} kW`}</text>
+                      <text x={x - CARD_W / 2 + 8} y={bottom - 12}>{tr`MDL ${fmtFixed(sm.mdlKw, 2)} kW · ${fmtFixed(r.ib, 0)} A`}</text>
                     </>
                   ) : (
                     <text x={x - CARD_W / 2 + 8} y={bottom - 12}>
-                      {fmtFixed(r.ib, 0)} A{f.feedsBoardId ? ` · → ${f.feedsBoardId}` : ` · ${fmtFixed(f.loadKw * f.demandFactor, 0)} kW${f.generation ? ' gen' : ''}`}
+                      {fmtFixed(r.ib, 0)} A{f.feedsBoardId ? ` · → ${f.feedsBoardId}` : tr` · ${fmtFixed(f.loadKw * f.demandFactor, 0)} kW${f.generation ? tr(' gen') : ''}`}
                     </text>
                   )}
                   <rect x={x - CARD_W / 2} y={bottom + 8} width={CARD_W} height="6" rx="3" fill="var(--line)" />
                   <rect x={x - CARD_W / 2} y={bottom + 8} width={Math.min(CARD_W, (CARD_W / 100) * r.loadingPct)} height="6" rx="3" fill={col} />
                   <text className="m" x={x - CARD_W / 2} y={bottom + 32}>
-                    {fmtFixed(r.loadingPct, 0)}% of {f.breakerRatingA} A
+                    {tr`${fmtFixed(r.loadingPct, 0)}% of ${f.breakerRatingA} A`}
                   </text>
                 </>
               );
@@ -410,15 +411,15 @@ export default function SingleLineDiagram({
         const x = xs[n - 1], left = x - CARD_W / 2;
         return (
           <g className="sld-finals">
-            <title>{`${finals.length} final circuits — ${finals.map((r) => circuitRef(r.feeder) ?? r.feeder.id).join(', ')}`}</title>
+            <title>{tr`${finals.length} final circuits — ${finals.map((r) => circuitRef(r.feeder) ?? r.feeder.id).join(', ')}`}</title>
             <line x1={x} y1="118" x2={x} y2={CARD_Y} className="ln" strokeDasharray="6 4" />
-            <text className="b" x={x + 8} y="160">{finals.length} ways</text>
-            <text className="m" x={x + 8} y="173">MCB / RCBO</text>
+            <text className="b" x={x + 8} y="160">{tr`${finals.length} ways`}</text>
+            <text className="m" x={x + 8} y="173">{tr('MCB / RCBO')}</text>
             <rect x={left} y={CARD_Y} width={CARD_W} height="84" rx="6" className="box" strokeDasharray="6 4" />
-            <text className="b" x={left + 8} y={CARD_Y + 19}>FINAL CIRCUITS</text>
-            <text className="m" x={left + 8} y={CARD_Y + 35}>Lighting &amp; power</text>
-            <text className="m" x={left + 8} y={CARD_Y + 49}>{finals.length} circuits · {fmtFixed(finalKw, 1)} kW</text>
-            <text x={left + 8} y={CARD_Y + 67}>Refer DB load schedule</text>
+            <text className="b" x={left + 8} y={CARD_Y + 19}>{tr('FINAL CIRCUITS')}</text>
+            <text className="m" x={left + 8} y={CARD_Y + 35}>{tr('Lighting & power')}</text>
+            <text className="m" x={left + 8} y={CARD_Y + 49}>{tr`${finals.length} circuits · ${fmtFixed(finalKw, 1)} kW`}</text>
+            <text x={left + 8} y={CARD_Y + 67}>{tr('Refer DB load schedule')}</text>
             <text className="m" x={left + 8} y={CARD_Y + 79}>{board.id}</text>
           </g>
         );

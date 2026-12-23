@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project } from '../types';
 import type { MainView } from '../views';
 import type { TodoItem } from '../calc/dashboard';
@@ -17,11 +18,11 @@ export interface StageGate { stage: DesignStage; date: string; revisionId: strin
 export interface ProjectStage { current: DesignStage; route?: TenderRoute; gates?: StageGate[] }
 
 export const STAGE_INFO: Record<DesignStage, { label: string; short: string; sheetStatus: string; issue: string; does: string }> = {
-  concept: { label: 'Concept', short: 'Concept', sheetStatus: 'FOR CONCEPT REVIEW', issue: 'Concept design issue', does: 'Total load from area and building type, transformers, generator and room sizes' },
-  schematic: { label: 'Schematic', short: 'Schematic', sheetStatus: 'FOR SCHEMATIC REVIEW', issue: 'Schematic design issue', does: 'Main boards, risers, main cables, earthing and back-up concept' },
-  detailed: { label: 'Detailed design', short: 'Detailed', sheetStatus: 'FOR AUTHORITY SUBMISSION', issue: 'Detailed design issue', does: 'Every DB and circuit, then all calculations must pass' },
-  tender: { label: 'Tender', short: 'Tender', sheetStatus: 'FOR TENDER', issue: 'Issued for tender', does: 'Tender drawings, BOQ, tender queries and addenda' },
-  ifc: { label: 'IFC', short: 'IFC', sheetStatus: 'FOR CONSTRUCTION', issue: 'Issued for construction', does: 'Close comments, re-run checks, freeze and issue' }
+  concept: { label: tr('Concept'), short: tr('Concept'), sheetStatus: tr('FOR CONCEPT REVIEW'), issue: tr('Concept design issue'), does: tr('Total load from area and building type, transformers, generator and room sizes') },
+  schematic: { label: tr('Schematic'), short: tr('Schematic'), sheetStatus: tr('FOR SCHEMATIC REVIEW'), issue: tr('Schematic design issue'), does: tr('Main boards, risers, main cables, earthing and back-up concept') },
+  detailed: { label: tr('Detailed design'), short: tr('Detailed'), sheetStatus: tr('FOR AUTHORITY SUBMISSION'), issue: tr('Detailed design issue'), does: tr('Every DB and circuit, then all calculations must pass') },
+  tender: { label: tr('Tender'), short: tr('Tender'), sheetStatus: tr('FOR TENDER'), issue: tr('Issued for tender'), does: tr('Tender drawings, BOQ, tender queries and addenda') },
+  ifc: { label: 'IFC', short: 'IFC', sheetStatus: tr('FOR CONSTRUCTION'), issue: tr('Issued for construction'), does: tr('Close comments, re-run checks, freeze and issue') }
 };
 
 const ALL: DesignStage[] = ['concept', 'schematic', 'detailed', 'tender', 'ifc'];

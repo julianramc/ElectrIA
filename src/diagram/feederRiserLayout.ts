@@ -50,7 +50,7 @@ export interface FeederRiserLayout {
 }
 
 const kw = (v: number) => `${fmtFixed(v, v < 10 ? 2 : 1)} kW`;
-const deviceText = (f: Feeder | undefined) => (f ? [`${f.breakerRatingA} A ${devicePoles(f)}`, `${deviceKind(f)}${f.breakerIcuKa ? ` ${f.breakerIcuKa} kA` : ''}`] : []);
+const deviceText = (project: Project, f: Feeder | undefined) => (f ? [`${f.breakerRatingA} A ${devicePoles(f, project)}`, `${deviceKind(f)}${f.breakerIcuKa ? ` ${f.breakerIcuKa} kA` : ''}`] : []);
 const cableText = (f: Feeder | undefined) => (f ? `${runsOf(f) > 1 ? `${runsOf(f)}× ` : ''}${f.cores}C ${sizeText(f.cableCsaMm2)} · ${f.lengthM} m` : '');
 const INCOMER_TEXT: Record<string, string> = { MCCB: 'MCCB', 'MCCB-NA': 'MCCB (NA)', ISOL: 'Isolator', ACB: 'ACB' };
 
@@ -173,7 +173,7 @@ export function feederRiserLayout(project: Project, buildingId: string): FeederR
       const fr = !!(f && cableTypeOf(project, f).fireRated);
       used.add(fr ? 'fr' : 'cable'); used.add('breaker');
       const run = Math.abs(yTo - edge);
-      feeders.push({ x, yBus: p.busY, brk, yTo, device: up ? deviceText(f) : deviceText(f).slice(0, 1), cable: cableText(f), fireRated: fr,
+      feeders.push({ x, yBus: p.busY, brk, yTo, device: up ? deviceText(project, f) : deviceText(project, f).slice(0, 1), cable: cableText(f), fireRated: fr,
         ...(run > 3 * U ? { cableAt: [x - 0.3 * U, (edge + yTo) / 2], cableVertical: true } : { cableAt: [x + 0.3 * U, (edge + yTo) / 2 + 0.18 * U] }) });
     }
   }

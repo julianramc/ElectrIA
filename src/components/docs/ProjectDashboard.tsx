@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { proposalOutstanding } from '../../model/proposalStatus';
 import { ProjectFolderCard } from '../ProjectFolder';
 import { useMemo, useState } from 'react';
@@ -41,7 +42,7 @@ function Bars({ bars, unit = 'kW', empty }: { bars: DashBar[]; unit?: string; em
           <span className="dash-bar-val" role="cell">{f0(b.kw)} <span className="m">{unit} · {f0(b.pct)} %</span></span>
         </div>
       ))}
-      {bars.length > 12 && <p className="m">+ {bars.length - 12} more</p>}
+      {bars.length > 12 && <p className="m">{tr`+ ${bars.length - 12} more`}</p>}
     </div>
   );
 }
@@ -91,10 +92,10 @@ export default function ProjectDashboard({ project, run, stale, saved = false, o
 
   return (
     <Page
-      title="Overview"
+      title={tr('Overview')}
       actions={<>
-        {stale.length > 0 && <button className="chip" onClick={onRun}>Run (F5)</button>}
-        <button className="chip primary" disabled={busy} onClick={exportPdf}>1-page PDF summary</button>
+        {stale.length > 0 && <button className="chip" onClick={onRun}>{tr('Run (F5)')}</button>}
+        <button className="chip primary" disabled={busy} onClick={exportPdf}>{tr('1-page PDF summary')}</button>
       </>}
     >
       <section className="card dash-info">
@@ -104,64 +105,64 @@ export default function ProjectDashboard({ project, run, stale, saved = false, o
           {i.revision && <span className="m">{i.revision}</span>}
         </div>
         <div className="dash-meta">
-          {[['Owner', i.owner], ['Plot', i.plot], ['Area', i.area], ['Consultant', i.consultant], ['Engineer', i.engineer],
-            ['Last saved', i.updatedAt ? `${fmtDateTime(i.updatedAt)}${i.updatedBy ? ` · ${i.updatedBy}` : ''}` : undefined]]
+          {[[tr('Owner'), i.owner], [tr('Plot no.'), i.plot], [tr('Area'), i.area], [tr('Consultant'), i.consultant], [tr('Engineer'), i.engineer],
+            [tr('Last saved'), i.updatedAt ? `${fmtDateTime(i.updatedAt)}${i.updatedBy ? ` · ${i.updatedBy}` : ''}` : undefined]]
             .filter(([, v]) => v).map(([k, v]) => <span key={k}><span className="m">{k}:</span> {v}</span>)}
         </div>
       </section>
 
       <div className="dash-actions">
-        <button className="chip primary" onClick={() => onOpen?.('design')}>Continue design</button>
-        <button className={`chip${stale.length || !run ? ' stale' : ''}`} onClick={onRun} title="Run the network studies (F5)">Run calculations{stale.length ? ` · ${stale.length} out of date` : ''}</button>
-        <button className="chip" onClick={() => onOpen?.('study-reports')}>Study reports</button>
-        <button className="chip" onClick={() => onOpen?.('drawings')}>Drawings</button>
+        <button className="chip primary" onClick={() => onOpen?.('design')}>{tr('Continue design')}</button>
+        <button className={`chip${stale.length || !run ? ' stale' : ''}`} onClick={onRun} title={tr('Run the network studies (F5)')}>{tr`Run calculations${stale.length ? tr` · ${stale.length} out of date` : ''}`}</button>
+        <button className="chip" onClick={() => onOpen?.('study-reports')}>{tr('Study reports')}</button>
+        <button className="chip" onClick={() => onOpen?.('drawings')}>{tr('Drawings')}</button>
         <span className="sp" />
-        <span className={`m dash-state ${saved ? 'ok' : 'warn'}`}>{saved ? '✓ Saved' : '● Not saved'}</span>
-        <span className={`m dash-state ${!run || stale.length ? 'warn' : 'ok'}`}>{!run ? 'Calculations not run' : stale.length ? 'Results out of date' : `✓ Calculated ${fmtTime(run.at)}`}</span>
+        <span className={`m dash-state ${saved ? 'ok' : 'warn'}`}>{saved ? tr('✓ Saved') : tr('● Not saved')}</span>
+        <span className={`m dash-state ${!run || stale.length ? 'warn' : 'ok'}`}>{!run ? tr('Calculations not run') : stale.length ? tr('Results out of date') : tr`✓ Calculated ${fmtTime(run.at)}`}</span>
       </div>
 
       <section className="card dash-start">
-        <h4>Design stage <span className="m">— {STAGE_INFO[stageOf(project)].label}{ifcIssued(project) ? ' · IFC issued' : ''} · {tenderRoute(project) === 'before-ifc' ? 'tender before IFC' : 'IFC package used for tender'}</span></h4>
-        <p className="m">Each stage adds detail to the one before. Checks for a later stage are listed but not counted yet. Completion records workflow progress; engineering review is still required.</p>
+        <h4>{tr('Design stage ')}<span className="m">— {STAGE_INFO[stageOf(project)].label}{ifcIssued(project) ? tr(' · IFC issued') : ''} · {tenderRoute(project) === 'before-ifc' ? tr('tender before IFC') : tr('IFC package used for tender')}</span></h4>
+        <p className="m">{tr('Each stage adds detail to the one before. Checks for a later stage are listed but not counted yet. Completion records workflow progress; engineering review is still required.')}</p>
         <div className="dash-tiles more">{cards.map((c, k) => (
           <div key={c.stage} className="dash-tile" style={c.state === 'current' ? { borderColor: 'var(--acc)' } : undefined}>
             <span className="dash-label">{k + 1}. {c.label}</span>
-            <span className="dash-value">{c.state === 'done' ? `Done${c.gate ? ` · Rev ${c.gate.revisionId}` : ''}` : c.state === 'current' ? 'Current' : 'Next'}</span>
+            <span className="dash-value">{c.state === 'done' ? tr`Done${c.gate ? tr` · Rev ${c.gate.revisionId}` : ''}` : c.state === 'current' ? tr('Current') : tr('Next')}</span>
             <span className="dash-sub">{c.does}</span>
             <ul className="dash-stage-checks">{c.checks.map((x) => { const ok = c.state === 'done' || (c.state === 'current' && x.done); return (
               <li key={x.label} className={ok ? 'ok' : 'm'}><span>{ok ? '✓' : '○'}</span>
                 {onOpen ? <button className="linkish" onClick={() => x.go === 'dashboard' ? document.getElementById('dash-todo')?.scrollIntoView({ behavior: 'smooth' }) : onOpen(x.go)}>{x.label}</button> : x.label}</li>
             ); })}</ul>
-            {c.gate && <span className="m">Issued {fmtDate(c.gate.date)}{c.gate.by ? ` · ${c.gate.by}` : ''}</span>}
+            {c.gate && <span className="m">{tr`Issued ${fmtDate(c.gate.date)}${c.gate.by ? ` · ${c.gate.by}` : ''}`}</span>}
           </div>
         ))}</div>
         <div className="dash-actions">
         {onIssueStage && !(stageOf(project) === 'ifc' && ifcIssued(project)) && (
-          <button className="chip primary" onClick={onIssueStage} title="Records a revision, makes it the baseline and moves to the next stage">
-            {stageOf(project) === 'ifc' ? 'Issue IFC' : `Issue ${STAGE_INFO[stageOf(project)].label.toLowerCase()} → ${STAGE_INFO[nextDesignStage(project)!].label}`}
+          <button className="chip primary" onClick={onIssueStage} title={tr('Records a revision, makes it the baseline and moves to the next stage')}>
+            {stageOf(project) === 'ifc' ? tr('Issue IFC') : tr`Issue ${STAGE_INFO[stageOf(project)].label.toLowerCase()} → ${STAGE_INFO[nextDesignStage(project)!].label}`}
           </button>
         )}
         {onStepBack && (prevDesignStage(project) || ifcIssued(project)) && (
-          <button className="chip" onClick={onStepBack} title="Undo a stage issued by mistake: the revision stays in the history; only the stage goes back">
-            {stageOf(project) === 'ifc' && ifcIssued(project) ? 'Reopen IFC' : `Back to ${STAGE_INFO[prevDesignStage(project)!].label.toLowerCase()}`}
+          <button className="chip" onClick={onStepBack} title={tr('Undo a stage issued by mistake: the revision stays in the history; only the stage goes back')}>
+            {stageOf(project) === 'ifc' && ifcIssued(project) ? tr('Reopen IFC') : tr`Back to ${STAGE_INFO[prevDesignStage(project)!].label.toLowerCase()}`}
           </button>
         )}
         </div>
       </section>
       <section className="card dash-brief">
-        <h4>Scope and deliverables{brief && <span className="m"> — {ROLE_LABEL[brief.role].title.split(' — ')[0]}{progress.total ? ` · ${progress.done} / ${progress.total} delivered` : ''}</span>}
-          {onEditBrief && <button className="chip" style={{ float: 'right' }} onClick={onEditBrief}>{brief ? 'Edit…' : 'Set scope and deliverables…'}</button>}</h4>
+        <h4>{tr('Scope and deliverables')}{brief && <span className="m"> — {ROLE_LABEL[brief.role].title.split(' — ')[0]}{progress.total ? tr` · ${progress.done} / ${progress.total} delivered` : ''}</span>}
+          {onEditBrief && <button className="chip" style={{ float: 'right' }} onClick={onEditBrief}>{brief ? tr('Edit…') : tr('Set scope and deliverables…')}</button>}</h4>
         {!brief
-          ? <p className="m">No scope set: every part of the app counts towards readiness. Set the role, parties, scope and deliverables to track what this job needs.</p>
+          ? <p className="m">{tr('No scope set: every part of the app counts towards readiness. Set the role, parties, scope and deliverables to track what this job needs.')}</p>
           : <>
-            <p className="m">{[`Authority: ${brief.authority || '—'}`, ...brief.parties.filter(p => p.role !== 'authority' && p.name.trim()).map(p => `${PARTY_LABEL[p.role]}: ${p.name}`)].join(' · ')}</p>
-            <p>{brief.scope.map(s => SCOPE_ITEMS.find(x => x.id === s)?.label).join(' · ') || <span className="m">No scope selected</span>}</p>
+            <p className="m">{[tr`Authority: ${brief.authority || '—'}`, ...brief.parties.filter(p => p.role !== 'authority' && p.name.trim()).map(p => `${PARTY_LABEL[p.role]}: ${p.name}`)].join(' · ')}</p>
+            <p>{brief.scope.map(s => SCOPE_ITEMS.find(x => x.id === s)?.label).join(' · ') || <span className="m">{tr('No scope selected')}</span>}</p>
             {brief.deliverables.length > 0 && (
               <ul className="dash-deliverables">
                 {brief.deliverables.map(dv => (
                   <li key={dv.id}>
                     <label className="row"><input type="checkbox" checked={!!dv.done} disabled={!onChangeProject} onChange={e => onChangeProject?.({ ...project, brief: { ...brief, deliverables: brief.deliverables.map(x => x.id === dv.id ? { ...x, done: e.target.checked } : x) } })} /> <span className={dv.done ? 'm' : ''}>{dv.title}</span></label>
-                    {dv.targetDate && <span className={`m${!dv.done && dv.targetDate < new Date().toISOString().slice(0, 10) ? ' late' : ''}`}> — due {fmtDate(dv.targetDate)}</span>}
+                    {dv.targetDate && <span className={`m${!dv.done && dv.targetDate < new Date().toISOString().slice(0, 10) ? ' late' : ''}`}>{tr` — due ${fmtDate(dv.targetDate)}`}</span>}
                   </li>
                 ))}
               </ul>
@@ -170,60 +171,60 @@ export default function ProjectDashboard({ project, run, stale, saved = false, o
       </section>
       <ProjectFolderCard project={project} onChangeProject={onChangeProject} onStatus={onStatus} />
       <div className="dash-tiles key">
-        <Tile label="Maximum demand" value={`${f0(d.demandKw)} kW`} sub={<>{f0(d.demandKva)} kVA · PF {d.pf.toFixed(2)}</>} />
-        <Tile label="Transformers" value={d.transformers.length ? sizesText(d.transformers.map((t) => t.kva)) : 'None'}
-          sub={d.transformers.length ? <>{txt.loading((d.demandKva / Math.max(1, d.transformerKva)) * 100)} % loaded · {d.substations} substation{d.substations > 1 ? 's' : ''}</> : 'Set on the main board'} onClick={() => onGo({ view: 'sizing' })} />
-        <Tile label="Generators" value={d.generators.length ? sizesText(d.generators.map((g) => g.kva)) : 'None'}
-          sub={d.generatorLoadingPct !== undefined ? <>{txt.loading(d.generatorLoadingPct)} % loaded</> : 'Standby: on a board with an ATS'} onClick={() => onGo({ view: 'sizing' })} />
-        <Tile label="Studies" value={run ? (d.stale.length ? 'Out of date' : fails ? `${fails} fail` : checks ? `${checks} to check` : 'All pass') : 'Not run'}
-          sub={run ? <>{passes} pass · {checks} warning · {fails} fail{stale.length ? ' · out of date' : ''}</> : 'Press Run (F5)'} onClick={stale.length || !run ? onRun : () => onGo({ view: 'report' })} />
-        <Tile label="Outstanding" value={todoCounted.length ? `${todoCounted.filter((t) => t.status === 'bad').length} to fix · ${todoCounted.filter((t) => t.status !== 'bad').length} to check` : 'Nothing'} sub={todoCounted[0]?.text ?? (todoOutside.length ? `All clear · ${todoOutside.length} outside the scope` : 'All clear')} onClick={() => document.getElementById('dash-todo')?.scrollIntoView({ behavior: 'smooth' })} />
+        <Tile label={tr('Maximum demand')} value={`${f0(d.demandKw)} kW`} sub={<>{tr`${f0(d.demandKva)} kVA · PF ${d.pf.toFixed(2)}`}</>} />
+        <Tile label={tr('Transformers')} value={d.transformers.length ? sizesText(d.transformers.map((t) => t.kva)) : tr('None')}
+          sub={d.transformers.length ? <>{tr`${txt.loading((d.demandKva / Math.max(1, d.transformerKva)) * 100)} % loaded · ${d.substations} substation${d.substations > 1 ? 's' : ''}`}</> : tr('Set on the main board')} onClick={() => onGo({ view: 'sizing' })} />
+        <Tile label={tr('Generators')} value={d.generators.length ? sizesText(d.generators.map((g) => g.kva)) : tr('None')}
+          sub={d.generatorLoadingPct !== undefined ? <>{tr`${txt.loading(d.generatorLoadingPct)} % loaded`}</> : tr('Standby: on a board with an ATS')} onClick={() => onGo({ view: 'sizing' })} />
+        <Tile label={tr('Studies')} value={run ? (d.stale.length ? tr('Out of date') : fails ? tr`${fails} fail` : checks ? tr`${checks} to check` : tr('All pass')) : tr('Not run')}
+          sub={run ? <>{tr`${passes} pass · ${checks} warning · ${fails} fail${stale.length ? tr(' · out of date') : ''}`}</> : tr('Press Run (F5)')} onClick={stale.length || !run ? onRun : () => onGo({ view: 'report' })} />
+        <Tile label={tr('Outstanding')} value={todoCounted.length ? tr`${todoCounted.filter((t) => t.status === 'bad').length} to fix · ${todoCounted.filter((t) => t.status !== 'bad').length} to check` : tr('Nothing')} sub={todoCounted[0]?.text ?? (todoOutside.length ? tr`All clear · ${todoOutside.length} outside the scope` : tr('All clear'))} onClick={() => document.getElementById('dash-todo')?.scrollIntoView({ behavior: 'smooth' })} />
       </div>
 
       <div className="dash-tiles more">
-        <Tile label="Connected load (TCL)" value={`${f0(d.connectedKw)} kW`} sub={<>{d.byType.length} load types</>} onClick={() => onGo({ view: 'load-schedule' })} />
-        <Tile label="Panels" value={String(d.panels.total)} sub={d.panels.byKind.map((k) => `${k.n} ${k.label}`).join(' · ')} />
-        <Tile label="Total area" value={d.area ? `${f0(d.area.gfaM2)} m²` : '—'}
-          sub={d.area ? <>{d.area.source === 'building' ? `GFA · ${d.area.floors} floors${d.area.buildings > 1 ? ` · ${d.area.buildings} buildings` : ''}` : d.area.source === 'forms' ? 'built-up area (forms)' : 'space plan areas'}</> : 'Add it in Building information'}
+        <Tile label={tr('Connected load (TCL)')} value={`${f0(d.connectedKw)} kW`} sub={<>{tr`${d.byType.length} load types`}</>} onClick={() => onGo({ view: 'load-schedule' })} />
+        <Tile label={tr('Panels')} value={String(d.panels.total)} sub={d.panels.byKind.map((k) => `${k.n} ${k.label}`).join(' · ')} />
+        <Tile label={tr('Total area')} value={d.area ? `${f0(d.area.gfaM2)} m²` : '—'}
+          sub={d.area ? <>{d.area.source === 'building' ? tr`GFA · ${d.area.floors} floors${d.area.buildings > 1 ? tr` · ${d.area.buildings} buildings` : ''}` : d.area.source === 'forms' ? tr('built-up area (forms)') : tr('space plan areas')}</> : tr('Add it in Building information')}
           onClick={() => onGo({ view: 'building' })} />
-        <Tile label="Power density" value={d.density ? `${f1(d.density.connected)} W/m²` : '—'} sub={d.density ? <>connected · {f1(d.density.demand)} W/m² demand</> : 'Needs the area'} />
-        <Tile label="Capacitors" value={d.capacitorKvar ? `${f0(d.capacitorKvar)} kvar` : 'None'} sub={<>PF {d.pf.toFixed(2)} with them</>} onClick={() => onGo({ view: 'pfc' })} />
-        <Tile label="Cables" value={lengthText(d.cableM)} sub={<>{d.cableRuns} cables{d.extras.length ? ` · ${d.extras.join(' · ')}` : ''}</>} onClick={() => onGo({ view: 'cable-schedule' })} />
+        <Tile label={tr('Power density')} value={d.density ? `${f1(d.density.connected)} W/m²` : '—'} sub={d.density ? <>{tr`connected · ${f1(d.density.demand)} W/m² demand`}</> : tr('Needs the area')} />
+        <Tile label={tr('Capacitors')} value={d.capacitorKvar ? `${f0(d.capacitorKvar)} kvar` : tr('None')} sub={<>{tr`PF ${d.pf.toFixed(2)} with them`}</>} onClick={() => onGo({ view: 'pfc' })} />
+        <Tile label={tr('Cables')} value={lengthText(d.cableM)} sub={<>{tr`${d.cableRuns} cables${d.extras.length ? ` · ${d.extras.join(' · ')}` : ''}`}</>} onClick={() => onGo({ view: 'cable-schedule' })} />
       </div>
 
       <div className="dash-grid">
         <section className="card">
-          <h4>Load by type <span className="m">(maximum demand)</span></h4>
-          <Bars bars={d.byType} empty="No loads yet." />
+          <h4>{tr('Load by type ')}<span className="m">{tr('(maximum demand)')}</span></h4>
+          <Bars bars={d.byType} empty={tr('No loads yet.')} />
         </section>
         <section className="card">
-          <h4>Transformer loading <span className="m">(demand ÷ rating, limit {d.transformers[0]?.limitPct ?? 80} %)</span></h4>
-          {!d.transformers.length && <p className="m">No transformer set on a main board.</p>}
+          <h4>{tr('Transformer loading ')}<span className="m">{tr`(demand ÷ rating, limit ${d.transformers[0]?.limitPct ?? 80} %)`}</span></h4>
+          {!d.transformers.length && <p className="m">{tr('No transformer set on a main board.')}</p>}
           <div className="dash-meters">
             {d.transformers.map((t) => (
-              <button key={t.boardId} className="dash-meter" onClick={() => onGo({ view: 'sizing' })} title={`${t.boardId}: ${txt.power(t.demandKva)} kVA of ${t.kva} kVA`}>
-                <span className="dash-bar-label">{t.boardId} <span className="m">{t.kva} kVA</span></span>
+              <button key={t.boardId} className="dash-meter" onClick={() => onGo({ view: 'sizing' })} title={tr`${t.boardId}: ${txt.power(t.demandKva)} kVA of ${t.kva} kVA`}>
+                <span className="dash-bar-label">{t.boardId} <span className="m">{tr`${t.kva} kVA`}</span></span>
                 <span className="dash-meter-track">
                   <span className="dash-meter-fill" style={{ width: `${Math.min(100, t.loadingPct)}%` }} />
                   <span className="dash-meter-limit" style={{ left: `${t.limitPct}%` }} />
                 </span>
-                <span className="dash-bar-val">{txt.loading(t.loadingPct)} % {t.status !== 'ok' && <span className={t.status}>{t.status === 'bad' ? '✕ over' : '⚠ above limit'}</span>}</span>
+                <span className="dash-bar-val">{txt.loading(t.loadingPct)} % {t.status !== 'ok' && <span className={t.status}>{t.status === 'bad' ? tr('✕ over') : tr('⚠ above limit')}</span>}</span>
               </button>
             ))}
           </div>
         </section>
         <section className="card">
           <h4>{d.perArea.title}</h4>
-          <Bars bars={d.perArea.bars} empty="Add levels and rooms in Building information to see the load per level." />
+          <Bars bars={d.perArea.bars} empty={tr('Add levels and rooms in Building information to see the load per level.')} />
         </section>
         {(project.modifications?.length ?? 0) > 0 && (() => {
           const o = proposalOutstanding(project, run);
           return (
             <section className="card">
-              <h4>Modifications <span className="m">({project.modifications!.length})</span></h4>
-              <p className="m">{o.counts.draft} draft · {o.counts.awaitingDecision} awaiting a decision · {o.counts.acceptedNotApplied} accepted, not applied{o.counts.conflicts ? ` · ${o.counts.conflicts} with changed values` : ''}{o.counts.needRerun ? ` · ${o.counts.needRerun} applied, studies to run again` : ''}</p>
+              <h4>{tr('Modifications ')}<span className="m">({project.modifications!.length})</span></h4>
+              <p className="m">{tr`${o.counts.draft} draft · ${o.counts.awaitingDecision} awaiting a decision · ${o.counts.acceptedNotApplied} accepted, not applied${o.counts.conflicts ? tr` · ${o.counts.conflicts} with changed values` : ''}${o.counts.needRerun ? tr` · ${o.counts.needRerun} applied, studies to run again` : ''}`}</p>
               {o.pending.slice(0, 5).map((x) => <p key={x.id} className="m">• {x.text}</p>)}
-              <button className="chip" onClick={() => onGo({ view: 'modifications' })}>Open modifications</button>
+              <button className="chip" onClick={() => onGo({ view: 'modifications' })}>{tr('Open modifications')}</button>
             </section>
           );
         })()}
@@ -233,33 +234,33 @@ export default function ProjectDashboard({ project, run, stale, saved = false, o
           const late = submissionsOf(project).filter((s) => isOverdue(project, s, now));
           return (
             <section className="card">
-              <h4>Submissions <span className="m">({c.total})</span></h4>
-              <p className="m">{c.open} awaiting response{c.overdue ? <> · <b className="warn">{c.overdue} overdue</b></> : ''} · {c.approved + c.withComments} approved{c.resubmit ? ` · ${c.resubmit} to resubmit` : ''}{c.openComments ? ` · ${c.openComments} open comment${c.openComments > 1 ? 's' : ''}` : ''}</p>
+              <h4>{tr('Submissions ')}<span className="m">({c.total})</span></h4>
+              <p className="m">{tr`${c.open} awaiting response`}{c.overdue ? <> · <b className="warn">{tr`${c.overdue} overdue`}</b></> : ''}{tr` · ${c.approved + c.withComments} approved${c.resubmit ? tr` · ${c.resubmit} to resubmit` : ''}${c.openComments ? tr` · ${c.openComments} open comment${c.openComments > 1 ? 's' : ''}` : ''}`}</p>
               {late.slice(0, 5).map((s) => <p key={s.id} className="m">• {s.id} {s.title} — {s.to}, {timeText(project, s, now).toLowerCase()}</p>)}
-              <button className="chip" onClick={() => onGo({ view: 'submissions' })}>Open submissions</button>
+              <button className="chip" onClick={() => onGo({ view: 'submissions' })}>{tr('Open submissions')}</button>
             </section>
           );
         })()}
         <section className="card">
-          <h4 id="dash-todo">To do <span className="m">({todoCounted.length})</span></h4>
-          {!todoCounted.length ? <p className="ok">✓ Nothing outstanding{todoOutside.length ? ' in this project’s scope' : ''}.</p> : (
+          <h4 id="dash-todo">{tr('To do ')}<span className="m">({todoCounted.length})</span></h4>
+          {!todoCounted.length ? <p className="ok">{tr`✓ Nothing outstanding${todoOutside.length ? tr(' in this project’s scope') : ''}.`}</p> : (
             <ul className="dash-todo">
               {todoCounted.slice(0, 14).map((t, k) => (
                 <li key={k}>
-                  <span className={`dash-todo-mark ${t.status}`}>{t.status === 'bad' ? '✕ Fix' : '⚠ Check'}</span>
+                  <span className={`dash-todo-mark ${t.status}`}>{t.status === 'bad' ? tr('✕ Fix') : tr('⚠ Check')}</span>
                   {t.go ? <button className="linkish" onClick={() => onGo(t.go!)}>{t.text}</button> : <span>{t.text}</span>}
                 </li>
               ))}
-              {todoCounted.length > 14 && <li className="m">+ {todoCounted.length - 14} more</li>}
+              {todoCounted.length > 14 && <li className="m">{tr`+ ${todoCounted.length - 14} more`}</li>}
             </ul>
           )}
           {todoLater.length > 0 && (
             <details className="dash-outside">
-              <summary>For a later design stage ({todoLater.length}) <span className="m">— not counted at {STAGE_INFO[stageOf(project)].label}</span></summary>
+              <summary>{tr`For a later design stage (${todoLater.length}) `}<span className="m">{tr`— not counted at ${STAGE_INFO[stageOf(project)].label}`}</span></summary>
               <ul className="dash-todo">
                 {todoLater.map((t, k) => (
                   <li key={k}>
-                    <span className={`dash-todo-mark ${t.status}`}>{t.status === 'bad' ? '✕ Fix' : '⚠ Check'}</span>
+                    <span className={`dash-todo-mark ${t.status}`}>{t.status === 'bad' ? tr('✕ Fix') : tr('⚠ Check')}</span>
                     {t.go ? <button className="linkish" onClick={() => onGo(t.go!)}>{t.text}</button> : <span>{t.text}</span>}
                   </li>
                 ))}
@@ -268,11 +269,11 @@ export default function ProjectDashboard({ project, run, stale, saved = false, o
           )}
           {todoOutside.length > 0 && (
             <details className="dash-outside">
-              <summary>Outside this project’s scope ({todoOutside.length}) <span className="m">— not counted in readiness</span></summary>
+              <summary>{tr`Outside this project’s scope (${todoOutside.length}) `}<span className="m">{tr('— not counted in readiness')}</span></summary>
               <ul className="dash-todo">
                 {todoOutside.map((t, k) => (
                   <li key={k}>
-                    <span className={`dash-todo-mark ${t.status}`}>{t.status === 'bad' ? '✕ Fix' : '⚠ Check'}</span>
+                    <span className={`dash-todo-mark ${t.status}`}>{t.status === 'bad' ? tr('✕ Fix') : tr('⚠ Check')}</span>
                     {t.go ? <button className="linkish" onClick={() => onGo(t.go!)}>{t.text}</button> : <span>{t.text}</span>}
                   </li>
                 ))}

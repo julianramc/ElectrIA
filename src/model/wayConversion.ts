@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { scheduleCircuits } from '../calc/loadSchedule';
 import { selectCableRuns } from '../calc/electrical';
 import type { Feeder, Project, SpareWay } from '../types';
@@ -53,21 +54,21 @@ const replaceFeeder = (project: Project, feeder: Feeder): Project => ({
 export function convertSpareWay(project: Project, boardId: string, wayId: string): WayConversionResult {
   const board = project.boards.find((b) => b.id === boardId);
   const way = board && spareWaysOf(board).find((w) => w.id === wayId);
-  if (!board || !way) return { project, message: 'That spare / space is no longer on the board' };
+  if (!board || !way) return { project, message: tr('That spare / space is no longer on the board') };
 
   const what = spareLabel(way).toLowerCase();
   const ref = spareRef(way);
   if (isDbBoard(board)) {
-    if (!way.way) return { project, message: `${boardId}: ${what} has no load-schedule way` };
+    if (!way.way) return { project, message: tr`${boardId}: ${what} has no load-schedule way` };
     const occupied = scheduleCircuits(project, boardId).some((f) =>
       f.way === way.way && (f.phase === 'RYB' || way.phase === 'RYB' || f.phase === way.phase));
-    if (occupied) return { project, message: `${boardId}: ${ref} is already occupied by a circuit` };
+    if (occupied) return { project, message: tr`${boardId}: ${ref} is already occupied by a circuit` };
 
     const without = deleteSpareWay(project, boardId, way.id).project;
     const added = addCircuit(without, boardId, way.phase, way.way);
     const feeder = added.project.feeders.find((f) => f.id === added.id)!;
     const next = replaceFeeder(added.project, withPlannedWay(added.project, feeder, way));
-    return { project: next, id: added.id, message: `Converted ${what} ${ref} to circuit ${ref} on ${boardId} — enter its load points` };
+    return { project: next, id: added.id, message: tr`Converted ${what} ${ref} to circuit ${ref} on ${boardId} — enter its load points` };
   }
 
   const without = deleteSpareWay(project, boardId, way.id).project;
@@ -81,6 +82,6 @@ export function convertSpareWay(project: Project, boardId: string, wayId: string
   return {
     project: replaceFeeder(added.project, converted),
     id: added.id,
-    message: `Converted ${what} on ${boardId} to circuit ${added.id} — enter its load and cable length`
+    message: tr`Converted ${what} on ${boardId} to circuit ${added.id} — enter its load and cable length`
   };
 }

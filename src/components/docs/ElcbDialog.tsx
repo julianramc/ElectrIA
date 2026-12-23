@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useMemo, useState } from 'react';
 import { Modal } from '../ui';
 import { circuitCategory, circuitRef, elcbGroups, RCBO_KIND_TEXT, rcbosOf, rcdTypeNeeded, scheduleCircuits, STANDARD_ELCB_A } from '../../calc/loadSchedule';
@@ -11,9 +12,9 @@ export interface ElcbValues { fromWay: number; toWay: number; poles: 3 | 4; rati
 
 /** Why Auto picks this type: the DB's choice, or the circuit that needs it (e.g. "EV charger, R3"). */
 function autoWhy(board: Board, type: RcdType, circuits: Feeder[]): string {
-  if (board.rcdType) return 'the DB\'s choice';
+  if (board.rcdType) return tr('the DB\'s choice');
   const c = circuits.find((f) => rcdTypeNeeded(f).type === type && rcdTypeNeeded(f).why);
-  return c ? `${rcdTypeNeeded(c).why}, ${circuitRef(c) ?? c.id}` : 'general circuits';
+  return c ? `${rcdTypeNeeded(c).why}, ${circuitRef(c) ?? c.id}` : tr('general circuits');
 }
 
 const MA = [10, 30, 100, 300];
@@ -33,7 +34,7 @@ export default function ElcbDialog({ project, board, target, onSave, onClose }: 
   const group = at !== undefined ? elcbGroups(project, board).find((g) => g.ways.includes(at)) : undefined;
   const editing: BoardElcb | undefined = group?.byHand;
   const rcboFeeder = target.kind !== 'elcb' ? project.feeders.find((f) => f.id === target.feederId) : undefined;
-  const [reason, setReason] = useState(target.kind === 'none' ? rcboFeeder?.noRcd ?? 'Fire alarm panel' : '');
+  const [reason, setReason] = useState(target.kind === 'none' ? rcboFeeder?.noRcd ?? tr('Fire alarm panel') : '');
   const [from, setFrom] = useState(target.kind === 'elcb' ? String(editing?.fromWay ?? target.from) : '');
   const [to, setTo] = useState(target.kind === 'elcb' ? String(editing?.toWay ?? target.to) : '');
   const [poles, setPoles] = useState<3 | 4>(editing?.poles ?? 4);
@@ -46,7 +47,7 @@ export default function ElcbDialog({ project, board, target, onSave, onClose }: 
   const [error, setError] = useState<string>();
 
   const fromWay = whole(from), toWay = whole(to);
-  const problem = target.kind === 'elcb' ? elcbWaysProblem({ fromWay, toWay }) : target.kind === 'none' && !reason.trim() ? 'Give the reason, e.g. fire alarm panel' : undefined;
+  const problem = target.kind === 'elcb' ? elcbWaysProblem({ fromWay, toWay }) : target.kind === 'none' && !reason.trim() ? tr('Give the reason, e.g. fire alarm panel') : undefined;
 
   /** What Auto means here: the schedule's own pick for the group (or RCBO) with nothing chosen by hand. */
   const auto = useMemo(() => {
@@ -65,9 +66,9 @@ export default function ElcbDialog({ project, board, target, onSave, onClose }: 
   const number = target.kind === 'elcb' ? group?.index : undefined;
   const own = target.kind === 'rcbo' ? rcbosOf(project, board).find((r) => r.circuit.id === target.feederId) : undefined;
   const circuitName = rcboFeeder ? `${circuitRef(rcboFeeder) ?? rcboFeeder.id} ${rcboFeeder.room || rcboFeeder.name}`.trim() : '';
-  const title = target.kind === 'rcbo' ? `${own?.name ?? 'RCBO'} — ${circuitName}`
-    : target.kind === 'none' ? `No RCD — ${circuitName}`
-    : group ? `ELCB-${number ?? ''}${incomer ? ' at the incomer' : ''} — ${board.id}` : `Add 3-phase ELCB — ${board.id}`;
+  const title = target.kind === 'rcbo' ? `${own?.name ?? tr('RCBO')} — ${circuitName}`
+    : target.kind === 'none' ? tr`No RCD — ${circuitName}`
+    : group ? tr`ELCB-${number ?? ''}${incomer ? tr(' at the incomer') : ''} — ${board.id}` : tr`Add 3-phase ELCB — ${board.id}`;
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -81,57 +82,57 @@ export default function ElcbDialog({ project, board, target, onSave, onClose }: 
       <h3>{title}</h3>
       {target.kind === 'elcb' && (
         <>
-          {incomer ? <p className="m">One ELCB at the incomer: it covers every circuit of the DB, and the RCBOs sit below it.</p> : <div className="row">
-            <label>Way <input data-field="from" inputMode="numeric" value={from} onChange={(e) => { setFrom(e.target.value); setError(undefined); }} aria-invalid={!!problem} /></label>
-            <label>to way <input data-field="to" inputMode="numeric" value={to} onChange={(e) => { setTo(e.target.value); setError(undefined); }} aria-invalid={!!problem} /></label>
+          {incomer ? <p className="m">{tr('One ELCB at the incomer: it covers every circuit of the DB, and the RCBOs sit below it.')}</p> : <div className="row">
+            <label>{tr('Way ')}<input data-field="from" inputMode="numeric" value={from} onChange={(e) => { setFrom(e.target.value); setError(undefined); }} aria-invalid={!!problem} /></label>
+            <label>{tr('to way ')}<input data-field="to" inputMode="numeric" value={to} onChange={(e) => { setTo(e.target.value); setError(undefined); }} aria-invalid={!!problem} /></label>
           </div>}
-          {circuits.length > 0 && !incomer && <p className="m">Covers {circuits.map((f) => `${circuitRef(f)} ${f.room || f.name}`.trim()).join(', ')}.</p>}
+          {circuits.length > 0 && !incomer && <p className="m">{tr`Covers ${circuits.map((f) => `${circuitRef(f)} ${f.room || f.name}`.trim()).join(', ')}.`}</p>}
           <fieldset>
-            <legend>Poles</legend>
-            <label className="row"><input type="radio" name="elcb-poles" checked={poles === 4} onChange={() => setPoles(4)} /> 4P (TP&amp;N)</label>
-            <label className="row"><input type="radio" name="elcb-poles" checked={poles === 3} onChange={() => setPoles(3)} /> 3P (no neutral)</label>
+            <legend>{tr('Poles')}</legend>
+            <label className="row"><input type="radio" name="elcb-poles" checked={poles === 4} onChange={() => setPoles(4)} />{tr(' 4P (TP&N)')}</label>
+            <label className="row"><input type="radio" name="elcb-poles" checked={poles === 3} onChange={() => setPoles(3)} />{tr(' 3P (no neutral)')}</label>
           </fieldset>
-          <label>Rating
+          <label>{tr('Rating')}
             <select value={rating} onChange={(e) => setRating(e.target.value)}>
-              <option value="">Auto{auto ? ` — ${auto.ratingA} A (${auto.maxPhaseA.toFixed(1)} A per phase)` : ''}</option>
+              <option value="">{tr`Auto${auto ? tr` — ${auto.ratingA} A (${auto.maxPhaseA.toFixed(1)} A per phase)` : ''}`}</option>
               {STANDARD_ELCB_A.map((a) => <option key={a} value={a}>{a} A</option>)}
             </select>
           </label>
         </>
       )}
-      {target.kind === 'rcbo' && <p className="m">{own ? RCBO_KIND_TEXT[own.kind] : 'RCBO'}, rating {rcboFeeder?.breakerRatingA} A (the circuit&apos;s breaker), {rcboFeeder?.phase === 'RYB' ? '4P' : '2P'}</p>}
+      {target.kind === 'rcbo' && <p className="m">{tr`${own ? RCBO_KIND_TEXT[own.kind] : tr('RCBO')}, rating `}{rcboFeeder?.breakerRatingA}{tr` A (the circuit's breaker), ${rcboFeeder?.phase === 'RYB' ? '4P' : '2P'}`}</p>}
       {target.kind === 'none' && (
         <>
-          <label>Reason <input data-field="reason" value={reason} onChange={(e) => { setReason(e.target.value); setError(undefined); }} aria-invalid={!!problem} /></label>
-          <p className="m">The circuit leaves its ELCB and has no earth leakage device. Its earth fault check then has to pass on the MCB alone. The reason prints in the ELCB column.</p>
+          <label>{tr('Reason ')}<input data-field="reason" value={reason} onChange={(e) => { setReason(e.target.value); setError(undefined); }} aria-invalid={!!problem} /></label>
+          <p className="m">{tr('The circuit leaves its ELCB and has no earth leakage device. Its earth fault check then has to pass on the MCB alone. The reason prints in the ELCB column.')}</p>
         </>
       )}
-      {target.kind !== 'none' && <label>Sensitivity
+      {target.kind !== 'none' && <label>{tr('Sensitivity')}
         <select value={ma} onChange={(e) => setMa(e.target.value)}>
-          <option value="">Auto{auto ? ` — ${auto.sensitivityMa} mA (${auto.category} circuit)` : ''}</option>
-          {MA.map((m) => <option key={m} value={m}>{m} mA</option>)}
+          <option value="">{tr`Auto${auto ? tr` — ${auto.sensitivityMa} mA (${auto.category} circuit)` : ''}`}</option>
+          {MA.map((m) => <option key={m} value={m}>{tr`${m} mA`}</option>)}
         </select>
       </label>}
-      {target.kind !== 'none' && <label>RCD type
+      {target.kind !== 'none' && <label>{tr('RCD type')}
         <select value={rcdType} onChange={(e) => setRcdType(e.target.value)}>
-          <option value="">Auto{auto ? ` — Type ${auto.rcdType} (${auto.rcdWhy})` : ''}</option>
+          <option value="">{tr`Auto${auto ? tr` — Type ${auto.rcdType} (${auto.rcdWhy})` : ''}`}</option>
           {RCD_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
         </select>
       </label>}
-      {incomer && <label>Time-delayed (S-type)
+      {incomer && <label>{tr('Time-delayed (S-type)')}
         <select value={sType} onChange={(e) => setSType(e.target.value)}>
-          <option value="">Auto{auto ? ` — ${auto.sType ? 'yes: RCBOs of a lower mA below it' : 'no'}` : ''}</option>
-          <option value="yes">Yes, S-type</option>
-          <option value="no">No</option>
+          <option value="">{tr`Auto${auto ? ` — ${auto.sType ? tr('yes: RCBOs of a lower mA below it') : tr('no')}` : ''}`}</option>
+          <option value="yes">{tr('Yes, S-type')}</option>
+          <option value="no">{tr('No')}</option>
         </select>
       </label>}
-      {target.kind === 'elcb' && !incomer && <p className="m">ELCBs already over these ways give them up; no other ELCB moves. RCBO circuits in these ways keep their RCBO.</p>}
-      {incomer && <p className="m">Re-group all ELCBs… cuts it into ELCBs over ways.</p>}
+      {target.kind === 'elcb' && !incomer && <p className="m">{tr('ELCBs already over these ways give them up; no other ELCB moves. RCBO circuits in these ways keep their RCBO.')}</p>}
+      {incomer && <p className="m">{tr('Re-group all ELCBs… cuts it into ELCBs over ways.')}</p>}
       {shownError && <p className="warn" role="alert">{shownError}</p>}
       <div className="modal-actions">
         <span className="sp" />
-        <button type="button" className="chip" onClick={onClose}>Cancel</button>
-        <button type="submit" className="chip primary" disabled={!!problem}>{target.kind !== 'elcb' || group ? 'Save' : 'Add ELCB'}</button>
+        <button type="button" className="chip" onClick={onClose}>{tr('Cancel')}</button>
+        <button type="submit" className="chip primary" disabled={!!problem}>{target.kind !== 'elcb' || group ? tr('Save') : tr('Add ELCB')}</button>
       </div>
     </Modal>
   );

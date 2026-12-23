@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { sizeText } from '../calc/cableTable';
 import { izText, type FeederResult } from '../calc/electrical';
 import { useState } from 'react';
@@ -5,7 +6,7 @@ import { STATUS_TEXT } from '../calc/statusText';
 import { txt } from '../util/format';
 
 type Tab = 'general' | 'cable' | 'protection';
-const TABS: [Tab, string][] = [['general', 'General'], ['cable', 'Cable'], ['protection', 'Protection']];
+const TABS: [Tab, string][] = [['general', tr('General')], ['cable', tr('Cable')], ['protection', tr('Protection')]];
 
 export default function SidePanel({ results, selected }: { results: FeederResult[]; selected: string | null }) {
   const [tab, setTab] = useState<Tab>('general');
@@ -26,7 +27,7 @@ export default function SidePanel({ results, selected }: { results: FeederResult
       {r && (
         <div className="pn">
           <h3>
-            Feeder: {r.feeder.id}
+            {tr`Feeder: ${r.feeder.id}`}
             <span className={`pill ${r.status}`}>{STATUS_TEXT[r.status]}</span>
           </h3>
           <div className="tabs ptabs" role="tablist">
@@ -36,48 +37,48 @@ export default function SidePanel({ results, selected }: { results: FeederResult
           </div>
           {tab === 'general' && (
             <dl className="kv">
-              <dt>Load</dt>
+              <dt>{tr('Load')}</dt>
               <dd>{r.feeder.name}</dd>
-              <dt>Design current</dt>
+              <dt>{tr('Design current')}</dt>
               <dd>{txt.current(r.breakerIb ?? r.ib)} A ({txt.loading(r.loadingPct)}%)</dd>
-              <dt>Voltage drop</dt>
-              <dd className={r.vdStatus}>{txt.pct(r.vdPct)}% feeder · {txt.pct(r.vdTotalPct)}% total</dd>
+              <dt>{tr('Voltage drop')}</dt>
+              <dd className={r.vdStatus}>{tr`${txt.pct(r.vdPct)}% feeder · ${txt.pct(r.vdTotalPct)}% total`}</dd>
             </dl>
           )}
           {tab === 'cable' && (
             <dl className="kv">
-              <dt>Cable</dt>
-              <dd>{sizeText(r.feeder.cableCsaMm2)}, {r.feeder.cores}-core</dd>
-              <dt>Length</dt>
+              <dt>{tr('Cable')}</dt>
+              <dd>{tr`${sizeText(r.feeder.cableCsaMm2)}, ${r.feeder.cores}-core`}</dd>
+              <dt>{tr('Length')}</dt>
               <dd>{r.feeder.lengthM} m</dd>
-              <dt>Cable rating Iz</dt>
-              <dd className={r.protectionStatus}>{izText(r.ampacity)} A {r.protectionStatus === 'ok' ? '(Ib ≤ In ≤ Iz)' : '(Ib ≤ In ≤ Iz fails)'}</dd>
+              <dt>{tr('Cable rating Iz')}</dt>
+              <dd className={r.protectionStatus}>{izText(r.ampacity)} A {r.protectionStatus === 'ok' ? tr('(Ib ≤ In ≤ Iz)') : tr('(Ib ≤ In ≤ Iz fails)')}</dd>
               {r.tray && (
                 <>
-                  <dt>Grouping</dt>
-                  <dd>× {r.tray.factor.toFixed(2)} on cable tray route {r.tray.route}{r.feeder.trayRoute ? ` (path ${r.feeder.trayRoute})` : ''}</dd>
+                  <dt>{tr('Grouping')}</dt>
+                  <dd>{tr`× ${r.tray.factor.toFixed(2)} on cable tray route ${r.tray.route}${r.feeder.trayRoute ? tr` (path ${r.feeder.trayRoute})` : ''}`}</dd>
                 </>
               )}
-              <dt>Voltage drop</dt>
-              <dd className={r.vdStatus}>{txt.pct(r.vdPct)}% feeder · {txt.pct(r.vdTotalPct)}% total</dd>
+              <dt>{tr('Voltage drop')}</dt>
+              <dd className={r.vdStatus}>{tr`${txt.pct(r.vdPct)}% feeder · ${txt.pct(r.vdTotalPct)}% total`}</dd>
             </dl>
           )}
           {tab === 'protection' && (
             <dl className="kv">
-              <dt>Breaker</dt>
-              <dd>{r.feeder.breakerRatingA} A, {r.feeder.breakerIcuKa} kA</dd>
-              <dt>Ib ≤ In ≤ Iz</dt>
+              <dt>{tr('Breaker')}</dt>
+              <dd>{tr`${r.feeder.breakerRatingA} A, ${r.feeder.breakerIcuKa} kA`}</dd>
+              <dt>{tr('Ib ≤ In ≤ Iz')}</dt>
               <dd className={r.protectionStatus}>{txt.current(r.breakerIb ?? r.ib)} ≤ {r.feeder.breakerRatingA} ≤ {izText(r.ampacity)} A</dd>
-              <dt>Fault at breaker</dt>
-              <dd className={r.icuStatus}>{txt.fault(r.breakerFaultKA)} kA vs Icu {r.feeder.breakerIcuKa} kA</dd>
-              <dt>Fault at cable end</dt>
-              <dd>{txt.fault(r.endFaultKA)} kA</dd>
+              <dt>{tr('Fault at breaker')}</dt>
+              <dd className={r.icuStatus}>{tr`${txt.fault(r.breakerFaultKA)} kA vs Icu ${r.feeder.breakerIcuKa} kA`}</dd>
+              <dt>{tr('Fault at cable end')}</dt>
+              <dd>{tr`${txt.fault(r.endFaultKA)} kA`}</dd>
             </dl>
           )}
         </div>
       )}
       <div className="pn">
-        <h3>Design checks</h3>
+        <h3>{tr('Design checks')}</h3>
         <div className="dc">
           <svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true">
             <g fill="none" strokeWidth="11" transform="rotate(-90 52 52)">
@@ -90,13 +91,13 @@ export default function SidePanel({ results, selected }: { results: FeederResult
               {passPct}%
             </text>
             <text x="52" y="68" textAnchor="middle" className="m">
-              passed
+              {tr('passed')}
             </text>
           </svg>
           <ul>
-            <li className="ok">Passed<span>{passed}</span></li>
-            <li className="warn">Warnings<span>{warned}</span></li>
-            <li className="bad">Failed<span>{failed}</span></li>
+            <li className="ok">{tr('Passed')}<span>{passed}</span></li>
+            <li className="warn">{tr('Warnings')}<span>{warned}</span></li>
+            <li className="bad">{tr('Failed')}<span>{failed}</span></li>
           </ul>
         </div>
       </div>

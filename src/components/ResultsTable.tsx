@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { sizeText } from '../calc/cableTable';
 import { useState } from 'react';
 import { REPORT_STATUS_TEXT, STATUS_TEXT } from '../calc/statusText';
@@ -7,10 +8,10 @@ import { txt } from '../util/format';
 type TabKey = 'vd' | 'load' | 'sc' | 'prot';
 
 const TABS: { key: TabKey; label: string }[] = [
-  { key: 'vd', label: 'Voltage drop' },
-  { key: 'load', label: 'Load schedule' },
-  { key: 'sc', label: 'Short circuit' },
-  { key: 'prot', label: 'Protection' }
+  { key: 'vd', label: tr('Voltage drop') },
+  { key: 'load', label: tr('Load schedule') },
+  { key: 'sc', label: tr('Short circuit') },
+  { key: 'prot', label: tr('Protection') }
 ];
 
 export default function ResultsTable({
@@ -40,17 +41,17 @@ export default function ResultsTable({
   // Columns holding numbers are right-aligned (header and cells).
   const NUM: Record<TabKey, number[]> = { vd: [2, 3, 4, 5, 6, 7], load: [1, 2, 3, 4, 5], sc: [1, 2, 3, 4], prot: [1, 2, 3] };
   const headers: Record<TabKey, string[]> = {
-    vd: ['Circuit', 'Cable', 'Length', 'Ib (A)', 'Vd feeder (%)', 'Vd upstream (%)', 'Vd total (%)', 'Limit', 'Status'],
-    load: ['Board', 'Connected (kW)', 'Demand factor', 'Max demand (kW)', 'Current (A)', 'Breaker loading', 'Status'],
-    sc: ['Circuit', 'Ik″ at breaker (kA)', 'Ik″ of Icu (kA)', 'Margin (kA)', 'Ik″ at cable end (kA)', 'Status'],
-    prot: ['Circuit', 'Ib (A)', 'Breaker In (A)', 'Cable Iz (A)', 'Ib ≤ In ≤ Iz', 'Status']
+    vd: [tr('Circuit'), tr('Cable'), tr('Length'), tr('Ib (A)'), tr('Vd feeder (%)'), tr('Vd upstream (%)'), tr('Vd total (%)'), tr('Limit'), tr('Status')],
+    load: [tr('Board'), tr('Connected (kW)'), tr('Demand factor'), tr('Max demand (kW)'), tr('Current (A)'), tr('Breaker loading'), tr('Status')],
+    sc: [tr('Circuit'), tr('Ik″ at breaker (kA)'), tr('Ik″ of Icu (kA)'), tr('Margin (kA)'), tr('Ik″ at cable end (kA)'), tr('Status')],
+    prot: [tr('Circuit'), tr('Ib (A)'), tr('Breaker In (A)'), tr('Cable Iz (A)'), 'Ib ≤ In ≤ Iz', tr('Status')]
   };
 
   function protectionNote(r: FeederResult): string {
-    if (r.rating.missing) return 'DATA REQUIRED — no rating for the installation method';
-    if ((r.breakerIb ?? r.ib) > r.feeder.breakerRatingA) return 'Breaker undersized (Ib > In)';
-    if (r.feeder.breakerRatingA / (r.breakerRatio ?? 1) > r.ampacity) return 'Cable not protected (In > Iz)';
-    return 'Holds';
+    if (r.rating.missing) return tr('DATA REQUIRED — no rating for the installation method');
+    if ((r.breakerIb ?? r.ib) > r.feeder.breakerRatingA) return tr('Breaker undersized (Ib > In)');
+    if (r.feeder.breakerRatingA / (r.breakerRatio ?? 1) > r.ampacity) return tr('Cable not protected (In > Iz)');
+    return tr('Holds');
   }
 
   function statusCell(s: 'ok' | 'warn' | 'bad', label = STATUS_TEXT[s]) {
@@ -78,7 +79,7 @@ export default function ResultsTable({
         return (
           <>
             <td>{f.id}</td>
-            <td className="num">{txt.power(f.loadKw)}{f.generation ? ' (PV)' : ''}</td>
+            <td className="num">{txt.power(f.loadKw)}{f.generation ? tr(' (PV)') : ''}</td>
             <td className="num">{f.demandFactor.toFixed(2)}</td>
             <td className="num">{txt.power(f.loadKw * f.demandFactor)}</td>
             <td className="num">{txt.current(r.breakerIb ?? r.ib)}</td>
@@ -120,7 +121,7 @@ export default function ResultsTable({
           </button>
         ))}
         <span className="sp" />
-        <label className="row m rt-filter"><input type="checkbox" checked={problemsOnly} onChange={(e) => setProblemsOnly(e.target.checked)} /> Problems only ({problems})</label>
+        <label className="row m rt-filter"><input type="checkbox" checked={problemsOnly} onChange={(e) => setProblemsOnly(e.target.checked)} />{tr` Problems only (${problems})`}</label>
       </div>
       <div className="tw">
         <table>
@@ -132,7 +133,7 @@ export default function ResultsTable({
             </tr>
           </thead>
           <tbody>
-            {!shown.length && <tr><td colSpan={headers[tab].length} className="m">No problems on this board.</td></tr>}
+            {!shown.length && <tr><td colSpan={headers[tab].length} className="m">{tr('No problems on this board.')}</td></tr>}
             {shown.map((r) => (
               <tr key={r.feeder.id} className={selected === r.feeder.id ? 'sel' : ''} onClick={() => onSelect(r.feeder.id)}>
                 {row(r)}

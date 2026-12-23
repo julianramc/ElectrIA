@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { pushLibrary } from '../database/librarySync';
 import { cableTypeDef } from './cableTypes';
 import { designCurrentA, izEvaluator, selectCable, upstreamVoltageDropPct, vdEvaluator } from '../calc/electrical';
@@ -43,14 +44,14 @@ export interface FeederPreset {
 }
 
 export const BUILT_IN_PRESETS: FeederPreset[] = [
-  { id: 'bi-sockets', name: 'MCB + RCD 30 mA → sockets 3 kW', kind: 'load', loadType: 'sockets', loadName: 'Sockets', loadKw: 3, powerFactor: 0.9, demandFactor: 0.6, singlePhase: true, breaker: 'MCB', rcdMa: 30, lengthM: 25 },
-  { id: 'bi-heater', name: 'MCB + RCD 30 mA + isolator → water heater 3 kW', kind: 'load', loadType: 'general', loadName: 'Water heater', loadKw: 3, powerFactor: 1, demandFactor: 1, singlePhase: true, breaker: 'MCB', rcdMa: 30, localIsolator: true, lengthM: 20 },
-  { id: 'bi-split', name: 'MCB + isolator → split AC 3.5 kW', kind: 'load', loadType: 'hvac', loadName: 'Split AC', loadKw: 3.5, powerFactor: 0.85, demandFactor: 1, singlePhase: true, breaker: 'MCB', localIsolator: true, lengthM: 20 },
+  { id: 'bi-sockets', name: 'MCB + RCD 30 mA → sockets 3 kW', kind: 'load', loadType: 'sockets', loadName: tr('Sockets'), loadKw: 3, powerFactor: 0.9, demandFactor: 0.6, singlePhase: true, breaker: 'MCB', rcdMa: 30, lengthM: 25 },
+  { id: 'bi-heater', name: 'MCB + RCD 30 mA + isolator → water heater 3 kW', kind: 'load', loadType: 'general', loadName: tr('Water heater'), loadKw: 3, powerFactor: 1, demandFactor: 1, singlePhase: true, breaker: 'MCB', rcdMa: 30, localIsolator: true, lengthM: 20 },
+  { id: 'bi-split', name: 'MCB + isolator → split AC 3.5 kW', kind: 'load', loadType: 'hvac', loadName: tr('Split AC'), loadKw: 3.5, powerFactor: 0.85, demandFactor: 1, singlePhase: true, breaker: 'MCB', localIsolator: true, lengthM: 20 },
   { id: 'bi-ahu', name: 'MCCB + RCD 300 mA + isolator → AHU 30 kW', kind: 'load', loadType: 'hvac', loadName: 'AHU', loadKw: 30, powerFactor: 0.85, demandFactor: 1, breaker: 'MCCB', rcdMa: 300, localIsolator: true, lengthM: 40 },
-  { id: 'bi-fcu', name: 'MCB + isolator → FCU group 5 kW', kind: 'load', loadType: 'hvac', loadName: 'FCU group', loadKw: 5, powerFactor: 0.85, demandFactor: 0.9, breaker: 'MCB', localIsolator: true, lengthM: 30 },
-  { id: 'bi-pump', name: 'MCCB + isolator → pump 15 kW (star-delta)', kind: 'load', loadType: 'motor', loadName: 'Pump', loadKw: 15, powerFactor: 0.86, demandFactor: 1, starter: 'SD', breaker: 'MCCB', localIsolator: true, lengthM: 30 },
-  { id: 'bi-chiller', name: 'MCCB + CT meter → chiller 150 kW (soft starter)', kind: 'load', loadType: 'hvac', loadName: 'Chiller', loadKw: 150, powerFactor: 0.9, demandFactor: 1, starter: 'SS', breaker: 'MCCB', kwhMeter: 'CT', lengthM: 50 },
-  { id: 'bi-ev', name: 'MCB + RCD 30 mA + kWh meter → EV charger 22 kW', kind: 'load', loadType: 'ev', loadName: 'EV charger', loadKw: 22, powerFactor: 0.98, demandFactor: 1, breaker: 'MCB', rcdMa: 30, kwhMeter: '3-PH', lengthM: 30 },
+  { id: 'bi-fcu', name: 'MCB + isolator → FCU group 5 kW', kind: 'load', loadType: 'hvac', loadName: tr('FCU group'), loadKw: 5, powerFactor: 0.85, demandFactor: 0.9, breaker: 'MCB', localIsolator: true, lengthM: 30 },
+  { id: 'bi-pump', name: 'MCCB + isolator → pump 15 kW (star-delta)', kind: 'load', loadType: 'motor', loadName: tr('Pump'), loadKw: 15, powerFactor: 0.86, demandFactor: 1, starter: 'SD', breaker: 'MCCB', localIsolator: true, lengthM: 30 },
+  { id: 'bi-chiller', name: 'MCCB + CT meter → chiller 150 kW (soft starter)', kind: 'load', loadType: 'hvac', loadName: tr('Chiller'), loadKw: 150, powerFactor: 0.9, demandFactor: 1, starter: 'SS', breaker: 'MCCB', kwhMeter: 'CT', lengthM: 50 },
+  { id: 'bi-ev', name: 'MCB + RCD 30 mA + kWh meter → EV charger 22 kW', kind: 'load', loadType: 'ev', loadName: tr('EV charger'), loadKw: 22, powerFactor: 0.98, demandFactor: 1, breaker: 'MCB', rcdMa: 30, kwhMeter: '3-PH', lengthM: 30 },
   { id: 'bi-db', name: 'MCCB + kWh meter → DB 63 A', kind: 'board', boardKind: 'DB', boardRatingA: 63, breaker: 'MCCB', breakerRatingA: 63, kwhMeter: '3-PH', lengthM: 30 },
   { id: 'bi-smdb', name: 'MCCB + CT meter → SMDB 250 A', kind: 'board', boardKind: 'SMDB', boardRatingA: 250, breaker: 'MCCB', breakerRatingA: 250, kwhMeter: 'CT', lengthM: 40 },
   { id: 'bi-mcc', name: 'MCCB + CT meter → MCC 400 A', kind: 'board', boardKind: 'MCC', boardRatingA: 400, breaker: 'MCCB', breakerRatingA: 400, kwhMeter: 'CT', lengthM: 40 },
@@ -131,8 +132,8 @@ export function presetFromFeeder(project: Project, f: Feeder, name: string): Fee
 export function presetParts(p: FeederPreset): string {
   const way = [
     `${p.breaker ?? 'Breaker'}${p.breakerRatingA ? ` ${p.breakerRatingA} A` : ''}`,
-    p.rcdMa ? `RCD ${p.rcdMa} mA` : '',
-    p.kwhMeter ? (p.kwhMeter === 'CT' ? 'CT meter' : 'kWh meter') : '',
+    p.rcdMa ? tr`RCD ${p.rcdMa} mA` : '',
+    p.kwhMeter ? (p.kwhMeter === 'CT' ? tr('CT meter') : tr('kWh meter')) : '',
     p.localIsolator ? 'isolator' : '',
     p.cableType ? `${cableTypeDef(p.cableType).code} cable` : ''
   ].filter(Boolean).join(' + ');
@@ -168,7 +169,7 @@ export function canDropPreset(project: Project, p: FeederPreset, boardId: string
 }
 
 export function applyPreset(project: Project, p: FeederPreset, boardId: string): { project: Project; select: { type: 'board' | 'feeder'; id: string }; message: string } | { project: Project; message: string } {
-  if (!canDropPreset(project, p, boardId)) return { project, message: p.boardKind === 'MDB' ? 'An MDB preset goes on a meter cabinet busbar' : `Can't place ${p.name} here` };
+  if (!canDropPreset(project, p, boardId)) return { project, message: p.boardKind === 'MDB' ? tr('An MDB preset goes on a meter cabinet busbar') : tr`Can't place ${p.name} here` };
   const taken = new Set([...project.boards.map((b) => b.id), ...project.feeders.map((f) => f.id)]);
   const extras: Partial<Feeder> = {
     ...(p.rcdMa ? { rcdMa: p.rcdMa } : {}), ...(p.kwhMeter ? { kwhMeter: p.kwhMeter } : {}),
@@ -192,13 +193,13 @@ export function applyPreset(project: Project, p: FeederPreset, boardId: string):
     return {
       project: { ...project, boards: [...project.boards, board], feeders: [...project.feeders, incomer] },
       select: { type: 'board', id },
-      message: `Added ${id} on ${boardId}: ${presetParts({ ...p, breakerRatingA: breakerA })} — ${incomer.cores}C × ${incomer.cableCsaMm2} mm²`
+      message: tr`Added ${id} on ${boardId}: ${presetParts({ ...p, breakerRatingA: breakerA })} — ${incomer.cores}C × ${incomer.cableCsaMm2} mm²`
     };
   }
 
   const id = uniqueId(taken, `${boardId}-${tag(p.loadName ?? p.loadType ?? 'LOAD')}`);
   const draft: Feeder = {
-    id, boardId, name: `${p.loadName ?? 'Load'} ${id.slice(id.lastIndexOf('-') + 1)}`,
+    id, boardId, name: `${p.loadName ?? tr('Load')} ${id.slice(id.lastIndexOf('-') + 1)}`,
     loadKw: p.loadKw ?? 1, demandFactor: p.demandFactor ?? 1, powerFactor: p.powerFactor ?? 0.9,
     lengthM: p.lengthM ?? 30, cableCsaMm2: 4, cores: p.singlePhase ? 2 : 4, breakerRatingA: 16, breakerIcuKa: p.icuKa ?? 25,
     loadType: p.loadType ?? 'general',
@@ -217,7 +218,7 @@ export function applyPreset(project: Project, p: FeederPreset, boardId: string):
   return {
     project: { ...project, feeders: [...project.feeders, f] },
     select: { type: 'feeder', id: f.id },
-    message: `Added ${f.id} on ${boardId}: ${presetParts({ ...p, breakerRatingA: f.breakerRatingA })} — ${f.cores}C × ${f.cableCsaMm2} mm², ${f.lengthM} m`
+    message: tr`Added ${f.id} on ${boardId}: ${presetParts({ ...p, breakerRatingA: f.breakerRatingA })} — ${f.cores}C × ${f.cableCsaMm2} mm², ${f.lengthM} m`
   };
 }
 
@@ -226,7 +227,7 @@ export const boardKindLabel = (k: BoardKind) => BOARD_KINDS.find((b) => b.value 
 // ---- Palette card ----------------------------------------------------------------------
 
 const NB = ' '; // keeps a number and its unit together ("3.5 kW", "300 mA")
-const STARTER_TEXT: Record<StarterType, string> = { DOL: 'DOL', SD: 'Star-delta', SS: 'Soft starter', VFD: 'VFD' };
+const STARTER_TEXT: Record<StarterType, string> = { DOL: 'DOL', SD: tr('Star-delta'), SS: tr('Soft starter'), VFD: 'VFD' };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export interface PresetCard {
@@ -249,24 +250,24 @@ export function presetCard(p: FeederPreset, ownName = !p.id.startsWith('bi-')): 
   const value = board ? (p.boardRatingA ? `${p.boardRatingA}${NB}A` : undefined) : p.loadKw !== undefined ? `${p.loadKw}${NB}kW` : undefined;
   const parts = [
     p.breaker ? `${p.breaker}${p.breakerRatingA && !board ? `${NB}${p.breakerRatingA}${NB}A` : ''}` : '',
-    p.rcdMa ? `RCD${NB}${p.rcdMa}${NB}mA` : '',
-    p.kwhMeter ? (p.kwhMeter === 'CT' ? 'CT meter' : 'kWh meter') : '',
-    p.localIsolator ? 'Isolator' : '',
+    p.rcdMa ? tr`RCD${NB}${p.rcdMa}${NB}mA` : '',
+    p.kwhMeter ? (p.kwhMeter === 'CT' ? tr('CT meter') : tr('kWh meter')) : '',
+    p.localIsolator ? tr('Isolator') : '',
     p.starter ? STARTER_TEXT[p.starter] : '',
     p.cableType ? `${cableTypeDef(p.cableType).code} cable` : '',
     !board && p.singlePhase ? '1-ph' : ''
   ].filter(Boolean);
   const details: [string, string][] = [
-    ...(ownName && !board ? [['Load', `${p.loadName ?? '—'}${value ? ` ${value}` : ''}`] as [string, string]] : []),
-    ...(ownName && board ? [['Board', `${p.boardKind ?? '—'}${value ? ` ${value}` : ''}`] as [string, string]] : []),
-    ...(!board ? [['Phase', p.singlePhase ? 'Single-phase' : '3-phase'] as [string, string]] : []),
+    ...(ownName && !board ? [[tr('Load'), `${p.loadName ?? '—'}${value ? ` ${value}` : ''}`] as [string, string]] : []),
+    ...(ownName && board ? [[tr('Board'), `${p.boardKind ?? '—'}${value ? ` ${value}` : ''}`] as [string, string]] : []),
+    ...(!board ? [[tr('Phase'), p.singlePhase ? 'Single-phase' : '3-phase'] as [string, string]] : []),
     ...(p.powerFactor !== undefined ? [['PF', String(p.powerFactor)] as [string, string]] : []),
-    ...(p.demandFactor !== undefined ? [['Demand factor', String(p.demandFactor)] as [string, string]] : []),
-    ['Breaker', `${p.breaker ?? 'App’s choice'} · ${p.breakerRatingA ? `${p.breakerRatingA}${NB}A` : 'sized for the load'}${p.icuKa ? ` · ${p.icuKa}${NB}kA` : ''}`],
-    ...(p.lengthM !== undefined ? [['Cable length', `${p.lengthM}${NB}m`] as [string, string]] : []),
-    ['Cable', p.cableType ? cableTypeDef(p.cableType).code : 'Default (fire-rated for life safety)'],
-    ...(p.essential ? [['Supply', 'Essential (on the generator)'] as [string, string]] : []),
-    ...(p.kvar ? [['Capacitor', `${p.kvar}${NB}kvar`] as [string, string]] : [])
+    ...(p.demandFactor !== undefined ? [[tr('Demand factor'), String(p.demandFactor)] as [string, string]] : []),
+    [tr('Breaker'), `${p.breaker ?? 'App’s choice'} · ${p.breakerRatingA ? `${p.breakerRatingA}${NB}A` : tr('sized for the load')}${p.icuKa ? ` · ${p.icuKa}${NB}kA` : ''}`],
+    ...(p.lengthM !== undefined ? [[tr('Cable length'), `${p.lengthM}${NB}m`] as [string, string]] : []),
+    [tr('Cable'), p.cableType ? cableTypeDef(p.cableType).code : tr('Default (fire-rated for life safety)')],
+    ...(p.essential ? [[tr('Supply'), tr('Essential (on the generator)')] as [string, string]] : []),
+    ...(p.kvar ? [[tr('Capacitor'), `${p.kvar}${NB}kvar`] as [string, string]] : [])
   ];
   return { title, value, parts, details };
 }

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useEffect, useRef, useState } from 'react';
 
 /** One set of view controls for every drawing (the SLD, Design CAD, Design CAD → Sheets): what a wheel turn, a key or
@@ -74,25 +75,25 @@ export function useSpaceHeld(win?: Window) {
 /** The zoom of a drawing in its bottom-right corner (100 % = the whole drawing in view); a click fits it. */
 export type ZoomMenuKey = 'window' | 'previous' | 'scale' | 'extents';
 const ZOOM_MENU: { k: ZoomMenuKey; label: string; key: string }[] = [
-  { k: 'window', label: 'Window', key: 'Z W' }, { k: 'previous', label: 'Previous', key: 'Z P' }, { k: 'scale', label: 'Scale…', key: 'Z S' }, { k: 'extents', label: 'Extents', key: 'ZE' }
+  { k: 'window', label: tr('Window'), key: 'Z W' }, { k: 'previous', label: tr('Previous'), key: 'Z P' }, { k: 'scale', label: tr('Scale…'), key: 'Z S' }, { k: 'extents', label: tr('Extents'), key: 'ZE' }
 ];
 /** The zoom chip: a click fits. With `onZoom` (Design CAD, S2 of the 2D gap plan) its small ▾, or a right-click on it,
  * opens the menu Window · Previous · Scale… · Extents. */
 export function ZoomChip({ pct, onFit, onZoom }: { pct: number; onFit: () => void; onZoom?: (k: ZoomMenuKey) => void }) {
   const p = Math.round(pct);
   const [open, setOpen] = useState(false);
-  const chip = <button type="button" className="zoom-chip" title="Zoom (100 % = all in view) — click to fit (F, or double-click the wheel)" aria-label={`Zoom ${p} %, click to fit`} onClick={onFit}
+  const chip = <button type="button" className="zoom-chip" title={tr('Zoom (100 % = all in view) — click to fit (F, or double-click the wheel)')} aria-label={tr`Zoom ${p} %, click to fit`} onClick={onFit}
     onContextMenu={onZoom ? (e) => { e.preventDefault(); setOpen(!open); } : undefined}>{p} %</button>;
   if (!onZoom) return chip;
   return (
     <div className="zoom-chip-wrap" onMouseDown={(e) => e.stopPropagation()} onContextMenu={(e) => e.preventDefault()}>
       {open && (
-        <div className="zoom-chip-menu" role="menu" aria-label="Zoom">
+        <div className="zoom-chip-menu" role="menu" aria-label={tr('Zoom')}>
           {ZOOM_MENU.map((x) => <button key={x.k} type="button" role="menuitem" onClick={() => { setOpen(false); onZoom(x.k); }}><span>{x.label}</span><small>{x.key}</small></button>)}
         </div>
       )}
       {chip}
-      <button type="button" className="zoom-chip zoom-chip-more" title="Zoom: Window, Previous, Scale…, Extents" aria-label="Zoom menu" aria-expanded={open} onClick={() => setOpen(!open)}>▾</button>
+      <button type="button" className="zoom-chip zoom-chip-more" title={tr('Zoom: Window, Previous, Scale…, Extents')} aria-label={tr('Zoom menu')} aria-expanded={open} onClick={() => setOpen(!open)}>▾</button>
     </div>
   );
 }

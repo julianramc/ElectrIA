@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal } from './ui';
 
@@ -39,8 +40,8 @@ export default function CommandPalette({ commands, onClose, onAsk }: { commands:
     if (!trimmed || !onAsk) return list;
     const askCmd: Command = {
       id: '__assistant_ask',
-      group: 'Assistant',
-      label: `Ask the assistant: “${trimmed}”`,
+      group: tr('Assistant'),
+      label: tr`Ask the assistant: “${trimmed}”`,
       run: () => onAsk(trimmed),
     };
     return [...list, askCmd];
@@ -50,8 +51,8 @@ export default function CommandPalette({ commands, onClose, onAsk }: { commands:
   useEffect(() => { listRef.current?.querySelector(`[data-i="${at}"]`)?.scrollIntoView({ block: 'nearest' }); }, [at]);
   const run = (c: Command | undefined) => { if (!c) return; onClose(); c.run(); };
   return (
-    <Modal onClose={onClose} className="cmdk" backdropClassName="cmdk-backdrop" label="Command palette">
-      <input autoFocus className="cmdk-input" placeholder="Go to a board, sheet or page, or run a command…" value={q} aria-label="Search commands"
+    <Modal onClose={onClose} className="cmdk" backdropClassName="cmdk-backdrop" label={tr('Command palette')}>
+      <input autoFocus className="cmdk-input" placeholder={tr('Go to a board, sheet or page, or run a command…')} value={q} aria-label={tr('Search commands')}
         role="combobox" aria-expanded aria-controls="cmdk-list" aria-activedescendant={items[at] ? `cmdk-${at}` : undefined}
         onChange={(e) => setQ(e.target.value)}
         onKeyDown={(e) => {
@@ -61,7 +62,7 @@ export default function CommandPalette({ commands, onClose, onAsk }: { commands:
           else if (e.key === 'Escape') { e.preventDefault(); onClose(); }
         }} />
       <div className="cmdk-list" id="cmdk-list" role="listbox" ref={listRef}>
-        {!list.length && <p className="m cmdk-empty">Nothing matches “{q}”.</p>}
+        {!list.length && <p className="m cmdk-empty">{tr`Nothing matches “${q}”.`}</p>}
         {items.map((c, i) => (
           <div key={c.id}>
             {(i === 0 || items[i - 1].group !== c.group) && <div className="cmdk-group">{c.group}</div>}
@@ -74,7 +75,7 @@ export default function CommandPalette({ commands, onClose, onAsk }: { commands:
           </div>
         ))}
       </div>
-      <div className="cmdk-foot m"><kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Enter</kbd> go · <kbd>Esc</kbd> close · <kbd>?</kbd> all shortcuts</div>
+      <div className="cmdk-foot m"><kbd>↑</kbd><kbd>↓</kbd>{tr(' move · ')}<kbd>Enter</kbd>{tr(' go · ')}<kbd>Esc</kbd>{tr(' close · ')}<kbd>?</kbd>{tr(' all shortcuts')}</div>
     </Modal>
   );
 }
@@ -82,42 +83,42 @@ export default function CommandPalette({ commands, onClose, onAsk }: { commands:
 const mod = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+';
 
 export const SHORTCUTS: [string, [string, string][]][] = [
-  ['Anywhere', [
-    [`${mod}K`, 'Command palette: boards, sheets, pages, commands'],
-    ['?', 'This list of shortcuts'],
-    ['F5', 'Run the network studies'],
-    [`${mod}S`, 'Save'], [`⇧${mod}S`, 'Save as'],
-    [`${mod}Z`, 'Undo'], [`⇧${mod}Z / ${mod}Y`, 'Redo'],
-    [`${mod}F1`, 'Collapse / expand the ribbon']
+  [tr('Anywhere'), [
+    [`${mod}K`, tr('Command palette: boards, sheets, pages, commands')],
+    ['?', tr('This list of shortcuts')],
+    ['F5', tr('Run the network studies')],
+    [`${mod}S`, tr('Save')], [`⇧${mod}S`, tr('Save as')],
+    [`${mod}Z`, tr('Undo')], [`⇧${mod}Z / ${mod}Y`, tr('Redo')],
+    [`${mod}F1`, tr('Collapse / expand the ribbon')]
   ]],
-  ['Design (SLD)', [
-    [`${mod}1`, 'System diagram'], [`${mod}2`, 'Board diagram'], [`${mod}3`, 'Earthing'], [`${mod}4`, 'Riser'], [`${mod}5`, 'Sheets menu'],
-    ['[  ]', 'Previous / next drawing sheet'],
-    ['V', 'Select tool'], ['H', 'Pan tool'],
-    [`${mod}C / ${mod}V`, 'Copy / paste the selected board'],
-    ['Delete', 'Delete the selected board or circuit'],
-    ['F2', 'Edit the focused board or circuit'],
-    ['+ / −', 'Zoom in / out (click the drawing first)'], ['0', 'Fit the whole drawing'],
-    ['← ↑ → ↓', 'Pan the drawing'], ['Scroll', 'Zoom at the pointer'],
-    ['Esc', 'Leave full screen']
+  [tr('Design (SLD)'), [
+    [`${mod}1`, tr('System diagram')], [`${mod}2`, tr('Board diagram')], [`${mod}3`, tr('Earthing')], [`${mod}4`, tr('Riser')], [`${mod}5`, tr('Sheets menu')],
+    ['[  ]', tr('Previous / next drawing sheet')],
+    ['V', tr('Select tool')], ['H', tr('Pan tool')],
+    [`${mod}C / ${mod}V`, tr('Copy / paste the selected board')],
+    [tr('Delete'), tr('Delete the selected board or circuit')],
+    ['F2', tr('Edit the focused board or circuit')],
+    ['+ / −', tr('Zoom in / out (click the drawing first)')], ['0', tr('Fit the whole drawing')],
+    ['← ↑ → ↓', tr('Pan the drawing')], [tr('Scroll'), tr('Zoom at the pointer')],
+    [tr('Esc'), tr('Leave full screen')]
   ]],
-  ['Panel tree', [
-    ['Tab / ⇧Tab', 'Indent / outdent (change what supplies it)'],
-    ['Alt+↑ / Alt+↓', 'Move up / down']
+  [tr('Panel tree'), [
+    ['Tab / ⇧Tab', tr('Indent / outdent (change what supplies it)')],
+    ['Alt+↑ / Alt+↓', tr('Move up / down')]
   ]],
-  ['Drawing sheet', [
-    ['F', 'Fit the sheet to the window'], [`${mod}+scroll`, 'Zoom'],
-    ['M', 'Show / hide the markup tools'],
-    ['V C B L A T O', 'Select, Cloud, Box, Line, Arrow, Note, Callout'],
-    ['P R', 'Panel cloud, Panel arrow (system sheets)'],
-    ['Delete', 'Remove the selected markup'], ['Esc', 'Back to Select']
+  [tr('Drawing sheet'), [
+    ['F', tr('Fit the sheet to the window')], [`${mod}+scroll`, tr('Zoom')],
+    ['M', tr('Show / hide the markup tools')],
+    ['V C B L A T O', tr('Select, Cloud, Box, Line, Arrow, Note, Callout')],
+    ['P R', tr('Panel cloud, Panel arrow (system sheets)')],
+    [tr('Delete'), tr('Remove the selected markup')], [tr('Esc'), tr('Back to Select')]
   ]]
 ];
 
 export function ShortcutHelp({ onClose }: { onClose: () => void }) {
   return (
-    <Modal onClose={onClose} className="modal kbd-help" label="Keyboard shortcuts">
-      <h3>Keyboard shortcuts</h3>
+    <Modal onClose={onClose} className="modal kbd-help" label={tr('Keyboard shortcuts')}>
+      <h3>{tr('Keyboard shortcuts')}</h3>
       <div className="kbd-cols">
         {SHORTCUTS.map(([group, rows]) => (
           <section key={group}>
@@ -126,7 +127,7 @@ export function ShortcutHelp({ onClose }: { onClose: () => void }) {
           </section>
         ))}
       </div>
-      <div className="modal-actions"><span className="sp" /><button className="chip" onClick={onClose}>Close</button></div>
+      <div className="modal-actions"><span className="sp" /><button className="chip" onClick={onClose}>{tr('Close')}</button></div>
     </Modal>
   );
 }

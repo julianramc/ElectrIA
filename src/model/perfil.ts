@@ -2,6 +2,8 @@ import { conductor } from '../calc/co/conductores';
 import { FRECUENCIA_HZ, SISTEMAS_BT, sistemaBt, type SistemaBtId } from '../calc/co/perfil';
 import type { AjustesPerfil, Project } from '../types';
 import type { MainView } from '../views';
+import { OPERADOR_DE_RED } from './designReference';
+import type { StartChoice } from './startLevel';
 import { esTrifilar } from '../calc/sistema';
 
 /** Perfil de normas del proyecto: Colombia o IEC. Al cambiar, los ajustes del perfil que se deja quedan guardados en el
@@ -47,6 +49,19 @@ export function cambiarSistema(p: Project, id: SistemaBtId): Project {
   const s = sistemaBt(id);
   return { ...p, voltageV: s.tensionFaseFase_V, supplySystem: s.fases === 1 ? '1f3h' : undefined };
 }
+
+/** Un proyecto nuevo (un solo tablero, sin circuitos) en perfil Colombia. No queda guardado un perfil anterior: no lo tuvo.
+ * El tablero general nace sin corriente nominal, porque la del proyecto IEC (1.600 A) no sirve de punto de partida. */
+export function nuevoEnColombia(p: Project, id: SistemaBtId): Project {
+  const co = cambiarSistema(cambiarPerfil(p, 'co'), id);
+  return { ...co, perfilGuardado: undefined, pointTemplate: 'co-vivienda', drawing: { ...co.drawing, sldStyle: 'standard' }, boards: co.boards.map(({ ratedCurrentA: _a, ...b }) => b) };
+}
+
+/** Dónde empieza el unifilar: con 480/277 V, en un transformador propio; con las demás tensiones, en la red de baja tensión. */
+export const inicioColombia = (id: SistemaBtId): StartChoice => ({ level: id === '3f4h-277-480' ? 'transformer' : 'source' });
+
+/** Nombre de la entidad en el encargo de un proyecto colombiano. */
+export const ENTIDAD_COLOMBIA = OPERADOR_DE_RED.charAt(0) + OPERADOR_DE_RED.slice(1).toLowerCase();
 
 /** Páginas cuyos estudios todavía suponen una red trifásica (SIN_ADAPTAR en src/calc/sistema.ts). */
 const SOLO_TRIFASICAS: readonly MainView[] = ['engines', 'coordination', 'pfc', 'solar'];

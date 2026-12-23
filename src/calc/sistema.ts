@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Feeder, Project } from '../types';
 
 /** Sistema de la red: trifásico (lo de siempre, campo ausente) o monofásico trifilar 120/240 V (`supplySystem: '1f3h'`).
@@ -6,7 +7,7 @@ import type { Feeder, Project } from '../types';
  * están a 180°. `voltageV` sigue siendo la tensión entre fases (240 V). Un circuito de 2 conductores con fase R o Y va a
  * 120 V; uno con fase RYB, o de 3 o 4 conductores, va entre las dos fases a 240 V. La fase B no existe. */
 
-type ConSistema = Pick<Project, 'supplySystem'>;
+type ConSistema = Partial<Pick<Project, 'supplySystem'>>;
 export type Fase = 'R' | 'Y' | 'B';
 
 const SQRT3 = Math.sqrt(3);
@@ -15,8 +16,11 @@ const DOS: readonly Fase[] = ['R', 'Y'];
 
 export const esTrifilar = (p: ConSistema): boolean => p.supplySystem === '1f3h';
 /** Las fases de la red como las escriben los reportes heredados. */
-export const fasesTexto = (p: ConSistema, trifasico = '3-phase + N'): string => (esTrifilar(p) ? '1-phase, 3-wire' : trifasico);
+export const fasesTexto = (p: ConSistema, trifasico = tr('3-phase + N')): string => (esTrifilar(p) ? tr('1-phase, 3-wire') : trifasico);
 export const fasesDe = (p: ConSistema): readonly Fase[] => (esTrifilar(p) ? DOS : TRES);
+
+/** Polos de un interruptor que corta todas las fases de la red: bipolar en la trifilar. */
+export const polosDeRed = (p: ConSistema): string => (esTrifilar(p) ? '2P' : 'TP');
 
 /** Tensión fase-neutro a partir de la tensión entre fases. */
 export const faseNeutro_V = (p: ConSistema, tension_V: number): number => (esTrifilar(p) ? tension_V / 2 : tension_V / SQRT3);

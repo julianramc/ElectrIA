@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { sizeText } from '../calc/cableTable';
 import { useMemo } from 'react';
 import { boardVdPanel, vdTableRows, type VdFigures, type VdRow } from '../calc/voltageDrop';
@@ -9,7 +10,7 @@ export function vdRowCells(r: VdRow): string[] {
   return [r.feeder.id, `${r.from.id} → ${r.toName}`, txt.current(r.ib), `${sizeText(r.feeder.cableCsaMm2)}`, String(r.feeder.lengthM), txt.pct(r.vdPct), txt.pct(r.totalPct), r.status === 'bad' ? '✕' : '✓'];
 }
 
-const HEADERS = ['Cable', 'From → to', 'Ib (A)', 'Size', 'Length (m)', 'Own (%)', 'Total (%)', 'Limit'];
+const HEADERS = [tr('Cable'), 'From → to', tr('Ib (A)'), tr('Size'), tr('Length (m)'), tr('Own (%)'), tr('Total (%)'), tr('Limit')];
 const NUM = [2, 4, 5, 6];
 
 /** Voltage drop of the cables of the Voltage drop tab, source to load, the worst path first; a click on a row selects the
@@ -29,13 +30,13 @@ export function VoltageDropTable({ project, figures, selectedFeederId, selectedB
   return (
     <div className="tw">
       {panel && (
-        <div className="pn" aria-label={`Voltage drop at ${panel.board.id}`}>
-          <h3>{panel.board.id}: voltage drop from the transformer</h3>
+        <div className="pn" aria-label={tr`Voltage drop at ${panel.board.id}`}>
+          <h3>{tr`${panel.board.id}: voltage drop from the transformer`}</h3>
           <dl className="kv">
             {panel.path.map((r) => <div key={r.feeder.id} style={{ display: 'contents' }}><dt>{r.feeder.id} {r.from.id} → {r.toName}</dt><dd className={r.status}>{txt.pct(r.vdPct)} %</dd></div>)}
-            <dt>At {panel.board.id} busbar</dt><dd className={panel.atBusbarPct > limit ? 'bad' : ''}>{txt.pct(panel.atBusbarPct)} %</dd>
-            {panel.worst && <><dt>Worst final circuit</dt><dd className={panel.worst.status}>{panel.worst.feeder.id}: {txt.pct(panel.worst.vdPct)} % → total {txt.pct(panel.worst.totalPct)} %</dd></>}
-            <dt>Room left at {panel.board.id}</dt><dd className={panel.roomLeftPct < 0 ? 'bad' : ''}>{txt.pct(panel.roomLeftPct)} % for final circuits (limit {limit} %)</dd>
+            <dt>{tr`At ${panel.board.id} busbar`}</dt><dd className={panel.atBusbarPct > limit ? 'bad' : ''}>{txt.pct(panel.atBusbarPct)} %</dd>
+            {panel.worst && <><dt>{tr('Worst final circuit')}</dt><dd className={panel.worst.status}>{tr`${panel.worst.feeder.id}: ${txt.pct(panel.worst.vdPct)} % → total ${txt.pct(panel.worst.totalPct)} %`}</dd></>}
+            <dt>{tr`Room left at ${panel.board.id}`}</dt><dd className={panel.roomLeftPct < 0 ? 'bad' : ''}>{tr`${txt.pct(panel.roomLeftPct)} % for final circuits (limit ${limit} %)`}</dd>
           </dl>
         </div>
       )}
@@ -44,7 +45,7 @@ export function VoltageDropTable({ project, figures, selectedFeederId, selectedB
           <tr>{HEADERS.map((h, i) => <th key={h} className={NUM.includes(i) ? 'num' : undefined}>{h}</th>)}</tr>
         </thead>
         <tbody>
-          {!rows.length && <tr><td colSpan={HEADERS.length} className="m">No cables yet: draw a board and a cable to it on the SLD.</td></tr>}
+          {!rows.length && <tr><td colSpan={HEADERS.length} className="m">{tr('No cables yet: draw a board and a cable to it on the SLD.')}</td></tr>}
           {rows.map((r) => {
             const c = vdRowCells(r);
             return (

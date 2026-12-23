@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { circuitCategory, circuitRef, circuitWatts, dominantLoadType, elcbSections, elcbSectionsOf, minWireMm2, nextFreeSlot, normalizeLoadItems, pointsWithItems, scheduleCircuits } from '../calc/loadSchedule';
 import { applyRecommendation, recommend } from '../calc/sizing';
 import type { Board, Feeder, Phase, Project } from '../types';
@@ -46,7 +47,7 @@ export function addCircuit(project: Project, boardId: string, phase?: Phase, way
  * original alone is left out: its permanent ID, its route on the plans and the ELV load it feeds. */
 export function duplicateCircuit(project: Project, id: string): { project: Project; id: string } {
   const src = project.feeders.find((x) => x.id === id);
-  if (!src || !src.phase) throw new Error('That circuit is no longer on the schedule');
+  if (!src || !src.phase) throw new Error(tr('That circuit is no longer on the schedule'));
   const slot = nextFreeSlot(project, src.boardId, src.phase === 'RYB' ? 'RYB' : undefined);
   const copyId = circuitId(src.boardId, slot.phase, slot.way);
   const f: Feeder = { ...src, uid: undefined, trayRoute: undefined, cadVerticalM: undefined, lengthToCheck: undefined, elvLoad: undefined,

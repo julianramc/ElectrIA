@@ -1,3 +1,5 @@
+import { entreFases, polosDeRed } from '../calc/sistema';
+import { tr } from '../idioma';
 import { boardLocation } from '../model/levels';
 import { cables, parseSize, sizeCell, sizeValue } from '../calc/cableTable';
 import { builtUpAreaOf } from '../calc/building';
@@ -99,8 +101,8 @@ const ownLoad = (row: MdRow | undefined): row is { type: 'feeder'; feeder: Feede
   row?.type === 'feeder' && !row.toBoard && !row.feeder.generation && !row.feeder.kvar && row.feeder.loadType !== 'capacitor';
 
 /** Authority form titles, by panel type (the DEWA submission table). */
-export const MD_TITLE_METERING = 'DETAILS OF CONNECTED LOAD, MAX. DEMAND & kWh METERING';
-export const MD_TITLE = 'DETAILS OF CONNECTED LOAD / MAX. DEMAND';
+export const MD_TITLE_METERING = tr('DETAILS OF CONNECTED LOAD, MAX. DEMAND & kWh METERING');
+export const MD_TITLE = tr('DETAILS OF CONNECTED LOAD / MAX. DEMAND');
 const METERING_ROLES = new Set(['MC', 'LV-ACB', 'MDB', 'LV-MDB', 'EMDB', 'LV-EMDB']);
 
 /** The form a panel gets: with kWh metering for the substation-side and main
@@ -126,10 +128,10 @@ export function buildMdSheet(project: Project, boardId: string, opts?: MdSheetOp
   const keys: MdColKey[] = ['name', 'sptp', 'ACB', 'MCCB', 'ISOL', 'fault', 'cores', 'type', 'size', 'ecc', 'length', 'R', 'Y', 'B', 'tcl', 'mdl', ...(metering ? ['1-PH', '3-PH', 'CT'] as const : []), 'remarks'];
   const at = (k: MdColKey) => keys.indexOf(k);
   const titles: Record<MdColKey, string> = {
-    name: 'CIRCUIT/FEEDER SMDB/ DB NO.', sptp: 'SP/ TP', ACB: 'ACB', MCCB: 'MCCB', ISOL: 'ISOL', fault: 'FAULT DUTY kA',
-    cores: 'NO. OF CORES: 1C/2C/4C', type: 'TYPE: XLPE/PVC/SWA', size: 'SIZE', ecc: 'ECC SIZE 1C mm2', length: 'LENGTH OF CABLE (Mtrs)',
-    R: 'R-PH kW', Y: 'Y-PH kW', B: 'B-PH kW', tcl: 'TOTAL CONNECTED /INSTALLED LOAD (TCL) Kw', mdl: 'MAXIMUM DEMAND/ OPERATIONAL LOAD (MDL) Kw',
-    '1-PH': '1-PH (1)', '3-PH': '3-PH (2)', CT: 'LV/HV-CT (3)', remarks: 'REMARKS'
+    name: tr('CIRCUIT/FEEDER SMDB/ DB NO.'), sptp: tr('SP/ TP'), ACB: 'ACB', MCCB: 'MCCB', ISOL: 'ISOL', fault: tr('FAULT DUTY kA'),
+    cores: tr('NO. OF CORES: 1C/2C/4C'), type: tr('TYPE: XLPE/PVC/SWA'), size: tr('SIZE'), ecc: project.perfil === 'co' ? tr('ECC SIZE') : tr('ECC SIZE 1C mm2'), length: tr('LENGTH OF CABLE (Mtrs)'),
+    R: tr('R-PH kW'), Y: tr('Y-PH kW'), B: tr('B-PH kW'), tcl: tr('TOTAL CONNECTED /INSTALLED LOAD (TCL) Kw'), mdl: tr('MAXIMUM DEMAND/ OPERATIONAL LOAD (MDL) Kw'),
+    '1-PH': tr('1-PH (1)'), '3-PH': tr('3-PH (2)'), CT: tr('LV/HV-CT (3)'), remarks: tr('REMARKS')
   };
   const widths: Partial<Record<MdColKey, number>> = { ...(project.perfil === 'co' && { ecc: 92, size: 96 }), name: 190, type: 104, remarks: 150, tcl: 84, mdl: 84, cores: 64, length: 64 };
 
@@ -151,7 +153,7 @@ export function buildMdSheet(project: Project, boardId: string, opts?: MdSheetOp
 
   const blank = () => keys.map((): string | number => '');
   const cableCells = (line: (string | number)[], f: Feeder) => {
-    line[at('sptp')] = f.cores >= 3 ? 'TP' : 'SP';
+    line[at('sptp')] = f.cores >= 3 || entreFases(project, f) ? polosDeRed(project) : 'SP';
     line[at(deviceOf(f))] = f.breakerRatingA;
     line[at('fault')] = f.breakerIcuKa;
     line[at('cores')] = `${f.cores}C`;
@@ -167,7 +169,7 @@ export function buildMdSheet(project: Project, boardId: string, opts?: MdSheetOp
   const data = rows.map((row, y) => {
     const line = blank();
     if (row.type === 'label') {
-      line[0] = 'OUT GOING';
+      line[0] = tr('OUT GOING');
       merges[cellName(0, y)] = [keys.length, 1];
       return line;
     }
@@ -176,7 +178,7 @@ export function buildMdSheet(project: Project, boardId: string, opts?: MdSheetOp
       const w = row.way;
       line[at('name')] = spareLabel(w);
       if (w.kind === 'space') { line[at('remarks')] = w.remarks ?? ''; return line; }
-      line[at('sptp')] = w.phase === 'RYB' ? 'TP' : 'SP';
+      line[at('sptp')] = w.phase === 'RYB' ? polosDeRed(project) : 'SP';
       line[at(w.device ?? (w.ratingA > 1600 ? 'ACB' : 'MCCB'))] = w.ratingA;
       if (w.icuKa) line[at('fault')] = w.icuKa;
       for (const k of ['R', 'Y', 'B', 'tcl', 'mdl'] as const) line[at(k)] = kw(0);
@@ -184,7 +186,7 @@ export function buildMdSheet(project: Project, boardId: string, opts?: MdSheetOp
       return line;
     }
     if (row.type === 'incomer') {
-      line[at('name')] = 'INCOMER';
+      line[at('name')] = tr('INCOMER');
       if (row.feeder) {
         cableCells(line, row.feeder);
         const m = row.feeder.kwhMeter;
@@ -193,11 +195,11 @@ export function buildMdSheet(project: Project, boardId: string, opts?: MdSheetOp
       }
       const s = board.supply ?? {};
       const rating = s.ratingA ?? board.ratedCurrentA;
-      line[at('sptp')] = 'TP';
+      line[at('sptp')] = polosDeRed(project);
       if (rating) line[at(s.device ?? 'MCCB')] = rating;
       if (s.faultKa) line[at('fault')] = s.faultKa;
       else if (!board.sourceKva && calculatedLevelCell(project, board)) { const c = calculatedLevelCell(project, board)!; line[at('fault')] = c.cell; line[at('remarks')] = c.remark; }
-      line[at('cores')] = s.cable ?? `BY ${s.fedFrom ?? authority}`;
+      line[at('cores')] = s.cable ?? tr`BY ${s.fedFrom ?? authority}`;
       merges[cellName(at('cores'), y)] = [3, 1];
       line[at('ecc')] = s.ecc ?? '';
       const m = s.meter ?? (rating ? suggestedMeter(rating, true) : undefined);
@@ -210,7 +212,7 @@ export function buildMdSheet(project: Project, boardId: string, opts?: MdSheetOp
       line[at('name')] = opts?.mode === 'screen'
         ? g.riser.name
         : `${g.riser.name.toUpperCase()} (${g.tapOffCount} TAP-OFF${g.tapOffCount === 1 ? '' : 'S'})`;
-      line[at('sptp')] = 'TP';
+      line[at('sptp')] = polosDeRed(project);
       if (g.breakerRatingA !== undefined) line[at(g.breakerDevice)] = g.breakerRatingA;
       if (g.faultKa !== undefined) line[at('fault')] = g.faultKa;
       line[at('cores')] = g.buswayText;
@@ -228,7 +230,7 @@ export function buildMdSheet(project: Project, boardId: string, opts?: MdSheetOp
           if (rm[m]) { line[at(m)] = rm[m]; meters[m] += rm[m]; }
         });
       }
-      line[at('remarks')] = opts?.mode === 'screen' ? `Ib ${g.designA.toFixed(1)} A` : `See Note ${g.noteIndex}`;
+      line[at('remarks')] = opts?.mode === 'screen' ? tr`Ib ${g.designA.toFixed(1)} A` : tr`See Note ${g.noteIndex}`;
       return line;
     }
     if (row.type === 'riserTap') {
@@ -242,7 +244,7 @@ export function buildMdSheet(project: Project, boardId: string, opts?: MdSheetOp
       line[at('tcl')] = kw(t.tclKw);
       line[at('mdl')] = kw(t.mdlKw);
       if (t.feeder.kwhMeter && metering) line[at(t.feeder.kwhMeter)] = 1;
-      line[at('remarks')] = `${t.tapOffA !== undefined ? `${t.tapOffA} A tap-off · ` : ''}Ib ${t.currentA.toFixed(1)} A`;
+      line[at('remarks')] = tr`${t.tapOffA !== undefined ? tr`${t.tapOffA} A tap-off · ` : ''}Ib ${t.currentA.toFixed(1)} A`;
       return line;
     }
     const f = row.feeder;
@@ -261,7 +263,7 @@ export function buildMdSheet(project: Project, boardId: string, opts?: MdSheetOp
   });
 
   const totals = keys.map(() => '');
-  totals[at('length')] = 'TOTAL PER PHASE';
+  totals[at('length')] = tr('TOTAL PER PHASE');
   totals[at('R')] = kw(total.R);
   totals[at('Y')] = kw(total.Y);
   totals[at('B')] = kw(total.B);
@@ -294,17 +296,17 @@ export function buildMdSheet(project: Project, boardId: string, opts?: MdSheetOp
   }));
 
   const kids = outgoing.filter((f) => f.feedsBoardId).map((f) => f.feedsBoardId!);
-  const supplyName = upstream ? upstream.id : board.supply?.fedFrom ? `${board.supply.fedFrom} METER CABINET` : `${authority} METER CABINET`;
+  const supplyName = upstream ? upstream.id : board.supply?.fedFrom ? tr`${board.supply.fedFrom} METER CABINET` : tr`${authority} METER CABINET`;
   const info = project.info ?? {};
   const groups = [
     { title: '', colspan: 2 },
-    { title: 'RATING (AMPS)', colspan: 3 },
+    { title: tr('RATING (AMPS)'), colspan: 3 },
     { title: '', colspan: 1 },
-    { title: 'CABLE SIZE, TYPE & No.OF CORES', colspan: 3 },
+    { title: tr('CABLE SIZE, TYPE & No.OF CORES'), colspan: 3 },
     { title: '', colspan: 2 },
-    { title: 'CONNECTED LOAD kW', colspan: 3 },
+    { title: tr('CONNECTED LOAD kW'), colspan: 3 },
     { title: '', colspan: 2 },
-    ...(metering ? [{ title: 'PROPOSED TYPE & No OF kWh METER', colspan: 3 }] : []),
+    ...(metering ? [{ title: tr('PROPOSED TYPE & No OF kWh METER'), colspan: 3 }] : []),
     { title: '', colspan: 1 }
   ];
 
@@ -337,9 +339,9 @@ export function buildMdSheet(project: Project, boardId: string, opts?: MdSheetOp
       owner: info.owner ?? '',
       consultant: info.consultant ?? '',
       plotNo: info.plotNo ?? '',
-      boardLine: `${board.id} (FED FROM ${upstream ? upstream.id : board.supply?.fedFrom ?? authority})`,
+      boardLine: tr`${board.id} (FED FROM ${upstream ? upstream.id : board.supply?.fedFrom ?? authority})`,
       location: boardLocation(project, board),
-      connectedTo: [`${board.kind ?? (upstream ? 'SMDB' : 'MDB')} CONNECTED TO: ${supplyName}`, ...(kids.length ? [`DB's CONNECTED TO: ${board.id}`] : [])],
+      connectedTo: [tr`${board.kind ?? (upstream ? 'SMDB' : 'MDB')} CONNECTED TO: ${supplyName}`, ...(kids.length ? [tr`DB's CONNECTED TO: ${board.id}`] : [])],
       demandFactor: df,
       maxDemandKw: sum(total) * df,
       totalConnectedKw: sum(total),
@@ -376,19 +378,19 @@ export function applyMdEdits(project: Project, sheet: MdSheet, edits: SheetEdit[
       if (k === 'ACB' || k === 'MCCB' || k === 'ISOL') {
         if (v === '') continue;
         const n = parsePositive(v);
-        if (n === null) { rejected.push(`${cellName(e.x, e.y)}: "${v}" is not a rating in amps`); continue; }
+        if (n === null) { rejected.push(tr`${cellName(e.x, e.y)}: "${v}" is not a rating in amps`); continue; }
         wp.device = k;
         wp.ratingA = n;
       } else if (k === 'fault') {
         const n = v === '' ? undefined : parsePositive(v);
-        if (n === null) { rejected.push(`${cellName(e.x, e.y)}: "${v}" is not a fault duty in kA`); continue; }
+        if (n === null) { rejected.push(tr`${cellName(e.x, e.y)}: "${v}" is not a fault duty in kA`); continue; }
         wp.icuKa = n;
       } else if (k === 'remarks') wp.remarks = v || undefined;
       wayPatch.set(row.way.id, wp);
       continue;
     }
     const f = row.type === 'feeder' ? row.feeder : row.type === 'incomer' ? row.feeder : undefined;
-    const bad = (what: string) => rejected.push(`${cell(e)}: "${v}" is not ${what}`);
+    const bad = (what: string) => rejected.push(tr`${cell(e)}: "${v}" is not ${what}`);
 
     if (!f) {
       // Authority supply of this board (incomer row with no upstream feeder).
@@ -397,18 +399,18 @@ export function applyMdEdits(project: Project, sheet: MdSheet, edits: SheetEdit[
       if (k === 'ACB' || k === 'MCCB' || k === 'ISOL') {
         if (v === '') continue;
         const n = parsePositive(v);
-        if (n === null) { bad('a rating in amps'); continue; }
+        if (n === null) { bad(tr('a rating in amps')); continue; }
         supply.device = k;
         supply.ratingA = n;
       } else if (k === 'fault') {
         const n = v === '' ? undefined : parsePositive(v);
-        if (n === null) { bad('a fault duty in kA'); continue; }
+        if (n === null) { bad(tr('a fault duty in kA')); continue; }
         supply.faultKa = n;
       } else if (k === 'cores') supply.cable = v || undefined;
       else if (k === 'ecc') supply.ecc = v || undefined;
       else if (k === '1-PH' || k === '3-PH' || k === 'CT') {
         const n = parseCount(v);
-        if (n === null) { bad('a number of meters'); continue; }
+        if (n === null) { bad(tr('a number of meters')); continue; }
         if (n > 0) supply.meter = k;
         else if (supply.meter === k) supply.meter = undefined;
       }
@@ -419,16 +421,16 @@ export function applyMdEdits(project: Project, sheet: MdSheet, edits: SheetEdit[
     if (k === 'ACB' || k === 'MCCB' || k === 'ISOL') {
       if (v === '') continue; // clearing one device column doesn't remove the breaker
       const n = parsePositive(v);
-      if (n === null) { bad('a rating in amps'); continue; }
+      if (n === null) { bad(tr('a rating in amps')); continue; }
       patch.device = k;
       patch.breakerRatingA = n;
     } else if (k === 'fault') {
       const n = parsePositive(v);
-      if (n === null) { bad('a fault duty in kA'); continue; }
+      if (n === null) { bad(tr('a fault duty in kA')); continue; }
       patch.breakerIcuKa = n;
     } else if (k === 'cores') {
       const n = Number(v.replace(/c$/i, ''));
-      if (![2, 3, 4].includes(n)) { bad('2C, 3C or 4C'); continue; }
+      if (![2, 3, 4].includes(n)) { bad(tr('2C, 3C or 4C')); continue; }
       patch.cores = n as 2 | 3 | 4;
     } else if (k === 'type') patch.cableType = v || undefined;
     else if (k === 'size' || k === 'ecc') {
@@ -437,23 +439,23 @@ export function applyMdEdits(project: Project, sheet: MdSheet, edits: SheetEdit[
       const runs = k === 'size' ? v.match(/^(\d+)\s*[x×]\s*(.+)$/) : null;
       if (runs) patch.parallel = Number(runs[1]) > 1 ? Number(runs[1]) : undefined;
       const n = parseSize(runs ? runs[2] : v);
-      if (n === null) { bad('a cable size from the cable table'); continue; }
+      if (n === null) { bad(tr('a cable size from the cable table')); continue; }
       if (k === 'size') patch.cableCsaMm2 = n;
       else patch.cpcMm2 = n;
     } else if (k === 'length') {
       const n = parsePositive(v);
-      if (n === null) { bad('a length in metres'); continue; }
+      if (n === null) { bad(tr('a length in metres')); continue; }
       patch.lengthM = n;
     } else if (k === '1-PH' || k === '3-PH' || k === 'CT') {
       const n = parseCount(v);
-      if (n === null) { bad('a number of meters'); continue; }
+      if (n === null) { bad(tr('a number of meters')); continue; }
       if (n > 0) patch.kwhMeter = k;
       else if ((patch.kwhMeter ?? f.kwhMeter) === k) patch.kwhMeter = undefined;
     } else if (k === 'remarks') patch.remarks = v || undefined;
     else if (k === 'name') patch.name = v || f.id;
     else if (k === 'tcl') {
       const n = parsePositive(v.replace(/\s*kw$/i, ''));
-      if (n === null) { bad('a load in kW'); continue; }
+      if (n === null) { bad(tr('a load in kW')); continue; }
       patch.loadKw = n;
     }
     feederPatch.set(f.id, patch);

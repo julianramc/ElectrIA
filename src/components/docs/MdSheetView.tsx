@@ -1,3 +1,5 @@
+import { tr } from '../../idioma';
+import { polosDeRed } from '../../calc/sistema';
 import { ask, tell } from '../ConfirmDialog';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ListPlus, Plus, Trash2 } from 'lucide-react';
@@ -65,11 +67,11 @@ export default function MdSheetView({ project, boardId, onChange, onStatus, onSe
             type="button"
             className="chip"
             aria-expanded={open}
-            title={open ? `Collapse ${n} tap-off${n === 1 ? '' : 's'}` : `Expand ${n} tap-off${n === 1 ? '' : 's'}`}
+            title={open ? tr`Collapse ${n} tap-off${n === 1 ? '' : 's'}` : tr`Expand ${n} tap-off${n === 1 ? '' : 's'}`}
             onClick={(e) => { e.stopPropagation(); toggleRiser(id); }}
             style={{ padding: '1px 6px', fontSize: '0.85em', lineHeight: 1.3 }}
           >
-            {open ? '▾' : '▸'} {n} tap-off{n === 1 ? '' : 's'}
+            {tr`${open ? '▾' : '▸'} ${n} tap-off${n === 1 ? '' : 's'}`}
           </button>
           <span>{r.group.riser.name}</span>
         </span>
@@ -80,7 +82,7 @@ export default function MdSheetView({ project, boardId, onChange, onStatus, onSe
     }
     return undefined;
   };
-  const blank = (v: string) => v || <span className="md-blank" title="Set in Project settings">—</span>;
+  const blank = (v: string) => v || <span className="md-blank" title={tr('Set in Project settings')}>—</span>;
   const add = () => {
     const r = addOutgoingFeeder(project, boardId);
     if (r.project !== project) onChange(r.project);
@@ -96,16 +98,16 @@ export default function MdSheetView({ project, boardId, onChange, onStatus, onSe
   };
   const removeWay = async (w: SpareWay) => {
     const what = spareLabel(w).toLowerCase();
-    if (!(await ask(`Delete this ${what} from ${boardId}?`))) return;
+    if (!(await ask(tr`Delete this ${what} from ${boardId}?`))) return;
     const r = deleteSpareWay(project, boardId, w.id);
     onChange(r.project);
     onStatus(r.message);
   };
   const convertWay = async (w: SpareWay) => {
     const what = spareLabel(w).toLowerCase();
-    const poles = w.phase === 'RYB' ? 'TP' : 'SP';
-    const kept = w.kind === 'spare' ? 'keep its fitted breaker' : 'add the breaker planned for this space';
-    if (!(await ask(`Convert this ${what} to an outgoing circuit on ${boardId}? It will ${kept} (${w.ratingA} A ${poles}) and start with no load.`))) return;
+    const poles = w.phase === 'RYB' ? polosDeRed(project) : 'SP';
+    const kept = w.kind === 'spare' ? tr('keep its fitted breaker') : tr('add the breaker planned for this space');
+    if (!(await ask(tr`Convert this ${what} to an outgoing circuit on ${boardId}? It will ${kept} (${w.ratingA} A ${poles}) and start with no load.`))) return;
     const r = convertSpareWay(project, boardId, w.id);
     if (r.project !== project) onChange(r.project);
     onStatus(r.message);
@@ -114,7 +116,7 @@ export default function MdSheetView({ project, boardId, onChange, onStatus, onSe
     const block = feederDeleteBlock(project, f.id);
     const label = toBoard ? toBoard.id : f.name || f.id;
     if (block) { onStatus(block); void tell(block); return; }
-    if (!(await ask(`Delete outgoing feeder ${f.id} (${label}) from ${boardId}?`))) return;
+    if (!(await ask(tr`Delete outgoing feeder ${f.id} (${label}) from ${boardId}?`))) return;
     const r = deleteOutgoingFeeder(project, f.id);
     if (r.project !== project) onChange(r.project);
     onStatus(r.message);
@@ -126,10 +128,10 @@ export default function MdSheetView({ project, boardId, onChange, onStatus, onSe
       const what = spareLabel(w).toLowerCase();
       return (
         <>
-          <button className="icon-btn" aria-label={`Convert ${what} to circuit`} title={`Convert this ${what} to an outgoing circuit`} onClick={() => void convertWay(w)}>
+          <button className="icon-btn" aria-label={tr`Convert ${what} to circuit`} title={tr`Convert this ${what} to an outgoing circuit`} onClick={() => void convertWay(w)}>
             <ListPlus size={14} />
           </button>
-          <button className="icon-btn" aria-label={`Delete ${what}`} title={`Delete this ${what}`} onClick={() => removeWay(w)}>
+          <button className="icon-btn" aria-label={tr`Delete ${what}`} title={tr`Delete this ${what}`} onClick={() => removeWay(w)}>
             <Trash2 size={14} />
           </button>
         </>
@@ -140,8 +142,8 @@ export default function MdSheetView({ project, boardId, onChange, onStatus, onSe
     const block = feederDeleteBlock(project, f.id);
     const label = row.toBoard ? row.toBoard.id : f.name || f.id;
     return (
-      <button className={`icon-btn${block ? ' md-del-blocked' : ''}`} aria-label={`Delete feeder ${f.id}`}
-        title={block ?? `Delete feeder ${f.id} (${label})`}
+      <button className={`icon-btn${block ? ' md-del-blocked' : ''}`} aria-label={tr`Delete feeder ${f.id}`}
+        title={block ?? tr`Delete feeder ${f.id} (${label})`}
         onClick={() => removeFeeder(f, row.toBoard)}>
         <Trash2 size={14} />
       </button>
@@ -156,16 +158,16 @@ export default function MdSheetView({ project, boardId, onChange, onStatus, onSe
     const f = activeRow.feeder;
     row = activeRow.toBoard ? `${f.id} → ${activeRow.toBoard.id}` : f.id;
     rowBlock = feederDeleteBlock(project, f.id);
-    dupBlock = activeRow.toBoard ? `${f.id} supplies ${activeRow.toBoard.id} — copy the board on the SLD tab` : undefined;
+    dupBlock = activeRow.toBoard ? tr`${f.id} supplies ${activeRow.toBoard.id} — copy the board on the SLD tab` : undefined;
   } else if (activeRow?.type === 'way') {
     row = `${spareLabel(activeRow.way)}${spareRef(activeRow.way) ? ` ${spareRef(activeRow.way)}` : ''}`;
-    dupBlock = 'Add another one from Spare';
+    dupBlock = tr('Add another one from Spare');
   }
   const canEdit = active !== null && !!sheet.data[active]?.some((_, x) => sheet.editable(active, x));
   const now: MdTools = {
     row, rowBlock, dupBlock, canEdit, addFeeder: add, addWay,
     fillDown: () => grid.current?.cmds.fillDown(), copy: () => grid.current?.cmds.copy() ?? false, paste: (t) => grid.current?.cmds.paste(t) ?? false,
-    edit: () => { if (active !== null && !grid.current?.edit(active)) onStatus(`${row ?? 'This row'}: nothing to edit on this form`); },
+    edit: () => { if (active !== null && !grid.current?.edit(active)) onStatus(tr`${row ?? tr('This row')}: nothing to edit on this form`); },
     remove: () => { if (activeRow?.type === 'feeder') void removeFeeder(activeRow.feeder, activeRow.toBoard); else if (activeRow?.type === 'way') void removeWay(activeRow.way); },
     duplicate: () => {
       if (activeRow?.type !== 'feeder' || dupBlock) return;
@@ -190,22 +192,22 @@ export default function MdSheetView({ project, boardId, onChange, onStatus, onSe
   return (
     <div className="md-form">
       <div className="md-head">
-        <div><span>PROJECT:</span> <b>{f.project}</b></div>
+        <div><span>{tr('PROJECT:')}</span> <b>{f.project}</b></div>
         <div className="md-title">{f.title}</div>
-        <div><span>AREA:</span> {blank(f.area)} <span className="md-rev">{revisionStamp(project)}</span></div>
-        <div><span>PLANNED COMPLETION DATE:</span> {blank(f.completion)}</div>
-        <div><span>OWNER:</span> {blank(f.owner)}</div>
-        <div><span>PLOT NO:</span> {blank(f.plotNo)}</div>
+        <div><span>{tr('AREA:')}</span> {blank(f.area)} <span className="md-rev">{revisionStamp(project)}</span></div>
+        <div><span>{tr('PLANNED COMPLETION DATE:')}</span> {blank(f.completion)}</div>
+        <div><span>{tr('OWNER:')}</span> {blank(f.owner)}</div>
+        <div><span>{tr('PLOT NO:')}</span> {blank(f.plotNo)}</div>
         <div><b>{f.boardLine}</b></div>
-        <div><span>CONSULTANT:</span> {blank(f.consultant)}</div>
-        <div><span>LOCATION:</span> {blank(f.location)}</div>
+        <div><span>{tr('CONSULTANT:')}</span> {blank(f.consultant)}</div>
+        <div><span>{tr('LOCATION:')}</span> {blank(f.location)}</div>
       </div>
       <div className="ls-actions">
-        <button className="chip" onClick={add} title="Adds an outgoing feeder (general load, sized by the app) to this panel — type its kW in the TCL column; feeders to panels are added by dropping a board on the SLD"><Plus size={14} /> Add feeder</button>
-        <span className="seg ls-spare-add" title="A spare is a way with a breaker fitted and nothing connected; a space is an empty way kept for a future breaker. Neither carries load.">
-          <button onClick={() => addWay('spare')}><Plus size={14} /> Spare</button>
-          <button onClick={() => addWay('space')}><Plus size={14} /> Space</button>
-          <label className="m"><input type="checkbox" checked={singlePhase} onChange={(e) => setSinglePhase(e.target.checked)} /> 1-phase (SP)</label>
+        <button className="chip" onClick={add} title={tr('Adds an outgoing feeder (general load, sized by the app) to this panel — type its kW in the TCL column; feeders to panels are added by dropping a board on the SLD')}><Plus size={14} />{tr(' Add feeder')}</button>
+        <span className="seg ls-spare-add" title={tr('A spare is a way with a breaker fitted and nothing connected; a space is an empty way kept for a future breaker. Neither carries load.')}>
+          <button onClick={() => addWay('spare')}><Plus size={14} />{tr(' Spare')}</button>
+          <button onClick={() => addWay('space')}><Plus size={14} />{tr(' Space')}</button>
+          <label className="m"><input type="checkbox" checked={singlePhase} onChange={(e) => setSinglePhase(e.target.checked)} />{tr(' 1-phase (SP)')}</label>
         </span>
       </div>
       <ClassicGrid
@@ -224,21 +226,20 @@ export default function MdSheetView({ project, boardId, onChange, onStatus, onSe
       <div className="md-foot">
         <div className="md-connected">{f.connectedTo.map((l) => <div key={l}>{l}</div>)}</div>
         <div className="md-demand">
-          <span>DEMAND FACTOR: <b>{f.demandFactor.toFixed(2)}</b></span>
-          <span>MAX. DEMAND: <b>{txt.power(f.maxDemandKw)} kW</b></span>
-          <span>TOTAL CONNECTED LOAD: <b>{txt.power(f.totalConnectedKw)} kW</b></span>
-          <span>TOTAL BUILD UP AREA (Sq. mtr): {blank(f.builtUpArea)}</span>
+          <span>{tr('DEMAND FACTOR: ')}<b>{f.demandFactor.toFixed(2)}</b></span>
+          <span>{tr('MAX. DEMAND: ')}<b>{tr`${txt.power(f.maxDemandKw)} kW`}</b></span>
+          <span>{tr('TOTAL CONNECTED LOAD: ')}<b>{tr`${txt.power(f.totalConnectedKw)} kW`}</b></span>
+          <span>{tr('TOTAL BUILD UP AREA (Sq. mtr): ')}{blank(f.builtUpArea)}</span>
         </div>
         <div className="md-demand">
-          <span>CONSULTANT/ CONTRACTOR: {blank(f.contractor)}</span>
-          <span>TEL: {blank(f.tel)}</span>
-          <span>FAX: {blank(f.fax)}</span>
-          <button className="chip" onClick={onSettings}>Edit form details…</button>
+          <span>{tr('CONSULTANT/ CONTRACTOR: ')}{blank(f.contractor)}</span>
+          <span>{tr('TEL: ')}{blank(f.tel)}</span>
+          <span>{tr('FAX: ')}{blank(f.fax)}</span>
+          <button className="chip" onClick={onSettings}>{tr('Edit form details…')}</button>
         </div>
         {f.notes.map((n) => <p key={n} className="m">{n}</p>)}
         <p className="m">
-          {f.metering && <>Type of meter (rating of incomer): (1) up to 60 A, 1-phase · (2) up to 125 A, 3-phase · (3) LV CT / HV CT.
-          Type 1 in a meter column to propose that meter. </>}An equipment feeder's load is typed in its TCL column (its breaker and cable are re-sized); a panel's load comes from the boards and load schedules below — edit them there.
+          {f.metering && <>{tr('Type of meter (rating of incomer): (1) up to 60 A, 1-phase · (2) up to 125 A, 3-phase · (3) LV CT / HV CT. Type 1 in a meter column to propose that meter. ')}</>}{tr('An equipment feeder\'s load is typed in its TCL column (its breaker and cable are re-sized); a panel\'s load comes from the boards and load schedules below — edit them there.')}
         </p>
       </div>
     </div>

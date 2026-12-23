@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { Modal } from '../ui';
 import { useState } from 'react';
 import { STANDARD_LOADS, type StandardLoad } from '../../data/standardLoads';
@@ -26,50 +27,47 @@ export default function StandardLoadsDialog({ rows, onDone, onClose }: {
 
   async function add() {
     if (!write || !chosen.length) return;
-    if (chosen.some((l) => !(l.watts > 0))) { setNote('Every item to add needs its power in watts.'); return; }
+    if (chosen.some((l) => !(l.watts > 0))) { setNote(tr('Every item to add needs its power in watts.')); return; }
     setBusy(true);
     try {
       const r = withStandardLoads(rows, chosen);
       await write('loads', r.rows as Record<string, string | number>[]);
-      onDone(`Added ${r.added.length} standard load${r.added.length === 1 ? '' : 's'} to Loads.xlsx (backup kept) — marked "typical value, verify"`);
+      onDone(tr`Added ${r.added.length} standard load${r.added.length === 1 ? '' : 's'} to Loads.xlsx (backup kept) — marked "typical value, verify"`);
     } catch (e) {
-      setNote(`Could not write Loads.xlsx: ${e instanceof Error ? e.message : String(e)}`);
+      setNote(tr`Could not write Loads.xlsx: ${e instanceof Error ? e.message : String(e)}`);
     } finally { setBusy(false); }
   }
 
   return (
     <Modal onClose={onClose} className="modal standard-loads">
-      <h3>Add standard loads</h3>
+      <h3>{tr('Add standard loads')}</h3>
       <p className="m">
-        A starting set of regular loads for <b>Loads.xlsx</b>, one or more per load schedule column. <b>The watts are
-        typical draft values</b> — check each one and change it to your own figure before adding. Added rows are marked
-        “Standard set — typical value, verify” in the Notes column. Items you already have (same reference or name) are
-        kept as they are; nothing in your file is changed.
+        {tr('A starting set of regular loads for ')}<b>{tr('Loads.xlsx')}</b>{tr(', one or more per load schedule column. ')}<b>{tr('The watts are typical draft values')}</b>{tr(' — check each one and change it to your own figure before adding. Added rows are marked “Standard set — typical value, verify” in the Notes column. Items you already have (same reference or name) are kept as they are; nothing in your file is changed.')}
       </p>
       <table className="bi-table compact">
-        <thead><tr><th /><th>Ref.</th><th>Name</th><th>Column</th><th>Power (W)</th><th>PF</th></tr></thead>
+        <thead><tr><th /><th>{tr('Ref.')}</th><th>{tr('Name')}</th><th>{tr('Column')}</th><th>{tr('Power (W)')}</th><th>{tr('PF')}</th></tr></thead>
         <tbody>
           {items.map((l) => {
             const exists = have(l);
             return (
               <tr key={l.reference} className={exists ? 'm' : undefined}>
-                <td><input type="checkbox" aria-label={`Add ${l.reference}`} disabled={exists} checked={!exists && !off.has(l.reference)} onChange={(e) => setOff((s) => { const n = new Set(s); if (e.target.checked) n.delete(l.reference); else n.add(l.reference); return n; })} /></td>
+                <td><input type="checkbox" aria-label={tr`Add ${l.reference}`} disabled={exists} checked={!exists && !off.has(l.reference)} onChange={(e) => setOff((s) => { const n = new Set(s); if (e.target.checked) n.delete(l.reference); else n.add(l.reference); return n; })} /></td>
                 <td>{l.reference}</td>
-                <td>{l.name}{exists && <i> — in your library (kept)</i>}</td>
+                <td>{l.name}{exists && <i>{tr(' — in your library (kept)')}</i>}</td>
                 <td>{POINT_TYPES.find((p) => p.value === l.column)?.label}</td>
-                <td><input aria-label={`Power of ${l.reference} (W)`} inputMode="decimal" style={{ width: '5.5em' }} disabled={exists} value={l.watts} onChange={(e) => edit(l.reference, { watts: num(e.target.value) ?? 0 })} /></td>
-                <td><input aria-label={`Power factor of ${l.reference}`} inputMode="decimal" style={{ width: '4em' }} disabled={exists} value={l.pf ?? ''} placeholder="—" onChange={(e) => { const v = num(e.target.value); edit(l.reference, { pf: v !== undefined && v > 0 && v <= 1 ? v : undefined }); }} /></td>
+                <td><input aria-label={tr`Power of ${l.reference} (W)`} inputMode="decimal" style={{ width: '5.5em' }} disabled={exists} value={l.watts} onChange={(e) => edit(l.reference, { watts: num(e.target.value) ?? 0 })} /></td>
+                <td><input aria-label={tr`Power factor of ${l.reference}`} inputMode="decimal" style={{ width: '4em' }} disabled={exists} value={l.pf ?? ''} placeholder="—" onChange={(e) => { const v = num(e.target.value); edit(l.reference, { pf: v !== undefined && v > 0 && v <= 1 ? v : undefined }); }} /></td>
               </tr>
             );
           })}
         </tbody>
       </table>
-      {!write && <p className="m">Adding to Loads.xlsx needs the ElectrIA desktop app.</p>}
+      {!write && <p className="m">{tr('Adding to Loads.xlsx needs the ElectrIA desktop app.')}</p>}
       {note && <p className="m">{note}</p>}
       <div className="modal-actions">
         <span className="sp" />
-        <button className="chip" onClick={onClose}>Cancel</button>
-        <button className="chip primary" disabled={!write || busy || !chosen.length} onClick={add}>{busy ? 'Adding…' : `Add ${chosen.length} to Loads.xlsx`}</button>
+        <button className="chip" onClick={onClose}>{tr('Cancel')}</button>
+        <button className="chip primary" disabled={!write || busy || !chosen.length} onClick={add}>{busy ? tr('Adding…') : tr`Add ${chosen.length} to Loads.xlsx`}</button>
       </div>
     </Modal>
   );

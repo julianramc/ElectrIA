@@ -1,7 +1,8 @@
+import { tr } from './idioma';
 import { setProjectCables } from './calc/cableTable';
 import { setPerfil } from './calc/perfilActivo';
 import { fasesTexto } from './calc/sistema';
-import { estudioDisponible } from './model/perfil';
+import { estudioDisponible, inicioColombia, nuevoEnColombia } from './model/perfil';
 import { EstudioNoDisponible } from './components/PerfilNormas';
 import { pickProject } from './model/projectStore';
 import { autoCheckpoint } from './model/checkpoints';
@@ -152,15 +153,17 @@ const OutputDialogs = lazy(() => import('./components/docs/OutputDialogs').then(
 const PasteBoardDialog = onDemand(() => import('./components/PasteBoardDialog'));
 const EditTogetherDialog = onDemand(() => import('./components/sld/EditTogetherDialog'));
 const EnclosureSizing = lazy(() => import('./components/EnclosureSizing'));
-const EarthingView = onDemand(() => import('./components/EarthingView'), <p className="m">Loading…</p>);
-const RiserView = onDemand(() => import('./components/RiserView'), <p className="m">Loading…</p>);
-const PanelsPage = onDemand(() => import('./components/PanelsPage'), <p className="m">Loading…</p>);
-const MvSidePage = onDemand(() => import('./components/MvSidePage'), <p className="m">Loading…</p>);
+const EarthingView = onDemand(() => import('./components/EarthingView'), <p className="m">{tr('Loading…')}</p>);
+const RiserView = onDemand(() => import('./components/RiserView'), <p className="m">{tr('Loading…')}</p>);
+const PanelsPage = onDemand(() => import('./components/PanelsPage'), <p className="m">{tr('Loading…')}</p>);
+const MvSidePage = onDemand(() => import('./components/MvSidePage'), <p className="m">{tr('Loading…')}</p>);
 import DiscriminationPanel from './components/DiscriminationPanel';
 import { discriminationChain } from './calc/protection';
 import { pasteBoard } from './model/copyBoard';
 import { draftFromOffer, onSubmissionOffer, type Submission, type SubmissionOffer } from './model/submissions';
 import { applyDefaults, applyProfile, initialsOf, loadPrefs, savePrefs, signature, type Preferences } from './model/profile';
+import type { SistemaBtId } from './calc/co/perfil';
+import { entrarPagina } from './ui/design';
 import { applyPalette, applyTheme } from './theme/theme';
 import { clearRecovery, deleteProjectFile, inDesktop, keepUnsavedWork, listProjects, loadProject, emptyTrash, listTrash, loadProjectStamped, projectSnapshot, readRecoveries, recentFiles, recoveryIsCurrent, restoreProject, saveProjectFile, statProject, takePendingProject, touchRecent, whenText, writeRecovery, type ProjectMeta, type Recovery, type TrashedProject } from './model/projectStore';
 import { applyDetails, withArchived, type ProjectDetails } from './model/projectList';
@@ -248,16 +251,16 @@ const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator
 
 /** Pages the ⌘K palette can open, named as on the ribbon. */
 const PALETTE_PAGES: [MainView, string][] = [
-  ['design', 'Design (SLD)'], ['cad', 'Design CAD'], ['dashboard', 'Overview'], ['building', 'Building'], ['load-assessment', 'Load assessment'], ['load-schedule', 'Load schedule'], ['sheets', 'Sheets'], ['specification', 'Specification'], ['panels', 'Panels'], ['mv-side', 'MV side'],
-  ['space-planning', 'Space plan'], ['substation-area', 'Substation area'], ['enclosure', 'Enclosure sizing'], ['earth-schematic', 'Earth pits'],
-  ['busbar', 'Busbar riser'], ['calculators', 'Quick calcs'], ['voltage-drop', 'Voltage drop'], ['engines', 'Load flow'], ['earthing', 'Earthing'],
-  ['coordination', 'Protection coordination'], ['selection', 'Breaker & cable selection'], ['sizing', 'Transformer & generator sizing'], ['pfc', 'Power factor'],
-  ['ups', 'UPS & battery'], ['solar', 'Solar PV'], ['lightning', 'Lightning protection'], ['drawings', 'Drawings'], ['drawing-register', 'Drawing register'],
-  ['cable-schedule', 'Cable schedule'], ['cable-tray', 'Cable trays'], ['equipment', 'Equipment schedule'], ['boq', 'Bill of quantities (BOQ)'],
-  ['study-reports', 'Study reports'], ['report', 'Calculation report'], ['revisions', 'Revisions'], ['modifications', 'Changes'], ['review', 'Review'],
-  ['elv', 'ELV systems'], ['inbox', 'Inbox'],
-  ['received-docs', 'Received documents'], ['submissions', 'Submissions'], ['parameters', 'Parameters'], ['titleblock', 'Title block'], ['database', 'Database'],
-  ['design-references', 'Design references'], ['help', 'Help']
+  ['design', tr('Design (SLD)')], ['cad', tr('Design CAD')], ['dashboard', tr('Overview')], ['building', tr('Building')], ['load-assessment', tr('Load assessment')], ['load-schedule', tr('Load schedule')], ['sheets', tr('Sheets')], ['specification', tr('Specification')], ['panels', tr('Panels')], ['mv-side', tr('MV side')],
+  ['space-planning', tr('Space plan')], ['substation-area', tr('Substation area')], ['enclosure', tr('Enclosure sizing')], ['earth-schematic', tr('Earth pits')],
+  ['busbar', tr('Busbar riser')], ['calculators', tr('Quick calcs')], ['voltage-drop', tr('Voltage drop')], ['engines', tr('Load flow')], ['earthing', tr('Earthing')],
+  ['coordination', tr('Protection coordination')], ['selection', tr('Breaker & cable selection')], ['sizing', tr('Transformer & generator sizing')], ['pfc', tr('Power factor')],
+  ['ups', tr('UPS & battery')], ['solar', tr('Solar PV')], ['lightning', tr('Lightning protection')], ['drawings', tr('Drawings')], ['drawing-register', tr('Drawing register')],
+  ['cable-schedule', tr('Cable schedule')], ['cable-tray', tr('Cable trays')], ['equipment', tr('Equipment schedule')], ['boq', tr('Bill of quantities (BOQ)')],
+  ['study-reports', tr('Study reports')], ['report', tr('Calculation report')], ['revisions', tr('Revisions')], ['modifications', tr('Changes')], ['review', tr('Review')],
+  ['elv', tr('ELV systems')], ['inbox', tr('Inbox')],
+  ['received-docs', tr('Received documents')], ['submissions', tr('Submissions')], ['parameters', tr('Parameters')], ['titleblock', tr('Title block')], ['database', tr('Database')],
+  ['design-references', tr('Design references')], ['help', tr('Help')]
 ];
 
 export default function App() {
@@ -280,7 +283,7 @@ export default function App() {
   // Earthing screen → Sheets: the sheet of what it shows, in Design CAD → Sheets (added to the set the first time).
   const openEarthSheet = (kind: 'earthing' | 'earthRiser' | 'earthFloor', buildingId?: string, part = 0) => {
     const set = setOf(project), r = earthSheetFor(set, project, kind, buildingId, part);
-    if (!r.id) { setStatus(buildingId || kind === 'earthing' ? 'That sheet has nothing on it yet' : 'Add the building in Building information first'); return; }
+    if (!r.id) { setStatus(buildingId || kind === 'earthing' ? tr('That sheet has nothing on it yet') : tr('Add the building in Building information first')); return; }
     if (r.set !== set) setProject({ ...project, drawingSet: r.set }, { step: true });
     setSheetTab(r.id);
     setView('drawings');
@@ -289,7 +292,7 @@ export default function App() {
   const makeBoardSheet = (boardId: string) => {
     const r = addBoardSheets(setOf(project), [boardId]);
     setProject({ ...project, drawingSet: r.set }, { step: true });
-    setStatus(`Added ${r.set.sheets.find((s) => s.id === r.ids[0])?.number ?? 'a sheet'} to the drawing set`);
+    setStatus(tr`Added ${r.set.sheets.find((s) => s.id === r.ids[0])?.number ?? tr('a sheet')} to the drawing set`);
     setSheetTab(r.ids[0]);
     setView('drawings');
   };
@@ -428,14 +431,14 @@ export default function App() {
     if (!w) { setStatus(windowRefusedMessage()); return; }
     setCadWin(w);
     if (view === 'cad') setView(pageBeforeCad.current);
-    setStatus('Design CAD moved to its own window');
+    setStatus(tr('Design CAD moved to its own window'));
   }
   /** Brings Design CAD back to this window (Put back, or the window was closed). */
   function putCadBack() {
     if (!cadWinRef.current) return;
     closeCadWin();
     setView('cad');
-    setStatus('Design CAD is back in the main window');
+    setStatus(tr('Design CAD is back in the main window'));
   }
   // A drawing in a window of its own: the window (drawings of slot PLAN_SLOT show there; the page of the main window keeps the rest).
   const [planWin, setPlanWinState] = useState<Window | null>(null);
@@ -456,13 +459,13 @@ export default function App() {
     if (!w) { setStatus(windowRefusedMessage()); return; }
     setPlanWin(w);
     cadDocs.moveToSlot(v, PLAN_SLOT);
-    setStatus(`${v.file} moved to its own window`);
+    setStatus(tr`${v.file} moved to its own window`);
   }
   /** The tab menu, or a drag (`at`: the drop point on the screen): a drag counts only over the main window's tab row. */
   function moveBackDrawing(v: CadView, at?: ScreenPoint) {
     if (at && !overElement(window, window.document.querySelector('.cad-tabs'), at)) return;
     cadDocs.moveToSlot(v, MAIN_SLOT);
-    setStatus(`${v.file} is back in the main window`);
+    setStatus(tr`${v.file} is back in the main window`);
   }
   useEffect(() => { putPlansBack(); }, [project.id]); // eslint-disable-line react-hooks/exhaustive-deps -- another project opens
   // The last drawing of the window left or was closed: the window goes.
@@ -478,12 +481,12 @@ export default function App() {
   // File → Reopen: the drawing open last on this computer while it is not open (desktop only, as on the start screen).
   const cadLast = rememberedDrawing(project.id), cadLastFile = cadLast?.split(/[\\/]/).pop();
   const cadReopen = cadLast && cadLastFile && window.lvds?.cadFile?.readBytes && !cadS.drawings.some((d) => d.file.toLowerCase() === cadLastFile.toLowerCase())
-    ? { label: `Reopen ${cadLastFile}`, title: `Open ${cadLast} again: the drawing open last`, onClick: () => cadDo((x) => x.reopen()) } : undefined;
+    ? { label: tr`Reopen ${cadLastFile}`, title: tr`Open ${cadLast} again: the drawing open last`, onClick: () => cadDo((x) => x.reopen()) } : undefined;
   /** The Design CAD page is shown by the page of the main window; a drawing's own window is always showing. */
   const goCad = (cs: typeof cadS) => { if (cs.slot === MAIN_SLOT) setView('cad'); };
   const openCad = async (cs: typeof cadS = cadS) => {
     goCad(cs);
-    try { const v = await chooseDrawing(); if (v) { cs.open(v); setStatus(`${v.file} opened`); } } catch (e) { setStatus(e instanceof Error ? e.message : String(e)); }
+    try { const v = await chooseDrawing(); if (v) { cs.open(v); setStatus(tr`${v.file} opened`); } } catch (e) { setStatus(e instanceof Error ? e.message : String(e)); }
   };
   // What's new: the releases this computer has not seen yet, shown once after an update; Help opens it again.
   // The release list is a long text that is rarely needed: it is read only when this version was not seen yet,
@@ -542,14 +545,14 @@ export default function App() {
       const next = s.changedBoards.reduce((q, id) => refreshBoard(q, id), s.project);
       return { ...next }; // new object so every calculation re-runs with the new data
     });
-    const created = raw.created?.length ? `Created ${raw.created.join(', ')} in the database folder. ` : '';
-    const issues = parsed.issues.length ? `${parsed.issues.length} database problem(s) — see Database. ` : '';
-    setStatus(`${created}${issues}Database synced ${fmtTime(raw.readAt)}`);
+    const created = raw.created?.length ? tr`Created ${raw.created.join(', ')} in the database folder. ` : '';
+    const issues = parsed.issues.length ? tr`${parsed.issues.length} database problem(s) — see Database. ` : '';
+    setStatus(tr`${created}${issues}Database synced ${fmtTime(raw.readAt)}`);
   }
 
   function initDatabase() {
     if (!hasDatabase) return;
-    window.lvds.database.init(databaseSeeds()).then(receiveDatabase).then(() => pullLibrary()).catch((e) => setStatus(`Database: ${e.message}`));
+    window.lvds.database.init(databaseSeeds()).then(receiveDatabase).then(() => pullLibrary()).catch((e) => setStatus(tr`Database: ${e.message}`));
   }
 
   // The latest handlers, so the listener registered once on start never runs an old render's copy.
@@ -570,7 +573,7 @@ export default function App() {
     const take = () => void cad.takePending!().then(async (d) => {
       if (!d) return;
       const v = await openDrawing(d.file, d.bytes, d.path);
-      cadRef.current.open(v); setViewRef.current('cad'); setStatus(`${v.file} opened`);
+      cadRef.current.open(v); setViewRef.current('cad'); setStatus(tr`${v.file} opened`);
     }).catch((e: unknown) => setStatus(e instanceof Error ? e.message : String(e)));
     take();
     return cad.onPending?.(take);
@@ -583,6 +586,12 @@ export default function App() {
     setRibbonTab((t) => tabForView(v, t));
   };
   setViewRef.current = setView;
+  const vistaAnterior = useRef(view);
+  useEffect(() => {
+    if (vistaAnterior.current === view) return;
+    vistaAnterior.current = view;
+    entrarPagina(document.querySelector('main.mid'), view === 'design' || view === 'cad' || view === 'drawings');
+  }, [view]);
   // The sheets page shows the sheets of the tab it is open on: the SLD and Schematic tabs the SLD, riser and earthing
   // sheets, Design CAD the plan sheets. A sheet of the other kind asked for opens on its own tab instead.
   const sheetsScope: 'schematic' | 'plans' = ribbonTab === 'sld' || ribbonTab === 'schematic' ? 'schematic' : 'plans';
@@ -605,12 +614,12 @@ export default function App() {
   /** The stage gate: issue this stage's package as a revision (the new baseline) and move to the next stage. */
   async function issueStage() {
     const from = stageOf(project), to = nextStage(project);
-    const what = from === 'ifc' ? 'Issue the IFC package' : `Issue the ${STAGE_INFO[from].label.toLowerCase()} package and move to ${to ? STAGE_INFO[to].label : 'the next stage'}`;
-    if (!(await askUser({ title: `${what}?`, message: `This records a revision (drawings ${STAGE_INFO[from].sheetStatus}) and makes it the baseline; later changes are tracked against it.`, confirmLabel: from === 'ifc' ? 'Issue IFC' : 'Issue and move on' }))) return;
+    const what = from === 'ifc' ? tr('Issue the IFC package') : tr`Issue the ${STAGE_INFO[from].label.toLowerCase()} package and move to ${to ? STAGE_INFO[to].label : tr('the next stage')}`;
+    if (!(await askUser({ title: `${what}?`, message: tr`This records a revision (drawings ${STAGE_INFO[from].sheetStatus}) and makes it the baseline; later changes are tracked against it.`, confirmLabel: from === 'ifc' ? tr('Issue IFC') : tr('Issue and move on') }))) return;
     const next = advanceStage(project, { by: prefs.profile.name });
-    void autoCheckpoint(project, `Before issuing the ${STAGE_INFO[from].label.toLowerCase()} package`, undefined, setStatus);
+    void autoCheckpoint(project, tr`Before issuing the ${STAGE_INFO[from].label.toLowerCase()} package`, undefined, setStatus);
     setProject(next, { step: true });
-    setStatus(`${STAGE_INFO[from].issue} recorded as Rev ${next.revisions![next.revisions!.length - 1].id}${to && to !== from ? ` — now at ${STAGE_INFO[to].label}` : ''}`);
+    setStatus(tr`${STAGE_INFO[from].issue} recorded as Rev ${next.revisions![next.revisions!.length - 1].id}${to && to !== from ? tr` — now at ${STAGE_INFO[to].label}` : ''}`);
     if (to && to !== from) setRibbonTab(tabForStage(to));
   }
   /** Undo a stage gate issued by mistake (the revision stays). */
@@ -618,10 +627,10 @@ export default function App() {
     const reopen = stageOf(project) === 'ifc' && ifcIssued(project), to = prevStage(project);
     if (!reopen && !to) return;
     if (!(await askUser(reopen
-      ? { title: 'Reopen IFC?', message: 'The IFC revision stays in the history; the project is no longer marked as issued for construction.', confirmLabel: 'Reopen IFC' }
-      : { title: `Go back to ${STAGE_INFO[to!].label}?`, message: `The issued revision stays in the history and remains the baseline; the drawings take the ${STAGE_INFO[to!].sheetStatus} status again.`, confirmLabel: 'Go back' }))) return;
+      ? { title: tr('Reopen IFC?'), message: tr('The IFC revision stays in the history; the project is no longer marked as issued for construction.'), confirmLabel: tr('Reopen IFC') }
+      : { title: tr`Go back to ${STAGE_INFO[to!].label}?`, message: tr`The issued revision stays in the history and remains the baseline; the drawings take the ${STAGE_INFO[to!].sheetStatus} status again.`, confirmLabel: tr('Go back') }))) return;
     setProject(stepBackStage(project), { step: true });
-    setStatus(reopen ? 'IFC reopened' : `Back to ${STAGE_INFO[to!].label}`);
+    setStatus(reopen ? tr('IFC reopened') : tr`Back to ${STAGE_INFO[to!].label}`);
     if (!reopen) setRibbonTab(tabForStage(to!));
   }
   const [showFeederForm, setShowFeederForm] = useState<'new' | 'edit' | null>(null);
@@ -644,7 +653,7 @@ export default function App() {
     if (!w) { setStatus(windowRefusedMessage()); return; }
     setSldWin({ win: w, mode });
     if (diagramMode === mode) setDiagramModeState(mode === 'system' ? 'board' : 'system');
-    setStatus(`${SLD_TAB_LABEL[mode]} moved to its own window`);
+    setStatus(tr`${SLD_TAB_LABEL[mode]} moved to its own window`);
   }
   /** Brings the tab back to this window and shows it (Put back, or the window was closed). */
   function putSldBack() {
@@ -653,7 +662,7 @@ export default function App() {
     closeSldWin();
     setView('design');
     setDiagramModeState(o.mode);
-    setStatus(`${SLD_TAB_LABEL[o.mode]} is back in the main window`);
+    setStatus(tr`${SLD_TAB_LABEL[o.mode]} is back in the main window`);
   }
   useEffect(() => { if (project.purpose) setDiagramModeState(project.purpose); }, [project.id]); // eslint-disable-line react-hooks/exhaustive-deps -- a study project opens on its tab (the tab has the purpose's name), once
   // The Voltage drop tab (in this window or its own): the figures it draws, the drop table and the two layers (ΔU labels, worst final circuit stubs).
@@ -697,36 +706,36 @@ export default function App() {
     const r = runCalculations(project);
     setRun(r);
     const fails = r.results.filter((x) => x.status === 'bad').length;
-    setStatus(`Calculated ${r.results.length} feeders in ${Math.max(1, Math.round(r.ms))} ms — ${fails ? `${fails} failing` : 'all within the calculated limits'}`);
+    setStatus(tr`Calculated ${r.results.length} feeders in ${Math.max(1, Math.round(r.ms))} ms — ${fails ? tr`${fails} failing` : tr('all within the calculated limits')}`);
     return r;
   };
   /** Voltage drop tab, Voltage drop: opens the drop table under the diagram (the figures are live, there is nothing to wait for). */
   function showVdTable() {
     setResTab('voltage'); try { localStorage.setItem('lvds.resTab', 'voltage'); } catch { /* ignore */ }
     const over = vdFig ? vdTableRows(vdFig).filter((r) => r.totalPct > r.limitPct).length : 0;
-    setStatus(over ? `Voltage drop: ${over} cable${over > 1 ? 's' : ''} over the ${project.vdLimitPct} % limit` : `Voltage drop: every cable is within the ${project.vdLimitPct} % limit`);
+    setStatus(over ? tr`Voltage drop: ${over} cable${over > 1 ? 's' : ''} over the ${project.vdLimitPct} % limit` : tr`Voltage drop: every cable is within the ${project.vdLimitPct} % limit`);
   }
   /** Voltage drop tab, Suggest cable sizes: every cable over the limit that was not typed gets the smallest size that meets it, as one undo step. */
   function suggestSizes() {
     const r = suggestCableSizes(project);
-    const left = [r.typed.length && `${r.typed.length} typed size${r.typed.length > 1 ? 's' : ''} left`, r.none.length && `${r.none.length} with no size that meets it`].filter(Boolean).join(', ');
-    if (!r.changed.length) { setStatus(left ? `No cable sizes suggested: ${left}` : `Every cable is within the ${project.vdLimitPct} % limit`); return; }
+    const left = [r.typed.length && tr`${r.typed.length} typed size${r.typed.length > 1 ? 's' : ''} left`, r.none.length && tr`${r.none.length} with no size that meets it`].filter(Boolean).join(', ');
+    if (!r.changed.length) { setStatus(left ? tr`No cable sizes suggested: ${left}` : tr`Every cable is within the ${project.vdLimitPct} % limit`); return; }
     setProject(r.project, { step: true });
-    setStatus(`Suggested a bigger size for ${r.changed.map((c) => `${c.id} ${c.fromMm2} → ${c.toMm2} mm²`).join(', ')}${left ? ` (${left})` : ''} (undo with ⌘Z)`);
+    setStatus(tr`Suggested a bigger size for ${r.changed.map((c) => `${c.id} ${c.fromMm2} → ${c.toMm2} mm²`).join(', ')}${left ? ` (${left})` : ''} (undo with ⌘Z)`);
   }
   /** Motor starting tab, Motor starting: opens the dip table under the diagram (the figures are live, there is nothing to wait for). */
   function showMsTable() {
     setResTab('motors'); try { localStorage.setItem('lvds.resTab', 'motors'); } catch { /* ignore */ }
     const failing = msFig ? new Set(msFig.rows.filter((r) => !r.ok).map((r) => r.feeder.id)).size : 0;
-    setStatus(failing ? `Motor starting: ${failing} motor${failing > 1 ? 's' : ''} outside the limits` : 'Motor starting: every motor starts within the limits');
+    setStatus(failing ? tr`Motor starting: ${failing} motor${failing > 1 ? 's' : ''} outside the limits` : tr('Motor starting: every motor starts within the limits'));
   }
   /** Motor starting tab, Suggest starters: each failing motor without a typed starter gets the first starter that passes, as one undo step. */
   function suggestMotorStarters() {
     const r = suggestStarters(project);
-    const left = [r.typed.length && `${r.typed.length} typed starter${r.typed.length > 1 ? 's' : ''} left`, r.none.length && `${r.none.length} with no starter that passes`].filter(Boolean).join(', ');
-    if (!r.changed.length) { setStatus(left ? `No starters suggested: ${left}` : 'Every motor starts within the limits'); return; }
+    const left = [r.typed.length && tr`${r.typed.length} typed starter${r.typed.length > 1 ? 's' : ''} left`, r.none.length && tr`${r.none.length} with no starter that passes`].filter(Boolean).join(', ');
+    if (!r.changed.length) { setStatus(left ? tr`No starters suggested: ${left}` : tr('Every motor starts within the limits')); return; }
     setProject(r.project, { step: true });
-    setStatus(`Suggested a starter for ${r.changed.map((c) => `${c.id} ${c.from} → ${c.to}`).join(', ')}${left ? ` (${left})` : ''} (undo with ⌘Z)`);
+    setStatus(tr`Suggested a starter for ${r.changed.map((c) => `${c.id} ${c.from} → ${c.to}`).join(', ')}${left ? ` (${left})` : ''} (undo with ⌘Z)`);
   }
   const allResults = useMemo(() => {
     const live = new Map(project.feeders.map((f) => [f.id, f]));
@@ -799,15 +808,15 @@ export default function App() {
   }, [calcProject, panel, selectedFeeder]);
 
   const resultsNote = (() => {
-    if (onGenerator) return { text: 'Generator supply — built-in results; fault levels from the generators’ X″d (15 %)', cls: 'warn' };
-    if (outageId) return { text: `Transformer of ${outageId} out — built-in results with the bus tie closed`, cls: 'warn' };
+    if (onGenerator) return { text: tr('Generator supply — built-in results; fault levels from the generators’ X″d (15 %)'), cls: 'warn' };
+    if (outageId) return { text: tr`Transformer of ${outageId} out — built-in results with the bus tie closed`, cls: 'warn' };
     const name = EXTERNAL_ENGINES.find((e) => e.id === resultSource)?.name;
-    if (resultSource === 'builtin') return { text: 'Built-in estimate — bus voltages from the main busbar' };
-    if (simRunning) return { text: `Running ${name}…` };
+    if (resultSource === 'builtin') return { text: tr('Built-in estimate — bus voltages from the main busbar') };
+    if (simRunning) return { text: tr`Running ${name}…` };
     if (simError) return { text: simError, cls: 'bad' };
-    if (engineFresh) return { text: `${name} results (transformer drop included)`, cls: 'ok' };
-    if (engineRun?.results.engineId === resultSource) return { text: 'Project changed — showing built-in values; run again', cls: 'warn' };
-    return { text: 'Showing built-in values until you run the simulation', cls: 'warn' };
+    if (engineFresh) return { text: tr`${name} results (transformer drop included)`, cls: 'ok' };
+    if (engineRun?.results.engineId === resultSource) return { text: tr('Project changed — showing built-in values; run again'), cls: 'warn' };
+    return { text: tr('Showing built-in values until you run the simulation'), cls: 'warn' };
   })();
 
   async function runSimulation() {
@@ -863,7 +872,7 @@ export default function App() {
   useEffect(() => setCrashKeeper(() => keepUnsavedWork(live.current)), []);
 
   useEffect(() => {
-    document.title = `${dirty ? '● ' : ''}${project.name} — ElectrIA v${__APP_VERSION__}`;
+    document.title = tr`${dirty ? '● ' : ''}${project.name} — ElectrIA v${__APP_VERSION__}`;
   }, [dirty, project.name]);
 
   // Back in the window: did the open project's file change meanwhile (another computer, a sync, another program)?
@@ -889,14 +898,14 @@ export default function App() {
     try {
       const r = await loadProjectStamped(f);
       setConflict({ file: f, mine: project, disk: r.project, diskStamp: r.stamp });
-    } catch (e) { setStatus(`Could not read ${f}: ${e instanceof Error ? e.message : String(e)}`); }
+    } catch (e) { setStatus(tr`Could not read ${f}: ${e instanceof Error ? e.message : String(e)}`); }
   }
 
   async function reloadFromDisk(file: string) {
     try {
       const { project: p, stamp } = await loadProjectStamped(file);
-      loadIntoApp(p, file, `Loaded the version of ${p.name} on disk`, stamp);
-    } catch (e) { setStatus(`Could not open ${file}: ${e instanceof Error ? e.message : String(e)}`); }
+      loadIntoApp(p, file, tr`Loaded the version of ${p.name} on disk`, stamp);
+    } catch (e) { setStatus(tr`Could not open ${file}: ${e instanceof Error ? e.message : String(e)}`); }
   }
 
   /** Conflict dialog: take the file on disk, and keep what is open here as recoverable work. */
@@ -905,14 +914,14 @@ export default function App() {
     if (!c?.disk) return;
     const rec: Recovery = { projectId: project.id, file: c.file, at: Date.now(), project };
     if (project.id && await writeRecovery(rec)) setRecoveries((l) => [rec, ...l.filter((x) => x.projectId !== rec.projectId)]);
-    loadIntoApp(c.disk, c.file, `Loaded the version on disk — your unsaved version is kept as recoverable work`, c.diskStamp);
+    loadIntoApp(c.disk, c.file, tr('Loaded the version on disk — your unsaved version is kept as recoverable work'), c.diskStamp);
   }
 
   async function compareFiles(file: string, other: string) {
     try {
       const [a, b] = await Promise.all([loadProject(file), loadProject(other)]);
       setCompare({ aName: file, bName: other, a, b });
-    } catch (e) { setStatus(`Could not compare: ${e instanceof Error ? e.message : String(e)}`); }
+    } catch (e) { setStatus(tr`Could not compare: ${e instanceof Error ? e.message : String(e)}`); }
   }
 
   async function restoreRecovery() {
@@ -922,7 +931,7 @@ export default function App() {
     // can never match, so the first save asks what to do instead of overwriting.
     const now = r.file ? await statProject(r.file) : undefined;
     const stamp = r.file ? (r.fileChangedSince ? { mtimeMs: 0, size: 0, hash: 'file-changed-after-recovery-copy' } : now) : undefined;
-    loadIntoApp(r.project, r.file, `Restored your unsaved work from ${whenText(r.at)}${r.fileChangedSince ? ' — the file was saved again since; saving will ask what to do' : ' — save it to keep it'}`, stamp);
+    loadIntoApp(r.project, r.file, tr`Restored your unsaved work from ${whenText(r.at)}${r.fileChangedSince ? tr(' — the file was saved again since; saving will ask what to do') : tr(' — save it to keep it')}`, stamp);
     setSaved(null); // restored work is unsaved
     setRecoveries((list) => list.filter((x) => x !== r));
   }
@@ -1002,7 +1011,7 @@ export default function App() {
    * when it couldn't be saved. */
   async function saveProject(asName?: string, force = false): Promise<boolean> {
     if (readOnly && !asName) {
-      setStatus(`Not saved: ${readOnly} Use Save as to keep your own copy.`);
+      setStatus(tr`Not saved: ${readOnly} Use Save as to keep your own copy.`);
       setSaveState({ kind: 'failed', msg: readOnly });
       return false;
     }
@@ -1015,7 +1024,7 @@ export default function App() {
         const disk = await loadProjectStamped(out.file).then((r) => r.project).catch(() => null);
         setConflict({ file: out.file, mine: project, disk, diskStamp: out.disk });
         setSaveState({ kind: 'idle' });
-        setStatus('Not saved — the file changed on disk. Choose what to keep.');
+        setStatus(tr('Not saved — the file changed on disk. Choose what to keep.'));
         return false;
       }
       if (named !== project) setProject(named, { step: true });
@@ -1028,7 +1037,7 @@ export default function App() {
       void clearRecovery(project.id);
       void clearRecovery(named.id);
       setSaveState({ kind: 'idle' });
-      const savedMsg = `Saved ${named.name} · ${fmtTime(new Date())}`;
+      const savedMsg = tr`Saved ${named.name} · ${fmtTime(new Date())}`;
       setStatus(savedMsg);
       void copyProjectFileToFolder(named, out.file).then((m) => { if (m) setStatus(`${savedMsg} — ${m}`); });
       refreshList();
@@ -1036,7 +1045,7 @@ export default function App() {
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       setSaveState({ kind: 'failed', msg });
-      setStatus(`Not saved: ${msg}`);
+      setStatus(tr`Not saved: ${msg}`);
       return false;
     }
   }
@@ -1049,10 +1058,10 @@ export default function App() {
 
   function loadIntoApp(p: Project, file: string | undefined, message: string, stamp?: FileStamp | null) {
     // A file without the structure the app needs is not opened (the current project stays as it is).
-    try { checkProjectShape(p, file ?? 'The file'); } catch (e) {
+    try { checkProjectShape(p, file ?? tr('The file')); } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       setStatus(msg);
-      void tell('This file can’t be opened', msg);
+      void tell(tr('This file can’t be opened'), msg);
       return;
     }
     // Older files get an id and version here; opening alone never counts as an unsaved change.
@@ -1065,7 +1074,7 @@ export default function App() {
     setConflict(null);
     setSaveState({ kind: 'idle' });
     const drawnWorkMissing = planLinkOf(p); // its drawn work file could not be read (model/planPackage)
-    setReadOnly(isFutureSchema(p) ? 'This project was saved by a newer version of ElectrIA, so it is open read-only.' : drawnWorkMissing ? planMissingNote(drawnWorkMissing) : null);
+    setReadOnly(isFutureSchema(p) ? tr('This project was saved by a newer version of ElectrIA, so it is open read-only.') : drawnWorkMissing ? planMissingNote(drawnWorkMissing) : null);
     setRun(runCalculations(opened)); // results for the project as opened
     // Presets saved with the project join this computer's presets.
     if (p.feederPresets?.length) {
@@ -1079,7 +1088,7 @@ export default function App() {
     setAssistantInitial(undefined);
     setAssistantGhost(undefined);
     setSelected(null);
-    setStatus(isFutureSchema(p) ? `${message} — read-only (saved by a newer version)` : drawnWorkMissing ? `${message} — read-only (drawn work missing)` : message);
+    setStatus(isFutureSchema(p) ? tr`${message} — read-only (saved by a newer version)` : drawnWorkMissing ? tr`${message} — read-only (drawn work missing)` : message);
     setView('dashboard'); // a project opens on its dashboard
   }
 
@@ -1088,14 +1097,14 @@ export default function App() {
     if (!hasBridge) {
       try {
         const r = await chooseProjectFile();
-        if (r) guard('opening another project', () => loadIntoApp(r.project, undefined, `Opened ${r.name} — saved in this browser when you press Save; Download file keeps a copy on your computer`));
-      } catch (e) { setStatus(`Could not open the file: ${e instanceof Error ? e.message : String(e)}`); }
+        if (r) guard(tr('opening another project'), () => loadIntoApp(r.project, undefined, `Opened ${r.name} — saved in this browser when you press Save; Download file keeps a copy on your computer`));
+      } catch (e) { setStatus(tr`Could not open the file: ${e instanceof Error ? e.message : String(e)}`); }
       return;
     }
     try {
       openPicked(await pickProject());
     } catch (e) {
-      setStatus(`Could not open the project: ${e instanceof Error ? e.message : String(e)}`);
+      setStatus(tr`Could not open the project: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 
@@ -1103,7 +1112,7 @@ export default function App() {
   function openPicked(r: { file?: string; data?: Project; from?: string } | null) {
     if (!r) return;
     if (r.file) return openProject(r.file);
-    if (r.data) guard('opening another project', () => { loadIntoApp(r.data!, undefined, `Opened ${r.data!.name} from ${r.from} — Save keeps it in the projects folder`); });
+    if (r.data) guard(tr('opening another project'), () => { loadIntoApp(r.data!, undefined, tr`Opened ${r.data!.name} from ${r.from} — Save keeps it in the projects folder`); });
   }
   const openPickedRef = useRef(openPicked);
   openPickedRef.current = openPicked;
@@ -1111,7 +1120,7 @@ export default function App() {
     const projects = window.lvds?.projects;
     if (!projects?.takePending) return;
     const take = () => void takePendingProject().then((r) => openPickedRef.current(r))
-      .catch((e: unknown) => setStatus(`Could not open the project: ${e instanceof Error ? e.message : String(e)}`));
+      .catch((e: unknown) => setStatus(tr`Could not open the project: ${e instanceof Error ? e.message : String(e)}`));
     take();
     return projects.onPending?.(take);
   }, []);
@@ -1126,20 +1135,20 @@ export default function App() {
 
   function openProject(file: string) {
     if (file === currentFile && !dirty) { setView('dashboard'); return; } // the project's Overview, like any opened project
-    guard('opening another project', async () => {
+    guard(tr('opening another project'), async () => {
       try {
         const { project: p, stamp } = await loadProjectStamped(file);
         loadIntoApp(p, file, `Opened ${p.name}`, stamp);
         setRecent(touchRecent(file));
       } catch (e) {
-        setStatus(`Could not open ${file}: ${e instanceof Error ? e.message : String(e)}`);
+        setStatus(tr`Could not open ${file}: ${e instanceof Error ? e.message : String(e)}`);
         refreshList();
       }
     });
   }
 
   function saveAs(initial = `${project.name} (copy)`) {
-    setNameAsk({ title: 'Save as a new project', note: 'A new project with its own identity (revision history is kept); the current one stays as it was last saved.', initial, okLabel: 'Save', then: (n) => saveProject(n) });
+    setNameAsk({ title: tr('Save as a new project'), note: tr('A new project with its own identity (revision history is kept); the current one stays as it was last saved.'), initial, okLabel: tr('Save'), then: (n) => saveProject(n) });
   }
 
   /** Turn into full project → Keep a copy: the study as it is now, saved as its own project beside this one. */
@@ -1147,24 +1156,24 @@ export default function App() {
     const copy = copyProject(study, 'save-as', `${study.name} (study)`, prefs.profile.name);
     await saveProjectFile(undefined, copy);
     refreshList();
-    setStatus(`Kept “${copy.name}” as the short circuit study`);
+    setStatus(tr`Kept “${copy.name}” as the short circuit study`);
   }
 
   function duplicateFile(file: string) {
     const m = projectList.find((x) => x.file === file);
     setNameAsk({
-      title: 'Duplicate project',
-      note: 'A copy to start a similar job: a new project with its own identity. Its revision history and transmittals are not copied, and its status starts at Design.',
-      initial: `${m?.name ?? 'Project'} (copy)`,
-      okLabel: 'Create copy',
+      title: tr('Duplicate project'),
+      note: tr('A copy to start a similar job: a new project with its own identity. Its revision history and transmittals are not copied, and its status starts at Design.'),
+      initial: `${m?.name ?? tr('Project')} (copy)`,
+      okLabel: tr('Create copy'),
       then: async (name) => {
         try {
           const p = await loadProject(file);
           await saveProjectFile(undefined, copyProject(migrateProject(p, file), 'duplicate', name, prefs.profile.name));
           refreshList();
-          setStatus(`Created “${name}” — it’s in the projects list`);
+          setStatus(tr`Created “${name}” — it’s in the projects list`);
         } catch (e) {
-          setStatus(`Not copied: ${e instanceof Error ? e.message : String(e)}`);
+          setStatus(tr`Not copied: ${e instanceof Error ? e.message : String(e)}`);
         }
       }
     });
@@ -1172,14 +1181,14 @@ export default function App() {
 
   async function deleteFile(file: string) {
     const m = projectList.find((x) => x.file === file);
-    if (!(await askUser({ title: `Delete the project “${m?.name ?? file}”?`, message: 'It moves to the trash and can be restored for 30 days.', confirmLabel: 'Move to trash', danger: true }))) return;
+    if (!(await askUser({ title: tr`Delete the project “${m?.name ?? file}”?`, message: tr('It moves to the trash and can be restored for 30 days.'), confirmLabel: tr('Move to trash'), danger: true }))) return;
     try {
       await deleteProjectFile(file);
       setRecent(touchRecent(file, true));
       if (file === currentFile) { setCurrentFile(undefined); setSaved(null); } // still open, now unsaved
-      setStatus(`Moved ${m?.name ?? file} to the trash — Projects → Trash restores it for 30 days`);
+      setStatus(tr`Moved ${m?.name ?? file} to the trash — Projects → Trash restores it for 30 days`);
     } catch (e) {
-      setStatus(`Not deleted: ${e instanceof Error ? e.message : String(e)}`);
+      setStatus(tr`Not deleted: ${e instanceof Error ? e.message : String(e)}`);
     }
     refreshList();
   }
@@ -1187,12 +1196,12 @@ export default function App() {
   /** Changes some details of a project file — the open one through the app's own state (and save), another one by
    * reading it fresh, changing it and saving with the changed-on-disk check. */
   async function patchProjectFile(file: string, change: (p: Project) => Project, what: string) {
-    const changedOnDisk = () => setStatus(`${what} not saved — the file changed on disk. Open the project and save to review the differences.`);
+    const changedOnDisk = () => setStatus(tr`${what} not saved — the file changed on disk. Open the project and save to review the differences.`);
     try {
       if (file === currentFile) {
         const next = change(project);
         setProject(next, { step: true });
-        if (dirty) { setStatus(`${what} changed — save the project to keep it`); return; }
+        if (dirty) { setStatus(tr`${what} changed — save the project to keep it`); return; }
         const out = await saveProjectFile(file, { ...next, updatedAt: new Date().toISOString(), updatedBy: prefs.profile.name || next.updatedBy }, { expected: fileStamp.current });
         if (out.conflict) { changedOnDisk(); return; }
         fileStamp.current = out.stamp;
@@ -1204,30 +1213,30 @@ export default function App() {
       }
       refreshList();
     } catch (e) {
-      setStatus(`${what} not saved: ${e instanceof Error ? e.message : String(e)}`);
+      setStatus(tr`${what} not saved: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 
-  const setFileStatus = (file: string, st: ProjectStatus) => patchProjectFile(file, (p) => ({ ...p, status: st }), 'Status');
-  const archiveFile = (file: string, archived: boolean) => patchProjectFile(file, (p) => withArchived(p, archived), archived ? 'Archive' : 'Restore from archive');
+  const setFileStatus = (file: string, st: ProjectStatus) => patchProjectFile(file, (p) => ({ ...p, status: st }), tr('Status'));
+  const archiveFile = (file: string, archived: boolean) => patchProjectFile(file, (p) => withArchived(p, archived), archived ? tr('Archive') : tr('Restore from archive'));
 
   async function openDetails(file: string) {
     try {
       const p = file === currentFile ? project : (await loadProjectStamped(file)).project;
       setDetailsFor({ file, project: p });
-    } catch (e) { setStatus(`Could not open the details: ${e instanceof Error ? e.message : String(e)}`); }
+    } catch (e) { setStatus(tr`Could not open the details: ${e instanceof Error ? e.message : String(e)}`); }
   }
 
   async function restoreFromTrash(trashFile: string) {
     try {
       const file = await restoreProject(trashFile);
-      setStatus(`Restored ${file}`);
-    } catch (e) { setStatus(`Not restored: ${e instanceof Error ? e.message : String(e)}`); }
+      setStatus(tr`Restored ${file}`);
+    } catch (e) { setStatus(tr`Not restored: ${e instanceof Error ? e.message : String(e)}`); }
     refreshList();
   }
 
   async function emptyTheTrash() {
-    if (!(await askUser({ title: `Delete the ${trashList.length} project${trashList.length === 1 ? '' : 's'} in the trash for good?`, message: 'This cannot be undone.', confirmLabel: 'Empty trash', danger: true }))) return;
+    if (!(await askUser({ title: tr`Delete the ${trashList.length} project${trashList.length === 1 ? '' : 's'} in the trash for good?`, message: tr('This cannot be undone.'), confirmLabel: tr('Empty trash'), danger: true }))) return;
     await emptyTrash();
     refreshList();
   }
@@ -1235,7 +1244,7 @@ export default function App() {
   function savePreferences(p: Preferences) {
     setPrefs(p);
     setShowPrefs(false);
-    setStatus(savePrefs(p) ? 'Preferences saved' : 'Preferences could not be stored on this computer (is the logo very large?)');
+    setStatus(savePrefs(p) ? tr('Preferences saved') : tr('Preferences could not be stored on this computer (is the logo very large?)'));
   }
 
   async function chooseFolder() {
@@ -1248,66 +1257,67 @@ export default function App() {
 
   async function exportOpenDss() {
     const { script, warnings } = exportDss(project);
-    const warnNote = warnings.length ? ` — ${warnings.length} warning(s): ${warnings.join(' ')}` : '';
-    const m = await saveText(`${safeFileName(project.name)}.dss`, script, 'OpenDSS script', 'dss', { output: 'openDss' });
+    const warnNote = warnings.length ? tr` — ${warnings.length} warning(s): ${warnings.join(' ')}` : '';
+    const m = await saveText(`${safeFileName(project.name)}.dss`, script, tr('OpenDSS script'), 'dss', { output: 'openDss' });
     if (m) setStatus(`${m}${warnNote}`);
   }
 
   /** New project: the wizard (role, parties, scope, deliverables) or Quick create from the name alone. */
   function startNewProject() {
-    guard('starting a new project', () => setWizard(true));
+    guard(tr('starting a new project'), () => setWizard(true));
   }
 
   /** The Load schedule tab's Open in my format: the panel as a sheet in the project's format for its category, in Sheets. */
   function openBoardSheet(boardId: string) {
     const r = boardSheet(project, boardId);
-    if (!r) { setStatus('Choose a format for this panel in Sheets → My formats first.'); return; }
+    if (!r) { setStatus(tr('Choose a format for this panel in Sheets → My formats first.')); return; }
     if (r.project !== project) setProject(r.project, { step: true });
     setSheetToOpen(r.sheetId);
     setView('sheets');
-    setStatus(`Opened ${boardId} in Sheets.`);
+    setStatus(tr`Opened ${boardId} in Sheets.`);
   }
 
-  function createProject(name: string, brief?: ProjectBrief, template?: SetupTemplate, reference?: DesignReference, formats?: Partial<Record<PanelCategory, ScheduleFormat>>, folder?: FolderChoice, projectNo?: string, start?: StartChoice) {
+  function createProject(name: string, brief?: ProjectBrief, template?: SetupTemplate, reference?: DesignReference, formats?: Partial<Record<PanelCategory, ScheduleFormat>>, folder?: FolderChoice, projectNo?: string, start?: StartChoice, sistema?: SistemaBtId) {
     setWizard(false);
     // Your Parameters.xlsx defaults, then your profile's defaults and details, then a setup template,
     // then the authority's rule set chosen in the wizard, then the brief.
-    const base0 = applyDefaults(applyParameters(newProject(name), db), prefs);
+    const conValores = applyDefaults(applyParameters(newProject(name), db), prefs);
+    const base0 = sistema ? nuevoEnColombia(conValores, sistema) : conValores;
     const base1 = template ? applyTemplateSystem(base0, template) : base0;
     const base = reference ? applyReference(base1, reference) : base1;
     const briefed0 = brief ? applyBrief(base, brief) : base;
     const briefed = projectNo ? { ...briefed0, info: { ...briefed0.info, projectNo } } : briefed0;
     // The project keeps its own copy of the folder template; where the folder is stays on this computer.
     const made = folder ? { ...briefed, folder: projectFolderOf(folder.template) } : briefed;
-    const started = applyStartLevel(made, start ?? DEFAULT_START);
+    const started = applyStartLevel(made, start ?? (sistema ? inicioColombia(sistema) : DEFAULT_START));
     const opensMv = !!start && startOpensMv(start);
-    const mvHint = ' Enter the MV supply and the RMUs here.';
-    loadIntoApp(PANEL_CATEGORIES.reduce((p, c) => withProjectFormat(p, c.key, formats?.[c.key]), started), undefined, opensMv ? `New project — not saved yet.${mvHint}` : 'New project — not saved yet');
+    const mvHint = tr(' Enter the MV supply and the RMUs here.');
+    loadIntoApp(PANEL_CATEGORIES.reduce((p, c) => withProjectFormat(p, c.key, formats?.[c.key]), started), undefined, opensMv ? tr`New project — not saved yet.${mvHint}` : tr('New project — not saved yet'));
     if (opensMv) setView('mv-side');
     const disk = folderDisk();
     if (folder && disk && choiceReady(folder, disk)) {
       createChosenFolders(disk, made.id, folder, folderVars(made), folderBuildings(made, folder.template))
-        .then((m) => setStatus(`New project, not saved yet. ${m}${opensMv ? mvHint : ''}`))
-        .catch((e: unknown) => setStatus(`New project, not saved yet. The project folder was not made: ${e instanceof Error ? e.message : String(e)}${opensMv ? mvHint : ''}`));
+        .then((m) => setStatus(tr`New project, not saved yet. ${m}${opensMv ? mvHint : ''}`))
+        .catch((e: unknown) => setStatus(tr`New project, not saved yet. The project folder was not made: ${e instanceof Error ? e.message : String(e)}${opensMv ? mvHint : ''}`));
     }
   }
 
   /** Quick study: the project of the dialog's choices (no client, scope, deliverables or folder), saved at once and opened on the SLD. */
   function createQuickStudy(spec: QuickStudySpec) {
-    guard('starting a quick study', () => { void (async () => {
+    guard(tr('starting a quick study'), () => { void (async () => {
       try {
         const from = spec.start !== 'copy' ? undefined : spec.copyFrom ? (await loadProjectStamped(spec.copyFrom)).project : project;
         const base = applyDefaults(applyParameters(newProject(spec.name), db), prefs);
         const made = buildQuickStudy(base, spec, from);
         const toSave = { ...made, updatedAt: new Date().toISOString(), updatedBy: prefs.profile.name || made.updatedBy };
         const out = await saveProjectFile(undefined, toSave);
-        if (out.conflict) throw new Error('a file with that name changed on disk');
-        loadIntoApp(toSave, out.file, `Quick study ${toSave.name} · saved`, out.stamp);
+        if (out.conflict) throw new Error(tr('a file with that name changed on disk'));
+        loadIntoApp(toSave, out.file, tr`Quick study ${toSave.name} · saved`, out.stamp);
         setRecent(touchRecent(out.file));
         refreshList();
         setView('design');
       } catch (e) {
-        setStatus(`The quick study was not made: ${e instanceof Error ? e.message : String(e)}`);
+        setStatus(tr`The quick study was not made: ${e instanceof Error ? e.message : String(e)}`);
       }
     })(); });
   }
@@ -1342,7 +1352,7 @@ export default function App() {
   }
   /** Deletes a board and everything below it, after asking. */
   async function confirmRemoveBoard(id: string) {
-    if (await askUser({ title: `Delete ${id} and everything fed from it?`, confirmLabel: `Delete ${id}`, danger: true })) removeBoard(id);
+    if (await askUser({ title: tr`Delete ${id} and everything fed from it?`, confirmLabel: tr`Delete ${id}`, danger: true })) removeBoard(id);
   }
 
   /** Add upstream board… on a first board: asks for the board type and reference (or confirms the transformer), then one undo step; on the Board tab (`stay`) the view stays on that board. */
@@ -1350,10 +1360,10 @@ export default function App() {
     const plan = upstreamPlan(project, id);
     const message = <>{plan.lines.map((l) => <p key={l}>{l}</p>)}</>;
     if (plan.transformer) {
-      if (await askUser({ title: plan.title, message, confirmLabel: 'Add transformer' })) showResult(stayOnBoardAfter(addUpstreamBoard(project, id), stay));
+      if (await askUser({ title: plan.title, message, confirmLabel: tr('Add transformer') })) showResult(stayOnBoardAfter(addUpstreamBoard(project, id), stay));
       return;
     }
-    const a = await askForm({ title: plan.title, message, fields: [{ key: 'kind', label: 'Board type', initial: plan.kind, options: FEEDING_KINDS, required: true }, { key: 'id', label: 'Reference', initial: plan.id, required: true }], confirmLabel: 'Add board' });
+    const a = await askForm({ title: plan.title, message, fields: [{ key: 'kind', label: tr('Board type'), initial: plan.kind, options: FEEDING_KINDS, required: true }, { key: 'id', label: tr('Reference'), initial: plan.id, required: true }], confirmLabel: tr('Add board') });
     if (!a) return;
     const kind = a.kind as BoardKind, ref = a.id.trim();
     // A reference left as the suggested <type>-n while the type changed is suggested again for the new type.
@@ -1364,13 +1374,13 @@ export default function App() {
   async function addTxOnRmu(name: string) {
     const plan = rmuAddPlan(project, name);
     if (plan.blocked) { setStatus(plan.blocked); return; }
-    if (plan.grow && !(await askUser({ title: plan.title, message: <>{plan.lines.map((l) => <p key={l}>{l}</p>)}</>, confirmLabel: 'Add transformer' }))) return;
+    if (plan.grow && !(await askUser({ title: plan.title, message: <>{plan.lines.map((l) => <p key={l}>{l}</p>)}</>, confirmLabel: tr('Add transformer') }))) return;
     showResult(addTransformerOnRmu(project, name));
   }
   /** Connect to… on a first board: asks first only when values given for its supply would be removed. */
   async function connectToBoard(id: string, to: string) {
     const plan = connectPlan(project, id, to);
-    if (plan.loses && !(await askUser({ title: plan.title, message: <>{plan.lines.map((l) => <p key={l}>{l}</p>)}</>, confirmLabel: 'Connect' }))) return;
+    if (plan.loses && !(await askUser({ title: plan.title, message: <>{plan.lines.map((l) => <p key={l}>{l}</p>)}</>, confirmLabel: tr('Connect') }))) return;
     showResult(connectTo(project, id, to));
   }
 
@@ -1392,7 +1402,7 @@ export default function App() {
       if (r.name !== from) {
         setSldShow((v) => (v.part.kind === 'rmu' && v.part.name === from ? { ...v, part: { kind: 'rmu', name: r.name } } : v));
       }
-      setStatus(r.name !== from ? `Updated RMU ${from} → ${r.name} (undo with ⌘Z)` : `Updated ${r.name} (undo with ⌘Z)`);
+      setStatus(r.name !== from ? tr`Updated RMU ${from} → ${r.name} (undo with ⌘Z)` : tr`Updated ${r.name} (undo with ⌘Z)`);
     }
     setEditRmuName(null);
     return undefined;
@@ -1407,7 +1417,7 @@ export default function App() {
       const kept = view === 'design' && diagramMode === 'board' ? next.boards.find((b) => b.id === activeBoardId) : undefined;
       const main = kept ?? next.boards.find((b) => !b.upstreamId) ?? next.boards[0];
       if (main) selectBoard(main.id);
-      setStatus(`Deleted ${id}`);
+      setStatus(tr`Deleted ${id}`);
     } catch (e) {
       setStatus(e instanceof Error ? e.message : String(e));
     }
@@ -1421,7 +1431,7 @@ export default function App() {
 
   // Study changes made from a page whose results are out of date would act
   // on the last-run copy of the project: ask for a run first.
-  const blocked = () => setStatus('Results are out of date — run the calculations first (F5), then apply');
+  const blocked = () => setStatus(tr('Results are out of date — run the calculations first (F5), then apply'));
 
   /** An item from the equipment library dropped on the SLD. */
   const [userPresets, setUserPresets] = useState<FeederPreset[]>(loadUserPresets);
@@ -1431,65 +1441,65 @@ export default function App() {
     setUserPresets(next);
     // A copy goes into the project, so the presets travel with it to another PC.
     setProject((p) => ({ ...p, feederPresets: next.length ? next : undefined }));
-    setStatus(saveUserPresets(next) ? message : `${message} — but it could not be stored on this computer`);
+    setStatus(saveUserPresets(next) ? message : tr`${message} — but it could not be stored on this computer`);
   }
   function openPresetEditor(p: FeederPreset | null, mode: 'edit' | 'copy') {
     const id = `up-${Date.now().toString(36)}`;
-    if (!p) return setEditPreset({ id, name: '', kind: 'load', loadType: 'general', loadName: 'Load', loadKw: 5, powerFactor: 0.9, demandFactor: 1, lengthM: 30 });
+    if (!p) return setEditPreset({ id, name: '', kind: 'load', loadType: 'general', loadName: tr('Load'), loadKw: 5, powerFactor: 0.9, demandFactor: 1, lengthM: 30 });
     const { builtIn: _b, ...rest } = p;
     setEditPreset(mode === 'copy' ? { ...rest, id, name: `${p.name} (copy)` } : rest);
   }
   async function exportPresets() {
-    const m = await saveText('feeder-presets.json', presetsFile(userPresets), 'Feeder presets', 'json', { output: 'feederPresets' });
-    if (m) setStatus(`${m} — import it on another PC from My presets`);
+    const m = await saveText('feeder-presets.json', presetsFile(userPresets), tr('Feeder presets'), 'json', { output: 'feederPresets' });
+    if (m) setStatus(tr`${m} — import it on another PC from My presets`);
   }
   function importPresets(text: string) {
     const arr = readPresetsFile(text);
-    if (!arr) return setStatus('That file is not a feeder presets file');
+    if (!arr) return setStatus(tr('That file is not a feeder presets file'));
     const { list, added, updated } = mergePresets(userPresets, arr);
-    savePresets(list, `Imported presets: ${added} new, ${updated} updated`);
+    savePresets(list, tr`Imported presets: ${added} new, ${updated} updated`);
   }
   /** What the ⌘K palette offers: boards, drawing sheets, pages and commands. */
   function commands(): Command[] {
     const design = () => setView('design');
     const out: Command[] = [];
-    const cmd = (label: string, run: () => void, keys?: string, hint?: string) => out.push({ id: `c:${label}`, group: 'Commands', label, run, keys, hint });
+    const cmd = (label: string, run: () => void, keys?: string, hint?: string) => out.push({ id: `c:${label}`, group: tr('Commands'), label, run, keys, hint });
     const mod = MOD;
-    cmd('Run calculations', runNow, 'F5', 'network studies');
-    cmd('Save', () => { void saveProject(); }, `${mod}S`);
-    cmd('Save as…', () => saveAs(), `⇧${mod}S`);
-    cmd('Export JSON…', () => { void exportJson(); }, undefined, 'plain json copy scripts other programs');
-    cmd('Export anonymized sample…', () => setShowAnonymized(true), undefined, 'share privacy anonymous issue report');
-    cmd('Undo', () => history.undo(), `${mod}Z`);
-    cmd('Redo', () => history.redo(), `⇧${mod}Z`);
-    cmd('Add a board…', () => { design(); setBoardPreset(undefined); setShowBoardForm(true); });
-    if (board) cmd(`Add a feeder on ${board.id}…`, () => { design(); openAddFeeder({}); }, undefined, 'circuit load');
-    cmd('Export the SLD…', () => { design(); setDiagramMode('system'); setShowExport(true); }, undefined, 'PDF DXF SVG');
-    cmd('Loads from CAD floor plan…', () => setShowCadLoads(true), undefined, 'Design CAD DWG DXF blocks fixtures count CCT');
+    cmd(tr('Run calculations'), runNow, 'F5', 'network studies');
+    cmd(tr('Save'), () => { void saveProject(); }, `${mod}S`);
+    cmd(tr('Save as…'), () => saveAs(), `⇧${mod}S`);
+    cmd(tr('Export JSON…'), () => { void exportJson(); }, undefined, tr('plain json copy scripts other programs'));
+    cmd(tr('Export anonymized sample…'), () => setShowAnonymized(true), undefined, tr('share privacy anonymous issue report'));
+    cmd(tr('Undo'), () => history.undo(), `${mod}Z`);
+    cmd(tr('Redo'), () => history.redo(), `⇧${mod}Z`);
+    cmd(tr('Add a board…'), () => { design(); setBoardPreset(undefined); setShowBoardForm(true); });
+    if (board) cmd(tr`Add a feeder on ${board.id}…`, () => { design(); openAddFeeder({}); }, undefined, 'circuit load');
+    cmd(tr('Export the SLD…'), () => { design(); setDiagramMode('system'); setShowExport(true); }, undefined, tr('PDF DXF SVG'));
+    cmd(tr('Loads from CAD floor plan…'), () => setShowCadLoads(true), undefined, tr('Design CAD DWG DXF blocks fixtures count CCT'));
     const cadTool = (t: Parameters<typeof cadS.setTool>[0]) => { cadS.setTool(t); setView('cad'); };
-    cmd('Design CAD…', () => setView('cad'), undefined, 'floor plan open DWG DXF architect plan CAD drawing measure');
-    cmd('Open drawing in Design CAD…', () => void openCad(), undefined, 'CAD DWG DXF open drawing model space layers snap');
-    cmd('New drawing in Design CAD', () => cadDo((x) => x.newDrawing()), undefined, 'CAD DWG DXF new blank drawing NEW QNEW');
-    cmd('What\'s new…', showLatestRelease, undefined, 'release notes update changes new features version');
-    cmd('Cable routes in Design CAD…', () => cadTool('cable'), undefined, 'Floor plan DWG DXF route measure length cable lengths');
-    cmd('Board locations in Design CAD…', () => { cadS.setDevice('db'); cadTool('dev'); }, undefined, 'Floor plan DWG DXF room level position place board');
-    cmd('Cable trays in Design CAD…', () => cadTool('tray'), undefined, 'Floor plan DWG DXF cable tray route length fittings');
-    cmd('Rooms and areas from Design CAD…', () => cadTool('room'), undefined, 'Floor plan DWG DXF architect layers room area m2 building measure');
-    cmd('System diagram', () => { design(); setDiagramMode('system'); }, `${mod}1`, 'SLD');
-    cmd('Short circuit diagram', () => { design(); setDiagramMode('shortCircuit'); }, `${mod}6`, 'SLD fault levels cables busbars');
-    cmd('Voltage drop diagram', () => { design(); setDiagramMode('voltageDrop'); }, `${mod}7`, 'SLD voltage drop cables busbars limit');
-    cmd('Motor starting diagram', () => { design(); setDiagramMode('motorStarting'); }, `${mod}8`, 'SLD motor starting voltage dip busbars motors starter generator');
-    cmd('Riser diagram', () => { design(); setDiagramMode('riser'); }, `${mod}4`, 'riser schematic building levels');
-    if (board) cmd(`Board diagram — ${board.id}`, () => { design(); setDiagramMode('board'); }, `${mod}2`);
-    cmd('Project settings…', () => setShowSettings(true));
-    cmd('Keyboard shortcuts', () => setHelpOpen(true), '?', 'help keys');
+    cmd(tr('Design CAD…'), () => setView('cad'), undefined, tr('floor plan open DWG DXF architect plan CAD drawing measure'));
+    cmd(tr('Open drawing in Design CAD…'), () => void openCad(), undefined, tr('CAD DWG DXF open drawing model space layers snap'));
+    cmd(tr('New drawing in Design CAD'), () => cadDo((x) => x.newDrawing()), undefined, tr('CAD DWG DXF new blank drawing NEW QNEW'));
+    cmd('What\'s new…', showLatestRelease, undefined, tr('release notes update changes new features version'));
+    cmd(tr('Cable routes in Design CAD…'), () => cadTool('cable'), undefined, tr('Floor plan DWG DXF route measure length cable lengths'));
+    cmd(tr('Board locations in Design CAD…'), () => { cadS.setDevice('db'); cadTool('dev'); }, undefined, tr('Floor plan DWG DXF room level position place board'));
+    cmd(tr('Cable trays in Design CAD…'), () => cadTool('tray'), undefined, tr('Floor plan DWG DXF cable tray route length fittings'));
+    cmd(tr('Rooms and areas from Design CAD…'), () => cadTool('room'), undefined, tr('Floor plan DWG DXF architect layers room area m2 building measure'));
+    cmd(tr('System diagram'), () => { design(); setDiagramMode('system'); }, `${mod}1`, 'SLD');
+    cmd(tr('Short circuit diagram'), () => { design(); setDiagramMode('shortCircuit'); }, `${mod}6`, tr('SLD fault levels cables busbars'));
+    cmd(tr('Voltage drop diagram'), () => { design(); setDiagramMode('voltageDrop'); }, `${mod}7`, tr('SLD voltage drop cables busbars limit'));
+    cmd(tr('Motor starting diagram'), () => { design(); setDiagramMode('motorStarting'); }, `${mod}8`, tr('SLD motor starting voltage dip busbars motors starter generator'));
+    cmd(tr('Riser diagram'), () => { design(); setDiagramMode('riser'); }, `${mod}4`, tr('riser schematic building levels'));
+    if (board) cmd(tr`Board diagram — ${board.id}`, () => { design(); setDiagramMode('board'); }, `${mod}2`);
+    cmd(tr('Project settings…'), () => setShowSettings(true));
+    cmd(tr('Keyboard shortcuts'), () => setHelpOpen(true), '?', 'help keys');
     for (const b of boardsInSupplyOrder(project)) {
-      out.push({ id: `b:${b.id}`, group: 'Boards', label: b.id, hint: b.name && b.name !== b.id ? b.name : undefined, run: () => { design(); setSheetTab(null); selectBoard(b.id); setSldFocus({ kind: 'board', id: b.id, n: Date.now() }); } });
+      out.push({ id: `b:${b.id}`, group: tr('Boards'), label: b.id, hint: b.name && b.name !== b.id ? b.name : undefined, run: () => { design(); setSheetTab(null); selectBoard(b.id); setSldFocus({ kind: 'board', id: b.id, n: Date.now() }); } });
     }
     for (const sh of setOf(project).sheets) {
-      out.push({ id: `s:${sh.id}`, group: 'Drawing sheets', label: sh.number, hint: sh.title, run: () => { setSheetTab(sh.id); setView('drawings'); } }); // opens it in Design CAD → Sheets
+      out.push({ id: `s:${sh.id}`, group: tr('Drawing sheets'), label: sh.number, hint: sh.title, run: () => { setSheetTab(sh.id); setView('drawings'); } }); // opens it in Design CAD → Sheets
     }
-    for (const [v, label] of PALETTE_PAGES) if (estudioDisponible(project, v)) out.push({ id: `p:${v}`, group: 'Pages', label, run: () => setView(v) });
+    for (const [v, label] of PALETTE_PAGES) if (estudioDisponible(project, v)) out.push({ id: `p:${v}`, group: tr('Pages'), label, run: () => setView(v) });
     return out;
   }
 
@@ -1503,13 +1513,13 @@ export default function App() {
   function fixFeeder(id: string, patch: Partial<Feeder>, label: string) {
     setProject((p) => ({ ...p, feeders: p.feeders.map((f) => (f.id === id ? { ...f, ...patch } : f)) }), { step: true });
     selectFeeder(id);
-    setStatus(`${id}: ${label} (undo with ⌘Z)`);
+    setStatus(tr`${id}: ${label} (undo with ⌘Z)`);
   }
   /** The cable type of every outgoing way of a board (the Panels tree and the SLD menu); 'auto' = by the load. */
   function setBoardCableType(id: string, t: string) {
     const ids = project.feeders.filter((f) => f.boardId === id && !isScheduleCircuit(f)).map((f) => f.id);
     setProject((p) => ({ ...p, feeders: p.feeders.map((f) => (ids.includes(f.id) ? { ...f, cableType: t === 'auto' ? undefined : t } : f)) }), { step: true });
-    setStatus(`${ids.length} cable${ids.length === 1 ? '' : 's'} from ${id}: ${t === 'auto' ? 'automatic type (fire-rated for life safety)' : cableTypeDef(t).label}`);
+    setStatus(tr`${ids.length} cable${ids.length === 1 ? '' : 's'} from ${id}: ${t === 'auto' ? tr('automatic type (fire-rated for life safety)') : cableTypeDef(t).label}`);
   }
   /** The incomer of a board has its length checked after a move to another source. */
   function setLengthChecked(id: string) {
@@ -1522,22 +1532,22 @@ export default function App() {
     const closed = patch.closed ?? !!t.closed, ratingA = patch.ratingA ?? t.ratingA;
     if (closed === !!t.closed && ratingA === t.ratingA) return;
     setProject((p) => updateTie(p, id, { closed, ratingA }), { step: true });
-    setStatus(`${id}: ${ratingA} A, ${closed ? 'normally closed — transformers in parallel' : 'normally open'} (undo with ⌘Z)`);
+    setStatus(tr`${id}: ${ratingA} A, ${closed ? tr('normally closed — transformers in parallel') : tr('normally open')} (undo with ⌘Z)`);
   }
   async function confirmRemoveTie(id: string) {
-    if (!(await askUser({ title: `Remove bus coupler ${id}?`, confirmLabel: 'Remove', danger: true }))) return;
+    if (!(await askUser({ title: tr`Remove bus coupler ${id}?`, confirmLabel: tr('Remove'), danger: true }))) return;
     setProject(removeTie(project, id), { step: true });
-    setStatus(`Removed bus coupler ${id}`);
+    setStatus(tr`Removed bus coupler ${id}`);
   }
   /** Delete several picked boards and loads: one question, one undo step. */
   async function confirmDeleteMany(items: PickItem[]) {
     const boards = items.filter((x) => x.kind === 'board').length, loads = items.length - boards;
-    const what = [loads ? `${loads} load${loads === 1 ? '' : 's'}` : '', boards ? `${boards} board${boards === 1 ? '' : 's'} with everything below ${boards === 1 ? 'it' : 'them'}` : ''].filter(Boolean).join(' and ');
-    if (!(await askUser({ title: `Delete ${what}?`, confirmLabel: `Delete ${items.length}`, danger: true }))) return;
+    const what = [loads ? `${loads} load${loads === 1 ? '' : 's'}` : '', boards ? tr`${boards} board${boards === 1 ? '' : 's'} with everything below ${boards === 1 ? tr('it') : tr('them')}` : ''].filter(Boolean).join(' and ');
+    if (!(await askUser({ title: tr`Delete ${what}?`, confirmLabel: tr`Delete ${items.length}`, danger: true }))) return;
     showResult(deleteMany(project, items));
   }
   async function confirmDeleteFeeder(id: string) {
-    if (await askUser({ title: `Delete feeder ${id}?`, confirmLabel: 'Delete feeder', danger: true })) deleteFeeder(id);
+    if (await askUser({ title: tr`Delete feeder ${id}?`, confirmLabel: tr('Delete feeder'), danger: true })) deleteFeeder(id);
   }
 
   const [dropQty, setDropQty] = useState(1);
@@ -1560,7 +1570,7 @@ export default function App() {
     const s = syncComponent(next, c);
     setProject(s.project, { step: true });
     setEditComponent(null);
-    setStatus(`Saved the component “${c.name}”${s.updated ? ` — ${s.updated} cop${s.updated > 1 ? 'ies' : 'y'} on the SLD updated` : ' — drag it from My components onto a busbar'}`);
+    setStatus(tr`Saved the component “${c.name}”${s.updated ? tr` — ${s.updated} cop${s.updated > 1 ? tr('ies') : 'y'} on the SLD updated` : tr(' — drag it from My components onto a busbar')}`);
   }
 
   /** Something already on the SLD dragged to another busbar or feeder. */
@@ -1625,7 +1635,7 @@ export default function App() {
     undo: history.undo, redo: history.redo,
     setTie: applyTie, removeTie: (id) => { void confirmRemoveTie(id); },
     showPart: showPartKey,
-    askName: (title, initial) => askText(title, { label: 'Name', initial, required: true, confirmLabel: 'Add' })
+    askName: (title, initial) => askText(title, { label: tr('Name'), initial, required: true, confirmLabel: tr('Add') })
   };
 
   /** The Board tab's menus: the same actions, with the view kept on this board (a sub-board's Edit opens its dialog without switching). */
@@ -1752,14 +1762,14 @@ export default function App() {
   function copyBoard(id: string) {
     setCopiedBoard(id);
     setCopiedLoads([]);
-    setStatus(`Copied ${id} with everything below it — select the board to paste it on and press Paste (⌘V / Ctrl+V)`);
+    setStatus(tr`Copied ${id} with everything below it — select the board to paste it on and press Paste (⌘V / Ctrl+V)`);
   }
 
   function copyLoad(id: string) { copyLoads([id]); }
   function copyLoads(ids: string[]) {
     setCopiedLoads(ids);
     setCopiedBoard(null);
-    setStatus(`Copied ${ids.length === 1 ? ids[0] : `${ids.length} loads`} — select a board or a load and press Paste (⌘V / Ctrl+V)`);
+    setStatus(tr`Copied ${ids.length === 1 ? ids[0] : tr`${ids.length} loads`} — select a board or a load and press Paste (⌘V / Ctrl+V)`);
   }
 
   function addBoard(b: Board, incomer: Feeder) {
@@ -1774,7 +1784,7 @@ export default function App() {
     if (view === 'design') return selectBoard(id);
     if (FOCUS_VIEWS.includes(view)) return setFocus(focus === id ? null : id);
     setActiveBoardId(id);
-    if (view !== 'load-schedule' && view !== 'coordination') setStatus(`${id} selected — double-click it to open it on the SLD`);
+    if (view !== 'load-schedule' && view !== 'coordination') setStatus(tr`${id} selected — double-click it to open it on the SLD`);
   }
 
   // Recent projects (Home ▸ Recent): the recently opened, else the latest saved.
@@ -1794,7 +1804,7 @@ export default function App() {
   useEffect(() => {
     const ll = typeof window !== 'undefined' ? window.lvds?.liveLink : undefined;
     if (!ll) return;
-    ll.set(liveLinkOn).catch((e: unknown) => setStatus(`Live link: ${e instanceof Error ? e.message : String(e)}`));
+    ll.set(liveLinkOn).catch((e: unknown) => setStatus(tr`Live link: ${e instanceof Error ? e.message : String(e)}`));
     if (!liveLinkOn) return;
     return ll.onRequest((req) => {
       const ctx = liveLinkCtx.current;
@@ -1810,7 +1820,7 @@ export default function App() {
   const equipmentDocked = (accepts?: (item: PaletteItem) => boolean) => equipment(accepts, true);
   const equipment = (accepts?: (item: PaletteItem) => boolean, docked = false) => (
     <EquipmentPalette docked={docked} shortCircuit={isShortCircuit(project)} voltageDrop={vdStudy} motorStarting={msStudy} accepts={accepts} onHint={setStatus} library={libraryEntries(db.loads)} presets={userPresets} qty={dropQty} onQty={setDropQty}
-                    onDeletePreset={(id) => savePresets(userPresets.filter((p) => p.id !== id), 'Deleted the preset')}
+                    onDeletePreset={(id) => savePresets(userPresets.filter((p) => p.id !== id), tr('Deleted the preset'))}
                     onEditPreset={openPresetEditor} onExportPresets={exportPresets} onImportPresets={importPresets}
                     components={componentPresets}
                     onEditComponent={(id) => setEditComponent(id ? project.components?.find((c) => c.id === id) ?? null : newComponent(`c${Date.now().toString(36)}`))}
@@ -1856,7 +1866,7 @@ export default function App() {
               onShowOnPlan: () => showOnPlan(),
               onFit: () => setSldFit((n) => n + 1),
               onExport: () => { system(); setShowExport(true); },
-              show: { rows: sldShowRows, shown: sldShown?.name ?? 'All', onShow: showPartKey }
+              show: { rows: sldShowRows, shown: sldShown?.name ?? tr('All'), onShow: showPartKey }
             };
           })(),
           schedule: view === 'load-schedule' ? scheduleRibbon : undefined,
@@ -1894,12 +1904,12 @@ export default function App() {
             onCopyLevels: () => cadDo((x) => x.copyLevels(), cs),
             copyWhy: (() => {
               const here = planLevel(project, cs.view?.file).floor;
-              return view !== 'cad' ? 'the drawing is not showing' : !here ? 'this drawing is not the plan of a level yet: set its level in Drafting settings (DS)' : plansOf(project).every((x) => x.floor.key === here.key) ? 'the project has no other level' : undefined;
+              return view !== 'cad' ? tr('the drawing is not showing') : !here ? tr('this drawing is not the plan of a level yet: set its level in Drafting settings (DS)') : plansOf(project).every((x) => x.floor.key === here.key) ? tr('the project has no other level') : undefined;
             })() },
           output: { onPlot: () => { if ((view === 'cad' || cs.slot !== 'a') && (isDrawingLayoutId(cs.layout) || isFileLayoutId(cs.layout))) cadDo((x) => x.layoutCmd('PLOT'), cs); else setOutputDlg('plot'); }, onSetups: () => setOutputDlg('setups'), onPrinters: () => setOutputDlg('printers'), onPens: () => setOutputDlg('pens'), onBatch: () => setOutputDlg('batch'), onRegister: () => setOutputDlg('register') },
           onProfile: () => setShowPrefs(true),
           onChooseFolder: chooseFolder,
-          folderLabel: hasBridge ? `Folder: ${projectsFolder.split(/[\\/]/).pop() || 'choose…'}` : 'This browser',
+          folderLabel: hasBridge ? `Folder: ${projectsFolder.split(/[\\/]/).pop() || 'choose…'}` : tr('This browser'),
           dirty,
           recent: navRecent.map((m) => ({ file: m.file, name: m.name, when: whenText(m.updatedAt) })),
           currentFile,
@@ -1938,28 +1948,28 @@ export default function App() {
   // The SLD page's command bar and the tab it shows, drawn in this window or in the window of a tab that moved out.
   const sldBar = (mode: DiagramMode, board: Board) => (
     <div className="sld-bar" data-doc-id="sld-command-bar">
-      <MenuButton label="+ Add" title="Add a feeder, a board, or paste a copied board">
+      <MenuButton label={tr('+ Add')} title={tr('Add a feeder, a board, or paste a copied board')}>
         {(close) => (
           <>
-            <button onClick={() => { close(); openAddFeeder({}); }}>Feeder on {board.id}</button>
-            <button onClick={() => { close(); setShowBoardForm(true); }}>Board</button>
-            {copiedBoard && project.boards.some((b) => b.id === copiedBoard) && <button onClick={() => { close(); setPasteTarget(board.id); }}>Paste {copiedBoard} on {board.id} (⌘V)</button>}
+            <button onClick={() => { close(); openAddFeeder({}); }}>{tr`Feeder on ${board.id}`}</button>
+            <button onClick={() => { close(); setShowBoardForm(true); }}>{tr('Board')}</button>
+            {copiedBoard && project.boards.some((b) => b.id === copiedBoard) && <button onClick={() => { close(); setPasteTarget(board.id); }}>{tr`Paste ${copiedBoard} on ${board.id} (⌘V)`}</button>}
           </>
         )}
       </MenuButton>
       {selectedFeeder && panel === 'feeder' && (
-        <MenuButton label={selectedFeeder.id} title={`${selectedFeeder.id}: edit, save as preset`}>
+        <MenuButton label={selectedFeeder.id} title={tr`${selectedFeeder.id}: edit, save as preset`}>
           {(close) => (
             <>
-              <button onClick={() => { close(); setShowFeederForm('edit'); }}>Edit {selectedFeeder.id}…</button>
-              <button onClick={() => { close(); saveAsPreset(selectedFeeder); }} title="Save this way (breaker, RCD, meter, isolator and its load or sub-board) as a preset to drag onto any busbar">Save as preset</button>
+              <button onClick={() => { close(); setShowFeederForm('edit'); }}>{tr`Edit ${selectedFeeder.id}…`}</button>
+              <button onClick={() => { close(); saveAsPreset(selectedFeeder); }} title={tr('Save this way (breaker, RCD, meter, isolator and its load or sub-board) as a preset to drag onto any busbar')}>{tr('Save as preset')}</button>
             </>
           )}
         </MenuButton>
       )}
       {mode === 'motorStarting' && msFig?.hasGenerator && (
-        <span className="m">Start on:{' '}
-          <span className="seg" role="radiogroup" aria-label="Start on">
+        <span className="m">{tr('Start on: ')}
+          <span className="seg" role="radiogroup" aria-label={tr('Start on')}>
             {(['grid', 'generator'] as const).map((k) => <button key={k} type="button" role="radio" aria-checked={msOnEff === k} className={msOnEff === k ? 'on' : ''} onClick={() => setMsOn(k)}>{START_ON_LABEL[k]}</button>)}
           </span>
         </span>
@@ -2019,15 +2029,15 @@ export default function App() {
         onOpenSchedule={(id) => { setActiveBoardId(id); setView('load-schedule'); }}
         onConvertSpare={async (boardId, wayId) => {
           const source = project.boards.find((b) => b.id === boardId)?.spareWays?.find((w) => w.id === wayId);
-          if (!source) { setStatus('That spare / space is no longer on the board'); return; }
+          if (!source) { setStatus(tr('That spare / space is no longer on the board')); return; }
           const what = source.kind === 'spare' ? 'spare' : 'space';
           const poles = source.phase === 'RYB' ? 'TP' : 'SP';
-          if (!(await askUser({ title: `Convert ${what} to a circuit?`, message: `${boardId}: ${source.ratingA} A ${poles}. The new circuit starts with no load; enter its load and cable length after converting.`, confirmLabel: 'Convert' }))) return;
+          if (!(await askUser({ title: tr`Convert ${what} to a circuit?`, message: tr`${boardId}: ${source.ratingA} A ${poles}. The new circuit starts with no load; enter its load and cable length after converting.`, confirmLabel: tr('Convert') }))) return;
           const r = convertSpareWay(project, boardId, wayId);
           if (r.project === project) { setStatus(r.message); return; }
           setProject(r.project, { step: true });
           if (r.id) { setSelected(r.id); setActiveBoardId(boardId); setPanel('feeder'); }
-          setStatus(`${r.message} (undo with ⌘Z)`);
+          setStatus(tr`${r.message} (undo with ⌘Z)`);
         }}
         colorBy={mode === 'voltageDrop' && vdLayers.du ? 'vd' : colorBy}
         scenario={genScenario}
@@ -2043,11 +2053,11 @@ export default function App() {
           const t = project.ties?.find((x) => x.id === id);
           if (!t) return;
           const r = await askForm({
-            title: `Bus coupler ${id}`, message: `${t.a} ↔ ${t.b}`, confirmLabel: 'Apply',
+            title: tr`Bus coupler ${id}`, message: `${t.a} ↔ ${t.b}`, confirmLabel: tr('Apply'),
             fields: [
-              { key: 'op', label: 'Operation', required: true, options: Object.values(TIE_OPERATION), initial: t.closed ? TIE_OPERATION.closed : TIE_OPERATION.open,
-                hint: 'Normally closed: the busbar fault is from both transformers and they share the load (checked in Transformer & generator)' },
-              { key: 'rating', label: 'Rating', required: true, options: tieRatings(t.ratingA), initial: `${t.ratingA} A` }
+              { key: 'op', label: tr('Operation'), required: true, options: Object.values(TIE_OPERATION), initial: t.closed ? TIE_OPERATION.closed : TIE_OPERATION.open,
+                hint: tr('Normally closed: the busbar fault is from both transformers and they share the load (checked in Transformer & generator)') },
+              { key: 'rating', label: tr('Rating'), required: true, options: tieRatings(t.ratingA), initial: `${t.ratingA} A` }
             ]
           });
           if (!r) return;
@@ -2059,7 +2069,7 @@ export default function App() {
         onPatchFeeder={(id, patch) => {
           setProject((p) => ({ ...p, feeders: p.feeders.map((f) => (f.id === id ? { ...f, ...patch, cpcMm2: patch.cableCsaMm2 && patch.cableCsaMm2 !== f.cableCsaMm2 ? undefined : f.cpcMm2, ...(patch.cableCsaMm2 && patch.cableCsaMm2 !== f.cableCsaMm2 ? { cableSuggested: undefined } : {}) } : f)) }), { step: true });
           selectFeeder(id);
-          setStatus(`${id}: cable ${patch.parallel ? `${patch.parallel} × ` : ''}${patch.cores}C × ${patch.cableCsaMm2} mm², ${patch.lengthM} m`);
+          setStatus(tr`${id}: cable ${patch.parallel ? `${patch.parallel} × ` : ''}${patch.cores}C × ${patch.cableCsaMm2} mm², ${patch.lengthM} m`);
         }}
         menuFor={sldMenuFor}
         onMenu={(t, action, value) => runSldMenu(sldMenuCtx, t, action, value)}
@@ -2081,51 +2091,51 @@ export default function App() {
         <div className="brand">
           <img className="brand-mark" src="icon.svg" alt="" />
           <div>
-            ElectrIA <span className="app-ver">v{__APP_VERSION__}</span>
-            <small>Low-voltage power design suite</small>
+            {tr('ElectrIA ')}<span className="app-ver">v{__APP_VERSION__}</span>
+            <small>{tr('Low-voltage power design suite')}</small>
           </div>
         </div>
         <div className="crumb">
-          {home ? <b>Projects</b> : <>
-            <button className="linkish" onClick={() => setView('projects')} title="All projects">Projects</button> / <button className="linkish crumb-project" onClick={() => setView('dashboard')} title={`${project.name} — Overview`}><b>{project.name}</b></button>
-            {' / '}{view === 'dashboard' ? <b>Overview</b> : <button className="linkish" onClick={() => setView('dashboard')} title="This project's overview">Overview</button>}
+          {home ? <b>{tr('Projects')}</b> : <>
+            <button className="linkish" onClick={() => setView('projects')} title={tr('All projects')}>{tr('Projects')}</button> / <button className="linkish crumb-project" onClick={() => setView('dashboard')} title={tr`${project.name} — Overview`}><b>{project.name}</b></button>
+            {' / '}{view === 'dashboard' ? <b>{tr('Overview')}</b> : <button className="linkish" onClick={() => setView('dashboard')} title={tr('This project\'s overview')}>{tr('Overview')}</button>}
           </>}
-          {!home && dirty && <span className="dirty-dot" role="img" aria-label="Unsaved changes" title={currentFile ? 'Unsaved changes — Ctrl+S / ⌘S to save' : 'Not saved yet — Ctrl+S / ⌘S to save'} />}
+          {!home && dirty && <span className="dirty-dot" role="img" aria-label={tr('Unsaved changes')} title={currentFile ? tr('Unsaved changes — Ctrl+S / ⌘S to save') : tr('Not saved yet — Ctrl+S / ⌘S to save')} />}
           {status && <span className="saved" title={status}>{status}</span>}
         </div>
         <div className="sp" />
         {home
-          ? <button className="chip" onClick={() => setView('help')} title="Help">Help</button>
+          ? <button className="chip" onClick={() => setView('help')} title={tr('Help')}>{tr('Help')}</button>
           : <>
-            <button className="chip cmdk-open" onClick={() => setPaletteOpen(true)} title="Find a board, sheet or page, or run a command (? lists every shortcut)">Search <kbd>{MOD}K</kbd></button>
-            <button className="chip" aria-pressed={assistantOpen} onClick={() => { setAssistantInitial(undefined); setAssistantOpen((o) => { if (o) setAssistantGhost(undefined); return !o; }); }} title="Set up boards, levels and details, or ask about the project — runs on this computer">Assistant</button>
-            {saveState.kind === 'failed' && <span className="save-failed" role="alert" title={saveState.msg}>Not saved — {saveState.msg && saveState.msg.length > 60 ? `${saveState.msg.slice(0, 60)}…` : saveState.msg}</span>}
-            <button className="chip" disabled={saveState.kind === 'saving'} onClick={() => saveProject()} title="Save (Ctrl+S / ⌘S) — New, Open and Save as are on the Project tab">{saveState.kind === 'saving' ? 'Saving…' : saveState.kind === 'failed' ? 'Retry save' : <>Save{dirty && <span className="dirty-dot" role="img" aria-label="unsaved changes" />}</>}</button>
+            <button className="chip cmdk-open" onClick={() => setPaletteOpen(true)} title={tr('Find a board, sheet or page, or run a command (? lists every shortcut)')}>{tr('Search ')}<kbd>{MOD}K</kbd></button>
+            <button className="chip" aria-pressed={assistantOpen} onClick={() => { setAssistantInitial(undefined); setAssistantOpen((o) => { if (o) setAssistantGhost(undefined); return !o; }); }} title={tr('Set up boards, levels and details, or ask about the project — runs on this computer')}>{tr('Assistant')}</button>
+            {saveState.kind === 'failed' && <span className="save-failed" role="alert" title={saveState.msg}>{tr('Not saved — ')}{saveState.msg && saveState.msg.length > 60 ? `${saveState.msg.slice(0, 60)}…` : saveState.msg}</span>}
+            <button className="chip" disabled={saveState.kind === 'saving'} onClick={() => saveProject()} title={tr('Save (Ctrl+S / ⌘S) — New, Open and Save as are on the Project tab')}>{saveState.kind === 'saving' ? tr('Saving…') : saveState.kind === 'failed' ? tr('Retry save') : <>{tr('Save')}{dirty && <span className="dirty-dot" role="img" aria-label={tr('unsaved changes')} />}</>}</button>
           </>}
-        {!home && !hasBridge && <button className="chip" onClick={() => void downloadProjectFile(project).then((m) => { if (m !== null) setStatus(m); }, (e) => setStatus(`Not saved: ${(e as Error).message}`))} title="Download this project as a file to keep on your computer (opens here or in the desktop app)">Download file</button>}
-        <button className="chip user-chip" onClick={() => setShowPrefs(true)} title={prefs.profile.name ? `${signature(prefs.profile)} — profile & preferences` : 'Set up your profile: name, designation, company, logo and design defaults'}>
-          <span className="av">{initialsOf(prefs.profile.name)}</span>{prefs.profile.name ? prefs.profile.name.split(/\s+/)[0] : 'Profile'}
+        {!home && !hasBridge && <button className="chip" onClick={() => void downloadProjectFile(project).then((m) => { if (m !== null) setStatus(m); }, (e) => setStatus(tr`Not saved: ${(e as Error).message}`))} title={tr('Download this project as a file to keep on your computer (opens here or in the desktop app)')}>{tr('Download file')}</button>}
+        <button className="chip user-chip" onClick={() => setShowPrefs(true)} title={prefs.profile.name ? tr`${signature(prefs.profile)} — profile & preferences` : tr('Set up your profile: name, designation, company, logo and design defaults')}>
+          <span className="av">{initialsOf(prefs.profile.name)}</span>{prefs.profile.name ? prefs.profile.name.split(/\s+/)[0] : tr('Profile')}
         </button>
       </div>
       {!hasBridge && <WebBanner />}
       {recovery && (
         <div className="recover-bar" role="alert">
-          <span>Unsaved work on <b>{recovery.project.name}</b> from {whenText(recovery.at)} was kept{recoveries.length > 1 ? ` (${recoveries.length} projects have recovered work)` : ' when the app closed'}.{recovery.fileChangedSince ? ' The project file was saved again after that, so restoring will ask before it overwrites anything.' : ''}</span>
-          <button className="chip primary" onClick={() => guard('restoring the recovered work', restoreRecovery)}>Restore it</button>
-          <button className="chip" onClick={() => { void clearRecovery(recovery.projectId); setRecoveries((l) => l.slice(1)); }}>Discard</button>
+          <span>{tr('Unsaved work on ')}<b>{recovery.project.name}</b>{tr` from ${whenText(recovery.at)} was kept${recoveries.length > 1 ? tr` (${recoveries.length} projects have recovered work)` : tr(' when the app closed')}.${recovery.fileChangedSince ? tr(' The project file was saved again after that, so restoring will ask before it overwrites anything.') : ''}`}</span>
+          <button className="chip primary" onClick={() => guard(tr('restoring the recovered work'), restoreRecovery)}>{tr('Restore it')}</button>
+          <button className="chip" onClick={() => { void clearRecovery(recovery.projectId); setRecoveries((l) => l.slice(1)); }}>{tr('Discard')}</button>
         </div>
       )}
 
       {!home && subOffer && (
         <div className="recover-bar" role="status">
-          <span>Saved <b>{subOffer.title}</b>. Record it as a submission (to whom, purpose, due date)?</span>
-          <button className="chip primary" onClick={() => { setSubDraft(draftFromOffer(project, subOffer, new Date().toISOString().slice(0, 10))); setSubOffer(null); setView('submissions'); }}>Record submission</button>
-          <button className="chip" onClick={() => setSubOffer(null)}>Skip</button>
+          <span>{tr('Saved ')}<b>{subOffer.title}</b>{tr('. Record it as a submission (to whom, purpose, due date)?')}</span>
+          <button className="chip primary" onClick={() => { setSubDraft(draftFromOffer(project, subOffer, new Date().toISOString().slice(0, 10))); setSubOffer(null); setView('submissions'); }}>{tr('Record submission')}</button>
+          <button className="chip" onClick={() => setSubOffer(null)}>{tr('Skip')}</button>
         </div>
       )}
 
       {!home && external && <ExternalChangeBar kind={external} dirty={dirty} onReload={() => currentFile && reloadFromDisk(currentFile)} onReview={reviewDiskChanges} onDismiss={() => setExternal(null)} />}
-      {!home && readOnly && <div className="recover-bar" role="alert"><span>{readOnly} Use Save as to keep your own copy.</span></div>}
+      {!home && readOnly && <div className="recover-bar" role="alert"><span>{tr`${readOnly} Use Save as to keep your own copy.`}</span></div>}
 
       {!home && <Ribbon
         tab={ribbonTab}
@@ -2138,7 +2148,7 @@ export default function App() {
         a={cadWin ? { ...ribbonA(view), cad: { ...ribbonA(view).cad!, out: true, onFocusWindow: () => cadWin.focus() } } : ribbonA(view)}
       />}
       {sldWin && board && (
-        <DetachedWindow kind="sld" win={sldWin.win} title={`${SLD_TAB_LABEL[sldWin.mode]} — ${project.name} — ElectrIA`} onClosed={putSldBack}>
+        <DetachedWindow kind="sld" win={sldWin.win} title={tr`${SLD_TAB_LABEL[sldWin.mode]} — ${project.name} — ElectrIA`} onClosed={putSldBack}>
           <main className="mid dtw-main">
             <ErrorBoundary level="page" resetKey={`${project.id} ${board.id} sld-window`}>
               <section className="stage">
@@ -2153,7 +2163,7 @@ export default function App() {
         </DetachedWindow>
       )}
       {planWin && (
-        <DetachedWindow kind="cadplan" win={planWin} title={`${planS.view?.file ?? 'Design CAD'} — ${project.name} — ElectrIA`} onClosed={putPlansBack}>
+        <DetachedWindow kind="cadplan" win={planWin} title={tr`${planS.view?.file ?? tr('Design CAD')} — ${project.name} — ElectrIA`} onClosed={putPlansBack}>
           <Ribbon only="cad" tab="cad" onTab={() => {}} a={ribbonA('cad', planS)} />
           <main className="mid dtw-main">
             <ErrorBoundary level="page" resetKey={`${project.id} cad-plan-window`}>
@@ -2163,7 +2173,7 @@ export default function App() {
         </DetachedWindow>
       )}
       {cadWin && (
-        <DetachedWindow kind="cad" win={cadWin} title={`Design CAD — ${project.name} — ElectrIA`} onClosed={putCadBack}>
+        <DetachedWindow kind="cad" win={cadWin} title={tr`Design CAD — ${project.name} — ElectrIA`} onClosed={putCadBack}>
           <Ribbon only="cad" tab="cad" onTab={() => {}} a={ribbonA('cad')} />
           <main className="mid dtw-main">
             <ErrorBoundary level="page" resetKey={`${project.id} cad-window`}>
@@ -2203,10 +2213,10 @@ export default function App() {
             onPaste: (id) => { setActiveBoardId(id); setPasteTarget(id); },
             onDelete: (id) => { void confirmRemoveBoard(id); },
             onMove: async (id, to) => {
-              if (!(await askUser({ title: `Supply ${id} from ${to}?`, message: `${moveSummary(project, id, to)}\n\nCtrl+Z / ⌘Z undoes it.`, confirmLabel: 'Move it' }))) return;
+              if (!(await askUser({ title: tr`Supply ${id} from ${to}?`, message: tr`${moveSummary(project, id, to)}\n\nCtrl+Z / ⌘Z undoes it.`, confirmLabel: tr('Move it') }))) return;
               const moved = moveBoard(project, id, to);
               setProject(moved, { step: true });
-              setStatus(`${id} is now supplied from ${to}${moved.feeders.find((f) => f.feedsBoardId === id)?.lengthToCheck ? ' — check the incomer cable length' : ''}.`);
+              setStatus(tr`${id} is now supplied from ${to}${moved.feeders.find((f) => f.feedsBoardId === id)?.lengthToCheck ? tr(' — check the incomer cable length') : ''}.`);
             },
             onReorder: (id, dir) => setProject(reorderBoard(project, id, dir), { step: true }),
             onLengthChecked: setLengthChecked,
@@ -2223,8 +2233,8 @@ export default function App() {
               <section className="stage">
                 <div className="stage-head">
                   <SldTabs mode={diagramMode} onMode={setDiagramMode} boardId={board.id} mod={MOD} out={sldWin?.mode ?? null} onDetach={detachSld} onDock={putSldBack}>
-                    <MenuButton open={sheetsMenu} onOpen={setSheetsMenu} label={<><Files size={14} strokeWidth={1.8} aria-hidden />Sheets</>}
-                      title={`Sheets of this diagram and the sheet set, in Design CAD → Sheets (${MOD}5). Paper, scale and pens: Page setups there`}>
+                    <MenuButton open={sheetsMenu} onOpen={setSheetsMenu} label={<><Files size={14} strokeWidth={1.8} aria-hidden />{tr('Sheets')}</>}
+                      title={tr`Sheets of this diagram and the sheet set, in Design CAD → Sheets (${MOD}5). Paper, scale and pens: Page setups there`}>
                       {(close) => (
                         <SldSheetsMenu project={project} mode={diagramMode === 'shortCircuit' || diagramMode === 'voltageDrop' || diagramMode === 'motorStarting' ? 'system' : diagramMode} boardId={board.id} close={close}
                           onOpen={(id) => { setSheetTab(id); setView('drawings'); }} onTab={sheetRibbon.onTab} onMakeBoardSheet={makeBoardSheet} />
@@ -2236,18 +2246,18 @@ export default function App() {
                 {sldWin && sldWin.mode === diagramMode ? (
                   <div className="dtw-note">
                     <div className="card" role="status">
-                      <p>{SLD_TAB_LABEL[diagramMode]} is open in its own window.</p>
+                      <p>{tr`${SLD_TAB_LABEL[diagramMode]} is open in its own window.`}</p>
                       <div className="dtw-actions">
-                        <button className="primary" onClick={() => sldWin.win.focus()}>Show window</button>
-                        <button onClick={putSldBack}>Put back here</button>
+                        <button className="primary" onClick={() => sldWin.win.focus()}>{tr('Show window')}</button>
+                        <button onClick={putSldBack}>{tr('Put back here')}</button>
                       </div>
                     </div>
                   </div>
                 ) : sldBody(diagramMode, board)}
               </section>
               <section className={`res-drawer${resTabEff ? ' open' : ''}`} data-doc-id="sld-results">
-                <div className="rd-tabs" role="tablist" aria-label="Results">
-                  {([['summary', 'System summary'], ['buses', 'Bus voltages & loading'], ['feeders', `Feeders on ${board.id}`], ...(scStudy ? [['faults', 'Fault points'] as const] : []), ...(vdShown ? [['voltage', 'Voltage drop'] as const] : []), ...(msShown ? [['motors', 'Motor starting'] as const] : [])] as const).map(([k, label]) => (
+                <div className="rd-tabs" role="tablist" aria-label={tr('Results')}>
+                  {([['summary', tr('System summary')], ['buses', tr('Bus voltages & loading')], ['feeders', tr`Feeders on ${board.id}`], ...(scStudy ? [['faults', tr('Fault points')] as const] : []), ...(vdShown ? [['voltage', tr('Voltage drop')] as const] : []), ...(msShown ? [['motors', tr('Motor starting')] as const] : [])] as const).map(([k, label]) => (
                     <button key={k} role="tab" aria-selected={resTabEff === k} className={resTabEff === k ? 'on' : ''}
                       onClick={() => setResTab((t) => { const v = t === k ? null : k; try { localStorage.setItem('lvds.resTab', v ?? ''); } catch { /* ignore */ } return v; })}>{label}</button>
                   ))}
@@ -2257,12 +2267,12 @@ export default function App() {
                     const next = showNextCircuit;
                     const at = (list: typeof bad) => { const i = list.findIndex((r) => panel === 'feeder' && r.feeder.id === selected); return i < 0 ? '' : ` · ${i + 1} of ${list.length}`; };
                     return <>
-                      {bad.length > 0 && <button className="rd-chip bad" onClick={() => next(bad)} title="Show the next failing circuit on the drawing">{bad.length} fail{at(bad)} ›</button>}
-                      {warn.length > 0 && <button className="rd-chip warn" onClick={() => next(warn)} title="Show the next circuit to check on the drawing">{warn.length} to check{at(warn)} ›</button>}
-                      {!bad.length && !warn.length && <span className="rd-chip">all within limits</span>}
+                      {bad.length > 0 && <button className="rd-chip bad" onClick={() => next(bad)} title={tr('Show the next failing circuit on the drawing')}>{tr`${bad.length} fail${at(bad)} ›`}</button>}
+                      {warn.length > 0 && <button className="rd-chip warn" onClick={() => next(warn)} title={tr('Show the next circuit to check on the drawing')}>{tr`${warn.length} to check${at(warn)} ›`}</button>}
+                      {!bad.length && !warn.length && <span className="rd-chip">{tr('all within limits')}</span>}
                     </>;
                   })()}
-                  {resTabEff && <button className="icon-btn" title="Close" aria-label="Close the results" onClick={() => { setResTab(null); try { localStorage.setItem('lvds.resTab', ''); } catch { /* ignore */ } }}><X size={14} aria-hidden /></button>}
+                  {resTabEff && <button className="icon-btn" title={tr('Close')} aria-label={tr('Close the results')} onClick={() => { setResTab(null); try { localStorage.setItem('lvds.resTab', ''); } catch { /* ignore */ } }}><X size={14} aria-hidden /></button>}
                 </div>
                 {resTabEff && (
                   <div className="rd-body">
@@ -2297,11 +2307,11 @@ export default function App() {
             </ErrorBoundary>
             </main>
 
-            <InspectorPanel label={showLib ? 'Equipment library' : panel === 'board' ? 'Board properties' : 'Circuit results'} showRequest={inspectorShown} onHidden={setInspHidden}>
+            <InspectorPanel label={showLib ? tr('Equipment library') : panel === 'board' ? tr('Board properties') : tr('Circuit results')} showRequest={inspectorShown} onHidden={setInspHidden}>
               {libInPanel(diagramMode) && (
-                <div className="seg insp-tabs" role="tablist" aria-label="Properties or equipment">
-                  <button type="button" role="tab" aria-selected={!showLib} className={showLib ? '' : 'on'} onClick={() => setInspTab('properties')}>Properties</button>
-                  <button type="button" role="tab" aria-selected={showLib} className={showLib ? 'on' : ''} onClick={() => setInspTab('equipment')}>Equipment</button>
+                <div className="seg insp-tabs" role="tablist" aria-label={tr('Properties or equipment')}>
+                  <button type="button" role="tab" aria-selected={!showLib} className={showLib ? '' : 'on'} onClick={() => setInspTab('properties')}>{tr('Properties')}</button>
+                  <button type="button" role="tab" aria-selected={showLib} className={showLib ? 'on' : ''} onClick={() => setInspTab('equipment')}>{tr('Equipment')}</button>
                 </div>
               )}
               {showLib ? equipmentDocked(boardAcceptsFor(diagramMode, board)) : panel === 'board' ? (
@@ -2310,7 +2320,7 @@ export default function App() {
                 <>
                   {msTab && msFig && selectedFeeder && isMotor(selectedFeeder) && (
                     <MotorStartingPanel project={sldDrawn} feeder={selectedFeeder} figures={msFig}
-                      onChange={(patch) => { setProject((p) => ({ ...p, feeders: p.feeders.map((f) => (f.id === selectedFeeder.id ? { ...f, ...patch } : f)) }), { step: true }); setStatus(`${selectedFeeder.id}: motor starting settings changed`); }} />
+                      onChange={(patch) => { setProject((p) => ({ ...p, feeders: p.feeders.map((f) => (f.id === selectedFeeder.id ? { ...f, ...patch } : f)) }), { step: true }); setStatus(tr`${selectedFeeder.id}: motor starting settings changed`); }} />
                   )}
                   <SidePanel results={boardResults} selected={selected} />
                   {staleKeys.length > 0 && <StaleBanner stale={stale} onRun={runNow} what="the feeder results" />}
@@ -2324,7 +2334,7 @@ export default function App() {
         ) : (
           <main className="mid wide" data-doc-id={view === 'load-schedule' ? 'load-schedule-workspace' : undefined}>
             <ErrorBoundary level="page" resetKey={`${project.id} ${view}`}>
-            <Suspense fallback={<p className="m">Loading…</p>}>
+            <Suspense fallback={<p className="m">{tr('Loading…')}</p>}>
             {view === 'load-schedule' && board && (
               <LoadScheduleView project={project} onOpenRiser={() => setView('busbar')} boardId={board.id} db={db} onBoard={(id) => setActiveBoardId(id)} onChange={setProject} onStatus={setStatus} onSettings={() => setShowSettings(true)} onSchedule={setScheduleRibbon} onOpenSheet={openBoardSheet} />
             )}
@@ -2336,7 +2346,7 @@ export default function App() {
                 onRefresh={() => window.lvds.database.read().then(receiveDatabase)}
                 onApplyParameters={() => {
                   setProject((p) => p.boards.reduce((q, b) => refreshBoard(q, b.id), applyParameters(p, db)));
-                  setStatus('Applied Parameters.xlsx to this project');
+                  setStatus(tr('Applied Parameters.xlsx to this project'));
                 }}
                 onStatus={setStatus}
               />
@@ -2351,7 +2361,7 @@ export default function App() {
             {!estudioDisponible(project, view) && <EstudioNoDisponible onAjustes={() => setShowSettings(true)} />}
             {view === 'engines' && estudioDisponible(project, view) && (
               <>
-                <section className="stage"><h3>Load flow — engine comparison</h3></section>
+                <section className="stage"><h3>{tr('Load flow — engine comparison')}</h3></section>
                 <EngineCompare project={project} />
               </>
             )}
@@ -2374,7 +2384,7 @@ export default function App() {
                 // The block as a drawing of its own at 1 : 1 mm: its lines and texts drawn objects on the TB layers, an A3 frame for reference.
                 const r = openTitleBlockInCad(project, t);
                 setProject(r.project, { step: true });
-                void openDrawing(r.file, new TextEncoder().encode(r.dxf)).then((v) => { cadS.open(v); setView('cad'); setStatus(`${r.template.name} open in Design CAD: draw on it, then TBSAVE (or Save as template on the Properties palette)`); })
+                void openDrawing(r.file, new TextEncoder().encode(r.dxf)).then((v) => { cadS.open(v); setView('cad'); setStatus(tr`${r.template.name} open in Design CAD: draw on it, then TBSAVE (or Save as template on the Properties palette)`); })
                   .catch((e: unknown) => setStatus(e instanceof Error ? e.message : String(e)));
               }} />}
             {view === 'help' && <HelpView project={project} run={run} stale={staleKeys} saved={!!currentFile && !dirty} onGo={(v) => (v === 'settings' ? setShowSettings(true) : setView(v))} onWhatsNew={showLatestRelease} />}
@@ -2402,10 +2412,10 @@ export default function App() {
             {view === 'cad' && cadWin && (
               <div className="dtw-note">
                 <div className="card" role="status">
-                  <p>Design CAD is open in its own window.</p>
+                  <p>{tr('Design CAD is open in its own window.')}</p>
                   <div className="dtw-actions">
-                    <button className="primary" onClick={() => cadWin.focus()}>Show window</button>
-                    <button onClick={putCadBack}>Put back here</button>
+                    <button className="primary" onClick={() => cadWin.focus()}>{tr('Show window')}</button>
+                    <button onClick={putCadBack}>{tr('Put back here')}</button>
                   </div>
                 </div>
               </div>
@@ -2451,7 +2461,7 @@ export default function App() {
               <TrayScheduleView project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} />
             )}
             {view === 'elv' && <ElvView project={project} revision={revisionStamp(project)} onChange={(p) => setProject(p)} onStatus={setStatus} onPlace={() => setShowPlaceElv(true)}
-              onSend={(pkg, hash) => { setInbox((l) => [...l.filter((x) => !(x.key === inboxKey && x.item.pkg.kind === pkg.kind && x.item.pkg.source.file === pkg.source.file)), { key: inboxKey, item: { pkg, hash } }]); setView('inbox'); setStatus('ELV loads sent to the inbox: review and accept them.'); }} />}
+              onSend={(pkg, hash) => { setInbox((l) => [...l.filter((x) => !(x.key === inboxKey && x.item.pkg.kind === pkg.kind && x.item.pkg.source.file === pkg.source.file)), { key: inboxKey, item: { pkg, hash } }]); setView('inbox'); setStatus(tr('ELV loads sent to the inbox: review and accept them.')); }} />}
             {view === 'inbox' && <InboxView project={project} pending={inboxHere} me={prefs.profile.name ?? ''} onStatus={setStatus} onPlace={() => setShowPlaceElv(true)}
               onOpen={(item) => setInbox((l) => [...l, { key: inboxKey, item }])}
               onDecided={(next, item, m) => { setProject(next, { step: true }); setInbox((l) => l.filter((x) => x.item.hash !== item.hash)); setStatus(m); }} />}
@@ -2460,7 +2470,7 @@ export default function App() {
             {view === 'submissions' && <SubmissionsView project={project} draft={subDraft} me={prefs.profile.name ? initialsOf(prefs.profile.name) : ''} onChange={(p) => { setProject(p, { step: true }); setSubDraft(undefined); }} onStatus={setStatus} />}
             {view === 'review' && <ReviewView project={project} me={prefs.profile.name} run={run} stale={staleKeys} onChange={(p) => setProject(p)} onStatus={setStatus} onGo={(v) => setView(v)} />}
             {view === 'modifications' && <ChangesView project={project} me={prefs.profile.name} run={run} onChange={(p) => setProject(p)} onApply={(p) => setProject(p, { step: true })} onStatus={setStatus} onGo={(v) => setView(v)} />}
-            {view === 'revisions' && <><RevisionsView project={project} me={prefs.profile.name ? initialsOf(prefs.profile.name) : ''} onChange={setProject} onStatus={setStatus} /><div style={{ padding: '0 16px 16px' }}><CheckpointsPanel project={project} onRestore={(p) => setProject(p, { step: true })} onOpenCopy={(p, m) => guard('opening another project', () => loadIntoApp(p, undefined, m))} onStatus={setStatus} /></div></>}
+            {view === 'revisions' && <><RevisionsView project={project} me={prefs.profile.name ? initialsOf(prefs.profile.name) : ''} onChange={setProject} onStatus={setStatus} /><div style={{ padding: '0 16px 16px' }}><CheckpointsPanel project={project} onRestore={(p) => setProject(p, { step: true })} onOpenCopy={(p, m) => guard(tr('opening another project'), () => loadIntoApp(p, undefined, m))} onStatus={setStatus} /></div></>}
             {view === 'projects' && (
               <ProjectsDashboard
                 list={projectList}
@@ -2485,12 +2495,12 @@ export default function App() {
                 trash={trashList}
                 onRestore={restoreFromTrash}
                 onEmptyTrash={emptyTheTrash}
-                onSample={() => guard('opening the sample', () => loadIntoApp(JSON.parse(JSON.stringify(sampleProject)), undefined, 'Sample project — explore freely; Save keeps your own copy'))}
+                onSample={() => guard(tr('opening the sample'), () => loadIntoApp(JSON.parse(JSON.stringify(sampleProject)), undefined, tr('Sample project — explore freely; Save keeps your own copy')))}
               />
             )}
             {view === 'boq' && (
               <>
-                <section className="stage"><h3>Bill of quantities — whole project</h3></section>
+                <section className="stage"><h3>{tr('Bill of quantities — whole project')}</h3></section>
                 <BomView command={bomCmd} project={project} results={allResults} me={prefs.profile.name ? initialsOf(prefs.profile.name) : ''} onChange={(p) => setProject(p, { step: true })} onStatus={setStatus} />
               </>
             )}
@@ -2501,21 +2511,21 @@ export default function App() {
       </div>
 
       {!home && <div className="foot">
-        <span>Base: {project.voltageV} V, {fasesTexto(project, '3-phase')}, {project.frequencyHz} Hz</span>
-        <span>Ambient: {project.ambientC} °C</span>
-        <span>Vd limit: {project.vdLimitPct}%</span>
+        <span>{tr`Base: ${project.voltageV} V, ${fasesTexto(project, tr('3-phase'))}, ${project.frequencyHz} Hz`}</span>
+        <span>{tr`Ambient: ${project.ambientC} °C`}</span>
+        <span>{tr`Vd limit: ${project.vdLimitPct}%`}</span>
         <span className="sp" />
-        <span className={`calc-state ${staleKeys.length ? 'warn' : 'ok'}`} title={staleKeys.length ? `Out of date: ${stale.join(', ')}` : undefined}>
+        <span className={`calc-state ${staleKeys.length ? 'warn' : 'ok'}`} title={staleKeys.length ? tr`Out of date: ${stale.join(', ')}` : undefined}>
           {staleKeys.length ? <TriangleAlert size={13} aria-hidden /> : <CircleCheck size={13} aria-hidden />}
-          {staleKeys.length ? `${staleKeys.length} stud${staleKeys.length === 1 ? 'y' : 'ies'} out of date` : `Calculations up to date${run && !MANUAL_CAPTURE ? ` (${fmtTime(run.at)})` : ''}`}
+          {staleKeys.length ? tr`${staleKeys.length} stud${staleKeys.length === 1 ? 'y' : tr('ies')} out of date` : tr`Calculations up to date${run && !MANUAL_CAPTURE ? ` (${fmtTime(run.at)})` : ''}`}
         </span>
-        <button className={`chip run-chip${staleKeys.length ? ' stale' : ''}`} onClick={runNow} title="Run the network studies (F5)">
-          <Play size={12} aria-hidden /> Run (F5)
+        <button className={`chip run-chip${staleKeys.length ? ' stale' : ''}`} onClick={runNow} title={tr('Run the network studies (F5)')}>
+          <Play size={12} aria-hidden />{tr(' Run (F5)')}
         </button>
-        <button className="chip" onClick={() => setProject({ ...project, calc: { ...project.calc, autoRun: !autoRun } })} title="Run the studies on every change (small projects)">
-          Auto-run: {autoRun ? 'on' : 'off'}
+        <button className="chip" onClick={() => setProject({ ...project, calc: { ...project.calc, autoRun: !autoRun } })} title={tr('Run the studies on every change (small projects)')}>
+          {tr`Auto-run: ${autoRun ? tr('on') : tr('off')}`}
         </button>
-        <span>{hasBridge ? `Projects folder: ${projectsFolder}` : 'Web version — projects are saved in this browser'}</span>
+        <span>{hasBridge ? tr`Projects folder: ${projectsFolder}` : tr('Web version — projects are saved in this browser')}</span>
       </div>}
 
       {showFeederForm && board && (
@@ -2582,7 +2592,7 @@ export default function App() {
           onApply={(r) => {
             setProject(r.project, { step: true });
             setEditTogether(null);
-            setStatus(`Edited ${r.changed} load${r.changed === 1 ? '' : 's'}: ${describeBulk(r.edit, r.label)} (undo with ⌘Z)`);
+            setStatus(tr`Edited ${r.changed} load${r.changed === 1 ? '' : 's'}: ${describeBulk(r.edit, r.label)} (undo with ⌘Z)`);
           }}
         />
       )}
@@ -2592,7 +2602,7 @@ export default function App() {
           onClose={() => setEditPreset(null)}
           onSave={(p) => {
             const exists = userPresets.some((x) => x.id === p.id);
-            savePresets(exists ? userPresets.map((x) => (x.id === p.id ? p : x)) : [...userPresets, p], `${exists ? 'Updated' : 'Saved'} the preset “${p.name}”`);
+            savePresets(exists ? userPresets.map((x) => (x.id === p.id ? p : x)) : [...userPresets, p], tr`${exists ? tr('Updated') : tr('Saved')} the preset “${p.name}”`);
             setEditPreset(null);
           }}
         />
@@ -2601,7 +2611,7 @@ export default function App() {
         <Suspense fallback={null}><PlaceElvDialog
           project={project}
           me={prefs.profile.name ?? ''}
-          onApply={(next, message) => { void autoCheckpoint(project, 'Before placing ELV loads', undefined, setStatus); setProject(next, { step: true }); setStatus(message); setShowPlaceElv(false); }}
+          onApply={(next, message) => { void autoCheckpoint(project, tr('Before placing ELV loads'), undefined, setStatus); setProject(next, { step: true }); setStatus(message); setShowPlaceElv(false); }}
           onClose={() => setShowPlaceElv(false)}
         /></Suspense>
       )}
@@ -2618,7 +2628,7 @@ export default function App() {
           library={db.loads}
           view={cadS.view}
           onOpenCad={() => { setShowCadLoads(false); setView('cad'); }}
-          onApply={(next, message) => { void autoCheckpoint(project, 'Before Loads from CAD', undefined, setStatus); setProject(next, { step: true }); setStatus(message); setShowCadLoads(false); }}
+          onApply={(next, message) => { void autoCheckpoint(project, tr('Before Loads from CAD'), undefined, setStatus); setProject(next, { step: true }); setStatus(message); setShowCadLoads(false); }}
           onClose={() => setShowCadLoads(false)}
         /></Suspense>
       )}
@@ -2639,7 +2649,7 @@ export default function App() {
           prefs={prefs}
           project={project}
           onSave={savePreferences}
-          onApplyToProject={(u) => { setProject((p) => applyProfile(p, u, true), { step: true }); setStatus(`Your details are in “${project.name}”’s title block and reports`); }}
+          onApplyToProject={(u) => { setProject((p) => applyProfile(p, u, true), { step: true }); setStatus(tr`Your details are in “${project.name}”’s title block and reports`); }}
           onClose={() => setShowPrefs(false)}
         />
       )}
@@ -2655,24 +2665,24 @@ export default function App() {
       {conflict && (
         <ConflictDialog name={conflict.mine.name} mine={conflict.mine} disk={conflict.disk}
           onCancel={() => setConflict(null)}
-          onOverwrite={() => { if (conflict.disk) void autoCheckpoint(conflict.disk, 'Version on disk, before it was overwritten', undefined, setStatus); setConflict(null); void saveProject(undefined, true); }}
-          onSaveCopy={() => { setConflict(null); saveAs(`${conflict.mine.name} (my changes)`); }}
+          onOverwrite={() => { if (conflict.disk) void autoCheckpoint(conflict.disk, tr('Version on disk, before it was overwritten'), undefined, setStatus); setConflict(null); void saveProject(undefined, true); }}
+          onSaveCopy={() => { setConflict(null); saveAs(tr`${conflict.mine.name} (my changes)`); }}
           onLoadDisk={useDiskVersion} />
       )}
       {wizard && (
-        <NewProjectWizard templates={loadTemplates()} initialName="Untitled project" company={prefs.profile.company} taken={projectList.map((m) => m.name)}
-          defaults={defaultsPreview(db, prefs)} storage={hasBridge ? projectsFolder || 'the projects folder' : 'this browser (use Download file to keep a copy)'} onChooseFolder={hasBridge ? chooseFolder : undefined} folderParent={hasBridge ? projectsFolder : ''}
-          onCancel={() => setWizard(false)} onQuick={(n) => createProject(n)} onCreate={createProject} />
+        <NewProjectWizard templates={loadTemplates()} initialName={tr('Untitled project')} company={prefs.profile.company} taken={projectList.map((m) => m.name)}
+          defaults={defaultsPreview(db, prefs)} storage={hasBridge ? projectsFolder || tr('the projects folder') : tr('this browser (use Download file to keep a copy)')} onChooseFolder={hasBridge ? chooseFolder : undefined} folderParent={hasBridge ? projectsFolder : ''}
+          onCancel={() => setWizard(false)} onQuick={(n, sistema) => createProject(n, undefined, undefined, undefined, undefined, undefined, undefined, undefined, sistema)} onCreate={createProject} />
       )}
       {briefDialog && (
         <BriefDialog initial={project.brief} company={prefs.profile.company}
-          onSaveTemplate={async (b) => { const n = await askText('Save as a setup template', { label: 'Template name', placeholder: 'e.g. Villa, authority consultant', required: true }); if (!n) return; const t = templateFrom(applyBrief(project, b), n); setStatus(saveTemplates([...loadTemplates(), t]) ? `Saved setup template “${n}”: scope, deliverables and system defaults. No party names or project data are kept.` : 'Could not save the template in this browser'); }}
+          onSaveTemplate={async (b) => { const n = await askText(tr('Save as a setup template'), { label: tr('Template name'), placeholder: tr('e.g. Villa, authority consultant'), required: true }); if (!n) return; const t = templateFrom(applyBrief(project, b), n); setStatus(saveTemplates([...loadTemplates(), t]) ? tr`Saved setup template “${n}”: scope, deliverables and system defaults. No party names or project data are kept.` : tr('Could not save the template in this browser')); }}
           onCancel={() => setBriefDialog(false)}
-          onSave={(b) => { setBriefDialog(false); setProject(applyBrief(project, b), { step: true }); setStatus('Scope and deliverables updated — save the project to keep them'); }} />
+          onSave={(b) => { setBriefDialog(false); setProject(applyBrief(project, b), { step: true }); setStatus(tr('Scope and deliverables updated — save the project to keep them')); }} />
       )}
       {detailsFor && (
         <ProjectDetailsDialog file={detailsFor.file} project={detailsFor.project} onCancel={() => setDetailsFor(null)}
-          onSave={(d: ProjectDetails) => { const f = detailsFor.file; setDetailsFor(null); void patchProjectFile(f, (p) => applyDetails(p, d), 'Details'); }} />
+          onSave={(d: ProjectDetails) => { const f = detailsFor.file; setDetailsFor(null); void patchProjectFile(f, (p) => applyDetails(p, d), tr('Details')); }} />
       )}
       {compare && <CompareDialog {...compare} onClose={() => setCompare(null)} />}
       {nameAsk && (
@@ -2727,7 +2737,7 @@ export default function App() {
           project={project}
           onKeepCopy={keepStudyCopy}
           onStay={() => setShowTurnFull(false)}
-          onConfirm={(next) => { setProject(next, { step: true }); setShowTurnFull(false); setStatus('Turned into a full project: the hidden tabs are back. Undo (Ctrl+Z) turns it back.'); }}
+          onConfirm={(next) => { setProject(next, { step: true }); setShowTurnFull(false); setStatus(tr('Turned into a full project: the hidden tabs are back. Undo (Ctrl+Z) turns it back.')); }}
         />
       )}
       {showBoardForm && board && (

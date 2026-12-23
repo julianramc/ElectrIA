@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Filter, Search, X } from 'lucide-react';
 import type { Board, Project } from '../../types';
@@ -16,7 +17,7 @@ import MenuButton from '../MenuButton';
 const kept = new Map<string, BoardFilters>();
 const NONE: BoardFilters = {};
 const GAP = 6;
-const ALL_TEXT: Record<FilterKey, string> = { floor: 'All floors', fedFrom: 'All', status: 'All', building: 'All', existing: 'All' };
+const ALL_TEXT: Record<FilterKey, string> = { floor: tr('All floors'), fedFrom: tr('All'), status: tr('All'), building: tr('All'), existing: tr('All') };
 
 /** Measured widths (px) of the row's free space, the panel buttons, the form switch, the Filter bar and "+ n more". */
 interface Widths { avail: number; chips: number[]; form: number; bar: number; more: number }
@@ -90,7 +91,7 @@ export default function LsPanelRow({ project, tab, boards, board, incomplete, on
   const chip = (f: BoardFacts) => {
     const b = f.board, not = incomplete.has(b.id);
     return (
-      <button key={b.id} className={`chip${b.id === board.id ? ' on' : ''}`} title={not ? `${b.id}: schedule not filled yet` : b.name} onClick={() => b.id !== board.id && onBoard(b.id)}>
+      <button key={b.id} className={`chip${b.id === board.id ? ' on' : ''}`} title={not ? tr`${b.id}: schedule not filled yet` : b.name} onClick={() => b.id !== board.id && onBoard(b.id)}>
         {b.id}{not && <span className="warn"> !</span>}
       </button>
     );
@@ -107,7 +108,7 @@ export default function LsPanelRow({ project, tab, boards, board, incomplete, on
       {fits ? facts.map(chip) : (
         <>
           <div className="ls-fbar">
-            <MenuButton label={<><Filter size={14} strokeWidth={1.8} aria-hidden /> Filter{tags.length > 0 && <span className="ls-fbadge">{tags.length}</span>}</>} title="Filter the panels of this tab" active={tags.length > 0} open={menu} onOpen={setMenu}>
+            <MenuButton label={<><Filter size={14} strokeWidth={1.8} aria-hidden />{tr(' Filter')}{tags.length > 0 && <span className="ls-fbadge">{tags.length}</span>}</>} title={tr('Filter the panels of this tab')} active={tags.length > 0} open={menu} onOpen={setMenu}>
               {() => (
                 <div className="ls-fmenu">
                   {FILTER_KEYS.filter((k) => options![k].length).map((k) => (
@@ -124,22 +125,22 @@ export default function LsPanelRow({ project, tab, boards, board, incomplete, on
                     </div>
                   ))}
                   <div className="ls-fmenu-foot">
-                    <span className="m">Counts are within the other choices</span>
-                    <button className="chip" disabled={!tags.length} onClick={() => setFilters(NONE)}>Clear filters</button>
+                    <span className="m">{tr('Counts are within the other choices')}</span>
+                    <button className="chip" disabled={!tags.length} onClick={() => setFilters(NONE)}>{tr('Clear filters')}</button>
                   </div>
                 </div>
               )}
             </MenuButton>
             {tags.map((k) => (
               <span key={k} className="ls-ftag"><span className="m">{FILTER_TITLE[k]}</span> {filterValueLabel(facts, filters, k)}
-                <button aria-label={`Remove ${FILTER_TITLE[k]} filter`} title={`Remove the ${FILTER_TITLE[k]} filter`} onClick={() => setFilters({ ...filters, [k]: undefined })}><X size={11} strokeWidth={1.8} aria-hidden /></button>
+                <button aria-label={tr`Remove ${FILTER_TITLE[k]} filter`} title={tr`Remove the ${FILTER_TITLE[k]} filter`} onClick={() => setFilters({ ...filters, [k]: undefined })}><X size={11} strokeWidth={1.8} aria-hidden /></button>
               </span>
             ))}
           </div>
           {visible.map(chip)}
           {hidden > 0 && (
             <span className="ls-more">
-              <MenuButton label={`+ ${hidden} more`} title="Every panel of the row, with search" align="right" open={list} onOpen={setList}>
+              <MenuButton label={tr`+ ${hidden} more`} title={tr('Every panel of the row, with search')} align="right" open={list} onOpen={setList}>
                 {(close) => <PanelList facts={shownFacts} current={board.id} incomplete={incomplete} roomsOf={roomsOf} onOpen={(id) => { close(); if (id !== board.id) onBoard(id); }} />}
               </MenuButton>
             </span>
@@ -169,17 +170,17 @@ function PanelList({ facts, current, incomplete, roomsOf, onOpen }: { facts: Boa
   return (
     <div className="ls-list">
       <label className="ls-search"><Search size={14} strokeWidth={1.8} aria-hidden />
-        <input autoFocus value={q} placeholder="Find a panel: number, name or room" aria-label="Find a panel" onChange={(e) => { setQ(e.target.value); setAt(0); }} onKeyDown={key} />
+        <input autoFocus value={q} placeholder={tr('Find a panel: number, name or room')} aria-label={tr('Find a panel')} onChange={(e) => { setQ(e.target.value); setAt(0); }} onKeyDown={key} />
       </label>
       <div className="ls-list-body">
         {groups.map((g) => (
           <div key={g.key}>
-            <div className="ls-grp"><span>{g.label}</span><span className="m">{g.items.length} panel{g.items.length === 1 ? '' : 's'} · {g.items.filter((f) => incomplete.has(f.board.id)).length} not filled</span></div>
+            <div className="ls-grp"><span>{g.label}</span><span className="m">{tr`${g.items.length} panel${g.items.length === 1 ? '' : 's'} · ${g.items.filter((f) => incomplete.has(f.board.id)).length} not filled`}</span></div>
             <div className="ls-grid">
               {g.items.map((f) => {
                 const here = flat[cursor] === f, not = incomplete.has(f.board.id);
                 return (
-                  <button key={f.board.id} ref={here ? on : undefined} className={`chip${f.board.id === current ? ' on' : ''}${here ? ' kb' : ''}`} aria-selected={here} title={not ? `${f.board.id}: schedule not filled yet` : f.board.name} tabIndex={-1} onClick={() => onOpen(f.board.id)}>
+                  <button key={f.board.id} ref={here ? on : undefined} className={`chip${f.board.id === current ? ' on' : ''}${here ? ' kb' : ''}`} aria-selected={here} title={not ? tr`${f.board.id}: schedule not filled yet` : f.board.name} tabIndex={-1} onClick={() => onOpen(f.board.id)}>
                     {f.board.id}{not && <span className="warn"> !</span>}
                   </button>
                 );
@@ -187,9 +188,9 @@ function PanelList({ facts, current, incomplete, roomsOf, onOpen }: { facts: Boa
             </div>
           </div>
         ))}
-        {!flat.length && <p className="m">No panel matches.</p>}
+        {!flat.length && <p className="m">{tr('No panel matches.')}</p>}
       </div>
-      <div className="ls-list-foot m"><span>Type to search · ↑ ↓ move · Enter opens · Esc closes</span><span><span className="warn">!</span> = schedule not filled yet</span></div>
+      <div className="ls-list-foot m"><span>{tr('Type to search · ↑ ↓ move · Enter opens · Esc closes')}</span><span><span className="warn">!</span>{tr(' = schedule not filled yet')}</span></div>
     </div>
   );
 }

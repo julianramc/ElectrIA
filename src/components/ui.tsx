@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type MutableRefObject, type ReactNode, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import { Info, Play, TriangleAlert, X } from 'lucide-react';
@@ -16,25 +17,25 @@ export function StatusCounts({ statuses }: { statuses: Status[] }) {
   const n = (s: Status) => statuses.filter((x) => x === s).length;
   return (
     <span className="counts">
-      <span className="ok">{n('ok')} pass</span>
-      <span className="warn">{n('warn')} warning</span>
-      <span className="bad">{n('bad')} fail</span>
+      <span className="ok">{tr`${n('ok')} pass`}</span>
+      <span className="warn">{tr`${n('warn')} warning`}</span>
+      <span className="bad">{tr`${n('bad')} fail`}</span>
     </span>
   );
 }
 
 /** Where an export goes, in words: the desktop app asks for the folder; the browser downloads, and prints PDFs. */
-export const exportDestination = () => (typeof window !== 'undefined' && window.lvds?.files ? 'You choose the folder when saving' : 'This browser: files download; PDFs open the print dialog');
+export const exportDestination = () => (typeof window !== 'undefined' && window.lvds?.files ? tr('You choose the folder when saving') : 'This browser: files download; PDFs open the print dialog');
 
 /** One export pattern for every export screen: what is exported (scope), the revision printed on it, where it
  * goes, then the formats with the primary one last. Why export is blocked is written out, not only in tooltips. */
 export function ExportBar({ scope, revision, blocked, lead, children }: { scope: ReactNode; revision?: ReactNode; blocked?: string; lead?: ReactNode; children: ReactNode }) {
   return (
-    <section className="export-bar" aria-label="Export">
+    <section className="export-bar" aria-label={tr('Export')}>
       <dl className="export-facts">
-        <div><dt>Scope</dt><dd>{scope}</dd></div>
-        {revision && <div><dt>Revision</dt><dd>{revision}</dd></div>}
-        <div><dt>Save to</dt><dd>{exportDestination()}</dd></div>
+        <div><dt>{tr('Scope')}</dt><dd>{scope}</dd></div>
+        {revision && <div><dt>{tr('Revision')}</dt><dd>{revision}</dd></div>}
+        <div><dt>{tr('Save to')}</dt><dd>{exportDestination()}</dd></div>
       </dl>
       {blocked && <p className="export-blocked" role="status"><TriangleAlert size={13} aria-hidden /> {blocked}</p>}
       <div className="export-actions">{lead}<span className="sp" />{children}</div>
@@ -67,8 +68,8 @@ export function StaleBanner({ stale, onRun, what }: { stale: string[]; onRun: ()
   if (!stale.length) return null;
   return (
     <div className="stale-banner" role="status">
-      <span>⚠ Inputs changed since the last run — {what ?? 'these results'} are out of date ({stale.join(', ')}).</span>
-      <button className="chip primary" onClick={onRun}><Play size={12} aria-hidden /> Run calculations (F5)</button>
+      <span>{tr`⚠ Inputs changed since the last run — ${what ?? tr('these results')} are out of date (${stale.join(', ')}).`}</span>
+      <button className="chip primary" onClick={onRun}><Play size={12} aria-hidden />{tr(' Run calculations (F5)')}</button>
     </div>
   );
 }
@@ -103,8 +104,8 @@ export function InfoButton({ children }: { children: ReactNode }) {
   }, [at, ow]);
   return (
     <>
-      <button ref={btn} className="icon-btn info-btn" aria-label="How this page works" title="How this page works" aria-expanded={!!at} onClick={() => (at ? setAt(null) : open())}><Info size={16} /></button>
-      {at && createPortal(<div ref={pop} className="menu-pop info-pop" role="dialog" aria-label="How this page works" style={at}>{children}</div>, ow.document.body)}
+      <button ref={btn} className="icon-btn info-btn" aria-label={tr('How this page works')} title={tr('How this page works')} aria-expanded={!!at} onClick={() => (at ? setAt(null) : open())}><Info size={16} /></button>
+      {at && createPortal(<div ref={pop} className="menu-pop info-pop" role="dialog" aria-label={tr('How this page works')} style={at}>{children}</div>, ow.document.body)}
     </>
   );
 }
@@ -191,10 +192,10 @@ const fmt = (n: number) => String(n).replace('-', '−');
 /** The rule in words, e.g. "0 to 100 %", "more than 0 %", "0 or more m²". */
 export function ruleText({ min, max, minExclusive, maxExclusive, unit }: NumRule): string {
   const u = unit ? ` ${unit}` : '';
-  if (min !== undefined && max !== undefined) return minExclusive || maxExclusive ? `more than ${fmt(min)} and less than ${fmt(max)}${u}` : `${fmt(min)} to ${fmt(max)}${u}`;
-  if (min !== undefined) return minExclusive ? `more than ${fmt(min)}${u}` : `${fmt(min)} or more${u}`;
-  if (max !== undefined) return maxExclusive ? `less than ${fmt(max)}${u}` : `${fmt(max)} or less${u}`;
-  return 'a number';
+  if (min !== undefined && max !== undefined) return minExclusive || maxExclusive ? tr`more than ${fmt(min)} and less than ${fmt(max)}${u}` : tr`${fmt(min)} to ${fmt(max)}${u}`;
+  if (min !== undefined) return minExclusive ? tr`more than ${fmt(min)}${u}` : tr`${fmt(min)} or more${u}`;
+  if (max !== undefined) return maxExclusive ? tr`less than ${fmt(max)}${u}` : tr`${fmt(max)} or less${u}`;
+  return tr('a number');
 }
 
 /** Checks typed text ("1,250", "12,50,000", "0,8" and "−5" are read as numbers). Nothing is clamped:
@@ -205,7 +206,7 @@ export function checkNumber(text: string, rule: NumRule = {}): { value?: number;
   const commas = (t.match(/,/g) ?? []).length;
   const s = commas > 1 || /,\d{3}(\.|$)/.test(t) ? t.replace(/,/g, '') : t.replace(',', '.');
   const n = s === '' ? NaN : Number(s);
-  if (!Number.isFinite(n)) return { error: rule.min !== undefined || rule.max !== undefined ? `Enter ${ruleText(rule)}` : 'Enter a number' };
+  if (!Number.isFinite(n)) return { error: rule.min !== undefined || rule.max !== undefined ? `Enter ${ruleText(rule)}` : tr('Enter a number') };
   const { min, max, minExclusive, maxExclusive } = rule;
   const low = min !== undefined && (minExclusive ? n <= min : n < min), high = max !== undefined && (maxExclusive ? n >= max : n > max);
   return low || high ? { error: `Enter ${ruleText(rule)}` } : { value: n };
@@ -243,9 +244,9 @@ export function CheckedNum({ value, shown, onSet, rule, className = 'bi-num', wi
 export function FocusChip({ id, onClear }: { id?: string | null; onClear?: () => void }) {
   if (!id) return null;
   return (
-    <span className="focus-chip" title="Picked in the panel tree">
-      Showing <b>{id}</b> and below
-      {onClear && <button className="icon-btn" onClick={onClear} title="Show all boards" aria-label="Show all boards"><X size={14} aria-hidden /></button>}
+    <span className="focus-chip" title={tr('Picked in the panel tree')}>
+      {tr('Showing ')}<b>{id}</b>{tr(' and below')}
+      {onClear && <button className="icon-btn" onClick={onClear} title={tr('Show all boards')} aria-label={tr('Show all boards')}><X size={14} aria-hidden /></button>}
     </span>
   );
 }

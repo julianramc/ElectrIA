@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Feeder, Project } from '../types';
 
 /** Authority limits on cable / breaker combinations, on top of the IEC
@@ -33,7 +34,7 @@ export interface CableLimitTable {
 /** Size up: the sizing makes the cable meet the tables and writes a remark.
  * Warn: the sizing ignores them; the check fails with quick fixes. Off: none. */
 export type LimitMode = 'size-up' | 'warn' | 'off';
-export const LIMIT_MODES: [LimitMode, string][] = [['size-up', 'Size the cable up and add a remark'], ['warn', "Warn only (flag, don't resize)"], ['off', 'Off']];
+export const LIMIT_MODES: [LimitMode, string][] = [['size-up', tr('Size the cable up and add a remark')], ['warn', tr('Warn only (flag, don\'t resize)')], ['off', tr('Off')]];
 
 /** An authority's cable / breaker limits: kept on a design reference and
  * copied into the project when the reference is applied. */
@@ -56,14 +57,14 @@ export const PVC_1C_CONDUIT = 'PVC 1C';
 export const PVC_SWA = 'PVC/SWA/PVC';
 const XLPE_ARMOURED = ['XLPE/PVC/SWA', 'XLPE/SWA/PVC', 'XLPE/SWA/LSZH', 'XLPE/LSF/SWA'];
 
-export const DEWA_TABLE1_1PH: CableLimitTable = { id: 'dewa-t1-1ph', label: 'DEWA Table 1', cableTypes: [DB_WIRING, PVC_1C_CONDUIT], phases: 'single', rows: rows([[2.5, 16], [4, 20], [6, 30], [10, 40], [16, 50], [25, 60], [35, 80]]) };
-export const DEWA_TABLE1_3PH: CableLimitTable = { id: 'dewa-t1-3ph', label: 'DEWA Table 1', cableTypes: [DB_WIRING, PVC_1C_CONDUIT], phases: 'three', rows: rows([[2.5, 16], [4, 20], [6, 25], [10, 30], [16, 40], [25, 60], [50, 80], [70, 100], [95, 125], [120, 160]]) };
+export const DEWA_TABLE1_1PH: CableLimitTable = { id: 'dewa-t1-1ph', label: tr('DEWA Table 1'), cableTypes: [DB_WIRING, PVC_1C_CONDUIT], phases: 'single', rows: rows([[2.5, 16], [4, 20], [6, 30], [10, 40], [16, 50], [25, 60], [35, 80]]) };
+export const DEWA_TABLE1_3PH: CableLimitTable = { id: 'dewa-t1-3ph', label: tr('DEWA Table 1'), cableTypes: [DB_WIRING, PVC_1C_CONDUIT], phases: 'three', rows: rows([[2.5, 16], [4, 20], [6, 25], [10, 30], [16, 40], [25, 60], [50, 80], [70, 100], [95, 125], [120, 160]]) };
 export const DEWA_TABLE2: CableLimitTable = {
-  id: 'dewa-t2', label: 'DEWA Table 2', cableTypes: [PVC_SWA],
+  id: 'dewa-t2', label: tr('DEWA Table 2'), cableTypes: [PVC_SWA],
   rows: rows([[2.5, 16], [4, 20], [6, 30], [10, 40], [16, 50], [25, 60], [35, 80], [50, 100], [70, 125], [95, 160], [120, 180], [150, 200], [185, 250], [240, 300], [300, 350], [400, 400]])
 };
 export const DEWA_TABLE3: CableLimitTable = {
-  id: 'dewa-t3', label: 'DEWA Table 3', cableTypes: [DEFAULT_FEEDER, ...XLPE_ARMOURED],
+  id: 'dewa-t3', label: tr('DEWA Table 3'), cableTypes: [DEFAULT_FEEDER, ...XLPE_ARMOURED],
   rows: rows([[10, 50], [16, 60], [25, 80], [35, 100], [50, 125], [70, 160], [95, 200], [120, 225], [150, 250], [185, 300], [240, 350], [300, 400]])
 };
 
@@ -162,7 +163,7 @@ export const minBreakerA = (limits: CableLimits | undefined, f: Pick<Feeder, 'fe
 
 export interface LimitCheck { status: 'ok' | 'bad'; message: string; label: string }
 
-const runsText = (runs: number, csa: number) => `${runs > 1 ? `${runs} × ` : ''}${csa} mm²`;
+const runsText = (runs: number, csa: number) => tr`${runs > 1 ? `${runs} × ` : ''}${csa} mm²`;
 
 /** Checks a feeder as built against the limits; undefined when no limit applies to it. */
 export function checkLimits(project: Project, f: Feeder, ib: number, runs: number): LimitCheck | undefined {
@@ -172,26 +173,26 @@ export function checkLimits(project: Project, f: Feeder, ib: number, runs: numbe
   const table = tableFor(limits, f);
   const label = table?.label ?? name;
   if (f.feedsBoardId) {
-    if (f.cableCsaMm2 < dbFeederMin.csaMm2) return { label, status: 'bad', message: `${name}: a feeder to a DB is at least ${dbFeederMin.csaMm2} mm² (has ${f.cableCsaMm2} mm²)` };
-    if (f.breakerRatingA < dbFeederMin.breakerA) return { label, status: 'bad', message: `${name}: a feeder to a DB has a breaker of at least ${dbFeederMin.breakerA} A (has ${f.breakerRatingA} A)` };
+    if (f.cableCsaMm2 < dbFeederMin.csaMm2) return { label, status: 'bad', message: tr`${name}: a feeder to a DB is at least ${dbFeederMin.csaMm2} mm² (has ${f.cableCsaMm2} mm²)` };
+    if (f.breakerRatingA < dbFeederMin.breakerA) return { label, status: 'bad', message: tr`${name}: a feeder to a DB has a breaker of at least ${dbFeederMin.breakerA} A (has ${f.breakerRatingA} A)` };
   }
   const row = table && rowFor(table, f.cableCsaMm2);
-  if (!table || !row) return f.feedsBoardId ? { label, status: 'ok', message: `${name}: DB feeder ≥ ${dbFeederMin.csaMm2} mm², ≥ ${dbFeederMin.breakerA} A` } : undefined;
+  if (!table || !row) return f.feedsBoardId ? { label, status: 'ok', message: tr`${name}: DB feeder ≥ ${dbFeederMin.csaMm2} mm², ≥ ${dbFeederMin.breakerA} A` } : undefined;
   const maxIn = row.maxBreakerA * runs, maxIb = row.maxLoadA * runs;
   const size = runsText(runs, f.cableCsaMm2);
-  if (f.breakerRatingA > maxIn + 1e-9) return { label, status: 'bad', message: `${label}: ${f.breakerRatingA} A breaker on ${size} (max ${maxIn} A)` };
-  if (ib > maxIb + 1e-9) return { label, status: 'bad', message: `${label}: load ${ib.toFixed(1)} A on ${size} (max ${maxIb} A)` };
-  return { label, status: 'ok', message: `${label}: ${size} up to ${maxIn} A` };
+  if (f.breakerRatingA > maxIn + 1e-9) return { label, status: 'bad', message: tr`${label}: ${f.breakerRatingA} A breaker on ${size} (max ${maxIn} A)` };
+  if (ib > maxIb + 1e-9) return { label, status: 'bad', message: tr`${label}: load ${ib.toFixed(1)} A on ${size} (max ${maxIb} A)` };
+  return { label, status: 'ok', message: tr`${label}: ${size} up to ${maxIn} A` };
 }
 
 /** Remark written on a feeder whose cable the limits made larger, e.g.
  * "DEWA Table 3: 35 mm² for 100 A (25 mm² max 80 A)". */
 export function sizedUpRemark(limits: CableLimits, f: LimitFeeder, calc: { csaMm2: number; runs: number }, chosen: { csaMm2: number; runs: number }, breakerA: number): string {
-  if (f.feedsBoardId && calc.csaMm2 < limits.dbFeederMin.csaMm2) return `${limits.name}: DB feeder minimum ${limits.dbFeederMin.csaMm2} mm²`;
+  if (f.feedsBoardId && calc.csaMm2 < limits.dbFeederMin.csaMm2) return tr`${limits.name}: DB feeder minimum ${limits.dbFeederMin.csaMm2} mm²`;
   const table = tableFor(limits, f);
   const row = table && rowFor(table, calc.csaMm2);
-  const why = row ? ` (${runsText(calc.runs, calc.csaMm2)} max ${row.maxBreakerA * calc.runs} A)` : '';
-  return `${table?.label ?? limits.name}: ${runsText(chosen.runs, chosen.csaMm2)} for ${breakerA} A${why}`;
+  const why = row ? tr` (${runsText(calc.runs, calc.csaMm2)} max ${row.maxBreakerA * calc.runs} A)` : '';
+  return tr`${table?.label ?? limits.name}: ${runsText(chosen.runs, chosen.csaMm2)} for ${breakerA} A${why}`;
 }
 
 /** A remark the limits wrote (replaced or cleared on the next sizing; the
@@ -224,7 +225,7 @@ export function normaliseLimits(x: unknown): CableLimitSet | undefined {
   }));
   const min = l.dbFeederMin ?? { csaMm2: 0, breakerA: 0 };
   return {
-    name: String(l.name ?? '').trim() || 'Authority',
+    name: String(l.name ?? '').trim() || tr('Authority'),
     mode: LIMIT_MODES.some(([m]) => m === l.mode) ? l.mode! : 'size-up',
     dbFeederMin: { csaMm2: Math.max(0, num(min.csaMm2) || 0), breakerA: Math.max(0, num(min.breakerA) || 0) },
     tables
@@ -235,15 +236,15 @@ export function normaliseLimits(x: unknown): CableLimitSet | undefined {
 export function limitIssues(l: CableLimitSet | undefined): string[] {
   if (!l) return [];
   const out: string[] = [];
-  if (!(l.dbFeederMin.csaMm2 >= 0) || !(l.dbFeederMin.breakerA >= 0)) out.push('Cable / breaker limits: the DB feeder minimum must be 0 or more.');
+  if (!(l.dbFeederMin.csaMm2 >= 0) || !(l.dbFeederMin.breakerA >= 0)) out.push(tr('Cable / breaker limits: the DB feeder minimum must be 0 or more.'));
   for (const t of l.tables) {
     const name = t.label.trim() || 'A table';
-    if (!t.label.trim()) out.push('Cable / breaker limits: give every table a name.');
-    if (!t.cableTypes.length) out.push(`${name}: pick the cable types it applies to.`);
+    if (!t.label.trim()) out.push(tr('Cable / breaker limits: give every table a name.'));
+    if (!t.cableTypes.length) out.push(tr`${name}: pick the cable types it applies to.`);
     const seen = new Set<number>();
     for (const r of t.rows) {
-      if (!(r.csaMm2 > 0) || !(r.maxBreakerA > 0) || !(r.maxLoadA > 0)) { out.push(`${name}: every row needs a size, a breaker and a load above 0.`); break; }
-      if (seen.has(r.csaMm2)) { out.push(`${name}: ${r.csaMm2} mm² is listed twice.`); break; }
+      if (!(r.csaMm2 > 0) || !(r.maxBreakerA > 0) || !(r.maxLoadA > 0)) { out.push(tr`${name}: every row needs a size, a breaker and a load above 0.`); break; }
+      if (seen.has(r.csaMm2)) { out.push(tr`${name}: ${r.csaMm2} mm² is listed twice.`); break; }
       seen.add(r.csaMm2);
     }
   }

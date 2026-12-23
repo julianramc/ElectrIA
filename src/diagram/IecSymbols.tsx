@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Feeder, LoadType, Project, StarterType } from '../types';
 import { isMotor } from '../calc/motor';
 import { isScheduleCircuit } from '../calc/loadSchedule';
@@ -65,73 +66,73 @@ export function legendEntries(project: Project): LegendEntry[] {
   const has = (k: SwitchKind) => drawn.some((f) => switchKindOf(f) === k);
   const out: LegendEntry[] = [];
   const add = (key: string, label: string, draw: LegendEntry['draw']) => out.push({ key, label, draw });
-  if (shown.some((b) => b.sourceKva)) add('tx', 'Transformer', (x, y) => <Sym id="tx" x={x} y={y} s={SYM_SCALE.legend} />);
+  if (shown.some((b) => b.sourceKva)) add('tx', tr('Transformer'), (x, y) => <Sym id="tx" x={x} y={y} s={SYM_SCALE.legend} />);
   if (shown.some((b) => !b.upstreamId && !!b.rmu?.trim())) add('rmu', SYMBOLS.rmu.label, (x, y) => <Sym id="rmu" x={x} y={y} s={SYM_SCALE.legend} />);
-  if (shown.some((b) => b.standby)) add('gen', 'Standby generator', (x, y) => <Sym id="gen" x={x} y={y} s={SYM_SCALE.legend} />);
-  if (shown.some((b) => b.standby && b.standby.changeover !== 'ACB')) add('ats', 'Automatic transfer switch (ATS), 4P switched neutral', (x, y) => <Sym id="ats" x={x} y={y} s={SYM_SCALE.legend} />);
-  add('bus', 'Busbar', (x, y) => <line x1={x - 12} y1={y} x2={x + 12} y2={y} className="bus" />);
+  if (shown.some((b) => b.standby)) add('gen', tr('Standby generator'), (x, y) => <Sym id="gen" x={x} y={y} s={SYM_SCALE.legend} />);
+  if (shown.some((b) => b.standby && b.standby.changeover !== 'ACB')) add('ats', tr('Automatic transfer switch (ATS), 4P switched neutral'), (x, y) => <Sym id="ats" x={x} y={y} s={SYM_SCALE.legend} />);
+  add('bus', tr('Busbar'), (x, y) => <line x1={x - 12} y1={y} x2={x + 12} y2={y} className="bus" />);
   const ends = project.boards.filter((b) => symbolIds.has(b.id));
   const kinds = new Set(ends.map((b) => boardSymbolOf(project, b)));
   for (const id of PANEL_SYMBOL_IDS) if (kinds.has(id)) add(id, SYMBOLS[id].label, (x, y) => <Sym id={id} x={x} y={y} s={SYM_SCALE.legend} />);
-  if (ends.some((b) => b.existing)) add('existing-board', 'Existing board: dashed outline', (x, y) => <Sym id="p-db" x={x} y={y} s={SYM_SCALE.legend} existing />);
-  if (shown.some((b) => b.existing) || project.feeders.some((f) => f.existing)) add('existing', 'EXISTING: already installed, not in the BOQ', (x, y) => (
+  if (ends.some((b) => b.existing)) add('existing-board', tr('Existing board: dashed outline'), (x, y) => <Sym id="p-db" x={x} y={y} s={SYM_SCALE.legend} existing />);
+  if (shown.some((b) => b.existing) || project.feeders.some((f) => f.existing)) add('existing', tr('EXISTING: already installed, not in the BOQ'), (x, y) => (
     <line x1={x - 12} y1={y} x2={x + 12} y2={y} className="ln" style={{ strokeDasharray: '5 3' }} />
   ));
-  if (drawn.length) add('cable', `Cable ${cableTypeDef(DEFAULT_CABLE_TYPE).label.replace(/ \(.*\)$/, '')} unless marked`, (x, y) => <line x1={x} y1={y - 10} x2={x} y2={y + 10} className="ln" />);
-  if (drawn.some((f) => cableTypeOf(project, f).fireRated)) add('fr', 'Fire-rated cable (FR, MICC)', (x, y) => <line x1={x} y1={y - 10} x2={x} y2={y + 10} className="ln fr" />);
+  if (drawn.length) add('cable', tr`Cable ${cableTypeDef(DEFAULT_CABLE_TYPE).label.replace(/ \(.*\)$/, '')} unless marked`, (x, y) => <line x1={x} y1={y - 10} x2={x} y2={y + 10} className="ln" />);
+  if (drawn.some((f) => cableTypeOf(project, f).fireRated)) add('fr', tr('Fire-rated cable (FR, MICC)'), (x, y) => <line x1={x} y1={y - 10} x2={x} y2={y + 10} className="ln fr" />);
   const others = [...new Set(drawn.map((f) => labelCode(project, f)).filter((c) => c && c !== 'FR' && c !== 'MICC'))];
-  if (others.length) add('ctype', `Marked cables: ${others.join(', ')}`, (x, y) => <text x={x} y={y + 3} textAnchor="middle" className="iec-t s">code</text>);
-  if (has('breaker')) add('cb', 'Circuit breaker (MCB / MCCB)', (x, y) => <Sym id="cb" x={x} y={y} s={SYM_SCALE.legend} />);
-  if (has('acb')) add('acb', 'Air circuit breaker, withdrawable', (x, y) => <Sym id="acb" x={x} y={y} s={SYM_SCALE.legend} />);
-  if (shown.some((b) => !b.standby && incomerDeviceOf(b) === 'MCCB-NA')) add('nonauto', 'Non-automatic breaker (incomer isolation)', (x, y) => <Sym id="nonauto" x={x} y={y} s={SYM_SCALE.legend} />);
+  if (others.length) add('ctype', tr`Marked cables: ${others.join(', ')}`, (x, y) => <text x={x} y={y + 3} textAnchor="middle" className="iec-t s">{tr('code')}</text>);
+  if (has('breaker')) add('cb', tr('Circuit breaker (MCB / MCCB)'), (x, y) => <Sym id="cb" x={x} y={y} s={SYM_SCALE.legend} />);
+  if (has('acb')) add('acb', tr('Air circuit breaker, withdrawable'), (x, y) => <Sym id="acb" x={x} y={y} s={SYM_SCALE.legend} />);
+  if (shown.some((b) => !b.standby && incomerDeviceOf(b) === 'MCCB-NA')) add('nonauto', tr('Non-automatic breaker (incomer isolation)'), (x, y) => <Sym id="nonauto" x={x} y={y} s={SYM_SCALE.legend} />);
   if (has('isolator')) add('isol', 'Switch-disconnector', (x, y) => <Sym id="isolator" x={x} y={y} s={SYM_SCALE.legend} />);
   const switches = new Set(drawn.map(feederSwitchOf));
-  if (switches.has('rcbo')) add('rcbo', 'RCBO: breaker with earth leakage protection', (x, y) => <Sym id="rcbo" x={x} y={y} s={SYM_SCALE.legend} />);
-  if (drawn.some((f) => elcbUnitOf(f))) add('elcb', 'Earth leakage: core-balance CT wired to the ELCB (or RCCB, ELR), sensitivity above', (x, y) => (
+  if (switches.has('rcbo')) add('rcbo', tr('RCBO: breaker with earth leakage protection'), (x, y) => <Sym id="rcbo" x={x} y={y} s={SYM_SCALE.legend} />);
+  if (drawn.some((f) => elcbUnitOf(f))) add('elcb', tr('Earth leakage: core-balance CT wired to the ELCB (or RCCB, ELR), sensitivity above'), (x, y) => (
     <g>
       <line x1={x} y1={y - 12} x2={x} y2={y + 12} className="ln" />
       <Sym id="cbct" x={x - 6} y={y} s={SYM_SCALE.legend} />
       <rect x={x + 2} y={y - 5.5} width="20" height="11" className="sym" />
-      <text x={x + 12} y={y + 2.5} textAnchor="middle" className="iec-t s" style={{ fontSize: 6.5, fontWeight: 700 }}>ELCB</text>
+      <text x={x + 12} y={y + 2.5} textAnchor="middle" className="iec-t s" style={{ fontSize: 6.5, fontWeight: 700 }}>{tr('ELCB')}</text>
     </g>
   ));
-  if (loads.some((f) => sldDevices(f).extras.includes('UVR'))) add('uvr', 'Undervoltage relay (UVR)', (x, y) => <Sym id="uvr" x={x} y={y} s={SYM_SCALE.legend} />);
+  if (loads.some((f) => sldDevices(f).extras.includes('UVR'))) add('uvr', tr('Undervoltage relay (UVR)'), (x, y) => <Sym id="uvr" x={x} y={y} s={SYM_SCALE.legend} />);
   const prot = shown.map((b) => b.protection);
-  if (drawn.some((f) => f.kwhMeter === 'CT') || shown.some((b) => b.protection?.ctRatio || b.supply?.ctRatio)) add('ct', 'Current transformer', (x, y) => <Sym id="ct" x={x} y={y} s={SYM_SCALE.legend} />);
+  if (drawn.some((f) => f.kwhMeter === 'CT') || shown.some((b) => b.protection?.ctRatio || b.supply?.ctRatio)) add('ct', tr('Current transformer'), (x, y) => <Sym id="ct" x={x} y={y} s={SYM_SCALE.legend} />);
   const relays = [...new Set(prot.flatMap((p) => p?.relays ?? []))];
-  if (relays.length) add('relay', `Protection relays: ${relays.join(', ')}`, (x, y) => (
+  if (relays.length) add('relay', tr`Protection relays: ${relays.join(', ')}`, (x, y) => (
     <g className="iec"><circle cx={x - 8} cy={y} r="4.5" className="sym-ln" /><line x1={x - 3.5} y1={y} x2={x + 6} y2={y} className="ln" style={{ strokeDasharray: '2 1.5' }} /><text x={x + 8} y={y + 3} className="iec-t s">{relays[0]}</text></g>
   ));
   const changeover = shown.filter((b) => b.standby?.changeover === 'ACB');
   if (changeover.length) {
-    add('emi', 'Electro-mechanical interlock (mains / generator)', (x, y) => (
+    add('emi', tr('Electro-mechanical interlock (mains / generator)'), (x, y) => (
       <g className="iec"><path d={`M${x - 14} ${y + 5} L${x - 8} ${y - 3} H${x + 8} L${x + 14} ${y + 5}`} className="ln" /><path d={`M${x - 4} ${y - 3} l4 4 l4 -4 z`} className="sym-open" /></g>
     ));
-    add('trip', 'Breaker trip functions: OC overcurrent, SC short circuit, EF earth fault', (x, y) => (
-      <g className="iec"><rect x={x - 10} y={y - 6} width="20" height="12" className="sym" /><text x={x} y={y + 3} textAnchor="middle" className="iec-t s">OC</text></g>
+    add('trip', tr('Breaker trip functions: OC overcurrent, SC short circuit, EF earth fault'), (x, y) => (
+      <g className="iec"><rect x={x - 10} y={y - 6} width="20" height="12" className="sym" /><text x={x} y={y + 3} textAnchor="middle" className="iec-t s">{tr('OC')}</text></g>
     ));
   }
-  if (shown.some((b) => b.pmu)) add('pmu', 'Power meter (PMU) with link to BMS', (x, y) => <Sym id="pmu" x={x} y={y} s={SYM_SCALE.legend} />);
-  if (prot.some((p) => p?.apfc)) add('pfr', 'Power factor relay (PFR), CT from the incomer', (x, y) => <Sym id="pfrelay" x={x} y={y} s={SYM_SCALE.legend} />);
+  if (shown.some((b) => b.pmu)) add('pmu', tr('Power meter (PMU) with link to BMS'), (x, y) => <Sym id="pmu" x={x} y={y} s={SYM_SCALE.legend} />);
+  if (prot.some((p) => p?.apfc)) add('pfr', tr('Power factor relay (PFR), CT from the incomer'), (x, y) => <Sym id="pfrelay" x={x} y={y} s={SYM_SCALE.legend} />);
   const main = (b: { upstreamId?: string }) => !b.upstreamId;
   if (shown.some((b) => b.instruments ?? main(b))) {
-    add('am', 'Ammeter (A) / voltmeter (V), selector switch (SS)', (x, y) => <g><Sym id="ammeter" x={x - 10} y={y} s={SYM_SCALE.legend} /><Sym id="voltmeter" x={x + 10} y={y} s={SYM_SCALE.legend} /></g>);
-    add('lamps', 'Phase indicating lamps R, Y, B', (x, y) => <Sym id="lamp" x={x - 6} y={y} s={SYM_SCALE.legend} />);
+    add('am', tr('Ammeter (A) / voltmeter (V), selector switch (SS)'), (x, y) => <g><Sym id="ammeter" x={x - 10} y={y} s={SYM_SCALE.legend} /><Sym id="voltmeter" x={x + 10} y={y} s={SYM_SCALE.legend} /></g>);
+    add('lamps', tr('Phase indicating lamps R, Y, B'), (x, y) => <Sym id="lamp" x={x - 6} y={y} s={SYM_SCALE.legend} />);
   }
-  if (shown.some((b) => b.earthing?.show ?? earthPitsByDefault(b))) add('pit', 'Earth pit with inspection cover', (x, y) => (
+  if (shown.some((b) => b.earthing?.show ?? earthPitsByDefault(b))) add('pit', tr('Earth pit with inspection cover'), (x, y) => (
     <g className="iec"><rect x={x - 7} y={y - 11} width="14" height="9" className="sym" /><line x1={x} y1={y - 6} x2={x} y2={y + 6} className="ln" /><path d={`M${x - 7} ${y + 6} h14 M${x - 4.5} ${y + 9} h9 M${x - 2} ${y + 12} h4`} className="ln" /></g>
   ));
-  if (drawn.some((f) => f.kwhMeter)) add('kwh', 'kWh meter', (x, y) => <Sym id="kwh" x={x} y={y} s={SYM_SCALE.legend} />);
-  if (drawn.some((f) => f.localIsolator)) add('iso', 'Local isolator at the equipment', (x, y) => <Sym id="isolator" x={x} y={y} s={SYM_SCALE.legend} />);
-  if (shown.some((b) => b.spd)) add('spd', 'Surge protection device (SPD)', (x, y) => <Sym id="spd" x={x} y={y} s={SYM_SCALE.legend} />);
+  if (drawn.some((f) => f.kwhMeter)) add('kwh', tr('kWh meter'), (x, y) => <Sym id="kwh" x={x} y={y} s={SYM_SCALE.legend} />);
+  if (drawn.some((f) => f.localIsolator)) add('iso', tr('Local isolator at the equipment'), (x, y) => <Sym id="isolator" x={x} y={y} s={SYM_SCALE.legend} />);
+  if (shown.some((b) => b.spd)) add('spd', tr('Surge protection device (SPD)'), (x, y) => <Sym id="spd" x={x} y={y} s={SYM_SCALE.legend} />);
   const starters = new Set(loads.map((f) => sldDevices(f).starterType).filter((t): t is StarterType => !!t));
   for (const t of ['DOL', 'SD', 'SS', 'VFD'] as const) if (starters.has(t)) add(starterSymbolOf(t), SYMBOLS[starterSymbolOf(t)].label, (x, y) => <Sym id={starterSymbolOf(t)} x={x} y={y} s={besideScaleOf(starterSymbolOf(t), SYM_SCALE.legend)} />);
-  if (types.has('motor') || types.has('fire-pump')) add('m', 'Motor (FP = fire pump)', (x, y) => <LoadSym x={x} y={y} type="motor" s={SYM_SCALE.legend} />);
-  if (types.has('lighting')) add('lamp', 'Lighting', (x, y) => <LoadSym x={x} y={y} type="lighting" s={SYM_SCALE.legend} />);
-  if (types.has('sockets')) add('so', 'Socket outlets', (x, y) => <LoadSym x={x} y={y} type="sockets" s={SYM_SCALE.legend} />);
-  if (types.has('capacitor')) add('cap', 'Capacitor bank', (x, y) => <LoadSym x={x} y={y} type="capacitor" s={SYM_SCALE.legend} />);
-  if (types.has('pv')) add('pv', 'Solar PV / generation', (x, y) => <LoadSym x={x} y={y} type="pv" s={SYM_SCALE.legend} />);
-  const EQUIP: [LoadType, string][] = [['hvac', 'HVAC equipment (AC)'], ['ev', 'EV charger (EV)'], ['it', 'IT / data (IT)'], ['general', 'Other load (L)']];
+  if (types.has('motor') || types.has('fire-pump')) add('m', tr('Motor (FP = fire pump)'), (x, y) => <LoadSym x={x} y={y} type="motor" s={SYM_SCALE.legend} />);
+  if (types.has('lighting')) add('lamp', tr('Lighting'), (x, y) => <LoadSym x={x} y={y} type="lighting" s={SYM_SCALE.legend} />);
+  if (types.has('sockets')) add('so', tr('Socket outlets'), (x, y) => <LoadSym x={x} y={y} type="sockets" s={SYM_SCALE.legend} />);
+  if (types.has('capacitor')) add('cap', tr('Capacitor bank'), (x, y) => <LoadSym x={x} y={y} type="capacitor" s={SYM_SCALE.legend} />);
+  if (types.has('pv')) add('pv', tr('Solar PV / generation'), (x, y) => <LoadSym x={x} y={y} type="pv" s={SYM_SCALE.legend} />);
+  const EQUIP: [LoadType, string][] = [['hvac', tr('HVAC equipment (AC)')], ['ev', tr('EV charger (EV)')], ['it', tr('IT / data (IT)')], ['general', tr('Other load (L)')]];
   for (const [t, label] of EQUIP) if (types.has(t)) add(`eq-${t}`, label, (x, y) => <LoadSym x={x} y={y} type={t} s={SYM_SCALE.legend} />);
   return out;
 }

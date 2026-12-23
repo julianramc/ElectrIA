@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { setOf, sheetsOfView, statusText } from '../../model/drawingSet';
 import type { Project } from '../../types';
 import type { DrawingsTab } from '../docs/DrawingsView';
@@ -13,10 +14,10 @@ const shownRiserBuilding = (p: Project) => {
 };
 
 const NONE: Record<Mode, string> = {
-  system: 'No SLD sheet yet: + New sheet in Design CAD → Sheets',
+  system: tr('No SLD sheet yet: + New sheet in Design CAD → Sheets'),
   board: '',
-  riser: 'No sheet of this riser yet: Add to sheet on the riser',
-  earthing: 'No earthing sheet yet: Sheets on the earthing screen'
+  riser: tr('No sheet of this riser yet: Add to sheet on the riser'),
+  earthing: tr('No earthing sheet yet: Sheets on the earthing screen')
 };
 
 /** The SLD page's Sheets menu, after the four diagram tabs: the sheets of the diagram on screen, then the sheet set's
@@ -27,26 +28,26 @@ export default function SldSheetsMenu({ project, mode, boardId, close, onOpen, o
 }) {
   const set = setOf(project);
   const { sheets, own } = sheetsOfView(set, mode, boardId, mode === 'riser' ? shownRiserBuilding(project) : undefined);
-  const head = mode === 'system' ? 'Sheets of the system diagram' : mode === 'board' ? `Sheets showing ${boardId}` : mode === 'riser' ? 'Sheets of this riser' : 'Earthing sheets';
+  const head = mode === 'system' ? tr('Sheets of the system diagram') : mode === 'board' ? tr`Sheets showing ${boardId}` : mode === 'riser' ? tr('Sheets of this riser') : tr('Earthing sheets');
   const go = (run: () => void) => () => { close(); run(); };
   return (
     <>
       <div className="mp-h">{head}</div>
       {sheets.map((s) => (
-        <button key={s.id} onClick={go(() => onOpen(s.id))} title={`Open ${s.number} in Design CAD → Sheets`}>
+        <button key={s.id} onClick={go(() => onOpen(s.id))} title={tr`Open ${s.number} in Design CAD → Sheets`}>
           <b>{s.number}</b> {s.title}{(s.status ?? set.status) && <span className="m"> · {statusText(s.status ?? set.status)}</span>}
         </button>
       ))}
       {mode === 'board' && boardId && !own && (
-        <button onClick={go(() => onMakeBoardSheet(boardId))} title={`Add ${boardId}'s circuit diagram as a sheet of its own to the drawing set, then open it`}>Make a sheet of {boardId} on its own…</button>
+        <button onClick={go(() => onMakeBoardSheet(boardId))} title={tr`Add ${boardId}'s circuit diagram as a sheet of its own to the drawing set, then open it`}>{tr`Make a sheet of ${boardId} on its own…`}</button>
       )}
       {!sheets.length && mode !== 'board' && <button disabled>{NONE[mode]}</button>}
       <hr />
-      <div className="mp-h">The sheet set</div>
-      <button onClick={go(() => onTab('sheets'))}>All sheets<br /><span className="m">The register: filters, bulk changes, export</span></button>
-      <button onClick={go(() => onTab('layout'))}>Sheet setup<br /><span className="m">How sheets are made: panels per sheet, values printed, legend</span></button>
-      <button onClick={go(() => onTab('titleblock'))}>Title block and numbering</button>
-      <button onClick={go(() => onTab('issues'))}>Issues and transmittals</button>
+      <div className="mp-h">{tr('The sheet set')}</div>
+      <button onClick={go(() => onTab('sheets'))}>{tr('All sheets')}<br /><span className="m">{tr('The register: filters, bulk changes, export')}</span></button>
+      <button onClick={go(() => onTab('layout'))}>{tr('Sheet setup')}<br /><span className="m">{tr('How sheets are made: panels per sheet, values printed, legend')}</span></button>
+      <button onClick={go(() => onTab('titleblock'))}>{tr('Title block and numbering')}</button>
+      <button onClick={go(() => onTab('issues'))}>{tr('Issues and transmittals')}</button>
     </>
   );
 }

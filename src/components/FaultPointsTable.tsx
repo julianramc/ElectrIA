@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useMemo, useState } from 'react';
 import { faultPointResults, type FaultPointResult } from '../calc/faultPoints';
 import { autoCases, casesOf, faultByCase, runningSources, type CaseFigures } from '../calc/runningCases';
@@ -12,12 +13,12 @@ const pu3 = (v: number): string => (Number.isFinite(v) ? v.toFixed(3) : '—');
  * (src/docs/studyReport.ts), read live from the drawing. A mark with no result has the reason instead of figures. */
 export function faultRowCells(r: FaultPointResult, fig?: CaseFigures): string[] {
   const place = `${r.point.name ? `${r.point.name}: ` : ''}${r.place}`;
-  if (r.problem) return [r.point.id, place, `No result: ${r.problem}`];
+  if (r.problem) return [r.point.id, place, tr`No result: ${r.problem}`];
   const ikMax = fig ? fig.ikMaxKa : r.ikKa, ikMin = fig ? fig.ikMinKa : r.ikMinKa;
   return [r.point.id, place, String(+r.kv.toFixed(3)), txt.fault(ikMax), ikMin !== undefined ? txt.fault(ikMin) : '—', txt.fault(r.ipKa), Number.isFinite(r.xr) ? r.xr.toFixed(1) : '—', pu3(r.pu.z), r.earthKa !== undefined ? txt.fault(r.earthKa) : '—', r.fedBy?.length ? r.fedBy.map((b) => `${b.label} ${b.ka.toFixed(1)}`).join(' · ') : '—'];
 }
 
-const HEADERS = ['Point', 'Place', 'kV', 'Ik″ 3-phase (kA)', 'Ik min (kA)', 'ip (kA)', 'X/R', 'Z (p.u.)', 'Line-earth, minimum (kA)', 'Fed by'];
+const HEADERS = [tr('Point'), tr('Place'), 'kV', tr('Ik″ 3-phase (kA)'), tr('Ik min (kA)'), tr('ip (kA)'), 'X/R', 'Z (p.u.)', tr('Line-earth, minimum (kA)'), tr('Fed by')];
 const NUM = [2, 3, 4, 5, 6, 7, 8];
 
 /** The running case editor: a name and a tick for each source that can run. */
@@ -26,18 +27,18 @@ function RunningCaseDialog({ project, edit, onSave, onDelete, onClose }: { proje
   const [name, setName] = useState(edit?.name ?? '');
   const [on, setOn] = useState<string[]>(edit?.sources ?? []);
   const toggle = (key: string) => setOn(on.includes(key) ? on.filter((k) => k !== key) : [...on, key]);
-  const save = () => onSave({ id: edit?.id ?? '', name: name.trim() || 'Case', sources: sources.map((s) => s.key).filter((k) => on.includes(k)) });
+  const save = () => onSave({ id: edit?.id ?? '', name: name.trim() || tr('Case'), sources: sources.map((s) => s.key).filter((k) => on.includes(k)) });
   return (
-    <Modal onClose={onClose} onSubmit={(e) => { e.preventDefault(); save(); }} label="Running case">
-      <h3>{edit ? 'Running case' : 'Add running case'}</h3>
-      <p className="m">Tick the sources that run in this case. The fault table takes Ik″ max from the strongest case and Ik min from the weakest.</p>
-      <label>Name<input value={name} placeholder="e.g. Generator only (island)" autoFocus onChange={(e) => setName(e.target.value)} /></label>
+    <Modal onClose={onClose} onSubmit={(e) => { e.preventDefault(); save(); }} label={tr('Running case')}>
+      <h3>{edit ? tr('Running case') : tr('Add running case')}</h3>
+      <p className="m">{tr('Tick the sources that run in this case. The fault table takes Ik″ max from the strongest case and Ik min from the weakest.')}</p>
+      <label>{tr('Name')}<input value={name} placeholder={tr('e.g. Generator only (island)')} autoFocus onChange={(e) => setName(e.target.value)} /></label>
       {sources.map((s) => <label key={s.key}><input type="checkbox" checked={on.includes(s.key)} onChange={() => toggle(s.key)} /> {s.label}</label>)}
       <div className="modal-actions">
-        {onDelete && <button type="button" className="chip" onClick={onDelete}>Delete</button>}
+        {onDelete && <button type="button" className="chip" onClick={onDelete}>{tr('Delete')}</button>}
         <span className="sp" />
-        <button type="button" className="chip" onClick={onClose}>Cancel</button>
-        <button type="submit" className="chip primary">Save</button>
+        <button type="button" className="chip" onClick={onClose}>{tr('Cancel')}</button>
+        <button type="submit" className="chip primary">{tr('Save')}</button>
       </div>
     </Modal>
   );
@@ -66,14 +67,14 @@ export function FaultPointsTable({ project, selectedId, onSelect, onChange }: { 
   };
   const cell = (r: FaultPointResult, i: number, v: string) => {
     const fig = figs[r.point.id], name = i === 3 ? fig?.maxCase : i === 4 ? fig?.minCase : undefined;
-    return <td key={i} className={NUM.includes(i) ? 'num' : undefined} title={name ? `Case: ${name}` : undefined}>{v}{name && <div className="m">{name}</div>}</td>;
+    return <td key={i} className={NUM.includes(i) ? 'num' : undefined} title={name ? tr`Case: ${name}` : undefined}>{v}{name && <div className="m">{name}</div>}</td>;
   };
   return (
     <div className="tw">
       {sc && (
-        <div className="seg" role="group" aria-label="Running cases">
-          {cases.map((c) => <button key={c.id} type="button" title="Edit this running case" onClick={() => setEditing(c)}>{c.name}</button>)}
-          <button type="button" title="Add a running case" onClick={() => setEditing('new')}>+ Add case</button>
+        <div className="seg" role="group" aria-label={tr('Running cases')}>
+          {cases.map((c) => <button key={c.id} type="button" title={tr('Edit this running case')} onClick={() => setEditing(c)}>{c.name}</button>)}
+          <button type="button" title={tr('Add a running case')} onClick={() => setEditing('new')}>{tr('+ Add case')}</button>
         </div>
       )}
       <table>
@@ -81,7 +82,7 @@ export function FaultPointsTable({ project, selectedId, onSelect, onChange }: { 
           <tr>{HEADERS.map((h, i) => <th key={h} className={NUM.includes(i) ? 'num' : undefined}>{h}</th>)}</tr>
         </thead>
         <tbody>
-          {!rows.length && <tr><td colSpan={HEADERS.length} className="m">No fault points yet: use the Fault point tool on the SLD tab.</td></tr>}
+          {!rows.length && <tr><td colSpan={HEADERS.length} className="m">{tr('No fault points yet: use the Fault point tool on the SLD tab.')}</td></tr>}
           {rows.map((r) => {
             const c = faultRowCells(r, figs[r.point.id]);
             const island = figs[r.point.id]?.inverterOnlyCase;
@@ -91,7 +92,7 @@ export function FaultPointsTable({ project, selectedId, onSelect, onChange }: { 
                 <td>{c[1]}</td>
                 {r.problem ? <td className="st warn" colSpan={HEADERS.length - 2}>{c[2]}</td> : c.slice(2).map((v, i) => cell(r, i + 2, v))}
               </tr>,
-              island && <tr key={`${r.point.id}-island`} onClick={() => onSelect(r.point.id)}><td colSpan={HEADERS.length} className="m" title={`Case: ${island}`}>Inverter-only island: about k × Ir; protective devices may not disconnect in time. Use an electronic trip, an RCD, or a grid-forming battery with enough surge.</td></tr>
+              island && <tr key={`${r.point.id}-island`} onClick={() => onSelect(r.point.id)}><td colSpan={HEADERS.length} className="m" title={tr`Case: ${island}`}>{tr('Inverter-only island: about k × Ir; protective devices may not disconnect in time. Use an electronic trip, an RCD, or a grid-forming battery with enough surge.')}</td></tr>
             ];
           })}
         </tbody>

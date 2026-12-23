@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { boardDiversity, boardOf, feedersOn, memoized } from './network';
 import { recordedPQ } from '../model/existing';
 import { switchedOnBoard } from './capSwitching';
@@ -291,7 +292,7 @@ export function nextFreeSlot(project: Project, boardId: string, phase?: Phase): 
     }
     for (const p of phase ? [phase] : fasesDe(project)) if (!used.has(`${p}${way}`)) return { phase: p, way };
   }
-  throw new Error('No free way');
+  throw new Error(tr('No free way'));
 }
 
 /** A circuit whose breaker is an RCBO (MCB + earth leakage in one): 2P on a 1-phase circuit, 4P on a 3-phase one. */
@@ -359,16 +360,16 @@ const RCD_ORDER: Record<RcdType, number> = { AC: 0, A: 1, F: 2, B: 3 };
 /** The type that covers all of them (B covers F, F covers A, A covers AC); Type A when there are none. */
 export const strictestRcdType = (types: RcdType[]): RcdType => types.reduce<RcdType>((m, t) => (RCD_ORDER[t] > RCD_ORDER[m] ? t : m), 'A');
 /** Printed after the poles only when the type is not A, so the usual case prints as before. */
-const typeText = (t: RcdType) => (t === 'A' ? '' : ` Type ${t}`);
+const typeText = (t: RcdType) => (t === 'A' ? '' : tr` Type ${t}`);
 
 /** The RCD type a circuit needs, Auto, from what the schedule knows of it: Type B for an EV charger (named in its remarks),
  * a 3-phase drive (VFD starter or remarks) or PV; Type F for a 1-phase drive; else Type A. Type AC is never chosen
  * automatically. An inverter air conditioner cannot be told from its points: choose F for it by hand when its maker asks. */
 export function rcdTypeNeeded(f: Feeder): { type: RcdType; why?: string } {
   const remarks = f.remarks ?? '';
-  if (/\bEV\b|\bcharg(er|ing)\b|\bEVSE\b/i.test(remarks) || f.loadType === 'ev') return { type: 'B', why: 'EV charger' };
-  if (f.generation || f.loadType === 'pv' || /\b(PV|solar)\b/i.test(remarks)) return { type: 'B', why: 'PV inverter' };
-  if (f.starter === 'VFD' || /\b(VFD|VSD|inverter drive)\b/i.test(remarks)) return f.phase === 'RYB' ? { type: 'B', why: '3-phase drive' } : { type: 'F', why: '1-phase drive' };
+  if (/\bEV\b|\bcharg(er|ing)\b|\bEVSE\b|\bcargador(es)?\b.*\b(veh[ií]culos?|carros?|autos?)\b|\bveh[ií]culos? el[eé]ctricos?\b/i.test(remarks) || f.loadType === 'ev') return { type: 'B', why: tr('EV charger') };
+  if (f.generation || f.loadType === 'pv' || /\b(PV|solar)\b/i.test(remarks)) return { type: 'B', why: tr('PV inverter') };
+  if (f.starter === 'VFD' || /\b(VFD|VSD|inverter drive|variador(es)?)\b/i.test(remarks)) return f.phase === 'RYB' ? { type: 'B', why: tr('3-phase drive') } : { type: 'F', why: tr('1-phase drive') };
   return { type: 'A' };
 }
 
@@ -448,7 +449,7 @@ export function elcbGroups(project: Project, board: Board): ElcbGroup[] {
     // Auto S-type: an incomer ELCB with RCBOs of a lower IΔn below it waits for them to trip first.
     const sType = sec.elcb?.sType ?? rcbosBelow.some((f) => (f.rcdMa ?? sensitivityFor(project, board, [f], circuitCategory(f))) < sensitivityMa);
     groups.push({ index: sec.index, ways: sec.ways, circuits: cs, category, phaseKw, maxPhaseA, ratingA, sensitivityMa, poles, byHand: sec.elcb, rcdType, incomer: incomer || undefined, sType,
-      label: `${ratingA} A ${sensitivityMa} mA ${poles}P${typeText(rcdType)}${sType ? ' S-type' : ''}` });
+      label: tr`${ratingA} A ${sensitivityMa} mA ${poles}P${typeText(rcdType)}${sType ? tr(' S-type') : ''}` });
   }
   return groups;
 }
@@ -472,7 +473,7 @@ export function oddElcbCircuits(groups: ElcbGroup[]): Map<string, ElcbGroup> {
 export type RcboKind = 'rcbo' | 'afdd' | 'addon';
 export const rcboKindOf = (f: Feeder): RcboKind => f.rcboKind ?? 'rcbo';
 /** How each kind is named on the schedule and in messages. */
-export const RCBO_KIND_TEXT: Record<RcboKind, string> = { rcbo: 'RCBO', afdd: 'AFDD + RCBO', addon: 'MCB + RCD add-on block' };
+export const RCBO_KIND_TEXT: Record<RcboKind, string> = { rcbo: 'RCBO', afdd: tr('AFDD + RCBO'), addon: tr('MCB + RCD add-on block') };
 
 export interface Rcbo { index: number; name: string; kind: RcboKind; circuit: Feeder; ratingA: number; sensitivityMa: number; rcdType: RcdType; label: string }
 
@@ -489,7 +490,7 @@ export function rcbosOf(project: Project, board: Board): Rcbo[] {
     const sensitivityMa = f.rcdMa ?? sensitivityFor(project, board, [f], circuitCategory(f));
     const rcdType = f.rcdType ?? board.rcdType ?? rcdTypeNeeded(f).type;
     const base = `${ratingA} A ${sensitivityMa} mA ${f.phase === 'RYB' ? '4P' : '2P'}${typeText(rcdType)}`;
-    const label = kind === 'afdd' ? `${base} + AFDD` : kind === 'addon' ? `${base} add-on` : base;
+    const label = kind === 'afdd' ? tr`${base} + AFDD` : kind === 'addon' ? tr`${base} add-on` : base;
     return { index, name: `${kind === 'addon' ? 'RCD' : 'RCBO'}-${index}`, kind, circuit: f, ratingA, sensitivityMa, rcdType, label };
   });
 }

@@ -1,3 +1,5 @@
+import { entreFases, esTrifilar, polosDeRed } from '../calc/sistema';
+import { tr } from '../idioma';
 import type { Board, Feeder, Project, SpareWay } from '../types';
 import { incomerDeviceOf } from '../types';
 import { cableTypeOf, needsFireRated } from '../model/cableTypes';
@@ -30,22 +32,22 @@ export const textWidth = (text: string, px: number, bold = false): number =>
 
 /** The TCL and MDL under an end board's symbol: one line "TCL 25.30 · MDL 22.77 kW" when it fits `maxW`, else "TCL 25.30 kW" and "MDL 22.77 kW" on two. */
 export const demandLines = (tcl: string, mdl: string, maxW: number, px = 11): string[] => {
-  const one = `TCL ${tcl} · MDL ${mdl} kW`;
-  return textWidth(one, px) <= maxW ? [one] : [`TCL ${tcl} kW`, `MDL ${mdl} kW`];
+  const one = tr`TCL ${tcl} · MDL ${mdl} kW`;
+  return textWidth(one, px) <= maxW ? [one] : [tr`TCL ${tcl} kW`, tr`MDL ${mdl} kW`];
 };
 
 /** Breaker of a way, DEWA wording: "160A TPN MCCB". The word is the device drawn: ISOLATOR for a switch-disconnector,
  * RCBO (IEC symbols) when the earth leakage is in the breaker symbol. */
-export const breakerText = (f: Feeder, iec = false) => `${f.breakerRatingA}A ${devicePoles(f)} ${iec && rcdInSwitch(f) ? 'RCBO' : f.device === 'ISOL' ? 'ISOLATOR' : deviceKind(f)}`;
+export const breakerText = (f: Feeder, iec = false, p?: Project) => `${f.breakerRatingA}A ${devicePoles(f, p)} ${iec && rcdInSwitch(f) ? tr('RCBO') : f.device === 'ISOL' ? tr('ISOLATOR') : deviceKind(f)}`;
 /** Its breaking capacity, and the earth leakage rating with it: "25 kA · 30mA ELCB". With IEC symbols the mA follows
  * only an RCBO ("10 kA · 30mA"); any other earth leakage names itself in its own box. */
 export const icuText = (f: Feeder, iec = false) => {
-  if (!iec) return `${f.breakerIcuKa} kA${f.rcdMa ? ` · ${f.rcdMa}mA ELCB` : ''}`;
+  if (!iec) return tr`${f.breakerIcuKa} kA${f.rcdMa ? tr` · ${f.rcdMa}mA ELCB` : ''}`;
   const ma = rcdInSwitch(f) ? sldDevices(f).elcb?.ma ?? f.rcdMa : undefined;
-  return `${f.breakerIcuKa} kA${ma ? ` · ${ma}mA` : ''}`;
+  return tr`${f.breakerIcuKa} kA${ma ? tr` · ${ma}mA` : ''}`;
 };
 /** Local isolator at the equipment. */
-export const isolatorText = (f: Feeder) => `${f.breakerRatingA}A ${devicePoles(f)} ISOLATOR (W/P)`;
+export const isolatorText = (f: Feeder, p?: Project) => tr`${f.breakerRatingA}A ${devicePoles(f, p)} ISOLATOR (W/P)`;
 /** A cable that should be fire rated and isn't, flagged after its size. */
 export const fireRatedWarning = (project: Project, f: Feeder) => needsFireRated(project, f) && !cableTypeOf(project, f).fireRated;
 
@@ -64,23 +66,23 @@ export function wayReach(project: Project, f: Feeder, load: boolean, cableRefs =
   const [c1, c2] = cableLines(project, f, cableRefs);
   const unit = iec ? elcbUnitOf(f) : undefined;
   return Math.max(
-    10 + textWidth(breakerText(f, iec), 11, true),
+    10 + textWidth(breakerText(f, iec, project), 11, true),
     10 + textWidth(icuText(f, iec), 10),
     unit ? 10 + 34 : 0,
     unit?.ma ? 10 + textWidth(`${unit.ma}mA`, 10) : 0,
     7 + textWidth(`${c1}${fireRatedWarning(project, f) ? ' ⚠ FR' : ''}`, 9),
     7 + textWidth(c2, cableRefs ? 8 : 9),
-    load && f.localIsolator ? 10 + textWidth(isolatorText(f), 9) : 0
+    load && f.localIsolator ? 10 + textWidth(isolatorText(f, project), 9) : 0
   );
 }
 
 /** Poles of a spare breaker or a space. */
-export const sparePoles = (w: SpareWay) => (w.phase === 'RYB' ? 'TP' : 'SP');
+export const sparePoles = (w: SpareWay, p: Partial<Pick<Project, 'supplySystem'>> = {}) => (w.phase === 'RYB' ? polosDeRed(p) : 'SP');
 /** A spare breaker's label: "63A TP MCCB". */
-export const spareText = (w: SpareWay) => `${w.ratingA}A ${sparePoles(w)}${w.device ? ` ${w.device}` : ''}`;
+export const spareText = (w: SpareWay, p?: Partial<Pick<Project, 'supplySystem'>>) => `${w.ratingA}A ${sparePoles(w, p)}${w.device ? ` ${w.device}` : ''}`;
 /** How far right of its line a spare or a space reaches. */
 export const spareReach = (w: SpareWay) => (w.kind === 'space'
-  ? 10 + Math.max(textWidth('SPACE', 12, true), textWidth(`${sparePoles(w)} · no breaker`, 11))
+  ? 10 + Math.max(textWidth('SPACE', 12, true), textWidth(tr`${sparePoles(w)} · no breaker`, 11))
   : 10 + Math.max(textWidth(spareText(w), 11, true), textWidth('SPARE', 12, true)));
 
 /** The incomer's switching device and its breaking capacity: "500 A TP MCCB (NA)", "Icu 36 kA" (with "< Isc …" when it
@@ -90,13 +92,13 @@ export function incomerTexts(project: Project, b: Board): { device: string; icu?
   if (!dev || b.standby) return undefined;
   const inc = project.feeders.find((f) => f.feedsBoardId === b.id && f.boardId === b.upstreamId);
   const rating = inc?.breakerRatingA ?? b.ratedCurrentA;
-  const poles = inc ? (inc.cores >= 3 ? 'TP' : 'SP') : 'TP';
-  const device = `${rating ? `${rating} A ` : ''}${poles} ${dev === 'MCCB-NA' ? 'MCCB (NA)' : dev === 'ISOL' ? 'ISOLATOR' : dev}`;
+  const poles = !inc || inc.cores >= 3 || entreFases(project, inc) ? polosDeRed(project) : 'SP';
+  const device = `${rating ? `${rating} A ` : ''}${poles} ${dev === 'MCCB-NA' ? tr('MCCB (NA)') : dev === 'ISOL' ? 'ISOLATOR' : dev}`;
   if (!inc?.breakerIcuKa) return { device, low: false };
   const isc = faultWithUnits(project, b.id, impedanceToBoard(project, b.id)).ikKa;
   // An assumed source (placeholder fault level) is no ground for calling the Icu too low.
   const low = Number.isFinite(isc) && inc.breakerIcuKa < isc - 1e-6 && !sourceAssumed(project, b.id);
-  return { device, icu: `Icu ${inc.breakerIcuKa} kA${low ? ` < Isc ${isc.toFixed(1)} kA` : ''}`, low };
+  return { device, icu: tr`Icu ${inc.breakerIcuKa} kA${low ? tr` < Isc ${isc.toFixed(1)} kA` : ''}`, low };
 }
 
 /** A first board's supply lines, title first (bold), as the SLD prints them: from the shared supply model, so the
@@ -126,8 +128,8 @@ export function incomerReach(project: Project, b: Board): number {
 }
 
 /** A board's busbar description, drawn at the busbar's right-hand end on two lines: "630 A TPN+E", "Cu BUSBAR". */
-export const busbarLines = (b: Board): [string, string] | undefined =>
-  b.ratedCurrentA ? [`${b.ratedCurrentA} A TPN+E`, `${b.busbarMaterial === 'aluminium' ? 'Al' : 'Cu'} BUSBAR`] : undefined;
+export const busbarLines = (b: Board, p: Partial<Pick<Project, 'supplySystem'>> = {}): [string, string] | undefined =>
+  b.ratedCurrentA ? [`${b.ratedCurrentA} A ${esTrifilar(p) ? '2P+N+T' : 'TPN+E'}`, `${b.busbarMaterial === 'aluminium' ? 'Al' : 'Cu'} BUSBAR`] : undefined;
 
 /** How far right of the incomer line the busbar must run so its two-line description clears the line. */
 export const busbarReach = (b: Board): number => {

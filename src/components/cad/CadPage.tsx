@@ -121,7 +121,7 @@ import { ImportLayoutsDialog, LayoutManagerDialog, LayoutPaperDialog, LayoutPlot
 import { applySetupManaged, copyManaged, deleteManaged, managerRows, moveManaged, renameManaged, type ManagerCtx } from './cadLayoutManager';
 import { setupsOf, tablesOf as penTablesOf } from '../../model/plotSetup';
 import { plotPrinter, setPlotPrinter } from '../../util/printers';
-import type { PalettePref, ThemePref } from '../../theme/theme';
+import { paletaInicial, type PalettePref, type ThemePref } from '../../theme/theme';
 import { alignView, arrangementOf, arrangeViewports, clipViewport, copyViewport, fitView, isFrozen, isLocked, scalesOf, toggleFrozen, unclipViewport, vpName, vpToModel, vpWindow, withScales, type PlanViewport } from '../../model/planViewports';
 import { renumber, setOf, type PlanType } from '../../model/drawingSet';
 import { PublishDialog, SheetWorkspace } from '../sld/SheetWorkspace';
@@ -7133,7 +7133,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
           onClose={() => setClosing(null)} onDiscard={() => closeNow(closing)}
           onSave={() => { const going = closing; setClosing(null); if (view && cad.saved.current.get(view.file.toLowerCase())) void saveNow().then((ok) => { if (ok) closeNow(going); }); else { closeAfterSave.current = going; startSaveAs(); } }} />}
         {optAt && fileLists && <CadOptions at={optAt} draft={draft} toggles={cad.toggles} gridDots={cad.gridDots} level={fileLists.level} levelSet={fileLists.levelSet} levels={fileLists.levels} unit={fileLists.unit} units={fileLists.units} autosaveMin={autosaveMin} aliases={aliases} keys={keys}
-          app={{ theme: appPrefs?.theme ?? 'dark', palette: appPrefs?.palette ?? 'graphite', cadLabels: !!appPrefs?.cadLabels, ribbonOrder: appPrefs?.ribbonOrder ?? [] }}
+          app={{ theme: appPrefs?.theme ?? 'dark', palette: appPrefs?.palette ?? paletaInicial(), cadLabels: !!appPrefs?.cadLabels, ribbonOrder: appPrefs?.ribbonOrder ?? [] }}
           setups={setupsOf(project).length} penTables={penTablesOf(project).map((x) => x.name)} blockFolder={library.folder ?? ''} onBlockFolder={window.lvds?.cadFile?.chooseBlockFolder ? chooseLibraryFolder : undefined}
           folders={folders} onOutput={onOutput}
           onClose={() => setOptAt(null)}

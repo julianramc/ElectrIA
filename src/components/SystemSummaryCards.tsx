@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { useMemo } from 'react';
 import type { Project } from '../types';
 import { boardSummary, boardsInSupplyOrder, systemSummary } from '../calc/summary';
@@ -38,9 +39,9 @@ export default function SystemSummaryCards({
   return (
     <div className={`cards${only ? ' one' : ''}`}>
       {only !== 'buses' && <section className="card">
-        <h4>System summary</h4>
+        <h4>{tr('System summary')}</h4>
         <div className="summary">
-          <svg width="124" height="112" viewBox="0 0 124 112" aria-label={`Transformer loading ${pct.toFixed(0)} percent`}>
+          <svg width="124" height="112" viewBox="0 0 124 112" aria-label={tr`Transformer loading ${pct.toFixed(0)} percent`}>
             <g transform="rotate(135 62 58)" fill="none" strokeWidth="9" strokeLinecap="round">
               <circle cx="62" cy="58" r={R} stroke="var(--line)" strokeDasharray={`${C * arc} ${C}`} />
               <circle cx="62" cy="58" r={R} stroke={`var(--${status})`} strokeDasharray={`${fill} ${C}`} />
@@ -48,26 +49,26 @@ export default function SystemSummaryCards({
             <text x="62" y="56" textAnchor="middle" style={{ fontSize: 20, fontWeight: 600 }}>
               {sys.transformerLoadingPct === undefined ? '—' : `${pct.toFixed(0)}%`}
             </text>
-            <text x="62" y="72" textAnchor="middle" className="m">transformer</text>
+            <text x="62" y="72" textAnchor="middle" className="m">{tr('transformer')}</text>
             <text x="62" y="106" textAnchor="middle" className="m">
-              {fmt(sys.demandKva)} of {fmt(sys.transformerKva)} kVA
+              {tr`${fmt(sys.demandKva)} of ${fmt(sys.transformerKva)} kVA`}
             </text>
           </svg>
           <dl className="kv">
-            <dt>Connected load</dt>
-            <dd>{txt.power(sys.connectedKw)} kW</dd>
-            <dt>Maximum demand</dt>
-            <dd>{txt.power(sys.demandKw)} kW</dd>
-            <dt>Demand kVA</dt>
-            <dd>{txt.power(sys.demandKva)} kVA</dd>
-            <dt>Power factor</dt>
+            <dt>{tr('Connected load')}</dt>
+            <dd>{tr`${txt.power(sys.connectedKw)} kW`}</dd>
+            <dt>{tr('Maximum demand')}</dt>
+            <dd>{tr`${txt.power(sys.demandKw)} kW`}</dd>
+            <dt>{tr('Demand kVA')}</dt>
+            <dd>{tr`${txt.power(sys.demandKva)} kVA`}</dd>
+            <dt>{tr('Power factor')}</dt>
             <dd>{sys.powerFactor.toFixed(2)}</dd>
-            <dt>Demand current</dt>
+            <dt>{tr('Demand current')}</dt>
             <dd>{txt.current(sys.currentA)} A</dd>
             {sys.generationKw > 0 && (
               <>
-                <dt>Generation (PV)</dt>
-                <dd>{txt.power(sys.generationKw)} kW</dd>
+                <dt>{tr('Generation (PV)')}</dt>
+                <dd>{tr`${txt.power(sys.generationKw)} kW`}</dd>
               </>
             )}
           </dl>
@@ -75,16 +76,16 @@ export default function SystemSummaryCards({
       </section>}
 
       {only !== 'summary' && <section className="card">
-        <h4>Bus voltages and board loading</h4>
+        <h4>{tr('Bus voltages and board loading')}</h4>
         <table className="compact">
           <thead>
             <tr>
-              <th>Board</th>
-              <th>Voltage (V)</th>
-              <th>% nominal</th>
-              <th>Ik″ (kA)</th>
-              <th>Demand (A)</th>
-              <th>Loading</th>
+              <th>{tr('Board')}</th>
+              <th>{tr('Voltage (V)')}</th>
+              <th>{tr('% nominal')}</th>
+              <th>{tr('Ik″ (kA)')}</th>
+              <th>{tr('Demand (A)')}</th>
+              <th>{tr('Loading')}</th>
             </tr>
           </thead>
           <tbody>
@@ -99,7 +100,7 @@ export default function SystemSummaryCards({
                 <td>{txt.fault(a?.faultKA ?? s.faultKA)}</td>
                 <td>{txt.current(s.currentA)}</td>
                 <td className={s.loadingStatus ?? ''}>
-                  {s.loadingPct === undefined ? 'no rating' : `${txt.loading(s.loadingPct)}%`}
+                  {s.loadingPct === undefined ? tr('no rating') : `${txt.loading(s.loadingPct)}%`}
                 </td>
               </tr>
               );
@@ -108,7 +109,7 @@ export default function SystemSummaryCards({
         </table>
         <p className="m note">
           {sourceLabel ??
-            'Built-in estimate: voltage measured from the main busbar (transformer regulation not included). Choose a load-flow engine above the diagram and run the simulation for full results.'}
+            tr('Built-in estimate: voltage measured from the main busbar (transformer regulation not included). Choose a load-flow engine above the diagram and run the simulation for full results.')}
         </p>
       </section>}
     </div>

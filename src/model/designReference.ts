@@ -471,10 +471,14 @@ export function originOf(r: DesignReference, list: DesignReference[]): DesignRef
   return cur;
 }
 
+/** Quien alimenta un proyecto con perfil Colombia, mientras no se escriba cuál es. */
+export const OPERADOR_DE_RED = 'OPERADOR DE RED';
+
 /** The supply authority's short name, for the wording on the forms and on a new main board ("BY DEWA", "DEWA
  * METER CABINET"): from the set the project applied, or the authority that set builds on. DEWA for a project
  * with none (the app's defaults); AUTHORITY where the set is a standard or a company's own. */
-export function supplyAuthorityOf(p: Pick<Project, 'designReference'>, list: DesignReference[] = loadReferences()): string {
+export function supplyAuthorityOf(p: Pick<Project, 'designReference' | 'perfil'>, list: DesignReference[] = loadReferences()): string {
+  if (p.perfil === 'co' && !p.designReference) return OPERADOR_DE_RED;
   if (!p.designReference) return 'DEWA';
   return projectAuthority(p, list) ?? 'AUTHORITY';
 }

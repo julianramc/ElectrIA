@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { cables, getCable, resolveCable } from './cableTable';
 import { feederVoltageV } from './boardVoltage';
 import { feederFamily } from './cableFamily';
@@ -65,7 +66,7 @@ export function vdCandidates(project: Project): Feeder[] {
   return boardsInSupplyOrder(project).flatMap((b) => project.feeders.filter((f) => f.boardId === b.id && isVdCable(f)));
 }
 
-const typeLabel = (f: Feeder) => LOAD_TYPES.find((t) => t.value === loadTypeOf(f))?.label ?? 'Load';
+const typeLabel = (f: Feeder) => LOAD_TYPES.find((t) => t.value === loadTypeOf(f))?.label ?? tr('Load');
 
 export function vdRow(project: Project, f: Feeder): VdRow {
   const from = project.boards.find((b) => b.id === f.boardId) ?? { id: f.boardId, name: f.boardId };
@@ -247,9 +248,9 @@ export function vdDropTooltip(project: Project, r: VdRow): string | undefined {
   const bw = buswayVdPct(project, r.toBoard.id);
   if (tap) {
     const up = r.upstreamPct - bw;
-    return `${r.from.id} (upstream) ${fmtFixed(up, 2)} % + busway (${tap.riser.name}, ${tap.floor}) ${fmtFixed(bw, 2)} % + own cable ${fmtFixed(r.vdPct, 2)} % = ${fmtFixed(r.totalPct, 2)} %`;
+    return tr`${r.from.id} (upstream) ${fmtFixed(up, 2)} % + busway (${tap.riser.name}, ${tap.floor}) ${fmtFixed(bw, 2)} % + own cable ${fmtFixed(r.vdPct, 2)} % = ${fmtFixed(r.totalPct, 2)} %`;
   }
-  return `${r.from.id} (upstream) ${fmtFixed(r.upstreamPct, 2)} % + own cable ${fmtFixed(r.vdPct, 2)} % = ${fmtFixed(r.totalPct, 2)} %`;
+  return tr`${r.from.id} (upstream) ${fmtFixed(r.upstreamPct, 2)} % + own cable ${fmtFixed(r.vdPct, 2)} % = ${fmtFixed(r.totalPct, 2)} %`;
 }
 
 /** The row's calculation written out, for the page and the report. */
@@ -259,18 +260,18 @@ export function vdFormula(project: Project, r: VdRow): string {
   const a = b ? b.a : r.ib, pf = b ? b.pf : r.pf, sin = b ? b.sin : Math.sqrt(Math.max(0, 1 - r.pf * r.pf));
   const { texto: k, base_V: base } = baseCaida(project, r.feeder, feederVoltageV(project, r.feeder));
   const basis = b
-    ? `Incomer, from the downstream P and Q: drop on phase ${b.phase} (${fmtFixed(a, 1)} A, PF ${pf.toFixed(3)}${b.leading ? ' leading' : ''})${b.phase !== b.currentPhase ? `; the current ${fmtFixed(r.ib, 1)} A is on phase ${b.currentPhase}` : ''}. `
+    ? tr`Incomer, from the downstream P and Q: drop on phase ${b.phase} (${fmtFixed(a, 1)} A, PF ${pf.toFixed(3)}${b.leading ? tr(' leading') : ''})${b.phase !== b.currentPhase ? tr`; the current ${fmtFixed(r.ib, 1)} A is on phase ${b.currentPhase}` : ''}. `
     : '';
   const tap = r.toBoard ? buswayTapOf(project, r.toBoard.id) : undefined;
   const bw = tap ? buswayVdPct(project, r.toBoard!.id) : 0;
   const upText = tap
-    ? `+ ${fmtFixed(r.upstreamPct - bw, 2)} % upstream + ${fmtFixed(bw, 2)} % busway`
-    : `+ ${fmtFixed(r.upstreamPct, 2)} % upstream`;
+    ? tr`+ ${fmtFixed(r.upstreamPct - bw, 2)} % upstream + ${fmtFixed(bw, 2)} % busway`
+    : tr`+ ${fmtFixed(r.upstreamPct, 2)} % upstream`;
   const txPct = r.feeder.inlineTx ? inlineTxDropPct(project, r.feeder) : 0;
   if (r.feeder.inlineTx && r.feeder.lengthM === 0) {
     return `${basis}Transformer regulation = ${fmtFixed(txPct, 2)} % (${fmtFixed(r.vdV, 2)} V of ${fmtFixed(base, 0)} V); ${upText} = ${fmtFixed(r.totalPct, 2)} %`;
   }
-  const txNote = txPct ? ` + ${fmtFixed(txPct, 2)} % tx regulation` : '';
+  const txNote = txPct ? tr` + ${fmtFixed(txPct, 2)} % tx regulation` : '';
   return `${basis}ΔV = ${k} × I × L × (R cosφ + X sinφ)${runs > 1 ? ` ÷ ${runs} runs` : ''} = ${k} × ${fmtFixed(a, 1)} A × ${fmtFixed(cableLengthM(r.feeder.lengthM) / 1000, 3)} km × (${fmtFixed(r.rOhmPerKm, 3)} × ${fmtFixed(pf, 3)} + ${fmtFixed(r.xOhmPerKm, 3)} × ${fmtFixed(sin, 3)}) Ω/km${txNote} = ${fmtFixed(r.vdV, 2)} V = ${fmtFixed(r.vdPct, 2)} % of ${fmtFixed(base, 0)} V; ${upText} = ${fmtFixed(r.totalPct, 2)} %`;
 }
 

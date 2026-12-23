@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { iecAmbientFactor, cablesInUse, INSTALL_METHODS, isBuried, methodOf, methodRating, type CableSource, type InstallMethod } from './cableTable';
 import { bunchedFactor } from './cableTray';
 import { buriedGroupFactor, GROUND_TEMP_RANGE_C, groundTempFactor, SOIL_RANGE_KMW, soilFactor } from './containment';
@@ -48,8 +49,8 @@ export function ratingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 
     // En una ruta de bandeja vale el menor de los dos agrupamientos.
     const grupo = Math.min(valor.factorAgrupamiento, trayFactor ?? 1), bandeja = grupo < valor.factorAgrupamiento;
     const factors = valor.porTerminales && !bandeja
-      ? [{ label: 'terminales del equipo', value: 1 }]
-      : [{ label: `ambiente ${ambiente_C} °C`, value: valor.factorAmbiente }, { label: bandeja ? 'agrupamiento en la bandeja' : `agrupamiento, ${3 * runs} conductores`, value: grupo }];
+      ? [{ label: tr('terminales del equipo'), value: 1 }]
+      : [{ label: tr`ambiente ${ambiente_C} °C`, value: valor.factorAmbiente }, { label: bandeja ? tr('agrupamiento en la bandeja') : tr`agrupamiento, ${3 * runs} conductores`, value: grupo }];
     if (valor.ampacidad_A === null) return { method, factors, runs, iz: NaN, missing: advertencias[0] };
     return { method, baseA: valor.base_A!, source: 'norma', factors, runs, iz: valor.base_A! * factors.reduce((p, f) => p * f.value, 1) * runs };
   }
@@ -57,14 +58,14 @@ export function ratingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 
   if (isBuried(method)) {
     const ducts = method === 'D1';
     const t = project.groundTempC ?? REFERENCE_GROUND_C, rho = project.soilResistivityKmW ?? REFERENCE_SOIL_KMW;
-    factors.push({ label: `ground ${t} °C`, value: groundTempFactor(t) }, { label: `soil ${rho} K·m/W`, value: soilFactor(rho, ducts) });
-    factors.push({ label: `grouping, ${runs} ${ducts ? 'in ducts' : 'in the ground'}`, value: buriedGroupFactor(runs, ducts) });
+    factors.push({ label: tr`ground ${t} °C`, value: groundTempFactor(t) }, { label: tr`soil ${rho} K·m/W`, value: soilFactor(rho, ducts) });
+    factors.push({ label: tr`grouping, ${runs} ${ducts ? tr('in ducts') : tr('in the ground')}`, value: buriedGroupFactor(runs, ducts) });
   } else {
-    factors.push({ label: `ambient ${project.ambientC} °C`, value: iecAmbientFactor(project.ambientC, family) });
-    if (method === 'E') factors.push({ label: trayFactor !== undefined ? 'grouping on the tray route' : `grouping, ${runs} on a tray`, value: trayFactor ?? (defaultGroup ? defaultGroup(runs) : 1) });
-    else factors.push({ label: `grouping, ${runs} bunched`, value: bunchedFactor(runs) });
+    factors.push({ label: tr`ambient ${project.ambientC} °C`, value: iecAmbientFactor(project.ambientC, family) });
+    if (method === 'E') factors.push({ label: trayFactor !== undefined ? tr('grouping on the tray route') : tr`grouping, ${runs} on a tray`, value: trayFactor ?? (defaultGroup ? defaultGroup(runs) : 1) });
+    else factors.push({ label: tr`grouping, ${runs} bunched`, value: bunchedFactor(runs) });
   }
-  if (!rating) return { method, factors, runs, iz: NaN, missing: isDefaultFamily(family) ? `no ${method} rating for ${csaMm2} mm² (Cables.xlsx or reference)` : `no ${method} rating for ${csaMm2} mm² ${familyLabel(family!)} (Cables.xlsx)` };
+  if (!rating) return { method, factors, runs, iz: NaN, missing: isDefaultFamily(family) ? tr`no ${method} rating for ${csaMm2} mm² (Cables.xlsx or reference)` : tr`no ${method} rating for ${csaMm2} mm² ${familyLabel(family!)} (Cables.xlsx)` };
   const iz = rating.a * factors.reduce((p, f) => p * f.value, 1) * runs;
   return { method, baseA: rating.a, source: rating.source, factors, runs, iz };
 }
@@ -85,11 +86,11 @@ export function groundChecks(project: Project): { status: 'warn' | 'bad'; text: 
   if (project.perfil === 'co' || !cablesInUse(project).some((f) => isBuried(methodOf(f)))) return [];
   const out: { status: 'warn' | 'bad'; text: string }[] = [];
   const check = (v: number | undefined, ref: number, name: string, unit: string, min: number, max: number) => {
-    if (v === undefined) out.push({ status: 'warn', text: `Buried cables: ${name} not set — the IEC reference ${ref} ${unit} is used (Project settings)` });
-    else if (!Number.isFinite(v)) out.push({ status: 'bad', text: `Buried cables: ${name} is not a number` });
-    else if (v < min || v > max) out.push({ status: 'bad', text: `Buried cables: ${name} ${v} ${unit} is outside the ${min}–${max} ${unit} the derating table covers` });
+    if (v === undefined) out.push({ status: 'warn', text: tr`Buried cables: ${name} not set — the IEC reference ${ref} ${unit} is used (Project settings)` });
+    else if (!Number.isFinite(v)) out.push({ status: 'bad', text: tr`Buried cables: ${name} is not a number` });
+    else if (v < min || v > max) out.push({ status: 'bad', text: tr`Buried cables: ${name} ${v} ${unit} is outside the ${min}–${max} ${unit} the derating table covers` });
   };
   check(project.groundTempC, REFERENCE_GROUND_C, 'ground temperature', '°C', GROUND_TEMP_RANGE_C.min, GROUND_TEMP_RANGE_C.max);
-  check(project.soilResistivityKmW, REFERENCE_SOIL_KMW, 'soil thermal resistivity', 'K·m/W', SOIL_RANGE_KMW.min, SOIL_RANGE_KMW.max);
+  check(project.soilResistivityKmW, REFERENCE_SOIL_KMW, tr('soil thermal resistivity'), 'K·m/W', SOIL_RANGE_KMW.min, SOIL_RANGE_KMW.max);
   return out;
 }

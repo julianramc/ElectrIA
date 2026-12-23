@@ -1,3 +1,5 @@
+import { tr } from '../idioma';
+import { entreFases, esTrifilar } from '../calc/sistema';
 import { Grid3x3, Grip, Maximize2, Minimize2, Scan, Square, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { withNetwork } from '../calc/network';
 import { txName } from '../model/transformers';
@@ -218,7 +220,7 @@ export function outsideTies(project: Project, whole: Project, order: string[]): 
     const [here, other] = drawn.has(tie.a) && !drawn.has(tie.b) ? [tie.a, tie.b] : drawn.has(tie.b) && !drawn.has(tie.a) ? [tie.b, tie.a] : [];
     if (!here || !other || !whole.boards.some((b) => b.id === other)) continue;
     const tag = txName(whole, other);
-    out.push({ tie, boardId: here, dir: (at.get(other) ?? Infinity) < (at.get(here) ?? 0) ? -1 : 1, text: [`${tie.id} to ${other}`, ...(tag ? [`(${tag})`] : [])] });
+    out.push({ tie, boardId: here, dir: (at.get(other) ?? Infinity) < (at.get(here) ?? 0) ? -1 : 1, text: [tr`${tie.id} to ${other}`, ...(tag ? [`(${tag})`] : [])] });
   }
   return out;
 }
@@ -245,7 +247,7 @@ const mvFrameRoom = (project: Project, dewa: boolean) =>
 /** A UPS board's tag: its rating and how loaded it is by its board's demand. */
 const upsTag = (project: Project, b: Board) => {
   const pct = upsLoadingPct(project, b);
-  return { text: `UPS ${b.upsKva ?? '—'} kVA${pct !== undefined ? ` · ${fmtFixed(pct, 0)}%` : ''}`, pct };
+  return { text: tr`UPS ${b.upsKva ?? '—'} kVA${pct !== undefined ? ` · ${fmtFixed(pct, 0)}%` : ''}`, pct };
 };
 /** A board's final circuits as the SLD sums them up: how many (and its spares) with their demand, then the demand per phase. */
 const circuitLines = (project: Project, b: Board, circuits: Feeder[]): [string, string] => {
@@ -256,12 +258,12 @@ const circuitLines = (project: Project, b: Board, circuits: Feeder[]): [string, 
 /** How far right of its incomer line the labels of a board with no outgoing ways reach: its incomer device, or the name,
  * tags and Level and room line beside its symbol. In DEWA style its frame runs BOARD_FRAME_PAD past them. */
 const endBoardReach = (project: Project, b: Board, tags: string[], place?: string) => Math.max(incomerReach(project, b),
-  BOARD_SYM / 2 + 8 + Math.max(textWidth(trunc(b.id, 14), 12, true), textWidth('NO OUTGOING WAYS', 10.5), ...(place ? [textWidth(place, 10.5)] : []), ...tags.map((t) => textWidth(t, 10.5, true))));
+  BOARD_SYM / 2 + 8 + Math.max(textWidth(trunc(b.id, 14), 12, true), textWidth(tr('NO OUTGOING WAYS'), 10.5), ...(place ? [textWidth(place, 10.5)] : []), ...tags.map((t) => textWidth(t, 10.5, true))));
 
 /** Gap between an unframed LV earth-pit detail and the incomer line on its right. */
 const EARTH_DETAIL_GAP = 10;
 /** The electrode note of an unframed LV earth-pit detail, on two lines so the detail stays narrow. */
-const electrodeNote = (el: number) => [`MIN. ${el} m ELECTRODE WITH`, 'INSPECTION PIT AND COVER'];
+const electrodeNote = (el: number) => [tr`MIN. ${el} m ELECTRODE WITH`, tr('INSPECTION PIT AND COVER')];
 /** An unframed detail's test link: this far left of the incomer line, clear of the voltage label. */
 const EARTH_TL_IN = 50;
 /** An unframed detail's last pit stands this far left of the incomer line: clear of the test link,
@@ -276,7 +278,7 @@ const PIT_ZONE_PAD = 11;
 const earthDetailWidth = (project: Project, b: Board, pits: number, lvIds?: string[]) => {
   const el = b.earthing?.electrodeM ?? project.earthingPlan?.electrodeM ?? 3;
   const ids = lvIds?.length === pits ? ` · ${lvIds.join(', ')}` : '';
-  return Math.ceil(Math.max(124, textWidth(`LV EARTH PITS (${pits} NO.)${ids}`, 8, true), textWidth(`1C ${earthConductorOf(project, b)}mm² CU/PVC`, 7.5),
+  return Math.ceil(Math.max(124, textWidth(tr`LV EARTH PITS (${pits} NO.)${ids}`, 8, true), textWidth(`1C ${earthConductorOf(project, b)}mm² CU/PVC`, 7.5),
     ...electrodeNote(el).map((t) => textWidth(t, 7.5)), (pits - 1) * 24 + EARTH_PITS_IN + 4));
 };
 /** Lift of the root bus that gives an unframed main board's LV earth-pit detail its own band. */
@@ -347,7 +349,7 @@ function ViewZoomChip({ view, W, subscribe, onFit }: { view: RefObject<ViewBox>;
 const dbSpareText = (b: Board): string => {
   const ways = dbSpares(b);
   const sp = ways.filter((w) => w.kind === 'spare').length, gap = ways.length - sp;
-  return ways.length ? ` + ${[sp ? `${sp} spare` : '', gap ? `${gap} space` : ''].filter(Boolean).join(', ')}` : '';
+  return ways.length ? ` + ${[sp ? tr`${sp} spare` : '', gap ? tr`${gap} space` : ''].filter(Boolean).join(', ')}` : '';
 };
 const trunc = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
@@ -372,7 +374,7 @@ function BoardSymbol({ project, board: b, x, top, status, sel, place, tint }: { 
       {sel && <rect x={x - 25 * s} y={top + 3.5 * s} width={50 * s} height={25 * s} style={{ fill: 'none', stroke: 'var(--acc)', strokeWidth: 2 }} />}
       <text className="b lod-name" x={x + h + 8} y={top + 16}>{trunc(b.id, 14)}</text>
       {status && <circle className="status-dot" cx={x + h + 8 + textWidth(trunc(b.id, 14), 12, true) + 7} cy={top + 12} r="3" style={{ fill: `var(--${status})` }} />}
-      <text className="m" x={x + h + 8} y={top + 30}>{`${kind}${b.existing ? ' · EXISTING' : ''}`}</text>
+      <text className="m" x={x + h + 8} y={top + 30}>{`${kind}${b.existing ? tr(' · EXISTING') : ''}`}</text>
       {place && <text className="m" x={x + h + 8} y={top + 44}>{place}</text>}
     </g>
   );
@@ -387,7 +389,7 @@ function BoardSymbol({ project, board: b, x, top, status, sel, place, tint }: { 
 function DevicePlaceholder({ x, y, todo }: { x: number; y: number; todo: SwitchgearTodo }) {
   return (
     <g className="todo-device" data-todo-device={todo.part === 'incomer' ? `i:${todo.boardId}` : `o:${todo.feederId}`}>
-      <title>{`${todo.item}: ${todo.needs}${todo.suggested ? ' (suggested, check)' : ''}`}</title>
+      <title>{`${todo.item}: ${todo.needs}${todo.suggested ? tr(' (suggested, check)') : ''}`}</title>
       <rect x={x - 6} y={y} width="12" height="16" className="ln" style={{ fill: 'none', strokeDasharray: '3 2' }} />
       <text x={x} y={y + 12} textAnchor="middle" className="m">?</text>
     </g>
@@ -569,25 +571,25 @@ export default function SystemDiagram({
     const w = textWidth('len?', 10, true) + 6, x0 = centred ? x - w / 2 : x;
     return (
       <g className="len-check">
-        <title>Moved to another source — check the incomer cable length</title>
+        <title>{tr('Moved to another source — check the incomer cable length')}</title>
         <rect x={x0} y={y - 10} width={w} height={13} rx="4" />
-        <text x={x0 + 3} y={y}>len?</text>
+        <text x={x0 + 3} y={y}>{tr('len?')}</text>
       </g>
     );
   };
   const feederTags = (id: string): Tag[] => {
     // Earth fault loop colouring: Zs against its limit on every feeder.
     const e = earthing?.get(id);
-    const earthTag: Tag[] = e && !scTab ? [{ text: `Zs ${fmtFixed(e.zsOhm, 2)} / ${fmtFixed(e.maxZsOhm, 2)} Ω`, cls: e.status }] : [];
+    const earthTag: Tag[] = e && !scTab ? [{ text: tr`Zs ${fmtFixed(e.zsOhm, 2)} / ${fmtFixed(e.maxZsOhm, 2)} Ω`, cls: e.status }] : [];
     const a = annotations?.feeders[id];
     if (!a || !layers) return earthTag;
     const t: (Tag | false)[] = [
       layers.current && a.currentA !== undefined && { text: `${fmtFixed(a.currentA, 0)} A`, cls: 'r-cur' },
       layers.vd && a.vdTotalPct !== undefined && { text: `ΔV ${fmtFixed(a.vdTotalPct, 2)}%`, cls: a.vdStatus ?? '' },
-      layers.fault && a.faultKA !== undefined && { text: `Ik ${fmtFixed(a.faultKA, 1)} kA`, cls: 'r-fault' },
+      layers.fault && a.faultKA !== undefined && { text: tr`Ik ${fmtFixed(a.faultKA, 1)} kA`, cls: 'r-fault' },
       layers.fault && icuShort(id),
-      layers.pf && a.pf !== undefined && { text: `PF ${a.pf.toFixed(2)}`, cls: 'r-pf' },
-      layers.loading && a.loadingPct !== undefined && { text: `${fmtFixed(a.loadingPct, 0)}% of In`, cls: a.loadingStatus ?? '' }
+      layers.pf && a.pf !== undefined && { text: tr`PF ${a.pf.toFixed(2)}`, cls: 'r-pf' },
+      layers.loading && a.loadingPct !== undefined && { text: tr`${fmtFixed(a.loadingPct, 0)}% of In`, cls: a.loadingStatus ?? '' }
     ];
     return [...t.filter((x): x is Tag => !!x), ...earthTag];
   };
@@ -599,7 +601,7 @@ export default function SystemDiagram({
   const vdCls = (pct: number, limit: number) => (!Number.isFinite(pct) || pct > limit ? 'bad' : pct > limit * 0.85 ? 'warn' : 'ok');
   const vdRowOf = (id: string): VdRow | undefined => vdView?.fig.rows[id];
   /** Under a cable: the design current and the cable's own drop. */
-  const vdOwn = (r: VdRow) => `Ib ${fmtFixed(r.ib, 0)} A · ${fmtFixed(r.vdPct, 2)} %`;
+  const vdOwn = (r: VdRow) => tr`Ib ${fmtFixed(r.ib, 0)} A · ${fmtFixed(r.vdPct, 2)} %`;
   /** At a busbar: the drop from the transformer's LV terminals, then the board's worst final circuit and its total against the limit. */
   const vdBoardLines = (boardId: string): Tag[] => {
     if (!vdView) return [];
@@ -607,8 +609,8 @@ export default function SystemDiagram({
     return [
       ...(vdView.du && total !== undefined ? [{ text: `ΔU ${fmtFixed(total, 2)} %`, cls: vdCls(total, fig.limitPct) }] : []),
       ...(vdView.worst && w ? [
-        { text: `${w.feeder.id} worst final · ${sizeText(w.feeder.cableCsaMm2)} · ${w.feeder.lengthM} m · ${fmtFixed(w.ib, 0)} A · ${fmtFixed(w.vdPct, 2)} %`, cls: 'm' },
-        ...(w.totalPct > w.limitPct ? [{ text: `Total ${fmtFixed(w.totalPct, 2)} % > ${+w.limitPct.toFixed(2)} % ✕`, cls: 'bad' }] : [{ text: `Total ${fmtFixed(w.totalPct, 2)} %`, cls: vdCls(w.totalPct, w.limitPct) }])
+        { text: tr`${w.feeder.id} worst final · ${sizeText(w.feeder.cableCsaMm2)} · ${w.feeder.lengthM} m · ${fmtFixed(w.ib, 0)} A · ${fmtFixed(w.vdPct, 2)} %`, cls: 'm' },
+        ...(w.totalPct > w.limitPct ? [{ text: tr`Total ${fmtFixed(w.totalPct, 2)} % > ${+w.limitPct.toFixed(2)} % ✕`, cls: 'bad' }] : [{ text: tr`Total ${fmtFixed(w.totalPct, 2)} %`, cls: vdCls(w.totalPct, w.limitPct) }])
       ] : [])
     ];
   };
@@ -619,15 +621,15 @@ export default function SystemDiagram({
     const at = msView?.dip ? msView.fig.busbar[msView.on][boardId] : undefined;
     if (!msView || !at) return [];
     const limit = msView.fig.limits.busbarPct;
-    return [{ text: `Dip ${fmtFixed(at.dipPct, 1)} % when ${at.motorId} starts`, cls: msCls(at.dipPct, limit) }, { text: `${at.dipPct > limit ? '>' : '≤'} ${+limit.toFixed(1)} % ${at.dipPct > limit ? '✕' : '✓'}`, cls: at.dipPct > limit ? 'bad' : 'm' }];
+    return [{ text: tr`Dip ${fmtFixed(at.dipPct, 1)} % when ${at.motorId} starts`, cls: msCls(at.dipPct, limit) }, { text: `${at.dipPct > limit ? '>' : '≤'} ${+limit.toFixed(1)} % ${at.dipPct > limit ? '✕' : '✓'}`, cls: at.dipPct > limit ? 'bad' : 'm' }];
   };
   /** Under a motor: its start current and the dip at its terminals while it starts, against the limit. */
   const msMotorLines = (f: Feeder): Tag[] => {
     const row = msView?.fig.byFeeder[f.id]?.find((r) => r.on === msView.on);
     if (!msView || !row) return [];
     return [
-      { text: `Ist ${fmtFixed(row.startA, 0)} A · ${+row.multiple.toFixed(2)} × Ir`, cls: 'm' },
-      ...(msView.dip ? [{ text: `Dip ${fmtFixed(row.terminalDipPct, 1)} % ${row.terminalDipPct > row.terminalLimitPct ? '>' : '≤'} ${+row.terminalLimitPct.toFixed(1)} % ${row.terminalDipPct > row.terminalLimitPct ? '✕' : '✓'}`, cls: msCls(row.terminalDipPct, row.terminalLimitPct) }] : [])
+      { text: tr`Ist ${fmtFixed(row.startA, 0)} A · ${+row.multiple.toFixed(2)} × Ir`, cls: 'm' },
+      ...(msView.dip ? [{ text: tr`Dip ${fmtFixed(row.terminalDipPct, 1)} % ${row.terminalDipPct > row.terminalLimitPct ? '>' : '≤'} ${+row.terminalLimitPct.toFixed(1)} % ${row.terminalDipPct > row.terminalLimitPct ? '✕' : '✓'}`, cls: msCls(row.terminalDipPct, row.terminalLimitPct) }] : [])
     ];
   };
   // Devices still to be chosen after a study was turned into a full project: a dashed "?" in place of the symbol.
@@ -636,16 +638,16 @@ export default function SystemDiagram({
   const icuShort = (id: string): Tag | false => {
     const f = project.feeders.find((x) => x.id === id);
     const ik = f && annotations?.boards[f.boardId]?.faultKA;
-    return !sc && !!f && ik !== undefined && f.breakerIcuKa > 0 && f.breakerIcuKa < ik && !sourceAssumed(project, f.boardId) && { text: `✕ Icu ${f.breakerIcuKa} < Ik ${ik.toFixed(1)} kA`, cls: 'bad' };
+    return !sc && !!f && ik !== undefined && f.breakerIcuKa > 0 && f.breakerIcuKa < ik && !sourceAssumed(project, f.boardId) && { text: tr`✕ Icu ${f.breakerIcuKa} < Ik ${ik.toFixed(1)} kA`, cls: 'bad' };
   };
   const boardTags = (id: string): Tag[] => {
     const a = annotations?.boards[id];
     if (!a || !layers) return [];
     const t: (Tag | false)[] = [
       layers.voltage && a.voltageV !== undefined && { text: `${a.voltageV.toFixed(0)} V · ${a.voltagePct!.toFixed(1)}%`, cls: a.voltageStatus ?? '' },
-      layers.fault && a.faultKA !== undefined && { text: `Ik″ ${fmtFixed(a.faultKA, 1)} kA`, cls: 'r-fault' },
-      layers.fault && a.ipKA !== undefined && { text: `ip ${a.ipKA.toFixed(1)} kA`, cls: 'r-fault' },
-      layers.pf && a.pf !== undefined && { text: `PF ${a.pf.toFixed(2)}`, cls: 'r-pf' }
+      layers.fault && a.faultKA !== undefined && { text: tr`Ik″ ${fmtFixed(a.faultKA, 1)} kA`, cls: 'r-fault' },
+      layers.fault && a.ipKA !== undefined && { text: tr`ip ${a.ipKA.toFixed(1)} kA`, cls: 'r-fault' },
+      layers.pf && a.pf !== undefined && { text: tr`PF ${a.pf.toFixed(2)}`, cls: 'r-pf' }
     ];
     return t.filter((x): x is Tag => !!x);
   };
@@ -674,11 +676,11 @@ export default function SystemDiagram({
   // Without it, one 11 kV line over the main boards on the 11 kV side, the utility above their middle.
   const mvRoots = layout.roots.filter((r) => onMvSide(r.board));
   const utilityX = mvRoots.length ? (mvRoots[0].x + mvRoots[mvRoots.length - 1].x) / 2 : layout.utilityX;
-  const gridTitle = (g: GridSource) => `${g.name}${g.operator ? ` (${g.operator})` : ''}${g.primarySubstation ? `, from ${g.primarySubstation}` : ''}${g.feederRef ? ` feeder ${g.feederRef}` : ''}: ${gridLabel(g)}`;
+  const gridTitle = (g: GridSource) => `${g.name}${g.operator ? ` (${g.operator})` : ''}${g.primarySubstation ? tr`, from ${g.primarySubstation}` : ''}${g.feederRef ? tr` feeder ${g.feederRef}` : ''}: ${gridLabel(g)}`;
   const rmuTitle = (name: string) => {
     const feeds = (mvRing?.rmus.find((g) => g.item.name === name)?.item.tees ?? []).filter((t): t is string => !!t);
     const ratings = rmuRatings(whole, name);
-    return `${rmuLabel(whole, name)}: ring main unit feeding ${feeds.join(', ') || 'no transformer'}${ratings ? ` — ${ratings}` : ''}`;
+    return tr`${rmuLabel(whole, name)}: ring main unit feeding ${feeds.join(', ') || tr('no transformer')}${ratings ? ` — ${ratings}` : ''}`;
   };
   const pitIds = (key: string) => m2s(earthPits.get(key));
   // A framed panel's name box: as wide as the room left of the incomer allows (never across it),
@@ -699,10 +701,10 @@ export default function SystemDiagram({
     const sm = panelSummary(project, b);
     const iscRaw = faultWithUnits(project, b.id, impedanceToBoard(project, b.id)).ikKa;
     const isc = Number.isFinite(iscRaw) ? iscRaw : undefined;
-    const loc = wrapText(`LOC : ${boardLocation(project, b) || '—'}`, max, 2);
+    const loc = wrapText(tr`LOC : ${boardLocation(project, b) || '—'}`, max, 2);
     const rows = [
-      ...(scTab ? [] : [`TCL = ${fmtFixed(sm.tclKw, 2)} kW`, `MDL = ${fmtFixed(sm.mdlKw, 2)} kW`, ...loc.map((t, i) => (i ? `      ${t}` : t))]),
-      ...(isc !== undefined ? [`Isc = ${isc.toFixed(1)} kA`] : []),
+      ...(scTab ? [] : [tr`TCL = ${fmtFixed(sm.tclKw, 2)} kW`, tr`MDL = ${fmtFixed(sm.mdlKw, 2)} kW`, ...loc.map((t, i) => (i ? `      ${t}` : t))]),
+      ...(isc !== undefined ? [tr`Isc = ${isc.toFixed(1)} kA`] : []),
       // Existing board: its tag and recorded maximum demand.
       ...(b.existing ? existingRows(b, max) : [])
     ];
@@ -710,7 +712,7 @@ export default function SystemDiagram({
   };
   // The Level and room line under a board's name: its level and room (cut to fit), or on the screen "Not on a plan".
   const showPlace = !!layers?.location;
-  const placeOf = (b: Board, max = 30): string | undefined => { const t = boardLocation(project, b); return t ? trunc(t, max) : lod ? 'Not on a plan' : undefined; };
+  const placeOf = (b: Board, max = 30): string | undefined => { const t = boardLocation(project, b); return t ? trunc(t, max) : lod ? tr('Not on a plan') : undefined; };
   // CAD label limits follow neighbouring drops on the same row. This is
   // export metadata only; it does not change the live or printed diagram.
   const cadSlots = useMemo(() => {
@@ -1067,7 +1069,7 @@ export default function SystemDiagram({
   const winDone = useRef(false); // the click after a window is not a click on the empty drawing
   const setPicks = (list: PickItem[]) => {
     setPicked(list);
-    onStatus?.(list.length >= 2 ? `${list.length} picked: a right-click on any of them opens the menu for all of them. Esc clears.` : list.length === 1 ? '1 picked' : 'Nothing to pick');
+    onStatus?.(list.length >= 2 ? tr`${list.length} picked: a right-click on any of them opens the menu for all of them. Esc clears.` : list.length === 1 ? '1 picked' : tr('Nothing to pick'));
   };
   /** Shift+click: add or take away one load or board. The first one also takes in what is selected now. */
   const togglePick = (item: PickItem) => {
@@ -1288,13 +1290,13 @@ export default function SystemDiagram({
     setMoveTool(null);
     setMoveAt(null);
     setHover(null);
-    if (cancelled) onStatus?.('Move cancelled');
+    if (cancelled) onStatus?.(tr('Move cancelled'));
   }
   /** Starts the Move tool on a board or a load (not a main board: it has no incomer). */
   function startMove(t: SldTarget | null | undefined) {
     if (!onMoveItem || !t || (t.kind !== 'board' && t.kind !== 'feeder')) return;
     const item: MoveItem = { kind: t.kind === 'board' ? 'board' : 'feeder', id: t.id };
-    if (item.kind === 'board' && !project.boards.find((b) => b.id === item.id)?.upstreamId) { onStatus?.('A main board has no incomer to move'); return; }
+    if (item.kind === 'board' && !project.boards.find((b) => b.id === item.id)?.upstreamId) { onStatus?.(tr('A main board has no incomer to move')); return; }
     const f = item.kind === 'feeder' ? project.feeders.find((x) => x.id === item.id) : undefined;
     if (item.kind === 'feeder' && !f) return;
     setArmedItem(null);
@@ -1303,8 +1305,8 @@ export default function SystemDiagram({
     setMoveList(null);
     setMoveTool({ item, label: item.kind === 'board' ? item.id : f!.name || item.id });
     onStatus?.(item.kind === 'board'
-      ? `Click a busbar to supply ${item.id} from it, or a load to place it before that one. Esc or a right-click cancels.`
-      : `Click a busbar to put ${item.id} on it, or a load to place it before that one. Esc or a right-click cancels.`);
+      ? tr`Click a busbar to supply ${item.id} from it, or a load to place it before that one. Esc or a right-click cancels.`
+      : tr`Click a busbar to put ${item.id} on it, or a load to place it before that one. Esc or a right-click cancels.`);
     rootRef.current?.focus();
   }
   function clickMove(e: React.MouseEvent) {
@@ -1404,7 +1406,7 @@ export default function SystemDiagram({
     else if (a === 'deselect') setPicked([]);
     else if (a === 'similar' && m.t.kind === 'feeder') setPicks(v === 'failing' ? selectAll(project, results, 'failing') : similarLoads(project, m.t.id, v === 'all' ? 'all' : 'board'));
     else if (a === 'below' && m.t.kind === 'board') setPicks(branchItems(project, m.t.id));
-    else if (a === 'branch' && m.t.kind === 'board') { setBranchOf(m.t.id); onStatus?.(`Showing ${m.t.id}'s branch only — Esc or Show everything ends it`); }
+    else if (a === 'branch' && m.t.kind === 'board') { setBranchOf(m.t.id); onStatus?.(tr`Showing ${m.t.id}'s branch only — Esc or Show everything ends it`); }
     else if (a === 'showall') setBranchOf(null);
     else if (a === 'select' && v) { const [what, kind] = v.split('|'); if (what === 'loads' || what === 'failing' || what === 'warn' || what === 'kind') setPicks(selectAll(project, results, what, kind)); }
     else if (a === 'moveto' && m.t.kind === 'several') { setMoveQ(''); setMoveList({ item: { kind: 'feeder', id: '' }, several: m.t.items, x: m.x, y: m.y }); }
@@ -1429,7 +1431,7 @@ export default function SystemDiagram({
       data-doc-id="sld-canvas"
       className={`sysdiag ${tool === 'pan' ? 'pan' : ''}${armed && onDropItem ? ' armed' : ''}${dropCls('canvas')}${stale ? ' stale' : ''}${lodLevel}${shown ? ' shown' : ''}`}
       tabIndex={0}
-      aria-label="Single line diagram. Plus and minus zoom, F or 0 fits, arrow keys pan, G changes the grid, Shift+F10 opens the menu."
+      aria-label={tr('Single line diagram. Plus and minus zoom, F or 0 fits, arrow keys pan, G changes the grid, Shift+F10 opens the menu.')}
       onKeyDown={(e) => {
         if (moveTool && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endMove(true); return; }
         if (e.key === 'Escape' && picked.length && !menu && !moveList && !(e.target as HTMLElement).closest('input,select,textarea')) { e.preventDefault(); e.stopPropagation(); setPicked([]); return; }
@@ -1442,7 +1444,7 @@ export default function SystemDiagram({
           if (mod && !e.altKey && !e.shiftKey && (e.key === 'd' || e.key === 'D')) { e.preventDefault(); onMenu(several, 'duplicate'); return; }
           if (mod && !e.altKey && !e.shiftKey && (e.key === 'c' || e.key === 'C')) {
             e.preventDefault(); e.stopPropagation();
-            if (picked.every((x) => x.kind === 'feeder')) onMenu(several, 'copy'); else onStatus?.('Boards are copied one at a time: pick the loads only, or select one board');
+            if (picked.every((x) => x.kind === 'feeder')) onMenu(several, 'copy'); else onStatus?.(tr('Boards are copied one at a time: pick the loads only, or select one board'));
             return;
           }
         }
@@ -1470,53 +1472,53 @@ export default function SystemDiagram({
       style={{ ...(resizable && !fullScreen && (height ?? autoHeight) ? { height: height ?? autoHeight } : {}), ...(lodLevel === ' lod-far' ? { '--lod-fs': lodFont(pxPerUnit) } : {}) } as CSSProperties}
     >
       {shown && (
-        <div className="sd-shown" role="group" aria-label={`Showing ${shown.name}`}>
-          <span>Showing <b>{shown.name}</b>{shown.detail && <span className="m"> · {shown.detail}</span>}</span>
+        <div className="sd-shown" role="group" aria-label={tr`Showing ${shown.name}`}>
+          <span>{tr('Showing ')}<b>{shown.name}</b>{shown.detail && <span className="m"> · {shown.detail}</span>}</span>
           <span>{shown.counts}</span>
           {(shown.prev || shown.next) && <>
-            <button className="chip" disabled={!shown.prev} onClick={shown.prev?.go} aria-label="Previous" title={shown.prev ? `Show ${shown.prev.name}` : undefined}>◀</button>
-            <button className="chip" disabled={!shown.next} onClick={shown.next?.go} aria-label="Next" title={shown.next ? `Show ${shown.next.name}` : undefined}>▶</button>
+            <button className="chip" disabled={!shown.prev} onClick={shown.prev?.go} aria-label={tr('Previous')} title={shown.prev ? tr`Show ${shown.prev.name}` : undefined}>◀</button>
+            <button className="chip" disabled={!shown.next} onClick={shown.next?.go} aria-label={tr('Next')} title={shown.next ? tr`Show ${shown.next.name}` : undefined}>▶</button>
           </>}
-          <button className="chip" onClick={shown.onShowAll} title="Draw the whole network">Show all</button>
+          <button className="chip" onClick={shown.onShowAll} title={tr('Draw the whole network')}>{tr('Show all')}</button>
         </div>
       )}
       {ghostBoardCount > 0 && (
         <div className="sld-ghost-label" role="status">
-          Preview · {ghostBoardCount} {ghostBoardCount === 1 ? 'board' : 'boards'} · not created yet
+          {tr`Preview · ${ghostBoardCount} ${ghostBoardCount === 1 ? tr('board') : tr('boards')} · not created yet`}
         </div>
       )}
-      <div className="sysdiag-tools" role="toolbar" aria-label="Diagram tools" data-doc-id="sld-display-tools">
+      <div className="sysdiag-tools" role="toolbar" aria-label={tr('Diagram tools')} data-doc-id="sld-display-tools">
         {(onDrawing || lod) && (
-          <div className="sd-group" role="group" aria-label="Drawing">
-            <span className="sd-cap">Drawing</span>
-            {onDrawing && <button className="chip" onClick={() => onDrawing({ symbols: iec ? 'simple' : 'iec' })} title={iec ? 'IEC 60617 symbols — click for simple icons' : 'Simple icons — click for IEC 60617 symbols'}>{iec ? 'IEC' : 'Icons'}</button>}
-            {onDrawing && <button className={`chip${dewa ? ' on' : ''}`} aria-pressed={dewa} onClick={() => onDrawing({ sldStyle: dewa ? 'standard' : undefined })} title="DEWA submission style: a frame around each panel with its summary (LOC, TCL, DF, MDL), way numbers and DEWA wording">DEWA</button>}
-            {onDrawing && <button className={`chip${project.drawing?.cableLabels === 'ref' ? ' on' : ''}`} aria-pressed={project.drawing?.cableLabels === 'ref'} onClick={() => onDrawing({ cableLabels: project.drawing?.cableLabels === 'ref' ? undefined : 'ref' })} title="Cable text as reference numbers (CABLE SCHEDULE legend). Off: full description on screen; drawing sheets switch to numbers by themselves when crowded.">Cable no.</button>}
+          <div className="sd-group" role="group" aria-label={tr('Drawing')}>
+            <span className="sd-cap">{tr('Drawing')}</span>
+            {onDrawing && <button className="chip" onClick={() => onDrawing({ symbols: iec ? 'simple' : 'iec' })} title={iec ? tr('IEC 60617 symbols — click for simple icons') : tr('Simple icons — click for IEC 60617 symbols')}>{iec ? 'IEC' : tr('Icons')}</button>}
+            {onDrawing && <button className={`chip${dewa ? ' on' : ''}`} aria-pressed={dewa} onClick={() => onDrawing({ sldStyle: dewa ? 'standard' : undefined })} title={tr('DEWA submission style: a frame around each panel with its summary (LOC, TCL, DF, MDL), way numbers and DEWA wording')}>{tr('DEWA')}</button>}
+            {onDrawing && <button className={`chip${project.drawing?.cableLabels === 'ref' ? ' on' : ''}`} aria-pressed={project.drawing?.cableLabels === 'ref'} onClick={() => onDrawing({ cableLabels: project.drawing?.cableLabels === 'ref' ? undefined : 'ref' })} title={tr('Cable text as reference numbers (CABLE SCHEDULE legend). Off: full description on screen; drawing sheets switch to numbers by themselves when crowded.')}>{tr('Cable no.')}</button>}
             {lod && <button className={`chip${detail === 'all' ? ' on' : ''}`} onClick={toggleDetail} aria-pressed={detail === 'all'}
-              title={detail === 'auto' ? 'Text follows the zoom: names only when zoomed out, ratings and cables closer in. Click to always show all text.' : 'All text shown at every zoom. Click to let the text follow the zoom.'}>
-              {detail === 'auto' ? 'Text: Auto' : 'Text: All'}
+              title={detail === 'auto' ? tr('Text follows the zoom: names only when zoomed out, ratings and cables closer in. Click to always show all text.') : tr('All text shown at every zoom. Click to let the text follow the zoom.')}>
+              {detail === 'auto' ? tr('Text: Auto') : tr('Text: All')}
             </button>}
           </div>
         )}
-        <div className="sd-group" role="group" aria-label="View">
-          <span className="sd-cap">View</span>
-          <button className="chip" onClick={nextGrid} title={`Grid: ${grid === 'lines' ? 'lines' : grid === 'dots' ? 'dots' : 'none'} — click for ${grid === 'lines' ? 'dots' : grid === 'dots' ? 'none' : 'lines'}`} aria-label={`Grid: ${grid}`}>
+        <div className="sd-group" role="group" aria-label={tr('View')}>
+          <span className="sd-cap">{tr('View')}</span>
+          <button className="chip" onClick={nextGrid} title={tr`Grid: ${grid === 'lines' ? tr('lines') : grid === 'dots' ? tr('dots') : tr('none')} — click for ${grid === 'lines' ? tr('dots') : grid === 'dots' ? tr('none') : tr('lines')}`} aria-label={tr`Grid: ${grid}`}>
             {grid === 'lines' ? <Grid3x3 size={15} aria-hidden /> : grid === 'dots' ? <Grip size={15} aria-hidden /> : <Square size={15} aria-hidden />}
           </button>
-          <button className="chip" onClick={() => zoom(1.25)} aria-label="Zoom out" title="Zoom out (−, or the mouse wheel)"><ZoomOut size={15} aria-hidden /></button>
-          <button className="chip" onClick={() => zoom(1 / 1.25)} aria-label="Zoom in" title="Zoom in (+, or the mouse wheel)"><ZoomIn size={15} aria-hidden /></button>
-          <button className="chip" onClick={() => setVb(full)} aria-label="Fit the drawing" title="Fit the whole drawing (F or 0, or double-click the wheel)"><Scan size={15} aria-hidden /></button>
-          {onToggleFullScreen && <button className="chip" onClick={onToggleFullScreen} aria-label={fullScreen ? 'Exit full screen' : 'Full screen'} title={fullScreen ? 'Exit full screen (Esc)' : 'Full screen'}>{fullScreen ? <Minimize2 size={15} aria-hidden /> : <Maximize2 size={15} aria-hidden />}</button>}
+          <button className="chip" onClick={() => zoom(1.25)} aria-label={tr('Zoom out')} title={tr('Zoom out (−, or the mouse wheel)')}><ZoomOut size={15} aria-hidden /></button>
+          <button className="chip" onClick={() => zoom(1 / 1.25)} aria-label={tr('Zoom in')} title={tr('Zoom in (+, or the mouse wheel)')}><ZoomIn size={15} aria-hidden /></button>
+          <button className="chip" onClick={() => setVb(full)} aria-label={tr('Fit the drawing')} title={tr('Fit the whole drawing (F or 0, or double-click the wheel)')}><Scan size={15} aria-hidden /></button>
+          {onToggleFullScreen && <button className="chip" onClick={onToggleFullScreen} aria-label={fullScreen ? tr('Exit full screen') : tr('Full screen')} title={fullScreen ? tr('Exit full screen (Esc)') : tr('Full screen')}>{fullScreen ? <Minimize2 size={15} aria-hidden /> : <Maximize2 size={15} aria-hidden />}</button>}
         </div>
       </div>
       {lodLevel && (
         <div className="lod-hint" role="status">
-          {lodLevel === ' lod-far' ? 'Zoomed out: names only' : 'Zoomed out: cables and results hidden'} — zoom in to see more, or
-          <button className="linkish" onClick={toggleDetail}>show all text</button>
+          {tr`${lodLevel === ' lod-far' ? tr('Zoomed out: names only') : tr('Zoomed out: cables and results hidden')} — zoom in to see more, or`}
+          <button className="linkish" onClick={toggleDetail}>{tr('show all text')}</button>
         </div>
       )}
       {resizable && !fullScreen && (
-        <div className="sysdiag-resize" onPointerDown={startResize} onDoubleClick={() => { setHeight(undefined); try { localStorage.removeItem('sld.height'); } catch { /* ignore */ } }} title="Drag to make the drawing taller or shorter — double-click for the default height" />
+        <div className="sysdiag-resize" onPointerDown={startResize} onDoubleClick={() => { setHeight(undefined); try { localStorage.removeItem('sld.height'); } catch { /* ignore */ } }} title={tr('Drag to make the drawing taller or shorter — double-click for the default height')} />
       )}
       <svg
         ref={svgRef}
@@ -1524,7 +1526,7 @@ export default function SystemDiagram({
         data-h={H}
         viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
         role="img"
-        aria-label={`Single line diagram of ${project.name}`}
+        aria-label={tr`Single line diagram of ${project.name}`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -1575,8 +1577,8 @@ export default function SystemDiagram({
             <circle cx={utilityX} cy="22" r="11" className="sym" />
             <path d={`M${utilityX - 5} 22 q2.5 -6 5 0 t5 0`} className="ln" />
             {hvGrid && <title>{gridTitle(hvGrid)}</title>}
-            <text className="b" x={utilityX + 18} y="20">{hvGrid ? hvGrid.operator || hvGrid.name : 'MV source'}</text>
-            <text className="m" x={utilityX + 18} y="34">{hvGrid ? gridLabel(hvGrid) : '11 kV'}</text>
+            <text className="b" x={utilityX + 18} y="20">{hvGrid ? hvGrid.operator || hvGrid.name : tr('MV source')}</text>
+            <text className="m" x={utilityX + 18} y="34">{hvGrid ? gridLabel(hvGrid) : tr('11 kV')}</text>
             {mvRoots.length > 1 && (
               <line x1={mvRoots[0].x} y1="50" x2={mvRoots[mvRoots.length - 1].x} y2="50" className="ln mv" />
             )}
@@ -1592,7 +1594,7 @@ export default function SystemDiagram({
             <g key={`from-${r.board.id}`} className="from-up">
               <path d={`M${r.x - 7} ${60 + mvDy} L${r.x} ${72 + mvDy} L${r.x + 7} ${60 + mvDy}`} className="ln" />
               <line x1={r.x} y1={40 + mvDy} x2={r.x} y2={r.headY - 58} className="ln" />
-              <text className="b" x={r.x + 14} y={46 + mvDy}>From {r.board.upstreamId}{fromSheet?.[r.board.id] ? ` — sheet ${fromSheet[r.board.id]}` : ''}</text>
+              <text className="b" x={r.x + 14} y={46 + mvDy}>{tr`From ${r.board.upstreamId}${fromSheet?.[r.board.id] ? tr` — sheet ${fromSheet[r.board.id]}` : ''}`}</text>
               {inc && <text className="m" x={r.x + 14} y={60 + mvDy}>{inc.id}: {cableSizeText(inc)}, {inc.lengthM} m{sc ? '' : ` · ${inc.breakerRatingA} A`}</text>}
             </g>
           );
@@ -1631,7 +1633,7 @@ export default function SystemDiagram({
               {sp.meter ? (
                 <>
                   <rect x={r.x - 16} y={52 + mvDy} width={32} height={26} rx={3} className="sym" />
-                  <text className="b" x={r.x} y={69 + mvDy} textAnchor="middle" style={{ fontSize: 10 }}>kWh</text>
+                  <text className="b" x={r.x} y={69 + mvDy} textAnchor="middle" style={{ fontSize: 10 }}>{tr('kWh')}</text>
                   {sp.lines.map((t, i) => <text key={i} className="m" x={r.x + 24} y={76 + mvDy + 14 * i}>{t}</text>)}
                   <line x1={r.x} y1={33 + mvDy} x2={r.x} y2={52 + mvDy} className="ln" />
                   <line x1={r.x} y1={78 + mvDy} x2={r.x} y2={r.headY - 58} className="ln" />
@@ -1647,14 +1649,14 @@ export default function SystemDiagram({
           );
         })() : (
           <g key={`tx-${r.board.id}`} className={`tx${r.board.existing ? ' existing' : ''}`} data-lv-id={`board:${r.board.id}`} data-drop={mvRing ? `tx:${r.board.id}` : undefined} onDoubleClick={edit(onEditBoard, r.board.id)}>
-            <title>Double-click to edit the transformer</title>
+            <title>{tr('Double-click to edit the transformer')}</title>
             {!mvRing && <line x1={r.x} y1={50 + swbDy} x2={r.x} y2={78 + mvDy} className="ln mv" />}
             <Sym id="tx" x={r.x} y={92 + mvDy} s={SYM_SCALE.load} />
-            <text className="b" x={r.x + 24} y={86 + mvDy}>{`${txName(whole, r.board.id) ?? 'Transformer'}${r.board.existing ? ' — EXISTING' : ''}`}</text>
+            <text className="b" x={r.x + 24} y={86 + mvDy}>{`${txName(whole, r.board.id) ?? tr('Transformer')}${r.board.existing ? tr(' — EXISTING') : ''}`}</text>
             <text className="m" x={r.x + 24} y={100 + mvDy}>
-              {r.board.sourceKva ? `${r.board.sourceKva} kVA · ${r.board.sourceImpedancePct ?? '—'}% Z` : 'no source data'}
+              {r.board.sourceKva ? tr`${r.board.sourceKva} kVA · ${r.board.sourceImpedancePct ?? '—'}% Z` : tr('no source data')}
             </text>
-            {r.board.sourceKva && <text className="m" x={r.x + 24} y={113 + mvDy}>{`${r.board.vectorGroup ?? 'Dyn11'} · ${txRatio(whole, r.board)}`}</text>}
+            {r.board.sourceKva && <text className="m" x={r.x + 24} y={113 + mvDy}>{`${r.board.vectorGroup ?? tr('Dyn11')} · ${txRatio(whole, r.board)}`}</text>}
             {r.board.existing && recordedText(project, r.board) && <text className="m" x={r.x + 24} y={127 + mvDy}>{recordedText(project, r.board)}</text>}
             <line x1={r.x} y1={106 + mvDy} x2={r.x} y2={r.headY - 58} className="ln" />
             <text className="m" x={r.x - 8} y={r.headY - (dewa ? 96 : protectionOf(r.board) ? 84 : 72)} textAnchor="end">{boardVoltageV(project, r.board.id)} V</text>
@@ -1662,13 +1664,13 @@ export default function SystemDiagram({
               <g className="failed-tx">
                 <line x1={r.x - 20} y1={68 + mvDy} x2={r.x + 20} y2={116 + mvDy} />
                 <line x1={r.x + 20} y1={68 + mvDy} x2={r.x - 20} y2={116 + mvDy} />
-                <text x={r.x + 24} y={114 + mvDy} className="res bad">FAILED</text>
+                <text x={r.x + 24} y={114 + mvDy} className="res bad">{tr('FAILED')}</text>
               </g>
             )}
             {(() => {
               const t = scenario?.outage?.transformers.find((x) => x.boardId === r.board.id);
               if (!t) return null;
-              return <text x={r.x + 24} y={114 + mvDy} className={`res ${t.loadingPct > 100 ? 'bad' : t.loadingPct > 80 ? 'warn' : 'ok'}`}>{fmtFixed(t.loadingPct, 0)}% loaded ({fmtFixed(t.demandKva, 0)} kVA)</text>;
+              return <text x={r.x + 24} y={114 + mvDy} className={`res ${t.loadingPct > 100 ? 'bad' : t.loadingPct > 80 ? 'warn' : 'ok'}`}>{tr`${fmtFixed(t.loadingPct, 0)}% loaded (${fmtFixed(t.demandKva, 0)} kVA)`}</text>;
             })()}
           </g>
         ))}
@@ -1747,10 +1749,10 @@ export default function SystemDiagram({
             const top = r.busY - 46, arrowY = r.busY - 8;
             const colX = fx - earthLead.get(b.id)! + 6, colW = fx - 6 - colX;
             const chars = Math.floor(colW / 4.3);
-            const notes = [...wrapText(`1C ${mm}mm² CU/PVC EACH`, chars, 2), ...wrapText(`MIN. ${el} m ELECTRODE WITH INSPECTION PIT AND COVER`, chars, 3)];
+            const notes = [...wrapText(tr`1C ${mm}mm² CU/PVC EACH`, chars, 2), ...wrapText(tr`MIN. ${el} m ELECTRODE WITH INSPECTION PIT AND COVER`, chars, 3)];
             return (
               <>
-                <text x={colX} y={y1 + 8} className="acc-t b" data-fit-width={colW} data-dxf-max-width={colW}>{`LV EARTH PITS (${pits} NO.)`}</text>
+                <text x={colX} y={y1 + 8} className="acc-t b" data-fit-width={colW} data-dxf-max-width={colW}>{tr`LV EARTH PITS (${pits} NO.)`}</text>
                 {notes.map((t, i) => <text key={i} x={colX} y={y1 + 19 + i * 9} className="acc-t" style={{ fontSize: 7.5 }} data-fit-width={colW} data-dxf-max-width={colW}>{t}</text>)}
                 {pitXs.map((_, i) => {
                   const x = px(i), y = ly(i), tl = x + 17;
@@ -1758,7 +1760,7 @@ export default function SystemDiagram({
                     <g key={`pit-${i}`}>
                       <path d={`M${metX} ${y} H${tl + 5}`} className="ln earth-to-met" />
                       <rect x={tl - 5} y={y - 4} width="10" height="8" className="sym test-link" />
-                      <text x={tl} y={y + 12} textAnchor="middle" className="acc-t test-link-label" style={{ fontSize: 6.5 }}>{`TL${i + 1}`}</text>
+                      <text x={tl} y={y + 12} textAnchor="middle" className="acc-t test-link-label" style={{ fontSize: 6.5 }}>{tr`TL${i + 1}`}</text>
                       <path d={`M${tl - 5} ${y} H${x} V${top}`} className="ln earth-pit-link" />
                       {rod(x, top)}
                       {lvIds?.length === pits && <text x={x - 10} y={top + 8} textAnchor="end" className="acc-t" style={{ fontSize: 7 }}>{lvIds[i]}</text>}
@@ -1769,38 +1771,38 @@ export default function SystemDiagram({
                   <>
                     <line x1={px(0)} y1={arrowY} x2={px(pits - 1)} y2={arrowY} className="ln" />
                     <path d={`M${px(0)} ${arrowY} l5 -2.5 v5 z M${px(pits - 1)} ${arrowY} l-5 -2.5 v5 z`} className="dot" />
-                    <text x={(px(0) + px(1)) / 2} y={arrowY - 3} textAnchor="middle" className="acc-t" style={{ fontSize: 7 }}>{sp.toFixed(1)} m (MIN)</text>
+                    <text x={(px(0) + px(1)) / 2} y={arrowY - 3} textAnchor="middle" className="acc-t" style={{ fontSize: 7 }}>{tr`${sp.toFixed(1)} m (MIN)`}</text>
                   </>
                 )}
                 <line x1={metX} y1={metTop} x2={metX} y2={metBot} className="ln met-bar" />
-                <text x={metX + 4} y={metTop + 7} className="acc-t b">MET</text>
+                <text x={metX + 4} y={metTop + 7} className="acc-t b">{tr('MET')}</text>
               </>
             );
           };
           return (
             <g key={`earth-${b.id}`} className="acc earth-pit" data-board-id={b.id}>
-              <title>{`${b.id} main earthing: ${pits} earth pits${ids}, ${el} m electrodes, min. ${sp} m apart, 1C ${mm} mm² Cu/PVC from the MET ${column ? 'to each pit through its own test link' : 'through the test link to the linked pits'}${tx ? '; transformer neutral to its own pit; tank / body earth bar to the RMU earth bar (RMU body-earth pits); neutral and body not interconnected' : ''}`}</title>
+              <title>{tr`${b.id} main earthing: ${pits} earth pits${ids}, ${el} m electrodes, min. ${sp} m apart, 1C ${mm} mm² Cu/PVC from the MET ${column ? tr('to each pit through its own test link') : tr('through the test link to the linked pits')}${tx ? tr('; transformer neutral to its own pit; tank / body earth bar to the RMU earth bar (RMU body-earth pits); neutral and body not interconnected') : ''}`}</title>
               {tx && (
                 <g className="tx-earth">
                   {/* Neutral (star point) to its own pit, on the left */}
                   <circle cx={r.x - 14} cy={100 + mvDy} r="1.8" className="dot" />
                   <path d={`M${r.x - 14} ${100 + mvDy} H${r.x - 36} V${130 + mvDy}`} className="ln" />
                   {gnd(r.x - 36, 130 + mvDy)}
-                  <text x={r.x - 36} y={146 + mvDy} textAnchor="middle" className="acc-t" style={{ fontSize: 7 }}>{`N EARTH${nIds ? ` · ${nIds}` : ''}`}</text>
+                  <text x={r.x - 36} y={146 + mvDy} textAnchor="middle" className="acc-t" style={{ fontSize: 7 }}>{tr`N EARTH${nIds ? ` · ${nIds}` : ''}`}</text>
                   {/* Tank / body earth (via the RMU earth bar to the RMU pits unless it has its own), on the right under the rating text */}
                   <rect x={r.x - 18} y={67 + mvDy} width="36" height="51" className="ln interlock" fill="none" />
                   <path d={`M${r.x + 12} ${118 + mvDy} V${124 + mvDy} H${r.x + 44} V${130 + mvDy}`} className="ln" />
                   {gnd(r.x + 44, 130 + mvDy)}
-                  <text x={r.x + 44} y={146 + mvDy} textAnchor="middle" className="acc-t" style={{ fontSize: 7 }}>{`BODY EARTH${bIds ? ` · ${bIds}` : ''}`}</text>
+                  <text x={r.x + 44} y={146 + mvDy} textAnchor="middle" className="acc-t" style={{ fontSize: 7 }}>{tr`BODY EARTH${bIds ? ` · ${bIds}` : ''}`}</text>
                 </g>
               )}
               {column ? lvDetail() : (<>
-              <text x={ox} y={oy + 8} className="acc-t b" data-fit-width={detailW} data-dxf-max-width={detailW}>{`LV EARTH PITS (${pits} NO.)${ids}`}</text>
+              <text x={ox} y={oy + 8} className="acc-t b" data-fit-width={detailW} data-dxf-max-width={detailW}>{tr`LV EARTH PITS (${pits} NO.)${ids}`}</text>
               {/* Pits join at one test link. From the link to the MET there is one conductor and one 90° bend. */}
               {pitXs.map((x) => <line key={`pit-link-${x}`} x1={x} y1={oy + pitTop} x2={x} y2={linkY} className="ln" />)}
               {pitXs.length > 0 && <line x1={pitXs[0]} y1={linkY} x2={testX - 5} y2={linkY} className="ln earth-pit-link" />}
               <rect x={testX - 5} y={linkY - 4} width="10" height="8" className="sym test-link" />
-              <text x={testX + (framed ? 9 : 4)} y={linkY + (framed ? 13 : 12)} className="acc-t test-link-label" style={{ fontSize: 7 }}>TL</text>
+              <text x={testX + (framed ? 9 : 4)} y={linkY + (framed ? 13 : 12)} className="acc-t test-link-label" style={{ fontSize: 7 }}>{tr('TL')}</text>
               <path d={framed ? `M${testX + 5} ${linkY} H${metMid} V${metY}` : `M${testX} ${linkY + 4} V${metY}`} className="ln earth-to-met" />
               {pitXs.map((x) => rod(x))}
               {pitXs.length > 1 && (
@@ -1808,7 +1810,7 @@ export default function SystemDiagram({
                   <line x1={pitXs[0]} y1={arrowY} x2={pitXs[pitXs.length - 1]} y2={arrowY} className="ln" />
                   <path d={`M${pitXs[0]} ${arrowY} l5 -2.5 v5 z M${pitXs[pitXs.length - 1]} ${arrowY} l-5 -2.5 v5 z`} className="dot" />
                   {/* Framed, the spacing reads above its line; unframed, below it, clear of the earth symbols (pits can stand 24 apart). */}
-                  <text x={(pitXs[0] + pitXs[pitXs.length - 1]) / 2} y={framed ? arrowY - 2 : arrowY + 8} textAnchor="middle" className="acc-t" style={{ fontSize: 7 }}>{sp.toFixed(1)} m (MIN)</text>
+                  <text x={(pitXs[0] + pitXs[pitXs.length - 1]) / 2} y={framed ? arrowY - 2 : arrowY + 8} textAnchor="middle" className="acc-t" style={{ fontSize: 7 }}>{tr`${sp.toFixed(1)} m (MIN)`}</text>
                 </>
               )}
               {/* Unframed, a dashed frame marks the earth pit location: the pits and their spacing, outside the board. */}
@@ -1816,13 +1818,13 @@ export default function SystemDiagram({
                 <rect x={pitXs[0] - PIT_ZONE_PAD} y={oy + pitTop - 3} width={pitXs[pitXs.length - 1] - pitXs[0] + 2 * PIT_ZONE_PAD}
                   height={(pitXs.length > 1 ? arrowY + 12 : oy + pitTop + 34) - (oy + pitTop - 3)} className="ln interlock earth-pit-zone" fill="none" />
               )}
-              <text x={ox} y={oy + noteY} className="acc-t" style={{ fontSize: 7.5 }} data-fit-width={detailW} data-dxf-max-width={detailW}>1C {mm}mm² CU/PVC</text>
+              <text x={ox} y={oy + noteY} className="acc-t" style={{ fontSize: 7.5 }} data-fit-width={detailW} data-dxf-max-width={detailW}>{tr`1C ${mm}mm² CU/PVC`}</text>
               {electrodeNote(el).map((t, i) => <text key={i} x={ox} y={oy + noteY + 9 * (i + 1)} className="acc-t" style={{ fontSize: 7.5 }} data-fit-width={detailW} data-dxf-max-width={detailW}>{t}</text>)}
               {/* Main earthing terminal in the main board */}
               <line x1={metX1} y1={metY} x2={metX1 + 50} y2={metY} className="ln met-bar" />
               {framed
-                ? <text x={metX1 + 54} y={metY + 3} className="acc-t b">MET</text>
-                : <text x={metX1 - 4} y={metY + 3} textAnchor="end" className="acc-t b">MET</text>}
+                ? <text x={metX1 + 54} y={metY + 3} className="acc-t b">{tr('MET')}</text>
+                : <text x={metX1 - 4} y={metY + 3} textAnchor="end" className="acc-t b">{tr('MET')}</text>}
               </>)}
             </g>
           );
@@ -1843,14 +1845,14 @@ export default function SystemDiagram({
           const shut = !!run || !!t.closed;
           return (
             <g key={t.id} className={`tie${run ? ' closed' : ''}`} data-tie={t.id} onClick={click(() => onEditTie?.(t.id))}>
-              <title>{`${t.id}: bus coupler ${t.ratingA} A, ${run ? 'closed' : t.closed ? 'normally closed — transformers in parallel' : 'normally open'} — click to change or remove`}</title>
+              <title>{tr`${t.id}: bus coupler ${t.ratingA} A, ${run ? tr('closed') : t.closed ? tr('normally closed — transformers in parallel') : tr('normally open')} — click to change or remove`}</title>
               <line x1={x1} y1={y} x2={mx - 9} y2={y} className="tie-ln" data-dxf-layer="BUSBAR" />
               <line x1={mx + 9} y1={y} x2={x2} y2={y} className="tie-ln" data-dxf-layer="BUSBAR" />
               <rect x={mx - 9} y={y - 9} width="18" height="18" rx="2" className="sym" />
               {shut ? <line x1={mx - 9} y1={y} x2={mx + 9} y2={y} className="ln" /> : <line x1={mx - 6} y1={y + 6} x2={mx + 6} y2={y - 6} className="ln" />}
               <text x={mx} y={y - 16} textAnchor="middle" className="b">{sc ? t.id : `${t.id} · ${t.ratingA} A`}</text>
               <text x={mx} y={y + 24} textAnchor="middle" className={run ? `res ${run.loadingPct > 100 ? 'bad' : run.loadingPct > 85 ? 'warn' : 'ok'}` : 'm'}>
-                {run ? `CLOSED · ${fmtFixed(run.currentA, 0)} A (${fmtFixed(run.loadingPct, 0)}%)` : t.closed ? 'N/C' : 'N/O'}
+                {run ? tr`CLOSED · ${fmtFixed(run.currentA, 0)} A (${fmtFixed(run.loadingPct, 0)}%)` : t.closed ? 'N/C' : 'N/O'}
               </text>
             </g>
           );
@@ -1868,7 +1870,7 @@ export default function SystemDiagram({
           const shut = !!t.tie.closed, other = t.tie.a === t.boardId ? t.tie.b : t.tie.a;
           return (
             <g key={`tie-stub-${t.tie.id}`} className="tie tie-stub" data-tie={t.tie.id} onClick={click(() => onEditTie?.(t.tie.id))}>
-              <title>{`${t.tie.id}: bus coupler ${t.tie.ratingA} A to ${other}, ${shut ? 'normally closed' : 'normally open'} — ${other} is not drawn here`}</title>
+              <title>{tr`${t.tie.id}: bus coupler ${t.tie.ratingA} A to ${other}, ${shut ? tr('normally closed') : tr('normally open')} — ${other} is not drawn here`}</title>
               <line x1={x0} y1={y} x2={cx - d * 9} y2={y} className="tie-ln" data-dxf-layer="BUSBAR" />
               <rect x={cx - 9} y={y - 9} width="18" height="18" rx="2" className="sym" />
               {shut ? <line x1={cx - 9} y1={y} x2={cx + 9} y2={y} className="ln" /> : <line x1={cx - 6} y1={y + 6} x2={cx + 6} y2={y - 6} className="ln" />}
@@ -1885,15 +1887,15 @@ export default function SystemDiagram({
           if (sc) return null;
           if (cull && (n.x < viewX1 || n.x > viewX2)) return null;
           const w = n.way, y = n.busY;
-          const poles = sparePoles(w);
+          const poles = sparePoles(w, project);
           if (w.kind === 'space') return (
             <g key={`${n.boardId}:${w.id}`} className={`spare-way${off(n.boardId) ? ' off' : ''}`} role={onConvertSpare ? 'button' : undefined} tabIndex={onConvertSpare ? 0 : undefined}
               onClick={onConvertSpare ? click(() => onConvertSpare(n.boardId, w.id)) : undefined}
               onKeyDown={(e) => { if (onConvertSpare && e.key === 'Enter') { e.stopPropagation(); onConvertSpare(n.boardId, w.id); } }}>
-              <title>{`${n.boardId}: space (empty way, no breaker) — click to convert it to a circuit, or manage it on the panel's schedule`}</title>
+              <title>{tr`${n.boardId}: space (empty way, no breaker) — click to convert it to a circuit, or manage it on the panel's schedule`}</title>
               <line x1={n.x} y1={y} x2={n.x} y2={y + 34} className="ln space-ln" />
-              <text x={n.x + 10} y={y + 26} className="b">SPACE</text>
-              <text x={n.x + 10} y={y + 39} className="acc-t">{poles} · no breaker</text>
+              <text x={n.x + 10} y={y + 26} className="b">{tr('SPACE')}</text>
+              <text x={n.x + 10} y={y + 39} className="acc-t">{tr`${poles} · no breaker`}</text>
             </g>
           );
           const board = project.boards.find((b) => b.id === n.boardId)!;
@@ -1902,13 +1904,13 @@ export default function SystemDiagram({
             <g key={`${n.boardId}:${w.id}`} className={`spare-way${off(n.boardId) ? ' off' : ''}`} role={onConvertSpare ? 'button' : undefined} tabIndex={onConvertSpare ? 0 : undefined}
               onClick={onConvertSpare ? click(() => onConvertSpare(n.boardId, w.id)) : undefined}
               onKeyDown={(e) => { if (onConvertSpare && e.key === 'Enter') { e.stopPropagation(); onConvertSpare(n.boardId, w.id); } }}>
-              <title>{`${n.boardId}: spare ${w.ratingA} A ${poles} breaker (nothing connected) — click to convert it to a circuit, or manage it on the panel's schedule`}</title>
+              <title>{tr`${n.boardId}: spare ${w.ratingA} A ${poles} breaker (nothing connected) — click to convert it to a circuit, or manage it on the panel's schedule`}</title>
               <line x1={n.x} y1={y} x2={n.x} y2={y + (iec ? 10 : 18)} className="ln" />
               {iec ? <SwitchSym x={n.x} y={y + 10} kind={switchKindOf(f)} s={SYM_SCALE.switch} /> : <rect x={n.x - 6} y={y + 18} width="12" height="16" className="sym" />}
               {!iec && <line x1={n.x - 5} y1={y + 32} x2={n.x + 5} y2={y + 20} className="ln" />}
               <line x1={n.x} y1={y + 34} x2={n.x} y2={y + 46} className="ln" />
-              <text className={dewa ? 'dev' : 'b'} x={n.x + 10} y={y + 28}>{spareText(w)}</text>
-              <text x={n.x + 10} y={y + 42} className="b">SPARE</text>
+              <text className={dewa ? 'dev' : 'b'} x={n.x + 10} y={y + 28}>{spareText(w, project)}</text>
+              <text x={n.x + 10} y={y + 42} className="b">{tr('SPARE')}</text>
             </g>
           );
         })}
@@ -1947,34 +1949,34 @@ export default function SystemDiagram({
               tabIndex={0}
               onKeyDown={(e) => (e.key === 'Enter' ? onSelectFeeder(f.id) : e.key === 'F2' && edit(onEditFeeder, f.id)())}
             >
-              <title>{`${f.id} — double-click to edit`}</title>
+              <title>{tr`${f.id} — double-click to edit`}</title>
               {sc ? <line x1={n.x} y1={y} x2={n.x} y2={y + 34} className="ln" /> : <line x1={n.x} y1={y} x2={n.x} y2={y + (iec ? 10 : 18)} className="ln" />}
               {!sc && (todoOf.get(`o:${f.id}`) ? <DevicePlaceholder x={n.x} y={iec ? y + 10 : y + 18} todo={todoOf.get(`o:${f.id}`)!} />
                 : iec ? <FeederSwitchSym x={n.x} y={y + 10} f={f} s={SYM_SCALE.switch} /> : <rect x={n.x - 6} y={y + 18} width="12" height="16" className="sym" />)}
               {!sc && chain?.has(f.id) && (
                 <rect x={n.x - (iec ? 12 : 11)} y={y + (iec ? 6 : 13)} width={iec ? 24 : 22} height={iec ? 32 : 26} rx="4" className={`disc-ring ${chain.get(f.id)}`}>
-                  <title>{`Discrimination: ${chain.get(f.id) === 'ok' ? 'selective' : chain.get(f.id) === 'warn' ? 'partial' : 'not selective'}`}</title>
+                  <title>{tr`Discrimination: ${chain.get(f.id) === 'ok' ? tr('selective') : chain.get(f.id) === 'warn' ? tr('partial') : tr('not selective')}`}</title>
                 </rect>
               )}
               {!sc && !iec && <line x1={n.x - 5} y1={y + 32} x2={n.x + 5} y2={y + 20} className="ln" />}
               {sc ? null : dewa ? <text x={n.x + 10} y={y + 37} className="dev-k" data-dxf-max-width={cadDeviceWidth}>{icuText(f, iec)}</text>
-                : iec && <text x={n.x + 10} y={y + 41} className="acc-t" data-dxf-max-width={cadDeviceWidth}>{polesText(f)} · {f.breakerIcuKa} kA</text>}
+                : iec && <text x={n.x + 10} y={y + 41} className="acc-t" data-dxf-max-width={cadDeviceWidth}>{tr`${entreFases(project, f) ? '2P' : polesText(f)} · ${f.breakerIcuKa} kA`}</text>}
               {!sc && dewa && <text x={n.x - (iec ? 12 : 5)} y={y + (iec ? 12 : 13)} textAnchor="end" className="acc-t way-no">{wayNo.get(f.id)}</text>}
               <line x1={n.x} y1={y + 34} x2={n.x} y2={inlineTx ? endY - 40 : endY} className={`ln ${status !== 'ok' ? status : ''}${cableTypeOf(project, f).fireRated ? ' fr' : ''}${supplyC ? ' screen-c' : ''}`}
                 style={supplyC ? { stroke: supplyC } : feederHeat(f.id) ? { stroke: feederHeat(f.id), strokeWidth: 3.5 } : undefined} />
               {inlineTx && f.inlineTx && (
                 // A short circuit study's transformer in line: the library's transformer symbol on the cable, its data beside it.
                 <g className="inltx" data-lv-id={`feeder:${f.id}`}>
-                  <title>{`Transformer in line on ${f.id} — right-click to remove`}</title>
+                  <title>{tr`Transformer in line on ${f.id} — right-click to remove`}</title>
                   <Sym id="tx" x={n.x} y={endY - 26} s={SYM_SCALE.load} />
                   <line x1={n.x} y1={endY - 12} x2={n.x} y2={endY} className="ln" />
-                  <text className="b" x={n.x + 24} y={endY - 30}>{`${f.inlineTx.sourceKva ?? '—'} kVA · ${f.inlineTx.sourceImpedancePct ?? '—'}% Z`}</text>
-                  <text className="m" x={n.x + 24} y={endY - 17}>{`${f.inlineTx.vectorGroup ?? 'Dyn11'} · ${+(f.inlineTx.sourcePrimaryKv ?? boardVoltageV(project, f.boardId) / 1000).toFixed(3)} / ${+(boardVoltageV(project, f.feedsBoardId!) / 1000).toFixed(3)} kV`}</text>
+                  <text className="b" x={n.x + 24} y={endY - 30}>{tr`${f.inlineTx.sourceKva ?? '—'} kVA · ${f.inlineTx.sourceImpedancePct ?? '—'}% Z`}</text>
+                  <text className="m" x={n.x + 24} y={endY - 17}>{tr`${f.inlineTx.vectorGroup ?? tr('Dyn11')} · ${+(f.inlineTx.sourcePrimaryKv ?? boardVoltageV(project, f.boardId) / 1000).toFixed(3)} / ${+(boardVoltageV(project, f.feedsBoardId!) / 1000).toFixed(3)} kV`}</text>
                 </g>
               )}
               {(faultPoints ?? []).filter((p) => p.feederId === f.id).map((p) => <FaultMark key={p.id} point={p} left ik={faultIk?.[p.id]} sel={selectedFaultId === p.id} x={n.x} y={y + 34 + (f.lengthM > 0 ? Math.min(1, Math.max(0, faultPointDistanceM(p, f) / f.lengthM)) : 1) * (endY - y - 34)} />)}
-              {sc ? null : dewa ? <text className="dev" x={n.x + 10} y={y + 26} data-dxf-max-width={cadDeviceWidth}>{breakerText(f, iec)}</text>
-                : <text className="b" x={n.x + 10} y={y + 30} data-dxf-max-width={cadDeviceWidth}>{f.breakerRatingA} A{(iec ? rcdInSwitch(f) : f.rcdMa) && (sldDevices(f).elcb?.ma ?? f.rcdMa) ? <tspan className="acc-t"> · {iec ? sldDevices(f).elcb?.ma ?? f.rcdMa : f.rcdMa} mA</tspan> : null}</text>}
+              {sc ? null : dewa ? <text className="dev" x={n.x + 10} y={y + 26} data-dxf-max-width={cadDeviceWidth}>{breakerText(f, iec, project)}</text>
+                : <text className="b" x={n.x + 10} y={y + 30} data-dxf-max-width={cadDeviceWidth}>{f.breakerRatingA} A{(iec ? rcdInSwitch(f) : f.rcdMa) && (sldDevices(f).elcb?.ma ?? f.rcdMa) ? <tspan className="acc-t"> · {iec ? sldDevices(f).elcb?.ma ?? f.rcdMa : f.rcdMa}{tr(' mA')}</tspan> : null}</text>}
               <text
                 className={`${dewa ? 'acc-t' : 'm'}${onPatchFeeder ? ' cable-lbl' : ''}`}
                 style={dewa ? { fontSize: 9 } : undefined}
@@ -1990,10 +1992,10 @@ export default function SystemDiagram({
                   editCable(f, e.clientX - r.left, e.clientY - r.top);
                 }}
               >
-                {onPatchFeeder && <title>Click to change the cable</title>}
+                {onPatchFeeder && <title>{tr('Click to change the cable')}</title>}
                 {vdView ? `${f.id} · ${cableSizeText(f)} · ${f.lengthM} m` : cableRefs || dewa ? cable[0]
                   : <>{runsOf(f) > 1 ? `${runsOf(f)}×` : ''}{f.cores}C × {sizeTight(f.cableCsaMm2)}{(() => { const c = labelCode(project, f); return c ? ` ${c}` : ''; })()} · {f.lengthM}m</>}
-                {fireRatedWarning(project, f) && <tspan className="res warn"> ⚠ FR</tspan>}
+                {fireRatedWarning(project, f) && <tspan className="res warn">{tr(' ⚠ FR')}</tspan>}
               </text>
               {vdView?.du && vdRowOf(f.id) && (() => {
                 // Design current and the cable's own drop: in the first row under the incomer's text, or in the load's slot below the cable text.
@@ -2001,7 +2003,7 @@ export default function SystemDiagram({
                 return <text className={`res ${vdCls(r.totalPct, r.limitPct)}`} x={n.x + 7} y={n.childBoardId ? y + 72 + tagY + ex : y + (dewa ? 82 : 64) + ex} data-dxf-max-width={cadCableWidth}>{vdOwn(r)}</text>;
               })()}
               {cableRefs && (() => { const r = cableRefOf(project, f); return (
-                <g className="cable-ref"><title>{`Cable ${r.ref}: ${r.text}`}</title>
+                <g className="cable-ref"><title>{tr`Cable ${r.ref}: ${r.text}`}</title>
                   <circle cx={n.x - 13} cy={y + (dewa ? 66 : 49) + ex} r="7.5" className="cable-ref-c" />
                   <text x={n.x - 13} y={y + (dewa ? 69 : 52) + ex} textAnchor="middle" className="cable-ref-t">{r.ref}</text>
                   <text x={n.x + 7} y={y + (dewa ? 68 : 63) + ex} className="acc-t" style={{ fontSize: 8 }} data-dxf-max-width={cadCableWidth} data-dxf-dy={dewa ? 3 : 0}>{cable[1]}</text>
@@ -2054,9 +2056,9 @@ export default function SystemDiagram({
                     })}
                     {elcb && (
                       <g className="acc">
-                        <title>{`Earth leakage protection${elcb.ma ? ` ${elcb.ma} mA` : ''}`}</title>
+                        <title>{tr`Earth leakage protection${elcb.ma ? tr` ${elcb.ma} mA` : ''}`}</title>
                         <ellipse cx={n.x - 8 - shiftX - elcb.label.length * 5.2 - 6 - 5} cy={y + 26.5} rx="4.5" ry="2.2" className="sym-ln" />
-                        {elcb.ma ? <text x={n.x - 8 - shiftX} y={y + 19} textAnchor="end" className="acc-t" style={{ fontSize: 7 }}>{elcb.ma}mA</text> : null}
+                        {elcb.ma ? <text x={n.x - 8 - shiftX} y={y + 19} textAnchor="end" className="acc-t" style={{ fontSize: 7 }}>{tr`${elcb.ma}mA`}</text> : null}
                       </g>
                     )}
                   </>
@@ -2064,11 +2066,11 @@ export default function SystemDiagram({
               })()}
               {!sc && unit && (
                 <g className="acc" data-dxf-layer="DEVICE">
-                  <title>{`Earth leakage: ${unit.word}${unit.ma ? ` ${unit.ma} mA` : ''}, core-balance CT on the cable`}</title>
+                  <title>{tr`Earth leakage: ${unit.word}${unit.ma ? tr` ${unit.ma} mA` : ''}, core-balance CT on the cable`}</title>
                   <Sym id="cbct" x={n.x} y={y + (dewa ? 62 : 65)} s={SYM_SCALE.switch} />
                   <rect x={n.x + 10} y={y + (dewa ? 62 : 65) - 9} width="34" height="18" className="sym" />
                   <text x={n.x + 27} y={y + (dewa ? 62 : 65) + 3.6} textAnchor="middle" className="acc-t b" style={{ fontSize: 10.5 }}>{unit.word}</text>
-                  {unit.ma ? <text x={n.x + 10} y={y + (dewa ? 62 : 65) - 12} className="acc-t" style={{ fontSize: 10 }}>{dewa ? `${unit.ma}mA` : `${unit.ma} mA`}</text> : null}
+                  {unit.ma ? <text x={n.x + 10} y={y + (dewa ? 62 : 65) - 12} className="acc-t" style={{ fontSize: 10 }}>{dewa ? tr`${unit.ma}mA` : tr`${unit.ma} mA`}</text> : null}
                 </g>
               )}
               {!sc && f.kwhMeter && (() => {
@@ -2077,22 +2079,22 @@ export default function SystemDiagram({
                 const my = n.childBoardId ? y + 128 + tagY + ex : y + 62 + (unit ? ELCB_ROW[dewa ? 'dewa' : 'standard'] : 0);
                 return (
                 <g className="acc">
-                  <title>{f.kwhMeter === 'CT' ? 'CT-operated kWh meter' : `${f.kwhMeter} direct kWh meter`}</title>
+                  <title>{f.kwhMeter === 'CT' ? tr('CT-operated kWh meter') : tr`${f.kwhMeter} direct kWh meter`}</title>
                   {/* At the ELCB unit's scale, so the word fits its box. */}
                   {f.kwhMeter === 'CT' && <Sym id="ct" x={n.x} y={my} s={SYM_SCALE.switch} />}
                   <line x1={n.x + (f.kwhMeter === 'CT' ? 10.5 : 0)} y1={my} x2={n.x + 13} y2={my} className="ln" style={f.kwhMeter === 'CT' ? { strokeDasharray: '2 1.5' } : undefined} />
                   <Sym id="kwh" x={n.x + 23.5} y={my} s={SYM_SCALE.switch} />
-                  {f.kwhMeter === 'CT' && <text x={n.x + 37} y={my + 3} className="acc-t">CT</text>}
+                  {f.kwhMeter === 'CT' && <text x={n.x + 37} y={my + 3} className="acc-t">{tr('CT')}</text>}
                 </g>
                 );
               })()}
               {!sc && f.localIsolator && !n.childBoardId && (
                 <g className="acc">
-                  <title>Local isolator at the equipment</title>
+                  <title>{tr('Local isolator at the equipment')}</title>
                   <rect x={n.x - 4} y={y + 66 + ex} width="8" height="9" className="bg-fill" />
                   <circle cx={n.x} cy={y + 67 + ex} r="1.6" className="dot" />
                   <line x1={n.x} y1={y + 75 + ex} x2={n.x - 7} y2={y + 67 + ex} className="ln" />
-                  {dewa ? <text x={n.x + 10} y={y + 79 + ex} className="acc-t" style={{ fontSize: 9 }} data-dxf-max-width={cadDeviceWidth}>{isolatorText(f)}</text> : <text x={n.x - 9} y={y + 74 + ex} textAnchor="end" className="acc-t">ISO</text>}
+                  {dewa ? <text x={n.x + 10} y={y + 79 + ex} className="acc-t" style={{ fontSize: 9 }} data-dxf-max-width={cadDeviceWidth}>{isolatorText(f, project)}</text> : <text x={n.x - 9} y={y + 74 + ex} textAnchor="end" className="acc-t">{tr('ISO')}</text>}
                 </g>
               )}
               {!n.childBoardId && (() => {
@@ -2111,7 +2113,7 @@ export default function SystemDiagram({
                     <>
                       <line x1={n.x} y1={y + 76 + ex} x2={n.x} y2={y + 80 + ex} className={supplyC ? 'ln screen-c' : 'ln'} style={supplyC ? { stroke: supplyC } : undefined} />
                       <g className="sched" onDoubleClick={(e) => { e.stopPropagation(); edit(onOpenSchedule, panel.id)(); }}>
-                        <title>{`${panel.id}: its final circuits are on the load schedule — double-click to open it`}</title>
+                        <title>{tr`${panel.id}: its final circuits are on the load schedule — double-click to open it`}</title>
                         <Sym id={sym} x={n.x} y={y + 94 + ex} s={SYM_SCALE.load} existing={!!panel.existing} tint={supply && supplyTint(supply.board(panel))} />
                       </g>
                     </>
@@ -2131,7 +2133,7 @@ export default function SystemDiagram({
                   <text className="b lod-name" x={n.x} y={y + 132 + ex} textAnchor="middle" data-fit-width={cadSlot - 6}>{trunc(panel?.id ?? f.id, 16)}</text>
                   <text className="m" x={n.x} y={y + 146 + ex} textAnchor="middle">{trunc(panel ? panel.name : f.name, 19)}</text>
                   {(!scTab || (!panel && (isMotor(f) || f.generation))) && <text x={n.x} y={y + 160 + ex} textAnchor="middle" data-fit-width={cadSlot - 6}>
-                    {panel ? dem![0] : f.componentId && project.components?.some((c) => c.id === f.componentId) ? trunc(componentLabel(project, project.components!.find((c) => c.id === f.componentId)!, f), 30) : f.kvar ? `${f.capSteps && f.capSteps > 1 ? `${f.capSteps} × ${+(f.kvar / f.capSteps).toFixed(1)}` : f.kvar} kvar${f.detunedPct ? ` · ${f.detunedPct}% det.` : ''}` : `${dewa && !scTab && !f.generation ? `TCL : ${fmtFixed(f.loadKw, 2)}` : fmtFixed(scTab ? f.loadKw : f.loadKw * f.demandFactor, 0)} kW${f.generation ? ' gen' : ''}${isMotor(f) ? ` · ${starterInfo(starterOf(f)).short}` : ''}`}
+                    {panel ? dem![0] : f.componentId && project.components?.some((c) => c.id === f.componentId) ? trunc(componentLabel(project, project.components!.find((c) => c.id === f.componentId)!, f), 30) : f.kvar ? tr`${f.capSteps && f.capSteps > 1 ? `${f.capSteps} × ${+(f.kvar / f.capSteps).toFixed(1)}` : f.kvar} kvar${f.detunedPct ? tr` · ${f.detunedPct}% det.` : ''}` : tr`${dewa && !scTab && !f.generation ? tr`TCL : ${fmtFixed(f.loadKw, 2)}` : fmtFixed(scTab ? f.loadKw : f.loadKw * f.demandFactor, 0)} kW${f.generation ? tr(' gen') : ''}${isMotor(f) ? ` · ${starterInfo(starterOf(f)).short}` : ''}`}
                     {!layers?.current && !panel && !scTab && ` · ${r ? fmtFixed(r.ib, 0) : '–'} A`}
                   </text>}
                   {dem && dem.length > 1 && <text x={n.x} y={y + 173 + ex} textAnchor="middle" data-fit-width={cadSlot - 6}>{dem[1]}</text>}
@@ -2139,7 +2141,7 @@ export default function SystemDiagram({
                   {feederTags(f.id).map((t, i) => (
                     <text key={t.text} x={n.x} y={y + 177 + demX + ex + (panelPlace ? 13 : 0) + i * 13} textAnchor="middle" className={`res ${t.cls}`}>{t.text}</text>
                   ))}
-                  {!panel && vdView && f.generation && <text className="m" x={n.x} y={y + 177 + demX + ex + feederTags(f.id).length * 13} textAnchor="middle" data-fit-width={cadSlot - 6}>{f.genKind === 'wind' ? 'turbine' : 'inverter'} · rise case</text>}
+                  {!panel && vdView && f.generation && <text className="m" x={n.x} y={y + 177 + demX + ex + feederTags(f.id).length * 13} textAnchor="middle" data-fit-width={cadSlot - 6}>{tr`${f.genKind === 'wind' ? tr('turbine') : tr('inverter')} · rise case`}</text>}
                   {!panel && msMotorLines(f).map((t, i) => <text key={t.text} x={n.x} y={y + 177 + ex + (feederTags(f.id).length + i) * 13} textAnchor="middle" className={`res ${t.cls}`}>{t.text}</text>)}
                   {screenMarks && f.lengthToCheck && lenMark(n.x, y + 177 + demX + ex + (panelPlace ? 13 : 0) + feederTags(f.id).length * 13, true)}
                   {panel && msView && (() => {
@@ -2180,16 +2182,16 @@ export default function SystemDiagram({
           const y = rn.busY;
           const by = rn.buswayY;
           const ex = elcbRowOf.get(rn.boardId) ?? 0;
-          const brkLabel = `${g.breakerRatingA !== undefined ? `${g.breakerRatingA} A ` : ''}TP ${g.breakerDevice}`;
-          const titleLabel = `${g.riser.name} · ${g.buswayRatingA !== undefined ? `${g.buswayRatingA} A ` : ''}${g.materialLabel} Busway · ${g.lengthM.toFixed(1)} m`;
-          const dataLabel = `${g.icwKa !== undefined ? `Icw ${g.icwKa} kA · ` : ''}MD ${g.mdlKw.toFixed(1)} kW · Ib ${g.designA.toFixed(1)} A · ${g.tapOffCount} tap-off${g.tapOffCount === 1 ? '' : 's'}`;
+          const brkLabel = tr`${g.breakerRatingA !== undefined ? `${g.breakerRatingA} A ` : ''}TP ${g.breakerDevice}`;
+          const titleLabel = tr`${g.riser.name} · ${g.buswayRatingA !== undefined ? `${g.buswayRatingA} A ` : ''}${g.materialLabel} Busway · ${g.lengthM.toFixed(1)} m`;
+          const dataLabel = tr`${g.icwKa !== undefined ? tr`Icw ${g.icwKa} kA · ` : ''}MD ${g.mdlKw.toFixed(1)} kW · Ib ${g.designA.toFixed(1)} A · ${g.tapOffCount} tap-off${g.tapOffCount === 1 ? '' : 's'}`;
           const tapCableKey = (f: Feeder) => `${runsOf(f)}|${f.cores}|${f.cableCsaMm2}|${cableTypeOf(project, f).code}|${cpcOf(f)}|${f.lengthM}`;
           const tapY = by + 22;
           return (
             <g key={`riser:${g.riser.id}`} className={`riser-way${off(rn.boardId) ? ' off' : ''}`} data-riser-way={g.riser.id}>
               {/* One outgoing breaker on the source board's busbar */}
               <g data-riser-breaker={g.riser.id} data-lv-id={`riser:${g.riser.id}`} style={{ cursor: 'pointer' }} onClick={() => onSelectBoard(rn.boardId)}>
-                <title>{`${g.riser.name}: ${brkLabel}${g.faultKa !== undefined ? ` · ${g.faultKa} kA` : ''}`}</title>
+                <title>{`${g.riser.name}: ${brkLabel}${g.faultKa !== undefined ? tr` · ${g.faultKa} kA` : ''}`}</title>
                 {sc ? <line x1={rn.x} y1={y} x2={rn.x} y2={y + 34} className="ln" /> : <line x1={rn.x} y1={y} x2={rn.x} y2={y + (iec ? 10 : 18)} className="ln" />}
                 {!sc && (iec
                   ? <SwitchSym x={rn.x} y={y + 10} kind={g.breakerDevice === 'ACB' ? 'acb' : 'breaker'} s={SYM_SCALE.switch} />
@@ -2201,14 +2203,14 @@ export default function SystemDiagram({
                   ))}
                 {!sc && dewa && <text x={rn.x - (iec ? 12 : 5)} y={y + (iec ? 12 : 13)} textAnchor="end" className="acc-t way-no">{wayNo.get(`riser:${g.riser.id}`)}</text>}
                 {!sc && <text x={rn.x + 10} y={y + (dewa ? 26 : 30)} className={dewa ? 'dev' : 'b'}>{brkLabel}</text>}
-                {!sc && g.faultKa !== undefined && <text x={rn.x + 10} y={y + (dewa ? 37 : 41)} className={dewa ? 'dev-k' : 'acc-t'}>{g.faultKa} kA</text>}
+                {!sc && g.faultKa !== undefined && <text x={rn.x + 10} y={y + (dewa ? 37 : 41)} className={dewa ? 'dev-k' : 'acc-t'}>{tr`${g.faultKa} kA`}</text>}
                 <line x1={rn.x} y1={y + 34} x2={rn.x} y2={by} className="ln" />
-                {g.feedM > 0 && <text x={rn.x + 8} y={y + 62 + ex} className="acc-t">{`Feed · ${g.feedM} m`}</text>}
+                {g.feedM > 0 && <text x={rn.x + 8} y={y + 62 + ex} className="acc-t">{tr`Feed · ${g.feedM} m`}</text>}
               </g>
 
               {/* Busway trunk symbol */}
               <g className="riser-busway" data-riser-busway={g.riser.id} data-lv-id={`riser:${g.riser.id}`} style={{ cursor: 'pointer' }} onClick={() => onSelectBoard(rn.boardId)}>
-                <title>{`${g.riser.name} — ${g.buswaySummary} (${g.tapOffCount} tap-off${g.tapOffCount === 1 ? '' : 's'})`}</title>
+                <title>{tr`${g.riser.name} — ${g.buswaySummary} (${g.tapOffCount} tap-off${g.tapOffCount === 1 ? '' : 's'})`}</title>
                 <rect x={rn.x - 12} y={by - 5} width="24" height="5" style={{ fill: 'var(--acc)' }} />
                 <rect x={rn.buswayX1} y={by} width={rn.buswayX2 - rn.buswayX1} height="10" rx="2" className="sum-box" style={{ stroke: 'var(--acc)', strokeWidth: 1.4 }} />
                 <line x1={rn.buswayX1} y1={by + 5} x2={rn.buswayX2} y2={by + 5} style={{ stroke: 'var(--acc)', strokeWidth: 1, strokeDasharray: '10 6' }} />
@@ -2250,7 +2252,7 @@ export default function SystemDiagram({
                     tabIndex={0}
                     onKeyDown={(e) => (e.key === 'Enter' ? onSelectFeeder(f.id) : e.key === 'F2' && edit(onEditFeeder, f.id)())}
                   >
-                    <title>{`${t.tapOff.floorLabel} tap-off (${tapRating} A) → ${t.tapOff.board.id} — double-click to edit`}</title>
+                    <title>{tr`${t.tapOff.floorLabel} tap-off (${tapRating} A) → ${t.tapOff.board.id} — double-click to edit`}</title>
                     <line x1={t.x} y1={by + 10} x2={t.x} y2={tapY} className="ln" />
                     <rect x={t.x - 20} y={tapY} width="40" height="24" rx="3" className="sym" />
                     <text x={t.x} y={tapY + 10} textAnchor="middle" className="acc-t b">{trunc(t.tapOff.floorLabel, 7)}</text>
@@ -2260,9 +2262,9 @@ export default function SystemDiagram({
                     {showCable && (
                       <>
                         <text x={t.x + 7} y={tapY + 38} className={dewa ? 'acc-t' : 'm'} style={dewa ? { fontSize: 9 } : undefined} data-tap-cable={f.id}>
-                          {cableRefs || dewa ? `${cable[0]}${cableRefs && showTyp ? ' · TYP.' : ''}` : `${runsOf(f) > 1 ? `${runsOf(f)}×` : ''}${f.cores}C × ${sizeTight(f.cableCsaMm2)} · ${f.lengthM}m${showTyp ? ' · TYP.' : ''}`}
+                          {cableRefs || dewa ? `${cable[0]}${cableRefs && showTyp ? tr(' · TYP.') : ''}` : `${runsOf(f) > 1 ? `${runsOf(f)}×` : ''}${f.cores}C × ${sizeTight(f.cableCsaMm2)} · ${f.lengthM}m${showTyp ? tr(' · TYP.') : ''}`}
                         </text>
-                        {dewa && !cableRefs && <text x={t.x + 7} y={tapY + 48} className="acc-t" style={{ fontSize: 9 }} data-tap-cable-sub={f.id}>{`${cable[1]}${showTyp ? ' · TYP.' : ''}`}</text>}
+                        {dewa && !cableRefs && <text x={t.x + 7} y={tapY + 48} className="acc-t" style={{ fontSize: 9 }} data-tap-cable-sub={f.id}>{`${cable[1]}${showTyp ? tr(' · TYP.') : ''}`}</text>}
                       </>
                     )}
                     {t.childBoardId && feederTags(f.id).map((tg, i) => (
@@ -2271,7 +2273,7 @@ export default function SystemDiagram({
                     {panel && sym && (
                       <>
                         <g className="sched" onDoubleClick={(e) => { e.stopPropagation(); edit(isDbBoard(panel) ? onOpenSchedule : onEditBoard, panel.id)(); }}>
-                          <title>{isDbBoard(panel) ? `${panel.id}: its final circuits are on the load schedule — double-click to open it` : `${panel.id} (${panel.name}) — double-click to edit`}</title>
+                          <title>{isDbBoard(panel) ? tr`${panel.id}: its final circuits are on the load schedule — double-click to open it` : tr`${panel.id} (${panel.name}) — double-click to edit`}</title>
                           <Sym id={sym} x={t.x} y={by + BUSWAY_BOX_DY} s={SYM_SCALE.load} existing={!!panel.existing} tint={supply && supplyTint(supply.board(panel))} />
                         </g>
                         <text className="b lod-name" x={t.x} y={by + BUSWAY_BOX_DY + 38} textAnchor="middle">{trunc(panel.id, 16)}</text>
@@ -2304,11 +2306,11 @@ export default function SystemDiagram({
             return (
               <g key={b.id} className={`bd mv-name${sel ? ' sel' : ''}`} data-lv-id={`board:${b.id}`} onClick={itemClick({ kind: 'board', id: b.id }, () => onSelectBoard(b.id))}
                 onDoubleClick={edit(onEditBoard, b.id)} tabIndex={0} onKeyDown={(e) => (e.key === 'Enter' ? onSelectBoard(b.id) : e.key === 'F2' && edit(onEditBoard, b.id)())}>
-                <title>{`${b.id} — Show its substation or transformer to draw what it feeds`}</title>
+                <title>{tr`${b.id} — Show its substation or transformer to draw what it feeds`}</title>
                 <rect x={n.x - w / 2} y={top} width={w} height={22} rx="2" className="sym" />
                 {sel && <rect x={n.x - w / 2 - 3} y={top - 3} width={w + 6} height={28} rx="3" style={{ fill: 'none', stroke: 'var(--acc)', strokeWidth: 2 }} />}
                 <text className="b" x={n.x} y={top + 15} textAnchor="middle">{b.id}</text>
-                {drawnOn?.[b.id] && <text className="m" x={n.x} y={top + 35} textAnchor="middle" data-sheet={drawnOn[b.id]}>sheet {drawnOn[b.id]}</text>}
+                {drawnOn?.[b.id] && <text className="m" x={n.x} y={top + 35} textAnchor="middle" data-sheet={drawnOn[b.id]}>{tr`sheet ${drawnOn[b.id]}`}</text>}
               </g>
             );
           }
@@ -2322,7 +2324,7 @@ export default function SystemDiagram({
             ? [
                 { text: count, cls: 'b' },
                 { text: phases, cls: 'm' },
-                ...(failing ? [{ text: `${failing} circuit${failing > 1 ? 's' : ''} to check`, cls: status }] : [])
+                ...(failing ? [{ text: tr`${failing} circuit${failing > 1 ? 's' : ''} to check`, cls: status }] : [])
               ]
             : [];
           return (
@@ -2340,7 +2342,7 @@ export default function SystemDiagram({
               tabIndex={0}
               onKeyDown={(e) => (e.key === 'Enter' ? onSelectBoard(b.id) : e.key === 'F2' && edit(onEditBoard, b.id)())}
             >
-              <title>{`${b.id} — double-click to edit`}</title>
+              <title>{tr`${b.id} — double-click to edit`}</title>
               {!n.terminal && <line x1={n.busX1} y1={real.busY} x2={n.busX2} y2={real.busY} className={`bus ${sel ? 'sel' : ''}`}
                 style={boardHeat(b.id) ? { stroke: boardHeat(b.id) } : undefined} />}
               {(faultPoints ?? []).filter((p) => !p.feederId && p.boardId === b.id).map((p, i) => <FaultMark key={p.id} point={p} ik={faultIk?.[p.id]} sel={selectedFaultId === p.id} x={n.busX1 + 14 + i * 80} y={real.busY} />)}
@@ -2359,10 +2361,10 @@ export default function SystemDiagram({
                     {g && (
                       <>
                         <circle cx={real.genX} cy={real.headY - 40} r="14" className="gen-live" />
-                        <text x={real.genX + 15} y={real.headY - 56} className={`res ${g.loadingPct > 100 ? 'bad' : g.loadingPct > 80 ? 'warn' : 'ok'}`}>ON · {fmtFixed(g.loadingPct, 0)}% loaded</text>
+                        <text x={real.genX + 15} y={real.headY - 56} className={`res ${g.loadingPct > 100 ? 'bad' : g.loadingPct > 80 ? 'warn' : 'ok'}`}>{tr`ON · ${fmtFixed(g.loadingPct, 0)}% loaded`}</text>
                         {g.largestMotor && (
                           <text x={real.genX + 15} y={real.headY - 70} className={`res ${g.largestMotor.dipPct > MOTOR_START_DIP_LIMIT_PCT ? 'bad' : 'ok'}`}>
-                            {g.largestMotor.feeder.name || g.largestMotor.feeder.id} start: dip {fmtFixed(g.largestMotor.dipPct, 0)}%
+                            {tr`${g.largestMotor.feeder.name || g.largestMotor.feeder.id} start: dip ${fmtFixed(g.largestMotor.dipPct, 0)}%`}
                           </text>
                         )}
                       </>
@@ -2380,7 +2382,7 @@ export default function SystemDiagram({
                 const ats = atsOf(project, b)!;
                 return (
                   <g className="standby">
-                    <title>{`Standby generator ${b.standby.kva} kVA through an ${atsLines(ats).join(', ')} — everything on ${b.id} is essential load`}</title>
+                    <title>{tr`Standby generator ${b.standby.kva} kVA through an ${atsLines(ats).join(', ')} — everything on ${b.id} is essential load`}</title>
                     {/* Changeover switch (library ats): mains (N) to the left contact, generator (E) to the right one,
                         the common contact down to the board. The incoming line is masked behind it. */}
                     <rect x={n.x - 8} y={n.busY - 93} width="16" height="21" className="bg-fill" />
@@ -2394,14 +2396,14 @@ export default function SystemDiagram({
                     ))}
                     <path d={`M${gx - 12.25} ${gy} H${n.x + 12} V${n.busY - 91} H${n.x + 6} V${n.busY - 88}`} className="ln" />
                     <Sym id="gen" x={gx} y={gy} s={SYM_SCALE.load} />
-                    <text x={gx + 15} y={gy + 3} className="m">{b.standby.kva} kVA</text>
+                    <text x={gx + 15} y={gy + 3} className="m">{tr`${b.standby.kva} kVA`}</text>
                     {g && (
                       <>
                         <circle cx={gx} cy={gy} r="14" className="gen-live" />
-                        <text x={gx + 15} y={gy - 10} className={`res ${cls}`}>ON · {fmtFixed(g.loadingPct, 0)}% loaded</text>
+                        <text x={gx + 15} y={gy - 10} className={`res ${cls}`}>{tr`ON · ${fmtFixed(g.loadingPct, 0)}% loaded`}</text>
                         {m && (
                           <text x={gx + 15} y={gy + 16} className={`res ${m.dipPct > MOTOR_START_DIP_LIMIT_PCT ? 'bad' : 'ok'}`}>
-                            {m.feeder.name || m.feeder.id} start: dip {fmtFixed(m.dipPct, 0)}%
+                            {tr`${m.feeder.name || m.feeder.id} start: dip ${fmtFixed(m.dipPct, 0)}%`}
                           </text>
                         )}
                       </>
@@ -2414,11 +2416,11 @@ export default function SystemDiagram({
                 const p = protectionOf(b);
                 if (!p) return null;
                 const cy = n.busY - 66;
-                const txt = [p.ctRatio && `CT ${p.ctRatio}`, p.irSetting && `Ir ${p.irSetting}×In`, ...(p.relays ?? [])].filter(Boolean).join(' · ');
+                const txt = [p.ctRatio && `CT ${p.ctRatio}`, p.irSetting && tr`Ir ${p.irSetting}×In`, ...(p.relays ?? [])].filter(Boolean).join(' · ');
                 const cap = p.apfc ? layout.feeders.find((x) => x.feeder.boardId === b.id && loadTypeOf(x.feeder) === 'capacitor') : undefined;
                 return (
                   <g className="acc">
-                    <title>{`Incomer: ${txt}${p.apfc ? ' · APFC relay CT' : ''}`}</title>
+                    <title>{tr`Incomer: ${txt}${p.apfc ? tr(' · APFC relay CT') : ''}`}</title>
                     <circle cx={n.x} cy={cy} r="4.5" className="sym-ln" />
                     <line x1={n.x - 4.5} y1={cy} x2={n.x - 14} y2={cy} className="ln" style={{ strokeDasharray: '2 1.5' }} />
                     <text x={n.x - 16} y={cy + 3} textAnchor="end" className="acc-t">{txt}</text>
@@ -2433,9 +2435,9 @@ export default function SystemDiagram({
               })()}
               {b.kind === 'UPS' && (
                 <g>
-                  <title>{`UPS ${b.upsKva ?? '—'} kVA`}</title>
+                  <title>{tr`UPS ${b.upsKva ?? '—'} kVA`}</title>
                   <rect x={n.x - 15} y={n.busY - 118} width="30" height="17" rx="2" className="sym" />
-                  <text x={n.x} y={n.busY - 106} textAnchor="middle" className="b" style={{ fontSize: 9 }}>UPS</text>
+                  <text x={n.x} y={n.busY - 106} textAnchor="middle" className="b" style={{ fontSize: 9 }}>{tr('UPS')}</text>
                 </g>
               )}
               {dewa && !n.terminal && (() => {
@@ -2453,7 +2455,7 @@ export default function SystemDiagram({
                 const { sm, rows } = nb;
                 return (
                   <g className="panel-frame">
-                    <title>{`${b.id}: TCL ${fmtFixed(sm.tclKw, 2)} kW × DF ${sm.df.toFixed(2)} = MDL ${fmtFixed(sm.mdlKw, 2)} kW · ${boardLocation(project, b) || 'location not set'}`}</title>
+                    <title>{tr`${b.id}: TCL ${fmtFixed(sm.tclKw, 2)} kW × DF ${sm.df.toFixed(2)} = MDL ${fmtFixed(sm.mdlKw, 2)} kW · ${boardLocation(project, b) || tr('location not set')}`}</title>
                     <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} className="frame-ln" />
                     {gland(n.x, y1)}
                     <rect x={x1 + 5} y={y1 + 5} width={nb.w} height={18 + rows.length * 11} className="sum-box" style={sel ? { stroke: 'var(--acc)', strokeWidth: 2 } : undefined} />
@@ -2471,7 +2473,7 @@ export default function SystemDiagram({
                 const sy = n.busY - (protectionOf(b) ? 92 : 84);
                 return (
                   <g className="acc">
-                    <title>{`Incomer: ${INCOMER_DEVICES.find((d) => d.value === dev)!.label}`}</title>
+                    <title>{tr`Incomer: ${INCOMER_DEVICES.find((d) => d.value === dev)!.label}`}</title>
                     {/* Mask the line only over the symbol body (sy … sy + 16; IEC: sy - 8 … sy + 16), so the blade's pivot meets the line below. */}
                     <rect x={n.x - 2} y={iec ? sy - 9 : sy - 1} width="4" height={iec ? 25 : 17} className="bg-fill" />
                     {iec ? <SwitchSym x={n.x} y={sy - 8} kind={kind} s={SYM_SCALE.switch} /> : <SwitchSym x={n.x} y={sy} kind={kind} />}
@@ -2494,7 +2496,7 @@ export default function SystemDiagram({
                 <>
                   <rect x={n.x - 62} y={n.busY - 58} width="124" height="36" rx="6" className="box" style={sel ? { stroke: 'var(--acc)', strokeWidth: 2 } : undefined} />
                   <text className="b lod-name" x={n.x - 54} y={n.busY - 42}>{trunc(b.id, 14)}</text>
-                  <text className="m" x={n.x - 54} y={n.busY - 28}>{`${b.kind ?? (b.upstreamId ? 'DB' : 'MDB')}${b.existing ? ' · EXISTING' : ''}`}</text>
+                  <text className="m" x={n.x - 54} y={n.busY - 28}>{`${b.kind ?? (b.upstreamId ? 'DB' : 'MDB')}${b.existing ? tr(' · EXISTING') : ''}`}</text>
                   {!scTab && <circle cx={n.x + 52} cy={n.busY - 46} r="4" className="status-dot" style={{ fill: `var(--${status})` }} />}
                   {place && !isInterlocked(b) && (() => {
                     // Under the box, between the busbar's left end and the incoming line, and clear of the instruments inside the panel.
@@ -2515,8 +2517,8 @@ export default function SystemDiagram({
                   + layout.risers.filter((r) => r.boardId === b.id).length
                   + layout.spares.filter((x) => x.boardId === b.id).length;
                 const al = b.busbarMaterial === 'aluminium';
-                const full = `${hasBoardRiser && ways === 1 ? '' : `${ways} WAY `}${b.ratedCurrentA} A TPN+E ${al ? 'ALUMINIUM' : 'COPPER'} BUSBAR`;
-                const [head, tail] = busbarLines(b)!;
+                const full = tr`${hasBoardRiser && ways === 1 ? '' : tr`${ways} WAY `}${b.ratedCurrentA} A ${esTrifilar(project) ? '2P+N+T' : 'TPN+E'} ${al ? tr('ALUMINIUM') : tr('COPPER')} BUSBAR`;
+                const [head, tail] = busbarLines(b, project)!;
                 // On a changeover both ends carry an incomer: the label goes under the busbar's left end,
                 // where no outgoing way drops.
                 const co = isInterlocked(b);
@@ -2549,7 +2551,7 @@ export default function SystemDiagram({
                 );
                 return (
                   <g className="acc instruments">
-                    <title>Ammeter and voltmeter with selector switches, R-Y-B indicating lamps</title>
+                    <title>{tr('Ammeter and voltmeter with selector switches, R-Y-B indicating lamps')}</title>
                     {meter(x0 + 2, 'A')}
                     {meter(x0 + 24, 'V')}
                     {['R', 'Y', 'B'].map((ph, i) => (
@@ -2564,7 +2566,7 @@ export default function SystemDiagram({
               })()}
               {b.spd && !isInterlocked(b) && (
                 <g className="acc">
-                  <title>{`Surge protection device, Type ${b.spd === 'T1+2' ? '1+2' : b.spd.slice(1)}`}</title>
+                  <title>{tr`Surge protection device, Type ${b.spd === 'T1+2' ? '1+2' : b.spd.slice(1)}`}</title>
                   {(() => {
                     // On the busbar's right end (or under the board box when it has no busbar).
                     // On a board with no busbar, off the left side of its board symbol.
@@ -2575,7 +2577,7 @@ export default function SystemDiagram({
                         {n.terminal && <line x1={n.x - BOARD_SYM / 2} y1={sy} x2={sx} y2={sy} className="ln" />}
                         <line x1={sx} y1={sy} x2={sx} y2={sy - 12} className="ln" />
                         <Sym id="spd" x={sx} y={sy - 20} s={SYM_SCALE.device} flip />
-                        <text x={sx - 9} y={sy - 16} textAnchor="end" className="acc-t">SPD {b.spd === 'T1+2' ? 'T1+2' : b.spd}</text>
+                        <text x={sx - 9} y={sy - 16} textAnchor="end" className="acc-t">{tr`SPD ${b.spd === 'T1+2' ? 'T1+2' : b.spd}`}</text>
                       </>
                     );
                   })()}
@@ -2593,7 +2595,7 @@ export default function SystemDiagram({
                 ...boardTags(b.id),
                 ...vdBoardLines(b.id),
                 ...msBoardLines(b.id),
-                ...(s.loadingPct !== undefined && !scTab ? [{ text: `${fmtFixed(s.loadingPct, 0)}% loaded`, cls: layers?.loading ? s.loadingStatus ?? 'm' : 'm' }] : [])
+                ...(s.loadingPct !== undefined && !scTab ? [{ text: tr`${fmtFixed(s.loadingPct, 0)}% loaded`, cls: layers?.loading ? s.loadingStatus ?? 'm' : 'm' }] : [])
               ];
               if (n.terminal) {
                 // No busbar: the tags follow the name and kind beside the board symbol, then what the
@@ -2617,10 +2619,10 @@ export default function SystemDiagram({
                     {tags.map((t, i) => <text key={t.text} x={tx} y={ty(i)} className={`res ${t.cls}`}>{t.text}</text>)}
                     {circuitTags.length > 0 ? (
                       <g className="sched" onDoubleClick={(e) => { e.stopPropagation(); edit(onOpenSchedule, b.id)(); }}>
-                        <title>Final circuits are on the load schedule — double-click to open it</title>
+                        <title>{tr('Final circuits are on the load schedule — double-click to open it')}</title>
                         {circuitTags.map((t, i) => <text key={t.text} x={tx} y={ty(tags.length + i)} className={`res ${t.cls}`}>{t.text}</text>)}
                       </g>
-                    ) : <text x={tx} y={ty(tags.length)} className="res m no-ways">NO OUTGOING WAYS</text>}
+                    ) : <text x={tx} y={ty(tags.length)} className="res m no-ways">{tr('NO OUTGOING WAYS')}</text>}
                   </>
                 );
               }
@@ -2635,7 +2637,7 @@ export default function SystemDiagram({
         {legend.length > 0 && (
           <g className="legend" transform={`translate(${layout.width + 10} 30)`}>
             <rect x="0" y="0" width={legendW} height={46 + legend.length * LEGEND_ROW} rx="4" className="legend-box" />
-            <text x="12" y="22" className="b">LEGEND</text>
+            <text x="12" y="22" className="b">{tr('LEGEND')}</text>
             <line x1="0" y1="32" x2={legendW} y2="32" className="ln" />
             {legend.map((e, i) => (
               <g key={e.key}>
@@ -2650,7 +2652,7 @@ export default function SystemDiagram({
           if (!r) return null;
           return (
             <g key={o.id} className={`sheet-outline${overOutline === o.id ? ' over' : ''}`} onClick={(e) => { if (!onOutline) return; e.stopPropagation(); onOutline(o.id); }}>
-              <title>{`${o.label} — click to open the sheet`}</title>
+              <title>{tr`${o.label} — click to open the sheet`}</title>
               <rect x={r.x} y={r.y} width={r.w} height={r.h} rx="10" style={{ stroke: o.color }} />
               <text x={r.x + 8} y={r.y + 16} style={{ fill: o.color }}>{o.label}</text>
             </g>
@@ -2735,7 +2737,7 @@ export default function SystemDiagram({
           ) : (
             <>
               <div className="heat-bar" />
-              <div className="heat-ticks"><span>0</span><span>50%</span><span>85%</span><span>≥100% of limit</span></div>
+              <div className="heat-ticks"><span>0</span><span>50%</span><span>85%</span><span>{tr('≥100% of limit')}</span></div>
             </>
           )}
           <span className="m">{COLOR_BY.find((c) => c.value === colorBy)?.legend}</span>
@@ -2744,27 +2746,27 @@ export default function SystemDiagram({
       {scenario?.outage && (
         <div className={`mode-banner${scenario.outage.tie ? '' : ' bad'}`}>
           {scenario.outage.tie
-            ? `Transformer of ${scenario.outage.failedId} failed — ${scenario.outage.tie.id} closed; ${scenario.outage.tie.fromId}'s transformer carries both`
-            : `Transformer of ${scenario.outage.failedId} failed — no bus tie: ${scenario.outage.failedId} and everything below it is off`}
+            ? tr`Transformer of ${scenario.outage.failedId} failed — ${scenario.outage.tie.id} closed; ${scenario.outage.tie.fromId}'s transformer carries both`
+            : tr`Transformer of ${scenario.outage.failedId} failed — no bus tie: ${scenario.outage.failedId} and everything below it is off`}
         </div>
       )}
       {scenario && !scenario.outage && (
         <div className="mode-banner">
           {scenario.generators.length
-            ? `On generator: ${scenario.generators.map((g) => `${g.boardId} ${g.kva} kVA`).join(', ')} — mains lost, ATS changed over; dimmed boards are off`
-            : 'No standby generator in this project — drop “Generator + ATS” on a board'}
+            ? tr`On generator: ${scenario.generators.map((g) => `${g.boardId} ${g.kva} kVA`).join(', ')} — mains lost, ATS changed over; dimmed boards are off`
+            : tr('No standby generator in this project — drop “Generator + ATS” on a board')}
         </div>
       )}
-      {moving && <div className="move-ghost" style={{ left: moving.x + 14, top: moving.y + 10 }}>Move {moving.label}{hover ? '' : ' — drop on a busbar or feeder'}</div>}
+      {moving && <div className="move-ghost" style={{ left: moving.x + 14, top: moving.y + 10 }}>{tr`Move ${moving.label}${hover ? '' : tr(' — drop on a busbar or feeder')}`}</div>}
       {win && (
         <>
           <div className="sd-window" style={{ left: Math.min(win.x0, win.x1), top: Math.min(win.y0, win.y1), width: Math.abs(win.x1 - win.x0), height: Math.abs(win.y1 - win.y0) }} />
-          <div className="sd-window-tag" style={{ left: Math.max(win.x0, win.x1) + 12, top: Math.max(win.y0, win.y1) + 10 }}>Window</div>
+          <div className="sd-window-tag" style={{ left: Math.max(win.x0, win.x1) + 12, top: Math.max(win.y0, win.y1) + 10 }}>{tr('Window')}</div>
         </>
       )}
       {moveTool && moveAt && (
         <>
-          <div ref={ghostRef} className="move-ghost" style={{ left: moveAt.x + 14, top: moveAt.y + 10 }}>Move {moveTool.label}</div>
+          <div ref={ghostRef} className="move-ghost" style={{ left: moveAt.x + 14, top: moveAt.y + 10 }}>{tr`Move ${moveTool.label}`}</div>
           {moveAt.why && <div className="move-why" style={{ left: moveAt.x + 14, top: moveAt.y + 10 + (ghostRef.current?.offsetHeight || 22) + 2 }}>{moveAt.why}</div>}
         </>
       )}
@@ -2784,11 +2786,11 @@ export default function SystemDiagram({
             <div className="hover-card" style={{ left, top, width: W }} {...keep}>
               <div className="hc-head"><b>{b.id}</b> <span className="m">{b.kind ?? (b.upstreamId ? 'DB' : 'MDB')}{b.ratedCurrentA ? ` · ${b.ratedCurrentA} A` : ''}</span></div>
               <dl className="hc-kv">
-                <dt>Voltage</dt><dd className={a?.voltageStatus ?? ''}>{txt.volts((boardVoltageV(project, b.id) * vp) / 100)} V ({txt.pct(vp)} %)</dd>
-                <dt>Fault level Ik″</dt><dd>{txt.fault(a?.faultKA ?? sm.faultKA)} kA</dd>
-                <dt>Demand</dt><dd>{txt.power(sm.demandKw)} kW · {txt.current(sm.currentA)} A</dd>
-                <dt>Loading</dt><dd className={sm.loadingStatus ?? ''}>{sm.loadingPct === undefined ? 'no rating' : `${txt.loading(sm.loadingPct)} %`}</dd>
-                <dt>TCL × DF = MDL</dt><dd>{(() => { const p = panelSummary(calcProject ?? project, b); return `${txt.power(p.tclKw)} × ${p.df.toFixed(2)} = ${txt.power(p.mdlKw)} kW`; })()}</dd>
+                <dt>{tr('Voltage')}</dt><dd className={a?.voltageStatus ?? ''}>{txt.volts((boardVoltageV(project, b.id) * vp) / 100)} V ({txt.pct(vp)} %)</dd>
+                <dt>{tr('Fault level Ik″')}</dt><dd>{tr`${txt.fault(a?.faultKA ?? sm.faultKA)} kA`}</dd>
+                <dt>{tr('Demand')}</dt><dd>{tr`${txt.power(sm.demandKw)} kW · ${txt.current(sm.currentA)} A`}</dd>
+                <dt>{tr('Loading')}</dt><dd className={sm.loadingStatus ?? ''}>{sm.loadingPct === undefined ? tr('no rating') : `${txt.loading(sm.loadingPct)} %`}</dd>
+                <dt>{tr('TCL × DF = MDL')}</dt><dd>{(() => { const p = panelSummary(calcProject ?? project, b); return `${txt.power(p.tclKw)} × ${p.df.toFixed(2)} = ${txt.power(p.mdlKw)} kW`; })()}</dd>
               </dl>
             </div>
           );
@@ -2802,17 +2804,17 @@ export default function SystemDiagram({
           <div className={`hover-card ${r.status}`} style={{ left, top, width: W }} {...keep}>
             <div className="hc-head"><b>{f.id}</b> <span className="m">{f.name}</span><span className={`hc-st ${r.status}`}>{STATUS_TEXT[r.status]}</span></div>
             <dl className="hc-kv">
-              <dt>Cable</dt><dd>{runsOf(f) > 1 ? `${runsOf(f)}× ` : ''}{f.cores}C {sizeText(f.cableCsaMm2)} · {f.lengthM} m</dd>
-              <dt>Ib / In / Iz</dt><dd className={r.protectionStatus === 'bad' || r.ampacityStatus === 'bad' ? 'bad' : ''}>{txt.current(r.breakerIb ?? r.ib)} / {f.breakerRatingA} / {izText(r.ampacity)} A</dd>
-              <dt>Voltage drop</dt><dd className={r.vdStatus}>{txt.pct(r.vdPct)} % cable · {txt.pct(r.vdTotalPct)} % total</dd>
-              <dt>Fault / Icu</dt><dd className={r.icuStatus === 'ok' ? '' : r.icuStatus}>{txt.fault(r.breakerFaultKA)} kA / {f.breakerIcuKa} kA</dd>
+              <dt>{tr('Cable')}</dt><dd>{runsOf(f) > 1 ? `${runsOf(f)}× ` : ''}{f.cores}C {sizeText(f.cableCsaMm2)} · {f.lengthM} m</dd>
+              <dt>{tr('Ib / In / Iz')}</dt><dd className={r.protectionStatus === 'bad' || r.ampacityStatus === 'bad' ? 'bad' : ''}>{txt.current(r.breakerIb ?? r.ib)} / {f.breakerRatingA} / {izText(r.ampacity)} A</dd>
+              <dt>{tr('Voltage drop')}</dt><dd className={r.vdStatus}>{tr`${txt.pct(r.vdPct)} % cable · ${txt.pct(r.vdTotalPct)} % total`}</dd>
+              <dt>{tr('Fault / Icu')}</dt><dd className={r.icuStatus === 'ok' ? '' : r.icuStatus}>{tr`${txt.fault(r.breakerFaultKA)} kA / ${f.breakerIcuKa} kA`}</dd>
             </dl>
             {reasons.length > 0 && <ul className="hc-why">{reasons.map((t) => <li key={t}>{t}</li>)}</ul>}
             {fixes.length > 0 && (
               <div className="hc-fix">
-                <span className="m">Quick fix:</span>
+                <span className="m">{tr('Quick fix:')}</span>
                 {fixes.map((x) => (
-                  <button key={x.label} className={`chip ${patchStatus(x.after)}`} title={`After: Vd ${txt.pct(x.after.vdTotalPct)} %, Iz ${izText(x.after.ampacity)} A — ${patchStatus(x.after) === 'ok' ? 'passes' : 'still to check'}`}
+                  <button key={x.label} className={`chip ${patchStatus(x.after)}`} title={tr`After: Vd ${txt.pct(x.after.vdTotalPct)} %, Iz ${izText(x.after.ampacity)} A — ${patchStatus(x.after) === 'ok' ? tr('passes') : tr('still to check')}`}
                     onClick={() => { onFixFeeder!(f.id, x.patch, x.label); setCard(null); }}>{x.label}</button>
                 ))}
               </div>
@@ -2823,7 +2825,7 @@ export default function SystemDiagram({
       {menu && menuData && <CadMenu left={menu.x + 4} top={menu.y + 4} head={menuData.head} items={menuData.items} label={menuData.label} onPick={pickMenu} onClose={() => setMenu(null)} />}
       {moveList && (() => {
         const { item, several, connect } = moveList;
-        const heading = connect ? `Connect ${item.id} to` : several ? `Move ${several.length} to` : item.kind === 'board' ? `Supply ${item.id} from` : `Move ${item.id} to`;
+        const heading = connect ? tr`Connect ${item.id} to` : several ? tr`Move ${several.length} to` : item.kind === 'board' ? tr`Supply ${item.id} from` : tr`Move ${item.id} to`;
         const host = rootRef.current?.getBoundingClientRect();
         const left = Math.max(8, Math.min(moveList.x, (host?.width ?? 800) - 300 - 8));
         const top = Math.max(8, Math.min(moveList.y, (host?.height ?? 600) - 340));
@@ -2832,14 +2834,14 @@ export default function SystemDiagram({
         const close = () => setMoveList(null);
         return (
           <div className="tree-move" role="dialog" aria-label={heading} style={{ left, top, right: 'auto', width: 300 }} onMouseDown={(e) => e.stopPropagation()}>
-            <div className="tree-menu-h">{heading}… <span className="sp" /><button className="icon-btn" title="Close" aria-label="Close" onClick={close}><X size={14} aria-hidden /></button></div>
-            <input autoFocus type="search" placeholder="Find a board…" value={moveQ} onChange={(e) => setMoveQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }} />
+            <div className="tree-menu-h">{heading}… <span className="sp" /><button className="icon-btn" title={tr('Close')} aria-label={tr('Close')} onClick={close}><X size={14} aria-hidden /></button></div>
+            <input autoFocus type="search" placeholder={tr('Find a board…')} value={moveQ} onChange={(e) => setMoveQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }} />
             <div className="tree-move-list">
               {(connect ? whole : project).boards.filter((t) => !(connect && t.id === item.id) && `${t.id} ${t.name}`.toLowerCase().includes(q)).map((t) => {
                 const sub = several?.some((x) => x.kind === 'board' && (x.id === t.id || below(project, x.id).has(t.id)));
-                const why = connect ? connectBlocked(whole, item.id, t.id) : several ? (sub ? `${t.id} is a picked board or below one` : undefined) : item.kind === 'board' ? moveBlocked(project, item.id, t.id) : t.id === own ? `${item.id} is already on ${t.id}` : undefined;
-                const note = why ? (several ? 'picked branch' : item.kind === 'feeder' ? 'current board' : why.includes('already') ? 'current source' : why.includes('loop') || why === `${t.id} is fed from ${item.id}` ? 'below it' : '') : t.name !== t.id ? t.name : '';
-                return <button key={t.id} disabled={!!why} title={why ?? (connect ? `Connect ${item.id} to ${t.id}` : several ? `Move ${several.length} to ${t.id}` : item.kind === 'board' ? `Supply ${item.id} from ${t.id}` : `Move ${item.id} to ${t.id}`)} onClick={() => { close(); if (connect) onMenu?.({ kind: 'board', id: item.id }, 'connectto', t.id); else if (several) onMenu?.({ kind: 'several', items: several }, 'moveto', t.id); else onMoveItem?.(item, { type: 'bus', boardId: t.id }); }}><b>{t.id}</b> <span className="m">{note}</span></button>;
+                const why = connect ? connectBlocked(whole, item.id, t.id) : several ? (sub ? tr`${t.id} is a picked board or below one` : undefined) : item.kind === 'board' ? moveBlocked(project, item.id, t.id) : t.id === own ? tr`${item.id} is already on ${t.id}` : undefined;
+                const note = why ? (several ? tr('picked branch') : item.kind === 'feeder' ? tr('current board') : why.includes('already') ? tr('current source') : why.includes('loop') || why === `${t.id} is fed from ${item.id}` ? tr('below it') : '') : t.name !== t.id ? t.name : '';
+                return <button key={t.id} disabled={!!why} title={why ?? (connect ? tr`Connect ${item.id} to ${t.id}` : several ? tr`Move ${several.length} to ${t.id}` : item.kind === 'board' ? tr`Supply ${item.id} from ${t.id}` : tr`Move ${item.id} to ${t.id}`)} onClick={() => { close(); if (connect) onMenu?.({ kind: 'board', id: item.id }, 'connectto', t.id); else if (several) onMenu?.({ kind: 'several', items: several }, 'moveto', t.id); else onMoveItem?.(item, { type: 'bus', boardId: t.id }); }}><b>{t.id}</b> <span className="m">{note}</span></button>;
               })}
             </div>
           </div>
@@ -2852,14 +2854,14 @@ export default function SystemDiagram({
           onSubmit={(e) => { e.preventDefault(); if (renameOk) { onMenu?.({ kind: 'board', id: renaming.from }, 'rename', renaming.to.trim()); setRenaming(null); } }}
           onKeyDown={(e) => e.key === 'Escape' && setRenaming(null)}
         >
-          <b>Rename {renaming.from}</b>
-          <label>New name
+          <b>{tr`Rename ${renaming.from}`}</b>
+          <label>{tr('New name')}
             <input autoFocus value={renaming.to} aria-invalid={renameProblemsNow.length > 0} onChange={(e) => setRenaming({ ...renaming, to: e.target.value })} onFocus={(e) => e.target.select()} />
           </label>
           {renameProblemsNow.map((m) => <div key={m} className="m">{m}</div>)}
           <div className="cable-edit-actions">
-            <button type="button" className="chip" onClick={() => setRenaming(null)}>Cancel</button>
-            <button type="submit" className="chip primary" disabled={!renameOk}>Apply</button>
+            <button type="button" className="chip" onClick={() => setRenaming(null)}>{tr('Cancel')}</button>
+            <button type="submit" className="chip primary" disabled={!renameOk}>{tr('Apply')}</button>
           </div>
         </form>
       )}
@@ -2870,35 +2872,35 @@ export default function SystemDiagram({
           onSubmit={(e) => { e.preventDefault(); saveCable(); }}
           onKeyDown={(e) => e.key === 'Escape' && setCableEdit(null)}
         >
-          <b>{cableEdit.id} cable</b>
-          <label>Size
+          <b>{tr`${cableEdit.id} cable`}</b>
+          <label>{tr('Size')}
             <select value={cableEdit.size} onChange={(e) => setCableEdit({ ...cableEdit, size: e.target.value })}>
               {sizesWith(Number(cableEdit.size)).map((c) => <option key={c} value={c}>{sizeText(c)}</option>)}
             </select>
           </label>
-          <label>Runs in parallel
+          <label>{tr('Runs in parallel')}
             <select value={cableEdit.runs} onChange={(e) => setCableEdit({ ...cableEdit, runs: e.target.value })}>
               {['1', '2', '3', '4', '5', '6'].map((c) => <option key={c} value={c}>{c === '1' ? 'single' : `${c} ×`}</option>)}
             </select>
           </label>
-          <label>Cores
+          <label>{tr('Cores')}
             <select value={cableEdit.cores} onChange={(e) => setCableEdit({ ...cableEdit, cores: e.target.value })}>
               {['2', '3', '4'].map((c) => <option key={c} value={c}>{c}C</option>)}
             </select>
           </label>
-          <label>Type
+          <label>{tr('Type')}
             <select value={cableEdit.type} onChange={(e) => setCableEdit({ ...cableEdit, type: e.target.value })}>
-              {(() => { const f = project.feeders.find((x) => x.id === cableEdit.id); return <option value="">Auto — {f ? autoCableTypeOf(project, f).label : ''}</option>; })()}
+              {(() => { const f = project.feeders.find((x) => x.id === cableEdit.id); return <option value="">{tr`Auto — ${f ? autoCableTypeOf(project, f).label : ''}`}</option>; })()}
               {CABLE_TYPE_DEFS.filter((d) => d.value !== 'XLPE/SWA/PVC').map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
             </select>
           </label>
-          <label>Length (m)
+          <label>{tr('Length (m)')}
             <input autoFocus inputMode="decimal" value={cableEdit.length} aria-invalid={!lengthOk(cableEdit.length)}
               onChange={(e) => setCableEdit({ ...cableEdit, length: e.target.value })} onFocus={(e) => e.target.select()} />
           </label>
           <div className="cable-edit-actions">
-            <button type="button" className="chip" onClick={() => setCableEdit(null)}>Cancel</button>
-            <button type="submit" className="chip primary" disabled={!lengthOk(cableEdit.length)}>Apply</button>
+            <button type="button" className="chip" onClick={() => setCableEdit(null)}>{tr('Cancel')}</button>
+            <button type="submit" className="chip primary" disabled={!lengthOk(cableEdit.length)}>{tr('Apply')}</button>
           </div>
         </form>
       )}
@@ -2919,7 +2921,7 @@ export function LegendSvg({ project, widthMm, textMm, cols = 1 }: { project: Pro
       <svg viewBox={`0 0 ${W} ${h}`} width={W} height={h} data-w={W} data-h={h}>
         <g className="legend">
           <rect x="0" y="0" width={W} height={h} rx="4" className="legend-box" />
-          <text x="12" y="22" className="b">LEGEND</text>
+          <text x="12" y="22" className="b">{tr('LEGEND')}</text>
           <line x1="0" y1="32" x2={W} y2="32" className="ln" />
           {rows.map(({ entry: e, lines, y, x }) => (
             <g key={e.key}>

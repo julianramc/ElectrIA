@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { FeederResult } from '../calc/electrical';
 import { breakerTypeOf } from '../calc/earthing';
 import { failReasons, patchStatus, quickFixes } from '../calc/quickFix';
@@ -91,13 +92,13 @@ const row = (label: string, arg: string, more: Partial<CtxItem> = {}): CtxItem =
 
 /** Fault point ▸ on a board or a circuit: mark one here, and for each mark already here where along the cable it
  * sits (a circuit only) and Remove. */
-const FAULT_AT: [string, number][] = [['At the board', 0], ['Quarter way', 0.25], ['Half way', 0.5], ['Three quarters', 0.75], ['Far end', 1]];
+const FAULT_AT: [string, number][] = [[tr('At the board'), 0], [tr('Quarter way'), 0.25], [tr('Half way'), 0.5], [tr('Three quarters'), 0.75], [tr('Far end'), 1]];
 /** Fault point ▸ on an RMU or a transformer's primary (MV side): mark one here, and Remove for each already here. */
 function mvFaultPointList(project: Project, at: { rmuName: string } | { txBoardId: string }): CtxItem {
   const here = (project.faultPoints ?? []).filter((p) => ('rmuName' in at ? p.rmuName === at.rmuName : p.txBoardId === at.txBoardId));
   return {
-    label: 'Fault point', icon: 'status',
-    sub: [row('rmuName' in at ? 'Mark on this RMU (MV)' : 'Mark on the primary (MV)', 'faultmv', { icon: 'plus' }),
+    label: tr('Fault point'), icon: 'status',
+    sub: [row('rmuName' in at ? tr('Mark on this RMU (MV)') : tr('Mark on the primary (MV)'), 'faultmv', { icon: 'plus' }),
       ...here.flatMap((p): (CtxItem | '-')[] => ['-', row(`Remove ${p.id}`, `faultremove|${p.id}`, { icon: 'delete' })])]
   };
 }
@@ -106,8 +107,8 @@ function faultPointList(project: Project, at: { boardId: string } | { feeder: Fe
   const here = (project.faultPoints ?? []).filter((p) => (f ? p.feederId === f.id : !p.feederId && p.boardId === (at as { boardId: string }).boardId));
   const frac = (d: number | undefined) => (f && f.lengthM > 0 ? (d ?? f.lengthM) / f.lengthM : 1);
   return {
-    label: 'Fault point', icon: 'status',
-    sub: [row(f ? 'Mark at the far end of the cable' : 'Mark on this busbar', 'faultadd', { icon: 'plus' }),
+    label: tr('Fault point'), icon: 'status',
+    sub: [row(f ? tr('Mark at the far end of the cable') : tr('Mark on this busbar'), 'faultadd', { icon: 'plus' }),
       ...here.flatMap((p): (CtxItem | '-')[] => ['-',
         ...(f ? FAULT_AT.map(([label, k]) => row(`${p.id}: ${label.charAt(0).toLowerCase()}${label.slice(1)}`, `faultat|${p.id}:${k}`, { now: Math.abs(frac(p.distanceM) - k) < 1e-6 })) : []),
         row(`Remove ${p.id}`, `faultremove|${p.id}`, { icon: 'delete' })])]
@@ -116,11 +117,11 @@ function faultPointList(project: Project, at: { boardId: string } | { feeder: Fe
 
 /** The Scenario list: also on a transformer, a bus coupler and the empty drawing. */
 const scenarioList = (s: SldMenuState): CtxItem => ({
-  label: 'Scenario', icon: 'reverse',
+  label: tr('Scenario'), icon: 'reverse',
   sub: [
-    row('Normal supply', 'scenario|normal', { now: s.supply === 'normal' }),
-    row('On generator (mains lost)', 'scenario|generator', { now: s.supply === 'generator', off: !s.hasGenerator }),
-    ...s.outages.map((id) => row(`Transformer of ${id} failed`, `scenario|outage:${id}`, { now: s.supply === `outage:${id}` }))
+    row(tr('Normal supply'), 'scenario|normal', { now: s.supply === 'normal' }),
+    row(tr('On generator (mains lost)'), 'scenario|generator', { now: s.supply === 'generator', off: !s.hasGenerator }),
+    ...s.outages.map((id) => row(tr`Transformer of ${id} failed`, `scenario|outage:${id}`, { now: s.supply === `outage:${id}` }))
   ]
 });
 
@@ -128,19 +129,19 @@ const scenarioList = (s: SldMenuState): CtxItem => ({
 function orderList(project: Project, item: MoveItem, bus: string): CtxItem {
   const can = (how: 'left' | 'right' | 'first' | 'last') => !!orderTarget(project, item, how);
   return {
-    label: 'Order', icon: 'reverse',
+    label: tr('Order'), icon: 'reverse',
     sub: [
-      ...(can('left') ? [row('Move left', 'order|left', { key: 'Alt+←' })] : []),
-      ...(can('right') ? [row('Move right', 'order|right', { key: 'Alt+→' })] : []),
+      ...(can('left') ? [row(tr('Move left'), 'order|left', { key: 'Alt+←' })] : []),
+      ...(can('right') ? [row(tr('Move right'), 'order|right', { key: 'Alt+→' })] : []),
       '-',
-      ...(can('first') ? [row(`First on ${bus}'s busbar`, 'order|first')] : []),
-      ...(can('last') ? [row(`Last on ${bus}'s busbar`, 'order|last')] : [])
+      ...(can('first') ? [row(tr`First on ${bus}'s busbar`, 'order|first')] : []),
+      ...(can('last') ? [row(tr`Last on ${bus}'s busbar`, 'order|last')] : [])
     ]
   };
 }
 
-const view = (id: string, sys = true, zoomLabel = `Zoom to ${id}`): CtxEntry[] => [row('Show on plan', 'plan', { icon: 'locate' }), ...(sys ? [row(zoomLabel, 'zoom', { key: 'Z', icon: 'zoom' })] : [])];
-const props = (): CtxEntry[] => [row('Properties', 'properties', { icon: 'properties' })];
+const view = (id: string, sys = true, zoomLabel = tr`Zoom to ${id}`): CtxEntry[] => [row(tr('Show on plan'), 'plan', { icon: 'locate' }), ...(sys ? [row(zoomLabel, 'zoom', { key: 'Z', icon: 'zoom' })] : [])];
+const props = (): CtxEntry[] => [row(tr('Properties'), 'properties', { icon: 'properties' })];
 
 /** The cable types of a board's ways, as the Panels tree's menu offers them. */
 const cableTypeList = (project: Project, b: Board): CtxItem | undefined => {
@@ -148,9 +149,9 @@ const cableTypeList = (project: Project, b: Board): CtxItem | undefined => {
   if (!ways.length) return undefined;
   const same = ways.every((f) => f.cableType === ways[0].cableType) ? ways[0].cableType ?? 'auto' : undefined;
   return {
-    label: 'Outgoing cable type', icon: 'route',
+    label: tr('Outgoing cable type'), icon: 'route',
     sub: [
-      row('Automatic (fire-rated for life safety)', 'cabletype|auto', { now: same === 'auto' }),
+      row(tr('Automatic (fire-rated for life safety)'), 'cabletype|auto', { now: same === 'auto' }),
       ...CABLE_TYPE_DEFS.filter((d) => d.value !== 'XLPE/SWA/PVC').map((d) => row(d.label, `cabletype|${d.value}`, { now: same === d.value }))
     ]
   };
@@ -163,7 +164,7 @@ function boardMenu(s: SldMenuState, id: string, where: SldWhere, here?: string) 
   const { project } = s;
   const b = project.boards.find((x) => x.id === id);
   if (!b) return null;
-  const kva = b.sourceKva ? `${b.sourceKva} kVA transformer` : undefined;
+  const kva = b.sourceKva ? tr`${b.sourceKva} kVA transformer` : undefined;
   const detail = [kindOf(b), b.ratedCurrentA ? `${b.ratedCurrentA} A` : undefined, b.upstreamId ? `from ${b.upstreamId}` : kva].filter(Boolean).join(' · ');
   const up = b.upstreamId;
   const grow = !growBlocked(project, id);
@@ -173,27 +174,27 @@ function boardMenu(s: SldMenuState, id: string, where: SldWhere, here?: string) 
   const cables = cableTypeList(project, b);
   const item: MoveItem = { kind: 'board', id };
   const items = groups(
-    [row(`Edit ${id}…`, 'edit', { key: 'F2', icon: 'edtext' }), row('Load schedule', 'schedule', { icon: 'schedule' }), ...(sys || here !== id ? [row('Board diagram', 'diagram', { key: 'Ctrl+2', icon: 'sld' })] : []),
+    [row(`Edit ${id}…`, 'edit', { key: 'F2', icon: 'edtext' }), row(tr('Load schedule'), 'schedule', { icon: 'schedule' }), ...(sys || here !== id ? [row(tr('Board diagram'), 'diagram', { key: 'Ctrl+2', icon: 'sld' })] : []),
       ...(local ? [{
-        label: 'Add', icon: 'plus' as const,
-        sub: [row('Load…', 'add|load', { icon: 'circuit' }), row('Motor…', 'add|motor'), row('Solar PV…', 'add|pv'), row('EV charger…', 'add|ev'), row('Feeder cable…', 'add|cable'), '-' as const, row('Sub-board…', 'add|board')]
+        label: tr('Add'), icon: 'plus' as const,
+        sub: [row('Load…', 'add|load', { icon: 'circuit' }), row('Motor…', 'add|motor'), row(tr('Solar PV…'), 'add|pv'), row(tr('EV charger…'), 'add|ev'), row(tr('Feeder cable…'), 'add|cable'), '-' as const, row('Sub-board…', 'add|board')]
       }] : [])],
-    [row('Copy with everything below', 'copy', { key: 'Ctrl+C', icon: 'copy' }),
-      ...(copied ? [row(`Paste ${copied} here`, 'paste', { key: 'Ctrl+V', icon: 'paste' })] : loads.length ? [row(`Paste ${loads.length === 1 ? loads[0] : `${loads.length} loads`} here`, 'paste', { key: 'Ctrl+V', icon: 'paste' })] : []),
-      ...(up ? [row('Duplicate', 'duplicate', { key: 'Ctrl+D', icon: 'copyplus' }), row('Repeat branch on other floors…', 'repeat', { icon: 'layers' })] : [])],
-    [...(grow ? [row('Add upstream board…', 'addupstream', { icon: 'plus' }), ...(sys && project.boards.some((x) => x.id !== id && !connectBlocked(project, id, x.id)) ? [row('Connect to…', 'connectto', { icon: 'plug' })] : [])] : []),
-      ...(up ? [...(sys ? [row('Move', 'move', { key: 'M', icon: 'move' }), row('Supply from…', 'supplyfrom', { icon: 'plug' })] : []), orderList(project, item, up)] : []),
+    [row(tr('Copy with everything below'), 'copy', { key: 'Ctrl+C', icon: 'copy' }),
+      ...(copied ? [row(tr`Paste ${copied} here`, 'paste', { key: 'Ctrl+V', icon: 'paste' })] : loads.length ? [row(tr`Paste ${loads.length === 1 ? loads[0] : tr`${loads.length} loads`} here`, 'paste', { key: 'Ctrl+V', icon: 'paste' })] : []),
+      ...(up ? [row(tr('Duplicate'), 'duplicate', { key: 'Ctrl+D', icon: 'copyplus' }), row(tr('Repeat branch on other floors…'), 'repeat', { icon: 'layers' })] : [])],
+    [...(grow ? [row(tr('Add upstream board…'), 'addupstream', { icon: 'plus' }), ...(sys && project.boards.some((x) => x.id !== id && !connectBlocked(project, id, x.id)) ? [row(tr('Connect to…'), 'connectto', { icon: 'plug' })] : [])] : []),
+      ...(up ? [...(sys ? [row(tr('Move'), 'move', { key: 'M', icon: 'move' }), row(tr('Supply from…'), 'supplyfrom', { icon: 'plug' })] : []), orderList(project, item, up)] : []),
       {
-        label: 'Change', icon: 'sliders',
-        sub: [row('Rename…', 'rename', { icon: 'textcursor' }), ...(cables ? [cables] : []), ...(incomerChecked ? [row('Incomer length checked', 'lengthchecked', { icon: 'status' })] : [])]
+        label: tr('Change'), icon: 'sliders',
+        sub: [row('Rename…', 'rename', { icon: 'textcursor' }), ...(cables ? [cables] : []), ...(incomerChecked ? [row(tr('Incomer length checked'), 'lengthchecked', { icon: 'status' })] : [])]
       },
       ...(sys ? [faultPointList(project, { boardId: id })] : []),
-      row(`Delete ${id} and everything below…`, 'delete', { key: 'Del', icon: 'delete', bad: true })],
-    [...view(id, sys), ...(sys && s.branch !== id ? [row('Show this branch only', 'branch', { icon: 'isolate' })] : [])],
-    sys && branchItems(project, id).length ? [row('Select everything below', 'below', { icon: 'similar' })] : [],
+      row(tr`Delete ${id} and everything below…`, 'delete', { key: 'Del', icon: 'delete', bad: true })],
+    [...view(id, sys), ...(sys && s.branch !== id ? [row(tr('Show this branch only'), 'branch', { icon: 'isolate' })] : [])],
+    sys && branchItems(project, id).length ? [row(tr('Select everything below'), 'below', { icon: 'similar' })] : [],
     local ? props() : []
   );
-  return { head: { icon: 'board', title: id, detail } satisfies CtxHead, items, label: `${id} menu` };
+  return { head: { icon: 'board', title: id, detail } satisfies CtxHead, items, label: tr`${id} menu` };
 }
 
 /** The switching device of a load, as the SLD draws it. */
@@ -213,21 +214,21 @@ function changeList(project: Project, fs: Feeder[]): CtxItem {
   const rcd = [...new Set([30, 100, 300, ...fs.map((x) => x.rcdMa ?? 0).filter(Boolean)])].sort((a, b) => a - b);
   const phase = same((x) => (isSinglePhase(x) ? phaseTag(x) : ''));
   return {
-    label: 'Change', icon: 'sliders',
+    label: tr('Change'), icon: 'sliders',
     sub: [
-      { label: 'Switching device', icon: 'shield', sub: [['ACB', 'ACB'], ['MCCB', 'MCCB'], ['MCB', 'MCB'], ['Isolator', 'ISOL']].map(([l, v]) => row(l, `change|device|${v}`, { now: dev === v })) },
-      { label: 'Earth leakage', icon: 'shieldalert', sub: [row('None', 'change|rcdMa|', { now: rcdNow === 0 }), ...rcd.map((m) => row(`${m} mA`, `change|rcdMa|${m}`, { now: rcdNow === m }))] },
-      { label: 'kWh meter', icon: 'gauge', sub: [row('None', 'change|kwhMeter|', { now: meterNow === '' }), ...METER_TYPES.map((m) => row(m === 'CT' ? 'CT-operated' : `${m} direct`, `change|kwhMeter|${m}`, { now: meterNow === m }))] },
-      ...(fs.every((x) => isSinglePhase(x)) ? [{ label: 'Phase', icon: 'waves' as const, sub: (['R', 'Y', 'B'] as const).map((p) => row(p, `change|phase|${p}`, { now: phase === p })) }] : []),
+      { label: tr('Switching device'), icon: 'shield', sub: [['ACB', 'ACB'], ['MCCB', 'MCCB'], ['MCB', 'MCB'], [tr('Isolator'), 'ISOL']].map(([l, v]) => row(l, `change|device|${v}`, { now: dev === v })) },
+      { label: tr('Earth leakage'), icon: 'shieldalert', sub: [row(tr('None'), 'change|rcdMa|', { now: rcdNow === 0 }), ...rcd.map((m) => row(`${m} mA`, `change|rcdMa|${m}`, { now: rcdNow === m }))] },
+      { label: tr('kWh meter'), icon: 'gauge', sub: [row(tr('None'), 'change|kwhMeter|', { now: meterNow === '' }), ...METER_TYPES.map((m) => row(m === 'CT' ? 'CT-operated' : `${m} direct`, `change|kwhMeter|${m}`, { now: meterNow === m }))] },
+      ...(fs.every((x) => isSinglePhase(x)) ? [{ label: tr('Phase'), icon: 'waves' as const, sub: (['R', 'Y', 'B'] as const).map((p) => row(p, `change|phase|${p}`, { now: phase === p })) }] : []),
       {
-        label: 'Cable type', icon: 'route',
-        sub: [row(fs.length === 1 ? `Auto — ${autoCableTypeOf(project, f).label}` : 'Auto', 'change|cableType|', { now: typeNow === '' }),
+        label: tr('Cable type'), icon: 'route',
+        sub: [row(fs.length === 1 ? `Auto — ${autoCableTypeOf(project, f).label}` : tr('Auto'), 'change|cableType|', { now: typeNow === '' }),
           ...CABLE_TYPE_DEFS.filter((d) => d.value !== 'XLPE/SWA/PVC').map((d) => row(d.label, `change|cableType|${d.value}`, { now: typeNow === d.value }))]
       },
       '-',
-      row('Essential (on the generator)', 'change|essential', { icon: 'power', on: all((x) => x.essential) }),
-      row('Existing', 'change|existing', { icon: 'history', on: all((x) => x.existing) }),
-      row('Local isolator', 'change|localIsolator', { icon: 'toggle', on: all((x) => x.localIsolator) })
+      row(tr('Essential (on the generator)'), 'change|essential', { icon: 'power', on: all((x) => x.essential) }),
+      row(tr('Existing'), 'change|existing', { icon: 'history', on: all((x) => x.existing) }),
+      row(tr('Local isolator'), 'change|localIsolator', { icon: 'toggle', on: all((x) => x.localIsolator) })
     ]
   };
 }
@@ -239,34 +240,34 @@ function loadMenu(s: SldMenuState, id: string, where: SldWhere) {
   if (!f) return null;
   const r = s.results.find((x) => x.feeder.id === id);
   const status = r?.status ?? 'ok';
-  const head: CtxHead = { icon: 'circuit', title: id, detail: `${f.name} · ${txt.power(f.loadKw)} kW · on ${f.boardId}` };
+  const head: CtxHead = { icon: 'circuit', title: id, detail: tr`${f.name} · ${txt.power(f.loadKw)} kW · on ${f.boardId}` };
   if (r && status !== 'ok') {
     const why = failReasons(s.calcProject, r)[0];
-    head.second = `${status === 'bad' ? 'Fails' : 'To check'}${why ? ` · ${why}` : ''}`;
+    head.second = `${status === 'bad' ? tr('Fails') : tr('To check')}${why ? ` · ${why}` : ''}`;
     head.secondTone = status;
   }
   const fixes = status !== 'ok' ? quickFixes(s.calcProject, f) : [];
   const items = groups(
     [...(fixes.length ? [{
-      label: 'Quick fix', icon: 'tools' as const,
-      sub: fixes.map((x, i) => row(x.label, `quickfix|${i}`, { key: patchStatus(x.after) === 'ok' ? 'passes' : 'still to check' }))
+      label: tr('Quick fix'), icon: 'tools' as const,
+      sub: fixes.map((x, i) => row(x.label, `quickfix|${i}`, { key: patchStatus(x.after) === 'ok' ? 'passes' : tr('still to check') }))
     }] : []),
-    row(`Edit ${id}…`, 'edit', { key: 'F2', icon: 'edtext' }), ...(sys ? [row('Edit cable…', 'editcable', { icon: 'route' })] : []),
+    row(`Edit ${id}…`, 'edit', { key: 'F2', icon: 'edtext' }), ...(sys ? [row(tr('Edit cable…'), 'editcable', { icon: 'route' })] : []),
     changeList(project, [f])],
-    [row('Copy', 'copy', { key: 'Ctrl+C', icon: 'copy' }), row('Duplicate', 'duplicate', { key: 'Ctrl+D', icon: 'copyplus' }), ...(sys ? [row('Move', 'move', { key: 'M', icon: 'move' }), row('Move to board…', 'moveto', { icon: 'plug' })] : []), orderList(project, { kind: 'feeder', id }, f.boardId), row(`Delete ${id}`, 'delete', { key: 'Del', icon: 'delete', bad: true })],
+    [row(tr('Copy'), 'copy', { key: 'Ctrl+C', icon: 'copy' }), row(tr('Duplicate'), 'duplicate', { key: 'Ctrl+D', icon: 'copyplus' }), ...(sys ? [row(tr('Move'), 'move', { key: 'M', icon: 'move' }), row(tr('Move to board…'), 'moveto', { icon: 'plug' })] : []), orderList(project, { kind: 'feeder', id }, f.boardId), row(`Delete ${id}`, 'delete', { key: 'Del', icon: 'delete', bad: true })],
     view(id, sys),
     sys ? [similarList(s, f), faultPointList(project, { feeder: f })] : [],
     props()
   );
-  return { head, items, label: `${id} menu` };
+  return { head, items, label: tr`${id} menu` };
 }
 
 /** Select similar ▸ on a load: the same load type on its board or everywhere, and the failing circuits when there are any. */
 function similarList(s: SldMenuState, f: Feeder): CtxItem {
   const failing = selectAll(s.project, s.results, 'failing').length > 0;
   return {
-    label: 'Select similar', icon: 'similar',
-    sub: [row(`Same load type on ${f.boardId}`, 'similar|board'), row('Same load type everywhere', 'similar|all'), ...(failing ? [row('Every failing circuit', 'similar|failing')] : [])]
+    label: tr('Select similar'), icon: 'similar',
+    sub: [row(tr`Same load type on ${f.boardId}`, 'similar|board'), row(tr('Same load type everywhere'), 'similar|all'), ...(failing ? [row(tr('Every failing circuit'), 'similar|failing')] : [])]
   };
 }
 
@@ -278,15 +279,15 @@ function severalMenu(s: SldMenuState, items: PickItem[]) {
   const n = boards.length + feeders.length;
   if (n < 2) return null;
   const onOne = feeders.length === n && feeders.every((f) => f.boardId === feeders[0].boardId);
-  const detail = onOne ? `${feeders.length} loads on ${feeders[0].boardId}` : [feeders.length ? `${feeders.length} load${feeders.length === 1 ? '' : 's'}` : '', boards.length ? `${boards.length} board${boards.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(', ');
+  const detail = onOne ? tr`${feeders.length} loads on ${feeders[0].boardId}` : [feeders.length ? `${feeders.length} load${feeders.length === 1 ? '' : 's'}` : '', boards.length ? `${boards.length} board${boards.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(', ');
   const dupable = feeders.length + boards.filter((b) => project.boards.find((x) => x.id === b.id)?.upstreamId).length > 0;
   const group = groups(
-    [...(feeders.length ? [row('Edit together…', 'together', { icon: 'edtext' }), changeList(project, feeders)] : [])],
-    [...(!boards.length && feeders.length ? [row('Copy', 'copy', { key: 'Ctrl+C', icon: 'copy' })] : []), ...(dupable ? [row('Duplicate', 'duplicate', { key: 'Ctrl+D', icon: 'copyplus' })] : [])],
-    [row('Move to board…', 'moveto', { icon: 'plug' }), row(`Delete ${n}…`, 'delete', { key: 'Del', icon: 'delete', bad: true }), row('Zoom to the picked', 'zoom', { key: 'Z', icon: 'zoom' })],
-    [...(feeders.length ? [similarList(s, feeders[0])] : []), row('Deselect all', 'deselect', { key: 'Esc', icon: 'deselect' })]
+    [...(feeders.length ? [row(tr('Edit together…'), 'together', { icon: 'edtext' }), changeList(project, feeders)] : [])],
+    [...(!boards.length && feeders.length ? [row(tr('Copy'), 'copy', { key: 'Ctrl+C', icon: 'copy' })] : []), ...(dupable ? [row(tr('Duplicate'), 'duplicate', { key: 'Ctrl+D', icon: 'copyplus' })] : [])],
+    [row(tr('Move to board…'), 'moveto', { icon: 'plug' }), row(`Delete ${n}…`, 'delete', { key: 'Del', icon: 'delete', bad: true }), row(tr('Zoom to the picked'), 'zoom', { key: 'Z', icon: 'zoom' })],
+    [...(feeders.length ? [similarList(s, feeders[0])] : []), row(tr('Deselect all'), 'deselect', { key: 'Esc', icon: 'deselect' })]
   );
-  return { head: { icon: 'selectall', title: `${n} picked`, detail } satisfies CtxHead, items: group, label: `${n} picked menu` };
+  return { head: { icon: 'selectall', title: tr`${n} picked`, detail } satisfies CtxHead, items: group, label: tr`${n} picked menu` };
 }
 
 /** An RMU in a transformer's RMU list: its configuration, then how many tee-offs are used and free, "full → RRTT"
@@ -303,12 +304,12 @@ function arrangementRows(project: Project, b: Board): CtxItem[] {
   const same = (n: string) => !!ss && n.toLowerCase() === ss.toLowerCase();
   return [
     {
-      label: 'Substation', icon: 'sld', key: ss ?? 'none',
-      sub: [row('None', 'txsubstation|', { now: !ss, off: !ss }), ...substationNames(project).map((n) => row(n, `txsubstation|${n}`, { now: same(n), off: same(n) })), '-', row('New substation…', 'txsubstation|+')]
+      label: tr('Substation'), icon: 'sld', key: ss ?? 'none',
+      sub: [row(tr('None'), 'txsubstation|', { now: !ss, off: !ss }), ...substationNames(project).map((n) => row(n, `txsubstation|${n}`, { now: same(n), off: same(n) })), '-', row(tr('New substation…'), 'txsubstation|+')]
     },
     {
       label: 'RMU', icon: 'hv', key: rmu ?? 'none',
-      sub: [row('None', 'txrmu|', { now: !rmu, off: !rmu }), ...rmuChoices(project, b.id).map((c) => row(c.name, `txrmu|${c.name}`, { now: c.current, off: c.current || (c.full && !c.grow), key: rmuKey(c) })), '-', row('New RMU', 'txrmu|+', { key: 'starts as RRT' })]
+      sub: [row(tr('None'), 'txrmu|', { now: !rmu, off: !rmu }), ...rmuChoices(project, b.id).map((c) => row(c.name, `txrmu|${c.name}`, { now: c.current, off: c.current || (c.full && !c.grow), key: rmuKey(c) })), '-', row(tr('New RMU'), 'txrmu|+', { key: 'starts as RRT' })]
     }
   ];
 }
@@ -323,24 +324,24 @@ function rmuRows(project: Project, name: string): CtxItem[] {
   const loops = project.mvLoops ?? [];
   const loopId = rec?.loopId;
   const loopName = loopId ? loops.find((l) => l.id === loopId)?.name ?? loopId : undefined;
-  const ways: [string, 'R1' | 'R2' | ''][] = [['None', ''], ['R1 (ring in)', 'R1'], ['R2 (ring out)', 'R2']];
+  const ways: [string, 'R1' | 'R2' | ''][] = [[tr('None'), ''], [tr('R1 (ring in)'), 'R1'], [tr('R2 (ring out)'), 'R2']];
   return [
     ...(loops.length ? [{
-      label: 'Loop', icon: 'hv' as const, key: loopName ?? 'none',
+      label: tr('Loop'), icon: 'hv' as const, key: loopName ?? 'none',
       sub: [
-        row('None', 'rmuloop|', { now: !loopId, off: !loopId }),
+        row(tr('None'), 'rmuloop|', { now: !loopId, off: !loopId }),
         ...loops.map((l) => row(l.name, `rmuloop|${l.id}`, { now: loopId === l.id, off: loopId === l.id }))
       ]
     }] : []),
     {
-      label: 'Configuration', icon: 'sliders', key: config ?? '—',
+      label: tr('Configuration'), icon: 'sliders', key: config ?? '—',
       sub: [...new Set([...RMU_CONFIGS, ...(config ? [config] : [])])].map((c) => {
         const few = rmuWays(c).tOff < used;
         return row(c, `rmuconfig|${c}`, { now: c === config, off: c === config || few, ...(few ? { key: 'too few tee-offs' } : {}) });
       })
     },
     ...((config ? rmuWays(config).ring : 2) >= 2 ? [{
-      label: 'Normally open', icon: 'toggle' as const, key: nop ?? 'none',
+      label: tr('Normally open'), icon: 'toggle' as const, key: nop ?? 'none',
       sub: ways.map(([l, v]) => row(l, `rmunop|${v}`, { now: (nop ?? '') === v, off: (nop ?? '') === v }))
     }] : [])
   ];
@@ -352,9 +353,9 @@ function inlineTxMenu(s: SldMenuState, feederId: string) {
   if (!f?.inlineTx) return null;
   const detail = [`${f.inlineTx.sourceKva} kVA`, f.inlineTx.sourceImpedancePct !== undefined ? `${f.inlineTx.sourceImpedancePct} %` : undefined, `on ${f.id}`].filter(Boolean).join(' · ');
   return {
-    head: { icon: 'transformer', title: 'Transformer in line', detail } satisfies CtxHead,
-    items: groups([row('Edit transformer…', 'edit', { icon: 'edtext' })], [row('Remove transformer', 'inltxremove', { icon: 'delete', bad: true })]),
-    label: 'In-line transformer menu'
+    head: { icon: 'transformer', title: tr('Transformer in line'), detail } satisfies CtxHead,
+    items: groups([row(tr('Edit transformer…'), 'edit', { icon: 'edtext' })], [row(tr('Remove transformer'), 'inltxremove', { icon: 'delete', bad: true })]),
+    label: tr('In-line transformer menu')
   };
 }
 
@@ -362,31 +363,31 @@ function supplyMenu(s: SldMenuState, boardId: string) {
   const { project } = s;
   const b = project.boards.find((x) => x.id === boardId);
   if (!b) return null;
-  const zoom = row(`Zoom to ${boardId}`, 'zoom', { key: 'Z', icon: 'zoom' });
+  const zoom = row(tr`Zoom to ${boardId}`, 'zoom', { key: 'Z', icon: 'zoom' });
   if (b.sourceKva) {
-    const drops: [string, string, PaletteItem][] = [['Generator + ATS', 'generator', { kind: 'generator' }], ['Generator + interlocked ACBs', 'generator-acb', { kind: 'generator', changeover: 'ACB' }], ['Bus coupler / tie', 'tie', { kind: 'tie' }]];
+    const drops: [string, string, PaletteItem][] = [['Generator + ATS', 'generator', { kind: 'generator' }], [tr('Generator + interlocked ACBs'), 'generator-acb', { kind: 'generator', changeover: 'ACB' }], [tr('Bus coupler / tie'), 'tie', { kind: 'tie' }]];
     const add = drops.filter(([, , item]) => canDrop(project, item, { type: 'bus', boardId })).map(([l, v]) => row(l, `addsupply|${v}`));
     const detail = [`${b.sourceKva} kVA`, b.sourceImpedancePct !== undefined ? `${b.sourceImpedancePct} %` : undefined, `feeds ${boardId}`].filter(Boolean).join(' · ');
     const items = groups(
-      [row('Edit transformer…', 'edit', { icon: 'edtext' }), row('Transformer & generator sizing', 'txsizing', { icon: 'txsizing' }), scenarioList(s), mvFaultPointList(project, { txBoardId: boardId }), ...(add.length ? [{ label: 'Add', icon: 'plus' as const, sub: add }] : []), row('MV supply and RMUs…', 'hv', { icon: 'hv' })],
+      [row(tr('Edit transformer…'), 'edit', { icon: 'edtext' }), row(tr('Transformer & generator sizing'), 'txsizing', { icon: 'txsizing' }), scenarioList(s), mvFaultPointList(project, { txBoardId: boardId }), ...(add.length ? [{ label: tr('Add'), icon: 'plus' as const, sub: add }] : []), row(tr('MV supply and RMUs…'), 'hv', { icon: 'hv' })],
       arrangementRows(project, b),
-      [zoom, row(`Show ${txTag(project, boardId) ?? boardId} only`, `part|${partKey({ kind: 'tx', id: boardId })}`, { icon: 'isolate', now: s.part === partKey({ kind: 'tx', id: boardId }) })], props()
+      [zoom, row(tr`Show ${txTag(project, boardId) ?? boardId} only`, `part|${partKey({ kind: 'tx', id: boardId })}`, { icon: 'isolate', now: s.part === partKey({ kind: 'tx', id: boardId }) })], props()
     );
-    return { head: { icon: 'transformer', title: txTag(project, boardId) ?? 'Transformer', detail } satisfies CtxHead, items, label: 'Transformer menu' };
+    return { head: { icon: 'transformer', title: txTag(project, boardId) ?? tr('Transformer'), detail } satisfies CtxHead, items, label: tr('Transformer menu') };
   }
   const sp = supplyPoint(project, b, false);
   if (!sp) return null;
   if (sp.mode === 'unset') {
     return {
-      head: { icon: 'board', title: sp.title, detail: `feeds ${boardId}` } satisfies CtxHead,
-      items: groups([row('Edit supply…', 'edit', { icon: 'edtext' })], [zoom], props()),
-      label: 'Supply menu'
+      head: { icon: 'board', title: sp.title, detail: tr`feeds ${boardId}` } satisfies CtxHead,
+      items: groups([row(tr('Edit supply…'), 'edit', { icon: 'edtext' })], [zoom], props()),
+      label: tr('Supply menu')
     };
   }
   return {
-    head: { icon: 'board', title: sp.mode === 'board' || !sp.meter ? 'Supply point' : 'Meter cabinet', detail: `${sp.title} · feeds ${boardId}` } satisfies CtxHead,
-    items: groups([row('Edit supply…', 'edit', { icon: 'edtext' })], [zoom, row(`Show ${boardId} only`, `part|${partKey({ kind: 'supply', id: boardId })}`, { icon: 'isolate', now: s.part === partKey({ kind: 'supply', id: boardId }) })], props()),
-    label: sp.mode === 'board' || !sp.meter ? 'Supply menu' : 'Meter cabinet menu'
+    head: { icon: 'board', title: sp.mode === 'board' || !sp.meter ? tr('Supply point') : tr('Meter cabinet'), detail: tr`${sp.title} · feeds ${boardId}` } satisfies CtxHead,
+    items: groups([row(tr('Edit supply…'), 'edit', { icon: 'edtext' })], [zoom, row(tr`Show ${boardId} only`, `part|${partKey({ kind: 'supply', id: boardId })}`, { icon: 'isolate', now: s.part === partKey({ kind: 'supply', id: boardId }) })], props()),
+    label: sp.mode === 'board' || !sp.meter ? tr('Supply menu') : tr('Meter cabinet menu')
   };
 }
 
@@ -395,10 +396,10 @@ function tieMenu(s: SldMenuState, id: string) {
   if (!t) return null;
   const items = groups(
     [row(TIE_OPERATION.open, 'tieop|open', { now: !t.closed }), row(TIE_OPERATION.closed, 'tieop|closed', { now: !!t.closed }),
-      { label: 'Rating', icon: 'gauge', sub: tieRatings(t.ratingA).map((r) => row(r, `tierating|${parseInt(r, 10)}`, { now: parseInt(r, 10) === t.ratingA })) }, scenarioList(s)],
-    [row('Remove this coupler…', 'tieremove', { icon: 'delete', bad: true })]
+      { label: tr('Rating'), icon: 'gauge', sub: tieRatings(t.ratingA).map((r) => row(r, `tierating|${parseInt(r, 10)}`, { now: parseInt(r, 10) === t.ratingA })) }, scenarioList(s)],
+    [row(tr('Remove this coupler…'), 'tieremove', { icon: 'delete', bad: true })]
   );
-  return { head: { icon: 'join', title: id, detail: `${t.ratingA} A · ${t.a} ↔ ${t.b}` } satisfies CtxHead, items, label: `${id} menu` };
+  return { head: { icon: 'join', title: id, detail: `${t.ratingA} A · ${t.a} ↔ ${t.b}` } satisfies CtxHead, items, label: tr`${id} menu` };
 }
 
 /** An RMU on the ring, or a substation frame (Show, proposal 2026-11-18 part 2): show that part only; an RMU also has
@@ -411,14 +412,14 @@ function mvMenu(s: SldMenuState, t: { kind: 'rmu' | 'substation'; name: string }
   const info = partInfo(s.project, part), key = partKey(part);
   const items = groups(
     [
-      ...(t.kind === 'rmu' ? [row('Edit RMU…', 'edit', { key: 'F2', icon: 'edtext' })] : []),
-      ...(feeds ? [row(`Show ${t.name} only`, `part|${key}`, { icon: 'isolate', now: s.part === key }), ...(s.part ? [row('Show all', 'part|all', { icon: 'isolate' })] : [])] : [])
+      ...(t.kind === 'rmu' ? [row(tr('Edit RMU…'), 'edit', { key: 'F2', icon: 'edtext' })] : []),
+      ...(feeds ? [row(tr`Show ${t.name} only`, `part|${key}`, { icon: 'isolate', now: s.part === key }), ...(s.part ? [row(tr('Show all'), 'part|all', { icon: 'isolate' })] : [])] : [])
     ],
     t.kind === 'rmu' ? [addTxRow(s.project, t.name), mvFaultPointList(s.project, { rmuName: t.name }), ...rmuRows(s.project, t.name), ...(feeds ? [] : [row(`Remove ${t.name}`, 'rmuremove', { icon: 'delete', bad: true })])] : [],
-    [row('MV supply and RMUs…', 'hv', { icon: 'hv' })]
+    [row(tr('MV supply and RMUs…'), 'hv', { icon: 'hv' })]
   );
-  const detail = [info.detail, feeds ? info.counts : 'no transformer yet'].filter(Boolean).join(' · ');
-  return { head: { icon: t.kind === 'rmu' ? 'hv' : 'sld', title: t.kind === 'rmu' ? t.name : `Substation ${t.name}`, detail } satisfies CtxHead, items, label: `${t.name} menu` };
+  const detail = [info.detail, feeds ? info.counts : tr('no transformer yet')].filter(Boolean).join(' · ');
+  return { head: { icon: t.kind === 'rmu' ? 'hv' : 'sld', title: t.kind === 'rmu' ? t.name : tr`Substation ${t.name}`, detail } satisfies CtxHead, items, label: tr`${t.name} menu` };
 }
 
 /** Add transformer and main board: "n free" when a tee-off is spare, "→ RRTT" when the unit would grow, off when full. */
@@ -426,7 +427,7 @@ function addTxRow(project: Project, name: string): CtxItem {
   const plan = rmuAddPlan(project, name);
   const used = rmuUsed(project, name);
   const key = plan.blocked ? 'full' : plan.grow ? `→ ${plan.grow}` : `${Math.max(0, rmuTeeOffs(project, name) - used)} free`;
-  return row('Add transformer and main board', 'addtx', { icon: 'plus', key, off: !!plan.blocked });
+  return row(tr('Add transformer and main board'), 'addtx', { icon: 'plus', key, off: !!plan.blocked });
 }
 
 /** The empty drawing's Select list: only the choices that would pick something. */
@@ -435,12 +436,12 @@ function selectList(s: SldMenuState): CtxItem {
   const kinds = [...new Set(project.boards.map((b) => kindOf(b)))];
   const has = (w: 'loads' | 'failing' | 'warn') => selectAll(project, results, w).length > 0;
   return {
-    label: 'Select', icon: 'selectall',
+    label: tr('Select'), icon: 'selectall',
     sub: [
-      ...(has('loads') ? [row('All loads', 'select|loads')] : []),
-      ...(has('failing') ? [row('Every failing circuit', 'select|failing')] : []),
-      ...(has('warn') ? [row('Every circuit to check', 'select|warn')] : []),
-      { label: 'Boards of one kind', sub: kinds.map((k) => row(k, `select|kind|${k}`)) }
+      ...(has('loads') ? [row(tr('All loads'), 'select|loads')] : []),
+      ...(has('failing') ? [row(tr('Every failing circuit'), 'select|failing')] : []),
+      ...(has('warn') ? [row(tr('Every circuit to check'), 'select|warn')] : []),
+      { label: tr('Boards of one kind'), sub: kinds.map((k) => row(k, `select|kind|${k}`)) }
     ]
   };
 }
@@ -449,24 +450,24 @@ function canvasMenu(s: SldMenuState) {
   const { project } = s;
   const canvas = { type: 'canvas' } as const;
   const add: CtxEntry[] = [];
-  if (canDrop(project, { kind: 'transformer' }, canvas)) add.push(row('Transformer', 'addsupply|transformer'));
-  if (canDrop(project, { kind: 'board', board: 'MC' }, canvas)) add.push(row('Meter cabinet', 'addsupply|mc'));
+  if (canDrop(project, { kind: 'transformer' }, canvas)) add.push(row(tr('Transformer'), 'addsupply|transformer'));
+  if (canDrop(project, { kind: 'board', board: 'MC' }, canvas)) add.push(row(tr('Meter cabinet'), 'addsupply|mc'));
   // A part of the network does not draw an RMU added to the project: offered on the whole network and the MV overview.
   if (!s.part || s.part === 'mv') add.push(row('RMU', 'addsupply|rmu'));
-  add.push('-', row('MV supply and RMUs…', 'hv', { icon: 'hv' }));
+  add.push('-', row(tr('MV supply and RMUs…'), 'hv', { icon: 'hv' }));
   const items = groups(
-    [row('Undo', 'undo', { key: 'Ctrl+Z', icon: 'undo', off: !s.canUndo }), row('Redo', 'redo', { key: 'Ctrl+Y', icon: 'redo', off: !s.canRedo })],
-    [{ label: 'Add', icon: 'plus', sub: add }],
-    [...(s.branch ? [row('Show everything', 'showall', { icon: 'isolate' })] : []), ...(s.part ? [row('Show all', 'part|all', { icon: 'isolate' })] : []), row('Fit', 'fit', { key: 'F', icon: 'fit' }),
-      { label: 'Grid', icon: 'grid', sub: [['Lines', 'lines'], ['Dots', 'dots'], ['None', 'off']].map(([l, v]) => row(l, `grid|${v}`, { now: s.grid === v })) },
-      { label: 'Text', icon: 'text', sub: [row('Follows the zoom', 'text|auto', { now: s.detail === 'auto' }), row('All text', 'text|all', { now: s.detail === 'all' })] },
-      { label: 'Values', icon: 'tags', sub: LAYER_LABELS.map(([k, l]) => row(l, `values|${k}`, { on: !!s.layers[k] })) },
-      { label: 'Colour by', icon: 'palette', sub: COLOR_BY.map((c) => row(c.label, `colour|${c.value}`, { now: s.colorBy === c.value })) },
+    [row(tr('Undo'), 'undo', { key: 'Ctrl+Z', icon: 'undo', off: !s.canUndo }), row(tr('Redo'), 'redo', { key: 'Ctrl+Y', icon: 'redo', off: !s.canRedo })],
+    [{ label: tr('Add'), icon: 'plus', sub: add }],
+    [...(s.branch ? [row(tr('Show everything'), 'showall', { icon: 'isolate' })] : []), ...(s.part ? [row(tr('Show all'), 'part|all', { icon: 'isolate' })] : []), row(tr('Fit'), 'fit', { key: 'F', icon: 'fit' }),
+      { label: tr('Grid'), icon: 'grid', sub: [[tr('Lines'), 'lines'], [tr('Dots'), 'dots'], [tr('None'), 'off']].map(([l, v]) => row(l, `grid|${v}`, { now: s.grid === v })) },
+      { label: tr('Text'), icon: 'text', sub: [row(tr('Follows the zoom'), 'text|auto', { now: s.detail === 'auto' }), row(tr('All text'), 'text|all', { now: s.detail === 'all' })] },
+      { label: tr('Values'), icon: 'tags', sub: LAYER_LABELS.map(([k, l]) => row(l, `values|${k}`, { on: !!s.layers[k] })) },
+      { label: tr('Colour by'), icon: 'palette', sub: COLOR_BY.map((c) => row(c.label, `colour|${c.value}`, { now: s.colorBy === c.value })) },
       scenarioList(s)],
     [selectList(s)],
     [row('Export…', 'export', { icon: 'export' })]
   );
-  return { head: { icon: 'sld', title: 'System diagram', detail: project.name } satisfies CtxHead, items, label: 'Diagram menu' };
+  return { head: { icon: 'sld', title: tr('System diagram'), detail: project.name } satisfies CtxHead, items, label: tr('Diagram menu') };
 }
 
 /** MV switchboard menu: add generation/storage sources, bus coupler, grid in/out of service, and MV supply card. */
@@ -477,24 +478,24 @@ function mvSwbMenu(s: SldMenuState, gridId: string) {
   const sources = mvSourcesOf(project).filter((x) => (mvSourceGridId(project, x) ?? '') === (grid?.id ?? ''));
   if (!grid && !sources.length) return null;
   const totalKva = mvGenerationKva(project, grid?.id);
-  const title = grid?.name || grid?.id || 'MV switchboard';
-  const detail = sources.length ? `${sources.length} ${sources.length === 1 ? 'source' : 'sources'} · ${totalKva} kVA` : 'No MV sources';
+  const title = grid?.name || grid?.id || tr('MV switchboard');
+  const detail = sources.length ? `${sources.length} ${sources.length === 1 ? 'source' : 'sources'} · ${totalKva} kVA` : tr('No MV sources');
   const addSub: CtxEntry[] = [
-    row('Generator sets', 'mvadd|generator'),
-    row('Solar PV', 'mvadd|pv'),
-    row('Battery', 'mvadd|battery'),
-    row('Wind', 'mvadd|wind'),
-    row('Other', 'mvadd|other')
+    row(tr('Generator sets'), 'mvadd|generator'),
+    row(tr('Solar PV'), 'mvadd|pv'),
+    row(tr('Battery'), 'mvadd|battery'),
+    row(tr('Wind'), 'mvadd|wind'),
+    row(tr('Other'), 'mvadd|other')
   ];
   const items = groups(
     [
-      { label: 'Add source', icon: 'plus', sub: addSub },
-      { label: 'Coupler', icon: 'join', sub: [row('Closed', 'mvcoupler|closed', { now: !grid?.couplerOpen }), row('Open', 'mvcoupler|open', { now: !!grid?.couplerOpen })] },
-      { label: 'Grid', icon: 'power', sub: [row('In service', 'mvgrid|on', { now: !grid?.off }), row('Off', 'mvgrid|off', { now: !!grid?.off })] }
+      { label: tr('Add source'), icon: 'plus', sub: addSub },
+      { label: tr('Coupler'), icon: 'join', sub: [row(tr('Closed'), 'mvcoupler|closed', { now: !grid?.couplerOpen }), row(tr('Open'), 'mvcoupler|open', { now: !!grid?.couplerOpen })] },
+      { label: tr('Grid'), icon: 'power', sub: [row(tr('In service'), 'mvgrid|on', { now: !grid?.off }), row(tr('Off'), 'mvgrid|off', { now: !!grid?.off })] }
     ],
-    [row('MV supply and RMUs…', 'hv', { icon: 'hv' })]
+    [row(tr('MV supply and RMUs…'), 'hv', { icon: 'hv' })]
   );
-  return { head: { icon: 'hv', title, detail } satisfies CtxHead, items, label: `${title} menu` };
+  return { head: { icon: 'hv', title, detail } satisfies CtxHead, items, label: tr`${title} menu` };
 }
 
 /** MV source column menu: edit, sets and N+1 standby (generators only), off toggle, and remove. */
@@ -505,15 +506,15 @@ function mvSrcMenu(s: SldMenuState, id: string) {
   const detail = src.kind === 'generator' ? mvSourceRatingText(src) : `${src.kva} kVA`;
   const genRows: CtxEntry[] = src.kind === 'generator'
     ? [
-      { label: 'Sets', icon: 'gauge', sub: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => row(String(n), `mvsets|${n}`, { now: sets === n })) },
+      { label: tr('Sets'), icon: 'gauge', sub: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => row(String(n), `mvsets|${n}`, { now: sets === n })) },
       row('N+1 standby', 'mvnplus1', { on: !!src.nPlusOne, off: sets <= 1 })
     ]
     : [];
   const items = groups(
-    [row('Edit…', 'hv', { icon: 'edtext' }), ...genRows, row('Off', 'mvoff', { on: !!src.off })],
+    [row('Edit…', 'hv', { icon: 'edtext' }), ...genRows, row(tr('Off'), 'mvoff', { on: !!src.off })],
     [row(`Remove ${src.name}`, 'mvremove', { icon: 'delete', bad: true })]
   );
-  return { head: { icon: 'hv', title: src.name, detail } satisfies CtxHead, items, label: `${src.name} menu` };
+  return { head: { icon: 'hv', title: src.name, detail } satisfies CtxHead, items, label: tr`${src.name} menu` };
 }
 
 /** The menu of a target: its header, its rows and the label of the menu; null when the target is gone. `here` is the board

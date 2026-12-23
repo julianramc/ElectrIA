@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { sizeText } from '../calc/cableTable';
 import type { Board, Feeder, Project } from '../types';
 import { incomerDeviceOf, PANEL_SECTIONS } from '../types';
@@ -34,7 +35,7 @@ const PER_ROW = 12, ROW_SPAN = 230; // circuits per busbar row; height of one ro
 const SUM_W = 470, GAP = 40, SEC_W = 26, SEC_X = 64; // SEC_W: one panel section strip; SEC_X: past the last way's text
 const COLS: [string, number, 'start' | 'end'][] = [
   ['REF', 64, 'start'], ['DESCRIPTION', 190, 'start'], ['BREAKER', 130, 'start'], ['CABLE', 150, 'start'], ['m', 40, 'end'],
-  ['R kW', 58, 'end'], ['Y kW', 58, 'end'], ['B kW', 58, 'end'], ['Ib A', 52, 'end'], ['Vd %', 52, 'end'], ['STATUS', 70, 'start']
+  ['R kW', 58, 'end'], ['Y kW', 58, 'end'], ['B kW', 58, 'end'], [tr('Ib A'), 52, 'end'], ['Vd %', 52, 'end'], ['STATUS', 70, 'start']
 ];
 const TABLE_W = COLS.reduce((s, c) => s + c[1], 0);
 
@@ -46,17 +47,17 @@ const tx = (x: number, y: number, s: string, o: { anchor?: 'start' | 'middle' | 
   `<text x="${x}" y="${y}" fill="#000" font-family="Arial, Helvetica, sans-serif" font-size="${o.size ?? 11}"${o.bold ? ' font-weight="bold"' : ''}${o.anchor && o.anchor !== 'start' ? ` text-anchor="${o.anchor}"` : ''}>${esc(s)}</text>`;
 /** The bold row of a first board's supply on the sheet: the fixed words in capitals, the typed name as typed. */
 export function sheetSupplyTitle(sp: SupplyPoint): string {
-  if (sp.mode === 'unset') return 'SUPPLY NOT SET';
-  if (sp.mode === 'board') return `FROM ${sp.name ?? 'A BOARD NOT NAMED'}`;
+  if (sp.mode === 'unset') return tr('SUPPLY NOT SET');
+  if (sp.mode === 'board') return tr`FROM ${sp.name ?? tr('A BOARD NOT NAMED')}`;
   if (!sp.name) return 'SOURCE';
-  return sp.kind === 'utility' ? `${sp.name} SUPPLY` : sp.name;
+  return sp.kind === 'utility' ? tr`${sp.name} SUPPLY` : sp.name;
 }
 /** The SUPPLY row of the summary for a first board without a transformer. */
 function supplyRow(sp: SupplyPoint, board: Board): string {
   const ref = board.supply?.ref?.trim();
   const tail = ref ? `, ${ref}` : '';
-  if (sp.mode === 'unset') return 'Not set';
-  return sp.mode === 'board' ? `${sp.title} (not in this project)${tail}` : `${sp.title}${tail}`;
+  if (sp.mode === 'unset') return tr('Not set');
+  return sp.mode === 'board' ? tr`${sp.title} (not in this project)${tail}` : `${sp.title}${tail}`;
 }
 const kw = (v: number) => (v > 0.005 ? fmtFixed(v, 2) : '—');
 
@@ -71,16 +72,16 @@ function switchSym(x: number, y: number, kind: 'breaker' | 'acb' | 'isolator' | 
   return s;
 }
 const kindOf = (f: Feeder) => (f.device === 'ISOL' ? 'isolator' : f.device === 'ACB' || deviceKind(f) === 'ACB' ? 'acb' : 'breaker');
-const deviceText = (f: Feeder) => `${f.breakerRatingA} A ${devicePoles(f)} ${deviceKind(f)}`;
-const cableText = (project: Project, f: Feeder) => `${runsOf(f) > 1 ? `${runsOf(f)}×` : ''}${f.cores}C×${sizeText(f.cableCsaMm2)} CU/${cableTypeOf(project, f).code}`;
+const deviceText = (project: Project, f: Feeder) => `${f.breakerRatingA} A ${devicePoles(f, project)} ${deviceKind(f)}`;
+const cableText = (project: Project, f: Feeder) => tr`${runsOf(f) > 1 ? `${runsOf(f)}×` : ''}${f.cores}C×${sizeText(f.cableCsaMm2)} CU/${cableTypeOf(project, f).code}`;
 /** The earth path, split over two summary lines when long, and the incomer CPC's I²t check. */
 function earthRows(e: BoardEarth): [string, string][] {
   const [path, sheet] = e.text.split(' · sheet ');
   const lines: [string, string][] = path.length > 52 && path.includes(' → ')
     ? [['EARTH', path.slice(0, path.indexOf(' → '))], ['', `→ ${path.slice(path.indexOf(' → ') + 3)}`]]
     : [['EARTH', path]];
-  if (sheet) lines.push(['', `Earthing schematic: sheet ${sheet}`]);
-  if (e.conductor) lines.push(['EARTH CONDUCTOR', e.conductor.text]);
+  if (sheet) lines.push(['', tr`Earthing schematic: sheet ${sheet}`]);
+  if (e.conductor) lines.push([tr('EARTH CONDUCTOR'), e.conductor.text]);
   return lines;
 }
 const statusText = (r?: FeederResult) => (!r ? '' : r.status === 'bad' ? 'FAIL' : r.status === 'warn' ? 'CHECK' : 'OK');
@@ -129,23 +130,23 @@ export function boardSheetSvg(project: Project, board: Board, results: FeederRes
     supplyRight = rx + Math.max(...rows.map((t, i) => textWidth(t, 11, !i)));
   } else if (!board.upstreamId) {
     out.push(ln(cx, 0, cx, 18), `<circle cx="${cx}" cy="30" r="12" fill="none" stroke="#000" stroke-width="1.2"/><circle cx="${cx}" cy="44" r="12" fill="none" stroke="#000" stroke-width="1.2"/>`);
-    out.push(tx(cx + 22, 30, `TRANSFORMER ${board.sourceKva ?? '—'} kVA`, { bold: true }), tx(cx + 22, 44, `11/${(boardVoltageV(project, board.id) / 1000).toFixed(3)} kV · Z ${board.sourceImpedancePct ?? '—'} %`));
+    out.push(tx(cx + 22, 30, tr`TRANSFORMER ${board.sourceKva ?? '—'} kVA`, { bold: true }), tx(cx + 22, 44, `11/${(boardVoltageV(project, board.id) / 1000).toFixed(3)} kV · Z ${board.sourceImpedancePct ?? '—'} %`));
     out.push(ln(cx, 56, cx, 90));
   } else {
     // The board above as its symbol (the line alone when it is not in the project).
     const up = project.boards.find((b) => b.id === board.upstreamId);
     out.push(up ? `${symSvg(boardSymbolOf(project, up), cx, 14, SYM_SCALE.legend, false, !!up.existing)}${ln(cx, 14 + 12.5 * SYM_SCALE.legend, cx, 90)}` : ln(cx, 0, cx, 90));
     // A board on a busway riser is named by its tap-off, the riser's source board below it.
-    const sheetNote = opts.fromSheet ? ` (SHEET ${opts.fromSheet})` : '';
+    const sheetNote = opts.fromSheet ? tr` (SHEET ${opts.fromSheet})` : '';
     const lines = riser
-      ? [`FROM ${riser.name} (TAP-OFF)`, `BUSWAY RISER FROM ${board.upstreamId}${sheetNote}`]
+      ? [tr`FROM ${riser.name} (TAP-OFF)`, tr`BUSWAY RISER FROM ${board.upstreamId}${sheetNote}`]
       : [`FROM ${board.upstreamId}${sheetNote}`];
-    if (incomer) lines.push(`${cableText(project, incomer)} · ${incomer.lengthM} m`, `${deviceText(incomer)} at ${board.upstreamId}`);
+    if (incomer) lines.push(`${cableText(project, incomer)} · ${incomer.lengthM} m`, `${deviceText(project, incomer)} at ${board.upstreamId}`);
     lines.forEach((t, i) => out.push(tx(cx + (up ? 20 : 14), 14 + i * 15, t, { bold: !i })));
   }
   if (dev) {
     out.push(switchSym(cx, 96, dev === 'ISOL' ? 'isolator' : dev === 'ACB' ? 'acb' : dev === 'MCCB-NA' ? 'nonauto' : 'breaker'));
-    out.push(tx(cx + 14, 108, `INCOMER ${board.ratedCurrentA ? `${board.ratedCurrentA} A ` : ''}${dev === 'MCCB-NA' ? 'MCCB (NA)' : dev}`));
+    out.push(tx(cx + 14, 108, `INCOMER ${board.ratedCurrentA ? `${board.ratedCurrentA} A ` : ''}${dev === 'MCCB-NA' ? tr('MCCB (NA)') : dev}`));
     out.push(ln(cx, 112, cx, BUS_Y));
   } else out.push(ln(cx, 90, cx, BUS_Y));
 
@@ -157,12 +158,12 @@ export function boardSheetSvg(project: Project, board: Board, results: FeederRes
     out.push(`<line data-dxf-layer="BUSBAR" x1="${x1}" y1="${y}" x2="${r ? Math.max(xs[last] + 50, x1 + 120) : x2}" y2="${y}" stroke="#000" stroke-width="4"/>`);
     if (r) {
       out.push(`<path d="M${x1} ${y - ROW_SPAN} H${x1 - 20} V${y} H${x1}" stroke="#000" stroke-width="1.5" stroke-dasharray="6 4" fill="none"/>`);
-      out.push(tx(x1, y - 8, `${board.id} BUSBAR (CONTINUED)`, { size: 10 }));
+      out.push(tx(x1, y - 8, tr`${board.id} BUSBAR (CONTINUED)`, { size: 10 }));
     }
   }
   // One line when it clears the incomer line; else stacked upwards (busbar, then system, then Icw) as needed.
-  const mat = board.busbarMaterial === 'aluminium' ? 'AL' : 'CU', icwText = icw ? `Icw ${fmtFixed(icw.icwKa, Number.isInteger(icw.icwKa) ? 0 : 1)} kA / 1 s` : '';
-  const oneLine = `${board.id} · ${board.ratedCurrentA ? `${board.ratedCurrentA} A, ` : ''}3φ 4W, ${project.frequencyHz} Hz ${mat} BUSBAR${icw ? ` · ${icwText}` : ''}`;
+  const mat = board.busbarMaterial === 'aluminium' ? 'AL' : 'CU', icwText = icw ? tr`Icw ${fmtFixed(icw.icwKa, Number.isInteger(icw.icwKa) ? 0 : 1)} kA / 1 s` : '';
+  const oneLine = tr`${board.id} · ${board.ratedCurrentA ? `${board.ratedCurrentA} A, ` : ''}3φ 4W, ${project.frequencyHz} Hz ${mat} BUSBAR${icw ? ` · ${icwText}` : ''}`;
   const fits = (t: string) => x1 + t.length * 11 * 0.62 < cx - 8;
   const label: string[] = [];
   if (fits(oneLine)) label.push(oneLine);
@@ -171,7 +172,7 @@ export function boardSheetSvg(project: Project, board: Board, results: FeederRes
     if (label.length && fits(joined)) label[label.length - 1] = joined; else label.push(part);
   }
   label.forEach((t, i) => out.push(tx(x1, BUS_Y - 8 - (label.length - 1 - i) * 14, t, { bold: true })));
-  out.push(tx(x2, BUS_Y - 8, `Isc ${levelKaText(s.faultKA)} kA${icw ? (icw.assumed ? ' vs Icw — not verified' : icw.ok ? ' ≤ Icw' : ' > Icw — CHECK') : ''}`, { anchor: 'end' }));
+  out.push(tx(x2, BUS_Y - 8, tr`Isc ${levelKaText(s.faultKA)} kA${icw ? (icw.assumed ? tr(' vs Icw — not verified') : icw.ok ? tr(' ≤ Icw') : tr(' > Icw — CHECK')) : ''}`, { anchor: 'end' }));
 
   // Panel sections (fire alarm interface, control, BMS…) as labelled strips at the busbar's end.
   const secX0 = Math.max((n ? xs[Math.min(n, perRow) - 1] + SP / 2 : x2) + SEC_X, x2 + 14); // past the busbar and the last way's text
@@ -187,8 +188,8 @@ export function boardSheetSvg(project: Project, board: Board, results: FeederRes
     const x = xs[i], o = dy(i);
     const BUS_Y_ = BUS_Y + o, BOX_Y_ = BOX_Y + o;
     out.push(ln(x, BUS_Y_, x, 176 + o), switchSym(x, 176 + o, kindOf(f)), ln(x, 192 + o, x, BOX_Y_));
-    out.push(tx(x + 8, 188 + o, deviceText(f), { size: 10 }));
-    out.push(tx(x + 8, 201 + o, `${f.breakerIcuKa ? `${f.breakerIcuKa} kA` : ''}${f.rcdMa ? ` · ${f.rcdMa} mA RCD` : ''}`, { size: 10 }));
+    out.push(tx(x + 8, 188 + o, deviceText(project, f), { size: 10 }));
+    out.push(tx(x + 8, 201 + o, `${f.breakerIcuKa ? `${f.breakerIcuKa} kA` : ''}${f.rcdMa ? tr` · ${f.rcdMa} mA RCD` : ''}`, { size: 10 }));
     // Cable on two short lines, so it stays within its own column.
     out.push(tx(x + 8, 222 + o, `${runsOf(f) > 1 ? `${runsOf(f)}×` : ''}${f.cores}C×${sizeText(f.cableCsaMm2)}`, { size: 10 }), tx(x + 8, 235 + o, cut(`CU/${cableTypeOf(project, f).code} · ${f.lengthM} m`, 18), { size: 10 }));
     out.push(`<rect x="${x - SP / 2 + 8}" y="${BOX_Y_}" width="${SP - 16}" height="${BOX_H}" fill="none" stroke="#000" stroke-width="1"/>`);
@@ -204,9 +205,9 @@ export function boardSheetSvg(project: Project, board: Board, results: FeederRes
     out.push(`<line x1="${x}" y1="${BUS_Y + o}" x2="${x}" y2="${BOX_Y + o}" stroke="#000" stroke-width="1.2" stroke-dasharray="6 4"/>`);
     out.push(tx(x + 8, 188 + o, `${final.length} WAYS`, { size: 10 }));
     out.push(`<rect x="${left}" y="${BOX_Y + o}" width="${SP - 16}" height="${BOX_H + 18}" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="6 4"/>`);
-    out.push(tx(x, BOX_Y + o + 14, 'FINAL CIRCUITS', { anchor: 'middle', bold: true, size: 10.5 }));
+    out.push(tx(x, BOX_Y + o + 14, tr('FINAL CIRCUITS'), { anchor: 'middle', bold: true, size: 10.5 }));
     out.push(tx(x, BOX_Y + o + 27, `${final.length} nos · ${fmtFixed(kwSum, 2)} kW`, { anchor: 'middle', size: 10 }));
-    out.push(tx(x, BOX_Y + o + 40, 'REFER DB LOAD', { anchor: 'middle', size: 10 }));
+    out.push(tx(x, BOX_Y + o + 40, tr('REFER DB LOAD'), { anchor: 'middle', size: 10 }));
     out.push(tx(x, BOX_Y + o + 53, 'SCHEDULE', { anchor: 'middle', size: 10 }));
   }
 
@@ -218,21 +219,21 @@ export function boardSheetSvg(project: Project, board: Board, results: FeederRes
   const rows: [string, string][] = [
     ['BOARD', cut(`${board.id}${board.name && board.name !== board.id ? ` — ${board.name}` : ''}`, 40)],
     ['LOCATION', cut(boardLocation(project, board) || '—', 40)],
-    ['SUPPLY', riser ? `Tap-off from ${riser.name} (${board.upstreamId})${opts.fromSheet ? `, sheet ${opts.fromSheet}` : ''}` : board.upstreamId ? `From ${board.upstreamId}${opts.fromSheet ? `, sheet ${opts.fromSheet}` : ''}` : sp ? supplyRow(sp, board) : `Transformer ${board.sourceKva ?? '—'} kVA`],
+    ['SUPPLY', riser ? tr`Tap-off from ${riser.name} (${board.upstreamId})${opts.fromSheet ? tr`, sheet ${opts.fromSheet}` : ''}` : board.upstreamId ? `From ${board.upstreamId}${opts.fromSheet ? `, sheet ${opts.fromSheet}` : ''}` : sp ? supplyRow(sp, board) : tr`Transformer ${board.sourceKva ?? '—'} kVA`],
     ['TCL / DF / MDL', `${fmtFixed(ps.tclKw, 2)} kW / ${ps.df.toFixed(2)} / ${fmtFixed(ps.mdlKw, 2)} kW`],
-    ['DEMAND CURRENT', `${fmtFixed(s.currentA, 1)} A${boardRatedA(board) ? ` of ${boardRatedA(board)} A (${fmtFixed(s.loadingPct ?? 0, 0)} %)` : ''}`],
-    ['FAULT LEVEL', `${fmtFixed(s.faultKA, 1)} kA`],
-    ...(icw ? [['BUSBAR Icw', `${fmtFixed(icw.icwKa, Number.isInteger(icw.icwKa) ? 0 : 1)} kA / 1 s — ${icw.assumed ? 'not verified: assumed source' : icw.ok ? 'OK' : 'CHECK (below the fault level)'}`] as [string, string]] : []),
+    [tr('DEMAND CURRENT'), `${fmtFixed(s.currentA, 1)} A${boardRatedA(board) ? tr` of ${boardRatedA(board)} A (${fmtFixed(s.loadingPct ?? 0, 0)} %)` : ''}`],
+    [tr('FAULT LEVEL'), `${fmtFixed(s.faultKA, 1)} kA`],
+    ...(icw ? [[tr('BUSBAR Icw'), `${fmtFixed(icw.icwKa, Number.isInteger(icw.icwKa) ? 0 : 1)} kA / 1 s — ${icw.assumed ? tr('not verified: assumed source') : icw.ok ? 'OK' : tr('CHECK (below the fault level)')}`] as [string, string]] : []),
     ...(sections.length ? [['SECTIONS', sections.map((x) => x.label).join(', ')] as [string, string]] : []),
     ['R / Y / B LOAD', `${three(pb.kw, 2)} kW`],
     ['R / Y / B CURRENT', `${three(pb.currentA, 1)} A`],
-    ['NEUTRAL CURRENT', `${fmtFixed(pb.neutralA, 1)} A`],
-    ['CURRENT UNBALANCE', `${pb.unbalancePct.toFixed(1)} % (check ≤ ${PHASE_UNBALANCE_CHECK_PCT} %)${over ? ' — CHECK' : ''}`],
-    ...(pb.unassigned.length ? [['NO PHASE SET', `${pb.unassigned.length} single-phase circuit${pb.unassigned.length === 1 ? '' : 's'}`] as [string, string]] : []),
+    [tr('NEUTRAL CURRENT'), `${fmtFixed(pb.neutralA, 1)} A`],
+    [tr('CURRENT UNBALANCE'), `${pb.unbalancePct.toFixed(1)} % (check ≤ ${PHASE_UNBALANCE_CHECK_PCT} %)${over ? ' — CHECK' : ''}`],
+    ...(pb.unassigned.length ? [[tr('NO PHASE SET'), tr`${pb.unassigned.length} single-phase circuit${pb.unassigned.length === 1 ? '' : 's'}`] as [string, string]] : []),
     ...earthRows(boardEarth(project, board))
   ];
   const sx = Math.max(diagramW - MARGIN, supplyRight, sections.length ? secX0 + sections.length * SEC_W : 0) + GAP; // beside the diagram and its sections
-  out.push(tx(sx, SUM_Y - 8, 'PANEL SUMMARY', { bold: true, size: 12 }));
+  out.push(tx(sx, SUM_Y - 8, tr('PANEL SUMMARY'), { bold: true, size: 12 }));
   out.push(`<rect x="${sx}" y="${SUM_Y}" width="${SUM_W}" height="${rows.length * ROW}" fill="none" stroke="#000" stroke-width="1"/>`);
   rows.forEach(([k, v], i) => {
     const y = SUM_Y + i * ROW;
@@ -261,7 +262,7 @@ export function boardSheetSvg(project: Project, board: Board, results: FeederRes
     const r = byId.get(f.id);
     const k = feederPhaseKw(project, f);
     tot.R += k.R; tot.Y += k.Y; tot.B += k.B;
-    cell(i + 1, [circuitRef(f) ?? f.id, cut(f.feedsBoardId ? `${f.room || f.name || ''} → ${f.feedsBoardId}`.trim() : f.room || f.name || '—', 30), deviceText(f), cut(cableText(project, f), 25), String(f.lengthM),
+    cell(i + 1, [circuitRef(f) ?? f.id, cut(f.feedsBoardId ? `${f.room || f.name || ''} → ${f.feedsBoardId}`.trim() : f.room || f.name || '—', 30), deviceText(project, f), cut(cableText(project, f), 25), String(f.lengthM),
       kw(k.R), kw(k.Y), kw(k.B), r ? fmtFixed((r.breakerIb ?? r.ib), 1) : '', r ? fmtFixed(r.vdTotalPct, 2) : '', statusText(r)]);
   });
   cell(lines - 1, ['', 'TOTAL', '', '', '', kw(tot.R), kw(tot.Y), kw(tot.B), '', '', ''], true);

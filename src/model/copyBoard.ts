@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, Feeder, Project } from '../types';
 import { boardAndDescendants } from './edit';
 
@@ -108,6 +109,6 @@ export function pasteBoard(project: Project, sourceId: string, targetBusId: stri
   return {
     project: { ...project, boards: [...project.boards, ...newBoards], feeders: [...project.feeders, ...newFeeders] },
     rootId: plan.rootId,
-    message: `Pasted ${newBoards.map((b) => b.id).join(', ')} on ${targetBusId}: ${newBoards.length} board${newBoards.length > 1 ? 's' : ''}, ${newFeeders.length - circuits} feeder${newFeeders.length - circuits === 1 ? '' : 's'}, ${circuits} circuit${circuits === 1 ? '' : 's'}`
+    message: tr`Pasted ${newBoards.map((b) => b.id).join(', ')} on ${targetBusId}: ${newBoards.length} board${newBoards.length > 1 ? 's' : ''}, ${newFeeders.length - circuits} feeder${newFeeders.length - circuits === 1 ? '' : 's'}, ${circuits} circuit${circuits === 1 ? '' : 's'}`
   };
 }

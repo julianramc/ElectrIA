@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { boardDemandKw } from '../calc/electrical';
 import { circuitRef, isScheduleCircuit, loadItemsText } from '../calc/loadSchedule';
 import type { Board, CircuitLoadItem, Feeder, Project, ProjectInfo, Revision, SpareWay } from '../types';
@@ -88,7 +89,7 @@ export function restoreRevision(project: Project, id: string): Project {
 /** The current revision, or — before the first issue — the letter that issue will get, marked draft. */
 export function revisionStamp(p: Project): string {
   const rev = currentRevision(p);
-  return rev ? `REV ${rev.id} · ${fmtDate(rev.date)}` : `REV ${nextRevisionId(p)} (draft)`;
+  return rev ? `REV ${rev.id} · ${fmtDate(rev.date)}` : tr`REV ${nextRevisionId(p)} (draft)`;
 }
 
 // ---- Comparison ----

@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { GENERATOR_KVA } from './sizeLists';
 import { boardVoltageV, breakerSideRatio } from './boardVoltage';
 import { vdEvaluator, feederRating, izEvaluator, designCurrentA, trayFactorOf, evaluateFeeder, faultWithUnits, feederStartZ, runsOf, selectCableRuns, sourceAssumed, upstreamVoltageDropPct, voltageDropPct } from './electrical';
@@ -293,13 +294,13 @@ export function recommend(project: Project, f: Feeder, mode: SelectionMode = 'fi
   const remarks = keep ? f.remarks : isLimitRemark(f.remarks, projectLimitsOf(project)) ? limitRemark : !f.remarks?.trim() ? limitRemark ?? f.remarks : f.remarks;
 
   const note = !breakerRatingA
-    ? 'Current above the largest standard breaker'
+    ? tr('Current above the largest standard breaker')
     : !cableCsaMm2
-      ? `No cable fits, even ${ib > 1000 ? 8 : 4} runs of 300 mm² — shorten the run, split the load or use busbar trunking`
+      ? tr`No cable fits, even ${ib > 1000 ? 8 : 4} runs of 300 mm² — shorten the run, split the load or use busbar trunking`
       : limitRemark
         ? limitRemark
         : parallel && parallel > 1 && parallel !== runsOf(f)
-          ? `${parallel} cables in parallel`
+          ? tr`${parallel} cables in parallel`
           : undefined;
   const changed =
     (breakerRatingA !== undefined && breakerRatingA !== f.breakerRatingA) ||

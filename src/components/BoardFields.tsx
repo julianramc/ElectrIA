@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { BOARD_KINDS, INCOMER_DEVICES, PANEL_SECTIONS, RELAY_TYPES, SPD_TYPES, type Board, type IncomerDevice, type BuildingInfo, type EarthingPlan, type OtherBuilding } from '../types';
 import { othersKva } from '../model/existing';
 import { findFloor, floorList, levelKey } from '../model/levels';
@@ -10,7 +11,7 @@ import TxKvaPicker from './TxKvaPicker';
 
 /** Groups of the 'general' fields, so the edit dialog can show them as tabs. */
 export type BoardFieldGroup = 'board' | 'incomer' | 'sld' | 'location';
-export const BOARD_FIELD_GROUPS: [BoardFieldGroup, string][] = [['board', 'General'], ['incomer', 'Incomer & protection'], ['sld', 'On the SLD'], ['location', 'Location & make']];
+export const BOARD_FIELD_GROUPS: [BoardFieldGroup, string][] = [['board', tr('General')], ['incomer', tr('Incomer & protection')], ['sld', tr('On the SLD')], ['location', tr('Location & make')]];
 
 /** Editable board fields, shared by the properties panel (applied as you
  * type) and the double-click edit dialog (applied on Save).
@@ -60,23 +61,23 @@ export default function BoardFields({ board, onChange, section, building, groups
   if (section === 'source') {
     return (
       <div className="form-kv">
-        <label>Transformer (kVA){txSizes ? <TxKvaPicker value={board.sourceKva} sizes={txSizes} onChange={(kva) => onChange({ ...board, ...txKvaPatch(board, kva) })} /> : num('sourceKva', 50)}</label>
-        <label>Impedance Z (%){num('sourceImpedancePct', 0.1)}</label>
-        <label>X/R ratio{num('sourceXr', 0.5, String(DEFAULT_TRANSFORMER_XR))}</label>
-        <label>Pk (kW){num('sourcePkKw', 0.1, 'from X/R')}</label>
-        <label>Vector group
-          <input value={board.vectorGroup ?? ''} placeholder="Dyn11" list={`vector-groups-${board.id}`} onChange={(e) => set('vectorGroup', e.target.value.trim() || undefined)} />
+        <label>{tr('Transformer (kVA)')}{txSizes ? <TxKvaPicker value={board.sourceKva} sizes={txSizes} onChange={(kva) => onChange({ ...board, ...txKvaPatch(board, kva) })} /> : num('sourceKva', 50)}</label>
+        <label>{tr('Impedance Z (%)')}{num('sourceImpedancePct', 0.1)}</label>
+        <label>{tr('X/R ratio')}{num('sourceXr', 0.5, String(DEFAULT_TRANSFORMER_XR))}</label>
+        <label>{tr('Pk (kW)')}{num('sourcePkKw', 0.1, tr('from X/R'))}</label>
+        <label>{tr('Vector group')}
+          <input value={board.vectorGroup ?? ''} placeholder={tr('Dyn11')} list={`vector-groups-${board.id}`} onChange={(e) => set('vectorGroup', e.target.value.trim() || undefined)} />
           <datalist id={`vector-groups-${board.id}`}>{VECTOR_GROUPS.map((g) => <option key={g} value={g} />)}</datalist>
         </label>
-        <label>Primary voltage
+        <label>{tr('Primary voltage')}
           <select value={board.sourcePrimaryKv ?? ''} onChange={(e) => set('sourcePrimaryKv', e.target.value === '' ? undefined : +e.target.value)}>
-            <option value="">{`${defaultKv} kV (source)`}</option>
-            {[...MV_VOLTAGES_KV, ...LV_VOLTAGES_V.map((v) => v / 1000), ...(board.sourcePrimaryKv && !primaryKvs.includes(board.sourcePrimaryKv) ? [board.sourcePrimaryKv] : [])].map((kv) => <option key={kv} value={kv}>{kv >= 3 ? `${kv} kV` : `${Math.round(kv * 1000)} V`}</option>)}
+            <option value="">{tr`${defaultKv} kV (source)`}</option>
+            {[...MV_VOLTAGES_KV, ...LV_VOLTAGES_V.map((v) => v / 1000), ...(board.sourcePrimaryKv && !primaryKvs.includes(board.sourcePrimaryKv) ? [board.sourcePrimaryKv] : [])].map((kv) => <option key={kv} value={kv}>{kv >= 3 ? tr`${kv} kV` : `${Math.round(kv * 1000)} V`}</option>)}
           </select>
         </label>
-        <label>Tap
+        <label>{tr('Tap')}
           <select value={board.sourceTapPct ?? 0} onChange={(e) => set('sourceTapPct', +e.target.value === 0 ? undefined : +e.target.value)}>
-            {TAP_STEPS_PCT.map((t) => <option key={t} value={t}>{t === 0 ? '0 % (principal)' : `${t > 0 ? '+' : '−'}${Math.abs(t)} % (secondary ${tapBoostPct({ sourceTapPct: t } as Board) > 0 ? '+' : '−'}${Math.abs(tapBoostPct({ sourceTapPct: t } as Board)).toFixed(2)} %)`}</option>)}
+            {TAP_STEPS_PCT.map((t) => <option key={t} value={t}>{t === 0 ? tr('0 % (principal)') : tr`${t > 0 ? '+' : '−'}${Math.abs(t)} % (secondary ${tapBoostPct({ sourceTapPct: t } as Board) > 0 ? '+' : '−'}${Math.abs(tapBoostPct({ sourceTapPct: t } as Board)).toFixed(2)} %)`}</option>)}
           </select>
         </label>
       </div>
@@ -87,21 +88,21 @@ export default function BoardFields({ board, onChange, section, building, groups
       {show('board') && (
         <>
           {head('board')}
-          <label>Name{text('name')}</label>
+          <label>{tr('Name')}{text('name')}</label>
           <label>
-            Type
+            {tr('Type')}
             <select value={board.kind ?? (isMain ? 'MDB' : 'DB')} title={BOARD_KINDS.find((k) => k.value === (board.kind ?? (isMain ? 'MDB' : 'DB')))?.label} onChange={(e) => set('kind', e.target.value as Board['kind'])}>
               {BOARD_KINDS.map((k) => (
                 <option key={k.value} value={k.value}>{k.label}</option>
               ))}
             </select>
           </label>
-          {!shortCircuit && <label>Rated current (A){num('ratedCurrentA', 1, 'e.g. 400')}</label>}
+          {!shortCircuit && <label>{tr('Rated current (A)')}{num('ratedCurrentA', 1, 'e.g. 400')}</label>}
           {!shortCircuit && <fieldset className="relays">
-            <legend>Existing installation</legend>
-            <label className="row" title="Already installed (an extension / retrofit): drawn dashed and tagged EXISTING, left out of the BOQ, checked against its recorded demand plus the new load">
+            <legend>{tr('Existing installation')}</legend>
+            <label className="row" title={tr('Already installed (an extension / retrofit): drawn dashed and tagged EXISTING, left out of the BOQ, checked against its recorded demand plus the new load')}>
               <input type="checkbox" checked={!!board.existing} onChange={(e) => set('existing', e.target.checked ? {} : undefined)} />
-              Existing board{!board.upstreamId && board.sourceKva ? ' and transformer' : ''}
+              {tr`Existing board${!board.upstreamId && board.sourceKva ? tr(' and transformer') : ''}`}
             </label>
             {board.existing && (() => {
               const ex = board.existing;
@@ -112,80 +113,80 @@ export default function BoardFields({ board, onChange, section, building, groups
               const setOther = (i: number, patch: Partial<OtherBuilding>) => setOthers(others.map((o, j) => (j === i ? { ...o, ...patch } : o)));
               const kept = othersKva(board);
               return (
-                <div className="earth-kv" title="The recorded maximum demand covers all existing load on and below this board; new load is added on top">
-                  <label>Recorded MD (kVA)<input inputMode="decimal" value={ex.recordedKva ?? ''} placeholder="from the supplier / logger" onChange={(e) => setEx({ recordedKva: n(e.target.value) })} /></label>
-                  <label>or as current (A)<input inputMode="decimal" value={ex.recordedA ?? ''} placeholder="if read in A" onChange={(e) => setEx({ recordedA: n(e.target.value) })} /></label>
-                  <label>Power factor<input inputMode="decimal" value={ex.powerFactor ?? ''} placeholder="0.9" onChange={(e) => setEx({ powerFactor: n(e.target.value) })} /></label>
-                  <label>Margin (%)<input inputMode="decimal" value={ex.marginPct ?? ''} placeholder="0" onChange={(e) => setEx({ marginPct: n(e.target.value) })} /></label>
-                  <label>Recorded on<input value={ex.recordedOn ?? ''} placeholder="e.g. 2026-08-12" onChange={(e) => setEx({ recordedOn: e.target.value || undefined })} /></label>
-                  <label>Source<input value={ex.source ?? ''} placeholder="meter reading / logger 7 days" onChange={(e) => setEx({ source: e.target.value || undefined })} /></label>
-                  <label>Spare ways at survey<input inputMode="numeric" value={ex.spareWays ?? ''} placeholder="count" onChange={(e) => setEx({ spareWays: n(e.target.value) })} /></label>
-                  <fieldset className="relays" title="Buildings supplied from this board that are not drawn in the project: the higher of allocated and recorded load is kept for each">
-                    <legend>Other buildings on this supply</legend>
+                <div className="earth-kv" title={tr('The recorded maximum demand covers all existing load on and below this board; new load is added on top')}>
+                  <label>{tr('Recorded MD (kVA)')}<input inputMode="decimal" value={ex.recordedKva ?? ''} placeholder={tr('from the supplier / logger')} onChange={(e) => setEx({ recordedKva: n(e.target.value) })} /></label>
+                  <label>{tr('or as current (A)')}<input inputMode="decimal" value={ex.recordedA ?? ''} placeholder={tr('if read in A')} onChange={(e) => setEx({ recordedA: n(e.target.value) })} /></label>
+                  <label>{tr('Power factor')}<input inputMode="decimal" value={ex.powerFactor ?? ''} placeholder="0.9" onChange={(e) => setEx({ powerFactor: n(e.target.value) })} /></label>
+                  <label>{tr('Margin (%)')}<input inputMode="decimal" value={ex.marginPct ?? ''} placeholder="0" onChange={(e) => setEx({ marginPct: n(e.target.value) })} /></label>
+                  <label>{tr('Recorded on')}<input value={ex.recordedOn ?? ''} placeholder="e.g. 2026-08-12" onChange={(e) => setEx({ recordedOn: e.target.value || undefined })} /></label>
+                  <label>{tr('Source')}<input value={ex.source ?? ''} placeholder={tr('meter reading / logger 7 days')} onChange={(e) => setEx({ source: e.target.value || undefined })} /></label>
+                  <label>{tr('Spare ways at survey')}<input inputMode="numeric" value={ex.spareWays ?? ''} placeholder={tr('count')} onChange={(e) => setEx({ spareWays: n(e.target.value) })} /></label>
+                  <fieldset className="relays" title={tr('Buildings supplied from this board that are not drawn in the project: the higher of allocated and recorded load is kept for each')}>
+                    <legend>{tr('Other buildings on this supply')}</legend>
                     {others.map((o, i) => (
                       <div key={i} className="earth-kv">
-                        <label>Name<input value={o.name} placeholder="e.g. Block B" aria-label={`Other building ${i + 1} name`} onChange={(e) => setOther(i, { name: e.target.value })} /></label>
-                        <label>Reference<input value={o.ref ?? ''} placeholder="Utility NOC / load letter" aria-label={`Other building ${i + 1} reference`} onChange={(e) => setOther(i, { ref: e.target.value || undefined })} /></label>
-                        <label>Allocated (kVA)<input inputMode="decimal" value={o.allocatedKva ?? ''} aria-label={`Other building ${i + 1} allocated kVA`} onChange={(e) => setOther(i, { allocatedKva: n(e.target.value) })} /></label>
-                        <label>Recorded (kVA)<input inputMode="decimal" value={o.recordedKva ?? ''} aria-label={`Other building ${i + 1} recorded kVA`} onChange={(e) => setOther(i, { recordedKva: n(e.target.value) })} /></label>
-                        <button type="button" className="icon-btn" title="Remove building" aria-label={`Remove other building ${i + 1}`} onClick={() => setOthers(others.filter((_, j) => j !== i))}>×</button>
+                        <label>{tr('Name')}<input value={o.name} placeholder={tr('e.g. Block B')} aria-label={tr`Other building ${i + 1} name`} onChange={(e) => setOther(i, { name: e.target.value })} /></label>
+                        <label>{tr('Reference')}<input value={o.ref ?? ''} placeholder={tr('Utility NOC / load letter')} aria-label={tr`Other building ${i + 1} reference`} onChange={(e) => setOther(i, { ref: e.target.value || undefined })} /></label>
+                        <label>{tr('Allocated (kVA)')}<input inputMode="decimal" value={o.allocatedKva ?? ''} aria-label={tr`Other building ${i + 1} allocated kVA`} onChange={(e) => setOther(i, { allocatedKva: n(e.target.value) })} /></label>
+                        <label>{tr('Recorded (kVA)')}<input inputMode="decimal" value={o.recordedKva ?? ''} aria-label={tr`Other building ${i + 1} recorded kVA`} onChange={(e) => setOther(i, { recordedKva: n(e.target.value) })} /></label>
+                        <button type="button" className="icon-btn" title={tr('Remove building')} aria-label={tr`Remove other building ${i + 1}`} onClick={() => setOthers(others.filter((_, j) => j !== i))}>×</button>
                       </div>
                     ))}
-                    <button type="button" className="chip" onClick={() => setOthers([...others, { name: '' }])}>+ Add building</button>
-                    {kept > 0 && <span className="m">Kept for them: {txt.power(kept)} kVA (the higher of allocated and recorded, each)</span>}
+                    <button type="button" className="chip" onClick={() => setOthers([...others, { name: '' }])}>{tr('+ Add building')}</button>
+                    {kept > 0 && <span className="m">{tr`Kept for them: ${txt.power(kept)} kVA (the higher of allocated and recorded, each)`}</span>}
                   </fieldset>
                 </div>
               );
             })()}
           </fieldset>}
           {!shortCircuit && board.kind === 'UPS' && (
-            <label>UPS rating (kVA)
+            <label>{tr('UPS rating (kVA)')}
               <input inputMode="decimal" value={board.upsKva ?? ''} placeholder="e.g. 20"
                 onChange={(e) => set('upsKva', e.target.value === '' || Number.isNaN(+e.target.value) ? undefined : +e.target.value)} />
             </label>
           )}
           {!shortCircuit && <><label>
-            Busbar material
+            {tr('Busbar material')}
             <select value={board.busbarMaterial ?? ''} onChange={(e) => set('busbarMaterial', (e.target.value || undefined) as Board['busbarMaterial'])}>
               <option value="">—</option>
-              <option value="copper">Copper</option>
-              <option value="aluminium">Aluminium</option>
+              <option value="copper">{tr('Copper')}</option>
+              <option value="aluminium">{tr('Aluminium')}</option>
             </select>
           </label>
-          <label>Busbar Icw (kA, 1 s)
-            <input inputMode="decimal" value={board.busbarIcwKa ?? ''} placeholder="from the panel builder"
-              title="Rated short-time withstand current of the busbar for 1 s (IEC 61439-1). Printed on the busbar and checked against the fault level at this board."
+          <label>{tr('Busbar Icw (kA, 1 s)')}
+            <input inputMode="decimal" value={board.busbarIcwKa ?? ''} placeholder={tr('from the panel builder')}
+              title={tr('Rated short-time withstand current of the busbar for 1 s (IEC 61439-1). Printed on the busbar and checked against the fault level at this board.')}
               onChange={(e) => set('busbarIcwKa', e.target.value === '' || Number.isNaN(+e.target.value) || +e.target.value <= 0 ? undefined : +e.target.value)} />
           </label>
-          <label>Diversity factor (DF)
-            <input inputMode="decimal" value={board.mdDemandFactor ?? ''} placeholder="from its loads"
-              title="This panel's own DF: MDL = TCL × DF on the SLD summary box and the MD form. Blank = its loads' maximum demand ÷ connected load."
+          <label>{tr('Diversity factor (DF)')}
+            <input inputMode="decimal" value={board.mdDemandFactor ?? ''} placeholder={tr('from its loads')}
+              title={tr('This panel\'s own DF: MDL = TCL × DF on the SLD summary box and the MD form. Blank = its loads\' maximum demand ÷ connected load.')}
               onChange={(e) => set('mdDemandFactor', e.target.value === '' || Number.isNaN(+e.target.value) ? undefined : +e.target.value)} />
           </label>
-          <label>IP rating{text('ipRating', 'e.g. IP42')}</label></>}
+          <label>{tr('IP rating')}{text('ipRating', 'e.g. IP42')}</label></>}
         </>
       )}
       {show('incomer') && (
         <>
           {head('incomer')}
-          <label>Standby generator (kVA)
-            <input inputMode="decimal" value={board.standby?.kva ?? ''} placeholder="none"
-              title="Leave blank for no generator. Everything on and below this board then counts as essential load."
+          <label>{tr('Standby generator (kVA)')}
+            <input inputMode="decimal" value={board.standby?.kva ?? ''} placeholder={tr('none')}
+              title={tr('Leave blank for no generator. Everything on and below this board then counts as essential load.')}
               onChange={(e) => set('standby', e.target.value === '' || Number.isNaN(+e.target.value) ? undefined : { kva: +e.target.value })} />
           </label>
           {board.standby && !shortCircuit && (
-            <label>Changeover
+            <label>{tr('Changeover')}
               <select value={board.standby.changeover ?? 'ATS'} onChange={(e) => set('standby', { ...board.standby!, changeover: e.target.value === 'ACB' ? 'ACB' : undefined })}
-                title="Interlocked: mains and generator incomers into the busbar, each with its own breaker and instruments, electro-mechanically interlocked">
-                <option value="ATS">ATS (4P, switched neutral)</option>
-                <option value="ACB">Mains + generator breakers, electro-mechanically interlocked</option>
+                title={tr('Interlocked: mains and generator incomers into the busbar, each with its own breaker and instruments, electro-mechanically interlocked')}>
+                <option value="ATS">{tr('ATS (4P, switched neutral)')}</option>
+                <option value="ACB">{tr('Mains + generator breakers, electro-mechanically interlocked')}</option>
               </select>
             </label>
           )}
           {board.standby && (
-            <label className="row" title="A set that is synchronised with the supply feeds a fault together with it. Leave unticked for a standby set behind a changeover: only one source is connected at a time.">
+            <label className="row" title={tr('A set that is synchronised with the supply feeds a fault together with it. Leave unticked for a standby set behind a changeover: only one source is connected at a time.')}>
               <input type="checkbox" checked={!!board.standby.parallel} onChange={(e) => set('standby', { ...board.standby!, parallel: e.target.checked || undefined })} />
-              Runs in parallel with the supply (adds to the fault level)
+              {tr('Runs in parallel with the supply (adds to the fault level)')}
             </label>
           )}
           {board.standby && (
@@ -194,8 +195,8 @@ export default function BoardFields({ board, onChange, section, building, groups
                 <input inputMode="decimal" value={board.standby.xdPct ?? ''} placeholder={String(GENERATOR_XD_SUBTRANSIENT_PCT)}
                   onChange={(e) => set('standby', { ...board.standby!, xdPct: e.target.value === '' || Number.isNaN(+e.target.value) ? undefined : +e.target.value })} />
               </label>
-              <label>Ra (%)
-                <input inputMode="decimal" value={board.standby.raPct ?? ''} placeholder="from X/R"
+              <label>{tr('Ra (%)')}
+                <input inputMode="decimal" value={board.standby.raPct ?? ''} placeholder={tr('from X/R')}
                   onChange={(e) => set('standby', { ...board.standby!, raPct: e.target.value === '' || Number.isNaN(+e.target.value) ? undefined : +e.target.value })} />
               </label>
               <label>X′d (%)
@@ -206,49 +207,49 @@ export default function BoardFields({ board, onChange, section, building, groups
           )}
           {board.standby && !shortCircuit && board.standby.changeover !== 'ACB' && (
             <>
-              <label>ATS rating (A)
-                <input inputMode="decimal" value={board.standby.atsRatingA ?? ''} placeholder={board.ratedCurrentA ? `${board.ratedCurrentA} (board)` : 'board rating'}
+              <label>{tr('ATS rating (A)')}
+                <input inputMode="decimal" value={board.standby.atsRatingA ?? ''} placeholder={board.ratedCurrentA ? tr`${board.ratedCurrentA} (board)` : tr('board rating')}
                   onChange={(e) => set('standby', { ...board.standby!, atsRatingA: e.target.value === '' || Number.isNaN(+e.target.value) ? undefined : +e.target.value })} />
               </label>
-              <label>ATS transfer
+              <label>{tr('ATS transfer')}
                 <select value={board.standby.transition ?? 'open'} onChange={(e) => set('standby', { ...board.standby!, transition: e.target.value === 'closed' ? 'closed' : undefined })}>
-                  <option value="open">Open transition (break before make)</option>
-                  <option value="closed">Closed transition (make before break)</option>
+                  <option value="open">{tr('Open transition (break before make)')}</option>
+                  <option value="closed">{tr('Closed transition (make before break)')}</option>
                 </select>
               </label>
-              <label>ATS category (IEC 60947-6-1)
+              <label>{tr('ATS category (IEC 60947-6-1)')}
                 <select value={board.standby.category ?? 'AC-33B'} onChange={(e) => set('standby', { ...board.standby!, category: e.target.value === 'AC-31B' ? 'AC-31B' : undefined })}>
-                  <option value="AC-33B">AC-33B — mixed loads with motors</option>
-                  <option value="AC-31B">AC-31B — resistive loads only</option>
+                  <option value="AC-33B">{tr('AC-33B — mixed loads with motors')}</option>
+                  <option value="AC-31B">{tr('AC-31B — resistive loads only')}</option>
                 </select>
               </label>
             </>
           )}
-          {!shortCircuit && <><label>Incomer device (SLD)
+          {!shortCircuit && <><label>{tr('Incomer device (SLD)')}
             <select value={board.incomerDevice ?? ''} onChange={(e) => set('incomerDevice', e.target.value ? (e.target.value as IncomerDevice) : undefined)}
-              title="Drawn on the incoming line above the board name. A non-automatic breaker is the UAE practice for an isolator: breaker body, no trip.">
-              <option value="">Default (non-automatic breaker; none on boards fed from an LV source)</option>
+              title={tr('Drawn on the incoming line above the board name. A non-automatic breaker is the UAE practice for an isolator: breaker body, no trip.')}>
+              <option value="">{tr('Default (non-automatic breaker; none on boards fed from an LV source)')}</option>
               {INCOMER_DEVICES.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
             </select>
           </label>
           {(board.incomerDevice === 'ACB' || board.incomerDevice === 'MCCB') && <>
-            <label>Incomer Icu (kA)<input inputMode="decimal" value={inc?.icuKa ?? ''} onChange={(e) => setInc({ icuKa: numOrU(e.target.value) })} /></label>
-            <label>Incomer Icm (kA)<input inputMode="decimal" value={inc?.icmKa ?? ''} onChange={(e) => setInc({ icmKa: numOrU(e.target.value) })} /></label>
-            <label>Incomer Isd (× Ir)<input inputMode="decimal" value={inc?.isdMultiple ?? ''} onChange={(e) => setInc({ isdMultiple: numOrU(e.target.value) })} /></label>
-            <label>Incomer tsd (s)<input inputMode="decimal" value={inc?.tsdS ?? ''} onChange={(e) => setInc({ tsdS: numOrU(e.target.value) })} /></label>
-            <label>Incomer Ii (× Ir)<input inputMode="decimal" disabled={inc?.iiMultiple === 'off'} value={inc?.iiMultiple === 'off' ? '' : inc?.iiMultiple ?? ''} onChange={(e) => setInc({ iiMultiple: numOrU(e.target.value) })} /></label>
-            <label className="row"><input type="checkbox" checked={inc?.iiMultiple === 'off'} onChange={(e) => setInc({ iiMultiple: e.target.checked ? 'off' : undefined })} />Incomer Ii off</label>
+            <label>{tr('Incomer Icu (kA)')}<input inputMode="decimal" value={inc?.icuKa ?? ''} onChange={(e) => setInc({ icuKa: numOrU(e.target.value) })} /></label>
+            <label>{tr('Incomer Icm (kA)')}<input inputMode="decimal" value={inc?.icmKa ?? ''} onChange={(e) => setInc({ icmKa: numOrU(e.target.value) })} /></label>
+            <label>{tr('Incomer Isd (× Ir)')}<input inputMode="decimal" value={inc?.isdMultiple ?? ''} onChange={(e) => setInc({ isdMultiple: numOrU(e.target.value) })} /></label>
+            <label>{tr('Incomer tsd (s)')}<input inputMode="decimal" value={inc?.tsdS ?? ''} onChange={(e) => setInc({ tsdS: numOrU(e.target.value) })} /></label>
+            <label>{tr('Incomer Ii (× Ir)')}<input inputMode="decimal" disabled={inc?.iiMultiple === 'off'} value={inc?.iiMultiple === 'off' ? '' : inc?.iiMultiple ?? ''} onChange={(e) => setInc({ iiMultiple: numOrU(e.target.value) })} /></label>
+            <label className="row"><input type="checkbox" checked={inc?.iiMultiple === 'off'} onChange={(e) => setInc({ iiMultiple: e.target.checked ? 'off' : undefined })} />{tr('Incomer Ii off')}</label>
           </>}
-          <label>Incomer CT ratio
+          <label>{tr('Incomer CT ratio')}
             <input value={board.protection?.ctRatio ?? ''} placeholder={board.supply?.ctRatio ?? 'e.g. 1600/5A'}
               onChange={(e) => setProt({ ctRatio: e.target.value || undefined })} />
           </label>
-          <label>Incomer Ir setting (× In)
+          <label>{tr('Incomer Ir setting (× In)')}
             <input inputMode="decimal" value={board.protection?.irSetting ?? ''} placeholder={board.supply?.irSetting ? String(board.supply.irSetting) : 'e.g. 0.9'}
               onChange={(e) => setProt({ irSetting: e.target.value === '' || Number.isNaN(+e.target.value) ? undefined : +e.target.value })} />
           </label>
           <fieldset className="relays">
-            <legend>Incomer relays (shown on the SLD)</legend>
+            <legend>{tr('Incomer relays (shown on the SLD)')}</legend>
             {RELAY_TYPES.map((r) => (
               <label key={r.value} className="row">
                 <input type="checkbox" checked={!!board.protection?.relays?.includes(r.value)}
@@ -258,12 +259,12 @@ export default function BoardFields({ board, onChange, section, building, groups
             ))}
             <label className="row">
               <input type="checkbox" checked={!!board.protection?.apfc} onChange={(e) => setProt({ apfc: e.target.checked || undefined })} />
-              APFC relay CT (to the capacitor bank)
+              {tr('APFC relay CT (to the capacitor bank)')}
             </label>
           </fieldset>
-          <label>Surge protection (SPD)
+          <label>{tr('Surge protection (SPD)')}
             <select value={board.spd ?? ''} onChange={(e) => set('spd', (e.target.value || undefined) as Board['spd'])}>
-              <option value="">None</option>
+              <option value="">{tr('None')}</option>
               {SPD_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
           </label></>}
@@ -272,32 +273,32 @@ export default function BoardFields({ board, onChange, section, building, groups
       {show('sld') && (
         <>
           <fieldset className="relays">
-            <legend>On the SLD</legend>
+            <legend>{tr('On the SLD')}</legend>
             <label className="row">
               <input type="checkbox" checked={board.instruments ?? isMain} onChange={(e) => set('instruments', e.target.checked === isMain ? undefined : e.target.checked)} />
-              Ammeter + voltmeter with selector switches, R-Y-B lamps
+              {tr('Ammeter + voltmeter with selector switches, R-Y-B lamps')}
             </label>
             {PANEL_SECTIONS.map((x) => (
-              <label key={x.value} className="row" title="Drawn as a labelled section beside the busbar on the board sheet">
+              <label key={x.value} className="row" title={tr('Drawn as a labelled section beside the busbar on the board sheet')}>
                 <input type="checkbox" checked={!!board.sections?.includes(x.value)}
                   onChange={(e) => { const cur = board.sections ?? []; const next = e.target.checked ? PANEL_SECTIONS.map((p) => p.value).filter((v) => v === x.value || cur.includes(v)) : cur.filter((v) => v !== x.value); set('sections', next.length ? next : undefined); }} />
                 {x.label}
               </label>
             ))}
-            <label className="row" title="Power meter on the incomer, linked to the BMS — one per incomer on a mains / generator changeover; counted in the BOQ">
+            <label className="row" title={tr('Power meter on the incomer, linked to the BMS — one per incomer on a mains / generator changeover; counted in the BOQ')}>
               <input type="checkbox" checked={!!board.pmu} onChange={(e) => set('pmu', e.target.checked || undefined)} />
-              Power meter (PMU) to BMS
+              {tr('Power meter (PMU) to BMS')}
             </label>
             <label className="row">
               <input type="checkbox" checked={board.earthing?.show ?? earthDefault} onChange={(e) => setEarth({ show: e.target.checked === earthDefault ? undefined : e.target.checked })} />
-              Earth pit detail{!isMain && ' (main boards only)'}
+              {tr('Earth pit detail')}{!isMain && tr(' (main boards only)')}
             </label>
             {(board.earthing?.show ?? earthDefault) && (
               <div className="earth-kv">
-                <label title="Blank: the count from Design ▸ Earth pits">Pits <input inputMode="numeric" value={board.earthing?.pits ?? ''} placeholder="plan" onChange={(e) => setEarth({ pits: numOrU(e.target.value) })} /></label>
-                <label>Earth conductor mm² <input inputMode="decimal" value={board.earthing?.conductorMm2 ?? ''} placeholder="auto" onChange={(e) => setEarth({ conductorMm2: numOrU(e.target.value) })} /></label>
-                <label title="Blank: the electrode length from Design ▸ Earth pits">Electrode m <input inputMode="decimal" value={board.earthing?.electrodeM ?? ''} placeholder="plan" onChange={(e) => setEarth({ electrodeM: numOrU(e.target.value) })} /></label>
-                <label>Spacing m <input inputMode="decimal" value={board.earthing?.spacingM ?? ''} placeholder="6" onChange={(e) => setEarth({ spacingM: numOrU(e.target.value) })} /></label>
+                <label title={tr('Blank: the count from Design ▸ Earth pits')}>{tr('Pits ')}<input inputMode="numeric" value={board.earthing?.pits ?? ''} placeholder={tr('plan')} onChange={(e) => setEarth({ pits: numOrU(e.target.value) })} /></label>
+                <label>{tr('Earth conductor mm² ')}<input inputMode="decimal" value={board.earthing?.conductorMm2 ?? ''} placeholder={tr('auto')} onChange={(e) => setEarth({ conductorMm2: numOrU(e.target.value) })} /></label>
+                <label title={tr('Blank: the electrode length from Design ▸ Earth pits')}>{tr('Electrode m ')}<input inputMode="decimal" value={board.earthing?.electrodeM ?? ''} placeholder={tr('plan')} onChange={(e) => setEarth({ electrodeM: numOrU(e.target.value) })} /></label>
+                <label>{tr('Spacing m ')}<input inputMode="decimal" value={board.earthing?.spacingM ?? ''} placeholder="6" onChange={(e) => setEarth({ spacingM: numOrU(e.target.value) })} /></label>
               </div>
             )}
           </fieldset>
@@ -306,34 +307,34 @@ export default function BoardFields({ board, onChange, section, building, groups
       {show('location') && (
         <>
           {head('location')}
-          <label title="The floor, from Building information — the one list of levels used everywhere (SLD summary box, riser diagram, schedules)">Level
+          <label title={tr('The floor, from Building information — the one list of levels used everywhere (SLD summary box, riser diagram, schedules)')}>{tr('Level')}
             {floors.length ? (
               <select value={board.level && findFloor(building, board.level) ? levelKey(board.level) : ''} onChange={(e) => set('level', floors.find((f) => f.key === e.target.value)?.ref)}>
-                <option value="">— not set —</option>
+                <option value="">{tr('— not set —')}</option>
                 {(building?.buildings ?? []).map((bd) => (
                   <optgroup key={bd.id} label={bd.name}>
                     {floors.filter((f) => f.buildingId === bd.id).slice().reverse().map((f) => <option key={f.key} value={f.key}>{f.name}{f.elevationM ? ` (${f.elevationM >= 0 ? '+' : ''}${f.elevationM.toFixed(2)})` : ''}</option>)}
                   </optgroup>
                 ))}
               </select>
-            ) : <span className="m">Add levels in Building information</span>}
+            ) : <span className="m">{tr('Add levels in Building information')}</span>}
           </label>
           {(() => {
             // Earth riser: only where the panel's building has more than one.
             const risers = (earthing?.risers ?? []).filter((r) => r.buildingId === board.level?.building);
             if (risers.length < 2 || !board.upstreamId) return null;
             return (
-              <label title="The earth riser whose floor earth bar this panel's earth bar connects to (Design → Earth pits → Settings → Earth risers)">Earth riser
+              <label title={tr('The earth riser whose floor earth bar this panel\'s earth bar connects to (Design → Earth pits → Settings → Earth risers)')}>{tr('Earth riser')}
                 <select value={board.earthRiser ?? ''} onChange={(e) => set('earthRiser', e.target.value || undefined)}>
-                  <option value="">First riser on its level</option>
+                  <option value="">{tr('First riser on its level')}</option>
                   {risers.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                 </select>
               </label>
             );
           })()}
-          <label>Room / place{text('location', 'e.g. Elec. room 3.01')}</label>
-          <label>Manufacturer{text('manufacturer')}</label>
-          <label>Model{text('model')}</label>
+          <label>{tr('Room / place')}{text('location', 'e.g. Elec. room 3.01')}</label>
+          <label>{tr('Manufacturer')}{text('manufacturer')}</label>
+          <label>{tr('Model')}{text('model')}</label>
         </>
       )}
     </div>

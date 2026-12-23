@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { FeederResult } from '../calc/electrical';
 import type { BoardSummary } from '../calc/summary';
 import type { EarthingResult } from '../calc/earthing';
@@ -8,13 +9,13 @@ import type { Board, BoardKind, Feeder, Project } from '../types';
 export type ColorBy = 'none' | 'vd' | 'loading' | 'utilisation' | 'fault' | 'earth' | 'supply';
 
 export const COLOR_BY: { value: ColorBy; label: string; legend: string }[] = [
-  { value: 'none', label: 'None', legend: '' },
-  { value: 'vd', label: 'Voltage drop', legend: 'Total voltage drop ÷ limit' },
-  { value: 'loading', label: 'Breaker loading', legend: 'Design current ÷ breaker rating' },
-  { value: 'utilisation', label: 'Cable utilisation', legend: 'Design current ÷ cable rating (Iz)' },
-  { value: 'fault', label: 'Fault duty', legend: 'Fault at the breaker ÷ its breaking capacity' },
-  { value: 'earth', label: 'Earth fault loop', legend: 'Zs ÷ largest Zs that still disconnects in time' },
-  { value: 'supply', label: 'Supply', legend: 'Emergency: on or below an emergency board or a board with a standby generator. UPS: on or below a UPS board. Screen only; prints black' }
+  { value: 'none', label: tr('None'), legend: '' },
+  { value: 'vd', label: tr('Voltage drop'), legend: tr('Total voltage drop ÷ limit') },
+  { value: 'loading', label: tr('Breaker loading'), legend: tr('Design current ÷ breaker rating') },
+  { value: 'utilisation', label: tr('Cable utilisation'), legend: tr('Design current ÷ cable rating (Iz)') },
+  { value: 'fault', label: tr('Fault duty'), legend: tr('Fault at the breaker ÷ its breaking capacity') },
+  { value: 'earth', label: tr('Earth fault loop'), legend: tr('Zs ÷ largest Zs that still disconnects in time') },
+  { value: 'supply', label: tr('Supply'), legend: 'Emergency: on or below an emergency board or a board with a standby generator. UPS: on or below a UPS board. Screen only; prints black' }
 ];
 
 /** Earth fault loop as a share of its limit, coloured by the check's own
@@ -63,7 +64,7 @@ export const SUPPLY_COLOR: Record<Supply, string> = {
   normal: 'var(--mut)', emergency: 'var(--bad)', ups: 'var(--ph-b)', existing: 'color-mix(in srgb, var(--mut) 70%, var(--bg))'
 };
 export const SUPPLY_LEGEND: { supply: Supply; label: string }[] = [
-  { supply: 'normal', label: 'Normal' }, { supply: 'emergency', label: 'Emergency' }, { supply: 'ups', label: 'UPS' }, { supply: 'existing', label: 'Existing' }
+  { supply: 'normal', label: tr('Normal') }, { supply: 'emergency', label: tr('Emergency') }, { supply: 'ups', label: 'UPS' }, { supply: 'existing', label: tr('Existing') }
 ];
 /** A symbol's colour: none on normal supply, so it keeps its usual look. */
 export const supplyTint = (s: Supply): string | undefined => (s === 'normal' ? undefined : SUPPLY_COLOR[s]);
