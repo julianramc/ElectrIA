@@ -224,7 +224,7 @@ export function boardSheetSvg(project: Project, board: Board, results: FeederRes
     ['SUPPLY', riser ? tr`Tap-off from ${riser.name} (${board.upstreamId})${opts.fromSheet ? tr`, sheet ${opts.fromSheet}` : ''}` : board.upstreamId ? `From ${board.upstreamId}${opts.fromSheet ? `, sheet ${opts.fromSheet}` : ''}` : sp ? supplyRow(sp, board) : tr`Transformer ${board.sourceKva ?? '—'} kVA`],
     ['TCL / DF / MDL', `${fmtFixed(ps.tclKw, 2)} kW / ${ps.df.toFixed(2)} / ${fmtFixed(ps.mdlKw, 2)} kW`],
     [tr('DEMAND CURRENT'), `${fmtFixed(s.currentA, 1)} A${boardRatedA(board) ? tr` of ${boardRatedA(board)} A (${fmtFixed(s.loadingPct ?? 0, 0)} %)` : ''}`],
-    [tr('FAULT LEVEL'), `${fmtFixed(s.faultKA, 1)} kA`],
+    [tr('FAULT LEVEL'), Number.isFinite(s.faultKA) ? `${fmtFixed(s.faultKA, 1)} kA` : tr('not calculated')],
     ...(icw ? [[tr('BUSBAR Icw'), `${fmtFixed(icw.icwKa, Number.isInteger(icw.icwKa) ? 0 : 1)} kA / 1 s — ${icw.assumed ? tr('not verified: assumed source') : icw.ok ? 'OK' : tr('CHECK (below the fault level)')}`] as [string, string]] : []),
     ...(sections.length ? [['SECTIONS', sections.map((x) => x.label).join(', ')] as [string, string]] : []),
     [tr`${letras} LOAD`, `${three(pb.kw, 2)} kW`],

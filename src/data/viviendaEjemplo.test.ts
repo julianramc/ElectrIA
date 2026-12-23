@@ -1,3 +1,4 @@
+import { sizeTransformers } from '../calc/txGen';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { evaluateFeeder } from '../calc/electrical';
@@ -19,6 +20,11 @@ describe('vivienda de ejemplo', () => {
   // A mano: 800+700+1440+1440+1500+1500+3500+1400 = 12.280 W. Fase A: 800+700+1500+1500 + (3500+1400)/2 = 6950; B: 2880 + 2450 = 5330.
   it('suma 12.280 W', () => expect(cuadroCargas(p, 'TD-1').totales[0].filter((v) => typeof v === 'number')).toEqual([12280, 6950, 5330]));
 
+  // El cortocircuito trifilar no se calcula todavía: ningún número ni «no cumple» a partir de una falla supuesta.
+  it('no juzga la capacidad de interrupción con una falla que nadie dio', () => {
+    expect(evaluateFeeder(p, p.feeders[0]).breakerFaultKA).toBeNaN();
+    expect(sizeTransformers(p).every((r) => r.checks === undefined)).toBe(true);
+  });
   // Queda un solo aviso, y es cierto: sin la corriente de falla del operador no se puede verificar la capacidad de interrupción.
   it('todos cumplen en corriente, protección, carga y caída', () => {
     for (const f of p.feeders) {

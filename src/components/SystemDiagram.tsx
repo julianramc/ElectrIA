@@ -1,3 +1,5 @@
+import { letraFase } from '../calc/co/tablero';
+import { fasesDe } from '../calc/sistema';
 import { MarcasConductores } from './FaseRed';
 import { tr } from '../idioma';
 import { entreFases, esTrifilar } from '../calc/sistema';
@@ -587,7 +589,7 @@ export default function SystemDiagram({
     const t: (Tag | false)[] = [
       layers.current && a.currentA !== undefined && { text: `${fmtFixed(a.currentA, 0)} A`, cls: 'r-cur' },
       layers.vd && a.vdTotalPct !== undefined && { text: `ΔV ${fmtFixed(a.vdTotalPct, 2)}%`, cls: a.vdStatus ?? '' },
-      layers.fault && a.faultKA !== undefined && { text: tr`Ik ${fmtFixed(a.faultKA, 1)} kA`, cls: 'r-fault' },
+      layers.fault && Number.isFinite(a.faultKA) && { text: tr`Ik ${fmtFixed(a.faultKA!, 1)} kA`, cls: 'r-fault' },
       layers.fault && icuShort(id),
       layers.pf && a.pf !== undefined && { text: tr`PF ${a.pf.toFixed(2)}`, cls: 'r-pf' },
       layers.loading && a.loadingPct !== undefined && { text: tr`${fmtFixed(a.loadingPct, 0)}% of In`, cls: a.loadingStatus ?? '' }
@@ -646,7 +648,7 @@ export default function SystemDiagram({
     if (!a || !layers) return [];
     const t: (Tag | false)[] = [
       layers.voltage && a.voltageV !== undefined && { text: `${a.voltageV.toFixed(0)} V · ${a.voltagePct!.toFixed(1)}%`, cls: a.voltageStatus ?? '' },
-      layers.fault && a.faultKA !== undefined && { text: tr`Ik″ ${fmtFixed(a.faultKA, 1)} kA`, cls: 'r-fault' },
+      layers.fault && Number.isFinite(a.faultKA) && { text: tr`Ik″ ${fmtFixed(a.faultKA!, 1)} kA`, cls: 'r-fault' },
       layers.fault && a.ipKA !== undefined && { text: tr`ip ${a.ipKA.toFixed(1)} kA`, cls: 'r-fault' },
       layers.pf && a.pf !== undefined && { text: tr`PF ${a.pf.toFixed(2)}`, cls: 'r-pf' }
     ];
@@ -2558,11 +2560,11 @@ export default function SystemDiagram({
                     <title>{tr('Ammeter and voltmeter with selector switches, R-Y-B indicating lamps')}</title>
                     {meter(x0 + 2, 'A')}
                     {meter(x0 + 24, 'V')}
-                    {['R', 'Y', 'B'].map((ph, i) => (
+                    {(project.perfil === 'co' ? fasesDe(project) : (['R', 'Y', 'B'] as const)).map((ph, i) => (
                       <g key={ph}>
                         {/* Library lamp: its lamp on the old spot, tapped off a short phase line on its left. */}
                         <Sym id="lamp" x={x0 - 3 + i * 15} y={y0 + 38} s={SYM_SCALE.device} />
-                        <text x={x0 + 7 + i * 15} y={y0 + 33} textAnchor="middle" className="acc-t" style={{ fontSize: 7 }}>{ph}</text>
+                        <text x={x0 + 7 + i * 15} y={y0 + 33} textAnchor="middle" className="acc-t" style={{ fontSize: 7 }}>{letraFase(project, ph)}</text>
                       </g>
                     ))}
                   </g>

@@ -1,3 +1,4 @@
+import { esTrifilar } from './sistema';
 import { factorPotencia } from './sistema';
 import type { Board, Feeder, Project } from '../types';
 import { lvSupplied, settingsOf } from '../types';
@@ -164,7 +165,7 @@ export function sizeTransformers(project: Project, plan: TxGenPlan = txGenPlanOf
       // The installed source (one rating on the main board) against the design demand. The split is a
       // proposal for new transformers, never a count of installed ones.
       adequate: installedKva ? installedKva >= designKva - 1e-6 : undefined,
-      checks: checkKva ? transformerChecks(project, b, checkKva, demandKva / split, pf, checkKva === installedKva && b.sourceImpedancePct ? b.sourceImpedancePct : typicalImpedancePct(checkKva), parallelWith) : undefined,
+      checks: checkKva && !esTrifilar(project) ? transformerChecks(project, b, checkKva, demandKva / split, pf, checkKva === installedKva && b.sourceImpedancePct ? b.sourceImpedancePct : typicalImpedancePct(checkKva), parallelWith) : undefined,
       outage, breakdown: breakdown.sort((x, y) => y.kva - x.kva)
     };
   });

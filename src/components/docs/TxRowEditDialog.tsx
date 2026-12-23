@@ -1,6 +1,8 @@
 import { Modal } from '../ui';
 import { useEffect, useRef, useState } from 'react';
-import type { Board } from '../../types';
+import { letraFase } from '../../calc/co/tablero';
+import { tr } from '../../idioma';
+import type { Board, Project } from '../../types';
 import { rowCtText, type TxSummaryRow } from '../../docs/txSummary';
 import { txt } from '../../util/format';
 
@@ -11,7 +13,7 @@ type Field = 'substation' | 'ref' | 'rating' | 'setting' | 'faultKa' | 'cable' |
 
 /** Double-click edit dialog for one transformer row of the TCL summary.
  * Same fields as the row; changes apply together on Save. */
-export default function TxRowEditDialog({ row, substation, onSave, onDelete, onClose }: {
+export default function TxRowEditDialog({ project = {}, row, substation, onSave, onDelete, onClose }: { project?: Partial<Pick<Project, 'perfil' | 'supplySystem'>>;
   row: TxSummaryRow;
   substation: string;
   onSave: (patch: Partial<Board>) => void;
@@ -100,7 +102,7 @@ export default function TxRowEditDialog({ row, substation, onSave, onDelete, onC
       <fieldset>
         <legend>Connection load</legend>
         <div className="ce-grid">
-          {(['R', 'Y', 'B'] as const).map((ph) => (r.manual ? field(ph, `${ph}-phase kW`, { ph: '0.00' }) : shown(`${ph}-phase kW`, txt.power(r.phases[ph]))))}
+          {(['R', 'Y', 'B'] as const).map((ph) => (r.manual ? field(ph, tr`${letraFase(project, ph)}-phase kW`, { ph: '0.00' }) : shown(tr`${letraFase(project, ph)}-phase kW`, txt.power(r.phases[ph]))))}
           {shown('TCL (kW)', txt.power(r.tclKw))}
           {field('df', 'D.F')}
           {shown('MDL (kW)', txt.power(r.mdlKw))}

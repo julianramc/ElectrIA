@@ -1,12 +1,10 @@
+import { COLOR } from '../ui/design/coloresConductor';
 import type { ReactNode } from 'react';
 import { conductoresCircuito, coloresRed, letrasFase } from '../calc/co/tablero';
 import { feederVoltageV } from '../calc/boardVoltage';
 import { fasesDe, type Fase } from '../calc/sistema';
 import type { Feeder, Project } from '../types';
 
-const COLOR: Record<string, string> = {
-  amarillo: '#F7D117', azul: '#1F6FEB', rojo: '#D92D20', negro: '#111111', naranja: '#F27A1A', cafe: '#7B4A2B', violeta: '#7D3FC4', blanco: '#FFFFFF', gris: '#8C939C', verde: '#1E9E4A'
-};
 
 /** Una fase escrita con su letra. En Colombia lleva el color de su conductor (RETIE, Tabla 3.5.a) en una muestra aparte,
  * porque el negro y el amarillo no se leen como texto en los dos modos; en los demás perfiles, el color va en la letra. */

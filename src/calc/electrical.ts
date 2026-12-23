@@ -718,7 +718,7 @@ export function standbyMinSource(project: Pick<Project, 'voltageV'> & Partial<Pi
 }
 
 /** The level's number as printed: two decimals below 1 kA (an inverter source gives a small level), else one. */
-export const levelKaText = (ka: number): string => (ka < 1 ? ka.toFixed(2) : ka.toFixed(1));
+export const levelKaText = (ka: number): string => (!Number.isFinite(ka) ? '—' : ka < 1 ? ka.toFixed(2) : ka.toFixed(1));
 
 /** What a source kind reads: a machine takes a rating and X″d, an inverter a rating and a fault multiple. */
 export const sourceKindTakes = (kind: string | undefined): { machine: boolean; inverter: boolean } => ({ machine: kind === 'generator' || kind === 'wind', inverter: kind === 'pv' || kind === 'battery' || kind === 'wind' });
@@ -798,6 +798,8 @@ export const inIsland = (project: Project, board: Board): boolean => !!rootBoard
 /** Ik″ (kA) of a fault with impedance `z` on a board, with the converter units added (`inverterShares`): the voltage sources' `ikV`,
  * the units' `sumKa`, and their total `ikKa`. The peak is κ · √2 · ikV + √2 · sumKa. Nothing is added when no circuit feeds a fault. */
 export function faultWithUnits(project: Project, boardId: string, z: Impedance, voltageV: number = boardVoltageV(project, boardId)): { ikKa: number; ikV: number; sumKa: number } {
+  // La red 120/240 V trifilar aún no tiene cálculo de cortocircuito: sin número es mejor que uno trifásico (FALTA_CORTO).
+  if (esTrifilar(project)) return { ikKa: NaN, ikV: NaN, sumKa: 0 };
   const ikV = faultCurrentKA(z, voltageV), board = boardOf(project, boardId);
   const sumKa = board ? inverterShares(project, board, z).reduce((s, x) => s + x.ka, 0) : 0;
   return { ikKa: ikV + sumKa, ikV, sumKa };

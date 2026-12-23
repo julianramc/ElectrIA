@@ -150,7 +150,7 @@ export default function TxSummaryView({ project, onChange, onSettings, onTools }
         </table>
       </div>
       {editRow && editGroup && (
-        <TxRowEditDialog row={editRow} substation={editGroup.name}
+        <TxRowEditDialog project={project} row={editRow} substation={editGroup.name}
           onSave={(patch) => { setBoard(editRow.board.id, patch); setEditing(null); }}
           onDelete={() => { removeRow(editRow.board.id, editRow.manual); setEditing(null); }}
           onClose={() => setEditing(null)} />

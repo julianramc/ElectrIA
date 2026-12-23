@@ -1,10 +1,9 @@
-import { checkCommand } from './policy';
-import { MSG_ENGINEERING_VALUE, readCommand, type Question, type Reading, type SetupCommand } from './reader';
+import { DEFAULT_MAX_BOARDS, MAX_PANEL_NAME_LEN, MSG_ENGINEERING_VALUE, MSG_PANEL_NAME_INVALID_CHARS, MSG_PANEL_NAME_TOO_LONG, readCommand, tooManyBoardsMessage, type Question, type Reading, type SetupCommand } from './reader';
 import { normalizeSpaces, type BoardType } from './terms';
 import { tr } from '../idioma';
 
 /** Lo que el asistente entiende en español. Cada frase da la misma lectura que daría en inglés y pasa por los mismos
- * controles (policy.ts) y la misma vista previa: aquí no se calcula ni se elige nada. Lo que no se reconoce sigue al
+ * límites (policy.ts) y la misma vista previa: aquí no se calcula ni se elige nada. Lo que no se reconoce sigue al
  * lector en inglés. */
 
 /** Patrón que acepta las vocales con o sin tilde. «T» es el nombre de un tablero, «N» un número y «X» texto libre. */
@@ -105,6 +104,17 @@ const MAGNITUD = /(?:calibre|cable|conductor|interruptor|breaker|protecci[oó]n|
 const IR = patron('(?:abre|abrir|abreme|ve|vamos|ir|llevame|muestra|muestrame|ver) (?:a |al |a la |a los |el |la |los |las )?«X»');
 const VACIAS = new Set(['el', 'la', 'los', 'las', 'de', 'del', 'a', 'al', 'en', 'un', 'una', 'y', 'por', 'favor']);
 
+/** Los límites de policy.ts que aplican a estas frases: nombres de tablero y cantidades. (policy.ts carga zod, y el
+ * asistente no debe pesar en el arranque.) */
+function motivo(o: SetupCommand): string | undefined {
+  const nombre = o.kind === 'copyBoard' || (o.kind === 'rename' && o.mode === 'one') ? o.to : o.kind === 'addBoard' ? o.name : undefined;
+  if (nombre && nombre.length > MAX_PANEL_NAME_LEN) return MSG_PANEL_NAME_TOO_LONG;
+  if (nombre && !/^[A-Z0-9 ._-]+$/.test(nombre)) return MSG_PANEL_NAME_INVALID_CHARS;
+  if (o.kind === 'addCircuits' && (o.count < 1 || o.count > 24)) return tr`I can add 1 to ${24} circuits at a time.`;
+  if (o.kind === 'boards' && o.groups.reduce((n, g) => n + g.count, 0) > DEFAULT_MAX_BOARDS) return tooManyBoardsMessage();
+  return undefined;
+}
+
 export function leerOrden(texto: string): Reading {
   const linea = normalizeSpaces(texto.split('\n')[0] ?? '').replace(/^[¿¡]+/, '').replace(/[.,;:!?]+$/, '').replace(/^por favor,? /i, '').trim();
   if (linea && linea.length <= 500) {
@@ -113,8 +123,8 @@ export function leerOrden(texto: string): Reading {
     for (const [re, f] of ORDENES) {
       const m = re.exec(linea), orden = m && f(m);
       if (!orden) continue;
-      const revision = checkCommand(orden);
-      return revision.ok ? { v: 1, type: 'setup', command: revision.command } : { v: 1, type: 'unclear', ask: revision.message };
+      const mal = motivo(orden);
+      return mal ? { v: 1, type: 'unclear', ask: mal } : { v: 1, type: 'setup', command: orden };
     }
     const ir = IR.exec(linea);
     if (ir) {

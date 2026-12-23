@@ -1,3 +1,4 @@
+import { esTrifilar } from '../calc/sistema';
 import { tr } from '../idioma';
 import { txSizeOptions } from '../model/transformers';
 import { useId, useState } from 'react';
@@ -78,13 +79,13 @@ export default function SupplyFields({ project, board, onChange, shortCircuit }:
   const shared = (
     <>
         <h4 className="kv-head">{tr('Given values')}</h4>
-        {num(tr('Fault level Ik″ (kA)'), 'faultKa', 0.1, `${levelKaText(level.ka)} ${level.basis === 'calculated' ? 'calculated' : 'assumed'}`)}
+        {num(tr('Fault level Ik″ (kA)'), 'faultKa', 0.1, esTrifilar(project) ? tr('not given') : `${levelKaText(level.ka)} ${tr(level.basis === 'calculated' ? 'calculated' : 'assumed')}`)}
         {num('X/R', 'xr', 0.5, level.basis === 'calculated' ? (level.z.x === 0 ? 'not used' : String(GENERATOR_XR)) : String(DEFAULT_TRANSFORMER_XR))}
-        {num(tr('Minimum Ik (kA)'), 'faultKaMin', 0.1, 'not given')}
+        {num(tr('Minimum Ik (kA)'), 'faultKaMin', 0.1, tr('not given'))}
         {!shortCircuit && <>{num(tr('Drop already used (%)'), 'vdUsedPct', 0.1, '0')}
         {riseLimit}
         {num(tr('Earth loop Ze (Ω)'), 'zeOhm', 0.01, tr('estimated from Ik'))}
-        {num(tr('Allowed load (A)'), 'allowedA', 1, allowedFromRating !== undefined ? tr`${fmtFixed(allowedFromRating, 1)} from the rating` : 'not given')}
+        {num(tr('Allowed load (A)'), 'allowedA', 1, allowedFromRating !== undefined ? tr`${fmtFixed(allowedFromRating, 1)} from the rating` : tr('not given'))}
         <h4 className="kv-head">{tr('Upstream device')}</h4>
         <label>{tr('Device')}
           <select aria-label={tr('Device')} value={s.device ?? ''} onChange={(e) => onChange(setSupplyValue(board, 'device', (e.target.value || undefined) as SwitchDevice | undefined))}>

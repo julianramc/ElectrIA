@@ -1,4 +1,4 @@
-import { tr } from './idioma';
+import { enEspanol, tr } from './idioma';
 import { setProjectCables } from './calc/cableTable';
 import { setPerfil } from './calc/perfilActivo';
 import { fasesTexto } from './calc/sistema';
@@ -2498,7 +2498,7 @@ export default function App() {
                 trash={trashList}
                 onRestore={restoreFromTrash}
                 onEmptyTrash={emptyTheTrash}
-                onSample={() => guard(tr('opening the sample'), () => loadIntoApp(viviendaEjemplo(), undefined, tr('Sample project — explore freely; Save keeps your own copy')))}
+                onSample={() => guard(tr('opening the sample'), () => loadIntoApp(enEspanol() ? viviendaEjemplo() : JSON.parse(JSON.stringify(sampleProject)), undefined, tr('Sample project — explore freely; Save keeps your own copy')))}
               />
             )}
             {view === 'boq' && (

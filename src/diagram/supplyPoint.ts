@@ -1,3 +1,4 @@
+import { esTrifilar } from '../calc/sistema';
 import { tr } from '../idioma';
 import type { Board, Project, SourceKind } from '../types';
 import { SOURCE_KINDS, supplyFaultKa, supplyIncomerFeeder } from '../types';
@@ -44,7 +45,7 @@ export interface SupplyPoint {
 
 /** The supply point of a first board without a transformer; undefined for a transformer and for a board with a board
  * above it. `dewa`: the authority-style wording of the source block. No supplier's name is ever assumed. */
-export function supplyPoint(project: Pick<Project, 'voltageV'>, b: Board, dewa: boolean): SupplyPoint | undefined {
+export function supplyPoint(project: Pick<Project, 'voltageV'> & Partial<Pick<Project, 'supplySystem'>>, b: Board, dewa: boolean): SupplyPoint | undefined {
   const mode = supplyMode(b);
   if (!mode || mode === 'transformer') return undefined;
   const s = b.supply;
@@ -54,7 +55,7 @@ export function supplyPoint(project: Pick<Project, 'voltageV'>, b: Board, dewa: 
   const given = supplyFaultKa(b);
   const level = supplySourceLevel(project, b);
   const kaText = levelKaText(level.ka);
-  const fault = given ? tr`Ik″ ${given} kA given` : tr`Ik″ ${kaText} kA ${tr(level.basis)}`;
+  const fault = given ? tr`Ik″ ${given} kA given` : esTrifilar(project) ? tr('Ik″ not given') : tr`Ik″ ${kaText} kA ${tr(level.basis)}`;
   // What a calculated level rests on ("250 kVA · X″d 15 %"), the line after the fault line.
   const basis = level.basis === 'calculated' && level.text ? level.text : '';
   if (mode === 'unset') {

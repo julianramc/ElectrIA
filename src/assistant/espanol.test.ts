@@ -41,6 +41,7 @@ describe('preguntas en español', () => {
 describe('límites', () => {
   it.each(['Pon el interruptor de 80 A', '¿Qué calibre uso para la estufa?', 'cambia el cable del circuito 3 a 10 AWG', 'sube la carga a 5 kW'])('no elige valores: %s', (t) =>
     expect(leerOrden(t)).toMatchObject({ type: 'refused', reason: 'engineering-value' }));
+  it.each(['agrega 60 circuitos a TD-1', '60 tableros debajo de MEDIDOR', 'renombra TD-1 a TD-ÑU'])('respeta los topes y los nombres válidos: %s', (t) => expect(leerOrden(t).type).toBe('unclear'));
   it('abrir una pantalla usa las palabras del menú', () => expect(leerOrden('Abre el cuadro de cargas')).toEqual({ v: 1, type: 'goto', words: ['cuadro', 'cargas'] }));
   it('el inglés sigue funcionando', () => expect(leerOrden('delete DB-03')).toMatchObject({ type: 'setup', command: { kind: 'deleteBoard' } }));
   it('una frase cualquiera no hace nada', () => expect(leerOrden('hola, cómo vas').type).toBe('unclear'));
