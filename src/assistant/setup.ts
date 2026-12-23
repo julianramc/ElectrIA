@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Board, LevelKind, Project, ProjectInfo } from '../types';
 import {
   planBatchHierarchy,
@@ -144,11 +145,11 @@ export function floorsForLevels(
   if ('from' in sel) {
     const fromFloor = matchFloor(sel.from);
     if (!fromFloor) {
-      return { ask: `${buildingName} has no level ${sel.from}.` };
+      return { ask: tr`${buildingName} has no level ${sel.from}.` };
     }
     const toFloor = matchFloor(sel.to);
     if (!toFloor) {
-      return { ask: `${buildingName} has no level ${sel.to}.` };
+      return { ask: tr`${buildingName} has no level ${sel.to}.` };
     }
     const lo = Math.min(fromFloor.order, toFloor.order);
     const hi = Math.max(fromFloor.order, toFloor.order);
@@ -162,7 +163,7 @@ export function floorsForLevels(
   for (const code of sel.list) {
     const f = matchFloor(code);
     if (!f) {
-      return { ask: `${buildingName} has no level ${code}.` };
+      return { ask: tr`${buildingName} has no level ${code}.` };
     }
     if (!seen.has(f.key)) {
       seen.add(f.key);
@@ -178,12 +179,12 @@ function previewBoards(
   maxBoards: number,
 ): SetupPreview {
   if (!groups.length) {
-    return { kind: 'ask', ask: 'Specify at least one board to add, e.g. 1 MDB feeding 3 SMDBs.' };
+    return { kind: 'ask', ask: tr('Specify at least one board to add, e.g. 1 MDB feeding 3 SMDBs.') };
   }
 
   for (const g of groups) {
     if (!SUPPORTED_BOARD_TYPES.has(g.type)) {
-      return { kind: 'ask', ask: `${g.type} boards are added from the board form for now.` };
+      return { kind: 'ask', ask: tr`${g.type} boards are added from the board form for now.` };
     }
   }
 
@@ -201,7 +202,7 @@ function previewBoards(
     if (mainBoards.length === 0) {
       return {
         kind: 'ask',
-        ask: 'Which main board feeds these? Add an MDB first, e.g. 1 MDB feeding 3 SMDBs.',
+        ask: tr('Which main board feeds these? Add an MDB first, e.g. 1 MDB feeding 3 SMDBs.'),
       };
     }
     if (mainBoards.length === 1) {
@@ -219,7 +220,7 @@ function previewBoards(
         mdbs = { existing: [underMain.id] };
       } else {
         const listed = mainBoards.slice(0, 5).map((b) => b.id);
-        return { kind: 'ask', ask: `Which main board: ${formatOrList(listed)}?` };
+        return { kind: 'ask', ask: tr`Which main board: ${formatOrList(listed)}?` };
       }
     }
   }
@@ -237,12 +238,12 @@ function previewBoards(
     if (buildings.length === 0) {
       return {
         kind: 'ask',
-        ask: 'Add the building and its levels first, e.g. Building A with ground, first and roof.',
+        ask: tr('Add the building and its levels first, e.g. Building A with ground, first and roof.'),
       };
     }
     if (buildings.length > 1) {
       const names = buildings.map((b) => b.name);
-      return { kind: 'ask', ask: `Which building: ${formatOrList(names)}?` };
+      return { kind: 'ask', ask: tr`Which building: ${formatOrList(names)}?` };
     }
     const onlyBuilding = buildings[0];
     buildingId = onlyBuilding.id;
@@ -261,7 +262,7 @@ function previewBoards(
       if (allForBuilding.length === 0) {
         return {
           kind: 'ask',
-          ask: 'Add the building and its levels first, e.g. Building A with ground, first and roof.',
+          ask: tr('Add the building and its levels first, e.g. Building A with ground, first and roof.'),
         };
       }
       floorKeys = allForBuilding.map((f) => f.key);
@@ -300,7 +301,7 @@ function previewBoards(
 
   if (!plan.ok) {
     const firstBad = plan.checks.find((c) => c.level === 'bad');
-    return { kind: 'ask', ask: firstBad?.text ?? 'Cannot plan these boards.' };
+    return { kind: 'ask', ask: firstBad?.text ?? tr('Cannot plan these boards.') };
   }
 
   // Apply explicit `under` board tag overrides (e.g. "1 DB under SMDB-02")
@@ -322,7 +323,7 @@ function previewBoards(
       if (!draftMatch && !existingMatch) {
         return {
           kind: 'ask',
-          ask: `There is no ${tag}. Which board feeds the ${g.type}s?`,
+          ask: tr`There is no ${tag}. Which board feeds the ${g.type}s?`,
         };
       }
 
@@ -337,21 +338,21 @@ function previewBoards(
     plan = planBatchHierarchy(project, spec, edits);
     if (!plan.ok) {
       const firstBad = plan.checks.find((c) => c.level === 'bad');
-      return { kind: 'ask', ask: firstBad?.text ?? 'Cannot plan these boards.' };
+      return { kind: 'ask', ask: firstBad?.text ?? tr('Cannot plan these boards.') };
     }
   }
 
   if (plan.boards.length > maxBoards) {
     return {
       kind: 'refused',
-      message: `That makes ${plan.boards.length} boards; the limit is ${maxBoards} per command.`,
+      message: tr`That makes ${plan.boards.length} boards; the limit is ${maxBoards} per command.`,
     };
   }
 
   const count = plan.boards.length;
   const noun = count === 1 ? 'board' : 'boards';
   const idsText = summarizeBoardIds(plan.boards.map((b) => b.id));
-  const summary = `Create ${count} ${noun}: ${idsText}.`;
+  const summary = tr`Create ${count} ${noun}: ${idsText}.`;
 
   return { kind: 'boards', spec, edits, plan, summary };
 }
@@ -419,7 +420,7 @@ function previewBuilding(
     for (const code of sortedCodes) {
       const spec = levelSpecFromCode(code);
       if (!spec) {
-        return { kind: 'ask', ask: `Unknown level "${code}".` };
+        return { kind: 'ask', ask: tr`Unknown level "${code}".` };
       }
 
       const currentBuilding = working.building?.buildings.find(
@@ -449,14 +450,14 @@ function previewBuilding(
     }
 
     if (existing && addedLevelNames.length === 0) {
-      return { kind: 'ask', ask: `${buildingName} already has those levels.` };
+      return { kind: 'ask', ask: tr`${buildingName} already has those levels.` };
     }
 
     const summary = existing
-      ? `Add ${addedLevelNames.length} ${addedLevelNames.length === 1 ? 'level' : 'levels'} to ${buildingName}: ${addedLevelNames.join(', ')}.`
+      ? tr`Add ${addedLevelNames.length} ${addedLevelNames.length === 1 ? tr('level') : tr('levels')} to ${buildingName}: ${addedLevelNames.join(', ')}.`
       : addedLevelNames.length > 0
-        ? `Add ${buildingName} with ${addedLevelNames.length} ${addedLevelNames.length === 1 ? 'level' : 'levels'}: ${addedLevelNames.join(', ')}.`
-        : `Add ${buildingName}.`;
+        ? tr`Add ${buildingName} with ${addedLevelNames.length} ${addedLevelNames.length === 1 ? tr('level') : tr('levels')}: ${addedLevelNames.join(', ')}.`
+        : tr`Add ${buildingName}.`;
 
     return {
       kind: 'building',
@@ -492,9 +493,9 @@ function previewDetails(
       nextName = incoming;
       nameChanged = true;
       changed.push('name');
-      setItems.push(`project name ${incoming}`);
+      setItems.push(tr`project name ${incoming}`);
     } else if (current !== incoming) {
-      kept.push(`project name (${current})`);
+      kept.push(tr`project name (${current})`);
     }
   }
 
@@ -506,8 +507,8 @@ function previewDetails(
     >;
     label: string;
   }> = [
-    { cmdVal: command.number, infoKey: 'projectNo', label: 'project number' },
-    { cmdVal: command.plot, infoKey: 'plotNo', label: 'plot number' },
+    { cmdVal: command.number, infoKey: 'projectNo', label: tr('project number') },
+    { cmdVal: command.plot, infoKey: 'plotNo', label: tr('plot number') },
     { cmdVal: command.owner, infoKey: 'owner', label: 'owner' },
     { cmdVal: command.consultant, infoKey: 'consultant', label: 'consultant' },
     { cmdVal: command.contractor, infoKey: 'contractor', label: 'contractor' },
@@ -528,7 +529,7 @@ function previewDetails(
   }
 
   if (changed.length === 0) {
-    return { kind: 'ask', ask: 'Those details are already set.' };
+    return { kind: 'ask', ask: tr('Those details are already set.') };
   }
 
   const next: Project = {
@@ -538,7 +539,7 @@ function previewDetails(
   };
 
   const keptPart = kept.length > 0 ? ` (kept: ${kept.join(', ')})` : '';
-  const summary = `Set project details: ${setItems.join(', ')}${keptPart}.`;
+  const summary = tr`Set project details: ${setItems.join(', ')}${keptPart}.`;
 
   return { kind: 'details', next, changed, summary };
 }
@@ -553,7 +554,7 @@ function previewJobFolder(
   if (!q || templates.length === 0) {
     return {
       kind: 'ask',
-      ask: `Which folder template: ${formatOrList(names)}?`,
+      ask: tr`Which folder template: ${formatOrList(names)}?`,
     };
   }
 
@@ -566,7 +567,7 @@ function previewJobFolder(
       kind: 'jobFolder',
       templateId: m.id,
       templateName: m.name,
-      summary: `Set up job folder using the ${m.name} template.`,
+      summary: tr`Set up job folder using the ${m.name} template.`,
     };
   }
 
@@ -584,20 +585,20 @@ function previewJobFolder(
       kind: 'jobFolder',
       templateId: m.id,
       templateName: m.name,
-      summary: `Set up job folder using the ${m.name} template.`,
+      summary: tr`Set up job folder using the ${m.name} template.`,
     };
   }
 
   if (wordMatches.length > 1) {
     return {
       kind: 'ask',
-      ask: `Which folder template: ${formatOrList(wordMatches.map((t) => t.name))}?`,
+      ask: tr`Which folder template: ${formatOrList(wordMatches.map((t) => t.name))}?`,
     };
   }
 
   return {
     kind: 'ask',
-    ask: `No matching folder template. Available: ${names.join(', ')}.`,
+    ask: tr`No matching folder template. Available: ${names.join(', ')}.`,
   };
 }
 
@@ -649,7 +650,7 @@ function previewRename(
         (b) => b.name.trim().toLowerCase() === targetName,
       );
       if (!bldg) {
-        return { kind: 'ask', ask: `There is no building named ${command.building}.` };
+        return { kind: 'ask', ask: tr`There is no building named ${command.building}.` };
       }
       buildingId = bldg.id;
     }
@@ -662,7 +663,7 @@ function previewRename(
         (f) => parseLevel(f.tag) === command.level || parseLevel(f.name) === command.level,
       );
       if (!hasLevel) {
-        return { kind: 'ask', ask: `No level ${command.level} found.` };
+        return { kind: 'ask', ask: tr`No level ${command.level} found.` };
       }
     }
 
@@ -705,10 +706,10 @@ function previewRename(
       if (close.length > 0) {
         return {
           kind: 'ask',
-          ask: `No panel named ${command.from}. Did you mean ${formatOrList(close)}?`,
+          ask: tr`No panel named ${command.from}. Did you mean ${formatOrList(close)}?`,
         };
       }
-      return { kind: 'refused', message: `No panel named ${command.from}.` };
+      return { kind: 'refused', message: tr`No panel named ${command.from}.` };
     }
     if (board.id !== command.to) {
       const lvl = findFloor(project.building, board.level)?.tag;
@@ -720,22 +721,22 @@ function previewRename(
     if (skipped > 0) {
       return {
         kind: 'refused',
-        message: `Nothing to rename: ${skipped} ${skipped === 1 ? 'panel has' : 'panels have'} no level and ${skipped === 1 ? 'keeps its name' : 'keep their names'}.`,
+        message: tr`Nothing to rename: ${skipped} ${skipped === 1 ? tr('panel has') : tr('panels have')} no level and ${skipped === 1 ? tr('keeps its name') : tr('keep their names')}.`,
       };
     }
-    return { kind: 'refused', message: 'Nothing to rename: the names already match.' };
+    return { kind: 'refused', message: tr('Nothing to rename: the names already match.') };
   }
 
   if (pairs.length > MAX_RENAME_PAIRS) {
     return {
       kind: 'refused',
-      message: `That renames ${pairs.length} panels; narrow it by type or level.`,
+      message: tr`That renames ${pairs.length} panels; narrow it by type or level.`,
     };
   }
 
   const problems = renameProblems(project, pairs);
   const next = problems.length === 0 ? renamePanels(project, pairs) : undefined;
-  const summary = `Rename ${pairs.length} ${pairs.length === 1 ? 'panel' : 'panels'}`;
+  const summary = tr`Rename ${pairs.length} ${pairs.length === 1 ? tr('panel') : tr('panels')}`;
 
   return {
     kind: 'rename',
@@ -747,7 +748,7 @@ function previewRename(
   };
 }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const plural = (n: number, one: string, many: string) => `${n} ${tr(n === 1 ? one : many)}`;
 
 function boardOf(project: Project, id: string): Board | undefined {
   const want = id.trim().toUpperCase();
@@ -756,7 +757,7 @@ function boardOf(project: Project, id: string): Board | undefined {
 
 function previewAddCircuits(project: Project, panel: string, count: number, spare: boolean): SetupPreview {
   const board = boardOf(project, panel);
-  if (!board) return { kind: 'ask', ask: `${panel} is not in the project.` };
+  if (!board) return { kind: 'ask', ask: tr`${panel} is not in the project.` };
   let working = project;
   for (let i = 0; i < count; i++) {
     if (spare) {
@@ -768,57 +769,57 @@ function previewAddCircuits(project: Project, panel: string, count: number, spar
     }
   }
   const summary = spare
-    ? `Add ${plural(count, 'spare way', 'spare ways')} to ${board.id}.`
-    : `Add ${plural(count, 'blank circuit', 'blank circuits')} to ${board.id}. Load, cable and breaker are for you to set.`;
+    ? tr`Add ${plural(count, 'spare way', 'spare ways')} to ${board.id}.`
+    : tr`Add ${plural(count, 'blank circuit', 'blank circuits')} to ${board.id}. Load, cable and breaker are for you to set.`;
   return { kind: 'edit', next: working, summary };
 }
 
 function previewCopyBoard(project: Project, from: string, to: string): SetupPreview {
   const src = boardOf(project, from);
-  if (!src) return { kind: 'ask', ask: `${from} is not in the project.` };
-  if (!src.upstreamId) return { kind: 'ask', ask: `${src.id} has no board above it. Copy it from the board screen.` };
+  if (!src) return { kind: 'ask', ask: tr`${from} is not in the project.` };
+  if (!src.upstreamId) return { kind: 'ask', ask: tr`${src.id} has no board above it. Copy it from the board screen.` };
   const newId = to.trim().toUpperCase();
   if (boardOf(project, newId) || project.feeders.some((f) => f.id.toUpperCase() === newId)) {
-    return { kind: 'ask', ask: `${newId} already exists in the project.` };
+    return { kind: 'ask', ask: tr`${newId} already exists in the project.` };
   }
   const res = pasteBoard(project, src.id, src.upstreamId, { idFind: src.id, idReplace: newId, nameFind: src.id, nameReplace: newId });
   const boards = res.project.boards.length - project.boards.length;
   const circuits = res.project.feeders.length - project.feeders.length;
-  const below = boards > 1 ? ` with ${plural(boards - 1, 'board', 'boards')} below it` : '';
+  const below = boards > 1 ? tr` with ${plural(boards - 1, 'board', 'boards')} below it` : '';
   return {
     kind: 'edit',
     next: res.project,
-    summary: `Copy ${src.id} as ${res.rootId}${below} and ${plural(circuits, 'circuit', 'circuits')}, fed from ${src.upstreamId}.`,
+    summary: tr`Copy ${src.id} as ${res.rootId}${below} and ${plural(circuits, 'circuit', 'circuits')}, fed from ${src.upstreamId}.`,
   };
 }
 
 function previewAddBoard(project: Project, name: string, under: string): SetupPreview {
   const parent = boardOf(project, under);
-  if (!parent) return { kind: 'ask', ask: `${under} is not in the project.` };
+  if (!parent) return { kind: 'ask', ask: tr`${under} is not in the project.` };
   const id = name.trim().toUpperCase();
   const kind = panelKindOf(id);
-  if (!kind) return { kind: 'ask', ask: `${id} does not start with a board type such as MDB, SMDB or DB.` };
+  if (!kind) return { kind: 'ask', ask: tr`${id} does not start with a board type such as MDB, SMDB or DB.` };
   const next = addPanel(project, id, kind, parent.id);
-  return { kind: 'edit', next, summary: `Add ${id} under ${parent.id}. Its incomer is sized by the app; check it in the schedule.` };
+  return { kind: 'edit', next, summary: tr`Add ${id} under ${parent.id}. Its incomer is sized by the app; check it in the schedule.` };
 }
 
 function previewIssueRevision(project: Project, description: string): SetupPreview {
   const next = issueRevision(project, { description });
-  return { kind: 'edit', next, summary: `Issue revision ${nextRevisionId(project)} "${description}". It keeps the project exactly as it is now.` };
+  return { kind: 'edit', next, summary: tr`Issue revision ${nextRevisionId(project)} "${description}". It keeps the project exactly as it is now.` };
 }
 
 function previewDeleteBoard(project: Project, panel: string): SetupPreview {
   const b = boardOf(project, panel);
-  if (!b) return { kind: 'ask', ask: `${panel} is not in the project.` };
+  if (!b) return { kind: 'ask', ask: tr`${panel} is not in the project.` };
   const gone = boardAndDescendants(project, b.id);
   const circuits = project.feeders.filter((f) => gone.has(f.boardId) || (f.feedsBoardId !== undefined && gone.has(f.feedsBoardId))).length;
-  const below = gone.size > 1 ? ` and ${plural(gone.size - 1, 'board', 'boards')} below it` : '';
+  const below = gone.size > 1 ? tr` and ${plural(gone.size - 1, 'board', 'boards')} below it` : '';
   const what = `${b.id}${below} and ${plural(circuits, 'circuit', 'circuits')}`;
   return {
     kind: 'change',
     next: deleteBoard(project, b.id),
-    summary: `Delete ${what}.`,
-    confirm: `Delete ${what}? This can be undone.`,
+    summary: tr`Delete ${what}.`,
+    confirm: tr`Delete ${what}? This can be undone.`,
     verb: gone.size > 1 ? `Delete ${plural(gone.size, 'board', 'boards')}` : `Delete ${b.id}`,
   };
 }
@@ -826,14 +827,14 @@ function previewDeleteBoard(project: Project, panel: string): SetupPreview {
 function previewDeleteCircuit(project: Project, circuit: string): SetupPreview {
   const want = circuit.trim().toUpperCase();
   const f = project.feeders.find((x) => x.id.toUpperCase() === want);
-  if (!f) return { kind: 'ask', ask: `No circuit ${circuit} in the project.` };
-  if (f.feedsBoardId) return { kind: 'ask', ask: `${f.id} is the incomer of ${f.feedsBoardId}. Delete that board instead.` };
+  if (!f) return { kind: 'ask', ask: tr`No circuit ${circuit} in the project.` };
+  if (f.feedsBoardId) return { kind: 'ask', ask: tr`${f.id} is the incomer of ${f.feedsBoardId}. Delete that board instead.` };
   const label = f.name ? `${f.id} "${f.name}"` : f.id;
   return {
     kind: 'change',
     next: removeDanglingReferences(deleteCircuit(project, f.id)),
-    summary: `Delete circuit ${label} on ${f.boardId}.`,
-    confirm: `Delete circuit ${label} on ${f.boardId}? This can be undone.`,
+    summary: tr`Delete circuit ${label} on ${f.boardId}.`,
+    confirm: tr`Delete circuit ${label} on ${f.boardId}? This can be undone.`,
     verb: `Delete ${f.id}`,
   };
 }
@@ -841,16 +842,16 @@ function previewDeleteCircuit(project: Project, circuit: string): SetupPreview {
 function previewMoveBoard(project: Project, panel: string, to: string): SetupPreview {
   const b = boardOf(project, panel);
   const t = boardOf(project, to);
-  if (!b) return { kind: 'ask', ask: `${panel} is not in the project.` };
-  if (!t) return { kind: 'ask', ask: `${to} is not in the project.` };
+  if (!b) return { kind: 'ask', ask: tr`${panel} is not in the project.` };
+  if (!t) return { kind: 'ask', ask: tr`${to} is not in the project.` };
   const blocked = moveBlocked(project, b.id, t.id);
   if (blocked) return { kind: 'ask', ask: `${blocked}.` };
-  const from = b.upstreamId ?? 'its own supply';
+  const from = b.upstreamId ?? tr('its own supply');
   return {
     kind: 'change',
     next: moveBoard(project, b.id, t.id),
-    summary: `Move ${b.id} from ${from} to ${t.id}, with everything below it.`,
-    confirm: `Move ${b.id} from ${from} to ${t.id}? Its incomer cable length is flagged to check. This can be undone.`,
+    summary: tr`Move ${b.id} from ${from} to ${t.id}, with everything below it.`,
+    confirm: tr`Move ${b.id} from ${from} to ${t.id}? Its incomer cable length is flagged to check. This can be undone.`,
     verb: `Move ${b.id}`,
   };
 }
@@ -862,33 +863,33 @@ function buildingByName(project: Project, name: string) {
 
 function previewRenameBuilding(project: Project, from: string, to: string): SetupPreview {
   const b = buildingByName(project, from);
-  if (!b) return { kind: 'ask', ask: `There is no building called ${from}.` };
-  if (buildingByName(project, to) && to.trim().toLowerCase() !== b.name.trim().toLowerCase()) return { kind: 'ask', ask: `A building called ${to} already exists.` };
+  if (!b) return { kind: 'ask', ask: tr`There is no building called ${from}.` };
+  if (buildingByName(project, to) && to.trim().toLowerCase() !== b.name.trim().toLowerCase()) return { kind: 'ask', ask: tr`A building called ${to} already exists.` };
   const name = to.trim();
   const buildings = (project.building?.buildings ?? []).map((x) => (x.id === b.id ? { ...x, name } : x));
   return {
     kind: 'change',
     next: { ...project, building: { ...project.building!, buildings } },
-    summary: `Rename building ${b.name} to ${name}.`,
-    confirm: `Rename building ${b.name} to ${name}? This can be undone.`,
+    summary: tr`Rename building ${b.name} to ${name}.`,
+    confirm: tr`Rename building ${b.name} to ${name}? This can be undone.`,
     verb: `Rename ${b.name}`,
   };
 }
 
 function previewRenameLevel(project: Project, building: string, level: string, to: string): SetupPreview {
   const b = buildingByName(project, building);
-  if (!b) return { kind: 'ask', ask: `There is no building called ${building}.` };
+  if (!b) return { kind: 'ask', ask: tr`There is no building called ${building}.` };
   const spec = levelSpecFromCode(level);
   const lv = spec && b.levels.find((l) => l.name.trim().toLowerCase() === spec.name.toLowerCase());
-  if (!lv) return { kind: 'ask', ask: `${b.name} has no level ${level}.` };
+  if (!lv) return { kind: 'ask', ask: tr`${b.name} has no level ${level}.` };
   const name = to.trim();
-  if (b.levels.some((l) => l.id !== lv.id && l.name.trim().toLowerCase() === name.toLowerCase())) return { kind: 'ask', ask: `${b.name} already has a level called ${name}.` };
+  if (b.levels.some((l) => l.id !== lv.id && l.name.trim().toLowerCase() === name.toLowerCase())) return { kind: 'ask', ask: tr`${b.name} already has a level called ${name}.` };
   const buildings = (project.building?.buildings ?? []).map((x) => (x.id === b.id ? { ...x, levels: x.levels.map((l) => (l.id === lv.id ? { ...l, name } : l)) } : x));
   return {
     kind: 'change',
     next: { ...project, building: { ...project.building!, buildings } },
-    summary: `Rename level ${lv.name} in ${b.name} to ${name}.`,
-    confirm: `Rename level ${lv.name} in ${b.name} to ${name}? This can be undone.`,
+    summary: tr`Rename level ${lv.name} in ${b.name} to ${name}.`,
+    confirm: tr`Rename level ${lv.name} in ${b.name} to ${name}? This can be undone.`,
     verb: `Rename ${lv.name}`,
   };
 }
@@ -932,12 +933,12 @@ export function previewSetup(
       case 'renameLevel':
         return previewRenameLevel(project, command.building, command.level, command.to);
       default:
-        return { kind: 'ask', ask: 'Unsupported setup command.' };
+        return { kind: 'ask', ask: tr('Unsupported setup command.') };
     }
   } catch (err) {
     return {
       kind: 'ask',
-      ask: err instanceof Error ? err.message : 'Could not preview setup.',
+      ask: err instanceof Error ? err.message : tr('Could not preview setup.'),
     };
   }
 }

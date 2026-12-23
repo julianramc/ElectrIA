@@ -1,4 +1,5 @@
-import { tr } from '../idioma';
+import { enEspanol, tr } from '../idioma';
+import { leerOrden } from '../assistant/espanol';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { CalcRun } from '../calc/runs';
 import { applyHierarchy } from '../model/hierarchy';
@@ -23,7 +24,7 @@ const SETUP_EXAMPLES = [
 ] as const;
 
 const RENAME_PREVIEW_LIMIT = 50;
-const TYPED_UNDO_RE = /^(?:please\s+)?undo(?:\s+(?:that|it|last(?:\s+(?:action|step|change))?))?[.!?]*$/i;
+const TYPED_UNDO_RE = /^(?:please\s+)?undo(?:\s+(?:that|it|last(?:\s+(?:action|step|change))?))?[.!?]*$|^(?:por favor,?\s+)?(?:deshaz|deshacer|deshazlo)(?:\s+(?:eso|lo\s+[uú]ltimo|el\s+[uú]ltimo\s+(?:paso|cambio)))?[.!?]*$/i;
 
 const ASK_EXAMPLES = [
   tr('What is failing?'),
@@ -231,7 +232,7 @@ export default function AssistantPanel({
       return;
     }
 
-    const r = readCommand(text);
+    const r = enEspanol() ? leerOrden(text) : readCommand(text);
     let reply: Reply;
     let status: Exchange['status'];
 

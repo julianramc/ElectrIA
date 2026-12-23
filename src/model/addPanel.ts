@@ -1,3 +1,5 @@
+import { esTrifilar } from '../calc/sistema';
+import { tr } from '../idioma';
 import { selectCable } from '../calc/electrical';
 import { applyRecommendation, recommend } from '../calc/sizing';
 import { fedFromOf } from './designReference';
@@ -35,10 +37,12 @@ export function buildPanel(p: Project, id: string, kind: BoardKind, parentId?: s
 /** The incomer feeder of a panel that is in the project, on its parent: breaker at the panel's rating, cable sized by the app. */
 function addIncomer(p: Project, board: Board, parent: Board, lengthM: number): { project: Project; incomer: Feeder } {
   const id = board.id, rating = board.ratedCurrentA!;
+  // Dos fases y neutro en la red trifilar de 120/240 V.
+  const hilos = esTrifilar(p) ? 3 : 4;
   const inc0: Feeder = {
-    id: taken(p).has(`INC-${id}`) ? uniqueId(p, `INC-${id}`) : `INC-${id}`, boardId: parent.id, feedsBoardId: id, name: `Incomer to ${board.name}`,
-    loadKw: 0, demandFactor: 1, powerFactor: 0.85, lengthM, cores: 4, breakerRatingA: rating, breakerIcuKa: 36,
-    cableCsaMm2: selectCable(rating, lengthM, p.voltageV, 4, 0.85, p.ambientC, 100, rating) ?? 300,
+    id: taken(p).has(`INC-${id}`) ? uniqueId(p, `INC-${id}`) : `INC-${id}`, boardId: parent.id, feedsBoardId: id, name: tr`Incomer to ${board.name}`,
+    loadKw: 0, demandFactor: 1, powerFactor: 0.85, lengthM, cores: hilos, breakerRatingA: rating, breakerIcuKa: 36,
+    cableCsaMm2: selectCable(rating, lengthM, p.voltageV, hilos, 0.85, p.ambientC, 100, rating) ?? 300,
     breakerType: rating > 1600 ? 'ACB' : rating > 63 ? 'MCCB' : 'C'
   };
   const withBoard = { ...p, feeders: [...p.feeders, inc0] };
@@ -70,6 +74,9 @@ export const PANEL_PREFIXES = PREFIXES.map(([x]) => x);
  * MCCB-2 and DEWA are not panels. */
 export function panelKindOf(id: string): BoardKind | undefined {
   const u = id.trim().toUpperCase();
+  // En Colombia: tablero general, intermedio (subtablero) y de distribución.
+  const co = /^T([GSD])(?![A-Z])/.exec(u)?.[1];
+  if (co) return co === 'G' ? 'MDB' : co === 'S' ? 'SMDB' : 'DB';
   return PREFIXES.find(([x]) => u.startsWith(x) && !/[A-Z]/.test(u[x.length] ?? ''))?.[1];
 }
 

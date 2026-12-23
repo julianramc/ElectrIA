@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { CalcRun } from '../calc/runs';
 import { boardLocation, findFloor } from '../model/levels';
 import {
@@ -40,7 +41,7 @@ export interface GoItem {
 }
 
 const DEFAULT_MAX_ROWS = 50;
-const STALE_NOTE = 'Results are older than the last change. Press Run (F5) for current figures.';
+const STALE_NOTE = tr('Results are older than the last change. Press Run (F5) for current figures.');
 
 function fmt(n: number | undefined, unit: string): string | undefined {
   const rounded = r(n, 2);
@@ -133,14 +134,14 @@ function circuitFilterValue(row: CircuitRow, field: 'vdPct' | 'loadingPct' | 'cu
 }
 
 function statusText(status: string): string {
-  if (status === 'bad') return 'Fail';
-  if (status === 'warn') return 'Check';
+  if (status === 'bad') return tr('Fail');
+  if (status === 'warn') return tr('Check');
   return 'OK';
 }
 
 function answerListPanels(p: Project, q: Question, ctx?: AnswerContext): Answer {
   if (q.filter?.field === 'vdPct') {
-    return makeAnswer("I can't filter panels by voltage drop.", [], ctx);
+    return makeAnswer(tr('I can\'t filter panels by voltage drop.'), [], ctx);
   }
 
   const allPanels = listPanelsOf(p);
@@ -150,7 +151,7 @@ function answerListPanels(p: Project, q: Question, ctx?: AnswerContext): Answer 
   if (q.feeds) {
     const start = findBoard(p, q.feeds);
     if (!start) {
-      return makeAnswer(`No panel ${q.feeds}.`, [], ctx);
+      return makeAnswer(tr`No panel ${q.feeds}.`, [], ctx);
     }
     const chain: AnswerRow[] = [];
     const visited = new Set<string>();
@@ -159,11 +160,11 @@ function answerListPanels(p: Project, q: Question, ctx?: AnswerContext): Answer 
       visited.add(cur.id);
       const row = panelById.get(cur.id);
       const label = cur.name ? `${cur.id} — ${cur.name}` : cur.id;
-      const value = row?.fedFrom ? `Fed from ${row.fedFrom}` : 'Main source';
+      const value = row?.fedFrom ? tr`Fed from ${row.fedFrom}` : tr('Main source');
       chain.push({ label, value, go: { panel: cur.id } });
       cur = cur.upstreamId ? boardById.get(cur.upstreamId) : undefined;
     }
-    return makeAnswer(`Supply chain for ${start.id}`, chain, ctx);
+    return makeAnswer(tr`Supply chain for ${start.id}`, chain, ctx);
   }
 
   let filtered = allPanels;
@@ -208,7 +209,7 @@ function answerListPanels(p: Project, q: Question, ctx?: AnswerContext): Answer 
 
   const parts: string[] = [];
   if (q.boardType) parts.push(`${q.boardType} panels`);
-  else parts.push('Panels');
+  else parts.push(tr('Panels'));
   if (q.level) parts.push(`on ${q.level}`);
   const title = `${parts.join(' ')} (${filtered.length})`;
   return makeAnswer(title, rows, ctx);
@@ -218,7 +219,7 @@ function answerGetPanel(p: Project, run: CalcRun, q: Question, ctx?: AnswerConte
   const tag = q.panel ?? '';
   const board = findBoard(p, tag);
   if (!board) {
-    return makeAnswer(`No panel ${tag}.`, [], ctx);
+    return makeAnswer(tr`No panel ${tag}.`, [], ctx);
   }
   const detail = getPanelOf(p, run, board.id);
   const rows: AnswerRow[] = detail.circuits.map((c) => {
@@ -237,7 +238,7 @@ function answerCircuitResults(p: Project, run: CalcRun, q: Question, ctx?: Answe
   if (q.panel) {
     const board = findBoard(p, q.panel);
     if (!board) {
-      return makeAnswer(`No panel ${q.panel}.`, [], ctx);
+      return makeAnswer(tr`No panel ${q.panel}.`, [], ctx);
     }
     panelId = board.id;
   }
@@ -275,8 +276,8 @@ function answerCircuitResults(p: Project, run: CalcRun, q: Question, ctx?: Answe
   });
 
   const title = panelId
-    ? `Circuits on ${panelId} (${matched.length})`
-    : `Circuits (${matched.length})`;
+    ? tr`Circuits on ${panelId} (${matched.length})`
+    : tr`Circuits (${matched.length})`;
   return makeAnswer(title, rows, ctx);
 }
 
@@ -286,8 +287,8 @@ function answerRunChecks(p: Project, run: CalcRun, q: Question, ctx?: AnswerCont
 
   if (q.failing && res.fail === 0) {
     return makeAnswer(
-      'No failing checks',
-      [{ label: 'To check', value: String(res.check) }],
+      tr('No failing checks'),
+      [{ label: tr('To check'), value: String(res.check) }],
       ctx,
     );
   }
@@ -326,9 +327,9 @@ function answerRunChecks(p: Project, run: CalcRun, q: Question, ctx?: AnswerCont
 
   const title = q.failing
     ? res.fail === 0
-      ? 'No failing checks'
-      : `${res.fail} failing check${res.fail === 1 ? '' : 's'}`
-    : `${res.fail} failing, ${res.check} to check`;
+      ? tr('No failing checks')
+      : tr`${res.fail} failing check${res.fail === 1 ? '' : 's'}`
+    : tr`${res.fail} failing, ${res.check} to check`;
   return makeAnswer(title, rows, ctx);
 }
 
@@ -336,14 +337,14 @@ function answerProjectSummary(p: Project, run: CalcRun, ctx?: AnswerContext): An
   const s = projectSummaryOf(p, run);
   const demandParts = [fmt(s.demandKw, 'kW'), fmt(s.demandKva, 'kVA')].filter((x): x is string => Boolean(x));
   const rows: AnswerRow[] = [
-    { label: 'Connected load', value: fmt(s.connectedKw, 'kW') },
-    { label: 'Maximum demand', value: demandParts.join(' / ') || undefined },
-    { label: 'Demand current', value: fmt(s.demandCurrentA, 'A') },
-    { label: 'Panels', value: String(s.panels) },
-    { label: 'Circuits', value: String(s.circuits) },
-    { label: 'Checks', value: `${s.todo.fail} fail, ${s.todo.check} check` },
+    { label: tr('Connected load'), value: fmt(s.connectedKw, 'kW') },
+    { label: tr('Maximum demand'), value: demandParts.join(' / ') || undefined },
+    { label: tr('Demand current'), value: fmt(s.demandCurrentA, 'A') },
+    { label: tr('Panels'), value: String(s.panels) },
+    { label: tr('Circuits'), value: String(s.circuits) },
+    { label: tr('Checks'), value: `${s.todo.fail} fail, ${s.todo.check} check` },
   ];
-  return makeAnswer(s.name || 'Project summary', rows, ctx);
+  return makeAnswer(s.name || tr('Project summary'), rows, ctx);
 }
 
 function answerLoadDemand(p: Project, run: CalcRun, q: Question, ctx?: AnswerContext): Answer {
@@ -353,26 +354,26 @@ function answerLoadDemand(p: Project, run: CalcRun, q: Question, ctx?: AnswerCon
       const rows = p.boards
         .filter((b) => b.mdDemandFactor !== undefined)
         .map((b) => ({ label: b.name ? `${b.id} — ${b.name}` : b.id, value: String(b.mdDemandFactor), go: { panel: b.id } }));
-      return makeAnswer('Demand factors set on boards', rows, ctx);
+      return makeAnswer(tr('Demand factors set on boards'), rows, ctx);
     }
     return answerProjectSummary(p, run, ctx);
   }
   if (q.panel !== undefined) {
     const board = findBoard(p, q.panel);
-    if (!board) return makeAnswer(`No panel ${q.panel}.`, [], ctx);
+    if (!board) return makeAnswer(tr`No panel ${q.panel}.`, [], ctx);
     const d = getPanelOf(p, run, board.id);
     const df = board.mdDemandFactor === undefined ? 'not set' : String(board.mdDemandFactor);
     const rows: AnswerRow[] = q.diversity
       ? [
-          { label: 'Board demand factor', value: df },
+          { label: tr('Board demand factor'), value: df },
           ...p.feeders
             .filter((f) => f.boardId === board.id && f.demandFactor !== 1)
             .map((f) => ({ label: f.name ? `${f.id} — ${f.name}` : f.id, value: String(f.demandFactor) })),
         ]
       : [
-          { label: 'Maximum demand', value: [fmt(d.demandKw, 'kW'), fmt(d.demandKva, 'kVA')].filter(Boolean).join(' / ') || undefined },
-          { label: 'Demand current', value: fmt(d.currentA, 'A') },
-          { label: 'Board demand factor', value: df },
+          { label: tr('Maximum demand'), value: [fmt(d.demandKw, 'kW'), fmt(d.demandKva, 'kVA')].filter(Boolean).join(' / ') || undefined },
+          { label: tr('Demand current'), value: fmt(d.currentA, 'A') },
+          { label: tr('Board demand factor'), value: df },
         ];
     return makeAnswer(d.name ? `${d.id} — ${d.name}` : d.id, rows, ctx);
   }
@@ -390,7 +391,7 @@ function answerLoadDemand(p: Project, run: CalcRun, q: Question, ctx?: AnswerCon
       : [fmt(row.demandKw, 'kW'), fmt(row.demandKva, 'kVA')].filter(Boolean).join(' / ') || undefined;
     return { label: row.name ? `${row.id} — ${row.name}` : row.id, value, go: { panel: row.id } };
   });
-  return makeAnswer(q.diversity ? 'Demand factors' : 'Maximum demand, highest first', rows, ctx);
+  return makeAnswer(q.diversity ? tr('Demand factors') : tr('Maximum demand, highest first'), rows, ctx);
 }
 
 export function answerQuestion(p: Project, run: CalcRun, q: Question, ctx?: AnswerContext): Answer {
@@ -409,8 +410,8 @@ export function answerQuestion(p: Project, run: CalcRun, q: Question, ctx?: Answ
       return answerLoadDemand(p, run, q, ctx);
     case 'list_changes':
       return makeAnswer(
-        'Changes are listed under Reports → Changes.',
-        [{ label: 'Open Reports → Changes', go: { view: 'documents' } }],
+        tr('Changes are listed under Reports → Changes.'),
+        [{ label: tr('Open Reports → Changes'), go: { view: 'documents' } }],
         ctx,
       );
   }
@@ -547,5 +548,5 @@ export function resolveGoto(
   }
 
   const target = [panel, view, ...words].filter(Boolean).join(' ') || 'that';
-  return { none: `Nothing called ${target}. Try Search ⌘K.` };
+  return { none: tr`Nothing called ${target}. Try Search ⌘K.` };
 }

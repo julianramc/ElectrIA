@@ -1,4 +1,4 @@
-import { tr } from '../idioma';
+import { enEspanol, tr } from '../idioma';
 import { createContext, useContext, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ambientCorrectionFactor, getCable, sizeText } from '../calc/cableTable';
 import {
@@ -145,7 +145,7 @@ function BreakerOutput({ currentA, label }: { currentA: number; label: string })
   </>;
 }
 
-const PHASES: [string, string][] = [['3', '3-phase'], ['1', '1-phase']];
+const PHASES: [string, string][] = [['3', tr('3-phase')], ['1', tr('1-phase')]];
 /** The three ways into the Power & current tab. */
 const POWER_MODES: [string, string][] = [['amps', tr('Power → current')], ['power', tr('Current → power')], ['triangle', tr('Two of kW, kVA, kVAr, PF')]];
 const sq3 = (ph: string) => (ph === '3' ? '√3 × ' : '');
@@ -438,9 +438,9 @@ export default function QuickCalcs({ project }: { project: Project }) {
       <div className="qc-grid">
         {powerMode === 'amps' && <Card id="amps" tab="power" title={tr('Current from power')} errors={aErrors}
           aside={aTri ? <><PowerTriangle t={aTri} /><Steps lines={aSteps} /><SupplyStrip t={aTri} phases={+a.ph as Phases} voltageV={num(a.v)!} onCable={(i) => sizeCable(i, a.ph, a.v)} /></> : undefined} onReset={resetA} formula={a.ph === '3' ? 'I = P ÷ (√3 · V · PF · η)   (kVA: I = S ÷ √3·V)' : 'I = P ÷ (V · PF · η)   (kVA: I = S ÷ V)'}
-          result={Number.isFinite(aI) ? <><Out main label={tr('Current')} value={fmt(aI, 1)} unit="A" /><BreakerOutput currentA={aI} label={tr('Reference rating ≥ current')} /></> : <Warn>{tr('These values do not produce a finite current. Check the power, voltage and factors.')}</Warn>}>
+          result={Number.isFinite(aI) ? <><Out main label={enEspanol() ? 'Corriente' : 'Current'} value={fmt(aI, 1)} unit="A" /><BreakerOutput currentA={aI} label={tr('Reference rating ≥ current')} /></> : <Warn>{tr('These values do not produce a finite current. Check the power, voltage and factors.')}</Warn>}>
           {modePick}
-          <Field label={tr('Power')} v={a} k="p" set={setA} />
+          <Field label={enEspanol() ? 'Potencia' : 'Power'} v={a} k="p" set={setA} />
           <Pick field="unit" label={tr('Unit')} value={a.unit} options={[['kW', 'kW'], ['kVA', 'kVA'], ['HP', 'HP'], ['W', 'W']]} onChange={(x) => setA('unit', x)} />
           <Pick field="ph" label={tr('Supply')} value={a.ph} options={PHASES} onChange={(x) => { setA('ph', x); setA('v', phaseV(x, project)); }} />
           <Field label={a.ph === '3' ? tr('Voltage (L-L)') : tr('Voltage (L-N)')} v={a} k="v" set={setA} unit="V" />
@@ -453,7 +453,7 @@ export default function QuickCalcs({ project }: { project: Project }) {
           result={bP?.invalid ? <Warn>{bP.invalid}.</Warn>
             : bP ? <><Out main label={tr('Apparent')} value={fmt(bP.kva)} unit="kVA" /><Out label={tr('Active')} value={fmt(bP.kw)} unit="kW" /><Out label={tr('Reactive')} value={fmt(bP.kvar)} unit="kVAr" /></> : null}>
           {modePick}
-          <Field label={tr('Current')} v={b} k="i" set={setB} unit="A" />
+          <Field label={enEspanol() ? 'Corriente' : 'Current'} v={b} k="i" set={setB} unit="A" />
           <Pick field="ph" label={tr('Supply')} value={b.ph} options={PHASES} onChange={(x) => { setB('ph', x); setB('v', phaseV(x, project)); }} />
           <Field label={b.ph === '3' ? tr('Voltage (L-L)') : tr('Voltage (L-N)')} v={b} k="v" set={setB} unit="V" />
           <Field label={tr('Power factor')} v={b} k="pf" set={setB} width={60} />
@@ -490,7 +490,7 @@ export default function QuickCalcs({ project }: { project: Project }) {
             ? <><Out main label={tr('Voltage drop')} value={fmt(eVd.pct)} unit="%" /><Out label={tr('Volts')} value={fmt(eVd.volts)} unit="V" /><Out label={num(e.runs)! > 1 ? tr`mV/A/m (${num(e.runs)} runs)` : tr('mV/A/m')} value={fmt(eVd.mvPerAm, 3)} />
               <p className={eVd.pct > eLim ? 'qc-bad' : 'qc-ok'}>{eVd.pct > eLim ? tr`Over the ${eLim} % limit` : tr`Within the ${eLim} % limit`}</p></>
             : <Warn>{tr('Enter the current, length and voltage.')}</Warn>}>
-          <Field label={tr('Current')} v={e} k="i" set={setE} unit="A" />
+          <Field label={enEspanol() ? 'Corriente' : 'Current'} v={e} k="i" set={setE} unit="A" />
           <Field label={tr('Length')} v={e} k="l" set={setE} unit="m" />
           <Pick field="csa" label={tr('Cable size (mm²)')} value={e.csa} options={sizes.map((s) => [String(s), `${s} mm²`])} onChange={(x) => setE('csa', x)} />
           <Field label={tr('Runs in parallel')} v={e} k="runs" set={setE} width={50} />
@@ -545,7 +545,7 @@ export default function QuickCalcs({ project }: { project: Project }) {
         </Card>
 
         <Card id="ohm" title={tr('Ohm\'s law & power')} errors={oErrors} onReset={resetO} formula="V = I · R;  P = V · I = I² · R = V² ÷ R  (DC / resistive)"
-          result={oRes?.invalid ? <Warn>{oRes.invalid}</Warn> : oRes ? <><Out label={tr('Voltage')} value={fmt(oRes.v, 3)} unit="V" /><Out label={tr('Current')} value={fmt(oRes.i, 3)} unit="A" /><Out label={tr('Resistance')} value={fmt(oRes.r, 3)} unit="Ω" /><Out label={tr('Power')} value={fmt(oRes.p, 3)} unit="W" /></> : null}>
+          result={oRes?.invalid ? <Warn>{oRes.invalid}</Warn> : oRes ? <><Out label={tr('Voltage')} value={fmt(oRes.v, 3)} unit="V" /><Out label={enEspanol() ? 'Corriente' : 'Current'} value={fmt(oRes.i, 3)} unit="A" /><Out label={tr('Resistance')} value={fmt(oRes.r, 3)} unit="Ω" /><Out label={enEspanol() ? 'Potencia' : 'Power'} value={fmt(oRes.p, 3)} unit="W" /></> : null}>
           <Pick field="known" label={tr('You know')} value={o.known} options={Object.entries(oKnown).map(([k, x]) => [k, `${x[0]} and ${x[2]}`] as [string, string])} onChange={(x) => setO('known', x)} />
           <Field label={ok2[0]} v={o} k="x" set={setO} unit={ok2[1]} />
           <Field label={ok2[2]} v={o} k="y" set={setO} unit={ok2[3]} />

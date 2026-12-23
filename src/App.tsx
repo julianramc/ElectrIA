@@ -51,6 +51,7 @@ const SheetsPage = lazy(() => import('./components/sheets/SheetsPage'));
 const SpecPage = lazy(() => import('./components/spec/SpecPage'));
 const SolarStudy = lazy(() => import('./components/studies/SolarStudy'));
 const StudyReportsView = lazy(() => import('./components/docs/StudyReportsView'));
+const HerramientasBolsillo = lazy(() => import('./components/HerramientasBolsillo'));
 const QuickCalcs = lazy(() => import('./components/QuickCalcs'));
 const CoordinationStudy = lazy(() => import('./components/studies/CoordinationStudy'));
 const TransformerGeneratorStudy = lazy(() => import('./components/studies/SizingStudy').then((m) => ({ default: m.TransformerGeneratorStudy })));
@@ -2444,6 +2445,7 @@ export default function App() {
               />
             )}
             {view === 'study-reports' && <StudyReportsView project={project} me={{ preparedBy: signature(prefs.profile), checkedBy: prefs.profile.checkedBy }} run={run} stale={stale} onRun={runNow} onChange={setProject} onStatus={setStatus} />}
+            {view === 'calculators' && project.perfil === 'co' && <HerramientasBolsillo />}
             {view === 'calculators' && <QuickCalcs project={project} />}
             {view === 'panels' && <PanelsPage key={`${panelsTx ?? 0}-${emgKva ?? ''}`} emergencyKva={emgKva} initialTab={repeatRoot ? 'repeat' : undefined} repeatRoot={repeatRoot} project={project} onChange={(p) => setProject(p, { step: true })} onStatus={setStatus} onBuilding={() => setView('building')}
               onCreated={(next, m, added) => { setProject(next, { step: true }); setCreatedPanelIds(added); setStatus(m); }} />}
