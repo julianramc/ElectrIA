@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { CircleCheck, TriangleAlert } from 'lucide-react';
 import type { LevelCheck, LevelFinding } from '../../model/levelCheck';
 
@@ -9,7 +10,7 @@ export default function LevelCheckPanel({ levelName, check, selected, onShow, on
 }) {
   return (
     <>
-      <h4>Check level <span className="m">{levelName}</span></h4>
+      <h4>{tr('Check level ')}<span className="m">{levelName}</span></h4>
       <div className="cad-chk">
         <div className="cad-chk-counts">{check.counts}</div>
         {check.groups.map((g) => (
@@ -17,19 +18,19 @@ export default function LevelCheckPanel({ levelName, check, selected, onShow, on
             <div className="cad-chk-h">{g.title}<span>{g.findings.filter((f) => !f.ok).length}</span></div>
             {g.findings.map((f) => (
               <div key={f.text} className={`cad-chk-row${f.ok ? ' ok' : ''}${selected === f.text ? ' on' : ''}`}>
-                <button type="button" className="cad-chk-line" disabled={!f.box} title={f.box ? 'Go to it on the plan' : undefined} onClick={() => onShow(f)}>
+                <button type="button" className="cad-chk-line" disabled={!f.box} title={f.box ? tr('Go to it on the plan') : undefined} onClick={() => onShow(f)}>
                   {f.ok ? <CircleCheck size={12} strokeWidth={1.8} aria-hidden /> : <TriangleAlert size={12} strokeWidth={1.8} aria-hidden />}<span>{f.text}</span>
                 </button>
-                {f.fix && <button type="button" className="cad-chk-fix" onClick={() => onFix(f)}>{f.fix.tool === 'lux' ? 'Light room' : 'Coverage'}</button>}
+                {f.fix && <button type="button" className="cad-chk-fix" onClick={() => onFix(f)}>{f.fix.tool === 'lux' ? tr('Light room') : tr('Coverage')}</button>}
               </div>
             ))}
           </div>
         ))}
         <div className="cad-chk-foot">
-          <span className="m">{check.toLook ? `${check.toLook} to look at` : 'Nothing to look at'} · {check.rooms} room{check.rooms === 1 ? '' : 's'} and {check.devices} device{check.devices === 1 ? '' : 's'} checked</span>
-          <button type="button" className="chip" onClick={onAgain}>Check again</button>
+          <span className="m">{tr`${check.toLook ? tr`${check.toLook} to look at` : tr('Nothing to look at')} · ${check.rooms} room${check.rooms === 1 ? '' : 's'} and ${check.devices} device${check.devices === 1 ? '' : 's'} checked`}</span>
+          <button type="button" className="chip" onClick={onAgain}>{tr('Check again')}</button>
         </div>
-        <span className="m">Lux is the lumen-method average, as Light room.</span>
+        <span className="m">{tr('Lux is the lumen-method average, as Light room.')}</span>
       </div>
     </>
   );

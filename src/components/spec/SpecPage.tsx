@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useMemo, useRef, useState, type ClipboardEvent } from 'react';
 import {
   AlignLeft, ArrowDown, ArrowUp, Baseline, Bold, Braces, ClipboardPaste, Copy, FilePlus2, FileText, FileType, FolderOpen, Heading1, Heading2, Italic, List, ListOrdered, PaintBucket, Paintbrush,
@@ -95,7 +96,7 @@ const CSS = `${RIBBON_CSS}
 `;
 
 type Tab = 'file' | 'home' | 'setup' | 'review';
-const LOGO_PLACES: [SpecLogoPlace, string][] = [['none', 'Not shown'], ['header-left', 'Header, left'], ['header-right', 'Header, right'], ['footer-left', 'Footer, left'], ['footer-right', 'Footer, right']];
+const LOGO_PLACES: [SpecLogoPlace, string][] = [['none', tr('Not shown')], ['header-left', tr('Header, left')], ['header-right', tr('Header, right')], ['footer-left', tr('Footer, left')], ['footer-right', tr('Footer, right')]];
 const LOGO_MAX = 400_000; // bytes: the logo is kept in the project file
 const SIDES = ['left', 'centre', 'right'] as const;
 const MARGINS: (keyof SpecMargins)[] = ['top', 'right', 'bottom', 'left'];
@@ -283,7 +284,7 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
   const pick = (id: string | null) => { setClauseId(id); caret.current = null; };
   const commitText = (id: string, text: string) => { const c = section.clauses.find((x) => x.id === id); if (c && c.text !== text) save(withClause(doc, section.id, id, { text })); };
   const add = (kind: SpecKind) => {
-    const text = kind === 'heading' ? 'New heading' : kind === 'note' ? 'Note: ' : 'New clause.';
+    const text = kind === 'heading' ? tr('New heading') : kind === 'note' ? tr('Note: ') : tr('New clause.');
     const next = addClause(doc, section.id, kind, text, clause?.id);
     const before = new Set(section.clauses.map((c) => c.id));
     save(next);
@@ -310,356 +311,356 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
   const rename = (v: string) => { setRenaming(false); if (v.trim() && v.trim() !== section.title) save(withSectionTitle(doc, section.id, v)); };
   const startOver = () => { save(starterSpec()); setSectionId('S1'); pick(null); onStatus?.('Specification: the starter wording is back (undo to return to yours)'); };
 
-  if (!section || !block) return <div className="spx"><style>{CSS}</style><h3>Specification</h3><p className="spx-note">No sections.</p></div>;
+  if (!section || !block) return <div className="spx"><style>{CSS}</style><h3>{tr('Specification')}</h3><p className="spx-note">{tr('No sections.')}</p></div>;
   const numberOf = (id: string) => view.blocks.find((b) => b.id === id)?.no ?? '–';
   const keep = (e: { currentTarget: HTMLTextAreaElement }) => { caret.current = e.currentTarget.selectionStart; };
 
   return (
     <div className="spx">
       <style>{CSS}</style>
-      <h3>Specification</h3>
-      <p className="spx-note">The project specification, electrical and ELV. Tick the sections, edit the clauses in your own wording, and put project values in a clause as fields — they follow the design. The starter text is plain wording to edit, not text of any standard. Export Word gives a file to finish in Word; Export PDF a black-and-white document.</p>
+      <h3>{tr('Specification')}</h3>
+      <p className="spx-note">{tr('The project specification, electrical and ELV. Tick the sections, edit the clauses in your own wording, and put project values in a clause as fields — they follow the design. The starter text is plain wording to edit, not text of any standard. Export Word gives a file to finish in Word; Export PDF a black-and-white document.')}</p>
 
-      <PageRibbon label="Specification tools" tab={tab} onTab={setTab} tabs={[{ id: 'file', name: 'File' }, { id: 'home', name: 'Home' }, { id: 'setup', name: 'Specification' }, { id: null, name: 'Insert' }, { id: 'review', name: 'Review' }]}>
+      <PageRibbon label={tr('Specification tools')} tab={tab} onTab={setTab} tabs={[{ id: 'file', name: 'File' }, { id: 'home', name: 'Home' }, { id: 'setup', name: 'Specification' }, { id: null, name: 'Insert' }, { id: 'review', name: 'Review' }]}>
         {tab === 'file' ? (
           <>
             <Group name="Specification">
-              <Big icon={FilePlus2} label="Starter wording" onClick={startOver} />
+              <Big icon={FilePlus2} label={tr('Starter wording')} onClick={startOver} />
               <Rows>
-                <Small icon={FolderOpen} label="Open specification" onClick={() => specFile.current?.click()} />
-                <Small icon={Save} label="Save specification as" onClick={() => void saveSpecFile()} />
-                <Small icon={FileText} label="Open Word document" onClick={() => wordFile.current?.click()} />
+                <Small icon={FolderOpen} label={tr('Open specification')} onClick={() => specFile.current?.click()} />
+                <Small icon={Save} label={tr('Save specification as')} onClick={() => void saveSpecFile()} />
+                <Small icon={FileText} label={tr('Open Word document')} onClick={() => wordFile.current?.click()} />
               </Rows>
             </Group>
             <Group name="Templates">
-              <Big icon={LibraryBig} label="Templates" onClick={() => setPanel(panel === 'library' ? null : 'library')} />
-              <Big icon={BookmarkPlus} label="Save as template" onClick={() => { setTplKind(clause ? 'clauses' : 'section'); setPanel(panel === 'save' ? null : 'save'); }} />
+              <Big icon={LibraryBig} label={tr('Templates')} onClick={() => setPanel(panel === 'library' ? null : 'library')} />
+              <Big icon={BookmarkPlus} label={tr('Save as template')} onClick={() => { setTplKind(clause ? 'clauses' : 'section'); setPanel(panel === 'save' ? null : 'save'); }} />
             </Group>
             <Group name="Sections">
-              <Big icon={Plus} label="Add section" onClick={addNewSection} />
+              <Big icon={Plus} label={tr('Add section')} onClick={addNewSection} />
               <Rows>
-                <Small icon={Pencil} label="Rename section" onClick={() => setRenaming(true)} />
-                <Small icon={Trash2} label="Delete section" onClick={dropSection} disabled={doc.sections.length < 2} />
-                <Small icon={ArrowUp} label="Move section up" onClick={() => save(moveSection(doc, section.id, -1))} disabled={doc.sections[0].id === section.id} />
-                <Small icon={ArrowDown} label="Move section down" onClick={() => save(moveSection(doc, section.id, 1))} disabled={doc.sections[doc.sections.length - 1].id === section.id} />
-                <Small icon={Paperclip} label="Appendix" onClick={() => save(withAppendix(doc, section.id, !section.appendix))} pressed={!!section.appendix} />
+                <Small icon={Pencil} label={tr('Rename section')} onClick={() => setRenaming(true)} />
+                <Small icon={Trash2} label={tr('Delete section')} onClick={dropSection} disabled={doc.sections.length < 2} />
+                <Small icon={ArrowUp} label={tr('Move section up')} onClick={() => save(moveSection(doc, section.id, -1))} disabled={doc.sections[0].id === section.id} />
+                <Small icon={ArrowDown} label={tr('Move section down')} onClick={() => save(moveSection(doc, section.id, 1))} disabled={doc.sections[doc.sections.length - 1].id === section.id} />
+                <Small icon={Paperclip} label={tr('Appendix')} onClick={() => save(withAppendix(doc, section.id, !section.appendix))} pressed={!!section.appendix} />
               </Rows>
             </Group>
             <Group name="Output">
-              <Big icon={FileText} label="Export Word" onClick={() => void exportAs('docx')} disabled={busy || !included} />
-              <Big icon={FileType} label="Export PDF" onClick={() => void exportAs('pdf')} disabled={busy || !included} />
+              <Big icon={FileText} label={tr('Export Word')} onClick={() => void exportAs('docx')} disabled={busy || !included} />
+              <Big icon={FileType} label={tr('Export PDF')} onClick={() => void exportAs('pdf')} disabled={busy || !included} />
             </Group>
           </>
         ) : tab === 'review' ? (
           <>
             <Group name="Revision">
-              <Big icon={Stamp} label="Issue revision" onClick={issue} disabled={!!issueError} />
-              <Rows><Small icon={WithdrawIcon} label="Withdraw last" onClick={withdraw} disabled={!lastRev} /></Rows>
+              <Big icon={Stamp} label={tr('Issue revision')} onClick={issue} disabled={!!issueError} />
+              <Rows><Small icon={WithdrawIcon} label={tr('Withdraw last')} onClick={withdraw} disabled={!lastRev} /></Rows>
             </Group>
             <Group name="Show changes">
               <Rows>
-                <Small icon={MarkIcon} label="Highlight" onClick={() => save(withMarks(doc, { highlight: !marks.highlight }))} pressed={marks.highlight} />
-                <Small icon={Cloud} label="Revision cloud" onClick={() => save(withMarks(doc, { cloud: !marks.cloud }))} pressed={marks.cloud} />
-                <Small icon={Triangle} label="Revision mark" onClick={() => save(withMarks(doc, { triangle: !marks.triangle }))} pressed={marks.triangle} />
+                <Small icon={MarkIcon} label={tr('Highlight')} onClick={() => save(withMarks(doc, { highlight: !marks.highlight }))} pressed={marks.highlight} />
+                <Small icon={Cloud} label={tr('Revision cloud')} onClick={() => save(withMarks(doc, { cloud: !marks.cloud }))} pressed={marks.cloud} />
+                <Small icon={Triangle} label={tr('Revision mark')} onClick={() => save(withMarks(doc, { triangle: !marks.triangle }))} pressed={marks.triangle} />
               </Rows>
               <Rows>
-                <Small icon={Strikethrough} label="Deleted text" onClick={() => save(withMarks(doc, { deleted: !marks.deleted }))} pressed={marks.deleted} />
-                <Small icon={ListChecks} label="Change list page" onClick={() => save(withMarks(doc, { list: !marks.list }))} pressed={marks.list} />
+                <Small icon={Strikethrough} label={tr('Deleted text')} onClick={() => save(withMarks(doc, { deleted: !marks.deleted }))} pressed={marks.deleted} />
+                <Small icon={ListChecks} label={tr('Change list page')} onClick={() => save(withMarks(doc, { list: !marks.list }))} pressed={marks.list} />
               </Rows>
             </Group>
             <Group name="Compare">
-              <select className="spx-insert" aria-label="Compare with" value={doc.marks?.against && revs.some((r) => r.id === doc.marks!.against) ? doc.marks.against : ''} disabled={revs.length === 0} onChange={(e) => save(withMarks(doc, { against: e.target.value || undefined }))}>
-                <option value="">Compare with the revision before</option>
-                {revs.filter((r) => !(changes.issued && r === lastRev)).map((r) => <option key={r.id} value={r.id}>Revision {r.id} — {fmtDate(r.date)}</option>)}
+              <select className="spx-insert" aria-label={tr('Compare with')} value={doc.marks?.against && revs.some((r) => r.id === doc.marks!.against) ? doc.marks.against : ''} disabled={revs.length === 0} onChange={(e) => save(withMarks(doc, { against: e.target.value || undefined }))}>
+                <option value="">{tr('Compare with the revision before')}</option>
+                {revs.filter((r) => !(changes.issued && r === lastRev)).map((r) => <option key={r.id} value={r.id}>{tr`Revision ${r.id} — ${fmtDate(r.date)}`}</option>)}
               </select>
             </Group>
             <Group name="Output">
-              <Big icon={FileText} label="Export Word" onClick={() => void exportAs('docx')} disabled={busy || !included} />
-              <Big icon={FileType} label="Export PDF" onClick={() => void exportAs('pdf')} disabled={busy || !included} />
+              <Big icon={FileText} label={tr('Export Word')} onClick={() => void exportAs('docx')} disabled={busy || !included} />
+              <Big icon={FileType} label={tr('Export PDF')} onClick={() => void exportAs('pdf')} disabled={busy || !included} />
             </Group>
           </>
         ) : tab === 'setup' ? (
           <>
             <Group name="Information">
-              <Big icon={ListPlus} label="Add detail" onClick={() => save(addDetail(doc))} />
+              <Big icon={ListPlus} label={tr('Add detail')} onClick={() => save(addDetail(doc))} />
             </Group>
             <Group name="Logo">
-              <Big icon={ImagePlus} label="Choose logo" onClick={() => logoFile.current?.click()} />
-              <Big icon={ImageMinus} label="Use project logo" onClick={() => save(withSetup(doc, { logo: undefined }))} disabled={!doc.setup?.logo} />
+              <Big icon={ImagePlus} label={tr('Choose logo')} onClick={() => logoFile.current?.click()} />
+              <Big icon={ImageMinus} label={tr('Use project logo')} onClick={() => save(withSetup(doc, { logo: undefined }))} disabled={!doc.setup?.logo} />
             </Group>
             <Group name="Pages">
               <Rows>
-                <Small icon={BookOpen} label="Cover page" onClick={() => save(withCover(doc, { on: !setup.cover.on }))} pressed={setup.cover.on} />
-                <Small icon={TableOfContents} label="Contents page" onClick={() => save(withContents(doc, { on: !setup.contents.on }))} pressed={setup.contents.on} />
+                <Small icon={BookOpen} label={tr('Cover page')} onClick={() => save(withCover(doc, { on: !setup.cover.on }))} pressed={setup.cover.on} />
+                <Small icon={TableOfContents} label={tr('Contents page')} onClick={() => save(withContents(doc, { on: !setup.contents.on }))} pressed={setup.contents.on} />
               </Rows>
             </Group>
             <Group name="Page">
-              <Big icon={RotateCcw} label="Default page setup" onClick={() => save({ ...doc, setup: doc.setup?.logo ? { logo: doc.setup.logo } : undefined })} disabled={!doc.setup} />
+              <Big icon={RotateCcw} label={tr('Default page setup')} onClick={() => save({ ...doc, setup: doc.setup?.logo ? { logo: doc.setup.logo } : undefined })} disabled={!doc.setup} />
             </Group>
             <Group name="Output">
-              <Big icon={FileText} label="Export Word" onClick={() => void exportAs('docx')} disabled={busy || !included} />
-              <Big icon={FileType} label="Export PDF" onClick={() => void exportAs('pdf')} disabled={busy || !included} />
+              <Big icon={FileText} label={tr('Export Word')} onClick={() => void exportAs('docx')} disabled={busy || !included} />
+              <Big icon={FileType} label={tr('Export PDF')} onClick={() => void exportAs('pdf')} disabled={busy || !included} />
             </Group>
           </>
         ) : (
           <>
             <Group name="Clipboard">
-              <Big icon={ClipboardPaste} label="Paste" />
+              <Big icon={ClipboardPaste} label={tr('Paste')} />
               <Rows>
-                <Small icon={Scissors} label="Cut" />
-                <Small icon={Copy} label="Copy" />
-                <Small icon={Paintbrush} label="Copy format" />
+                <Small icon={Scissors} label={tr('Cut')} />
+                <Small icon={Copy} label={tr('Copy')} />
+                <Small icon={Paintbrush} label={tr('Copy format')} />
               </Rows>
             </Group>
             <Group name="Font">
               <Icons>
-                <IconTool icon={Bold} label="Bold" />
-                <IconTool icon={Italic} label="Italic" />
-                <IconTool icon={Underline} label="Underline" />
-                <IconTool icon={PaintBucket} label="Highlight" />
-                <IconTool icon={Baseline} label="Text colour" />
-                <IconTool icon={AlignLeft} label="Align left" />
+                <IconTool icon={Bold} label={tr('Bold')} />
+                <IconTool icon={Italic} label={tr('Italic')} />
+                <IconTool icon={Underline} label={tr('Underline')} />
+                <IconTool icon={PaintBucket} label={tr('Highlight')} />
+                <IconTool icon={Baseline} label={tr('Text colour')} />
+                <IconTool icon={AlignLeft} label={tr('Align left')} />
               </Icons>
             </Group>
             <Group name="Clauses">
-              <Big icon={ListOrdered} label="Add clause" onClick={() => add('clause')} />
+              <Big icon={ListOrdered} label={tr('Add clause')} onClick={() => add('clause')} />
               <Rows>
-                <Small icon={Heading2} label="Add heading" onClick={() => add('heading')} />
-                <Small icon={StickyNote} label="Add note" onClick={() => add('note')} />
-                <Small icon={ArrowUp} label="Move up" onClick={clause ? () => save(moveClause(doc, section.id, clause.id, -1)) : undefined} disabled={!clause || section.clauses[0].id === clause.id} />
-                <Small icon={ArrowDown} label="Move down" onClick={clause ? () => save(moveClause(doc, section.id, clause.id, 1)) : undefined} disabled={!clause || section.clauses[section.clauses.length - 1].id === clause.id} />
-                <Small icon={Trash2} label="Delete clause" onClick={clause ? () => { save(removeClause(doc, section.id, clause.id)); pick(null); } : undefined} disabled={!clause} />
-                <Small icon={IndentIncrease} label="Indent" onClick={clause ? () => save(indentClause(doc, section.id, clause.id, 1)) : undefined} disabled={!clause || (clause.level ?? 0) >= maxLevel(clause.kind)} />
-                <Small icon={IndentDecrease} label="Outdent" onClick={clause ? () => save(indentClause(doc, section.id, clause.id, -1)) : undefined} disabled={!clause || !(clause.level ?? 0)} />
-                <Small icon={SeparatorHorizontal} label="Page break" onClick={clause ? () => save(withClause(doc, section.id, clause.id, { breakBefore: !clause.breakBefore })) : undefined} disabled={!clause} pressed={!!clause?.breakBefore} />
-                <Small icon={List} label="Bullets" />
+                <Small icon={Heading2} label={tr('Add heading')} onClick={() => add('heading')} />
+                <Small icon={StickyNote} label={tr('Add note')} onClick={() => add('note')} />
+                <Small icon={ArrowUp} label={tr('Move up')} onClick={clause ? () => save(moveClause(doc, section.id, clause.id, -1)) : undefined} disabled={!clause || section.clauses[0].id === clause.id} />
+                <Small icon={ArrowDown} label={tr('Move down')} onClick={clause ? () => save(moveClause(doc, section.id, clause.id, 1)) : undefined} disabled={!clause || section.clauses[section.clauses.length - 1].id === clause.id} />
+                <Small icon={Trash2} label={tr('Delete clause')} onClick={clause ? () => { save(removeClause(doc, section.id, clause.id)); pick(null); } : undefined} disabled={!clause} />
+                <Small icon={IndentIncrease} label={tr('Indent')} onClick={clause ? () => save(indentClause(doc, section.id, clause.id, 1)) : undefined} disabled={!clause || (clause.level ?? 0) >= maxLevel(clause.kind)} />
+                <Small icon={IndentDecrease} label={tr('Outdent')} onClick={clause ? () => save(indentClause(doc, section.id, clause.id, -1)) : undefined} disabled={!clause || !(clause.level ?? 0)} />
+                <Small icon={SeparatorHorizontal} label={tr('Page break')} onClick={clause ? () => save(withClause(doc, section.id, clause.id, { breakBefore: !clause.breakBefore })) : undefined} disabled={!clause} pressed={!!clause?.breakBefore} />
+                <Small icon={List} label={tr('Bullets')} />
               </Rows>
             </Group>
             <Group name="Styles">
               <Rows>
-                <Small icon={Heading1} label="Clause heading" onClick={clause && !isBlock ? () => setKind('heading') : undefined} disabled={!clause || isBlock} pressed={clause?.kind === 'heading'} />
-                <Small icon={Pilcrow} label="Clause" onClick={clause && !isBlock ? () => setKind('clause') : undefined} disabled={!clause || isBlock} pressed={clause?.kind === 'clause'} />
-                <Small icon={StickyNote} label="Note" onClick={clause && !isBlock ? () => setKind('note') : undefined} disabled={!clause || isBlock} pressed={clause?.kind === 'note'} />
+                <Small icon={Heading1} label={tr('Clause heading')} onClick={clause && !isBlock ? () => setKind('heading') : undefined} disabled={!clause || isBlock} pressed={clause?.kind === 'heading'} />
+                <Small icon={Pilcrow} label={tr('Clause')} onClick={clause && !isBlock ? () => setKind('clause') : undefined} disabled={!clause || isBlock} pressed={clause?.kind === 'clause'} />
+                <Small icon={StickyNote} label={tr('Note')} onClick={clause && !isBlock ? () => setKind('note') : undefined} disabled={!clause || isBlock} pressed={clause?.kind === 'note'} />
               </Rows>
             </Group>
             <Group name="Tables and pictures">
-              <Big icon={TableIcon} label="Add table" onClick={() => addBlock('table', { table: { rows: [['', '', ''], ['', '', ''], ['', '', '']] } }, 'Table added: 3 × 3')} />
+              <Big icon={TableIcon} label={tr('Add table')} onClick={() => addBlock('table', { table: { rows: [['', '', ''], ['', '', ''], ['', '', '']] } }, 'Table added: 3 × 3')} />
               <Rows>
-                <Small icon={ClipboardPaste} label="Paste cells" onClick={pasteCells} />
-                <Small icon={ImageIcon} label="Add picture" onClick={() => picFile.current?.click()} />
+                <Small icon={ClipboardPaste} label={tr('Paste cells')} onClick={pasteCells} />
+                <Small icon={ImageIcon} label={tr('Add picture')} onClick={() => picFile.current?.click()} />
               </Rows>
               {(project.sheets?.sheets.length ?? 0) > 0 && (
-                <select className="spx-insert" aria-label="Table from sheet" value="" title="Copy one of the project's sheets into the text as a table" onChange={(e) => fromSheet(e.target.value)}>
-                  <option value="">Table from sheet…</option>
+                <select className="spx-insert" aria-label={tr('Table from sheet')} value="" title={tr('Copy one of the project\'s sheets into the text as a table')} onChange={(e) => fromSheet(e.target.value)}>
+                  <option value="">{tr('Table from sheet…')}</option>
                   {project.sheets!.sheets.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
                 </select>
               )}
             </Group>
             <Group name="Project data">
-              <Rows><Small icon={Link2} label="Link values" onClick={() => { setLinkOff(new Set()); setPanel(panel === 'link' ? null : 'link'); }} pressed={panel === 'link'} /></Rows>
+              <Rows><Small icon={Link2} label={tr('Link values')} onClick={() => { setLinkOff(new Set()); setPanel(panel === 'link' ? null : 'link'); }} pressed={panel === 'link'} /></Rows>
               <Braces size={26} aria-hidden style={{ color: 'var(--acc)' }} />
-              <select className="spx-insert" aria-label="Insert field" value="" disabled={!clause || isBlock} title={clause ? 'Put a project value in the clause being edited' : 'Click a clause first'} onChange={(e) => insertField(e.target.value)}>
-                <option value="">Insert field…</option>
-                {[...new Set(fields.map((f) => f.group))].map((g) => <optgroup key={g} label={g}>{fields.filter((f) => f.group === g).map((f) => <option key={f.key} value={f.key}>{f.label}{f.value === undefined ? ' — not set' : ` — ${f.value}`}</option>)}</optgroup>)}
+              <select className="spx-insert" aria-label={tr('Insert field')} value="" disabled={!clause || isBlock} title={clause ? tr('Put a project value in the clause being edited') : tr('Click a clause first')} onChange={(e) => insertField(e.target.value)}>
+                <option value="">{tr('Insert field…')}</option>
+                {[...new Set(fields.map((f) => f.group))].map((g) => <optgroup key={g} label={g}>{fields.filter((f) => f.group === g).map((f) => <option key={f.key} value={f.key}>{f.label}{f.value === undefined ? tr(' — not set') : ` — ${f.value}`}</option>)}</optgroup>)}
               </select>
             </Group>
             <Group name="Editing">
               <Rows>
-                <Small icon={Search} label="Find and replace" />
-                <Small icon={Undo2} label="Undo" onClick={onUndo} />
+                <Small icon={Search} label={tr('Find and replace')} />
+                <Small icon={Undo2} label={tr('Undo')} onClick={onUndo} />
               </Rows>
             </Group>
             <Group name="Output">
-              <Big icon={FileText} label="Export Word" onClick={() => void exportAs('docx')} disabled={busy || !included} />
+              <Big icon={FileText} label={tr('Export Word')} onClick={() => void exportAs('docx')} disabled={busy || !included} />
             </Group>
           </>
         )}
       </PageRibbon>
 
       <div className="spx-strip">
-        <span>Document: <b>{doc.title}</b>{info.number?.trim() ? <> · {info.number.trim()}</> : null}{info.status?.trim() ? <> · {info.status.trim()}</> : null}</span>
-        <span>{setup.cover.on ? 'Cover page' : 'No cover page'} · {setup.contents.on ? 'contents page' : 'no contents page'}</span>
-        <span>{setup.paper} {setup.landscape ? 'landscape' : 'portrait'}{setup.watermark ? <> · watermark <b>{setup.watermark}</b></> : null}</span>
-        <span>{lastRev ? (changes.issued ? <>Revision <b>{lastRev.id}</b> issued {fmtDate(lastRev.date)}</> : <>Draft of revision <b>{changes.rev}</b> · {changes.count} change{changes.count === 1 ? '' : 's'} since {changes.base}</>) : 'No revision issued yet'}</span>
-        <span>{included} of {doc.sections.length} sections included</span>
-        <span>{view.blocks.reduce((n, b) => n + b.lines.reduce((m, l) => m + l.runs.filter((r) => 'field' in r).length, 0), 0)} project values</span>
-        {view.missing.length ? <span className="bad">{view.missing.length} missing: {[...new Set(view.missing.map((m) => m.label))].join(', ')}</span> : <span>None missing</span>}
+        <span>{tr('Document: ')}<b>{doc.title}</b>{info.number?.trim() ? <> · {info.number.trim()}</> : null}{info.status?.trim() ? <> · {info.status.trim()}</> : null}</span>
+        <span>{setup.cover.on ? tr('Cover page') : tr('No cover page')} · {setup.contents.on ? tr('contents page') : tr('no contents page')}</span>
+        <span>{setup.paper} {setup.landscape ? 'landscape' : 'portrait'}{setup.watermark ? <>{tr(' · watermark ')}<b>{setup.watermark}</b></> : null}</span>
+        <span>{lastRev ? (changes.issued ? <>{tr('Revision ')}<b>{lastRev.id}</b>{tr` issued ${fmtDate(lastRev.date)}`}</> : <>{tr('Draft of revision ')}<b>{changes.rev}</b>{tr` · ${changes.count} change${changes.count === 1 ? '' : 's'} since `}{changes.base}</>) : tr('No revision issued yet')}</span>
+        <span>{tr`${included} of ${doc.sections.length} sections included`}</span>
+        <span>{tr`${view.blocks.reduce((n, b) => n + b.lines.reduce((m, l) => m + l.runs.filter((r) => 'field' in r).length, 0), 0)} project values`}</span>
+        {view.missing.length ? <span className="bad">{tr`${view.missing.length} missing: ${[...new Set(view.missing.map((m) => m.label))].join(', ')}`}</span> : <span>{tr('None missing')}</span>}
       </div>
 
-      <input ref={picFile} type="file" accept="image/png,image/jpeg" aria-label="Picture file" hidden onChange={(e) => { addPicture(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }} />
-      <input ref={logoFile} type="file" accept="image/png,image/jpeg" aria-label="Logo picture" hidden onChange={(e) => { readLogo(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }} />
-      <input ref={specFile} type="file" accept={`.${SPEC_FILE_EXT},application/json`} aria-label="Specification file" hidden onChange={(e) => { void openSpecFile(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }} />
+      <input ref={picFile} type="file" accept="image/png,image/jpeg" aria-label={tr('Picture file')} hidden onChange={(e) => { addPicture(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }} />
+      <input ref={logoFile} type="file" accept="image/png,image/jpeg" aria-label={tr('Logo picture')} hidden onChange={(e) => { readLogo(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }} />
+      <input ref={specFile} type="file" accept={`.${SPEC_FILE_EXT},application/json`} aria-label={tr('Specification file')} hidden onChange={(e) => { void openSpecFile(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }} />
       {panel === 'save' && tab !== 'setup' && tab !== 'review' && (
-        <section className="spx-card" aria-label="Save as template">
-          <h4>Save as template</h4>
+        <section className="spx-card" aria-label={tr('Save as template')}>
+          <h4>{tr('Save as template')}</h4>
           <div className="spx-form" style={{ maxWidth: 640 }}>
-            <label>What to save</label>
-            <select aria-label="What to save" value={tplKind} onChange={(e) => setTplKind(e.target.value as SpecTemplateKind)}>
-              <option value="clauses">{clause ? (clause.kind === 'heading' ? 'The selected heading with its clauses' : 'The selected line') : 'A heading with its clauses (click one first)'}</option>
-              <option value="section">This section — {section.title}</option>
-              <option value="spec">The whole specification, with its page setup</option>
+            <label>{tr('What to save')}</label>
+            <select aria-label={tr('What to save')} value={tplKind} onChange={(e) => setTplKind(e.target.value as SpecTemplateKind)}>
+              <option value="clauses">{clause ? (clause.kind === 'heading' ? tr('The selected heading with its clauses') : tr('The selected line')) : tr('A heading with its clauses (click one first)')}</option>
+              <option value="section">{tr`This section — ${section.title}`}</option>
+              <option value="spec">{tr('The whole specification, with its page setup')}</option>
             </select>
-            <label>Template name</label>
-            <input aria-label="Template name" value={tplName} placeholder="e.g. MCCB — moulded case circuit breakers" onChange={(e) => setTplName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') saveTemplate(); }} />
+            <label>{tr('Template name')}</label>
+            <input aria-label={tr('Template name')} value={tplName} placeholder={tr('e.g. MCCB — moulded case circuit breakers')} onChange={(e) => setTplName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') saveTemplate(); }} />
           </div>
           <div className="spx-blk-tools">
-            <button type="button" onClick={saveTemplate} disabled={!!tplError}>Save template</button>
-            <button type="button" onClick={() => setPanel(null)}>Close</button>
-            <span>{tplName && tplError ? tplError : 'Fields stay fields: the template fills in from the project it is used in. A template of the same name and kind is replaced.'}</span>
+            <button type="button" onClick={saveTemplate} disabled={!!tplError}>{tr('Save template')}</button>
+            <button type="button" onClick={() => setPanel(null)}>{tr('Close')}</button>
+            <span>{tplName && tplError ? tplError : tr('Fields stay fields: the template fills in from the project it is used in. A template of the same name and kind is replaced.')}</span>
           </div>
         </section>
       )}
-      <input ref={wordFile} type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="Word document" hidden onChange={(e) => { void openWord(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }} />
+      <input ref={wordFile} type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label={tr('Word document')} hidden onChange={(e) => { void openWord(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }} />
       {panel === 'link' && tab !== 'setup' && tab !== 'review' && (
-        <section className="spx-card" aria-label="Link values to the project">
-          <h4>Link values to the project</h4>
-          {suggestions.length === 0 && <p className="spx-note">No project value is typed in the wording. Where a clause should follow the project, click it and use Insert field.</p>}
+        <section className="spx-card" aria-label={tr('Link values to the project')}>
+          <h4>{tr('Link values to the project')}</h4>
+          {suggestions.length === 0 && <p className="spx-note">{tr('No project value is typed in the wording. Where a clause should follow the project, click it and use Insert field.')}</p>}
           {suggestions.map((x) => (
             <label key={x.key} className="spx-tick">
-              <input type="checkbox" aria-label={`Link ${x.label}`} checked={!linkOff.has(x.key)} onChange={(e) => { const next = new Set(linkOff); if (e.target.checked) next.delete(x.key); else next.add(x.key); setLinkOff(next); }} />
-              <span><b>{x.value}</b> → {x.label} <span className="spx-note">· typed in {x.count} place{x.count === 1 ? '' : 's'}</span></span>
+              <input type="checkbox" aria-label={tr`Link ${x.label}`} checked={!linkOff.has(x.key)} onChange={(e) => { const next = new Set(linkOff); if (e.target.checked) next.delete(x.key); else next.add(x.key); setLinkOff(next); }} />
+              <span><b>{x.value}</b> → {x.label} <span className="spx-note">{tr`· typed in ${x.count} place${x.count === 1 ? '' : 's'}`}</span></span>
             </label>
           ))}
-          <p className="spx-note">A linked value becomes a field: it then changes with the project, and shows DATA REQUIRED if the project loses it. Untick a value that only happens to be the same (a rating that is not this board’s). Whole words only; fields already in the text are left alone.</p>
+          <p className="spx-note">{tr('A linked value becomes a field: it then changes with the project, and shows DATA REQUIRED if the project loses it. Untick a value that only happens to be the same (a rating that is not this board’s). Whole words only; fields already in the text are left alone.')}</p>
           <div className="spx-blk-tools">
-            <button type="button" onClick={linkChosen} disabled={suggestions.every((x) => linkOff.has(x.key))}>Link the ticked values</button>
-            <button type="button" onClick={() => setPanel(null)}>Close</button>
+            <button type="button" onClick={linkChosen} disabled={suggestions.every((x) => linkOff.has(x.key))}>{tr('Link the ticked values')}</button>
+            <button type="button" onClick={() => setPanel(null)}>{tr('Close')}</button>
           </div>
         </section>
       )}
       {panel === 'library' && tab !== 'setup' && tab !== 'review' && (
-        <section className="spx-card" aria-label="Templates">
-          <h4>Templates</h4>
-          {templates.length === 0 && <p className="spx-note">No templates yet. Write a product specification once — a heading with its clauses, a section or the whole document — then use Save as template.</p>}
+        <section className="spx-card" aria-label={tr('Templates')}>
+          <h4>{tr('Templates')}</h4>
+          {templates.length === 0 && <p className="spx-note">{tr('No templates yet. Write a product specification once — a heading with its clauses, a section or the whole document — then use Save as template.')}</p>}
           {templates.map((t) => (
             <div key={t.id} className="spx-tpl">
-              <span><b>{t.name}</b><br /><span className="spx-note">{TEMPLATE_KINDS[t.kind]} · {templateSummary(t)} · saved {t.updatedAt}</span></span>
-              <button type="button" aria-label={`Use template ${t.name}`} onClick={() => putTemplate(t)}>{t.kind === 'spec' ? 'Replace specification' : t.kind === 'section' ? 'Add after this section' : 'Add here'}</button>
-              <button type="button" aria-label={`Delete template ${t.name}`} title="Delete this template from the library" onClick={() => { if (keepTemplates(removeTemplate(templates, t.id))) onStatus?.(`Template deleted: ${t.name}`); }}><Trash2 size={15} aria-hidden /></button>
+              <span><b>{t.name}</b><br /><span className="spx-note">{tr`${TEMPLATE_KINDS[t.kind]} · ${templateSummary(t)} · saved ${t.updatedAt}`}</span></span>
+              <button type="button" aria-label={tr`Use template ${t.name}`} onClick={() => putTemplate(t)}>{t.kind === 'spec' ? tr('Replace specification') : t.kind === 'section' ? tr('Add after this section') : tr('Add here')}</button>
+              <button type="button" aria-label={tr`Delete template ${t.name}`} title={tr('Delete this template from the library')} onClick={() => { if (keepTemplates(removeTemplate(templates, t.id))) onStatus?.(`Template deleted: ${t.name}`); }}><Trash2 size={15} aria-hidden /></button>
             </div>
           ))}
-          <p className="spx-note">Clauses go in after the clause being edited (at the end of the section when none). The library is kept on this computer and synced with your LV Database library file.</p>
-          <div className="spx-blk-tools"><button type="button" onClick={() => setPanel(null)}>Close</button></div>
+          <p className="spx-note">{tr('Clauses go in after the clause being edited (at the end of the section when none). The library is kept on this computer and synced with your LV Database library file.')}</p>
+          <div className="spx-blk-tools"><button type="button" onClick={() => setPanel(null)}>{tr('Close')}</button></div>
         </section>
       )}
       {tab === 'review' ? (
         <div className="spx-setup">
-          <section className="spx-card" aria-label="Revisions">
-            <h4>Revisions of this specification</h4>
-            {revs.length === 0 && <p className="spx-note">None issued yet. The specification has revisions of its own, apart from the project’s: issue one when the wording goes out, and the next changes are tracked against it.</p>}
+          <section className="spx-card" aria-label={tr('Revisions')}>
+            <h4>{tr('Revisions of this specification')}</h4>
+            {revs.length === 0 && <p className="spx-note">{tr('None issued yet. The specification has revisions of its own, apart from the project’s: issue one when the wording goes out, and the next changes are tracked against it.')}</p>}
             {revs.length > 0 && (
               <table className="spx-revs"><tbody>
-                <tr><th>Rev</th><th>Date</th><th>Description</th><th>By</th></tr>
+                <tr><th>{tr('Rev')}</th><th>{tr('Date')}</th><th>{tr('Description')}</th><th>{tr('By')}</th></tr>
                 {revs.map((r) => <tr key={r.id}><td>{r.id}</td><td>{fmtDate(r.date)}</td><td>{r.description}</td><td>{r.by ?? ''}</td></tr>)}
               </tbody></table>
             )}
             <div className="spx-form" style={{ marginTop: 12 }}>
-              <label>Next revision</label>
-              <input aria-label="Revision id" value={revId} placeholder={nextRevisionId(revs)} onChange={(e) => setRevId(e.target.value)} />
-              <label>Description</label>
-              <input aria-label="Revision description" value={revNote} placeholder="e.g. Issued for tender" onChange={(e) => setRevNote(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') issue(); }} />
-              <label>By</label>
-              <input aria-label="Revision by" value={revBy} placeholder="Initials" onChange={(e) => setRevBy(e.target.value)} />
+              <label>{tr('Next revision')}</label>
+              <input aria-label={tr('Revision id')} value={revId} placeholder={nextRevisionId(revs)} onChange={(e) => setRevId(e.target.value)} />
+              <label>{tr('Description')}</label>
+              <input aria-label={tr('Revision description')} value={revNote} placeholder={tr('e.g. Issued for tender')} onChange={(e) => setRevNote(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') issue(); }} />
+              <label>{tr('By')}</label>
+              <input aria-label={tr('Revision by')} value={revBy} placeholder={tr('Initials')} onChange={(e) => setRevBy(e.target.value)} />
             </div>
             <div className="spx-blk-tools">
-              <button type="button" onClick={issue} disabled={!!issueError}>Issue revision {idToIssue}</button>
-              <span>{issueError ?? 'Issuing keeps the wording as it stands; later edits show as changes against it.'}</span>
+              <button type="button" onClick={issue} disabled={!!issueError}>{tr`Issue revision ${idToIssue}`}</button>
+              <span>{issueError ?? tr('Issuing keeps the wording as it stands; later edits show as changes against it.')}</span>
             </div>
-            <p className="spx-note">Once issued, the revision table on the cover and the “Revision and date” field follow these revisions instead of the project’s.</p>
+            <p className="spx-note">{tr('Once issued, the revision table on the cover and the “Revision and date” field follow these revisions instead of the project’s.')}</p>
           </section>
 
-          <section className="spx-card" aria-label="Changes">
-            <h4>{changes.base ? `Changes in revision ${changes.rev}${changes.issued ? '' : ' (draft)'} — against revision ${changes.base}` : 'Changes'}</h4>
-            {!changes.base && <p className="spx-note">{revs.length === 0 ? 'Changes are listed once a revision is issued and the wording is edited.' : `Revision ${lastRev!.id} is the first: there is no earlier revision to compare it with. Edit the wording and the changes since ${lastRev!.id} are listed here.`}</p>}
-            {changes.base && changeList.length === 0 && <p className="spx-note">No changes.</p>}
+          <section className="spx-card" aria-label={tr('Changes')}>
+            <h4>{changes.base ? tr`Changes in revision ${changes.rev}${changes.issued ? '' : tr(' (draft)')} — against revision ${changes.base}` : tr('Changes')}</h4>
+            {!changes.base && <p className="spx-note">{revs.length === 0 ? tr('Changes are listed once a revision is issued and the wording is edited.') : tr`Revision ${lastRev!.id} is the first: there is no earlier revision to compare it with. Edit the wording and the changes since ${lastRev!.id} are listed here.`}</p>}
+            {changes.base && changeList.length === 0 && <p className="spx-note">{tr('No changes.')}</p>}
             {changeList.length > 0 && (
               <table className="spx-revs"><tbody>
-                <tr><th>Clause</th><th>Change</th><th>Text</th></tr>
+                <tr><th>{tr('Clause')}</th><th>{tr('Change')}</th><th>{tr('Text')}</th></tr>
                 {changeList.map((r, i) => (
-                  <tr key={i} className={r.sectionId ? 'go' : ''} onClick={r.sectionId ? () => { setSectionId(r.sectionId!); setClauseId(null); setTab('home'); } : undefined} title={r.sectionId ? 'Open this section' : undefined}>
+                  <tr key={i} className={r.sectionId ? 'go' : ''} onClick={r.sectionId ? () => { setSectionId(r.sectionId!); setClauseId(null); setTab('home'); } : undefined} title={r.sectionId ? tr('Open this section') : undefined}>
                     <td>{r.ref}</td><td>{r.what}</td><td>{r.text}</td>
                   </tr>
                 ))}
               </tbody></table>
             )}
-            <p className="spx-note">Show changes sets how these print: a grey highlight, a revision cloud round the line (a box in the Word file), a revision mark △{changes.rev}, the deleted words struck through, and this list as a page after the contents. Moving a clause is not a change; a change of a project value in a field is not either.</p>
+            <p className="spx-note">{tr`Show changes sets how these print: a grey highlight, a revision cloud round the line (a box in the Word file), a revision mark △${changes.rev}, the deleted words struck through, and this list as a page after the contents. Moving a clause is not a change; a change of a project value in a field is not either.`}</p>
           </section>
         </div>
       ) : tab === 'setup' ? (
         <div className="spx-setup">
-          <section className="spx-card" aria-label="Document and parties">
-            <h4>Document and parties</h4>
+          <section className="spx-card" aria-label={tr('Document and parties')}>
+            <h4>{tr('Document and parties')}</h4>
             <div className="spx-form">
-              <label>Document title</label><Entry label="Document title" value={doc.title} onSave={(v) => save(withTitle(doc, v))} />
-              <label>Document number</label><Entry label="Document number" value={info.number ?? ''} onSave={(v) => save(withInfo(doc, { number: v }))} />
-              <label>Status</label><Entry label="Status" value={info.status ?? ''} placeholder="e.g. For tender" onSave={(v) => save(withInfo(doc, { status: v }))} />
-              {SPEC_PARTIES.map((x) => { const from = x.from(project)?.trim(); return [<label key={`${x.key}l`}>{x.label}</label>, <Entry key={x.key} label={x.label} value={info[x.key] ?? ''} placeholder={from ? `From the project: ${from}` : undefined} onSave={(v) => save(withInfo(doc, { [x.key]: v }))} />]; })}
+              <label>{tr('Document title')}</label><Entry label={tr('Document title')} value={doc.title} onSave={(v) => save(withTitle(doc, v))} />
+              <label>{tr('Document number')}</label><Entry label={tr('Document number')} value={info.number ?? ''} onSave={(v) => save(withInfo(doc, { number: v }))} />
+              <label>{tr('Status')}</label><Entry label={tr('Status')} value={info.status ?? ''} placeholder={tr('e.g. For tender')} onSave={(v) => save(withInfo(doc, { status: v }))} />
+              {SPEC_PARTIES.map((x) => { const from = x.from(project)?.trim(); return [<label key={`${x.key}l`}>{x.label}</label>, <Entry key={x.key} label={x.label} value={info[x.key] ?? ''} placeholder={from ? tr`From the project: ${from}` : undefined} onSave={(v) => save(withInfo(doc, { [x.key]: v }))} />]; })}
             </div>
-            <p className="spx-note">A party left blank is read from the project information where the project has it. Each of these is a field you can put in a clause, the header or the footer.</p>
+            <p className="spx-note">{tr('A party left blank is read from the project information where the project has it. Each of these is a field you can put in a clause, the header or the footer.')}</p>
           </section>
 
-          <section className="spx-card" aria-label="Additional details">
-            <h4>Additional details</h4>
-            {(info.details ?? []).length === 0 && <p className="spx-note">None yet. Use Add detail for anything else the document needs — plot number, contract number, authority, a second consultant.</p>}
+          <section className="spx-card" aria-label={tr('Additional details')}>
+            <h4>{tr('Additional details')}</h4>
+            {(info.details ?? []).length === 0 && <p className="spx-note">{tr('None yet. Use Add detail for anything else the document needs — plot number, contract number, authority, a second consultant.')}</p>}
             {(info.details ?? []).map((d) => (
               <div key={d.id} className="spx-det">
-                <Entry label={`Detail ${d.id} name`} value={d.name} placeholder="Name" onSave={(v) => save(withDetail(doc, d.id, { name: v }))} />
-                <Entry label={`Detail ${d.id} value`} value={d.value} placeholder="Value" onSave={(v) => save(withDetail(doc, d.id, { value: v }))} />
-                <button type="button" aria-label={`Remove detail ${d.name || d.id}`} title="Remove this detail" onClick={() => dropDetail(d.id)}><Trash2 size={16} aria-hidden /></button>
-                <span className="spx-key">Field: {'{{'}detail.{d.id}{'}}'}</span>
+                <Entry label={tr`Detail ${d.id} name`} value={d.name} placeholder={tr('Name')} onSave={(v) => save(withDetail(doc, d.id, { name: v }))} />
+                <Entry label={tr`Detail ${d.id} value`} value={d.value} placeholder={tr('Value')} onSave={(v) => save(withDetail(doc, d.id, { value: v }))} />
+                <button type="button" aria-label={tr`Remove detail ${d.name || d.id}`} title={tr('Remove this detail')} onClick={() => dropDetail(d.id)}><Trash2 size={16} aria-hidden /></button>
+                <span className="spx-key">{tr`Field: {{detail.${d.id}}}`}</span>
               </div>
             ))}
-            <p className="spx-note">Details with a value print under the title on the first page, after the parties.</p>
+            <p className="spx-note">{tr('Details with a value print under the title on the first page, after the parties.')}</p>
           </section>
 
-          <section className="spx-card" aria-label="Cover page and contents page">
-            <h4>Cover page and contents page</h4>
-            <label className="spx-tick"><input type="checkbox" checked={setup.cover.on} onChange={(e) => save(withCover(doc, { on: e.target.checked }))} /> Cover page</label>
+          <section className="spx-card" aria-label={tr('Cover page and contents page')}>
+            <h4>{tr('Cover page and contents page')}</h4>
+            <label className="spx-tick"><input type="checkbox" checked={setup.cover.on} onChange={(e) => save(withCover(doc, { on: e.target.checked }))} />{tr(' Cover page')}</label>
             <div className="spx-sub">
-              {([['logo', 'Logo'], ['parties', 'Parties'], ['details', 'Additional details'], ['revisions', 'Revision table']] as const).map(([k, l]) => (
-                <label key={k} className="spx-tick"><input type="checkbox" disabled={!setup.cover.on} checked={setup.cover[k]} aria-label={`Cover: ${l}`} onChange={(e) => save(withCover(doc, { [k]: e.target.checked }))} /> {l}</label>
+              {([['logo', tr('Logo')], ['parties', tr('Parties')], ['details', tr('Additional details')], ['revisions', tr('Revision table')]] as const).map(([k, l]) => (
+                <label key={k} className="spx-tick"><input type="checkbox" disabled={!setup.cover.on} checked={setup.cover[k]} aria-label={tr`Cover: ${l}`} onChange={(e) => save(withCover(doc, { [k]: e.target.checked }))} /> {l}</label>
               ))}
             </div>
-            <div className="spx-form"><label>Note on the cover</label><Entry label="Note on the cover" value={doc.setup?.cover?.note ?? ''} placeholder="Blank for none" onSave={(v) => save(withCover(doc, { note: v.trim() || undefined }))} /></div>
-            <label className="spx-tick"><input type="checkbox" checked={setup.contents.on} onChange={(e) => save(withContents(doc, { on: e.target.checked }))} /> Contents page</label>
+            <div className="spx-form"><label>{tr('Note on the cover')}</label><Entry label={tr('Note on the cover')} value={doc.setup?.cover?.note ?? ''} placeholder={tr('Blank for none')} onSave={(v) => save(withCover(doc, { note: v.trim() || undefined }))} /></div>
+            <label className="spx-tick"><input type="checkbox" checked={setup.contents.on} onChange={(e) => save(withContents(doc, { on: e.target.checked }))} />{tr(' Contents page')}</label>
             <div className="spx-sub">
-              <label className="spx-tick"><input type="checkbox" disabled={!setup.contents.on} checked={setup.contents.headings} onChange={(e) => save(withContents(doc, { headings: e.target.checked }))} /> List the clause headings</label>
-              <label className="spx-tick"><input type="checkbox" disabled={!setup.contents.on} checked={setup.contents.pageNumbers} onChange={(e) => save(withContents(doc, { pageNumbers: e.target.checked }))} /> Page numbers</label>
+              <label className="spx-tick"><input type="checkbox" disabled={!setup.contents.on} checked={setup.contents.headings} onChange={(e) => save(withContents(doc, { headings: e.target.checked }))} />{tr(' List the clause headings')}</label>
+              <label className="spx-tick"><input type="checkbox" disabled={!setup.contents.on} checked={setup.contents.pageNumbers} onChange={(e) => save(withContents(doc, { pageNumbers: e.target.checked }))} />{tr(' Page numbers')}</label>
             </div>
-            <p className="spx-note">The cover shows the title, the project, the document number, status and revision, with no header or footer. The revision table lists the project’s issued revisions ({specRevisionRows(project).length || 'none yet'}) until the specification has revisions of its own. In the Word file the contents page numbers are Word fields: Word fills them in when the file is opened.</p>
+            <p className="spx-note">{tr`The cover shows the title, the project, the document number, status and revision, with no header or footer. The revision table lists the project’s issued revisions (${specRevisionRows(project).length || tr('none yet')}) until the specification has revisions of its own. In the Word file the contents page numbers are Word fields: Word fills them in when the file is opened.`}</p>
           </section>
 
-          <section className="spx-card" aria-label="Page setup">
-            <h4>Page setup</h4>
+          <section className="spx-card" aria-label={tr('Page setup')}>
+            <h4>{tr('Page setup')}</h4>
             <div className="spx-form">
-              <label>Paper</label>
-              <select aria-label="Paper" value={setup.paper} onChange={(e) => save(withSetup(doc, { paper: e.target.value as SpecPaper }))}><option value="A4">A4</option><option value="A3">A3</option></select>
-              <label>Orientation</label>
-              <select aria-label="Orientation" value={setup.landscape ? 'landscape' : 'portrait'} onChange={(e) => save(withSetup(doc, { landscape: e.target.value === 'landscape' }))}><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
-              <label>Margins, mm</label>
-              <div className="spx-four">{MARGINS.map((m) => <Entry key={m} type="number" label={`Margin ${m}`} value={String(setup.marginsMm[m])} onSave={(v) => setMargin(m, v)} />)}</div>
+              <label>{tr('Paper')}</label>
+              <select aria-label={tr('Paper')} value={setup.paper} onChange={(e) => save(withSetup(doc, { paper: e.target.value as SpecPaper }))}><option value="A4">A4</option><option value="A3">A3</option></select>
+              <label>{tr('Orientation')}</label>
+              <select aria-label={tr('Orientation')} value={setup.landscape ? 'landscape' : 'portrait'} onChange={(e) => save(withSetup(doc, { landscape: e.target.value === 'landscape' }))}><option value="portrait">{tr('Portrait')}</option><option value="landscape">{tr('Landscape')}</option></select>
+              <label>{tr('Margins, mm')}</label>
+              <div className="spx-four">{MARGINS.map((m) => <Entry key={m} type="number" label={tr`Margin ${m}`} value={String(setup.marginsMm[m])} onSave={(v) => setMargin(m, v)} />)}</div>
             </div>
-            <p className="spx-note">Margins in the order top, right, bottom, left; each between 5 and 60 mm. The header and footer print inside the top and bottom margins.</p>
+            <p className="spx-note">{tr('Margins in the order top, right, bottom, left; each between 5 and 60 mm. The header and footer print inside the top and bottom margins.')}</p>
           </section>
 
-          <section className="spx-card" aria-label="Header, footer, logo and watermark">
-            <h4>Header, footer, logo and watermark</h4>
+          <section className="spx-card" aria-label={tr('Header, footer, logo and watermark')}>
+            <h4>{tr('Header, footer, logo and watermark')}</h4>
             <div className="spx-form">
-              <label>Header</label>
-              <div className="spx-three">{SIDES.map((side, i) => <Entry key={side} label={`Header ${side}`} value={setup.header[i]} placeholder={side} onSave={(v) => setSlot('header', i, v)} />)}</div>
-              <label>Footer</label>
-              <div className="spx-three">{SIDES.map((side, i) => <Entry key={side} label={`Footer ${side}`} value={setup.footer[i]} placeholder={side} onSave={(v) => setSlot('footer', i, v)} />)}</div>
-              <label>Logo</label>
+              <label>{tr('Header')}</label>
+              <div className="spx-three">{SIDES.map((side, i) => <Entry key={side} label={tr`Header ${side}`} value={setup.header[i]} placeholder={side} onSave={(v) => setSlot('header', i, v)} />)}</div>
+              <label>{tr('Footer')}</label>
+              <div className="spx-three">{SIDES.map((side, i) => <Entry key={side} label={tr`Footer ${side}`} value={setup.footer[i]} placeholder={side} onSave={(v) => setSlot('footer', i, v)} />)}</div>
+              <label>{tr('Logo')}</label>
               <div style={{ display: 'flex', gap: 10, alignItems: 'center', minWidth: 0 }}>
-                {setup.logo ? <img className="spx-logo" src={setup.logo} alt="Logo" /> : <span className="spx-note">No logo — use Choose logo</span>}
-                {setup.logo && <span className="spx-note">{doc.setup?.logo ? 'This specification’s own' : 'The project’s company logo'}</span>}
+                {setup.logo ? <img className="spx-logo" src={setup.logo} alt={tr('Logo')} /> : <span className="spx-note">{tr('No logo — use Choose logo')}</span>}
+                {setup.logo && <span className="spx-note">{doc.setup?.logo ? tr('This specification’s own') : tr('The project’s company logo')}</span>}
               </div>
-              <label>Logo position</label>
-              <select aria-label="Logo position" value={setup.logoPlace} onChange={(e) => save(withSetup(doc, { logoPlace: e.target.value as SpecLogoPlace }))}>{LOGO_PLACES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-              <label>Watermark</label><Entry label="Watermark" value={doc.setup?.watermark ?? ''} placeholder="e.g. DRAFT — blank for none" onSave={(v) => save(withSetup(doc, { watermark: v.trim() || undefined }))} />
+              <label>{tr('Logo position')}</label>
+              <select aria-label={tr('Logo position')} value={setup.logoPlace} onChange={(e) => save(withSetup(doc, { logoPlace: e.target.value as SpecLogoPlace }))}>{LOGO_PLACES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+              <label>{tr('Watermark')}</label><Entry label={tr('Watermark')} value={doc.setup?.watermark ?? ''} placeholder={tr('e.g. DRAFT — blank for none')} onSave={(v) => save(withSetup(doc, { watermark: v.trim() || undefined }))} />
             </div>
-            <p className="spx-note">Left, centre and right. Use any field, and {'{{'}page{'}}'} and {'{{'}pages{'}}'} for page numbers — the default footer is “{SPEC_SETUP.footer[2]}”. The logo takes the place of the text at its position. The watermark prints light grey behind the text of every page.</p>
-            <div className="spx-paper" aria-label="Header and footer as printed" style={{ padding: '14px 18px' }}>
+            <p className="spx-note">{tr`Left, centre and right. Use any field, and {{page}} and {{pages}} for page numbers — the default footer is “${SPEC_SETUP.footer[2]}”. The logo takes the place of the text at its position. The watermark prints light grey behind the text of every page.`}</p>
+            <div className="spx-paper" aria-label={tr('Header and footer as printed')} style={{ padding: '14px 18px' }}>
               <div className="spx-head">{setup.header.map((x, i) => <span key={i}>{setup.logo && setup.logoPlace === `header-${['left', 'center', 'right'][i]}` ? '[logo]' : slotText(x, doc, project)}</span>)}</div>
               <div className="spx-foot" style={{ marginTop: 6 }}>{setup.footer.map((x, i) => <span key={i}>{setup.logo && setup.logoPlace === `footer-${['left', 'center', 'right'][i]}` ? '[logo]' : slotText(x, doc, project)}</span>)}</div>
             </div>
@@ -667,25 +668,25 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
         </div>
       ) : (
       <div className="spx-cols">
-        <section className="spx-card" aria-label="Sections">
-          <h4>Sections</h4>
+        <section className="spx-card" aria-label={tr('Sections')}>
+          <h4>{tr('Sections')}</h4>
           {doc.sections.map((s) => (
             <div key={s.id} className={`spx-sec${s.id === section.id ? ' on' : ''}${s.included ? ' in' : ''}`}>
-              <input type="checkbox" checked={s.included} aria-label={`Include ${s.title}`} onChange={(e) => save(withSectionIncluded(doc, s.id, e.target.checked))} />
+              <input type="checkbox" checked={s.included} aria-label={tr`Include ${s.title}`} onChange={(e) => save(withSectionIncluded(doc, s.id, e.target.checked))} />
               {renaming && s.id === section.id
-                ? <input type="text" aria-label="Section title" autoFocus defaultValue={s.title} style={{ flex: 1, minWidth: 0, width: 'auto', height: 28 }}
+                ? <input type="text" aria-label={tr('Section title')} autoFocus defaultValue={s.title} style={{ flex: 1, minWidth: 0, width: 'auto', height: 28 }}
                     onKeyDown={(e) => { if (e.key === 'Enter') rename(e.currentTarget.value); else if (e.key === 'Escape') setRenaming(false); }} onBlur={(e) => rename(e.currentTarget.value)} />
                 : <button type="button" aria-current={s.id === section.id} onClick={() => { setSectionId(s.id); pick(null); setRenaming(false); }}><span className="spx-sec-n">{numberOf(s.id)}</span><span className="spx-sec-t">{s.title}</span></button>}
             </div>
           ))}
-          <p className="spx-note">Tick a section to include it. Clauses renumber by themselves. An appendix is lettered and goes after the numbered sections.</p>
+          <p className="spx-note">{tr('Tick a section to include it. Clauses renumber by themselves. An appendix is lettered and goes after the numbered sections.')}</p>
         </section>
 
-        <div className="spx-paper" aria-label={`Section ${section.title}`} tabIndex={0} onPaste={onPaste}>
+        <div className="spx-paper" aria-label={tr`Section ${section.title}`} tabIndex={0} onPaste={onPaste}>
           <div className="spx-head">{setup.header.map((x, i) => <span key={i}>{setup.logo && setup.logoPlace === `header-${['left', 'center', 'right'][i]}` ? '[logo]' : slotText(x, doc, project)}</span>)}</div>
           <h5>{block.heading}</h5>
-          {!section.included && <p className="spx-off">This section is not included in the specification. Tick it in the list to include it.</p>}
-          {block.lines.length === 0 && <p className="spx-off">No clauses yet. Use Add clause.</p>}
+          {!section.included && <p className="spx-off">{tr('This section is not included in the specification. Tick it in the list to include it.')}</p>}
+          {block.lines.length === 0 && <p className="spx-off">{tr('No clauses yet. Use Add clause.')}</p>}
           {block.lines.map((l) => {
             const c = section.clauses.find((x) => x.id === l.id)!;
             const sel = l.id === clauseId;
@@ -694,7 +695,7 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
               return (
                 <div key={l.id} data-clause={l.id} className={`spx-line blk${sel ? ' sel' : ''}${l.breakBefore ? ' brk' : ''}${lineMark(l.id) ? ' rvc' : ''}`} data-rev={lineMark(l.id)} onClick={() => { if (!sel) { pick(l.id); setCell_(null); } }}>
                   {sel
-                    ? <input key={`${c.id}:${c.text}`} className="spx-capin" aria-label={`${l.label} caption`} defaultValue={c.text} placeholder={`${l.label} — caption (optional)`} onBlur={(e) => commitText(c.id, e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+                    ? <input key={`${c.id}:${c.text}`} className="spx-capin" aria-label={tr`${l.label} caption`} defaultValue={c.text} placeholder={tr`${l.label} — caption (optional)`} onBlur={(e) => commitText(c.id, e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
                     : l.table && <div className="spx-cap">{captionText(l)}</div>}
                   {l.table && t && (
                     <table className="spx-tb" aria-label={l.label}>
@@ -702,7 +703,7 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
                         {t.rows.map((row, r) => (
                           <tr key={r}>{row.map((v, k) => {
                             const Tag = l.table!.header && r === 0 ? 'th' : 'td';
-                            return <Tag key={k}>{sel ? <input key={`${r}:${k}:${v}`} aria-label={`${l.label} row ${r + 1} column ${k + 1}`} defaultValue={v} onFocus={() => setCell_([r, k])} onBlur={(e) => { if (e.currentTarget.value !== v) setTable(c, setCell(t, r, k, e.currentTarget.value)); }} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} /> : v}</Tag>;
+                            return <Tag key={k}>{sel ? <input key={`${r}:${k}:${v}`} aria-label={tr`${l.label} row ${r + 1} column ${k + 1}`} defaultValue={v} onFocus={() => setCell_([r, k])} onBlur={(e) => { if (e.currentTarget.value !== v) setTable(c, setCell(t, r, k, e.currentTarget.value)); }} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} /> : v}</Tag>;
                           })}</tr>
                         ))}
                       </tbody>
@@ -711,23 +712,23 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
                   {l.image && <img className="spx-pic" src={l.image.src} alt={captionText(l)} style={{ width: `${l.image.widthPct}%` }} />}
                   {!sel && l.image && <div className="spx-cap">{captionText(l)}</div>}
                   {sel && t && (
-                    <div className="spx-blk-tools" aria-label="Table tools">
-                      <button type="button" onClick={() => setTable(c, addRow(t, at?.[0]))}><Rows3 size={13} aria-hidden /> Add row</button>
-                      <button type="button" onClick={() => setTable(c, addCol(t, at?.[1]))}><Columns3 size={13} aria-hidden /> Add column</button>
-                      <button type="button" disabled={!at || nr <= 1} onClick={() => { setTable(c, deleteRow(t, at![0])); setCell_(null); }}>Delete row</button>
-                      <button type="button" disabled={!at || nc <= 1} onClick={() => { setTable(c, deleteCol(t, at![1])); setCell_(null); }}>Delete column</button>
-                      <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}><input type="checkbox" checked={l.table!.header} onChange={(e) => setTable(c, { ...t, header: e.target.checked })} /> Header row</label>
-                      <span>{nr} × {nc}{at ? ` · row ${at[0] + 1}, column ${at[1] + 1}` : ' · click a cell for row and column tools'}</span>
+                    <div className="spx-blk-tools" aria-label={tr('Table tools')}>
+                      <button type="button" onClick={() => setTable(c, addRow(t, at?.[0]))}><Rows3 size={13} aria-hidden />{tr(' Add row')}</button>
+                      <button type="button" onClick={() => setTable(c, addCol(t, at?.[1]))}><Columns3 size={13} aria-hidden />{tr(' Add column')}</button>
+                      <button type="button" disabled={!at || nr <= 1} onClick={() => { setTable(c, deleteRow(t, at![0])); setCell_(null); }}>{tr('Delete row')}</button>
+                      <button type="button" disabled={!at || nc <= 1} onClick={() => { setTable(c, deleteCol(t, at![1])); setCell_(null); }}>{tr('Delete column')}</button>
+                      <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}><input type="checkbox" checked={l.table!.header} onChange={(e) => setTable(c, { ...t, header: e.target.checked })} />{tr(' Header row')}</label>
+                      <span>{nr} × {nc}{at ? tr` · row ${at[0] + 1}, column ${at[1] + 1}` : tr(' · click a cell for row and column tools')}</span>
                     </div>
                   )}
                   {sel && c.image && (
-                    <div className="spx-blk-tools" aria-label="Picture tools">
-                      <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>Width
-                        <select aria-label="Picture width" value={l.image!.widthPct} onChange={(e) => save(withClause(doc, section.id, c.id, { image: { ...c.image!, widthPct: Number(e.target.value) } }))}>
-                          {[25, 40, 50, 60, 75, 100].map((w) => <option key={w} value={w}>{w} % of the text width</option>)}
+                    <div className="spx-blk-tools" aria-label={tr('Picture tools')}>
+                      <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>{tr('Width')}
+                        <select aria-label={tr('Picture width')} value={l.image!.widthPct} onChange={(e) => save(withClause(doc, section.id, c.id, { image: { ...c.image!, widthPct: Number(e.target.value) } }))}>
+                          {[25, 40, 50, 60, 75, 100].map((w) => <option key={w} value={w}>{tr`${w} % of the text width`}</option>)}
                         </select>
                       </label>
-                      <span>{c.image.w} × {c.image.h} pixels</span>
+                      <span>{tr`${c.image.w} × ${c.image.h} pixels`}</span>
                     </div>
                   )}
                 </div>
@@ -737,24 +738,24 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
               <div key={l.id} data-clause={l.id} className={`spx-line ${KIND_CLASS[l.kind]}${sel ? ' sel' : ''}${l.level ? ` l${l.level}` : ''}${l.breakBefore ? ' brk' : ''}${lineMark(l.id) ? ' rvc' : ''}`} data-rev={lineMark(l.id)} onClick={() => { if (!sel) pick(l.id); }}>
                 <span>{l.no}</span>
                 {sel
-                  ? <textarea ref={editor} key={`${c.id}:${c.text}`} aria-label={`Edit clause ${l.no}`} defaultValue={c.text} autoFocus spellCheck
+                  ? <textarea ref={editor} key={`${c.id}:${c.text}`} aria-label={tr`Edit clause ${l.no}`} defaultValue={c.text} autoFocus spellCheck
                       onSelect={keep} onKeyUp={keep} onClick={keep} onBlur={(e) => { keep(e); commitText(c.id, e.currentTarget.value); }}
                       onKeyDown={(e) => { if (e.key === 'Escape') { e.currentTarget.value = c.text; pick(null); } }} />
-                  : <span>{l.runs.map((r, i) => ('text' in r ? <span key={i}>{r.text}</span> : r.value !== undefined ? <span key={i} className="spx-f" title={`Project value: ${r.label}`}>{r.value}</span> : <span key={i} className="spx-m" title={`The project has no value for: ${r.label}`}>DATA REQUIRED: {r.label}</span>))}</span>}
+                  : <span>{l.runs.map((r, i) => ('text' in r ? <span key={i}>{r.text}</span> : r.value !== undefined ? <span key={i} className="spx-f" title={tr`Project value: ${r.label}`}>{r.value}</span> : <span key={i} className="spx-m" title={tr`The project has no value for: ${r.label}`}>{tr`DATA REQUIRED: ${r.label}`}</span>))}</span>}
               </div>
             );
           })}
         </div>
 
-        <section className="spx-card" aria-label="Project fields in this section">
-          <h4>Project fields in this section</h4>
-          {used.length === 0 && <p className="spx-note">No project values in this section yet. Click a clause, then Insert field.</p>}
-          {used.map((k) => { const f = fields.find((x) => x.key === k); return <div key={k} className="spx-field"><span>{f?.label ?? k}</span>{f?.value !== undefined ? <b>{f.value}</b> : <span className="bad">Not set</span>}</div>; })}
-          <p className="spx-note">A value that is not set shows as DATA REQUIRED on the page. Set it in the project and it fills in here. In a clause, a field is written as {'{{'}key{'}}'}.</p>
+        <section className="spx-card" aria-label={tr('Project fields in this section')}>
+          <h4>{tr('Project fields in this section')}</h4>
+          {used.length === 0 && <p className="spx-note">{tr('No project values in this section yet. Click a clause, then Insert field.')}</p>}
+          {used.map((k) => { const f = fields.find((x) => x.key === k); return <div key={k} className="spx-field"><span>{f?.label ?? k}</span>{f?.value !== undefined ? <b>{f.value}</b> : <span className="bad">{tr('Not set')}</span>}</div>; })}
+          <p className="spx-note">{tr('A value that is not set shows as DATA REQUIRED on the page. Set it in the project and it fills in here. In a clause, a field is written as {{key}}.')}</p>
         </section>
       </div>
       )}
-      <p className="spx-note">Click a clause to edit it; click elsewhere to finish, Esc to cancel. Copy cells in Sheets or Excel, click the page and press Ctrl+V to put them in as a table; a copied picture goes in the same way. Greyed tools come in later stages.</p>
+      <p className="spx-note">{tr('Click a clause to edit it; click elsewhere to finish, Esc to cancel. Copy cells in Sheets or Excel, click the page and press Ctrl+V to put them in as a table; a copied picture goes in the same way. Greyed tools come in later stages.')}</p>
     </div>
   );
 }

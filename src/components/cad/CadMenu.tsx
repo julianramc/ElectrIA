@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Check, ChevronRight } from 'lucide-react';
 import type { CtxEntry, CtxHead, CtxItem } from './cadContextMenu';
@@ -91,7 +92,7 @@ export default function CadMenu({ left, top, head, items, label, onPick, onClose
       onMouseEnter={(e) => { if (lvl === 0) { if (x.sub) openList(0, i, e.currentTarget); else { setOpen(null); setOpen2(null); } } else if (lvl === 1) { if (x.sub) openList(1, i, e.currentTarget); else setOpen2(null); } }}
       onClick={(e) => { if (x.sub) { if (lvl === 0) { if (open?.i === i) { setOpen(null); setOpen2(null); } else openList(0, i, e.currentTarget); } else if (open2?.i === i) setOpen2(null); else openList(1, i, e.currentTarget); } else run(x); }}>
       <span className={`ic${x.now ? ' now' : ''}`}>{icon(x)}</span><span className="lb">{x.label}</span>
-      {(x.now || x.key) && <small className="k">{x.now ? x.key ?? 'now' : x.key}</small>}
+      {(x.now || x.key) && <small className="k">{x.now ? x.key ?? tr('now') : x.key}</small>}
       {/* The check's slot on every row with a key, so the keys line up whether a row is on or not. */}
       {!x.sub && (x.key || x.now || x.on !== undefined) && <span className="ck">{x.on && <Check size={12} strokeWidth={2.2} aria-hidden />}</span>}
       {x.sub && <span className="ch"><ChevronRight size={14} strokeWidth={1.8} aria-hidden /></span>}

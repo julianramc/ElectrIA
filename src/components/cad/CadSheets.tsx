@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useState } from 'react';
 import type { Project } from '../../types';
 import type { CalcRun } from '../../calc/runs';
@@ -61,7 +62,7 @@ export default function CadSheets({ project, calcProject, results, annotations, 
           <div className="cs-main">
             <SheetWorkspace project={project} run={run} sheetId={sheetId!} design={design} settingsHost={host} ui={ui} onChange={onChange} onStatus={onStatus} onActive={onActive} />
           </div>
-          <aside ref={setHost} className="sheet-side" aria-label="Sheet" />
+          <aside ref={setHost} className="sheet-side" aria-label={tr('Sheet')} />
         </>
       ) : (
         <div className="cs-main cs-register">

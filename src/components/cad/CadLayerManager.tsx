@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { Check, Lightbulb, LightbulbOff, Lock, LockOpen, Plus, Printer, Snowflake, Sun, Trash2, X } from 'lucide-react';
 import { drawnLayers, LINETYPE_IDS, LINETYPES, LINEWEIGHTS, styleOf, type LayerStyle, type LinetypeId } from '../../model/cadLayerStyle';
@@ -75,7 +76,7 @@ function CellList<T extends string | number>({ label, value, options, onPick }: 
     <span className="cad-lp-dd" ref={box}>
       <button type="button" className="cad-lp-cell" aria-label={label} aria-expanded={open} onClick={() => setOpen(!open)}>{options.find((o) => o.value === value)?.label ?? String(value)}</button>
       {open && (
-        <div className="cad-lp-pop" role="listbox" aria-label={`${label} list`} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); } }}>
+        <div className="cad-lp-pop" role="listbox" aria-label={tr`${label} list`} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); } }}>
           {options.map((o) => <button key={String(o.value)} type="button" role="option" aria-selected={o.value === value} onClick={() => { setOpen(false); onPick(o.value); }}>{o.label}</button>)}
         </div>
       )}
@@ -84,7 +85,7 @@ function CellList<T extends string | number>({ label, value, options, onPick }: 
 }
 
 const LT_OPTIONS = LINETYPE_IDS.map((l) => ({ value: l, label: LINETYPES[l].label }));
-const LW_OPTIONS = LINEWEIGHTS.map((w) => ({ value: w, label: w ? w.toFixed(2) : 'Default' }));
+const LW_OPTIONS = LINEWEIGHTS.map((w) => ({ value: w, label: w ? w.toFixed(2) : tr('Default') }));
 
 export function LayerPalette({ file, rows, current, states, isolated, viewport, onApply, onNew, onRename, onDelete, onCurrent, onIsolate, onUnisolate, onSaveState, onRestoreState, onDeleteState, onClose }: {
   file: string;
@@ -132,7 +133,7 @@ export function LayerPalette({ file, rows, current, states, isolated, viewport, 
     setNote('');
     if (patch.freeze) {
       const cur = list.find(isCurrent);
-      if (cur) { setNote(`${cur.name} is the current layer; it cannot be frozen.`); list = list.filter((x) => x !== cur); }
+      if (cur) { setNote(tr`${cur.name} is the current layer; it cannot be frozen.`); list = list.filter((x) => x !== cur); }
     }
     if (list.length) onApply(list, patch);
   };
@@ -159,15 +160,15 @@ export function LayerPalette({ file, rows, current, states, isolated, viewport, 
     pick(`drawn:${to}`); setEdit(null); setNote('');
   };
   const del = (list: LayerRow[]) => {
-    if (!list.length) { setNote('Select the layers to delete first.'); return; }
+    if (!list.length) { setNote(tr('Select the layers to delete first.')); return; }
     const why = list.map((r) => deleteRefusal(r, r.count, current)).find(Boolean);
     if (why) { setNote(why); return; }
-    onDelete(list); setSel([]); setNote(`${list.length === 1 ? list[0].name : `${list.length} layers`} deleted.`);
+    onDelete(list); setSel([]); setNote(tr`${list.length === 1 ? list[0].name : tr`${list.length} layers`} deleted.`);
   };
   const setCurrent = (r: LayerRow | undefined) => {
-    if (!r) { setNote('Select a layer first.'); return; }
-    if (r.group !== 'drawn') { setNote(`${r.name} is ${r.group === 'arch' ? 'the architect\'s' : 'a reference\'s'}: new objects go on the app's drawn layers.`); return; }
-    if (r.freeze) { setNote(`${r.name} is frozen; thaw it to make it current.`); return; }
+    if (!r) { setNote(tr('Select a layer first.')); return; }
+    if (r.group !== 'drawn') { setNote(tr`${r.name} is ${r.group === 'arch' ? tr('the architect\'s') : tr('a reference\'s')}: new objects go on the app's drawn layers.`); return; }
+    if (r.freeze) { setNote(tr`${r.name} is frozen; thaw it to make it current.`); return; }
     setNote(''); onCurrent(r.name);
   };
   const keys = (e: ReactKeyboardEvent) => {
@@ -186,23 +187,23 @@ export function LayerPalette({ file, rows, current, states, isolated, viewport, 
     <tr key={`g:${title}`} className="cad-lp-grp"><td colSpan={cols}>{title}</td></tr>,
     ...g.map((r) => (
       <tr key={r.key} className={sel.includes(r.key) ? 'sel' : undefined} aria-selected={sel.includes(r.key)}>
-        <td className="c" title={TIP.cur} onDoubleClick={() => setCurrent(r)}>{isCurrent(r) ? <Check size={12} className="cad-lp-cur" aria-label={`${r.name} is current`} /> : null}</td>
+        <td className="c" title={TIP.cur} onDoubleClick={() => setCurrent(r)}>{isCurrent(r) ? <Check size={12} className="cad-lp-cur" aria-label={tr`${r.name} is current`} /> : null}</td>
         <td className="cad-lp-name" onClick={(e) => choose(r, e)} onDoubleClick={() => startRename(r)}>
           {edit?.key === r.key ? (
-            <input autoFocus aria-label="Layer name" value={edit.value} onChange={(e) => setEdit({ ...edit, value: e.target.value })} onBlur={commitRename}
+            <input autoFocus aria-label={tr('Layer name')} value={edit.value} onChange={(e) => setEdit({ ...edit, value: e.target.value })} onBlur={commitRename}
               onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); commitRename(); } else if (e.key === 'Escape') { e.preventDefault(); setEdit(null); setNote(''); } }} />
           ) : r.name}
         </td>
         <td className="c">{icon(r, 'on', r.on, <Lightbulb size={12} />, <LightbulbOff size={12} />, { on: !r.on }, ' bulb')}</td>
         <td className="c">{r.group === 'ref' ? none : icon(r, 'frozen', r.freeze, <Snowflake size={12} />, <Sun size={12} />, { freeze: !r.freeze })}</td>
         <td className="c">{r.group === 'ref' ? none : icon(r, 'locked', r.lock, <Lock size={12} />, <LockOpen size={12} />, { lock: !r.lock })}</td>
-        <td><ColourPicker label={`${r.name} colour`} value={r.color} blank={r.group === 'drawn' ? 'ByLayer' : 'As drawn'} onChange={(c) => apply(r, { color: c })} /></td>
-        <td>{r.group === 'drawn' ? <CellList label={`${r.name} linetype`} value={r.lt ?? 'continuous'} options={LT_OPTIONS} onPick={(v) => apply(r, { lt: v === 'continuous' ? undefined : v })} /> : none}</td>
-        <td>{r.group === 'drawn' ? <CellList label={`${r.name} lineweight`} value={r.lw ?? 0} options={LW_OPTIONS} onPick={(v) => apply(r, { lw: v || undefined })} /> : none}</td>
+        <td><ColourPicker label={tr`${r.name} colour`} value={r.color} blank={r.group === 'drawn' ? 'ByLayer' : 'As drawn'} onChange={(c) => apply(r, { color: c })} /></td>
+        <td>{r.group === 'drawn' ? <CellList label={tr`${r.name} linetype`} value={r.lt ?? 'continuous'} options={LT_OPTIONS} onPick={(v) => apply(r, { lt: v === 'continuous' ? undefined : v })} /> : none}</td>
+        <td>{r.group === 'drawn' ? <CellList label={tr`${r.name} lineweight`} value={r.lw ?? 0} options={LW_OPTIONS} onPick={(v) => apply(r, { lw: v || undefined })} /> : none}</td>
         <td className="c">{r.group === 'arch' ? none : icon(r, 'prints', r.print, <Printer size={12} />, <Printer size={12} />, { print: !r.print })}</td>
         {viewport && <td className="c">{r.group === 'arch' ? none : (() => {
           const fz = viewport.frozen(r.name);
-          return <button type="button" className={`cad-lp-ic${fz ? ' on' : ''}`} aria-label={`${r.name} in this viewport`} aria-pressed={!fz} onClick={() => viewport.toggle(r.name)}>{fz ? <Snowflake size={12} /> : <Sun size={12} />}</button>;
+          return <button type="button" className={`cad-lp-ic${fz ? ' on' : ''}`} aria-label={tr`${r.name} in this viewport`} aria-pressed={!fz} onClick={() => viewport.toggle(r.name)}>{fz ? <Snowflake size={12} /> : <Sun size={12} />}</button>;
         })()}</td>}
         <td className="num">{r.count.toLocaleString('en-GB')}</td>
       </tr>
@@ -212,52 +213,52 @@ export function LayerPalette({ file, rows, current, states, isolated, viewport, 
     <button key={t} type="button" className={tree === t ? 'on' : undefined} style={{ paddingLeft: 6 + depth * 12 }} aria-pressed={tree === t} onClick={() => setTree(t)}>{label}</button>
   );
   const newLayer = () => { const name = onNew(); pick(`drawn:${name}`); setEdit({ key: `drawn:${name}`, name, value: name }); setNote(''); };
-  const saveState = () => { const n = stateName.trim(); if (!n) return; onSaveState(n); setStateName(''); setStatesOpen(false); setNote(`Layer state ${n} saved.`); };
+  const saveState = () => { const n = stateName.trim(); if (!n) return; onSaveState(n); setStateName(''); setStatesOpen(false); setNote(tr`Layer state ${n} saved.`); };
   return (
-    <section className="cad-lpal" aria-label="Layer palette" tabIndex={-1} onKeyDown={keys}>
-      <div className="cad-lp-head">Layers — {file}{viewport ? ` · ${viewport.name}` : ''}<span className="sp" /><button type="button" aria-label="Close the layer palette" title="Close (LM)" onClick={onClose}><X size={13} /></button></div>
+    <section className="cad-lpal" aria-label={tr('Layer palette')} tabIndex={-1} onKeyDown={keys}>
+      <div className="cad-lp-head">{tr`Layers — ${file}${viewport ? ` · ${viewport.name}` : ''}`}<span className="sp" /><button type="button" aria-label={tr('Close the layer palette')} title={tr('Close (LM)')} onClick={onClose}><X size={13} /></button></div>
       <div className="cad-lp-tb">
-        <button type="button" className="cad-lp-btn" title="New layer" aria-label="New layer" onClick={newLayer}><Plus size={14} /></button>
-        <button type="button" className="cad-lp-btn" title="Delete layer (empty only)" aria-label="Delete layer" onClick={() => del(picked)}><Trash2 size={14} /></button>
-        <button type="button" className="cad-lp-btn" title="Set current (CLAYER)" aria-label="Set current" onClick={() => setCurrent(picked[0])}><Check size={14} /></button>
+        <button type="button" className="cad-lp-btn" title={tr('New layer')} aria-label={tr('New layer')} onClick={newLayer}><Plus size={14} /></button>
+        <button type="button" className="cad-lp-btn" title={tr('Delete layer (empty only)')} aria-label={tr('Delete layer')} onClick={() => del(picked)}><Trash2 size={14} /></button>
+        <button type="button" className="cad-lp-btn" title={tr('Set current (CLAYER)')} aria-label={tr('Set current')} onClick={() => setCurrent(picked[0])}><Check size={14} /></button>
         <span className="cad-lp-sep" />
-        <button type="button" className="cad-lp-btn" title="Isolate (LAYISO): the other layers turn off" onClick={() => { if (!picked.length) setNote('Select the layers to keep on first.'); else { setNote(''); onIsolate(picked); } }}>Iso</button>
-        <button type="button" className="cad-lp-btn" title="Unisolate (LAYUNISO)" disabled={!isolated} onClick={onUnisolate}>Uniso</button>
+        <button type="button" className="cad-lp-btn" title={tr('Isolate (LAYISO): the other layers turn off')} onClick={() => { if (!picked.length) setNote(tr('Select the layers to keep on first.')); else { setNote(''); onIsolate(picked); } }}>{tr('Iso')}</button>
+        <button type="button" className="cad-lp-btn" title={tr('Unisolate (LAYUNISO)')} disabled={!isolated} onClick={onUnisolate}>{tr('Uniso')}</button>
         <span className="cad-lp-sep" />
         <span className="cad-lp-dd" ref={statesBox}>
-          <button type="button" className="cad-lp-btn" title="Layer states: save On, Freeze, Lock and colour under a name; restore them later" aria-expanded={statesOpen} onClick={() => setStatesOpen(!statesOpen)}>Layer states ▾</button>
+          <button type="button" className="cad-lp-btn" title={tr('Layer states: save On, Freeze, Lock and colour under a name; restore them later')} aria-expanded={statesOpen} onClick={() => setStatesOpen(!statesOpen)}>{tr('Layer states ▾')}</button>
           {statesOpen && (
-            <div className="cad-lp-pop cad-lp-states" role="dialog" aria-label="Layer states" onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setStatesOpen(false); } }}>
+            <div className="cad-lp-pop cad-lp-states" role="dialog" aria-label={tr('Layer states')} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setStatesOpen(false); } }}>
               {states.map((s) => (
                 <div key={s.name} className="cad-lp-state">
-                  <button type="button" title={`Restore ${s.name}`} onClick={() => { setStatesOpen(false); onRestoreState(s.name); setNote(`Layer state ${s.name} restored.`); }}>{s.name}</button>
-                  <button type="button" aria-label={`Delete layer state ${s.name}`} onClick={() => onDeleteState(s.name)}><X size={11} /></button>
+                  <button type="button" title={tr`Restore ${s.name}`} onClick={() => { setStatesOpen(false); onRestoreState(s.name); setNote(tr`Layer state ${s.name} restored.`); }}>{s.name}</button>
+                  <button type="button" aria-label={tr`Delete layer state ${s.name}`} onClick={() => onDeleteState(s.name)}><X size={11} /></button>
                 </div>
               ))}
-              {!states.length && <div className="m">No layer states saved.</div>}
+              {!states.length && <div className="m">{tr('No layer states saved.')}</div>}
               <form onSubmit={(e) => { e.preventDefault(); saveState(); }}>
-                <input aria-label="New layer state name" placeholder="Save as…" value={stateName} onChange={(e) => setStateName(e.target.value)} onKeyDown={(e) => e.stopPropagation()} />
-                <button type="submit" className="cad-lp-btn" disabled={!stateName.trim()}>Save</button>
+                <input aria-label={tr('New layer state name')} placeholder={tr('Save as…')} value={stateName} onChange={(e) => setStateName(e.target.value)} onKeyDown={(e) => e.stopPropagation()} />
+                <button type="submit" className="cad-lp-btn" disabled={!stateName.trim()}>{tr('Save')}</button>
               </form>
             </div>
           )}
         </span>
-        <input className="cad-lp-filter" aria-label="Filter layers" placeholder="Filter layers…" title="Part of a name, or a pattern with * and ?" value={filter} onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.stopPropagation()} />
+        <input className="cad-lp-filter" aria-label={tr('Filter layers')} placeholder={tr('Filter layers…')} title={tr('Part of a name, or a pattern with * and ?')} value={filter} onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.stopPropagation()} />
       </div>
       <div className="cad-lp-body">
-        <div className="cad-lp-tree" role="group" aria-label="Layer filters">
+        <div className="cad-lp-tree" role="group" aria-label={tr('Layer filters')}>
           {treeItem('all', 'All')}
           {treeItem('used', 'In use')}
           {treeItem('drawn', 'Drawn in the app', 1)}
           {treeItem('arch', 'Architect\'s', 1)}
           {refNames.map((n) => treeItem(`ref:${n}`, `Ref: ${n}`, 1))}
-          {filter.trim() && <div className="cad-lp-tf">Filter: {filter.trim()}</div>}
+          {filter.trim() && <div className="cad-lp-tf">{tr`Filter: ${filter.trim()}`}</div>}
         </div>
         <div className="cad-lp-grid">
-          <table aria-label="Layers">
+          <table aria-label={tr('Layers')}>
             <colgroup><col style={{ width: 18 }} /><col /><col style={{ width: 22 }} /><col style={{ width: 22 }} /><col style={{ width: 22 }} /><col style={{ width: 78 }} /><col style={{ width: 62 }} /><col style={{ width: 48 }} /><col style={{ width: 22 }} />{viewport && <col style={{ width: 24 }} />}<col style={{ width: 40 }} /></colgroup>
             <thead><tr>
-              {head('', TIP.cur)}<th>Name</th>{head('On', TIP.on)}{head('Fr', TIP.freeze)}{head('Lk', TIP.lock)}{head('Colour', TIP.colour)}<th>Linetype</th><th>Weight</th>{head('Pr', TIP.print)}
+              {head('', TIP.cur)}<th>{tr('Name')}</th>{head('On', TIP.on)}{head('Fr', TIP.freeze)}{head('Lk', TIP.lock)}{head('Colour', TIP.colour)}<th>{tr('Linetype')}</th><th>{tr('Weight')}</th>{head('Pr', TIP.print)}
               {viewport && head('VP', `Frozen in ${viewport.name} only (it still shows in the model and in other viewports).`)}{head('#', TIP.count, 'num')}
             </tr></thead>
             <tbody>
@@ -269,7 +270,7 @@ export function LayerPalette({ file, rows, current, states, isolated, viewport, 
         </div>
       </div>
       <div className="cad-lp-foot" role="status">
-        <span>Current layer: {current} · {rows.length} layers{shown.length !== rows.length ? ` · ${shown.length} shown by filter` : ''}{picked.length > 1 ? ` · ${picked.length} selected` : ''}</span>
+        <span>{tr`Current layer: ${current} · ${rows.length} layers${shown.length !== rows.length ? tr` · ${shown.length} shown by filter` : ''}${picked.length > 1 ? tr` · ${picked.length} selected` : ''}`}</span>
         {note && <span className="cad-lp-note">{note}</span>}
       </div>
     </section>

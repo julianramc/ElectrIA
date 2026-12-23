@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { durationH, EMPHASIS_LABEL, signViewingM, TYPICAL_FITTING, type EmergencyFittingData, type EmergencyLayout, type EmphasisKind } from '../../calc/emergencyLighting';
 import { circuitLabel } from '../../model/cadDevices';
 import { m } from '../../model/cadMeasure';
@@ -48,42 +49,42 @@ export default function EmergencyPanel({ project, settings, onSettings, layout, 
   const warnings = [...layout.warnings, ...(typical(settings) ? ['Spacings typical — enter the manufacturer\'s spacing table'] : [])];
   return (
     <>
-      <h4>Emergency lighting <span className="m">BS 5266-1 / EN 1838</span></h4>
-      <div className="cad-pal" role="group" aria-label="What to add">
+      <h4>{tr('Emergency lighting ')}<span className="m">{tr('BS 5266-1 / EN 1838')}</span></h4>
+      <div className="cad-pal" role="group" aria-label={tr('What to add')}>
         {(['route', 'open', 'point'] as const).map((md) => (
           <button key={md} aria-pressed={settings.mode === md} onClick={() => onSettings({ ...settings, mode: md })}>{{ route: 'Escape route', open: 'Open area', point: 'Point of emphasis' }[md]}</button>
         ))}
       </div>
       <div className="cad-devform">
-        <label>Point to mark<select aria-label="Point to mark" value={settings.kind} onChange={set('kind')}>{(Object.keys(EMPHASIS_LABEL) as EmphasisKind[]).map((k) => <option key={k} value={k}>{EMPHASIS_LABEL[k]}</option>)}</select></label>
-        <label>Route spacing / end (m, spacing table)<span className="cad-devbtns"><input aria-label="Route spacing" type="number" step="0.5" value={settings.rs} onChange={set('rs')} /><input aria-label="Route end distance" type="number" step="0.5" value={settings.re} onChange={set('re')} /></span></label>
-        <label>Open spacing / wall (m)<span className="cad-devbtns"><input aria-label="Open area spacing" type="number" step="0.5" value={settings.os} onChange={set('os')} /><input aria-label="Open area wall distance" type="number" step="0.5" value={settings.ow} onChange={set('ow')} /></span></label>
-        <label>Exit sign height (mm)<span className="cad-devbtns"><input aria-label="Exit sign height" type="number" step="25" value={settings.signMm} onChange={set('signMm')} /><select aria-label="Exit sign lighting" value={settings.lit} onChange={set('lit')}><option value="200">internally lit</option><option value="100">externally lit</option></select></span></label>
-        <label>Premises<select aria-label="Premises" value={settings.hours} onChange={set('hours')}><option value="3">People sleep / reoccupied — 3 h</option><option value="1">Immediate evacuation, not reoccupied — 1 h</option></select></label>
-        <label>Circuit<select aria-label="Circuit" value={feederId} onChange={(e) => onFeeder(e.target.value)}>
-          <option value="">Choose a circuit (unswitched)…</option>
+        <label>{tr('Point to mark')}<select aria-label={tr('Point to mark')} value={settings.kind} onChange={set('kind')}>{(Object.keys(EMPHASIS_LABEL) as EmphasisKind[]).map((k) => <option key={k} value={k}>{EMPHASIS_LABEL[k]}</option>)}</select></label>
+        <label>{tr('Route spacing / end (m, spacing table)')}<span className="cad-devbtns"><input aria-label={tr('Route spacing')} type="number" step="0.5" value={settings.rs} onChange={set('rs')} /><input aria-label={tr('Route end distance')} type="number" step="0.5" value={settings.re} onChange={set('re')} /></span></label>
+        <label>{tr('Open spacing / wall (m)')}<span className="cad-devbtns"><input aria-label={tr('Open area spacing')} type="number" step="0.5" value={settings.os} onChange={set('os')} /><input aria-label={tr('Open area wall distance')} type="number" step="0.5" value={settings.ow} onChange={set('ow')} /></span></label>
+        <label>{tr('Exit sign height (mm)')}<span className="cad-devbtns"><input aria-label={tr('Exit sign height')} type="number" step="25" value={settings.signMm} onChange={set('signMm')} /><select aria-label={tr('Exit sign lighting')} value={settings.lit} onChange={set('lit')}><option value="200">{tr('internally lit')}</option><option value="100">{tr('externally lit')}</option></select></span></label>
+        <label>{tr('Premises')}<select aria-label={tr('Premises')} value={settings.hours} onChange={set('hours')}><option value="3">{tr('People sleep / reoccupied — 3 h')}</option><option value="1">{tr('Immediate evacuation, not reoccupied — 1 h')}</option></select></label>
+        <label>{tr('Circuit')}<select aria-label={tr('Circuit')} value={feederId} onChange={(e) => onFeeder(e.target.value)}>
+          <option value="">{tr('Choose a circuit (unswitched)…')}</option>
           {circuits.map((f) => <option key={f.id} value={f.id}>{circuitLabel(project, f)}</option>)}
         </select></label>
       </div>
-      <dl className="cad-props" aria-label="Emergency lighting result">
-        <dt>Escape routes</dt><dd>{routes} · {m(layout.lengthM)}</dd>
-        <dt>Largest gap</dt><dd>{m(layout.maxGapM)} (≤ {fitting.routeSpacingM} m)</dd>
-        <dt>At ends / exit</dt><dd>{n('end')}</dd>
-        <dt>Changes of direction</dt><dd>{n('direction')}</dd>
-        <dt>Points of emphasis</dt><dd>{n('emphasis')}</dd>
-        <dt>To meet spacing</dt><dd>{n('spacing')}</dd>
-        <dt>Open area</dt><dd>{n('open-area')}{openRooms.length ? ` (${openRooms.join(', ')})` : ''}</dd>
-        <dt>Signs</dt><dd>{signs} · {signViewM.toFixed(0)} m view</dd>
-        <dt>Duration</dt><dd>{settings.hours} h</dd>
-        <dt>Load</dt><dd>{(total + signs) * fitting.watts} W</dd>
+      <dl className="cad-props" aria-label={tr('Emergency lighting result')}>
+        <dt>{tr('Escape routes')}</dt><dd>{routes} · {m(layout.lengthM)}</dd>
+        <dt>{tr('Largest gap')}</dt><dd>{m(layout.maxGapM)} (≤ {fitting.routeSpacingM} m)</dd>
+        <dt>{tr('At ends / exit')}</dt><dd>{n('end')}</dd>
+        <dt>{tr('Changes of direction')}</dt><dd>{n('direction')}</dd>
+        <dt>{tr('Points of emphasis')}</dt><dd>{n('emphasis')}</dd>
+        <dt>{tr('To meet spacing')}</dt><dd>{n('spacing')}</dd>
+        <dt>{tr('Open area')}</dt><dd>{n('open-area')}{openRooms.length ? ` (${openRooms.join(', ')})` : ''}</dd>
+        <dt>{tr('Signs')}</dt><dd>{tr`${signs} · ${signViewM.toFixed(0)} m view`}</dd>
+        <dt>{tr('Duration')}</dt><dd>{settings.hours} h</dd>
+        <dt>{tr('Load')}</dt><dd>{(total + signs) * fitting.watts} W</dd>
       </dl>
       <div className="cad-devform">
         {warnings.map((w) => <span key={w} className="m">⚠ {w}</span>)}
         <div className="cad-devbtns">
-          <button className="chip primary" disabled={!total || !feederId} title={feederId ? undefined : 'Choose the circuit first'} onClick={onPlace}>Place {total} fitting{total === 1 ? '' : 's'} and {signs} sign{signs === 1 ? '' : 's'}</button>
-          <button className="chip" onClick={onCancel}>Cancel</button>
+          <button className="chip primary" disabled={!total || !feederId} title={feederId ? undefined : tr('Choose the circuit first')} onClick={onPlace}>{tr`Place ${total} fitting${total === 1 ? '' : 's'} and ${signs} sign${signs === 1 ? '' : 's'}`}</button>
+          <button className="chip" onClick={onCancel}>{tr('Cancel')}</button>
         </div>
-        <span className="m">Spacings are typical until you enter the manufacturer's table</span>
+        <span className="m">{tr('Spacings are typical until you enter the manufacturer\'s table')}</span>
       </div>
     </>
   );

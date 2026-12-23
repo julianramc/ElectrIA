@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { Fragment, useRef, useState } from 'react';
 import { circuitLabel, type PlacedItem } from '../../model/cadDevices';
 import { useListPlace, useMenuPlace } from './cadMenuPlace';
@@ -5,14 +6,14 @@ import { circuitAfter, replacements, typeOf, type DeviceEdit } from '../../model
 import type { Feeder, Project } from '../../types';
 
 const LABEL: Record<DeviceEdit, string> = {
-  filter: 'Filter ▾', row: 'Align row', column: 'Align column', space: 'Space equally', array: 'Array on line…', replace: 'Replace ▾', circuit: 'Circuit ▾',
-  coverage: 'Coverage', match: 'Match', move: 'Move', copy: 'Copy', delete: 'Delete', rename: 'Rename', circuits: 'Circuits'
+  filter: tr('Filter ▾'), row: tr('Align row'), column: tr('Align column'), space: tr('Space equally'), array: tr('Array on line…'), replace: tr('Replace ▾'), circuit: tr('Circuit ▾'),
+  coverage: tr('Coverage'), match: tr('Match'), move: tr('Move'), copy: tr('Copy'), delete: tr('Delete'), rename: tr('Rename'), circuits: tr('Circuits')
 };
 const TITLE: Partial<Record<DeviceEdit, string>> = {
-  filter: 'Keep only one type of what is picked', row: 'Line them up at their average height (Y)', column: 'Line them up at their average X',
-  space: 'Keep the two outer ones; spread the rest evenly between them', array: 'Draw a line: devices like this one evenly along it',
-  coverage: 'Show what this system\'s devices cover on the level', match: 'Then click each device to take its circuit (and type if chosen)',
-  rename: 'Type the board\'s new name on the command line', circuits: 'Pick every device on this board\'s circuits on this level'
+  filter: tr('Keep only one type of what is picked'), row: tr('Line them up at their average height (Y)'), column: tr('Line them up at their average X'),
+  space: tr('Keep the two outer ones; spread the rest evenly between them'), array: tr('Draw a line: devices like this one evenly along it'),
+  coverage: tr('Show what this system\'s devices cover on the level'), match: tr('Then click each device to take its circuit (and type if chosen)'),
+  rename: tr('Type the board\'s new name on the command line'), circuits: tr('Pick every device on this board\'s circuits on this level')
 };
 const LISTS: DeviceEdit[] = ['filter', 'replace', 'circuit'];
 
@@ -44,13 +45,13 @@ export default function DeviceToolbar({ project, items, edits, circuits, left, t
         const now = on.size === 1 && on.has(f.id);
         const before = Object.values(f.points ?? {}).reduce((t, n) => t + (n ?? 0), 0);
         const after = circuitAfter(project, items, f.id);
-        return { id: f.id, label: circuitLabel(project, f), note: now ? 'now' : `${before} → ${after.points} pts${after.over ? ' ⚠' : ''}`, now };
+        return { id: f.id, label: circuitLabel(project, f), note: now ? 'now' : tr`${before} → ${after.points} pts${after.over ? ' ⚠' : ''}`, now };
       });
     }
     if (open === 'filter') {
       const n = new Map<string, { label: string; count: number }>();
       for (const it of items) { const t = typeOf(project, it); n.set(t, { label: it.label, count: (n.get(t)?.count ?? 0) + 1 }); }
-      return [...n].map(([id, v]) => ({ id, label: `${v.label} only`, note: String(v.count) }));
+      return [...n].map(([id, v]) => ({ id, label: tr`${v.label} only`, note: String(v.count) }));
     }
     return [];
   };
@@ -59,9 +60,9 @@ export default function DeviceToolbar({ project, items, edits, circuits, left, t
   const fit = useMenuPlace(menuRef, left, top, edits.join(), asMenu);
   const listFit = useListPlace(menuRef, asMenu && open ? opener : null, listRef, open);
   return (
-    <div ref={menuRef} className={`cad-ctx${place === 'above' ? ' above' : ''}${asMenu ? ' vert' : ''}`} role={asMenu ? 'menu' : 'toolbar'} aria-label="Edit devices" style={asMenu ? fit : { left, top }}
+    <div ref={menuRef} className={`cad-ctx${place === 'above' ? ' above' : ''}${asMenu ? ' vert' : ''}`} role={asMenu ? 'menu' : 'toolbar'} aria-label={tr('Edit devices')} style={asMenu ? fit : { left, top }}
       onMouseDown={(e) => e.stopPropagation()} onContextMenu={(e) => e.preventDefault()}>
-      <span className="cad-ctx-what">{one ? `${one.label}${one.detail ? ` · ${one.detail.split(' · ')[0]}` : ''}` : `${items.length} selected`}</span>
+      <span className="cad-ctx-what">{one ? `${one.label}${one.detail ? ` · ${one.detail.split(' · ')[0]}` : ''}` : tr`${items.length} selected`}</span>
       <span className="cad-ctx-bar" />
       {edits.map((e) => (
         <Fragment key={e}>

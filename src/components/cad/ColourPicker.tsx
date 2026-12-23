@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
@@ -110,7 +111,7 @@ export function ColourPicker({ label, value, blank = 'ByLayer', varies, onChange
 
   const cell = (n: number, main = false) => (
     <button key={n} type="button" data-colour-index={n} className={`cad-colour-cell${indexChoice === n ? ' on' : ''}`} style={{ background: INDEX_COLOURS[n] }}
-      title={colourLabel(indexColour(n))} aria-label={`Colour ${n}`} onClick={() => chooseIndex(n)} onDoubleClick={() => { onChange(indexColour(n)); setOpen(false); }}
+      title={colourLabel(indexColour(n))} aria-label={tr`Colour ${n}`} onClick={() => chooseIndex(n)} onDoubleClick={() => { onChange(indexColour(n)); setOpen(false); }}
       onKeyDown={main ? (e) => {
         const row = (n - 10) % 10, col = Math.floor((n - 10) / 10);
         const next = e.key === 'ArrowRight' && col < 23 ? n + 10 : e.key === 'ArrowLeft' && col > 0 ? n - 10
@@ -126,38 +127,38 @@ export function ColourPicker({ label, value, blank = 'ByLayer', varies, onChange
   const dialog = open && (
     <div ref={pop} className="cad-colour-pop" role="dialog" aria-labelledby="cad-colour-title" tabIndex={-1}
       style={{ left: position.left, top: position.top, visibility: position.ready ? 'visible' : 'hidden' }}>
-      <div className="cad-colour-head"><strong id="cad-colour-title">Select colour</strong><button type="button" aria-label="Close colour picker" onClick={() => setOpen(false)}><X size={15} aria-hidden /></button></div>
-      <div className="cad-colour-tabs" role="tablist" aria-label="Colour kind">
-        <button type="button" role="tab" aria-selected={tab === 'index'} onClick={() => setTab('index')}>Index colour</button>
-        <button type="button" role="tab" aria-selected={tab === 'true'} onClick={() => setTab('true')}>True colour</button>
+      <div className="cad-colour-head"><strong id="cad-colour-title">{tr('Select colour')}</strong><button type="button" aria-label={tr('Close colour picker')} onClick={() => setOpen(false)}><X size={15} aria-hidden /></button></div>
+      <div className="cad-colour-tabs" role="tablist" aria-label={tr('Colour kind')}>
+        <button type="button" role="tab" aria-selected={tab === 'index'} onClick={() => setTab('index')}>{tr('Index colour')}</button>
+        <button type="button" role="tab" aria-selected={tab === 'true'} onClick={() => setTab('true')}>{tr('True colour')}</button>
       </div>
       {tab === 'index' ? (
-        <div className="cad-colour-panel" role="tabpanel" aria-label="Index colour">
+        <div className="cad-colour-panel" role="tabpanel" aria-label={tr('Index colour')}>
           <div className="cad-colour-row cad-colour-basics">
             <button type="button" className={`cad-colour-blank${indexChoice === undefined ? ' on' : ''}`} onClick={() => chooseIndex(undefined)}>{blank}</button>
             {Array.from({ length: 9 }, (_, i) => cell(i + 1))}<span className="sp" />{Array.from({ length: 6 }, (_, i) => cell(250 + i))}
           </div>
           <div className="cad-colour-grid">{grid.flat().map((n) => cell(n, true))}</div>
-          <label className="cad-colour-field">Index number<input aria-label={`${label} index number`} placeholder="1–255" inputMode="numeric" value={indexText}
+          <label className="cad-colour-field">{tr('Index number')}<input aria-label={tr`${label} index number`} placeholder="1–255" inputMode="numeric" value={indexText}
             aria-invalid={!indexValid} onChange={(e) => changeIndex(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }} /></label>
         </div>
       ) : (
-        <div className="cad-colour-panel cad-true-colour" role="tabpanel" aria-label="True colour">
-          <input className="cad-colour-well" type="color" aria-label={`${label} true colour well`} value={trueChoice} onChange={(e) => chooseTrue(e.target.value)} />
-          <div className="cad-colour-common" aria-label="Common true colours">
+        <div className="cad-colour-panel cad-true-colour" role="tabpanel" aria-label={tr('True colour')}>
+          <input className="cad-colour-well" type="color" aria-label={tr`${label} true colour well`} value={trueChoice} onChange={(e) => chooseTrue(e.target.value)} />
+          <div className="cad-colour-common" aria-label={tr('Common true colours')}>
             {NAMED_COLOURS.map((c) => <button key={c.id} type="button" className={`cad-colour-cell${trueChoice === c.id ? ' on' : ''}`} style={{ background: c.id }} title={c.label} aria-label={c.label} onClick={() => chooseTrue(c.id)} />)}
           </div>
           <div className="cad-colour-rgb">
-            <label>Hex<input aria-label={`${label} hex`} value={hexText} aria-invalid={!trueValid} onChange={(e) => changeHex(e.target.value)} /></label>
+            <label>{tr('Hex')}<input aria-label={tr`${label} hex`} value={hexText} aria-invalid={!trueValid} onChange={(e) => changeHex(e.target.value)} /></label>
             {(['r', 'g', 'b'] as const).map((key) => <label key={key}>{key.toUpperCase()}<input aria-label={`${label} ${key}`} inputMode="numeric" value={rgb[key]} aria-invalid={!trueValid} onChange={(e) => changeRgb(key, e.target.value)} /></label>)}
           </div>
         </div>
       )}
       <div className="cad-colour-preview">
-        <span><i style={{ background: currentSwatch ?? 'transparent' }} className={currentSwatch ? undefined : 'none'} />Current<strong>{colourLabel(value, blank)}</strong></span>
-        <span><i style={{ background: selectedSwatch ?? 'transparent' }} className={selectedSwatch ? undefined : 'none'} />Selected<strong>{colourLabel(candidate, blank)}</strong></span>
+        <span><i style={{ background: currentSwatch ?? 'transparent' }} className={currentSwatch ? undefined : 'none'} />{tr('Current')}<strong>{colourLabel(value, blank)}</strong></span>
+        <span><i style={{ background: selectedSwatch ?? 'transparent' }} className={selectedSwatch ? undefined : 'none'} />{tr('Selected')}<strong>{colourLabel(candidate, blank)}</strong></span>
       </div>
-      <div className="cad-colour-actions"><button type="button" onClick={() => setOpen(false)}>Cancel</button><button type="button" className="primary" disabled={!valid} onClick={() => commit()}>OK</button></div>
+      <div className="cad-colour-actions"><button type="button" onClick={() => setOpen(false)}>{tr('Cancel')}</button><button type="button" className="primary" disabled={!valid} onClick={() => commit()}>{tr('OK')}</button></div>
     </div>
   );
 

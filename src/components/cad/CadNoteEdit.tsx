@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useEffect, useRef, type KeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { NOTE_ATTACHES, type NoteAttach, type NotePara, type NoteRun } from '../../model/cadMtext';
 import { emPerCapOf, SCREEN_FONT } from '../../model/cadTextScreen';
@@ -72,18 +73,18 @@ export default function CadNoteEdit({ left, top, w, h, lineH, rot, note, heightM
   const px = Math.max(8, Math.min(h * emPerCapOf(SCREEN_FONT), 200)), lh = Math.max(px, Math.min(lineH, 340));
   return (
     <div ref={root} className="cad-ntedit" style={{ left, top, width: Math.max(w, px * 2), transform: `rotate(${-rot}rad)` }} onMouseDown={(e) => e.stopPropagation()} onContextMenu={(e) => e.preventDefault()}>
-      <div className="cad-ntedit-bar" role="toolbar" aria-label="Note">
-        <button type="button" className="b" aria-label="Bold" title="Bold (Ctrl/⌘+B)" onMouseDown={look('bold')}>B</button>
-        <button type="button" className="u" aria-label="Underline" title="Underline (Ctrl/⌘+U)" onMouseDown={look('underline')}>U</button>
-        <input aria-label="Height (mm on paper)" title="Height on paper (mm)" type="number" step="0.5" min="1" value={heightMm} onChange={(e) => { const n = Number(e.target.value); if (n > 0) onHeightMm(n); }} />
-        <select aria-label="Justify" title="Where the note's anchor sits on its box" value={attach} onChange={(e) => onAttach(e.target.value as NoteAttach)}>
+      <div className="cad-ntedit-bar" role="toolbar" aria-label={tr('Note')}>
+        <button type="button" className="b" aria-label={tr('Bold')} title={tr('Bold (Ctrl/⌘+B)')} onMouseDown={look('bold')}>B</button>
+        <button type="button" className="u" aria-label={tr('Underline')} title={tr('Underline (Ctrl/⌘+U)')} onMouseDown={look('underline')}>U</button>
+        <input aria-label={tr('Height (mm on paper)')} title={tr('Height on paper (mm)')} type="number" step="0.5" min="1" value={heightMm} onChange={(e) => { const n = Number(e.target.value); if (n > 0) onHeightMm(n); }} />
+        <select aria-label={tr('Justify')} title={tr('Where the note\'s anchor sits on its box')} value={attach} onChange={(e) => onAttach(e.target.value as NoteAttach)}>
           {NOTE_ATTACHES.map((j) => <option key={j.id} value={j.id}>{j.label}</option>)}
         </select>
-        <button type="button" className="ok" title="Keep the words (Ctrl/⌘+Enter); Esc leaves the note as it was" onClick={() => end(true)}>OK</button>
+        <button type="button" className="ok" title={tr('Keep the words (Ctrl/⌘+Enter); Esc leaves the note as it was')} onClick={() => end(true)}>{tr('OK')}</button>
       </div>
-      <div ref={box} className="cad-ntedit-box" role="textbox" aria-multiline="true" aria-label="Note text" contentEditable suppressContentEditableWarning spellCheck={false}
+      <div ref={box} className="cad-ntedit-box" role="textbox" aria-multiline="true" aria-label={tr('Note text')} contentEditable suppressContentEditableWarning spellCheck={false}
         style={{ minWidth: Math.max(w, px * 2), fontSize: px, lineHeight: `${lh}px` }} onKeyDown={key} />
-      <div className="cad-ntedit-grip" role="separator" aria-label="Width" aria-orientation="vertical" onMouseDown={grip} />
+      <div className="cad-ntedit-grip" role="separator" aria-label={tr('Width')} aria-orientation="vertical" onMouseDown={grip} />
     </div>
   );
 }

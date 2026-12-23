@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useEffect, useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from 'react';
 import { toolAlias } from './cadCommands';
 import { EDIT_HELP, EDIT_TITLE, type EditSettings, type EditTool } from './SketchEditPanel';
@@ -59,14 +60,14 @@ export function CadDialog({ id, title, alias, help, onOk, onClose, okLabel = 'OK
         onPointerMove={(e) => { const d = drag.current; if (d) { d.to = inView({ left: d.at.left + e.clientX - d.x, top: d.at.top + e.clientY - d.y }, ow); setPos(d.to); } }}
         onPointerUp={() => { const d = drag.current; if (d) { drag.current = null; keep(d.to); } }}>
         <b>{title}</b>{alias && <span>{alias}</span>}<i className="sp" />
-        <button type="button" aria-label="Close" onClick={onClose}>×</button>
+        <button type="button" aria-label={tr('Close')} onClick={onClose}>×</button>
       </div>
       <div className="cad-dlg-rows">{children}</div>
       {showHelp && help && <p className="cad-dlg-help">{help}</p>}
       <div className="cad-dlg-ft">
-        {help && <button type="button" className="q" aria-label="Help" aria-pressed={showHelp} onClick={() => setShowHelp(!showHelp)}>?</button>}
+        {help && <button type="button" className="q" aria-label={tr('Help')} aria-pressed={showHelp} onClick={() => setShowHelp(!showHelp)}>?</button>}
         {extra}
-        <button type="button" onClick={onClose}>Cancel</button>
+        <button type="button" onClick={onClose}>{tr('Cancel')}</button>
         <button type="button" className="p" disabled={okDisabled} title={okTitle} onClick={onOk}>{okLabel}</button>
       </div>
     </div>
@@ -121,31 +122,31 @@ export function EditDialog({ tool, settings: s, onPatch, onClose }: { tool: Edit
   return (
     <CadDialog id={tool === 'chamfer' ? 'fillet' : tool} title={EDIT_TITLE[tool]} alias={toolAlias(tool)} help={EDIT_HELP[tool]} onOk={onClose} onClose={() => { onPatch(was.current); onClose(); }}>
       {tool === 'offset' && <>
-        <Num label="Distance" unit="m" value={s.offset} onChange={set('offset')} />
-        <Check label="Through point" value={s.through} onChange={set('through')} />
-        <Check label="Erase source" value={s.erase} onChange={set('erase')} />
-        <Row label="Layer"><select aria-label="Layer" value={s.layer} onChange={(e) => set('layer')(e.target.value as EditSettings['layer'])}><option value="source">Source</option><option value="current">Current</option></select></Row>
+        <Num label={tr('Distance')} unit="m" value={s.offset} onChange={set('offset')} />
+        <Check label={tr('Through point')} value={s.through} onChange={set('through')} />
+        <Check label={tr('Erase source')} value={s.erase} onChange={set('erase')} />
+        <Row label={tr('Layer')}><select aria-label={tr('Layer')} value={s.layer} onChange={(e) => set('layer')(e.target.value as EditSettings['layer'])}><option value="source">{tr('Source')}</option><option value="current">{tr('Current')}</option></select></Row>
       </>}
-      {tool === 'fillet' && <Num label="Radius" unit="m" value={s.radius} onChange={set('radius')} />}
-      {tool === 'chamfer' && <><Num label="First distance" unit="m" value={s.d1} onChange={set('d1')} /><Num label="Second distance" unit="m" value={s.d2} onChange={set('d2')} /></>}
-      {(tool === 'fillet' || tool === 'chamfer') && <Row label="Trim"><select aria-label="Trim" value={s.trim ? 'yes' : 'no'} onChange={(e) => set('trim')(e.target.value === 'yes')}><option value="yes">Yes</option><option value="no">No</option></select></Row>}
-      {tool === 'scale' && <Num label="Factor" unit="×" value={s.factor} onChange={set('factor')} />}
-      {tool === 'mirror' && <Check label="Erase source" value={!s.keep} onChange={(v) => set('keep')(!v)} />}
+      {tool === 'fillet' && <Num label={tr('Radius')} unit="m" value={s.radius} onChange={set('radius')} />}
+      {tool === 'chamfer' && <><Num label={tr('First distance')} unit="m" value={s.d1} onChange={set('d1')} /><Num label={tr('Second distance')} unit="m" value={s.d2} onChange={set('d2')} /></>}
+      {(tool === 'fillet' || tool === 'chamfer') && <Row label={tr('Trim')}><select aria-label={tr('Trim')} value={s.trim ? 'yes' : 'no'} onChange={(e) => set('trim')(e.target.value === 'yes')}><option value="yes">{tr('Yes')}</option><option value="no">{tr('No')}</option></select></Row>}
+      {tool === 'scale' && <Num label={tr('Factor')} unit="×" value={s.factor} onChange={set('factor')} />}
+      {tool === 'mirror' && <Check label={tr('Erase source')} value={!s.keep} onChange={(v) => set('keep')(!v)} />}
       {tool === 'array' && <>
         <div className="cad-dlg-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={!s.polar} onClick={() => set('polar')(false)}>Rectangular</button>
-          <button type="button" role="tab" aria-selected={s.polar} onClick={() => set('polar')(true)}>Polar</button>
+          <button type="button" role="tab" aria-selected={!s.polar} onClick={() => set('polar')(false)}>{tr('Rectangular')}</button>
+          <button type="button" role="tab" aria-selected={s.polar} onClick={() => set('polar')(true)}>{tr('Polar')}</button>
         </div>
         {s.polar ? <>
-          <Num label="Number" value={s.n} onChange={set('n')} />
-          <Num label="Angle to fill" unit="°" signed value={s.angle} onChange={set('angle')} />
-          <Check label="Rotate items" value={s.rotate} onChange={set('rotate')} />
+          <Num label={tr('Number')} value={s.n} onChange={set('n')} />
+          <Num label={tr('Angle to fill')} unit="°" signed value={s.angle} onChange={set('angle')} />
+          <Check label={tr('Rotate items')} value={s.rotate} onChange={set('rotate')} />
         </> : <>
-          <Num label="Rows" value={s.rows} onChange={set('rows')} />
-          <Num label="Columns" value={s.cols} onChange={set('cols')} />
-          <Num label="Row spacing" unit="m" signed value={s.dy} onChange={set('dy')} />
-          <Num label="Column spacing" unit="m" signed value={s.dx} onChange={set('dx')} />
-          <Check label="Associative (later)" value={false} disabled onChange={() => {}} />
+          <Num label={tr('Rows')} value={s.rows} onChange={set('rows')} />
+          <Num label={tr('Columns')} value={s.cols} onChange={set('cols')} />
+          <Num label={tr('Row spacing')} unit="m" signed value={s.dy} onChange={set('dy')} />
+          <Num label={tr('Column spacing')} unit="m" signed value={s.dx} onChange={set('dx')} />
+          <Check label={tr('Associative (later)')} value={false} disabled onChange={() => {}} />
         </>}
         <ArrayPreview polar={s.polar} rows={n(s.rows, 2)} cols={n(s.cols, 3)} count={n(s.n, 6)} angle={Number(s.angle) || 360} />
       </>}
@@ -159,17 +160,17 @@ function ArrayPreview({ polar, rows, cols, count, angle }: { polar: boolean; row
   if (polar) {
     const full = Math.abs(Math.abs(angle) - 360) < 1e-9, k = Math.min(count, 24), step = ((angle * Math.PI) / 180) / (full ? k : Math.max(1, k - 1));
     return (
-      <div className="cad-dlg-prev" aria-label={`${total} in all`}>
+      <div className="cad-dlg-prev" aria-label={tr`${total} in all`}>
         <svg viewBox="-22 -22 44 44" width="44" height="44" aria-hidden="true">{Array.from({ length: k }, (_, i) => <rect key={i} x={16 * Math.cos(step * i) - 2.5} y={-16 * Math.sin(step * i) - 2.5} width="5" height="5" fill="none" stroke="currentColor" />)}</svg>
-        <small>{total} in all</small>
+        <small>{tr`${total} in all`}</small>
       </div>
     );
   }
   const r = Math.min(rows, 6), c = Math.min(cols, 10);
   return (
-    <div className="cad-dlg-prev" aria-label={`${total} in all`}>
+    <div className="cad-dlg-prev" aria-label={tr`${total} in all`}>
       <span className="cad-dlg-grid" style={{ gridTemplateColumns: `repeat(${c}, 8px)` }}>{Array.from({ length: r * c }, (_, i) => <i key={i} />)}</span>
-      <small>{rows} × {cols} = {total} in all</small>
+      <small>{tr`${rows} × ${cols} = ${total} in all`}</small>
     </div>
   );
 }
@@ -182,17 +183,17 @@ function StyleList<T extends { name: string }>({ draft, sel, onSel, onDraft, mak
   const one = draft.styles.find((x) => x.name === sel) ?? draft.styles[0];
   return (
     <>
-      <div className="cad-dlg-list" role="listbox" aria-label="Styles">
+      <div className="cad-dlg-list" role="listbox" aria-label={tr('Styles')}>
         {draft.styles.map((x) => (
           <button key={x.name} type="button" role="option" aria-selected={x.name === one.name} onClick={() => { onSel(x.name); err(undefined); }}>
-            <span>{x.name}</span>{x.name === draft.current && <small>current</small>}
+            <span>{x.name}</span>{x.name === draft.current && <small>{tr('current')}</small>}
           </button>
         ))}
       </div>
       <div className="cad-dlg-btns">
-        <button type="button" onClick={() => { const name = newStyleName(draft.styles.map((x) => x.name)); onDraft({ ...draft, styles: [...draft.styles, make(one, name)] }); onSel(name); err(undefined); }}>New</button>
-        <button type="button" onClick={() => { const why = cannotDelete(draft, one.name); err(why); if (!why) { onDraft({ ...draft, styles: draft.styles.filter((x) => x.name !== one.name) }); onSel(draft.current); } }}>Delete</button>
-        <button type="button" disabled={one.name === draft.current} onClick={() => onDraft({ ...draft, current: one.name })}>Set current</button>
+        <button type="button" onClick={() => { const name = newStyleName(draft.styles.map((x) => x.name)); onDraft({ ...draft, styles: [...draft.styles, make(one, name)] }); onSel(name); err(undefined); }}>{tr('New')}</button>
+        <button type="button" onClick={() => { const why = cannotDelete(draft, one.name); err(why); if (!why) { onDraft({ ...draft, styles: draft.styles.filter((x) => x.name !== one.name) }); onSel(draft.current); } }}>{tr('Delete')}</button>
+        <button type="button" disabled={one.name === draft.current} onClick={() => onDraft({ ...draft, current: one.name })}>{tr('Set current')}</button>
         {more}
       </div>
     </>
@@ -204,7 +205,7 @@ function NameRow<T extends { name: string }>({ draft, sel, onRename, err }: { dr
   const [v, setV] = useState(sel);
   useEffect(() => setV(sel), [sel]);
   return (
-    <Row label="Name"><input aria-label="Style name" value={v} disabled={sel === STANDARD}
+    <Row label={tr('Name')}><input aria-label={tr('Style name')} value={v} disabled={sel === STANDARD}
       onChange={(e) => { const to = e.target.value; setV(to); const why = badName(draft, sel, to); err(why); if (!why && to.trim() !== sel) onRename(to.trim()); }}
       onBlur={() => { if (badName(draft, sel, v)) { setV(sel); err(undefined); } }} /></Row>
   );
@@ -260,13 +261,13 @@ export function TextStyleDialog({ styles, annoMm, onSave, onClose }: { styles: C
   const patch = (p: Partial<CadTextStyle>) => setD({ ...d, styles: d.styles.map((x) => (x.name === one.name ? { ...x, ...p } : x)) });
   const { mark, at, body } = useMarks<TextPart>();
   return (
-    <CadDialog id="style" title="Text style" alias="STYLE" wide cls="styles" onOk={() => onSave(d)} onClose={onClose}
+    <CadDialog id="style" title={tr('Text style')} alias="STYLE" wide cls="styles" onOk={() => onSave(d)} onClose={onClose}
       help={`Text takes the current style. Height 0 asks each time (starting at ${annoMm} mm, the annotation text height). Fonts: those that print the same on the sheets and in Save DXF.`}>
       <StyleTop draft={d} sel={one.name} onSel={setSel} onDraft={setD} err={setMsg} preview={<TextPreview s={one} annoMm={annoMm} mark={mark?.part} />}
-        mark={mark?.label} note={one.heightMm > 0 ? undefined : `Asked each time, from ${annoMm} mm`} />
+        mark={mark?.label} note={one.heightMm > 0 ? undefined : tr`Asked each time, from ${annoMm} mm`} />
       <div className="cad-dlg-body" {...body}>
-        {at('text', <Row label="Font"><select aria-label="Font" value={one.font} onChange={(e) => patch({ font: e.target.value as CadFont })}>{CAD_FONTS.map((f) => <option key={f} value={f}>{f}</option>)}</select></Row>)}
-        {at('height', <Num label="Height" unit="mm" value={one.heightMm} onChange={(v) => patch({ heightMm: Number(v) })} />)}
+        {at('text', <Row label={tr('Font')}><select aria-label={tr('Font')} value={one.font} onChange={(e) => patch({ font: e.target.value as CadFont })}>{CAD_FONTS.map((f) => <option key={f} value={f}>{f}</option>)}</select></Row>)}
+        {at('height', <Num label={tr('Height')} unit="mm" value={one.heightMm} onChange={(v) => patch({ heightMm: Number(v) })} />)}
       </div>
       {msg && <p className="cad-dlg-help" role="alert">{msg}</p>}
     </CadDialog>
@@ -293,68 +294,68 @@ export function DimStyleDialog({ styles, asBefore, onSave, onClose }: {
   const mm = (k: keyof CadDimStyle, label: string) => <Num label={label} unit="mm" value={one[k] as number} onChange={(v) => patch({ [k]: Number(v) })} />;
   const check = (k: 'textFlat' | 'trimZeros' | 'comma', label: string) => <Check label={label} value={one[k]} onChange={(v) => patch({ [k]: v })} />;
   const arrows = (label: string, value: string, set: (v: string) => void, same?: boolean) => (
-    <Row label={label}><ArrowSwatch kind={value === 'same' ? one.arrow : (value as DimArrow)} /><select aria-label={label} value={value} onChange={(e) => set(e.target.value)}>{same && <option value="same">As first</option>}{DIM_ARROWS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}</select></Row>
+    <Row label={label}><ArrowSwatch kind={value === 'same' ? one.arrow : (value as DimArrow)} /><select aria-label={label} value={value} onChange={(e) => set(e.target.value)}>{same && <option value="same">{tr('As first')}</option>}{DIM_ARROWS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}</select></Row>
   );
-  const hide = (k: 'hideExt1' | 'hideExt2', n: 1 | 2) => <label><input aria-label={`Hide extension line ${n}`} type="checkbox" checked={one[k]} onChange={(e) => patch({ [k]: e.target.checked })} />Line {n}</label>;
+  const hide = (k: 'hideExt1' | 'hideExt2', n: 1 | 2) => <label><input aria-label={tr`Hide extension line ${n}`} type="checkbox" checked={one[k]} onChange={(e) => patch({ [k]: e.target.checked })} />{tr`Line ${n}`}</label>;
   const standardAsBefore = asBefore && one.name === STANDARD && JSON.stringify(one) === JSON.stringify(styles.styles.find((x) => x.name === STANDARD));
   const importFile = async (f: File) => {
     try {
       const got = readDxfDimStyles(await f.text());
-      if (!got.styles.length) { setNote(undefined); setMsg(`${f.name} has no dimension styles.`); return; }
+      if (!got.styles.length) { setNote(undefined); setMsg(tr`${f.name} has no dimension styles.`); return; }
       const added = mergeImported(d.styles.map((x) => x.name), got.styles.map((x) => x.style), f.name);
       setD({ ...d, styles: [...d.styles, ...added] });
       const cur = got.current ? added[got.styles.findIndex((x) => x.style.name === got.current)] : undefined;
       setSel((cur ?? added[0]).name);
       const notes = got.styles.flatMap((x, i) => x.notes.map((n) => `${added[i].name}: ${n}`));
       setMsg(undefined);
-      setNote(`Imported ${added.length} style${added.length === 1 ? '' : 's'} from ${f.name}: ${added.map((x) => x.name).join(', ')}.${notes.length ? ` ${notes.join('; ')}.` : ''} OK keeps them.`);
+      setNote(tr`Imported ${added.length} style${added.length === 1 ? '' : 's'} from ${f.name}: ${added.map((x) => x.name).join(', ')}.${notes.length ? ` ${notes.join('; ')}.` : ''} OK keeps them.`);
     } catch (e) { setNote(undefined); setMsg((e as Error).message); }
   };
   return (
-    <CadDialog id="dimstyle" title="Dimension style" alias="DIMSTYLE" wide cls="styles dim" onOk={() => onSave(d)} onClose={onClose} help={DIM_HELP[tab] + (standardAsBefore ? ` ${AS_BEFORE}` : '')}>
+    <CadDialog id="dimstyle" title={tr('Dimension style')} alias="DIMSTYLE" wide cls="styles dim" onOk={() => onSave(d)} onClose={onClose} help={DIM_HELP[tab] + (standardAsBefore ? ` ${AS_BEFORE}` : '')}>
       <StyleTop draft={d} sel={one.name} onSel={setSel} onDraft={setD} err={setMsg} preview={<DimPreview s={one} mark={mark?.part} />}
-        mark={mark?.label} note={standardAsBefore ? 'Draws as before until changed' : undefined}
+        mark={mark?.label} note={standardAsBefore ? tr('Draws as before until changed') : undefined}
         more={<>
-          <button type="button" onClick={() => fileRef.current?.click()}>Import DXF…</button>
-          <input ref={fileRef} type="file" accept=".dxf" hidden aria-label="Import dimension styles" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importFile(f); }} />
+          <button type="button" onClick={() => fileRef.current?.click()}>{tr('Import DXF…')}</button>
+          <input ref={fileRef} type="file" accept=".dxf" hidden aria-label={tr('Import dimension styles')} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importFile(f); }} />
         </>} />
-      <div className="cad-dlg-tabs" role="tablist" aria-label="Dimension style">
+      <div className="cad-dlg-tabs" role="tablist" aria-label={tr('Dimension style')}>
         {DIM_TABS.map((x) => <button key={x.k} type="button" role="tab" aria-selected={tab === x.k} onClick={() => setTab(x.k)}>{x.label}</button>)}
       </div>
       <div className="cad-dlg-body" {...body}>
         {tab === 'lines' && <>
-          <div className="cad-dlg-sec">Arrows</div>
+          <div className="cad-dlg-sec">{tr('Arrows')}</div>
           {at('arrow', arrows('Arrow', one.arrow, (v) => patch({ arrow: v as DimArrow })))}
           {at('arrow2', arrows('Second arrow', one.arrow2, (v) => patch({ arrow2: v as CadDimStyle['arrow2'] }), true))}
           {at('arrow', mm('arrowMm', 'Arrow size'))}
-          <div className="cad-dlg-sec">Extension lines</div>
+          <div className="cad-dlg-sec">{tr('Extension lines')}</div>
           {at('off', mm('offsetMm', 'Offset from origin'))}
           {at('ext', mm('extendMm', 'Extend beyond dimension line'))}
-          {at('extline', <Row label="Hide extension lines" group>{hide('hideExt1', 1)}{hide('hideExt2', 2)}</Row>)}
-          <div className="cad-dlg-sec">Dimension line</div>
+          {at('extline', <Row label={tr('Hide extension lines')} group>{hide('hideExt1', 1)}{hide('hideExt2', 2)}</Row>)}
+          <div className="cad-dlg-sec">{tr('Dimension line')}</div>
           {at('dle', mm('dleMm', 'Extend past extension lines'))}
         </>}
         {tab === 'text' && <>
-          <div className="cad-dlg-sec">Text</div>
+          <div className="cad-dlg-sec">{tr('Text')}</div>
           {at('text', mm('textMm', 'Text height'))}
           {at('gap', mm('gapMm', 'Gap from line'))}
-          <div className="cad-dlg-sec">Placement</div>
-          {at('text', <Row label="Vertical"><select aria-label="Vertical" value={one.textPos} onChange={(e) => patch({ textPos: e.target.value as DimTextPos })}>{DIM_TEXT_POS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}</select></Row>)}
-          {at('text', <Row label="Along the line"><select aria-label="Along the line" value={one.textAlong} onChange={(e) => patch({ textAlong: e.target.value as DimTextAlong })}>{DIM_TEXT_ALONG.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}</select></Row>)}
+          <div className="cad-dlg-sec">{tr('Placement')}</div>
+          {at('text', <Row label={tr('Vertical')}><select aria-label={tr('Vertical')} value={one.textPos} onChange={(e) => patch({ textPos: e.target.value as DimTextPos })}>{DIM_TEXT_POS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}</select></Row>)}
+          {at('text', <Row label={tr('Along the line')}><select aria-label={tr('Along the line')} value={one.textAlong} onChange={(e) => patch({ textAlong: e.target.value as DimTextAlong })}>{DIM_TEXT_ALONG.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}</select></Row>)}
           {at('text', check('textFlat', 'Text always horizontal'))}
         </>}
         {tab === 'units' && <>
-          <div className="cad-dlg-sec">Length</div>
-          {at('text', <Row label="Unit"><select aria-label="Unit" value={one.unit} onChange={(e) => patch({ unit: e.target.value as DimUnit })}>{DIM_UNITS.map((u) => <option key={u} value={u}>{u}</option>)}</select></Row>)}
-          {at('text', <Num label="Decimal places" value={one.decimals} onChange={(v) => patch({ decimals: Math.min(4, Math.round(Number(v))) })} />)}
-          {at('text', <Num label="Round to (0 = off)" unit={one.unit} value={one.round} onChange={(v) => patch({ round: Number(v) })} />)}
-          {at('text', <Num label="Measurement scale" unit="×" value={one.scale} onChange={(v) => { if (Number(v) > 0) patch({ scale: Number(v) }); }} />)}
-          <div className="cad-dlg-sec">Written as</div>
+          <div className="cad-dlg-sec">{tr('Length')}</div>
+          {at('text', <Row label={tr('Unit')}><select aria-label={tr('Unit')} value={one.unit} onChange={(e) => patch({ unit: e.target.value as DimUnit })}>{DIM_UNITS.map((u) => <option key={u} value={u}>{u}</option>)}</select></Row>)}
+          {at('text', <Num label={tr('Decimal places')} value={one.decimals} onChange={(v) => patch({ decimals: Math.min(4, Math.round(Number(v))) })} />)}
+          {at('text', <Num label={tr('Round to (0 = off)')} unit={one.unit} value={one.round} onChange={(v) => patch({ round: Number(v) })} />)}
+          {at('text', <Num label={tr('Measurement scale')} unit="×" value={one.scale} onChange={(v) => { if (Number(v) > 0) patch({ scale: Number(v) }); }} />)}
+          <div className="cad-dlg-sec">{tr('Written as')}</div>
           {at('text', check('trimZeros', 'Drop trailing zeros'))}
           {at('text', check('comma', 'Decimal comma'))}
-          {at('text', <Row label="Prefix · suffix" group="Prefix and suffix">
-            <input aria-label="Prefix" value={one.prefix} onChange={(e) => patch({ prefix: e.target.value })} />
-            <input aria-label="Suffix" value={one.suffix} placeholder=" m" onChange={(e) => patch({ suffix: e.target.value })} />
+          {at('text', <Row label={tr('Prefix · suffix')} group="Prefix and suffix">
+            <input aria-label={tr('Prefix')} value={one.prefix} onChange={(e) => patch({ prefix: e.target.value })} />
+            <input aria-label={tr('Suffix')} value={one.suffix} placeholder=" m" onChange={(e) => patch({ suffix: e.target.value })} />
           </Row>)}
         </>}
       </div>
@@ -369,15 +370,15 @@ type DimTab = 'lines' | 'text' | 'units';
  * extension lines past the dimension line or whole, the dimension line past them, the text, or the gap under it. */
 type DimPart = 'arrow' | 'arrow2' | 'off' | 'ext' | 'extline' | 'dle' | 'text' | 'gap';
 const AS_BEFORE = 'Standard draws as before (sizes follow each dimension\'s length) until it is changed.';
-const DIM_TABS: { k: DimTab; label: string }[] = [{ k: 'lines', label: 'Lines & arrows' }, { k: 'text', label: 'Text' }, { k: 'units', label: 'Units' }];
+const DIM_TABS: { k: DimTab; label: string }[] = [{ k: 'lines', label: tr('Lines & arrows') }, { k: 'text', label: tr('Text') }, { k: 'units', label: tr('Units') }];
 const DIM_HELP: Record<DimTab, string> = {
   lines: 'New dimensions take the current style; sizes are paper mm at the annotation scale. Dimensions drawn before keep their look. Import DXF reads the dimension styles of a drawing from another CAD program.',
-  text: 'Outside: over the line on the side away from the points, as before. Above and below are as the text reads; centred breaks the line round it.',
+  text: tr('Outside: over the line on the side away from the points, as before. Above and below are as the text reads; centred breaks the line round it.'),
   units: 'The length measured, in the unit, times the measurement scale; rounded to the step (in the unit) when set. Prefix and suffix are written before and after it.'
 };
 
 type MlTab = 'format' | 'structure' | 'content';
-const ML_TABS: { k: MlTab; label: string }[] = [{ k: 'format', label: 'Leader format' }, { k: 'structure', label: 'Leader structure' }, { k: 'content', label: 'Content' }];
+const ML_TABS: { k: MlTab; label: string }[] = [{ k: 'format', label: tr('Leader format') }, { k: 'structure', label: tr('Leader structure') }, { k: 'content', label: tr('Content') }];
 const ML_HELP: Record<MlTab, string> = {
   format: 'New multileaders take the current style; sizes are paper mm at the annotation scale. Multileaders drawn before keep their look.',
   structure: 'The landing is the short level line between where the leaders meet and the words (0 length: none).',
@@ -401,26 +402,26 @@ export function MleaderStyleDialog({ styles, annoMm, onSave, onClose }: {
   const mm = (k: 'arrowMm' | 'landingMm' | 'textMm' | 'gapMm', label: string) => <Num label={label} unit="mm" value={one[k]} onChange={(v) => patch({ [k]: Number(v) })} />;
   const { mark, at, body } = useMarks<MlPart>();
   return (
-    <CadDialog id="mleaderstyle" title="Multileader style" alias="MLEADERSTYLE" wide cls="styles ml" onOk={() => onSave(d)} onClose={onClose} help={ML_HELP[tab]}>
+    <CadDialog id="mleaderstyle" title={tr('Multileader style')} alias="MLEADERSTYLE" wide cls="styles ml" onOk={() => onSave(d)} onClose={onClose} help={ML_HELP[tab]}>
       <StyleTop draft={d} sel={one.name} onSel={setSel} onDraft={setD} err={setMsg} preview={<MleaderPreview s={one} annoMm={annoMm} mark={mark?.part} />} mark={mark?.label} />
-      <div className="cad-dlg-tabs" role="tablist" aria-label="Multileader style">
+      <div className="cad-dlg-tabs" role="tablist" aria-label={tr('Multileader style')}>
         {ML_TABS.map((x) => <button key={x.k} type="button" role="tab" aria-selected={tab === x.k} onClick={() => setTab(x.k)}>{x.label}</button>)}
       </div>
       <div className="cad-dlg-body" {...body}>
         {tab === 'format' && <>
-          {at('arrow', <Row label="Arrowhead"><ArrowSwatch kind={one.arrow} /><select aria-label="Arrowhead" value={one.arrow} onChange={(e) => patch({ arrow: e.target.value as DimArrow })}>{DIM_ARROWS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}</select></Row>)}
+          {at('arrow', <Row label={tr('Arrowhead')}><ArrowSwatch kind={one.arrow} /><select aria-label={tr('Arrowhead')} value={one.arrow} onChange={(e) => patch({ arrow: e.target.value as DimArrow })}>{DIM_ARROWS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}</select></Row>)}
           {at('arrow', mm('arrowMm', 'Arrow size'))}
         </>}
         {tab === 'structure' && <>
-          {at('landing', <Check label="Landing" value={one.landing} onChange={(v) => patch({ landing: v })} />)}
+          {at('landing', <Check label={tr('Landing')} value={one.landing} onChange={(v) => patch({ landing: v })} />)}
           {at('landing', mm('landingMm', 'Landing length'))}
         </>}
         {tab === 'content' && <>
-          {at('text', <Row label="Content"><select aria-label="Content" value={one.content} onChange={(e) => patch({ content: e.target.value as CadMleaderStyle['content'] })}><option value="note">Notes</option><option value="none">None</option></select></Row>)}
+          {at('text', <Row label={tr('Content')}><select aria-label={tr('Content')} value={one.content} onChange={(e) => patch({ content: e.target.value as CadMleaderStyle['content'] })}><option value="note">{tr('Notes')}</option><option value="none">{tr('None')}</option></select></Row>)}
           {at('text', mm('textMm', 'Text height (0 = annotation height)'))}
           {at('gap', mm('gapMm', 'Gap'))}
-          {at('frame', <Check label="Frame" value={one.frame} onChange={(v) => patch({ frame: v })} />)}
-          {at('text', <Check lead label="Fill in the circuit of the device at the arrowhead" value={one.circuit} onChange={(v) => patch({ circuit: v })} />)}
+          {at('frame', <Check label={tr('Frame')} value={one.frame} onChange={(v) => patch({ frame: v })} />)}
+          {at('text', <Check lead label={tr('Fill in the circuit of the device at the arrowhead')} value={one.circuit} onChange={(v) => patch({ circuit: v })} />)}
         </>}
       </div>
       {msg && <p className="cad-dlg-help" role="alert">{msg}</p>}
@@ -459,7 +460,7 @@ function MleaderPreview({ s, annoMm, mark }: { s: CadMleaderStyle; annoMm: numbe
   const pts = [...segs.flat(), ...(parts.frame ?? []), ...words.flatMap((w) => [w.at, [w.at[0] + textWidth(w.seg.s, w.seg.h), w.at[1] + w.seg.h] as Pt])];
   const view = paperView(Math.min(...pts.map((q) => q[0])), Math.min(...pts.map((q) => -q[1])), Math.max(...pts.map((q) => q[0])), Math.max(...pts.map((q) => -q[1])));
   return (
-    <div className="cad-dlg-prev" aria-label="Preview">
+    <div className="cad-dlg-prev" aria-label={tr('Preview')}>
       <svg viewBox={view} width="186" height="102" aria-hidden="true" style={{ background: 'white' }}>
         <path d={path(segs) + frame} fill="none" stroke="black" strokeWidth="0.25" />
         {marked.length > 0 && <><path d={path(marked)} fill="none" stroke={MARK} strokeOpacity="0.2" strokeWidth="2" strokeLinecap="round" /><path d={path(marked)} fill="none" stroke={MARK} strokeWidth="0.5" /></>}
@@ -478,7 +479,7 @@ function TextPreview({ s, annoMm, mark }: { s: CadTextStyle; annoMm: number; mar
   const h = s.heightMm > 0 ? s.heightMm : annoMm, w = textWidth(TEXT_SAMPLE, h), t = Math.max(0.6, h * 0.2);
   const bar = `M-3 0V${-h}M${-3 - t} 0H${-3 + t}M${-3 - t} ${-h}H${-3 + t}`;
   return (
-    <div className="cad-dlg-prev" aria-label={`Preview: ${TEXT_SAMPLE}, ${h} mm`}>
+    <div className="cad-dlg-prev" aria-label={tr`Preview: ${TEXT_SAMPLE}, ${h} mm`}>
       <svg viewBox={paperView(-3 - t, -h, w + 1, h * 0.25)} width="186" height="102" aria-hidden="true" style={{ background: 'white' }}>
         <path d={`M-1 0H${(w + 1).toFixed(2)}M-1 ${-h}H${(w + 1).toFixed(2)}`} stroke={GUIDE} strokeWidth="0.15" />
         {mark === 'height' && <path d={bar} fill="none" stroke={MARK} strokeOpacity="0.2" strokeWidth="2" strokeLinecap="round" />}
@@ -530,7 +531,7 @@ function DimPreview({ s, mark }: { s: CadDimStyle; mark?: DimPart }) {
   });
   const halo = [...marked, ...hidden];
   return (
-    <div className="cad-dlg-prev" aria-label={`Preview: ${dims[0].label}`}>
+    <div className="cad-dlg-prev" aria-label={tr`Preview: ${dims[0].label}`}>
       <svg viewBox="-19.25 -13 62 34" width="186" height="102" aria-hidden="true" style={{ background: 'white' }}>
         <path d="M0 18V0H32V18" fill="none" stroke={GUIDE} strokeWidth="0.25" />
         {halo.length > 0 && <path d={path(halo)} fill="none" stroke={MARK} strokeOpacity="0.2" strokeWidth="2" strokeLinecap="round" />}
@@ -577,17 +578,17 @@ export function PointStyleDialog({ style, onSave, onClose }: { style: PointStyle
   const [size, setSize] = useState(String(style.size));
   const ok = () => { const n = Number(size.replace(',', '.')); onSave({ ...d, size: n > 0 ? n : style.size }); };
   return (
-    <CadDialog id="ptype" title="Point style" alias="PTYPE" onOk={ok} onClose={onClose}
+    <CadDialog id="ptype" title={tr('Point style')} alias="PTYPE" onOk={ok} onClose={onClose}
       help="Every drawn point (POINT, DIVIDE, MEASURE) is shown and printed with this shape. Size relative to screen: a percentage of the view's height, so points keep their size as you zoom (2 mm across on the sheets). Size in absolute units: drawing units, so they scale with the plan. Saved to DXF / DWG as PDMODE and PDSIZE.">
-      <div className="cad-ptype-grid" role="radiogroup" aria-label="Point shape">
+      <div className="cad-ptype-grid" role="radiogroup" aria-label={tr('Point shape')}>
         {POINT_SHAPES.map((s) => (
           <button key={s.id} type="button" role="radio" aria-checked={d.mode === s.id} aria-label={s.label} title={s.label} onClick={() => setD({ ...d, mode: s.id })}><PointGlyph mode={s.id} /></button>
         ))}
       </div>
-      <Num label="Point size" value={size} onChange={setSize} unit={d.relative ? '%' : 'units'} />
-      <Row label="Size" group>
-        <label><input type="radio" name="cad-ptsize" aria-label="Size relative to screen" checked={d.relative} onChange={() => setD({ ...d, relative: true })} /> Relative to screen</label>
-        <label><input type="radio" name="cad-ptsize" aria-label="Size in absolute units" checked={!d.relative} onChange={() => setD({ ...d, relative: false })} /> In absolute units</label>
+      <Num label={tr('Point size')} value={size} onChange={setSize} unit={d.relative ? '%' : 'units'} />
+      <Row label={tr('Size')} group>
+        <label><input type="radio" name="cad-ptsize" aria-label={tr('Size relative to screen')} checked={d.relative} onChange={() => setD({ ...d, relative: true })} />{tr(' Relative to screen')}</label>
+        <label><input type="radio" name="cad-ptsize" aria-label={tr('Size in absolute units')} checked={!d.relative} onChange={() => setD({ ...d, relative: false })} />{tr(' In absolute units')}</label>
       </Row>
     </CadDialog>
   );
@@ -602,11 +603,11 @@ export function TableDialog({ spec, onOk, onClose }: { spec: TableSpec; onOk: (s
   const r = tableCount(rows, TABLE_MAX.rows), c = tableCount(cols, TABLE_MAX.cols);
   const ok = () => { if (r && c) onOk({ rows: r, cols: c, heading }); };
   return (
-    <CadDialog id="table" title="Table" alias="TABLE" onOk={ok} onClose={onClose} okDisabled={!r || !c} okTitle={!r || !c ? `Rows 1 to ${TABLE_MAX.rows}, columns 1 to ${TABLE_MAX.cols}` : undefined}
+    <CadDialog id="table" title={tr('Table')} alias="TABLE" onOk={ok} onClose={onClose} okDisabled={!r || !c} okTitle={!r || !c ? `Rows 1 to ${TABLE_MAX.rows}, columns 1 to ${TABLE_MAX.cols}` : undefined}
       help="A table drawn as lines and texts on LV-ANNO, at the annotation text height. After OK, click its top left corner. The header says Column 1, Column 2… and each cell -: edit any of them with ED or a double-click. It prints and saves to DXF / DWG as lines and texts.">
-      <Row label="Heading"><input aria-label="Heading" autoComplete="off" value={heading} onChange={(e) => setHeading(e.target.value)} /></Row>
-      <Num label="Rows" value={rows} onChange={setRows} />
-      <Num label="Columns" value={cols} onChange={setCols} />
+      <Row label={tr('Heading')}><input aria-label={tr('Heading')} autoComplete="off" value={heading} onChange={(e) => setHeading(e.target.value)} /></Row>
+      <Num label={tr('Rows')} value={rows} onChange={setRows} />
+      <Num label={tr('Columns')} value={cols} onChange={setCols} />
     </CadDialog>
   );
 }
@@ -646,35 +647,35 @@ export function BlockDialog({ draft, names, archNames, units, k, onDraft, onPick
     if (Number.isFinite(x) && Number.isFinite(y) && next[0].trim() && next[1].trim()) onDraft({ ...draft, base: [x / k, y / k] });
   };
   const ok = () => { if (nameErr || !draft.base || !draft.ids.length) return; if (exists && !draft.redefine) onDraft({ ...draft, redefine: true }); else onOk(); };
-  const why = nameErr ?? (!draft.base ? 'Pick or type the base point.' : !draft.ids.length ? 'Select the objects.' : undefined);
+  const why = nameErr ?? (!draft.base ? tr('Pick or type the base point.') : !draft.ids.length ? tr('Select the objects.') : undefined);
   return (
-    <CadDialog id="block" title="Block definition" alias="BLOCK" onOk={ok} onClose={onClose} form
+    <CadDialog id="block" title={tr('Block definition')} alias="BLOCK" onOk={ok} onClose={onClose} form
       help={BLOCK_HELP}>
-      <Row label="Name">
-        <input aria-label="Block name" list="cad-block-names" value={draft.name} autoFocus onChange={(e) => onDraft({ ...draft, name: e.target.value, redefine: false })} />
+      <Row label={tr('Name')}>
+        <input aria-label={tr('Block name')} list="cad-block-names" value={draft.name} autoFocus onChange={(e) => onDraft({ ...draft, name: e.target.value, redefine: false })} />
         <datalist id="cad-block-names">{names.map((n) => <option key={n} value={n} />)}</datalist>
       </Row>
-      <Row label="Base point" group>
-        <button type="button" className="chip" onClick={() => onPick('base')}>Pick point</button>
-        <u>X</u><input aria-label="Base X" className="r" value={xy[0]} onChange={(e) => coord(0, e.target.value)} />
-        <u>Y</u><input aria-label="Base Y" className="r" value={xy[1]} onChange={(e) => coord(1, e.target.value)} />
+      <Row label={tr('Base point')} group>
+        <button type="button" className="chip" onClick={() => onPick('base')}>{tr('Pick point')}</button>
+        <u>X</u><input aria-label={tr('Base X')} className="r" value={xy[0]} onChange={(e) => coord(0, e.target.value)} />
+        <u>Y</u><input aria-label={tr('Base Y')} className="r" value={xy[1]} onChange={(e) => coord(1, e.target.value)} />
         <u>m</u>
       </Row>
-      <Row label="Objects" group>
-        <button type="button" className="chip" onClick={() => onPick('objects')}>Select objects</button>
-        <span className="m" aria-label="Objects selected">{draft.ids.length} selected</span>
+      <Row label={tr('Objects')} group>
+        <button type="button" className="chip" onClick={() => onPick('objects')}>{tr('Select objects')}</button>
+        <span className="m" aria-label={tr('Objects selected')}>{tr`${draft.ids.length} selected`}</span>
       </Row>
       <Row label="" group="What becomes of the objects">
-        {([['retain', 'Retain'], ['convert', 'Convert to block'], ['delete', 'Delete']] as const).map(([id, label]) => (
+        {([['retain', tr('Retain')], ['convert', tr('Convert to block')], ['delete', tr('Delete')]] as const).map(([id, label]) => (
           <label key={id}><input type="radio" name="cad-block-mode" aria-label={label} checked={draft.mode === id} onChange={() => onDraft({ ...draft, mode: id })} /> {label}</label>
         ))}
       </Row>
-      <Row label="Description"><input aria-label="Block description" value={draft.description} onChange={(e) => onDraft({ ...draft, description: e.target.value })} /></Row>
-      <Row label="Units"><span className="m">{units}</span></Row>
+      <Row label={tr('Description')}><input aria-label={tr('Block description')} value={draft.description} onChange={(e) => onDraft({ ...draft, description: e.target.value })} /></Row>
+      <Row label={tr('Units')}><span className="m">{units}</span></Row>
       {draft.redefine && exists ? (
-        <p className="cad-dlg-help" role="alert">Block "{draft.name.trim()}" exists. Redefine it?
-          <button type="button" className="chip" onClick={onOk}>Yes</button>
-          <button type="button" className="chip" onClick={() => onDraft({ ...draft, redefine: false })}>No</button>
+        <p className="cad-dlg-help" role="alert">{tr`Block "${draft.name.trim()}" exists. Redefine it?`}
+          <button type="button" className="chip" onClick={onOk}>{tr('Yes')}</button>
+          <button type="button" className="chip" onClick={() => onDraft({ ...draft, redefine: false })}>{tr('No')}</button>
         </p>
       ) : why ? <p className="cad-dlg-help" role="status">{why}</p> : null}
     </CadDialog>
@@ -714,26 +715,26 @@ export function AttDefDialog({ draft, styles, k, onDraft, onPick, onOk, onClose 
     if (Number.isFinite(x) && Number.isFinite(y) && next[0].trim() && next[1].trim()) onDraft({ ...draft, at: [x / k, y / k] });
   };
   const mode = (key: keyof AttDraft['modes'], label: string) => <Check key={key} label={label} value={draft.modes[key]} onChange={(v) => onDraft({ ...draft, modes: { ...draft.modes, [key]: v } })} />;
-  const why = !cleanTag(draft.tag) ? 'Type a tag (letters, digits, no spaces).' : !draft.at ? 'Pick or type the insertion point.' : !(draft.heightMm > 0) ? 'The height must be above 0.' : undefined;
+  const why = !cleanTag(draft.tag) ? tr('Type a tag (letters, digits, no spaces).') : !draft.at ? tr('Pick or type the insertion point.') : !(draft.heightMm > 0) ? tr('The height must be above 0.') : undefined;
   return (
-    <CadDialog id="attdef" title="Attribute definition" alias="ATTDEF" onOk={() => { if (!why) onOk(); }} onClose={onClose}
+    <CadDialog id="attdef" title={tr('Attribute definition')} alias="ATTDEF" onOk={() => { if (!why) onOk(); }} onClose={onClose}
       help="An attribute is a tag drawn as text in a block: when the block is inserted, its value is asked (the prompt, with the default) and shown in place of the tag. Invisible: not drawn. Constant: never asked, the default always. Preset: not asked, the default taken. Lock position keeps its place. Make the block with BLOCK, the attribute among its objects.">
-      <div className="cad-dlg-sec">Mode</div>
+      <div className="cad-dlg-sec">{tr('Mode')}</div>
       {mode('invisible', 'Invisible')}{mode('constant', 'Constant')}{mode('verify', 'Verify')}{mode('preset', 'Preset')}{mode('lock', 'Lock position')}{mode('mlines', 'Multiple lines')}
-      <div className="cad-dlg-sec">Attribute</div>
-      <Row label="Tag"><input aria-label="Tag" value={draft.tag} autoFocus onChange={(e) => onDraft({ ...draft, tag: e.target.value })} onBlur={() => onDraft({ ...draft, tag: cleanTag(draft.tag) })} /></Row>
-      <Row label="Prompt"><input aria-label="Prompt" value={draft.prompt} onChange={(e) => onDraft({ ...draft, prompt: e.target.value })} /></Row>
-      <Row label="Default"><input aria-label="Default" value={draft.def} onChange={(e) => onDraft({ ...draft, def: e.target.value })} /></Row>
-      <div className="cad-dlg-sec">Text</div>
-      <Row label="Justify"><select aria-label="Justify" value={draft.just} onChange={(e) => onDraft({ ...draft, just: e.target.value as TextJust })}>{TEXT_JUSTS.map((j) => <option key={j.id} value={j.id}>{j.label}</option>)}</select></Row>
-      <Row label="Text style"><select aria-label="Text style" value={draft.style} onChange={(e) => onDraft({ ...draft, style: e.target.value })}>{styles.map((s) => <option key={s} value={s}>{s}</option>)}</select></Row>
-      <Num label="Height" unit="mm" value={draft.heightMm} onChange={(v) => onDraft({ ...draft, heightMm: Number(v) })} />
-      <Num label="Rotation" unit="°" value={draft.rot} onChange={(v) => onDraft({ ...draft, rot: Number(v) || 0 })} signed />
-      <div className="cad-dlg-sec">Insertion point</div>
-      <Row label="" group><button type="button" className="chip" onClick={onPick}>Pick on plan</button></Row>
+      <div className="cad-dlg-sec">{tr('Attribute')}</div>
+      <Row label={tr('Tag')}><input aria-label={tr('Tag')} value={draft.tag} autoFocus onChange={(e) => onDraft({ ...draft, tag: e.target.value })} onBlur={() => onDraft({ ...draft, tag: cleanTag(draft.tag) })} /></Row>
+      <Row label={tr('Prompt')}><input aria-label={tr('Prompt')} value={draft.prompt} onChange={(e) => onDraft({ ...draft, prompt: e.target.value })} /></Row>
+      <Row label={tr('Default')}><input aria-label={tr('Default')} value={draft.def} onChange={(e) => onDraft({ ...draft, def: e.target.value })} /></Row>
+      <div className="cad-dlg-sec">{tr('Text')}</div>
+      <Row label={tr('Justify')}><select aria-label={tr('Justify')} value={draft.just} onChange={(e) => onDraft({ ...draft, just: e.target.value as TextJust })}>{TEXT_JUSTS.map((j) => <option key={j.id} value={j.id}>{j.label}</option>)}</select></Row>
+      <Row label={tr('Text style')}><select aria-label={tr('Text style')} value={draft.style} onChange={(e) => onDraft({ ...draft, style: e.target.value })}>{styles.map((s) => <option key={s} value={s}>{s}</option>)}</select></Row>
+      <Num label={tr('Height')} unit="mm" value={draft.heightMm} onChange={(v) => onDraft({ ...draft, heightMm: Number(v) })} />
+      <Num label={tr('Rotation')} unit="°" value={draft.rot} onChange={(v) => onDraft({ ...draft, rot: Number(v) || 0 })} signed />
+      <div className="cad-dlg-sec">{tr('Insertion point')}</div>
+      <Row label="" group><button type="button" className="chip" onClick={onPick}>{tr('Pick on plan')}</button></Row>
       <Row label="" group="Insertion point">
-        <u>X</u><input aria-label="Insertion X" className="r" value={xy[0]} onChange={(e) => coord(0, e.target.value)} />
-        <u>Y</u><input aria-label="Insertion Y" className="r" value={xy[1]} onChange={(e) => coord(1, e.target.value)} />
+        <u>X</u><input aria-label={tr('Insertion X')} className="r" value={xy[0]} onChange={(e) => coord(0, e.target.value)} />
+        <u>Y</u><input aria-label={tr('Insertion Y')} className="r" value={xy[1]} onChange={(e) => coord(1, e.target.value)} />
         <u>m</u>
       </Row>
       {why && <p className="cad-dlg-help" role="status">{why}</p>}
@@ -763,37 +764,37 @@ export function AttEditDialog({ insert, def, k, layers, onApply, onClose }: {
   const setValue = (tag: string, v: string) => setIns({ ...ins, attrs: { ...ins.attrs, [tag]: v } });
   const patchAd = (p: Partial<SketchItem>) => one && setD({ ...d, items: d.items.map((it) => (it.id === one.id ? { ...it, ...p } : it)) });
   return (
-    <CadDialog id="attedit" title="Edit attributes" alias="EATTEDIT" onOk={() => onApply(ins, d, false)} onClose={onClose} wide
-      extra={<button type="button" className="chip" onClick={() => onApply(ins, d, true)}>Apply</button>}
+    <CadDialog id="attedit" title={tr('Edit attributes')} alias="EATTEDIT" onOk={() => onApply(ins, d, false)} onClose={onClose} wide
+      extra={<button type="button" className="chip" onClick={() => onApply(ins, d, true)}>{tr('Apply')}</button>}
       help="The values of this block's attributes: click a value and type. Text options change the attribute's text in the block's definition, so every insert of the block follows. Properties set the insert's layer and colour. Apply keeps the dialog open.">
-      <Row label="Block"><b>{d.name}</b></Row>
+      <Row label={tr('Block')}><b>{d.name}</b></Row>
       <div className="cad-dlg-tabs" role="tablist">
-        {([['values', 'Attribute'], ['text', 'Text options'], ['props', 'Properties']] as [AttTab, string][]).map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}
+        {([['values', tr('Attribute')], ['text', tr('Text options')], ['props', tr('Properties')]] as [AttTab, string][]).map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}
       </div>
       {tab === 'values' && (
-        <table className="cad-att-table" aria-label="Attributes">
-          <thead><tr><th>Tag</th><th>Prompt</th><th>Value</th></tr></thead>
+        <table className="cad-att-table" aria-label={tr('Attributes')}>
+          <thead><tr><th>{tr('Tag')}</th><th>{tr('Prompt')}</th><th>{tr('Value')}</th></tr></thead>
           <tbody>
             {ads.map((a) => (
               <tr key={a.id} aria-selected={a.tag === one?.tag} onClick={() => setSel(a.tag ?? '')}>
                 <td>{a.tag}</td><td>{a.prompt}</td>
-                <td>{a.att?.constant ? <span className="m" title="Constant: its default always">{a.text}</span>
-                  : <input aria-label={`Value of ${a.tag}`} value={attrValue(ins, a)} onChange={(e) => setValue(a.tag ?? '', e.target.value)} />}</td>
+                <td>{a.att?.constant ? <span className="m" title={tr('Constant: its default always')}>{a.text}</span>
+                  : <input aria-label={tr`Value of ${a.tag}`} value={attrValue(ins, a)} onChange={(e) => setValue(a.tag ?? '', e.target.value)} />}</td>
               </tr>
             ))}
-            {!ads.length && <tr><td colSpan={3} className="m">This block has no attributes.</td></tr>}
+            {!ads.length && <tr><td colSpan={3} className="m">{tr('This block has no attributes.')}</td></tr>}
           </tbody>
         </table>
       )}
       {tab === 'text' && one && <>
-        <Row label="Attribute"><select aria-label="Attribute" value={one.tag} onChange={(e) => setSel(e.target.value)}>{ads.map((a) => <option key={a.id} value={a.tag}>{a.tag}</option>)}</select></Row>
-        <Row label="Text style"><span className="m">Standard</span></Row>
-        <Num label="Height" unit="m" value={Math.round((one.h ?? 0) * k * 1000) / 1000} onChange={(v) => { const n = Number(v); if (n > 0) patchAd({ h: n / k }); }} />
-        <Row label="Justify"><select aria-label="Attribute justify" value={one.just ?? 'L'} onChange={(e) => patchAd({ just: e.target.value === 'L' ? undefined : e.target.value as TextJust })}>{TEXT_JUSTS.map((j) => <option key={j.id} value={j.id}>{j.label}</option>)}</select></Row>
+        <Row label={tr('Attribute')}><select aria-label={tr('Attribute')} value={one.tag} onChange={(e) => setSel(e.target.value)}>{ads.map((a) => <option key={a.id} value={a.tag}>{a.tag}</option>)}</select></Row>
+        <Row label={tr('Text style')}><span className="m">{tr('Standard')}</span></Row>
+        <Num label={tr('Height')} unit="m" value={Math.round((one.h ?? 0) * k * 1000) / 1000} onChange={(v) => { const n = Number(v); if (n > 0) patchAd({ h: n / k }); }} />
+        <Row label={tr('Justify')}><select aria-label={tr('Attribute justify')} value={one.just ?? 'L'} onChange={(e) => patchAd({ just: e.target.value === 'L' ? undefined : e.target.value as TextJust })}>{TEXT_JUSTS.map((j) => <option key={j.id} value={j.id}>{j.label}</option>)}</select></Row>
       </>}
       {tab === 'props' && <>
-        <Row label="Layer"><select aria-label="Block layer" value={ins.layer} onChange={(e) => setIns({ ...ins, layer: e.target.value })}>{[...new Set([...layers, ins.layer])].map((l) => <option key={l} value={l}>{l}</option>)}</select></Row>
-        <Row label="Colour"><input aria-label="Block colour" value={ins.color ?? ''} placeholder="ByLayer" onChange={(e) => { const { color: _c, ...rest } = ins; setIns(e.target.value.trim() ? { ...ins, color: e.target.value.trim() } : rest); }} /></Row>
+        <Row label={tr('Layer')}><select aria-label={tr('Block layer')} value={ins.layer} onChange={(e) => setIns({ ...ins, layer: e.target.value })}>{[...new Set([...layers, ins.layer])].map((l) => <option key={l} value={l}>{l}</option>)}</select></Row>
+        <Row label={tr('Colour')}><input aria-label={tr('Block colour')} value={ins.color ?? ''} placeholder={tr('ByLayer')} onChange={(e) => { const { color: _c, ...rest } = ins; setIns(e.target.value.trim() ? { ...ins, color: e.target.value.trim() } : rest); }} /></Row>
       </>}
     </CadDialog>
   );
@@ -804,7 +805,7 @@ export function AttPromptDialog({ def, values, onOk, onClose }: { def: CadBlockD
   const [v, setV] = useState(values);
   const asked = askedAttdefs(def);
   return (
-    <CadDialog id="attprompt" title={`Insert ${def.name}`} alias="INSERT" onOk={() => onOk(v)} onClose={onClose} help="The block's attributes, each with its default; Enter keeps them.">
+    <CadDialog id="attprompt" title={tr`Insert ${def.name}`} alias="INSERT" onOk={() => onOk(v)} onClose={onClose} help="The block's attributes, each with its default; Enter keeps them.">
       {asked.map((a, i) => <Row key={a.id} label={a.prompt || a.tag || ''}><input aria-label={a.tag} autoFocus={i === 0} value={v[a.tag ?? ''] ?? a.text ?? ''} onChange={(e) => setV({ ...v, [a.tag ?? '']: e.target.value })} /></Row>)}
     </CadDialog>
   );

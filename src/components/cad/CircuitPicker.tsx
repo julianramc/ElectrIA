@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, TriangleAlert } from 'lucide-react';
 import { circuitLabel, circuitWay } from '../../model/cadDevices';
@@ -44,7 +45,7 @@ export default function CircuitPicker({ project, circuits, value, onChange, plac
   const heading = (id: string) => {
     const lv = board(id)?.level;
     const floor = findFloor(project.building, lv);
-    return here(id) && hasHere ? `${id} · this level` : floor ? `${id} · ${floorLabel(project.building, floor)}` : id;
+    return here(id) && hasHere ? tr`${id} · this level` : floor ? `${id} · ${floorLabel(project.building, floor)}` : id;
   };
   const ordered = hasHere ? [...ids.filter(here), ...ids.filter((id) => !here(id))] : ids;
   const blocks = ordered.map((id) => {
@@ -57,15 +58,15 @@ export default function CircuitPicker({ project, circuits, value, onChange, plac
 
   return (
     <div className="cad-cir" ref={root}>
-      <button type="button" className="cad-cir-field" aria-label="Circuit" aria-haspopup="listbox" aria-expanded={open}
+      <button type="button" className="cad-cir-field" aria-label={tr('Circuit')} aria-haspopup="listbox" aria-expanded={open}
         onClick={() => setOpen(!open)} onKeyDown={(e) => { if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); } }}>
-        <span>{chosen ? circuitLabel(project, chosen) : 'Choose a circuit…'}</span>
+        <span>{chosen ? circuitLabel(project, chosen) : tr('Choose a circuit…')}</span>
         {chosen && room && <span className={`cad-cir-n${room.full ? ' full' : ''}`}>{room.text}</span>}
         <ChevronDown size={12} strokeWidth={1.8} aria-hidden />
       </button>
       {open && (
-        <div className="cad-cir-list" role="listbox" aria-label="Circuits">
-          <input type="search" aria-label="Find a circuit" placeholder="Find a circuit" autoFocus value={query}
+        <div className="cad-cir-list" role="listbox" aria-label={tr('Circuits')}>
+          <input type="search" aria-label={tr('Find a circuit')} placeholder={tr('Find a circuit')} autoFocus value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
               e.stopPropagation();
@@ -74,8 +75,8 @@ export default function CircuitPicker({ project, circuits, value, onChange, plac
             }} />
           {next && (
             <>
-              <span className="cad-cir-h">Next with room</span>
-              <button type="button" role="option" aria-selected={false} className="cad-cir-row next" title="The next circuit that suits this device and has room" onClick={() => pick(next.id)}>
+              <span className="cad-cir-h">{tr('Next with room')}</span>
+              <button type="button" role="option" aria-selected={false} className="cad-cir-row next" title={tr('The next circuit that suits this device and has room')} onClick={() => pick(next.id)}>
                 <span className="w">{next.boardId === chosen?.boardId ? circuitWay(next) : circuitLabel(project, next)}</span><span className="n">{circuitRoom(next, placing).text}</span>{bar(circuitRoom(next, placing))}
               </button>
             </>
@@ -98,7 +99,7 @@ export default function CircuitPicker({ project, circuits, value, onChange, plac
               })}
             </div>
           ))}
-          {q && blocks.length === 0 && <span className="cad-cir-none">No circuit matches</span>}
+          {q && blocks.length === 0 && <span className="cad-cir-none">{tr('No circuit matches')}</span>}
         </div>
       )}
     </div>

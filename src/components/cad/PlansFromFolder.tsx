@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useState } from 'react';
 import { Modal } from '../ui';
 import { floorLabel, type Floor } from '../../model/levels';
@@ -25,18 +26,18 @@ export default function PlansFromFolder({ project, folder, files, onApply, onClo
   const chosen = rows.filter((r) => r.on && floorOf(r.key) && ['new', 'replaces'].includes(kindFor(project, r.file, floorOf(r.key)).kind));
   const where = folder.split(/[\\/]/).filter(Boolean).pop() ?? folder;
   return (
-    <Modal onClose={onClose} className="modal" style={{ maxWidth: 820 }} label="Plans from a folder">
-      <h3>Plans from a folder <span className="m">{where} · {files.length} drawing{files.length === 1 ? '' : 's'}</span></h3>
-      {files.length === 0 ? <p className="m">No DWG or DXF files in this folder.</p> : (
-        <table className="sched" aria-label="Drawings of the folder">
-          <thead><tr><th>Use</th><th>File</th><th>Level</th><th>What happens</th></tr></thead>
+    <Modal onClose={onClose} className="modal" style={{ maxWidth: 820 }} label={tr('Plans from a folder')}>
+      <h3>{tr('Plans from a folder ')}<span className="m">{tr`${where} · ${files.length} drawing${files.length === 1 ? '' : 's'}`}</span></h3>
+      {files.length === 0 ? <p className="m">{tr('No DWG or DXF files in this folder.')}</p> : (
+        <table className="sched" aria-label={tr('Drawings of the folder')}>
+          <thead><tr><th>{tr('Use')}</th><th>{tr('File')}</th><th>{tr('Level')}</th><th>{tr('What happens')}</th></tr></thead>
           <tbody>
             {rows.map((r, i) => (
               <tr key={r.path}>
-                <td><input type="checkbox" aria-label={`Use ${r.file}`} checked={r.on} disabled={!floorOf(r.key) || kindFor(project, r.file, floorOf(r.key)).kind === 'same'} onChange={(e) => set(i, { on: e.target.checked })} /></td>
+                <td><input type="checkbox" aria-label={tr`Use ${r.file}`} checked={r.on} disabled={!floorOf(r.key) || kindFor(project, r.file, floorOf(r.key)).kind === 'same'} onChange={(e) => set(i, { on: e.target.checked })} /></td>
                 <td>{r.file}</td>
                 <td>
-                  <select aria-label={`Level of ${r.file}`} value={r.key} onChange={(e) => { const k = kindFor(project, r.file, floorOf(e.target.value)).kind; set(i, { key: e.target.value, on: k === 'new' || k === 'replaces' }); }}>
+                  <select aria-label={tr`Level of ${r.file}`} value={r.key} onChange={(e) => { const k = kindFor(project, r.file, floorOf(e.target.value)).kind; set(i, { key: e.target.value, on: k === 'new' || k === 'replaces' }); }}>
                     <option value="">—</option>
                     {floors.map((f) => <option key={f.key} value={f.key}>{floorLabel(project.building, f)}</option>)}
                   </select>
@@ -48,8 +49,8 @@ export default function PlansFromFolder({ project, folder, files, onApply, onClo
         </table>
       )}
       <div className="cad-actions">
-        <button className="chip primary" disabled={!chosen.length} onClick={() => onApply(chosen.map((r) => ({ file: r.file, path: r.path, floor: floorOf(r.key)! })))}>Apply{chosen.length ? ` (${chosen.length})` : ''}</button>
-        <button className="chip" onClick={onClose}>Cancel</button>
+        <button className="chip primary" disabled={!chosen.length} onClick={() => onApply(chosen.map((r) => ({ file: r.file, path: r.path, floor: floorOf(r.key)! })))}>{tr`Apply${chosen.length ? ` (${chosen.length})` : ''}`}</button>
+        <button className="chip" onClick={onClose}>{tr('Cancel')}</button>
       </div>
     </Modal>
   );

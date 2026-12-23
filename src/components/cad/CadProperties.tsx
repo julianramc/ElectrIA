@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { LINETYPE_IDS, LINETYPES, LINEWEIGHTS, styleOf, withProps, type LayerStyle, type LinetypeId, type ObjectProps } from '../../model/cadLayerStyle';
@@ -65,11 +66,11 @@ export function PropertiesPalette({ items, devices, layers, styles, current, new
   const general = (patch: ObjectProps & { layer?: string }, what: string) => { setNote(''); onItems(sel.map((it) => withProps(it, patch)), what); };
   const setValue = (def: PropDef, typed: string) => {
     const value = parseTyped(def, typed);
-    if (value === undefined) { setNote(`${def.label}: type a number.`); return false; }
+    if (value === undefined) { setNote(tr`${def.label}: type a number.`); return false; }
     const next = sel.map((it) => withProp(it, def.key, value, k, vi));
     const ok = next.filter((x): x is SketchItem => !!x);
-    if (!ok.length) { setNote(`${def.label}: ${typed} does not fit ${sel.length === 1 ? 'this object' : 'these objects'}.`); return false; }
-    setNote(ok.length < sel.length ? `${def.label} set on ${ok.length} of ${sel.length}; the others do not take it.` : '');
+    if (!ok.length) { setNote(tr`${def.label}: ${typed} does not fit ${sel.length === 1 ? tr('this object') : tr('these objects')}.`); return false; }
+    setNote(ok.length < sel.length ? tr`${def.label} set on ${ok.length} of ${sel.length}; the others do not take it.` : '');
     onItems(ok, `${sel.length === 1 ? kindLabel(sel[0]) : `${ok.length} objects`}: ${def.label.toLowerCase()} ${shownValue(def, value) || 'cleared'}`);
     return true;
   };
@@ -89,20 +90,20 @@ export function PropertiesPalette({ items, devices, layers, styles, current, new
   const row = (label: string, value: ReactNode, title?: string) => (
     <div className="cad-pp-row" key={label}><span className="k" title={title}>{label}</span><span className="v">{value}</span></div>
   );
-  const varies = <i className="cad-pp-vr">varies</i>;
+  const varies = <i className="cad-pp-vr">{tr('varies')}</i>;
   const valueRow = (def: PropDef) => {
     const v = sharedValue(sel, def.key, k, vi);
     if (SELECTS.has(def.key)) {
       const opts = def.key === 'width' ? [...new Set([...TRAY_WIDTHS.map(String), ...(typeof v === 'string' && v !== 'varies' ? [v] : [])])].map((w) => [w, `${w} mm`])
-        : def.key === 'service' ? [['', 'None'], ...[...new Set([...TRAY_SERVICES, ...(typeof v === 'string' && v && v !== 'varies' ? [v] : [])])].map((s) => [s, s])]
+        : def.key === 'service' ? [['', tr('None')], ...[...new Set([...TRAY_SERVICES, ...(typeof v === 'string' && v && v !== 'varies' ? [v] : [])])].map((s) => [s, s])]
         : def.key === 'just' ? TEXT_JUSTS.map((j) => [j.id, j.label])
         : def.key === 'attach' ? NOTE_ATTACHES.map((j) => [j.id, j.label])
         : def.key === 'mlarrow' ? DIM_ARROWS.map((a) => [a.id, a.label])
         : def.key === 'frame' ? TEXT_FRAMES.map((f) => [f.id, f.label])
-        : [['Yes', 'Yes'], ['No', 'No']];
+        : [['Yes', tr('Yes')], ['No', tr('No')]];
       return row(def.label, (
         <select aria-label={def.label} value={v === 'varies' ? VARIES : String(v ?? '')} onChange={(e) => { if (e.target.value !== VARIES) setValue(def, e.target.value); }}>
-          {v === 'varies' && <option value={VARIES} disabled>varies</option>}
+          {v === 'varies' && <option value={VARIES} disabled>{tr('varies')}</option>}
           {opts.map(([id, l]) => <option key={id} value={id}>{l}</option>)}
         </select>
       ));
@@ -126,40 +127,40 @@ export function PropertiesPalette({ items, devices, layers, styles, current, new
       {!fold[id] && <div className="cad-pp-kv">{body}</div>}
     </div>
   );
-  const byLayer = <span className="cad-pp-by">ByLayer</span>;
+  const byLayer = <span className="cad-pp-by">{tr('ByLayer')}</span>;
   const prints = () => {
     const p = new Set(sel.map((it) => !styleOf(styles, it.layer).noPrint));
-    return p.size > 1 ? varies : <span className="cad-pp-by">{[...p][0] ? 'Yes' : 'No'} (layer)</span>;
+    return p.size > 1 ? varies : <span className="cad-pp-by">{tr`${[...p][0] ? tr('Yes') : tr('No')} (layer)`}</span>;
   };
 
   const lay = shared('layer'), lt = shared('lt'), lw = shared('lw');
   const trays = sel.some((it) => it.tray || it.cable);
   return (
-    <section className="cad-ppal" aria-label="Properties palette">
-      {!bare && <div className="cad-lp-head">Properties<span className="sp" /><button type="button" aria-label="Close the properties palette" title="Show / hide (Ctrl/Cmd+1)" onClick={onClose}><X size={13} /></button></div>}
+    <section className="cad-ppal" aria-label={tr('Properties palette')}>
+      {!bare && <div className="cad-lp-head">{tr('Properties')}<span className="sp" /><button type="button" aria-label={tr('Close the properties palette')} title={tr('Show / hide (Ctrl/Cmd+1)')} onClick={onClose}><X size={13} /></button></div>}
       {items.length > 0 && (
-        <select className="cad-pp-kind" aria-label="Objects shown" value={shownKind} onChange={(e) => { setKind(e.target.value); setEdit(null); setVtx(0); }}>
+        <select className="cad-pp-kind" aria-label={tr('Objects shown')} value={shownKind} onChange={(e) => { setKind(e.target.value); setEdit(null); setVtx(0); }}>
           {choices.map((c) => <option key={c.id} value={c.id}>{c.label} ({c.n})</option>)}
         </select>
       )}
       <div className="cad-pp-body">
         {!items.length && titleBlock && section('titleblock', `Title block: ${titleBlock.name}`, <>
-          <p className="m">Draw its lines and texts at 1 : 1 mm. Click a field, then where it goes: it prints the sheet's value and goes to DWG as an attribute.</p>
+          <p className="m">{tr('Draw its lines and texts at 1 : 1 mm. Click a field, then where it goes: it prints the sheet\'s value and goes to DWG as an attribute.')}</p>
           <div className="ds-tools">{titleBlock.fields.map((f) => <button key={f} type="button" className="chip" onClick={() => titleBlock.onField(f)}>{f}</button>)}</div>
-          <div className="ds-tools"><button type="button" className="chip primary" onClick={titleBlock.onSave}>Save as template</button></div>
+          <div className="ds-tools"><button type="button" className="chip primary" onClick={titleBlock.onSave}>{tr('Save as template')}</button></div>
         </>)}
         {!items.length ? section('general', 'General', <>
-          {row('Layer', <select aria-label="Current layer" value={current} onChange={(e) => onCurrent(e.target.value)}>{layers.map((l) => <option key={l} value={l}>{l}</option>)}</select>, 'New lines, polylines, rectangles, circles and arcs go on the current layer.')}
+          {row('Layer', <select aria-label={tr('Current layer')} value={current} onChange={(e) => onCurrent(e.target.value)}>{layers.map((l) => <option key={l} value={l}>{l}</option>)}</select>, 'New lines, polylines, rectangles, circles and arcs go on the current layer.')}
           {onNewProps ? <>
-            {row('Colour', <ColourPicker label="Colour of new objects" value={newProps.color} onChange={(c) => onNewProps({ color: c })} />, 'New lines, polylines, rectangles, circles and arcs take this colour (also on the ribbon: Properties).')}
+            {row('Colour', <ColourPicker label={tr('Colour of new objects')} value={newProps.color} onChange={(c) => onNewProps({ color: c })} />, 'New lines, polylines, rectangles, circles and arcs take this colour (also on the ribbon: Properties).')}
             {row('Linetype', (
-              <select aria-label="Linetype of new objects" className={!newProps.lt ? 'by' : undefined} value={newProps.lt ?? ''} onChange={(e) => onNewProps({ lt: (e.target.value || undefined) as LinetypeId | undefined })}>
-                <option value="">ByLayer</option>{LINETYPE_IDS.map((l) => <option key={l} value={l}>{LINETYPES[l].label}</option>)}
+              <select aria-label={tr('Linetype of new objects')} className={!newProps.lt ? 'by' : undefined} value={newProps.lt ?? ''} onChange={(e) => onNewProps({ lt: (e.target.value || undefined) as LinetypeId | undefined })}>
+                <option value="">{tr('ByLayer')}</option>{LINETYPE_IDS.map((l) => <option key={l} value={l}>{LINETYPES[l].label}</option>)}
               </select>
             ))}
             {row('Lineweight', (
-              <select aria-label="Lineweight of new objects" className={newProps.lw === undefined ? 'by' : undefined} value={newProps.lw ?? ''} onChange={(e) => onNewProps({ lw: e.target.value === '' ? undefined : Number(e.target.value) })}>
-                <option value="">ByLayer</option>{LINEWEIGHTS.filter(Boolean).map((w) => <option key={w} value={w}>{w.toFixed(2)} mm</option>)}
+              <select aria-label={tr('Lineweight of new objects')} className={newProps.lw === undefined ? 'by' : undefined} value={newProps.lw ?? ''} onChange={(e) => onNewProps({ lw: e.target.value === '' ? undefined : Number(e.target.value) })}>
+                <option value="">{tr('ByLayer')}</option>{LINEWEIGHTS.filter(Boolean).map((w) => <option key={w} value={w}>{tr`${w.toFixed(2)} mm`}</option>)}
               </select>
             ))}
           </> : <>
@@ -167,38 +168,38 @@ export function PropertiesPalette({ items, devices, layers, styles, current, new
             {row('Linetype', byLayer)}
             {row('Lineweight', byLayer)}
           </>}
-          {row('Print', <span className="cad-pp-by">{styleOf(styles, current).noPrint ? 'No' : 'Yes'} (layer)</span>)}
+          {row('Print', <span className="cad-pp-by">{tr`${styleOf(styles, current).noPrint ? tr('No') : tr('Yes')} (layer)`}</span>)}
           {row('Text height', edit?.key === 'textMm' ? (
-            <input autoFocus aria-label="Text height" className="r" value={edit.draft} onChange={(e) => setEdit({ key: 'textMm', draft: e.target.value })}
+            <input autoFocus aria-label={tr('Text height')} className="r" value={edit.draft} onChange={(e) => setEdit({ key: 'textMm', draft: e.target.value })}
               onBlur={() => setEdit(null)}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setEdit(null); }
                 if (e.key !== 'Enter') return;
                 e.preventDefault();
                 const n = Number(edit.draft.replace(/\s*mm$/i, '').replace(',', '.'));
-                if (n > 0) { onTextMm(n); setEdit(null); setNote(''); } else setNote('Text height: type a height in mm, e.g. 2.5.');
+                if (n > 0) { onTextMm(n); setEdit(null); setNote(''); } else setNote(tr('Text height: type a height in mm, e.g. 2.5.'));
               }} />
-          ) : <button type="button" className="cad-pp-val r" aria-label="Text height" onClick={() => setEdit({ key: 'textMm', draft: String(textMm) })}>{textMm} mm</button>, 'Paper height of new text, at the annotation scale.')}
+          ) : <button type="button" className="cad-pp-val r" aria-label={tr('Text height')} onClick={() => setEdit({ key: 'textMm', draft: String(textMm) })}>{tr`${textMm} mm`}</button>, 'Paper height of new text, at the annotation scale.')}
           {devices > 0 && row('Devices', `${devices} picked`, 'Devices are edited in the panel below.')}
         </>) : <>
           {section('general', 'General', <>
             {row('Layer', (
-              <select aria-label="Object layer" value={lay === 'varies' ? VARIES : lay.v} disabled={trays} title={trays ? 'Trays and cable routes stay on their own layers' : undefined} onChange={(e) => { if (e.target.value !== VARIES) general({ layer: e.target.value }, `Layer ${e.target.value}`); }}>
-                {lay === 'varies' && <option value={VARIES} disabled>varies</option>}
+              <select aria-label={tr('Object layer')} value={lay === 'varies' ? VARIES : lay.v} disabled={trays} title={trays ? tr('Trays and cable routes stay on their own layers') : undefined} onChange={(e) => { if (e.target.value !== VARIES) general({ layer: e.target.value }, `Layer ${e.target.value}`); }}>
+                {lay === 'varies' && <option value={VARIES} disabled>{tr('varies')}</option>}
                 {[...new Set([...layers, ...(lay !== 'varies' ? [lay.v] : [])])].map((l) => <option key={l} value={l}>{l}</option>)}
               </select>
             ))}
-            {row('Colour', <ColourPicker label="Object colour" value={shared('color') === 'varies' ? undefined : (shared('color') as { v?: string }).v} varies={shared('color') === 'varies'} onChange={(c) => general({ color: c }, 'Colour changed')} />)}
+            {row('Colour', <ColourPicker label={tr('Object colour')} value={shared('color') === 'varies' ? undefined : (shared('color') as { v?: string }).v} varies={shared('color') === 'varies'} onChange={(c) => general({ color: c }, 'Colour changed')} />)}
             {row('Linetype', (
-              <select aria-label="Object linetype" className={lt !== 'varies' && !lt.v ? 'by' : undefined} value={lt === 'varies' ? VARIES : lt.v ?? ''} onChange={(e) => { if (e.target.value !== VARIES) general({ lt: (e.target.value || undefined) as LinetypeId | undefined }, 'Linetype changed'); }}>
-                {lt === 'varies' && <option value={VARIES} disabled>varies</option>}
-                <option value="">ByLayer</option>{LINETYPE_IDS.map((l) => <option key={l} value={l}>{LINETYPES[l].label}</option>)}
+              <select aria-label={tr('Object linetype')} className={lt !== 'varies' && !lt.v ? 'by' : undefined} value={lt === 'varies' ? VARIES : lt.v ?? ''} onChange={(e) => { if (e.target.value !== VARIES) general({ lt: (e.target.value || undefined) as LinetypeId | undefined }, 'Linetype changed'); }}>
+                {lt === 'varies' && <option value={VARIES} disabled>{tr('varies')}</option>}
+                <option value="">{tr('ByLayer')}</option>{LINETYPE_IDS.map((l) => <option key={l} value={l}>{LINETYPES[l].label}</option>)}
               </select>
             ))}
             {row('Lineweight', (
-              <select aria-label="Object lineweight" className={lw !== 'varies' && lw.v === undefined ? 'by' : undefined} value={lw === 'varies' ? VARIES : lw.v ?? ''} onChange={(e) => { if (e.target.value !== VARIES) general({ lw: e.target.value === '' ? undefined : Number(e.target.value) }, 'Lineweight changed'); }}>
-                {lw === 'varies' && <option value={VARIES} disabled>varies</option>}
-                <option value="">ByLayer</option>{LINEWEIGHTS.filter(Boolean).map((w) => <option key={w} value={w}>{w.toFixed(2)} mm</option>)}
+              <select aria-label={tr('Object lineweight')} className={lw !== 'varies' && lw.v === undefined ? 'by' : undefined} value={lw === 'varies' ? VARIES : lw.v ?? ''} onChange={(e) => { if (e.target.value !== VARIES) general({ lw: e.target.value === '' ? undefined : Number(e.target.value) }, 'Lineweight changed'); }}>
+                {lw === 'varies' && <option value={VARIES} disabled>{tr('varies')}</option>}
+                <option value="">{tr('ByLayer')}</option>{LINEWEIGHTS.filter(Boolean).map((w) => <option key={w} value={w}>{tr`${w.toFixed(2)} mm`}</option>)}
               </select>
             ))}
             {row('Print', prints(), 'Print is set per layer, in the layer palette (LM).')}
@@ -206,9 +207,9 @@ export function PropertiesPalette({ items, devices, layers, styles, current, new
           {geom.length > 0 && section('geometry', 'Geometry', <>
             {one && (gk === 'pline' || gk === 'tray' || gk === 'cable') && row('Vertex', (
               <span className="cad-pp-vtx">
-                <button type="button" aria-label="Previous vertex" disabled={vi === 0} onClick={() => { setEdit(null); setVtx(vi - 1); }}>◀</button>
-                <span>{vi + 1} of {one.pts.length}</span>
-                <button type="button" aria-label="Next vertex" disabled={vi >= one.pts.length - 1} onClick={() => { setEdit(null); setVtx(vi + 1); }}>▶</button>
+                <button type="button" aria-label={tr('Previous vertex')} disabled={vi === 0} onClick={() => { setEdit(null); setVtx(vi - 1); }}>◀</button>
+                <span>{tr`${vi + 1} of ${one.pts.length}`}</span>
+                <button type="button" aria-label={tr('Next vertex')} disabled={vi >= one.pts.length - 1} onClick={() => { setEdit(null); setVtx(vi + 1); }}>▶</button>
               </span>
             ))}
             {geom.map(valueRow)}
@@ -228,10 +229,10 @@ export function PropertiesPalette({ items, devices, layers, styles, current, new
                 }} />
             ) : <button type="button" className="cad-pp-val" aria-label={tag} onClick={() => setEdit({ key: `att:${tag}`, draft: v })}>{v || '—'}</button>, ad.prompt || undefined);
           }))}
-          {!gk && sel.length > 0 && <div className="cad-pp-note m">Pick one kind above for its geometry.</div>}
+          {!gk && sel.length > 0 && <div className="cad-pp-note m">{tr('Pick one kind above for its geometry.')}</div>}
         </>}
       </div>
-      <div className="cad-lp-foot" role="status"><span>{note || 'Enter applies · Esc puts it back · Tab next'}</span></div>
+      <div className="cad-lp-foot" role="status"><span>{note || tr('Enter applies · Esc puts it back · Tab next')}</span></div>
     </section>
   );
 }

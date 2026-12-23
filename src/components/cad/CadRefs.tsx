@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal } from '../ui';
 import { chooseDrawing, fileStamp, readRefGeometry, refGeometryOf, type CadView, type CadXref } from '../../engines/cad/cadEngine';
@@ -39,11 +40,11 @@ export function useCadRefs({ project, view, tabOf, change, say }: {
   async function load(file: string, again = false) {
     try {
       const g = await read(file);
-      if (!g) { mark(file, 'missing'); if (again) say(`XREF  ${file} is not where it was found: Repath… to find it.`); return; }
+      if (!g) { mark(file, 'missing'); if (again) say(tr`XREF  ${file} is not where it was found: Repath… to find it.`); return; }
       keepRefGeometry({ ...g, file });
       mark(file, undefined);
       setTick((t) => t + 1);
-      if (again) say(`XREF  ${file} reloaded — ${g.segLayers.length.toLocaleString('en-GB')} lines`);
+      if (again) say(tr`XREF  ${file} reloaded — ${g.segLayers.length.toLocaleString('en-GB')} lines`);
     } catch (e) { mark(file, 'missing'); say(e instanceof Error ? e.message : String(e)); }
   }
 
@@ -112,11 +113,11 @@ export function useCadRefs({ project, view, tabOf, change, say }: {
   const actions = {
     /** XA: a drawing chosen becomes a draft reference for the Attach dialog. */
     async attach(): Promise<CadRef | null> {
-      if (!view || !host) { say('XATTACH  Open a plan first.'); return null; }
+      if (!view || !host) { say(tr('XATTACH  Open a plan first.')); return null; }
       try {
         const g = await choose();
         if (!g) return null;
-        if (same(g.file, host)) { say('XATTACH  A plan cannot be a reference of itself.'); return null; }
+        if (same(g.file, host)) { say(tr('XATTACH  A plan cannot be a reference of itself.')); return null; }
         return newRef(project, host, g.file, g.units, view.info.units);
       } catch (e) { say(e instanceof Error ? e.message : String(e)); return null; }
     },
@@ -215,7 +216,7 @@ export function useCadRefs({ project, view, tabOf, change, say }: {
         shown.push(`${h.x.name}${h.path ? ` (${h.path})` : ''}`);
       }
       if (shown.length) { setTick((t) => t + 1); change(next, `XREF  Found inside ${host} and shown under it: ${shown.join(', ')} · ⌘Z to undo`); }
-      if (missed.length) say(`XREF  Not found on this computer: ${missed.join(', ')} (inside ${host}). References → Repath… finds ${missed.length > 1 ? 'them' : 'it'}.`);
+      if (missed.length) say(tr`XREF  Not found on this computer: ${missed.join(', ')} (inside ${host}). References → Repath… finds ${missed.length > 1 ? tr('them') : tr('it')}.`);
     })();
   }, [host, foundKey]); // eslint-disable-line react-hooks/exhaustive-deps -- once per plan and its references
 
@@ -239,35 +240,35 @@ export function RefManager({ file, level, x, onAttach, onClip, onBind, onClose }
   const [sel, setSel] = useState<string | null>(x.refs[0]?.name ?? null);
   const r = x.refs.find((it) => it.name === sel);
   return (
-    <Modal onClose={onClose} className="modal" style={{ maxWidth: 900 }} label="References">
-      <h3>References <span className="m">{file}{level ? ` · ${level}` : ''}</span></h3>
+    <Modal onClose={onClose} className="modal" style={{ maxWidth: 900 }} label={tr('References')}>
+      <h3>{tr('References ')}<span className="m">{file}{level ? ` · ${level}` : ''}</span></h3>
       <div className="cad-actions">
-        <button className="chip primary" onClick={onAttach}>Attach…</button>
-        <button className="chip" disabled={!x.refs.length} onClick={() => x.actions.reloadAll()}>Reload all</button>
-        <button className="chip" disabled={!r} onClick={() => r && x.actions.reload(r)}>Reload</button>
-        <button className="chip" disabled={!r} onClick={() => r && x.actions.detach(r)}>Detach</button>
-        <button className="chip" disabled={!r} onClick={() => r && x.actions.unload(r)}>{r?.unloaded ? 'Load' : 'Unload'}</button>
-        <button className="chip" disabled={!r} onClick={() => r && void x.actions.repath(r)}>Repath…</button>
-        <button className="chip" disabled={!r || !!r.unloaded} onClick={() => r && onClip(r)}>Clip</button>
-        <button className="chip" disabled={!r?.clip} onClick={() => r && x.actions.update(r, { clip: undefined }, 'clip off')}>Clip off</button>
-        <button className="chip" disabled={!x.placed.length} title="Save a copy of the plan with the references' lines in it, on NAME$0$LAYER layers (the project keeps them as references)" onClick={onBind}>Bind…</button>
+        <button className="chip primary" onClick={onAttach}>{tr('Attach…')}</button>
+        <button className="chip" disabled={!x.refs.length} onClick={() => x.actions.reloadAll()}>{tr('Reload all')}</button>
+        <button className="chip" disabled={!r} onClick={() => r && x.actions.reload(r)}>{tr('Reload')}</button>
+        <button className="chip" disabled={!r} onClick={() => r && x.actions.detach(r)}>{tr('Detach')}</button>
+        <button className="chip" disabled={!r} onClick={() => r && x.actions.unload(r)}>{r?.unloaded ? tr('Load') : tr('Unload')}</button>
+        <button className="chip" disabled={!r} onClick={() => r && void x.actions.repath(r)}>{tr('Repath…')}</button>
+        <button className="chip" disabled={!r || !!r.unloaded} onClick={() => r && onClip(r)}>{tr('Clip')}</button>
+        <button className="chip" disabled={!r?.clip} onClick={() => r && x.actions.update(r, { clip: undefined }, 'clip off')}>{tr('Clip off')}</button>
+        <button className="chip" disabled={!x.placed.length} title={tr('Save a copy of the plan with the references\' lines in it, on NAME$0$LAYER layers (the project keeps them as references)')} onClick={onBind}>{tr('Bind…')}</button>
       </div>
-      <table className="sched" aria-label="References">
-        <thead><tr><th>Name</th><th>Status</th><th>File</th><th>Type</th><th>Insert at</th><th>Scale</th><th>Rotation</th><th>Fade</th><th>Prints</th></tr></thead>
+      <table className="sched" aria-label={tr('References')}>
+        <thead><tr><th>{tr('Name')}</th><th>{tr('Status')}</th><th>{tr('File')}</th><th>{tr('Type')}</th><th>{tr('Insert at')}</th><th>{tr('Scale')}</th><th>{tr('Rotation')}</th><th>{tr('Fade')}</th><th>{tr('Prints')}</th></tr></thead>
         <tbody>
           {x.refs.map((it) => {
             const st = x.statusOf(it);
             return (
               <tr key={it.name} aria-selected={it.name === sel} onClick={() => setSel(it.name)} style={it.name === sel ? { outline: '1px solid var(--acc)' } : undefined}>
-                <td>{it.name}{it.clip ? <span className="m"> · clipped</span> : null}</td>
+                <td>{it.name}{it.clip ? <span className="m">{tr(' · clipped')}</span> : null}</td>
                 <td><span className={PILL[st]}>{REF_STATUS[st]}</span></td>
-                <td>{it.file}{it.found ? <span className="m"> · found inside {file}</span> : null}</td>
-                <td><select aria-label={`${it.name} type`} value={it.type} onChange={(e) => x.actions.update(it, { type: e.target.value as CadRef['type'] }, e.target.value)}><option value="overlay">Overlay</option><option value="attach">Attach</option></select></td>
+                <td>{it.file}{it.found ? <span className="m">{tr` · found inside ${file}`}</span> : null}</td>
+                <td><select aria-label={tr`${it.name} type`} value={it.type} onChange={(e) => x.actions.update(it, { type: e.target.value as CadRef['type'] }, e.target.value)}><option value="overlay">{tr('Overlay')}</option><option value="attach">{tr('Attach')}</option></select></td>
                 <td>{fmt(it.at[0])}, {fmt(it.at[1])}</td>
-                <td><NumberField label={`${it.name} scale`} value={it.scale} min={1e-9} onSet={(v) => x.actions.update(it, { scale: v }, `scale ×${fmt(v)}`)} /></td>
-                <td><NumberField label={`${it.name} rotation`} value={it.rot} onSet={(v) => x.actions.update(it, { rot: v }, `rotation ${fmt(v)}°`)} />°</td>
-                <td><select aria-label={`${it.name} fade`} value={it.fade} onChange={(e) => x.actions.update(it, { fade: Number(e.target.value) }, `faded ${e.target.value} %`)}>{FADES.map((f) => <option key={f} value={f}>{f} %</option>)}</select></td>
-                <td><input type="checkbox" aria-label={`${it.name} prints`} checked={it.print} onChange={(e) => x.actions.update(it, { print: e.target.checked }, e.target.checked ? 'prints on the plan sheets' : 'stays off the plan sheets')} /></td>
+                <td><NumberField label={tr`${it.name} scale`} value={it.scale} min={1e-9} onSet={(v) => x.actions.update(it, { scale: v }, `scale ×${fmt(v)}`)} /></td>
+                <td><NumberField label={tr`${it.name} rotation`} value={it.rot} onSet={(v) => x.actions.update(it, { rot: v }, `rotation ${fmt(v)}°`)} />°</td>
+                <td><select aria-label={tr`${it.name} fade`} value={it.fade} onChange={(e) => x.actions.update(it, { fade: Number(e.target.value) }, `faded ${e.target.value} %`)}>{FADES.map((f) => <option key={f} value={f}>{f} %</option>)}</select></td>
+                <td><input type="checkbox" aria-label={tr`${it.name} prints`} checked={it.print} onChange={(e) => x.actions.update(it, { print: e.target.checked }, e.target.checked ? 'prints on the plan sheets' : 'stays off the plan sheets')} /></td>
               </tr>
             );
           })}
@@ -275,17 +276,17 @@ export function RefManager({ file, level, x, onAttach, onClip, onBind, onClose }
             <tr key={`found:${f.name}`}>
               <td>{f.name}</td>
               <td><span className="bad">{REF_STATUS.missing}</span></td>
-              <td>{f.path || '—'} <span className="m">· found inside {file}</span></td>
-              <td>{f.overlay ? 'Overlay' : 'Attach'}</td>
-              <td colSpan={5}><button className="chip" onClick={() => void x.actions.repath(f)}>Repath… to find it on this computer</button></td>
+              <td>{f.path || '—'} <span className="m">{tr`· found inside ${file}`}</span></td>
+              <td>{f.overlay ? tr('Overlay') : tr('Attach')}</td>
+              <td colSpan={5}><button className="chip" onClick={() => void x.actions.repath(f)}>{tr('Repath… to find it on this computer')}</button></td>
             </tr>
           ))}
-          {!x.refs.length && !x.found.length && <tr><td colSpan={9} className="m">No references yet. Attach… shows another drawing under this plan: the structure, other services, a site plan.</td></tr>}
+          {!x.refs.length && !x.found.length && <tr><td colSpan={9} className="m">{tr('No references yet. Attach… shows another drawing under this plan: the structure, other services, a site plan.')}</td></tr>}
         </tbody>
       </table>
       {r && <RefLayers r={r} x={x} />}
-      <p className="m">Detach removes a reference from this plan (⌘Z undoes it). The files are never changed. References found inside the plan's own drawing are listed too, so a missing one can be found and shown. A reference prints on the plan sheets with the References pen, grey.</p>
-      <div className="modal-actions"><span className="sp" /><button className="chip primary" onClick={onClose}>Done</button></div>
+      <p className="m">{tr('Detach removes a reference from this plan (⌘Z undoes it). The files are never changed. References found inside the plan\'s own drawing are listed too, so a missing one can be found and shown. A reference prints on the plan sheets with the References pen, grey.')}</p>
+      <div className="modal-actions"><span className="sp" /><button className="chip primary" onClick={onClose}>{tr('Done')}</button></div>
     </Modal>
   );
 }
@@ -307,17 +308,17 @@ export function RefLayers({ r, x, viewport }: { r: CadRef; x: CadRefsState; view
   for (const l of g.segLayers) counts.set(l, (counts.get(l) ?? 0) + 1);
   return (
     <>
-      <h4>Layers of {r.name}</h4>
+      <h4>{tr`Layers of ${r.name}`}</h4>
       <div style={{ maxHeight: 220, overflowY: 'auto' }}>
-        <table className="sched" aria-label={`Layers of ${r.name}`}>
-          <thead><tr><th>Layer</th><th>Lines</th><th>On</th>{viewport && <th>This viewport</th>}<th>Print</th><th>Colour on screen</th></tr></thead>
+        <table className="sched" aria-label={tr`Layers of ${r.name}`}>
+          <thead><tr><th>{tr('Layer')}</th><th>{tr('Lines')}</th><th>{tr('On')}</th>{viewport && <th>{tr('This viewport')}</th>}<th>{tr('Print')}</th><th>{tr('Colour on screen')}</th></tr></thead>
           <tbody>{g.layers.map((l, i) => counts.get(i) ? (
             <tr key={l.name}>
               <td>{r.name}|{l.name}</td><td>{counts.get(i)}</td>
-              <td><input type="checkbox" aria-label={`${r.name}|${l.name} on`} checked={!refLayerStyle(r, l.name).hidden} onChange={(e) => x.actions.layer(r, l.name, { hidden: !e.target.checked })} /></td>
-              {viewport && <td><input type="checkbox" aria-label={`${r.name}|${l.name} in this viewport`} checked={!viewport.frozen(`${r.name}|${l.name}`)} onChange={() => viewport.toggle(`${r.name}|${l.name}`)} /></td>}
-              <td><input type="checkbox" aria-label={`${r.name}|${l.name} prints`} checked={!refLayerStyle(r, l.name).noPrint} onChange={(e) => x.actions.layer(r, l.name, { noPrint: !e.target.checked })} /></td>
-              <td><ColourPicker label={`${r.name}|${l.name} colour`} value={refLayerStyle(r, l.name).color} blank="As drawn" onChange={(c) => x.actions.layer(r, l.name, { color: c })} /></td>
+              <td><input type="checkbox" aria-label={tr`${r.name}|${l.name} on`} checked={!refLayerStyle(r, l.name).hidden} onChange={(e) => x.actions.layer(r, l.name, { hidden: !e.target.checked })} /></td>
+              {viewport && <td><input type="checkbox" aria-label={tr`${r.name}|${l.name} in this viewport`} checked={!viewport.frozen(`${r.name}|${l.name}`)} onChange={() => viewport.toggle(`${r.name}|${l.name}`)} /></td>}
+              <td><input type="checkbox" aria-label={tr`${r.name}|${l.name} prints`} checked={!refLayerStyle(r, l.name).noPrint} onChange={(e) => x.actions.layer(r, l.name, { noPrint: !e.target.checked })} /></td>
+              <td><ColourPicker label={tr`${r.name}|${l.name} colour`} value={refLayerStyle(r, l.name).color} blank="As drawn" onChange={(c) => x.actions.layer(r, l.name, { color: c })} /></td>
             </tr>
           ) : null)}</tbody>
         </table>
@@ -333,8 +334,8 @@ export function RefLayersList({ x }: { x: CadRefsState }) {
       {x.placed.map(({ ref, g }) => {
         const used = new Set(g.segLayers);
         return (
-          <div key={ref.name} role="group" aria-label={`Layers of ${ref.name}`}>
-            <div className="m">{ref.name} <span className="m">reference</span></div>
+          <div key={ref.name} role="group" aria-label={tr`Layers of ${ref.name}`}>
+            <div className="m">{ref.name} <span className="m">{tr('reference')}</span></div>
             {g.layers.map((l, i) => used.has(i) ? (() => {
               const st = refLayerStyle(ref, l.name);
               return (
@@ -367,25 +368,25 @@ export function AttachDialog({ draft, level, units, onPick, onCancel, onAttach }
   const g = refGeometry(r.file);
   const origin = r.at[0] === 0 && r.at[1] === 0;
   return (
-    <Modal onClose={onCancel} onSubmit={(e) => { e.preventDefault(); if (r.name.trim() && r.scale > 0) onAttach({ ...r, name: r.name.trim() }); }} className="modal" style={{ maxWidth: 520 }} label="Attach a reference">
-      <h3>Attach a reference <span className="m">{level ? `to ${level}` : ''}</span></h3>
+    <Modal onClose={onCancel} onSubmit={(e) => { e.preventDefault(); if (r.name.trim() && r.scale > 0) onAttach({ ...r, name: r.name.trim() }); }} className="modal" style={{ maxWidth: 520 }} label={tr('Attach a reference')}>
+      <h3>{tr('Attach a reference ')}<span className="m">{level ? tr`to ${level}` : ''}</span></h3>
       <div className="cad-devform">
-        <label>File<span>{r.file} <span className="m">{g ? `· ${g.segLayers.length.toLocaleString('en-GB')} lines` : ''}{units.ref ? ` · ${units.ref}` : ''}</span></span></label>
-        <label>Name<input aria-label="Reference name" value={r.name} onChange={(e) => set({ name: e.target.value.replace(/[|$]/g, '_') })} /></label>
-        <label>Type<select aria-label="Reference type" value={r.type} onChange={(e) => set({ type: e.target.value as CadRef['type'] })}><option value="overlay">Overlay</option><option value="attach">Attach</option></select></label>
-        <span className="m">Overlay: shown on this plan only. Attach: also comes along when this plan is saved with references and opened elsewhere.</span>
-        <label>Insert at
+        <label>{tr('File')}<span>{r.file} <span className="m">{g ? tr`· ${g.segLayers.length.toLocaleString('en-GB')} lines` : ''}{units.ref ? ` · ${units.ref}` : ''}</span></span></label>
+        <label>{tr('Name')}<input aria-label={tr('Reference name')} value={r.name} onChange={(e) => set({ name: e.target.value.replace(/[|$]/g, '_') })} /></label>
+        <label>{tr('Type')}<select aria-label={tr('Reference type')} value={r.type} onChange={(e) => set({ type: e.target.value as CadRef['type'] })}><option value="overlay">{tr('Overlay')}</option><option value="attach">{tr('Attach')}</option></select></label>
+        <span className="m">{tr('Overlay: shown on this plan only. Attach: also comes along when this plan is saved with references and opened elsewhere.')}</span>
+        <label>{tr('Insert at')}
           <span>
-            <button type="button" className={`chip${origin ? ' primary' : ''}`} onClick={() => set({ at: [0, 0] })}>Same origin 0, 0</button>{' '}
-            <button type="button" className={`chip${origin ? '' : ' primary'}`} onClick={() => onPick(r)}>{origin ? 'Pick on plan' : `${fmt(r.at[0])}, ${fmt(r.at[1])}`}</button>
+            <button type="button" className={`chip${origin ? ' primary' : ''}`} onClick={() => set({ at: [0, 0] })}>{tr('Same origin 0, 0')}</button>{' '}
+            <button type="button" className={`chip${origin ? '' : ' primary'}`} onClick={() => onPick(r)}>{origin ? tr('Pick on plan') : `${fmt(r.at[0])}, ${fmt(r.at[1])}`}</button>
           </span>
         </label>
-        <label>Scale<input aria-label="Reference scale" value={r.scale} onChange={(e) => set({ scale: num(e.target.value, r.scale) })} /><span className="m">{units.ref && units.plan ? `from units: ${units.ref} → ${units.plan}` : 'the drawings do not both say their units'}</span></label>
-        <label>Rotation<input aria-label="Reference rotation" value={r.rot} onChange={(e) => set({ rot: num(e.target.value, r.rot) })} />°</label>
-        <label>Fade<select aria-label="Reference fade" value={r.fade} onChange={(e) => set({ fade: Number(e.target.value) })}>{FADES.map((f) => <option key={f} value={f}>{f} %</option>)}</select></label>
-        <label><input type="checkbox" aria-label="Reference prints" checked={r.print} onChange={(e) => set({ print: e.target.checked })} /> Prints on plan sheets, grey <span className="m">· References pen</span></label>
+        <label>{tr('Scale')}<input aria-label={tr('Reference scale')} value={r.scale} onChange={(e) => set({ scale: num(e.target.value, r.scale) })} /><span className="m">{units.ref && units.plan ? tr`from units: ${units.ref} → ${units.plan}` : tr('the drawings do not both say their units')}</span></label>
+        <label>{tr('Rotation')}<input aria-label={tr('Reference rotation')} value={r.rot} onChange={(e) => set({ rot: num(e.target.value, r.rot) })} />°</label>
+        <label>{tr('Fade')}<select aria-label={tr('Reference fade')} value={r.fade} onChange={(e) => set({ fade: Number(e.target.value) })}>{FADES.map((f) => <option key={f} value={f}>{f} %</option>)}</select></label>
+        <label><input type="checkbox" aria-label={tr('Reference prints')} checked={r.print} onChange={(e) => set({ print: e.target.checked })} />{tr(' Prints on plan sheets, grey ')}<span className="m">{tr('· References pen')}</span></label>
       </div>
-      <div className="modal-actions"><span className="sp" /><button type="button" className="chip" onClick={onCancel}>Cancel</button><button type="submit" className="chip primary">Attach</button></div>
+      <div className="modal-actions"><span className="sp" /><button type="button" className="chip" onClick={onCancel}>{tr('Cancel')}</button><button type="submit" className="chip primary">{tr('Attach')}</button></div>
     </Modal>
   );
 }

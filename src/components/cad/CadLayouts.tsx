@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { Plus } from 'lucide-react';
 import { layoutPaper, layoutViewports, PLAN_LABEL, PLAN_TYPES } from '../../docs/planLayout';
@@ -26,7 +27,7 @@ export function newLayout(set: DrawingSet, lv: Level, type: PlanType, copyOf?: D
   let id = `pl-${type}-${lv.buildingId}-${lv.levelId}-L1`;
   for (let k = 2; sheets.some((x) => x.id === id); k++) id = `pl-${type}-${lv.buildingId}-${lv.levelId}-L${k}`;
   const s: DrawingSheet = copyOf
-    ? { ...copyOf, id, number: '', title: `${copyOf.title} (copy)`, history: undefined, issuedHash: undefined, issuedHashV: undefined, issuedItems: undefined, rev: undefined }
+    ? { ...copyOf, id, number: '', title: tr`${copyOf.title} (copy)`, history: undefined, issuedHash: undefined, issuedHashV: undefined, issuedItems: undefined, rev: undefined }
     : { id, number: '', title: `${lv.name} · ${PLAN_LABEL[type]}`, kind: 'plan', plan: type, buildingId: lv.buildingId, levelId: lv.levelId, scale: '1:100', size: 'auto', boards: [], status: startStatus(set) };
   const at = sheets.reduce((a, x, i) => (x.kind === 'plan' && x.plan === s.plan ? i + 1 : a), sheets.length);
   sheets.splice(at, 0, s);
@@ -98,53 +99,53 @@ export function LayoutTabs({ files = [], drawings = [], layouts, active, onPick,
   };
   const sheetTypes = onNewSheet ? <>
     {(menu?.s || menu?.d || menu?.f) && <hr />}
-    <div className="cad-tab-menu-h">New plan sheet of the level</div>
+    <div className="cad-tab-menu-h">{tr('New plan sheet of the level')}</div>
     {PLAN_TYPES.map((t, i) => <button key={t} role="menuitem" autoFocus={!menu?.s && !menu?.d && !menu?.f && i === 0} onClick={() => pick(() => onNewSheet(t))}>{PLAN_LABEL[t]} <span className="m">{PLAN_PREFIX[t]}</span></button>)}
   </> : null;
   return (
     <>
-      <div className="cad-ltabs" role="tablist" aria-label="Model and layouts">
-        <button role="tab" aria-selected={!active} className={`cad-ltab${!active ? ' on' : ''}`} title="Model: the plan at real size (drawing units)" onClick={() => onPick(null)} onContextMenu={ctx({})}>Model</button>
+      <div className="cad-ltabs" role="tablist" aria-label={tr('Model and layouts')}>
+        <button role="tab" aria-selected={!active} className={`cad-ltab${!active ? ' on' : ''}`} title={tr('Model: the plan at real size (drawing units)')} onClick={() => onPick(null)} onContextMenu={ctx({})}>{tr('Model')}</button>
         {files.map((f) => (
           <button key={f.id} role="tab" aria-selected={active === f.id} className={`cad-ltab${active === f.id ? ' on' : ''}`} title={f.title} onClick={() => onPick(f.id)} onContextMenu={ctx({ f })}>{f.name}</button>
         ))}
         {drawings.map((d) => (
-          <button key={d.id} role="tab" aria-selected={active === d.id} className={`cad-ltab${active === d.id ? ' on' : ''}`} title={`${d.title} · right-click for more`} onClick={() => onPick(d.id)} onContextMenu={ctx({ d })}>{d.name}</button>
+          <button key={d.id} role="tab" aria-selected={active === d.id} className={`cad-ltab${active === d.id ? ' on' : ''}`} title={tr`${d.title} · right-click for more`} onClick={() => onPick(d.id)} onContextMenu={ctx({ d })}>{d.name}</button>
         ))}
         {layouts.map((s) => (
-          <button key={s.id} role="tab" aria-selected={active === s.id} className={`cad-ltab${active === s.id ? ' on' : ''}`} title={`${s.number} — ${s.title}: the project's plan sheet · right-click for more`}
-            onClick={() => onPick(s.id)} onContextMenu={ctx({ s })}>{s.number || s.title}{files.length + drawings.length > 0 && <span className="cad-ltab-k">sheet</span>}</button>
+          <button key={s.id} role="tab" aria-selected={active === s.id} className={`cad-ltab${active === s.id ? ' on' : ''}`} title={tr`${s.number} — ${s.title}: the project's plan sheet · right-click for more`}
+            onClick={() => onPick(s.id)} onContextMenu={ctx({ s })}>{s.number || s.title}{files.length + drawings.length > 0 && <span className="cad-ltab-k">{tr('sheet')}</span>}</button>
         ))}
-        {onNew && <button className="cad-ltab add" aria-label="New layout" title="New layout of this drawing (LAYOUT) · right-click a tab for a plan sheet" onClick={() => onNew()}><Plus size={13} strokeWidth={2} /></button>}
+        {onNew && <button className="cad-ltab add" aria-label={tr('New layout')} title={tr('New layout of this drawing (LAYOUT) · right-click a tab for a plan sheet')} onClick={() => onNew()}><Plus size={13} strokeWidth={2} /></button>}
       </div>
       {menu && (
         <>
           <div className="st-cover" onClick={() => setMenu(null)} onContextMenu={(e) => { e.preventDefault(); setMenu(null); }} />
-          <div className="dw-menu st-ctx cad-tab-menu up" role="menu" aria-label={menu.s ? `Layout ${menu.s.number}` : menu.d ? `Layout ${menu.d.name}` : menu.f ? `Layout ${menu.f.name}` : 'New plan sheet'} style={{ left: Math.max(8, Math.min(menu.x, ow.innerWidth - 236)), top: menu.y }}>
-            {onNew && <><button role="menuitem" autoFocus onClick={() => pick(onNew)}>New layout <span className="m">LAYOUT</span></button>{onTemplates && <button role="menuitem" onClick={() => pick(onTemplates)}>From template…</button>}{onImport && <button role="menuitem" onClick={() => pick(onImport)}>From another drawing…</button>}{onManager && <button role="menuitem" onClick={() => pick(onManager)}>Layout manager… <span className="m">LAYOUTMANAGER</span></button>}{(menu.s || menu.d || menu.f) && <hr />}</>}
+          <div className="dw-menu st-ctx cad-tab-menu up" role="menu" aria-label={menu.s ? tr`Layout ${menu.s.number}` : menu.d ? tr`Layout ${menu.d.name}` : menu.f ? tr`Layout ${menu.f.name}` : tr('New plan sheet')} style={{ left: Math.max(8, Math.min(menu.x, ow.innerWidth - 236)), top: menu.y }}>
+            {onNew && <><button role="menuitem" autoFocus onClick={() => pick(onNew)}>{tr('New layout ')}<span className="m">{tr('LAYOUT')}</span></button>{onTemplates && <button role="menuitem" onClick={() => pick(onTemplates)}>{tr('From template…')}</button>}{onImport && <button role="menuitem" onClick={() => pick(onImport)}>{tr('From another drawing…')}</button>}{onManager && <button role="menuitem" onClick={() => pick(onManager)}>{tr('Layout manager… ')}<span className="m">{tr('LAYOUTMANAGER')}</span></button>}{(menu.s || menu.d || menu.f) && <hr />}</>}
             {menu.f && <>
-              {onSaveTemplate && <button role="menuitem" autoFocus={!onNew} onClick={() => pick(() => onSaveTemplate(menu.f!.id))}>Save as template…</button>}
-              {onPlotLayout && <button role="menuitem" autoFocus={!onNew && !onSaveTemplate} onClick={() => pick(() => onPlotLayout(menu.f!.id))}>Plot… <span className="m">PLOT</span></button>}
+              {onSaveTemplate && <button role="menuitem" autoFocus={!onNew} onClick={() => pick(() => onSaveTemplate(menu.f!.id))}>{tr('Save as template…')}</button>}
+              {onPlotLayout && <button role="menuitem" autoFocus={!onNew && !onSaveTemplate} onClick={() => pick(() => onPlotLayout(menu.f!.id))}>{tr('Plot… ')}<span className="m">{tr('PLOT')}</span></button>}
             </>}
             {menu.s && <>
-              <button role="menuitem" autoFocus={!onNew} onClick={() => pick(() => onRename(menu.s!))}>Rename…</button>
-              <button role="menuitem" onClick={() => pick(() => onCopy(menu.s!))}>Copy</button>
-              {onSaveTemplate && <button role="menuitem" onClick={() => pick(() => onSaveTemplate(menu.s!.id))}>Save as template…</button>}
-              <button role="menuitem" onClick={() => pick(() => onMove(menu.s!, -1))}>Move left</button>
-              <button role="menuitem" onClick={() => pick(() => onMove(menu.s!, 1))}>Move right</button>
-              <button role="menuitem" onClick={() => pick(() => onPageSetup(menu.s!))}>Page setup…</button>
-              {onPlot && <button role="menuitem" onClick={() => pick(() => onPlot(menu.s!))}>Plot… <span className="m">PLOT</span></button>}
-              <button role="menuitem" onClick={() => pick(() => onDelete(menu.s!))}>Delete</button>
+              <button role="menuitem" autoFocus={!onNew} onClick={() => pick(() => onRename(menu.s!))}>{tr('Rename…')}</button>
+              <button role="menuitem" onClick={() => pick(() => onCopy(menu.s!))}>{tr('Copy')}</button>
+              {onSaveTemplate && <button role="menuitem" onClick={() => pick(() => onSaveTemplate(menu.s!.id))}>{tr('Save as template…')}</button>}
+              <button role="menuitem" onClick={() => pick(() => onMove(menu.s!, -1))}>{tr('Move left')}</button>
+              <button role="menuitem" onClick={() => pick(() => onMove(menu.s!, 1))}>{tr('Move right')}</button>
+              <button role="menuitem" onClick={() => pick(() => onPageSetup(menu.s!))}>{tr('Page setup…')}</button>
+              {onPlot && <button role="menuitem" onClick={() => pick(() => onPlot(menu.s!))}>{tr('Plot… ')}<span className="m">{tr('PLOT')}</span></button>}
+              <button role="menuitem" onClick={() => pick(() => onDelete(menu.s!))}>{tr('Delete')}</button>
             </>}
             {menu.d && onDrawing && <>
-              <button role="menuitem" autoFocus={!onNew} onClick={() => pick(() => onDrawing.rename(menu.d!))}>Rename…</button>
-              <button role="menuitem" onClick={() => pick(() => onDrawing.copy(menu.d!))}>Copy</button>
-              {onSaveTemplate && <button role="menuitem" onClick={() => pick(() => onSaveTemplate(menu.d!.id))}>Save as template…</button>}
-              <button role="menuitem" onClick={() => pick(() => onDrawing.move(menu.d!, -1))}>Move left</button>
-              <button role="menuitem" onClick={() => pick(() => onDrawing.move(menu.d!, 1))}>Move right</button>
-              <button role="menuitem" onClick={() => pick(() => onDrawing.pageSetup(menu.d!))}>Page setup…</button>
-              {onPlotLayout && <button role="menuitem" onClick={() => pick(() => onPlotLayout(menu.d!.id))}>Plot… <span className="m">PLOT</span></button>}
-              <button role="menuitem" onClick={() => pick(() => onDrawing.remove(menu.d!))}>Delete</button>
+              <button role="menuitem" autoFocus={!onNew} onClick={() => pick(() => onDrawing.rename(menu.d!))}>{tr('Rename…')}</button>
+              <button role="menuitem" onClick={() => pick(() => onDrawing.copy(menu.d!))}>{tr('Copy')}</button>
+              {onSaveTemplate && <button role="menuitem" onClick={() => pick(() => onSaveTemplate(menu.d!.id))}>{tr('Save as template…')}</button>}
+              <button role="menuitem" onClick={() => pick(() => onDrawing.move(menu.d!, -1))}>{tr('Move left')}</button>
+              <button role="menuitem" onClick={() => pick(() => onDrawing.move(menu.d!, 1))}>{tr('Move right')}</button>
+              <button role="menuitem" onClick={() => pick(() => onDrawing.pageSetup(menu.d!))}>{tr('Page setup…')}</button>
+              {onPlotLayout && <button role="menuitem" onClick={() => pick(() => onPlotLayout(menu.d!.id))}>{tr('Plot… ')}<span className="m">{tr('PLOT')}</span></button>}
+              <button role="menuitem" onClick={() => pick(() => onDrawing.remove(menu.d!))}>{tr('Delete')}</button>
             </>}
             {sheetTypes}
           </div>
@@ -211,7 +212,7 @@ export const PRINT_EDGE_MM = 5;
 function PaperMarks({ edge }: { edge: number }) {
   return (
     <>
-      <div className="cad-printable" style={{ inset: edge }} title={`Printable area: ${PRINT_EDGE_MM} mm in from the paper's edge (on screen only, not plotted)`} />
+      <div className="cad-printable" style={{ inset: edge }} title={tr`Printable area: ${PRINT_EDGE_MM} mm in from the paper's edge (on screen only, not plotted)`} />
       {(['nw', 'ne', 'sw', 'se'] as const).map((k) => <span key={k} className={`cad-trim ${k}`} aria-hidden />)}
     </>
   );
@@ -294,7 +295,7 @@ function Frames({ project, sheet, sel, ms, mv, onSelect, onMs, onBox, onNew, out
           <div key={v.id} className={`cad-vp${on ? ' on' : ''}${inside ? ' ms' : ''}`} aria-label={vpName(vps, v.id)}
             style={{ left: px(origin[0] + l), top: px(origin[1] + t), width: px(w), height: px(h) }}>
             {inside && <div className="cad-vp-model" style={v.clip ? { clipPath: `polygon(${v.clip.map(([fx, fy]) => `${+(fx * 100).toFixed(2)}% ${+(fy * 100).toFixed(2)}%`).join(', ')})` } : undefined}>{canvas(v, pxPerMm)}</div>}
-            {!inside && (['t', 'b', 'l', 'r'] as const).map((k) => <span key={k} className={`cad-vp-edge ${k}`} onPointerDown={grab('move')} onPointerMove={moveTo} onPointerUp={endDrag} title={`${vpName(vps, v.id)} · 1:${v.scale}${isLocked(v) ? ' · locked' : ''}${v.clip ? ' · clipped' : ''} — drag to move, double-click inside to work in it`} />)}
+            {!inside && (['t', 'b', 'l', 'r'] as const).map((k) => <span key={k} className={`cad-vp-edge ${k}`} onPointerDown={grab('move')} onPointerMove={moveTo} onPointerUp={endDrag} title={tr`${vpName(vps, v.id)} · 1:${v.scale}${isLocked(v) ? tr(' · locked') : ''}${v.clip ? tr(' · clipped') : ''} — drag to move, double-click inside to work in it`} />)}
             {on && !inside && (['nw', 'ne', 'sw', 'se'] as const).map((k) => <span key={k} className={`cad-vp-grip ${k}`} onPointerDown={grab(k)} onPointerMove={moveTo} onPointerUp={endDrag} />)}
           </div>
         );
@@ -305,12 +306,12 @@ function Frames({ project, sheet, sel, ms, mv, onSelect, onMs, onBox, onNew, out
         const grab = (e: React.PointerEvent) => { if (mv || place) return; e.stopPropagation(); e.currentTarget.setPointerCapture?.(e.pointerId); onSelect(t.id); setTDrag({ id: t.id, from: mmAt(e), at: t.at }); };
         return (
           <div key={t.id} className={`cad-vp cad-ptab${on ? ' on' : ''}`} aria-label={tableName(tables, t.id)} style={{ left: px(origin[0] + at[0]), top: px(origin[1] + at[1]), width: px(w), height: px(h) }}>
-            {(['t', 'b', 'l', 'r'] as const).map((k) => <span key={k} className={`cad-vp-edge ${k}`} onPointerDown={grab} onPointerMove={tMove} onPointerUp={tEnd} title={`${tableName(tables, t.id)} · ${t.widthMm} mm wide · drag to move`} />)}
+            {(['t', 'b', 'l', 'r'] as const).map((k) => <span key={k} className={`cad-vp-edge ${k}`} onPointerDown={grab} onPointerMove={tMove} onPointerUp={tEnd} title={tr`${tableName(tables, t.id)} · ${t.widthMm} mm wide · drag to move`} />)}
           </div>
         );
       })}
       {outline && (
-        <svg aria-label="Outline being picked" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
+        <svg aria-label={tr('Outline being picked')} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
           {outline.length + (hover ? 1 : 0) > 1 && <polyline points={(hover ? [...outline, hover] : outline).map(([x, y]) => `${px(origin[0] + x)},${px(origin[1] + y)}`).join(' ')} fill="none" stroke="var(--acc)" strokeWidth="1.5" />}
           {outline.length >= 2 && hover && <line x1={px(origin[0] + hover[0])} y1={px(origin[1] + hover[1])} x2={px(origin[0] + outline[0][0])} y2={px(origin[1] + outline[0][1])} stroke="var(--acc)" strokeWidth="1" strokeDasharray="4 3" />}
           {outline.map(([x, y], i) => <circle key={i} cx={px(origin[0] + x)} cy={px(origin[1] + y)} r="3" fill="var(--acc)" />)}
@@ -334,29 +335,29 @@ export function TablePanel({ sheet, table, labels, onChange, onDelete }: {
   const [custom, setCustom] = useState('');
   const hidden = table.hidden ?? [];
   return (
-    <div className="cad-devform cad-vpform" aria-label="Table properties">
+    <div className="cad-devform cad-vpform" aria-label={tr('Table properties')}>
       <b>{name} <span className="m">{sheet.number}</span></b>
-      <label>Width
-        <select aria-label="Table width" value={TABLE_WIDTHS.includes(table.widthMm) ? table.widthMm : 'custom'} onChange={(e) => e.target.value !== 'custom' && onChange({ widthMm: Number(e.target.value) }, `${e.target.value} mm wide`)}>
-          {TABLE_WIDTHS.map((k) => <option key={k} value={k}>{k} mm</option>)}
-          <option value="custom">{TABLE_WIDTHS.includes(table.widthMm) ? 'Custom…' : `${table.widthMm} mm`}</option>
+      <label>{tr('Width')}
+        <select aria-label={tr('Table width')} value={TABLE_WIDTHS.includes(table.widthMm) ? table.widthMm : 'custom'} onChange={(e) => e.target.value !== 'custom' && onChange({ widthMm: Number(e.target.value) }, `${e.target.value} mm wide`)}>
+          {TABLE_WIDTHS.map((k) => <option key={k} value={k}>{tr`${k} mm`}</option>)}
+          <option value="custom">{TABLE_WIDTHS.includes(table.widthMm) ? tr('Custom…') : tr`${table.widthMm} mm`}</option>
         </select>
       </label>
-      <label>Custom (mm)<input aria-label="Custom width" inputMode="numeric" value={custom} placeholder={String(table.widthMm)} onChange={(e) => setCustom(e.target.value)}
+      <label>{tr('Custom (mm)')}<input aria-label={tr('Custom width')} inputMode="numeric" value={custom} placeholder={String(table.widthMm)} onChange={(e) => setCustom(e.target.value)}
         onBlur={() => { const k = Math.round(Number(custom)); if (k >= 40 && k !== table.widthMm) onChange({ widthMm: k }, `${k} mm wide`); setCustom(''); }} /></label>
-      <div className="seg" role="group" aria-label="Text height">
-        {([2.5, 3.5] as const).map((h) => <button key={h} className={(table.textMm ?? 2.5) === h ? 'on' : ''} onClick={() => (table.textMm ?? 2.5) !== h && onChange({ textMm: h === 2.5 ? undefined : h }, `${h} mm text`)}>{h} mm</button>)}
+      <div className="seg" role="group" aria-label={tr('Text height')}>
+        {([2.5, 3.5] as const).map((h) => <button key={h} className={(table.textMm ?? 2.5) === h ? 'on' : ''} onClick={() => (table.textMm ?? 2.5) !== h && onChange({ textMm: h === 2.5 ? undefined : h }, `${h} mm text`)}>{tr`${h} mm`}</button>)}
       </div>
-      {legend && <div className="seg" role="group" aria-label="Columns">
+      {legend && <div className="seg" role="group" aria-label={tr('Columns')}>
         {([1, 2] as const).map((c) => <button key={c} className={(table.cols ?? 1) === c ? 'on' : ''} onClick={() => (table.cols ?? 1) !== c && onChange({ cols: c === 1 ? undefined : c }, `${c} column${c === 1 ? '' : 's'}`)}>{c} {c === 1 ? 'column' : 'columns'}</button>)}
       </div>}
-      <label>Title<input aria-label="Table title" defaultValue={table.title ?? ''} key={table.title ?? ''} placeholder={legend ? 'LEGEND · (the layout)' : 'NOTES'} onBlur={(e) => (e.target.value.trim() || undefined) !== table.title && onChange({ title: e.target.value.trim() || undefined }, 'title')} /></label>
-      {legend && labels.length > 0 && <div role="group" aria-label="Rows">{labels.map((l) => {
+      <label>{tr('Title')}<input aria-label={tr('Table title')} defaultValue={table.title ?? ''} key={table.title ?? ''} placeholder={legend ? tr('LEGEND · (the layout)') : tr('NOTES')} onBlur={(e) => (e.target.value.trim() || undefined) !== table.title && onChange({ title: e.target.value.trim() || undefined }, 'title')} /></label>
+      {legend && labels.length > 0 && <div role="group" aria-label={tr('Rows')}>{labels.map((l) => {
         const off = hidden.includes(l);
         return <label key={l}><input type="checkbox" checked={!off} onChange={() => { const next = off ? hidden.filter((x) => x !== l) : [...hidden, l]; onChange({ hidden: next.length ? next : undefined }, `row ${l} ${off ? 'shown' : 'hidden'}`); }} /> {l}</label>;
       })}</div>}
-      {legend && <label>Rows added (one per line)<textarea aria-label="Rows added" rows={2} defaultValue={(table.extra ?? []).join('\n')} key={(table.extra ?? []).join('|')} onBlur={(e) => { const next = e.target.value.split('\n').map((x) => x.trim()).filter(Boolean); if (next.join('|') !== (table.extra ?? []).join('|')) onChange({ extra: next.length ? next : undefined }, 'rows added'); }} /></label>}
-      <div className="cad-devbtns"><button className="chip" onClick={onDelete}>Delete {legend ? 'legend' : 'notes'} table</button></div>
+      {legend && <label>{tr('Rows added (one per line)')}<textarea aria-label={tr('Rows added')} rows={2} defaultValue={(table.extra ?? []).join('\n')} key={(table.extra ?? []).join('|')} onBlur={(e) => { const next = e.target.value.split('\n').map((x) => x.trim()).filter(Boolean); if (next.join('|') !== (table.extra ?? []).join('|')) onChange({ extra: next.length ? next : undefined }, 'rows added'); }} /></label>}
+      <div className="cad-devbtns"><button className="chip" onClick={onDelete}>{tr`Delete ${legend ? tr('legend') : tr('notes')} table`}</button></div>
     </div>
   );
 }
@@ -377,30 +378,30 @@ export function ViewportPanel({ project, sheet, vp, refs, onChange, onDelete, on
   const vps = layoutViewports(project, sheet), scales = scalesOf(project);
   const [custom, setCustom] = useState('');
   return (
-    <div className="cad-devform cad-vpform" aria-label="Viewport properties">
+    <div className="cad-devform cad-vpform" aria-label={tr('Viewport properties')}>
       <b>{vpName(vps, vp.id)} <span className="m">{sheet.number}</span></b>
-      <label>Scale
-        <select aria-label="Viewport scale" value={scales.includes(vp.scale) ? vp.scale : 'custom'} onChange={(e) => e.target.value !== 'custom' && onChange({ scale: Number(e.target.value) }, `scale 1:${e.target.value}`)}>
+      <label>{tr('Scale')}
+        <select aria-label={tr('Viewport scale')} value={scales.includes(vp.scale) ? vp.scale : 'custom'} onChange={(e) => e.target.value !== 'custom' && onChange({ scale: Number(e.target.value) }, `scale 1:${e.target.value}`)}>
           {scales.map((k) => <option key={k} value={k}>1:{k}</option>)}
-          <option value="custom">{scales.includes(vp.scale) ? 'Custom…' : `1:${vp.scale}`}</option>
+          <option value="custom">{scales.includes(vp.scale) ? tr('Custom…') : `1:${vp.scale}`}</option>
         </select>
       </label>
-      <label>Custom 1:<input aria-label="Custom scale" inputMode="numeric" value={custom} placeholder={String(vp.scale)} onChange={(e) => setCustom(e.target.value)}
+      <label>{tr('Custom 1:')}<input aria-label={tr('Custom scale')} inputMode="numeric" value={custom} placeholder={String(vp.scale)} onChange={(e) => setCustom(e.target.value)}
         onBlur={() => { const k = Math.round(Number(custom)); if (k > 0 && k !== vp.scale) onChange({ scale: k }, `scale 1:${k}`); setCustom(''); }} /></label>
-      <div className="seg" role="group" aria-label="Locked">
-        <button className={isLocked(vp) ? 'on' : ''} onClick={() => !isLocked(vp) && onChange({ locked: undefined }, 'locked')}>Locked</button>
-        <button className={!isLocked(vp) ? 'on' : ''} onClick={() => isLocked(vp) && onChange({ locked: false }, 'unlocked: pan and zoom inside it move its view')}>Unlocked</button>
+      <div className="seg" role="group" aria-label={tr('Locked')}>
+        <button className={isLocked(vp) ? 'on' : ''} onClick={() => !isLocked(vp) && onChange({ locked: undefined }, 'locked')}>{tr('Locked')}</button>
+        <button className={!isLocked(vp) ? 'on' : ''} onClick={() => isLocked(vp) && onChange({ locked: false }, 'unlocked: pan and zoom inside it move its view')}>{tr('Unlocked')}</button>
       </div>
-      <div className="seg" role="group" aria-label="Shows">
+      <div className="seg" role="group" aria-label={tr('Shows')}>
         {PLAN_TYPES.map((t) => <button key={t} className={(vp.shows ?? sheet.plan) === t ? 'on' : ''} onClick={() => onChange({ shows: t === sheet.plan ? undefined : t }, `shows the ${PLAN_LABEL[t].toLowerCase()}`)}>{PLAN_LABEL[t].replace(' layout', '')}</button>)}
       </div>
-      {refs.length > 0 && <div role="group" aria-label="References in this viewport">{refs.map((r) => {
+      {refs.length > 0 && <div role="group" aria-label={tr('References in this viewport')}>{refs.map((r) => {
         const off = vp.refsOff?.includes(r) ?? false;
         return <label key={r}><input type="checkbox" checked={!off} onChange={() => { const next = off ? (vp.refsOff ?? []).filter((x) => x !== r) : [...(vp.refsOff ?? []), r]; onChange({ refsOff: next.length ? next : undefined }, `reference ${r} ${off ? 'shown' : 'hidden'} here`); }} /> {r}</label>;
       })}</div>}
-      <label><input type="checkbox" checked={!!vp.frame} onChange={() => onChange({ frame: vp.frame ? undefined : true }, vp.frame ? 'frame not printed' : 'frame printed')} /> Frame prints</label>
-      <div className="cad-devbtns"><span>Outline: <span className="m">{vp.clip ? `clipped, ${vp.clip.length} corners` : 'its frame'}</span></span><button className="chip" onClick={onClip}>Clip…</button>{vp.clip && <button className="chip" onClick={onUnclip}>Remove</button>}</div>
-      <div className="cad-devbtns"><button className="chip" onClick={onLayers}>Layers in this viewport…</button><button className="chip" onClick={onDelete}>Delete viewport</button></div>
+      <label><input type="checkbox" checked={!!vp.frame} onChange={() => onChange({ frame: vp.frame ? undefined : true }, vp.frame ? 'frame not printed' : 'frame printed')} />{tr(' Frame prints')}</label>
+      <div className="cad-devbtns"><span>{tr('Outline: ')}<span className="m">{vp.clip ? tr`clipped, ${vp.clip.length} corners` : tr('its frame')}</span></span><button className="chip" onClick={onClip}>{tr('Clip…')}</button>{vp.clip && <button className="chip" onClick={onUnclip}>{tr('Remove')}</button>}</div>
+      <div className="cad-devbtns"><button className="chip" onClick={onLayers}>{tr('Layers in this viewport…')}</button><button className="chip" onClick={onDelete}>{tr('Delete viewport')}</button></div>
     </div>
   );
 }
@@ -425,23 +426,23 @@ export function DrawingViewportPanel({ name, index, scale, scales, locked, frame
 }) {
   const [custom, setCustom] = useState('');
   return (
-    <div className="cad-devform cad-vpform" aria-label="Viewport properties">
-      <b>Viewport {index + 1} <span className="m">{name}</span></b>
-      <label>Scale
-        <select aria-label="Viewport scale" value={scales.includes(scale) ? scale : 'custom'} onChange={(e) => e.target.value !== 'custom' && onScale(Number(e.target.value))}>
+    <div className="cad-devform cad-vpform" aria-label={tr('Viewport properties')}>
+      <b>{tr`Viewport ${index + 1} `}<span className="m">{name}</span></b>
+      <label>{tr('Scale')}
+        <select aria-label={tr('Viewport scale')} value={scales.includes(scale) ? scale : 'custom'} onChange={(e) => e.target.value !== 'custom' && onScale(Number(e.target.value))}>
           {scales.map((k) => <option key={k} value={k}>1:{k}</option>)}
-          <option value="custom">{scales.includes(scale) ? 'Custom…' : `1:${scale}`}</option>
+          <option value="custom">{scales.includes(scale) ? tr('Custom…') : `1:${scale}`}</option>
         </select>
       </label>
-      <label>Custom 1:<input aria-label="Custom scale" inputMode="numeric" value={custom} placeholder={String(scale)} onChange={(e) => setCustom(e.target.value)}
+      <label>{tr('Custom 1:')}<input aria-label={tr('Custom scale')} inputMode="numeric" value={custom} placeholder={String(scale)} onChange={(e) => setCustom(e.target.value)}
         onBlur={() => { const k = Math.round(Number(custom)); if (k > 0 && k !== scale) onScale(k); setCustom(''); }} /></label>
-      <div className="seg" role="group" aria-label="Locked">
-        <button className={locked ? 'on' : ''} onClick={() => !locked && onLocked(true)}>Locked</button>
-        <button className={!locked ? 'on' : ''} onClick={() => locked && onLocked(false)}>Unlocked</button>
+      <div className="seg" role="group" aria-label={tr('Locked')}>
+        <button className={locked ? 'on' : ''} onClick={() => !locked && onLocked(true)}>{tr('Locked')}</button>
+        <button className={!locked ? 'on' : ''} onClick={() => locked && onLocked(false)}>{tr('Unlocked')}</button>
       </div>
-      <label><input type="checkbox" checked={frame} onChange={() => onFrame(!frame)} /> Frame prints</label>
-      <div className="cad-devbtns"><span>Outline: <span className="m">{clip ? `clipped, ${clip} corners` : 'its frame'}</span></span><button className="chip" onClick={onClip}>Clip…</button>{clip && <button className="chip" onClick={onUnclip}>Remove</button>}</div>
-      <div className="cad-devbtns"><button className="chip" onClick={onDelete}>Delete viewport</button></div>
+      <label><input type="checkbox" checked={frame} onChange={() => onFrame(!frame)} />{tr(' Frame prints')}</label>
+      <div className="cad-devbtns"><span>{tr('Outline: ')}<span className="m">{clip ? tr`clipped, ${clip} corners` : tr('its frame')}</span></span><button className="chip" onClick={onClip}>{tr('Clip…')}</button>{clip && <button className="chip" onClick={onUnclip}>{tr('Remove')}</button>}</div>
+      <div className="cad-devbtns"><button className="chip" onClick={onDelete}>{tr('Delete viewport')}</button></div>
     </div>
   );
 }

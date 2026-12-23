@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import type { DraftSettings } from '../../model/cadDraft';
 
 /** The small drawings beside the Display and Selection pages of Options: the cursor, line widths, picked look, grips,
@@ -25,7 +26,7 @@ export function DisplayPreview({ draft, lwt }: { draft: DraftSettings; lwt: bool
   const xs = Array.from({ length: 7 }, (_, i) => 23 * (i + 1)), ys = Array.from({ length: 8 }, (_, i) => 23 * (i + 1));
   const wall = lwt ? 2.2 : 1;
   return (
-    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Preview: the cursor and line widths">
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr('Preview: the cursor and line widths')}>
       {xs.map((x, i) => <line key={`x${x}`} x1={x} y1="0" x2={x} y2={H} stroke={(i + 1) % 5 === 0 ? 'var(--cad-grid-major)' : 'var(--cad-grid)'} strokeWidth="1" />)}
       {ys.map((y, i) => <line key={`y${y}`} x1="0" y1={y} x2={W} y2={y} stroke={(i + 1) % 5 === 0 ? 'var(--cad-grid-major)' : 'var(--cad-grid)'} strokeWidth="1" />)}
       <g fill="none" stroke="var(--cad-ink)">
@@ -55,7 +56,7 @@ export function SelectionPreview({ draft }: { draft: DraftSettings }) {
   const bars: [number, number, number, number][] = [[84, 44, long, short], [84, 100, long, short], [40, 72, short, long], [128, 72, short, long]];
   const look = draft.pickLook;
   return (
-    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Preview: picking, picked objects and grips">
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr('Preview: picking, picked objects and grips')}>
       <g fill="none" stroke="var(--cad-ink)" strokeWidth="1">
         <polyline points="16,20 166,20 166,60" />
         <line x1="16" y1="176" x2="90" y2="176" />
@@ -74,7 +75,7 @@ export function SelectionPreview({ draft }: { draft: DraftSettings }) {
       <path data-part="pickbox" d={boxPath(cx, cy, pb)} fill="none" stroke={crossOf(draft.crossColor)} strokeWidth="1" />
       {draft.hoverTag && <g data-part="tag">
         <rect x={cx + 12} y={cy - 28} width="76" height="18" fill="var(--panel)" />
-        <text x={cx + 17} y={cy - 15} fontSize="11" fontFamily="system-ui, sans-serif" fill="var(--tx)">Line · WALLS</text>
+        <text x={cx + 17} y={cy - 15} fontSize="11" fontFamily="system-ui, sans-serif" fill="var(--tx)">{tr('Line · WALLS')}</text>
       </g>}
       {draft.windowFill && <rect data-part="window-fill" x="118" y="152" width="52" height="34" fill="var(--res-cur)" opacity="0.12" />}
       <rect data-part="window" x="118" y="152" width="52" height="34" fill="none" stroke="var(--res-cur)" strokeWidth="1" />

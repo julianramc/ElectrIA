@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { useState } from 'react';
 import { LV_PALETTE, PALETTE_GROUPS, type PaletteItem } from '../../model/cadDevices';
 import { ELV_PALETTE } from '../../components/elv/elvLabels';
@@ -24,16 +25,16 @@ export default function CadDeviceGallery({ device, recent, onPick, onClose }: { 
     );
   };
   return (
-    <div className="cad-gallery" role="dialog" aria-label="Devices">
-      <input type="search" aria-label="Find a device" placeholder="Find a device" autoFocus value={query} onChange={(e) => setQuery(e.target.value)}
+    <div className="cad-gallery" role="dialog" aria-label={tr('Devices')}>
+      <input type="search" aria-label={tr('Find a device')} placeholder={tr('Find a device')} autoFocus value={query} onChange={(e) => setQuery(e.target.value)}
         onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter' && first) onPick(first.id); else if (e.key === 'Escape') onClose(); }} />
       <div className="cad-gallery-list">
-        {last.length > 0 && <><span className="cad-pal-h">Recent</span>{last.map((x) => one(x, `recent:${x.id}`))}</>}
+        {last.length > 0 && <><span className="cad-pal-h">{tr('Recent')}</span>{last.map((x) => one(x, `recent:${x.id}`))}</>}
         {[...PALETTE_GROUPS, 'ELV'].map((name) => {
           const items = shown.filter((x) => groupOf(x) === name);
           return items.length === 0 ? null : <div key={name} style={{ display: 'contents' }}><span className="cad-pal-h">{name}</span>{items.map((x) => one(x, x.id))}</div>;
         })}
-        {shown.length === 0 && <span className="cad-pal-h">No device matches</span>}
+        {shown.length === 0 && <span className="cad-pal-h">{tr('No device matches')}</span>}
       </div>
     </div>
   );

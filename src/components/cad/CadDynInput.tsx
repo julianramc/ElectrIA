@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import type { KeyboardEvent, RefObject } from 'react';
 
 /** A box of dynamic input: what it asks, the value now (shown until a value is typed) and its unit. */
@@ -22,7 +23,7 @@ export default function CadDynInput({ left, top, boxes, vals, refs, prompt, opti
   onBlur: () => void;
 }) {
   return (
-    <div className="cad-dyn" style={{ left, top }} aria-label="Dynamic input">
+    <div className="cad-dyn" style={{ left, top }} aria-label={tr('Dynamic input')}>
       {boxes.length > 0 && (
         <div className="cad-dyn-row">
           {boxes.map((b, i) => (
@@ -36,7 +37,7 @@ export default function CadDynInput({ left, top, boxes, vals, refs, prompt, opti
       )}
       {prompt && <div className="cad-dyn-prompt">{prompt}{options.length > 0 && <small> ↓</small>}</div>}
       {menu && options.length > 0 && (
-        <div className="cad-dyn-menu" role="listbox" aria-label="Options">
+        <div className="cad-dyn-menu" role="listbox" aria-label={tr('Options')}>
           {options.map((o, i) => (
             <button key={o.key} type="button" role="option" aria-selected={i === hi} onMouseDown={(e) => e.preventDefault()} onClick={() => onPick(o.key)}>
               {o.option} <b>{o.key}</b>

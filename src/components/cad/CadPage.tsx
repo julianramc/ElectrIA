@@ -1,3 +1,4 @@
+import { tr } from '../../idioma';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import CadCanvas, { type CadHover, type CadMarks, type CadToggles, type CanvasDevice, type CanvasWiring } from './CadCanvas';
@@ -186,7 +187,7 @@ const HELP = 'Commands: OPEN · CLOSE · CLOSEALL · SAVE (DXF) · SAVEDWG · RO
 const boundText = (shapes: { kind: string }[]) => {
   const n = (k: string) => shapes.filter((x) => x.kind === k).length, en = (v: number) => v.toLocaleString('en-GB');
   const [l, t, h] = [n('line'), n('text'), n('hatch')];
-  return [`${en(l)} reference line${l === 1 ? '' : 's'}`, t ? `${en(t)} text${t === 1 ? '' : 's'}` : '', h ? `${en(h)} hatch${h === 1 ? '' : 'es'}` : ''].filter(Boolean).join(', ');
+  return [tr`${en(l)} reference line${l === 1 ? '' : 's'}`, t ? tr`${en(t)} text${t === 1 ? '' : 's'}` : '', h ? tr`${en(h)} hatch${h === 1 ? '' : tr('es')}` : ''].filter(Boolean).join(', ');
 };
 /** LAYCUR, COPYTOLAYER, LAYMRG, LAYWALK, ID and ANGLE (src/model/cadLayerTools.ts): the word each says first, and what each asks next. */
 const NO_IDS: ReadonlySet<string> = new Set();
@@ -307,7 +308,7 @@ const PROMPT: Record<CadTool, string> = {
   centermark: 'CENTERMARK  Select circle or arc to add centre mark:',
   centerline: 'CENTERLINE  Select first line:',
   arc: 'ARC  Specify start point:',
-  text: 'TEXT  Specify start point of text:',
+  text: tr('TEXT  Specify start point of text:'),
   mtext: 'MTEXT  First corner:',
   draworder: 'DRAWORDER  Select objects:',
   texttofront: 'TEXTTOFRONT  [Text/Dimensions/Leaders/All] <All>:',
@@ -342,7 +343,7 @@ const PROMPT: Record<CadTool, string> = {
 const f2 = (s: string) => (s.trim() !== '' && Number.isFinite(Number(s)) ? Number(s).toFixed(2) : s);
 /** The first prompt of a tool, with the edit tools' options and their values now (Enter takes the one in < >). */
 /** No command, after one has ended: Space or Enter starts it again, and the command line says so. */
-const repeatHint = (label: string) => `${PROMPT.none.replace(/\.$/, '')} · Space repeats ${label}`;
+const repeatHint = (label: string) => tr`${PROMPT.none.replace(/\.$/, '')} · Space repeats ${label}`;
 function editPrompt(tool: CadTool, s: EditSettings): string {
   if (tool === 'offset') return `OFFSET  Specify offset distance or [Through/Erase/Layer] <${s.through ? 'Through' : f2(s.offset)}>:`;
   if (tool === 'fillet') return `FILLET  Select first object or [Radius/Trim] <R ${f2(s.radius)}${s.trim ? '' : ', No trim'}>:`;
@@ -356,7 +357,7 @@ const NO_PARTS: ErasedParts = { objects: [], ranges: [] };
 type CropTarget = { handle: string; label: string } | { items: string[]; label: string };
 type CropState = { step: 'pick' | 'confirm' | 'outline' | 'centre' | 'radius' | 'object' | 'side'; target?: CropTarget; centre?: Pt; outline?: CropBoundary };
 const arrayType = (s: EditSettings) => `ARRAY  Enter array type [Rectangular/Polar] <${s.polar ? 'Polar' : 'Rectangular'}>:`;
-const ALIGN_SAY = ['ALIGN  Specify first source point:', 'ALIGN  Specify first destination point:', 'ALIGN  Specify second source point or <continue>:', 'ALIGN  Specify second destination point:'];
+const ALIGN_SAY = ['ALIGN  Specify first source point:', tr('ALIGN  Specify first destination point:'), tr('ALIGN  Specify second source point or <continue>:'), tr('ALIGN  Specify second destination point:')];
 const ALIGN_ASK = 'ALIGN  Scale objects to the alignment points? [Yes/No] <No>:';
 /** Quick dimension: where the row goes, with the way it is laid; and the most it draws at once. */
 const qdimWhere = (mode: QdimMode) => `QDIM  Specify dimension line position, or [Continuous/Baseline] <${mode === 'continuous' ? 'Continuous' : 'Baseline'}>:`;
@@ -796,7 +797,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** NEW: a blank drawing in millimetres, Drawing1.dxf or the next name free; Save asks where the first time. */
   const newFile = () => {
     const file = newDrawingName(project, cad.drawings.map((d) => d.file));
-    void load(async () => { const v = await openDrawing(file, new TextEncoder().encode(newDrawingDxf())); cad.say(`NEW  ${file} — a blank drawing in millimetres. Save As names it the first time.`); return v; });
+    void load(async () => { const v = await openDrawing(file, new TextEncoder().encode(newDrawingDxf())); cad.say(tr`NEW  ${file} — a blank drawing in millimetres. Save As names it the first time.`); return v; });
   };
   /** Shows the tab of a file already open, else reads it into a new one. */
   const showOrLoad = (file: string, read: () => Promise<CadView | null>, missing?: string) => {
@@ -858,7 +859,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   useEffect(() => {
     // LAYWALK left any way but Done (Esc, another command): every layer back as it was, joined to the walk's undo step.
     const walking = walkRef.current;
-    if (walking && tool !== 'laywalk') { walkRef.current = null; onChange(walking.base, 'LAYWALK  Every layer back as it was', true); cad.say('LAYWALK  Every layer is back as it was.'); }
+    if (walking && tool !== 'laywalk') { walkRef.current = null; onChange(walking.base, 'LAYWALK  Every layer back as it was', true); cad.say(tr('LAYWALK  Every layer is back as it was.')); }
     // Objects of the opened drawing picked: the first edit takes them over as drawn objects, then the tool goes on as if
     // drawn objects had been picked. A tool given up after that undoes the take-over.
     if (tool === 'none') { if (takenRef.current?.seen) cancelTakeOver(); }
@@ -882,15 +883,15 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const he = heNext.current; heNext.current = null;
     const preHatches = tool === 'hatchedit' ? (pickedSk.length ? pickedSk : selSketch ? [selSketch] : []).filter((x) => x.hatch).map((x) => x.id) : [];
     setHeIds(he ? he.ids : preHatches); setHePhase(he?.phase ?? null); setHatchPick('point'); setBoundIsl(true);
-    cad.say(`Command: ${PICK_FIRST.includes(tool) && first ? (tool === 'draworder' ? (drMode === 'above' || drMode === 'under' ? DR_REF : DR_OPTIONS) : tool === 'array' ? arrayType(edSet) : TEXT_TOOLS.includes(tool) ? textToolPrompt(tool) : `${tool.toUpperCase()}  ${tool === 'mirror' ? 'Specify first point of the mirror line:' : tool === 'scale' ? 'Specify base point:' : tool === 'align' ? ALIGN_SAY[0].slice(7) : 'Enter to join them:'}`) : tool === 'matchprop' && mp ? 'MATCHPROP  Select destination object(s):' : pre && tool === 'offset' ? OFFSET_SIDE : tool === 'insert' && !insBlock ? 'INSERT  Block name:' : tool === 'attpick' ? PROMPT.attpick : tool === 'blockpick' && blockDlg?.picking === 'objects' ? 'BLOCK  Select objects — Enter when done:' : tool === 'none' && recent[0] ? repeatHint(recent[0].label) : tool === 'cable' && routeService === 'elv' ? `ROUTE  Optimal ${SYSTEM_LABEL[elvRouteSystem]} route: click source and destination.` : tool === 'cable' && lvRouteMode === 'optimal' ? 'ROUTE  Optimal LV route: choose the cable, then click source and destination.' : tool === 'rescale' ? ckPrompt({ step: 'rsFrom' }) : editPrompt(tool, edSet)}`);
+    cad.say(tr`Command: ${PICK_FIRST.includes(tool) && first ? (tool === 'draworder' ? (drMode === 'above' || drMode === 'under' ? DR_REF : DR_OPTIONS) : tool === 'array' ? arrayType(edSet) : TEXT_TOOLS.includes(tool) ? textToolPrompt(tool) : `${tool.toUpperCase()}  ${tool === 'mirror' ? tr('Specify first point of the mirror line:') : tool === 'scale' ? tr('Specify base point:') : tool === 'align' ? ALIGN_SAY[0].slice(7) : tr('Enter to join them:')}`) : tool === 'matchprop' && mp ? tr('MATCHPROP  Select destination object(s):') : pre && tool === 'offset' ? OFFSET_SIDE : tool === 'insert' && !insBlock ? tr('INSERT  Block name:') : tool === 'attpick' ? PROMPT.attpick : tool === 'blockpick' && blockDlg?.picking === 'objects' ? tr('BLOCK  Select objects — Enter when done:') : tool === 'none' && recent[0] ? repeatHint(recent[0].label) : tool === 'cable' && routeService === 'elv' ? tr`ROUTE  Optimal ${SYSTEM_LABEL[elvRouteSystem]} route: click source and destination.` : tool === 'cable' && lvRouteMode === 'optimal' ? tr('ROUTE  Optimal LV route: choose the cable, then click source and destination.') : tool === 'rescale' ? ckPrompt({ step: 'rsFrom' }) : editPrompt(tool, edSet)}`);
     if (tool === 'hatchedit' && preHatches.length && !he) cad.say(hatchEditSay(null, preHatches.length));
     // The multileader tools: what is picked already decides the first step.
     const mls = pickedSk.filter((x) => x.kind === 'mleader');
     if (tool === 'mleaderadd' || tool === 'mleaderremove') {
       const t = mls.length === 1 ? mls[0] : undefined;
       setMl({ step: 'pick', target: t?.id, mode: 'vertical' });
-      if (t) cad.say(tool === 'mleaderadd' ? 'MLEADERADD  Specify leader arrowhead location:' : 'MLEADERREMOVE  Specify leaders to remove:');
-    } else if (tool === 'mleaderalign') { setMl({ step: mls.length ? 'ref' : 'pick', mode: 'vertical' }); if (mls.length) cad.say('MLEADERALIGN  Select multileader to align to:'); }
+      if (t) cad.say(tool === 'mleaderadd' ? tr('MLEADERADD  Specify leader arrowhead location:') : tr('MLEADERREMOVE  Specify leaders to remove:'));
+    } else if (tool === 'mleaderalign') { setMl({ step: mls.length ? 'ref' : 'pick', mode: 'vertical' }); if (mls.length) cad.say(tr('MLEADERALIGN  Select multileader to align to:')); }
     else if (tool === 'mleadercollect') { setMl({ step: mls.length > 1 ? 'where' : 'pick', mode: 'vertical' }); if (mls.length > 1) cad.say(ML_WHERE); }
     else setMl(null);
     // QDIM with objects picked first asks at once where the row goes; DIMSPACE starts with its base dimension.
@@ -899,7 +900,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     else if (tool === 'dimtedit') { const one = pickedSk.length === 1 && pickedSk[0].kind === 'dim' ? pickedSk[0] : undefined; setDq({ step: one ? 'where' : 'pick', base: one?.id }); if (one) cad.say(TEDIT_WHERE); }
     else setDq(tool === 'dimspace' ? { step: 'base' } : null);
     // CROP with drawn items picked first: they are what is cut.
-    if (tool === 'crop' && first) { const ids = picked.length ? picked.filter((k) => k.startsWith('sk:')).map((k) => k.slice(3)) : [cad.selected!.slice(3)]; setCrop({ step: 'outline', target: { items: ids, label: `${ids.length} drawn object${ids.length === 1 ? '' : 's'}` } }); cad.say(CROP_OUTLINE); }
+    if (tool === 'crop' && first) { const ids = picked.length ? picked.filter((k) => k.startsWith('sk:')).map((k) => k.slice(3)) : [cad.selected!.slice(3)]; setCrop({ step: 'outline', target: { items: ids, label: tr`${ids.length} drawn object${ids.length === 1 ? '' : 's'}` } }); cad.say(CROP_OUTLINE); }
     // SELECTSIMILAR with drawn objects picked first: they are the pattern. ZOOM needs the model view.
     if (tool === 'selsim' && (first || pickedDw.length)) applySimilar();
     // LENSUM and LENTXT with drawn objects picked first: they are the ones worked on.
@@ -909,7 +910,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     else if (tool === 'dtag') dtagStart();
     else if (LH_NAME[tool]) lhStart();
     else if (CK_NAME[tool]) ckStart();
-    else if (tool === 'measuregeom' && !view) { cad.say('MEASUREGEOM  Open a drawing first.'); cad.setTool('none'); }
+    else if (tool === 'measuregeom' && !view) { cad.say(tr('MEASUREGEOM  Open a drawing first.')); cad.setTool('none'); }
     // DRAWORDER with objects picked first and Front or Back chosen on a menu: done at once.
     if (tool === 'draworder' && first && (drMode === 'front' || drMode === 'back')) applyDrawOrder(drMode);
     if (tool !== 'draworder') setDrMode(null);
@@ -983,7 +984,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const on = !belowOn;
     setBelowOn(on);
     try { localStorage.setItem('lvds.cad.levelBelow', on ? '1' : '0'); } catch { /* not kept */ }
-    cad.say(`LEVELBELOW  ${on ? 'The level below shows in grey.' : 'The level below is hidden.'}`);
+    cad.say(tr`LEVELBELOW  ${on ? tr('The level below shows in grey.') : tr('The level below is hidden.')}`);
   };
   const [belowG, setBelowG] = useState<{ g: RefGeometry; file: string; units?: number; level: Floor } | null>(null);
   const belowSaid = useRef('');
@@ -992,12 +993,12 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   useEffect(() => {
     if (!belowOn || !belowFloor || !belowPlan) { setBelowG(null); return; }
     let alive = true;
-    const say = (m: string) => { if (belowSaid.current !== m) { belowSaid.current = m; cad.say(`LEVELBELOW  ${m}`); } };
+    const say = (m: string) => { if (belowSaid.current !== m) { belowSaid.current = m; cad.say(tr`LEVELBELOW  ${m}`); } };
     void (async () => {
       const tab = cad.tabOf(belowPlan.file);
       const g = tab ? refGeometryOf(tab) : await readRefFile(project.id, belowPlan.file).catch(() => null);
       if (!alive) return;
-      if (!g) { say(`${belowFloor.name}'s plan (${belowPlan.file}) cannot be read here: open it, or its folder is not known on this computer.`); setBelowG(null); return; }
+      if (!g) { say(tr`${belowFloor.name}'s plan (${belowPlan.file}) cannot be read here: open it, or its folder is not known on this computer.`); setBelowG(null); return; }
       setBelowG({ g, file: belowPlan.file, units: tab?.info.units ?? belowPlan.units, level: belowFloor });
     })();
     return () => { alive = false; };
@@ -1013,7 +1014,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!belowPlaced?.missing || !floor) return;
     const name = belowPlaced.missing === 'below' ? belowPlaced.below.name : floor.name;
     const m = `no base point on ${name}: PLANBASE sets it. The two origins are laid together.`;
-    if (belowSaid.current !== m) { belowSaid.current = m; cad.say(`LEVELBELOW  ${m}`); }
+    if (belowSaid.current !== m) { belowSaid.current = m; cad.say(tr`LEVELBELOW  ${m}`); }
   }, [belowPlaced?.missing, belowPlaced?.below.key]); // eslint-disable-line react-hooks/exhaustive-deps -- said once
   // Plans from a folder (desktop): the folder chosen, and the levels whose folder holds a newer revision of their plan.
   const [folderDlg, setFolderDlg] = useState<{ folder: string; files: { file: string; path: string }[] } | null>(null);
@@ -1048,15 +1049,15 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const levelMenuItems = (n: LevelNode): CtxEntry[] => {
     const path = n.file ? pathOfPlan(project.id, n.file) : undefined;
     return [
-      { label: 'Open plan', arg: 'open', off: !n.file || !canOpenPlan(n.file) },
-      { label: 'Choose plan…', arg: 'choose' },
-      ...(newer[n.key] ? [{ label: `Replace with ${newer[n.key].file}`, arg: 'newer' } as CtxItem] : []),
-      { label: 'Replace plan…', arg: 'replace', off: !n.file },
-      { label: 'Remove plan link', arg: 'remove', off: !n.file },
-      ...(path && window.lvds?.cadFile?.showInFolder ? [{ label: 'Show in folder', arg: 'folder' } as CtxItem] : []),
+      { label: tr('Open plan'), arg: 'open', off: !n.file || !canOpenPlan(n.file) },
+      { label: tr('Choose plan…'), arg: 'choose' },
+      ...(newer[n.key] ? [{ label: tr`Replace with ${newer[n.key].file}`, arg: 'newer' } as CtxItem] : []),
+      { label: tr('Replace plan…'), arg: 'replace', off: !n.file },
+      { label: tr('Remove plan link'), arg: 'remove', off: !n.file },
+      ...(path && window.lvds?.cadFile?.showInFolder ? [{ label: tr('Show in folder'), arg: 'folder' } as CtxItem] : []),
       '-',
-      ...(view && levelSet && floor?.key === n.key ? [{ label: 'Set base point…', arg: 'base' } as CtxItem, { label: 'Show level below', arg: 'below', on: belowOn, off: !levelBelowOf(project, n.floor) } as CtxItem] : []),
-      { label: 'Check level', arg: 'check', off: !n.file }
+      ...(view && levelSet && floor?.key === n.key ? [{ label: tr('Set base point…'), arg: 'base' } as CtxItem, { label: tr('Show level below'), arg: 'below', on: belowOn, off: !levelBelowOf(project, n.floor) } as CtxItem] : []),
+      { label: tr('Check level'), arg: 'check', off: !n.file }
     ];
   };
   const pickLevelMenu = (x: CtxItem) => {
@@ -1107,7 +1108,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!k || dtagSaid.current === k) return;
     dtagSaid.current = k;
     const n = dtagInfo.stale.size + dtagInfo.gone.size;
-    if (n) cad.say(`DTAG  ${n} tag${n === 1 ? ' needs' : 's need'} updating — type DTAG U`);
+    if (n) cad.say(tr`DTAG  ${n} tag${n === 1 ? tr(' needs') : tr('s need')} updating — type DTAG U`);
   }, [view, floor, dtagInfo]); // eslint-disable-line react-hooks/exhaustive-deps -- said once per drawing opened
   /** The drawing's own blocks, and the architect's block names (which a new block cannot take). */
   const defs = useMemo(() => (view ? blockDefsOf(project, view.file) : []), [project, view]);
@@ -1127,7 +1128,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const reWork = useMemo(() => (re ? new Set(workingSet(project, re).map((it) => it.id)) : undefined), [project, re]);
   const pickable = useMemo(() => shownSketch.filter((it) => { const e = effective(it, styles); return !e.lock && !e.hidden && !reOthers?.has(it.id); }), [shownSketch, styles, reOthers]);
   // A drawing opened (or shown) while one of its blocks is edited in place: said once.
-  useEffect(() => { if (re) cad.say(`REFEDIT  "${re.insert.block}" is being edited in place: the rest is faded and locked. REFCLOSE saves it back into the block or discards it.`); }, [view?.file]); // eslint-disable-line react-hooks/exhaustive-deps -- once per drawing shown
+  useEffect(() => { if (re) cad.say(tr`REFEDIT  "${re.insert.block}" is being edited in place: the rest is faded and locked. REFCLOSE saves it back into the block or discards it.`); }, [view?.file]); // eslint-disable-line react-hooks/exhaustive-deps -- once per drawing shown
   // Snap overrides ▸: for the next point, object snap on with that one mode only (on what the app drew and on references
   // too), or off for 'none'.
   const snapBit = snapOnce && snapOnce !== 'none' ? OSNAP_BITS[snapOnce] : 0;
@@ -1213,7 +1214,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       return sum + pathLength(it.pts) * drawing.mPerUnit;
     }, 0), 0);
     const proposal = pullCadLengths(project, [{ feederId: feeder.id, length: otherPlansM + lvRoute.lengthM, pieces: 1 }], 6).proposals[0];
-    return { currentM: feeder.lengthM, proposedM: proposal?.proposedM ?? feeder.lengthM, detail: proposal ? lengthBreakdown(proposal) : `${lvRoute.lengthM.toFixed(1)} m route; the feeder length is already up to date.` };
+    return { currentM: feeder.lengthM, proposedM: proposal?.proposedM ?? feeder.lengthM, detail: proposal ? lengthBreakdown(proposal) : tr`${lvRoute.lengthM.toFixed(1)} m route; the feeder length is already up to date.` };
   }, [project, cad.cableFeeder, lvRoute, view, routeService]);
   const activeRoutePreview: SketchItem[] = lvRoute && (routeService === 'elv' || cad.cableFeeder) ? [{ id: '_route-proposal', kind: 'pline', layer: routeService === 'elv' ? elvRouteLayer(elvRouteSystem) : CABLE_LAYER, pts: lvRoute.points.map(([x, y]): Pt => [x / units.factor, y / units.factor]), ...(routeService === 'lv' ? { cable: { feederId: cad.cableFeeder } } : {}) }] : [];
   const approvedElvRoutes = useMemo(() => (floor ? elvCadRouteSketches(project, { building: floor.ref.building, level: floor.ref.level }, units.factor) : []), [project, floor, units.factor]);
@@ -1306,7 +1307,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   }, [tool, project, floor, placed, luxSet, checkRun]); // eslint-disable-line react-hooks/exhaustive-deps -- the list is rebuilt when asked
   useEffect(() => {
     if (tool !== 'check' || !floor) return;
-    if (levelCheck) cad.say(`CHK  ${floorLabel(project.building, floor)}: ${levelCheck.toLook ? `${levelCheck.toLook} to look at` : 'nothing to look at'} in ${levelCheck.rooms} room${levelCheck.rooms === 1 ? '' : 's'} — click a line to go there.`);
+    if (levelCheck) cad.say(tr`CHK  ${floorLabel(project.building, floor)}: ${levelCheck.toLook ? tr`${levelCheck.toLook} to look at` : tr('nothing to look at')} in ${levelCheck.rooms} room${levelCheck.rooms === 1 ? '' : 's'} — click a line to go there.`);
   }, [tool, checkRun]); // eslint-disable-line react-hooks/exhaustive-deps -- said when the tool starts and on Check again
   const roomTemplateGhosts: CanvasDevice[] = tool !== 'roomtemplate' ? [] : (() => {
     const out: CanvasDevice[] = [];
@@ -1451,12 +1452,12 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   };
   const unisolateLayers = () => {
     const r = view && unisolate(project, view.file, lRows);
-    if (!r) cad.say('LAYUNISO  Nothing is isolated.'); else layerChange(r, 'LAYUNISO  The layers Isolate turned off are back on');
+    if (!r) cad.say(tr('LAYUNISO  Nothing is isolated.')); else layerChange(r, 'LAYUNISO  The layers Isolate turned off are back on');
   };
   // A frozen layer cannot be current (what is drawn on it would not show): every way of setting it comes here.
   const setCurrentLayer = (name: string) => {
     if (!view) return;
-    if (styleOf(styles, name).freeze) { cad.say(`CLAYER  ${name} is frozen: thaw it first to make it current.`); return; }
+    if (styleOf(styles, name).freeze) { cad.say(tr`CLAYER  ${name} is frozen: thaw it first to make it current.`); return; }
     change(withCurrentLayer(project, view.file, name), `CLAYER  Current layer: ${name} · ⌘Z to undo`);
   };
   const addLayer = () => {
@@ -1468,30 +1469,30 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const pickedLayers = () => [...new Set([...pickedSk.map((it) => it.layer), ...(result?.kind === 'object' && view?.info.layers[result.o.layer] ? [view.info.layers[result.o.layer].name] : [])])];
   /** LAYOFF, LAYFRZ, LAYLCK, LAYULK: the layers of the objects picked, all at once; what goes out of sight is unpicked. */
   const layerCmd = (cmd: string, patch: Pick<LayerPatch, 'on' | 'freeze' | 'lock'>, done: string) => {
-    if (!view) { cad.say(`${cmd}  Open a drawing first.`); return; }
+    if (!view) { cad.say(tr`${cmd}  Open a drawing first.`); return; }
     const names = pickedLayers();
-    if (!names.length) { cad.say(`${cmd}  Pick an object on the layer first, then ${cmd}.`); return; }
+    if (!names.length) { cad.say(tr`${cmd}  Pick an object on the layer first, then ${cmd}.`); return; }
     const { rows, skipped } = layersToChange(lRows, names, patch, curLayer);
-    const note = skipped ? ` (${skipped} is the current layer: not frozen)` : '';
-    if (!rows.length) { cad.say(`${cmd}  Nothing to change${note}.`); return; }
+    const note = skipped ? tr` (${skipped} is the current layer: not frozen)` : '';
+    if (!rows.length) { cad.say(tr`${cmd}  Nothing to change${note}.`); return; }
     layerChange(applyLayerPatch(project, view.file, rows, patch), `${cmd}  ${layerNames(rows)} ${done}${note}`);
     if (patch.on === false || patch.freeze) { setPicked([]); cad.setSelected(null); setResult(null); }
   };
   /** LAYON, LAYTHW: every layer on, every layer thawed. */
   const allLayers = (cmd: string, patch: Pick<LayerPatch, 'on' | 'freeze'>, done: string) => {
-    if (!view) { cad.say(`${cmd}  Open a drawing first.`); return; }
+    if (!view) { cad.say(tr`${cmd}  Open a drawing first.`); return; }
     const rows = lRows.filter((r) => ('on' in patch ? !r.on : r.freeze));
-    if (!rows.length) cad.say(`${cmd}  Every layer is ${done} already.`); else layerChange(applyLayerPatch(project, view.file, rows, patch), `${cmd}  ${layerNames(rows)} ${done}`);
+    if (!rows.length) cad.say(tr`${cmd}  Every layer is ${done} already.`); else layerChange(applyLayerPatch(project, view.file, rows, patch), `${cmd}  ${layerNames(rows)} ${done}`);
   };
   // Colour, linetype and lineweight: of the drawn objects picked, or of new objects while none is (absent = ByLayer).
   const newProps = useMemo(() => newPropsOf(project, view?.file), [project, view?.file]);
-  const propLabel = (patch: ObjectProps) => ('color' in patch ? colourLabel(patch.color) : 'lt' in patch ? (patch.lt ? LINETYPES[patch.lt].label : 'ByLayer') : patch.lw === undefined ? 'ByLayer' : `${patch.lw.toFixed(2)} mm`);
+  const propLabel = (patch: ObjectProps) => ('color' in patch ? colourLabel(patch.color) : 'lt' in patch ? (patch.lt ? LINETYPES[patch.lt].label : tr('ByLayer')) : patch.lw === undefined ? tr('ByLayer') : tr`${patch.lw.toFixed(2)} mm`);
   const setProps = (patch: ObjectProps) => {
-    if (!view) { cad.say('Open a drawing first.'); return; }
+    if (!view) { cad.say(tr('Open a drawing first.')); return; }
     const what = 'color' in patch ? 'Colour' : 'lt' in patch ? 'Linetype' : 'Lineweight';
     if (pickedSk.length + dwItems.length) {
       // Objects of the opened drawing picked are taken over with the new property, in the one change.
-      const n = pickedSk.length + pickedDw.length, mine = pickedSk.map((it) => withProps(it, patch)), msg = `${what} ${propLabel(patch)}: ${n} object${n === 1 ? '' : 's'} · ⌘Z to undo`;
+      const n = pickedSk.length + pickedDw.length, mine = pickedSk.map((it) => withProps(it, patch)), msg = tr`${what} ${propLabel(patch)}: ${n} object${n === 1 ? '' : 's'} · ⌘Z to undo`;
       if (dwItems.length) changeStandIns(dwItems.map((it) => withProps(it, patch)), msg, mine); else change(mine.reduce((q, it) => updateSketch(q, view.file, it), project), msg);
     } else change(withNewProps(project, view.file, patch), `${what} of new objects: ${propLabel(patch)} · ⌘Z to undo`);
   };
@@ -1522,7 +1523,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const setDwgLayouts = (list: typeof dwgLayouts, what: string) => { if (view) change(withDrawingLayouts(project, view.file, list), `LAYOUT  ${what} · ⌘Z to undo`); };
   /** A layout made on the drawing (+): renamed, copied, moved along the tabs or deleted (its tab's menu and its paper's). */
   const drawingTabActs: { rename: (d: DrawingTab) => void; copy: (d: DrawingTab) => void; move: (d: DrawingTab, dir: -1 | 1) => void; remove: (d: DrawingTab) => void } = {
-    rename: (d) => { setRenamingLayout(d.id); cad.say(`RENAME  Type the new name of ${d.name}:`); input.current?.focus(); },
+    rename: (d) => { setRenamingLayout(d.id); cad.say(tr`RENAME  Type the new name of ${d.name}:`); input.current?.focus(); },
     copy: (d) => { const l = drawingLayoutOf(dwgLayouts, d.id); if (!l) return; const c = { ...l, name: nextLayoutName(layoutNames), viewports: l.viewports.map((v) => ({ ...v })) }; setDwgLayouts([...dwgLayouts, c], `${l.name} copied as ${c.name}`); cad.setLayout(drawingLayoutId(c.name)); },
     move: (d, dir) => { const i = dwgLayouts.findIndex((l) => drawingLayoutId(l.name) === d.id), j = i + dir; if (i < 0 || j < 0 || j >= dwgLayouts.length) return; const list = [...dwgLayouts]; [list[i], list[j]] = [list[j], list[i]]; setDwgLayouts(list, `${d.name} moved ${dir < 0 ? 'left' : 'right'}`); },
     remove: (d) => { setDwgLayouts(dwgLayouts.filter((l) => drawingLayoutId(l.name) !== d.id), `${d.name} deleted`); if (cad.layout === d.id) cad.setLayout(null); }
@@ -1540,9 +1541,9 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!view) return;
     cad.setLayout(id);
     const f = fileLayoutOf(view.layouts, id), d = drawingLayoutOf(dwgLayouts, id);
-    if (f) cad.say(`LAYOUT  ${f.name} — the drawing file's own layout, as saved: ${fileLayoutTitle(f, units.factor * 1000)}.`);
-    else if (d) cad.say(`LAYOUT  ${d.name} — ${fileLayoutTitle(asFileLayout(d, 0), units.factor * 1000)}.`);
-    else if (id) cad.say(`LAYOUT  ${layouts.find((x) => x.id === id)?.number ?? ''} — the paper; double-click inside a viewport to work in it, MV adds one.`);
+    if (f) cad.say(tr`LAYOUT  ${f.name} — the drawing file's own layout, as saved: ${fileLayoutTitle(f, units.factor * 1000)}.`);
+    else if (d) cad.say(tr`LAYOUT  ${d.name} — ${fileLayoutTitle(asFileLayout(d, 0), units.factor * 1000)}.`);
+    else if (id) cad.say(tr`LAYOUT  ${layouts.find((x) => x.id === id)?.number ?? ''} — the paper; double-click inside a viewport to work in it, MV adds one.`);
   };
   /** The Layout manager (LAYOUTMANAGER): each action is one project change (one undo step) made by cadLayoutManager.ts. */
   const mgrCtx: ManagerCtx | undefined = view ? { file: view.file, fileNames: view.layouts.map((l) => l.name), lv } : undefined;
@@ -1558,12 +1559,12 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     },
     copy: (ids: string[]) => {
       const r = copyManaged(project, mgrCtx, ids);
-      if (r.made.length) change(r.project, `LAYOUT  ${mgrList(r.made)} copied: ${r.made.join(', ')} · ⌘Z to undo`); else cad.say("LAYOUT  Nothing to copy: the drawing file's own layouts are as saved.");
+      if (r.made.length) change(r.project, `LAYOUT  ${mgrList(r.made)} copied: ${r.made.join(', ')} · ⌘Z to undo`); else cad.say(tr('LAYOUT  Nothing to copy: the drawing file\'s own layouts are as saved.'));
     },
     move: (id: string, dir: -1 | 1) => { const next = moveManaged(project, mgrCtx, id, dir); if (next) change(next, `LAYOUT  ${mgrName(id)} moved ${dir < 0 ? 'up' : 'down'} · ⌘Z to undo`); },
     remove: (ids: string[]) => {
       const r = deleteManaged(project, mgrCtx, ids);
-      if (!r.gone.length) { cad.say("LAYOUT  Nothing to delete: the drawing file's own layouts are as saved."); return; }
+      if (!r.gone.length) { cad.say(tr('LAYOUT  Nothing to delete: the drawing file\'s own layouts are as saved.')); return; }
       change(r.project, `LAYOUT  ${mgrList(r.gone)} deleted: ${r.gone.join(', ')} · ⌘Z to undo`);
       if (cad.layout && ids.includes(cad.layout)) cad.setLayout(null);
     },
@@ -1609,7 +1610,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const setVps = (f: (list: PlanViewport[]) => PlanViewport[], what: string) => { if (sheetL) change(changeViewports(project, sheetL, f), `${sheetL.number || 'Layout'}  ${what} · ⌘Z to undo`); };
   const patchVp = (v: PlanViewport, patch: Partial<PlanViewport>, what: string) => setVps((l) => patchViewport(l, v.id, patch), `${vpName(vps, v.id)}: ${what}`);
   const addLayout = (type: PlanType) => {
-    if (!lv) { cad.say('LAYOUT  Add the building and its levels in Building information first: a layout is a plan sheet of a level.'); return; }
+    if (!lv) { cad.say(tr('LAYOUT  Add the building and its levels in Building information first: a layout is a plan sheet of a level.')); return; }
     const r = newLayout(setOf(project), lv, type);
     change({ ...project, drawingSet: r.set }, `LAYOUT  ${r.set.sheets.find((x) => x.id === r.id)?.number ?? ''} ${lv.name} · ${PLAN_LABEL[type]} — a new layout and plan sheet · ⌘Z to undo`);
     cad.setLayout(r.id);
@@ -1621,7 +1622,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const v = dwgL?.viewports[i];
     if (!v) return;
     cad.setMsVp(dvId(i)); cad.setVpSel(dvId(i));
-    cad.say(`MSPACE  In Viewport ${i + 1} (1:${dvScale(v)}${v.locked ? ', locked' : ''}): the wheel and a drag move its view. PS or a double-click outside returns to the paper.`);
+    cad.say(tr`MSPACE  In Viewport ${i + 1} (1:${dvScale(v)}${v.locked ? tr(', locked') : ''}): the wheel and a drag move its view. PS or a double-click outside returns to the paper.`);
   };
   const dvLock = (i: number) => {
     const v = dwgL?.viewports[i];
@@ -1636,31 +1637,31 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   // VPCLIP: a viewport cut to an outline clicked corner by corner on the paper (Enter closes it, U takes a corner back).
   const clipName = (id: string) => (sheetL ? vpName(vps, id) : `Viewport ${dvIndex(dwgL, id) + 1}`);
   const clipHas = (id: string) => (sheetL ? !!vps.find((v) => v.id === id)?.clip : !!dwgL?.viewports[dvIndex(dwgL, id)]?.clip);
-  const clipStart = (id: string) => { cad.setMsVp(null); cad.setVpSel(id); setVpClip({ layout: cad.layout, id, pts: [] }); cad.say('VPCLIP  Click the corners of the outline on the paper. Enter closes it (three corners or more), U takes the last corner back, Esc cancels.'); };
+  const clipStart = (id: string) => { cad.setMsVp(null); cad.setVpSel(id); setVpClip({ layout: cad.layout, id, pts: [] }); cad.say(tr('VPCLIP  Click the corners of the outline on the paper. Enter closes it (three corners or more), U takes the last corner back, Esc cancels.')); };
   const clipOff = (id: string) => {
-    if (!clipHas(id)) { cad.say(`VPCLIP  ${clipName(id)} has no outline.`); return; }
+    if (!clipHas(id)) { cad.say(tr`VPCLIP  ${clipName(id)} has no outline.`); return; }
     const what = `${clipName(id)}: outline removed, it is its frame again`;
     if (sheetL) setVps((l) => unclipViewport(l, id), what); else if (dwgL) setDwgL(unclipDrawingViewport(dwgL, dvIndex(dwgL, id)), what);
   };
-  const clipPoint = (at: Pt) => { if (!vpClip) return; const pts = [...vpClip.pts, at]; setVpClip({ ...vpClip, pts }); cad.say(`VPCLIP  Corner ${pts.length}: click the next, Enter to close, U to take it back.`); };
+  const clipPoint = (at: Pt) => { if (!vpClip) return; const pts = [...vpClip.pts, at]; setVpClip({ ...vpClip, pts }); cad.say(tr`VPCLIP  Corner ${pts.length}: click the next, Enter to close, U to take it back.`); };
   const clipBack = () => {
     if (!vpClip) return;
     const pts = vpClip.pts.slice(0, -1);
-    if (pts.length === vpClip.pts.length) { cad.say('VPCLIP  No corner to take back.'); return; }
-    setVpClip({ ...vpClip, pts }); cad.say(`VPCLIP  Corner taken back: ${pts.length} left.`);
+    if (pts.length === vpClip.pts.length) { cad.say(tr('VPCLIP  No corner to take back.')); return; }
+    setVpClip({ ...vpClip, pts }); cad.say(tr`VPCLIP  Corner taken back: ${pts.length} left.`);
   };
   const clipClose = () => {
     if (!vpClip) return;
     const { id, pts } = vpClip, what = (n: number) => `${clipName(id)} clipped to an outline of ${n} corners`;
-    if (sheetL) { const n = clipViewport(vps, id, pts)?.find((v) => v.id === id)?.clip?.length; if (!n) { cad.say('VPCLIP  An outline needs three corners that enclose an area: click more corners, or Esc.'); return; } setVps((l) => clipViewport(l, id, pts) ?? l, what(n)); }
-    else if (dwgL) { const i = dvIndex(dwgL, id), next = clipDrawingViewport(dwgL, i, pts), n = next?.viewports[i].clip?.length; if (!next || !n) { cad.say('VPCLIP  An outline needs three corners that enclose an area: click more corners, or Esc.'); return; } setDwgL(next, what(n)); }
+    if (sheetL) { const n = clipViewport(vps, id, pts)?.find((v) => v.id === id)?.clip?.length; if (!n) { cad.say(tr('VPCLIP  An outline needs three corners that enclose an area: click more corners, or Esc.')); return; } setVps((l) => clipViewport(l, id, pts) ?? l, what(n)); }
+    else if (dwgL) { const i = dvIndex(dwgL, id), next = clipDrawingViewport(dwgL, i, pts), n = next?.viewports[i].clip?.length; if (!next || !n) { cad.say(tr('VPCLIP  An outline needs three corners that enclose an area: click more corners, or Esc.')); return; } setDwgL(next, what(n)); }
     setVpClip(null);
   };
   /** Editing the viewports of the layout made here, over its paper (CadFilePaper). */
   const paperEdit: PaperEdit | undefined = dwgL ? {
     sel: dvSel >= 0 ? dvSel : null, ms: dvMs >= 0 ? dvMs : null, mv, outline: vpClip?.layout === cad.layout ? vpClip?.pts : null, onOutlinePoint: clipPoint,
     onSelect: (i) => cad.setVpSel(i === null ? null : dvId(i)),
-    onMs: (i) => { if (i === null) { cad.setMsVp(null); cad.say('PSPACE  On the paper.'); } else dvWorkIn(i); },
+    onMs: (i) => { if (i === null) { cad.setMsVp(null); cad.say(tr('PSPACE  On the paper.')); } else dvWorkIn(i); },
     onBox: (i, box, how) => setDwgL(withViewportBox(dwgL, i, box, how), `Viewport ${i + 1} ${how === 'move' ? 'moved' : 'resized'}`),
     onNew: (box) => {
       setMv(false);
@@ -1673,15 +1674,15 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   } : undefined;
   /** LAYOUT I: the layouts of another drawing, read and listed to pick from (that drawing is closed again at once). */
   async function importLayouts() {
-    if (!view) { cad.say('LAYOUT  Open a drawing first.'); return; }
+    if (!view) { cad.say(tr('LAYOUT  Open a drawing first.')); return; }
     let other: CadView | null = null;
     try {
       other = await chooseDrawing({ templates: true });
       if (!other) return;
       const k = planScale(project, other.file, other.info.units).factor * 1000;
-      if (!other.layouts.length) cad.say(`LAYOUT  ${other.file} has no layouts.`);
+      if (!other.layouts.length) cad.say(tr`LAYOUT  ${other.file} has no layouts.`);
       else setImportList({ file: other.file, list: other.layouts.map((l) => templateFromFileLayout(l.name, l, k)) });
-    } catch (e) { cad.say(`LAYOUT  ${e instanceof Error ? e.message : String(e)}`); } finally { other?.close(); }
+    } catch (e) { cad.say(tr`LAYOUT  ${e instanceof Error ? e.message : String(e)}`); } finally { other?.close(); }
   }
   const importPicked = (ticked: LayoutTemplate[], keep: boolean) => {
     if (!view || !importList) return;
@@ -1697,22 +1698,22 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const [w, arg] = c.split(' ');
     const layoutShowing = !!(sheetL || fileL || dwgL), mpu = units.factor * 1000;
     const PORTS_HELP = 'VPORTS  Type VPORTS and an arrangement: 1, 2V, 2H, 3L, 3R, 3A, 3B, 4 or KEY (Output → Layout viewports → Arrange lists them).';
-    if ((w === 'LAYOUT' || w === 'LO') && (arg === 'T' || arg === 'TEMPLATE')) { if (view) setLayoutDlg('templates'); else cad.say('LAYOUT  Open a drawing first.'); return true; }
-    if ((w === 'LAYOUT' || w === 'LO') && (arg === 'S' || arg === 'SAVEAS')) { if (layoutShowing) setLayoutDlg('templates'); else cad.say('LAYOUT  Open a layout tab first: a template keeps its paper, viewports and tables.'); return true; }
+    if ((w === 'LAYOUT' || w === 'LO') && (arg === 'T' || arg === 'TEMPLATE')) { if (view) setLayoutDlg('templates'); else cad.say(tr('LAYOUT  Open a drawing first.')); return true; }
+    if ((w === 'LAYOUT' || w === 'LO') && (arg === 'S' || arg === 'SAVEAS')) { if (layoutShowing) setLayoutDlg('templates'); else cad.say(tr('LAYOUT  Open a layout tab first: a template keeps its paper, viewports and tables.')); return true; }
     if (w === 'SCALELISTEDIT') { setLayoutDlg('scales'); return true; }
-    if (w === 'LAYOUTMANAGER' || ((w === 'LAYOUT' || w === 'LO') && (arg === 'M' || arg === 'MANAGER'))) { if (view) setLayoutDlg('manager'); else cad.say('LAYOUTMANAGER  Open a drawing first.'); return true; }
+    if (w === 'LAYOUTMANAGER' || ((w === 'LAYOUT' || w === 'LO') && (arg === 'M' || arg === 'MANAGER'))) { if (view) setLayoutDlg('manager'); else cad.say(tr('LAYOUTMANAGER  Open a drawing first.')); return true; }
     if (w === 'VPMIN') {
       const back = maxFrom && (layouts.some((x) => x.id === maxFrom) || drawingLayoutOf(dwgLayouts, maxFrom) || fileLayoutOf(view?.layouts, maxFrom)) ? maxFrom : null;
-      if (back) { cad.setLayout(back); setMaxFrom(null); cad.say('VPMIN  Back on the layout.'); } else cad.say('VPMIN  No viewport is maximised (VPMAX on a layout first).');
+      if (back) { cad.setLayout(back); setMaxFrom(null); cad.say(tr('VPMIN  Back on the layout.')); } else cad.say(tr('VPMIN  No viewport is maximised (VPMAX on a layout first).'));
       return true;
     }
     if ((w === 'LAYOUT' || w === 'LO') && (arg === 'I' || arg === 'IMPORT')) { void importLayouts(); return true; }
     if (w === 'VPCLIP' && (sheetL || dwgL)) {
       const id = sheetL ? vpTarget?.id : dvTarget >= 0 ? dvId(dvTarget) : undefined;
-      if (!id) cad.say('VPCLIP  Pick a viewport first: click its frame.');
+      if (!id) cad.say(tr('VPCLIP  Pick a viewport first: click its frame.'));
       else if (arg === 'D' || arg === 'DELETE') clipOff(id);
       else if (!arg || arg === 'P' || arg === 'POLYGONAL') clipStart(id);
-      else cad.say('VPCLIP  Type VPCLIP to click the corners of an outline, or VPCLIP D to take it off.');
+      else cad.say(tr('VPCLIP  Type VPCLIP to click the corners of an outline, or VPCLIP D to take it off.'));
       return true;
     }
     if (dwgL) {
@@ -1731,42 +1732,42 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (w === 'VPSCALE') {
         const n = Math.round(Number(/^(?:1:)?(\d+(?:\.\d+)?)$/.exec(arg ?? '')?.[1]));
         if (n > 0 && t >= 0) dvScaleTo(t, n);
-        else if (n > 0) cad.say(vs.length ? `VPSCALE  ${dwgL.name} has ${vs.length} viewports: pick one first (click its frame), or right-click inside one.` : `VPSCALE  ${dwgL.name} has no viewport (MV adds one).`);
-        else cad.say(`VPSCALE  ${dwgL.name} is at ${vs.map((q) => `1:${dvScale(q)}`).join(', ') || 'no viewport'}. Type VPSCALE and a scale, e.g. VPSCALE 50.`);
+        else if (n > 0) cad.say(vs.length ? tr`VPSCALE  ${dwgL.name} has ${vs.length} viewports: pick one first (click its frame), or right-click inside one.` : tr`VPSCALE  ${dwgL.name} has no viewport (MV adds one).`);
+        else cad.say(tr`VPSCALE  ${dwgL.name} is at ${vs.map((q) => `1:${dvScale(q)}`).join(', ') || tr('no viewport')}. Type VPSCALE and a scale, e.g. VPSCALE 50.`);
         return true;
       }
-      if (w === 'VPLOCK') { if (t < 0) cad.say('VPLOCK  Pick a viewport first (click its frame).'); else dvLock(t); return true; }
-      if (w === 'VPFRAME') { if (t < 0) cad.say('VPFRAME  Pick a viewport first (click its frame).'); else dvFrame(t); return true; }
+      if (w === 'VPLOCK') { if (t < 0) cad.say(tr('VPLOCK  Pick a viewport first (click its frame).')); else dvLock(t); return true; }
+      if (w === 'VPFRAME') { if (t < 0) cad.say(tr('VPFRAME  Pick a viewport first (click its frame).')); else dvFrame(t); return true; }
       if (w === 'VPCOPY') {
-        if (t < 0) cad.say('VPCOPY  Pick a viewport first (click its frame).');
+        if (t < 0) cad.say(tr('VPCOPY  Pick a viewport first (click its frame).'));
         else { setDwgL(copyDrawingViewport(dwgL, t), `Viewport ${t + 1} copied as Viewport ${vs.length + 1}`); cad.setVpSel(dvId(vs.length)); }
         return true;
       }
       if (w === 'VPALIGN') {
         const dir = arg === 'H' || arg === 'V' ? (arg.toLowerCase() as 'h' | 'v') : undefined;
-        if (t < 0) cad.say('VPALIGN  Pick a viewport first (click its frame).');
-        else if (t === 0) cad.say('VPALIGN  Pick another viewport: the others line up with Viewport 1.');
-        else if (!dir) cad.say('VPALIGN  Type VPALIGN H (side by side) or VPALIGN V (stacked).');
+        if (t < 0) cad.say(tr('VPALIGN  Pick a viewport first (click its frame).'));
+        else if (t === 0) cad.say(tr('VPALIGN  Pick another viewport: the others line up with Viewport 1.'));
+        else if (!dir) cad.say(tr('VPALIGN  Type VPALIGN H (side by side) or VPALIGN V (stacked).'));
         else setDwgL(alignDrawingView(dwgL, t, dir), `Viewport ${t + 1} lined up with Viewport 1 (${dir === 'h' ? 'side by side' : 'stacked'})`);
         return true;
       }
       if (w === 'VPMAX') {
         const v = vs[t >= 0 ? t : 0];
-        if (!v || !(v.h > 0)) { cad.say(`VPMAX  ${dwgL.name} has no viewport.`); return true; }
+        if (!v || !(v.h > 0)) { cad.say(tr`VPMAX  ${dwgL.name} has no viewport.`); return true; }
         const vw = (v.vh * v.w) / v.h;
         setMaxFrom(cad.layout); cad.setLayout(null);
         setTimeout(() => zoomTo({ kind: 'window', a: [v.cx - vw / 2, v.cy - v.vh / 2], b: [v.cx + vw / 2, v.cy + v.vh / 2] }));
-        cad.say(`VPMAX  ${dwgL.name}: the viewport's area on the Model tab. VPMIN or the layout's tab goes back to the paper.`);
+        cad.say(tr`VPMAX  ${dwgL.name}: the viewport's area on the Model tab. VPMIN or the layout's tab goes back to the paper.`);
         return true;
       }
-      if (w === 'MV' || w === 'MVIEW') { cad.setMsVp(null); setMv(true); cad.say('MVIEW  Click two corners of the new viewport on the paper:'); return true; }
+      if (w === 'MV' || w === 'MVIEW') { cad.setMsVp(null); setMv(true); cad.say(tr('MVIEW  Click two corners of the new viewport on the paper:')); return true; }
       if (w === 'MS' || w === 'MSPACE') {
-        if (vs.length) dvWorkIn(t >= 0 ? t : 0); else cad.say(`MSPACE  ${dwgL.name} has no viewport (MV adds one).`);
+        if (vs.length) dvWorkIn(t >= 0 ? t : 0); else cad.say(tr`MSPACE  ${dwgL.name} has no viewport (MV adds one).`);
         return true;
       }
-      if (w === 'PS' || w === 'PSPACE') { cad.setMsVp(null); cad.say('PSPACE  On the paper.'); return true; }
+      if (w === 'PS' || w === 'PSPACE') { cad.setMsVp(null); cad.say(tr('PSPACE  On the paper.')); return true; }
       if (w === 'PLOT') { setLayoutDlg('plot'); return true; }
-      if (w === 'LEGEND' || w === 'LG' || w === 'NOTES') { cad.say(`${w}  Legend and notes tables go on the project's plan sheets (right-click a tab for a new plan sheet of the level).`); return true; }
+      if (w === 'LEGEND' || w === 'LG' || w === 'NOTES') { cad.say(tr`${w}  Legend and notes tables go on the project's plan sheets (right-click a tab for a new plan sheet of the level).`); return true; }
       if (w === 'PAGESETUP') { setLayoutDlg('paper'); return true; }
     }
     if (w === 'LAYOUT' || w === 'LO') {
@@ -1777,27 +1778,27 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     }
     if (w === 'MODEL') { cad.setLayout(null); return true; }
     if (fileL && w === 'PLOT') { setLayoutDlg('plot'); return true; }
-    if (fileL && w === 'PAGESETUP') { cad.say(`PAGESETUP  ${fileL.name} is the drawing file's own layout: its paper (${paperName([paperOf(fileL).w, paperOf(fileL).h])}) is as the file has it. A layout made with + takes its own paper.`); return true; }
+    if (fileL && w === 'PAGESETUP') { cad.say(tr`PAGESETUP  ${fileL.name} is the drawing file's own layout: its paper (${paperName([paperOf(fileL).w, paperOf(fileL).h])}) is as the file has it. A layout made with + takes its own paper.`); return true; }
     if (fileL && /^(MV|MVIEW|MS|MSPACE|PS|PSPACE|VPSCALE|VPLOCK|LEGEND|LG|NOTES|VPORTS|VPFIT|VPCOPY|VPALIGN|VPFRAME|VPCLIP|VPMAX)$/.test(w)) {
-      cad.say(`${w}  ${fileL.name} is the drawing file's own layout, shown as it was saved. To change its viewports, save it as a template (LAYOUT S) and make a layout from it, or make one with +.`);
+      cad.say(tr`${w}  ${fileL.name} is the drawing file's own layout, shown as it was saved. To change its viewports, save it as a template (LAYOUT S) and make a layout from it, or make one with +.`);
       return true;
     }
     if (!sheetL) return false;
-    if (w === 'MV' || w === 'MVIEW') { cad.setMsVp(null); setMv(true); cad.say('MVIEW  Click two corners of the new viewport on the paper:'); return true; }
-    if (w === 'MS' || w === 'MSPACE') { const v = vpTarget ?? vps[0]; if (v) { cad.setMsVp(v.id); cad.say(`MSPACE  Working in the model through ${vpName(vps, v.id)} (1:${v.scale}${isLocked(v) ? ', locked' : ''}). PS or a double-click outside returns to the paper.`); } return true; }
-    if (w === 'PS' || w === 'PSPACE') { cad.setMsVp(null); cad.say('PSPACE  On the paper.'); return true; }
+    if (w === 'MV' || w === 'MVIEW') { cad.setMsVp(null); setMv(true); cad.say(tr('MVIEW  Click two corners of the new viewport on the paper:')); return true; }
+    if (w === 'MS' || w === 'MSPACE') { const v = vpTarget ?? vps[0]; if (v) { cad.setMsVp(v.id); cad.say(tr`MSPACE  Working in the model through ${vpName(vps, v.id)} (1:${v.scale}${isLocked(v) ? tr(', locked') : ''}). PS or a double-click outside returns to the paper.`); } return true; }
+    if (w === 'PS' || w === 'PSPACE') { cad.setMsVp(null); cad.say(tr('PSPACE  On the paper.')); return true; }
     if (w === 'VPSCALE') {
       const v = vpTarget, k = Math.round(Number(/^(?:1:)?(\d+(?:\.\d+)?)$/.exec(arg ?? '')?.[1]));
-      if (!v) cad.say('VPSCALE  Pick a viewport first (click its frame).');
-      else if (!(k > 0)) cad.say(`VPSCALE  ${vpName(vps, v.id)} is at 1:${v.scale}. Type VPSCALE and a scale, e.g. VPSCALE 50.`);
+      if (!v) cad.say(tr('VPSCALE  Pick a viewport first (click its frame).'));
+      else if (!(k > 0)) cad.say(tr`VPSCALE  ${vpName(vps, v.id)} is at 1:${v.scale}. Type VPSCALE and a scale, e.g. VPSCALE 50.`);
       else patchVp(v, { scale: k }, `scale 1:${k}`);
       return true;
     }
-    if (w === 'VPLOCK') { const v = vpTarget; if (!v) cad.say('VPLOCK  Pick a viewport first (click its frame).'); else patchVp(v, isLocked(v) ? { locked: false } : { locked: undefined }, isLocked(v) ? 'unlocked: pan and zoom inside it move its view' : 'locked'); return true; }
+    if (w === 'VPLOCK') { const v = vpTarget; if (!v) cad.say(tr('VPLOCK  Pick a viewport first (click its frame).')); else patchVp(v, isLocked(v) ? { locked: false } : { locked: undefined }, isLocked(v) ? 'unlocked: pan and zoom inside it move its view' : 'locked'); return true; }
     if (w === 'VPORTS') {
       const a = arrangementOf(arg ?? ''), region = layoutRegion(project, sheetL), ext = layoutExtent(project, sheetL);
       if (!a) cad.say(PORTS_HELP);
-      else if (!region || !ext) cad.say("VPORTS  This layout's level has nothing on it yet.");
+      else if (!region || !ext) cad.say(tr('VPORTS  This layout\'s level has nothing on it yet.'));
       else {
         const centre: Pt = [(ext.x0 + ext.x1) / 2, (ext.y0 + ext.y1) / 2];
         setVps((l) => arrangeViewports(l, a, region, { at: centre, scale: sheetScale(sheetL.scale) }, centre), `viewports arranged: ${a.label.toLowerCase()}`);
@@ -1807,39 +1808,39 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     }
     if (w === 'VPCOPY') {
       const v = vpTarget, area = layoutPaper(project, sheetL)?.area;
-      if (!v || !area) cad.say('VPCOPY  Pick a viewport first (click its frame).');
+      if (!v || !area) cad.say(tr('VPCOPY  Pick a viewport first (click its frame).'));
       else { const n = vps.length + 1; setVps((l) => copyViewport(l, v.id, area), `${vpName(vps, v.id)} copied as Viewport ${n}`); cad.setVpSel(vpId(vps)); }
       return true;
     }
     if (w === 'VPFIT') {
       const v = vpTarget, ext = layoutExtent(project, sheetL);
-      if (!v) cad.say('VPFIT  Pick a viewport first (click its frame).');
-      else if (!ext) cad.say("VPFIT  This layout's level has nothing on it yet.");
+      if (!v) cad.say(tr('VPFIT  Pick a viewport first (click its frame).'));
+      else if (!ext) cad.say(tr('VPFIT  This layout\'s level has nothing on it yet.'));
       else { const f = fitView(v, ext, scalesOf(project)); patchVp(v, f, `the whole level at 1:${f.scale}`); }
       return true;
     }
     if (w === 'VPALIGN') {
       const v = vpTarget, dir = arg === 'H' || arg === 'V' ? (arg.toLowerCase() as 'h' | 'v') : undefined;
-      if (!v) cad.say('VPALIGN  Pick a viewport first (click its frame).');
-      else if (v.id === vps[0].id) cad.say('VPALIGN  Pick another viewport: the others line up with Viewport 1.');
-      else if (!dir) cad.say('VPALIGN  Type VPALIGN H (side by side) or VPALIGN V (stacked).');
+      if (!v) cad.say(tr('VPALIGN  Pick a viewport first (click its frame).'));
+      else if (v.id === vps[0].id) cad.say(tr('VPALIGN  Pick another viewport: the others line up with Viewport 1.'));
+      else if (!dir) cad.say(tr('VPALIGN  Type VPALIGN H (side by side) or VPALIGN V (stacked).'));
       else patchVp(v, { at: alignView(vps[0], v, dir) }, `lined up with Viewport 1 (${dir === 'h' ? 'side by side' : 'stacked'})`);
       return true;
     }
-    if (w === 'VPFRAME') { const v = vpTarget; if (!v) cad.say('VPFRAME  Pick a viewport first (click its frame).'); else patchVp(v, { frame: v.frame ? undefined : true }, v.frame ? 'frame on screen only' : 'frame prints'); return true; }
+    if (w === 'VPFRAME') { const v = vpTarget; if (!v) cad.say(tr('VPFRAME  Pick a viewport first (click its frame).')); else patchVp(v, { frame: v.frame ? undefined : true }, v.frame ? 'frame on screen only' : 'frame prints'); return true; }
     if (w === 'VPMAX') {
       const v = vpTarget;
-      if (!v) { cad.say('VPMAX  Pick a viewport first (click its frame).'); return true; }
+      if (!v) { cad.say(tr('VPMAX  Pick a viewport first (click its frame).')); return true; }
       const win = vpWindow(v), k = units.factor;
       setMaxFrom(sheetL.id); cad.setMsVp(null); cad.setLayout(null);
       setTimeout(() => zoomTo({ kind: 'window', a: [win.x0 / k, win.y0 / k], b: [win.x1 / k, win.y1 / k] }));
-      cad.say(`VPMAX  ${vpName(vps, v.id)}: its area on the Model tab (1:${v.scale}). VPMIN or the layout's tab goes back to the paper.`);
+      cad.say(tr`VPMAX  ${vpName(vps, v.id)}: its area on the Model tab (1:${v.scale}). VPMIN or the layout's tab goes back to the paper.`);
       return true;
     }
     if (w === 'LEGEND' || w === 'LG' || w === 'NOTES') {
       const kind: TableKind = w === 'NOTES' ? 'notes' : 'legend';
       cad.setMsVp(null); setMv(false); setPlacing(kind);
-      cad.say(`${w}  Click where the ${kind} table's top left corner goes on the paper${kind === 'legend' ? ' (its rows follow the plan; pick its frame for the width, rows and columns)' : ' (the sheet\'s notes go in it)'}:`);
+      cad.say(tr`${w}  Click where the ${kind} table's top left corner goes on the paper${kind === 'legend' ? tr(' (its rows follow the plan; pick its frame for the width, rows and columns)') : tr(' (the sheet\'s notes go in it)')}:`);
       return true;
     }
     if (w === 'PAGESETUP') { onSheet?.(sheetL.id); return true; }
@@ -1847,7 +1848,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!msV && PAPER_TOOLS[w] && !arg) {
       if (!paperTool) return false;
       paperTool(PAPER_TOOLS[w]);
-      cad.say(`${w}  On the paper: drag where it goes (Esc stops).`);
+      cad.say(tr`${w}  On the paper: drag where it goes (Esc stops).`);
       return true;
     }
     return false;
@@ -1856,20 +1857,20 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   async function startAttach() {
     setShowXR(false);
     const d = await xr.actions.attach();
-    if (d) { setXDraft(d); cad.say(`XATTACH  ${d.file}: choose where it goes, then Attach.`); }
+    if (d) { setXDraft(d); cad.say(tr`XATTACH  ${d.file}: choose where it goes, then Attach.`); }
   }
   function startClip(r: CadRef) { setShowXR(false); setXClip({ name: r.name, outline: false }); setPoints([]); cad.setTool('xclip'); }
   function finishClip(pts: Pt[]) {
     const r = xr.refs.find((x) => x.name === xClip?.name);
     if (!r) { cad.setTool('none'); return; }
     const outline = pts.length === 2 ? rectangle(pts[0], pts[1]) : pts;
-    if (outline.length < 3) { cad.say('XCLIP  Click two corners (a rectangle) or three or more, then Enter:'); return; }
+    if (outline.length < 3) { cad.say(tr('XCLIP  Click two corners (a rectangle) or three or more, then Enter:')); return; }
     xr.actions.update(r, { clip: outline }, `clipped to ${pts.length === 2 ? 'a rectangle' : `an outline of ${outline.length} corners`}`);
     setPoints([]); setXClip(null); cad.setTool('none');
   }
   /** CROP on a block of the drawing: asked first when it is on a circuit (Loads from CAD counts it), else its outline. */
   function cropOf(o: CadObject): { state: CropState; say: string } {
-    const target = { handle: o.handle, label: o.block ?? 'The block' };
+    const target = { handle: o.handle, label: o.block ?? tr('The block') };
     const cct = Object.entries(o.attrs ?? {}).find(([k, v]) => CIRCUIT_ATTRIBUTES.includes(k.toUpperCase()) && v.trim());
     return cct ? { state: { step: 'confirm', target }, say: `CROP  ${target.label} is on circuit ${cct[1]} (counted in Loads from CAD). Cropped, it is plain geometry and no longer counts as a load. Crop it? [Yes/No] <No>:` }
       : { state: { step: 'outline', target }, say: CROP_OUTLINE };
@@ -1879,17 +1880,17 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!view || !crop) return;
     if (crop.step === 'pick') {
       const sk = hitAt(pickable, at, pickR * pixel);
-      if (sk) { setCrop({ step: 'outline', target: { items: [sk.id], label: '1 drawn object' } }); cad.say(CROP_OUTLINE); return; }
+      if (sk) { setCrop({ step: 'outline', target: { items: [sk.id], label: tr('1 drawn object') } }); cad.say(CROP_OUTLINE); return; }
       const o = await view.pick(at[0], at[1], pickR * pixel, pickOn);
-      if (!o || o.kind !== 'Block') { cad.say(o ? `CROP  That is a ${o.kind.toLowerCase()}, not a block (references: XCLIP). Select a block to crop:` : 'CROP  No block there. Select a block to crop:'); return; }
+      if (!o || o.kind !== 'Block') { cad.say(o ? tr`CROP  That is a ${o.kind.toLowerCase()}, not a block (references: XCLIP). Select a block to crop:` : tr('CROP  No block there. Select a block to crop:')); return; }
       const c = cropOf(o); setCrop(c.state); cad.say(c.say); return;
     }
-    if (crop.step === 'outline') { setPoints((p) => [...p, at]); cad.say(`CROP  Next corner${points.length ? ', Enter to finish' : ''}:`); return; }
-    if (crop.step === 'centre') { setCrop({ ...crop, step: 'radius', centre: at }); cad.say('CROP  Radius of the circle (click or type):'); return; }
+    if (crop.step === 'outline') { setPoints((p) => [...p, at]); cad.say(tr`CROP  Next corner${points.length ? tr(', Enter to finish') : ''}:`); return; }
+    if (crop.step === 'centre') { setCrop({ ...crop, step: 'radius', centre: at }); cad.say(tr('CROP  Radius of the circle (click or type):')); return; }
     if (crop.step === 'radius' && crop.centre) { cropOutline({ kind: 'circle', c: crop.centre, r: distance(crop.centre, at) }); return; }
     if (crop.step === 'object') {
       const b = await outlineAround(at);
-      if (!b) { cad.say('CROP  No closed outline around that point. Click inside one, or Esc:'); return; }
+      if (!b) { cad.say(tr('CROP  No closed outline around that point. Click inside one, or Esc:')); return; }
       cropOutline(b);
     }
   }
@@ -1897,30 +1898,30 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   function cropTyped(c: string, raw: string): boolean {
     if (!crop) return false;
     if (crop.step === 'confirm') {
-      if (c === 'Y' || c === 'YES') { setCrop({ ...crop, step: 'outline' }); cad.say(CROP_OUTLINE); } else { cad.say('CROP  Not cropped.'); cad.setTool('none'); }
+      if (c === 'Y' || c === 'YES') { setCrop({ ...crop, step: 'outline' }); cad.say(CROP_OUTLINE); } else { cad.say(tr('CROP  Not cropped.')); cad.setTool('none'); }
       return true;
     }
     if (crop.step === 'outline') {
       if (c === '') {
         const outline = points.length === 2 ? rectangle(points[0], points[1]) : points;
-        if (outline.length < 3) { cad.say('CROP  Click two corners (a rectangle) or three or more, then Enter:'); return true; }
+        if (outline.length < 3) { cad.say(tr('CROP  Click two corners (a rectangle) or three or more, then Enter:')); return true; }
         cropOutline({ kind: 'polygon', pts: outline }); return true;
       }
-      if (c === 'C' || c === 'CIRCLE') { setPoints([]); setCrop({ ...crop, step: 'centre' }); cad.say('CROP  Centre of the circle:'); return true; }
-      if (c === 'O' || c === 'OBJECT') { setPoints([]); setCrop({ ...crop, step: 'object' }); cad.say('CROP  Click inside a closed polyline, circle or room:'); return true; }
+      if (c === 'C' || c === 'CIRCLE') { setPoints([]); setCrop({ ...crop, step: 'centre' }); cad.say(tr('CROP  Centre of the circle:')); return true; }
+      if (c === 'O' || c === 'OBJECT') { setPoints([]); setCrop({ ...crop, step: 'object' }); cad.say(tr('CROP  Click inside a closed polyline, circle or room:')); return true; }
       const p = typedPoint(raw, points[points.length - 1], cursor.at);
-      if (p) { setPoints((q) => [...q, p]); cad.say(`CROP  Next corner, Enter to finish:`); return true; }
+      if (p) { setPoints((q) => [...q, p]); cad.say(tr('CROP  Next corner, Enter to finish:')); return true; }
       return false;
     }
     if (crop.step === 'radius' && crop.centre && isNumber(c) && Number(c) > 0) { cropOutline({ kind: 'circle', c: crop.centre, r: Number(c) }); return true; }
     if (crop.step === 'side') {
       if (c === '' || c === 'I' || c === 'INSIDE') { void doCrop('inside'); return true; }
       if (c === 'O' || c === 'OUTSIDE') { void doCrop('outside'); return true; }
-      cad.say('CROP  [Inside/Outside] <Inside>:'); return true;
+      cad.say(tr('CROP  [Inside/Outside] <Inside>:')); return true;
     }
     return c === '';
   }
-  function cropOutline(b: CropBoundary) { setPoints([]); setCrop((q) => (q ? { ...q, step: 'side', outline: b } : q)); cad.say('CROP  [Inside/Outside] <Inside>:'); }
+  function cropOutline(b: CropBoundary) { setPoints([]); setCrop((q) => (q ? { ...q, step: 'side', outline: b } : q)); cad.say(tr('CROP  [Inside/Outside] <Inside>:')); }
   /** The smallest closed outline around a point: a closed drawn item, a room, or a closed object of the drawing (its
    * arcs kept exact, from the engine). */
   async function outlineAround(at: Pt): Promise<CropBoundary | undefined> {
@@ -1942,8 +1943,8 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   function importPat(text: string, name: string) {
     const { patterns, errors } = parsePat(text);
     const left = errors.length ? ` ${errors.length} problem${errors.length === 1 ? '' : 's'}: ${errors[0]}${errors.length > 1 ? ' …' : ''}` : '';
-    if (!patterns.length) { cad.say(`HATCH  No patterns read from ${name}.${left}`); return; }
-    const msg = `HATCH  ${patterns.length} pattern${patterns.length === 1 ? '' : 's'} imported from ${name}, kept with the project${hatchOpts.keep ? ' and on this computer' : ''}.${left} · ⌘Z to undo`;
+    if (!patterns.length) { cad.say(tr`HATCH  No patterns read from ${name}.${left}`); return; }
+    const msg = tr`HATCH  ${patterns.length} pattern${patterns.length === 1 ? '' : 's'} imported from ${name}, kept with the project${hatchOpts.keep ? tr(' and on this computer') : ''}.${left} · ⌘Z to undo`;
     if (hatchOpts.keep) setComputerPats(keepComputerPatterns(patterns));
     onChange({ ...project, cadPatterns: withPatterns(project.cadPatterns, patterns) }, msg);
     cad.say(msg);
@@ -1953,7 +1954,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   async function exportPat() {
     const all = withPatterns(withPatterns(builtInAsCustom(), computerPats), project.cadPatterns ?? []);
     const done = await saveText('hatch-patterns.pat', formatPat(all), 'Hatch pattern file', 'pat', { output: 'hatchPatterns' });
-    cad.say(done ? `HATCH  ${all.length} patterns exported. ${done}` : 'HATCH  Export cancelled.');
+    cad.say(done ? tr`HATCH  ${all.length} patterns exported. ${done}` : tr('HATCH  Export cancelled.'));
   }
   /** The room outlines of this level (drawing units). */
   const roomOutlines = (): Pt[][] => (floor ? buildingInfoOf(project).rooms.filter((r) => r.buildingId === floor.ref.building && r.levelId === floor.ref.level && (r.outline?.length ?? 0) > 2).map((r) => r.outline!.map(([x, y]): Pt => [x / units.factor, y / units.factor])) : []);
@@ -2009,7 +2010,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (hePhase && h) {
       if (hePhase === 'match') {
         const src = hatchAtPoint(at, pixel);
-        if (!src?.hatch) { cad.say('HATCHEDIT  No hatch there. Click a hatch to copy from, or Esc:'); return; }
+        if (!src?.hatch) { cad.say(tr('HATCHEDIT  No hatch there. Click a hatch to copy from, or Esc:')); return; }
         const from = src.hatch;
         heUpdate((it) => ({ ...it, hatch: specCopy(from) }), `Matched to ${from.custom?.name ?? from.pattern.toUpperCase()}: scale ${from.scale} mm, angle ${from.angle}°`);
         setHePhase(null);
@@ -2019,21 +2020,21 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (hePhase === 'add') {
         const o = hatchOutline(pickable.filter((x) => x.id !== h.id), at, [], false);
         const loop = o ? (o.circle ? circlePts(o.circle.c, o.circle.r, 32) : o.pts) : undefined, id = o?.ids?.[0];
-        if (!loop || !loop.every((q) => inside(q, hatchOutlinePts(h)))) { cad.say('HATCHEDIT  No closed object inside the hatch there. Click inside one, or Enter:'); return; }
-        if ((id && h.assoc?.includes(id)) || (h.holes ?? []).some((x) => x.length === loop.length && x.every((q, i) => q[0] === loop[i][0] && q[1] === loop[i][1]))) { cad.say('HATCHEDIT  That object is an island already. Click another, or Enter:'); return; }
+        if (!loop || !loop.every((q) => inside(q, hatchOutlinePts(h)))) { cad.say(tr('HATCHEDIT  No closed object inside the hatch there. Click inside one, or Enter:')); return; }
+        if ((id && h.assoc?.includes(id)) || (h.holes ?? []).some((x) => x.length === loop.length && x.every((q, i) => q[0] === loop[i][0] && q[1] === loop[i][1]))) { cad.say(tr('HATCHEDIT  That object is an island already. Click another, or Enter:')); return; }
         const follows = isAssociative(h, sketch) && !!id;
         heUpdate((it) => ({ ...it, holes: [...(it.holes ?? []), loop], ...(follows ? { assoc: [...it.assoc!, id!] } : {}) }), `Island added (${(h.holes?.length ?? 0) + 1})`);
         return;
       }
       // Remove: the smallest island around the click.
       const i = (h.holes ?? []).map((x, j) => ({ x, j })).filter(({ x }) => inside(at, x)).sort((a, b) => hatchArea({ kind: 'pline', pts: a.x }) - hatchArea({ kind: 'pline', pts: b.x }))[0]?.j;
-      if (i === undefined) { cad.say('HATCHEDIT  No island there. Click inside one, or Enter:'); return; }
+      if (i === undefined) { cad.say(tr('HATCHEDIT  No island there. Click inside one, or Enter:')); return; }
       const follows = isAssociative(h, sketch);
       heUpdate((it) => { const holes = it.holes!.filter((_, j) => j !== i), { holes: _h, ...rest } = it; return { ...rest, ...(holes.length ? { holes } : {}), ...(follows ? { assoc: it.assoc!.filter((_, j) => j !== i + 1) } : {}) }; }, `Island hatched again (${(h.holes?.length ?? 1) - 1} left)`);
       return;
     }
     const hit = hatchAtPoint(at, pixel);
-    if (!hit) { cad.say('HATCHEDIT  Nothing there. Select a hatch:'); return; }
+    if (!hit) { cad.say(tr('HATCHEDIT  Nothing there. Select a hatch:')); return; }
     startHatchEdit([hit], null);
   }
   /** The Hatch strip's pick buttons: what the next click does. A second press of Set point or Match goes back to the default. */
@@ -2041,9 +2042,9 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (tool === 'hatch') {
       const next = m === 'keep' || m === 'again' ? 'point' : m, on = (next === 'origin' || next === 'match') && next === hatchPick ? 'point' : next;
       setHatchPick(on);
-      cad.say(on === 'select' ? 'HATCH  Click a closed polyline, rectangle or circle to hatch it:'
-        : on === 'origin' ? 'HATCH  Click the pattern origin for the next hatches:'
-        : on === 'match' ? 'HATCH  Click a hatch to copy its pattern, scale, angle and origin:' : PROMPT.hatch);
+      cad.say(on === 'select' ? tr('HATCH  Click a closed polyline, rectangle or circle to hatch it:')
+        : on === 'origin' ? tr('HATCH  Click the pattern origin for the next hatches:')
+        : on === 'match' ? tr('HATCH  Click a hatch to copy its pattern, scale, angle and origin:') : PROMPT.hatch);
     } else if (tool === 'hatchedit') {
       const want: HePhase | null = m === 'keep' ? 'add' : m === 'again' ? 'remove' : m === 'origin' || m === 'match' ? m : null, next = want && want === hePhase ? null : want;
       setHePhase(next);
@@ -2053,7 +2054,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** The strip's Origin list: the corner or the centre of the one hatch edited, or no origin (0, 0) for it or the next hatches. */
   function hatchOrigin(k: HatchOriginAt) {
     if (k === 'reset') {
-      if (tool === 'hatch') { setHatchSet(({ origin: _o, ...rest }) => rest); cad.say('HATCH  The pattern origin is 0, 0 again.'); return; }
+      if (tool === 'hatch') { setHatchSet(({ origin: _o, ...rest }) => rest); cad.say(tr('HATCH  The pattern origin is 0, 0 again.')); return; }
       heUpdate((it) => { const { origin: _o, ...rest } = it.hatch!; return { ...it, hatch: rest }; }, 'Origin reset to 0, 0');
       return;
     }
@@ -2082,20 +2083,20 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   function hatchClick(at: Pt, pixel: number) {
     if (hatchPick === 'origin') {
       setHatchSet((s) => ({ ...s, origin: at })); setHatchPick('point');
-      cad.say(`HATCH  Pattern origin set at ${m(toM(at[0]))}, ${m(toM(at[1]))} m: used by the next hatches. Pick an internal point:`);
+      cad.say(tr`HATCH  Pattern origin set at ${m(toM(at[0]))}, ${m(toM(at[1]))} m: used by the next hatches. Pick an internal point:`);
       return;
     }
     if (hatchPick === 'match') {
       const src = hatchAtPoint(at, pixel);
-      if (!src?.hatch) { cad.say('HATCH  No hatch there. Click a hatch to copy, or choose Pick point:'); return; }
+      if (!src?.hatch) { cad.say(tr('HATCH  No hatch there. Click a hatch to copy, or choose Pick point:')); return; }
       setHatchSet(specCopy(src.hatch)); setHatchPick('point');
-      cad.say(`HATCH  Matched ${src.hatch.custom?.name ?? src.hatch.pattern.toUpperCase()}: scale ${src.hatch.scale} mm, angle ${src.hatch.angle}° for the next hatches. Pick an internal point:`);
+      cad.say(tr`HATCH  Matched ${src.hatch.custom?.name ?? src.hatch.pattern.toUpperCase()}: scale ${src.hatch.scale} mm, angle ${src.hatch.angle}° for the next hatches. Pick an internal point:`);
       return;
     }
     if (hatchPick === 'select') {
       const it = itemAt(pickable.filter((x) => !x.hatch && !!loopOf(x)), at, pickR * pixel, defs);
       const loop = it && loopOf(it);
-      if (!it || !loop) { cad.say('HATCH  No closed polyline, rectangle or circle there. Click on its edge, or choose Pick point:'); return; }
+      if (!it || !loop) { cad.say(tr('HATCH  No closed polyline, rectangle or circle there. Click on its edge, or choose Pick point:')); return; }
       const circle = it.kind === 'circle' && it.r ? { c: it.pts[0], r: it.r } : undefined, pts = circle ? it.pts : loop;
       const isl = hatchOpts.islands ? islandsIn(pickable, { pts: loop, circle }, it.id) : { holes: [], ids: [] };
       makeHatch({ pts, ...(circle ? { circle } : {}), from: 'object', holes: isl.holes, islandIds: isl.ids, ids: [it.id, ...isl.ids] });
@@ -2105,7 +2106,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   async function doCrop(side: CropSide) {
     if (!view || !crop?.target || !crop.outline) return;
     const { target, outline } = crop, file = view.file;
-    const again = (why: string) => { cad.say(`CROP  ${why}`); setCrop({ ...crop, step: 'outline', outline: undefined }); cad.say(CROP_OUTLINE); };
+    const again = (why: string) => { cad.say(tr`CROP  ${why}`); setCrop({ ...crop, step: 'outline', outline: undefined }); cad.say(CROP_OUTLINE); };
     try {
       if ('items' in target) {
         const its = sketch.filter((x) => target.items.includes(x.id)), r = cropItems(its, outline, side);
@@ -2120,11 +2121,11 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         const next = r.items!.reduce((q, x) => addSketch(q, file, x).project, withErased(project, file, [target.handle]));
         change(next, `CROP  ${cropNote(r)}${truncated ? ' (a very large array: its first 200,000 pieces)' : ''} · original block erased · ⌘Z to undo`);
       }
-    } catch (e) { cad.say(`CROP  ${e instanceof Error ? e.message : String(e)}`); }
+    } catch (e) { cad.say(tr`CROP  ${e instanceof Error ? e.message : String(e)}`); }
     setCrop(null); setPicked([]); cad.setSelected(null); setResult(null); cad.setTool('none');
   }
   /** What an object of the opened drawing is called in a message: "Line on A-WALL", "Block L1 on E-LIGHT". */
-  const dwLabel = (o: CadObject) => `${o.kind}${o.block ? ` ${o.block}` : ''} on ${view?.info.layers[o.layer]?.name ?? '?'}`;
+  const dwLabel = (o: CadObject) => tr`${o.kind}${o.block ? ` ${o.block}` : ''} on ${view?.info.layers[o.layer]?.name ?? '?'}`;
   /** The pieces of these objects of the drawing as drawn stand-ins (read once per object, kept while the file and its erased list stay).
    * `items` / `by`: a block that the app's insert shows exactly as one insert (with its definition in `defs`), every other object as its
    * pieces; `loose` / `byLoose`: the pieces of every object. */
@@ -2168,7 +2169,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const empty = objs.find((o) => !by.get(o.handle)?.length);
     const locked = [...new Set([...by.values()].flat().filter((it) => effective(it, styles).lock).map((it) => it.layer))];
     const n = objs.filter((o) => by.get(o.handle)!.some((it) => locked.includes(it.layer))).length;
-    const why = empty ? `${cmd}  ${dwLabel(empty)} has nothing the app can draw: nothing is changed.` : locked.length ? `${cmd}  ${n} object${n === 1 ? '' : 's'} on locked layer ${locked[0]}: unlock it first (LAYULK).` : '';
+    const why = empty ? tr`${cmd}  ${dwLabel(empty)} has nothing the app can draw: nothing is changed.` : locked.length ? tr`${cmd}  ${n} object${n === 1 ? '' : 's'} on locked layer ${locked[0]}: unlock it first (LAYULK).` : '';
     if (why) { refused.current = why; cad.say(why); }
     return !!why;
   }
@@ -2203,7 +2204,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   function cancelTakeOver() {
     const t = takenRef.current;
     takenRef.current = null;
-    if (t?.seen && onUndo) { onUndo(); setTimeout(() => cad.say(`${t.cmd}  Cancelled: the drawing's objects are as they were.`)); }
+    if (t?.seen && onUndo) { onUndo(); setTimeout(() => cad.say(tr`${t.cmd}  Cancelled: the drawing's objects are as they were.`)); }
   }
   /** A tool started with objects of the drawing picked: they are taken over, then the tool starts afresh on the drawn objects. */
   function takeOverForTool() {
@@ -2211,7 +2212,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     // A block of the drawing exploded takes its own path (EXPLODE on the menu); the other objects: the take-over is the explode.
     if (tool === 'explode' && pickedDw.length === 1 && pickedDw[0].kind === 'Block') { ctxObj.current = { dw: pickedDw[0] }; void dwAct('explode'); cad.setTool('none'); return; }
     refused.current = '';
-    cad.say(`TAKE OVER  ${pickedDw.length} object${pickedDw.length === 1 ? '' : 's'} of ${fileOf()} become drawn objects…`);
+    cad.say(tr`TAKE OVER  ${pickedDw.length} object${pickedDw.length === 1 ? '' : 's'} of ${fileOf()} become drawn objects…`);
     void takeOver(cmd, pickedDw, !WHOLE_TOOLS.includes(tool)).then((r) => {
       if (!r) { const why = refused.current; cad.setTool('none'); if (why) setTimeout(() => cad.say(why)); }
       else if (tool === 'explode') { takenRef.current = null; cad.setTool('none'); } else setToolTick((n) => n + 1);
@@ -2252,7 +2253,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       change(next, `${pickedItems.length + pickedSk.length} objects erased${pickedItems.length ? ' — point counts updated' : ''} · ⌘Z to undo`);
       setPicked([]); cad.setSelected(null); setResult(null); return;
     }
-    if (!selectedItem) { cad.say('ERASE  Select an object first (click it).'); return; }
+    if (!selectedItem) { cad.say(tr('ERASE  Select an object first (click it).')); return; }
     lastErasedRef.current.record(captureErased(project, { file: view?.file, devices: [selectedItem] }));
     change(selectedItem.what === 'elv' ? removeElv(project, selectedItem.id) : removeItem(project, selectedItem), `${selectedItem.label} deleted${selectedItem.what === 'lv' ? ` — taken off ${selectedItem.detail.split(' · ')[0]}` : ''} · ⌘Z to undo`);
     cad.setSelected(null); setResult(null);
@@ -2280,11 +2281,11 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const bytes = await drawingWithDevices(view, out, [...shapesOut(drawn, units.factor), ...blockDefsOut(defs, units.factor), pointStyleOut(pointStyleOf(project)), ...symbols, ...wires, ...tags, ...refLines], c.as, erasedKey ? erasedKey.split(',') : [], c.version);
       const over = again && c.path ? window.lvds?.files?.overwriteBinary : undefined;
       let r: { message: string; path?: string; name: string } | null;
-      if (over && c.path) { await over({ file: c.path, bytes, bak: draft.keepBak }); r = { message: `Saved ${c.name}`, path: c.path, name: c.name }; }
+      if (over && c.path) { await over({ file: c.path, bytes, bak: draft.keepBak }); r = { message: tr`Saved ${c.name}`, path: c.path, name: c.name }; }
       else r = await saveBinaryAt(c.name, bytes, c.as === 'dwg' ? 'DWG drawing' : 'DXF drawing', c.as, c.as === 'dwg' ? 'application/acad' : 'application/dxf', { output: 'cadDrawing', project });
       if (!r) return false;
       if (keep) { cad.saved.current.set(view.file.toLowerCase(), { ...c, name: r.name, path: r.path }); cad.markDirty(view.file, false); }
-      cad.say(`SAVE  ${r.message} (${shownDevices.length} device${shownDevices.length === 1 ? '' : 's'} on E-LV-POINTS / E-ELV-DEVICES / E-BOARDS, ${drawn.length} drawn object${drawn.length === 1 ? '' : 's'} on ${DRAW_LAYER} / ${ANNO_LAYER}${refLines.length ? `, ${boundText(refLines)} bound on NAME$0$LAYER layers` : ''}${wired.length ? `, ${wired.length} circuit${wired.length === 1 ? '' : 's'} wired on ${WIRING_LAYER} / ${TAG_LAYER}` : ''})`);
+      cad.say(tr`SAVE  ${r.message} (${shownDevices.length} device${shownDevices.length === 1 ? '' : 's'} on E-LV-POINTS / E-ELV-DEVICES / E-BOARDS, ${drawn.length} drawn object${drawn.length === 1 ? '' : 's'} on ${DRAW_LAYER} / ${ANNO_LAYER}${refLines.length ? tr`, ${boundText(refLines)} bound on NAME$0$LAYER layers` : ''}${wired.length ? tr`, ${wired.length} circuit${wired.length === 1 ? '' : 's'} wired on ${WIRING_LAYER} / ${TAG_LAYER}` : ''})`);
       onStatus(r.message);
       return true;
     } catch (e) { const msg = e instanceof Error ? e.message : String(e); cad.say(msg); onStatus(msg); return false; }
@@ -2299,10 +2300,10 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const base = last ? last.name.replace(/\.(dwg|dxf)$/i, '') : `${view.file.replace(/\.(dwg|dxf)$/i, '')} - with devices${bind ? ' and references' : ''}`;
     return { ...(last ?? { drawn: true, devices: true, wiring: true }), bind: bind || !!last?.bind, path: last?.path, name: `${base}.${fmt}`, as: fmt, version: as && as !== last?.as ? '' : last?.version ?? '' };
   };
-  const startSaveAs = (as?: 'dwg' | 'dxf', bind = false) => { const c = copyOf(as, bind); if (c) { setSaveAs(c); cad.say('SAVEAS  The file name, format and what goes in:'); } else cad.say('SAVEAS  Open a drawing first.'); };
+  const startSaveAs = (as?: 'dwg' | 'dxf', bind = false) => { const c = copyOf(as, bind); if (c) { setSaveAs(c); cad.say(tr('SAVEAS  The file name, format and what goes in:')); } else cad.say(tr('SAVEAS  Open a drawing first.')); };
   /** Save: to the copy saved last; the first time, Save As. */
   const saveNow = async () => {
-    if (!view) { cad.say('SAVE  Open a drawing first.'); return false; }
+    if (!view) { cad.say(tr('SAVE  Open a drawing first.')); return false; }
     const c = cad.saved.current.get(view.file.toLowerCase());
     if (!c) { startSaveAs(); return false; }
     return writeCopy(c, true);
@@ -2327,14 +2328,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     } catch { return null; }
   };
   async function exportAs(kind: CadExport) {
-    if (!view) { cad.say('EXPORT  Open a drawing first.'); return; }
+    if (!view) { cad.say(tr('EXPORT  Open a drawing first.')); return; }
     const base = view.file.replace(/\.(dwg|dxf)$/i, '');
-    const say = (m: string | null) => { if (m) { cad.say(`EXPORT  ${m}`); onStatus(m); } };
+    const say = (m: string | null) => { if (m) { cad.say(tr`EXPORT  ${m}`); onStatus(m); } };
     try {
-      if (kind === 'pdfLayout') { if (sheetL) { onPlot(sheetL.id); cad.say(`EXPORT  ${sheetL.number} with its page setup`); } else if (paperL) setLayoutDlg('plot'); else cad.say('EXPORT  Open a layout tab first (PDF of this layout).'); return; }
+      if (kind === 'pdfLayout') { if (sheetL) { onPlot(sheetL.id); cad.say(tr`EXPORT  ${sheetL.number} with its page setup`); } else if (paperL) setLayoutDlg('plot'); else cad.say(tr('EXPORT  Open a layout tab first (PDF of this layout).')); return; }
       if (kind === 'pdfView' || kind === 'png') {
         const img = viewImage(kind === 'pdfView');
-        if (!img) { cad.say('EXPORT  The view could not be read.'); return; }
+        if (!img) { cad.say(tr('EXPORT  The view could not be read.')); return; }
         if (kind === 'png') { const bin = atob(img.split(',')[1]); say(await saveBinary(`${base}.png`, Uint8Array.from(bin, (ch) => ch.charCodeAt(0)), 'PNG image', 'png', 'image/png', { output: 'cadDrawing', project })); return; }
         const esc = (t: string) => t.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]!);
         const title = `${view.file}${floor ? ` · ${floorLabel(project.building, floor)}` : ''} · ${new Date().toISOString().slice(0, 10)}`;
@@ -2343,7 +2344,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       }
       if (kind === 'wblock') {
         const items = pickedSk.length ? pickedSk : selSketch ? [selSketch] : [];
-        if (!items.length && !pickedItems.length) { cad.say('WBLOCK  Pick the drawn objects or devices first, then WBLOCK.'); return; }
+        if (!items.length && !pickedItems.length) { cad.say(tr('WBLOCK  Pick the drawn objects or devices first, then WBLOCK.')); return; }
         const { devs, symbols } = devicesOut(pickedItems);
         const bytes = await drawingWithDevices({ bytes: new TextEncoder().encode(toDxf([])) }, devs, [...shapesOut(items, units.factor), ...blockDefsOut(defs, units.factor), pointStyleOut(pointStyleOf(project)), ...symbols], 'dxf');
         say(await saveBinary(`${base} - objects.dxf`, bytes, 'DXF drawing', 'dxf', 'application/dxf', { output: 'cadDrawing', project }));
@@ -2355,7 +2356,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       // Block attributes (ATTEXT): block, tag, value, layer, place, and the feeder a CIRCUIT value names.
       if (kind === 'attributes' || kind === 'attributesCsv') {
         const rows = attributeRows(sketch, defs, units.factor, project.feeders);
-        if (!rows.length) { cad.say('EXPORT  No blocks with attributes on this plan.'); return; }
+        if (!rows.length) { cad.say(tr('EXPORT  No blocks with attributes on this plan.')); return; }
         if (kind === 'attributesCsv') { say(await saveBinary(`${base} - attributes.csv`, new TextEncoder().encode(attributesCsv(rows)), 'CSV file', 'csv', 'text/csv', { output: 'cadDrawing', project })); return; }
         const ws = wb.addWorksheet('Attributes');
         ws.addRow([`${view.file}${floor ? ` · ${floorLabel(project.building, floor)}` : ''}`]);
@@ -2371,7 +2372,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const rows = kind === 'devices' ? deviceRows(placed) : cableRows(sketch, (id) => cableLabels[id] ?? id, units.factor);
       for (const r of rows) ws.addRow(r);
       ws.columns.forEach((col) => { col.width = 18; });
-      if (!rows.length) { cad.say(`EXPORT  No ${kind === 'devices' ? 'devices placed' : 'cable routes drawn'} on this plan.`); return; }
+      if (!rows.length) { cad.say(tr`EXPORT  No ${kind === 'devices' ? tr('devices placed') : tr('cable routes drawn')} on this plan.`); return; }
       say(await saveBinary(`${base} - ${kind === 'devices' ? 'devices' : 'cable routes'}.xlsx`, await workbookBytes(wb), 'Excel workbook', 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'cadDrawing', project }));
     } catch (e) { const msg = e instanceof Error ? e.message : String(e); cad.say(msg); onStatus(msg); }
   }
@@ -2379,7 +2380,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const [optAt, setOptAt] = useState<OptAt | null>(null);
   const [publishing, setPublishing] = useState(false)
 ;
-  cad.actions.current = { newDrawing: newFile, save: () => void saveNow(), saveDwg: () => startSaveAs('dwg'), saveAs: () => startSaveAs(), exportAs: (k) => void exportAs(k), publish: () => setPublishing(true), settings: (t) => setOptAt(t ?? 'snap'), close: () => { if (view) closeDrawings([view]); }, closeOthers: () => { if (view) closeDrawings(cad.drawings.filter((v) => v !== view)); }, remove: removeSelected, addFound: () => addFound(), schedules: () => schedules(), copyLevels: () => copyLevels(), wireAll: () => wireAll(), layerManager: () => { if (view) setShowLM((v) => !v); else cad.say('LAYER  Open a drawing first.'); }, refs: () => { if (view) setShowXR(true); else cad.say('XREF  Open a drawing first.'); }, layoutCmd: (c) => { if (!layoutCmd(c)) cad.say(`${c}  Open a layout tab first.`); }, command: (t) => run(t), setProps, showOnPlan, plansFromFolder: () => void chooseFolder(), reopen: () => { if (last) void load(() => reopenDrawing(last), 'That drawing is no longer where it was. Open it again.'); } };
+  cad.actions.current = { newDrawing: newFile, save: () => void saveNow(), saveDwg: () => startSaveAs('dwg'), saveAs: () => startSaveAs(), exportAs: (k) => void exportAs(k), publish: () => setPublishing(true), settings: (t) => setOptAt(t ?? 'snap'), close: () => { if (view) closeDrawings([view]); }, closeOthers: () => { if (view) closeDrawings(cad.drawings.filter((v) => v !== view)); }, remove: removeSelected, addFound: () => addFound(), schedules: () => schedules(), copyLevels: () => copyLevels(), wireAll: () => wireAll(), layerManager: () => { if (view) setShowLM((v) => !v); else cad.say(tr('LAYER  Open a drawing first.')); }, refs: () => { if (view) setShowXR(true); else cad.say(tr('XREF  Open a drawing first.')); }, layoutCmd: (c) => { if (!layoutCmd(c)) cad.say(tr`${c}  Open a layout tab first.`); }, command: (t) => run(t), setProps, showOnPlan, plansFromFolder: () => void chooseFolder(), reopen: () => { if (last) void load(() => reopenDrawing(last), 'That drawing is no longer where it was. Open it again.'); } };
   // While the page is not shown the ribbon's actions do nothing (they would work on a project as it was).
   useEffect(() => () => { cad.actions.current = NO_ACTIONS; }, []); // eslint-disable-line react-hooks/exhaustive-deps -- on leaving the page
   // Show on plan: once the target's drawing is the one shown, pick the target and zoom to it.
@@ -2405,7 +2406,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     try {
       if (luxPlan) {
         const got = luxPlan.rows.filter((r) => r.feederId);
-        if (!got.length) { cad.say(`LUX  No room could be lit: ${luxPlan.rows[0]?.why ?? 'no room'}`); return; }
+        if (!got.length) { cad.say(tr`LUX  No room could be lit: ${luxPlan.rows[0]?.why ?? tr('no room')}`); return; }
         let next = project;
         for (const row of got) next = placeRoomLights(next, floor.ref, row.room.id, row.feederId!, row.points, luxSet.replace, lit.luminaire).project;
         const out = luxPlan.rows.length - got.length;
@@ -2417,7 +2418,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const f = project.feeders.find((x) => x.id === cad.feederId)!;
       change(r.project, `${r.ids.length} light${r.ids.length === 1 ? '' : 's'} placed in ${luxOf.name} on ${circuitLabel(project, f).split(' · ')[0]} — ${Math.round(lit.result.achievedLux)} lx${r.removed ? ` (${r.removed} taken off first)` : ''} · ⌘Z to undo`);
       setLuxRoom(null);
-    } catch (e) { cad.say(`LUX  ${e instanceof Error ? e.message : String(e)}`); }
+    } catch (e) { cad.say(tr`LUX  ${e instanceof Error ? e.message : String(e)}`); }
   }
   /** Socket room: places the kept room's sockets on the circuits shared out, in one change. */
   function placeSock() {
@@ -2427,14 +2428,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const n = r.ids.length, c = sockShare.rows.length, left = sockShare.left.length;
       change(r.project, `${n} socket${n === 1 ? '' : 's'} placed in ${sockOf.name} on ${c} circuit${c === 1 ? '' : 's'}${r.removed ? ` (${r.removed} taken off first)` : ''}${left ? ` — ${left} without a circuit with room` : ''} · ⌘Z to undo`);
       setSockRoom(null); setSockSkip([]); setSockOff([]);
-    } catch (e) { cad.say(`SOCK  ${e instanceof Error ? e.message : String(e)}`); }
+    } catch (e) { cad.say(tr`SOCK  ${e instanceof Error ? e.message : String(e)}`); }
   }
   /** Room devices: approves the bounded LV and/or ELV preview in one undoable project change. */
   function approveRoomTemplate() {
     if (!floor || !roomTemplateOf) return;
     if (rdtPlan && rdtSets) {
       const got = rdtPlan.rows.filter((r) => !r.why);
-      if (!got.length) { cad.say(`RDT  No room could be done: ${rdtPlan.rows[0]?.why ?? 'no room'}`); return; }
+      if (!got.length) { cad.say(tr`RDT  No room could be done: ${rdtPlan.rows[0]?.why ?? tr('no room')}`); return; }
       try {
         let next = project, removed = 0;
         for (const row of got) {
@@ -2445,24 +2446,24 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         const out = rdtPlan.rows.length - got.length;
         change(next, `RDT  ${rdtPlan.devices} device${rdtPlan.devices === 1 ? '' : 's'} approved in ${got.length} room${got.length === 1 ? '' : 's'}${out ? ` — ${out} room${out === 1 ? '' : 's'} left out` : ''}${removed ? ` · ${removed} replaced` : ''} · ⌘Z to undo`);
         setRoomTemplateRoom(null);
-      } catch (e) { cad.say(`RDT  ${e instanceof Error ? e.message : String(e)}`); }
+      } catch (e) { cad.say(tr`RDT  ${e instanceof Error ? e.message : String(e)}`); }
       return;
     }
     try {
       let next = project, placed = 0, removed = 0, lvPlaced = 0, elvPlaced = 0;
       if (roomTemplateScope !== 'elv') {
-        if (!lvRoomTemplate) throw new Error('Select a room to preview first.');
+        if (!lvRoomTemplate) throw new Error(tr('Select a room to preview first.'));
         const r = approveLvRoomTemplate(next, floor.ref, lvRoomTemplate, roomTemplateLighting, roomTemplatePower, roomTemplateReplace);
         next = r.project; placed += r.placed; lvPlaced = r.placed; removed += r.removed;
       }
       if (roomTemplateScope !== 'lv') {
-        if (!elvRoomTemplate) throw new Error('Select a room to preview first.');
+        if (!elvRoomTemplate) throw new Error(tr('Select a room to preview first.'));
         const r = approveElvRoomTemplate(next, roomTemplateOf, elvRoomTemplate, roomTemplateReplace);
         next = r.project; placed += r.placed; elvPlaced = r.placed; removed += r.removed;
       }
       change(next, `RDT  ${placed} device${placed === 1 ? '' : 's'} approved in ${roomTemplateOf.name}${lvPlaced && elvPlaced ? ` (${lvPlaced} LV, ${elvPlaced} ELV)` : ''}${removed ? ` · ${removed} replaced` : ''} · ⌘Z to undo`);
       setRoomTemplateRoom(null);
-    } catch (e) { cad.say(`RDT  ${e instanceof Error ? e.message : String(e)}`); }
+    } catch (e) { cad.say(tr`RDT  ${e instanceof Error ? e.message : String(e)}`); }
   }
   /** Applies a single-tier recommendation to the drawn run; multi-tier recommendations stay in the tray schedule. */
   function applyContainmentSize(segment: ContainmentSegmentCheck) {
@@ -2476,7 +2477,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (points.length >= 2) {
       const r = points.map(([x, y]): Pt => [x * units.factor, y * units.factor]);
       setEm((e) => ({ ...e, routes: [...e.routes, r] }));
-      cad.say(`EM  Escape route ${em.routes.length + 1}, ${m(pathLength(points) * units.factor)} — draw another, mark points of emphasis or open areas, then Place.`);
+      cad.say(tr`EM  Escape route ${em.routes.length + 1}, ${m(pathLength(points) * units.factor)} — draw another, mark points of emphasis or open areas, then Place.`);
     } else cad.say(EM_PROMPT.route);
     setPoints([]);
   }
@@ -2488,13 +2489,13 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const f = project.feeders.find((x) => x.id === cad.feederId)!;
       change(r.project, `${r.fittings} emergency light${r.fittings === 1 ? '' : 's'} and ${r.signs} sign${r.signs === 1 ? '' : 's'} placed on ${circuitLabel(project, f).split(' · ')[0]} · ⌘Z to undo`);
       setEm({ routes: [], points: [], rooms: [] }); setPoints([]);
-    } catch (e) { cad.say(`EM  ${e instanceof Error ? e.message : String(e)}`); }
+    } catch (e) { cad.say(tr`EM  ${e instanceof Error ? e.message : String(e)}`); }
   }
   /** Wire circuits: every circuit with devices on this level, with a home run to its DB. */
   function wireAll() {
-    if (!floor) { cad.say('WIRE  Add the building and its levels in Building information first; devices are kept per level.'); return; }
+    if (!floor) { cad.say(tr('WIRE  Add the building and its levels in Building information first; devices are kept per level.')); return; }
     const r = wireLevel(project, floor.ref);
-    if (!r.added.length) { cad.say(wiring.length ? `WIRE  Every circuit on this level is wired (${wiring.length}).` : 'WIRE  No circuit has devices on this level: place lights or sockets on circuits first.'); return; }
+    if (!r.added.length) { cad.say(wiring.length ? tr`WIRE  Every circuit on this level is wired (${wiring.length}).` : tr('WIRE  No circuit has devices on this level: place lights or sockets on circuits first.')); return; }
     const missing = levelWiring(r.project, floor.ref).filter((w) => r.added.includes(w.feederId) && w.warning).length;
     change(r.project, `${r.added.length} circuit${r.added.length === 1 ? '' : 's'} wired on ${floorLabel(project.building, floor)}${missing ? ` (${missing} without a home run: place the DB on this level)` : ''} · Update schedules sends the lengths to the cable schedule · ⌘Z to undo`);
   }
@@ -2503,7 +2504,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const d = deviceAt(at, pixel);
     const pt = d?.what === 'lv' ? (project.lvPoints ?? []).find((x) => x.id === d.id) : undefined;
     const f = pt && project.feeders.find((x) => x.id === pt.feederId);
-    if (!f || !floor) { cad.say('WIRE  Click a light, socket or other device on a circuit:'); return; }
+    if (!f || !floor) { cad.say(tr('WIRE  Click a light, socket or other device on a circuit:')); return; }
     const r = toggleWiring(project, f.id);
     const w = r.wired ? levelWiring(r.project, floor.ref).find((x) => x.feederId === f.id) : undefined;
     change(r.project, r.wired ? `${w?.tag ?? circuitLabel(project, f)} wired${w?.warning ? ` — ${w.warning}` : ''} · ⌘Z to undo` : `Wiring of ${circuitLabel(project, f).split(' · ')[0]} taken off · ⌘Z to undo`);
@@ -2511,7 +2512,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
 
   /** Copy to levels (CL): opens the window that copies this level's devices to other levels. */
   function copyLevels() {
-    if (!floor) { cad.say('CL  This drawing is not the plan of a level yet: set its level in Drafting settings (DS).'); return; }
+    if (!floor) { cad.say(tr('CL  This drawing is not the plan of a level yet: set its level in Drafting settings (DS).')); return; }
     setCopying(true);
   }
 
@@ -2535,7 +2536,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
    * as the points to move. */
   async function pickWindow(a: Pt, b: Pt, crossing: boolean, add: boolean) {
     if (tool === 'zoomwin') { zoomTo({ kind: 'window', a, b }); cad.setTool('none'); return; }
-    if (tool === 'stretch') { setStretchBox([a, b]); setPoints([]); cad.say('STRETCH  Specify base point:'); return; }
+    if (tool === 'stretch') { setStretchBox([a, b]); setPoints([]); cad.say(tr('STRETCH  Specify base point:')); return; }
     const found = inWindow(placed.filter((d) => shown(d.key)), [a[0] * units.factor, a[1] * units.factor], [b[0] * units.factor, b[1] * units.factor], crossing, rUnits * units.factor);
     const foundSk = sketchInWindow(pickable, a, b, crossing, defs);
     const items = add || tool !== 'none' ? [...pickedItems, ...found.filter((d) => !pickedKeys.has(d.key))] : found;
@@ -2547,26 +2548,26 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const devs = tool === 'none' || tool === 'dtag';
     pick(devs ? items : [], tool === 'dtag' ? [] : sks, dws);
     const n = (devs ? items.length : 0) + (tool === 'dtag' ? 0 : sks.length) + dws.length;
-    cad.say(n ? `SEL  ${picks(n)}${inDw.truncated ? ' (the first 20 000)' : ''}${tool !== 'none' ? ' — Enter when done' : ''}` : 'SEL  Nothing in the window.');
+    cad.say(n ? tr`SEL  ${picks(n)}${inDw.truncated ? tr(' (the first 20 000)') : ''}${tool !== 'none' ? tr(' — Enter when done') : ''}` : tr('SEL  Nothing in the window.'));
   }
   /** TEXTEDIT (ED, a double-click on the object, Edit text on its right-click menu): the box over a drawn text or
    * dimension to type over it (S5 of the Design CAD 2D gap plan). One on a locked layer is refused. */
   function startTextEdit(it: SketchItem) {
     // A block with attributes opens its Edit attributes dialog (S11).
     if (it.kind === 'insert') {
-      if (effective(it, styles).lock) { cad.say(`ATTEDIT  Block on layer ${it.layer}, which is locked: unlock it first (LAYULK).`); return; }
-      if (!attdefsOf(blockDefOf(defs, it.block)).length) { cad.say(`ATTEDIT  Block "${it.block}" has no attributes to edit.`); return; }
+      if (effective(it, styles).lock) { cad.say(tr`ATTEDIT  Block on layer ${it.layer}, which is locked: unlock it first (LAYULK).`); return; }
+      if (!attdefsOf(blockDefOf(defs, it.block)).length) { cad.say(tr`ATTEDIT  Block "${it.block}" has no attributes to edit.`); return; }
       cad.setSelected(`sk:${it.id}`); setResult({ kind: 'sketch', it }); setAttEdit(it.id); return;
     }
-    if (it.kind !== 'text' && it.kind !== 'dim' && it.kind !== 'mtext' && it.kind !== 'mleader') { cad.say(`TEXTEDIT  That is a ${kindOf(it).toLowerCase()}, not a text or dimension. Select a text or dimension:`); return; }
-    if (effective(it, styles).lock) { cad.say(`TEXTEDIT  ${kindOf(it)} on layer ${it.layer}, which is locked: unlock it first (LAYULK).`); return; }
+    if (it.kind !== 'text' && it.kind !== 'dim' && it.kind !== 'mtext' && it.kind !== 'mleader') { cad.say(tr`TEXTEDIT  That is a ${kindOf(it).toLowerCase()}, not a text or dimension. Select a text or dimension:`); return; }
+    if (effective(it, styles).lock) { cad.say(tr`TEXTEDIT  ${kindOf(it)} on layer ${it.layer}, which is locked: unlock it first (LAYULK).`); return; }
     setPicked([]); cad.setSelected(`sk:${it.id}`); setResult({ kind: 'sketch', it });
     // A note opens its own editor (MTEXT, S6).
     if (it.kind === 'mtext') { setEdNote({ id: it.id, draft: it }); cad.say(MTEXT_TYPE(false)); return; }
     // A multileader's words open in the same editor (MLEADER, S12).
     if (it.kind === 'mleader') { setEdNote({ id: it.id, draft: mleaderNote(it, true)! }); cad.say(MTEXT_TYPE(false)); return; }
     setEdText({ id: it.id, value: it.text ?? '' });
-    cad.say(it.kind === 'dim' ? 'TEXTEDIT  Type the dimension\'s text (<> stands for the measured value; blank gives it back), Enter:' : 'TEXTEDIT  Type the text, Enter (Esc keeps it as it was):');
+    cad.say(it.kind === 'dim' ? tr('TEXTEDIT  Type the dimension\'s text (<> stands for the measured value; blank gives it back), Enter:') : tr('TEXTEDIT  Type the text, Enter (Esc keeps it as it was):'));
   }
   /** The box closed: Enter or a click outside keep what was typed (one undo step), Esc leaves the object as it was. */
   function endTextEdit(commit: boolean) {
@@ -2581,7 +2582,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** The multileader a click picks, refused on a locked layer. */
   function mlPick(at: Pt, pixel: number, name: string): SketchItem | undefined {
     const sk = hitAt(pickable, at, pickR * pixel);
-    if (!sk || sk.kind !== 'mleader') { cad.say(`${name}  Click a multileader (a drawn one, not the architect's drawing):`); return undefined; }
+    if (!sk || sk.kind !== 'mleader') { cad.say(tr`${name}  Click a multileader (a drawn one, not the architect's drawing):`); return undefined; }
     return sk;
   }
   /** Quick dimension's row through `at` over the points picked, in the current dimension style: baseline ones step
@@ -2595,8 +2596,8 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   function qdimPlace(at: Pt) {
     if (!view) return;
     const row = qdimRow(at);
-    if (!row.length) { cad.say('QDIM  What is picked lies at one place along that line: nothing to dimension.'); return; }
-    if (row.length > QDIM_MAX) { cad.say(`QDIM  ${row.length} dimensions is more than ${QDIM_MAX}: pick fewer objects.`); return; }
+    if (!row.length) { cad.say(tr('QDIM  What is picked lies at one place along that line: nothing to dimension.')); return; }
+    if (row.length > QDIM_MAX) { cad.say(tr`QDIM  ${row.length} dimensions is more than ${QDIM_MAX}: pick fewer objects.`); return; }
     change(row.reduce((q, x) => addSketch(q, view.file, x).project, project), `QDIM  ${row.length} dimension${row.length === 1 ? '' : 's'}, ${qdMode} · ⌘Z to undo`);
     pick([], []); cad.setTool('none');
   }
@@ -2605,8 +2606,8 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const base = sketch.find((x) => x.id === dq?.base);
     if (!base) { cad.setTool('none'); return; }
     const r = spacedDims(base, pickedSk, gap), left = r.skipped ? `; ${r.skipped} at another angle, or radial, left as ${r.skipped === 1 ? 'it was' : 'they were'}` : '';
-    if (!r.spaced) cad.say(`DIMSPACE  No dimension picked lies parallel to the base${left}.`);
-    else if (!r.moved.length) cad.say(`DIMSPACE  The dimensions are spaced so already${left}.`);
+    if (!r.spaced) cad.say(tr`DIMSPACE  No dimension picked lies parallel to the base${left}.`);
+    else if (!r.moved.length) cad.say(tr`DIMSPACE  The dimensions are spaced so already${left}.`);
     else change(r.moved.reduce((q, x) => updateSketch(q, fileOf(), x), project), `DIMSPACE  ${r.spaced} dimension${r.spaced === 1 ? '' : 's'} ${gap ? `spaced ${m(toM(gap))} apart` : 'lined up with the base'}${left} · ⌘Z to undo`);
     pick([], []); cad.setTool('none');
   }
@@ -2619,7 +2620,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (mode === 'remove') {
       const had = dims.filter((d) => d.brk?.length);
       if (had.length) change(had.reduce((q, d) => updateSketch(q, fileOf(), withBreaks(d, [])), project), `DIMBREAK  Breaks taken off ${n(had.length, 'dimension')} · ⌘Z to undo`);
-      else cad.say('DIMBREAK  The dimensions picked have no breaks.');
+      else cad.say(tr('DIMBREAK  The dimensions picked have no breaks.'));
       pick([], []); cad.setTool('none'); return;
     }
     const S = view.segs, ofDw = (os: readonly CadObject[]) => os.filter((o) => !NO_BREAK_KINDS.has(o.kind.toLowerCase())).flatMap((o) => segmentsBetween(S, o.seg_start, o.seg_end));
@@ -2639,13 +2640,13 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (brk.length || d.brk?.length) out.push(withBreaks(d, brk));
     }
     const gaps = out.reduce((k, d) => k + (d.brk?.length ?? 0), 0);
-    if (!gaps && !out.length) cad.say(`DIMBREAK  Nothing crosses the ${dims.length === 1 ? 'dimension' : 'dimensions'} picked.`);
+    if (!gaps && !out.length) cad.say(tr`DIMBREAK  Nothing crosses the ${dims.length === 1 ? tr('dimension') : tr('dimensions')} picked.`);
     else change(out.reduce((q, d) => updateSketch(q, fileOf(), d), project), `DIMBREAK  ${n(gaps, 'break')} in ${n(out.length, 'dimension')} · ⌘Z to undo`);
     pick([], []); cad.setTool('none');
   }
   /** DIMTEDIT: the dimension with its text placed, one undo step; undefined says why not. */
   function dimteditApply(next: SketchItem | undefined, what: string) {
-    if (!next) { cad.say('DIMTEDIT  This dimension was drawn before dimension styles: give it a style first (Update), then Left, Right or Center.'); return; }
+    if (!next) { cad.say(tr('DIMTEDIT  This dimension was drawn before dimension styles: give it a style first (Update), then Left, Right or Center.')); return; }
     change(updateSketch(project, fileOf(), next), `DIMTEDIT  ${what} · ⌘Z to undo`);
     pick([], []); cad.setTool('none');
   }
@@ -2656,50 +2657,50 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const sk = hitAt(pickable, at, pickR * pixel);
     if (tool === 'dimbreak') {
       if (dq.step === 'pick') {
-        if (!sk || !breaksDim(sk)) { cad.say('DIMBREAK  Click a linear or aligned dimension (a drawn one):'); return; }
+        if (!sk || !breaksDim(sk)) { cad.say(tr('DIMBREAK  Click a linear or aligned dimension (a drawn one):')); return; }
         const sks = pickedKeys.has(`sk:${sk.id}`) ? pickedSk.filter((x) => x.id !== sk.id) : [...pickedSk, sk];
-        pick([], sks); cad.say(`DIMBREAK  ${picks(sks.length)} — Enter when done`); return;
+        pick([], sks); cad.say(tr`DIMBREAK  ${picks(sks.length)} — Enter when done`); return;
       }
       // The objects to break at: drawn ones, else ones of the opened drawing.
       const by = dq.by ?? { sk: [], dw: [] };
       let next: typeof by;
-      if (sk) { if (pickedKeys.has(`sk:${sk.id}`)) { cad.say('DIMBREAK  That is one of the dimensions picked: click what crosses them.'); return; } next = { ...by, sk: by.sk.includes(sk.id) ? by.sk.filter((x) => x !== sk.id) : [...by.sk, sk.id] }; }
+      if (sk) { if (pickedKeys.has(`sk:${sk.id}`)) { cad.say(tr('DIMBREAK  That is one of the dimensions picked: click what crosses them.')); return; } next = { ...by, sk: by.sk.includes(sk.id) ? by.sk.filter((x) => x !== sk.id) : [...by.sk, sk.id] }; }
       else {
         const o = view ? await view.pick(at[0], at[1], pickR * pixel, pickOn) : null;
-        if (!o) { cad.say(`DIMBREAK  Nothing there. ${BRK_BY.slice(10)}`); return; }
+        if (!o) { cad.say(tr`DIMBREAK  Nothing there. ${BRK_BY.slice(10)}`); return; }
         next = { ...by, dw: by.dw.some((x) => x.handle === o.handle) ? by.dw.filter((x) => x.handle !== o.handle) : [...by.dw, o] };
       }
       const k = next.sk.length + next.dw.length;
-      setDq({ ...dq, by: next }); cad.say(`DIMBREAK  ${k} object${k === 1 ? '' : 's'} to break at — Enter when done`); return;
+      setDq({ ...dq, by: next }); cad.say(tr`DIMBREAK  ${k} object${k === 1 ? '' : 's'} to break at — Enter when done`); return;
     }
     if (tool === 'dimtedit') {
       const it = sketch.find((x) => x.id === dq.base);
       if (dq.step === 'pick' || !it) {
-        if (!sk || sk.kind !== 'dim') { cad.say(`DIMTEDIT  Click a dimension (a drawn one). ${PROMPT.dimtedit.slice(10)}`); return; }
+        if (!sk || sk.kind !== 'dim') { cad.say(tr`DIMTEDIT  Click a dimension (a drawn one). ${PROMPT.dimtedit.slice(10)}`); return; }
         pick([], [sk]); setDq({ step: 'where', base: sk.id }); cad.say(TEDIT_WHERE); return;
       }
-      if (dq.step === 'angle') { cad.say('DIMTEDIT  Type the angle of the text (degrees), or Enter for as drawn:'); return; }
-      if (!movesDimText(it)) { cad.say('DIMTEDIT  A radius, diameter or angle keeps its text where it is drawn (move it by its grip): Home or Angle.'); return; }
+      if (dq.step === 'angle') { cad.say(tr('DIMTEDIT  Type the angle of the text (degrees), or Enter for as drawn:')); return; }
+      if (!movesDimText(it)) { cad.say(tr('DIMTEDIT  A radius, diameter or angle keeps its text where it is drawn (move it by its grip): Home or Angle.')); return; }
       dimteditApply(dimTextAt(it, at), 'Text moved'); return;
     }
     if (tool === 'qdim') {
       if (dq.step === 'where') { qdimPlace(at); return; }
       // A drawn object, else one of the opened drawing.
-      if (sk) { const sks = pickedKeys.has(`sk:${sk.id}`) ? pickedSk.filter((x) => x.id !== sk.id) : [...pickedSk, sk]; pick([], sks, pickedDw); cad.say(`QDIM  ${picks(sks.length + pickedDw.length)} — Enter when done`); return; }
+      if (sk) { const sks = pickedKeys.has(`sk:${sk.id}`) ? pickedSk.filter((x) => x.id !== sk.id) : [...pickedSk, sk]; pick([], sks, pickedDw); cad.say(tr`QDIM  ${picks(sks.length + pickedDw.length)} — Enter when done`); return; }
       const o = view ? await view.pick(at[0], at[1], pickR * pixel, pickOn) : null;
-      if (!o) { cad.say(`QDIM  Nothing there. ${PROMPT.qdim.slice(6)}`); return; }
+      if (!o) { cad.say(tr`QDIM  Nothing there. ${PROMPT.qdim.slice(6)}`); return; }
       const dws = pickedKeys.has(`dw:${o.handle}`) ? pickedDw.filter((x) => x.handle !== o.handle) : [...pickedDw, o];
-      pick([], pickedSk, dws); cad.say(`QDIM  ${picks(pickedSk.length + dws.length)} — Enter when done`); return;
+      pick([], pickedSk, dws); cad.say(tr`QDIM  ${picks(pickedSk.length + dws.length)} — Enter when done`); return;
     }
     if (dq.step === 'base') {
-      if (!sk || sk.kind !== 'dim' || sk.dimKind || sk.pts.length < 3) { cad.say('DIMSPACE  Click a linear or aligned dimension (a drawn one). Select base dimension:'); return; }
-      pick([], []); setDq({ step: 'pick', base: sk.id }); cad.say('DIMSPACE  Select dimensions to space:'); return;
+      if (!sk || sk.kind !== 'dim' || sk.dimKind || sk.pts.length < 3) { cad.say(tr('DIMSPACE  Click a linear or aligned dimension (a drawn one). Select base dimension:')); return; }
+      pick([], []); setDq({ step: 'pick', base: sk.id }); cad.say(tr('DIMSPACE  Select dimensions to space:')); return;
     }
     if (dq.step === 'pick') {
-      if (sk?.id === dq.base) { cad.say('DIMSPACE  That is the base dimension: pick the ones to space from it.'); return; }
-      if (!sk || sk.kind !== 'dim') { cad.say('DIMSPACE  Click a dimension. Select dimensions to space — Enter when done:'); return; }
+      if (sk?.id === dq.base) { cad.say(tr('DIMSPACE  That is the base dimension: pick the ones to space from it.')); return; }
+      if (!sk || sk.kind !== 'dim') { cad.say(tr('DIMSPACE  Click a dimension. Select dimensions to space — Enter when done:')); return; }
       const sks = pickedKeys.has(`sk:${sk.id}`) ? pickedSk.filter((x) => x.id !== sk.id) : [...pickedSk, sk];
-      pick([], sks); cad.say(`DIMSPACE  ${picks(sks.length)} — Enter when done`); return;
+      pick([], sks); cad.say(tr`DIMSPACE  ${picks(sks.length)} — Enter when done`); return;
     }
     cad.say(DIMSPACE_GAP);
   }
@@ -2709,7 +2710,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!dq) return false;
     if (tool === 'dimbreak') {
       if (dq.step === 'pick') {
-        if (c) { cad.say('DIMBREAK  Click the dimensions to break, then Enter.'); return true; }
+        if (c) { cad.say(tr('DIMBREAK  Click the dimensions to break, then Enter.')); return true; }
         if (!pickedSk.some(breaksDim)) { cad.setTool('none'); return true; }
         setDq({ ...dq, step: 'by' }); cad.say(BRK_BY); return true;
       }
@@ -2717,30 +2718,30 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (c === 'R' || c === 'REMOVE') { void dimbreakApply('remove'); return true; }
       if (c === 'A' || c === 'AUTO' || (!c && !k)) { void dimbreakApply('auto'); return true; }
       if (!c) { void dimbreakApply('by'); return true; }
-      cad.say(`DIMBREAK  "${c}" is not an option. ${BRK_BY.slice(10)}`); return true;
+      cad.say(tr`DIMBREAK  "${c}" is not an option. ${BRK_BY.slice(10)}`); return true;
     }
     if (tool === 'dimtedit') {
       const it = sketch.find((x) => x.id === dq.base);
-      if (dq.step === 'pick' || !it) { if (!c) cad.setTool('none'); else cad.say(`DIMTEDIT  Click a dimension. ${PROMPT.dimtedit.slice(10)}`); return true; }
+      if (dq.step === 'pick' || !it) { if (!c) cad.setTool('none'); else cad.say(tr`DIMTEDIT  Click a dimension. ${PROMPT.dimtedit.slice(10)}`); return true; }
       if (dq.step === 'angle') {
         if (!c) { dimteditApply(dimTextAngle(it, undefined), 'Text at its angle as drawn'); return true; }
-        if (!isNumber(c)) { cad.say(`DIMTEDIT  "${c}" is not an angle: type it in degrees, or Enter for as drawn.`); return true; }
+        if (!isNumber(c)) { cad.say(tr`DIMTEDIT  "${c}" is not an angle: type it in degrees, or Enter for as drawn.`); return true; }
         dimteditApply(dimTextAngle(it, Number(c)), `Text turned to ${Number(c)}°`); return true;
       }
       const along = ({ L: 'first', LEFT: 'first', R: 'second', RIGHT: 'second', C: 'centre', CENTER: 'centre', CENTRE: 'centre' } as Record<string, 'first' | 'second' | 'centre'>)[c];
       if (along) {
-        if (!movesDimText(it)) { cad.say('DIMTEDIT  Left, Right and Center are for linear and aligned dimensions: Home or Angle.'); return true; }
+        if (!movesDimText(it)) { cad.say(tr('DIMTEDIT  Left, Right and Center are for linear and aligned dimensions: Home or Angle.')); return true; }
         dimteditApply(dimTextAlong(it, along === 'centre' ? undefined : along), along === 'centre' ? 'Text centred' : `Text next to the ${along} extension line`); return true;
       }
       if (c === 'H' || c === 'HOME') { dimteditApply(dimTextHome(it, styleTextAlong(project, it)), 'Text back where its style puts it'); return true; }
-      if (c === 'A' || c === 'ANGLE') { setDq({ ...dq, step: 'angle' }); cad.say('DIMTEDIT  Specify angle for dimension text (degrees, Enter: as drawn):'); return true; }
+      if (c === 'A' || c === 'ANGLE') { setDq({ ...dq, step: 'angle' }); cad.say(tr('DIMTEDIT  Specify angle for dimension text (degrees, Enter: as drawn):')); return true; }
       if (!c) { cad.setTool('none'); return true; }
       return false;
     }
     if (tool === 'qdim' && dq.step === 'pick') {
       if (c) return false;
       if (!pickedSk.length && !pickedDw.length) { cad.setTool('none'); return true; }
-      if (qdPts.length < 2) { cad.say('QDIM  Nothing to measure in what is picked: pick lines, polylines, arcs or circles.'); return true; }
+      if (qdPts.length < 2) { cad.say(tr('QDIM  Nothing to measure in what is picked: pick lines, polylines, arcs or circles.')); return true; }
       setDq({ step: 'where' }); cad.say(qdimWhere(qdMode)); return true;
     }
     if (tool === 'qdim') {
@@ -2749,22 +2750,22 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (!c) { cad.say(qdimWhere(qdMode)); return true; }
       return false;
     }
-    if (dq.step === 'base') { if (c) { cad.say(`DIMSPACE  Click the base dimension. ${PROMPT.dimspace.slice(10)}`); return true; } cad.setTool('none'); return true; }
+    if (dq.step === 'base') { if (c) { cad.say(tr`DIMSPACE  Click the base dimension. ${PROMPT.dimspace.slice(10)}`); return true; } cad.setTool('none'); return true; }
     if (dq.step === 'pick') {
-      if (c) { cad.say('DIMSPACE  Click the dimensions to space, then Enter.'); return true; }
+      if (c) { cad.say(tr('DIMSPACE  Click the dimensions to space, then Enter.')); return true; }
       if (!pickedSk.some((x) => x.kind === 'dim' && x.id !== dq.base)) { cad.setTool('none'); return true; }
       setDq({ ...dq, step: 'gap' }); cad.say(DIMSPACE_GAP); return true;
     }
     const base = sketch.find((x) => x.id === dq.base);
     if (!c || c === 'A' || c === 'AUTO') { dimspaceApply(base ? autoDimGap(base, textH * 0.8) : 0); return true; }
-    if (!isNumber(c) || Number(c) < 0) { cad.say(`DIMSPACE  "${c}" is not a gap: type it in metres, or Enter for Auto. ${DIMSPACE_GAP.slice(10)}`); return true; }
+    if (!isNumber(c) || Number(c) < 0) { cad.say(tr`DIMSPACE  "${c}" is not a gap: type it in metres, or Enter for Auto. ${DIMSPACE_GAP.slice(10)}`); return true; }
     dimspaceApply(Number(c) / units.factor); return true;
   }
   /** A click with a multileader tool (S12 of the 2D gap plan). */
   function mlClick(at: Pt, pixel: number) {
     if (tool === 'mleader') {
       if (edNote) return; // the words are being typed: the box takes the clicks
-      if (!points.length) { setPoints([at]); cad.say('MLEADER  Specify leader landing location:'); return; }
+      if (!points.length) { setPoints([at]); cad.say(tr('MLEADER  Specify leader landing location:')); return; }
       mlFinish(points[0], at, pixel); return;
     }
     if (tool === 'mleaderadd' || tool === 'mleaderremove') {
@@ -2773,22 +2774,22 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         const sk = mlPick(at, pixel, name);
         if (!sk) return;
         pick([], [sk]); setMl({ step: 'pick', target: sk.id, mode: 'vertical' });
-        cad.say(tool === 'mleaderadd' ? 'MLEADERADD  Specify leader arrowhead location:' : 'MLEADERREMOVE  Specify leaders to remove:'); return;
+        cad.say(tool === 'mleaderadd' ? tr('MLEADERADD  Specify leader arrowhead location:') : tr('MLEADERREMOVE  Specify leaders to remove:')); return;
       }
-      if (effective(t, styles).lock) { cad.say(`${name}  Multileader on layer ${t.layer}, which is locked: unlock it first (LAYULK).`); return; }
-      if (tool === 'mleaderadd') { change(updateSketch(project, fileOf(), withLeaderAdded(t, at)), 'MLEADERADD  Leader added · ⌘Z to undo'); cad.say('MLEADERADD  Specify leader arrowhead location:'); return; }
+      if (effective(t, styles).lock) { cad.say(tr`${name}  Multileader on layer ${t.layer}, which is locked: unlock it first (LAYULK).`); return; }
+      if (tool === 'mleaderadd') { change(updateSketch(project, fileOf(), withLeaderAdded(t, at)), 'MLEADERADD  Leader added · ⌘Z to undo'); cad.say(tr('MLEADERADD  Specify leader arrowhead location:')); return; }
       const next = withLeaderRemoved(t, nearestLeader(t, at));
-      if (!next) { cad.say('MLEADERREMOVE  A multileader keeps at least one leader.'); return; }
-      change(updateSketch(project, fileOf(), next), 'MLEADERREMOVE  Leader removed · ⌘Z to undo'); cad.say('MLEADERREMOVE  Specify leaders to remove:'); return;
+      if (!next) { cad.say(tr('MLEADERREMOVE  A multileader keeps at least one leader.')); return; }
+      change(updateSketch(project, fileOf(), next), 'MLEADERREMOVE  Leader removed · ⌘Z to undo'); cad.say(tr('MLEADERREMOVE  Specify leaders to remove:')); return;
     }
     const name = tool === 'mleaderalign' ? 'MLEADERALIGN' : 'MLEADERCOLLECT';
     if (!ml || ml.step === 'pick') {
       const sk = mlPick(at, pixel, name);
       if (!sk) return;
       const sks = pickedKeys.has(`sk:${sk.id}`) ? pickedSk.filter((x) => x.id !== sk.id) : [...pickedSk, sk];
-      pick([], sks); cad.say(`${name}  ${picks(sks.length)} — Enter when done`); return;
+      pick([], sks); cad.say(tr`${name}  ${picks(sks.length)} — Enter when done`); return;
     }
-    if (ml.step === 'ref') { const sk = mlPick(at, pixel, name); if (sk) { setMl({ ...ml, step: 'dir', ref: sk.id }); cad.say('MLEADERALIGN  Specify direction <vertical>:'); } return; }
+    if (ml.step === 'ref') { const sk = mlPick(at, pixel, name); if (sk) { setMl({ ...ml, step: 'dir', ref: sk.id }); cad.say(tr('MLEADERALIGN  Specify direction <vertical>:')); } return; }
     if (ml.step === 'dir') { mlAlign(at); return; }
     mlCollect(at);
   }
@@ -2796,15 +2797,15 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   function mlPickDone() {
     const mls = pickedSk.filter((x) => x.kind === 'mleader'), name = tool === 'mleaderalign' ? 'MLEADERALIGN' : 'MLEADERCOLLECT';
     if (!mls.length) { cad.setTool('none'); return; }
-    if (tool === 'mleadercollect') { if (mls.length < 2) { cad.say('MLEADERCOLLECT  Pick at least two multileaders.'); return; } setMl({ step: 'where', mode: ml?.mode ?? 'vertical' }); cad.say(ML_WHERE); return; }
-    setMl({ step: 'ref', mode: 'vertical' }); cad.say(`${name}  Select multileader to align to:`);
+    if (tool === 'mleadercollect') { if (mls.length < 2) { cad.say(tr('MLEADERCOLLECT  Pick at least two multileaders.')); return; } setMl({ step: 'where', mode: ml?.mode ?? 'vertical' }); cad.say(ML_WHERE); return; }
+    setMl({ step: 'ref', mode: 'vertical' }); cad.say(tr`${name}  Select multileader to align to:`);
   }
   /** Typed input at a multileader prompt: Enter ends the step, V / H the way Collect joins the words. True when it was one. */
   function mlTyped(c: string): boolean {
     if (tool === 'mleaderalign' || tool === 'mleadercollect') {
       if (ml?.step === 'pick' && !c) { mlPickDone(); return true; }
       if (ml?.step === 'dir' && !c) { mlAlign(undefined); return true; }
-      if (ml?.step === 'where' && tool === 'mleadercollect' && (c === 'V' || c === 'VERTICAL' || c === 'H' || c === 'HORIZONTAL')) { const mode = c[0] === 'V' ? 'vertical' : 'horizontal'; setMl({ ...ml, mode }); cad.say(`MLEADERCOLLECT  ${mode === 'vertical' ? 'Vertical' : 'Horizontal'}. ${ML_WHERE}`); return true; }
+      if (ml?.step === 'where' && tool === 'mleadercollect' && (c === 'V' || c === 'VERTICAL' || c === 'H' || c === 'HORIZONTAL')) { const mode = c[0] === 'V' ? 'vertical' : 'horizontal'; setMl({ ...ml, mode }); cad.say(tr`MLEADERCOLLECT  ${mode === 'vertical' ? tr('Vertical') : tr('Horizontal')}. ${ML_WHERE}`); return true; }
       if (ml?.step === 'where' && !c) { cad.say(ML_WHERE); return true; }
     }
     if (!c && !(tool === 'mleader' && points.length)) { cad.setTool('none'); return true; }
@@ -2814,8 +2815,8 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** The multileaders picked lined up on the one clicked, in the direction clicked (none: vertical). */
   function mlAlign(dirPt: Pt | undefined) {
     const ref = sketch.find((x) => x.id === ml?.ref), items = pickedSk.filter((x) => x.kind === 'mleader' && x.id !== ml?.ref);
-    if (!ref || !items.length) { cad.say('MLEADERALIGN  Nothing to align: pick other multileaders than the one aligned to.'); cad.setTool('none'); return; }
-    if (items.some((x) => effective(x, styles).lock)) { cad.say('MLEADERALIGN  A multileader is on a locked layer: unlock it first (LAYULK).'); return; }
+    if (!ref || !items.length) { cad.say(tr('MLEADERALIGN  Nothing to align: pick other multileaders than the one aligned to.')); cad.setTool('none'); return; }
+    if (items.some((x) => effective(x, styles).lock)) { cad.say(tr('MLEADERALIGN  A multileader is on a locked layer: unlock it first (LAYULK).')); return; }
     const out = alignedMleaders(items, ref, dirPt);
     change(out.reduce((q, x) => updateSketch(q, fileOf(), x), project), `MLEADERALIGN  ${out.length} multileader${out.length === 1 ? '' : 's'} aligned · ⌘Z to undo`);
     pick([], []); cad.setTool('none');
@@ -2823,8 +2824,8 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** The multileaders picked made one, its landing at the point clicked; the others are erased. */
   function mlCollect(at: Pt) {
     const items = pickedSk.filter((x) => x.kind === 'mleader');
-    if (items.length < 2) { cad.say('MLEADERCOLLECT  Pick at least two multileaders.'); cad.setTool('none'); return; }
-    if (items.some((x) => effective(x, styles).lock)) { cad.say('MLEADERCOLLECT  A multileader is on a locked layer: unlock it first (LAYULK).'); return; }
+    if (items.length < 2) { cad.say(tr('MLEADERCOLLECT  Pick at least two multileaders.')); cad.setTool('none'); return; }
+    if (items.some((x) => effective(x, styles).lock)) { cad.say(tr('MLEADERCOLLECT  A multileader is on a locked layer: unlock it first (LAYULK).')); return; }
     const made = collectedMleaders(items, at, ml?.mode ?? 'vertical');
     const next = addSketch(items.reduce((q, x) => removeSketch(q, fileOf(), x.id), project), fileOf(), made).project;
     change(next, `MLEADERCOLLECT  ${items.length} multileaders collected · ⌘Z to undo`);
@@ -2874,18 +2875,18 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (ed.ml || sketch.find((x) => x.id === ed.id)?.kind === 'mleader') {
       const was = ed.id ? sketch.find((x) => x.id === ed.id) : undefined;
       if (!commit) cad.say('*Cancel*');
-      else if (ed.ml) { if (words) draw({ ...ed.ml, ...newProps, h: ed.draft.h, ...(ed.draft.w !== undefined ? { w: ed.draft.w } : {}), note: paras }, 'MLEADER  Multileader'); else cad.say('MLEADER  Nothing typed: no multileader drawn.'); }
+      else if (ed.ml) { if (words) draw({ ...ed.ml, ...newProps, h: ed.draft.h, ...(ed.draft.w !== undefined ? { w: ed.draft.w } : {}), note: paras }, 'MLEADER  Multileader'); else cad.say(tr('MLEADER  Nothing typed: no multileader drawn.')); }
       else if (was && words) change(updateSketch(project, fileOf(), { ...was, h: ed.draft.h, ...(ed.draft.w !== undefined ? { w: ed.draft.w } : {}), note: paras }), 'MLEADER  Multileader words changed · ⌘Z to undo');
-      else if (was) cad.say('MLEADER  Nothing typed: the multileader is as it was.');
+      else if (was) cad.say(tr('MLEADER  Nothing typed: the multileader is as it was.'));
       if (ed.ml) { setPoints([]); cad.say(PROMPT.mleader); }
       return;
     }
     if (!commit) cad.say('*Cancel*');
-    else if (!ed.id) { const { id: _id, ...rest } = ed.draft; if (words) draw({ ...rest, note: paras }, 'Note'); else cad.say('MTEXT  Nothing typed: no note drawn.'); }
+    else if (!ed.id) { const { id: _id, ...rest } = ed.draft; if (words) draw({ ...rest, note: paras }, 'Note'); else cad.say(tr('MTEXT  Nothing typed: no note drawn.')); }
     else {
       const was = sketch.find((x) => x.id === ed.id), next = words ? { ...ed.draft, note: paras } : ed.draft;
       if (was && JSON.stringify(next) !== JSON.stringify(was)) change(updateSketch(project, fileOf(), next), 'MTEXT  Note changed · ⌘Z to undo');
-      else if (!words) cad.say('MTEXT  Nothing typed: the note is as it was.');
+      else if (!words) cad.say(tr('MTEXT  Nothing typed: the note is as it was.'));
     }
     if (tool === 'mtext') cad.setTool('none');
   }
@@ -2899,14 +2900,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const opts = promptOptions(cad.history[cad.history.length - 1] ?? '');
       if ((!opts.length || (draft.rightClick === 'repeat' && !byKey)) && !shift) { run(''); return; }
       const last = cad.history[cad.history.length - 1] ?? '', cmdName = toolName(tool) ?? tool.toUpperCase();
-      setPromptMenu({ at: screen, items: commandMenu({ options: opts, inputs, toggles: cad.toggles, snapOnce: snapOnce === 'none' ? null : snapOnce }), head: { icon: TOOL_MENU_ICON[tool] ?? 'enter', title: cmdName, detail: shortPrompt(last) || undefined }, label: 'Command menu' });
+      setPromptMenu({ at: screen, items: commandMenu({ options: opts, inputs, toggles: cad.toggles, snapOnce: snapOnce === 'none' ? null : snapOnce }), head: { icon: TOOL_MENU_ICON[tool] ?? 'enter', title: cmdName, detail: shortPrompt(last) || undefined }, label: tr('Command menu') });
       return;
     }
     // A hot grip of a drawn object picked (phase 4): move, copy, rotate or mirror from it, and a polyline's vertices.
     const hotIt = hotGrip ? srcAll.find((x) => x.id === hotGrip.id) : undefined;
     if (hotIt && hotGrip) {
       const g = gripsOf(hotIt, defsAll)[hotGrip.i];
-      if (g) { setPromptMenu({ at: screen, items: gripMenu({ index: hotGrip.i, kind: g.kind, it: hotIt }), head: { icon: 'move', title: 'Grip', detail: kindOf(hotIt) } }); return; }
+      if (g) { setPromptMenu({ at: screen, items: gripMenu({ index: hotGrip.i, kind: g.kind, it: hotIt }), head: { icon: 'move', title: tr('Grip'), detail: kindOf(hotIt) } }); return; }
     }
     // From the keyboard with objects picked, the menu is theirs: nothing under the point is picked instead.
     const noHit = byKey && pickedItems.length + pickedSk.length + pickedDw.length > 0;
@@ -2932,7 +2933,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
           const only = stand.length === 1 ? stand[0] : undefined, block = one?.kind === 'Block' ? one.block ?? '' : undefined;
           const st = { ...mc, items: stand, devices: 0, repeat: recent[0]?.label, canShow: !!onShow, blocks: defs.map((x) => x.name), dimStyles: dimStylesOf(project).styles.map((x) => x.name),
             withAtts: (it: SketchItem) => attdefsOf(blockDefOf(standDefs, it.block)).length > 0, lengthM: only && isPath(only) ? toM(pathLength(only.pts)) : undefined, dwBlock: block };
-          setPromptMenu({ at: screen, items: drawnMenu(st), head: only && block === undefined ? { ...drawnHead(st), detail: `opened drawing · ${layer ?? ''}` } : drawingObjectHead({ kind: one?.kind ?? 'Object', layer, picked: n }), label: 'Edit drawn objects' }); return;
+          setPromptMenu({ at: screen, items: drawnMenu(st), head: only && block === undefined ? { ...drawnHead(st), detail: tr`opened drawing · ${layer ?? ''}` } : drawingObjectHead({ kind: one?.kind ?? 'Object', layer, picked: n }), label: tr('Edit drawn objects') }); return;
         }
         setPromptMenu({ at: screen, items: drawingObjectMenu({ ...mc, block: one?.kind === 'Block' ? one.block : undefined, picked: n, zoomSel }), head: drawingObjectHead({ kind: one?.kind ?? 'Object', layer, picked: n }) }); return;
       }
@@ -2945,8 +2946,8 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       // Inside a room with an outline: the room's tools first (phase 2).
       const rt = room ? roomTypesOf(buildingInfoOf(project)).find((t) => t.id === room.type) : undefined;
       const editing = blockEditorOf(view?.file);
-      const top: CtxEntry[] = editing ? [{ label: `Save block "${editing.name}"`, key: 'BSAVE', cmd: 'BSAVE' }, { label: 'Close block editor', key: 'BCLOSE', cmd: 'BCLOSE' }, '-']
-        : re ? [{ label: `Save back to "${re.insert.block}"`, key: 'REFCLOSE', act: 'option', arg: 'REFCLOSE SAVE' }, { label: 'Discard changes', act: 'option', arg: 'REFCLOSE DISCARD' }, '-'] : [];
+      const top: CtxEntry[] = editing ? [{ label: tr`Save block "${editing.name}"`, key: 'BSAVE', cmd: 'BSAVE' }, { label: tr('Close block editor'), key: 'BCLOSE', cmd: 'BCLOSE' }, '-']
+        : re ? [{ label: tr`Save back to "${re.insert.block}"`, key: 'REFCLOSE', act: 'option', arg: 'REFCLOSE SAVE' }, { label: tr('Discard changes'), act: 'option', arg: 'REFCLOSE DISCARD' }, '-'] : [];
       setPromptMenu({ at: screen, items: room ? [...top, roomEntry({ room, typeLabel: rt?.label, elv: fillItem.label }), '-', ...blank] : [...top, ...blank] });
       return;
     }
@@ -2954,14 +2955,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const fresh = sk && !pickedKeys.has(`sk:${sk.id}`) ? sk : undefined, sks = fresh ? [fresh] : pickedSk, one = sks.length === 1 && !pickedItems.length && isPath(sks[0]) ? sks[0] : undefined;
     const st = { ...mc, items: sks, devices: fresh ? 0 : pickedItems.length, repeat: recent[0]?.label, canShow: !!onShow, blocks: defs.map((x) => x.name), dimStyles: dimStylesOf(project).styles.map((x) => x.name),
       withAtts: (it: SketchItem) => attdefsOf(blockDefOf(defs, it.block)).length > 0, lengthM: one ? toM(pathLength(one.pts)) : undefined };
-    setPromptMenu({ at: screen, items: drawnMenu(st), head: drawnHead(st), label: 'Edit drawn objects' });
+    setPromptMenu({ at: screen, items: drawnMenu(st), head: drawnHead(st), label: tr('Edit drawn objects') });
   }
   /** ISOLATEOBJECTS / HIDEOBJECTS: the drawn objects and devices picked shown alone, or hidden (more hidden join those
    * hidden already); this view only, not saved. The drawing's own objects picked go the same way. */
   async function hideObjects(mode: 'isolate' | 'hide') {
     const cmd = mode === 'isolate' ? 'ISOLATEOBJECTS' : 'HIDEOBJECTS';
     const keys = [...pickedItems.map((d) => d.key), ...pickedSk.map((it) => `sk:${it.id}`)], n = keys.length + pickedDw.length;
-    if (!view || !n) { cad.say(`${cmd}  Pick the objects first.`); return; }
+    if (!view || !n) { cad.say(tr`${cmd}  Pick the objects first.`); return; }
     const before = objHide && objHide.file === view.file ? objHide.keys : [], keep = new Set(keys);
     const all = [...placed.map((d) => d.key), ...sketch.map((it) => `sk:${it.id}`)];
     // The drawing's own objects: their handles go to the engine with the erased ones (this view only, not saved). Isolated, every
@@ -2977,21 +2978,21 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     setObjHide({ file: view.file, mode, keys: [...new Set([...before, ...(mode === 'hide' ? keys : all.filter((k) => !keep.has(k)))])] });
     if (pickedDw.length) setDwHide({ file: view.file, handles });
     setPicked([]); cad.setSelected(null); setResult(null);
-    cad.say(`${cmd}  ${n} object${n === 1 ? '' : 's'} ${mode === 'isolate' ? 'shown alone' : 'hidden'}${cut ? ' (the first 20 000 of the others hidden)' : ''} · UNISOLATEOBJECTS shows all again`);
+    cad.say(tr`${cmd}  ${n} object${n === 1 ? '' : 's'} ${mode === 'isolate' ? tr('shown alone') : tr('hidden')}${cut ? tr(' (the first 20 000 of the others hidden)') : ''} · UNISOLATEOBJECTS shows all again`);
   }
   /** ADDSELECTED: the tool that draws the object picked, with its layer current (a device: the same device type). */
   function addSelected() {
-    if (pickedSk.length + pickedItems.length !== 1) { cad.say('ADDSELECTED  Pick one object first.'); return; }
+    if (pickedSk.length + pickedItems.length !== 1) { cad.say(tr('ADDSELECTED  Pick one object first.')); return; }
     const d = pickedItems[0];
     if (d) {
       const t = typeOf(project, d), p = palette.find((x) => ('lv' in x.kind && x.kind.lv === t) || ('elv' in x.kind && x.kind.elv === t));
-      if (!p) { cad.say(`ADDSELECTED  ${d.label}: not a device of the palette.`); return; }
+      if (!p) { cad.say(tr`ADDSELECTED  ${d.label}: not a device of the palette.`); return; }
       cad.setDevice(p.id); cad.setTool('dev'); return;
     }
     const it = pickedSk[0], t = addSelectedTool(it);
-    if (!t) { cad.say(`ADDSELECTED  ${kindOf(it)}: nothing to draw it with.`); return; }
+    if (!t) { cad.say(tr`ADDSELECTED  ${kindOf(it)}: nothing to draw it with.`); return; }
     if (it.layer && it.layer !== curLayer) run(`CLAYER ${it.layer}`);
-    if (t === 'insert') { const def = it.block ? blockByName(it.block) : undefined; if (def) startInsert(def); else cad.say('ADDSELECTED  The block is not in this drawing.'); return; }
+    if (t === 'insert') { const def = it.block ? blockByName(it.block) : undefined; if (def) startInsert(def); else cad.say(tr('ADDSELECTED  The block is not in this drawing.')); return; }
     cad.setTool(t);
   }
   /** The LV circuit of a placed device (none for a board or an ELV device). */
@@ -3037,16 +3038,16 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       case 'samecircuit': {
         if (!f) return;
         const on = shownPlaced.filter((d) => feederOfDev(d) === f.id);
-        pick(on); cad.say(`SEL  ${on.length} device${on.length === 1 ? '' : 's'} on ${circuitLabel(project, f).split(' · ')[0]} on this level`); return;
+        pick(on); cad.say(tr`SEL  ${on.length} device${on.length === 1 ? '' : 's'} on ${circuitLabel(project, f).split(' · ')[0]} on this level`); return;
       }
       case 'sametype': {
         const t = typeOf(project, one), same = shownPlaced.filter((d) => d.what === one.what && typeOf(project, d) === t);
-        pick(same); cad.say(`SEL  ${same.length} × ${one.label} on this level`); return;
+        pick(same); cad.say(tr`SEL  ${same.length} × ${one.label} on this level`); return;
       }
       case 'homerun': if (f) wireCircuit(f.id); return;
       case 'homeruns': {
         const r = wireBoard(project, floor.ref, one.id);
-        if (!r.added.length) { cad.say(`WIRE  Every circuit of ${one.id} with devices on this level is wired.`); return; }
+        if (!r.added.length) { cad.say(tr`WIRE  Every circuit of ${one.id} with devices on this level is wired.`); return; }
         change(r.project, `${r.added.length} circuit${r.added.length === 1 ? '' : 's'} of ${one.id} wired on ${floorLabel(project.building, floor)} · ⌘Z to undo`); return;
       }
       case 'schedule': if (board) show({ to: 'load-schedule', board }, `Load schedule of ${board}`); return;
@@ -3055,7 +3056,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       case 'riser': show({ to: 'riser', board }, `Riser diagram: ${board}`); return;
       case 'feeder': show({ to: 'cable-schedule', board }, `Cable schedule of ${board}`); return;
       case 'elvschedule': show({ to: 'elv' }, 'ELV schedule'); return;
-      case 'rotate': cad.setSelected(one.key); setResult({ kind: 'device', it: one }); cad.setTool('rotate'); setTimeout(() => cad.say('ROTATE  Click where it faces:')); return;
+      case 'rotate': cad.setSelected(one.key); setResult({ kind: 'device', it: one }); cad.setTool('rotate'); setTimeout(() => cad.say(tr('ROTATE  Click where it faces:'))); return;
       default: editDevices(edit, value);
     }
   }
@@ -3065,25 +3066,25 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!room || !c || !floor) return;
     const name = room.name;
     switch (a) {
-      case 'sock': sockNext.current = room.id; if (tool === 'sockroom') { setSockRoom(room.id); setSockSkip([]); setSockOff([]); } else cad.setTool('sockroom'); setTimeout(() => cad.say(`SOCK  ${name}: set the socket, spacing and circuit, then Place.`)); return;
-      case 'lux': luxNext.current = room.id; if (tool === 'lux') setLuxRoom(room.id); else cad.setTool('lux'); setTimeout(() => cad.say(`LUX  ${name}: set the luminaire and circuit, then Place.`)); return;
+      case 'sock': sockNext.current = room.id; if (tool === 'sockroom') { setSockRoom(room.id); setSockSkip([]); setSockOff([]); } else cad.setTool('sockroom'); setTimeout(() => cad.say(tr`SOCK  ${name}: set the socket, spacing and circuit, then Place.`)); return;
+      case 'lux': luxNext.current = room.id; if (tool === 'lux') setLuxRoom(room.id); else cad.setTool('lux'); setTimeout(() => cad.say(tr`LUX  ${name}: set the luminaire and circuit, then Place.`)); return;
       case 'luxcheck': {
         const need = lightingOf(project, room, luxSet), lights = devicesInRoom(shownPlaced.filter((d) => d.what === 'lv' && typeOf(project, d) === 'ltg'), room).length;
-        cad.say(need.result.invalid ? `LUX CHECK  ${name}: ${need.result.invalid}` : luxCheckLine(name, lights, need.result.count, need.input.targetLux)); return;
+        cad.say(need.result.invalid ? tr`LUX CHECK  ${name}: ${need.result.invalid}` : luxCheckLine(name, lights, need.result.count, need.input.targetLux)); return;
       }
-      case 'em': setEm((e) => ({ ...e, rooms: e.rooms.includes(room.id) ? e.rooms : [...e.rooms, room.id] })); setEmSet((s) => ({ ...s, mode: 'open' })); cad.setTool('em'); setTimeout(() => cad.say(`EM  ${name} (${m2(room.areaM2)}): open area. Click more rooms or draw the escape routes, then Place.`)); return;
+      case 'em': setEm((e) => ({ ...e, rooms: e.rooms.includes(room.id) ? e.rooms : [...e.rooms, room.id] })); setEmSet((s) => ({ ...s, mode: 'open' })); cad.setTool('em'); setTimeout(() => cad.say(tr`EM  ${name} (${m2(room.areaM2)}): open area. Click more rooms or draw the escape routes, then Place.`)); return;
       case 'fill': {
         const r = fillAt(project, { building: floor.ref.building, level: floor.ref.level }, fillItem.kind.elv, [c.at[0] * units.factor, c.at[1] * units.factor]);
-        if (r.next) change(r.next, r.message); else cad.say(`FILL  ${r.message}`); return;
+        if (r.next) change(r.next, r.message); else cad.say(tr`FILL  ${r.message}`); return;
       }
-      case 'select': { const on = devicesInRoom(shownPlaced, room); pick(on); cad.say(`SEL  ${on.length} device${on.length === 1 ? '' : 's'} in ${name}`); return; }
-      case 'loads': cad.say(`LOADS  ${name}: ${roomLoads(room, roomTypesOf(buildingInfoOf(project)).find((t) => t.id === room.type), shownPlaced).line}`); return;
-      case 'area': { const o = room.outline ?? [], per = o.reduce((t, q, i) => t + distance(q, o[(i + 1) % o.length]), 0); cad.say(`AREA  ${name}: ${m2(room.areaM2)}${per ? `, perimeter ${m(per)}` : ''}`); return; }
-      case 'rename': setRoomAsk({ id: room.id, step: 'name' }); cad.say(`RENAME  New name of ${name}:`); input.current?.focus(); return;
+      case 'select': { const on = devicesInRoom(shownPlaced, room); pick(on); cad.say(tr`SEL  ${on.length} device${on.length === 1 ? '' : 's'} in ${name}`); return; }
+      case 'loads': cad.say(tr`LOADS  ${name}: ${roomLoads(room, roomTypesOf(buildingInfoOf(project)).find((t) => t.id === room.type), shownPlaced).line}`); return;
+      case 'area': { const o = room.outline ?? [], per = o.reduce((t, q, i) => t + distance(q, o[(i + 1) % o.length]), 0); cad.say(tr`AREA  ${name}: ${m2(room.areaM2)}${per ? tr`, perimeter ${m(per)}` : ''}`); return; }
+      case 'rename': setRoomAsk({ id: room.id, step: 'name' }); cad.say(tr`RENAME  New name of ${name}:`); input.current?.focus(); return;
       case 'type': {
         const types = roomTypesOf(buildingInfoOf(project)), now = types.find((t) => t.id === room.type);
         setRoomAsk({ id: room.id, step: 'type' });
-        cad.say(`ROOM TYPE  ${name}: type the room type (${types.slice(0, 6).map((t) => t.label).join(', ')}${types.length > 6 ? ', …' : ''}) <${now?.label ?? 'none'}>:`); input.current?.focus(); return;
+        cad.say(tr`ROOM TYPE  ${name}: type the room type (${types.slice(0, 6).map((t) => t.label).join(', ')}${types.length > 6 ? ', …' : ''}) <${now?.label ?? tr('none')}>:`); input.current?.focus(); return;
       }
     }
   }
@@ -3096,7 +3097,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const all = name ? view.blocks().filter((b) => b.block === name && !erased.has(b.handle)) : [];
     const what = `"${name ?? ''}"`;
     switch (argOf(a).action) {
-      case 'count': cad.say(`COUNT  ${what}: ${all.length} in this drawing`); return;
+      case 'count': cad.say(tr`COUNT  ${what}: ${all.length} in this drawing`); return;
       case 'copyblock': if (name) await insertArchBlock(name); return;
       case 'selblock': await similarDw([o], 'SELECT'); return;
       case 'crop': { const c = cropOf(o); cropNext.current = c.state; cad.setTool('crop'); setTimeout(() => cad.say(c.say)); return; }
@@ -3105,10 +3106,10 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
           const { pieces, truncated } = await explodeObjects(view, [o.handle], { exact: true });
           const list = pieces[o.handle] ?? Object.values(pieces).flat();
           const items = defFromPieces(name ?? 'block', list, [0, 0], view.info.units).items;
-          if (!items.length) { cad.say(`EXPLODE  ${what} has nothing the app can draw.`); return; }
+          if (!items.length) { cad.say(tr`EXPLODE  ${what} has nothing the app can draw.`); return; }
           const next = items.reduce((q, { id: _id, ...x }) => addSketch(q, view.file, x).project, withErased(project, view.file, [o.handle]));
           pick([]); change(next, `EXPLODE  ${what}: ${items.length} drawn objects${truncated ? ' (a very large array: its first 200,000 pieces)' : ''}, the block erased from the drawing · ⌘Z to undo`);
-        } catch (e) { cad.say(`EXPLODE  ${e instanceof Error ? e.message : String(e)}`); }
+        } catch (e) { cad.say(tr`EXPLODE  ${e instanceof Error ? e.message : String(e)}`); }
       }
     }
   }
@@ -3123,7 +3124,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         if (tab) { cad.show(tab); return; }
         if (SAMPLE_PLANS.some((x) => x.file === r.file)) { showOrLoad(r.file, () => sampleDrawing(r.file)); return; }
         if (path && window.lvds?.cadFile?.readBytes) { showOrLoad(r.file, () => reopenDrawing(path), `XREF  ${r.file} is no longer where it was: Repath it in References (XR).`); return; }
-        cad.say(`XREF  ${r.file}: where it is on this computer is not known — open it with OPEN, or Repath it in References (XR).`); return;
+        cad.say(tr`XREF  ${r.file}: where it is on this computer is not known — open it with OPEN, or Repath it in References (XR).`); return;
       }
       case 'clip': startClip(r); return;
       case 'unclip': xr.actions.update(r, { clip: undefined }, 'clip off'); return;
@@ -3142,15 +3143,15 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** XCOMPARE: the new revision chosen, placed as the reference is, its lines compared (5 mm; areas within 2 m). */
   async function startCompare(r: CadRef) {
     const now = xr.placed.find((x) => x.ref.name === r.name);
-    if (!now) { cad.say(`XCOMPARE  ${r.name} is not loaded: Reload it first.`); return; }
-    cad.say(`XCOMPARE  ${r.name}: choose the new revision of ${r.file}`);
+    if (!now) { cad.say(tr`XCOMPARE  ${r.name} is not loaded: Reload it first.`); return; }
+    cad.say(tr`XCOMPARE  ${r.name}: choose the new revision of ${r.file}`);
     const g = await xr.actions.newRevision();
-    if (!g) { cad.say('XCOMPARE  Nothing chosen.'); return; }
-    if (g.file.toLowerCase() === r.file.toLowerCase()) { cad.say(`XCOMPARE  That is ${r.file} itself: choose the new revision's file (another name).`); return; }
+    if (!g) { cad.say(tr('XCOMPARE  Nothing chosen.')); return; }
+    if (g.file.toLowerCase() === r.file.toLowerCase()) { cad.say(tr`XCOMPARE  That is ${r.file} itself: choose the new revision's file (another name).`); return; }
     const d = compareRefLines(now.segs, placeRef(g, { ...r, file: g.file }).segs, 0.005 / units.factor, 2 / units.factor);
     setCmp({ ref: r.name, file: g.file, d, i: -1 });
     cad.say(compareLine(r.name, d));
-    cad.say(d.areas.length ? 'XCOMPARE  [Next/Clouds/Accept/Exit] <Next>:' : 'XCOMPARE  [Accept/Exit] <Exit>:');
+    cad.say(d.areas.length ? tr('XCOMPARE  [Next/Clouds/Accept/Exit] <Next>:') : tr('XCOMPARE  [Accept/Exit] <Exit>:'));
     input.current?.focus();
   }
   /** An option typed while comparing: the next area, clouds round every area, the new revision taken, or the end. */
@@ -3161,17 +3162,17 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (a === 'N' && n) {
       const i = (cmp.i + 1) % n, [x0, y0, x1, y1] = cmp.d.areas[i];
       setCmp({ ...cmp, i }); zoomTo({ kind: 'window', a: [x0, y0], b: [x1, y1] });
-      cad.say(`XCOMPARE  Area ${i + 1} of ${n} · ${ask}`); return;
+      cad.say(tr`XCOMPARE  Area ${i + 1} of ${n} · ${ask}`); return;
     }
     if (a === 'C' && n && view) {
       const arc = 15 * unitsPerPaperMm(anno, units.factor);
       const next = cmp.d.areas.reduce((q, [x0, y0, x1, y1]) => addSketch(q, view.file, { kind: 'pline', layer: ANNO_LAYER, closed: true, cloud: arc, pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] }).project, project);
       change(next, `XCOMPARE  ${n} revision cloud${n === 1 ? '' : 's'} round the changes of ${cmp.ref} · ⌘Z to undo`);
-      cad.say(`XCOMPARE  ${ask}`); return;
+      cad.say(tr`XCOMPARE  ${ask}`); return;
     }
     if (a === 'A' && r) { setCmp(null); xr.actions.update(r, { file: cmp.file, unloaded: undefined }, `now the new revision ${cmp.file}`); return; }
-    if (a === 'E' || a === 'X') { setCmp(null); cad.say(`XCOMPARE  Done: ${cmp.ref} is still ${r?.file ?? ''}.`); return; }
-    cad.say(`XCOMPARE  ${ask}`);
+    if (a === 'E' || a === 'X') { setCmp(null); cad.say(tr`XCOMPARE  Done: ${cmp.ref} is still ${r?.file ?? ''}.`); return; }
+    cad.say(tr`XCOMPARE  ${ask}`);
   }
   /** A viewport or the paper of a layout, from its right-click menu. */
   function layoutAct(kind: 'vp' | 'paper', a: string) {
@@ -3179,7 +3180,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!sheetL) return;
     if (kind === 'paper') {
       if (action === 'cmd' && value) { run(value); return; }
-      if (action === 'register') { if (onShow) { onShow({ to: 'drawing-register' }); cad.say('Drawing register: the sheet list'); } return; }
+      if (action === 'register') { if (onShow) { onShow({ to: 'drawing-register' }); cad.say(tr('Drawing register: the sheet list')); } return; }
       if (action === 'status' && value) {
         const set = setOf(project);
         change({ ...project, drawingSet: { ...set, sheets: set.sheets.map((x) => (x.id === sheetL.id ? { ...x, status: value } : x)) } }, `${sheetL.number || 'Layout'}  issue status ${value} · ⌘Z to undo`);
@@ -3190,12 +3191,12 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!v) return;
     const name = vpName(vps, v.id);
     switch (action) {
-      case 'ms': cad.setVpSel(v.id); cad.setMsVp(v.id); cad.say(`MSPACE  Working in the model through ${name}. A double-click outside (or PS) returns to the paper.`); return;
+      case 'ms': cad.setVpSel(v.id); cad.setMsVp(v.id); cad.say(tr`MSPACE  Working in the model through ${name}. A double-click outside (or PS) returns to the paper.`); return;
       case 'max': {
         const w = vpWindow(v), k = units.factor;
         cad.setMsVp(null); cad.setLayout(null);
         setTimeout(() => zoomTo({ kind: 'window', a: [w.x0 / k, w.y0 / k], b: [w.x1 / k, w.y1 / k] }));
-        cad.say(`${name}: its area on the Model tab (1:${v.scale}). The layout tab goes back to the paper.`); return;
+        cad.say(tr`${name}: its area on the Model tab (1:${v.scale}). The layout tab goes back to the paper.`); return;
       }
       case 'scale': patchVp(v, { scale: Number(value) }, `scale 1:${value}`); return;
       case 'lock': patchVp(v, isLocked(v) ? { locked: false } : { locked: undefined }, isLocked(v) ? 'unlocked: pan and zoom inside it move its view' : 'locked'); return;
@@ -3215,7 +3216,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (dwgL && i !== null) cad.setVpSel(dvId(i));
     const dv = dwgL && i !== null ? dwgL.viewports[i] : undefined;
     const scale = v && v.h > 0 ? Math.round((v.vh * mpu) / v.h) : undefined;
-    setPaperCtx({ at, items: drawingPaperMenu({ inside: !!v, editable: !!dwgL, scale, scales: scalesOf(project), locked: !!dv?.locked, frame: !!dv?.frame, clipped: !!dv?.clip }), head: v ? { icon: 'viewport', title: 'Viewport', detail: scale ? `1:${scale}` : undefined } : undefined });
+    setPaperCtx({ at, items: drawingPaperMenu({ inside: !!v, editable: !!dwgL, scale, scales: scalesOf(project), locked: !!dv?.locked, frame: !!dv?.frame, clipped: !!dv?.clip }), head: v ? { icon: 'viewport', title: tr('Viewport'), detail: scale ? `1:${scale}` : undefined } : undefined });
   }
   /** An entry of that menu. */
   function filePaperAct(a: string) {
@@ -3238,7 +3239,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const vw = (v.vh * v.w) / v.h;
       cad.setLayout(null);
       setTimeout(() => zoomTo({ kind: 'window', a: [v.cx - vw / 2, v.cy - v.vh / 2], b: [v.cx + vw / 2, v.cy + v.vh / 2] }));
-      cad.say(`${paperL!.name}: the viewport's area on the Model tab.`); return;
+      cad.say(tr`${paperL!.name}: the viewport's area on the Model tab.`); return;
     }
     if (action === 'scale' && dwgL && i !== undefined) dvScaleTo(i, Number(value));
   }
@@ -3265,7 +3266,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       case 'snap': {
         const m = a as OsnapMode | 'none';
         setSnapOnce(m);
-        cad.say(m === 'none' ? 'No snap for the next point.' : `${SNAP_OVERRIDES.find((q) => q.mode === m)?.label ?? m} snap for the next point.`);
+        cad.say(m === 'none' ? tr('No snap for the next point.') : tr`${SNAP_OVERRIDES.find((q) => q.mode === m)?.label ?? m} snap for the next point.`);
         return;
       }
       case 'deselect': setPicked([]); cad.setSelected(null); setResult(null); return;
@@ -3306,7 +3307,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (e === 'props') { setShowProps(true); return; }
     if (e === 'repeat') { if (recent[0]) repeat(recent[0]); return; }
     if (e === 'edtext') { if (one) startTextEdit(one); return; }
-    if (e === 'ntwidth') { if (one?.kind === 'mtext') { setMtAsk({ step: 'ntwidth', id: one.id }); cad.say(`MTEXT  Width (m) <${toM(noteBox(one).w).toFixed(2)}>:`); input.current?.focus(); } return; }
+    if (e === 'ntwidth') { if (one?.kind === 'mtext') { setMtAsk({ step: 'ntwidth', id: one.id }); cad.say(tr`MTEXT  Width (m) <${toM(noteBox(one).w).toFixed(2)}>:`); input.current?.focus(); } return; }
     if (e === 'edatt') { if (one?.kind === 'insert') startTextEdit(one); return; }
     if (e === 'bedit') { if (one?.kind === 'insert') blockEdit(one.block); return; }
     if (e === 'refedit') { if (one?.kind === 'insert') refEdit(); return; }
@@ -3315,7 +3316,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (e === 'dtagupd') { dtagUpdateNow(new Set(sks.filter((x) => x.dtag).map((x) => x.id))); return; }
     if (e === 'dtagdev') {
       const d = one?.dtag ? placed.find((x) => x.key === one.dtag!.key) : undefined;
-      if (d) { pick([d]); cad.say(`DTAG  ${d.label}${d.detail ? ` · ${d.detail.split(' · ')[0]}` : ''} selected`); } else cad.say('DTAG  This tag\'s device is no longer on the plan.');
+      if (d) { pick([d]); cad.say(tr`DTAG  ${d.label}${d.detail ? ` · ${d.detail.split(' · ')[0]}` : ''} selected`); } else cad.say(tr('DTAG  This tag\'s device is no longer on the plan.'));
       return;
     }
     if (e === 'hedit' || e === 'horigin') { if (one?.hatch) startHatchEdit([one], e === 'horigin' ? 'origin' : null); return; }
@@ -3323,7 +3324,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (e === 'jointool') { cad.setTool('join'); return; }
     if (e === 'txjust' || e === 'txheight' || e === 'txcase' || e === 'txframe' || e === 'txmask' || e === 'dimstyle' || e === 'dimprec' || e === 'dimpos' || e === 'dimreset'
       || e === 'hscale' || e === 'hangle' || e === 'hboundary' || e === 'plclose' || e === 'explode1' || e === 'roomfrom' || e === 'tocable') { if (one) drawnEdit(e, one, arg); return; }
-    if (e === 'selblock') { if (one?.kind === 'insert') { pick([], sketch.filter((it) => it.kind === 'insert' && it.block === one.block)); cad.say(`SELECT  Every "${one.block}" block picked`); } return; }
+    if (e === 'selblock') { if (one?.kind === 'insert') { pick([], sketch.filter((it) => it.kind === 'insert' && it.block === one.block)); cad.say(tr`SELECT  Every "${one.block}" block picked`); } return; }
     if (e === 'mkblock') { openBlockDialog(); return; }
     if (e === 'draworder') { const mode = arg as DrMode | undefined; if (!mode) return; if (mode === 'front' || mode === 'back') applyDrawOrder(mode); else { setDrMode(mode); cad.setTool('draworder'); } return; }
     if (e === 'ntjust') { const j = arg ? parseAttach(arg) : undefined; if (one?.kind === 'mtext' && j) change(updateSketch(project, fileOf(), noteAttached(one, j)), `MTEXT  Note justified ${attachLabel(j).toLowerCase()} · ⌘Z to undo`); return; }
@@ -3348,22 +3349,22 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     }
     const f = it.cable ? project.feeders.find((x) => x.id === it.cable!.feederId) : undefined;
     if (e === 'trace' || e === 'routesld') {
-      if (!f) { cad.say(`TRACE  The circuit ${it.cable?.feederId ?? ''} is not in the project.`); return; }
-      if (e === 'routesld') { onShow?.({ to: 'sld', feeder: f.id, board: f.boardId }); cad.say(`SLD: ${circuitLabel(project, f).split(' · ')[0]}`); return; }
+      if (!f) { cad.say(tr`TRACE  The circuit ${it.cable?.feederId ?? ''} is not in the project.`); return; }
+      if (e === 'routesld') { onShow?.({ to: 'sld', feeder: f.id, board: f.boardId }); cad.say(tr`SLD: ${circuitLabel(project, f).split(' · ')[0]}`); return; }
       const on = shownPlaced.filter((d) => feederOfDev(d) === f.id || (d.what === 'board' && (d.id === f.boardId || d.id === f.feedsBoardId)));
-      pick(on, [it]); cad.say(`TRACE  ${circuitLabel(project, f)}: ${on.length} device${on.length === 1 ? '' : 's'} and boards on this level`); return;
+      pick(on, [it]); cad.say(tr`TRACE  ${circuitLabel(project, f)}: ${on.length} device${on.length === 1 ? '' : 's'} and boards on this level`); return;
     }
     const tray = it.tray!, plan = trayPlanOf(project), route = tray.route ? plan.routes.find((r) => r.name.toLowerCase() === tray.route!.toLowerCase()) : undefined;
-    if (!route) { cad.say('TRAY  This tray is on no route: choose its route in Properties first (the route\'s cables size it).'); return; }
+    if (!route) { cad.say(tr('TRAY  This tray is on no route: choose its route in Properties first (the route\'s cables size it).')); return; }
     const auto = sizeRoute(project, plan, { ...route, widthMm: undefined });
     if (e === 'traycables') {
       const lines = auto.lines.filter((l) => !l.ecc);
-      cad.say(lines.length ? `CABLES  Route ${route.name}: ${lines.length} cable${lines.length === 1 ? '' : 's'} — ${lines.slice(0, 6).map((l) => `${l.from} → ${l.to} ${l.description}`).join('; ')}${lines.length > 6 ? `; and ${lines.length - 6} more` : ''}` : `CABLES  Route ${route.name}: no cables on it yet (Cable tray page, or Update schedules).`);
+      cad.say(lines.length ? tr`CABLES  Route ${route.name}: ${lines.length} cable${lines.length === 1 ? '' : 's'} — ${lines.slice(0, 6).map((l) => `${l.from} → ${l.to} ${l.description}`).join('; ')}${lines.length > 6 ? tr`; and ${lines.length - 6} more` : ''}` : tr`CABLES  Route ${route.name}: no cables on it yet (Cable tray page, or Update schedules).`);
       return;
     }
-    if (!auto.cableCount) { cad.say(`TRAY  Route ${route.name} has no cables yet: nothing to size it from.`); return; }
+    if (!auto.cableCount) { cad.say(tr`TRAY  Route ${route.name} has no cables yet: nothing to size it from.`); return; }
     if (e === 'traysize') {
-      if (auto.autoWidthMm === tray.widthMm) { cad.say(`TRAY  ${tray.widthMm} mm is already the size the cables of route ${route.name} need.`); return; }
+      if (auto.autoWidthMm === tray.widthMm) { cad.say(tr`TRAY  ${tray.widthMm} mm is already the size the cables of route ${route.name} need.`); return; }
       change(updateSketch(project, fileOf(), { ...it, tray: { ...tray, widthMm: auto.autoWidthMm } }), `TRAY  Route ${route.name}: ${auto.cableCount} cables need ${auto.autoWidthMm} mm${auto.autoTiers > 1 ? ` in ${auto.autoTiers} tiers` : ''} (was ${tray.widthMm} mm) · ⌘Z to undo`);
       return;
     }
@@ -3376,7 +3377,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const name = it.block ?? '';
     if (e === 'blkcount') {
       const n = shownSketch.filter((x) => x.kind === 'insert' && x.block?.toLowerCase() === name.toLowerCase()).length;
-      cad.say(`COUNT  "${name}": ${n} in this drawing`); return;
+      cad.say(tr`COUNT  "${name}": ${n} in this drawing`); return;
     }
     if (e === 'blkexplode') {
       const r = explode(it, defs);
@@ -3384,12 +3385,12 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       return;
     }
     if (e === 'blkreset') {
-      if (!it.attrs && !it.attrAt) { cad.say(`ATTRIBUTES  "${name}" already shows its block's default values.`); return; }
+      if (!it.attrs && !it.attrAt) { cad.say(tr`ATTRIBUTES  "${name}" already shows its block's default values.`); return; }
       const { attrs: _attrs, attrAt: _attrAt, ...rest } = it;
       change(updateSketch(project, fileOf(), rest as SketchItem), `ATTRIBUTES  "${name}": back to the block's default values · ⌘Z to undo`); return;
     }
     const def = arg ? blockByName(arg) : undefined;
-    if (!def) { cad.say('REPLACE  That block is not in this drawing.'); return; }
+    if (!def) { cad.say(tr('REPLACE  That block is not in this drawing.')); return; }
     const tags = new Set(attdefsOf(def).map((a) => a.tag!.toUpperCase()));
     const kept = Object.fromEntries(Object.entries(it.attrs ?? {}).filter(([t]) => tags.has(t.toUpperCase())));
     const keptAt = Object.fromEntries(Object.entries(it.attrAt ?? {}).filter(([t]) => tags.has(t.toUpperCase())));
@@ -3437,11 +3438,11 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       case 'roomfrom': {
         const { area } = areaOf(it.pts);
         setResult({ kind: 'area', points: it.pts, how: 'room', name: nameInside(it.pts) });
-        cad.say(`Room area = ${m2(toM2(area))} — add it as a room in the panel on the right`); return;
+        cad.say(tr`Room area = ${m2(toM2(area))} — add it as a room in the panel on the right`); return;
       }
       case 'tocable': {
         const f = project.feeders.find((x) => x.id === cad.cableFeeder);
-        if (!f) { cad.setTool('cable'); setTimeout(() => cad.say('ROUTE  Choose the cable in the panel on the right, then right-click the polyline again: Convert to cable route.')); return; }
+        if (!f) { cad.setTool('cable'); setTimeout(() => cad.say(tr('ROUTE  Choose the cable in the panel on the right, then right-click the polyline again: Convert to cable route.'))); return; }
         put({ ...it, kind: 'pline', layer: CABLE_LAYER, cable: { feederId: f.id } }, `Cable route of ${cableLabel(project, f)}: ${m(toM(pathLength(it.pts)))}`); return;
       }
     }
@@ -3454,7 +3455,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!g) return;
     if (action === 'move' || action === 'copy' || action === 'rotate' || action === 'mirror') {
       pointsNext.current = [g.at]; cad.setTool(action);
-      setTimeout(() => cad.say(action === 'rotate' ? 'ROTATE  About the grip. Specify rotation angle (degrees) or a point:' : action === 'mirror' ? 'MIRROR  Through the grip. Specify second point of the mirror line:' : `${action.toUpperCase()}  From the grip. Specify second point:`)); return;
+      setTimeout(() => cad.say(action === 'rotate' ? tr('ROTATE  About the grip. Specify rotation angle (degrees) or a point:') : action === 'mirror' ? tr('MIRROR  Through the grip. Specify second point of the mirror line:') : tr`${action.toUpperCase()}  From the grip. Specify second point:`)); return;
     }
     const next = action === 'add' ? withVertexAdded(it, i) : action === 'remove' ? withVertexRemoved(it, i) : closedToggled(it);
     if (next === it) return;
@@ -3463,10 +3464,10 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   }
   /** REFEDIT: the block picked taken apart where it stands, to edit among the drawing's objects. */
   function refEdit() {
-    if (!view) { cad.say('REFEDIT  Open a drawing first.'); return; }
-    if (blockEditorOf(view.file)) { cad.say('REFEDIT  Not in the block editor: BSAVE and BCLOSE it, or edit the block there.'); return; }
+    if (!view) { cad.say(tr('REFEDIT  Open a drawing first.')); return; }
+    if (blockEditorOf(view.file)) { cad.say(tr('REFEDIT  Not in the block editor: BSAVE and BCLOSE it, or edit the block there.')); return; }
     const one = pickedSk.length === 1 && !pickedItems.length && pickedSk[0].kind === 'insert' ? pickedSk[0] : selSketch?.kind === 'insert' ? selSketch : undefined;
-    if (!one) { cad.say(re ? `REFEDIT  "${re.insert.block}" is being edited in place: REFCLOSE saves or discards it.` : 'REFEDIT  Pick one block drawn here, then REFEDIT (or right-click it: Edit block in place).'); return; }
+    if (!one) { cad.say(re ? tr`REFEDIT  "${re.insert.block}" is being edited in place: REFCLOSE saves or discards it.` : tr('REFEDIT  Pick one block drawn here, then REFEDIT (or right-click it: Edit block in place).')); return; }
     const r = startRefEdit(project, view.file, one.id);
     if ('error' in r) { cad.say(r.error); return; }
     pick([]);
@@ -3474,8 +3475,8 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   }
   /** REFCLOSE: the edit in place ended, saved into the block or discarded (asked when not said). */
   function refClose(save?: boolean) {
-    if (!re && !project.cadRefEdit) { cad.say('REFCLOSE  No block is being edited in place (REFEDIT starts it).'); return; }
-    if (save === undefined) { setReClose(true); cad.say(`REFCLOSE  Save the changes to "${project.cadRefEdit!.insert.block}"? [Save/Discard/Cancel] <Save>:`); input.current?.focus(); return; }
+    if (!re && !project.cadRefEdit) { cad.say(tr('REFCLOSE  No block is being edited in place (REFEDIT starts it).')); return; }
+    if (save === undefined) { setReClose(true); cad.say(tr`REFCLOSE  Save the changes to "${project.cadRefEdit!.insert.block}"? [Save/Discard/Cancel] <Save>:`); input.current?.focus(); return; }
     const r = closeRefEdit(project, save);
     if ('error' in r) { cad.say(r.error); return; }
     pick([]);
@@ -3483,14 +3484,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   }
   /** BEDIT: a block of this drawing opened in the block editor (its tab, if open already, shown). */
   function blockEdit(name?: string) {
-    if (!view) { cad.say('BEDIT  Open a drawing first.'); return; }
-    if (blockEditorOf(view.file)) { cad.say('BEDIT  This is the block editor: BSAVE saves the block, BCLOSE closes it.'); return; }
-    if (project.cadRefEdit) { cad.say(`BEDIT  "${project.cadRefEdit.insert.block}" is being edited in place: REFCLOSE first (Save or Discard).`); return; }
+    if (!view) { cad.say(tr('BEDIT  Open a drawing first.')); return; }
+    if (blockEditorOf(view.file)) { cad.say(tr('BEDIT  This is the block editor: BSAVE saves the block, BCLOSE closes it.')); return; }
+    if (project.cadRefEdit) { cad.say(tr`BEDIT  "${project.cadRefEdit.insert.block}" is being edited in place: REFCLOSE first (Save or Discard).`); return; }
     const one = pickedSk.length === 1 && !pickedItems.length && pickedSk[0].kind === 'insert' ? pickedSk[0] : undefined;
     const want = name?.trim() || one?.block;
-    if (!want) { cad.say(defs.length ? `BEDIT  Pick a block, or type BEDIT and its name: ${defs.slice(0, 8).map((d) => d.name).join(', ')}${defs.length > 8 ? ', …' : ''}` : 'BEDIT  This drawing has no blocks of its own yet: make one with BLOCK (an architect\'s block: Copy as a block of this drawing first).'); return; }
+    if (!want) { cad.say(defs.length ? tr`BEDIT  Pick a block, or type BEDIT and its name: ${defs.slice(0, 8).map((d) => d.name).join(', ')}${defs.length > 8 ? ', …' : ''}` : tr('BEDIT  This drawing has no blocks of its own yet: make one with BLOCK (an architect\'s block: Copy as a block of this drawing first).')); return; }
     const r = openBlockEditor(project, view.file, want, view.info.units);
-    if (!r) { cad.say(`BEDIT  No block "${want}" in this drawing.`); return; }
+    if (!r) { cad.say(tr`BEDIT  No block "${want}" in this drawing.`); return; }
     const tab = cad.tabOf(r.file);
     if (tab) { cad.show(tab); return; }
     change(r.project, `BEDIT  "${r.def.name}" open in the block editor: ${r.def.items.length} object${r.def.items.length === 1 ? '' : 's'}, base point at 0, 0 · BSAVE saves it into ${view.file}, BCLOSE closes`);
@@ -3507,8 +3508,8 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   function blockClose(save?: boolean) {
     if (!view) return;
     const be = blockEditorOf(view.file);
-    if (!be) { cad.say('BCLOSE  Not in the block editor (BEDIT opens a block in it).'); return; }
-    if (save === undefined && blockEditorChanged(project, view.file)) { setBeClose(true); cad.say(`BCLOSE  Save the changes to "${be.name}"? [Yes/No/Cancel] <Yes>:`); input.current?.focus(); return; }
+    if (!be) { cad.say(tr('BCLOSE  Not in the block editor (BEDIT opens a block in it).')); return; }
+    if (save === undefined && blockEditorChanged(project, view.file)) { setBeClose(true); cad.say(tr`BCLOSE  Save the changes to "${be.name}"? [Yes/No/Cancel] <Yes>:`); input.current?.focus(); return; }
     const saved = save ? saveBlockEditor(project, view.file) : undefined;
     const next = closeBlockEditor(saved?.project ?? project, view.file), editor = view, host = cad.tabOf(be.host);
     change(next, saved ? `${saved.message} · block editor closed · ⌘Z to undo` : `BCLOSE  Block editor of "${be.name}" closed${save === false ? ', changes not saved' : ''}`);
@@ -3519,7 +3520,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const blockByName = (name: string): CadBlockDef | undefined => blockDefOf(defs, name.trim()) ?? recentBlocks.find((d) => d.name.toLowerCase() === name.trim().toLowerCase());
   /** INSERT: the block chosen (in the palette, by name, or from Insert's arrow) waits at the cursor for its insertion point. */
   function startInsert(def: CadBlockDef) {
-    if (!view) { cad.say('INSERT  Open a drawing first.'); return; }
+    if (!view) { cad.say(tr('INSERT  Open a drawing first.')); return; }
     setInsBlock(def); setInsAsk(null);
     if (tool === 'insert') cad.say(PROMPT.insert); else cad.setTool('insert');
   }
@@ -3530,7 +3531,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const asked = insSet.explode ? [] : askedAttdefs(def);
     if (asked.length) {
       if (draft.attDialog) { setAttPend({ def, at, asked, i: 0, values: {}, dialog: true }); return; }
-      setAttPend({ def, at, asked, i: 0, values: {}, dialog: false }); cad.say(`INSERT  ${asked[0].prompt || asked[0].tag} <${asked[0].text ?? ''}>:`); input.current?.focus(); return;
+      setAttPend({ def, at, asked, i: 0, values: {}, dialog: false }); cad.say(tr`INSERT  ${asked[0].prompt || asked[0].tag} <${asked[0].text ?? ''}>:`); input.current?.focus(); return;
     }
     finishInsert(def, at, {});
   }
@@ -3549,24 +3550,24 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   async function insertArchBlock(name: string) {
     if (!view) return;
     const ins = view.blocks().find((b) => b.block === name);
-    if (!ins) { cad.say(`INSERT  No insert of "${name}" to copy in the drawing.`); return; }
+    if (!ins) { cad.say(tr`INSERT  No insert of "${name}" to copy in the drawing.`); return; }
     try {
       const { pieces } = await explodeObjects(view, [ins.handle]);
       const list = pieces[ins.handle] ?? Object.values(pieces).flat();
-      if (!list.length) { cad.say(`INSERT  "${name}" has nothing the app can draw.`); return; }
+      if (!list.length) { cad.say(tr`INSERT  "${name}" has nothing the app can draw.`); return; }
       // A block the app's insert shows exactly: the same definition as when the block is taken over, base point and attributes kept.
       const info = (await blockInsertsOf(view, [ins.handle]).catch(() => ({} as Record<string, BlockInfo>)))[ins.handle.toUpperCase()];
       const exact = info ? blockStandIn(ins.handle, info, blockDefsOf(project, view.file), view.info.units)?.def : undefined;
       startInsert(exact ?? defFromPieces(name, list, undefined, view.info.units));
-    } catch (e) { cad.say(`INSERT  ${e instanceof Error ? e.message : String(e)}`); }
+    } catch (e) { cad.say(tr`INSERT  ${e instanceof Error ? e.message : String(e)}`); }
   }
   /** A drawing file of the library as one block named after it. */
   async function insertLibraryFile(f: LibraryFile) {
     try {
       const bytes = f.blob ? new Uint8Array(await f.blob.arrayBuffer()) : f.path ? (await window.lvds?.cadFile?.readBytes?.(f.path))?.bytes : undefined;
-      if (!bytes) { cad.say(`INSERT  ${f.file} could not be read.`); return; }
+      if (!bytes) { cad.say(tr`INSERT  ${f.file} could not be read.`); return; }
       startInsert(defFromGeometry(blockNameFromFile(f.file), await readRefGeometry(f.file, bytes)));
-    } catch (e) { cad.say(`INSERT  ${f.file}: ${e instanceof Error ? e.message : String(e)}`); }
+    } catch (e) { cad.say(tr`INSERT  ${f.file}: ${e instanceof Error ? e.message : String(e)}`); }
   }
   /** Folder… on the desktop: a folder of DWG / DXF files, remembered on this computer. */
   async function chooseLibraryFolder() {
@@ -3580,16 +3581,16 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** BLOCK (B, Make block… on the right-click menu): the Block definition dialog, with the drawn objects picked as its
    * objects and the lowest left corner of their points as the base point to start from. */
   function openBlockDialog() {
-    if (!view) { cad.say('BLOCK  Open a drawing first.'); return; }
+    if (!view) { cad.say(tr('BLOCK  Open a drawing first.')); return; }
     const items = pickedSk.filter(blockable), pts = items.flatMap((it) => it.pts);
     setBlockDlg({ name: '', base: ((bx) => (bx ? [bx[0], bx[1]] : null))(boxOf(pts)), ids: items.map((it) => it.id), mode: 'convert', description: '' });
-    cad.say(`BLOCK  Block definition${items.length ? `: ${picks(items.length)}` : ''}`);
+    cad.say(tr`BLOCK  Block definition${items.length ? `: ${picks(items.length)}` : ''}`);
   }
   /** The block defined from the objects (trays and cable routes left out), the objects then kept, replaced by one insert
    * at the base point, or taken away: one undo step. */
   function applyBlock(name: string, base: Pt, ids: string[], mode: BlockDraft['mode'], description: string) {
     const items = sketch.filter((it) => ids.includes(it.id) && blockable(it));
-    if (!items.length) { cad.say('BLOCK  Nothing to make a block of: trays and cable routes stay as they are.'); return; }
+    if (!items.length) { cad.say(tr('BLOCK  Nothing to make a block of: trays and cable routes stay as they are.')); return; }
     const def = defineBlock(name, items, base, { units: view?.info.units, ...(description.trim() ? { description: description.trim() } : {}) });
     let next = withBlockDef(project, fileOf(), def);
     if (mode !== 'retain') for (const it of items) next = removeSketch(next, fileOf(), it.id);
@@ -3603,8 +3604,8 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const ids = drTargets().map((it) => it.id), n = ids.length, what = `${n} object${n === 1 ? '' : 's'}`;
     const next = mode === 'front' ? toFront(sketch, ids) : mode === 'back' ? toBack(sketch, ids) : ref ? (mode === 'above' ? above : under)(sketch, ids, [ref.id]) : sketch;
     const where = mode === 'front' ? 'in front' : mode === 'back' ? 'at the back' : `${mode} the ${kindOf(ref ?? sketch[0]).toLowerCase()}`;
-    if (!n) cad.say('DRAWORDER  Nothing picked.');
-    else if (sameOrder(sketch, next)) cad.say(`DRAWORDER  ${what} already ${where}.`);
+    if (!n) cad.say(tr('DRAWORDER  Nothing picked.'));
+    else if (sameOrder(sketch, next)) cad.say(tr`DRAWORDER  ${what} already ${where}.`);
     else change(withSketchItems(project, fileOf(), next), `DRAWORDER  ${what} ${mode === 'front' ? 'brought to the front' : mode === 'back' ? 'sent to the back' : `put ${where}`} · ⌘Z to undo`);
     setDrMode(null); pick([], []); cad.setTool('none');
   }
@@ -3613,7 +3614,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** TEXTTOFRONT: the texts and notes, dimensions, leaders, or all three, over everything else. */
   function applyTextToFront(which: TextKind) {
     const next = textToFront(sketch, which), name = { text: 'texts', dims: 'dimensions', leaders: 'leaders', all: 'texts, dimensions and leaders' }[which];
-    if (sameOrder(sketch, next)) cad.say(`TEXTTOFRONT  The ${name} are in front already.`);
+    if (sameOrder(sketch, next)) cad.say(tr`TEXTTOFRONT  The ${name} are in front already.`);
     else change(withSketchItems(project, fileOf(), next), `TEXTTOFRONT  The ${name} brought to the front · ⌘Z to undo`);
     cad.setTool('none');
   }
@@ -3631,7 +3632,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   function applyArray(centre?: Pt, polar = edSet.polar) {
     const f = units.factor, n = (s: string, d: number) => (Number.isFinite(Number(s)) && s.trim() !== '' ? Number(s) : d);
     const copies = srcSk.flatMap((it) => (polar ? arrayPolar(it, centre!, n(edSet.n, 6), n(edSet.angle, 360), edSet.rotate) : arrayRect(it, n(edSet.rows, 2), n(edSet.cols, 3), n(edSet.dx, 1) / f, n(edSet.dy, 1) / f)));
-    if (!copies.length) { cad.say('ARRAY  Nothing to copy: more rows, columns or items.'); return; }
+    if (!copies.length) { cad.say(tr('ARRAY  Nothing to copy: more rows, columns or items.')); return; }
     change(withStandDefs(added(project, copies), srcSk, dwDefs), `ARRAY  ${copies.length} cop${copies.length === 1 ? 'y' : 'ies'} made · ⌘Z to undo`);
     pick([], []); cad.setTool('none');
   }
@@ -3650,7 +3651,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** Scale: the drawn objects picked by a factor about the base point. */
   function applyScale(base: Pt, factor: string) {
     const k = Number(factor);
-    if (!(k > 0)) { cad.say(`SCALE  The factor must be above 0. Specify scale factor <${edSet.factor}>:`); return; }
+    if (!(k > 0)) { cad.say(tr`SCALE  The factor must be above 0. Specify scale factor <${edSet.factor}>:`); return; }
     change(pickedSk.reduce((q, it) => updateSketch(q, fileOf(), scaled(it, base, k)), project), `SCALE  ${picks(pickedSk.length).replace(' selected', '')} scaled × ${k} · ⌘Z to undo`);
     setEdSet({ ...edSet, factor }); setEdAsk(null);
     setPoints([]); pick([], []); cad.setTool('none');
@@ -3667,7 +3668,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** Align: the drawn objects picked moved by the first pair of points and, with a second pair, turned (and, if asked, scaled) onto it. */
   function applyAlign(p: Pt[], scale: boolean) {
     const t = alignOf(p[0], p[1], p[2], p[3], scale);
-    if (!t) { cad.say('ALIGN  The two source points, or the two destination points, are the same.'); return; }
+    if (!t) { cad.say(tr('ALIGN  The two source points, or the two destination points, are the same.')); return; }
     const r2 = (x: number) => String(Math.round(x * 100) / 100 || 0), n = pickedSk.length;
     const deg = ((((t.a * 180) / Math.PI + 180) % 360) + 360) % 360 - 180;
     change(pickedSk.reduce((q, it) => updateSketch(q, fileOf(), aligned(it, p[0], t)), project), `ALIGN  ${n} object${n === 1 ? '' : 's'} aligned${p.length < 4 ? ' (moved)' : `, turned ${r2(deg === -180 ? 180 : deg)}°${scale ? `, scaled ${r2(t.k)}` : ''}`} · ⌘Z to undo`);
@@ -3678,13 +3679,13 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const sk = hitAt(pickable, at, pickR * pixel), f = units.factor, num = (s: string) => Number(s);
     const cmd = tool.toUpperCase();
     if (PICK_FIRST.includes(tool) && edPhase === 'pick') {
-      if (!sk) { cad.say(`${cmd}  Click a drawn object (the architect's drawing is not changed):`); return; }
+      if (!sk) { cad.say(tr`${cmd}  Click a drawn object (the architect's drawing is not changed):`); return; }
       const sks = pickedKeys.has(`sk:${sk.id}`) ? pickedSk.filter((x) => x.id !== sk.id) : [...pickedSk, sk];
-      pick([], sks); cad.say(`${cmd}  ${picks(sks.length)} — Enter when done`); return;
+      pick([], sks); cad.say(tr`${cmd}  ${picks(sks.length)} — Enter when done`); return;
     }
     if (tool === 'draworder' && edPhase === 'points' && (drMode === 'above' || drMode === 'under')) {
-      if (!sk) { cad.say(`DRAWORDER  Nothing there. ${DR_REF}`); return; }
-      if (drTargets().some((it) => it.id === sk.id)) { cad.say(`DRAWORDER  That is one of the objects picked: click another. ${DR_REF}`); return; }
+      if (!sk) { cad.say(tr`DRAWORDER  Nothing there. ${DR_REF}`); return; }
+      if (drTargets().some((it) => it.id === sk.id)) { cad.say(tr`DRAWORDER  That is one of the objects picked: click another. ${DR_REF}`); return; }
       applyDrawOrder(drMode, sk); return;
     }
     if (tool === 'talign' && tAsk?.step === 'ref') {
@@ -3695,17 +3696,17 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (tool === 'tcen' && edPhase === 'points') {
       const texts = pickedSk.filter((it) => it.kind === 'text');
       if (texts.length !== 1) { cad.say(textToolPrompt(tool)); return; }
-      if (!points.length) { setPoints([at]); cad.say('TCEN  Specify second point:'); return; }
+      if (!points.length) { setPoints([at]); cad.say(tr('TCEN  Specify second point:')); return; }
       const mid: Pt = [(points[0][0] + at[0]) / 2, (points[0][1] + at[1]) / 2];
       setPoints([]); changeTexts('TCEN', [centredAt(texts[0], mid)], 'centred between the points'); return;
     }
     if (tool === 'tcopy' && edPhase === 'points') {
-      if (sk?.kind !== 'text') { cad.say('TCOPY  Click a drawn text to copy the words from:'); return; }
+      if (sk?.kind !== 'text') { cad.say(tr('TCOPY  Click a drawn text to copy the words from:')); return; }
       const texts = pickedSk.filter((it) => it.kind === 'text' && it.id !== sk.id);
       changeTexts('TCOPY', texts.map((it) => ({ ...it, text: sk.text })), `given the words "${sk.text}"`); return;
     }
     if (tool === 'trim' || tool === 'extend') {
-      if (!sk) { cad.say(`${cmd}  Click a drawn line (the architect's lines are not changed):`); return; }
+      if (!sk) { cad.say(tr`${cmd}  Click a drawn line (the architect's lines are not changed):`); return; }
       const asTrim = (tool === 'trim') !== shiftKey, edges = edgesFor(sketch, sk.id, drawingSegs);
       const r = asTrim ? trim(sk, at, edges) : extend(sk, at, edges);
       if (failed(r, asTrim ? 'TRIM' : 'EXTEND')) return;
@@ -3713,16 +3714,16 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       return;
     }
     if (tool === 'explode') {
-      if (!sk) { cad.say('EXPLODE  Click a polyline or rectangle:'); return; }
+      if (!sk) { cad.say(tr('EXPLODE  Click a polyline or rectangle:')); return; }
       const r = explode(sk, defs);
       if (!failed(r, 'EXPLODE')) change(replaced(project, sk, r.items!), `EXPLODE  ${r.items!.length} ${sk.kind === 'mtext' ? 'texts' : sk.kind === 'insert' ? 'objects' : 'lines'} · ⌘Z to undo`);
       return;
     }
     if (tool === 'offset' || tool === 'fillet' || tool === 'chamfer' || tool === 'break') {
       if (!edStep) {
-        if (!sk) { cad.say(`${cmd}  Click a drawn object:`); return; }
+        if (!sk) { cad.say(tr`${cmd}  Click a drawn object:`); return; }
         setEdStep({ id: sk.id, at }); setEdAsk(null);
-        cad.say(tool === 'offset' ? (edSet.through ? 'OFFSET  Specify through point:' : OFFSET_SIDE) : tool === 'break' ? 'BREAK  Specify second break point <split here>:' : `${cmd}  Select second object:`);
+        cad.say(tool === 'offset' ? (edSet.through ? tr('OFFSET  Specify through point:') : OFFSET_SIDE) : tool === 'break' ? tr('BREAK  Specify second break point <split here>:') : tr`${cmd}  Select second object:`);
         return;
       }
       const first = sketch.find((x) => x.id === edStep.id);
@@ -3743,30 +3744,30 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         if (!failed(r, 'BREAK')) change(replaced(project, first, r.items!), `BREAK  ${kindOf(first)} broken · ⌘Z to undo`);
         return;
       }
-      if (!sk) { cad.say(`${cmd}  Click the second line:`); setEdStep(edStep); return; }
+      if (!sk) { cad.say(tr`${cmd}  Click the second line:`); setEdStep(edStep); return; }
       const r = tool === 'fillet' ? fillet(first, edStep.at, sk, at, num(edSet.radius) / f) : chamfer(first, edStep.at, sk, at, num(edSet.d1) / f, num(edSet.d2) / f);
       if (failed(r, cmd)) return;
       const [a, b, ...extra] = r.items!;
       // No trim: the lines stay as they are, only the arc (or the chamfer line) is added.
-      if (!edSet.trim && !extra.length) { cad.say(`${cmd}  Nothing to add with no trim at 0: set the ${tool === 'fillet' ? 'radius' : 'distances'} first.`); return; }
+      if (!edSet.trim && !extra.length) { cad.say(tr`${cmd}  Nothing to add with no trim at 0: set the ${tool === 'fillet' ? tr('radius') : tr('distances')} first.`); return; }
       change(edSet.trim ? added(replaced(replaced(project, first, [a]), sk, [b]), extra) : added(project, extra), `${cmd}  ${tool === 'fillet' ? (extra.length ? `radius ${m(num(edSet.radius))}` : 'sharp corner') : `${m(num(edSet.d1))} × ${m(num(edSet.d2))}`}${edSet.trim ? '' : ', lines not trimmed'}${r.note ? ` — ${r.note}` : ''} · ⌘Z to undo`);
       return;
     }
     if (tool === 'mirror') {
-      if (!points.length) { setPoints([at]); cad.say('MIRROR  Specify second point of the mirror line:'); return; }
+      if (!points.length) { setPoints([at]); cad.say(tr('MIRROR  Specify second point of the mirror line:')); return; }
       // Then: erase the originals? A click takes the answer in < >, as Enter does.
       if (edAsk === 'erase') { applyMirror(points[0], points[1], !edSet.keep); return; }
       setPoints([points[0], at]); setEdAsk('erase'); cad.say(mirrorAsk(edSet)); return;
     }
     if (tool === 'scale') {
       if (edAsk === 'factor' && points.length) { applyScale(points[0], edSet.factor); return; }
-      setPoints([at]); setEdAsk('factor'); cad.say(`SCALE  Specify scale factor <${edSet.factor}>:`); return;
+      setPoints([at]); setEdAsk('factor'); cad.say(tr`SCALE  Specify scale factor <${edSet.factor}>:`); return;
     }
     if (tool === 'align') {
       if (edAsk === 'ascale') { applyAlign(points, false); return; }
       const same = (q: Pt) => Math.hypot(at[0] - q[0], at[1] - q[1]) < 1e-9;
-      if (points.length === 2 && same(points[0])) { cad.say('ALIGN  The source points are the same: specify the second source point again:'); return; }
-      if (points.length === 3 && same(points[1])) { cad.say('ALIGN  The destination points are the same: specify the second destination point again:'); return; }
+      if (points.length === 2 && same(points[0])) { cad.say(tr('ALIGN  The source points are the same: specify the second source point again:')); return; }
+      if (points.length === 3 && same(points[1])) { cad.say(tr('ALIGN  The destination points are the same: specify the second destination point again:')); return; }
       const next = [...points, at];
       setPoints(next);
       if (next.length === 4) { setEdAsk('ascale'); cad.say(ALIGN_ASK); } else cad.say(ALIGN_SAY[next.length]);
@@ -3779,13 +3780,13 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     }
     if (tool === 'stretch') {
       if (!stretchBox) { cad.say(PROMPT.stretch); return; }
-      if (!points.length) { setPoints([at]); cad.say('STRETCH  Specify second point:'); return; }
+      if (!points.length) { setPoints([at]); cad.say(tr('STRETCH  Specify second point:')); return; }
       const [dx, dy] = [at[0] - points[0][0], at[1] - points[0][1]], [a, b] = stretchBox;
       let next = project, n = 0;
       for (const it of sketch) { const st = stretched(it, a, b, dx, dy); if (st) { next = updateSketch(next, fileOf(), st); n += 1; } }
       const inBox = inWindow(placed, [a[0] * f, a[1] * f], [b[0] * f, b[1] * f], false, 0);
       if (inBox.length && floor) next = moveDevices(next, inBox, new Map(inBox.map((d): [string, Pt] => [d.key, [d.x + dx * f, d.y + dy * f]])), floor.ref);
-      if (!n && !inBox.length) cad.say('STRETCH  Nothing has points in the window.');
+      if (!n && !inBox.length) cad.say(tr('STRETCH  Nothing has points in the window.'));
       else change(next, `STRETCH  ${n} drawn object${n === 1 ? '' : 's'}${inBox.length ? ` and ${inBox.length} device${inBox.length === 1 ? '' : 's'}` : ''} by ${m(toM(Math.hypot(dx, dy)))} · ⌘Z to undo`);
       setPoints([]); setStretchBox(null); cad.setTool('none');
     }
@@ -3796,7 +3797,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!floor || !items.length) return;
     const what = items.length === 1 ? items[0].label : `${items.length} devices`;
     try {
-      if (e === 'filter' && arg) { const keep = items.filter((d) => typeOf(project, d) === arg); pick(keep); cad.say(`SEL  ${keep.length} × ${keep[0]?.label ?? arg} kept`); }
+      if (e === 'filter' && arg) { const keep = items.filter((d) => typeOf(project, d) === arg); pick(keep); cad.say(tr`SEL  ${keep.length} × ${keep[0]?.label ?? arg} kept`); }
       else if (e === 'row' || e === 'column' || e === 'space') {
         const to = arranged(items, e);
         change(moveDevices(project, items, to, floor.ref), `${e === 'space' ? `SPACE  ${items.length} devices spaced equally` : `${e === 'row' ? 'ALIGNH' : 'ALIGNV'}  ${items.length} devices in a ${e}`} · ⌘Z to undo`);
@@ -3809,29 +3810,29 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         const r = replaceDevices(project, items, arg);
         const to = palette.find((x) => x.id === arg)?.label ?? arg;
         const lighting = items.some((d) => /^ltg$/.test(typeOf(project, d))) && arg !== 'ltg' && items[0].what === 'lv';
-        if (r.changed) change(r.project, `REPLACE  ${what} → ${to}${lighting ? ' — check the circuit: it was a lighting point' : ''} · ⌘Z to undo`); else cad.say(`REPLACE  Nothing to change: already ${to}, or an emergency light or sign.`);
+        if (r.changed) change(r.project, `REPLACE  ${what} → ${to}${lighting ? ' — check the circuit: it was a lighting point' : ''} · ⌘Z to undo`); else cad.say(tr`REPLACE  Nothing to change: already ${to}, or an emergency light or sign.`);
       } else if (e === 'circuit' && arg) {
         const f = project.feeders.find((x) => x.id === arg);
         const after = circuitAfter(project, items, arg);
         const r = toCircuit(project, items, arg);
         if (r.changed && f) change(r.project, `CIRCUIT  ${what} on ${circuitLabel(project, f).split(' · ')[0]} (${after.points} points${after.over ? `; ${after.over.n} of this type, over the ${after.over.max} allowed` : ''}) · ⌘Z to undo`);
-        else cad.say('CIRCUIT  Already on that circuit.');
+        else cad.say(tr('CIRCUIT  Already on that circuit.'));
       } else if (e === 'coverage') {
         const t = typeOf(project, items[0]); if (isElvType(t)) cad.setCoverageSystem(elvSystemOf(t));
         if (!cad.coverage) cad.setCoverage(true);
       } else if (e === 'match') {
         setMatchFrom(items[0].key); cad.setTool('match');
-        setTimeout(() => cad.say(`MA  From ${items[0].label}: click each device to change.`));
+        setTimeout(() => cad.say(tr`MA  From ${items[0].label}: click each device to change.`));
       } else if (e === 'move' || e === 'copy') {
         if (items.length === 1) cad.setSelected(items[0].key);
         cad.setTool(e);
-        setTimeout(() => cad.say(`${e.toUpperCase()}  ${what}: specify base point:`));
+        setTimeout(() => cad.say(tr`${e.toUpperCase()}  ${what}: specify base point:`));
       } else if (e === 'delete') removeSelected();
       else if (e === 'rename') {
-        setRenaming(items[0].id); cad.say(`RENAME  Type the new name of ${items[0].id} (now ${items[0].detail || 'none'}), Enter:`); input.current?.focus();
+        setRenaming(items[0].id); cad.say(tr`RENAME  Type the new name of ${items[0].id} (now ${items[0].detail || tr('none')}), Enter:`); input.current?.focus();
       } else if (e === 'circuits') {
         const on = onBoard(project, placed, items[0].id);
-        pick(on); cad.say(`SEL  ${on.length} device${on.length === 1 ? '' : 's'} on ${items[0].id}'s circuits on this level`);
+        pick(on); cad.say(tr`SEL  ${on.length} device${on.length === 1 ? '' : 's'} on ${items[0].id}'s circuits on this level`);
       }
     } catch (err) { cad.say(err instanceof Error ? err.message : String(err)); }
   }
@@ -3843,7 +3844,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const f = 'lv' in arlItem.kind ? project.feeders.find((x) => x.id === cad.feederId) : undefined;
       change(r.project, `ARL  ${r.placed} × ${arlItem.label} placed${f ? ` on ${circuitLabel(project, f).split(' · ')[0]}` : ''} · ⌘Z to undo`);
       setPoints([]);
-    } catch (err) { cad.say(`ARL  ${err instanceof Error ? err.message : String(err)}`); }
+    } catch (err) { cad.say(tr`ARL  ${err instanceof Error ? err.message : String(err)}`); }
   }
 
   /** The room name inside an outline: a text on a layer named like room names, else any text inside. */
@@ -3854,10 +3855,10 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   };
 
   function finishArea(pts: Pt[]) {
-    if (pts.length < 3) { cad.say('An area needs at least 3 corners.'); return; }
+    if (pts.length < 3) { cad.say(tr('An area needs at least 3 corners.')); return; }
     setResult({ kind: 'area', points: pts, how: tool === 'trace' ? 'trace' : 'corners', name: nameInside(pts) });
     const { area, perimeter } = areaOf(pts);
-    cad.say(`Area = ${m2(toM2(area))}, Perimeter = ${m(toM(perimeter))}`);
+    cad.say(tr`Area = ${m2(toM2(area))}, Perimeter = ${m(toM(perimeter))}`);
     setPoints([]);
   }
 
@@ -3899,15 +3900,15 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     } else if (selectedItem.what === 'acc') {
       const src = (project.cadAccessories ?? []).find((p) => p.id === selectedItem.id)!;
       change(placeAccessory(project, floor.ref, src.type, x, y, { feederId: src.feederId, rot: src.rot }).project, `${selectedItem.label} copied · ⌘Z to undo`);
-    } else cad.say('COPY  A board is one item; place another board with Add device.');
+    } else cad.say(tr('COPY  A board is one item; place another board with Add device.'));
   }
 
   // ---- clipboard (COPYCLIP, COPYBASE, PASTECLIP, PASTEORIG; src/model/cadClipboard.ts)
 
   /** Why the objects picked cannot be copied, said on the command line; nothing when they can. */
   function clipRefusal(name: string): boolean {
-    if (!view) { cad.say(`${name}  Open a drawing first.`); return true; }
-    if (!srcSk.length) { cad.say(`${name}  Pick drawn objects first${pickedItems.length ? ' (devices are not copied to the clipboard; use CO to copy them on this plan)' : ''}.`); return true; }
+    if (!view) { cad.say(tr`${name}  Open a drawing first.`); return true; }
+    if (!srcSk.length) { cad.say(tr`${name}  Pick drawn objects first${pickedItems.length ? tr(' (devices are not copied to the clipboard; use CO to copy them on this plan)') : ''}.`); return true; }
     return false;
   }
   /** The drawn objects picked to the clipboard, from `base` (COPYBASE) or their lower-left corner. */
@@ -3916,7 +3917,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (clipRefusal(name) || !view) return;
     putClip(clipText(clipPayload(withStandDefs(project, srcSk, dwDefs), view.file, srcSk, base ?? lowerLeft(srcSk), unitCode)));
     const n = pickedSk.length + pickedDw.length, d = pickedItems.length;
-    cad.say(`${name}  ${n} object${n === 1 ? '' : 's'} copied${d ? ` · ${d} device${d === 1 ? '' : 's'} not copied (devices stay on their plan)` : ''}`);
+    cad.say(tr`${name}  ${n} object${n === 1 ? '' : 's'} copied${d ? tr` · ${d} device${d === 1 ? '' : 's'} not copied (devices stay on their plan)` : ''}`);
   }
   /** CUTCLIP (Ctrl+X): the drawn objects picked to the clipboard, then erased (one undo step); devices stay. */
   function cutClip() {
@@ -3930,13 +3931,13 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
    * another drawing. */
   function pasteClip(orig: boolean) {
     const name = orig ? 'PASTEORIG' : 'PASTECLIP';
-    if (!view) { cad.say(`${name}  Open a drawing first.`); return; }
+    if (!view) { cad.say(tr`${name}  Open a drawing first.`); return; }
     const take = (text: string | null) => {
-      if (!text) { cad.say(`${name}  Nothing copied yet: pick drawn objects and press Ctrl+C.`); return; }
+      if (!text) { cad.say(tr`${name}  Nothing copied yet: pick drawn objects and press Ctrl+C.`); return; }
       const r = parseClip(text);
       if ('error' in r) { cad.say(`${name}  ${r.error}`); return; }
       if (!orig) { setPasting(r.clip); cad.setTool('paste'); return; }
-      if (r.clip.file.toLowerCase() === view.file.toLowerCase()) { cad.say('PASTEORIG  Not in the drawing the objects came from — use PASTECLIP.'); return; }
+      if (r.clip.file.toLowerCase() === view.file.toLowerCase()) { cad.say(tr('PASTEORIG  Not in the drawing the objects came from — use PASTECLIP.')); return; }
       placeClip(r.clip, 'orig');
     };
     const got = getClip();
@@ -3957,13 +3958,13 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const zoomTo = (d: ZoomReq['do']) => setZoomReq((z) => ({ n: (z?.n ?? 0) + 1, do: d }));
   /** Why ZOOM cannot run now: no drawing, or a layout (its paper fits the pane and its viewports keep their scale). */
   function zoomRefused(): boolean {
-    if (!view) { cad.say('ZOOM  Open a drawing first.'); return true; }
-    if (cad.layout) { cad.say('ZOOM  Works in the model view; a layout\'s paper fits the pane and its viewports keep their scale.'); return true; }
+    if (!view) { cad.say(tr('ZOOM  Open a drawing first.')); return true; }
+    if (cad.layout) { cad.say(tr('ZOOM  Works in the model view; a layout\'s paper fits the pane and its viewports keep their scale.')); return true; }
     return false;
   }
   function zoomPrev() {
     if (zoomRefused() || !view) return;
-    if (!hasPreviousView(view)) { cad.say('ZOOM  No previous view'); return; }
+    if (!hasPreviousView(view)) { cad.say(tr('ZOOM  No previous view')); return; }
     zoomTo({ kind: 'previous' });
   }
   /** An option typed at ZOOM's prompt (Enter: Window). */
@@ -3986,18 +3987,18 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** The objects the Quick select dialog found: the selection, or added to it. */
   function applyQuickSelect(found: SketchItem[], add: boolean) {
     setDlg(null);
-    if (!found.length && !add) { cad.say('QSELECT  No object matches.'); return; }
+    if (!found.length && !add) { cad.say(tr('QSELECT  No object matches.')); return; }
     const sks = add ? [...pickedSk, ...found.filter((it) => !pickedKeys.has(`sk:${it.id}`))] : found;
     pick([], sks);
-    cad.say(`QSELECT  ${picks(sks.length)}`);
+    cad.say(tr`QSELECT  ${picks(sks.length)}`);
   }
   /** SELECTSIMILAR: every pickable drawn object like those picked. */
   function applySimilar() {
     if (pickedDw.length && !pickedSk.length) { void similarDw(pickedDw, 'SELECTSIMILAR'); cad.setTool('none'); return; }
-    if (!pickedSk.length) { cad.say('SELECTSIMILAR  Pick a drawn object first (click it, then Enter).'); return; }
+    if (!pickedSk.length) { cad.say(tr('SELECTSIMILAR  Pick a drawn object first (click it, then Enter).')); return; }
     const found = selectSimilar(pickable, pickedSk, ssOpts);
     pick([], found);
-    cad.say(`SELECTSIMILAR  ${picks(found.length)}`);
+    cad.say(tr`SELECTSIMILAR  ${picks(found.length)}`);
     cad.setTool('none');
   }
   /** The objects of the drawing like these (same kind and layer, and the same block name for a block): the engine's answer, picked. */
@@ -4007,12 +4008,12 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const all = await Promise.all(once.map((o) => view.pickLike(o.kind, o.layer, o.block ?? '', pickOn)));
     const found = [...new Map(all.flatMap((r) => r.objects).map((o) => [o.handle, o])).values()];
     pick([], [], found);
-    cad.say(`${cmd}  ${picks(found.length)}${all.some((r) => r.truncated) ? ' (the first 20 000)' : ''}`);
+    cad.say(`${cmd}  ${picks(found.length)}${all.some((r) => r.truncated) ? tr(' (the first 20 000)') : ''}`);
   }
   /** What is typed at SELECTSIMILAR's prompts: Enter selects, S asks what else to match. */
   function similarInput(c: string) {
     if (ssAsk) { setSsOpts({ colour: c === 'C' || c === 'B', linetype: c === 'L' || c === 'B' }); setSsAsk(false); cad.say(PROMPT.selsim); return; }
-    if (c === 'S') { setSsAsk(true); cad.say('SELECTSIMILAR  Also match [Colour/Linetype/Both/None] <None>:'); return; }
+    if (c === 'S') { setSsAsk(true); cad.say(tr('SELECTSIMILAR  Also match [Colour/Linetype/Both/None] <None>:')); return; }
     if (c === '') { applySimilar(); return; }
     cad.say(PROMPT.selsim);
   }
@@ -4069,24 +4070,24 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (tool === 'containment') {
       const tray = hitAt(pickable.filter((item) => item.tray), at, pickR * pixel);
       const segment = tray && containmentCheck.segments.find((candidate) => candidate.id === tray.id);
-      if (!segment) { cad.say('CONTAINMENTCHECK  No checked cable-tray segment there. Select an LV cable-tray segment:'); return; }
+      if (!segment) { cad.say(tr('CONTAINMENTCHECK  No checked cable-tray segment there. Select an LV cable-tray segment:')); return; }
       setContainmentSegment(segment.id);
-      cad.say(`CONTAINMENTCHECK  ${segment.name}${segment.routeName ? ` · Route ${segment.routeName}` : ''}: ${segment.status === 'within-limit' ? 'within limit' : segment.status === 'overloaded' ? 'overloaded' : 'review'}.`);
+      cad.say(tr`CONTAINMENTCHECK  ${segment.name}${segment.routeName ? tr` · Route ${segment.routeName}` : ''}: ${segment.status === 'within-limit' ? tr('within limit') : segment.status === 'overloaded' ? tr('overloaded') : tr('review')}.`);
       return;
     }
     if (tool === 'zoomwin') {
-      if (!last) { setPoints([at]); cad.say('ZOOM  Opposite corner:'); return; }
+      if (!last) { setPoints([at]); cad.say(tr('ZOOM  Opposite corner:')); return; }
       zoomTo({ kind: 'window', a: last, b: at }); setPoints([]); cad.setTool('none'); return;
     }
     if (tool === 'selsim') {
       const sk = hitAt(pickable, at, pickR * pixel);
-      if (!sk) { cad.say('SELECTSIMILAR  Nothing there: click a drawn object, or Enter with those picked:'); return; }
+      if (!sk) { cad.say(tr('SELECTSIMILAR  Nothing there: click a drawn object, or Enter with those picked:')); return; }
       const sks = pickedKeys.has(`sk:${sk.id}`) ? pickedSk.filter((x) => x.id !== sk.id) : [...pickedSk, sk];
-      pick([], sks); cad.say(`SEL  ${picks(sks.length)} — Enter when done`); return;
+      pick([], sks); cad.say(tr`SEL  ${picks(sks.length)} — Enter when done`); return;
     }
     if (tool === 'textedit') {
       const sk = hitAt(sketch.filter((x) => !effective(x, styles).hidden), at, pickR * pixel);
-      if (sk) startTextEdit(sk); else cad.say('TEXTEDIT  Nothing there. Select a text or dimension:');
+      if (sk) startTextEdit(sk); else cad.say(tr('TEXTEDIT  Nothing there. Select a text or dimension:'));
       return;
     }
     // Centre lines: a centre mark on a circle or arc, a centre line between two lines (drawn or of the drawing opened),
@@ -4094,24 +4095,24 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (tool === 'centermark' || tool === 'centerline') {
       const ext = 3 * unitsPerPaperMm(anno, units.factor), { round, line } = await roundOrLineAt(at, pixel);
       if (tool === 'centermark') {
-        if (!round) { cad.say('CENTERMARK  No arc or circle there. Select circle or arc to add centre mark:'); return; }
+        if (!round) { cad.say(tr('CENTERMARK  No arc or circle there. Select circle or arc to add centre mark:')); return; }
         if (!view) return;
         change(centreMark(round.c, round.r, ext, ANNO_LAYER).reduce((q, x) => addSketch(q, view.file, x).project, project), 'Centre mark · ⌘Z to undo');
         cad.say(PROMPT.centermark); return;
       }
-      if (!line) { cad.say(`CENTERLINE  No line there. Select ${clFirst ? 'second' : 'first'} line:`); return; }
-      if (!clFirst) { setClFirst(line); cad.say('CENTERLINE  Select second line:'); return; }
+      if (!line) { cad.say(tr`CENTERLINE  No line there. Select ${clFirst ? tr('second') : tr('first')} line:`); return; }
+      if (!clFirst) { setClFirst(line); cad.say(tr('CENTERLINE  Select second line:')); return; }
       const cl = centreLine(clFirst, line, ext, ANNO_LAYER);
       setClFirst(null);
-      if (!cl) { cad.say('CENTERLINE  Those have no length; there is no centre line. Select first line:'); return; }
+      if (!cl) { cad.say(tr('CENTERLINE  Those have no length; there is no centre line. Select first line:')); return; }
       draw(cl, 'Centre line'); cad.say(PROMPT.centerline); return;
     }
     if (tool === 'dimrad' || tool === 'dimdia') {
       const name = tool === 'dimrad' ? 'DIMRADIUS' : 'DIMDIAMETER';
       if (!radPick) {
         const { round } = await roundOrLineAt(at, pixel);
-        if (!round) { cad.say(`${name}  No arc or circle there. Select arc or circle:`); return; }
-        setRadPick(round); cad.say(`${name}  Dimension line location:`); return;
+        if (!round) { cad.say(tr`${name}  No arc or circle there. Select arc or circle:`); return; }
+        setRadPick(round); cad.say(tr`${name}  Dimension line location:`); return;
       }
       const item = radialItem(radPick, at, tool === 'dimrad' ? 'radius' : 'diameter');
       draw(item, `${tool === 'dimrad' ? 'Radius' : 'Diameter'} dimension ${dimLabel(item as SketchItem, units.factor)}`);
@@ -4120,9 +4121,9 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (tool === 'dimarc') {
       if (!arcPick) {
         const { round } = await roundOrLineAt(at, pixel);
-        if (round && !round.ends) { cad.say('DIMARC  That is a circle: pick an arc.'); return; }
-        if (!round?.ends) { cad.say('DIMARC  No arc there. Select arc segment:'); return; }
-        setArcPick({ c: round.c, r: round.r, ends: round.ends }); cad.say('DIMARC  Specify arc length dimension location:'); return;
+        if (round && !round.ends) { cad.say(tr('DIMARC  That is a circle: pick an arc.')); return; }
+        if (!round?.ends) { cad.say(tr('DIMARC  No arc there. Select arc segment:')); return; }
+        setArcPick({ c: round.c, r: round.r, ends: round.ends }); cad.say(tr('DIMARC  Specify arc length dimension location:')); return;
       }
       const item = dimItem([arcPick.c, arcPick.ends[0], arcPick.ends[1], at], 'arclen');
       draw(item, `Arc length dimension ${dimLabel(item as SketchItem, units.factor)}`);
@@ -4131,10 +4132,10 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (tool === 'dimjog') {
       if (!jogPick) {
         const { round } = await roundOrLineAt(at, pixel);
-        if (!round) { cad.say('DIMJOGGED  No arc or circle there. Select arc or circle:'); return; }
-        setJogPick({ c: round.c, r: round.r }); cad.say('DIMJOGGED  Specify center location override:'); return;
+        if (!round) { cad.say(tr('DIMJOGGED  No arc or circle there. Select arc or circle:')); return; }
+        setJogPick({ c: round.c, r: round.r }); cad.say(tr('DIMJOGGED  Specify center location override:')); return;
       }
-      if (!jogPick.o) { setJogPick({ ...jogPick, o: at }); cad.say('DIMJOGGED  Specify dimension line location:'); return; }
+      if (!jogPick.o) { setJogPick({ ...jogPick, o: at }); cad.say(tr('DIMJOGGED  Specify dimension line location:')); return; }
       const item = dimItem([jogPick.c, onRound(jogPick.c, jogPick.r, at), at, jogPick.o], 'jogged');
       draw(item, `Jogged radius dimension ${dimLabel(item as SketchItem, units.factor)}`);
       setJogPick(null); cad.say(PROMPT.dimjog); return;
@@ -4145,7 +4146,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         if (view) change(withOrdDatum(project, view.file, at), `DIMORDINATE  Datum set at ${Math.round(at[0])},${Math.round(at[1])} · ⌘Z to undo`);
         setOrdPick({}); cad.say(PROMPT.dimord); return;
       }
-      if (!P.f) { setOrdPick({ f: at }); cad.say('DIMORDINATE  Specify leader endpoint or [Xdatum/Ydatum]:'); return; }
+      if (!P.f) { setOrdPick({ f: at }); cad.say(tr('DIMORDINATE  Specify leader endpoint or [Xdatum/Ydatum]:')); return; }
       const item = { ...dimItem([P.f, at, ordDatumOf(project, view.file)], 'ordinate'), dir: ordinateDir(P.f, at, P.force) };
       draw(item, `Ordinate dimension ${dimLabel(item as SketchItem, units.factor)}`);
       setOrdPick({}); cad.say(PROMPT.dimord); return;
@@ -4157,44 +4158,44 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         draw(item, `Angular dimension ${dimLabel(item as SketchItem, units.factor)}`);
         setAngPick(null); cad.say(PROMPT.dimang); return;
       }
-      if (P.v && P.p1) { setAngPick({ ...P, p2: at }); cad.say('DIMANGULAR  Dimension arc line location:'); return; }
+      if (P.v && P.p1) { setAngPick({ ...P, p2: at }); cad.say(tr('DIMANGULAR  Dimension arc line location:')); return; }
       if (P.vertex) {
-        if (!P.v) { setAngPick({ ...P, v: at }); cad.say('DIMANGULAR  Specify first angle endpoint:'); } else { setAngPick({ ...P, p1: at }); cad.say('DIMANGULAR  Specify second angle endpoint:'); }
+        if (!P.v) { setAngPick({ ...P, v: at }); cad.say(tr('DIMANGULAR  Specify first angle endpoint:')); } else { setAngPick({ ...P, p1: at }); cad.say(tr('DIMANGULAR  Specify second angle endpoint:')); }
         return;
       }
       if (P.seg1 && P.at1) {
         const { line } = await roundOrLineAt(at, pixel);
-        if (!line) { cad.say('DIMANGULAR  No line there. Select second line:'); return; }
+        if (!line) { cad.say(tr('DIMANGULAR  No line there. Select second line:')); return; }
         const x = linesCross(P.seg1, line);
-        if (!x) { cad.say('DIMANGULAR  The lines are parallel. Select second line:'); return; }
-        setAngPick({ v: x, p1: endTowards(P.seg1, x, P.at1), p2: endTowards(line, x, at) }); cad.say('DIMANGULAR  Dimension arc line location:'); return;
+        if (!x) { cad.say(tr('DIMANGULAR  The lines are parallel. Select second line:')); return; }
+        setAngPick({ v: x, p1: endTowards(P.seg1, x, P.at1), p2: endTowards(line, x, at) }); cad.say(tr('DIMANGULAR  Dimension arc line location:')); return;
       }
       // The first pick: an arc (its ends), a circle (the point clicked, then another), a line (then a second), or
       // nothing there, which makes the point the vertex.
       const { round, line } = await roundOrLineAt(at, pixel);
-      if (round?.ends) { setAngPick({ v: round.c, p1: round.ends[0], p2: round.ends[1] }); cad.say('DIMANGULAR  Dimension arc line location:'); return; }
-      if (round) { setAngPick({ v: round.c, p1: onRound(round.c, round.r, at) }); cad.say('DIMANGULAR  Specify second angle endpoint:'); return; }
-      if (line) { setAngPick({ seg1: line, at1: at }); cad.say('DIMANGULAR  Select second line:'); return; }
-      setAngPick({ vertex: true, v: at }); cad.say('DIMANGULAR  Specify first angle endpoint:'); return;
+      if (round?.ends) { setAngPick({ v: round.c, p1: round.ends[0], p2: round.ends[1] }); cad.say(tr('DIMANGULAR  Dimension arc line location:')); return; }
+      if (round) { setAngPick({ v: round.c, p1: onRound(round.c, round.r, at) }); cad.say(tr('DIMANGULAR  Specify second angle endpoint:')); return; }
+      if (line) { setAngPick({ seg1: line, at1: at }); cad.say(tr('DIMANGULAR  Select second line:')); return; }
+      setAngPick({ vertex: true, v: at }); cad.say(tr('DIMANGULAR  Specify first angle endpoint:')); return;
     }
     if (tool === 'crop' && crop) { await cropClick(at, pixel); return; }
     if (tool === 'xclip') {
       if (xClip?.outline) {
         const rooms = floor ? buildingInfoOf(project).rooms.filter((q) => q.buildingId === floor.ref.building && q.levelId === floor.ref.level && (q.outline?.length ?? 0) > 2).map((q) => q.outline!.map(([x, y]): Pt => [x / units.factor, y / units.factor])) : [];
         const o = hatchOutline(pickable, at, rooms) ?? (() => { const q = roomAround(walls, at, units.factor); return q ? { pts: q.points } : undefined; })();
-        if (!o) { cad.say('XCLIP  No closed outline around that point. Click inside one, or Esc:'); return; }
+        if (!o) { cad.say(tr('XCLIP  No closed outline around that point. Click inside one, or Esc:')); return; }
         finishClip(o.pts); return;
       }
-      setPoints((p) => [...p, at]); cad.say(`XCLIP  Next corner${points.length ? ', Enter to finish' : ''}:`); return;
+      setPoints((p) => [...p, at]); cad.say(tr`XCLIP  Next corner${points.length ? tr(', Enter to finish') : ''}:`); return;
     }
     if (tool === 'tcount' && tc) {
       if (tc.step === 'pick') {
         const sk = hitAt(pickable, at, pickR * pixel);
-        if (sk?.kind !== 'text') { cad.say('TCOUNT  Click the texts to renumber, in order, then Enter:'); return; }
+        if (sk?.kind !== 'text') { cad.say(tr('TCOUNT  Click the texts to renumber, in order, then Enter:')); return; }
         const sks = pickedKeys.has(`sk:${sk.id}`) ? pickedSk.filter((x) => x.id !== sk.id) : [...pickedSk, sk];
-        pick([], sks); cad.say(`TCOUNT  ${picks(sks.length)} — Enter when done`); return;
+        pick([], sks); cad.say(tr`TCOUNT  ${picks(sks.length)} — Enter when done`); return;
       }
-      if (tc.step !== 'place') { cad.say('TCOUNT  Finish the prefix, start, step and suffix on the command line first.'); return; }
+      if (tc.step !== 'place') { cad.say(tr('TCOUNT  Finish the prefix, start, step and suffix on the command line first.')); return; }
       const id = draw({ kind: 'text', layer: ANNO_LAYER, pts: [at], text: numberText(tc.prefix, tc.n, tc.pad, tc.suffix), h: textH, just: 'MC' }, `TCOUNT  "${numberText(tc.prefix, tc.n, tc.pad, tc.suffix)}"`);
       setTc({ ...tc, n: tc.n + tc.inc, placed: id ? [...tc.placed, id] : tc.placed }); cad.say(TCOUNT_PLACE); return;
     }
@@ -4206,7 +4207,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       cad.setTool('none'); return;
     }
     if (tool === 'table') {
-      if (!tbl) { cad.say('TABLE  Give the rows, columns and heading in the dialog first.'); return; }
+      if (!tbl) { cad.say(tr('TABLE  Give the rows, columns and heading in the dialog first.')); return; }
       if (!view) return;
       const items = typedTable(tbl, at, textH, ANNO_LAYER);
       change(items.reduce((q, x) => addSketch(q, view.file, x).project, project), `TABLE  ${tbl.rows} row${tbl.rows === 1 ? '' : 's'} × ${tbl.cols} column${tbl.cols === 1 ? '' : 's'}: edit a cell with ED or a double-click · ⌘Z to undo`);
@@ -4218,14 +4219,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (tool === 'measuregeom' && mg) { await mgClick(at, pixel); return; }
     if (CK_NAME[tool] && ck) { ckClick(at, pixel); return; }
     if (tool === 'keynote' && kn) {
-      if (kn.step === 'place') { setKn({ ...kn, step: 'text', at }); cad.say('KEYNOTE  Note text:'); input.current?.focus(); return; }
+      if (kn.step === 'place') { setKn({ ...kn, step: 'text', at }); cad.say(tr('KEYNOTE  Note text:')); input.current?.focus(); return; }
       if (kn.step === 'legend') { addKeynote(kn.n, kn.at!, kn.note ?? '', at); return; }
-      cad.say(kn.step === 'number' ? `KEYNOTE  Type the number first <${kn.n}>:` : 'KEYNOTE  Type the note text first:'); return;
+      cad.say(kn.step === 'number' ? tr`KEYNOTE  Type the number first <${kn.n}>:` : tr('KEYNOTE  Type the note text first:')); return;
     }
     if (tool === 'matchprop') {
       const sk = hitAt(pickable, at, pickR * pixel), from = sketch.find((x) => x.id === mpFrom);
-      if (!sk) { cad.say(from ? 'MATCHPROP  Select destination object:' : PROMPT.matchprop); return; }
-      if (!from || sk.id === from.id) { setMpFrom(sk.id); cad.say('MATCHPROP  Select destination object(s):'); return; }
+      if (!sk) { cad.say(from ? tr('MATCHPROP  Select destination object:') : PROMPT.matchprop); return; }
+      if (!from || sk.id === from.id) { setMpFrom(sk.id); cad.say(tr('MATCHPROP  Select destination object(s):')); return; }
       change(updateSketch(project, fileOf(), matchedProps(from, sk)), `MATCHPROP  Properties copied to the ${kindOf(sk).toLowerCase()} · ⌘Z to undo`);
       return;
     }
@@ -4234,14 +4235,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (EDIT_TOOLS.includes(tool)) { editClick(at, pixel, shiftKey); return; }
     if (tool === 'copy' && pickedDw.length) {
       // Objects of the opened drawing: copied as drawn objects, the originals stay where they are.
-      if (!dwItems.length) { cad.say('COPY  Reading the objects of the drawing…'); return; }
-      if (!points.length) { setPoints([at]); cad.say('COPY  Specify second point:'); return; }
+      if (!dwItems.length) { cad.say(tr('COPY  Reading the objects of the drawing…')); return; }
+      if (!points.length) { setPoints([at]); cad.say(tr('COPY  Specify second point:')); return; }
       const [ux, uy] = [at[0] - points[0][0], at[1] - points[0][1]], src = srcSk;
       change(withStandDefs(added(project, src.map((it) => { const { id: _id, ...rest } = moved(it, ux, uy); return rest; })), src, dwDefs), `COPY  ${pickedDw.length + pickedSk.length} object${pickedDw.length + pickedSk.length === 1 ? '' : 's'} copied as drawn objects, the drawing's own stay · Enter stops · ⌘Z to undo`);
       return;
     }
     if ((tool === 'move' || tool === 'copy') && many && (floor || !pickedItems.length)) {
-      if (!points.length) { setPoints([at]); cad.say(`${tool.toUpperCase()}  Specify second point:`); return; }
+      if (!points.length) { setPoints([at]); cad.say(tr`${tool.toUpperCase()}  Specify second point:`); return; }
       const [ux, uy] = [at[0] - points[0][0], at[1] - points[0][1]], [dx, dy] = [ux * units.factor, uy * units.factor];
       const n = pickedItems.length + pickedSk.length;
       if (tool === 'move') {
@@ -4258,13 +4259,13 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     }
     // Rotate with several objects picked: about a base point, by the angle to a second point (or one typed).
     if (tool === 'rotate' && many && (floor || !pickedItems.length)) {
-      if (!points.length) { setPoints([at]); cad.say('ROTATE  Specify rotation angle (degrees) or a point:'); return; }
+      if (!points.length) { setPoints([at]); cad.say(tr('ROTATE  Specify rotation angle (degrees) or a point:')); return; }
       applyRotate(points[0], Math.atan2(at[1] - points[0][1], at[0] - points[0][0])); return;
     }
     if (tool === 'arl') {
-      if (!floor) { cad.say('ARL  Add the building and its levels in Building information first.'); return; }
+      if (!floor) { cad.say(tr('ARL  Add the building and its levels in Building information first.')); return; }
       setPoints(points.length >= 2 ? [at] : [...points, at]);
-      cad.say(points.length === 1 ? 'ARL  Set the device, number or spacing and circuit on the right, then Place (or Enter).' : 'ARL  Click the end of the line:');
+      cad.say(points.length === 1 ? tr('ARL  Set the device, number or spacing and circuit on the right, then Place (or Enter).') : tr('ARL  Click the end of the line:'));
       return;
     }
     if (tool === 'match') {
@@ -4274,26 +4275,26 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         const sk = hitAt(pickable, at, pickR * pixel);
         if (sk) { mpNext.current = sk.id; cad.setTool('matchprop'); return; }
       }
-      if (!d) { cad.say(from ? 'MA  Click a device to change:' : PROMPT.match); return; }
-      if (!from || d.key === from.key) { setMatchFrom(d.key); cad.say(`MA  From ${d.label}${d.detail ? ` · ${d.detail.split(' · ')[0]}` : ''}: click each device to change.`); return; }
+      if (!d) { cad.say(from ? tr('MA  Click a device to change:') : PROMPT.match); return; }
+      if (!from || d.key === from.key) { setMatchFrom(d.key); cad.say(tr`MA  From ${d.label}${d.detail ? ` · ${d.detail.split(' · ')[0]}` : ''}: click each device to change.`); return; }
       const next = matchDevice(project, from, d, matchSet);
-      if (next === project) cad.say(`MA  ${d.label}: nothing to take from ${from.label}.`);
+      if (next === project) cad.say(tr`MA  ${d.label}: nothing to take from ${from.label}.`);
       else change(next, `MA  ${d.label} matched to ${from.label}${from.what === 'lv' && matchSet.circuit ? ` on ${from.detail.split(' · ')[0]}` : ''} · ⌘Z to undo`);
       return;
     }
     if (tool === 'move' || tool === 'copy' || tool === 'rotate') {
       if (!selSketch && !selectedItem) {
-        if (selectAt(at, pixel)) { recording()?.push(recordPicked(1), ''); cad.say(tool === 'rotate' && !hitAt(pickable, at, pickR * pixel) ? 'ROTATE  Click where it faces:' : `${tool.toUpperCase()}  Specify base point:`); } else cad.say(`${tool.toUpperCase()}  Select object:`);
+        if (selectAt(at, pixel)) { recording()?.push(recordPicked(1), ''); cad.say(tool === 'rotate' && !hitAt(pickable, at, pickR * pixel) ? tr('ROTATE  Click where it faces:') : tr`${tool.toUpperCase()}  Specify base point:`); } else cad.say(tr`${tool.toUpperCase()}  Select object:`);
         return;
       }
       if (tool === 'rotate' && !selSketch) {
         // A camera or speaker turns to face the point clicked (its coverage follows); other devices keep their way.
-        if (selectedItem?.what !== 'elv') { cad.say('ROTATE  Drawn objects, cameras and speakers only (other devices keep their orientation).'); return; }
+        if (selectedItem?.what !== 'elv') { cad.say(tr('ROTATE  Drawn objects, cameras and speakers only (other devices keep their orientation).')); return; }
         const deg = (Math.atan2(at[1] - selectedItem.y / units.factor, at[0] - selectedItem.x / units.factor) * 180) / Math.PI;
         const r = rotateElv(project, selectedItem.id, deg);
         change(r.next, r.message); setPoints([]); cad.setSelected(null); setResult(null); cad.setTool('none'); return;
       }
-      if (!points.length) { setPoints([at]); cad.say(tool === 'rotate' ? 'ROTATE  Specify rotation angle (degrees) or a point:' : `${tool.toUpperCase()}  Specify second point:`); return; }
+      if (!points.length) { setPoints([at]); cad.say(tool === 'rotate' ? tr('ROTATE  Specify rotation angle (degrees) or a point:') : tr`${tool.toUpperCase()}  Specify second point:`); return; }
       const base = points[0];
       if (tool === 'rotate') {
         const a = Math.atan2(at[1] - base[1], at[0] - base[0]);
@@ -4306,49 +4307,49 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     }
     if (tool === 'line') {
       if (last) draw({ kind: 'line', layer: curLayer, pts: [last, at], ...newProps }, `Line ${m(toM(distance(last, at)))}`);
-      setPoints([at]); cad.say('LINE  Specify next point or Enter to stop:'); return;
+      setPoints([at]); cad.say(tr('LINE  Specify next point or Enter to stop:')); return;
     }
     if (tool === 'xline' || tool === 'ray') {
       const cmd = tool === 'xline' ? 'XLINE' : 'RAY';
-      if (!last) { setPoints([at]); cad.say(`${cmd}  Specify through point:`); return; }
-      if (distance(last, at) < 1e-9) { cad.say(`${cmd}  The through point must differ from the base point:`); return; }
+      if (!last) { setPoints([at]); cad.say(tr`${cmd}  Specify through point:`); return; }
+      if (distance(last, at) < 1e-9) { cad.say(tr`${cmd}  The through point must differ from the base point:`); return; }
       draw({ kind: 'line', infinite: tool, layer: curLayer, pts: [last, at], ...newProps }, cmd === 'XLINE' ? 'Construction line' : 'Ray');
-      cad.say(`${cmd}  Specify through point or Enter to stop:`); return;
+      cad.say(tr`${cmd}  Specify through point or Enter to stop:`); return;
     }
     if (tool === 'cable' && routeService === 'elv') {
-      if (!floor || !levelSet) { cad.say('ROUTE  Set this drawing\'s level in File → Level before adding an ELV route.'); return; }
-      if (!wallLayerIds.length || !routeWalls.length) { cad.say('ROUTE  Set a shown drawing layer to Wall in File → Layer roles first.'); return; }
-      if (!points.length) { setLvRoutePlan(null); setLvRouteSelected(0); setPoints([at]); cad.say(`ROUTE  ${SYSTEM_LABEL[elvRouteSystem]} source set — click the destination:`); return; }
+      if (!floor || !levelSet) { cad.say(tr('ROUTE  Set this drawing\'s level in File → Level before adding an ELV route.')); return; }
+      if (!wallLayerIds.length || !routeWalls.length) { cad.say(tr('ROUTE  Set a shown drawing layer to Wall in File → Layer roles first.')); return; }
+      if (!points.length) { setLvRoutePlan(null); setLvRouteSelected(0); setPoints([at]); cad.say(tr`ROUTE  ${SYSTEM_LABEL[elvRouteSystem]} source set — click the destination:`); return; }
       findElvRoute(points[0], at); return;
     }
     if (tool === 'cable' && lvRouteMode === 'optimal') {
       if (!points.length) {
         const feeder = project.feeders.find((f) => f.id === cad.cableFeeder);
-        if (!feeder) { cad.say('ROUTE  Choose the LV cable first (the panel on the right).'); return; }
-        if (feeder.elvLoad) { cad.say('ROUTE  Optimal routing is LV-only in this release.'); return; }
-        if (!wallLayerIds.length || !routeWalls.length) { cad.say('ROUTE  Set a shown drawing layer to Wall in File → Layer roles first.'); return; }
-        setLvRoutePlan(null); setLvRouteSelected(0); setPoints([at]); cad.say('ROUTE  Specify destination point:'); return;
+        if (!feeder) { cad.say(tr('ROUTE  Choose the LV cable first (the panel on the right).')); return; }
+        if (feeder.elvLoad) { cad.say(tr('ROUTE  Optimal routing is LV-only in this release.')); return; }
+        if (!wallLayerIds.length || !routeWalls.length) { cad.say(tr('ROUTE  Set a shown drawing layer to Wall in File → Layer roles first.')); return; }
+        setLvRoutePlan(null); setLvRouteSelected(0); setPoints([at]); cad.say(tr('ROUTE  Specify destination point:')); return;
       }
       findLvRoute(points[0], at); return;
     }
-    if (tool === 'tray' || tool === 'cable') { setPoints((p) => [...p, at]); cad.say(`${tool === 'tray' ? 'TRAY' : 'ROUTE'}  Specify next point${points.length ? ', Enter to finish' : ''}:`); return; }
+    if (tool === 'tray' || tool === 'cable') { setPoints((p) => [...p, at]); cad.say(tr`${tool === 'tray' ? tr('TRAY') : tr('ROUTE')}  Specify next point${points.length ? tr(', Enter to finish') : ''}:`); return; }
     if (tool === 'link') {
       const feeder = project.feeders.find((f) => f.id === cad.cableFeeder);
-      if (!feeder) { cad.say('LINK  Choose the cable first (the panel on the right).'); return; }
+      if (!feeder) { cad.say(tr('LINK  Choose the cable first (the panel on the right).')); return; }
       const o = await view.pick(at[0], at[1], pickR * pixel, pickOn);
       const pts = o ? objectPath(view, o) : [];
-      if (pts.length < 2) { cad.say('LINK  That is not a line or polyline. Click a line of the drawing:'); return; }
+      if (pts.length < 2) { cad.say(tr('LINK  That is not a line or polyline. Click a line of the drawing:')); return; }
       draw({ kind: 'pline', layer: CABLE_LAYER, pts, cable: { feederId: feeder.id } }, `Cable route of ${cableLabel(project, feeder)}: ${m(toM(pathLength(pts)))} (linked from ${view.info.layers[o!.layer]?.name ?? 'the drawing'})`);
       return;
     }
     if (tool === 'pline') {
       if (points.length >= 3 && distance(at, points[0]) <= 8 * pixel) { finishPline(true); return; }
-      setPoints((p) => [...p, at]); cad.say('PLINE  Specify next point or [Close], Enter to finish:'); return;
+      setPoints((p) => [...p, at]); cad.say(tr('PLINE  Specify next point or [Close], Enter to finish:')); return;
     }
     // INSERT: the block waiting at the cursor goes where the click is (unless its attributes are being answered).
     if (tool === 'insert') {
-      if (attPend) { if (!attPend.dialog) { const ad = attPend.asked[attPend.i]; cad.say(`INSERT  ${ad.prompt || ad.tag} <${ad.text ?? ''}>:`); } return; }
-      if (!insBlock) { cad.say('INSERT  Type the block name first. Block name:'); input.current?.focus(); return; }
+      if (attPend) { if (!attPend.dialog) { const ad = attPend.asked[attPend.i]; cad.say(tr`INSERT  ${ad.prompt || ad.tag} <${ad.text ?? ''}>:`); } return; }
+      if (!insBlock) { cad.say(tr('INSERT  Type the block name first. Block name:')); input.current?.focus(); return; }
       placeInsert(insBlock, at); return;
     }
     // ATTDEF's Pick on plan: the insertion point, then back to the dialog.
@@ -4356,96 +4357,96 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     // ATTEDIT: the block clicked, then its attributes in the dialog.
     if (tool === 'attedit') {
       const sk = hitAt(pickable, at, pickR * pixel);
-      if (!sk || sk.kind !== 'insert') { cad.say(`ATTEDIT  ${sk ? `That is a ${kindOf(sk).toLowerCase()}, not a block. ` : ''}Select a block:`); return; }
-      if (!attdefsOf(blockDefOf(defs, sk.block)).length) { cad.say(`ATTEDIT  "${sk.block}" has no attributes. Select a block:`); return; }
+      if (!sk || sk.kind !== 'insert') { cad.say(tr`ATTEDIT  ${sk ? tr`That is a ${kindOf(sk).toLowerCase()}, not a block. ` : ''}Select a block:`); return; }
+      if (!attdefsOf(blockDefOf(defs, sk.block)).length) { cad.say(tr`ATTEDIT  "${sk.block}" has no attributes. Select a block:`); return; }
       cad.setSelected(`sk:${sk.id}`); setResult({ kind: 'sketch', it: sk }); setAttEdit(sk.id); cad.setTool('none'); return;
     }
     // -BLOCK: the base point clicked, then the objects clicked (Enter when done).
     if (tool === 'block' && blk) {
-      if (blk.step === 'base') { setBlk({ ...blk, step: 'objects', base: at }); cad.say(`BLOCK  Select objects${pickedSk.length ? ` (${picks(pickedSk.length)})` : ''} — Enter when done:`); return; }
-      if (blk.step === 'objects') { const sk = hitAt(pickable, at, pickR * pixel); if (!sk) { cad.say('BLOCK  Nothing there. Select objects — Enter when done:'); return; } const sks = pickedKeys.has(`sk:${sk.id}`) ? pickedSk.filter((x) => x.id !== sk.id) : [...pickedSk, sk]; pick([], sks); cad.say(`BLOCK  ${picks(sks.length)} — Enter when done`); return; }
+      if (blk.step === 'base') { setBlk({ ...blk, step: 'objects', base: at }); cad.say(tr`BLOCK  Select objects${pickedSk.length ? ` (${picks(pickedSk.length)})` : ''} — Enter when done:`); return; }
+      if (blk.step === 'objects') { const sk = hitAt(pickable, at, pickR * pixel); if (!sk) { cad.say(tr('BLOCK  Nothing there. Select objects — Enter when done:')); return; } const sks = pickedKeys.has(`sk:${sk.id}`) ? pickedSk.filter((x) => x.id !== sk.id) : [...pickedSk, sk]; pick([], sks); cad.say(tr`BLOCK  ${picks(sks.length)} — Enter when done`); return; }
       cad.say(PROMPT.block); input.current?.focus(); return;
     }
     // The Block definition dialog stepping aside: its base point, or its objects (Enter when done).
     if (tool === 'blockpick' && blockDlg) {
       if (blockDlg.picking === 'base') { setBlockDlg({ ...blockDlg, base: at, picking: undefined }); cad.setTool('none'); return; }
       const sk = hitAt(pickable, at, pickR * pixel);
-      if (!sk) { cad.say('BLOCK  Nothing there. Select objects — Enter when done:'); return; }
+      if (!sk) { cad.say(tr('BLOCK  Nothing there. Select objects — Enter when done:')); return; }
       const sks = pickedKeys.has(`sk:${sk.id}`) ? pickedSk.filter((x) => x.id !== sk.id) : [...pickedSk, sk];
-      pick([], sks); cad.say(`BLOCK  ${picks(sks.length)} — Enter when done`); return;
+      pick([], sks); cad.say(tr`BLOCK  ${picks(sks.length)} — Enter when done`); return;
     }
     if (tool === 'point') { draw({ kind: 'point', layer: curLayer, pts: [at], ...newProps }, 'Point'); cad.say(PROMPT.point); return; }
     if (tool === 'divide' || tool === 'measure') {
       const ask = tool === 'divide' ? 'DIVIDE  Number of segments or [Block]:' : 'MEASURE  Segment length or [Block]:';
       if (divPick) { cad.say(ask); return; }
       const sk = hitAt(pickable, at, pickR * pixel);
-      if (!sk || !canDivide(sk)) { cad.say(`${tool.toUpperCase()}  ${sk ? `A ${kindOf(sk).toLowerCase()} cannot be ${tool === 'divide' ? 'divided' : 'measured out'}. ` : ''}Click a line, polyline, arc, circle or ellipse:`); return; }
+      if (!sk || !canDivide(sk)) { cad.say(tr`${tool.toUpperCase()}  ${sk ? tr`A ${kindOf(sk).toLowerCase()} cannot be ${tool === 'divide' ? tr('divided') : tr('measured out')}. ` : ''}Click a line, polyline, arc, circle or ellipse:`); return; }
       setDivPick({ it: sk, at }); cad.setSelected(`sk:${sk.id}`); setResult({ kind: 'sketch', it: sk });
       cad.say(ask); input.current?.focus(); return;
     }
     if (tool === 'rect') {
-      if (!last) { setPoints([at]); cad.say('RECTANG  Specify other corner point:'); return; }
+      if (!last) { setPoints([at]); cad.say(tr('RECTANG  Specify other corner point:')); return; }
       const pts = rectangle(last, at);
       draw({ kind: 'pline', layer: curLayer, pts, closed: true, ...newProps }, `Rectangle ${m(toM(Math.abs(at[0] - last[0])))} × ${m(toM(Math.abs(at[1] - last[1])))}`);
       setPoints([]); cad.say(PROMPT.rect); return;
     }
     if (tool === 'circle') {
-      if (!last) { setPoints([at]); cad.say('CIRCLE  Specify radius (a point, or type it):'); return; }
+      if (!last) { setPoints([at]); cad.say(tr('CIRCLE  Specify radius (a point, or type it):')); return; }
       finishCircle(distance(last, at)); return;
     }
     if (tool === 'arc') {
-      if (points.length < 2) { setPoints((p) => [...p, at]); cad.say(points.length ? 'ARC  Specify end point:' : 'ARC  Specify second point:'); return; }
+      if (points.length < 2) { setPoints((p) => [...p, at]); cad.say(points.length ? tr('ARC  Specify end point:') : tr('ARC  Specify second point:')); return; }
       const a = arcThrough(points[0], points[1], at);
-      if (!a) cad.say('ARC  The three points are in line; pick another end point.');
+      if (!a) cad.say(tr('ARC  The three points are in line; pick another end point.'));
       else { draw({ ...a, layer: curLayer, ...newProps } as Omit<SketchItem, 'id'>, `Arc radius ${m(toM(a.r ?? 0))}`); setPoints([]); cad.say(PROMPT.arc); }
       return;
     }
     if (tool === 'circle2p') {
-      if (!last) { setPoints([at]); cad.say('CIRCLE  Specify other end of the diameter:'); return; }
+      if (!last) { setPoints([at]); cad.say(tr('CIRCLE  Specify other end of the diameter:')); return; }
       const q = circle2P(last, at);
       if (q.r > 0) draw({ kind: 'circle', layer: curLayer, pts: [q.c], r: q.r, ...newProps }, `Circle radius ${m(toM(q.r))}`);
       setPoints([]); cad.say(PROMPT.circle2p); return;
     }
     if (tool === 'circle3p') {
-      if (points.length < 2) { setPoints((p) => [...p, at]); cad.say(points.length ? 'CIRCLE  Specify third point on the circle:' : 'CIRCLE  Specify second point on the circle:'); return; }
+      if (points.length < 2) { setPoints((p) => [...p, at]); cad.say(points.length ? tr('CIRCLE  Specify third point on the circle:') : tr('CIRCLE  Specify second point on the circle:')); return; }
       const q = circleThrough(points[0], points[1], at);
-      if (!q) { cad.say('CIRCLE  The three points are in line; pick another third point.'); return; }
+      if (!q) { cad.say(tr('CIRCLE  The three points are in line; pick another third point.')); return; }
       draw({ kind: 'circle', layer: curLayer, pts: [q.c], r: q.r, ...newProps }, `Circle radius ${m(toM(q.r))}`);
       setPoints([]); cad.say(PROMPT.circle3p); return;
     }
     if (tool === 'circled') {
-      if (!last) { setPoints([at]); cad.say('CIRCLE  Specify diameter (a point, or type it):'); return; }
+      if (!last) { setPoints([at]); cad.say(tr('CIRCLE  Specify diameter (a point, or type it):')); return; }
       finishCircle(distance(last, at) / 2); return;
     }
     if (tool === 'arcsce') {
-      if (points.length < 2) { setPoints((p) => [...p, at]); cad.say(points.length ? 'ARC  Specify end point (anticlockwise):' : 'ARC  Specify center point:'); return; }
+      if (points.length < 2) { setPoints((p) => [...p, at]); cad.say(points.length ? tr('ARC  Specify end point (anticlockwise):') : tr('ARC  Specify center point:')); return; }
       const a = arcStartCentreEnd(points[0], points[1], at);
-      if (!a) cad.say('ARC  Pick an end point away from the centre.');
+      if (!a) cad.say(tr('ARC  Pick an end point away from the centre.'));
       else { draw({ ...a, layer: curLayer, ...newProps } as Omit<SketchItem, 'id'>, `Arc radius ${m(toM(a.r ?? 0))}`); setPoints([]); cad.say(PROMPT.arcsce); }
       return;
     }
     if (tool === 'polygon') {
-      if (!last) { setPoints([at]); cad.say(`POLYGON  Specify radius (a point, or type it), or [Inscribed/Circumscribed] <${polyIn ? 'I' : 'C'}>:`); return; }
+      if (!last) { setPoints([at]); cad.say(tr`POLYGON  Specify radius (a point, or type it), or [Inscribed/Circumscribed] <${polyIn ? 'I' : 'C'}>:`); return; }
       finishPolygon(at); return;
     }
     if (tool === 'ellipse') {
-      if (points.length < 2) { setPoints((p) => [...p, at]); cad.say(points.length ? 'ELLIPSE  Specify distance to the other axis:' : ellAxis ? 'ELLIPSE  Specify other end of the axis:' : 'ELLIPSE  Specify end of the axis:'); return; }
+      if (points.length < 2) { setPoints((p) => [...p, at]); cad.say(points.length ? tr('ELLIPSE  Specify distance to the other axis:') : ellAxis ? tr('ELLIPSE  Specify other end of the axis:') : tr('ELLIPSE  Specify end of the axis:')); return; }
       finishEllipse(at); return;
     }
     if (tool === 'wipeout') {
       if (cloudPoly) {
         if (points.length >= 3 && distance(at, points[0]) <= 8 * pixel) { finishMask(points); return; }
-        setPoints((p) => [...p, at]); cad.say(`MASK  Specify next point${points.length >= 2 ? ', Enter or C to close' : ''}:`); return;
+        setPoints((p) => [...p, at]); cad.say(tr`MASK  Specify next point${points.length >= 2 ? tr(', Enter or C to close') : ''}:`); return;
       }
-      if (!last) { setPoints([at]); cad.say('MASK  Specify opposite corner:'); return; }
+      if (!last) { setPoints([at]); cad.say(tr('MASK  Specify opposite corner:')); return; }
       finishMask(rectangle(last, at)); return;
     }
     if (tool === 'revcloud') {
       if (cloudPoly) {
         if (points.length >= 3 && distance(at, points[0]) <= 8 * pixel) { finishCloud(points); return; }
-        setPoints((p) => [...p, at]); cad.say(`REVCLOUD  Specify next point${points.length >= 2 ? ', Enter or C to close' : ''}:`); return;
+        setPoints((p) => [...p, at]); cad.say(tr`REVCLOUD  Specify next point${points.length >= 2 ? tr(', Enter or C to close') : ''}:`); return;
       }
-      if (!last) { setPoints([at]); cad.say('REVCLOUD  Specify opposite corner:'); return; }
+      if (!last) { setPoints([at]); cad.say(tr('REVCLOUD  Specify opposite corner:')); return; }
       finishCloud(rectangle(last, at)); return;
     }
     if (tool === 'mtext') {
@@ -4468,14 +4469,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       // The current text style's height, else (0) asked each time from the annotation text height.
       const style = currentTextStyle(project);
       cad.setTextAt(at);
-      if (style.heightMm > 0) { setTextAsk({ step: 'rot', mm: style.heightMm, rot: 0 }); cad.say('TEXT  Specify rotation angle <0>:'); }
-      else { setTextAsk({ step: 'height', mm: anno.textMm, rot: 0 }); cad.say(`TEXT  Specify height <${anno.textMm} mm>:`); }
+      if (style.heightMm > 0) { setTextAsk({ step: 'rot', mm: style.heightMm, rot: 0 }); cad.say(tr('TEXT  Specify rotation angle <0>:')); }
+      else { setTextAsk({ step: 'height', mm: anno.textMm, rot: 0 }); cad.say(tr`TEXT  Specify height <${anno.textMm} mm>:`); }
       input.current?.focus(); return;
     }
     if (tool === 'hatchedit') { heClick(at, pixel); return; }
     if (tool === 'boundary') {
       const o = areaAround(at, boundIsl);
-      if (!o) { cad.say('BOUNDARY  No closed area around that point. Click inside one, or Enter:'); return; }
+      if (!o) { cad.say(tr('BOUNDARY  No closed area around that point. Click inside one, or Enter:')); return; }
       // The outline (a circle stays a circle) and, with islands on, a closed polyline for each island, on the current layer.
       const outer: Omit<SketchItem, 'id'> = o.circle ? { kind: 'circle', layer: curLayer, pts: [o.circle.c], r: o.circle.r } : { kind: 'pline', layer: curLayer, pts: o.pts, closed: true };
       const isl = o.holes.map((h, i): Omit<SketchItem, 'id'> => {
@@ -4488,21 +4489,21 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (tool === 'hatch') {
       if (hatchPick !== 'point') { hatchClick(at, pixel); return; }
       const o = areaAround(at, hatchOpts.islands);
-      if (!o) { cad.say('HATCH  No closed object, room or area bounded by lines around that point: draw a closed polyline first.'); return; }
+      if (!o) { cad.say(tr('HATCH  No closed object, room or area bounded by lines around that point: draw a closed polyline first.')); return; }
       makeHatch(o);
       return;
     }
-    if (tool === 'leader') { setPoints((p) => [...p, at]); cad.say(points.length ? 'LEADER  Next point, or type the text and Enter:' : 'LEADER  Specify next point:'); if (points.length) input.current?.focus(); return; }
+    if (tool === 'leader') { setPoints((p) => [...p, at]); cad.say(points.length ? tr('LEADER  Next point, or type the text and Enter:') : tr('LEADER  Specify next point:')); if (points.length) input.current?.focus(); return; }
     if (tool === 'rtag') {
       const room = roomAtPoint(at);
-      if (!room) { cad.say('ROOMTAG  No room with an outline there: add it first (Room area, Trace or Rooms).'); return; }
+      if (!room) { cad.say(tr('ROOMTAG  No room with an outline there: add it first (Room area, Trace or Rooms).')); return; }
       const c = centreOf(room.outline!.map(([x, y]): Pt => [x / units.factor, y / units.factor]));
       if (view) change(roomTagItems(room.name, room.areaM2, c, textH).reduce((q, x) => addSketch(q, view.file, x).project, project), `Room tag ${room.name} · ⌘Z to undo`);
       return;
     }
     if (tool === 'planbase') {
       cad.setTool('none');
-      if (!view || !floor || !levelSet) { cad.say('PLANBASE  This drawing is not a level\'s plan yet: choose its Level first.'); return; }
+      if (!view || !floor || !levelSet) { cad.say(tr('PLANBASE  This drawing is not a level\'s plan yet: choose its Level first.')); return; }
       change(withPlanBase(project, floor.ref, { x: at[0], y: at[1] }), `Base point of ${floorLabel(project.building, floor)} set · ⌘Z to undo`);
       return;
     }
@@ -4518,10 +4519,10 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       }
       if (tool === 'dim' && !points.length && pixel > 1e-6 && dimPicksObject(cursor.snap)) {
         const { round, line } = await roundOrLineAt(at, pixel);
-        if (round) { const k = round.ends ? 'radius' : 'diameter'; setRadPick({ c: round.c, r: round.r, k }); cad.say(`DIM  ${k === 'radius' ? 'Radius of the arc' : 'Diameter of the circle'}: dimension line location:`); return; }
-        if (line && distance(line[0], line[1]) > 0) { setPoints([line[0], line[1]]); cad.say('DIM  The line picked: dimension line location:'); return; }
+        if (round) { const k = round.ends ? 'radius' : 'diameter'; setRadPick({ c: round.c, r: round.r, k }); cad.say(tr`DIM  ${k === 'radius' ? tr('Radius of the arc') : tr('Diameter of the circle')}: dimension line location:`); return; }
+        if (line && distance(line[0], line[1]) > 0) { setPoints([line[0], line[1]]); cad.say(tr('DIM  The line picked: dimension line location:')); return; }
       }
-      if (points.length < 2) { setPoints((p) => [...p, at]); cad.say(points.length ? `${name}  Specify dimension line location:` : `${name}  Specify second extension line origin:`); return; }
+      if (points.length < 2) { setPoints((p) => [...p, at]); cad.say(points.length ? tr`${name}  Specify dimension line location:` : tr`${name}  Specify second extension line origin:`); return; }
       // Linear: horizontal or vertical by where the line is dragged; DIM is aligned beside an oblique pair, as Aligned
       // always is. It measures along its line.
       const dir = tool === 'dimlin' ? linearDir(points[0], points[1], at) : tool === 'dim' ? dimDirFor(points[0], points[1], at) : undefined;
@@ -4532,9 +4533,9 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     }
     if (tool === 'dimcont' || tool === 'dimbase') {
       const name = tool === 'dimcont' ? 'DIMCONTINUE' : 'DIMBASELINE';
-      if (!lastDim) { cad.say(`${name}  No dimension on this drawing to go on from: draw one first (DIM or DLI).`); return; }
+      if (!lastDim) { cad.say(tr`${name}  No dimension on this drawing to go on from: draw one first (DIM or DLI).`); return; }
       const next = chainDim(lastDim, at);
-      if (!next) { cad.say(`${name}  That point measures nothing along the dimension line.`); return; }
+      if (!next) { cad.say(tr`${name}  That point measures nothing along the dimension line.`); return; }
       const len = dimMeasure(next);
       // One drawn before dimension styles carries its length as text: so does the next.
       draw({ ...(next.look ? next : { ...next, text: toM(len).toFixed(2) }), layer: dimLayerNow }, `${tool === 'dimcont' ? 'Continued' : 'Baseline'} dimension ${m(toM(len))}`);
@@ -4545,48 +4546,48 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const skHit = shiftKey && !d ? hitAt(pickable, at, pickR * pixel) : undefined;
       if (d && shiftKey) {
         const items = pickedKeys.has(d.key) ? pickedItems.filter((x) => x.key !== d.key) : [...pickedItems, d];
-        pick(items, pickedSk, pickedDw); cad.say(`SEL  ${picks(items.length + pickedSk.length + pickedDw.length)}`); return;
+        pick(items, pickedSk, pickedDw); cad.say(tr`SEL  ${picks(items.length + pickedSk.length + pickedDw.length)}`); return;
       }
       if (skHit) {
         const sks = pickedKeys.has(`sk:${skHit.id}`) ? pickedSk.filter((x) => x.id !== skHit.id) : [...pickedSk, skHit];
-        pick(pickedItems, sks, pickedDw); cad.say(`SEL  ${picks(pickedItems.length + sks.length + pickedDw.length)}`); return;
+        pick(pickedItems, sks, pickedDw); cad.say(tr`SEL  ${picks(pickedItems.length + sks.length + pickedDw.length)}`); return;
       }
       // Shift-click on an object of the opened drawing adds it to what is picked (or takes it off).
       const dwHit = shiftKey && !d ? await view.pick(at[0], at[1], pickR * pixel, pickOn) : null;
       if (dwHit) {
         const dws = pickedKeys.has(`dw:${dwHit.handle}`) ? pickedDw.filter((o) => o.handle !== dwHit.handle) : [...pickedDw, dwHit];
-        pick(pickedItems, pickedSk, dws); cad.say(`SEL  ${picks(pickedItems.length + pickedSk.length + dws.length)}`); return;
+        pick(pickedItems, pickedSk, dws); cad.say(tr`SEL  ${picks(pickedItems.length + pickedSk.length + dws.length)}`); return;
       }
       setPicked([]);
-      if (d) { cad.setSelected(d.key); setResult({ kind: 'device', it: d }); cad.say(`LIST  ${d.label}${d.detail ? ` · ${d.detail}` : ''}${d.room ? ` · ${d.room}` : ''}`); return; }
+      if (d) { cad.setSelected(d.key); setResult({ kind: 'device', it: d }); cad.say(tr`LIST  ${d.label}${d.detail ? ` · ${d.detail}` : ''}${d.room ? ` · ${d.room}` : ''}`); return; }
       cad.setSelected(null);
       const sk = hitAt(pickable, at, pickR * pixel);
-      if (sk) { cad.setSelected(`sk:${sk.id}`); setResult({ kind: 'sketch', it: sk }); cad.say(`LIST  ${sk.tray ? `Cable tray ${sk.tray.widthMm} mm, ${m(toM(trayLength(sk)))}${sk.tray.route ? ` on route ${sk.tray.route}` : ', no route'}` : sk.cable ? `Cable route of ${cableLabels[sk.id] ?? sk.cable.feederId}, ${m(toM(pathLength(sk.pts)))}` : sk.kind === 'pline' ? 'Polyline' : sk.kind} on ${sk.layer} (drawn here)`); return; }
+      if (sk) { cad.setSelected(`sk:${sk.id}`); setResult({ kind: 'sketch', it: sk }); cad.say(tr`LIST  ${sk.tray ? tr`Cable tray ${sk.tray.widthMm} mm, ${m(toM(trayLength(sk)))}${sk.tray.route ? tr` on route ${sk.tray.route}` : tr(', no route')}` : sk.cable ? tr`Cable route of ${cableLabels[sk.id] ?? sk.cable.feederId}, ${m(toM(pathLength(sk.pts)))}` : sk.kind === 'pline' ? tr('Polyline') : sk.kind} on ${sk.layer} (drawn here)`); return; }
       const o = await view.pick(at[0], at[1], pickR * pixel, pickOn);
       setResult(o ? { kind: 'object', o } : null);
-      if (o) cad.say(`LIST  ${o.kind}${o.block ? ` ${o.block}` : ''} on ${view.info.layers[o.layer]?.name ?? '?'}${o.length !== undefined && !o.closed ? `, length ${m(toM(o.length))}` : ''}${o.area !== undefined ? `, area ${m2(toM2(o.area))}` : ''}`);
+      if (o) cad.say(tr`LIST  ${o.kind}${o.block ? ` ${o.block}` : ''} on ${view.info.layers[o.layer]?.name ?? '?'}${o.length !== undefined && !o.closed ? tr`, length ${m(toM(o.length))}` : ''}${o.area !== undefined ? tr`, area ${m2(toM2(o.area))}` : ''}`);
     } else if (tool === 'dist') {
-      if (points.length === 0) { setPoints([at]); setResult(null); cad.say('DI  Specify second point:'); return; }
+      if (points.length === 0) { setPoints([at]); setResult(null); cad.say(tr('DI  Specify second point:')); return; }
       const a = points[0];
       setResult({ kind: 'dist', a, b: at });
-      cad.say(`Distance = ${m(toM(distance(a, at)))}, Angle = ${angleDeg(a, at).toFixed(2)}°, ΔX = ${m(toM(at[0] - a[0]))}, ΔY = ${m(toM(at[1] - a[1]))}`);
+      cad.say(tr`Distance = ${m(toM(distance(a, at)))}, Angle = ${angleDeg(a, at).toFixed(2)}°, ΔX = ${m(toM(at[0] - a[0]))}, ΔY = ${m(toM(at[1] - a[1]))}`);
       setPoints([]);
     } else if (tool === 'area' || tool === 'trace') {
       if (objectMode && tool === 'area') {
         const o = await view.pick(at[0], at[1], pickR * pixel, pickOn, true);
-        if (!o || o.area === undefined) { cad.say('AREA  That is not a closed object (polyline, circle, hatch). Select a closed object:'); return; }
+        if (!o || o.area === undefined) { cad.say(tr('AREA  That is not a closed object (polyline, circle, hatch). Select a closed object:')); return; }
         const segs: Pt[] = [];
         for (let i = o.seg_start; i < o.seg_end; i += 1) segs.push([view.segs[i * 4] + view.info.origin[0], view.segs[i * 4 + 1] + view.info.origin[1]]);
         setResult({ kind: 'area', points: segs, how: 'object' });
-        cad.say(`Area = ${m2(toM2(o.area))}${o.length !== undefined ? `, Perimeter = ${m(toM(o.length))}` : ''}`);
+        cad.say(tr`Area = ${m2(toM2(o.area))}${o.length !== undefined ? tr`, Perimeter = ${m(toM(o.length))}` : ''}`);
         return;
       }
       if (points.length >= 3 && distance(at, points[0]) <= 8 * pixel) { finishArea(points); return; }
       if (points.length === 0) setResult(null);
       setPoints((p) => [...p, at]);
-      cad.say(`${tool === 'trace' ? 'TRACE' : 'AREA'}  Specify next corner point or press Enter to close:`);
+      cad.say(tr`${tool === 'trace' ? tr('TRACE') : tr('AREA')}  Specify next corner point or press Enter to close:`);
     } else if (tool === 'dev') {
-      if (!floor) { cad.say('DEV  Add the building and its levels in Building information first; devices are kept per level.'); return; }
+      if (!floor) { cad.say(tr('DEV  Add the building and its levels in Building information first; devices are kept per level.')); return; }
       try {
         const [x, y] = [at[0] * units.factor, at[1] * units.factor];
         const r = 'elv' in item.kind ? placeElv(project, (ELV_PALETTE.find((e) => e.id === item.id) ?? ELV_PALETTE[0]).kind.elv, floor.ref, x, y)
@@ -4597,32 +4598,32 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         if (devType && max !== undefined && now && (now.points?.[devType] ?? 0) >= max) {
           const n = now.points![devType]!, nx = nextWithRoom(finalCircuits(r.project), now, devType);
           const nxName = nx && (nx.boardId === now.boardId ? circuitWay(nx) : circuitLabel(r.project, nx));
-          setTimeout(() => cad.say(`DEV  ${circuitLabel(r.project, now)} is ${n > max ? 'over' : 'full'}: ${n} of ${max} (Rules sheet).${nx ? ` Next with room: ${nxName} — Tab to use it, or pick a circuit` : ' No circuit with room: pick a circuit, or add one in the load schedule'}`));
+          setTimeout(() => cad.say(tr`DEV  ${circuitLabel(r.project, now)} is ${n > max ? tr('over') : tr('full')}: ${n} of ${max} (Rules sheet).${nx ? tr` Next with room: ${nxName} — Tab to use it, or pick a circuit` : tr(' No circuit with room: pick a circuit, or add one in the load schedule')}`));
         }
-      } catch (e) { cad.say(`DEV  ${e instanceof Error ? e.message : String(e)}`); }
+      } catch (e) { cad.say(tr`DEV  ${e instanceof Error ? e.message : String(e)}`); }
     } else if (tool === 'wire') {
       wireOne(at, pixel);
     } else if (tool === 'fill') {
-      if (!floor) { cad.say('FILL  Add the building and its levels in Building information first.'); return; }
+      if (!floor) { cad.say(tr('FILL  Add the building and its levels in Building information first.')); return; }
       const level = { building: floor.ref.building, level: floor.ref.level }, here = roomAtPointOf(project, floor, at, units.factor);
       if (here && roomScope !== 'room') {
         const { rooms, left } = roomsInScope(project, here, roomScope);
         const r = fillRooms(project, level, fillItem.kind.elv, rooms.map((x) => ({ name: x.name, outline: x.outline! })));
         const message = left ? r.message.replace(' · ⌘Z to undo', ` — ${left} more over ${ROOM_SCOPE_MAX} rooms a run · ⌘Z to undo`) : r.message;
-        if (r.next) change(r.next, message); else cad.say(`FILL  ${message}`);
+        if (r.next) change(r.next, message); else cad.say(tr`FILL  ${message}`);
         return;
       }
       const r = fillAt(project, level, fillItem.kind.elv, [at[0] * units.factor, at[1] * units.factor]);
-      if (r.next) change(r.next, r.message); else cad.say(`FILL  ${r.message}`);
+      if (r.next) change(r.next, r.message); else cad.say(tr`FILL  ${r.message}`);
     } else if (tool === 'lux') {
-      if (!floor) { cad.say('LUX  Add the building and its levels in Building information first.'); return; }
+      if (!floor) { cad.say(tr('LUX  Add the building and its levels in Building information first.')); return; }
       const room = roomAtPointOf(project, floor, at, units.factor);
-      if (!room) { cad.say('LUX  No room with an outline there: add it first (Room area, Trace or Rooms).'); return; }
+      if (!room) { cad.say(tr('LUX  No room with an outline there: add it first (Room area, Trace or Rooms).')); return; }
       const r = lightingOf(project, room, { ...luxSet, lux: undefined, ceil: undefined, wp: undefined });
       setLuxRoom(room.id); setLuxSet((s) => ({ ...s, lux: undefined, ceil: undefined, wp: undefined }));
-      cad.say(r.result.invalid ? `LUX  ${room.name}: ${r.result.invalid}` : `LUX  ${room.name}: ${r.result.count} light${r.result.count === 1 ? '' : 's'} for ${r.input.targetLux} lx — set the luminaire and circuit, then Place.`);
+      cad.say(r.result.invalid ? tr`LUX  ${room.name}: ${r.result.invalid}` : tr`LUX  ${room.name}: ${r.result.count} light${r.result.count === 1 ? '' : 's'} for ${r.input.targetLux} lx — set the luminaire and circuit, then Place.`);
     } else if (tool === 'sockroom') {
-      if (!floor) { cad.say('SOCK  Add the building and its levels in Building information first.'); return; }
+      if (!floor) { cad.say(tr('SOCK  Add the building and its levels in Building information first.')); return; }
       if (sockOf?.outline && sockLayout && sockRoom) {
         // A socket within reach of the click is taken off (or put back); else a wall within 0.3 m is left out (or taken back).
         const reach = Math.max(rUnits, 8 * pixel);
@@ -4633,41 +4634,41 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         return;
       }
       const room = roomAtPointOf(project, floor, at, units.factor);
-      if (!room) { cad.say('SOCK  No room with an outline there: add it first (Room area, Trace or Rooms).'); return; }
+      if (!room) { cad.say(tr('SOCK  No room with an outline there: add it first (Room area, Trace or Rooms).')); return; }
       const l = socketLayout(room.outline!, { spacingM: Number(sockSet.spacing) || 0, skip: [], off: [] });
       setSockRoom(room.id); setSockSkip([]); setSockOff([]);
-      cad.say(`SOCK  ${room.name}: ${l.sockets.length} socket${l.sockets.length === 1 ? '' : 's'} on ${m(l.usedM)} of wall — click a wall to leave it out, a socket to take it off, then Place.`);
+      cad.say(tr`SOCK  ${room.name}: ${l.sockets.length} socket${l.sockets.length === 1 ? '' : 's'} on ${m(l.usedM)} of wall — click a wall to leave it out, a socket to take it off, then Place.`);
     } else if (tool === 'roomtemplate') {
-      if (!floor) { cad.say('RDT  Add the building and its levels in Building information first.'); return; }
+      if (!floor) { cad.say(tr('RDT  Add the building and its levels in Building information first.')); return; }
       const room = roomAtPointOf(project, floor, at, units.factor);
-      if (!room) { cad.say('RDT  No room with an outline there: add it first (Room area, Trace or Rooms).'); return; }
+      if (!room) { cad.say(tr('RDT  No room with an outline there: add it first (Room area, Trace or Rooms).')); return; }
       setRoomTemplateRoom(room.id);
       if (!roomTemplateLighting) setRoomTemplateLighting(circuits.find((f) => (f.points?.ltg ?? 0) > 0 || /light/i.test(f.name ?? ''))?.id ?? '');
       if (!roomTemplatePower) setRoomTemplatePower(circuits.find((f) => (f.points?.s13t ?? 0) > 0 || (f.points?.s13 ?? 0) > 0 || /power|socket/i.test(f.name ?? ''))?.id ?? '');
-      cad.say(`RDT  ${room.name}: review the bounded proposal and circuits, then Approve.`);
+      cad.say(tr`RDT  ${room.name}: review the bounded proposal and circuits, then Approve.`);
     } else if (tool === 'em') {
-      if (!floor) { cad.say('EM  Add the building and its levels in Building information first.'); return; }
+      if (!floor) { cad.say(tr('EM  Add the building and its levels in Building information first.')); return; }
       const atM: Pt = [at[0] * units.factor, at[1] * units.factor];
-      if (emSet.mode === 'route') { setPoints((p) => [...p, at]); cad.say(`EM  Specify next point of the escape route${points.length ? ', Enter to finish' : ''}:`); return; }
-      if (emSet.mode === 'point') { setEm((e) => ({ ...e, points: [...e.points, { at: atM, kind: emSet.kind }] })); cad.say(`EM  ${EMPHASIS_LABEL[emSet.kind]} marked.`); return; }
+      if (emSet.mode === 'route') { setPoints((p) => [...p, at]); cad.say(tr`EM  Specify next point of the escape route${points.length ? tr(', Enter to finish') : ''}:`); return; }
+      if (emSet.mode === 'point') { setEm((e) => ({ ...e, points: [...e.points, { at: atM, kind: emSet.kind }] })); cad.say(tr`EM  ${EMPHASIS_LABEL[emSet.kind]} marked.`); return; }
       const room = roomAtPointOf(project, floor, at, units.factor);
-      if (!room) { cad.say('EM  No room with an outline there: add it first (Room area, Trace or Rooms).'); return; }
+      if (!room) { cad.say(tr('EM  No room with an outline there: add it first (Room area, Trace or Rooms).')); return; }
       const on = em.rooms.includes(room.id);
       setEm((e) => ({ ...e, rooms: on ? e.rooms.filter((x) => x !== room.id) : [...e.rooms, room.id] }));
-      cad.say(on ? `EM  ${room.name}: open area taken off.` : `EM  ${room.name} (${m2(room.areaM2)}): open area${room.areaM2 > OPEN_AREA_M2 ? '' : ' — 60 m² or less: needed only when an escape route passes through it'}.`);
+      cad.say(on ? tr`EM  ${room.name}: open area taken off.` : tr`EM  ${room.name} (${m2(room.areaM2)}): open area${room.areaM2 > OPEN_AREA_M2 ? '' : tr(' — 60 m² or less: needed only when an escape route passes through it')}.`);
     } else if (tool === 'room') {
       const r = roomAround(walls, at, units.factor);
-      if (!r) { cad.say('ROOM AREA  No closed room around that point (open to the outside, or over 50 m across). Use AREA and click its corners.'); return; }
+      if (!r) { cad.say(tr('ROOM AREA  No closed room around that point (open to the outside, or over 50 m across). Use AREA and click its corners.')); return; }
       setResult({ kind: 'area', points: r.points, how: 'room', name: nameInside(r.points) });
-      cad.say(`Room area = ${m2(toM2(r.area))}`);
+      cad.say(tr`Room area = ${m2(toM2(r.area))}`);
     } else if (tool === 'name') {
       const o = await view.pick(at[0], at[1], pickR * pixel, pickOn);
       const text = o?.text?.trim();
-      if (!text) { cad.say('NAME  That is not a text. Click the room name on the drawing:'); return; }
-      if (result?.kind === 'area' && result.how !== 'object') { setResult({ ...result, name: text }); cad.say(`NAME  ${text} — Add as room… to add it`); return; }
+      if (!text) { cad.say(tr('NAME  That is not a text. Click the room name on the drawing:')); return; }
+      if (result?.kind === 'area' && result.how !== 'object') { setResult({ ...result, name: text }); cad.say(tr`NAME  ${text} — Add as room… to add it`); return; }
       const room = floor && roomAtPoint(at);
-      if (!room) { cad.say(`NAME  “${text}” is not inside a room yet: find the room first (Click inside or Trace).`); return; }
-      if (room.name.toLowerCase() === text.toLowerCase()) { cad.say(`NAME  ${room.name} already`); return; }
+      if (!room) { cad.say(tr`NAME  “${text}” is not inside a room yet: find the room first (Click inside or Trace).`); return; }
+      if (room.name.toLowerCase() === text.toLowerCase()) { cad.say(tr`NAME  ${room.name} already`); return; }
       change(renameRoom(project, room.id, text), `${room.name} renamed ${text} · ⌘Z to undo`);
     }
   }
@@ -4681,27 +4682,27 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
    * texts), each once, named by its text, added to the level (as ROOMS adds them). */
   function detectRoomsFrom(r?: CadRef) {
     if (!view) return;
-    if (!floor) { cad.say('DETECTROOMS  Add the building and its levels in Building information first; rooms are kept per level.'); return; }
+    if (!floor) { cad.say(tr('DETECTROOMS  Add the building and its levels in Building information first; rooms are kept per level.')); return; }
     const pl = r ? xr.placed.find((x) => x.ref.name === r.name) : undefined;
-    if (r && !pl) { cad.say(`DETECTROOMS  ${r.name} is not loaded: Reload it first.`); return; }
+    if (r && !pl) { cad.say(tr`DETECTROOMS  ${r.name} is not loaded: Reload it first.`); return; }
     const w: [Pt, Pt][] = pl ? Array.from({ length: pl.segs.length / 4 }, (_, i): [Pt, Pt] => [[pl.segs[i * 4], pl.segs[i * 4 + 1]], [pl.segs[i * 4 + 2], pl.segs[i * 4 + 3]]]) : walls;
     const texts = pl ? placeRefExtras(pl.g, pl.ref).texts.map((t) => ({ x: t.x, y: t.y, s: t.s, layer: pl.g.layers[t.layer]?.name }))
       : (drawn?.info.texts ?? []).filter((t) => layersOn[t.layer]).map((t) => ({ x: t.x, y: t.y, s: t.s, layer: view.info.layers[t.layer]?.name }));
     const { seeds, capped } = seedsOf(texts);
-    if (!w.length || !seeds.length) { cad.say(`DETECTROOMS  ${!w.length ? 'No wall lines shown' : 'No room names (texts) shown'}${r ? ` in ${r.name}` : ''}: rooms are found round their name texts.`); return; }
+    if (!w.length || !seeds.length) { cad.say(tr`DETECTROOMS  ${!w.length ? tr('No wall lines shown') : tr('No room names (texts) shown')}${r ? tr` in ${r.name}` : ''}: rooms are found round their name texts.`); return; }
     const found = detectRooms(seeds, (at) => roomAround(w, at, units.factor), 0.5 / units.factor ** 2);
-    if (!found.length) { cad.say('DETECTROOMS  No closed room round any room name: the walls may be open, or on a layer that is off. Use RA (click inside) or Trace.'); return; }
+    if (!found.length) { cad.say(tr('DETECTROOMS  No closed room round any room name: the walls may be open, or on a layer that is off. Use RA (click inside) or Trace.')); return; }
     const k = units.factor, rooms = found.map((f) => pickedRoom(project, f.name, f.area * k * k, view.file, floor.ref, f.points.map(([x, y]): Pt => [Math.round(x * k * 1000) / 1000, Math.round(y * k * 1000) / 1000])));
     const { project: next } = putRooms(project, rooms, floor.ref, roles);
     change(next, `DETECTROOMS  ${rooms.length} room${rooms.length === 1 ? '' : 's'} found from the walls${r ? ` of ${r.name}` : ''} on ${floorLabel(project.building, floor)}, ${m2(rooms.reduce((t, x) => t + x.areaM2, 0))} in all${capped ? ' (the first 400 room names tried)' : ''} · ⌘Z to undo`);
   }
   function addFound() {
     if (!view) return;
-    if (!floor) { cad.say('ROOMS  Add the building and its levels in Building information first; rooms are kept per level.'); return; }
-    if (!roles.some((r) => r.role === 'room')) { cad.say('ROOMS  No layer has the role Room outline: set it in File → Layer roles, or use Click inside / Trace.'); cad.setShowRoles(true); return; }
+    if (!floor) { cad.say(tr('ROOMS  Add the building and its levels in Building information first; rooms are kept per level.')); return; }
+    if (!roles.some((r) => r.role === 'room')) { cad.say(tr('ROOMS  No layer has the role Room outline: set it in File → Layer roles, or use Click inside / Trace.')); cad.setShowRoles(true); return; }
     const code = CAD_UNITS.find((u) => u.id === units.unit)!.code;
     const { rooms, zones } = roomsFromPlan(planOfView(drawn ?? view, code, layersOn), roles, project.cadLength);
-    if (!rooms.length) { cad.say('ROOMS  No closed outlines on the room-outline layers that are shown. Use Click inside or Trace.'); return; }
+    if (!rooms.length) { cad.say(tr('ROOMS  No closed outlines on the room-outline layers that are shown. Use Click inside or Trace.')); return; }
     const { project: next } = putRooms(project, rooms.map((r) => ({ ...r, file: view.file })), floor.ref, roles);
     const label = floorLabel(project.building, floor);
     change(next, `${rooms.length} room${rooms.length === 1 ? '' : 's'} from the plan on ${label}${rooms.some((r) => !r.named) ? ` (${rooms.filter((r) => !r.named).length} without a name: Pick name)` : ''}${zones ? ` · ${zones} zone outline${zones === 1 ? '' : 's'} left out` : ''}${levelSet ? '' : ' — level not set: File → Level'} · ⌘Z to undo`);
@@ -4714,7 +4715,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** A cable route along the points clicked, for the cable chosen. */
   function finishCable() {
     const feeder = project.feeders.find((f) => f.id === cad.cableFeeder);
-    if (!feeder) cad.say('ROUTE  Choose the cable first (the panel on the right).');
+    if (!feeder) cad.say(tr('ROUTE  Choose the cable first (the panel on the right).'));
     else if (points.length >= 2) draw({ kind: 'pline', layer: CABLE_LAYER, pts: points, cable: { feederId: feeder.id } }, `Cable route of ${cableLabel(project, feeder)}: ${m(toM(pathLength(points)))}`);
     setPoints([]); cad.say(PROMPT.cable);
   }
@@ -4722,11 +4723,11 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   function findLvRoute(startAt: Pt, endAt: Pt) {
     const feeder = project.feeders.find((f) => f.id === cad.cableFeeder);
     setPoints([]); setLvRouteSelected(0);
-    if (!feeder) { setLvRoutePlan({ ok: false, code: 'invalid', message: 'Choose the LV cable first.' }); cad.say('ROUTE  Choose the LV cable first.'); return; }
-    if (feeder.elvLoad) { setLvRoutePlan({ ok: false, code: 'invalid', message: 'Optimal routing is LV-only in this release. Draw this ELV supply route manually.' }); cad.say('ROUTE  Optimal routing is LV-only in this release.'); return; }
+    if (!feeder) { setLvRoutePlan({ ok: false, code: 'invalid', message: tr('Choose the LV cable first.') }); cad.say(tr('ROUTE  Choose the LV cable first.')); return; }
+    if (feeder.elvLoad) { setLvRoutePlan({ ok: false, code: 'invalid', message: tr('Optimal routing is LV-only in this release. Draw this ELV supply route manually.') }); cad.say(tr('ROUTE  Optimal routing is LV-only in this release.')); return; }
     if (!wallLayerIds.length || !routeWalls.length) {
-      const message = 'No shown drawing layer is mapped as Wall. Set Wall in File → Layer roles, then try again.';
-      setLvRoutePlan({ ok: false, code: 'invalid', message }); cad.say(`ROUTE  ${message}`); return;
+      const message = tr('No shown drawing layer is mapped as Wall. Set Wall in File → Layer roles, then try again.');
+      setLvRoutePlan({ ok: false, code: 'invalid', message }); cad.say(tr`ROUTE  ${message}`); return;
     }
     const result = planLvRoutes({
       start: [startAt[0] * units.factor, startAt[1] * units.factor],
@@ -4736,17 +4737,17 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       settings: { options: lvRouteOptions, precision: lvRoutePrecision }
     });
     setLvRoutePlan(result);
-    if (result.ok) cad.say(`ROUTE  ${result.routes.length} bounded LV option${result.routes.length === 1 ? '' : 's'} found · recommended ${result.routes[0].lengthM.toFixed(1)} m · choose and approve in the panel.`);
-    else cad.say(`ROUTE  ${result.message}`);
+    if (result.ok) cad.say(tr`ROUTE  ${result.routes.length} bounded LV option${result.routes.length === 1 ? '' : 's'} found · recommended ${result.routes[0].lengthM.toFixed(1)} m · choose and approve in the panel.`);
+    else cad.say(tr`ROUTE  ${result.message}`);
   }
   /** System-first ELV route search: walls are hard obstacles, LV routes are segregation exclusions and matching
    * containment is a preference. All three geometry sets stay in drawing units until the bounded planner rasterises. */
   function findElvRoute(startAt: Pt, endAt: Pt) {
     setPoints([]); setLvRouteSelected(0);
-    if (!floor || !levelSet) { setLvRoutePlan({ ok: false, code: 'invalid', message: 'Set this drawing\'s level in File → Level first.' }); return; }
+    if (!floor || !levelSet) { setLvRoutePlan({ ok: false, code: 'invalid', message: tr('Set this drawing\'s level in File → Level first.') }); return; }
     if (!wallLayerIds.length || !routeWalls.length) {
-      const message = 'No shown drawing layer is mapped as Wall. Set Wall in File → Layer roles, then try again.';
-      setLvRoutePlan({ ok: false, code: 'invalid', message }); cad.say(`ROUTE  ${message}`); return;
+      const message = tr('No shown drawing layer is mapped as Wall. Set Wall in File → Layer roles, then try again.');
+      setLvRoutePlan({ ok: false, code: 'invalid', message }); cad.say(tr`ROUTE  ${message}`); return;
     }
     const result = planLvRoutes({
       start: [startAt[0] * units.factor, startAt[1] * units.factor], end: [endAt[0] * units.factor, endAt[1] * units.factor],
@@ -4756,10 +4757,10 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     setLvRoutePlan(result);
     if (result.ok) {
       const check = checkElvRoute(elvRouteSystem, result.routes[0].lengthM);
-      cad.say(`ROUTE  ${result.routes.length} bounded ${SYSTEM_LABEL[elvRouteSystem]} option${result.routes.length === 1 ? '' : 's'} found · recommended ${result.routes[0].lengthM.toFixed(1)} m · ${check.status}.`);
-    } else cad.say(`ROUTE  ${result.message}`);
+      cad.say(tr`ROUTE  ${result.routes.length} bounded ${SYSTEM_LABEL[elvRouteSystem]} option${result.routes.length === 1 ? '' : 's'} found · recommended ${result.routes[0].lengthM.toFixed(1)} m · ${check.status}.`);
+    } else cad.say(tr`ROUTE  ${result.message}`);
   }
-  function resetLvRoute() { setPoints([]); setLvRoutePlan(null); setLvRouteSelected(0); cad.say(routeService === 'elv' ? `ROUTE  ${SYSTEM_LABEL[elvRouteSystem]}: click the source point:` : 'ROUTE  Click the LV route source point:'); }
+  function resetLvRoute() { setPoints([]); setLvRoutePlan(null); setLvRouteSelected(0); cad.say(routeService === 'elv' ? tr`ROUTE  ${SYSTEM_LABEL[elvRouteSystem]}: click the source point:` : tr('ROUTE  Click the LV route source point:')); }
   /** Approves one proposed route, replacing this drawing's earlier pieces for the feeder and updating schedules in the
    * same undoable project change. */
   function approveLvRoute() {
@@ -4772,7 +4773,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const added = addSketch(withoutOld, view.file, { kind: 'pline', layer: CABLE_LAYER, pts: route.points.map(([x, y]): Pt => [x / units.factor, y / units.factor]), cable: { feederId: feeder.id } }).project;
     const updated = updateSchedules(added, planDrawings(added, { file: view.file, insunits: view.info.units }));
     const letter = String.fromCharCode(65 + Math.min(lvRouteSelected, lvRoutePlan.routes.length - 1));
-    const summary = updated.lengths || updated.feederTrays || updated.trays.length ? scheduleSummary(updated) : 'schedules already matched';
+    const summary = updated.lengths || updated.feederTrays || updated.trays.length ? scheduleSummary(updated) : tr('schedules already matched');
     change(updated.project, `LV route ${letter} approved for ${cableLabel(project, feeder)}: ${route.lengthM.toFixed(1)} m${old ? ` · replaced ${old} earlier route piece${old === 1 ? '' : 's'}` : ''} · ${summary} · ⌘Z to undo`);
     setPoints([]); setLvRoutePlan(null); setLvRouteSelected(0);
   }
@@ -4782,7 +4783,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const route = lvRoutePlan.routes[Math.min(lvRouteSelected, lvRoutePlan.routes.length - 1)];
     if (!route) return;
     const check = checkElvRoute(elvRouteSystem, route.lengthM);
-    if (check.status === 'fail') { cad.say(`ROUTE  ${check.text}; choose another route.`); return; }
+    if (check.status === 'fail') { cad.say(tr`ROUTE  ${check.text}; choose another route.`); return; }
     const saved = approveElvCadRoute(project, { building: floor.ref.building, level: floor.ref.level }, elvRouteSystem, route.points, elvPreferredSegments.length > 0);
     const letter = String.fromCharCode(65 + Math.min(lvRouteSelected, lvRoutePlan.routes.length - 1));
     change(saved.project, `${saved.route.id} · ${SYSTEM_LABEL[elvRouteSystem]} route ${letter} approved: ${route.lengthM.toFixed(1)} m · ${check.status === 'review' ? 'length review required' : 'length check passed'} · ELV cable route schedule updated · ⌘Z to undo`);
@@ -4793,7 +4794,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!view) return;
     const u = updateSchedules(project, planDrawings(project, { file: view.file, insunits: view.info.units }));
     const same = JSON.stringify([u.project.trays, u.project.feeders]) === JSON.stringify([project.trays, project.feeders]);
-    if (same) { cad.say(`SCHED  Up to date: ${scheduleSummary(u)}`); return; }
+    if (same) { cad.say(tr`SCHED  Up to date: ${scheduleSummary(u)}`); return; }
     change(u.project, `Schedules updated: ${scheduleSummary(u)} · ⌘Z to undo`);
   }
   /** A cable tray run along the points clicked, at the chosen width; on a tray route only once one is chosen. */
@@ -4822,7 +4823,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const [a, b] = points;
     if (!a || !b) return;
     const e = ellAxis ? ellipseOf([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b, other) : ellipseOf(a, b, other);
-    if (!e) { cad.say('ELLIPSE  The other axis has no length; pick a point away from the first axis.'); return; }
+    if (!e) { cad.say(tr('ELLIPSE  The other axis has no length; pick a point away from the first axis.')); return; }
     const r = Math.hypot(e.ax![0], e.ax![1]);
     draw({ ...e, layer: curLayer, ...newProps } as Omit<SketchItem, 'id'>, `Ellipse ${m(toM(2 * r))} × ${m(toM(2 * r * (e.ratio ?? 1)))}`);
     setPoints([]); setEllAxis(false); cad.say(PROMPT.ellipse);
@@ -4831,14 +4832,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
    * else 15 mm long on paper at the annotation scale. */
   function finishCloud(outline: Pt[]) {
     const arc = cloudArc ?? 15 * unitsPerPaperMm(anno, units.factor);
-    if (outline.length < 3 || areaOf(outline).area <= 0) { cad.say('REVCLOUD  The outline has no area; pick another corner.'); return; }
+    if (outline.length < 3 || areaOf(outline).area <= 0) { cad.say(tr('REVCLOUD  The outline has no area; pick another corner.')); return; }
     draw({ kind: 'pline', layer: ANNO_LAYER, pts: outline, closed: true, cloud: arc }, `Revision cloud, arcs ${m(toM(arc))} long`);
     setPoints([]); cad.say(PROMPT.revcloud);
   }
   /** A Mask (MASK, WIPEOUT) over the outline (a rectangle, or the points clicked) on the annotation layer: the paper
    * colour over what was drawn before it; TEXTTOFRONT brings texts, dimensions and leaders back over it. */
   function finishMask(outline: Pt[]) {
-    if (outline.length < 3 || areaOf(outline).area <= 0) { cad.say('MASK  The outline has no area; pick another corner.'); return; }
+    if (outline.length < 3 || areaOf(outline).area <= 0) { cad.say(tr('MASK  The outline has no area; pick another corner.')); return; }
     draw({ kind: 'pline', layer: ANNO_LAYER, pts: outline, closed: true, mask: true }, 'Mask');
     setPoints([]); cad.say(PROMPT.wipeout);
   }
@@ -4850,26 +4851,26 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const c = opt ? opt.key : typedC, num = isNumber(c) && !c.startsWith('-') ? String(Number(c)) : undefined, CMD = tool.toUpperCase();
     // DRAWORDER after the objects: Front or Back at once; Above or Under then wait for the reference clicked.
     if (tool === 'draworder' && edPhase === 'points') {
-      if (drMode === 'above' || drMode === 'under') { if (c) cad.say(`DRAWORDER  Click the reference object. ${DR_REF}`); return true; }
+      if (drMode === 'above' || drMode === 'under') { if (c) cad.say(tr`DRAWORDER  Click the reference object. ${DR_REF}`); return true; }
       const k = c || 'B';
       if (k === 'F' || k === 'B') { applyDrawOrder(k === 'F' ? 'front' : 'back'); return true; }
       if (k === 'A' || k === 'U') { setDrMode(k === 'A' ? 'above' : 'under'); cad.say(DR_REF); return true; }
-      cad.say(`DRAWORDER  "${c}" is not an option. ${DR_OPTIONS}`); return true;
+      cad.say(tr`DRAWORDER  "${c}" is not an option. ${DR_OPTIONS}`); return true;
     }
     if (tool === 'texttofront') {
       const which = ({ T: 'text', D: 'dims', L: 'leaders', A: 'all' } as Record<string, TextKind>)[c || 'A'];
-      if (!which) { cad.say(`TEXTTOFRONT  "${c}" is not an option. ${PROMPT.texttofront}`); return true; }
+      if (!which) { cad.say(tr`TEXTTOFRONT  "${c}" is not an option. ${PROMPT.texttofront}`); return true; }
       applyTextToFront(which); return true;
     }
     if (tool === 'offset') {
-      if (num) { setEdSet({ ...edSet, offset: num, through: false }); setEdAsk(null); cad.say(`OFFSET  Distance ${f2(num)} m`); if (!edStep) cad.say(PROMPT.offset); return true; }
+      if (num) { setEdSet({ ...edSet, offset: num, through: false }); setEdAsk(null); cad.say(tr`OFFSET  Distance ${f2(num)} m`); if (!edStep) cad.say(PROMPT.offset); return true; }
       if (edStep) { if (c) return false; setEdStep(null); cad.say(PROMPT.offset); return true; }
       if (edAsk === 'offset') {
         if (!c) { setEdAsk(null); cad.say(PROMPT.offset); return true; }
         const s: EditSettings | undefined = c === 'T' ? { ...edSet, through: !edSet.through } : c === 'E' ? { ...edSet, erase: !edSet.erase } : c === 'L' ? { ...edSet, layer: edSet.layer === 'source' ? 'current' : 'source' } : undefined;
         if (!s) return false;
         setEdSet(s);
-        cad.say(c === 'T' ? `OFFSET  Through point: ${s.through ? 'Yes' : 'No'}` : c === 'E' ? `OFFSET  Erase source after offsetting: ${s.erase ? 'Yes' : 'No'}` : `OFFSET  Copies on the ${s.layer === 'source' ? "source object's layer" : `current layer (${DRAW_LAYER})`}`);
+        cad.say(c === 'T' ? tr`OFFSET  Through point: ${s.through ? tr('Yes') : tr('No')}` : c === 'E' ? tr`OFFSET  Erase source after offsetting: ${s.erase ? tr('Yes') : tr('No')}` : tr`OFFSET  Copies on the ${s.layer === 'source' ? tr('source object\'s layer') : tr`current layer (${DRAW_LAYER})`}`);
         cad.say(editPrompt('offset', s)); return true;
       }
       if (!c || c === 'E') { cad.setTool('none'); return true; }
@@ -4881,12 +4882,12 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         if (c && !num) return false;
         const s = num ? { ...edSet, [edAsk]: num } : edSet;
         setEdSet(s);
-        if (edAsk === 'd1') { setEdAsk('d2'); cad.say(`CHAMFER  Specify second chamfer distance <${f2(s.d2)}>:`); return true; }
+        if (edAsk === 'd1') { setEdAsk('d2'); cad.say(tr`CHAMFER  Specify second chamfer distance <${f2(s.d2)}>:`); return true; }
         setEdAsk(null); cad.say(editPrompt(tool, s)); return true;
       }
-      if (num) { const s = fil ? { ...edSet, radius: num } : { ...edSet, d1: num, d2: num }; setEdSet(s); cad.say(edStep ? `${CMD}  ${fil ? 'Radius' : 'Distances'} ${f2(num)} m` : editPrompt(tool, s)); return true; }
-      if (!edStep && c === (fil ? 'R' : 'D')) { setEdAsk(fil ? 'radius' : 'd1'); cad.say(fil ? `FILLET  Specify fillet radius <${f2(edSet.radius)}>:` : `CHAMFER  Specify first chamfer distance <${f2(edSet.d1)}>:`); return true; }
-      if (!edStep && c === 'T') { const s = { ...edSet, trim: !edSet.trim }; setEdSet(s); cad.say(`${CMD}  Trim: ${s.trim ? 'Yes' : 'No'}`); cad.say(editPrompt(tool, s)); return true; }
+      if (num) { const s = fil ? { ...edSet, radius: num } : { ...edSet, d1: num, d2: num }; setEdSet(s); cad.say(edStep ? `${CMD}  ${fil ? tr('Radius') : tr('Distances')} ${f2(num)} m` : editPrompt(tool, s)); return true; }
+      if (!edStep && c === (fil ? 'R' : 'D')) { setEdAsk(fil ? 'radius' : 'd1'); cad.say(fil ? tr`FILLET  Specify fillet radius <${f2(edSet.radius)}>:` : tr`CHAMFER  Specify first chamfer distance <${f2(edSet.d1)}>:`); return true; }
+      if (!edStep && c === 'T') { const s = { ...edSet, trim: !edSet.trim }; setEdSet(s); cad.say(tr`${CMD}  Trim: ${s.trim ? tr('Yes') : tr('No')}`); cad.say(editPrompt(tool, s)); return true; }
       if (!c) { if (edStep) { setEdStep(null); cad.say(editPrompt(tool, edSet)); } else cad.setTool('none'); return true; }
       return false;
     }
@@ -4904,7 +4905,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     }
     if (tool === 'array' && edAsk === 'type') {
       if (c === 'R' || (!c && !edSet.polar)) { setEdSet({ ...edSet, polar: false }); applyArray(undefined, false); return true; }
-      if (c === 'P' || !c) { setEdSet({ ...edSet, polar: true }); setEdAsk(null); cad.say('ARRAY  Specify center point of array:'); return true; }
+      if (c === 'P' || !c) { setEdSet({ ...edSet, polar: true }); setEdAsk(null); cad.say(tr('ARRAY  Specify center point of array:')); return true; }
       return false;
     }
     // A text tool with its texts picked: the justification or height typed (Enter: the default).
@@ -4928,7 +4929,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       // Objects of the drawing picked by a window: taken over, then the tool starts again on the drawn objects.
       if (pickedDw.length && TAKE_OVER_TOOLS.includes(tool)) { takeOverForTool(); return true; }
       setEdPhase('points');
-      if (tool === 'array') { setEdAsk('type'); cad.say(arrayType(edSet)); } else if (TEXT_TOOLS.includes(tool)) cad.say(textToolPrompt(tool)); else if (tool === 'draworder') { if (drMode === 'front' || drMode === 'back') applyDrawOrder(drMode); else cad.say(drMode ? DR_REF : DR_OPTIONS); } else cad.say(tool === 'mirror' ? 'MIRROR  Specify first point of the mirror line:' : tool === 'align' ? ALIGN_SAY[0] : 'SCALE  Specify base point:');
+      if (tool === 'array') { setEdAsk('type'); cad.say(arrayType(edSet)); } else if (TEXT_TOOLS.includes(tool)) cad.say(textToolPrompt(tool)); else if (tool === 'draworder') { if (drMode === 'front' || drMode === 'back') applyDrawOrder(drMode); else cad.say(drMode ? DR_REF : DR_OPTIONS); } else cad.say(tool === 'mirror' ? tr('MIRROR  Specify first point of the mirror line:') : tool === 'align' ? ALIGN_SAY[0] : tr('SCALE  Specify base point:'));
       return true;
     }
     if (tool === 'array' && !edSet.polar && srcSk.length) { applyArray(); return true; }
@@ -4947,8 +4948,8 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** FIND's first answer: how many of the words are drawn here, then what replaces them. */
   function findWhat(what: string) {
     const n = findCount(sketch, what);
-    if (!n) { setFindAsk(null); cad.say(`FIND  "${what}" is not in the texts drawn here.`); return; }
-    setFindAsk({ step: 'with', what }); cad.say(`FIND  ${n} found for "${what}". Replace with (Enter: leave them):`);
+    if (!n) { setFindAsk(null); cad.say(tr`FIND  "${what}" is not in the texts drawn here.`); return; }
+    setFindAsk({ step: 'with', what }); cad.say(tr`FIND  ${n} found for "${what}". Replace with (Enter: leave them):`);
   }
   // RECORD: a tool started from the ribbon or a menu is kept by its typed name (a typed line has been kept as typed already).
   useEffect(() => {
@@ -5001,9 +5002,9 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   }
   function startScript(name: string, text: string) {
     const { lines, total } = parseScript(text);
-    if (!view) { cad.say('SCRIPT  Open a drawing first.'); return; }
-    if (!lines.length) { cad.say(`SCRIPT  ${name}: no commands in the file.`); return; }
-    cad.say(`SCRIPT  Script file: ${name}`);
+    if (!view) { cad.say(tr('SCRIPT  Open a drawing first.')); return; }
+    if (!lines.length) { cad.say(tr`SCRIPT  ${name}: no commands in the file.`); return; }
+    cad.say(tr`SCRIPT  Script file: ${name}`);
     scrRef.current = { name, lines, total, i: 0, echo: '', stepped: false };
     setScrStep((x) => x + 1);
   }
@@ -5030,14 +5031,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (c === 'U' || c === 'UNDO') { clipBack(); return; }
       setVpClip(null); // another command: picking stops first
     }
-    if (tool === 'pan' && !c) { cad.setTool('none'); cad.say('PAN  Ended.'); return; }
+    if (tool === 'pan' && !c) { cad.setTool('none'); cad.say(tr('PAN  Ended.')); return; }
     // A value typed at a prompt (a number, a point, a distance) is kept for Recent input ▸ on the command menu.
     if (tool !== 'none' && /\d/.test(raw) && !cadCommand(c, aliases)) setInputs((l) => [raw, ...l.filter((x) => x !== raw)].slice(0, 8));
     // Width… on a note's right-click menu: the box's new width in metres (its left edge stays).
     if (mtAsk?.step === 'ntwidth' && mtAsk.id) {
       const it = sketch.find((x) => x.id === mtAsk.id), n = Number(raw.replace(',', '.'));
       if (!raw || !it) { setMtAsk(null); cad.say('*Cancel*'); return; }
-      if (!(n > 0)) { cad.say('MTEXT  Type the width in metres.'); return; }
+      if (!(n > 0)) { cad.say(tr('MTEXT  Type the width in metres.')); return; }
       setMtAsk(null); change(updateSketch(project, fileOf(), noteWithWidth(it, n / units.factor)), `MTEXT  Note ${m(n)} wide · ⌘Z to undo`); return;
     }
     // Typed input for the tool in use: the text of TEXT, a radius, an angle, a point or a distance.
@@ -5046,7 +5047,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       setRenamingLayout(null);
       const d = drawingLayoutOf(dwgLayouts, id);
       if (d) {
-        if (layoutNames.some((n) => n.toLowerCase() === raw.toLowerCase() && n !== d.name)) { cad.say(`RENAME  There is a layout "${raw}" already.`); return; }
+        if (layoutNames.some((n) => n.toLowerCase() === raw.toLowerCase() && n !== d.name)) { cad.say(tr`RENAME  There is a layout "${raw}" already.`); return; }
         setDwgLayouts(dwgLayouts.map((x) => (x === d ? { ...x, name: raw } : x)), `${d.name} renamed "${raw}"`);
         if (cad.layout === id) cad.setLayout(drawingLayoutId(raw));
         return;
@@ -5068,7 +5069,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       return;
     }
     if (findAsk) {
-      if (!raw) { setFindAsk(null); cad.say(findAsk.step === 'with' ? 'FIND  Nothing replaced.' : '*Cancel*'); return; }
+      if (!raw) { setFindAsk(null); cad.say(findAsk.step === 'with' ? tr('FIND  Nothing replaced.') : '*Cancel*'); return; }
       if (findAsk.step === 'what') { findWhat(raw); return; }
       const r = findReplace(sketch, findAsk.what, raw);
       setFindAsk(null);
@@ -5081,18 +5082,18 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (roomAsk.step === 'name') { change(renameRoom(project, room.id, raw), `${room.name} renamed ${raw} · ⌘Z to undo`); return; }
       const types = roomTypesOf(buildingInfoOf(project)), low = raw.toLowerCase();
       const t = types.find((x) => x.label.toLowerCase() === low || x.id.toLowerCase() === low) ?? types.find((x) => x.label.toLowerCase().startsWith(low));
-      if (!t) { cad.say(`ROOM TYPE  No room type "${raw}" (the types are in Building information).`); return; }
+      if (!t) { cad.say(tr`ROOM TYPE  No room type "${raw}" (the types are in Building information).`); return; }
       change(setRoomType(project, room.id, t.id), `${room.name}: ${t.label} · ⌘Z to undo`); return;
     }
     if (renaming && raw) {
       const id = renaming;
       setRenaming(null);
-      try { change(renameBoard(project, id, raw), `${id} renamed ${raw} · ⌘Z to undo`); } catch (e) { cad.say(`RENAME  ${e instanceof Error ? e.message : String(e)}`); }
+      try { change(renameBoard(project, id, raw), `${id} renamed ${raw} · ⌘Z to undo`); } catch (e) { cad.say(tr`RENAME  ${e instanceof Error ? e.message : String(e)}`); }
       return;
     }
     if (tool === 'crop' && crop && cropTyped(c, raw)) return;
     if (tool === 'xclip' && (c === '' || c === 'C')) { finishClip(points); return; }
-    if (tool === 'xclip' && c === 'O' && xClip) { setXClip({ ...xClip, outline: true }); setPoints([]); cad.say('XCLIP  Click inside a closed outline (a closed polyline, or a room):'); return; }
+    if (tool === 'xclip' && c === 'O' && xClip) { setXClip({ ...xClip, outline: true }); setPoints([]); cad.say(tr('XCLIP  Click inside a closed outline (a closed polyline, or a room):')); return; }
     if (tool === 'leader' && points.length >= 2 && raw) {
       if (view) change(leaderItems(points, raw, textH).reduce((q, x) => addSketch(q, view.file, x).project, project), `Leader "${raw}" · ⌘Z to undo`);
       setPoints([]); cad.say(PROMPT.leader); return;
@@ -5100,63 +5101,63 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     // TEXT: its height (paper mm) and rotation (degrees) after the point, then the text. A word typed at either is the text.
     if (tool === 'text' && cad.textAt && textAsk?.step && (!c || isNumber(c))) {
       const n = c ? Number(c) : undefined;
-      if (textAsk.step === 'height') { setTextAsk({ ...textAsk, step: 'rot', mm: n && n > 0 ? n : textAsk.mm }); cad.say(`TEXT  Specify rotation angle <${textAsk.rot}>:`); }
-      else { setTextAsk({ ...textAsk, step: null, rot: n ?? textAsk.rot }); cad.say('TEXT  Enter text:'); }
+      if (textAsk.step === 'height') { setTextAsk({ ...textAsk, step: 'rot', mm: n && n > 0 ? n : textAsk.mm }); cad.say(tr`TEXT  Specify rotation angle <${textAsk.rot}>:`); }
+      else { setTextAsk({ ...textAsk, step: null, rot: n ?? textAsk.rot }); cad.say(tr('TEXT  Enter text:')); }
       return;
     }
     // ATTEXT: the table's format.
     if (attExt) {
       setAttExt(false);
-      if (!c || c === 'E' || c === 'EXCEL') void exportAs('attributes'); else if (c === 'C' || c === 'CSV') void exportAs('attributesCsv'); else cad.say(`ATTEXT  "${c}" is not a format.`);
+      if (!c || c === 'E' || c === 'EXCEL') void exportAs('attributes'); else if (c === 'C' || c === 'CSV') void exportAs('attributesCsv'); else cad.say(tr`ATTEXT  "${c}" is not a format.`);
       return;
     }
     // A block placed whose attributes are asked one by one: the value typed, Enter for the default.
     if (tool === 'insert' && attPend && !attPend.dialog) {
       const ad = attPend.asked[attPend.i], values = { ...attPend.values, [ad.tag ?? '']: raw.trim() ? raw : ad.text ?? '' };
-      if (attPend.i + 1 < attPend.asked.length) { const nx = attPend.asked[attPend.i + 1]; setAttPend({ ...attPend, i: attPend.i + 1, values }); cad.say(`INSERT  ${nx.prompt || nx.tag} <${nx.text ?? ''}>:`); }
+      if (attPend.i + 1 < attPend.asked.length) { const nx = attPend.asked[attPend.i + 1]; setAttPend({ ...attPend, i: attPend.i + 1, values }); cad.say(tr`INSERT  ${nx.prompt || nx.tag} <${nx.text ?? ''}>:`); }
       else { setAttPend(null); finishInsert(attPend.def, attPend.at, values); }
       return;
     }
     // INSERT on the command line: the block's name (-INSERT), S or R for its scale and rotation, a point typed to place it.
     if (tool === 'insert') {
-      if (!insBlock) { if (!raw) { cad.say('INSERT  Block name:'); return; } const def = blockByName(raw); if (!def) { cad.say(`INSERT  No block "${raw.trim()}" in this drawing or Recent. Block name:`); return; } setInsBlock(def); cad.say(PROMPT.insert); return; }
-      if (insAsk === 'scale') { if (!c) { setInsAsk(null); cad.say(PROMPT.insert); return; } const n = Number(raw.replace(',', '.')); if (!(n > 0)) { cad.say(`INSERT  A number above 0. Scale <${insSet.scale}>:`); return; } setInsSet({ ...insSet, scale: n }); setInsAsk(null); cad.say(PROMPT.insert); return; }
-      if (insAsk === 'rot') { if (!c) { setInsAsk(null); cad.say(PROMPT.insert); return; } const n = Number(raw.replace(',', '.')); if (!Number.isFinite(n)) { cad.say(`INSERT  Degrees. Rotation <${insSet.rot}>:`); return; } setInsSet({ ...insSet, rot: n }); setInsAsk(null); cad.say(PROMPT.insert); return; }
-      if (c === 'S' || c === 'SCALE') { setInsAsk('scale'); cad.say(`INSERT  Scale <${insSet.scale}>:`); return; }
-      if (c === 'R' || c === 'ROTATE') { setInsAsk('rot'); cad.say(`INSERT  Rotation <${insSet.rot}>:`); return; }
+      if (!insBlock) { if (!raw) { cad.say(tr('INSERT  Block name:')); return; } const def = blockByName(raw); if (!def) { cad.say(tr`INSERT  No block "${raw.trim()}" in this drawing or Recent. Block name:`); return; } setInsBlock(def); cad.say(PROMPT.insert); return; }
+      if (insAsk === 'scale') { if (!c) { setInsAsk(null); cad.say(PROMPT.insert); return; } const n = Number(raw.replace(',', '.')); if (!(n > 0)) { cad.say(tr`INSERT  A number above 0. Scale <${insSet.scale}>:`); return; } setInsSet({ ...insSet, scale: n }); setInsAsk(null); cad.say(PROMPT.insert); return; }
+      if (insAsk === 'rot') { if (!c) { setInsAsk(null); cad.say(PROMPT.insert); return; } const n = Number(raw.replace(',', '.')); if (!Number.isFinite(n)) { cad.say(tr`INSERT  Degrees. Rotation <${insSet.rot}>:`); return; } setInsSet({ ...insSet, rot: n }); setInsAsk(null); cad.say(PROMPT.insert); return; }
+      if (c === 'S' || c === 'SCALE') { setInsAsk('scale'); cad.say(tr`INSERT  Scale <${insSet.scale}>:`); return; }
+      if (c === 'R' || c === 'ROTATE') { setInsAsk('rot'); cad.say(tr`INSERT  Rotation <${insSet.rot}>:`); return; }
       const p = typedPoint(raw, undefined, cursor.at);
       if (p) { placeInsert(insBlock, p); return; }
-      cad.say(c ? `INSERT  "${c}" is not an option. ${PROMPT.insert}` : PROMPT.insert); return;
+      cad.say(c ? tr`INSERT  "${c}" is not an option. ${PROMPT.insert}` : PROMPT.insert); return;
     }
     // -INSERT with the name typed (what Insert's arrow sends): the block waits at the cursor.
     const insTyped = /^-INSERT\s+(.+)$/i.exec(raw.trim());
     if (insTyped && view) {
       setTyped((t) => [...t.filter((x) => x !== c), c].slice(-30));
-      cad.say(`Command: -INSERT ${insTyped[1].trim()}`);
+      cad.say(tr`Command: -INSERT ${insTyped[1].trim()}`);
       const def = blockByName(insTyped[1]);
-      if (!def) { cad.say(`INSERT  No block "${insTyped[1].trim()}" in this drawing or Recent.`); return; }
+      if (!def) { cad.say(tr`INSERT  No block "${insTyped[1].trim()}" in this drawing or Recent.`); return; }
       startInsert(def); return;
     }
     // -BLOCK on the command line: the name, the base point (typed, or clicked), then the objects: Enter when picked.
     if (tool === 'block' && blk) {
-      if (blk.step === 'name') { const why = blockNameError(raw, archBlockNames); if (why) { cad.say(`BLOCK  ${why} Block name:`); return; } setBlk({ step: 'base', name: raw.trim() }); cad.say(PROMPT.blockpick); return; }
-      if (blk.step === 'base') { const p = typedPoint(raw, undefined, cursor.at); if (!p) { cad.say('BLOCK  A point (x,y), or click it. Specify base point:'); return; } setBlk({ ...blk, step: 'objects', base: p }); cad.say(`BLOCK  Select objects${pickedSk.length ? ` (${picks(pickedSk.length)})` : ''} — Enter when done:`); return; }
-      if (!c) { if (!pickedSk.length) { cad.say('BLOCK  Nothing picked. Select objects — Enter when done:'); return; } applyBlock(blk.name, blk.base!, pickedSk.map((it) => it.id), 'convert', ''); return; }
-      cad.say('BLOCK  Click the objects, Enter when done:'); return;
+      if (blk.step === 'name') { const why = blockNameError(raw, archBlockNames); if (why) { cad.say(tr`BLOCK  ${why} Block name:`); return; } setBlk({ step: 'base', name: raw.trim() }); cad.say(PROMPT.blockpick); return; }
+      if (blk.step === 'base') { const p = typedPoint(raw, undefined, cursor.at); if (!p) { cad.say(tr('BLOCK  A point (x,y), or click it. Specify base point:')); return; } setBlk({ ...blk, step: 'objects', base: p }); cad.say(tr`BLOCK  Select objects${pickedSk.length ? ` (${picks(pickedSk.length)})` : ''} — Enter when done:`); return; }
+      if (!c) { if (!pickedSk.length) { cad.say(tr('BLOCK  Nothing picked. Select objects — Enter when done:')); return; } applyBlock(blk.name, blk.base!, pickedSk.map((it) => it.id), 'convert', ''); return; }
+      cad.say(tr('BLOCK  Click the objects, Enter when done:')); return;
     }
     if (tool === 'blockpick' && blockDlg?.picking === 'objects' && !c) { setBlockDlg({ ...blockDlg, ids: pickedSk.map((it) => it.id), picking: undefined }); cad.setTool('none'); return; }
     // DIVIDE / MEASURE after the object: the number of parts, or the length in metres; Block waits for Steps 9 and 10.
     if ((tool === 'divide' || tool === 'measure') && divPick) {
       const CMD = tool.toUpperCase(), ask = tool === 'divide' ? 'DIVIDE  Number of segments or [Block]:' : 'MEASURE  Segment length or [Block]:';
       // Block: its name (one of the drawing's, or a recent one), then whether it turns with the object, then the number.
-      if (divPick.step === 'bname') { if (!raw) { setDivPick({ ...divPick, step: undefined }); cad.say(ask); return; } const def = blockByName(raw); if (!def) { cad.say(`${CMD}  No block "${raw.trim()}" in this drawing or Recent. Block name:`); return; } setDivPick({ ...divPick, block: def.name, step: 'align' }); cad.say(`${CMD}  Align block with object? [Yes/No] <Yes>:`); return; }
-      if (divPick.step === 'align') { if (c && c !== 'Y' && c !== 'YES' && c !== 'N' && c !== 'NO') { cad.say(`${CMD}  Yes or No. Align block with object? [Yes/No] <Yes>:`); return; } setDivPick({ ...divPick, align: !c || c === 'Y' || c === 'YES', step: undefined }); cad.say(ask.replace(' or [Block]', '')); return; }
-      if (c === 'B' || c === 'BLOCK') { setDivPick({ ...divPick, step: 'bname' }); cad.say(`${CMD}  Block name:`); return; }
+      if (divPick.step === 'bname') { if (!raw) { setDivPick({ ...divPick, step: undefined }); cad.say(ask); return; } const def = blockByName(raw); if (!def) { cad.say(tr`${CMD}  No block "${raw.trim()}" in this drawing or Recent. Block name:`); return; } setDivPick({ ...divPick, block: def.name, step: 'align' }); cad.say(tr`${CMD}  Align block with object? [Yes/No] <Yes>:`); return; }
+      if (divPick.step === 'align') { if (c && c !== 'Y' && c !== 'YES' && c !== 'N' && c !== 'NO') { cad.say(tr`${CMD}  Yes or No. Align block with object? [Yes/No] <Yes>:`); return; } setDivPick({ ...divPick, align: !c || c === 'Y' || c === 'YES', step: undefined }); cad.say(ask.replace(' or [Block]', '')); return; }
+      if (c === 'B' || c === 'BLOCK') { setDivPick({ ...divPick, step: 'bname' }); cad.say(tr`${CMD}  Block name:`); return; }
       if (!c) { cad.say(ask); return; }
       const n = Number(raw.replace(',', '.'));
       const pts = tool === 'divide' ? (Number.isInteger(n) && n >= 2 ? pointsAlong(divPick.it, n) : []) : n > 0 ? pointsEvery(divPick.it, n / units.factor, divPick.at) : [];
       if (!pts.length) {
-        cad.say(tool === 'divide' ? `DIVIDE  A whole number of 2 or more. ${ask}` : n > 0 ? `MEASURE  The ${kindOf(divPick.it).toLowerCase()} is shorter than ${m(n)}: no point fits. ${ask}` : `MEASURE  A length in metres. ${ask}`);
+        cad.say(tool === 'divide' ? tr`DIVIDE  A whole number of 2 or more. ${ask}` : n > 0 ? tr`MEASURE  The ${kindOf(divPick.it).toLowerCase()} is shorter than ${m(n)}: no point fits. ${ask}` : tr`MEASURE  A length in metres. ${ask}`);
         return;
       }
       const def = divPick.block ? blockByName(divPick.block) : undefined;
@@ -5168,38 +5169,38 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     }
     // MTEXT at the second corner: H, J or W, then the value asked for; a point typed is the corner.
     if (tool === 'mtext' && points.length === 1 && !edNote) {
-      if (mtAsk?.step === 'height') { const n = Number(c); if (c && !(n > 0)) { cad.say(`MTEXT  Height on paper (mm) <${mtMm()}>:`); return; } if (n > 0) setMtSet({ ...mtSet, mm: n }); setMtAsk(null); cad.say(MTEXT_CORNER); return; }
-      if (mtAsk?.step === 'just') { const j = c ? parseAttach(c) : mtSet.just ?? 'TL'; if (!j) { cad.say(`MTEXT  "${c}" is not a justification. ${MTEXT_JUST(mtSet.just)}`); return; } setMtSet({ ...mtSet, just: j }); setMtAsk(null); cad.say(MTEXT_CORNER); return; }
-      if (mtAsk?.step === 'width') { const n = Number(raw.replace(',', '.')); if (!(n > 0)) { cad.say('MTEXT  Width (m):'); return; } openNote(points[0], [points[0][0] + n / units.factor, points[0][1]]); return; }
-      if (c === 'H') { setMtAsk({ step: 'height' }); cad.say(`MTEXT  Height on paper (mm) <${mtMm()}>:`); return; }
+      if (mtAsk?.step === 'height') { const n = Number(c); if (c && !(n > 0)) { cad.say(tr`MTEXT  Height on paper (mm) <${mtMm()}>:`); return; } if (n > 0) setMtSet({ ...mtSet, mm: n }); setMtAsk(null); cad.say(MTEXT_CORNER); return; }
+      if (mtAsk?.step === 'just') { const j = c ? parseAttach(c) : mtSet.just ?? 'TL'; if (!j) { cad.say(tr`MTEXT  "${c}" is not a justification. ${MTEXT_JUST(mtSet.just)}`); return; } setMtSet({ ...mtSet, just: j }); setMtAsk(null); cad.say(MTEXT_CORNER); return; }
+      if (mtAsk?.step === 'width') { const n = Number(raw.replace(',', '.')); if (!(n > 0)) { cad.say(tr('MTEXT  Width (m):')); return; } openNote(points[0], [points[0][0] + n / units.factor, points[0][1]]); return; }
+      if (c === 'H') { setMtAsk({ step: 'height' }); cad.say(tr`MTEXT  Height on paper (mm) <${mtMm()}>:`); return; }
       if (c === 'J') { setMtAsk({ step: 'just' }); cad.say(MTEXT_JUST(mtSet.just)); return; }
-      if (c === 'W') { setMtAsk({ step: 'width' }); cad.say('MTEXT  Width (m):'); return; }
+      if (c === 'W') { setMtAsk({ step: 'width' }); cad.say(tr('MTEXT  Width (m):')); return; }
     }
     if (tool === 'zoom') { zoomOption(c || 'W'); return; }
     if (tool === 'zoomscale') {
       const z = parseZoomScale(raw);
-      if (!z) { cad.say('ZOOM  A factor such as 2, 0.5 or 2x:'); return; }
-      zoomTo({ kind: 'scale', ...z }); cad.say(`ZOOM  ${z.k}× ${z.relative ? 'the view' : 'the whole drawing'}`); cad.setTool('none'); return;
+      if (!z) { cad.say(tr('ZOOM  A factor such as 2, 0.5 or 2x:')); return; }
+      zoomTo({ kind: 'scale', ...z }); cad.say(tr`ZOOM  ${z.k}× ${z.relative ? tr('the view') : tr('the whole drawing')}`); cad.setTool('none'); return;
     }
     if (tool === 'selsim') { similarInput(c); return; }
     if (tool === 'hatchedit' && !c) {
-      if (hePhase) { setHePhase(null); cad.say(hatchEditSay(null, heIds.length)); } else { cad.setTool('none'); cad.say('HATCHEDIT  Ended.'); }
+      if (hePhase) { setHePhase(null); cad.say(hatchEditSay(null, heIds.length)); } else { cad.setTool('none'); cad.say(tr('HATCHEDIT  Ended.')); }
       return;
     }
     if (tool === 'boundary') {
-      if (c === 'I' || c === 'ISLANDS') { setBoundIsl(!boundIsl); cad.say(`BOUNDARY  Pick internal point or [Islands] <Islands ${boundIsl ? 'off' : 'on'}>:`); return; }
-      if (!c) { cad.setTool('none'); cad.say('BOUNDARY  Ended.'); return; }
+      if (c === 'I' || c === 'ISLANDS') { setBoundIsl(!boundIsl); cad.say(tr`BOUNDARY  Pick internal point or [Islands] <Islands ${boundIsl ? tr('off') : tr('on')}>:`); return; }
+      if (!c) { cad.setTool('none'); cad.say(tr('BOUNDARY  Ended.')); return; }
     }
     if (tool === 'dimarc' || tool === 'dimjog') {
-      if (!c) { if (tool === 'dimarc' ? arcPick : jogPick) { setArcPick(null); setJogPick(null); cad.say(PROMPT[tool]); } else { cad.setTool('none'); cad.say(`${PROMPT[tool].split(' ')[0]}  Ended.`); } return; }
+      if (!c) { if (tool === 'dimarc' ? arcPick : jogPick) { setArcPick(null); setJogPick(null); cad.say(PROMPT[tool]); } else { cad.setTool('none'); cad.say(tr`${PROMPT[tool].split(' ')[0]}  Ended.`); } return; }
     }
     if (tool === 'dimord') {
       const P = ordPick ?? {};
-      if (!c) { if (P.f || P.datum) { setOrdPick({}); cad.say(PROMPT.dimord); } else { cad.setTool('none'); cad.say('DIMORDINATE  Ended.'); } return; }
-      if (!P.f && !P.datum && (c === 'D' || c === 'DATUM')) { const d = ordDatumOf(project, view?.file); setOrdPick({ datum: true }); cad.say(`DIMORDINATE  Specify datum point <${Math.round(d[0])},${Math.round(d[1])}>:`); return; }
-      if (P.f && (c === 'X' || c === 'XDATUM' || c === 'Y' || c === 'YDATUM')) { setOrdPick({ ...P, force: c[0] === 'X' ? 'x' : 'y' }); cad.say(`DIMORDINATE  ${c[0]} datum. Specify leader endpoint or [Xdatum/Ydatum]:`); return; }
+      if (!c) { if (P.f || P.datum) { setOrdPick({}); cad.say(PROMPT.dimord); } else { cad.setTool('none'); cad.say(tr('DIMORDINATE  Ended.')); } return; }
+      if (!P.f && !P.datum && (c === 'D' || c === 'DATUM')) { const d = ordDatumOf(project, view?.file); setOrdPick({ datum: true }); cad.say(tr`DIMORDINATE  Specify datum point <${Math.round(d[0])},${Math.round(d[1])}>:`); return; }
+      if (P.f && (c === 'X' || c === 'XDATUM' || c === 'Y' || c === 'YDATUM')) { setOrdPick({ ...P, force: c[0] === 'X' ? 'x' : 'y' }); cad.say(tr`DIMORDINATE  ${c[0]} datum. Specify leader endpoint or [Xdatum/Ydatum]:`); return; }
     }
-    if (tool === 'dimang' && !c && !angPick) { setAngPick({ vertex: true }); cad.say('DIMANGULAR  Specify angle vertex:'); return; }
+    if (tool === 'dimang' && !c && !angPick) { setAngPick({ vertex: true }); cad.say(tr('DIMANGULAR  Specify angle vertex:')); return; }
     if (tool === 'tcount' && tc) { tcountInput(text, c); return; }
     if (tool === 'count' && ct) {
       if (ct.step === 'where') {
@@ -5209,14 +5210,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         cad.say(COUNT_WHERE); return;
       }
       if (c === '' || c === 'D' || c === 'DONE') { cad.setTool('none'); return; }
-      if (c === 'L' || c === 'LAYER') { cad.say(`COUNT  By layer: ${countByLayer(ct.layers)} — ${ct.names.length} in all`); cad.say(COUNT_AFTER); return; }
+      if (c === 'L' || c === 'LAYER') { cad.say(tr`COUNT  By layer: ${countByLayer(ct.layers)} — ${ct.names.length} in all`); cad.say(COUNT_AFTER); return; }
       if (c === 'T' || c === 'TABLE') { setCt({ ...ct, step: 'where' }); cad.say(COUNT_WHERE); return; }
       if (c === 'C' || c === 'COPY') {
         const rows = countRows(ct.names);
         void navigator.clipboard?.writeText(toTsv(COUNT_HEAD, rows)).catch(() => undefined);
-        cad.say(`COUNT  Copied ${rows.length} row${rows.length === 1 ? '' : 's'} for Sheets or Excel.`); cad.setTool('none'); return;
+        cad.say(tr`COUNT  Copied ${rows.length} row${rows.length === 1 ? '' : 's'} for Sheets or Excel.`); cad.setTool('none'); return;
       }
-      cad.say(`COUNT  "${raw}" is not an option. ${COUNT_AFTER}`); return;
+      cad.say(tr`COUNT  "${raw}" is not an option. ${COUNT_AFTER}`); return;
     }
     if ((tool === 'lensum' || tool === 'lentxt' || tool === 'traytag' || tool === 'lbl') && lw) { lwInput(raw, c); return; }
     if (tool === 'dtag' && dt) { dtInput(raw, c); return; }
@@ -5226,20 +5227,20 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (tool === 'keynote' && kn) {
       if (kn.step === 'number') {
         const n = c ? Number(c) : kn.n;
-        if (c && !/^\d+$/.test(c)) { cad.say(`KEYNOTE  A whole number <${kn.n}>:`); return; }
-        setKn({ step: 'place', n }); cad.say(`KEYNOTE  Place keynote ${n}:`); return;
+        if (c && !/^\d+$/.test(c)) { cad.say(tr`KEYNOTE  A whole number <${kn.n}>:`); return; }
+        setKn({ step: 'place', n }); cad.say(tr`KEYNOTE  Place keynote ${n}:`); return;
       }
       if (kn.step === 'text') {
-        if (!raw) { cad.say('KEYNOTE  Type the note text:'); return; }
+        if (!raw) { cad.say(tr('KEYNOTE  Type the note text:')); return; }
         if (legendNext(sketch)) { addKeynote(kn.n, kn.at!, raw); return; }
-        setKn({ ...kn, step: 'legend', note: raw }); cad.say('KEYNOTE  Legend position (the top left of its title):'); return;
+        setKn({ ...kn, step: 'legend', note: raw }); cad.say(tr('KEYNOTE  Legend position (the top left of its title):')); return;
       }
       const p = typedPoint(raw, undefined, cursor.at);
       if (p) { click(p, 1e-9); return; }
-      cad.say(kn.step === 'place' ? `KEYNOTE  Click where keynote ${kn.n} goes:` : 'KEYNOTE  Click where the legend starts:'); return;
+      cad.say(kn.step === 'place' ? tr`KEYNOTE  Click where keynote ${kn.n} goes:` : tr('KEYNOTE  Click where the legend starts:')); return;
     }
     if ((tool === 'tprefix' || tool === 'tsuffix') && edPhase === 'points') {
-      if (!raw) { cad.say(`${tool.toUpperCase()}  Nothing added.`); cad.setTool('none'); return; }
+      if (!raw) { cad.say(tr`${tool.toUpperCase()}  Nothing added.`); cad.setTool('none'); return; }
       const texts = pickedSk.filter((it) => it.kind === 'text');
       // As typed, spaces at the ends included ("EX. " before a name).
       changeTexts(tool.toUpperCase(), texts.map((it) => ({ ...it, text: tool === 'tprefix' ? `${text}${it.text ?? ''}` : `${it.text ?? ''}${text}` })), `with "${text}" ${tool === 'tprefix' ? 'before' : 'after'}`); return;
@@ -5258,17 +5259,17 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     // CLAYER and a layer's name: new lines, polylines, rectangles, circles and arcs go on it.
     // DRAWORDER with its order typed (or from the ribbon): the objects picked, else those picked next, go there.
     const rc = /^REFCLOSE\s+(S|D|SAVE|DISCARD)$/i.exec(raw.trim());
-    if (rc) { cad.say(`Command: ${c}`); refClose(rc[1][0].toUpperCase() === 'S'); return; }
+    if (rc) { cad.say(tr`Command: ${c}`); refClose(rc[1][0].toUpperCase() === 'S'); return; }
     // While a block is edited in place, the drawing is not saved or exported (its block is taken apart).
-    if (project.cadRefEdit && /^(SAVE|QSAVE|SAVEAS|DXFOUT|SAVEDWG|DWGOUT|EXPORT|EXPORTPDF|PNGOUT|WBLOCK|W|PUBLISH|BEDIT|BE)$/.test(c)) { cad.say(`${c}  "${project.cadRefEdit.insert.block}" is being edited in place: REFCLOSE first (Save or Discard).`); return; }
+    if (project.cadRefEdit && /^(SAVE|QSAVE|SAVEAS|DXFOUT|SAVEDWG|DWGOUT|EXPORT|EXPORTPDF|PNGOUT|WBLOCK|W|PUBLISH|BEDIT|BE)$/.test(c)) { cad.say(tr`${c}  "${project.cadRefEdit.insert.block}" is being edited in place: REFCLOSE first (Save or Discard).`); return; }
     const be = /^(?:BE|BEDIT)\s+(.+)$/i.exec(raw.trim());
-    if (be && view) { setTyped((t) => [...t.filter((x) => x !== c), c].slice(-30)); cad.say(`Command: ${c}`); blockEdit(be[1]); return; }
+    if (be && view) { setTyped((t) => [...t.filter((x) => x !== c), c].slice(-30)); cad.say(tr`Command: ${c}`); blockEdit(be[1]); return; }
     // SAVE in the block editor saves the block.
-    if ((c === 'SAVE' || c === 'QSAVE') && blockEditorOf(view?.file)) { cad.say(`Command: ${c}`); blockSave(); return; }
+    if ((c === 'SAVE' || c === 'QSAVE') && blockEditorOf(view?.file)) { cad.say(tr`Command: ${c}`); blockSave(); return; }
     const dr = /^(?:DR|DRAWORDER)\s+(F|B|A|U|FRONT|BACK|ABOVE|UNDER)$/i.exec(raw.trim());
     if (dr && view) {
       setTyped((t) => [...t.filter((x) => x !== c), c].slice(-30));
-      cad.say(`Command: ${c}`);
+      cad.say(tr`Command: ${c}`);
       setDrMode(({ F: 'front', B: 'back', A: 'above', U: 'under' } as Record<string, DrMode>)[dr[1][0].toUpperCase()]);
       cad.setTool('draworder'); return;
     }
@@ -5277,7 +5278,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (ln && view) {
       setTyped((t) => [...t.filter((x) => x !== c), c].slice(-30));
       const name = ln[1].trim(), why = newLayerRefusal(name, lRows.map((r) => r.name));
-      cad.say(`Command: LAYER N ${name}`);
+      cad.say(tr`Command: LAYER N ${name}`);
       if (why) cad.say(why); else change(withNewLayer(project, view.file, name), `LAYER  ${name} added · ⌘Z to undo`);
       return;
     }
@@ -5285,10 +5286,10 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (cl && view) {
       setTyped((t) => [...t.filter((x) => x !== c), c].slice(-30));
       const want = cl[1].trim(), row = lRows.find((r) => r.name.toLowerCase() === want.toLowerCase());
-      cad.say(`Command: CLAYER ${want}`);
-      if (!row) cad.say(`CLAYER  There is no layer ${want}. Add it with New layer in the layer palette (LM).`);
-      else if (row.group !== 'drawn') cad.say(`CLAYER  ${row.name} is ${row.group === 'arch' ? 'the architect\'s' : 'a reference\'s'}; new objects go on the app's drawn layers.`);
-      else if (row.freeze) cad.say(`CLAYER  ${row.name} is frozen; thaw it first.`);
+      cad.say(tr`Command: CLAYER ${want}`);
+      if (!row) cad.say(tr`CLAYER  There is no layer ${want}. Add it with New layer in the layer palette (LM).`);
+      else if (row.group !== 'drawn') cad.say(tr`CLAYER  ${row.name} is ${row.group === 'arch' ? tr('the architect\'s') : tr('a reference\'s')}; new objects go on the app's drawn layers.`);
+      else if (row.freeze) cad.say(tr`CLAYER  ${row.name} is frozen; thaw it first.`);
       else setCurrentLayer(row.name);
       return;
     }
@@ -5296,8 +5297,8 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const cms = /^CMLEADERSTYLE\s+(.+)$/i.exec(raw.trim());
     if (cms && view) {
       const want = cms[1].trim(), st = mleaderStylesOf(project), row = st.styles.find((x) => x.name.toLowerCase() === want.toLowerCase());
-      cad.say(`Command: CMLEADERSTYLE ${want}`);
-      if (!row) cad.say(`CMLEADERSTYLE  There is no multileader style ${want}. MLS opens the styles.`);
+      cad.say(tr`Command: CMLEADERSTYLE ${want}`);
+      if (!row) cad.say(tr`CMLEADERSTYLE  There is no multileader style ${want}. MLS opens the styles.`);
       else if (row.name !== st.current) { const keep = mleaderStylesToStore({ ...st, current: row.name }), { cadMleaderStyles: _m, ...rest } = project; change(keep ? { ...project, cadMleaderStyles: keep } : rest, `CMLEADERSTYLE  Current multileader style: ${row.name} · ⌘Z to undo`); }
       return;
     }
@@ -5306,25 +5307,25 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const tst = /^-?(?:STYLE|ST)\s+(?:R|RESTORE)\s+(.+)$/i.exec(raw.trim());
     if (tst && view) {
       const st = textStylesOf(project), want = tst[1].trim(), row = st.styles.find((x) => x.name.toLowerCase() === want.toLowerCase());
-      cad.say(`Command: ${raw.trim()}`);
-      if (!row) { cad.say(`STYLE  There is no text style ${want}. ST opens the styles.`); return; }
+      cad.say(tr`Command: ${raw.trim()}`);
+      if (!row) { cad.say(tr`STYLE  There is no text style ${want}. ST opens the styles.`); return; }
       const keep = textStylesToStore({ ...st, current: row.name }), { cadTextStyles: _t, ...rest } = project;
-      if (JSON.stringify(keep) === JSON.stringify(project.cadTextStyles)) cad.say(`STYLE  ${row.name} is the current text style.`);
+      if (JSON.stringify(keep) === JSON.stringify(project.cadTextStyles)) cad.say(tr`STYLE  ${row.name} is the current text style.`);
       else change(keep ? { ...project, cadTextStyles: keep } : rest, `STYLE  ${row.name} is the current text style · ⌘Z to undo`);
       return;
     }
     const thm = /^(?:TH|TXTHEIGHT|TEXTHEIGHT)\s+(\S+)$/i.exec(raw.trim());
-    if (thm && view && isNumber(thm[1]) && Number(thm[1]) > 0) { cad.say(`Command: ${raw.trim()}`); applyTextHeight(Number(thm[1])); return; }
+    if (thm && view && isNumber(thm[1]) && Number(thm[1]) > 0) { cad.say(tr`Command: ${raw.trim()}`); applyTextHeight(Number(thm[1])); return; }
     // DTAG U: every device tag brought up to date.
     if (/^(?:DTAG|DEVTAG)\s+(?:U|UPDATE)$/i.test(raw.trim())) {
-      cad.say(`Command: ${raw.trim()}`);
-      if (!view || !floor) { cad.say('DTAG  Open a drawing of a level first.'); return; }
+      cad.say(tr`Command: ${raw.trim()}`);
+      if (!view || !floor) { cad.say(tr('DTAG  Open a drawing of a level first.')); return; }
       dtagUpdateNow(); return;
     }
     const fnd = /^(?:FIND|FINDREPLACE)\s+(.+)$/i.exec(raw.trim());
     if (fnd) {
-      cad.say(`Command: ${raw.trim()}`);
-      if (!view) { cad.say('FIND  Open a drawing first.'); return; }
+      cad.say(tr`Command: ${raw.trim()}`);
+      if (!view) { cad.say(tr('FIND  Open a drawing first.')); return; }
       findWhat(fnd[1].trim()); input.current?.focus(); return;
     }
     // DIMSTYLE A (Update): the dimensions picked take the current style, or the one named; DIMSTYLE R and a name: new
@@ -5333,14 +5334,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (dst && view) {
       const apply = dst[1][0].toUpperCase() === 'A', st = dimStylesOf(project), want = dst[2]?.trim();
       const row = want ? st.styles.find((x) => x.name.toLowerCase() === want.toLowerCase()) : st.styles.find((x) => x.name === st.current);
-      cad.say(`Command: ${raw.trim()}`);
-      if (!row) { cad.say(want ? `DIMSTYLE  There is no dimension style ${want}. D opens the styles.` : 'DIMSTYLE  Type R and a style name, or A to update the dimensions picked.'); return; }
+      cad.say(tr`Command: ${raw.trim()}`);
+      if (!row) { cad.say(want ? tr`DIMSTYLE  There is no dimension style ${want}. D opens the styles.` : tr('DIMSTYLE  Type R and a style name, or A to update the dimensions picked.')); return; }
       if (!apply) {
         if (row.name !== st.current) { const keep = dimStylesToStore(project, { ...st, current: row.name }), { cadDimStyles: _d, ...rest } = project; change(keep ? { ...project, cadDimStyles: keep } : rest, `DIMSTYLE  Current dimension style: ${row.name} · ⌘Z to undo`); }
         return;
       }
       const dims = restyledDims(project, pickedSk, row.name, unitsPerPaperMm(anno, units.factor), units.factor) ?? [];
-      if (!dims.length) { cad.say('DIMSTYLE  Pick the dimensions first, then Update (DIMSTYLE A).'); return; }
+      if (!dims.length) { cad.say(tr('DIMSTYLE  Pick the dimensions first, then Update (DIMSTYLE A).')); return; }
       change(dims.reduce((q, x) => updateSketch(q, view.file, x), project), `DIMSTYLE  ${dims.length} dimension${dims.length === 1 ? '' : 's'} in "${row.name}" · ⌘Z to undo`);
       return;
     }
@@ -5350,11 +5351,11 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       const isDim = dl[1].toUpperCase() === 'DIM', cmd = isDim ? 'DIMLAYER' : 'MLEADERLAYER', what = isDim ? 'dimensions' : 'multileaders';
       const put = (v: string) => isDim ? withDimLayer(project, view.file, v) : withMleaderLayer(project, view.file, v);
       const want = dl[2].trim(), row = lRows.find((r) => r.name.toLowerCase() === want.toLowerCase());
-      cad.say(`Command: ${cmd} ${want}`);
+      cad.say(tr`Command: ${cmd} ${want}`);
       if (want === USE_CURRENT) { change(put(USE_CURRENT), `${cmd}  New ${what} go on the current layer (${curLayer}) · ⌘Z to undo`); return; }
-      if (!row && want.toUpperCase() !== ANNO_LAYER) { cad.say(`${cmd}  There is no layer ${want}. Add it with New layer in the layer palette (LM).`); return; }
-      if (row && row.group !== 'drawn') { cad.say(`${cmd}  ${row.name} is ${row.group === 'arch' ? "the architect's" : "a reference's"}; new ${what} go on the app's drawn layers.`); return; }
-      if (row?.freeze) { cad.say(`${cmd}  ${row.name} is frozen; thaw it first.`); return; }
+      if (!row && want.toUpperCase() !== ANNO_LAYER) { cad.say(tr`${cmd}  There is no layer ${want}. Add it with New layer in the layer palette (LM).`); return; }
+      if (row && row.group !== 'drawn') { cad.say(tr`${cmd}  ${row.name} is ${row.group === 'arch' ? tr('the architect\'s') : tr('a reference\'s')}; new ${what} go on the app's drawn layers.`); return; }
+      if (row?.freeze) { cad.say(tr`${cmd}  ${row.name} is frozen; thaw it first.`); return; }
       change(put(row?.name ?? ANNO_LAYER), `${cmd}  New ${what} go on ${row?.name ?? ANNO_LAYER} · ⌘Z to undo`);
       return;
     }
@@ -5362,9 +5363,9 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (ML_TOOLS.includes(tool) && mlTyped(c)) return;
     if (tool === 'revcloud' && cloudAsk) {
       if (!c) { setCloudAsk(false); cad.say(PROMPT.revcloud); return; }
-      if (!isNumber(c) || !(Number(c) > 0)) { cad.say('REVCLOUD  Type an arc length greater than zero:'); return; }
+      if (!isNumber(c) || !(Number(c) > 0)) { cad.say(tr('REVCLOUD  Type an arc length greater than zero:')); return; }
       setCloudArc(Number(c)); setCloudAsk(false);
-      cad.say(`REVCLOUD  Arcs ${m(toM(Number(c)))} long. Specify first corner:`); return;
+      cad.say(tr`REVCLOUD  Arcs ${m(toM(Number(c)))} long. Specify first corner:`); return;
     }
     if (!c) {
       if ((tool === 'area' || tool === 'trace') && points.length >= 3) finishArea(points);
@@ -5379,7 +5380,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       else if (tool === 'cable') resetLvRoute();
       else if (tool === 'point') cad.setTool('none');
       else if (tool === 'line') { setPoints([]); cad.say(PROMPT.line); }
-      else if (tool === 'xline' || tool === 'ray') { setPoints([]); cad.setTool('none'); cad.say(`${tool === 'xline' ? 'XLINE' : 'RAY'}  Ended.`); }
+      else if (tool === 'xline' || tool === 'ray') { setPoints([]); cad.setTool('none'); cad.say(tr`${tool === 'xline' ? tr('XLINE') : tr('RAY')}  Ended.`); }
       else if (tool === 'leader') { if (points.length >= 2 && view) change(addSketch(project, view.file, leaderItems(points, '', textH)[0]).project, 'Leader · ⌘Z to undo'); setPoints([]); cad.say(PROMPT.leader); }
       else if (tool === 'copy') { setPoints([]); cad.setSelected(null); setResult(null); cad.setTool('none'); }
       else if ((tool === 'move' || tool === 'rotate') && !points.length && !selSketch && !selectedItem && !many && !pickedDw.length) cad.setTool('none');
@@ -5390,19 +5391,19 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (tool === 'circle' && points.length === 1 && isNumber(c)) { finishCircle(circleDia ? Number(c) / 2 : Number(c)); return; }
     if (tool === 'circled' && points.length === 1 && isNumber(c)) { finishCircle(Number(c) / 2); return; }
     if (tool === 'circle' && !points.length && (c === '2P' || c === '3P')) { cad.setTool(c === '2P' ? 'circle2p' : 'circle3p'); return; }
-    if (tool === 'circle' && points.length === 1 && (c === 'D' || c === 'DIAMETER')) { setCircleDia(true); cad.say('CIRCLE  Specify diameter (a point, or type it):'); return; }
+    if (tool === 'circle' && points.length === 1 && (c === 'D' || c === 'DIAMETER')) { setCircleDia(true); cad.say(tr('CIRCLE  Specify diameter (a point, or type it):')); return; }
     if (tool === 'polygon' && !points.length && /^\d+$/.test(c)) {
       const n = Number(c);
-      if (n >= 3 && n <= 64) { setPolySides(n); cad.say(`POLYGON  ${n} sides. Specify center:`); } else cad.say('POLYGON  Type 3 to 64 sides.');
+      if (n >= 3 && n <= 64) { setPolySides(n); cad.say(tr`POLYGON  ${n} sides. Specify center:`); } else cad.say(tr('POLYGON  Type 3 to 64 sides.'));
       return;
     }
     if (tool === 'polygon' && (c === 'I' || c === 'C' || c === 'INSCRIBED' || c === 'CIRCUMSCRIBED')) {
       const ins = c.startsWith('I');
-      setPolyIn(ins); cad.say(`POLYGON  ${ins ? 'Corners on the circle (inscribed)' : 'Sides touching the circle (circumscribed)'}`); return;
+      setPolyIn(ins); cad.say(tr`POLYGON  ${ins ? tr('Corners on the circle (inscribed)') : tr('Sides touching the circle (circumscribed)')}`); return;
     }
     if (tool === 'polygon' && points.length === 1 && isNumber(c) && Number(c) > 0) { finishPolygon([points[0][0] + Number(c), points[0][1]]); return; }
-    if (tool === 'ellipse' && !points.length && (c === 'A' || c === 'AXIS')) { setEllAxis(true); cad.say('ELLIPSE  Specify end of the axis:'); return; }
-    if (tool === 'ellipse' && !points.length && (c === 'C' || c === 'CENTER' || c === 'CENTRE')) { setEllAxis(false); cad.say('ELLIPSE  Specify center:'); return; }
+    if (tool === 'ellipse' && !points.length && (c === 'A' || c === 'AXIS')) { setEllAxis(true); cad.say(tr('ELLIPSE  Specify end of the axis:')); return; }
+    if (tool === 'ellipse' && !points.length && (c === 'C' || c === 'CENTER' || c === 'CENTRE')) { setEllAxis(false); cad.say(tr('ELLIPSE  Specify center:')); return; }
     if (tool === 'ellipse' && points.length === 2 && isNumber(c) && Number(c) > 0) {
       // The other axis's half-length typed: a point that far across the first axis.
       const [a, b] = points, ctr: Pt = ellAxis ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : a, l = distance(ctr, b) || 1;
@@ -5410,13 +5411,13 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     }
     if (tool === 'revcloud' && !points.length && (c === 'A' || c === 'ARC')) {
       const arc = cloudArc ?? 15 * unitsPerPaperMm(anno, units.factor);
-      setCloudAsk(true); cad.say(`REVCLOUD  Specify arc length in drawing units <${+arc.toFixed(6)}>:`); return;
+      setCloudAsk(true); cad.say(tr`REVCLOUD  Specify arc length in drawing units <${+arc.toFixed(6)}>:`); return;
     }
-    if (tool === 'revcloud' && !points.length && (c === 'P' || c === 'POLYGONAL')) { setCloudPoly(true); cad.say('REVCLOUD  Specify first point:'); return; }
+    if (tool === 'revcloud' && !points.length && (c === 'P' || c === 'POLYGONAL')) { setCloudPoly(true); cad.say(tr('REVCLOUD  Specify first point:')); return; }
     if (tool === 'revcloud' && !points.length && (c === 'R' || c === 'RECTANGULAR')) { setCloudPoly(false); cad.say(PROMPT.revcloud); return; }
-    if (tool === 'revcloud' && !points.length && isNumber(c) && Number(c) > 0) { setCloudArc(Number(c)); cad.say(`REVCLOUD  Arcs ${m(toM(Number(c)))} long. Specify first corner:`); return; }
+    if (tool === 'revcloud' && !points.length && isNumber(c) && Number(c) > 0) { setCloudArc(Number(c)); cad.say(tr`REVCLOUD  Arcs ${m(toM(Number(c)))} long. Specify first corner:`); return; }
     if (tool === 'revcloud' && cloudPoly && c === 'C' && points.length >= 3) { finishCloud(points); return; }
-    if (tool === 'wipeout' && !points.length && (c === 'P' || c === 'POLYGONAL')) { setCloudPoly(true); cad.say('MASK  Specify first point:'); return; }
+    if (tool === 'wipeout' && !points.length && (c === 'P' || c === 'POLYGONAL')) { setCloudPoly(true); cad.say(tr('MASK  Specify first point:')); return; }
     if (tool === 'wipeout' && !points.length && (c === 'R' || c === 'RECTANGULAR')) { setCloudPoly(false); cad.say(PROMPT.wipeout); return; }
     if (tool === 'wipeout' && cloudPoly && c === 'C' && points.length >= 3) { finishMask(points); return; }
     if (tool === 'rotate' && !selSketch && selectedItem?.what === 'elv' && isNumber(c)) {
@@ -5430,36 +5431,36 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       setPoints([]); cad.setSelected(null); setResult(null); cad.setTool('none'); return;
     }
     // A number typed with Scale (before its base point) sets the factor.
-    if (tool === 'scale' && isNumber(c) && !c.startsWith('-')) { const k = String(Number(c)); setEdSet({ ...edSet, factor: k }); cad.say(`SCALE  Factor ${k}`); return; }
+    if (tool === 'scale' && isNumber(c) && !c.startsWith('-')) { const k = String(Number(c)); setEdSet({ ...edSet, factor: k }); cad.say(tr`SCALE  Factor ${k}`); return; }
     if (DRAW_TOOLS.includes(tool) || tool === 'copybase' || tool === 'paste' || tool === 'dist' || tool === 'area' || tool === 'trace' || tool === 'zoomwin' || tool === 'dimrad' || tool === 'dimdia' || tool === 'dimang' || tool === 'dimarc' || tool === 'dimjog' || tool === 'dimord' || tool === 'mleader' || (tool === 'mleaderadd' && !!ml?.target) || (tool === 'mleaderalign' && ml?.step === 'dir') || (tool === 'mleadercollect' && ml?.step === 'where') || (tool === 'qdim' && dq?.step === 'where') || (tool === 'dimtedit' && dq?.step === 'where') || (tool === 'tcen' && edPhase === 'points') || (tool === 'talign' && tAsk?.step === 'ref') || (tool === 'align' && edPhase === 'points' && edAsk !== 'ascale')
       // Mirror's line, Scale's base point and Stretch's two points (after the window), as typed coordinates too.
       || (tool === 'mirror' && edPhase === 'points' && edAsk !== 'erase') || (tool === 'scale' && edPhase === 'points' && edAsk !== 'factor') || (tool === 'stretch' && !!stretchBox)) {
       const p = typedPoint(raw, points[points.length - 1], cursor.at);
       if (p) { cad.say(`  ${raw}`); click(p, 1e-9); return; }
     }
-    cad.say(`Command: ${c}`);
-    if (c === 'O' && tool === 'area') { setObjectMode(true); setPoints([]); cad.say('AREA  Select a closed object:'); return; }
+    cad.say(tr`Command: ${c}`);
+    if (c === 'O' && tool === 'area') { setObjectMode(true); setPoints([]); cad.say(tr('AREA  Select a closed object:')); return; }
     const act: Record<CadAction, () => void> = {
       new: () => newFile(),
       open: () => openFile(),
-      tbSave: () => { if (!view || !tbIdOf(view.file)) { cad.say('TBSAVE  Not a title block drawing: open one with Project → Title block → Edit in CAD.'); return; } const r = saveTitleBlockFromCad(project, view.file); if (r.project !== project) change(r.project, r.message); else cad.say(r.message); },
-      close: () => { if (view) closeDrawings(c === 'CLOSE' ? [view] : undefined); else cad.say('No drawing open.'); },
+      tbSave: () => { if (!view || !tbIdOf(view.file)) { cad.say(tr('TBSAVE  Not a title block drawing: open one with Project → Title block → Edit in CAD.')); return; } const r = saveTitleBlockFromCad(project, view.file); if (r.project !== project) change(r.project, r.message); else cad.say(r.message); },
+      close: () => { if (view) closeDrawings(c === 'CLOSE' ? [view] : undefined); else cad.say(tr('No drawing open.')); },
       fit: () => cad.fit(),
       addRooms: () => addFound(),
       detectRooms: () => detectRoomsFrom(),
       schedules: () => schedules(),
-      select: () => { cad.setTool('none'); cad.say('SEL  Click a device, Shift-click to add or remove, or drag a window (left to right: inside; right to left: crossing):'); },
-      xref: () => { if (view) setShowXR(true); else cad.say('XREF  Open a drawing first.'); },
-      xattach: () => { if (view) void startAttach(); else cad.say('XATTACH  Open a plan first.'); },
-      xclip: () => { const one = xr.refs.filter((x) => !x.unloaded); if (one.length === 1) startClip(one[0]); else if (view) { setShowXR(true); cad.say('XCLIP  Choose the reference, then Clip.'); } },
-      layerManager: () => { if (view) setShowLM((v) => !v); else cad.say('LAYER  Open a drawing first.'); },
-      newLayer: () => { if (!view) { cad.say('LAYER  Open a drawing first.'); return; } setShowLM(true); const n = addLayer(); cad.say(`LAYER  ${n} added. Double-click its name in the layer palette (or F2) to rename it.`); },
-      clayer: () => cad.say(`CLAYER  Current layer: ${curLayer}. Type CLAYER and a layer name to change it, e.g. CLAYER ${curLayer}.`),
-      mleaderLayer: () => { const v = mleaderLayerSetting(project, view?.file); cad.say(`MLEADERLAYER  New multileaders go on ${v === USE_CURRENT ? `the current layer (${curLayer})` : v ?? ANNO_LAYER}. Type MLEADERLAYER and a layer name to change it, or MLEADERLAYER . for the current layer.`); },
-      dimLayer: () => { const v = dimLayerSetting(project, view?.file); cad.say(`DIMLAYER  New dimensions go on ${v === USE_CURRENT ? `the current layer (${curLayer})` : v ?? ANNO_LAYER}. Type DIMLAYER and a layer name to change it, or DIMLAYER . for the current layer.`); },
+      select: () => { cad.setTool('none'); cad.say(tr('SEL  Click a device, Shift-click to add or remove, or drag a window (left to right: inside; right to left: crossing):')); },
+      xref: () => { if (view) setShowXR(true); else cad.say(tr('XREF  Open a drawing first.')); },
+      xattach: () => { if (view) void startAttach(); else cad.say(tr('XATTACH  Open a plan first.')); },
+      xclip: () => { const one = xr.refs.filter((x) => !x.unloaded); if (one.length === 1) startClip(one[0]); else if (view) { setShowXR(true); cad.say(tr('XCLIP  Choose the reference, then Clip.')); } },
+      layerManager: () => { if (view) setShowLM((v) => !v); else cad.say(tr('LAYER  Open a drawing first.')); },
+      newLayer: () => { if (!view) { cad.say(tr('LAYER  Open a drawing first.')); return; } setShowLM(true); const n = addLayer(); cad.say(tr`LAYER  ${n} added. Double-click its name in the layer palette (or F2) to rename it.`); },
+      clayer: () => cad.say(tr`CLAYER  Current layer: ${curLayer}. Type CLAYER and a layer name to change it, e.g. CLAYER ${curLayer}.`),
+      mleaderLayer: () => { const v = mleaderLayerSetting(project, view?.file); cad.say(tr`MLEADERLAYER  New multileaders go on ${v === USE_CURRENT ? tr`the current layer (${curLayer})` : v ?? ANNO_LAYER}. Type MLEADERLAYER and a layer name to change it, or MLEADERLAYER . for the current layer.`); },
+      dimLayer: () => { const v = dimLayerSetting(project, view?.file); cad.say(tr`DIMLAYER  New dimensions go on ${v === USE_CURRENT ? tr`the current layer (${curLayer})` : v ?? ANNO_LAYER}. Type DIMLAYER and a layer name to change it, or DIMLAYER . for the current layer.`); },
       layiso: () => {
         const keep = pickedLayers();
-        if (!view) cad.say('LAYISO  Open a drawing first.'); else if (!keep.length) cad.say('LAYISO  Pick the objects whose layers stay on first (or select layers in the layer palette, then Iso).'); else isolateLayers(keep);
+        if (!view) cad.say(tr('LAYISO  Open a drawing first.')); else if (!keep.length) cad.say(tr('LAYISO  Pick the objects whose layers stay on first (or select layers in the layer palette, then Iso).')); else isolateLayers(keep);
       },
       layuniso: () => unisolateLayers(),
       layoff: () => layerCmd('LAYOFF', { on: false }, 'off'),
@@ -5468,11 +5469,11 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       layulk: () => layerCmd('LAYULK', { lock: false }, 'unlocked'),
       laymcur: () => {
         const names = pickedLayers();
-        if (!view) cad.say('LAYMCUR  Open a drawing first.'); else if (names.length !== 1) cad.say(names.length ? 'LAYMCUR  Pick objects on one layer only.' : 'LAYMCUR  Pick an object on the layer first, then LAYMCUR.'); else run(`CLAYER ${names[0]}`);
+        if (!view) cad.say(tr('LAYMCUR  Open a drawing first.')); else if (names.length !== 1) cad.say(names.length ? tr('LAYMCUR  Pick objects on one layer only.') : tr('LAYMCUR  Pick an object on the layer first, then LAYMCUR.')); else run(`CLAYER ${names[0]}`);
       },
       layon: () => allLayers('LAYON', { on: true }, 'on'),
       laythw: () => allLayers('LAYTHW', { freeze: false }, 'thawed'),
-      alignDevices: () => { if (pickedItems.length < 2) cad.say(`${c}  Select two or more devices first.`); else editDevices(c === 'ALIGNV' ? 'column' : c === 'SPACE' ? 'space' : 'row'); },
+      alignDevices: () => { if (pickedItems.length < 2) cad.say(tr`${c}  Select two or more devices first.`); else editDevices(c === 'ALIGNV' ? 'column' : c === 'SPACE' ? 'space' : 'row'); },
       wireAll: () => wireAll(),
       copyLevels: () => copyLevels(),
       wireTags: () => cad.setWireTags(!cad.wireTags),
@@ -5481,15 +5482,15 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       oops: () => runOops(),
       restoreDwg: () => {
         const n = view ? erasedOf(project, view.file).length : 0;
-        if (!view || !n) { cad.say('RESTOREDWG  Nothing of this drawing is erased.'); return; }
+        if (!view || !n) { cad.say(tr('RESTOREDWG  Nothing of this drawing is erased.')); return; }
         setPicked([]); setResult(null);
         change(restoredErased(project, view.file), `RESTOREDWG  ${n} erased drawing object${n === 1 ? '' : 's'} back · ⌘Z to undo`);
       },
       save: () => void saveNow(),
       saveDwg: () => startSaveAs('dwg'),
       saveAs: () => startSaveAs(c === 'DXFOUT' ? 'dxf' : undefined),
-      closeOthers: () => { if (view) closeDrawings(cad.drawings.filter((v) => v !== view)); else cad.say('No drawing open.'); },
-      export: () => cad.say('EXPORT  EXPORTPDF (PDF of this view) · PNGOUT (image) · WBLOCK (the objects picked, as DXF) · or File → Export for the layout PDF and the device and cable lists.'),
+      closeOthers: () => { if (view) closeDrawings(cad.drawings.filter((v) => v !== view)); else cad.say(tr('No drawing open.')); },
+      export: () => cad.say(tr('EXPORT  EXPORTPDF (PDF of this view) · PNGOUT (image) · WBLOCK (the objects picked, as DXF) · or File → Export for the layout PDF and the device and cable lists.')),
       exportPdf: () => void exportAs('pdfView'),
       pngOut: () => void exportAs('png'),
       wblock: () => void exportAs('wblock'),
@@ -5497,10 +5498,10 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       dsettings: () => setOptAt('snap'),
       options: () => setOptAt('last'),
       aliasEdit: () => setOptAt('shortcuts'),
-      script: () => { if (!view) cad.say('SCRIPT  Open a drawing first.'); else if (scrRef.current) cad.say('SCRIPT  A script is running: Esc stops it.'); else scrFile.current?.click(); },
+      script: () => { if (!view) cad.say(tr('SCRIPT  Open a drawing first.')); else if (scrRef.current) cad.say(tr('SCRIPT  A script is running: Esc stops it.')); else scrFile.current?.click(); },
       unitsTab: () => setOptAt('drawing'),
-      plot: () => { if (!view) cad.say('PLOT  Open a drawing first.'); else if (cad.layout) cad.say('PLOT  Use Output → Plot for this layout.'); else void exportAs('pdfView'); },
-      properties: () => { if (!view) cad.say('PROPERTIES  Open a drawing first.'); else { setShowProps(true); cad.say('PROPERTIES  The properties palette is open (Ctrl/Cmd+1 folds it).'); } },
+      plot: () => { if (!view) cad.say(tr('PLOT  Open a drawing first.')); else if (cad.layout) cad.say(tr('PLOT  Use Output → Plot for this layout.')); else void exportAs('pdfView'); },
+      properties: () => { if (!view) cad.say(tr('PROPERTIES  Open a drawing first.')); else { setShowProps(true); cad.say(tr('PROPERTIES  The properties palette is open (Ctrl/Cmd+1 folds it).')); } },
       record: () => {
         if (recRef.current) cad.say(recordAlready(recRef.current.length));
         else { recRef.current = []; cad.say(RECORD_START); }
@@ -5512,7 +5513,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         if (!kept.length) { cad.say(STOP_NOTHING); return; }
         void saveText('recorded.scr', recordedText(kept), 'Design CAD script (.scr)', 'scr', { output: 'cadScript' }).then((m) => cad.say(m ? stopKept(kept.length, m.replace(/^(Saved|Downloaded) /, '')) : STOP_DROPPED));
       },
-      regen: () => cad.say(`${c}  Nothing to regenerate: the view redraws by itself.`),
+      regen: () => cad.say(tr`${c}  Nothing to regenerate: the view redraws by itself.`),
       osnapSettings: () => setOptAt('osnap'),
       polar: () => cad.toggle('polar'),
       otrack: () => cad.toggle('otrack'),
@@ -5525,34 +5526,34 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       pasteClip: () => pasteClip(false),
       pasteOrig: () => pasteClip(true),
       zoomPrev: () => zoomPrev(),
-      qselect: () => { if (!view) { cad.say('QSELECT  Open a drawing first.'); return; } setDlg('qselect'); },
+      qselect: () => { if (!view) { cad.say(tr('QSELECT  Open a drawing first.')); return; } setDlg('qselect'); },
       layers: () => cad.setShowLayers(!cad.showLayers),
       osnap: () => cad.toggle('osnap'),
       grid: () => cad.cycleGrid(),
       ortho: () => cad.toggle('ortho'),
       snap: () => cad.toggle('snap'),
       help: () => { cad.say(HELP); setLog('help'); },
-      textStyle: () => { setDlg('style'); cad.say(`STYLE  Current text style: "${currentTextStyle(project).name}"`); },
-      mleaderStyle: () => { setDlg('mlstyle'); cad.say(`MLEADERSTYLE  Current multileader style: "${mleaderStylesOf(project).current}"`); },
-      dimStyle: () => { setDlg('dimstyle'); cad.say(`DIMSTYLE  Current dimension style: "${dimStylesOf(project).current}"`); },
-      pointStyle: () => { setDlg('ptype'); cad.say(`PTYPE  Points shown as ${pointShapeLabel(pointStyleOf(project).mode).toLowerCase()}`); },
+      textStyle: () => { setDlg('style'); cad.say(tr`STYLE  Current text style: "${currentTextStyle(project).name}"`); },
+      mleaderStyle: () => { setDlg('mlstyle'); cad.say(tr`MLEADERSTYLE  Current multileader style: "${mleaderStylesOf(project).current}"`); },
+      dimStyle: () => { setDlg('dimstyle'); cad.say(tr`DIMSTYLE  Current dimension style: "${dimStylesOf(project).current}"`); },
+      pointStyle: () => { setDlg('ptype'); cad.say(tr`PTYPE  Points shown as ${pointShapeLabel(pointStyleOf(project).mode).toLowerCase()}`); },
       blockDialog: () => openBlockDialog(),
-      blocksPalette: () => { if (!view) { cad.say('INSERT  Open a drawing first.'); return; } cad.setShowBlocks(!cad.showBlocks); },
-      attDef: () => { if (!view) { cad.say('ATTDEF  Open a drawing first.'); return; } setAttDlg({ ...ATT_DRAFT, heightMm: currentTextStyle(project).heightMm || anno.textMm, style: currentTextStyle(project).name }); cad.say('ATTDEF  Attribute definition'); },
-      attExport: () => { if (!view) { cad.say('ATTEXT  Open a drawing first.'); return; } setAttExt(true); cad.say('ATTEXT  Format [Csv/Excel] <Excel>:'); input.current?.focus(); },
-      undo: () => { if (onUndo && canUndo) onUndo(); else cad.say('UNDO  Nothing to undo.'); },
-      redo: () => { if (onRedo && canRedo) onRedo(); else cad.say('REDO  Nothing to redo.'); },
+      blocksPalette: () => { if (!view) { cad.say(tr('INSERT  Open a drawing first.')); return; } cad.setShowBlocks(!cad.showBlocks); },
+      attDef: () => { if (!view) { cad.say(tr('ATTDEF  Open a drawing first.')); return; } setAttDlg({ ...ATT_DRAFT, heightMm: currentTextStyle(project).heightMm || anno.textMm, style: currentTextStyle(project).name }); cad.say(tr('ATTDEF  Attribute definition')); },
+      attExport: () => { if (!view) { cad.say(tr('ATTEXT  Open a drawing first.')); return; } setAttExt(true); cad.say(tr('ATTEXT  Format [Csv/Excel] <Excel>:')); input.current?.focus(); },
+      undo: () => { if (onUndo && canUndo) onUndo(); else cad.say(tr('UNDO  Nothing to undo.')); },
+      redo: () => { if (onRedo && canRedo) onRedo(); else cad.say(tr('REDO  Nothing to redo.')); },
       selectAll: () => {
-        if (!view) { cad.say('SELECTALL  Open a drawing first.'); return; }
+        if (!view) { cad.say(tr('SELECTALL  Open a drawing first.')); return; }
         const devs = cad.showDevices ? placed.filter((d) => shown(d.key)) : [];
         pick(devs, pickable);
-        cad.say(`SELECTALL  ${picks(devs.length + pickable.length)}`);
+        cad.say(tr`SELECTALL  ${picks(devs.length + pickable.length)}`);
       },
       selectInvert: () => {
-        if (!view) { cad.say('SELECTINVERT  Open a drawing first.'); return; }
+        if (!view) { cad.say(tr('SELECTINVERT  Open a drawing first.')); return; }
         const devs = cad.showDevices ? placed.filter((d) => shown(d.key) && !pickedKeys.has(d.key)) : [], sks = pickable.filter((it) => !pickedKeys.has(`sk:${it.id}`));
         pick(devs, sks);
-        cad.say(`SELECTINVERT  ${picks(devs.length + sks.length)}`);
+        cad.say(tr`SELECTINVERT  ${picks(devs.length + sks.length)}`);
       },
       zoomSel: () => {
         if (zoomRefused() || !view) return;
@@ -5560,11 +5561,11 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         const pts: Pt[] = [...pickedItems.map((d): Pt => [d.x / units.factor, d.y / units.factor]), ...pickedSk.flatMap((it) => { const sg = segmentsOf(it, 0.001, defs); return sg.length ? sg.flat() : it.pts; }),
           ...pickedDw.flatMap((o) => { const q: Pt[] = []; for (let i = o.seg_start; i < o.seg_end; i += 1) q.push([view.segs[i * 4] + view.info.origin[0], view.segs[i * 4 + 1] + view.info.origin[1]], [view.segs[i * 4 + 2] + view.info.origin[0], view.segs[i * 4 + 3] + view.info.origin[1]]); return q; })];
         const bx = boxOf(pts);
-        if (!bx) { cad.say('ZOOM  Pick the objects first.'); return; }
+        if (!bx) { cad.say(tr('ZOOM  Pick the objects first.')); return; }
         const [x0, y0, x1, y1] = bx;
         const pad = Math.max(0.1 * Math.max(x1 - x0, y1 - y0), 1 / units.factor);
         zoomTo({ kind: 'window', a: [x0 - pad, y0 - pad], b: [x1 + pad, y1 + pad] });
-        cad.say(`ZOOM  ${picks(pickedItems.length + pickedSk.length + pickedDw.length)} filled the view`);
+        cad.say(tr`ZOOM  ${picks(pickedItems.length + pickedSk.length + pickedDw.length)} filled the view`);
       },
       count: () => {
         const any = pickedSk.length + pickedItems.length + pickedDw.length > 0;
@@ -5572,35 +5573,35 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         const names = [...pickedDw.map((o) => (o.kind === 'Block' && o.block ? `${o.block} (block)` : o.kind)), ...sks.map((it) => (it.kind === 'insert' && it.block ? `${it.block} (block)` : kindOf(it))), ...devs.map((d) => deviceTypeName(typeOf(project, d) || d.what))];
         // The layer each is on: devices on the layers Save DXF gives them.
         const layers = [...pickedDw.map((o) => view?.info.layers[o.layer]?.name ?? '?'), ...sks.map((it) => it.layer), ...devs.map((d) => (d.what === 'lv' || d.what === 'acc' ? 'E-LV-POINTS' : d.what === 'elv' ? 'E-ELV-DEVICES' : 'E-BOARDS'))];
-        cad.say(names.length ? `COUNT  ${any ? 'Picked' : 'In view'}: ${countLine(names, 0)} — ${names.length} in all` : 'COUNT  Nothing to count.');
+        cad.say(names.length ? tr`COUNT  ${any ? tr('Picked') : tr('In view')}: ${countLine(names, 0)} — ${names.length} in all` : tr('COUNT  Nothing to count.'));
         if (!names.length) return;
         cntNext.current = { step: 'after', names, layers };
         if (tool === 'count') { setCt(cntNext.current); cntNext.current = null; cad.say(COUNT_AFTER); } else cad.setTool('count');
       },
       isolateObjects: () => hideObjects('isolate'),
       hideObjects: () => hideObjects('hide'),
-      unisolateObjects: () => { if (objHide && objHide.file === view?.file) { setObjHide(null); setDwHide(null); cad.say('UNISOLATEOBJECTS  All objects shown again.'); } else cad.say('UNISOLATEOBJECTS  No objects are isolated or hidden.'); },
+      unisolateObjects: () => { if (objHide && objHide.file === view?.file) { setObjHide(null); setDwHide(null); cad.say(tr('UNISOLATEOBJECTS  All objects shown again.')); } else cad.say(tr('UNISOLATEOBJECTS  No objects are isolated or hidden.')); },
       addSelected: () => addSelected(),
       levelBelow: () => toggleBelow(),
-      xcompare: () => { const live = xr.refs.filter((x) => !x.unloaded); if (live.length === 1) void startCompare(live[0]); else cad.say(live.length ? 'XCOMPARE  Right-click the reference to compare: Compare with new revision…' : 'XCOMPARE  This drawing has no reference loaded (XA attaches one).'); },
+      xcompare: () => { const live = xr.refs.filter((x) => !x.unloaded); if (live.length === 1) void startCompare(live[0]); else cad.say(live.length ? tr('XCOMPARE  Right-click the reference to compare: Compare with new revision…') : tr('XCOMPARE  This drawing has no reference loaded (XA attaches one).')); },
       refedit: () => refEdit(),
       refclose: () => refClose(),
       bedit: () => blockEdit(),
-      bsave: () => { if (!view || !blockEditorOf(view.file)) { cad.say('BSAVE  Not in the block editor (BEDIT opens a block in it).'); return; } blockSave(); },
+      bsave: () => { if (!view || !blockEditorOf(view.file)) { cad.say(tr('BSAVE  Not in the block editor (BEDIT opens a block in it).')); return; } blockSave(); },
       bclose: () => blockClose(),
-      find: () => { if (!view) { cad.say('FIND  Open a drawing first.'); return; } setFindAsk({ step: 'what' }); cad.say('FIND  Find what (in the texts, notes, attributes and dimension texts drawn here):'); input.current?.focus(); },
+      find: () => { if (!view) { cad.say(tr('FIND  Open a drawing first.')); return; } setFindAsk({ step: 'what' }); cad.say(tr('FIND  Find what (in the texts, notes, attributes and dimension texts drawn here):')); input.current?.focus(); },
       quickMeasure: () => {
-        if (!pickedSk.length && !pickedDw.length) { cad.say('QUICKMEASURE  Pick lines, polylines, arcs or circles first.'); return; }
+        if (!pickedSk.length && !pickedDw.length) { cad.say(tr('QUICKMEASURE  Pick lines, polylines, arcs or circles first.')); return; }
         const q = measureOf(pickedSk);
         // Objects of the drawing: the engine's own length and area (a block, text or point has none).
         for (const o of pickedDw) if ((o.length ?? 0) > 0) { q.length += o.length!; q.n += 1; if (o.closed && (o.area ?? 0) > 0) q.area += o.area!; }
-        cad.say(q.n ? `QUICKMEASURE  ${q.n} object${q.n === 1 ? '' : 's'}: length ${m(toM(q.length))}${q.area > 0 ? ` · closed area ${m2(toM2(q.area))}` : ''}` : 'QUICKMEASURE  Nothing with a length is picked.');
+        cad.say(q.n ? tr`QUICKMEASURE  ${q.n} object${q.n === 1 ? '' : 's'}: length ${m(toM(q.length))}${q.area > 0 ? tr` · closed area ${m2(toM2(q.area))}` : ''}` : tr('QUICKMEASURE  Nothing with a length is picked.'));
       }
     };
     const command = cadCommand(c, aliases);
     if (command) setTyped((t) => [...t.filter((x) => x !== c), c].slice(-30));
     if (command && 'action' in command && command.action !== 'help') setRecent((r) => [{ label: c, text: c }, ...r.filter((x) => x.label !== c)].slice(0, 8));
-    if (!command) cad.say(`Unknown command "${c}". Press F1 for the list.`);
+    if (!command) cad.say(tr`Unknown command "${c}". Press F1 for the list.`);
     else if ('tool' in command) cad.setTool(command.tool);
     else act[command.action]();
   }
@@ -5639,7 +5640,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const left = (n: number) => (n ? ` (${n} other object${n === 1 ? '' : 's'} left as ${n === 1 ? 'it is' : 'they are'})` : '');
     if (tool === 'tjust') {
       const j = c ? parseJust(c) : texts[0]?.just ?? 'L';
-      if (!j) { cad.say(`TJUST  "${c}" is not a justification. ${textToolPrompt(tool)}`); return; }
+      if (!j) { cad.say(tr`TJUST  "${c}" is not a justification. ${textToolPrompt(tool)}`); return; }
       let next = project;
       for (const it of texts) next = updateSketch(next, fileOf(), rejustified(it, j));
       change(next, `TJUST  ${texts.length} text${texts.length === 1 ? '' : 's'} justified ${justLabel(j).toLowerCase()}${left(others)} · ⌘Z to undo`);
@@ -5647,40 +5648,40 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     }
     if (tool === 'tcase') {
       const mode = ({ U: 'upper', L: 'lower', T: 'title', S: 'sentence' } as Record<string, CaseMode>)[c || 'U'];
-      if (!mode) { cad.say(`TCASE  "${c}" is not a case. ${TCASE_PROMPT}`); return; }
+      if (!mode) { cad.say(tr`TCASE  "${c}" is not a case. ${TCASE_PROMPT}`); return; }
       changeTexts('TCASE', texts.map((it) => ({ ...it, text: cased(it.text ?? '', mode) })), `in ${mode} case`); return;
     }
     if (tool === 'torient') {
       const mode = ({ B: 'bottom', R: 'right', BO: 'both' } as Record<string, OrientMode>)[c || 'BO'];
-      if (!mode) { cad.say(`TORIENT  "${c}" is not a side. ${TORIENT_PROMPT}`); return; }
+      if (!mode) { cad.say(tr`TORIENT  "${c}" is not a side. ${TORIENT_PROMPT}`); return; }
       changeTexts('TORIENT', texts.map((it) => oriented(it, mode)), `readable from the ${mode === 'both' ? 'bottom or the right' : mode}`); return;
     }
     if (tool === 'talign') {
       if (tAsk?.step === 'gap') {
         const mm = c ? Number(c) : spacingDefault();
-        if (c && (!isNumber(c) || !(mm > 0))) { cad.say(`TALIGN  Type the gap on paper in mm <${spacingDefault()}>:`); return; }
+        if (c && (!isNumber(c) || !(mm > 0))) { cad.say(tr`TALIGN  Type the gap on paper in mm <${spacingDefault()}>:`); return; }
         changeTexts('TALIGN', spaced(texts, mm * unitsPerPaperMm(anno, units.factor)), `spaced ${mm} mm apart on paper`); return;
       }
-      if (tAsk) { cad.say('TALIGN  Click the text to line up with, or a point:'); return; }
+      if (tAsk) { cad.say(tr('TALIGN  Click the text to line up with, or a point:')); return; }
       const mode = ({ L: 'left', R: 'right', C: 'centre', T: 'top', B: 'bottom', S: 'spacing' } as Record<string, AlignMode | 'spacing'>)[c || 'L'];
-      if (!mode) { cad.say(`TALIGN  "${c}" is not an edge. ${TALIGN_PROMPT}`); return; }
-      if (mode === 'spacing') { setTAsk({ mode, step: 'gap' }); cad.say(`TALIGN  Gap between texts on paper (mm) <${spacingDefault()}>:`); return; }
-      setTAsk({ mode, step: 'ref' }); cad.say(`TALIGN  ${mode[0].toUpperCase()}${mode.slice(1)}: click the text to line up with, or a point:`); return;
+      if (!mode) { cad.say(tr`TALIGN  "${c}" is not an edge. ${TALIGN_PROMPT}`); return; }
+      if (mode === 'spacing') { setTAsk({ mode, step: 'gap' }); cad.say(tr`TALIGN  Gap between texts on paper (mm) <${spacingDefault()}>:`); return; }
+      setTAsk({ mode, step: 'ref' }); cad.say(tr`TALIGN  ${mode[0].toUpperCase()}${mode.slice(1)}: click the text to line up with, or a point:`); return;
     }
     if (tool === 'tframe') {
       const f = parseFrame(c || 'C');
-      if (!f) { cad.say(`TFRAME  "${c}" is not a frame. ${TFRAME_PROMPT}`); return; }
+      if (!f) { cad.say(tr`TFRAME  "${c}" is not a frame. ${TFRAME_PROMPT}`); return; }
       changeTexts('TFRAME', texts.map((it) => { const { frame: _f, ...rest } = it; return f === 'none' ? rest : { ...rest, frame: f }; }), f === 'none' ? 'without a frame' : `framed with a ${f}`); return;
     }
     if (tool === 'tmask') {
-      if (c && c !== 'Y' && c !== 'N') { cad.say(`TMASK  Yes or No. ${TMASK_PROMPT}`); return; }
+      if (c && c !== 'Y' && c !== 'N') { cad.say(tr`TMASK  Yes or No. ${TMASK_PROMPT}`); return; }
       const on = c !== 'N';
       changeTexts('TMASK', texts.map((it) => { const { mask: _m, ...rest } = it; return on ? { ...rest, mask: true } : rest; }), on ? 'masked' : 'unmasked'); return;
     }
     if (tool === 'tcen' || tool === 'tcopy') { cad.say(textToolPrompt(tool)); return; }
     const sized = pickedSk.filter(hasTextHeight);
     const mm = c ? Number(c) : sized[0]?.h ? Math.round((sized[0].h / unitsPerPaperMm(anno, units.factor)) * 100) / 100 : anno.textMm;
-    if (c && (!isNumber(c) || !(mm > 0))) { cad.say(`TXTHEIGHT  Type the height on paper in mm. ${textToolPrompt(tool)}`); return; }
+    if (c && (!isNumber(c) || !(mm > 0))) { cad.say(tr`TXTHEIGHT  Type the height on paper in mm. ${textToolPrompt(tool)}`); return; }
     applyTextHeight(mm);
   }
   /** TXTHEIGHT's result (also TH and mm typed): the texts, notes and dimensions picked take the height on paper, or with
@@ -5701,20 +5702,20 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   function tcountInput(text: string, c: string) {
     if (!tc) return;
     const say = (s: string) => cad.say(s);
-    if (tc.step === 'prefix') { setTc({ ...tc, step: 'start', prefix: text.trim() ? text : '' }); say('TCOUNT  Start number <1>:'); return; }
+    if (tc.step === 'prefix') { setTc({ ...tc, step: 'start', prefix: text.trim() ? text : '' }); say(tr('TCOUNT  Start number <1>:')); return; }
     if (tc.step === 'start') {
-      if (c && !/^\d+$/.test(c)) { say('TCOUNT  A whole number. Start number <1>:'); return; }
-      setTc({ ...tc, step: 'step', n: c ? Number(c) : 1, pad: padOf(c) }); say('TCOUNT  Step <1>:'); return;
+      if (c && !/^\d+$/.test(c)) { say(tr('TCOUNT  A whole number. Start number <1>:')); return; }
+      setTc({ ...tc, step: 'step', n: c ? Number(c) : 1, pad: padOf(c) }); say(tr('TCOUNT  Step <1>:')); return;
     }
     if (tc.step === 'step') {
-      if (c && !/^-?\d+$/.test(c)) { say('TCOUNT  A whole number. Step <1>:'); return; }
-      setTc({ ...tc, step: 'suffix', inc: c ? Number(c) : 1 }); say('TCOUNT  Suffix <>:'); return;
+      if (c && !/^-?\d+$/.test(c)) { say(tr('TCOUNT  A whole number. Step <1>:')); return; }
+      setTc({ ...tc, step: 'suffix', inc: c ? Number(c) : 1 }); say(tr('TCOUNT  Suffix <>:')); return;
     }
-    if (tc.step === 'suffix') { setTc({ ...tc, step: 'place', suffix: text.trim() ? text : '' }); say(`${TCOUNT_PLACE.replace(':', '')} — next "${numberText(tc.prefix, tc.n, tc.pad, text.trim() ? text : '')}":`); return; }
+    if (tc.step === 'suffix') { setTc({ ...tc, step: 'place', suffix: text.trim() ? text : '' }); say(tr`${TCOUNT_PLACE.replace(':', '')} — next "${numberText(tc.prefix, tc.n, tc.pad, text.trim() ? text : '')}":`); return; }
     const texts = pickedSk.filter((it) => it.kind === 'text');
     if (tc.step === 'pick' || c === 'S') {
-      if (!texts.length) { setTc({ ...tc, step: 'pick' }); say(c === 'S' ? 'TCOUNT  Click the texts to renumber, in order, then Enter:' : 'TCOUNT  Pick the texts first.'); return; }
-      if (c && c !== 'S') { say('TCOUNT  Enter renumbers the texts picked, Esc cancels.'); return; }
+      if (!texts.length) { setTc({ ...tc, step: 'pick' }); say(c === 'S' ? tr('TCOUNT  Click the texts to renumber, in order, then Enter:') : tr('TCOUNT  Pick the texts first.')); return; }
+      if (c && c !== 'S') { say(tr('TCOUNT  Enter renumbers the texts picked, Esc cancels.')); return; }
       let next = project, n = tc.n;
       for (const it of texts) { next = updateSketch(next, fileOf(), { ...it, text: numberText(tc.prefix, n, tc.pad, tc.suffix) }); n += tc.inc; }
       change(next, `TCOUNT  ${texts.length} text${texts.length === 1 ? '' : 's'} renumbered from ${numberText(tc.prefix, tc.n, tc.pad, tc.suffix)} · ⌘Z to undo`);
@@ -5722,7 +5723,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     }
     if (c === 'U') {
       const last = tc.placed[tc.placed.length - 1];
-      if (!last) { say('TCOUNT  Nothing placed yet.'); return; }
+      if (!last) { say(tr('TCOUNT  Nothing placed yet.')); return; }
       change(removeSketch(project, fileOf(), last), 'TCOUNT  Last text taken back · ⌘Z to undo');
       setTc({ ...tc, n: tc.n - tc.inc, placed: tc.placed.slice(0, -1) }); say(TCOUNT_PLACE); return;
     }
@@ -5744,12 +5745,12 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   function dtagUpdateNow(only?: ReadonlySet<string>) {
     if (!view || !floor) return;
     const r = dtagUpdate(project, floor.ref, sketch, placed, only);
-    if (!r.updated) { cad.say(r.gone ? `DTAG  ${updateLine(0, r.gone)}` : 'DTAG  Every tag is up to date.'); return; }
+    if (!r.updated) { cad.say(r.gone ? tr`DTAG  ${updateLine(0, r.gone)}` : tr('DTAG  Every tag is up to date.')); return; }
     change(r.items.reduce((q, x, i) => (x === sketch[i] ? q : updateSketch(q, view.file, x)), project), `DTAG  ${updateLine(r.updated, r.gone)}`);
   }
   /** The tool starts: tags out of date are offered first, else the devices are asked for (the ones picked are taken). */
   function dtagStart() {
-    if (!view || !floor) { cad.say('DTAG  Open a drawing of a level first.'); cad.setTool('none'); return; }
+    if (!view || !floor) { cad.say(tr('DTAG  Open a drawing of a level first.')); cad.setTool('none'); return; }
     if (dtagInfo.stale.size + dtagInfo.gone.size) { setDt({ step: 'ask', keys: [], show: dtLast.current.show, idx: 0 }); cad.say(DTAG_ASK); return; }
     dtagPicked();
   }
@@ -5763,7 +5764,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   function dtagWrite(keys: string[], show: DtagShow, mode: 'beside' | 'frame') {
     if (!view || !floor) return;
     const items = keys.flatMap((k) => { const d = placed.find((x) => x.key === k), t = d ? dtagText(project, floor.ref, k, show, placed) : undefined; return d && t !== undefined ? [dtagPlace(d, t, mode, textH, units.factor, dtR(d), show)] : []; });
-    if (!items.length) { cad.say('DTAG  No device or board is picked.'); cad.setTool('none'); return; }
+    if (!items.length) { cad.say(tr('DTAG  No device or board is picked.')); cad.setTool('none'); return; }
     change(items.reduce((q, x) => addSketch(q, view.file, x).project, project), `DTAG  ${dtTags(items.length)} written · ⌘Z to undo`);
     cad.setTool('none');
   }
@@ -5772,15 +5773,15 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!dt || !view || !floor) return;
     if (dt.step === 'pick') {
       const d = deviceAt(at, pixel);
-      if (!d || !taggable([d]).length) { cad.say(`DTAG  Nothing there. ${PROMPT.dtag}`); return; }
+      if (!d || !taggable([d]).length) { cad.say(tr`DTAG  Nothing there. ${PROMPT.dtag}`); return; }
       const devs = pickedKeys.has(d.key) ? pickedItems.filter((x) => x.key !== d.key) : [...pickedItems, d];
-      pick(devs); cad.say(`DTAG  ${picks(devs.length)} — Enter when done`); return;
+      pick(devs); cad.say(tr`DTAG  ${picks(devs.length)} — Enter when done`); return;
     }
     if (dt.step !== 'click') { cad.say(dt.step === 'ask' ? DTAG_ASK : dt.step === 'show' ? dtShowAsk() : dtPlaceAsk()); return; }
     const d = placed.find((x) => x.key === dt.keys[dt.idx]), t = d ? dtagText(project, floor.ref, d.key, dt.show, placed) : undefined;
     if (d && t !== undefined) change(dtagLeader(d, at, t, textH, units.factor, dtR(d), dt.show).reduce((q, x) => addSketch(q, view.file, x).project, project), `DTAG  ${dtTags(1)} written · ⌘Z to undo`);
     if (dt.idx + 1 >= dt.keys.length) { cad.setTool('none'); return; }
-    setDt({ ...dt, idx: dt.idx + 1 }); cad.say('DTAG  Click where the tag goes:');
+    setDt({ ...dt, idx: dt.idx + 1 }); cad.say(tr('DTAG  Click where the tag goes:'));
   }
   /** What is typed for DTAG: Update or Select, Enter on the pick, Show, Place, or a point for a leader. */
   function dtInput(raw: string, c: string) {
@@ -5788,29 +5789,29 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (dt.step === 'ask') {
       if (c === '' || c === 'U' || c === 'UPDATE') { dtagUpdateNow(); cad.setTool('none'); return; }
       if (c === 'S' || c === 'SELECT') { dtagPicked(); return; }
-      cad.say(`DTAG  "${raw}" is not an option. ${DTAG_ASK}`); return;
+      cad.say(tr`DTAG  "${raw}" is not an option. ${DTAG_ASK}`); return;
     }
     if (dt.step === 'pick') {
       const keys = taggable(pickedItems).map((d) => d.key);
-      if (!keys.length) { cad.say('DTAG  No device or board is picked.'); cad.setTool('none'); return; }
+      if (!keys.length) { cad.say(tr('DTAG  No device or board is picked.')); cad.setTool('none'); return; }
       setDt({ ...dt, step: 'show', keys }); cad.say(dtShowAsk()); return;
     }
     if (dt.step === 'show') {
       const show = c ? parseShow(c) : dtLast.current.show;
-      if (!show) { cad.say(`DTAG  "${raw}" is not an option. ${dtShowAsk()}`); return; }
+      if (!show) { cad.say(tr`DTAG  "${raw}" is not an option. ${dtShowAsk()}`); return; }
       dtLast.current.show = show; setDt({ ...dt, step: 'place', show }); cad.say(dtPlaceAsk()); return;
     }
     if (dt.step === 'place') {
       const mode: DtagPlaceMode | undefined = c === '' ? dtLast.current.place : c[0] === 'B' && 'BESIDE'.startsWith(c) ? 'beside' : c[0] === 'L' && 'LEADER'.startsWith(c) ? 'leader' : c[0] === 'F' && 'FRAME'.startsWith(c) ? 'frame' : undefined;
-      if (!mode) { cad.say(`DTAG  "${raw}" is not an option. ${dtPlaceAsk()}`); return; }
+      if (!mode) { cad.say(tr`DTAG  "${raw}" is not an option. ${dtPlaceAsk()}`); return; }
       dtLast.current.place = mode;
-      if (mode === 'leader') { setDt({ ...dt, step: 'click', idx: 0 }); cad.say('DTAG  Click where the tag goes:'); return; }
+      if (mode === 'leader') { setDt({ ...dt, step: 'click', idx: 0 }); cad.say(tr('DTAG  Click where the tag goes:')); return; }
       dtagWrite(dt.keys, dt.show, mode); return;
     }
     const p = typedPoint(raw, undefined, cursor.at);
     if (p) { click(p, 1e-9); return; }
     if (!c) { cad.setTool('none'); return; }
-    cad.say('DTAG  Click where the tag goes:');
+    cad.say(tr('DTAG  Click where the tag goes:'));
   }
 
   // ---- OVERKILL, TSUM, TXT2MTXT, JUMP, SWLINK (src/model/cadCleanup.ts)
@@ -5841,11 +5842,11 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** The tool starts: what is picked already is taken; else the first step asks. */
   function ckStart() {
     const name = CK_NAME[tool]!;
-    if (!view) { cad.say(`${name}  Open a drawing first.`); cad.setTool('none'); return; }
+    if (!view) { cad.say(tr`${name}  Open a drawing first.`); cad.setTool('none'); return; }
     if (tool === 'rescale') { setCk({ step: 'rsFrom' }); return; }
     if (tool === 'annocheck') { setCk({ step: 'acSrc' }); cad.say(PROMPT.annocheck); return; }
     if (tool === 'swlink') {
-      if (!floor) { cad.say('SWLINK  Open a drawing of a level first.'); cad.setTool('none'); return; }
+      if (!floor) { cad.say(tr('SWLINK  Open a drawing of a level first.')); cad.setTool('none'); return; }
       const sws = pickedItems.filter(isSwitch);
       if (sws.length === 1) { const h: CleanHk = { step: 'lights', sw: sws[0].key, lights: pickedItems.filter(isLight).map((d) => d.key) }; setCk(h); cad.say(ckPrompt(h)); return; }
       setCk({ step: 'sw' }); return;
@@ -5864,9 +5865,9 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (tool === 'overkill') { const h: CleanHk = { step: 'tol', ids }; setCk(h); cad.say(ckPrompt(h)); return; }
     const texts = sketch.filter((it) => it.kind === 'text' && Array.isArray(ids) && ids.includes(it.id));
     if (tool === 'txt2mtxt') {
-      if (texts.length < 2 || !view) { cad.say('TXT2MTXT  Select two or more texts.'); cad.setTool('none'); return; }
+      if (texts.length < 2 || !view) { cad.say(tr('TXT2MTXT  Select two or more texts.')); cad.setTool('none'); return; }
       const j = joinTexts(texts);
-      if (!j) { cad.say('TXT2MTXT  The texts are at different angles.'); cad.setTool('none'); return; }
+      if (!j) { cad.say(tr('TXT2MTXT  The texts are at different angles.')); cad.setTool('none'); return; }
       const rest = withSketchItems(project, view.file, sketch.filter((it) => !texts.includes(it)));
       change(addSketch(rest, view.file, j).project, `TXT2MTXT  ${texts.length} texts joined into one note · ⌘Z to undo`);
       cad.setTool('none'); return;
@@ -5882,14 +5883,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!view) return;
     const r = overkill(sketch, ids, mm / 1000 / units.factor, idMaker(project));
     ckLast.current.tol = mm;
-    if (!r.removed && !r.cut) { cad.say('OVERKILL  No duplicate or overlapping lines found.'); cad.setTool('none'); return; }
+    if (!r.removed && !r.cut) { cad.say(tr('OVERKILL  No duplicate or overlapping lines found.')); cad.setTool('none'); return; }
     change(withSketchItems(project, view.file, r.items), `OVERKILL  ${ckN(r.removed, 'duplicate line', 'duplicate lines')} removed, ${ckN(r.cut, 'overlap', 'overlaps')} cut back · ⌘Z to undo`);
     cad.setTool('none');
   }
   /** JUMP: the line is chosen, Arc or Gap is asked. */
   function ckLine(sk: SketchItem) {
-    if (sk.tray || sk.cable) { cad.say('JUMP  Trays and cable routes cannot jump.'); cad.setTool('none'); return; }
-    if ((sk.kind !== 'line' && sk.kind !== 'pline') || !jumpLine(sk, [], 1, 'arc')) { cad.say('JUMP  Select an open line or a polyline without arcs.'); cad.setTool('none'); return; }
+    if (sk.tray || sk.cable) { cad.say(tr('JUMP  Trays and cable routes cannot jump.')); cad.setTool('none'); return; }
+    if ((sk.kind !== 'line' && sk.kind !== 'pline') || !jumpLine(sk, [], 1, 'arc')) { cad.say(tr('JUMP  Select an open line or a polyline without arcs.')); cad.setTool('none'); return; }
     const h: CleanHk = { step: 'mode', line: sk.id }; setCk(h); cad.say(ckPrompt(h));
   }
   function ckJump(id: string, mode: 'arc' | 'gap') {
@@ -5897,7 +5898,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     ckLast.current.jump = mode;
     if (!sk || !view || !res) { cad.setTool('none'); return; }
     const near = res.skipped ? ` · ${ckN(res.skipped, 'crossing', 'crossings')} too near an end or each other skipped` : '';
-    if (!res.jumps) { cad.say(`JUMP  No crossing to jump${near}.`); cad.setTool('none'); return; }
+    if (!res.jumps) { cad.say(tr`JUMP  No crossing to jump${near}.`); cad.setTool('none'); return; }
     const rest = withSketchItems(project, view.file, sketch.filter((it) => it.id !== sk.id));
     change(res.items.reduce((q, x) => addSketch(q, view.file, x).project, rest), `JUMP  ${ckN(res.jumps, 'jump', 'jumps')} made${near} · ⌘Z to undo`);
     cad.setTool('none');
@@ -5905,7 +5906,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** SWLINK: the dashed path from the switch to its lights, one undo step. */
   function ckLink(h: CleanHk) {
     const sw = placed.find((d) => d.key === h.sw), lights = (h.lights ?? []).flatMap((k) => placed.filter((d) => d.key === k));
-    if (!view || !sw || !lights.length) { cad.say('SWLINK  Select at least one light.'); return; }
+    if (!view || !sw || !lights.length) { cad.say(tr('SWLINK  Select at least one light.')); return; }
     const at = (d: PlacedItem): Pt => [d.x / units.factor, d.y / units.factor];
     const { item } = swlinkItems({ key: sw.key, at: at(sw) }, lights.map((d) => ({ key: d.key, at: at(d) })), textH);
     change(addSketch(project, view.file, item).project, `SWLINK  Switch ${sw.label} → ${ckN(lights.length, 'light', 'lights')} · ⌘Z to undo`);
@@ -5938,9 +5939,9 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** The findings listed in the history (at most 20), then the loop's prompt. */
   function acRun(h: CleanHk) {
     const min = h.min ?? 1.8, finds = annoFindings(sketch, acCtxOf(h), min);
-    if (!finds.length) { cad.say(`ANNOCHECK  Every text prints at ${min} mm or more.`); cad.setTool('none'); return; }
+    if (!finds.length) { cad.say(tr`ANNOCHECK  Every text prints at ${min} mm or more.`); cad.setTool('none'); return; }
     finds.slice(0, 20).forEach((f) => cad.say(`${f.n}  ${f.text}`));
-    if (finds.length > 20) cad.say(`…  ${finds.length - 20} more (numbers 21 to ${finds.length})`);
+    if (finds.length > 20) cad.say(tr`…  ${finds.length - 20} more (numbers 21 to ${finds.length})`);
     const next: CleanHk = { ...h, step: 'acLoop', finds, at: -1 }; setCk(next); cad.say(ckPrompt(next));
   }
   /** Zooms to finding i and picks its objects. */
@@ -5950,7 +5951,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const its = sketch.filter((it) => f.ids.includes(it.id)), pts = its.flatMap((it) => (it.kind === 'text' ? textCorners(it) : it.pts)), bx = boxOf(pts), tall = Math.max(...its.map((it) => it.h ?? 0), 0);
     if (bx) { const pad = Math.max(0.25 * Math.max(bx[2] - bx[0], bx[3] - bx[1]), 6 * tall, 1 / units.factor); zoomTo({ kind: 'window', a: [bx[0] - pad, bx[1] - pad], b: [bx[2] + pad, bx[3] + pad] }); }
     pick([], its); setCk({ ...h, at: i });
-    cad.say(`ANNOCHECK  Finding ${i + 1} of ${h.finds!.length} picked and in view.`); cad.say(ckPrompt(h));
+    cad.say(tr`ANNOCHECK  Finding ${i + 1} of ${h.finds!.length} picked and in view.`); cad.say(ckPrompt(h));
   }
   /** The words typed at RESCALE's and ANNOCHECK's prompts. */
   function rcInput(raw: string, c: string, bad: () => void) {
@@ -5959,9 +5960,9 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     switch (ck.step) {
       case 'rsFrom': {
         const r = c ? rsScales(raw) : { to: anno.scale * 2 };
-        if (!r) { cad.say(`RESCALE  Type a scale such as 200, or 100 to 200. ${ckPrompt(ck)}`); return; }
+        if (!r) { cad.say(tr`RESCALE  Type a scale such as 200, or 100 to 200. ${ckPrompt(ck)}`); return; }
         const from = r.from ?? anno.scale;
-        if (from === r.to) { cad.say(`RESCALE  Already 1:${from}: nothing to resize.`); cad.setTool('none'); return; }
+        if (from === r.to) { cad.say(tr`RESCALE  Already 1:${from}: nothing to resize.`); cad.setTool('none'); return; }
         go({ ...ck, step: 'rsScope', from, to: r.to }); return;
       }
       case 'rsScope': {
@@ -5977,7 +5978,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       case 'acSrc': {
         const mode = c === '' || c === 'E' || c === 'EACH' || c === 'EACH LAYOUT' ? 'layouts' : c[0] === 'P' ? 'paper' : undefined;
         if (!mode) { bad(); return; }
-        if (mode === 'layouts' && !drawingLayoutsOf(project, view.file).some((l) => l.viewports.length)) { cad.say('ANNOCHECK  No layouts yet: check by Paper and scale.'); go({ ...ck, step: 'acPaper', mode: 'paper' }); return; }
+        if (mode === 'layouts' && !drawingLayoutsOf(project, view.file).some((l) => l.viewports.length)) { cad.say(tr('ANNOCHECK  No layouts yet: check by Paper and scale.')); go({ ...ck, step: 'acPaper', mode: 'paper' }); return; }
         go({ ...ck, mode, step: mode === 'paper' ? 'acPaper' : 'acMin' }); return;
       }
       case 'acPaper': {
@@ -5987,25 +5988,25 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       }
       case 'acScale': {
         const n = c === '' ? anno.scale : Number(raw.replace(/^\s*1\s*:/, ''));
-        if (!(n > 0) || !Number.isFinite(n)) { cad.say(`ANNOCHECK  A scale such as 100 or 1:200. ${ckPrompt(ck)}`); return; }
+        if (!(n > 0) || !Number.isFinite(n)) { cad.say(tr`ANNOCHECK  A scale such as 100 or 1:200. ${ckPrompt(ck)}`); return; }
         go({ ...ck, step: 'acMin', pscale: n }); return;
       }
       case 'acMin': {
         const mm = c === '' ? ckLast.current.min : Number(raw.replace(',', '.'));
-        if (mm !== 1.8 && mm !== 2.5) { cad.say(`ANNOCHECK  Type 1.8 or 2.5. ${ckPrompt(ck)}`); return; }
+        if (mm !== 1.8 && mm !== 2.5) { cad.say(tr`ANNOCHECK  Type 1.8 or 2.5. ${ckPrompt(ck)}`); return; }
         ckLast.current.min = mm; acRun({ ...ck, min: mm }); return;
       }
       case 'acLoop': {
         const fs = ck.finds ?? [], n = fs.length, num = /^(?:Z(?:OOM)?(?:\s+TO)?\s*)?(\d+)$/.exec(c);
         if (c === '' || c === 'N' || c === 'NEXT') { acShow(ck, ((ck.at ?? -1) + 1) % n); return; }
-        if (num) { const i = Number(num[1]); if (i < 1 || i > n) cad.say(`ANNOCHECK  Finding numbers run from 1 to ${n}. ${ckPrompt(ck)}`); else acShow(ck, i - 1); return; }
+        if (num) { const i = Number(num[1]); if (i < 1 || i > n) cad.say(tr`ANNOCHECK  Finding numbers run from 1 to ${n}. ${ckPrompt(ck)}`); else acShow(ck, i - 1); return; }
         if (c === 'P' || c === 'PICK' || c === 'PICK ALL' || c === 'PICKALL') {
           const ids = new Set(fs.flatMap((f) => f.ids)), its = sketch.filter((it) => ids.has(it.id));
-          pick([], its); cad.say(`ANNOCHECK  ${picks(its.length)}: TH or RESCALE now work on them.`); cad.setTool('none'); return;
+          pick([], its); cad.say(tr`ANNOCHECK  ${picks(its.length)}: TH or RESCALE now work on them.`); cad.setTool('none'); return;
         }
         if (c === 'F' || c === 'FIX') {
           const min = ck.min ?? 1.8, r = fixHeights(sketch, fs, acCtxOf(ck), min);
-          if (!r.fixed) { cad.say('ANNOCHECK  No texts printing too small to fix.'); cad.say(ckPrompt(ck)); return; }
+          if (!r.fixed) { cad.say(tr('ANNOCHECK  No texts printing too small to fix.')); cad.say(ckPrompt(ck)); return; }
           change(withSketchItems(project, view.file, r.items), `ANNOCHECK  ${rcN(r.fixed, 'text', 'texts')} raised to ${isoAtLeast(min)} mm · ⌘Z to undo`); cad.setTool('none'); return;
         }
         if (c === 'D' || c === 'DONE') { cad.setTool('none'); return; }
@@ -6019,15 +6020,15 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const name = CK_NAME[tool]!;
     if (ck.step === 'rsSel') {
       const sk = hitAt(pickable, at, pickR * pixel);
-      if (!sk) { cad.say(`RESCALE  Nothing there. ${ckPrompt(ck)}`); return; }
+      if (!sk) { cad.say(tr`RESCALE  Nothing there. ${ckPrompt(ck)}`); return; }
       const sks = pickedKeys.has(`sk:${sk.id}`) ? pickedSk.filter((x) => x.id !== sk.id) : [...pickedSk, sk];
-      pick([], sks); cad.say(`RESCALE  ${picks(sks.length)} — Enter when done`); return;
+      pick([], sks); cad.say(tr`RESCALE  ${picks(sks.length)} — Enter when done`); return;
     }
     if (ck.step === 'pick') {
       const sk = hitAt(pickable, at, pickR * pixel);
-      if (!sk || !ckPickable(sk)) { cad.say(`${name}  Nothing there. ${PROMPT[tool]}`); return; }
+      if (!sk || !ckPickable(sk)) { cad.say(tr`${name}  Nothing there. ${PROMPT[tool]}`); return; }
       const sks = pickedKeys.has(`sk:${sk.id}`) ? pickedSk.filter((x) => x.id !== sk.id) : [...pickedSk, sk];
-      pick([], sks); cad.say(`${name}  ${picks(sks.length)} — Enter when done`); return;
+      pick([], sks); cad.say(tr`${name}  ${picks(sks.length)} — Enter when done`); return;
     }
     if (ck.step === 'where') {
       const parts = ck.parts ?? [], total = tsumTotal(parts);
@@ -6036,25 +6037,25 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     }
     if (ck.step === 'line') {
       const sk = hitAt(pickable, at, pickR * pixel);
-      if (!sk) { cad.say(`JUMP  Nothing there. ${PROMPT.jump}`); return; }
+      if (!sk) { cad.say(tr`JUMP  Nothing there. ${PROMPT.jump}`); return; }
       ckLine(sk); return;
     }
     if (ck.step === 'sw' || ck.step === 'lights') {
       const d = deviceAt(at, pixel);
       if (ck.step === 'sw') {
-        if (!d || !isSwitch(d)) { cad.say(`SWLINK  ${d ? 'That is not a switch.' : 'Nothing there.'} ${PROMPT.swlink}`); return; }
+        if (!d || !isSwitch(d)) { cad.say(tr`SWLINK  ${d ? tr('That is not a switch.') : tr('Nothing there.')} ${PROMPT.swlink}`); return; }
         const h: CleanHk = { step: 'lights', sw: d.key, lights: [] }; setCk(h); pick([d]); cad.say(ckPrompt(h)); return;
       }
-      if (!d || !isLight(d)) { cad.say(`SWLINK  ${d ? 'That is not a light.' : 'Nothing there.'} ${ckPrompt(ck)}`); return; }
+      if (!d || !isLight(d)) { cad.say(tr`SWLINK  ${d ? tr('That is not a light.') : tr('Nothing there.')} ${ckPrompt(ck)}`); return; }
       const keys = (ck.lights ?? []).includes(d.key) ? (ck.lights ?? []).filter((k) => k !== d.key) : [...(ck.lights ?? []), d.key];
-      setCk({ ...ck, lights: keys }); pick(placed.filter((x) => keys.includes(x.key) || x.key === ck.sw)); cad.say(`SWLINK  ${ckN(keys.length, 'light', 'lights')} — Enter when done`); return;
+      setCk({ ...ck, lights: keys }); pick(placed.filter((x) => keys.includes(x.key) || x.key === ck.sw)); cad.say(tr`SWLINK  ${ckN(keys.length, 'light', 'lights')} — Enter when done`); return;
     }
     cad.say(ckPrompt(ck));
   }
   /** What is typed: Enter on the pick or the step, the tolerance, an option, or a point for TSUM's total. */
   function ckInput(raw: string, c: string) {
     if (!ck || !view) return;
-    const name = CK_NAME[tool]!, bad = () => cad.say(`${name}  "${raw}" is not an option. ${ckPrompt(ck)}`);
+    const name = CK_NAME[tool]!, bad = () => cad.say(tr`${name}  "${raw}" is not an option. ${ckPrompt(ck)}`);
     if (ck.step.startsWith('rs') || ck.step.startsWith('ac')) { rcInput(raw, c, bad); return; }
     switch (ck.step) {
       case 'pick': {
@@ -6065,7 +6066,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       }
       case 'tol': {
         const mm = c ? Number(raw.replace(',', '.')) : ckLast.current.tol;
-        if (!(mm > 0)) { cad.say(`OVERKILL  A tolerance in millimetres above zero. ${ckPrompt(ck)}`); return; }
+        if (!(mm > 0)) { cad.say(tr`OVERKILL  A tolerance in millimetres above zero. ${ckPrompt(ck)}`); return; }
         ckOverkill(ck.ids ?? 'all', mm); return;
       }
       case 'after': {
@@ -6116,29 +6117,29 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** The tool starts: the objects picked are taken (or asked for); the layer to merge, a point or a line is asked. */
   function lhStart() {
     const name = LH_NAME[tool]!;
-    if (!view) { cad.say(`${name}  Open a drawing first.`); cad.setTool('none'); return; }
+    if (!view) { cad.say(tr`${name}  Open a drawing first.`); cad.setTool('none'); return; }
     if (tool === 'idpoint') { setLh({ step: 'point' }); return; }
     if (tool === 'angle') { setLh({ step: 'first' }); return; }
     if (tool === 'laymrg') { setLh({ step: 'from' }); return; }
     if (tool === 'laywalk') { walkStart(); return; }
     if (pickedSk.length) { lhObjects(pickedSk.map((it) => it.id)); return; }
-    if (pickedDw.length) { cad.say(`${name}  The objects of the opened drawing are not drawn objects.`); cad.setTool('none'); return; }
+    if (pickedDw.length) { cad.say(tr`${name}  The objects of the opened drawing are not drawn objects.`); cad.setTool('none'); return; }
     setLh({ step: 'pick' });
   }
   /** LAYCUR moves the objects picked to the current layer; COPYTOLAYER asks which layer. */
   function lhObjects(ids: string[]) {
     if (!view) return;
-    if (tool === 'copytolayer') { setLh({ step: 'layer', ids }); cad.say(`COPYTOLAYER  Layer name or [Pick an object] <${curLayer}>:`); return; }
+    if (tool === 'copytolayer') { setLh({ step: 'layer', ids }); cad.say(tr`COPYTOLAYER  Layer name or [Pick an object] <${curLayer}>:`); return; }
     const r = toLayer(sketch, ids, curLayer);
     if (r.moved) change(withSketchItems(project, view.file, r.items), `LAYCUR  ${lhObjs(r.moved)} moved to ${curLayer}${lhKept(r.kept)} · ⌘Z to undo`);
-    else cad.say(r.already ? `LAYCUR  ${r.already === 1 ? 'The object is' : 'The objects are'} on ${curLayer} already.` : 'LAYCUR  Trays and cable routes stay on their own layers: nothing to move.');
+    else cad.say(r.already ? tr`LAYCUR  ${r.already === 1 ? tr('The object is') : tr('The objects are')} on ${curLayer} already.` : tr('LAYCUR  Trays and cable routes stay on their own layers: nothing to move.'));
     cad.setTool('none');
   }
   /** COPYTOLAYER: copies in place on a layer (a new one when `create`), one undo step. */
   function lhCopy(ids: string[], layer: string, create?: boolean) {
     if (!view) return;
     const r = copiesToLayer(sketch, ids, layer, idMaker(project));
-    if (!r.added.length) { cad.say(r.kept ? 'COPYTOLAYER  Trays and cable routes stay on their own layers: nothing to copy.' : 'COPYTOLAYER  Nothing to copy.'); cad.setTool('none'); return; }
+    if (!r.added.length) { cad.say(r.kept ? tr('COPYTOLAYER  Trays and cable routes stay on their own layers: nothing to copy.') : tr('COPYTOLAYER  Nothing to copy.')); cad.setTool('none'); return; }
     const next = withSketchItems(project, view.file, [...sketch, ...r.added]);
     change(create ? withNewLayer(next, view.file, layer) : next, `COPYTOLAYER  ${lhObjs(r.added.length)} copied to ${layer}${lhKept(r.kept)} · ⌘Z to undo`);
     cad.setTool('none');
@@ -6146,14 +6147,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** LAYMRG: both layers known: refused, or confirmed first. */
   function lhMerge(from: string, into: string) {
     const why = mergeRefusal(layerFile, from, into, lhGroupOf);
-    if (why) { cad.say(`LAYMRG  ${why}`); cad.setTool('none'); return; }
+    if (why) { cad.say(tr`LAYMRG  ${why}`); cad.setTool('none'); return; }
     const h: LayerHk = { step: 'confirm', from, into };
     setLh(h); cad.say(lhPrompt(h));
   }
   /** A layer named: by a click on one of its objects or by typing. */
   function lhLayer(h: LayerHk, layer: string) {
     if (h.step === 'obj') {
-      if (lhGroupOf(layer) !== 'drawn') { cad.say(`COPYTOLAYER  ${layer} is not a drawn layer: drawn objects cannot go there. ${lhPrompt(h)}`); return; }
+      if (lhGroupOf(layer) !== 'drawn') { cad.say(tr`COPYTOLAYER  ${layer} is not a drawn layer: drawn objects cannot go there. ${lhPrompt(h)}`); return; }
       lhCopy(h.ids ?? [], layer);
     } else if (h.step === 'from' || h.step === 'fromName') {
       const next: LayerHk = { step: 'into', from: layer }; setLh(next); cad.say(lhPrompt(next));
@@ -6166,11 +6167,11 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const o = view ? await view.pick(at[0], at[1], pickR * pixel, pickOn) : null;
     return o ? view?.info.layers[o.layer]?.name : undefined;
   }
-  const lhPoint = (at: Pt) => { cad.say(`ID  X = ${m(toM(at[0]))}, Y = ${m(toM(at[1]))}`); cad.setTool('none'); };
+  const lhPoint = (at: Pt) => { cad.say(tr`ID  X = ${m(toM(at[0]))}, Y = ${m(toM(at[1]))}`); cad.setTool('none'); };
   /** LAYWALK starts on the current layer; the project and rows from before it are kept for Esc. */
   function walkStart() {
     const order = walkOrder(lRows);
-    if (!view || !order.length) { cad.say('LAYWALK  There are no layers to show.'); cad.setTool('none'); return; }
+    if (!view || !order.length) { cad.say(tr('LAYWALK  There are no layers to show.')); cad.setTool('none'); return; }
     const i = Math.max(0, order.findIndex((n) => lhSame(n, curLayer)));
     walkRef.current = { base: project, rows: lRows, order, i, shown: false };
     walkShow(i);
@@ -6185,14 +6186,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (off.length) q = applyLayerPatch(q, view.file, off, { on: true, freeze: false });
     onChange(q, 'LAYWALK  Layers shown one at a time', w.shown);
     w.i = i; w.shown = true;
-    setLh({ step: 'walk' }); cad.say(`LAYWALK  ${name} (${i + 1} of ${w.order.length}) [Next/Previous/Done] <Next>:`);
+    setLh({ step: 'walk' }); cad.say(tr`LAYWALK  ${name} (${i + 1} of ${w.order.length}) [Next/Previous/Done] <Next>:`);
   }
   /** Done keeps the view; the layers Isolate turned off come back with LAYUNISO. */
   function walkDone() {
     const w = walkRef.current;
     walkRef.current = null;
     if (view) cad.markDirty(view.file);
-    cad.say(`LAYWALK  Done: ${w ? `${w.order[w.i]} stays shown` : 'the view stays'} (LAYUNISO puts the other layers back)`);
+    cad.say(tr`LAYWALK  Done: ${w ? tr`${w.order[w.i]} stays shown` : tr('the view stays')} (LAYUNISO puts the other layers back)`);
     cad.setTool('none');
   }
   /** A click with one of these tools. */
@@ -6201,7 +6202,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (mg.mode === 'choose') { cad.say(MEASUREGEOM_PROMPT); return; }
     const { round, line } = await roundOrLineAt(at, pixel);
     if (mg.mode === 'radius') {
-      if (!round || !measureRadius(round.r)) { cad.say('MEASUREGEOM  No arc or circle there. Select arc or circle:'); return; }
+      if (!round || !measureRadius(round.r)) { cad.say(tr('MEASUREGEOM  No arc or circle there. Select arc or circle:')); return; }
       cad.say(formatRadiusMeasure(round.r));
       cad.setTool('none'); return;
     }
@@ -6210,10 +6211,10 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         const deg = arcSweepDeg(round.c, round.ends[0], round.ends[1]);
         if (deg !== undefined) { cad.say(formatArcAngleMeasure(deg)); cad.setTool('none'); return; }
       }
-      if (line) { setMg({ mode: 'angle', first: line }); cad.say('MEASUREGEOM  Select second line:'); return; }
-      cad.say('MEASUREGEOM  No arc or line there. Select arc or first line:'); return;
+      if (line) { setMg({ mode: 'angle', first: line }); cad.say(tr('MEASUREGEOM  Select second line:')); return; }
+      cad.say(tr('MEASUREGEOM  No arc or line there. Select arc or first line:')); return;
     }
-    if (!line) { cad.say('MEASUREGEOM  No line there. Select second line:'); return; }
+    if (!line) { cad.say(tr('MEASUREGEOM  No line there. Select second line:')); return; }
     cad.say(formatLinesAngleMeasure(measureLinesAngle(mg.first, line)));
     cad.setTool('none');
   }
@@ -6221,14 +6222,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!mg || !view) return;
     if (mg.mode === 'choose') {
       const opt = parseMeasureGeomOption(raw);
-      if (!opt) { cad.say(`MEASUREGEOM  "${raw}" is not an option. ${MEASUREGEOM_PROMPT}`); return; }
+      if (!opt) { cad.say(tr`MEASUREGEOM  "${raw}" is not an option. ${MEASUREGEOM_PROMPT}`); return; }
       if (opt === 'distance') { cad.setTool('dist'); return; }
       if (opt === 'area') { cad.setTool('area'); return; }
-      if (opt === 'radius') { setMg({ mode: 'radius' }); cad.say('MEASUREGEOM  Select arc or circle:'); return; }
-      setMg({ mode: 'angle' }); cad.say('MEASUREGEOM  Select arc or first line:'); return;
+      if (opt === 'radius') { setMg({ mode: 'radius' }); cad.say(tr('MEASUREGEOM  Select arc or circle:')); return; }
+      setMg({ mode: 'angle' }); cad.say(tr('MEASUREGEOM  Select arc or first line:')); return;
     }
     if (!c) { cad.setTool('none'); return; }
-    cad.say(mg.mode === 'radius' ? 'MEASUREGEOM  Select arc or circle:' : mg.first ? 'MEASUREGEOM  Select second line:' : 'MEASUREGEOM  Select arc or first line:');
+    cad.say(mg.mode === 'radius' ? tr('MEASUREGEOM  Select arc or circle:') : mg.first ? tr('MEASUREGEOM  Select second line:') : tr('MEASUREGEOM  Select arc or first line:'));
   }
   async function lhClick(at: Pt, pixel: number) {
     if (!lh || !view) return;
@@ -6236,21 +6237,21 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (lh.step === 'point') { lhPoint(at); return; }
     if (lh.step === 'first' || lh.step === 'second') {
       const sk = hitAt(pickable, at, pickR * pixel), seg = sk && segmentAt(sk, at);
-      if (!seg) { cad.say(`ANGLE  Nothing there: click a line or polyline. ${lhPrompt(lh)}`); return; }
+      if (!seg) { cad.say(tr`ANGLE  Nothing there: click a line or polyline. ${lhPrompt(lh)}`); return; }
       if (lh.step === 'first') { const next: LayerHk = { step: 'second', seg }; setLh(next); cad.say(lhPrompt(next)); return; }
       const r = angleBetween(lh.seg![0], lh.seg![1], seg[0], seg[1]);
-      cad.say(r ? `ANGLE  ${r.deg.toFixed(2)}° (the other side ${r.other.toFixed(2)}°)` : 'ANGLE  The lines are parallel.');
+      cad.say(r ? tr`ANGLE  ${r.deg.toFixed(2)}° (the other side ${r.other.toFixed(2)}°)` : tr('ANGLE  The lines are parallel.'));
       cad.setTool('none'); return;
     }
     if (lh.step === 'pick') {
       const sk = hitAt(pickable, at, pickR * pixel);
-      if (!sk) { cad.say(`${name}  Nothing there. ${PROMPT[tool]}`); return; }
+      if (!sk) { cad.say(tr`${name}  Nothing there. ${PROMPT[tool]}`); return; }
       const sks = pickedKeys.has(`sk:${sk.id}`) ? pickedSk.filter((x) => x.id !== sk.id) : [...pickedSk, sk];
-      pick([], sks); cad.say(`${name}  ${picks(sks.length)} — Enter when done`); return;
+      pick([], sks); cad.say(tr`${name}  ${picks(sks.length)} — Enter when done`); return;
     }
     if (lh.step === 'obj' || lh.step === 'from' || lh.step === 'into') {
       const layer = await layerAt(at, pixel);
-      if (!layer) { cad.say(`${name}  Nothing there. ${lhPrompt(lh)}`); return; }
+      if (!layer) { cad.say(tr`${name}  Nothing there. ${lhPrompt(lh)}`); return; }
       lhLayer(lh, layer); return;
     }
     cad.say(lhPrompt(lh));
@@ -6258,7 +6259,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   /** What is typed for these tools: Enter on the pick, a layer name, an option, Yes or No, Next, Previous or Done, or a point. */
   function lhInput(raw: string, c: string) {
     if (!lh || !view) return;
-    const name = LH_NAME[tool]!, bad = () => cad.say(`${name}  "${raw}" is not an option. ${lhPrompt(lh)}`);
+    const name = LH_NAME[tool]!, bad = () => cad.say(tr`${name}  "${raw}" is not an option. ${lhPrompt(lh)}`);
     switch (lh.step) {
       case 'point': { const p = typedPoint(raw, undefined, cursor.at); if (p) lhPoint(p); else if (!c) cad.setTool('none'); else cad.say(PROMPT.idpoint); return; }
       case 'first': case 'second': if (!c) cad.setTool('none'); else cad.say(lhPrompt(lh)); return;
@@ -6267,7 +6268,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         if (c === 'P' || c === 'PICK') { const next: LayerHk = { ...lh, step: 'obj' }; setLh(next); cad.say(lhPrompt(next)); return; }
         const typed = c ? raw : curLayer, row = lRows.find((r) => lhSame(r.name, typed));
         if (!row) { const next: LayerHk = { ...lh, step: 'create', name: typed }; setLh(next); cad.say(lhPrompt(next)); return; }
-        if (row.group !== 'drawn') { cad.say(`COPYTOLAYER  ${row.name} is not a drawn layer: drawn objects cannot go there. ${lhPrompt(lh)}`); return; }
+        if (row.group !== 'drawn') { cad.say(tr`COPYTOLAYER  ${row.name} is not a drawn layer: drawn objects cannot go there. ${lhPrompt(lh)}`); return; }
         lhCopy(lh.ids ?? [], row.name); return;
       }
       case 'obj': if (!c) { const next: LayerHk = { ...lh, step: 'layer' }; setLh(next); cad.say(lhPrompt(next)); } else cad.say(lhPrompt(lh)); return;
@@ -6275,7 +6276,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         if (c === '' || c === 'R' || c === 'RETYPE') { const next: LayerHk = { ...lh, step: 'layer' }; setLh(next); cad.say(lhPrompt(next)); return; }
         if (c !== 'C' && c !== 'CREATE') { bad(); return; }
         const n = (lh.name ?? '').trim();
-        if (!n || BAD_CHARS.test(n)) { cad.say('COPYTOLAYER  A layer name cannot have < > / \\ " : ; ? * | , = or `.'); const next: LayerHk = { ...lh, step: 'layer' }; setLh(next); cad.say(lhPrompt(next)); return; }
+        if (!n || BAD_CHARS.test(n)) { cad.say(tr('COPYTOLAYER  A layer name cannot have < > / \\ " : ; ? * | , = or `.')); const next: LayerHk = { ...lh, step: 'layer' }; setLh(next); cad.say(lhPrompt(next)); return; }
         lhCopy(lh.ids ?? [], n, true); return;
       }
       case 'from': case 'into':
@@ -6285,7 +6286,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       case 'fromName': case 'intoName': {
         if (!c) { cad.setTool('none'); return; }
         const layer = lhNameOf(raw);
-        if (!layer) { cad.say(`LAYMRG  No layer ${raw}. ${lhPrompt(lh)}`); return; }
+        if (!layer) { cad.say(tr`LAYMRG  No layer ${raw}. ${lhPrompt(lh)}`); return; }
         lhLayer(lh, layer); return;
       }
       case 'confirm': {
@@ -6294,7 +6295,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
           change(r.project, `LAYMRG  ${from} merged into ${into} (${lhObjs(r.count)}); ${from} removed · ⌘Z to undo`);
           cad.setTool('none'); return;
         }
-        if (c === '' || c === 'N' || c === 'NO') { cad.say('LAYMRG  Cancelled.'); cad.setTool('none'); return; }
+        if (c === '' || c === 'N' || c === 'NO') { cad.say(tr('LAYMRG  Cancelled.')); cad.setTool('none'); return; }
         bad(); return;
       }
       case 'walk': {
@@ -6314,23 +6315,23 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const LENTXT_SIDE = 'LENTXT  [Above/Below] <Above>:';
   const LENSUM_AFTER = 'LENSUM  [Write at a point/Copy/Done] <Done>:';
   const LENSUM_WHERE = 'LENSUM  Click where the table\'s top left corner goes:';
-  const lblText = (def: string) => `LBL  Text${def ? ` <${def}>` : ''}:`;
+  const lblText = (def: string) => tr`LBL  Text${def ? ` <${def}>` : ''}:`;
   const COUNT_AFTER = 'COUNT  [Layer/Table/Copy] <Done>:';
   const COUNT_WHERE = 'COUNT  Click where the table\'s top left corner goes:';
   const traytagEvery = () => `TRAYTAG  Every <${trayEvery.current} m>:`;
   /** TRAYTAG: only the trays picked count; then the spacing is asked. */
   function traytagPicked(items: SketchItem[]) {
     const trays = items.filter((x) => x.tray);
-    if (!trays.length) { cad.say('TRAYTAG  No tray is picked.'); cad.setTool('none'); return; }
+    if (!trays.length) { cad.say(tr('TRAYTAG  No tray is picked.')); cad.setTool('none'); return; }
     setLw({ step: 'every', side: 'above' }); cad.say(traytagEvery());
   }
   /** LENSUM: the totals of the objects picked in the command history, then what to do with them. */
   function lensumRun(items: SketchItem[]) {
     const sum = lengthSum(project, items, units.factor);
-    if (!sum.groups.length) { cad.say('LENSUM  Nothing with a length is picked.'); cad.setTool('none'); return; }
+    if (!sum.groups.length) { cad.say(tr('LENSUM  Nothing with a length is picked.')); cad.setTool('none'); return; }
     sumLines(sum, units.label).forEach((l) => cad.say(l));
     const runs = sum.groups.reduce((n, g) => n + g.count, 0);
-    setLw({ step: 'after', side: 'above', heading: `LENGTHS · ${runs} run${runs === 1 ? '' : 's'}`, rows: sumRows(sum) });
+    setLw({ step: 'after', side: 'above', heading: tr`LENGTHS · ${runs} run${runs === 1 ? '' : 's'}`, rows: sumRows(sum) });
     cad.say(LENSUM_AFTER);
   }
   /** A click with LENSUM, LENTXT or LBL: an object to pick (or take off), the point of the table, or a segment. */
@@ -6338,9 +6339,9 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (!lw) return;
     const name = tool.toUpperCase(), sk = hitAt(pickable, at, pickR * pixel);
     if (tool === 'lbl') {
-      if (lw.step !== 'segment') { cad.say('LBL  Finish the text and side on the command line first.'); return; }
+      if (lw.step !== 'segment') { cad.say(tr('LBL  Finish the text and side on the command line first.')); return; }
       const seg = sk && segmentAt(sk, at);
-      if (!sk || !seg) { cad.say(`LBL  Nothing there: click a line or polyline.${lw.last ? ' Enter to end.' : ''}`); return; }
+      if (!sk || !seg) { cad.say(tr`LBL  Nothing there: click a line or polyline.${lw.last ? tr(' Enter to end.') : ''}`); return; }
       const def = lw.last ?? lblDefault(project, sk);
       setLw({ ...lw, step: 'text', seg: { id: sk.id, a: seg[0], b: seg[1], def } }); cad.say(lblText(def)); input.current?.focus(); return;
     }
@@ -6351,9 +6352,9 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       setLw({ ...lw, step: 'after' }); cad.say(LENSUM_AFTER); return;
     }
     if (lw.step !== 'pick') { cad.say(lw.step === 'after' ? LENSUM_AFTER : lw.step === 'every' ? traytagEvery() : LENTXT_SIDE); return; }
-    if (!sk) { cad.say(`${name}  Nothing there. ${PROMPT[tool]}`); return; }
+    if (!sk) { cad.say(tr`${name}  Nothing there. ${PROMPT[tool]}`); return; }
     const sks = pickedKeys.has(`sk:${sk.id}`) ? pickedSk.filter((x) => x.id !== sk.id) : [...pickedSk, sk];
-    pick([], sks); cad.say(`${name}  ${picks(sks.length)} — Enter when done`);
+    pick([], sks); cad.say(tr`${name}  ${picks(sks.length)} — Enter when done`);
   }
   /** What is typed for LENSUM, LENTXT and LBL: Enter ends the pick, an option, the text of a label, or a point. */
   function lwInput(raw: string, c: string) {
@@ -6376,14 +6377,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (c === 'C' || c === 'COPY') {
         const rows = lw.rows ?? [];
         void navigator.clipboard?.writeText(toTsv(SUM_HEAD, rows)).catch(() => undefined);
-        cad.say(`LENSUM  Copied ${rows.length} row${rows.length === 1 ? '' : 's'} for Sheets or Excel.`); cad.say(LENSUM_AFTER); return;
+        cad.say(tr`LENSUM  Copied ${rows.length} row${rows.length === 1 ? '' : 's'} for Sheets or Excel.`); cad.say(LENSUM_AFTER); return;
       }
-      cad.say(`LENSUM  "${raw}" is not an option. ${LENSUM_AFTER}`); return;
+      cad.say(tr`LENSUM  "${raw}" is not an option. ${LENSUM_AFTER}`); return;
     }
     if (tool === 'traytag') {
       if (lw.step === 'pick') { if (!pickedSk.length) { cad.setTool('none'); return; } traytagPicked(pickedSk); return; }
       const every = parseEvery(raw, trayEvery.current);
-      if (every === undefined) { cad.say(`TRAYTAG  "${raw}" is not a spacing: type metres above zero. ${traytagEvery()}`); return; }
+      if (every === undefined) { cad.say(tr`TRAYTAG  "${raw}" is not a spacing: type metres above zero. ${traytagEvery()}`); return; }
       const trays = pickedSk.filter((x) => x.tray), tags = trays.flatMap((x) => trayTags(x, every, units.factor, textH));
       trayEvery.current = every;
       const said = `TRAYTAG  ${tags.length} tag${tags.length === 1 ? '' : 's'} on ${trays.length} run${trays.length === 1 ? '' : 's'}`;
@@ -6396,25 +6397,25 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         setLw({ ...lw, step: 'side' }); cad.say(LENTXT_SIDE); return;
       }
       const sd = pickSide();
-      if (!sd) { cad.say(`LENTXT  "${raw}" is not an option. ${LENTXT_SIDE}`); return; }
+      if (!sd) { cad.say(tr`LENTXT  "${raw}" is not an option. ${LENTXT_SIDE}`); return; }
       const labels = pickedSk.map((it) => lengthLabel(it, sd, units.factor, textH)).filter((x): x is NonNullable<typeof x> => !!x);
-      if (!view || !labels.length) { cad.say('LENTXT  Nothing to label: pick trays, routes, lines or polylines.'); cad.setTool('none'); return; }
+      if (!view || !labels.length) { cad.say(tr('LENTXT  Nothing to label: pick trays, routes, lines or polylines.')); cad.setTool('none'); return; }
       change(labels.reduce((q, x) => addSketch(q, view.file, x).project, project), `LENTXT  ${labels.length} length label${labels.length === 1 ? '' : 's'} written · ⌘Z to undo`);
       cad.setTool('none'); return;
     }
     // LBL
-    if (lw.step === 'segment') { if (!c) { cad.setTool('none'); return; } cad.say(lw.last ? 'LBL  Select the next segment or Enter:' : PROMPT.lbl); return; }
+    if (lw.step === 'segment') { if (!c) { cad.setTool('none'); return; } cad.say(lw.last ? tr('LBL  Select the next segment or Enter:') : PROMPT.lbl); return; }
     if (!lw.seg) return;
     if (lw.step === 'text') {
       const text = raw || lw.seg.def;
-      if (!text) { cad.say(`LBL  Type the text. ${lblText('')}`); return; }
-      setLw({ ...lw, step: 'side', last: text, seg: { ...lw.seg, def: text } }); cad.say(`LBL  [Above/Below] <${word(lw.side)}>:`); return;
+      if (!text) { cad.say(tr`LBL  Type the text. ${lblText('')}`); return; }
+      setLw({ ...lw, step: 'side', last: text, seg: { ...lw.seg, def: text } }); cad.say(tr`LBL  [Above/Below] <${word(lw.side)}>:`); return;
     }
     const sd = pickSide();
-    if (!sd) { cad.say(`LBL  "${raw}" is not an option. [Above/Below] <${word(lw.side)}>:`); return; }
+    if (!sd) { cad.say(tr`LBL  "${raw}" is not an option. [Above/Below] <${word(lw.side)}>:`); return; }
     if (!view) return;
     change(addSketch(project, view.file, alongLabel(lw.seg.a, lw.seg.b, lw.seg.def, sd, textH)).project, `LBL  "${lw.seg.def}" written · ⌘Z to undo`);
-    setLw({ step: 'segment', side: sd, last: lw.seg.def }); cad.say('LBL  Select the next segment or Enter:');
+    setLw({ step: 'segment', side: sd, last: lw.seg.def }); cad.say(tr('LBL  Select the next segment or Enter:'));
   }
   /** KEYNOTE: the hexagon bubble at its point and its line in the legend (the title too when the legend starts), one
    * undo step; then the next number is asked. */
@@ -6424,16 +6425,16 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const next = items.reduce((q, x) => addSketch(q, view.file, x).project, project);
     change(next, `KEYNOTE  ${n} "${note}"${items.length > 2 ? ' · legend started' : ''} · ⌘Z to undo`);
     const nn = n + 1;
-    setKn({ step: 'number', n: nn }); cad.say(`KEYNOTE  Number <${nn}>:`);
+    setKn({ step: 'number', n: nn }); cad.say(tr`KEYNOTE  Number <${nn}>:`);
   }
 
   /** ROOMTAGALL: a room tag (name and area at the centre) for every room of the level with an outline, or only those
    * with no tag yet, as one undo step. */
   function tagAllRooms(all: boolean) {
-    if (!floor || !view) { cad.say('ROOMTAGALL  Open a level\'s plan first (Plans).'); cad.setTool('none'); return; }
+    if (!floor || !view) { cad.say(tr('ROOMTAGALL  Open a level\'s plan first (Plans).')); cad.setTool('none'); return; }
     const rooms = buildingInfoOf(project).rooms.filter((r) => r.buildingId === floor.ref.building && r.levelId === floor.ref.level && (r.outline?.length ?? 0) >= 3);
     const todo = all ? rooms : untaggedRooms(rooms, sketch, units.factor, inside);
-    if (!todo.length) { cad.say(rooms.length ? 'ROOMTAGALL  Every room of the level is tagged.' : 'ROOMTAGALL  No room with an outline on this level: add them first (Room area, Trace or Rooms).'); cad.setTool('none'); return; }
+    if (!todo.length) { cad.say(rooms.length ? tr('ROOMTAGALL  Every room of the level is tagged.') : tr('ROOMTAGALL  No room with an outline on this level: add them first (Room area, Trace or Rooms).')); cad.setTool('none'); return; }
     let next = project;
     for (const r of todo) for (const it of roomTagItems(r.name, r.areaM2, centreOf(r.outline!.map(([x, y]): Pt => [x / units.factor, y / units.factor])), textH)) next = addSketch(next, view.file, it).project;
     change(next, `ROOMTAGALL  ${todo.length} room tag${todo.length === 1 ? '' : 's'} · ⌘Z to undo`);
@@ -6445,8 +6446,8 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const rec = recording();
     if (rec && !RECORD_VIEW_TOOLS.includes(tool) && (tool !== 'none' || renaming || renamingLayout || roomAsk || findAsk || beClose || reClose || cmp || vpClip || mv || edNote || mtAsk)) rec.push(recordCancel());
     setCmd(''); input.current?.blur(); setPromptMenu(null);
-    if (vpClip) { setVpClip(null); cad.say('VPCLIP  Cancelled.'); return; }
-    if (mv) { setMv(false); cad.say('MVIEW  Cancelled.'); return; }
+    if (vpClip) { setVpClip(null); cad.say(tr('VPCLIP  Cancelled.')); return; }
+    if (mv) { setMv(false); cad.say(tr('MVIEW  Cancelled.')); return; }
     if (tool === 'hatchedit' && hePhase) { setHePhase(null); cad.say('*Cancel*'); cad.say(hatchEditSay(null, heIds.length)); return; }
     if (edNote) { const mlNew = !!edNote.ml; setEdNote(null); cad.say('*Cancel*'); if (tool === 'mtext') cad.setTool('none'); if (mlNew) { setPoints([]); cad.say(PROMPT.mleader); } }
     else if (points.length || objectMode || cad.textAt || mtAsk) { setPoints([]); setObjectMode(false); cad.setTextAt(null); setTextAsk(null); setEdAsk(null); setMtAsk(null); cad.say('*Cancel*'); }
@@ -6477,7 +6478,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const ts = toScreenRef.current;
     const pts: Pt[] = [...pickedItems.map((d): Pt => [d.x / units.factor, d.y / units.factor]), ...pickedSk.flatMap((it) => { const sg = segmentsOf(it, 0.001, defs); return sg.length ? sg.flat() : it.pts; })];
     const bx = boxOf(pts), at: Pt | null = bx ? [(bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2] : cursor.at;
-    if (!ts || !at) { cad.say('Move the cursor over the drawing first.'); return; }
+    if (!ts || !at) { cad.say(tr('Move the cursor over the drawing first.')); return; }
     const k = Math.abs(ts([1, 0])[0] - ts([0, 0])[0]);
     void contextAt(at, k > 0 ? 1 / k : 1e-3, ts(at), false, true);
   }
@@ -6512,7 +6513,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       e.preventDefault();
       cad.setFeederId(devNext.id);
       const r = circuitRoom(devNext, devType);
-      cad.say(`DEV  Now on ${circuitLabel(project, devNext)} — ${r.n} of ${r.max} on the circuit`);
+      cad.say(tr`DEV  Now on ${circuitLabel(project, devNext)} — ${r.n} of ${r.max} on the circuit`);
       return;
     }
     if ((e.key === 'F1' || e.key === 'F2') && !mods && !e.shiftKey && (!typing || e.target === input.current)) { e.preventDefault(); const k = e.key === 'F1' ? 'help' : 'history'; setLog(log === k ? null : k); return; }
@@ -6533,10 +6534,10 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if ((ck === 'c' || ck === 'x') && !pickedSk.length && !pickedItems.length) return;
       e.preventDefault();
       if (e.repeat) return;
-      if (ck === 'v') { cad.say('Command: PASTECLIP'); pasteClip(false); }
-      else if (ck === 'x') { cad.say('Command: CUTCLIP'); cutClip(); }
-      else if (e.shiftKey) { cad.say('Command: COPYBASE'); if (!clipRefusal('COPYBASE')) cad.setTool('copybase'); }
-      else { cad.say('Command: COPYCLIP'); copyClip(); }
+      if (ck === 'v') { cad.say(tr('Command: PASTECLIP')); pasteClip(false); }
+      else if (ck === 'x') { cad.say(tr('Command: CUTCLIP')); cutClip(); }
+      else if (e.shiftKey) { cad.say(tr('Command: COPYBASE')); if (!clipRefusal('COPYBASE')) cad.setTool('copybase'); }
+      else { cad.say(tr('Command: COPYCLIP')); copyClip(); }
       return;
     }
     if ((e.key === 'Delete' || e.key === 'Backspace') && !typing && (selectedItem || selSketch || many || pickedDw.length)) { e.preventDefault(); removeSelected(); return; }
@@ -6692,11 +6693,11 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   // else the distance, radius or factor of Offset, Fillet and Scale; and the prompt in short form with its options.
   const dynOn = !!cad.toggles.dyn && tool !== 'none' && !!cur && spaceMode !== 'text';
   const dynBoxes: DynBox[] = !dynOn || !cur || !draft.dynBoxes ? []
-    : lastPt && POINT_TOOLS.includes(tool) ? [{ label: 'Length', live: fmtFixed(toM(distance(lastPt, cur)), 2), unit: 'm' }, { label: 'Angle', live: angleDeg(lastPt, cur).toFixed(1), unit: '°' }]
-    : lastPt && tool === 'circle' ? [{ label: 'Radius', live: fmtFixed(toM(distance(lastPt, cur)), 2), unit: 'm' }]
-    : tool === 'offset' && !edStep ? [{ label: 'Distance', live: edSet.through ? 'Through' : f2(edSet.offset), unit: 'm' }]
-    : tool === 'fillet' && !edStep && !edAsk ? [{ label: 'Radius', live: f2(edSet.radius), unit: 'm' }]
-    : tool === 'scale' && edAsk === 'factor' ? [{ label: 'Factor', live: edSet.factor, unit: '×' }] : [];
+    : lastPt && POINT_TOOLS.includes(tool) ? [{ label: tr('Length'), live: fmtFixed(toM(distance(lastPt, cur)), 2), unit: 'm' }, { label: tr('Angle'), live: angleDeg(lastPt, cur).toFixed(1), unit: '°' }]
+    : lastPt && tool === 'circle' ? [{ label: tr('Radius'), live: fmtFixed(toM(distance(lastPt, cur)), 2), unit: 'm' }]
+    : tool === 'offset' && !edStep ? [{ label: tr('Distance'), live: edSet.through ? 'Through' : f2(edSet.offset), unit: 'm' }]
+    : tool === 'fillet' && !edStep && !edAsk ? [{ label: tr('Radius'), live: f2(edSet.radius), unit: 'm' }]
+    : tool === 'scale' && edAsk === 'factor' ? [{ label: tr('Factor'), live: edSet.factor, unit: '×' }] : [];
   const dynLine = cad.history[cad.history.length - 1] ?? '';
   const dynOptions = dynOn && draft.dynOptions ? promptOptions(dynLine) : [];
   const marks: CadMarks | null = DRAW_TOOLS.includes(tool) && lastPt ? { points: [lastPt], live: true, label: dynBoxes.length ? undefined : liveLabel }
@@ -6721,17 +6722,17 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     if (/[,<@]/.test(a)) {
       const p = label === 'Length' || label === 'Radius' ? typedPoint(a, lastPt, cur) : undefined;
       if (p) { cad.say(`  ${a}`); void click(p, 1e-9); }
-      else cad.say(label === 'Length' || label === 'Radius' ? `  ${a}: type a point as x,y, @dx,dy or @distance<angle (drawing units), or a length in metres.` : `${tool.toUpperCase()}  Type the ${label?.toLowerCase() ?? 'value'} as a number.`);
+      else cad.say(label === 'Length' || label === 'Radius' ? tr`  ${a}: type a point as x,y, @dx,dy or @distance<angle (drawing units), or a length in metres.` : tr`${tool.toUpperCase()}  Type the ${label?.toLowerCase() ?? tr('value')} as a number.`);
       return;
     }
     if (label === 'Length' && lastPt) {
-      if ((a && !isNumber(a)) || (b && !isNumber(b))) { cad.say('Type a length in metres and an angle in degrees.'); return; }
+      if ((a && !isNumber(a)) || (b && !isNumber(b))) { cad.say(tr('Type a length in metres and an angle in degrees.')); return; }
       const d = a ? Number(a) / units.factor : distance(lastPt, cur), deg = b ? Number(b) : angleDeg(lastPt, cur);
       cad.say(`  ${fmtFixed(d * units.factor, 2)} m < ${fmtFixed(deg, 1)}°`);
       void click([lastPt[0] + d * Math.cos((deg * Math.PI) / 180), lastPt[1] + d * Math.sin((deg * Math.PI) / 180)], 1e-9);
       return;
     }
-    if (label === 'Radius' && tool === 'circle') { const r = isNumber(a) ? Number(a) / units.factor : NaN; if (r > 0) finishCircle(r); else cad.say('CIRCLE  Type a radius above 0 (metres).'); return; }
+    if (label === 'Radius' && tool === 'circle') { const r = isNumber(a) ? Number(a) / units.factor : NaN; if (r > 0) finishCircle(r); else cad.say(tr('CIRCLE  Type a radius above 0 (metres).')); return; }
     run(a);
   }
   /** Keys while the options under the prompt box are open: arrows move, Enter takes one, Esc closes. */
@@ -6756,7 +6757,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
                 const gr = gripList[k], it = gr && srcAll.find((x) => x.id === gr.id);
                 if (!gr || !it) return;
                 // Clicked, not dragged: the grip is hot (its right-click menu, phase 4).
-                if (moved === false) { setHotGrip({ id: gr.id, i: gr.i }); cad.say('GRIP  Hot grip: drag it, or right-click for its menu (Move, Copy, Rotate, Mirror from it; vertices).'); return; }
+                if (moved === false) { setHotGrip({ id: gr.id, i: gr.i }); cad.say(tr('GRIP  Hot grip: drag it, or right-click for its menu (Move, Copy, Rotate, Mirror from it; vertices).')); return; }
                 setHotGrip(null);
                 const next = gripMoved(it, gr.i, at, defsAll), said = `GRIP  ${kindOf(it)} ${gr.tag ? `attribute ${gr.tag} moved` : gr.kind === 'mid' ? 'side moved' : 'changed'}${isPath(next) ? ` — now ${m(toM(next.pts.slice(1).reduce((t, q, k) => t + distance(next.pts[k], q), 0)))}` : ''} · ⌘Z to undo`;
                 // An object of the opened drawing: taken over with its stand-in moved, in the one change.
@@ -6799,7 +6800,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
                       else if (/^[a-zA-Z@]$/.test(e.key) && !e.metaKey && !e.ctrlKey) input.current?.focus();
                     }} />;
                 })() : null;
-                if (promptMenu && !moving) return <CadMenu left={promptMenu.at[0] + 4} top={promptMenu.at[1] + 4} head={promptMenu.head} items={promptMenu.items} label={promptMenu.label ?? 'Command menu'} onPick={ctxPick} onClose={() => setPromptMenu(null)} />;
+                if (promptMenu && !moving) return <CadMenu left={promptMenu.at[0] + 4} top={promptMenu.at[1] + 4} head={promptMenu.head} items={promptMenu.items} label={promptMenu.label ?? tr('Command menu')} onPick={ctxPick} onClose={() => setPromptMenu(null)} />;
                 if (tool !== 'none' || moving || grip !== null || (!pickedItems.length && !srcSk.length)) return dyn;
                 if (!srcSk.length && (!floor || !cad.showDevices)) return null;
                 const skPts = srcSk.flatMap((it) => { const sg = segmentsOf(it, 0.001, defsAll); return sg.length ? sg.flat() : it.pts; });
@@ -6824,16 +6825,16 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const dockCol = showProps ? `${dockState.w}px` : '26px';
   const workColumns = [dockSide === 'left' ? dockCol : '260px', showLM && view ? '420px' : '', cad.showBlocks && view ? '300px' : '', 'minmax(0,1fr)', dockSide === 'right' ? dockCol : '260px'].filter(Boolean).join(' ');
   const dock = !showProps ? (
-    <aside className="cad-dock folded" aria-label="Properties (folded)">
-      <button type="button" aria-label="Show the properties palette" title="Properties (Ctrl/Cmd+1)" onClick={() => setShowProps(true)}>{dockSide === 'left' ? '»' : '«'}<b>Properties</b></button>
+    <aside className="cad-dock folded" aria-label={tr('Properties (folded)')}>
+      <button type="button" aria-label={tr('Show the properties palette')} title={tr('Properties (Ctrl/Cmd+1)')} onClick={() => setShowProps(true)}>{dockSide === 'left' ? '»' : '«'}<b>{tr('Properties')}</b></button>
     </aside>
   ) : (
-    <aside className={`cad-side cad-dock ${dockSide}`} aria-label="Properties">
+    <aside className={`cad-side cad-dock ${dockSide}`} aria-label={tr('Properties')}>
       <div className="cad-dock-h">
-        <b>Properties</b><span className="m">{pickedName || (view ? 'No selection' : '')}</span><span className="sp" />
-        <button type="button" title="Layer palette (LM)" disabled={!view} onClick={() => setShowLM((v) => !v)}>Layers</button>
-        <button type="button" aria-label={`Dock on the ${dockSide === 'left' ? 'right' : 'left'}`} title={`Dock on the ${dockSide === 'left' ? 'right' : 'left'}`} onClick={() => setDock({ side: dockSide === 'left' ? 'right' : 'left' })}>⇄</button>
-        <button type="button" aria-label="Fold the properties palette" title="Fold (Ctrl/Cmd+1)" onClick={() => setShowProps(false)}>{dockSide === 'left' ? '«' : '»'}</button>
+        <b>{tr('Properties')}</b><span className="m">{pickedName || (view ? tr('No selection') : '')}</span><span className="sp" />
+        <button type="button" title={tr('Layer palette (LM)')} disabled={!view} onClick={() => setShowLM((v) => !v)}>{tr('Layers')}</button>
+        <button type="button" aria-label={tr`Dock on the ${dockSide === 'left' ? tr('right') : tr('left')}`} title={tr`Dock on the ${dockSide === 'left' ? tr('right') : tr('left')}`} onClick={() => setDock({ side: dockSide === 'left' ? 'right' : 'left' })}>⇄</button>
+        <button type="button" aria-label={tr('Fold the properties palette')} title={tr('Fold (Ctrl/Cmd+1)')} onClick={() => setShowProps(false)}>{dockSide === 'left' ? '«' : '»'}</button>
       </div>
       <div className="cad-dock-b">
             {sheetL && selT && <TablePanel sheet={sheetL} table={selT} labels={legendLabels} onChange={(patch, what) => setTables((l) => patchTable(l, selT.id, patch), `${tableName(tables, selT.id)}: ${what}`)}
@@ -6851,32 +6852,32 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
                     if (!theirs.length) change(mine.reduce((q, it) => updateSketch(q, fileOf(), it), project), `${what} · ⌘Z to undo`);
                   }}
                   onCurrent={setCurrentLayer} newProps={newProps} onNewProps={setProps} onTextMm={(mm) => change({ ...project, cadAnno: { ...anno, textMm: mm } }, `Annotation: ${mm} mm text at 1:${anno.scale} · ⌘Z to undo`)}
-                  titleBlock={tb ? { name: project.titleTemplates?.find((x) => x.id === tbIdOf(view.file))?.name ?? '', fields: TB_FIELDS, onField: (f) => { cad.setTextPreset({ text: f, h: 2.5, layer: TB_LAYERS.field }); cad.setTool('text'); cad.say(`TEXT  Click where ${f} goes:`); }, onSave: () => { const r = saveTitleBlockFromCad(project, view.file); if (r.project !== project) change(r.project, r.message); else cad.say(r.message); } } : undefined}
+                  titleBlock={tb ? { name: project.titleTemplates?.find((x) => x.id === tbIdOf(view.file))?.name ?? '', fields: TB_FIELDS, onField: (f) => { cad.setTextPreset({ text: f, h: 2.5, layer: TB_LAYERS.field }); cad.setTool('text'); cad.say(tr`TEXT  Click where ${f} goes:`); }, onSave: () => { const r = saveTitleBlockFromCad(project, view.file); if (r.project !== project) change(r.project, r.message); else cad.say(r.message); } } : undefined}
                   bare />}
           {(pickedName || result) && <>
-          <h4>{pickedName ? 'Selected' : 'Result'}{pickedName && <span className="m">{pickedName}</span>}</h4>
+          <h4>{pickedName ? tr('Selected') : tr('Result')}{pickedName && <span className="m">{pickedName}</span>}</h4>
           <div className="cad-res">
             {many && pickedSk.length ? <DrawnSelectionPanel items={pickedSk} devices={pickedItems.length} onEdit={editSketch} /> : many ? <SelectionPanel key={[...pickedKeys].join()} project={project} items={pickedItems} circuits={circuits} level={floor ? floorLabel(project.building, floor) : undefined} onEdit={editDevices} /> : result ? <ResultView r={result.kind === 'sketch' && selSketch ? { kind: 'sketch', it: selSketch } : result} view={view!} toM={toM} toM2={toM2} project={project} onChange={onChange} onMove={() => cad.setTool('move')} onRemove={removeSelected} onCopy={() => cad.setTool('copy')} onRotate={() => cad.setTool('rotate')} onAdded={() => setResult(null)} fittings={fittings} /> : null}
           </div>
           </>}
       </div>
-      <span className={`cad-dock-grip ${dockSide}`} role="separator" aria-orientation="vertical" aria-label="Palette width" onPointerDown={startDockDrag} />
+      <span className={`cad-dock-grip ${dockSide}`} role="separator" aria-orientation="vertical" aria-label={tr('Palette width')} onPointerDown={startDockDrag} />
     </aside>
   );
   // The drawing column, on the other side of the drawing from the properties dock: the drawing itself, the tool's own
   // settings, plans, layer roles and layers — kept apart from the properties of what is picked.
   const info = (
-    <aside className={`cad-side cad-info ${dockSide === 'left' ? 'right' : 'left'}`} aria-label="Drawing">
+    <aside className={`cad-side cad-info ${dockSide === 'left' ? 'right' : 'left'}`} aria-label={tr('Drawing')}>
       <div className="cad-dock-b">
-          <h4>Drawing</h4>
+          <h4>{tr('Drawing')}</h4>
           <div className="cad-res">
             {view ? (
-              <>{view.file}<br /><span className="m">{view.info.format} · {units.label}{units.assumed ? ' (not set in the drawing: taken as mm)' : ''} · {fmtUpTo(view.info.segments, 0)} lines · {view.info.texts.length} texts</span><br /><span className="m">{editPrompt(tool, edSet)}</span></>
-            ) : <span className="m">No drawing open.</span>}
+              <>{view.file}<br /><span className="m">{tr`${view.info.format} · ${units.label}${units.assumed ? tr(' (not set in the drawing: taken as mm)') : ''} · ${fmtUpTo(view.info.segments, 0)} lines · ${view.info.texts.length} texts`}</span><br /><span className="m">{editPrompt(tool, edSet)}</span></>
+            ) : <span className="m">{tr('No drawing open.')}</span>}
             {view && SAMPLE_PLANS.some((x) => x.file === view.file) && (
               <div className="cad-sample">
-                Sample plan for testing{' '}
-                <select aria-label="Sample floor" value={view.file} onChange={(e) => { const file = e.target.value; showOrLoad(file, () => sampleDrawing(file)); }}>
+                {tr('Sample plan for testing ')}
+                <select aria-label={tr('Sample floor')} value={view.file} onChange={(e) => { const file = e.target.value; showOrLoad(file, () => sampleDrawing(file)); }}>
                   {SAMPLE_PLANS.map((x) => <option key={x.file} value={x.file}>{x.label}</option>)}
                 </select>
               </div>
@@ -6884,22 +6885,22 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
           </div>
           {tool === 'tray' && view && (
             <>
-              <h4>Cable tray</h4>
+              <h4>{tr('Cable tray')}</h4>
               <div className="cad-devform">
                 <TrayFields project={project} widthMm={cad.tray.widthMm} service={cad.tray.service} route={cad.tray.route} onChange={(t) => cad.setTray({ ...cad.tray, ...t })} />
-                <span className="m">Click the run's points, Enter to finish. The route can be left for later. End a run on another tray for a tee; a run of another width in line makes a reducer.</span>
+                <span className="m">{tr('Click the run\'s points, Enter to finish. The route can be left for later. End a run on another tray for a tee; a run of another width in line makes a reducer.')}</span>
               </div>
-              <Fittings fittings={fittings} title="Fittings on this plan" />
+              <Fittings fittings={fittings} title={tr('Fittings on this plan')} />
             </>
           )}
           {tool === 'containment' && view && (
-            <ContainmentSegmentPanel result={containmentCheck} selectedId={containmentSegment} onSelect={(id) => { setContainmentSegment(id); cad.say(`CONTAINMENTCHECK  ${containmentCheck.segments.find((segment) => segment.id === id)?.name ?? id} selected.`); }}
-              onApply={applyContainmentSize} onOpenAssignments={() => { onShow?.({ to: 'cable-tray' }); cad.say('CONTAINMENTCHECK  Cable-tray assignments opened.'); }} />
+            <ContainmentSegmentPanel result={containmentCheck} selectedId={containmentSegment} onSelect={(id) => { setContainmentSegment(id); cad.say(tr`CONTAINMENTCHECK  ${containmentCheck.segments.find((segment) => segment.id === id)?.name ?? id} selected.`); }}
+              onApply={applyContainmentSize} onOpenAssignments={() => { onShow?.({ to: 'cable-tray' }); cad.say(tr('CONTAINMENTCHECK  Cable-tray assignments opened.')); }} />
           )}
           {tool === 'check' && view && !floor && (
             <>
-              <h4>Check level</h4>
-              <div className="cad-devform"><span className="m">Add the building and its levels in Building information first.</span></div>
+              <h4>{tr('Check level')}</h4>
+              <div className="cad-devform"><span className="m">{tr('Add the building and its levels in Building information first.')}</span></div>
             </>
           )}
           {tool === 'check' && view && floor && levelCheck && (
@@ -6907,13 +6908,13 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
               onShow={(f: LevelFinding) => {
                 setCheckSel(f.text);
                 setShowTarget({ level: floor.ref, file: view.file, kind: 'devices', keys: f.keys ?? [], itemIds: [], box: f.box, label: f.text });
-                cad.say(`CHK  ${f.text}`);
+                cad.say(tr`CHK  ${f.text}`);
               }}
               onFix={(f: LevelFinding) => {
                 if (f.fix?.tool === 'lux') {
                   const room = buildingInfoOf(project).rooms.find((r) => r.id === (f.fix as { roomId: string }).roomId);
                   if (!room) return;
-                  luxNext.current = room.id; cad.setTool('lux'); setTimeout(() => cad.say(`LUX  ${room.name}: set the luminaire and circuit, then Place.`));
+                  luxNext.current = room.id; cad.setTool('lux'); setTimeout(() => cad.say(tr`LUX  ${room.name}: set the luminaire and circuit, then Place.`));
                 } else if (f.fix?.tool === 'coverage') {
                   cad.setCoverageSystem(f.fix.system as Parameters<typeof cad.setCoverageSystem>[0]); cad.setCoverage(true);
                 }
@@ -6922,54 +6923,54 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
           )}
           {(tool === 'cable' || tool === 'link') && view && (
             <>
-              <h4>Cable route</h4>
+              <h4>{tr('Cable route')}</h4>
               <div className="cad-devform">
-                {tool === 'cable' && <label>Service<select aria-label="Route service" value={routeService} onChange={(e) => { const service = e.target.value as RouteService; setRouteService(service); setPoints([]); setLvRoutePlan(null); setLvRouteSelected(0); cad.say(service === 'elv' ? `ROUTE  Optimal ${SYSTEM_LABEL[elvRouteSystem]} route: click source and destination.` : lvRouteMode === 'optimal' ? 'ROUTE  Optimal LV route: choose the cable, then click source and destination.' : PROMPT.cable); }}>
-                  <option value="lv">LV feeder</option><option value="elv">ELV system</option>
+                {tool === 'cable' && <label>{tr('Service')}<select aria-label={tr('Route service')} value={routeService} onChange={(e) => { const service = e.target.value as RouteService; setRouteService(service); setPoints([]); setLvRoutePlan(null); setLvRouteSelected(0); cad.say(service === 'elv' ? tr`ROUTE  Optimal ${SYSTEM_LABEL[elvRouteSystem]} route: click source and destination.` : lvRouteMode === 'optimal' ? tr('ROUTE  Optimal LV route: choose the cable, then click source and destination.') : PROMPT.cable); }}>
+                  <option value="lv">{tr('LV feeder')}</option><option value="elv">{tr('ELV system')}</option>
                 </select></label>}
-                {(tool === 'link' || routeService === 'lv') && <label>Cable<select aria-label="Cable" value={cad.cableFeeder} onChange={(e) => { cad.setCableFeeder(e.target.value); setPoints([]); setLvRoutePlan(null); setLvRouteSelected(0); }}>
-                  <option value="">Choose a cable…</option>
+                {(tool === 'link' || routeService === 'lv') && <label>{tr('Cable')}<select aria-label={tr('Cable')} value={cad.cableFeeder} onChange={(e) => { cad.setCableFeeder(e.target.value); setPoints([]); setLvRoutePlan(null); setLvRouteSelected(0); }}>
+                  <option value="">{tr('Choose a cable…')}</option>
                   {cables.map((f) => <option key={f.id} value={f.id}>{cableLabel(project, f)}</option>)}
                 </select></label>}
-                {tool === 'cable' && routeService === 'lv' ? <LvRoutePlannerPanel mode={lvRouteMode} onMode={(mode) => { setLvRouteMode(mode); setPoints([]); setLvRoutePlan(null); setLvRouteSelected(0); cad.say(mode === 'optimal' ? 'ROUTE  Optimal LV route: choose the cable, then click source and destination.' : PROMPT.cable); }}
+                {tool === 'cable' && routeService === 'lv' ? <LvRoutePlannerPanel mode={lvRouteMode} onMode={(mode) => { setLvRouteMode(mode); setPoints([]); setLvRoutePlan(null); setLvRouteSelected(0); cad.say(mode === 'optimal' ? tr('ROUTE  Optimal LV route: choose the cable, then click source and destination.') : PROMPT.cable); }}
                   options={lvRouteOptions} onOptions={(n) => { setLvRouteOptions(n); setPoints([]); setLvRoutePlan(null); setLvRouteSelected(0); }}
                   precision={lvRoutePrecision} onPrecision={(p) => { setLvRoutePrecision(p); setPoints([]); setLvRoutePlan(null); setLvRouteSelected(0); }}
                   plan={lvRoutePlan} selected={lvRouteSelected} onSelected={setLvRouteSelected} pickingStart={points.length > 0} impact={lvRouteImpact}
                   canApprove={!!lvRoute && !project.feeders.find((f) => f.id === cad.cableFeeder)?.elvLoad} onApprove={approveLvRoute} onReset={resetLvRoute} />
-                  : tool === 'cable' ? <ElvRoutePlannerPanel system={elvRouteSystem} onSystem={(system) => { setElvRouteSystem(system); setPoints([]); setLvRoutePlan(null); setLvRouteSelected(0); cad.say(`ROUTE  Optimal ${SYSTEM_LABEL[system]} route: click source and destination.`); }}
+                  : tool === 'cable' ? <ElvRoutePlannerPanel system={elvRouteSystem} onSystem={(system) => { setElvRouteSystem(system); setPoints([]); setLvRoutePlan(null); setLvRouteSelected(0); cad.say(tr`ROUTE  Optimal ${SYSTEM_LABEL[system]} route: click source and destination.`); }}
                     options={lvRouteOptions} onOptions={(n) => { setLvRouteOptions(n); setPoints([]); setLvRoutePlan(null); setLvRouteSelected(0); }} precision={lvRoutePrecision} onPrecision={(p) => { setLvRoutePrecision(p); setPoints([]); setLvRoutePlan(null); setLvRouteSelected(0); }}
                     plan={lvRoutePlan} selected={lvRouteSelected} onSelected={setLvRouteSelected} pickingStart={points.length > 0} lvObstacles={lvPowerRouteSegments.length} preferredRuns={elvPreferredSegments.length} maxOptions={LV_ROUTE_LIMITS.maxOptions} maxCells={LV_ROUTE_LIMITS.maxCells}
                     canApprove={!!lvRoute && checkElvRoute(elvRouteSystem, lvRoute.lengthM).status !== 'fail'} onApprove={approveElvRoute} onReset={resetLvRoute} />
-                    : <span className="m">Click a line or polyline of the drawing (e.g. on a cable layer).</span>}
-                <span className="m">{tool === 'cable' && routeService === 'elv' ? 'Approved ELV routes are stored in metres on the level and appear in the ELV cable route schedule.' : 'Update schedules gives the cable its length and the tray routes it runs along. An approved optimal route updates them in the same undo step.'}</span>
+                    : <span className="m">{tr('Click a line or polyline of the drawing (e.g. on a cable layer).')}</span>}
+                <span className="m">{tool === 'cable' && routeService === 'elv' ? tr('Approved ELV routes are stored in metres on the level and appear in the ELV cable route schedule.') : tr('Update schedules gives the cable its length and the tray routes it runs along. An approved optimal route updates them in the same undo step.')}</span>
               </div>
             </>
           )}
           {tool === 'wire' && view && (
             <>
-              <h4>Wiring</h4>
+              <h4>{tr('Wiring')}</h4>
               <div className="cad-devform">
                 {wiring.map((w) => <span key={w.feederId} className="m">{w.tag}{w.warning ? ` — ${w.warning}` : ''}</span>)}
-                <span className="m">{wiring.length ? `${wiring.length} circuit${wiring.length === 1 ? '' : 's'} wired on this level. Update schedules sends the lengths to the cable schedule.` : 'No circuit wired on this level yet: click a device, or use Wire circuits.'}</span>
+                <span className="m">{wiring.length ? tr`${wiring.length} circuit${wiring.length === 1 ? '' : 's'} wired on this level. Update schedules sends the lengths to the cable schedule.` : tr('No circuit wired on this level yet: click a device, or use Wire circuits.')}</span>
               </div>
             </>
           )}
           {tool === 'lux' && view && (
-            <RoomLightingPanel project={project} room={luxOf} lit={lit} settings={luxSet} onSettings={setLuxSet} circuits={circuits} feederId={cad.feederId} onFeeder={cad.setFeederId} onPlace={placeLux} scope={roomScope} onScope={setRoomScope} counts={luxOf ? scopeCounts(project, luxOf) : undefined} plan={luxPlan} levelName={floor ? floorLabel(project.building, floor) : undefined} typeLabel={luxOf ? roomTypesOf(buildingInfoOf(project)).find((t) => t.id === luxOf.type)?.label : undefined} onCancel={() => { setLuxRoom(null); cad.say(`Command: ${PROMPT.lux}`); }} />
+            <RoomLightingPanel project={project} room={luxOf} lit={lit} settings={luxSet} onSettings={setLuxSet} circuits={circuits} feederId={cad.feederId} onFeeder={cad.setFeederId} onPlace={placeLux} scope={roomScope} onScope={setRoomScope} counts={luxOf ? scopeCounts(project, luxOf) : undefined} plan={luxPlan} levelName={floor ? floorLabel(project.building, floor) : undefined} typeLabel={luxOf ? roomTypesOf(buildingInfoOf(project)).find((t) => t.id === luxOf.type)?.label : undefined} onCancel={() => { setLuxRoom(null); cad.say(tr`Command: ${PROMPT.lux}`); }} />
           )}
           {tool === 'sockroom' && view && (
-            <SocketRoomPanel project={project} room={sockOf} layout={sockLayout} share={sockShare} settings={sockSet} onSettings={setSockSet} circuits={circuits} feederId={cad.feederId} onFeeder={cad.setFeederId} onPlace={placeSock} onCancel={() => { setSockRoom(null); setSockSkip([]); setSockOff([]); cad.say(`Command: ${PROMPT.sockroom}`); }} />
+            <SocketRoomPanel project={project} room={sockOf} layout={sockLayout} share={sockShare} settings={sockSet} onSettings={setSockSet} circuits={circuits} feederId={cad.feederId} onFeeder={cad.setFeederId} onPlace={placeSock} onCancel={() => { setSockRoom(null); setSockSkip([]); setSockOff([]); cad.say(tr`Command: ${PROMPT.sockroom}`); }} />
           )}
           {tool === 'roomtemplate' && view && (
             <RoomDeviceTemplatePanel project={project} room={roomTemplateOf} kind={roomTemplateKind} onKind={setRoomTemplateKind} scope={roomTemplateScope} onScope={setRoomTemplateScope}
               lv={lvRoomTemplate} elv={elvRoomTemplate} circuits={circuits} lightingFeederId={roomTemplateLighting} onLightingFeeder={setRoomTemplateLighting}
               powerFeederId={roomTemplatePower} onPowerFeeder={setRoomTemplatePower} replace={roomTemplateReplace} onReplace={setRoomTemplateReplace}
               onApprove={approveRoomTemplate} roomScope={roomScope} onRoomScope={setRoomScope} counts={roomTemplateOf ? scopeCounts(project, roomTemplateOf) : undefined} plan={rdtPlan} levelName={floor ? floorLabel(project.building, floor) : undefined} typeLabel={roomTemplateOf ? roomTypesOf(buildingInfoOf(project)).find((t) => t.id === roomTemplateOf.type)?.label : undefined}
-              onCancel={() => { setRoomTemplateRoom(null); cad.say(`Command: ${PROMPT.roomtemplate}`); }} />
+              onCancel={() => { setRoomTemplateRoom(null); cad.say(tr`Command: ${PROMPT.roomtemplate}`); }} />
           )}
           {tool === 'arl' && view && (
             <ArrayPanel project={project} settings={arlSet} onSettings={setArlSet} palette={palette} circuits={circuits} feederId={cad.feederId} onFeeder={cad.setFeederId}
-              lengthM={points.length >= 2 ? distance(points[0], points[1]) * units.factor : undefined} at={points.length >= 2 ? arlAt : []} onPlace={placeArl} onCancel={() => { setPoints([]); cad.say(`Command: ${PROMPT.arl}`); }} />
+              lengthM={points.length >= 2 ? distance(points[0], points[1]) * units.factor : undefined} at={points.length >= 2 ? arlAt : []} onPlace={placeArl} onCancel={() => { setPoints([]); cad.say(tr`Command: ${PROMPT.arl}`); }} />
           )}
           {EDIT_TOOLS.includes(tool) && !DIALOG_TOOLS.includes(tool as EditTool) && view && (
             <EditToolPanel tool={tool as EditTool} settings={edSet} onSettings={setEdSet} picked={pickedSk.length}
@@ -6978,17 +6979,17 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
           )}
           {(tool === 'text' || tool === 'mtext' || tool === 'dim' || tool === 'dimlin' || tool === 'dimal' || tool === 'dimcont' || tool === 'dimbase' || tool === 'qdim' || tool === 'dimspace' || tool === 'dimbreak' || tool === 'dimtedit' || tool === 'dimarc' || tool === 'dimjog' || tool === 'dimord' || tool === 'leader' || tool === 'mleader' || tool === 'mleaderadd' || tool === 'mleaderremove' || tool === 'mleaderalign' || tool === 'mleadercollect' || tool === 'rtag' || tool === 'rtall' || tool === 'north') && view && (
             <AnnoPanel anno={anno} onAnno={(a) => onChange({ ...project, cadAnno: a }, `Annotation: ${a.textMm} mm text at 1:${a.scale}`)}
-              {...({ text: { title: 'Text', cmd: 'T', help: 'Click where it goes, type it on the command line, Enter.' }, mtext: { title: 'Notes', cmd: 'MT', help: 'Two corners for the box, then type; lines wrap to its width.' }, dim: { title: 'Dimension', cmd: 'DIM', help: 'Click a line, arc or circle, or two points; then where the dimension goes. An arc gives its radius, a circle its diameter; two points or a line give a horizontal or vertical one by where you drag, aligned beside a sloping one.' }, dimal: { title: 'Aligned dimension', cmd: 'DAL', help: 'Two points, then where the dimension line goes: along the two points.' }, dimlin: { title: 'Linear dimension', cmd: 'DLI', help: 'Two points, then where the dimension line goes: above or below them it is horizontal, beside them vertical.' }, dimcont: { title: 'Continue dimension', cmd: 'DCO', help: 'Click each next point: a dimension from the last one\'s second point, in line with it. Esc stops.' }, dimbase: { title: 'Baseline dimension', cmd: 'DBA', help: 'Click each next point: a dimension from the last one\'s first point, one step further out. Esc stops.' }, qdim: { title: 'Quick dimension', cmd: 'QDIM', help: 'Pick lines, polylines, arcs and circles (a window too), Enter, then click where the row goes: above or below them it is horizontal, beside them vertical. C or B first: Continuous or Baseline.' }, dimspace: { title: 'Adjust space', cmd: 'DIMSPACE', help: 'Click the base dimension, then the ones to space (a window too), Enter, then the gap in metres: Enter for Auto (twice the text), 0 lines them up with the base.' }, dimbreak: { title: 'Dimension break', cmd: 'DIMBREAK', help: 'Pick the dimensions (a window too), Enter; then Enter for a gap wherever a line crosses them (Auto), or click the objects to break at and Enter. R takes their gaps off.' }, dimarc: { title: 'Arc length', cmd: 'DAR', help: 'Click an arc, then where the dimension arc goes.' }, dimjog: { title: 'Jogged radius', cmd: 'DJO', help: 'Click an arc or circle, then the centre the line starts from, then where the text goes.' }, dimord: { title: 'Ordinate', cmd: 'DOR', help: 'Click a point, then where the leader ends: up or down gives its x, across its y from the datum. D sets the datum; X or Y forces the axis.' }, dimtedit: { title: 'Text position', cmd: 'DIMTEDIT', help: 'Click a dimension, then where its text goes; or L, R or C for next to an extension line or centred, H for where its style puts it, A to turn it.' }, leader: { title: 'Leader', cmd: 'LE', help: 'Click the arrow point, then the text point (more points bend it); type the text and Enter.' }, mleader: { title: 'Multileader', cmd: 'MLD', help: 'Click the arrowhead, then the landing; type the words in the note editor (several leaders, one note).' }, mleaderadd: { title: 'Add leader', cmd: 'MLEADERADD', help: 'Pick a multileader, then click each arrowhead to add; Enter ends.' }, mleaderremove: { title: 'Remove leader', cmd: 'MLEADERREMOVE', help: 'Pick a multileader, then click the leader to remove; one always stays.' }, mleaderalign: { title: 'Align multileaders', cmd: 'MLA', help: 'Pick the multileaders, Enter, the one to align to, then a direction (Enter: vertical).' }, mleadercollect: { title: 'Collect multileaders', cmd: 'MLC', help: 'Pick two or more multileaders, Enter, then click where the collected one goes.' }, rtag: { title: 'Room tag', cmd: 'RT', help: 'Click inside a room: its name and area at its centre.' }, rtall: { title: 'Tag all rooms', cmd: 'RTALL', help: 'Enter tags every room of the level with no tag yet; A tags them all again.' }, north: { title: 'North arrow', cmd: 'NORTH', help: 'Click where it goes; it points up the plan.' } } as const)[tool]} />
+              {...({ text: { title: tr('Text'), cmd: 'T', help: tr('Click where it goes, type it on the command line, Enter.') }, mtext: { title: tr('Notes'), cmd: 'MT', help: tr('Two corners for the box, then type; lines wrap to its width.') }, dim: { title: tr('Dimension'), cmd: 'DIM', help: tr('Click a line, arc or circle, or two points; then where the dimension goes. An arc gives its radius, a circle its diameter; two points or a line give a horizontal or vertical one by where you drag, aligned beside a sloping one.') }, dimal: { title: tr('Aligned dimension'), cmd: 'DAL', help: tr('Two points, then where the dimension line goes: along the two points.') }, dimlin: { title: tr('Linear dimension'), cmd: 'DLI', help: tr('Two points, then where the dimension line goes: above or below them it is horizontal, beside them vertical.') }, dimcont: { title: tr('Continue dimension'), cmd: 'DCO', help: tr('Click each next point: a dimension from the last one\'s second point, in line with it. Esc stops.') }, dimbase: { title: tr('Baseline dimension'), cmd: 'DBA', help: tr('Click each next point: a dimension from the last one\'s first point, one step further out. Esc stops.') }, qdim: { title: tr('Quick dimension'), cmd: 'QDIM', help: tr('Pick lines, polylines, arcs and circles (a window too), Enter, then click where the row goes: above or below them it is horizontal, beside them vertical. C or B first: Continuous or Baseline.') }, dimspace: { title: tr('Adjust space'), cmd: 'DIMSPACE', help: tr('Click the base dimension, then the ones to space (a window too), Enter, then the gap in metres: Enter for Auto (twice the text), 0 lines them up with the base.') }, dimbreak: { title: tr('Dimension break'), cmd: 'DIMBREAK', help: tr('Pick the dimensions (a window too), Enter; then Enter for a gap wherever a line crosses them (Auto), or click the objects to break at and Enter. R takes their gaps off.') }, dimarc: { title: tr('Arc length'), cmd: 'DAR', help: tr('Click an arc, then where the dimension arc goes.') }, dimjog: { title: tr('Jogged radius'), cmd: 'DJO', help: tr('Click an arc or circle, then the centre the line starts from, then where the text goes.') }, dimord: { title: tr('Ordinate'), cmd: 'DOR', help: tr('Click a point, then where the leader ends: up or down gives its x, across its y from the datum. D sets the datum; X or Y forces the axis.') }, dimtedit: { title: tr('Text position'), cmd: 'DIMTEDIT', help: tr('Click a dimension, then where its text goes; or L, R or C for next to an extension line or centred, H for where its style puts it, A to turn it.') }, leader: { title: tr('Leader'), cmd: 'LE', help: tr('Click the arrow point, then the text point (more points bend it); type the text and Enter.') }, mleader: { title: tr('Multileader'), cmd: 'MLD', help: tr('Click the arrowhead, then the landing; type the words in the note editor (several leaders, one note).') }, mleaderadd: { title: tr('Add leader'), cmd: 'MLEADERADD', help: tr('Pick a multileader, then click each arrowhead to add; Enter ends.') }, mleaderremove: { title: tr('Remove leader'), cmd: 'MLEADERREMOVE', help: tr('Pick a multileader, then click the leader to remove; one always stays.') }, mleaderalign: { title: tr('Align multileaders'), cmd: 'MLA', help: tr('Pick the multileaders, Enter, the one to align to, then a direction (Enter: vertical).') }, mleadercollect: { title: tr('Collect multileaders'), cmd: 'MLC', help: tr('Pick two or more multileaders, Enter, then click where the collected one goes.') }, rtag: { title: tr('Room tag'), cmd: 'RT', help: tr('Click inside a room: its name and area at its centre.') }, rtall: { title: tr('Tag all rooms'), cmd: 'RTALL', help: tr('Enter tags every room of the level with no tag yet; A tags them all again.') }, north: { title: tr('North arrow'), cmd: 'NORTH', help: tr('Click where it goes; it points up the plan.') } } as const)[tool]} />
           )}
-          {tool === 'matchprop' && view && <><h4>Match properties <span className="m">MP</span></h4><div className="cad-devform"><span className="m">{mpFrom ? 'Click each object to give it the layer, colour, linetype and lineweight of the first; Esc stops. Trays and cable routes keep their layers.' : 'Click the object to copy from.'}</span></div></>}
+          {tool === 'matchprop' && view && <><h4>{tr('Match properties ')}<span className="m">{tr('MP')}</span></h4><div className="cad-devform"><span className="m">{mpFrom ? tr('Click each object to give it the layer, colour, linetype and lineweight of the first; Esc stops. Trays and cable routes keep their layers.') : tr('Click the object to copy from.')}</span></div></>}
           {tool === 'match' && view && <MatchPanel from={placed.find((x) => x.key === matchFrom)} settings={matchSet} onSettings={setMatchSet} />}
           {tool === 'em' && view && (
-            <EmergencyPanel project={project} settings={emSet} onSettings={(s) => { if (s.mode !== emSet.mode) { setPoints([]); cad.say(EM_PROMPT[s.mode]); } setEmSet(s); }} layout={emLayout} routes={em.routes.length} openRooms={emRooms.map((r) => r.name)} circuits={circuits} feederId={cad.feederId} onFeeder={cad.setFeederId} onPlace={placeEm} onCancel={() => { setEm({ routes: [], points: [], rooms: [] }); setPoints([]); cad.say(`Command: ${PROMPT.em}`); }} />
+            <EmergencyPanel project={project} settings={emSet} onSettings={(s) => { if (s.mode !== emSet.mode) { setPoints([]); cad.say(EM_PROMPT[s.mode]); } setEmSet(s); }} layout={emLayout} routes={em.routes.length} openRooms={emRooms.map((r) => r.name)} circuits={circuits} feederId={cad.feederId} onFeeder={cad.setFeederId} onPlace={placeEm} onCancel={() => { setEm({ routes: [], points: [], rooms: [] }); setPoints([]); cad.say(tr`Command: ${PROMPT.em}`); }} />
           )}
           {(tool === 'dev' || tool === 'move' || tool === 'fill') && view && (
             <>
-              <h4>Devices</h4>
-              <div className="cad-pal" role="group" aria-label="Device to place">
+              <h4>{tr('Devices')}</h4>
+              <div className="cad-pal" role="group" aria-label={tr('Device to place')}>
                 {[...PALETTE_GROUPS, 'ELV'].map((name) => {
                   const items = palette.filter((x) => (('group' in x && x.group) || 'ELV') === name);
                   return items.length === 0 ? null : (
@@ -7004,16 +7005,16 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
               </div>
               <div className="cad-devform">
                 {floors.length > 0 && (
-                  <label>This drawing shows<select aria-label="Level of this drawing" value={floor?.key} onChange={(e) => { const f = floors.find((x) => x.key === e.target.value); if (f && view) setPlanLevel(project, view.file, f, change, view.info.units); }}>{floors.map((f) => <option key={f.key} value={f.key}>{floorLabel(project.building, f)}</option>)}</select></label>
+                  <label>{tr('This drawing shows')}<select aria-label={tr('Level of this drawing')} value={floor?.key} onChange={(e) => { const f = floors.find((x) => x.key === e.target.value); if (f && view) setPlanLevel(project, view.file, f, change, view.info.units); }}>{floors.map((f) => <option key={f.key} value={f.key}>{floorLabel(project.building, f)}</option>)}</select></label>
                 )}
                 {tool === 'fill' && (
-                  <div className="cad-scope-wrap"><span>Rooms</span><RoomScopeButtons scope={roomScope} onScope={setRoomScope} counts={fillRoomOf ? scopeCounts(project, fillRoomOf) : undefined} /></div>
+                  <div className="cad-scope-wrap"><span>{tr('Rooms')}</span><RoomScopeButtons scope={roomScope} onScope={setRoomScope} counts={fillRoomOf ? scopeCounts(project, fillRoomOf) : undefined} /></div>
                 )}
                 {('lv' in item.kind || ('acc' in item.kind && item.kind.circuit)) && (
-                  <div className="cad-cir-wrap"><span>Circuit</span><CircuitPicker project={project} circuits={circuits} value={cad.feederId} onChange={cad.setFeederId} placing={devType} level={floor?.ref} /></div>
+                  <div className="cad-cir-wrap"><span>{tr('Circuit')}</span><CircuitPicker project={project} circuits={circuits} value={cad.feederId} onChange={cad.setFeederId} placing={devType} level={floor?.ref} /></div>
                 )}
                 {('lv' in item.kind || 'acc' in item.kind) && item.symbol.plan && (
-                  <label>Rotation<select aria-label="Rotation" value={devRot} onChange={(e) => {
+                  <label>{tr('Rotation')}<select aria-label={tr('Rotation')} value={devRot} onChange={(e) => {
                     const rot = Number(e.target.value), turned = pickedItems.filter((d) => (d.what === 'lv' || d.what === 'acc') && 'plan' in d.symbol && d.symbol.plan), ids = (w: string) => turned.filter((d) => d.what === w).map((d) => d.id);
                     setDevRot(rot);
                     if (turned.length) change(rotateAccessories(rotateLvPoints(project, ids('lv'), rot), ids('acc'), rot), `${turned.length} device${turned.length === 1 ? '' : 's'} turned to ${rot}° · ⌘Z to undo`);
@@ -7022,35 +7023,35 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
                   </select></label>
                 )}
                 {'board' in item.kind && (
-                  <label>Board<select aria-label="Board" value={cad.boardId} onChange={(e) => cad.setBoardId(e.target.value)}>
-                    <option value="">Choose a board…</option>
+                  <label>{tr('Board')}<select aria-label={tr('Board')} value={cad.boardId} onChange={(e) => cad.setBoardId(e.target.value)}>
+                    <option value="">{tr('Choose a board…')}</option>
                     {project.boards.map((b) => <option key={b.id} value={b.id}>{b.id} · {b.name}</option>)}
                   </select></label>
                 )}
-                {!floors.length && <p className="m">Add the building and its levels in Building information first; devices are kept per level.</p>}
-                <span className="m">{placed.length} device{placed.length === 1 ? '' : 's'} on this level</span>
+                {!floors.length && <p className="m">{tr('Add the building and its levels in Building information first; devices are kept per level.')}</p>}
+                <span className="m">{tr`${placed.length} device${placed.length === 1 ? '' : 's'} on this level`}</span>
                 {tool === 'fill'
                   ? <span className="m">{fillItem.label}{coverageNote(fillItem.kind.elv)} · {SYSTEM_LABEL[elvSystemOf(fillItem.kind.elv)]}</span>
                   : elvItem && <span className="m">{elvItem.label}{coverageNote(elvItem.kind.elv)} · {SYSTEM_LABEL[elvSystem]}</span>}
-                {cad.coverage && elv && <span className="m">Coverage: {SYSTEM_LABEL[cad.coverageSystem]} · {notCovered} room{notCovered === 1 ? '' : 's'} not fully covered</span>}
+                {cad.coverage && elv && <span className="m">{tr`Coverage: ${SYSTEM_LABEL[cad.coverageSystem]} · ${notCovered} room${notCovered === 1 ? '' : 's'} not fully covered`}</span>}
               </div>
             </>
           )}
           {plans.length > 0 && (
             <>
-              <h4>Plans<span className="m">{tree.withPlan} of {tree.total} levels</span>{window.lvds?.cadFile?.choosePlanFolder && <button className="chip" disabled={busy} title="Match a folder of level drawings to the levels by their names" onClick={() => void chooseFolder()}>Plans from a folder…</button>}</h4>
+              <h4>{tr('Plans')}<span className="m">{tr`${tree.withPlan} of ${tree.total} levels`}</span>{window.lvds?.cadFile?.choosePlanFolder && <button className="chip" disabled={busy} title={tr('Match a folder of level drawings to the levels by their names')} onClick={() => void chooseFolder()}>{tr('Plans from a folder…')}</button>}</h4>
               <CadLevelTree project={project} tree={tree} shownKey={view && levelSet ? floor?.key : undefined} busy={busy} canOpen={canOpenPlan} isOpen={(f) => !!cad.tabOf(f)}
                 layouts={[...(view?.layouts ?? []).map((l) => ({ id: fileLayoutId(l.name), name: l.name })), ...dwgLayouts.map((l) => ({ id: drawingLayoutId(l.name), name: l.name }))]}
                 toLook={tool === 'check' ? levelCheck?.toLook : undefined}
                 onOpen={(n) => openPlan(n.file, n.floor)} onLocate={(n) => void openFor(project, cad, change, onStatus, n.floor, n.file, true)}
                 onShow={(n, t) => showOnPlan(t)} onLayout={(id) => cad.setLayout(id)} onCheck={checkLevelOf} newer={(n) => newer[n.key]?.file}
                 onContext={(n, at) => setLevelMenu({ n, at })} />
-              {levelMenu && <CadMenu left={levelMenu.at.x + 4} top={levelMenu.at.y + 4} head={{ icon: 'layers', title: levelMenu.n.label, detail: levelMenu.n.file ?? 'no plan' }} items={levelMenuItems(levelMenu.n)} label="Level menu" onPick={pickLevelMenu} onClose={() => setLevelMenu(null)} />}
+              {levelMenu && <CadMenu left={levelMenu.at.x + 4} top={levelMenu.at.y + 4} head={{ icon: 'layers', title: levelMenu.n.label, detail: levelMenu.n.file ?? tr('no plan') }} items={levelMenuItems(levelMenu.n)} label={tr('Level menu')} onPick={pickLevelMenu} onClose={() => setLevelMenu(null)} />}
             </>
           )}
           {view && cad.showRoles && (
             <>
-              <h4>Layer roles</h4>
+              <h4>{tr('Layer roles')}</h4>
               <div>
                 <CadLayerTable layers={layerStats} roles={roles}
                   onChange={(layer: string, role: CadLayerRole) => change(withLayerMap(project, roles.map((x) => (x.layer === layer ? { ...x, role } : x))), `Layer ${layer}: ${role} · ⌘Z to undo`)}
@@ -7059,15 +7060,15 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
             </>
           )}
           {cad.showLayers && <>
-          <h4>Layers {view && <span className="cad-lyr-all"><button onClick={() => layerChange(applyLayerPatch(project, view.file, lRows.filter((r) => r.group === 'arch'), { on: true }), 'LAYER  All layers on')}>All on</button></span>}</h4>
+          <h4>{tr('Layers ')}{view && <span className="cad-lyr-all"><button onClick={() => layerChange(applyLayerPatch(project, view.file, lRows.filter((r) => r.group === 'arch'), { on: true }), 'LAYER  All layers on')}>{tr('All on')}</button></span>}</h4>
           <div className="cad-layers">
             {view && placed.length > 0 && (
               <button className={`cad-lyr${cad.showDevices ? '' : ' off'}`} aria-pressed={cad.showDevices} onClick={() => cad.setShowDevices(!cad.showDevices)}>
-                <i style={{ background: 'var(--cad-dev)' }} />Devices placed in the app<span className="m">{cad.showDevices ? 'on' : 'off'}</span>
+                <i style={{ background: 'var(--cad-dev)' }} />{tr('Devices placed in the app')}<span className="m">{cad.showDevices ? 'on' : 'off'}</span>
               </button>
             )}
             {view?.info.layers.map((l, i) => l.count > 0 || textLayers.has(i) ? (
-              <button key={l.name} className={`cad-lyr${archOn[i] ? '' : ' off'}`} aria-pressed={!!archOn[i]} title={`${fmtUpTo(l.count, 0)} lines`} onClick={() => layerChange(applyLayerPatch(project, view.file, [{ name: l.name, group: 'arch', drawingOn: l.on }], { on: !archOn[i] }), `Layer ${l.name} ${archOn[i] ? 'off' : 'on'}`)}>
+              <button key={l.name} className={`cad-lyr${archOn[i] ? '' : ' off'}`} aria-pressed={!!archOn[i]} title={tr`${fmtUpTo(l.count, 0)} lines`} onClick={() => layerChange(applyLayerPatch(project, view.file, [{ name: l.name, group: 'arch', drawingOn: l.on }], { on: !archOn[i] }), `Layer ${l.name} ${archOn[i] ? 'off' : 'on'}`)}>
                 <i style={{ background: hex(l.rgb) }} />{l.name}<span className="m">{archOn[i] ? 'on' : 'off'}</span>
               </button>
             ) : null)}
@@ -7090,7 +7091,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         follow={edit ? follows : hatchOpts.assoc} canFollow={edit ? follows : true} onFollow={hatchFollow}
         findIslands={hatchOpts.islands} onFindIslands={() => setHatchOpts((o) => ({ ...o, islands: !o.islands }))}
         keep={hatchOpts.keep} onKeep={(on) => setHatchOpts((o) => ({ ...o, keep: on }))} onImport={importPat} onExport={() => void exportPat()}
-        onDone={() => { cad.setTool('none'); cad.say(edit ? 'HATCHEDIT  Ended.' : 'HATCH  Ended.'); }} />
+        onDone={() => { cad.setTool('none'); cad.say(edit ? tr('HATCHEDIT  Ended.') : tr('HATCH  Ended.')); }} />
     );
   })() : null;
   return (
@@ -7103,7 +7104,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
           <BlocksPalette defs={defs} archNames={archBlockNames} recent={recentBlocks} library={library} chosen={tool === 'insert' ? insBlock?.name : undefined} settings={insSet} onSettings={setInsSet}
             onPick={startInsert} onPickArch={(n) => void insertArchBlock(n)} onLibraryFolder={window.lvds?.cadFile?.chooseBlockFolder ? () => void chooseLibraryFolder() : undefined}
             onLibraryFiles={(files) => setLibrary({ folder: `${files.length} file${files.length === 1 ? '' : 's'} chosen`, files: files.map((b) => ({ file: b.name, blob: b })) })} onLibraryFile={(f) => void insertLibraryFile(f)}
-            onInsertAt={() => { const x = Number(insSet.x.replace(',', '.')), y = Number(insSet.y.replace(',', '.')); if (!insBlock) cad.say('INSERT  Choose a block first.'); else if (!Number.isFinite(x) || !Number.isFinite(y) || !insSet.x.trim() || !insSet.y.trim()) cad.say('INSERT  Type X and Y in metres.'); else placeInsert(insBlock, [x / units.factor, y / units.factor]); }}
+            onInsertAt={() => { const x = Number(insSet.x.replace(',', '.')), y = Number(insSet.y.replace(',', '.')); if (!insBlock) cad.say(tr('INSERT  Choose a block first.')); else if (!Number.isFinite(x) || !Number.isFinite(y) || !insSet.x.trim() || !insSet.y.trim()) cad.say(tr('INSERT  Type X and Y in metres.')); else placeInsert(insBlock, [x / units.factor, y / units.factor]); }}
             onClose={() => cad.setShowBlocks(false)} />
         )}
         {showLM && view && (
@@ -7144,7 +7145,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
             if (x.printer !== plotPrinter()) setPlotPrinter(x.printer);
             x.level?.onClick(); x.unit?.onClick();
             if (x.libraries) keepLibraries(x.libraries);
-            cad.say('OPTIONS  Options changed.');
+            cad.say(tr('OPTIONS  Options changed.'));
           }} />}
         {dlg === 'edit' && DIALOG_TOOLS.includes(tool as EditTool) && <EditDialog tool={tool as EditTool} settings={edSet} onPatch={(p) => setEdSet((x) => ({ ...x, ...p }))} onClose={() => setDlg(null)} />}
         {attDlg && tool !== 'attpick' && <AttDefDialog draft={attDlg} styles={textStylesOf(project).styles.map((x) => x.name)} k={units.factor} onDraft={setAttDlg} onClose={() => setAttDlg(null)}
@@ -7173,7 +7174,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
           onPick={(what) => { pick([], what === 'objects' ? sketch.filter((it) => blockDlg.ids.includes(it.id)) : []); setBlockDlg({ ...blockDlg, picking: what }); cad.setTool('blockpick'); }} />}
         {copying && floor && <CopyLevelsDialog project={project} from={floor} file={view?.file} onClose={() => setCopying(false)} onCopy={(next, message) => { setCopying(false); change(next, message); }} />}
         {dlg === 'table' && tool === 'table' && <TableDialog spec={tblLast.current} onClose={() => { setDlg(null); cad.setTool('none'); cad.say('*Cancel*'); }}
-          onOk={(sp) => { tblLast.current = sp; setTbl(sp); setDlg(null); cad.say('TABLE  Specify insertion point (top left corner):'); }} />}
+          onOk={(sp) => { tblLast.current = sp; setTbl(sp); setDlg(null); cad.say(tr('TABLE  Specify insertion point (top left corner):')); }} />}
         {dlg === 'ptype' && <PointStyleDialog style={pointStyleOf(project)} onClose={() => setDlg(null)}
           onSave={(s) => { setDlg(null); change({ ...project, cadPointStyle: s }, `PTYPE  Points shown as ${pointShapeLabel(s.mode).toLowerCase()}, ${s.size}${s.relative ? ' % of the view' : ' drawing units'} · ⌘Z to undo`); }} />}
         {dlg === 'style' && <TextStyleDialog styles={textStylesOf(project)} annoMm={anno.textMm} onClose={() => setDlg(null)}
@@ -7181,7 +7182,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
             setDlg(null);
             // Standard unchanged is not kept; saved with nothing changed, nothing changes.
             const keep = textStylesToStore(s), { cadTextStyles: _t, ...rest } = project;
-            if (JSON.stringify(keep) === JSON.stringify(project.cadTextStyles)) { cad.say('STYLE  No change.'); return; }
+            if (JSON.stringify(keep) === JSON.stringify(project.cadTextStyles)) { cad.say(tr('STYLE  No change.')); return; }
             change(keep ? { ...project, cadTextStyles: keep } : rest, `STYLE  ${s.styles.length} text style${s.styles.length === 1 ? '' : 's'}, current "${s.current}" · ⌘Z to undo`);
           }} />}
         {dlg === 'qselect' && view && <QuickSelectDialog items={pickable} picked={pickedSk} metresPerUnit={units.factor} onClose={() => setDlg(null)} onApply={applyQuickSelect} />}
@@ -7189,20 +7190,20 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
           onSave={(s) => {
             setDlg(null);
             const keep = mleaderStylesToStore(s), { cadMleaderStyles: _m, ...rest } = project;
-            if (JSON.stringify(keep) === JSON.stringify(project.cadMleaderStyles)) { cad.say('MLEADERSTYLE  No change.'); return; }
+            if (JSON.stringify(keep) === JSON.stringify(project.cadMleaderStyles)) { cad.say(tr('MLEADERSTYLE  No change.')); return; }
             change(keep ? { ...project, cadMleaderStyles: keep } : rest, `MLEADERSTYLE  ${s.styles.length} multileader style${s.styles.length === 1 ? '' : 's'}, current "${s.current}" · ⌘Z to undo`);
           }} />}
         {dlg === 'dimstyle' && <DimStyleDialog styles={dimStylesOf(project)} asBefore={dimStandardAsBefore(project)} onClose={() => setDlg(null)}
           onSave={(s) => {
             setDlg(null);
             const keep = dimStylesToStore(project, s), { cadDimStyles: _d, ...rest } = project;
-            if (JSON.stringify(keep) === JSON.stringify(project.cadDimStyles)) { cad.say('DIMSTYLE  No change.'); return; }
+            if (JSON.stringify(keep) === JSON.stringify(project.cadDimStyles)) { cad.say(tr('DIMSTYLE  No change.')); return; }
             change(keep ? { ...project, cadDimStyles: keep } : rest, `DIMSTYLE  ${s.styles.length} dimension style${s.styles.length === 1 ? '' : 's'}, current "${s.current}" · ⌘Z to undo`);
           }} />}
         {view && paperL ? (
           <div className="cad-stage cad-paper" ref={paperStage} onMouseDown={() => setPaperCtx(null)}>
-            <CadFilePaper wheel={{ step: 1 + draft.wheelPct / 100, reverse: draft.wheelReverse }} layout={paperL} model={view} layersOn={layersOn} design={paperDesign} edit={paperEdit} onContext={filePaperContext} onDblClick={() => cad.say(fileL ? `LAYOUT  ${fileL.name} is shown as the drawing file has it: work in the model on the Model tab.` : `LAYOUT  ${paperL.name} shows the model: work in it on the Model tab.`)} />
-            {paperCtx && <CadMenu left={paperCtx.at[0] + 4} top={paperCtx.at[1] + 4} head={paperCtx.head} items={paperCtx.items} label={paperCtx.label ?? 'Command menu'} onPick={(x) => { setPaperCtx(null); ctxPick(x); }} onClose={() => setPaperCtx(null)} />}
+            <CadFilePaper wheel={{ step: 1 + draft.wheelPct / 100, reverse: draft.wheelReverse }} layout={paperL} model={view} layersOn={layersOn} design={paperDesign} edit={paperEdit} onContext={filePaperContext} onDblClick={() => cad.say(fileL ? tr`LAYOUT  ${fileL.name} is shown as the drawing file has it: work in the model on the Model tab.` : tr`LAYOUT  ${paperL.name} shows the model: work in it on the Model tab.`)} />
+            {paperCtx && <CadMenu left={paperCtx.at[0] + 4} top={paperCtx.at[1] + 4} head={paperCtx.head} items={paperCtx.items} label={paperCtx.label ?? tr('Command menu')} onPick={(x) => { setPaperCtx(null); ctxPick(x); }} onClose={() => setPaperCtx(null)} />}
           </div>
         ) : view && sheetL ? (
           <div className="cad-stage cad-paper" ref={paperStage} onMouseDown={() => setPaperCtx(null)}>
@@ -7217,7 +7218,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
               },
               onTableAt: (id, at) => setTables((l) => patchTable(l, id, { at }), `${tableName(tables, id)} moved`),
               onContext: paperContext,
-              onMs: (id) => { cad.setMsVp(id); if (id) cad.setVpSel(id); cad.say(id ? `MSPACE  Working in the model through ${vpName(vps, id)}. A double-click outside (or PS) returns to the paper.` : 'PSPACE  On the paper.'); },
+              onMs: (id) => { cad.setMsVp(id); if (id) cad.setVpSel(id); cad.say(id ? tr`MSPACE  Working in the model through ${vpName(vps, id)}. A double-click outside (or PS) returns to the paper.` : tr('PSPACE  On the paper.')); },
               onBox: (id, box) => setVps((l) => patchViewport(l, id, { box }), `${vpName(vps, id)} moved or resized`),
               onNew: (box) => {
                 setMv(false);
@@ -7236,8 +7237,8 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
                   }
                 });
               }
-            })} /> : <p className="m">Layouts open from the app's sheets.</p>}
-            {paperCtx && <CadMenu left={paperCtx.at[0] + 4} top={paperCtx.at[1] + 4} head={paperCtx.head} items={paperCtx.items} label={paperCtx.label ?? 'Command menu'} onPick={(x) => { setPaperCtx(null); ctxPick(x); }} onClose={() => setPaperCtx(null)} />}
+            })} /> : <p className="m">{tr('Layouts open from the app\'s sheets.')}</p>}
+            {paperCtx && <CadMenu left={paperCtx.at[0] + 4} top={paperCtx.at[1] + 4} head={paperCtx.head} items={paperCtx.items} label={paperCtx.label ?? tr('Command menu')} onPick={(x) => { setPaperCtx(null); ctxPick(x); }} onClose={() => setPaperCtx(null)} />}
           </div>
         ) : view ? (
           <div className="cad-stage">
@@ -7246,11 +7247,11 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
           </div>
         ) : (
           <div className="cad-stage cad-empty">
-            <p className="m">Open a DWG or DXF drawing. It opens here as in a CAD program — read by the app's own engine, no CAD program needed.</p>
+            <p className="m">{tr('Open a DWG or DXF drawing. It opens here as in a CAD program — read by the app\'s own engine, no CAD program needed.')}</p>
             <div className="cad-actions">
-              <button className="chip primary" disabled={busy} onClick={openFile}>{busy ? 'Opening…' : 'Open drawing…'}</button>
-              <button className="chip" disabled={busy} onClick={newFile}>New drawing</button>
-              {last && window.lvds?.cadFile?.readBytes && <button className="chip" disabled={busy} onClick={() => void load(() => reopenDrawing(last), 'That drawing is no longer where it was. Open it again.')}>Reopen {last.split(/[\\/]/).pop()}</button>}
+              <button className="chip primary" disabled={busy} onClick={openFile}>{busy ? tr('Opening…') : tr('Open drawing…')}</button>
+              <button className="chip" disabled={busy} onClick={newFile}>{tr('New drawing')}</button>
+              {last && window.lvds?.cadFile?.readBytes && <button className="chip" disabled={busy} onClick={() => void load(() => reopenDrawing(last), 'That drawing is no longer where it was. Open it again.')}>{tr('Reopen ')}{last.split(/[\\/]/).pop()}</button>}
               {SAMPLE_PLANS.map((x) => <button key={x.file} className="chip" disabled={busy} onClick={() => void load(() => sampleDrawing(x.file))}>{x.label}</button>)}
             </div>
           </div>
@@ -7262,7 +7263,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         onNew={() => addDrawingLayout()} onNewSheet={addLayout}
         onDrawing={{ ...drawingTabActs, pageSetup: (d) => { cad.setLayout(d.id); setLayoutDlg('paper'); } }}
         onTemplates={() => layoutCmd('LAYOUT T')} onImport={() => layoutCmd('LAYOUT I')} onManager={() => layoutCmd('LAYOUTMANAGER')} onPlotLayout={(id) => { cad.setLayout(id); setLayoutDlg('plot'); }} onSaveTemplate={(id) => { cad.setLayout(id); setLayoutDlg('templates'); }}
-        onRename={(x) => { setRenamingLayout(x.id); cad.say(`RENAME  Type the new title of ${x.number} (now "${x.title}"):`); input.current?.focus(); }}
+        onRename={(x) => { setRenamingLayout(x.id); cad.say(tr`RENAME  Type the new title of ${x.number} (now "${x.title}"):`); input.current?.focus(); }}
         onCopy={(x) => { if (!lv) return; const r = newLayout(setOf(project), lv, x.plan ?? 'lighting', x); change({ ...project, drawingSet: r.set }, `LAYOUT  ${x.number} copied · ⌘Z to undo`); cad.setLayout(r.id); }}
         onMove={(x, dir) => change({ ...project, drawingSet: renumber(moveLayout(setOf(project), x.id, dir)) }, `LAYOUT  ${x.number} moved ${dir < 0 ? 'left' : 'right'} · ⌘Z to undo`)}
         onDelete={(x) => { const set = setOf(project); change({ ...project, drawingSet: { ...set, sheets: set.sheets.filter((y) => y.id !== x.id) } }, `LAYOUT  ${x.number} ${x.title} deleted (its sheet too) · ⌘Z to undo`); if (cad.layout === x.id) cad.setLayout(null); }}
@@ -7273,14 +7274,14 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         <span className="sp" />
         {paperL ? <>
           {dwgL ? <>
-            <button className="cad-tg on" aria-label={dvMs >= 0 ? 'Model space in a viewport' : 'Paper space'} title={dvMs >= 0 ? 'In the model through a viewport: click for the paper (PS)' : 'On the paper: click to work in a viewport (MS)'} onClick={() => run(dvMs >= 0 ? 'PS' : 'MS')}>{dvMs >= 0 ? 'MODEL' : 'PAPER'}</button>
-            {dvT && <span>{`Viewport ${dvTarget + 1} · 1:${dvScale(dvT)}${dvT.locked ? ' · locked' : ''}`}</span>}
-          </> : <span className="cad-tg on" title="On the drawing file's own layout (paper space)">PAPER</span>}
+            <button className="cad-tg on" aria-label={dvMs >= 0 ? tr('Model space in a viewport') : tr('Paper space')} title={dvMs >= 0 ? tr('In the model through a viewport: click for the paper (PS)') : tr('On the paper: click to work in a viewport (MS)')} onClick={() => run(dvMs >= 0 ? 'PS' : 'MS')}>{dvMs >= 0 ? 'MODEL' : 'PAPER'}</button>
+            {dvT && <span>{tr`Viewport ${dvTarget + 1} · 1:${dvScale(dvT)}${dvT.locked ? tr(' · locked') : ''}`}</span>}
+          </> : <span className="cad-tg on" title={tr('On the drawing file\'s own layout (paper space)')}>{tr('PAPER')}</span>}
           <span>{`${paperL.name} · ${fileLayoutTitle(paperL, units.factor * 1000)}`}</span>
         </> : sheetL ? <>
-          <button className={`cad-tg on`} aria-label={msV ? 'Model space in a viewport' : 'Paper space'} title={msV ? 'In the model through a viewport: click for the paper (PS)' : 'On the paper: click to work in a viewport (MS)'} onClick={() => run(msV ? 'PS' : 'MS')}>{msV ? 'MODEL' : 'PAPER'}</button>
-          {vpTarget && <span>{`${vpName(vps, vpTarget.id)} · 1:${vpTarget.scale}${isLocked(vpTarget) ? ' · locked' : ''}`}</span>}
-          <span>{`${sheetL.number} · ${layoutPaper(project, sheetL)?.size ?? ''} · mm`}</span>
+          <button className={`cad-tg on`} aria-label={msV ? tr('Model space in a viewport') : tr('Paper space')} title={msV ? tr('In the model through a viewport: click for the paper (PS)') : tr('On the paper: click to work in a viewport (MS)')} onClick={() => run(msV ? 'PS' : 'MS')}>{msV ? 'MODEL' : 'PAPER'}</button>
+          {vpTarget && <span>{`${vpName(vps, vpTarget.id)} · 1:${vpTarget.scale}${isLocked(vpTarget) ? tr(' · locked') : ''}`}</span>}
+          <span>{tr`${sheetL.number} · ${layoutPaper(project, sheetL)?.size ?? ''} · mm`}</span>
         </> : <>
           <span>{cursor.snap ?? ''}</span>
           <span>{view ? `${view.file} · ${view.info.format} · ${units.label} · 1 : 1` : ''}</span>
@@ -7309,13 +7310,13 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         }} />}
       {layoutDlg === 'plot' && view && paperL && <LayoutPlotDialog name={paperL.name} about={fileLayoutTitle(paperL, units.factor * 1000)} paper={[paperOf(paperL).w, paperOf(paperL).h]}
         html={() => layoutPlotHtml(`${view.file} · ${paperL.name}`, paperL, view, { frames: dwgL?.viewports.map((v) => !!v.frame), layersOn, design: paperDesign }).html}
-        fileName={`${safeFileName(`${view.file.replace(/\.(dwg|dxf)$/i, '')} ${paperL.name}`)}.pdf`} onStatus={(m) => { cad.say(`PLOT  ${m}`); onStatus(m); }} onClose={() => setLayoutDlg(null)} />}
+        fileName={`${safeFileName(`${view.file.replace(/\.(dwg|dxf)$/i, '')} ${paperL.name}`)}.pdf`} onStatus={(m) => { cad.say(tr`PLOT  ${m}`); onStatus(m); }} onClose={() => setLayoutDlg(null)} />}
       {importList && <ImportLayoutsDialog file={importList.file} list={importList.list} onImport={importPicked} onClose={() => setImportList(null)} />}
       {layoutDlg === 'paper' && dwgL && <LayoutPaperDialog layout={dwgL} onClose={() => setLayoutDlg(null)} onSave={(paper) => setDwgLayouts(dwgLayouts.map((l) => (l === dwgL ? withPaper(dwgL, paper) : l)), `${dwgL.name}: ${paperName(paper)}`)} />}
       {layoutDlg === 'manager' && view && mgrCtx && managerActs && <LayoutManagerDialog file={view.file} rows={managerRows(project, mgrCtx, view.layouts, units.factor * 1000)} active={cad.layout} setups={setupsOf(project).map((x) => ({ id: x.id, name: x.name }))}
         onOpen={pickLayout} onRename={managerActs.rename} onCopy={managerActs.copy} onMove={managerActs.move} onDelete={managerActs.remove} onApplySetup={managerActs.apply} onNew={() => addDrawingLayout(true)} onClose={() => setLayoutDlg(null)} />}
       {layoutDlg === 'scales' && <ScaleListDialog scales={scalesOf(project)} onClose={() => setLayoutDlg(null)} onSave={(list) => change(withScales(project, list), `SCALELISTEDIT  ${list.length} scales in the list · ⌘Z to undo`)} />}
-      <input ref={scrFile} type="file" accept=".scr,.txt" hidden aria-label="Script file" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) startScript(f.name, await f.text()); }} />
+      <input ref={scrFile} type="file" accept=".scr,.txt" hidden aria-label={tr('Script file')} onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) startScript(f.name, await f.text()); }} />
       {publishing && <PublishDialog project={project} run={calcRun} current={sheetL?.id} ticked={layouts.map((x) => x.id)} onClose={() => setPublishing(false)} onChange={(p) => onChange(p, 'Sheets issued · ⌘Z to undo')} onStatus={onStatus} onOpen={(id) => { setPublishing(false); onSheet?.(id); }} />}
       {folderDlg && <PlansFromFolder project={project} folder={folderDlg.folder} files={folderDlg.files} onApply={applyFolder} onClose={() => setFolderDlg(null)} />}
       {showXR && view && <RefManager file={view.file} level={floor ? floorLabel(project.building, floor) : undefined} x={xr} onAttach={() => void startAttach()} onClip={startClip} onBind={() => { setShowXR(false); const c = copyOf(/^DXF/i.test(view.info.format) ? 'dxf' : 'dwg', true); if (c) void writeCopy({ ...c, path: undefined }, false, false); }} onClose={() => setShowXR(false)} />}
@@ -7337,19 +7338,19 @@ function ResultView({ r, view, toM, toM2, project, onChange, onMove, onRemove, o
     const f = project.feeders.find((x) => x.id === cable.feederId);
     return (
       <>
-        <div><b>Cable route</b> <span className="m">drawn here · {it.layer}</span></div>
+        <div><b>{tr('Cable route')}</b> <span className="m">{tr`drawn here · ${it.layer}`}</span></div>
         <dl className="cad-props">
-          <dt>Cable</dt><dd>{f ? cableLabel(project, f) : `${cable.feederId} (no longer in the design)`}</dd>
-          <dt>Route</dt><dd>{m(toM(pathLength(it.pts)))}</dd>
-          {f?.lengthM !== undefined && <><dt>Cable length</dt><dd>{f.lengthM} m</dd></>}
+          <dt>{tr('Cable')}</dt><dd>{f ? cableLabel(project, f) : tr`${cable.feederId} (no longer in the design)`}</dd>
+          <dt>{tr('Route')}</dt><dd>{m(toM(pathLength(it.pts)))}</dd>
+          {f?.lengthM !== undefined && <><dt>{tr('Cable length')}</dt><dd>{f.lengthM} m</dd></>}
         </dl>
         <div className="cad-devform">
-          <label>Cable<select aria-label="Cable of this route" value={cable.feederId} onChange={(e) => {
+          <label>{tr('Cable')}<select aria-label={tr('Cable of this route')} value={cable.feederId} onChange={(e) => {
             const g = project.feeders.find((x) => x.id === e.target.value);
             if (g) onChange(updateSketch(project, view.file, { ...it, cable: { feederId: g.id } }), `Cable route now for ${cableLabel(project, g)} · ⌘Z to undo`);
           }}>{cablesOf(project).map((x) => <option key={x.id} value={x.id}>{cableLabel(project, x)}</option>)}</select></label>
         </div>
-        <div className="cad-devbtns"><button className="chip" onClick={onMove}>Move</button><button className="chip" onClick={onCopy}>Copy</button><button className="chip" onClick={onRotate}>Rotate</button><button className="chip" onClick={onRemove}>Erase</button></div>
+        <div className="cad-devbtns"><button className="chip" onClick={onMove}>{tr('Move')}</button><button className="chip" onClick={onCopy}>{tr('Copy')}</button><button className="chip" onClick={onRotate}>{tr('Rotate')}</button><button className="chip" onClick={onRemove}>{tr('Erase')}</button></div>
       </>
     );
   }
@@ -7357,11 +7358,11 @@ function ResultView({ r, view, toM, toM2, project, onChange, onMove, onRemove, o
     const it = r.it, tray = r.it.tray;
     return (
       <>
-        <div><b>Cable tray</b> <span className="m">drawn here · {it.layer}</span></div>
+        <div><b>{tr('Cable tray')}</b> <span className="m">{tr`drawn here · ${it.layer}`}</span></div>
         <dl className="cad-props">
-          <dt>Length</dt><dd>{m(toM(trayLength(it)))}</dd>
-          <dt>Carries</dt><dd>{tray.service ?? 'not set'}</dd>
-          <dt>Route</dt><dd>{tray.route ?? 'not assigned'}</dd>
+          <dt>{tr('Length')}</dt><dd>{m(toM(trayLength(it)))}</dd>
+          <dt>{tr('Carries')}</dt><dd>{tray.service ?? tr('not set')}</dd>
+          <dt>{tr('Route')}</dt><dd>{tray.route ?? tr('not assigned')}</dd>
         </dl>
         <div className="cad-devform">
           <TrayFields project={project} widthMm={tray.widthMm} service={tray.service ?? ''} route={tray.route ?? ''} onChange={(t) => {
@@ -7370,8 +7371,8 @@ function ResultView({ r, view, toM, toM2, project, onChange, onMove, onRemove, o
             onChange(updateSketch(project, view.file, { ...it, tray: { ...rest, ...(service ? { service } : {}), ...(route ? { route } : {}) } }), `Cable tray ${next.widthMm} mm${service ? ` ${service.toLowerCase()}` : ''}${route ? ` on route ${route}` : ', no route'} · ⌘Z to undo`);
           }} />
         </div>
-        <Fittings fittings={fittings.filter((f) => f.runs.includes(it.id))} title="Fittings on this run" />
-        <div className="cad-devbtns"><button className="chip" onClick={onMove}>Move</button><button className="chip" onClick={onCopy}>Copy</button><button className="chip" onClick={onRotate}>Rotate</button><button className="chip" onClick={onRemove}>Erase</button></div>
+        <Fittings fittings={fittings.filter((f) => f.runs.includes(it.id))} title={tr('Fittings on this run')} />
+        <div className="cad-devbtns"><button className="chip" onClick={onMove}>{tr('Move')}</button><button className="chip" onClick={onCopy}>{tr('Copy')}</button><button className="chip" onClick={onRotate}>{tr('Rotate')}</button><button className="chip" onClick={onRemove}>{tr('Erase')}</button></div>
       </>
     );
   }
@@ -7382,18 +7383,18 @@ function ResultView({ r, view, toM, toM2, project, onChange, onMove, onRemove, o
     const ellipseArea = it.kind === 'ellipse' && it.ax ? Math.PI * Math.hypot(it.ax[0], it.ax[1]) ** 2 * (it.ratio ?? 1) : 0;
     return (
       <>
-        <div><b>{name}</b> <span className="m">drawn here · {it.layer}</span></div>
+        <div><b>{name}</b> <span className="m">{tr`drawn here · ${it.layer}`}</span></div>
         <dl className="cad-props">
-          {it.kind === 'text' && <><dt>Text</dt><dd>{it.text}</dd></>}
-          {it.kind === 'mtext' && <><dt>Note</dt><dd>{plainText(it)}</dd></>}
-          {it.kind === 'mleader' && <><dt>Multileader</dt><dd>{it.pts.length - 1} leader{it.pts.length === 2 ? '' : 's'}{plainText(it) ? `, “${plainText(it).replace(/\n/g, ' ')}”` : ''}</dd></>}
-          {it.kind === 'dim' && <><dt>Measures</dt><dd>{m(toM(dimMeasure(it)))}</dd></>}
-          {it.r !== undefined && <><dt>Radius</dt><dd>{m(toM(it.r))}</dd></>}
-          {!it.infinite && it.kind !== 'text' && it.kind !== 'dim' && <><dt>{it.closed || it.kind === 'circle' || it.kind === 'ellipse' ? 'Perimeter' : 'Length'}</dt><dd>{m(toM(len))}</dd></>}
-          {it.hatch ? <><dt>Area</dt><dd>{m2(toM2(hatchArea(it)))}</dd></> : it.closed && <><dt>Area</dt><dd>{m2(toM2(areaOf(it.pts).area))}</dd></>}
-          {it.kind === 'ellipse' && <><dt>Area</dt><dd>{m2(toM2(ellipseArea))}</dd></>}
+          {it.kind === 'text' && <><dt>{tr('Text')}</dt><dd>{it.text}</dd></>}
+          {it.kind === 'mtext' && <><dt>{tr('Note')}</dt><dd>{plainText(it)}</dd></>}
+          {it.kind === 'mleader' && <><dt>{tr('Multileader')}</dt><dd>{tr`${it.pts.length - 1} leader${it.pts.length === 2 ? '' : 's'}${plainText(it) ? `, “${plainText(it).replace(/\n/g, ' ')}”` : ''}`}</dd></>}
+          {it.kind === 'dim' && <><dt>{tr('Measures')}</dt><dd>{m(toM(dimMeasure(it)))}</dd></>}
+          {it.r !== undefined && <><dt>{tr('Radius')}</dt><dd>{m(toM(it.r))}</dd></>}
+          {!it.infinite && it.kind !== 'text' && it.kind !== 'dim' && <><dt>{it.closed || it.kind === 'circle' || it.kind === 'ellipse' ? tr('Perimeter') : tr('Length')}</dt><dd>{m(toM(len))}</dd></>}
+          {it.hatch ? <><dt>{tr('Area')}</dt><dd>{m2(toM2(hatchArea(it)))}</dd></> : it.closed && <><dt>{tr('Area')}</dt><dd>{m2(toM2(areaOf(it.pts).area))}</dd></>}
+          {it.kind === 'ellipse' && <><dt>{tr('Area')}</dt><dd>{m2(toM2(ellipseArea))}</dd></>}
         </dl>
-        <div className="cad-devbtns"><button className="chip" onClick={onMove}>Move</button><button className="chip" onClick={onCopy}>Copy</button><button className="chip" onClick={onRotate}>Rotate</button><button className="chip" onClick={onRemove}>Erase</button></div>
+        <div className="cad-devbtns"><button className="chip" onClick={onMove}>{tr('Move')}</button><button className="chip" onClick={onCopy}>{tr('Copy')}</button><button className="chip" onClick={onRotate}>{tr('Rotate')}</button><button className="chip" onClick={onRemove}>{tr('Erase')}</button></div>
       </>
     );
   }
@@ -7401,26 +7402,26 @@ function ResultView({ r, view, toM, toM2, project, onChange, onMove, onRemove, o
     const it = r.it;
     return (
       <>
-        <div><b>{it.label}</b> <span className="m">{it.what === 'lv' ? 'LV point' : it.what === 'elv' ? 'ELV device' : it.what === 'acc' ? 'Accessory' : 'Board'}</span></div>
+        <div><b>{it.label}</b> <span className="m">{it.what === 'lv' ? tr('LV point') : it.what === 'elv' ? tr('ELV device') : it.what === 'acc' ? tr('Accessory') : tr('Board')}</span></div>
         <dl className="cad-props">
-          {it.detail && <><dt>{it.what === 'lv' || it.what === 'acc' ? 'Circuit' : it.what === 'elv' ? 'System' : 'Name'}</dt><dd>{it.detail}</dd></>}
-          <dt>Room</dt><dd>{it.room ?? '—'}</dd>
-          <dt>Position</dt><dd>{it.x.toFixed(2)}, {it.y.toFixed(2)} m</dd>
+          {it.detail && <><dt>{it.what === 'lv' || it.what === 'acc' ? tr('Circuit') : it.what === 'elv' ? tr('System') : tr('Name')}</dt><dd>{it.detail}</dd></>}
+          <dt>{tr('Room')}</dt><dd>{it.room ?? '—'}</dd>
+          <dt>{tr('Position')}</dt><dd>{it.x.toFixed(2)}, {it.y.toFixed(2)} m</dd>
         </dl>
-        <div className="cad-devbtns"><button className="chip" onClick={onMove}>Move</button><button className="chip" onClick={onCopy}>Copy</button><button className="chip" onClick={onRemove}>Delete</button></div>
+        <div className="cad-devbtns"><button className="chip" onClick={onMove}>{tr('Move')}</button><button className="chip" onClick={onCopy}>{tr('Copy')}</button><button className="chip" onClick={onRemove}>{tr('Delete')}</button></div>
       </>
     );
   }
   if (r.kind === 'dist') {
     const d = distance(r.a, r.b);
-    return <><div>Distance <b className="cad-big">{m(toM(d))}</b></div><div className="m">ΔX {m(toM(r.b[0] - r.a[0]))} · ΔY {m(toM(r.b[1] - r.a[1]))} · angle {angleDeg(r.a, r.b).toFixed(2)}°</div></>;
+    return <><div>{tr('Distance ')}<b className="cad-big">{m(toM(d))}</b></div><div className="m">{tr`ΔX ${m(toM(r.b[0] - r.a[0]))} · ΔY ${m(toM(r.b[1] - r.a[1]))} · angle ${angleDeg(r.a, r.b).toFixed(2)}°`}</div></>;
   }
   if (r.kind === 'area') {
     const { area, perimeter } = areaOf(r.points);
     return (
       <>
-        <div>{r.how === 'room' || r.how === 'trace' ? 'Room area' : 'Area'} <b className="cad-big">{m2(toM2(area))}</b></div>
-        <div className="m">Perimeter {m(toM(perimeter))}{r.how === 'object' ? ' · of the object picked' : ''}</div>
+        <div>{r.how === 'room' || r.how === 'trace' ? tr('Room area') : tr('Area')} <b className="cad-big">{m2(toM2(area))}</b></div>
+        <div className="m">{tr`Perimeter ${m(toM(perimeter))}${r.how === 'object' ? tr(' · of the object picked') : ''}`}</div>
         <AddRoom key={`${area}:${r.name ?? ''}`} project={project} areaM2={toM2(area)} name={r.name ?? ''} file={view.file} level={planLevel(project, view.file).floor?.key} onChange={onChange}
           outline={r.points.map(([x, y]): Pt => [Math.round(toM(x) * 1000) / 1000, Math.round(toM(y) * 1000) / 1000])} startOpen={r.how === 'trace' || r.how === 'room'} onAdded={onAdded} />
       </>
@@ -7432,16 +7433,16 @@ function ResultView({ r, view, toM, toM2, project, onChange, onMove, onRemove, o
     <>
       <div><b>{o.kind}{o.block ? ` · ${o.block}` : ''}</b></div>
       <dl className="cad-props">
-        <dt>Layer</dt><dd><i style={{ background: hex(layer?.rgb ?? 0) }} />{layer?.name ?? '—'}</dd>
-        <dt>Handle</dt><dd>{o.handle}</dd>
-        {o.text !== undefined && <><dt>Text</dt><dd>{o.text}</dd></>}
-        {o.radius !== undefined && <><dt>Radius</dt><dd>{m(toM(o.radius))}</dd></>}
-        {o.length !== undefined && <><dt>{o.closed ? 'Perimeter' : 'Length'}</dt><dd>{m(toM(o.length))}</dd></>}
-        {o.area !== undefined && <><dt>Area</dt><dd>{m2(toM2(o.area))}</dd></>}
-        {o.vertices !== undefined && <><dt>Vertices</dt><dd>{o.vertices}{o.closed ? ' · closed' : ''}</dd></>}
+        <dt>{tr('Layer')}</dt><dd><i style={{ background: hex(layer?.rgb ?? 0) }} />{layer?.name ?? '—'}</dd>
+        <dt>{tr('Handle')}</dt><dd>{o.handle}</dd>
+        {o.text !== undefined && <><dt>{tr('Text')}</dt><dd>{o.text}</dd></>}
+        {o.radius !== undefined && <><dt>{tr('Radius')}</dt><dd>{m(toM(o.radius))}</dd></>}
+        {o.length !== undefined && <><dt>{o.closed ? tr('Perimeter') : tr('Length')}</dt><dd>{m(toM(o.length))}</dd></>}
+        {o.area !== undefined && <><dt>{tr('Area')}</dt><dd>{m2(toM2(o.area))}</dd></>}
+        {o.vertices !== undefined && <><dt>{tr('Vertices')}</dt><dd>{o.vertices}{o.closed ? tr(' · closed') : ''}</dd></>}
         {Object.entries(o.attrs ?? {}).map(([k, v]) => <><dt key={`k${k}`}>{k}</dt><dd key={`v${k}`}>{v || '—'}</dd></>)}
       </dl>
-      <div className="cad-devbtns"><button className="chip" onClick={onRemove}>Erase</button></div>
+      <div className="cad-devbtns"><button className="chip" onClick={onRemove}>{tr('Erase')}</button></div>
     </>
   );
 }
@@ -7462,15 +7463,15 @@ function TrayFields({ project, widthMm, service, route, onChange }: { project: P
   const routes = trayPlanOf(project).routes;
   return (
     <>
-      <label>Width<select aria-label="Tray width" value={widthMm} onChange={(e) => onChange({ widthMm: Number(e.target.value) })}>
-        {TRAY_WIDTHS.map((w) => <option key={w} value={w}>{w} mm</option>)}
+      <label>{tr('Width')}<select aria-label={tr('Tray width')} value={widthMm} onChange={(e) => onChange({ widthMm: Number(e.target.value) })}>
+        {TRAY_WIDTHS.map((w) => <option key={w} value={w}>{tr`${w} mm`}</option>)}
       </select></label>
-      <label>Carries<select aria-label="Tray service" value={service} onChange={(e) => onChange({ service: e.target.value })}>
-        {!service && <option value="">Not set</option>}
+      <label>{tr('Carries')}<select aria-label={tr('Tray service')} value={service} onChange={(e) => onChange({ service: e.target.value })}>
+        {!service && <option value="">{tr('Not set')}</option>}
         {TRAY_SERVICES.map((x) => <option key={x} value={x}>{x}</option>)}
       </select></label>
-      <label>Route<select aria-label="Tray route" value={route} onChange={(e) => onChange({ route: e.target.value })}>
-        <option value="">Not assigned</option>
+      <label>{tr('Route')}<select aria-label={tr('Tray route')} value={route} onChange={(e) => onChange({ route: e.target.value })}>
+        <option value="">{tr('Not assigned')}</option>
         {routes.map((r) => <option key={r.id} value={r.name}>{r.name}{r.from || r.to ? ` · ${r.from ?? ''} → ${r.to ?? ''}` : ''}</option>)}
         {route && !routes.some((r) => r.name === route) && <option value={route}>{route}</option>}
       </select></label>
@@ -7487,18 +7488,18 @@ function AddRoom({ project, areaM2, name: initial, file, level, outline, startOp
   const [name, setName] = useState(initial);
   const [levelKey, setLevelKey] = useState(level ?? floors[0]?.key ?? '');
   const floor = floors.find((f) => f.key === levelKey);
-  if (!open) return <button className="chip cad-addroom" onClick={() => setOpen(true)}>Add as room…</button>;
-  if (!floors.length) return <p className="m">Add the building and its levels in Building information first; rooms are kept per level.</p>;
+  if (!open) return <button className="chip cad-addroom" onClick={() => setOpen(true)}>{tr('Add as room…')}</button>;
+  if (!floors.length) return <p className="m">{tr('Add the building and its levels in Building information first; rooms are kept per level.')}</p>;
   return (
     <div className="cad-roomform">
-      <label>Name<input value={name} placeholder="e.g. Majlis" onChange={(e) => setName(e.target.value)} /></label>
-      <label>Level<select value={levelKey} onChange={(e) => setLevelKey(e.target.value)}>{floors.map((f) => <option key={f.key} value={f.key}>{floorLabel(project.building, f)}</option>)}</select></label>
+      <label>{tr('Name')}<input value={name} placeholder={tr('e.g. Majlis')} onChange={(e) => setName(e.target.value)} /></label>
+      <label>{tr('Level')}<select value={levelKey} onChange={(e) => setLevelKey(e.target.value)}>{floors.map((f) => <option key={f.key} value={f.key}>{floorLabel(project.building, f)}</option>)}</select></label>
       <button className="chip primary" disabled={!floor} onClick={() => {
         const room = pickedRoom(project, name.trim(), areaM2, file, floor!.ref, outline);
         const { project: next } = putRooms(project, [room], floor!.ref, []);
         onChange(next, `${room.name} · ${m2(room.areaM2)} added to ${floorLabel(project.building, floor!)} · ⌘Z to undo`);
         setOpen(false); onAdded();
-      }}>Add</button>
+      }}>{tr('Add')}</button>
     </div>
   );
 }
