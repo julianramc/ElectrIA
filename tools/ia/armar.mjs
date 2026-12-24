@@ -2,6 +2,7 @@
 // Pasa lo que escribió «Datos para la IA» (tarea=redactar) al formato de los bancos: cada pregunta con lo que tiene que decir, citar o usar una respuesta buena.
 //   node tools/ia/armar.mjs crudo.json salida.json "de dónde salió" [otras.json]     otras.json: { casos } escritos a mano, que se agregan al final
 import { readFileSync, writeFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 
 const [de, a, queEs, otras] = process.argv.slice(2);
 const llano = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -17,12 +18,23 @@ export function claveDe(valor) {
   return (t.match(/[a-z0-9,.]+/g) ?? []).slice(0, 4).filter((x, i, w) => !(i > 1 && w[2] === 'de' && /^\d/.test(w[0]))).map((x) => x.replace(/[.,]$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/(\d)(?:,|\\\.)(\d)/g, '$1[.,]$2')).join('[^a-z0-9]+');
 }
 
+/** El RETIE repite requisitos casi con las mismas palabras en varios artículos (3.17.6.1 b y 3.17.6.4 a): citar cualquiera de ellos está bien. */
+export function tambienEn(parrafo, articulos) {
+  const palabras = (t) => new Set(llano(t).replace(/^(?:[a-z]{1,2}|\d{1,2})[.)] ?/, '').match(/[a-z0-9]{3,}/g) ?? []);
+  const cifras = (x) => [...x].filter((w) => /\d/.test(w)).sort().join(' ');
+  const iguales = (x, y) => { const n = [...x].filter((w) => y.has(w)).length; return n / (x.size + y.size - n) >= 0.8 && cifras(x) === cifras(y); };
+  const suyas = parrafo.split('\n').map(palabras).filter((x) => x.size >= 8);
+  return suyas.length ? articulos.filter(([, , , , , texto]) => { const l = texto.flatMap(([, t]) => t.split('\n')).map(palabras); return suyas.every((x) => l.some((y) => iguales(x, y))); }).map((x) => x[2]) : [];
+}
+
 if (de && a) {
+  const retie = JSON.parse(gunzipSync(Buffer.from(JSON.parse(readFileSync('src/data/retie/texto.json', 'utf8')).articulos, 'base64')));
   const casos = JSON.parse(readFileSync(de, 'utf8')).map(({ id, grupo, pregunta, espera: e }) => (grupo === 'tabla'
     ? { id, grupo, pregunta, espera: { numerales: e.numerales, claves: [claveDe(e.valor)] }, tabla: e.tabla, valor: `${e.valor} ${e.unidad}`.trim(), caso: e.caso }
-    : { id, grupo, pregunta, espera: grupo === 'norma' ? { numerales: e.numerales } : e })).sort((x, y) => (x.id < y.id ? -1 : 1));
+    : { id, grupo, pregunta, espera: grupo === 'norma' ? { numerales: [...new Set([...e.numerales, ...tambienEn(e.parrafo ?? '', retie)])] } : e })).sort((x, y) => (x.id < y.id ? -1 : 1));
   if (otras) casos.push(...JSON.parse(readFileSync(otras, 'utf8')).casos);
   // Un renglón por pregunta: así se revisa y se compara sin perderse.
   writeFileSync(a, `{ "que_es": ${JSON.stringify(queEs ?? '')},\n"casos": [\n${casos.map((c) => JSON.stringify(c)).join(',\n')}\n] }\n`);
   console.log(`${casos.length} preguntas en ${a}`);
+  for (const c of casos) if (c.grupo === 'norma' && c.espera.numerales.length > 1) console.log(`Revisa a mano si vale citar cualquiera: ${c.id} ${c.espera.numerales.join(' o ')} «${c.pregunta}»`);
 }
