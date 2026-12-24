@@ -1,6 +1,7 @@
 import tabla from '../../norms/tables/epm-ra8-009.json';
 import type { Paso, Ref, Resultado } from '../resultado';
 import type { Demanda, GrupoDemanda } from './demanda';
+import { numeroEs } from '../numeroEs';
 
 /** Demanda diversificada de un grupo de viviendas con las curvas de EPM (RA8-009), más los locales con su factor de
  * coincidencia y las zonas comunes. Sirve para el alimentador o el transformador que atiende a varios usuarios; la
@@ -19,7 +20,7 @@ export interface PedidoEpm {
   comunes_kVA?: number;
 }
 
-const es = (n: number, d = 2) => n.toLocaleString('es-CO', { maximumFractionDigits: d });
+const es = (n: number, d = 2) => numeroEs(n, d);
 const entero = (n: number) => Number.isInteger(n) && n >= 0;
 
 /** Demanda de n viviendas. Más allá de la última fila se usa su kVA por usuario, como pide la nota de la tabla. */

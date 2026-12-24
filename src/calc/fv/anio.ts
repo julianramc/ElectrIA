@@ -5,6 +5,7 @@ import type { Plano } from './irradiancia';
 import { perdidasEnUso, type PerdidasFv } from './perdidas';
 import { posicionSolar, type Sol } from './posicionSolar';
 import { acSinRecorte_W, MONTAJES, perdidasTotales_pct, potenciaDC_W, vientoAAltura_ms, type Montaje } from './potencia';
+import { numeroEs } from '../numeroEs';
 
 /** La energía que entrega un sistema fotovoltaico en el año de datos del proyecto, hora por hora. */
 
@@ -41,7 +42,7 @@ export interface AnioFv {
 
 /** El modelo de temperatura de Sandia pide el viento a esta altura. */
 const ALTURA_VIENTO_m = 10;
-const num = (x: number, d = 0) => x.toLocaleString('es-CO', { maximumFractionDigits: d });
+const num = (x: number, d = 0) => numeroEs(x, d);
 const falta = (motivo: string): Resultado<null> => ({ valor: null, pasos: [], advertencias: [motivo], referencias: [] });
 
 /** La posición del sol no depende del sistema: se calcula una vez por cada año de datos, y solo de día. */

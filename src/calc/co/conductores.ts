@@ -1,5 +1,6 @@
 import tabla from '../../norms/tables/ntc-2050-conductores.json';
 import type { Ref, Resultado } from '../resultado';
+import { numeroEs } from '../numeroEs';
 
 /** Conductores AWG y kcmil de la NTC 2050. Los valores están en src/norms/tables/ntc-2050-conductores.json. */
 
@@ -50,7 +51,7 @@ Resultado<{ resistencia_ohm_km: number | null; reactancia_ohm_km: number | null 
   const alfa = tabla.alfa75[material];
   const r = r75 * (1 + alfa * (temperatura_C - tabla.temperatura_C));
   const rcc = c.cc[c.cc.length - 1][material];
-  const es = (n: number) => n.toLocaleString('es-CO', { maximumFractionDigits: 5 });
+  const es = (n: number) => numeroEs(n, 5);
   const advertencias: string[] = [];
   if (r75 < rcc) advertencias.push(`La Tabla 9 redondea ${calibre} ${c.unidad} a ${es(r75)} Ω/km, por debajo de su resistencia en continua (${es(rcc)} Ω/km). La caída real puede ser un ${Math.ceil((rcc / r75 - 1) * 100)} % mayor.`);
   if (!tabla.tablas.ca.confirmado) advertencias.push('Valores leídos de la imagen de la norma, pendientes de confirmar contra la copia impresa.');

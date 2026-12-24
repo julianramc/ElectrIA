@@ -11,6 +11,7 @@ import { phaseNeutralFault } from '../phaseNeutral';
 import type { Estado, Resultado } from '../resultado';
 import { entreFases, esTrifilar } from '../sistema';
 import { C, cortocircuito, filaMonofasico, GM_10, IEC_60909, modulo, NTC_110_9, type Corto, type FuenteCorto, type Impedancia, type Modo, type TramoCorto } from './cortocircuito';
+import { numeroEs } from '../numeroEs';
 
 /** El cortocircuito de los tableros y circuitos de un proyecto.
  *
@@ -96,7 +97,7 @@ export interface CortoTablero {
 }
 
 const positivo = (n: number | undefined): n is number => n !== undefined && Number.isFinite(n) && n > 0;
-const es = (n: number, decimales = 2) => n.toLocaleString('es-CO', { maximumFractionDigits: decimales });
+const es = (n: number, decimales = 2) => numeroEs(n, decimales);
 
 /** El cortocircuito de un tablero con sus pasos, en cualquiera de las dos redes. */
 export function cortoTablero(project: Project, boardId: string): Resultado<CortoTablero | null> {

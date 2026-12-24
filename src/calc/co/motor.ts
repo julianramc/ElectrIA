@@ -2,6 +2,7 @@ import tabla from '../../norms/tables/ntc-2050-430.json';
 import type { Paso, Ref, Resultado } from '../resultado';
 import { ampacidadTabla_A, columnaTerminal, INTERRUPTORES_A } from './ampacidad';
 import { CONDUCTORES, type Material } from './conductores';
+import { numeroEs } from '../numeroEs';
 
 /** El circuito de un motor según la sección 430 de la NTC 2050: corriente de tabla, conductor, protección contra
  * cortocircuito y relé de sobrecarga. Los conductores y la protección salen de la tabla; el relé, de la placa. */
@@ -58,7 +59,7 @@ export function circuitoMotor(p: PedidoMotor): Resultado<CircuitoMotor | null> {
   // El tope no obliga a bajar del valor siguiente que ya permite la excepción 1.
   const maximo_A = Math.max(proteccion_A, [...valores].reverse().find((x) => x <= (tope_pct * corriente_A) / 100 + 1e-9) ?? 0);
   const s = p.factorServicio ? tabla.sobrecarga.conFactor : tabla.sobrecarga.resto, placa_A = p.placa_A ?? corriente_A;
-  const es = (n: number) => n.toLocaleString('es-CO', { maximumFractionDigits: 2 });
+  const es = (n: number) => numeroEs(n, 2);
   const rele_A = (s.nominal_pct * placa_A) / 100, releMaximo_A = (s.tope_pct * placa_A) / 100;
   const pasos: Paso[] = [
     { nombre: 'Corriente a plena carga', formula: `${TABLA.numeral}, columna de ${columna} V`, valor: corriente_A, unidad: 'A' },

@@ -2,6 +2,7 @@ import E from '../../norms/tables/epm-redes-aereas.json';
 import type { Estado, Paso, Ref, Resultado } from '../resultado';
 import { corrienteDesnudo_A, desnudo, DESNUDOS, IEEE_738, nombreDesnudo, reactanciaDesnudo_ohmkm, refDesnudo, resistenciaDesnudo_ohmkm, type Desnudo } from './conductoresDesnudos';
 import { factorPerdidas } from './transformador';
+import { numeroEs } from '../numeroEs';
 
 /** Red aérea de media tensión en forma de árbol: corriente, caída y pérdidas de cada tramo, con el método de los momentos de la
  * GM-01 de EPM. */
@@ -89,7 +90,7 @@ export interface RedCalculada {
   estado: Estado;
 }
 
-const es = (n: number, d = 2) => n.toLocaleString('es-CO', { maximumFractionDigits: d });
+const es = (n: number, d = 2) => numeroEs(n, d);
 const positivo = (n: number | undefined): n is number => n !== undefined && Number.isFinite(n) && n > 0;
 const GM_01 = (numeral: string): Ref => ({ norma: 'EPM GM-01', numeral, edicion: E.perdidasMaximas_pct.edicion });
 const GM_09: Ref = { norma: E.cargaMaxima_pct.norma, numeral: E.cargaMaxima_pct.numeral, edicion: E.cargaMaxima_pct.edicion };

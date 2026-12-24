@@ -1,5 +1,6 @@
 import tabla from '../../norms/tables/ntc-2050-cap9.json';
 import type { Paso, Ref, Resultado } from '../resultado';
+import { numeroEs } from '../numeroEs';
 
 /** Llenado de tubería según el capítulo 9 de la NTC 2050: Tabla 1 (porcentajes), Tabla 4 (tuberías) y Tabla 5 (conductores
  * con aislamiento). Los conductores de tierra también ocupan espacio y se cuentan (nota 3). */
@@ -15,7 +16,7 @@ export const tuberia = (id: string): Tuberia | undefined => TUBERIAS.find((t) =>
 
 const ref = (n: { tabla: string }): Ref => ({ norma: tabla.norma, numeral: `Capítulo 9, Tabla ${n.tabla}`, edicion: tabla.edicion });
 const REFERENCIAS = [ref(tabla.tablas.ocupacion), ref(tabla.tablas.tuberias), ref(tabla.tablas.conductores)];
-const es = (n: number, d = 1) => n.toLocaleString('es-CO', { maximumFractionDigits: d });
+const es = (n: number, d = 1) => numeroEs(n, d);
 
 /** '21 mm (3/4")': la designación de la norma y la que se pide en la ferretería. */
 export const nombreTamano = (t: Pick<TamanoTuberia, 'designacion_mm' | 'pulgadas'>): string => `${t.designacion_mm} mm (${t.pulgadas}")`;

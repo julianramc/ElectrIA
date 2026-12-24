@@ -2,6 +2,7 @@ import T from '../../norms/tables/epm-estructuras.json';
 import type { Estado, Paso, Ref, Resultado } from '../resultado';
 import { desnudo, nombreDesnudo, type Desnudo } from './conductoresDesnudos';
 import { ordenar, type DisposicionId, type RedAerea, type SistemaRed, type TramoRed } from './redAerea';
+import { numeroEs } from '../numeroEs';
 
 /** Estructuras de EPM para una red aérea: cuál sirve en cada punto según el vano y el ángulo de la línea, y cuántas van. */
 
@@ -105,7 +106,7 @@ export interface Apoyo {
 export interface RenglonEstructura { codigo: string; montaje: string; configuracion: Configuracion; cantidad: number; postes: number; poste: string; retenidas: number }
 export interface EstructurasRed { apoyos: Apoyo[]; vanos: Record<string, { cantidad: number; largo_m: number }>; resumen: RenglonEstructura[]; postes: number; auxiliares: number; retenidas: number; tierras: number; estado: Estado }
 
-const es = (n: number, d = 0) => n.toLocaleString('es-CO', { maximumFractionDigits: d });
+const es = (n: number, d = 0) => numeroEs(n, d);
 const apoyoDe = (red: RedAerea, s: SistemaRed): DisposicionApoyo | undefined => (s === 'trifasica' ? red.disposicion : s === 'monofasica' ? 'vertical' : undefined);
 const cableDe = (red: RedAerea, s: SistemaRed): CableArriba => (s === 'trifasica' ? red.cable ?? 'neutro' : 'neutro');
 /** El vano de partida cuando nadie escribe uno: 100 m, o menos si en recta la suspensión o el terminal no los aceptan. */

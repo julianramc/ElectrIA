@@ -23,6 +23,7 @@ import type { Estado, Ref, Resultado } from '../calc/resultado';
 import { boardDemandKva } from '../calc/sizing';
 import { esTrifilar } from '../calc/sistema';
 import type { Feeder, Project } from '../types';
+import { numeroEs } from '../calc/numeroEs';
 
 /** La memoria de cálculo: junta los resultados que ya calculan los módulos, con sus pasos y sus normas. Aquí no se calcula nada.
  * El PDF (memoriaHtml.ts) y el Word (memoriaWord.ts) salen de esta misma estructura. */
@@ -49,9 +50,9 @@ export const CAPITULOS = Object.keys(TITULO_CAPITULO) as CapituloId[];
 export const AVISO = 'Esta memoria es un prediseño hecho con ElectrIA. No reemplaza el diseño ni la firma de un ingeniero electricista con matrícula profesional, que debe revisar los datos, los cálculos y la obra.';
 export const TEXTO_ESTADO: Record<Estado, string> = { cumple: 'Cumple', revisar: 'Revisar', 'no-cumple': 'No cumple' };
 
-const n = (x: number, d = 2) => x.toLocaleString('es-CO', { maximumFractionDigits: d });
+const n = (x: number, d = 2) => numeroEs(x, d);
 /** El valor de un paso: dos decimales, o tres cifras si es muy pequeño. */
-export const valorPaso = (x: number): string => (Number.isFinite(x) ? (x !== 0 && Math.abs(x) < 0.1 ? Number(x.toPrecision(3)).toLocaleString('es-CO', { maximumFractionDigits: 9 }) : n(x)) : 'Sin dato');
+export const valorPaso = (x: number): string => (Number.isFinite(x) ? (x !== 0 && Math.abs(x) < 0.1 ? numeroEs(Number(x.toPrecision(3)), 9) : n(x)) : 'Sin dato');
 const estado = (e: Estado): Celda => ({ texto: TEXTO_ESTADO[e], estado: e });
 const nombre = (f: Feeder) => f.room || f.name || f.id;
 const calibre = (seccion_mm2: number) => { const c = CONDUCTORES.find((x) => Math.abs(x.seccion_mm2 - seccion_mm2) < 0.1); return c ? `${c.calibre} ${c.unidad}` : `${n(seccion_mm2)} mm²`; };

@@ -1,6 +1,7 @@
 import type { Resultado } from '../resultado';
 import { codificar, ESCALA, VARIABLES, type DatosSolares, type Variable } from './datosSolares';
 import { posicionSolar } from './posicionSolar';
+import { numeroEs } from '../numeroEs';
 
 /** Lee un año de datos de la NSRDB traído por el usuario:
  *  - el CSV que entrega el NSRDB Viewer (formato SAM: una línea de nombres, una de datos del sitio, y las columnas), o
@@ -36,8 +37,8 @@ const fecha = (t_ms: number, zona_h: number) => {
   const d = new Date(t_ms + zona_h * HORA_ms), dos = (x: number) => String(x).padStart(2, '0');
   return `${dos(d.getUTCDate())}/${dos(d.getUTCMonth() + 1)} a las ${dos(d.getUTCHours())}:${dos(d.getUTCMinutes())}`;
 };
-const cifra = (x: number) => x.toLocaleString('es-CO', { maximumFractionDigits: 1 });
-const coordenada = (x: number) => x.toLocaleString('es-CO', { maximumFractionDigits: 2 });
+const cifra = (x: number) => numeroEs(x, 1);
+const coordenada = (x: number) => numeroEs(x, 2);
 const numero = (x: unknown) => (typeof x === 'number' ? x : typeof x === 'string' && x.trim() !== '' ? Number(x) : NaN);
 const texto = (x: unknown) => (typeof x === 'string' && x.trim() !== '-' ? x.trim() : '');
 /** Un lugar escrito a partir de lo que trae el archivo; si no trae nombre, sus coordenadas. */

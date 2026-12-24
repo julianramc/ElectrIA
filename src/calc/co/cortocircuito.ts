@@ -1,6 +1,7 @@
 import type { Paso, Ref, Resultado } from '../resultado';
 import tabla from '../../norms/tables/ieee-242-monofasicos.json';
 import { conductor, impedanciaConductor, type Material, type Tuberia } from './conductores';
+import { numeroEs } from '../numeroEs';
 
 /** Cortocircuito en baja tensión, con el aporte del transformador, el de devanado partido 120/240 V incluido.
  *
@@ -61,7 +62,7 @@ const mas = (a: Impedancia, b: Impedancia, k = 1): Impedancia => ({ r_ohm: a.r_o
 export const modulo = (z: Impedancia): number => Math.hypot(z.r_ohm, z.x_ohm);
 const partir = (z_ohm: number, xr: number): Impedancia => { const r_ohm = z_ohm / Math.sqrt(1 + xr * xr); return { r_ohm, x_ohm: r_ohm * xr }; };
 const positivo = (n: number | undefined): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0;
-const es = (n: number, decimales = 2) => n.toLocaleString('es-CO', { maximumFractionDigits: decimales });
+const es = (n: number, decimales = 2) => numeroEs(n, decimales);
 const mohm = (z: Impedancia) => `${es(z.r_ohm * 1000)} + j${es(z.x_ohm * 1000)}`;
 
 /** La fila de la tabla para una potencia: la del tamaño más cercano por debajo, o la primera. */

@@ -2,6 +2,7 @@ import retie from '../../norms/tables/retie-3-12.json';
 import tabla66 from '../../norms/tables/ntc-2050-250-66.json';
 import type { Estado, Paso, Ref, Resultado } from '../resultado';
 import { conductor, CONDUCTORES } from './conductores';
+import { numeroEs } from '../numeroEs';
 
 /** Puesta a tierra: resistencia de varillas y de malla, tensiones de paso y contacto, y conductor.
  *
@@ -16,7 +17,7 @@ const IEEE_142: Ref = { norma: 'IEEE 142', numeral: 'Fórmulas de Dwight', edici
 const ntc = (numeral: string): Ref => ({ norma: 'NTC 2050', numeral, edicion: 'Segunda actualización, 2020' });
 
 const positivo = (n: number | undefined): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0;
-const es = (n: number, decimales = 2) => n.toLocaleString('es-CO', { maximumFractionDigits: decimales });
+const es = (n: number, decimales = 2) => numeroEs(n, decimales);
 
 // ---- El terreno ----
 

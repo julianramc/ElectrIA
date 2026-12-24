@@ -1,4 +1,5 @@
 import type { Estado, Paso, Ref, Resultado } from '../resultado';
+import { numeroEs } from '../numeroEs';
 
 /** Coordinación básica por corriente entre dos interruptores en serie. En sobrecarga, por la razón entre corrientes nominales.
  * En cortocircuito, hasta la corriente en que el de arriba puede empezar a disparar al instante. No reemplaza las tablas de
@@ -28,7 +29,7 @@ export interface Coordinacion {
 }
 
 export function coordinar({ arriba_A, abajo_A, sinDisparo_A, falla_A }: PedidoCoordinacion): Resultado<Coordinacion | null> {
-  const referencias = [RETIE, FABRICANTE], es = (n: number, d = 2) => n.toLocaleString('es-CO', { maximumFractionDigits: d });
+  const referencias = [RETIE, FABRICANTE], es = (n: number, d = 2) => numeroEs(n, d);
   if (!(arriba_A > 0 && abajo_A > 0) || !Number.isFinite(arriba_A + abajo_A)) return { valor: null, pasos: [], advertencias: ['Escribe la corriente nominal de los dos interruptores.'], referencias };
   const razon = arriba_A / abajo_A, sobrecarga: Estado = razon >= RAZON_SOBRECARGA - 1e-9 ? 'cumple' : razon > 1 ? 'revisar' : 'no-cumple';
   const limite_A = sinDisparo_A !== undefined && sinDisparo_A > 0 ? sinDisparo_A : undefined;

@@ -2,6 +2,7 @@ import tabla from '../../norms/tables/ntc-2050-ampacidad.json';
 import protecciones from '../../norms/tables/ntc-2050-protecciones.json';
 import type { Ref, Resultado } from '../resultado';
 import { CONDUCTORES, conductor, type Conductor, type Material } from './conductores';
+import { numeroEs } from '../numeroEs';
 
 /** Ampacidad, interruptores normalizados y conductor de tierra de equipos según la NTC 2050. */
 
@@ -71,7 +72,7 @@ export function ampacidadConductor({ calibre, material, ambiente_C, portadores }
   }
   const corregida_A = aislamiento_A * fa * fg;
   const porTerminales = terminal_A < corregida_A;
-  const es = (n: number) => n.toLocaleString('es-CO', { maximumFractionDigits: 2 });
+  const es = (n: number) => numeroEs(n, 2);
   return {
     valor: { ampacidad_A: Math.min(corregida_A, terminal_A), porTerminales, base_A: porTerminales ? terminal_A : aislamiento_A, factorAmbiente: fa, factorAgrupamiento: fg },
     pasos: [
@@ -110,7 +111,7 @@ export function tierraEquipos({ proteccion_A, seccionFase_mm2, material, seccion
   const pedida_kcmil = base.area_kcmil * crece;
   const c = crece === 1 ? base : CONDUCTORES.find((x) => x.area_kcmil >= pedida_kcmil * (1 - 1e-6)) ?? CONDUCTORES[CONDUCTORES.length - 1];
   const tope_mm2 = seccionFase_mm2 * corridas, pasaTope = c.seccion_mm2 > tope_mm2;
-  const es = (n: number) => n.toLocaleString('es-CO', { maximumFractionDigits: 2 });
+  const es = (n: number) => numeroEs(n, 2);
   const igual = pasaTope ? CONDUCTORES.filter((x) => x.seccion_mm2 <= tope_mm2).pop() : undefined;
   return {
     valor: !pasaTope ? { calibre: c.calibre, seccion_mm2: c.seccion_mm2 } : corridas === 1 || !igual ? { calibre: igual?.seccion_mm2 === tope_mm2 ? igual.calibre : null, seccion_mm2: tope_mm2 } : { calibre: igual.calibre, seccion_mm2: igual.seccion_mm2 },

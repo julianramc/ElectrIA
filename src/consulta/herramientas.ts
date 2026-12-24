@@ -12,6 +12,7 @@ import { capacidadTransformador } from '../calc/co/transformador';
 import { EJEMPLO_EPM, PRIMARIOS_KV } from '../calc/co/transformadorProyecto';
 import { nombreTamano, tuberiaMinima, type TipoTuberia } from '../calc/co/tuberia';
 import type { Estado, Resultado } from '../calc/resultado';
+import { numeroEs } from '../calc/numeroEs';
 
 /** Los cálculos del motor como herramientas que un modelo puede pedir por su nombre (tarea 5.3): nombre, para qué sirve y qué datos
  * recibe. El modelo escoge la herramienta y le pasa los datos; el número siempre sale de aquí. Las usan la pantalla de consulta y el
@@ -33,7 +34,7 @@ export interface Herramienta {
   correr(entradas: Record<string, unknown>): Calculo;
 }
 
-const es = (n: number, d = 2) => n.toLocaleString('es-CO', { maximumFractionDigits: d });
+const es = (n: number, d = 2) => numeroEs(n, d);
 const rotulo = (calibre: string) => `${calibre} ${conductor(calibre)?.unidad ?? ''}`.trim();
 
 /** Une el esquema con la función, para que los datos lleguen revisados y con sus valores por defecto. */

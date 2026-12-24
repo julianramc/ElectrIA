@@ -1,6 +1,7 @@
 import type { Estado, Paso, Ref, Resultado } from '../resultado';
 import { impedanciaConductor, type Material, type Tuberia } from './conductores';
 import { SISTEMAS_BT } from './perfil';
+import { numeroEs } from '../numeroEs';
 
 /** Regulación (caída de tensión) por tramos: acometida, alimentadores y ramal, con lo que exige el RETIE y lo que
  * recomienda la NTC 2050. Es la misma fórmula del motor heredado (src/calc/voltageDrop.ts), escrita para un tramo suelto. */
@@ -33,7 +34,7 @@ export interface CaidaTramo {
 }
 
 const positivo = (n: number) => Number.isFinite(n) && n > 0;
-const es = (n: number, decimales = 4) => n.toLocaleString('es-CO', { maximumFractionDigits: decimales });
+const es = (n: number, decimales = 4) => numeroEs(n, decimales);
 
 export function caidaTramo(p: PedidoCaida): Resultado<CaidaTramo | null> {
   const sin = (motivo: string): Resultado<null> => ({ valor: null, pasos: [], advertencias: [motivo], referencias: [TABLA_9] });

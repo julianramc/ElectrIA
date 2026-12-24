@@ -1,5 +1,6 @@
 import tabla from '../../norms/tables/ntc-2050-220.json';
 import type { Paso, Ref, Resultado } from '../resultado';
+import { numeroEs } from '../numeroEs';
 
 /** Demanda máxima de un tablero con los factores de la NTC 2050, sección 220: el método general de la parte III y el
  * opcional para una vivienda, 220.82. Todo va en VA; la corriente sale con las fases parejas, como en los ejemplos del anexo D. */
@@ -33,7 +34,7 @@ export interface Demanda { grupos: GrupoDemanda[]; conectada_VA: number; demanda
 
 const ref = (numeral: string): Ref => ({ norma: tabla.norma, numeral, edicion: tabla.edicion });
 const nada = (advertencias: string[], referencias: Ref[]): Resultado<Demanda | null> => ({ valor: null, pasos: [], advertencias, referencias });
-const es = (n: number, d = 0) => n.toLocaleString('es-CO', { maximumFractionDigits: d });
+const es = (n: number, d = 0) => numeroEs(n, d);
 const PENDIENTE = (t: string) => `Los valores de la Tabla ${t} que se usaron aquí están pendientes de comparar con la norma impresa.`;
 
 type Tramo = { hasta_VA: number | null; factor_pct: number };

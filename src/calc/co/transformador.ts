@@ -2,6 +2,7 @@ import E from '../../norms/tables/epm-transformadores.json';
 import N from '../../norms/tables/ntc-2050-450.json';
 import type { Estado, Paso, Ref, Resultado } from '../resultado';
 import { INTERRUPTORES_A } from './ampacidad';
+import { numeroEs } from '../numeroEs';
 
 /** Transformador de distribución: capacidad según la demanda, pérdidas, regulación y protección en los dos lados. Sigue las
  * guías GM-05 y GM-02 de EPM, la RA8-002 para el fusible limitador y la Tabla 450.3(A) de la NTC 2050. */
@@ -10,7 +11,7 @@ export type FasesTransformador = 1 | 3;
 export interface Placa { potencia_kVA: number; sinCarga_pct: number; nucleo_W: number; devanados_W: number; impedancia_pct: number }
 
 const positivo = (n: number | undefined): n is number => n !== undefined && Number.isFinite(n) && n > 0;
-const es = (n: number, d = 2) => n.toLocaleString('es-CO', { maximumFractionDigits: d });
+const es = (n: number, d = 2) => numeroEs(n, d);
 const GM_05 = (numeral: string): Ref => ({ norma: 'EPM GM-05', numeral, edicion: E.factorK.edicion }), GM_02 = (numeral: string): Ref => ({ norma: 'EPM GM-02', numeral, edicion: E.perdidas.edicion });
 const RA2_027: Ref = { norma: E.potenciaReal.norma, numeral: E.potenciaReal.tabla, edicion: E.potenciaReal.edicion }, RA8_002: Ref = { norma: E.fusibleLimitador.norma, numeral: E.fusibleLimitador.numeral, edicion: E.fusibleLimitador.edicion };
 const NTC_450: Ref = { norma: N.norma, numeral: `Tabla ${N.tabla}`, edicion: N.edicion };
