@@ -125,6 +125,18 @@ describe('la conversación con el ingeniero junior', () => {
     expect(onAbrir).toHaveBeenCalledWith('red-aerea', undefined);
   });
 
+  it('un valor de una tabla del RETIE lo contesta la app, sin preguntarle al modelo, y resalta la fila', async () => {
+    const { equipo, espia } = equipoDe({});
+    await montar(equipo);
+    await preguntar('¿A qué distancia de la fachada debe quedar una línea de 13,2 kV?');
+    await esperar(() => !!caja.querySelector('.ed-junior-tabla'));
+    expect(espia.pedir).not.toHaveBeenCalled();
+    expect(texto()).toContain('RETIE 3.10.1');
+    expect(caja.querySelectorAll('tr[data-responde]').length).toBeGreaterThan(0);
+    expect(caja.querySelector('tr[data-responde]')!.textContent).toContain('2,3');
+    expect(texto()).not.toContain('de memoria');
+  });
+
   it('si algo falla lo dice y deja la pregunta escrita', async () => {
     const { equipo } = equipoDe({}, [new Error('El motor no respondió')]);
     await montar(equipo);

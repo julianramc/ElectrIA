@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Entrena el buscador del RETIE: aprende qué palabras de la calle apuntan a qué párrafo, con las preguntas que escribió un modelo para cada uno (src/data/retie/preguntas.json).
-// Es una red pequeña: cada palabra es una lista de 96 números y un texto es la suma de las suyas; se entrena para que una pregunta quede cerca de su párrafo y lejos de los
+// Es una red pequeña: cada palabra es una lista de 48 números y un texto es la suma de las suyas; se entrena para que una pregunta quede cerca de su párrafo y lejos de los
 // demás. Corre en un computador normal en minutos y en el celular responde en milésimas.
 //   npm run ia:entrenar                       con las preguntas que ya tiene la app, y guarda el resultado en src/data/retie/aprendido.json
 //   … -- --preguntas crudo.json               con las que escribió «Datos para la IA» (tarea=preguntas): [[pasaje, [preguntas]], …]
