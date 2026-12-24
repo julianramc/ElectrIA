@@ -96,6 +96,26 @@ class Indice {
   }
 }
 
+export interface Pasaje { de: number; pagina: number; texto: string; unidades: Set<string> }
+/** Los trozos en que se busca. Un literal corto no dice de qué habla: los renglones se juntan hasta tener con qué comparar. Una tabla va entera. */
+export function partirEnPasajes(utiles: readonly Articulo[]): Pasaje[] {
+  const pasajes: Pasaje[] = [];
+  utiles.forEach((a, de) => {
+    for (const { pagina, texto } of a.texto) {
+      let junto = '', tabla = false;
+      const cerrar = () => { if (junto) pasajes.push({ de, pagina, texto: junto, unidades: new Set(UNIDADES.filter(([, re]) => re.test(junto)).map(([u]) => u)) }); junto = ''; };
+      for (const r of texto.split('\n')) {
+        if (/^Tabla \d/.test(r)) { cerrar(); tabla = true; }
+        junto = junto ? `${junto}\n${r}` : r;
+        if (/^Fuente:/.test(r)) tabla = false;
+        if (junto.length > (tabla ? 1200 : 220)) cerrar();
+      }
+      cerrar();
+    }
+  });
+  return pasajes;
+}
+
 /** Pesos ajustados con tools/consulta/ajuste.json; el banco de preguntas no se usó para ajustarlos. */
 export const PESOS = { titulo: 0.9, contexto: 0.25, articulo: 0.55, pasaje: 1, sinonimo: 0.75, unidad: 0.12, unidadVista: 0.35, segundo: 0.6, nombreUnidad: 0.35, pareja: 0.5, cobertura: 1.2, junto: 0.5, ensayos: 0.7, anexos: 0.6, minimo: 0.2, seguro: 0.45 };
 
@@ -109,21 +129,7 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS): Bu
     for (let i = n.length - 1; i >= 2; i--) arriba.push(porNumeral.get(n.slice(0, i).join('.'))?.[0]?.titulo ?? '');
     return arriba.join(' ');
   };
-  const pasajes: { de: number; pagina: number; texto: string; unidades: Set<string> }[] = [];
-  utiles.forEach((a, de) => {
-    for (const { pagina, texto } of a.texto) {
-      // Un literal corto no dice de qué habla: los renglones se juntan hasta tener con qué comparar. Una tabla va entera.
-      let junto = '', tabla = false;
-      const cerrar = () => { if (junto) pasajes.push({ de, pagina, texto: junto, unidades: new Set(UNIDADES.filter(([, re]) => re.test(junto)).map(([u]) => u)) }); junto = ''; };
-      for (const r of texto.split('\n')) {
-        if (/^Tabla \d/.test(r)) { cerrar(); tabla = true; }
-        junto = junto ? `${junto}\n${r}` : r;
-        if (/^Fuente:/.test(r)) tabla = false;
-        if (junto.length > (tabla ? 1200 : 220)) cerrar();
-      }
-      cerrar();
-    }
-  });
+  const pasajes = partirEnPasajes(utiles);
   /** Un párrafo que la hoja partió en dos se muestra completo, aunque se busque por mitades. */
   const completo = (i: number): string => {
     const p = pasajes[i], antes = pasajes[i - 1], sigue = pasajes[i + 1];
