@@ -55,6 +55,8 @@ export interface RedAerea {
   vano_m?: number;
   cable?: 'ninguno' | 'neutro' | 'guarda';
   terreno?: 'plano' | 'ondulado';
+  /** Para las retenidas. */
+  retenidas?: { suelo?: 'blando' | 'medio' | 'duro'; retenida_deg?: number; diaria_C?: number; viento_C?: number; desdePunta_m?: number };
 }
 
 export interface TramoCalculado {

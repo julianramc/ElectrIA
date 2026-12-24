@@ -39,9 +39,11 @@ export const estructura = (codigo: string): Estructura | undefined => ESTRUCTURA
 export const refEstructura = (e: Estructura): Ref => ({ norma: `EPM ${e.codigo}`, numeral: e.configuracion === 'terminal' ? 'Puntos de diseño' : 'Curvas de utilización', edicion: e.edicion });
 export const VANO_POR_DEFECTO_m = 100;
 
+/** El ACSR que EPM toma como equivalente de cada AAAC. */
+export const EQUIVALENTES = T.equivalentes as Record<string, string>;
 /** La columna de la tabla que le toca a un conductor: la suya o la que EPM manda usar. Los AAAC van con su ACSR equivalente. */
 export function columnaDe(c: Desnudo, tabla: Record<string, unknown>): string | undefined {
-  const acsr = (T.equivalentes as Record<string, string>)[c.codigo] ?? c.codigo, sigue = (T.sinCurva as Record<string, string>)[acsr];
+  const acsr = EQUIVALENTES[c.codigo] ?? c.codigo, sigue = (T.sinCurva as Record<string, string>)[acsr];
   // La hache no trae 1/0 ni 2 AWG: se toma 2/0, que es más exigente.
   return [acsr, sigue, ...(['Sparrow', 'Raven'].includes(acsr) ? ['Quail'] : [])].find((x) => x !== undefined && x in tabla);
 }

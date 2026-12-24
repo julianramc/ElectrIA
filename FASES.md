@@ -12,11 +12,11 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | 1. Perfil Colombia | Cerrada | Nada que bloquee; quedan mejoras anotadas |
 | 2. Solar y conductores | Hecha | Unir los PR en orden |
 | 3. Protección y memorias | Lista | 3.1 a 3.6 hechas |
-| 4. Media tensión | En curso | 4.4 |
+| 4. Media tensión | Hecha, por unir | Ninguna |
 | 5. Copiloto IA y rayos | Sin empezar | 5.1 a 5.6 |
 | 6. Pulido y publicación | Sin empezar | 6.1 a 6.5 |
 
-**Siguiente tarea: 4.4.**
+**Siguiente tarea: 5.1.**
 
 ## Cómo tomar una tarea
 
@@ -129,7 +129,8 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
   Falta comparar las filas de la tabla ACSR con el catálogo de CENTELSA (ver `CONTINUAR.md`).
 - [x] **4.3** Estructuras: 18 normas de EPM como datos, y la app escoge la de cada poste según el vano, el giro y el conductor. Cuenta postes, retenidas y puestas a tierra. Los dibujos son propios.
   Falta la norma NC-RA3-433: el archivo de Drive con ese nombre trae la 422.
-- [ ] **4.4 Retenidas.** Tensión por ángulo y fin de línea, y su esquema dibujado. Norma EPM: GM-12 y RA6.
+- [x] **4.4** Retenidas: tensión de los cables con viento, fuerza en los giros y finales, cable, varilla y sitio del ancla, con su dibujo a escala y la tabla de tendido. Pasa el ejemplo de la NC-RA6-001.
+  Falta el documento de parámetros meteorológicos de EPM; mientras tanto las temperaturas se escriben a mano.
 
 **Cierra cuando** un ramal aéreo de ejemplo sale con regulación, pérdidas, estructuras y esquema de retenidas.
 

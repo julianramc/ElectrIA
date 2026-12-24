@@ -8,6 +8,10 @@ export interface Desnudo {
   codigo: string;
   tipo: TipoDesnudo;
   calibre: string;
+  /** Cableado: «6/1» son 6 hilos de aluminio y 1 de acero. */
+  hilos: string;
+  /** Con el acero. */
+  total_mm2: number;
   /** Solo el aluminio, que es lo que lleva la corriente. */
   aluminio_mm2: number;
   diametro_mm: number;
@@ -23,8 +27,8 @@ export interface Desnudo {
 type FilaAcsr = [string, string, string, number, number, number, number, number, number, number, number, number];
 type FilaAaac = [string, string, number, number, number, number, number, number, number, number, number, string];
 export const DESNUDOS: readonly Desnudo[] = [
-  ...(C.acsr.filas as FilaAcsr[]).map(([calibre, codigo, , aluminio_mm2, , diametro_mm, peso_kgkm, r20_ohmkm, r75_ohmkm, rotura_kgf, rmg_mm, corrienteCatalogo_A]): Desnudo => ({ codigo, tipo: 'acsr', calibre, aluminio_mm2, diametro_mm, peso_kgkm, rotura_kgf, r20_ohmkm, r75_ohmkm, rmg_mm, corrienteCatalogo_A })),
-  ...(C.aaac.filas as FilaAaac[]).map(([calibre, codigo, , aluminio_mm2, diametro_mm, peso_kgkm, r20_ohmkm, r75_ohmkm, rotura_kgf, rmg_mm, corrienteCatalogo_A]): Desnudo => ({ codigo, tipo: 'aaac', calibre, aluminio_mm2, diametro_mm, peso_kgkm, rotura_kgf, r20_ohmkm, r75_ohmkm, rmg_mm, corrienteCatalogo_A }))
+  ...(C.acsr.filas as FilaAcsr[]).map(([calibre, codigo, hilos, aluminio_mm2, total_mm2, diametro_mm, peso_kgkm, r20_ohmkm, r75_ohmkm, rotura_kgf, rmg_mm, corrienteCatalogo_A]): Desnudo => ({ codigo, tipo: 'acsr', calibre, hilos, total_mm2, aluminio_mm2, diametro_mm, peso_kgkm, rotura_kgf, r20_ohmkm, r75_ohmkm, rmg_mm, corrienteCatalogo_A })),
+  ...(C.aaac.filas as FilaAaac[]).map(([calibre, codigo, hilos, aluminio_mm2, diametro_mm, peso_kgkm, r20_ohmkm, r75_ohmkm, rotura_kgf, rmg_mm, corrienteCatalogo_A]): Desnudo => ({ codigo, tipo: 'aaac', calibre, hilos: String(hilos), total_mm2: aluminio_mm2, aluminio_mm2, diametro_mm, peso_kgkm, rotura_kgf, r20_ohmkm, r75_ohmkm, rmg_mm, corrienteCatalogo_A }))
 ];
 export const desnudo = (codigo: string): Desnudo | undefined => DESNUDOS.find((x) => x.codigo === codigo);
 export const NOMBRE_TIPO: Record<TipoDesnudo, string> = { acsr: 'ACSR', aaac: 'AAAC' };

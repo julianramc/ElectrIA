@@ -87,4 +87,18 @@ describe('red aérea del proyecto', () => {
     expect(tramo(2).textContent).not.toContain('Giro de la línea');
     expect(caja.textContent).not.toMatch(/NaN|undefined/);
   });
+  it('dibuja la retenida del punto que se escoge y cambia con el suelo y el ángulo', () => {
+    abrir(RAMAL_EJEMPLO);
+    const zona = () => caja.querySelector('section[aria-label=Retenidas]')!, dibujo = () => zona().querySelector('svg[role=img]')!.getAttribute('aria-label')!;
+    poner(zona(), 'Ver', '2 fin');
+    expect(dibujo()).toContain('Giro al final del tramo 2: retenida de');
+    expect(dibujo()).toContain('a 30° con el poste');
+    poner(zona(), 'Ángulo con el poste', '45');
+    expect(ultimo.redAerea!.retenidas).toEqual({ retenida_deg: 45 });
+    // A 45° el ancla queda tan lejos como alto está el amarre: 9,6 m.
+    expect(dibujo()).toContain('El ancla queda a 9,6 m y el amarre a 9,6 m');
+    poner(zona(), 'Suelo', 'blando');
+    expect(zona().textContent).toContain('Suelo blando');
+    expect(caja.textContent).not.toMatch(/NaN|undefined/);
+  });
 });
