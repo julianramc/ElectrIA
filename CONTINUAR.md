@@ -261,6 +261,12 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.7 de `FASES.md`). Van en para
   - **Por confirmar en el PDF de la NTC 2050:** 690.8, 690.12, 690.13 y 705.12 se tomaron de artículos públicos sobre el NEC; cada guía lo dice (`salvedad`).
   - **Piezas nuevas** (`src/equipos3d/solar.ts`): `panel`, `techo`, `seccionador`, `cajaContinua`, `cajaBateria`, `corteBateria`, `inversor`, `regulador`, `bateria`, `medidor` y `varilla`.
     El inversor y el regulador reciben sus bornes en una lista. `EstadoMontaje.alReves` marca los cables por los que ahora la corriente va al contrario, como una batería que se carga.
+- [x] **G.7** Microinversores y bombeo solar (`src/guias/solarMicro.ts`, `solarBombeo.ts`).
+  - **Microinversores:** cable troncal con la corriente cortada y los paneles de últimos (Enphase IQ8; Hoymiles HMS). `microsPorRamal` da los que caben con el 125 % y coincide con los máximos de Enphase.
+    El troncal se dibuja naranja para distinguirlo; la guía aclara que el de verdad suele ser negro.
+  - **Bombeo:** directo, sin baterías (Lorentz PS2). Nada corta entre el controlador y la bomba; la sonda del pozo no se reemplaza por su puente. `ejemploBombeo` usa 45 % del panel al agua y 75 % del
+    sistema solar: son supuestos del ejemplo, y la guía manda a la curva del fabricante.
+  - **Piezas nuevas:** `microinversor`, `cajaTroncal`, `pozo`, `tanque` y `tubo`, que sirve también para canalizar cables.
 
 ## Fase 2: solar y conductores
 
