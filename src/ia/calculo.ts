@@ -4,7 +4,7 @@ import { numeroEs } from '../calc/numeroEs';
 import type { Resultado } from '../calc/resultado';
 import { camposDe, nombrarSupuesto } from '../consulta/campos';
 import { HERRAMIENTAS, type Calculo } from '../consulta/herramientas';
-import { sinTildes } from '../consulta/raiz';
+import { llano } from '../consulta/raiz';
 import { CIUDADES, cargarCiudad } from '../data/radiacion';
 import { herramientaIA, type Hecho, type HerramientaIA } from './herramienta';
 import { cuenta } from './numeros';
@@ -42,7 +42,7 @@ const DE_LA_CONSULTA: HerramientaIA[] = HERRAMIENTAS.map((h) => {
   return { nombre: h.nombre, descripcion: h.descripcion, entradas: h.entradas, libres: LIBRES, usar: (e: Record<string, unknown>, _s, supuestos: string[]) => hechoDe(h.nombre, h.correr(e), Object.fromEntries(Object.entries(e).filter(([k]) => !supuestos.includes(k))), supuestos.map((k) => nombre(k, e[k]))) };
 });
 
-const plano = (t: string) => sinTildes(t).toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+const plano = (t: string) => llano(t).replace(/[^a-z]+/g, ' ').trim();
 const ciudad = z.string().describe('Capital de departamento de Colombia');
 async function datosDe(nombre: string) {
   const c = CIUDADES.find((x) => plano(x.sitio).includes(plano(nombre)) || plano(x.id) === plano(nombre));

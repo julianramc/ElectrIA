@@ -35,9 +35,19 @@ describe('quién atiende', () => {
     expect(await reglas('¿cuánto cuesta dejar prendido un aire de 1500 W 8 horas al día?')).toEqual(['calculo']);
   });
 
+  it('la eñe no estorba', async () => {
+    expect(await reglas('¿en qué parte diseño las bandejas portacables?')).toEqual(['app']);
+    expect(await reglas('añade una estufa de 6 kW a 9 metros')).toEqual(['proyecto']);
+    expect(await reglas('el dueño es Carlos Ríos')).toEqual(['proyecto']);
+  });
+
   it('un límite es norma y el tamaño de algo es cuenta', async () => {
     expect(await reglas('¿Qué resistencia debe tener el poste para colgar un transformador de 75 kVA?')).toEqual(['norma']);
     expect(await reglas('¿para qué sirve el neutro?')).toEqual(['charla']);
+    expect(await reglas('¿Cuántos tomas puede tener un circuito de la cocina?')).toEqual(['norma']);
+    // «Dentro de la casa» es un lugar; «la casa», el proyecto.
+    expect(await reglas('¿la corriente que pasa por dentro de la casa es peligrosa?')).not.toEqual(['proyecto']);
+    expect(await reglas('¿cuánta carga tiene la casa?')).toEqual(['proyecto']);
   });
 
   it('lo que escoge el modelo se corrige cuando las palabras lo desmienten', async () => {
@@ -65,6 +75,12 @@ describe('el primer paso', () => {
     }
     expect(mal).toEqual([]);
     expect(hechas).toBeGreaterThanOrEqual(30);
+  });
+
+  it('dos cifras iguales son dos datos', () => {
+    expect(primerPaso('calculo', '3 varillas de 2,4 m separadas 3 m en un terreno de 150 ohm-metro, ¿qué resistencia dan?', false)?.datos).toMatchObject({ cantidad: 3, longitud_m: 2.4, separacion_m: 3 });
+    // La segunda no se sabe de qué es: no la da por leída.
+    expect(primerPaso('calculo', '3 varillas de 2,4 m a 3 m de la casa en un terreno de 150 ohm-metro', false)).toBeUndefined();
   });
 
   it('si falta un dato o sobra una cifra, lo decide el modelo', () => {

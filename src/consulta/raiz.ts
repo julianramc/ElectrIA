@@ -3,6 +3,8 @@
  * nadie las escribe. */
 
 export const sinTildes = (t: string) => t.normalize('NFD').replace(/[\u0300-\u0302\u0304-\u036f]/g, '').normalize('NFC').replace(/ü/g, 'u');
+/** En minúsculas y con las letras del teclado: «Diseño» es «diseno». Para reconocer frases, no para buscar en la norma, donde la eñe distingue. */
+export const llano = (t: string) => sinTildes(t).toLowerCase().replace(/ñ/g, 'n');
 
 const vocal = (c: string | undefined) => c !== undefined && 'aeiou'.includes(c);
 

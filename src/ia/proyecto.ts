@@ -4,7 +4,7 @@ import { numeroEs } from '../calc/numeroEs';
 import { runCalculations } from '../calc/runs';
 import { applyRecommendation, recommend } from '../calc/sizing';
 import { CONDUCTORES } from '../calc/co/conductores';
-import { sinTildes } from '../consulta/raiz';
+import { llano } from '../consulta/raiz';
 import { buildPanel } from '../model/addPanel';
 import { pasteBoard } from '../model/copyBoard';
 import { boardAndDescendants, deleteBoard } from '../model/edit';
@@ -20,7 +20,7 @@ import { actual, herramientaIA, type Hecho, type HerramientaIA, type Sesion } fr
  * los aplica todos con un botón, o ninguno. Los calibres e interruptores los pone la app con sus reglas; la IA no los escoge. */
 
 const es = (n: number | undefined, d = 1) => (n === undefined ? 'sin dato' : numeroEs(n, d));
-const plano = (t: string) => sinTildes(t).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const plano = (t: string) => llano(t).replace(/[^a-z0-9]+/g, ' ').trim();
 const abierto = (s: Sesion): Project => { const p = actual(s); if (!p) throw new Error('no hay un proyecto abierto. Dile a la persona que abra o cree uno en Proyectos.'); return p; };
 
 /** Un tablero por su código o por su nombre, como lo diga la persona: «TD-1», «td1», «el de distribución». */

@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import type { Articulo, Buscador, Hallazgo } from '../consulta/buscador';
-import { sinTildes } from '../consulta/raiz';
+import { llano } from '../consulta/raiz';
 import type { Calculo } from '../consulta/herramientas';
 import type { Project } from '../types';
 import type { MainView } from '../views';
 import type { EsquemaHerramienta } from './motor';
-import { dichoPara, enSuUnidad, fueDicho, leerNumero, type Medida } from './numeros';
+import { dichoPara, enSuUnidad, fueDicho, leerNumero, medidasDe, type Medida } from './numeros';
 
 /** Lo que un agente puede usar. Una herramienta devuelve dos cosas: un texto corto para el modelo y lo que se le muestra a la persona, que sale de la app y no del modelo. */
 
@@ -74,7 +74,7 @@ export function esquemaDe(h: HerramientaIA): EsquemaHerramienta {
   return { type: 'function', function: { name: h.nombre, description: h.descripcion, parameters: { type: 'object', properties: corto, required } } };
 }
 
-const plano = (t: unknown) => sinTildes(String(t)).toLowerCase().trim();
+const plano = (t: unknown) => llano(String(t)).trim();
 
 /** Arregla lo que un modelo pequeño escribe parecido: «12 AWG», «220V», «5,5», «Cobre», «trifásico», «sí». Lo que no se entiende queda como vino y lo rechaza el esquema. */
 export function arreglar(h: HerramientaIA, crudos: Record<string, unknown>): Record<string, unknown> {
@@ -117,7 +117,7 @@ export async function correrHerramienta(h: HerramientaIA, argumentos: string, s:
   }
   const nombre = (k: string) => (properties[k]?.description ?? k.replace(/_/g, ' ')).replace(/[.:,(].*$/, '').trim(), etiqueta = (k: string) => `${k} (${nombre(k)})`;
   const faltantes = (ks: string[]) => [...new Set([...ks, ...required.filter((k) => !(k in datos))])].map((k) => nombre(k).replace(/^\p{Lu}(?=\p{Ll})/u, (l) => l.toLowerCase()));
-  const puestos = Object.values(datos).filter((v) => typeof v === 'number'), olvidados = inventados.length ? [] : required.filter((k) => !(k in datos)).map((k) => ({ k, dijo: dichoPara(k, medidas, puestos) }));
+  const olvidados = inventados.length ? [] : required.filter((k) => !(k in datos)).map((k) => ({ k, dijo: dichoPara(k, medidas, datos) }));
   if (olvidados.length && olvidados.every((x) => x.dijo.length)) return { hecho: { error: true, paraModelo: `No se hizo: dejaste por fuera ${olvidados.map(({ k, dijo }) => `${etiqueta(k)}, y la persona dijo ${dijo.join(' y ').replace(/\./g, ',')}`).join('; ')}. Pon el que corresponde y repite.` }, datos };
   if (inventados.length) return { hecho: { error: true, faltan: faltantes(inventados), paraModelo: `No se hizo: nadie ha dicho ${inventados.map(etiqueta).join(' ni ')}. No lo inventes ni lo calcules tú: pregúntaselo a la persona en una frase.` }, datos };
   const r = z.object(h.entradas).safeParse(datos);
@@ -127,5 +127,8 @@ export async function correrHerramienta(h: HerramientaIA, argumentos: string, s:
     return { hecho: { error: true, ...(faltan.length ? { faltan: faltantes(faltan) } : {}), paraModelo: [faltan.length && `Falta ${[...new Set(faltan)].map(etiqueta).join(' y ')}. Pregúntaselo a la persona, no lo inventes.`, malos.length && `No sirve lo que pusiste en ${[...new Set(malos)].map(etiqueta).join(' y ')}.`].filter(Boolean).join(' ') || 'Los datos no sirven.' }, datos };
   }
   for (const k of Object.keys(properties)) if (!(k in datos) && r.data[k] !== undefined) supuestos.push(k);
+  // «3 varillas de 2,4 m separadas 3 m»: si iba a suponer la separación y sobra una medida que dijo la persona, es esa. Con dos dudas no se adivina.
+  const suyas = medidasDe(s.pregunta ?? ''), sobran = supuestos.map((k) => ({ k, dijo: dichoPara(k, suyas, datos) })).filter((x) => x.dijo.length);
+  if (sobran.length === 1 && sobran[0].dijo.length === 1) return correrHerramienta(h, JSON.stringify({ ...datos, [sobran[0].k]: sobran[0].dijo[0] }), s, [...dichos, sobran[0].dijo[0]], medidas);
   try { return { hecho: await h.usar(r.data, s, supuestos), datos: r.data }; } catch (e) { return { hecho: { error: true, paraModelo: `No se pudo: ${e instanceof Error ? e.message : String(e)}` }, datos }; }
 }

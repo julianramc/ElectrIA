@@ -2,7 +2,7 @@ import { hablaDePantalla, laQueNombra } from './app';
 import { AGENTES, leerReparto, promptDe, REPARTO, type Agente, type AgenteId } from './agentes';
 import { correrHerramienta, esquemaDe, actual, type Hecho, type Muestra, type Sesion } from './herramienta';
 import { RespuestaMala, type Mensaje, type Motor, type Peticion, type RespuestaModelo } from './motor';
-import { sinTildes } from '../consulta/raiz';
+import { llano } from '../consulta/raiz';
 import { medidasDe, numeralesDe, numerosDe, numerosDichos, numerosSinFuente } from './numeros';
 import { citaQueFalta } from './norma';
 import { contextoProyecto, nombraAlgoDe } from './proyecto';
@@ -75,7 +75,7 @@ const NO_DICE = /\bno (?:lo |la )?(?:dice|especifica|menciona|establece|trae|ind
 function parteDeNorma(q: string): string {
   const partes = q.split(/\s+y\s+|[?.;]\s*/).filter((p) => p.trim().split(/\s+/).length > 2), otras = partes.filter((p) => !numerosDe(p).length);
   // «Calcula la caída de una acometida… y dime cuánto permite el RETIE»: de qué se habla está en la otra parte.
-  const tema = partes.filter((p) => numerosDe(p).length).join(' ').replace(/\S*\d\S*(?:\s+(?:k?[vw]a?|voltios|amperios|metros|m|a|awg|hp|watts|vatios)\b)?/gi, ' ').replace(/\s+/g, ' ').trim();
+  const tema = partes.filter((p) => numerosDe(p).length).join(' ').replace(/\S*\d\S*(?:\s+(?:ohm\S*(?: ?metros?)?|k?[vw]a?|voltios|amperios|metros|m|a|awg|hp|watts|vatios)(?![a-záéíóúñ]))?/gi, ' ').replace(/\s+/g, ' ').trim();
   return otras.length && otras.length < partes.length ? [...otras, tema].join('. ') : q;
 }
 
@@ -98,7 +98,9 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
   const enRetie = async () => (await sesion.buscador()).buscar(pregunta, 1)[0]?.seguro === true;
   // Lo claro se reparte con reglas; lo dudoso lo decide el modelo, y se revisa.
   const seguida = anteriores.length > 0;
-  turno.agentes = o.agentes ?? (seguida && sigue(pregunta) ? undefined : await repartirPorReglas(pregunta, proyecto, () => enRetie().catch(() => false))) ?? await revisarReparto(leerReparto((await pedir({
+  // «¿Y con cuatro?», «a 240 V»: sigue quien venía atendiendo, menos si ahora piden una pantalla o un cambio.
+  const ultimos = anteriores[anteriores.length - 1]?.agentes.filter((x) => x !== 'charla') ?? [], continua = seguida && sigue(pregunta) && ultimos.length && !/\b(?:donde|abre\w*|muestra\w*|llevame)\b/.test(llano(pregunta)) && !pideCambio(pregunta);
+  turno.agentes = o.agentes ?? (continua ? ultimos : undefined) ?? (seguida && sigue(pregunta) ? undefined : await repartirPorReglas(pregunta, proyecto, () => enRetie().catch(() => false))) ?? await revisarReparto(leerReparto((await pedir({
     messages: [{ role: 'system', content: REPARTO.instrucciones }, ...antes.slice(-2), { role: 'user', content: `${proyecto && nombraAlgoDe(proyecto, pregunta) ? '(Habla del proyecto abierto.) ' : ''}${pregunta}` }],
     response_format: { type: 'json_schema', json_schema: { name: 'reparto', strict: true, schema: REPARTO.esquema } }, max_tokens: 30, temperature: 0
   })).texto), pregunta, seguida, () => enRetie().catch(() => false));
@@ -189,7 +191,7 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
       const texto = frasesDe(limpiar(r.texto)).filter((f) => !DISCULPA.test(f)).join(' ');
       if (!texto) return '';
       if (!texto.includes('?') && cambia()) {
-        const t = sinTildes(texto).toLowerCase(), hecho = sesion.cambios.length > habia, miente = DICE_HECHO.test(t) && (!hecho || errores > 0);
+        const t = llano(texto), hecho = sesion.cambios.length > habia, miente = DICE_HECHO.test(t) && (!hecho || errores > 0);
         if ((miente || PROMETE.test(t)) && !reclamado && !ultimo) {
           reclamado = true;
           mensajes.push({ role: 'assistant', content: r.texto }, { role: 'user', content: 'Eso no está hecho: ninguna herramienta lo hizo. Hazlo ahora con la herramienta, o di en una frase qué te falta.' });

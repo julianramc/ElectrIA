@@ -71,9 +71,11 @@ export function enSuUnidad(valor: number, clave: string, medidas: readonly Medid
 }
 
 /** Lo que la persona sí dijo de la clase de un dato que el modelo dejó por fuera, sin lo que ya puso en otro: «6 lámparas de 20 W» para `potencia_W`. */
-export function dichoPara(clave: string, medidas: readonly Medida[], puestos: readonly number[]): number[] {
-  const u = DE_CLAVE[UNIDAD_DE_CLAVE.exec(clave)?.[1] ?? ''];
-  return u ? [...new Set(medidas.filter((m) => m.familia === u[0]).map((m) => Number((m.valor * m.escala / u[1]).toPrecision(6))))].filter((v) => !puestos.some((p) => cerca(p, v))) : [];
+export function dichoPara(clave: string, medidas: readonly Medida[], datos: Record<string, unknown>): number[] {
+  const de = (k: string) => DE_CLAVE[UNIDAD_DE_CLAVE.exec(k)?.[1] ?? ''], u = de(clave);
+  if (!u) return [];
+  const puestos = Object.entries(datos).flatMap(([k, v]) => (typeof v === 'number' && de(k)?.[0] === u[0] ? [v * de(k)[1]] : []));
+  return [...new Set(medidas.filter((m) => m.familia === u[0]).map((m) => m.valor * m.escala))].filter((v) => !puestos.some((p) => cerca(p, v))).map((v) => Number((v / u[1]).toPrecision(6)));
 }
 
 const decimales = (t: string) => (/,(\d+)$/.exec(t) ?? /^\d+\.(\d{1,2})$/.exec(t))?.[1].length ?? 0;

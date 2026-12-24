@@ -2,23 +2,25 @@ import type { Project } from '../types';
 import type { AgenteId } from './agentes';
 import { buscarLugar, hablaDePantalla, pidePantalla } from './app';
 import { leerPedido } from '../consulta/leerPedido';
-import { sinTildes } from '../consulta/raiz';
+import { llano } from '../consulta/raiz';
 import { medidasDe, numerosDichos } from './numeros';
 import { nombraAlgoDe, nombraConArticulo } from './proyecto';
 
 /** Quién atiende, cuando se ve en las palabras. Un modelo pequeño se equivoca al repartir una de cada cuatro veces; lo que es claro se decide aquí y solo lo
  * dudoso se le pregunta (agentes.ts). Estas reglas se escribieron con tools/ia/ajuste.json y banco.json; examen.json dice si sirven con otras preguntas. */
 
-const plano = (t: string) => sinTildes(t).toLowerCase().replace(/[¿?¡!.,;:«»"()]+/g, ' ').replace(/\s+/g, ' ').trim();
+const plano = (t: string) => llano(t).replace(/[¿?¡!.,;:«»"()]+/g, ' ').replace(/\s+/g, ' ').trim();
 
 const CAMBIA = /^(?:(?:por favor|ahora|y|oye|bueno|entonces) )*(?:agreg|anad|adicion|pon|mete|cre[ae]|arm[ae]|mont[ae]|borr|elimin|quit|sac[ao]l|cambi|renombr|sub[ea]|baj[ae]|muev|pas[ae]|copi|duplic|corrig|dej[ae]|aument|reduc|actualiz|haz (?:una )?copia)\w*/;
 /** «El aire quedó a 28 metros», «ya no va la lavadora»: cuentan un cambio sin pedirlo. */
 const CAMBIO = /\b(?:quedo|quedaron|pasaron|movieron|ya no|ahora (?:es|son|esta|queda)|en vez de)\b/;
 const DEL_PROYECTO = /\b(?:proyecto|circuitos?|tableros?|td-?\w+)\b/;
 const TODA_LA_CASA = /\b(?:el proyecto|la casa|mi casa|la instalacion|la vivienda|la obra)\b/;
+/** «Dentro de la casa» es un lugar, no el proyecto. */
+const EN_LA_CASA = /\b(?:dentro|fuera|afuera|adentro|por|en|desde|hasta|cerca) (?:de )?(?:la|mi|una) (?:casa|vivienda|obra)\b/g;
 const ESTADO = /\b(?:cargas?|demanda|resumen|como va|cumpl\w+|incumpl\w+|falta\w*|pendientes?|revis\w+|corriente|mal[oa]?)\b/;
 /** Las palabras con que se pregunta por una obligación. */
-const EXIGE = /\b(?:deben?|toca|obliga\w*|exigen?|permiten?|prohiben?|requieren?|hay que|se (?:puede|necesita|acepta|permite|exige)n?|(?:desde|hasta|a partir de|cada) cuant[oa]s?|(?:min|max)im[oa]s?)\b/;
+const EXIGE = /\b(?:deben?|toca|obliga\w*|exigen?|permiten?|prohiben?|requieren?|hay que|se (?:puede|necesita|acepta|permite|exige)n?|(?:desde|hasta|a partir de|cada) cuant[oa]s?|pueden? (?:tener|llevar|ir|quedar|estar|haber)|(?:min|max)im[oa]s?)\b/;
 const NORMA = /\b(?:retie|normas?|reglamento|dictamen|certificad\w*)\b/;
 /** «Dónde saco…», «cómo hago…», «por dónde entro»: quien pregunta quiere usar la app. «¿Dónde va el DPS?» no es eso. */
 const YO_HAGO = /\b(?:donde|en que parte|por donde|como|puedo)\b(?: \w+){0,2} (?:abro|abrir|busco|buscar|calculo|cambio|cambiar|configuro|dibujo|dibujar|diseno|disenar|dimensiono|dimensionar|encuentro|entro|escojo|escribo|exporto|exportar|guardo|hago|hacer|imprimo|imprimir|importo|lleno|meto|miro|paso|pongo|reviso|saco|sacar|veo|ver|balanceo)\b/;
@@ -61,7 +63,7 @@ export async function repartirPorReglas(pregunta: string, proyecto: Project | un
   if (proyecto && !medidas.some((m) => ['potencia', 'tensión', 'longitud'].includes(m.familia)) && !NORMA.test(q)) {
     if (/\b(?:circuitos|tableros)\b/.test(q) && !EXIGE.test(q) && !/\bcuant[oa]s (?:circuitos|tableros) (?:necesit|lleva|pongo|van|hago)/.test(q)) return ['proyecto'];
     if (nombra && !EXIGE.test(q)) return ['proyecto'];
-    if (TODA_LA_CASA.test(q) && ESTADO.test(q) && !EXIGE.test(q)) return ['proyecto'];
+    if (TODA_LA_CASA.test(q.replace(EN_LA_CASA, ' ')) && ESTADO.test(q) && !EXIGE.test(q)) return ['proyecto'];
     if (/\b(?:que|cuales|todo|algo|cosas)\b.*\b(?:in)?cumpl\w+/.test(q)) return ['proyecto'];
   }
   if (proyecto && !norma && /\bcircuito (?:\w+ )?(?:con|de|que|mas|menos)\b/.test(q) && /\b(?:mas|mayor|menor|menos|peor)\b/.test(q) && !medidas.length) return ['proyecto'];

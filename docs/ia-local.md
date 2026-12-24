@@ -12,6 +12,7 @@ Un modelo pequeño que corre en el celular o en el PC, sin internet y sin mandar
    - Un dato que nadie dijo no entra a un cálculo: se le pregunta a la persona. Lo que la herramienta supone queda escrito.
    - Una cifra o un numeral que no salió de una herramienta se manda a corregir y, si sigue ahí, esa frase se quita.
    - Una respuesta de norma sin su cita recibe la del artículo del que salió.
+   - No puede decir que cambió el proyecto si no lo cambió: se le manda a hacerlo y, si no, la app dice que no se pudo.
    - Si contesta sin herramientas, se avisa que lo dice de memoria.
 4. **No toca el proyecto.** Los cambios van a un borrador. La persona ve la lista y los aplica con un botón, en un solo paso que se puede deshacer. Los calibres y los interruptores los escoge la app con sus reglas.
 

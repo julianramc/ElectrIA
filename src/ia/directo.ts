@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { leerPedido } from '../consulta/leerPedido';
-import { sinTildes } from '../consulta/raiz';
+import { llano } from '../consulta/raiz';
 import { CIUDADES } from '../data/radiacion';
 import { GUIAS } from '../guias';
 import type { Project } from '../types';
@@ -14,7 +14,7 @@ import { unCircuito } from './proyecto';
 
 export interface PrimerPaso { nombre: string; datos: Record<string, unknown> }
 
-const plano = (t: string) => sinTildes(t).toLowerCase();
+const plano = (t: string) => llano(t);
 /** «¿y con aluminio?» no se entiende sin lo que venía antes. */
 export const sigue = (pregunta: string): boolean => /^\W*(?:y|pero|entonces|o)\b/.test(plano(pregunta)) || pregunta.trim().split(/\s+/).length < 4;
 
@@ -39,10 +39,15 @@ function energia(pregunta: string): PrimerPaso | undefined {
   return undefined;
 }
 
-/** Si cada cifra de la pregunta quedó en algún dato: si sobra una, quien leyó no entendió todo. */
+/** Si cada cifra de la pregunta quedó en un dato distinto: en «3 varillas separadas 3 m» son dos treses. Si sobra una, quien leyó no entendió todo. */
 function usaTodo(pregunta: string, datos: Record<string, unknown>): boolean {
-  const m = medidasDe(pregunta), pares = Object.entries(datos), limpia = pregunta.replace(/\b(?:una|dos|tres) fases\b/gi, ' ').replace(/\b(?:120\/)(?=2\d\d\b)/g, ' ');
-  return numerosDichos(limpia).every((n) => pares.some(([k, v]) => (typeof v === 'number' ? fueDicho(v, [n], k) || enSuUnidad(n, k, m, []) === v : String(v).split('/')[0] === String(n)) || (k === 'fases' && [1, 3].includes(n))));
+  const m = medidasDe(pregunta), libres = Object.entries(datos), limpia = pregunta.replace(/\b(?:una|dos|tres) fases\b/gi, ' ').replace(/\b(?:120\/)(?=2\d\d\b)/g, ' ');
+  return numerosDichos(limpia).every((n) => {
+    const i = libres.findIndex(([k, v]) => (typeof v === 'number' ? fueDicho(v, [n], k) || enSuUnidad(n, k, m, []) === v : String(v).split('/')[0] === String(n)) || (k === 'fases' && [1, 3].includes(n)));
+    if (i < 0) return false;
+    libres.splice(i, 1);
+    return true;
+  });
 }
 
 /** «El aire quedó a 28 metros»: un circuito que ya está y una sola medida nueva. «Dos metros más» o dos circuitos se los lee el modelo. */

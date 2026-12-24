@@ -140,6 +140,15 @@ describe('el ingeniero junior', () => {
     expect(JSON.stringify(m.pedidos[1].messages)).toContain('circuito_completo');
   });
 
+  it('«¿y con cuatro?» la atiende quien venía atendiendo', async () => {
+    const s = sesion(), una = await preguntar('¿Qué resistencia dan 2 varillas de 2,4 m en un suelo de 80 ohm-metro?', s, [], motorDe('Está en la tarjeta.'));
+    expect(una.agentes).toEqual(['calculo']);
+    const m = motorDe([{ herramienta: 'varillas_de_tierra', datos: { resistividad_ohm_m: 80, cantidad: 4, longitud_m: 2.4 } }], 'Listo, está en la tarjeta.');
+    const t = await preguntar('¿y con cuatro?', s, [una], m);
+    expect(t).toMatchObject({ agentes: ['calculo'], pasos: [{ datos: { cantidad: 4, resistividad_ohm_m: 80 } }] });
+    expect(m.pedidos).toHaveLength(2);
+  });
+
   it('sin herramientas avisa que no tiene respaldo, y un modelo que se enreda no deja la pantalla vacía', async () => {
     expect(await preguntar('¿qué es un superconductor?', sesion(), [], motorDe(reparto('charla'), 'Es un material que no opone resistencia a la corriente.'))).toMatchObject({ sinRespaldo: true });
     const vacio = await preguntar('corriente de 3 kW a 240 V', sesion(), [], motorDe(reparto('calculo'), [{ herramienta: 'corriente_de_carga', datos: { potencia_kW: 3, tension_V: 240 } }], ''));

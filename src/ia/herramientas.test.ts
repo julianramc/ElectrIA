@@ -19,6 +19,14 @@ const casa = (): Sesion => ({ proyecto: viviendaEjemplo(), cambios: [], buscador
 const usar = (n: string, datos: Record<string, unknown>, s = casa()) => correrHerramienta(h(n), JSON.stringify(datos), s, numerosDe(JSON.stringify(datos))).then((r) => ({ ...r, s }));
 
 describe('las herramientas de la IA', () => {
+  it('una medida que dijo la persona no se cambia por la que se iba a suponer', async () => {
+    const q = '3 varillas de 2,4 m separadas 3 m en un terreno de 150 ohm-metro, ¿qué resistencia dan?', con = (datos: object, pregunta = q) => correrHerramienta(h('varillas_de_tierra'), JSON.stringify(datos), { ...casa(), pregunta }, numerosDe(pregunta), medidasDe(pregunta));
+    expect((await con({ resistividad_ohm_m: 150, cantidad: 3, longitud_m: 2.4 })).datos).toMatchObject({ separacion_m: 3, longitud_m: 2.4 });
+    // Con dos medidas sueltas no se adivina, y sin ninguna queda el supuesto.
+    expect((await con({ resistividad_ohm_m: 150, cantidad: 3 }, '3 varillas separadas 3 m, a 40 m de la casa, en 150 ohm-metro')).datos).toMatchObject({ separacion_m: 5 });
+    expect((await con({ resistividad_ohm_m: 150, cantidad: 3 }, '3 varillas en 150 ohm-metro')).datos).toMatchObject({ separacion_m: 5 });
+  });
+
   it('si el modelo dejó por fuera un dato que la persona sí dijo, se lo recuerda en vez de volver a preguntarlo', async () => {
     const q = 'Agrega al TD-1 6 lámparas de 20 W a 30 m y una motobomba de 750 W a 40 m', pedir = (datos: object) => correrHerramienta(h('agregar_circuito'), JSON.stringify(datos), casa(), numerosDe(q), medidasDe(q));
     const olvido = await pedir({ tablero: 'TD-1', nombre: 'Alumbrado', tipo: 'alumbrado', cantidad: 6, longitud_m: 30, conexion: '120' });

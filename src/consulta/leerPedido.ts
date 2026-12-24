@@ -14,7 +14,7 @@ const CONTADOS: Record<string, number> = { una: 1, dos: 2, tres: 3, cuatro: 4, c
 
 interface Leido {
   corriente_A?: number; tension_V?: number; longitud_m?: number; potencia_kW?: number; potencia_hp?: number; potencia_kVA?: number; resistencia_ohm?: number; resistividad_ohm_m?: number;
-  impedancia_pct?: number; calibre?: string; fases?: 1 | 3; material?: string; factores: number[]; temperatura_C?: number; varillas?: number; conductores?: number;
+  impedancia_pct?: number; calibre?: string; fases?: 1 | 3; material?: string; factores: number[]; temperatura_C?: number; varillas?: number; separacion_m?: number; conductores?: number;
 }
 
 /** Los datos que trae una frase, con su unidad. Lo que no dice queda sin poner. */
@@ -54,6 +54,8 @@ export function leerDatos(texto: string): Leido {
   // Una «a» seguida de otra cifra es una palabra: «cable a 220 a 20 metros».
   o.corriente_A = sacar('a(?!\\s+\\d)|amp|amps|amperios?|amperes?');
   o.varillas = sacar('varillas?|electrodos?');
+  // «Separadas 3 m», «cada 3 m» o «a 3 m entre ellas» es la separación, no el largo.
+  if (o.varillas !== undefined) o.separacion_m = sacar('m|mts?|metros?', '(?:separad[oa]s?|separacion|cada)(?: (?:a|cada|de|por|unos))*\\s*') ?? sacar('(?:m|mts?|metros?) (?:entre (?:si|ell[oa]s|varillas|una y otra)|de separacion)');
   o.longitud_m = sacar('m|mts?|metros?');
   // «10 caballos a 220»: una tensión de las nuestras se entiende sin decir voltios.
   if (o.tension_V === undefined) o.tension_V = num(/\ba (110|115|120|127|208|220|240|440|480)(?!\s*[a-z%]|\d)/.exec(t.replace(/[.?!]\s*$/, ' '))?.[1] ?? 'x') || undefined;
@@ -82,7 +84,7 @@ export function leerPedido(pregunta: string): Pedido | undefined {
   }
   if (dice(/condensador|capacitor|corregir|mejorar/) && dice(/condensador|capacitor|factor de potencia|\bfp\b/) && hay(d.potencia_kW, fp)) return pedido('corregir_factor_de_potencia', { potencia_kW: d.potencia_kW, actual: fp, deseado: d.factores[1] });
   if (hay(d.potencia_hp)) return pedido('circuito_de_motor', { potencia_hp: d.potencia_hp, ...red, material: d.material, dispositivo: dice(/fusible/) ? 'fusible-retardo' : undefined });
-  if (dice(/varilla|electrodo|puesta a tierra/) && hay(d.resistividad_ohm_m)) return pedido('varillas_de_tierra', { resistividad_ohm_m: d.resistividad_ohm_m, cantidad: d.varillas, longitud_m: d.longitud_m !== undefined && d.longitud_m >= UNA_VARILLA_M[0] && d.longitud_m <= UNA_VARILLA_M[1] ? d.longitud_m : undefined });
+  if (dice(/varilla|electrodo|puesta a tierra/) && hay(d.resistividad_ohm_m)) return pedido('varillas_de_tierra', { resistividad_ohm_m: d.resistividad_ohm_m, cantidad: d.varillas, longitud_m: d.longitud_m !== undefined && d.longitud_m >= UNA_VARILLA_M[0] && d.longitud_m <= UNA_VARILLA_M[1] ? d.longitud_m : undefined, separacion_m: d.separacion_m });
   if (dice(/corto ?circuito|\bcorto\b|corriente de falla/) && hay(d.potencia_kVA)) return pedido('cortocircuito', { transformador_kVA: d.potencia_kVA, impedancia_pct: d.impedancia_pct, tension_V: d.tension_V, longitud_m: d.longitud_m, calibre: d.calibre, material: d.material });
   if (dice(/transformador|\btrafo/) && dice(/\bque\b|cual|necesit|capacidad|escog|demanda/) && hay(d.potencia_kVA) && !dice(/poste|distancia|boveda/)) return pedido('capacidad_de_transformador', { demanda_kVA: d.potencia_kVA, fases: d.fases });
   if (dice(/tubo|tuberia|ducto|conduit/) && dice(/cabe|que tubo|que tuberia|cual tubo|diametro|llen/) && hay(d.calibre)) return pedido('tuberia_minima', { calibre: d.calibre, cantidad: d.conductores, tipo: dice(/\bemt\b/) ? 'emt' : dice(/\bimc\b/) ? 'imc' : undefined });

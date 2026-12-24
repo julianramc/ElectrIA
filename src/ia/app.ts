@@ -1,15 +1,15 @@
 import { z } from 'zod';
 import { GUIAS } from '../guias';
-import { sinTildes, raiz } from '../consulta/raiz';
+import { llano, raiz } from '../consulta/raiz';
 import { actual, herramientaIA, type HerramientaIA, type Muestra } from './herramienta';
 import { COMO, LUGARES, type Lugar } from './mapa';
 
 /** Las herramientas para usar la app: encontrar una función, abrir su pantalla y abrir una guía de instalación. */
 
-const raices = (t: string) => new Set((sinTildes(t).toLowerCase().match(/[a-z]{3,}/g) ?? []).map(raiz));
+const raices = (t: string) => new Set((llano(t).match(/[a-z]{3,}/g) ?? []).map(raiz));
 const vacias = raices('como donde para que una con los las del por hago hacer puedo quiero ver veo pongo poner saco sacar esta este app pantalla abre abrir muestra llevame parte necesito calculo calcular diseno disenar cambio cambiar entro entrar');
 
-const igual = (a: string, b: string) => sinTildes(a).toLowerCase().trim() === sinTildes(b).toLowerCase().trim();
+const igual = (a: string, b: string) => llano(a).trim() === llano(b).trim();
 
 const palabras = (pedido: string) => [...raices(pedido)].filter((r) => !vacias.has(r));
 /** Qué tanto se parece un lugar a lo que se pide: el nombre pesa más que los sinónimos, y estos más que la explicación. */
@@ -30,8 +30,8 @@ function comoSeHace(pedido: string, mejor: number) {
 
 /** «¿Dónde está el cuadro de cargas?», «ábreme la memoria de cálculo»: preguntan por una pantalla y la llaman por su nombre. */
 export function pidePantalla(pregunta: string): boolean {
-  const q = sinTildes(pregunta).toLowerCase().replace(/[^a-z ]+/g, ' ').trim();
-  return /^(?:en |por )?(?:donde|abre|abreme|abrir|llevame|muestrame la pantalla)\b/.test(q) && LUGARES.some((l) => q.includes(sinTildes(l.nombre).toLowerCase()));
+  const q = llano(pregunta).replace(/[^a-z ]+/g, ' ').trim();
+  return /^(?:en |por )?(?:donde|abre|abreme|abrir|llevame|muestrame la pantalla)\b/.test(q) && LUGARES.some((l) => q.includes(llano(l.nombre)));
 }
 
 /** Si lo que se pide se parece bastante a una pantalla: «¿cómo hago el presupuesto?». */
@@ -40,9 +40,9 @@ export const hablaDePantalla = (pregunta: string): boolean => LUGARES.some((l) =
 /** El botón abre la pantalla que nombra la respuesta, no siempre la que más se parecía a la pregunta. */
 export function laQueNombra(m: Muestra, texto: string): Muestra {
   if (m.tipo !== 'abrir' || !m.otras?.length) return m;
-  const t = sinTildes(texto).toLowerCase(), { nombre, vista, paraQue } = m;
+  const t = llano(texto), { nombre, vista, paraQue } = m;
   // «Planos CAD» también dice «planos»: gana el nombre más largo, y si no nombra ninguna queda la primera.
-  const dicha = [{ nombre, vista, paraQue }, ...m.otras].filter((x) => t.includes(sinTildes(x.nombre).toLowerCase())).sort((a, b) => b.nombre.length - a.nombre.length)[0];
+  const dicha = [{ nombre, vista, paraQue }, ...m.otras].filter((x) => t.includes(llano(x.nombre))).sort((a, b) => b.nombre.length - a.nombre.length)[0];
   return { ...m, ...dicha, otras: undefined };
 }
 
