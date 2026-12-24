@@ -4,6 +4,7 @@ import type { Project } from '../../types';
 import { setPerfil } from '../perfilActivo';
 import { evaluateFeeder } from '../electrical';
 import { boardDemandKva } from '../sizing';
+import { tramosDe } from './regulacionProyecto';
 import { acometidaDeProyecto, cableDeAcometida, datosDeProyecto } from './acometidaProyecto';
 
 describe('acometida de un proyecto', () => {
@@ -32,6 +33,8 @@ describe('acometida de un proyecto', () => {
     expect(resultado.valor!.demanda_A).toBeGreaterThan((boardDemandKva(p, 'MEDIDOR') * 1000) / 240);
     expect(resultado.valor!.cable).toMatchObject({ proteccion_A: 80, calibre: '3' });
     expect(resultado.pasos[1].nombre).toBe('Corriente de la fase más cargada');
+    // Casi la misma caída que da el motor de la app para ese cable, que suma el factor de potencia de cada circuito.
+    expect(Math.abs(resultado.valor!.cable.caida_pct - tramosDe(p, p.feeders.find((f) => f.id === 'ACOMETIDA')!)[0].caida_pct)).toBeLessThan(0.02);
   });
   it('lo que la persona escribe manda sobre lo del proyecto', () => {
     const r = acometidaDeProyecto({ ...p, acometidaEpm: { demanda_kVA: 40, instalada_kVA: 45, longitud_m: undefined } });

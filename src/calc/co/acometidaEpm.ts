@@ -120,6 +120,8 @@ export function sistemaMedida(p: PedidoMedida): Resultado<Medida | null> {
 export interface PedidoCable {
   servicio: ServicioId;
   demanda_A: number;
+  /** Lo que vuelve por el neutro en 120/240 V con las fases desparejas. */
+  neutro_A?: number;
   factorPotencia: number;
   material: Material;
   longitud_m: number;
@@ -164,6 +166,14 @@ function caida_pct(p: PedidoCable, calibre: string): { pct: number; pasos: Paso[
   if (s.id === '2f3h') {
     const caida_V = caidaDosFases_V(p.demanda_A, p.longitud_m, z.resistencia_ohm_km, z.reactancia_ohm_km, p.factorPotencia), pct = (100 * caida_V) / s.tension_V;
     return { pct, pasos: [{ nombre: 'Caída con dos fases y neutro', formula: 'ΔV = I · L · [1,5 · (R cos φ + X sen φ) + 0,87 · |X cos φ − R sen φ|]', valor: caida_V, unidad: 'V' }, { nombre: 'Caída porcentual', formula: '100 · ΔV / 120', valor: pct, unidad: '%' }] };
+  }
+  if (s.id === '1f3h' && p.neutro_A) {
+    // Se mide entre la fase cargada y el neutro: por la fase va su corriente y por el neutro, la diferencia entre las dos.
+    const zeta = z.resistencia_ohm_km * p.factorPotencia + z.reactancia_ohm_km * Math.sqrt(1 - p.factorPotencia ** 2), caida_V = (zeta * (p.demanda_A + p.neutro_A) * p.longitud_m) / 1000, pct = (100 * caida_V) / 120;
+    return { pct, pasos: [
+      { nombre: 'Corriente del neutro', formula: '2 · (fase más cargada − fases parejas)', valor: p.neutro_A, unidad: 'A' }, { nombre: 'Impedancia eficaz', formula: 'Z = R · cos φ + X · sen φ', valor: zeta, unidad: 'Ω/km' },
+      { nombre: 'Caída de fase a neutro', formula: 'ΔV = Z · L · (I fase + I neutro) / 1000', sustitucion: `${es(zeta, 4)} · ${es(p.longitud_m)} · (${es(p.demanda_A)} + ${es(p.neutro_A)}) / 1000`, valor: caida_V, unidad: 'V' }, { nombre: 'Caída porcentual', formula: '100 · ΔV / 120', valor: pct, unidad: '%' }
+    ] };
   }
   const r = caidaTramo({ fases: s.id === '3f4h' ? 3 : 1, tension_V: s.tension_V, corriente_A: p.demanda_A, factorPotencia: p.factorPotencia, longitud_m: p.longitud_m, resistencia_ohm_km: z.resistencia_ohm_km, reactancia_ohm_km: z.reactancia_ohm_km });
   return r.valor ? { pct: r.valor.caida_pct, pasos: r.pasos.slice(0, 3) } : undefined;
@@ -248,7 +258,7 @@ const mayor = (a: TamanoTuberia, b: TamanoTuberia): TamanoTuberia => (b.diametro
 
 export function acometidaEpm(p: PedidoAcometida): Resultado<Acometida | null> {
   const s = servicio(p.servicio), n = Math.max(1, Math.round(p.medidores)), pareja_A = (p.demanda_kVA * 1000) / s.divisor_V, demanda_A = Math.max(pareja_A, p.faseMayor_A ?? 0);
-  const cable = cableAcometida({ ...p, demanda_A, general: n > 1 });
+  const cable = cableAcometida({ ...p, demanda_A, neutro_A: 2 * (demanda_A - pareja_A), general: n > 1 });
   // Con varias cuentas la demanda es de todas: la de cada una no pasa de su carga instalada.
   const plenaCarga_A = n > 1 ? Math.min((p.instalada_kVA * 1000) / s.divisor_V, demanda_A) : demanda_A, medida = sistemaMedida({ ...p, plenaCarga_A });
   const referencias = [...medida.referencias, ...cable.referencias];

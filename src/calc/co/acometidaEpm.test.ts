@@ -88,6 +88,15 @@ describe('cable e interruptor', () => {
     expect(cable({ servicio: '3f4h', demanda_A, general: true })).toMatchObject({ calibre: '1', proteccion_A: 110 });
     expect(cable({ servicio: '3f4h', demanda_A, general: true, material: 'aluminio' })).toMatchObject({ calibre: '2/0', manda: 'minimo' });
   });
+  it('en 120/240 V con las fases desparejas, la caída es la de la fase cargada con lo que vuelve por el neutro', () => {
+    // 60 y 40 A: por el neutro vuelven 20.
+    const c = cable({ demanda_A: 60, neutro_A: 20, terminales_C: 75 });
+    expect(c.calibre).toBe('4'); // 75 A de diseño: 6 AWG da 65 a 75 °C
+    // 4 AWG: Z = 1,02·0,95 + 0,157·0,3122 = 1,0180. ΔV = 1,0180 · 20 · 80 / 1000 = 1,629 V, 1,357 %.
+    expect(c.caida_pct).toBeCloseTo(1.357, 2);
+    // Con las fases parejas vuelve a la fórmula de siempre: 2 · I · Z · L sobre 240 V es lo mismo que I · Z · L sobre 120.
+    expect(cable({ demanda_A: 60, neutro_A: 1e-9, terminales_C: 75 }).caida_pct).toBeCloseTo(cable({ demanda_A: 60, terminales_C: 75 }).caida_pct, 6);
+  });
   it('dos fases y neutro: la caída es la de la fase peor, sumada con fasores', () => {
     const I = 40, L = 35, R = 1.61, X = 0.167, fp = 0.9, f = Math.acos(fp), rad = (g: number) => (g * Math.PI) / 180;
     const rama = (angulo: number, otra: number) => {
