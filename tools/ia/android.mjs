@@ -12,9 +12,14 @@ const espera = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const paso = (t) => console.log(`\n== ${t}`);
 const exigir = (si, t) => { if (!si) throw new Error(`FALLÓ: ${t}`); console.log(`✓ ${t}`); };
 
+const corre = (nombre) => { try { return adb('shell', 'pidof', nombre).trim(); } catch { return ''; } };
+const abrir = () => adb('shell', 'am', 'start', '-W', '-n', `${APP}/.MainActivity`);
+
 /** Una conexión con la pantalla de la app. */
 async function pantalla() {
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 150; i++) {
+    // El emulador recién prendido a veces se queda sin abrirla: se toca otra vez el icono, como haría cualquiera.
+    if (i && i % 25 === 0) { console.log(`La app no ha abierto en ${i} s; proceso: ${corre(APP) || 'ninguno'}. Se abre otra vez.`); abrir(); }
     const canal = /@(webview_devtools_remote_\d+)/.exec(adb('shell', 'cat', '/proc/net/unix'))?.[1];
     if (canal) {
       adb('forward', 'tcp:9222', `localabstract:${canal}`);
@@ -42,6 +47,9 @@ async function pantalla() {
     await espera(1000);
   }
   // El emulador se apaga apenas falla esto: lo que dijo Android se copia antes.
+  console.log(`Proceso de la app: ${corre(APP) || 'ninguno'}`);
+  console.log(adb('logcat', '-d', '-b', 'crash').split('\n').slice(-40).join('\n'));
+  console.log(adb('logcat', '-d').split('\n').filter((l) => /co\.electria|Killing|AndroidRuntime|webview.*(?:updat|install|replac)/i.test(l)).slice(0, 60).join('\n'));
   console.log(adb('logcat', '-d', '-t', '4000').split('\n').filter((l) => /co\.electria|AndroidRuntime|chromium|WebView|avc: +denied|lowmemory/i.test(l)).slice(-60).join('\n'));
   throw new Error('La app no abrió su pantalla');
 }
@@ -52,7 +60,7 @@ async function hasta(que, f, segundos) {
 
 paso('Instalar y abrir');
 adb('install', '-r', apk);
-adb('shell', 'am', 'start', '-W', '-n', `${APP}/.MainActivity`);
+console.log(abrir());
 const p = await pantalla(), IA = 'Capacitor.Plugins.ElectriaIA', texto = (sel) => p.evaluar(`document.querySelector(${JSON.stringify(sel)})?.innerText ?? ''`);
 const boton = (nombre) => p.evaluar(`(() => { const b = [...document.querySelectorAll('button')].find((x) => (x.innerText.trim() || x.ariaLabel) === ${JSON.stringify(nombre)} || x.innerText.includes(${JSON.stringify(nombre)})); b?.click(); return !!b; })()`);
 await hasta('ver el inicio', () => p.evaluar('document.body.innerText.includes("Ingeniero junior")'), 60);
