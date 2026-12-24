@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 24 dic 2026 · Rama: `fase-4-2-redes-aereas` (parte de `fase-4-1-transformadores`) · Base: LV Design Studio v2.559.0
+Actualizado: 24 dic 2026 · Rama: `fase-4-3-estructuras` (parte de `fase-4-2-redes-aereas`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 4.3, estructuras.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1) y luego el de la 4.2.
+**Siguiente tarea: 4.4, retenidas.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1), #18 (4.2) y luego el de la 4.3.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -377,3 +377,10 @@ pasando. Cumplido.
   - **Cortocircuito:** si se escribe, revisa la sección con k = 93, como la GM-01.
   - **Comprobado:** el ejemplo de media tensión de la GM-01 (corrientes iguales, caída de cada tramo a menos de 2,5 %, total 4,64 % contra 4,70 %, y 38,47 mm² por cortocircuito) y dos tramos hechos a mano.
   - **Por fuera:** reparto de los ramales monofásicos entre las fases y cables subterráneos.
+- [x] **4.3** Estructuras de EPM en la página Red aérea. Cada tramo tiene vano y giro al final; la red, cable aparte (neutro, guarda o ninguno) y terreno.
+  - **Tabla (`epm-estructuras.json`):** 18 normas: delta (RA2-111, 122, 133, 144), semibandera (211, 222, 233, 244), bandera (311, 322, 333, 344), hache (511, 532, 543) y vertical de 7,62 kV (RA3-411, 422, 444). Trae las curvas de utilización por conductor, los vanos por flecha y por separación, el vano peso, los postes y las retenidas de cada montaje. Las 270 filas se sacaron del PDF de dos maneras y dan lo mismo.
+  - **Cómo escoge (`estructurasDeRed`):** de la más sencilla a la más fuerte y primero sin retenida. El vano viento es el promedio de los dos lados; la flecha mira el más largo. Si ninguna sirve, dice el vano que sí.
+  - **Conductores:** AAAC con su ACSR equivalente. Sparrow va con la curva de Raven (nota 8 de la NC-RA2-111), Pigeon con la de Penguin, y en hache los delgados con la de Quail. Hawk y Partridge no tienen curva.
+  - **Vano peso:** en terreno plano nunca limita (lo revisa una prueba). Con lomas falta el perfil, y la app lo avisa.
+  - **Decisiones por confirmar:** las derivaciones se toman como un terminal en el mismo poste, porque no hay norma para ellas en la carpeta. La NC-RA2-144 pide 2 retenidas en materiales y 3 en puntos de diseño para el montaje b: se toman 3.
+  - **Falta:** la NC-RA3-433 (retención vertical); el archivo de Drive con ese nombre trae la 422. No están las redes compactas (RA2-7xx) ni la hache de dos crucetas (514, 535 y 546).

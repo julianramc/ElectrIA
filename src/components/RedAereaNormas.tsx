@@ -4,7 +4,9 @@ import { desnudo, NOMBRE_TIPO, nombreDesnudo, type TipoDesnudo } from '../calc/c
 import { calibreMinimo, CALIBRES_MT, CARGA_MAXIMA_PCT, CLIMAS, DISPOSICIONES, OPERADORES, redAerea, SISTEMAS, type ClimaId, type DisposicionId, type Operador, type RedAerea, type RedCalculada, type SistemaRed, type TramoCalculado, type TramoRed } from '../calc/co/redAerea';
 import { agregarTramo, origenesPosibles, pedidoRed, quitarTramo, RAMAL_EJEMPLO, type RedElegida } from '../calc/co/redAereaProyecto';
 import type { Project } from '../types';
-import { Boton, CampoLista, CampoNumero, leerNumero, MedidorLimite, numero, Sello, TarjetaCalculo } from '../ui/design';
+import { Boton, CampoLista, MedidorLimite, numero, Sello, TarjetaCalculo } from '../ui/design';
+import EstructurasRed from './EstructurasRed';
+import NumeroDato from './NumeroDato';
 import { Page } from './ui';
 
 /** Red aérea de 13,2 kV: tramos, caída, carga del conductor y pérdidas. Solo pregunta y muestra: el cálculo está en
@@ -14,11 +16,6 @@ const metros = (m: number) => (m >= 1000 ? `${numero(m / 1000, 2)} km` : `${nume
 const kVA = (n: number) => `${numero(n, n % 1 ? 1 : 0)} kVA`;
 const nombres = (o: Record<string, { nombre: string }>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.nombre]));
 
-/** Un número con unidad que guarda lo que la persona va escribiendo. */
-function Numero({ etiqueta, unidad, valor, cero, onCambio }: { etiqueta: string; unidad: string; valor: number | undefined; cero?: boolean; onCambio: (n: number | undefined) => void }) {
-  const [texto, setTexto] = useState<string>();
-  return <CampoNumero etiqueta={etiqueta} unidad={unidad} valor={texto ?? (valor || (cero && valor === 0) ? String(valor).replace('.', ',') : '')} onCambio={(x) => { setTexto(x); const n = leerNumero(x); onCambio(x.trim() && (n > 0 || (cero && n === 0)) ? n : undefined); }} />;
-}
 const calibres = (tipo: TipoDesnudo) => CALIBRES_MT.filter((d) => d.tipo === tipo).map((d): [string, string] => [d.codigo, `${d.calibre} ${d.codigo}`]);
 
 /** El árbol de la red: una columna por tramo del recorrido y un renglón por ramal. Es un dibujo propio, sin escala. */
@@ -52,16 +49,18 @@ function Esquema({ red, v }: { red: RedAerea; v: RedCalculada }) {
 
 function Tramo({ t, red, c, onCambio, onQuitar, abierto }: { t: TramoRed; red: RedAerea; c?: TramoCalculado; onCambio: (t: TramoRed) => void; onQuitar: () => void; abierto: boolean }) {
   const con = <K extends keyof TramoRed>(k: K, v: TramoRed[K] | undefined) => { const { [k]: _viejo, ...resto } = t; onCambio((v === undefined ? resto : { ...resto, [k]: v }) as TramoRed); };
-  const propio = desnudo(t.conductor ?? '');
+  const propio = desnudo(t.conductor ?? ''), sigue = red.tramos.some((h) => h.desde === t.id);
   return (
     <li>
       <details className="ed-grupo" open={abierto}>
         <summary><span>{`Tramo ${t.id}`}<small>{`${t.longitud_m ? metros(t.longitud_m) : 'Sin longitud'}${c ? `, ${numero(c.corriente_A, 1)} A, ${numero(c.carga_pct, 0)} % del conductor` : ''}`}</small></span>{c && <Sello estado={c.estado} />}</summary>
         <div>
           <CampoLista etiqueta="Sale de" valor={t.desde ?? ''} opciones={[['', 'El arranque'], ...origenesPosibles(red.tramos, t.id).map((x): [string, string] => [x, `El tramo ${x}`])]} onCambio={(x) => con('desde', x || undefined)} />
-          <Numero etiqueta="Longitud" unidad="m" valor={t.longitud_m} onCambio={(n) => onCambio({ ...t, longitud_m: n ?? 0 })} />
-          <Numero etiqueta="Carga al final" unidad="kVA" cero valor={t.carga_kVA} onCambio={(n) => onCambio({ ...t, carga_kVA: n ?? 0 })} />
+          <NumeroDato etiqueta="Longitud" unidad="m" valor={t.longitud_m} onCambio={(n) => onCambio({ ...t, longitud_m: n ?? 0 })} />
+          <NumeroDato etiqueta="Carga al final" unidad="kVA" cero valor={t.carga_kVA} onCambio={(n) => onCambio({ ...t, carga_kVA: n ?? 0 })} />
           <CampoLista etiqueta="Fases" valor={t.sistema ?? ''} opciones={[['', 'Como la red'], ...Object.entries(nombres(SISTEMAS))]} onCambio={(x) => con('sistema', (x || undefined) as SistemaRed | undefined)} />
+          <NumeroDato etiqueta="Vano entre postes" unidad="m" valor={t.vano_m} onCambio={(n) => con('vano_m', n)} />
+          {sigue && <NumeroDato etiqueta="Giro de la línea al final" unidad="°" valor={t.angulo_deg} onCambio={(n) => con('angulo_deg', n)} />}
           <CampoLista etiqueta="Conductor" valor={t.conductor ?? ''} opciones={[['', 'El de la red'], ...CALIBRES_MT.map((d): [string, string] => [d.codigo, `${NOMBRE_TIPO[d.tipo]} ${d.calibre}`])]} onCambio={(x) => con('conductor', x || undefined)} />
           {c && (
             <dl className="ed-datos">
@@ -103,13 +102,13 @@ export default function RedAereaNormas({ project, onChange }: { project: Project
               <details className="ed-grupo">
                 <summary>Más datos</summary>
                 <div>
-                  <Numero etiqueta="Factor de potencia" unidad="" valor={red.factorPotencia} onCambio={(factorPotencia) => poner({ factorPotencia })} />
-                  <Numero etiqueta="Factor de carga" unidad="" valor={red.factorCarga} onCambio={(factorCarga) => poner({ factorCarga })} />
-                  <Numero etiqueta="Caída máxima" unidad="%" valor={red.caidaMaxima_pct} onCambio={(caidaMaxima_pct) => poner({ caidaMaxima_pct })} />
+                  <NumeroDato etiqueta="Factor de potencia" unidad="" valor={red.factorPotencia} onCambio={(factorPotencia) => poner({ factorPotencia })} />
+                  <NumeroDato etiqueta="Factor de carga" unidad="" valor={red.factorCarga} onCambio={(factorCarga) => poner({ factorCarga })} />
+                  <NumeroDato etiqueta="Caída máxima" unidad="%" valor={red.caidaMaxima_pct} onCambio={(caidaMaxima_pct) => poner({ caidaMaxima_pct })} />
                   <CampoLista etiqueta="Resistencia a" valor={String(red.conductor_C)} opciones={{ 75: '75 °C, lo más exigente', 50: '50 °C', 20: '20 °C, como la guía GM-01' }} onCambio={(x) => poner({ conductor_C: Number(x) })} />
                   <CampoLista etiqueta="Operador" valor={red.operador} opciones={OPERADORES.map((o): [string, string] => [o, o])} onCambio={(x) => poner({ operador: x as Operador })} />
-                  <Numero etiqueta="Cortocircuito al comienzo" unidad="kA" valor={red.corto_kA} onCambio={(corto_kA) => poner({ corto_kA })} />
-                  {red.corto_kA && <Numero etiqueta="Lo que tarda en despejarse" unidad="s" valor={red.despeje_s ?? 0.2} onCambio={(despeje_s) => poner({ despeje_s })} />}
+                  <NumeroDato etiqueta="Cortocircuito al comienzo" unidad="kA" valor={red.corto_kA} onCambio={(corto_kA) => poner({ corto_kA })} />
+                  {red.corto_kA && <NumeroDato etiqueta="Lo que tarda en despejarse" unidad="s" valor={red.despeje_s ?? 0.2} onCambio={(despeje_s) => poner({ despeje_s })} />}
                 </div>
               </details>
             </TarjetaCalculo>
@@ -139,6 +138,7 @@ export default function RedAereaNormas({ project, onChange }: { project: Project
             </ul>
             <div className="ed-acciones"><Boton principal onClick={agregar}>Agregar un tramo</Boton></div>
           </section>
+          <EstructurasRed red={red} onCambio={poner} />
         </>
       )}
     </Page>

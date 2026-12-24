@@ -1,0 +1,68 @@
+{
+  "conductores": {
+    "nota": "Módulo de elasticidad y dilatación por cableado. Los ACSR vienen de una hoja de cálculo mecánico que copia el catálogo de CENTELSA; los AAAC, de la especificación de MSEDCL con IS 398 parte 4.",
+    "norma": "CENTELSA e IS 398-4",
+    "modulo_kgfmm2": {"6/1": 8400, "18/1": 7074, "26/7": 8358, "7": 6324, "19": 6120},
+    "dilatacion_porC": {"6/1": 1.89e-5, "18/1": 2.12e-5, "26/7": 1.9e-5, "7": 2.3e-5, "19": 2.3e-5}
+  },
+  "tensado": {
+    "norma": "EPM GM-12",
+    "edicion": "Octubre de 2019",
+    "tabla": "Tabla 5",
+    "pagina": 27,
+    "nota": "Porcentaje de la carga de rotura: en operación diaria (EDS) y máximo con viento.",
+    "viento_pct": 50,
+    "eds_pct": {"Sparrow": 14, "Raven": 14, "Quail": 14, "Pigeon": 14, "Penguin": 13.5, "Waxwing": 17.5, "Linnet": 12, "Ames": 14, "Azusa": 13, "Anaheim": 13, "Amherst": 13, "Alliance": 12.5, "Butte": 11.5, "Canton": 11}
+  },
+  "neutro": {
+    "norma": "EPM NC-RA2-111",
+    "numeral": "2",
+    "edicion": "Versión 1, enero de 2023",
+    "pagina": 5,
+    "porFase": {"Sparrow": "Sparrow", "Raven": "Raven", "Quail": "Raven", "Pigeon": "Quail", "Penguin": "Quail", "Waxwing": "Quail", "Linnet": "Quail"}
+  },
+  "guarda": {
+    "norma": "ASTM B416",
+    "nombre": "Acero aluminizado 7 x 8 AWG",
+    "peso_kgkm": 389.6,
+    "diametro_mm": 9.78,
+    "flechaDeFase": 0.85,
+    "nota": "EPM pide que su flecha quede entre el 80 y el 90 % de la de las fases (GM-12, 8.3.2)."
+  },
+  "viento": {
+    "norma": "EPM GM-12",
+    "numeral": "8.2.2",
+    "edicion": "Octubre de 2019",
+    "velocidad_kmh": 100,
+    "Q0": 0.603,
+    "Q_porKm": 0.0514
+  },
+  "cables": {
+    "norma": "ASTM A475, extra alta resistencia (EHS)",
+    "nota": "Carga de rotura de catálogo: 6.650, 15.400 y 26.900 libras.",
+    "uso_pct": 65,
+    "usoNorma": "EPM GM-12, 9.4.5",
+    "rotura_kgf": {"1/4": 3016, "3/8": 6985, "1/2": 12202}
+  },
+  "anclaje": {
+    "norma": "EPM NC-RA6-001",
+    "edicion": "2025",
+    "tabla": "Tabla 15",
+    "pagina": 30,
+    "nota": "Tensión máxima del cable, en kgf, según el ángulo con el suelo, la varilla en metros y el suelo. Con bloque de concreto o polimérico de EPM.",
+    "suelos": ["blando", "medio", "duro"],
+    "filas": {
+      "60": {"1.5": [913, 1094, 1274], "1.8": [1340, 1607, 1873], "2": [1687, 2023, 2359], "2.5": [2803, 3362, 3920]},
+      "50": {"1.5": [1032, 1236, 1441], "1.8": [1515, 1816, 2117], "2": [1908, 2287, 2667], "2.5": [3167, 3798, 4432]},
+      "45": {"1.5": [1118, 1339, 1561], "1.8": [1642, 1968, 2294], "2": [2067, 2478, 2889], "2.5": [3431, 4114, 4798]}
+    }
+  },
+  "montaje": {
+    "norma": "EPM NC-RA6-001",
+    "edicion": "2025",
+    "alturaAislador_m": 2.45,
+    "anguloMinimo_deg": 30,
+    "anguloMaximo_deg": 45,
+    "piezas": [["Aislador tensor", 1], ["Varilla de anclaje", 1], ["Bloque de anclaje", 1], ["Grapa preformada", 4], ["Guardacabo", 2], ["Camisa protectora", 1], ["Tuerca de ojo alargada", 1], ["Collarín", 1]]
+  }
+}

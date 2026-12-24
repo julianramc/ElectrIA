@@ -22,6 +22,7 @@ export const NOVEDADES: Release[] = [
       { title: 'Presupuesto', text: 'En Cantidades y costo salen los materiales de tu proyecto: tableros por polos, medidor y caja de EPM, cable, tubería, varillas y salidas. Escribes los precios en pesos, o los importas, y la app suma administración, imprevistos, utilidad e IVA. Se guarda en PDF y en un Excel con fórmulas.' },
       { title: 'Transformador', text: 'En Media tensión, con la demanda de tu proyecto y lo que va a crecer, la app dice la potencia del transformador, el fusible y el interruptor más grandes que se permiten, las pérdidas de energía del año y la caída. Con un botón queda en el proyecto y el cortocircuito se calcula con él.' },
       { title: 'Red aérea de 13,2 kV', text: 'Armas la red por tramos, con sus transformadores y ramales, y la app dice la caída hasta cada punto, qué tan cargado va el conductor según el clima, las pérdidas del año y el calibre más pequeño que cumple. Trae un ramal de ejemplo.' },
+      { title: 'Estructuras de la red aérea', text: 'La app escoge la estructura de EPM de cada poste según el vano, el giro de la línea y el conductor, y cuenta postes, retenidas y puestas a tierra. Si el vano es muy largo, dice cuál sirve. Trae el catálogo con dibujos y límites.' },
       { title: 'Todo en español', text: 'Pantallas, planos, cuadros de cargas, cantidades en pesos e informes en español de Colombia.' }
     ]
   }

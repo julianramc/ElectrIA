@@ -193,6 +193,15 @@ button.ed-chip:active, .ed-boton:active { scale: .97; }
 .ed-tramos summary > span:first-child { display: grid; flex: 1; min-width: 0; }
 .ed-tramos summary small { color: var(--ed-texto-suave); font: 400 13px/1.45 var(--ed-letra-texto); }
 @media (min-width: 760px) { .ed-tramos .ed-grupo > div { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; } .ed-tramos .ed-datos { grid-column: 1 / -1; } }
+/* Estructuras: el dibujo a un lado y lo que hay que saber al otro. */
+.ed-apoyos { display: grid; gap: 1px; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--ed-borde); border-radius: 8px; background: var(--ed-borde); list-style: none; }
+.ed-apoyos li { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 16px; padding: 12px 16px; background: var(--ed-superficie-1); }
+.ed-apoyos svg { width: 100%; }
+.ed-apoyos svg :is(line, polyline, rect, circle) { fill: none; stroke: var(--ed-texto-suave); stroke-width: 1.5px; }
+.ed-apoyos svg circle { fill: var(--ed-acento); stroke: none; }
+.ed-apoyos div { display: grid; gap: 2px; min-width: 0; color: var(--ed-texto); font: 400 14px/1.45 var(--ed-letra-texto); }
+.ed-apoyos strong { font-weight: 600; }
+.ed-apoyos small { color: var(--ed-texto-suave); font-size: 13px; }
 .ed-varios { display: grid; gap: 0; min-width: 0; margin: 0; padding: 0; border: 0; }
 .ed-varios legend { padding: 0 0 4px; }
 .ed-varios label { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 36px; color: var(--ed-texto); font: 400 14px/1.35 var(--ed-letra-texto); cursor: pointer; }

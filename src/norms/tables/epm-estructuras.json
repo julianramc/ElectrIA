@@ -1,0 +1,1057 @@
+{
+  "norma": "EPM",
+  "nota": "Curvas de utilización: vano viento máximo en metros para cada ángulo de la línea en grados, en clima cálido y con viento de 100 km/h. Los vanos plano_m son los que caben por flecha en terreno plano. peso_m es el vano peso máximo. Las retenidas y los postes salen de la tabla de materiales de cada norma.",
+  "diferencias": "La NC-RA2-144 lista 2 retenidas para el montaje b en materiales y 3 en puntos de diseño: se toman 3. deFases dice cuántas de las retenidas del terminal toman las fases. La NC-RA2-333 llama «f» al montaje d.",
+  "equivalentes": {"Ames": "Sparrow", "Azusa": "Raven", "Anaheim": "Quail", "Amherst": "Pigeon", "Alliance": "Penguin", "Butte": "Waxwing", "Canton": "Linnet"},
+  "sinCurva": {"Sparrow": "Raven", "Pigeon": "Penguin"},
+  "puestaTierra": {"norma": "EPM NC-RA2-111", "numeral": "2", "edicion": "Versión 1, enero de 2023", "pagina": 5, "cadaApoyos": 3},
+  "empotramiento": {"norma": "EPM GM-12", "numeral": "9.5", "edicion": "Octubre de 2019", "pagina": 48, "fraccion": 0.1, "fijo_m": 0.6},
+  "estructuras": [
+    {
+      "codigo": "NC-RA2-111",
+      "disposicion": "delta",
+      "configuracion": "suspension",
+      "edicion": "Versión 1, enero de 2023",
+      "pagina": 15,
+      "postes": 1,
+      "alto_m": 12,
+      "cruceta_mm": 1500,
+      "montajes": [
+        {
+          "id": "c",
+          "cable": "ninguno",
+          "poste_kgf": 750,
+          "retenidas": 0,
+          "plano_m": 140,
+          "separacion_m": 250,
+          "peso_m": {"Raven": 300, "Quail": 300, "Penguin": 240, "Waxwing": 216},
+          "curvas": {
+            "Raven": [[0, 250], [1.3, 250], [2, 225], [3, 185], [4, 150], [5, 120]],
+            "Quail": [[0.3, 250], [1, 225], [2, 190], [3, 150], [4, 115], [5, 90]],
+            "Penguin": [[0, 200], [1, 160], [2, 120], [3, 88], [4, 65], [5, 48]],
+            "Waxwing": [[0, 180], [1, 135], [2, 98], [3, 72], [4, 55], [5, 38]]
+          }
+        },
+        {
+          "id": "d",
+          "cable": "guarda",
+          "poste_kgf": 750,
+          "retenidas": 0,
+          "plano_m": 140,
+          "separacion_m": 250,
+          "peso_m": {"Raven": 228, "Quail": 204, "Penguin": 168, "Waxwing": 156},
+          "curvas": {
+            "Raven": [[0, 190], [1, 155], [2, 120], [3, 95], [4, 72], [5, 55]],
+            "Quail": [[0, 170], [1, 130], [2, 100], [3, 75], [4, 55], [5, 38]],
+            "Penguin": [[0, 140], [1, 100], [2, 70], [3, 50], [4, 30], [5, 13]],
+            "Waxwing": [[0, 130], [1, 90], [2, 62], [3, 40], [4, 20], [5, 0]]
+          }
+        },
+        {
+          "id": "d",
+          "cable": "neutro",
+          "poste_kgf": 750,
+          "retenidas": 0,
+          "plano_m": 140,
+          "separacion_m": 250,
+          "peso_m": {"Raven": 216, "Quail": 192, "Penguin": 156, "Waxwing": 144},
+          "curvas": {
+            "Raven": [[0, 180], [1, 150], [2, 120], [3, 96], [4, 74], [5, 60]],
+            "Quail": [[0, 160], [1, 130], [2, 105], [3, 80], [4, 60], [5, 45]],
+            "Penguin": [[0, 130], [1, 100], [2, 70], [3, 50], [4, 32], [5, 17]],
+            "Waxwing": [[0, 120], [1, 90], [2, 60], [3, 40], [4, 25], [5, 10]]
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "NC-RA2-122",
+      "disposicion": "delta",
+      "configuracion": "angulo",
+      "edicion": "Versión 1, enero de 2023",
+      "pagina": 20,
+      "postes": 1,
+      "alto_m": 12,
+      "cruceta_mm": 1500,
+      "montajes": [
+        {
+          "id": "a",
+          "cable": "ninguno",
+          "poste_kgf": 750,
+          "retenidas": 1,
+          "plano_m": 140,
+          "separacion_m": 250,
+          "peso_m": {"Raven": 300, "Quail": 300, "Penguin": 300, "Waxwing": 300},
+          "curvas": {
+            "Raven": [[4, 170], [5, 250], [12.5, 250], [14, 200], [16, 150], [20, 90]],
+            "Quail": [[5, 250], [10, 250], [12, 180], [14, 135], [16, 95], [20, 55]],
+            "Penguin": [[6, 250], [7, 200], [8, 160], [10, 105], [12, 65]],
+            "Waxwing": [[4, 170], [5, 250], [6, 200], [8, 125], [10, 78], [14, 22]]
+          }
+        },
+        {
+          "id": "b",
+          "cable": "guarda",
+          "poste_kgf": 750,
+          "retenidas": 1,
+          "plano_m": 140,
+          "separacion_m": 250,
+          "peso_m": {"Raven": 216, "Quail": 210, "Penguin": 150, "Waxwing": 138},
+          "curvas": {
+            "Raven": [[4, 160], [5, 180], [6, 150], [8, 92], [10, 50], [13.7, 0]],
+            "Quail": [[4, 175], [5, 145], [6, 115], [8, 68], [10, 35], [12.7, 0]],
+            "Penguin": [[4, 125], [5, 100], [6, 75], [7, 54], [8, 35], [10.3, 0]],
+            "Waxwing": [[4, 115], [4.5, 100], [6, 65], [7, 43], [8, 25], [9.7, 0]]
+          }
+        },
+        {
+          "id": "b",
+          "cable": "neutro",
+          "poste_kgf": 750,
+          "retenidas": 1,
+          "plano_m": 140,
+          "separacion_m": 250,
+          "peso_m": {"Raven": 204, "Quail": 204, "Penguin": 138, "Waxwing": 132},
+          "curvas": {
+            "Raven": [[4, 160], [5, 170], [8, 112], [10, 78], [12, 50], [14, 30]],
+            "Quail": [[4, 170], [5, 150], [6, 130], [8, 92], [10, 60], [12, 35]],
+            "Penguin": [[4, 115], [5, 95], [6, 75], [7, 57], [8, 42], [10, 14]],
+            "Waxwing": [[4, 110], [4.5, 100], [5, 90], [6, 68], [7, 50], [8, 35]]
+          }
+        },
+        {
+          "id": "c",
+          "cable": "ninguno",
+          "poste_kgf": 1350,
+          "retenidas": 0,
+          "plano_m": 140,
+          "separacion_m": 250,
+          "peso_m": {"Raven": 300, "Quail": 252, "Penguin": 192, "Waxwing": 168},
+          "curvas": {
+            "Raven": [[4, 170], [5, 250], [9, 165], [12, 98], [16, 48], [20, 12]],
+            "Quail": [[4, 170], [5, 210], [8, 135], [10, 95], [12, 62], [14, 38]],
+            "Penguin": [[4, 160], [5, 130], [6, 100], [8, 58], [10, 25], [12, 0]],
+            "Waxwing": [[4, 140], [5, 110], [6, 80], [8, 40], [10, 12], [11, 0]]
+          }
+        },
+        {
+          "id": "d",
+          "cable": "guarda",
+          "poste_kgf": 1350,
+          "retenidas": 0,
+          "plano_m": 140,
+          "separacion_m": 250,
+          "peso_m": {"Raven": 300, "Quail": 252, "Penguin": 192, "Waxwing": 168},
+          "curvas": {
+            "Raven": [[4, 150], [6, 105], [7, 85], [8, 64], [10, 32], [12.7, 0]],
+            "Quail": [[4, 130], [5, 106], [6, 85], [8, 45], [10, 15], [11, 0]],
+            "Penguin": [[4, 85], [5, 65], [6, 48], [7, 30], [8, 12], [8.7, 0]],
+            "Waxwing": [[4, 70], [5, 52], [6, 35], [7, 18], [8, 0]]
+          }
+        },
+        {
+          "id": "d",
+          "cable": "neutro",
+          "poste_kgf": 1350,
+          "retenidas": 0,
+          "plano_m": 140,
+          "separacion_m": 250,
+          "peso_m": {"Raven": 174, "Quail": 156, "Penguin": 96, "Waxwing": 84},
+          "curvas": {
+            "Raven": [[4, 145], [6, 110], [8, 77], [10, 50], [12, 28], [15, 0]],
+            "Quail": [[4, 130], [5, 110], [6, 92], [8, 60], [10, 34], [13, 0]],
+            "Penguin": [[4, 80], [5, 60], [6, 45], [7, 30], [8, 16], [9, 0]],
+            "Waxwing": [[4, 70], [5, 50], [6, 35], [7, 20], [8.5, 0]]
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "NC-RA2-133",
+      "disposicion": "delta",
+      "configuracion": "retencion",
+      "edicion": "Versión 1, enero de 2023",
+      "pagina": 22,
+      "postes": 1,
+      "alto_m": 12,
+      "cruceta_mm": 1500,
+      "montajes": [
+        {
+          "id": "a",
+          "cable": "ninguno",
+          "poste_kgf": 1050,
+          "retenidas": 3,
+          "plano_m": 140,
+          "separacion_m": 250,
+          "peso_m": {"Raven": 420, "Quail": 420, "Penguin": 420, "Waxwing": 420},
+          "curvas": {
+            "Raven": [[20, 280], [23, 200], [27, 120], [31, 80], [37.3, 40], [44, 0]],
+            "Quail": [[16, 280], [19, 200], [22.3, 120], [25.3, 80], [30.7, 40], [36, 0]],
+            "Penguin": [[10.5, 280], [12.7, 200], [15, 120], [16.7, 80], [19.7, 40], [24, 0]],
+            "Waxwing": [[9, 280], [11, 200], [13.3, 120], [15, 80], [18.3, 40], [22, 0]]
+          }
+        },
+        {
+          "id": "b",
+          "cable": "guarda",
+          "poste_kgf": 1050,
+          "retenidas": 3,
+          "plano_m": 140,
+          "separacion_m": 250,
+          "peso_m": {"Raven": 420, "Quail": 420, "Penguin": 420, "Waxwing": 420},
+          "curvas": {
+            "Raven": [[7, 280], [8, 225], [10, 145], [12, 92], [16, 35], [19, 0]],
+            "Quail": [[6, 280], [8, 170], [10, 110], [12, 70], [14, 40], [17.7, 0]],
+            "Penguin": [[4.5, 280], [6, 180], [8, 110], [10, 60], [12, 28], [14, 0]],
+            "Waxwing": [[4, 280], [5, 200], [6, 145], [8, 85], [10, 45], [13.3, 0]]
+          }
+        },
+        {
+          "id": "b",
+          "cable": "neutro",
+          "poste_kgf": 1050,
+          "retenidas": 3,
+          "plano_m": 140,
+          "separacion_m": 250,
+          "peso_m": {"Raven": 420, "Quail": 420, "Penguin": 420, "Waxwing": 420},
+          "curvas": {
+            "Raven": [[6.5, 280], [9, 200], [12, 120], [14, 85], [18, 48], [24, 0]],
+            "Quail": [[5.5, 280], [8, 200], [10, 135], [12, 90], [16, 45], [22, 0]],
+            "Penguin": [[3, 280], [5, 200], [7, 120], [9, 80], [11.7, 40], [15.7, 0]],
+            "Waxwing": [[2, 280], [4, 200], [6, 120], [8, 80], [10.5, 40], [14, 0]]
+          }
+        },
+        {
+          "id": "c",
+          "cable": "ninguno",
+          "poste_kgf": 1350,
+          "retenidas": 0,
+          "plano_m": 140,
+          "separacion_m": 250,
+          "peso_m": {"Raven": 420, "Quail": 420, "Penguin": 420, "Waxwing": 420},
+          "curvas": {
+            "Raven": [[5.5, 280], [7.3, 200], [10, 120], [12.3, 80], [16.3, 40], [21.7, 0]],
+            "Quail": [[4, 280], [5.7, 200], [8, 120], [10, 80], [13.3, 40], [18, 0]],
+            "Penguin": [[2, 280], [3, 200], [5, 120], [6, 90], [8, 45], [11, 0]],
+            "Waxwing": [[1, 280], [2.3, 200], [4, 120], [5, 88], [7, 50], [10, 0]]
+          }
+        },
+        {
+          "id": "d",
+          "cable": "guarda",
+          "poste_kgf": 1350,
+          "retenidas": 0,
+          "plano_m": 140,
+          "separacion_m": 250,
+          "peso_m": {"Raven": 420, "Quail": 420, "Penguin": 390, "Waxwing": 322.5},
+          "curvas": {
+            "Raven": [[2, 280], [2.7, 200], [4, 140], [6, 87], [10, 27], [12.7, 0]],
+            "Quail": [[1, 280], [2, 200], [4, 110], [6, 65], [8, 35], [11.3, 0]],
+            "Penguin": [[0, 260], [1, 200], [2, 138], [4, 70], [6, 32], [9, 0]],
+            "Waxwing": [[0, 215], [1, 150], [2, 105], [4, 55], [6, 25], [8, 0]]
+          }
+        },
+        {
+          "id": "d",
+          "cable": "neutro",
+          "poste_kgf": 1350,
+          "retenidas": 0,
+          "plano_m": 140,
+          "separacion_m": 250,
+          "peso_m": {"Raven": 420, "Quail": 420, "Penguin": 352.5, "Waxwing": 300},
+          "curvas": {
+            "Raven": [[1, 280], [2, 230], [4, 130], [6.3, 80], [10, 40], [15, 0]],
+            "Quail": [[0.5, 280], [2, 200], [3, 140], [5.3, 80], [8.7, 40], [13, 0]],
+            "Penguin": [[0, 235], [1, 180], [2, 120], [3, 90], [5, 50], [9.3, 0]],
+            "Waxwing": [[0, 200], [0.7, 160], [1.3, 120], [2.7, 80], [5, 40], [8.7, 0]]
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "NC-RA2-211",
+      "disposicion": "semibandera",
+      "configuracion": "suspension",
+      "edicion": "Junio de 2020",
+      "pagina": 12,
+      "postes": 1,
+      "alto_m": 12,
+      "cruceta_mm": 2400,
+      "montajes": [
+        {
+          "id": "c",
+          "cable": "ninguno",
+          "poste_kgf": 1350,
+          "retenidas": 0,
+          "plano_m": 170,
+          "separacion_m": 230,
+          "peso_m": {"Raven": 264, "Quail": 234, "Penguin": 168, "Waxwing": 156},
+          "curvas": {
+            "Raven": [[0, 220], [1, 198], [2, 175], [3, 152], [4, 130], [5, 108]],
+            "Quail": [[0, 195], [1, 170], [2, 146], [3, 120], [4, 100], [5, 80]],
+            "Penguin": [[0, 140], [1, 120], [2, 98], [3, 75], [4, 55], [5, 40]],
+            "Waxwing": [[0, 130], [1, 108], [2, 85], [3, 64], [4, 45], [5, 30]]
+          }
+        },
+        {
+          "id": "d",
+          "cable": "guarda",
+          "poste_kgf": 1350,
+          "retenidas": 0,
+          "plano_m": 110,
+          "separacion_m": 230,
+          "peso_m": {"Raven": 282, "Quail": 258, "Penguin": 228, "Waxwing": 204},
+          "curvas": {
+            "Raven": [[0, 235], [1, 205], [2, 175], [3, 145], [4, 115], [5, 90]],
+            "Quail": [[0, 215], [1, 185], [2, 155], [3, 125], [4, 95], [5, 70]],
+            "Penguin": [[0, 190], [1, 150], [2, 115], [3, 87], [4, 65], [5, 45]],
+            "Waxwing": [[0, 170], [0.8, 140], [1.7, 110], [3, 72], [4, 50], [5, 32]]
+          }
+        },
+        {
+          "id": "d",
+          "cable": "neutro",
+          "poste_kgf": 1350,
+          "retenidas": 0,
+          "plano_m": 110,
+          "separacion_m": 230,
+          "peso_m": {"Raven": 276, "Quail": 258, "Penguin": 204, "Waxwing": 192},
+          "curvas": {
+            "Raven": [[0, 230], [1, 202], [2, 175], [3, 150], [4, 125], [5, 100]],
+            "Quail": [[0, 215], [1, 185], [2, 158], [3, 130], [4, 102], [5, 80]],
+            "Penguin": [[0, 170], [1, 140], [2, 110], [3, 80], [4, 60], [5, 45]],
+            "Waxwing": [[0, 160], [1, 130], [2, 100], [3, 70], [4, 50], [5, 35]]
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "NC-RA2-222",
+      "disposicion": "semibandera",
+      "configuracion": "angulo",
+      "edicion": "Junio de 2020",
+      "pagina": 16,
+      "postes": 1,
+      "alto_m": 12,
+      "cruceta_mm": 2400,
+      "montajes": [
+        {
+          "id": "a",
+          "cable": "ninguno",
+          "poste_kgf": 750,
+          "retenidas": 1,
+          "plano_m": 170,
+          "separacion_m": 230,
+          "peso_m": {"Raven": 300, "Quail": 300, "Penguin": 252, "Waxwing": 228},
+          "curvas": {
+            "Raven": [[4, 250], [6.3, 190], [9.3, 130], [12, 86], [16, 50], [20, 22]],
+            "Quail": [[2, 250], [4.3, 190], [7, 130], [8.7, 100], [11, 70], [14, 42]],
+            "Penguin": [[0, 210], [2, 160], [3.3, 130], [4.7, 100], [6.7, 70], [10, 28]],
+            "Waxwing": [[0, 190], [1.3, 160], [2.7, 130], [4, 100], [5.7, 70], [8, 42]]
+          }
+        },
+        {
+          "id": "b",
+          "cable": "guarda",
+          "poste_kgf": 750,
+          "retenidas": 1,
+          "plano_m": 110,
+          "separacion_m": 230,
+          "peso_m": {"Raven": 300, "Quail": 300, "Penguin": 300, "Waxwing": 300},
+          "curvas": {
+            "Raven": [[10, 250], [12.3, 190], [14, 135], [15.3, 100], [18, 48], [20, 15]],
+            "Quail": [[9.5, 250], [12.7, 160], [13.7, 130], [14.7, 100], [16, 70], [20, 0]],
+            "Penguin": [[8.5, 250], [11.3, 160], [12.3, 130], [13.3, 100], [14.7, 70], [19, 0]],
+            "Waxwing": [[8, 250], [11, 160], [12, 130], [13, 100], [14.3, 70], [18.5, 0]]
+          }
+        },
+        {
+          "id": "b",
+          "cable": "neutro",
+          "poste_kgf": 750,
+          "retenidas": 1,
+          "plano_m": 110,
+          "separacion_m": 230,
+          "peso_m": {"Raven": 300, "Quail": 300, "Penguin": 300, "Waxwing": 300},
+          "curvas": {
+            "Raven": [[12, 250], [14.3, 190], [17, 130], [19, 100], [20, 88]],
+            "Quail": [[11.5, 250], [13.7, 190], [16.3, 130], [18.3, 100], [20, 78]],
+            "Penguin": [[7.5, 250], [10, 190], [12.3, 130], [14, 100], [16, 70], [20, 32]],
+            "Waxwing": [[7, 250], [10, 178], [12, 125], [13.7, 95], [15.7, 65], [20, 25]]
+          }
+        },
+        {
+          "id": "c",
+          "cable": "ninguno",
+          "poste_kgf": 1350,
+          "retenidas": 0,
+          "plano_m": 170,
+          "separacion_m": 230,
+          "peso_m": {"Raven": 300, "Quail": 300, "Penguin": 300, "Waxwing": 276},
+          "curvas": {
+            "Raven": [[4.5, 250], [6, 210], [8, 152], [12, 75], [16, 35], [20, 0]],
+            "Quail": [[2.5, 250], [5, 190], [7, 130], [10, 75], [14, 32], [17, 0]],
+            "Penguin": [[0, 250], [2, 190], [4, 130], [6, 75], [8, 45], [11, 0]],
+            "Waxwing": [[0, 230], [2, 170], [4, 110], [6, 65], [8, 37], [10.7, 0]]
+          }
+        },
+        {
+          "id": "d",
+          "cable": "guarda",
+          "poste_kgf": 1350,
+          "retenidas": 0,
+          "plano_m": 110,
+          "separacion_m": 230,
+          "peso_m": {"Raven": 300, "Quail": 300, "Penguin": 300, "Waxwing": 300},
+          "curvas": {
+            "Raven": [[5.5, 250], [7.3, 190], [9.3, 130], [10.7, 100], [12.3, 70], [18, 0]],
+            "Quail": [[4, 250], [6, 190], [8, 130], [9.3, 100], [11, 70], [16.3, 0]],
+            "Penguin": [[2, 250], [4, 190], [6, 130], [7, 100], [8.3, 70], [12.7, 0]],
+            "Waxwing": [[1.5, 250], [3.3, 190], [5.3, 130], [6.3, 100], [7.7, 70], [12, 0]]
+          }
+        },
+        {
+          "id": "d",
+          "cable": "neutro",
+          "poste_kgf": 1350,
+          "retenidas": 0,
+          "plano_m": 110,
+          "separacion_m": 230,
+          "peso_m": {"Raven": 300, "Quail": 300, "Penguin": 300, "Waxwing": 300},
+          "curvas": {
+            "Raven": [[5.5, 250], [7.7, 190], [10.3, 130], [12, 100], [14, 75], [20, 18]],
+            "Quail": [[4, 250], [7.5, 160], [8.7, 130], [10.3, 100], [14, 55], [20, 0]],
+            "Penguin": [[1.5, 250], [4.7, 160], [5.7, 130], [7, 100], [9, 60], [13.7, 0]],
+            "Waxwing": [[1, 250], [3, 190], [4, 160], [6, 105], [9, 50], [13, 0]]
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "NC-RA2-233",
+      "disposicion": "semibandera",
+      "configuracion": "retencion",
+      "edicion": "Junio de 2020",
+      "pagina": 17,
+      "postes": 1,
+      "alto_m": 12,
+      "cruceta_mm": 2400,
+      "montajes": [
+        {
+          "id": "a",
+          "cable": "ninguno",
+          "poste_kgf": 1050,
+          "retenidas": 3,
+          "plano_m": 170,
+          "separacion_m": 230,
+          "peso_m": {"Raven": 300, "Quail": 300, "Penguin": 300, "Waxwing": 300},
+          "curvas": {
+            "Raven": [[11, 200], [14, 150], [17.3, 105], [19.7, 80], [22.7, 55], [32, 0]],
+            "Quail": [[8, 200], [11, 150], [13.7, 105], [15.7, 80], [18.3, 55], [26.5, 0]],
+            "Penguin": [[3.5, 200], [5.7, 150], [8, 105], [9.7, 80], [11.3, 55], [17, 0]],
+            "Waxwing": [[2.5, 200], [4.7, 150], [6.8, 105], [8.3, 80], [10, 55], [16, 0]]
+          }
+        },
+        {
+          "id": "b",
+          "cable": "guarda",
+          "poste_kgf": 1050,
+          "retenidas": 3,
+          "plano_m": 110,
+          "separacion_m": 230,
+          "peso_m": {"Raven": 300, "Quail": 300, "Penguin": 300, "Waxwing": 300},
+          "curvas": {
+            "Raven": [[18, 200], [20, 155], [22.3, 105], [23.7, 80], [25.3, 55], [29.3, 0]],
+            "Quail": [[17, 200], [20, 140], [21.7, 105], [23, 80], [24.3, 55], [28.7, 0]],
+            "Penguin": [[15.5, 200], [18, 145], [19.7, 105], [21, 80], [22.7, 55], [26.3, 0]],
+            "Waxwing": [[15, 200], [17, 155], [19, 105], [20.3, 80], [22, 55], [26, 0]]
+          }
+        },
+        {
+          "id": "b",
+          "cable": "neutro",
+          "poste_kgf": 1050,
+          "retenidas": 3,
+          "plano_m": 110,
+          "separacion_m": 230,
+          "peso_m": {"Raven": 300, "Quail": 300, "Penguin": 300, "Waxwing": 300},
+          "curvas": {
+            "Raven": [[21.5, 200], [22, 195], [24, 160], [28, 105], [34.3, 55], [44, 0]],
+            "Quail": [[21, 200], [22, 180], [24, 145], [26.7, 105], [33, 55], [43, 0]],
+            "Penguin": [[16, 200], [18.3, 150], [20.7, 105], [22.7, 80], [25.3, 55], [32, 0]],
+            "Waxwing": [[15, 200], [16, 180], [18, 140], [20, 105], [24.3, 55], [30, 0]]
+          }
+        },
+        {
+          "id": "c",
+          "cable": "ninguno",
+          "poste_kgf": 1350,
+          "retenidas": 0,
+          "plano_m": 170,
+          "separacion_m": 230,
+          "peso_m": {"Raven": 300, "Quail": 300, "Penguin": 300, "Waxwing": 300},
+          "curvas": {
+            "Raven": [[5.5, 200], [7.3, 150], [9.3, 105], [11, 80], [15, 40], [20.5, 0]],
+            "Quail": [[4, 200], [5.7, 150], [7.3, 105], [8.7, 80], [12, 40], [17, 0]],
+            "Penguin": [[1, 200], [3, 150], [4.3, 105], [5.3, 80], [8, 35], [11, 0]],
+            "Waxwing": [[0, 200], [2, 150], [3.7, 105], [4.5, 80], [7, 35], [10, 0]]
+          }
+        },
+        {
+          "id": "d",
+          "cable": "guarda",
+          "poste_kgf": 1350,
+          "retenidas": 0,
+          "plano_m": 110,
+          "separacion_m": 230,
+          "peso_m": {"Raven": 300, "Quail": 300, "Penguin": 300, "Waxwing": 300},
+          "curvas": {
+            "Raven": [[6, 200], [8, 150], [10, 105], [11.3, 80], [13, 55], [18, 0]],
+            "Quail": [[5, 200], [6.8, 150], [8.7, 105], [10, 78], [11.3, 55], [16, 0]],
+            "Penguin": [[2.5, 200], [5, 140], [6.3, 105], [7.3, 80], [8.3, 55], [11.5, 0]],
+            "Waxwing": [[2, 200], [4, 150], [5.7, 105], [6.7, 80], [7.7, 55], [11, 0]]
+          }
+        },
+        {
+          "id": "d",
+          "cable": "neutro",
+          "poste_kgf": 1350,
+          "retenidas": 0,
+          "plano_m": 110,
+          "separacion_m": 230,
+          "peso_m": {"Raven": 300, "Quail": 300, "Penguin": 300, "Waxwing": 300},
+          "curvas": {
+            "Raven": [[7, 200], [8.7, 150], [10.7, 105], [12.3, 80], [14.3, 55], [22, 0]],
+            "Quail": [[6, 200], [7.3, 150], [9.3, 105], [10.7, 80], [12.7, 55], [19.7, 0]],
+            "Penguin": [[3.2, 200], [4.7, 150], [6, 105], [7, 80], [8.3, 55], [13.7, 0]],
+            "Waxwing": [[2.5, 200], [4, 150], [5.3, 105], [6.3, 80], [7.7, 55], [13, 0]]
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "NC-RA2-311",
+      "disposicion": "bandera",
+      "configuracion": "suspension",
+      "edicion": "Junio de 2020",
+      "pagina": 11,
+      "postes": 1,
+      "alto_m": 12,
+      "cruceta_mm": 2400,
+      "montajes": [
+        {
+          "id": "c",
+          "cable": "ninguno",
+          "poste_kgf": 750,
+          "retenidas": 0,
+          "plano_m": 150,
+          "separacion_m": 150,
+          "peso_m": {"Raven": 216, "Quail": 216, "Penguin": 150, "Waxwing": 144},
+          "curvas": {
+            "Raven": [[1.3, 180], [2, 170], [3, 155], [4, 138], [5, 120]],
+            "Quail": [[0, 180], [2, 145], [3, 128], [4, 110], [5, 90]],
+            "Penguin": [[0, 125], [1.7, 100], [3, 78], [4, 60], [5, 45]],
+            "Waxwing": [[0, 120], [1.3, 100], [2.5, 80], [3.7, 60], [5, 35]]
+          }
+        },
+        {
+          "id": "d",
+          "cable": "neutro",
+          "poste_kgf": 750,
+          "retenidas": 0,
+          "plano_m": 150,
+          "separacion_m": 150,
+          "peso_m": {"Raven": 180, "Quail": 168, "Penguin": 120, "Waxwing": 114},
+          "curvas": {
+            "Raven": [[0, 150], [2, 114], [3, 96], [4, 78], [5, 62]],
+            "Quail": [[0, 140], [1, 120], [2, 102], [3, 85], [5, 52]],
+            "Penguin": [[0, 100], [1, 82], [2, 64], [3, 46], [5, 15]],
+            "Waxwing": [[0, 95], [1, 75], [2, 58], [3, 40], [5, 10]]
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "NC-RA2-322",
+      "disposicion": "bandera",
+      "configuracion": "angulo",
+      "edicion": "Junio de 2020",
+      "pagina": 11,
+      "postes": 1,
+      "alto_m": 12,
+      "cruceta_mm": 2400,
+      "montajes": [
+        {
+          "id": "c",
+          "cable": "ninguno",
+          "poste_kgf": 1050,
+          "retenidas": 0,
+          "plano_m": 150,
+          "separacion_m": 150,
+          "peso_m": {"Raven": 240, "Quail": 240, "Penguin": 216, "Waxwing": 204},
+          "curvas": {
+            "Raven": [[4.5, 200], [9.5, 120], [11.7, 90], [14.3, 60], [20, 10]],
+            "Quail": [[2, 200], [7.2, 120], [9.3, 90], [11.7, 60], [14.7, 30], [18, 0]],
+            "Penguin": [[0, 180], [4, 115], [5.7, 85], [7, 60], [9.3, 30], [12, 0]],
+            "Waxwing": [[0, 170], [3, 120], [4.8, 90], [6.3, 60], [8.7, 30], [11, 0]]
+          }
+        },
+        {
+          "id": "d",
+          "cable": "neutro",
+          "poste_kgf": 1050,
+          "retenidas": 0,
+          "plano_m": 150,
+          "separacion_m": 150,
+          "peso_m": {"Raven": 240, "Quail": 240, "Penguin": 180, "Waxwing": 168},
+          "curvas": {
+            "Raven": [[1.2, 200], [4, 145], [7, 90], [9, 62], [12, 30], [15, 0]],
+            "Quail": [[0, 200], [2, 160], [4, 120], [7.7, 60], [10.3, 30], [13.3, 0]],
+            "Penguin": [[0, 150], [1.7, 120], [3.3, 90], [4.8, 60], [7, 30], [9.3, 0]],
+            "Waxwing": [[0.2, 140], [1.2, 120], [2.1, 100], [3.2, 80], [4.3, 60], [8.7, 0]]
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "NC-RA2-333",
+      "disposicion": "bandera",
+      "configuracion": "retencion",
+      "edicion": "Junio de 2020",
+      "pagina": 12,
+      "postes": 1,
+      "alto_m": 12,
+      "cruceta_mm": 2400,
+      "montajes": [
+        {
+          "id": "c",
+          "cable": "ninguno",
+          "poste_kgf": 1350,
+          "retenidas": 0,
+          "plano_m": 150,
+          "separacion_m": 150,
+          "peso_m": {"Raven": 300, "Quail": 300, "Penguin": 270, "Waxwing": 247.5},
+          "curvas": {
+            "Raven": [[5.5, 200], [10, 120], [14, 70], [16, 50], [19.7, 25], [23, 0]],
+            "Quail": [[3, 200], [7.7, 120], [11, 70], [12.7, 50], [16, 25], [19, 0]],
+            "Penguin": [[0, 180], [3.8, 120], [6.3, 70], [8, 50], [10.3, 25], [12.7, 0]],
+            "Waxwing": [[0, 165], [2.8, 120], [5.3, 70], [7, 50], [9.3, 25], [11.7, 0]]
+          }
+        },
+        {
+          "id": "d",
+          "cable": "neutro",
+          "poste_kgf": 1350,
+          "retenidas": 0,
+          "plano_m": 150,
+          "separacion_m": 150,
+          "peso_m": {"Raven": 255, "Quail": 232.5, "Penguin": 202.5, "Waxwing": 187.5},
+          "curvas": {
+            "Raven": [[0, 170], [4, 120], [6, 95], [10, 50], [13.3, 25], [16, 0]],
+            "Quail": [[0, 155], [3, 110], [6.5, 70], [8.3, 50], [11.3, 25], [14, 0]],
+            "Penguin": [[0, 135], [2, 95], [3.5, 70], [5.3, 50], [7.7, 25], [9.7, 0]],
+            "Waxwing": [[0, 125], [1.5, 95], [3, 70], [4.7, 50], [7, 25], [9, 0]]
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "NC-RA2-511",
+      "disposicion": "hache",
+      "configuracion": "suspension",
+      "edicion": "Versión 1, enero de 2023",
+      "pagina": 15,
+      "postes": 2,
+      "alto_m": 12,
+      "cruceta_mm": 4500,
+      "montajes": [
+        {
+          "id": "c",
+          "cable": "ninguno",
+          "poste_kgf": 750,
+          "retenidas": 0,
+          "plano_m": 130,
+          "separacion_m": 540,
+          "peso_m": {"Raven": 467, "Quail": 405, "Penguin": 300, "Waxwing": 280},
+          "curvas": {
+            "Quail": [[0, 425], [4, 325], [6, 275], [8, 225], [12, 140]],
+            "Penguin": [[0, 368], [2, 317], [4, 268], [6, 215], [11, 112]],
+            "Waxwing": [[0, 272], [2, 220], [4, 172], [6, 122], [8, 80]],
+            "Linnet": [[0, 255], [2, 200], [4, 150], [6, 102], [7, 82]]
+          }
+        },
+        {
+          "id": "d",
+          "cable": "guarda",
+          "poste_kgf": 750,
+          "retenidas": 0,
+          "plano_m": 80,
+          "separacion_m": 540,
+          "peso_m": {"Raven": 410, "Quail": 368, "Penguin": 300.3, "Waxwing": 275},
+          "curvas": {
+            "Quail": [[0, 373], [2, 310], [4, 240], [6, 180], [8, 124], [9, 100]],
+            "Penguin": [[0, 335], [2, 265], [4, 205], [6, 145], [7, 120], [8, 98]],
+            "Waxwing": [[0, 273], [2, 210], [4, 150], [6, 94], [7, 70]],
+            "Linnet": [[0, 250], [2, 190], [4, 135], [5, 105], [6, 80]]
+          }
+        },
+        {
+          "id": "d",
+          "cable": "neutro",
+          "poste_kgf": 750,
+          "retenidas": 0,
+          "plano_m": 80,
+          "separacion_m": 540,
+          "peso_m": {"Raven": 390, "Quail": 355, "Penguin": 275, "Waxwing": 264},
+          "curvas": {
+            "Quail": [[0, 355], [2, 290], [4, 242], [6, 190], [8, 145], [10, 104]],
+            "Penguin": [[0, 323], [2, 268], [4, 210], [6, 160], [8, 115], [9, 98]],
+            "Waxwing": [[0, 250], [2, 190], [4, 140], [6, 95], [7, 75]],
+            "Linnet": [[0, 240], [2, 180], [4, 130], [5, 105], [6, 85]]
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "NC-RA2-532",
+      "disposicion": "hache",
+      "configuracion": "retencion",
+      "edicion": "Versión 1, enero de 2023",
+      "pagina": 16,
+      "postes": 2,
+      "alto_m": 12,
+      "cruceta_mm": 4500,
+      "montajes": [
+        {
+          "id": "a",
+          "cable": "ninguno",
+          "poste_kgf": 1050,
+          "retenidas": 1,
+          "plano_m": 150,
+          "separacion_m": 540,
+          "peso_m": {"Raven": 1074.7, "Quail": 906.4, "Penguin": 616, "Waxwing": 583},
+          "curvas": {
+            "Raven": [[0, 730], [10, 890], [20, 977], [30, 850], [45, 650], [60, 450]],
+            "Quail": [[0, 616], [15, 824], [25, 700], [40, 510], [50, 380], [60, 160]],
+            "Penguin": [[0, 430], [10, 560], [20, 440], [30, 320], [40, 170], [50, 30]],
+            "Waxwing": [[0, 410], [10, 530], [20, 400], [30, 265], [40, 85], [49, 5]]
+          }
+        },
+        {
+          "id": "b",
+          "cable": "guarda",
+          "poste_kgf": 1050,
+          "retenidas": 1,
+          "plano_m": 110,
+          "separacion_m": 540,
+          "peso_m": {"Raven": 1251.8, "Quail": 1155, "Penguin": 858, "Waxwing": 814},
+          "curvas": {
+            "Raven": [[0, 830], [10, 1125], [15, 1138], [25, 770], [40, 240], [50, 78]],
+            "Quail": [[0, 755], [10, 1050], [20, 784], [30, 435], [40, 148], [50, 38]],
+            "Penguin": [[0, 610], [5, 770], [10, 780], [20, 465], [30, 165], [40, 20]],
+            "Waxwing": [[0, 580], [5, 740], [15, 550], [25, 230], [35, 47], [39, 5]]
+          }
+        },
+        {
+          "id": "b",
+          "cable": "neutro",
+          "poste_kgf": 1050,
+          "retenidas": 1,
+          "plano_m": 110,
+          "separacion_m": 540,
+          "peso_m": {"Raven": 1263.9, "Quail": 1078, "Penguin": 803, "Waxwing": 759},
+          "curvas": {
+            "Raven": [[0, 800], [15, 1149], [30, 730], [45, 270], [50, 170], [60, 78]],
+            "Quail": [[0, 730], [10, 980], [15, 975], [20, 840], [30, 560], [40, 260]],
+            "Penguin": [[0, 575], [5, 715], [10, 730], [20, 460], [30, 185], [40, 50]],
+            "Waxwing": [[0, 542], [5, 690], [10, 670], [30, 135], [40, 33], [42, 0]]
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "NC-RA3-411",
+      "disposicion": "vertical",
+      "configuracion": "suspension",
+      "edicion": "Revisión 1, marzo de 2025",
+      "pagina": 9,
+      "postes": 1,
+      "alto_m": 10,
+      "montajes": [
+        {
+          "id": "c",
+          "cable": "neutro",
+          "poste_kgf": 510,
+          "retenidas": 0,
+          "plano_m": 110,
+          "peso_m": {"Sparrow": 180, "Raven": 180, "Quail": 180, "Penguin": 180},
+          "curvas": {"Sparrow": [[5, 150]], "Raven": [[5, 150]], "Quail": [[4, 150], [5, 136]], "Penguin": [[2, 150], [4.3, 110], [5, 97]]}
+        }
+      ]
+    },
+    {
+      "codigo": "NC-RA3-422",
+      "disposicion": "vertical",
+      "configuracion": "angulo",
+      "edicion": "Revisión 1, marzo de 2025",
+      "pagina": 12,
+      "postes": 1,
+      "alto_m": 10,
+      "montajes": [
+        {
+          "id": "a",
+          "cable": "neutro",
+          "poste_kgf": 750,
+          "retenidas": 1,
+          "plano_m": 110,
+          "peso_m": {"Sparrow": 180, "Raven": 180, "Quail": 180, "Penguin": 180},
+          "curvas": {
+            "Sparrow": [[4, 150], [28, 150], [41.6, 90], [51.6, 50], [59.6, 20], [60, 0]],
+            "Raven": [[4, 150], [21, 150], [28.1, 90], [33.7, 50], [37.9, 30], [43.2, 0]],
+            "Quail": [[4, 150], [20, 150], [27.1, 90], [32.4, 50], [36.5, 30], [41.5, 0]],
+            "Penguin": [[4, 150], [15, 150], [21.4, 90], [25.4, 50], [28.4, 30], [32.4, 0]]
+          }
+        },
+        {
+          "id": "c",
+          "cable": "neutro",
+          "poste_kgf": 1050,
+          "retenidas": 0,
+          "plano_m": 110,
+          "peso_m": {"Sparrow": 180, "Raven": 180, "Quail": 180, "Penguin": 180},
+          "curvas": {
+            "Sparrow": [[4, 150], [25, 150], [34, 90], [42.3, 50], [48.9, 30], [56.6, 0]],
+            "Raven": [[4, 150], [17, 150], [22.8, 90], [27.6, 50], [31.3, 30], [35.9, 0]],
+            "Quail": [[4, 150], [15, 150], [20.6, 90], [24.9, 50], [28.1, 30], [32.4, 0]],
+            "Penguin": [[4, 150], [10, 150], [15, 90], [17.9, 50], [20.1, 30], [23.3, 0]]
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "NC-RA2-144",
+      "disposicion": "delta",
+      "configuracion": "terminal",
+      "edicion": "Versión 1, enero de 2023",
+      "pagina": 10,
+      "postes": 1,
+      "alto_m": 12,
+      "cruceta_mm": 1500,
+      "terminales": [
+        {
+          "id": "a",
+          "cables": ["ninguno"],
+          "poste_kgf": 1350,
+          "retenidas": 2,
+          "deFases": 2,
+          "plano_m": 140,
+          "separacion_m": 250,
+          "puntos": {
+            "Raven": {"vano_m": 200, "cable_pulg": "1/4", "angulo_deg": 30},
+            "Quail": {"vano_m": 200, "cable_pulg": "1/4", "angulo_deg": 30},
+            "Penguin": {"vano_m": 200, "cable_pulg": "1/4", "angulo_deg": 30},
+            "Waxwing": {"vano_m": 140, "cable_pulg": "1/4", "angulo_deg": 30}
+          }
+        },
+        {
+          "id": "b",
+          "cables": ["guarda", "neutro"],
+          "poste_kgf": 1350,
+          "retenidas": 3,
+          "deFases": 2,
+          "plano_m": 140,
+          "separacion_m": 250,
+          "puntos": {
+            "Raven": {"vano_m": 200, "cable_pulg": "1/4", "angulo_deg": 30},
+            "Quail": {"vano_m": 200, "cable_pulg": "1/4", "angulo_deg": 30},
+            "Penguin": {"vano_m": 200, "cable_pulg": "3/8", "angulo_deg": 30},
+            "Waxwing": {"vano_m": 100, "cable_pulg": "3/8", "angulo_deg": 30}
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "NC-RA2-244",
+      "disposicion": "semibandera",
+      "configuracion": "terminal",
+      "edicion": "Junio de 2020",
+      "pagina": 9,
+      "postes": 1,
+      "alto_m": 12,
+      "cruceta_mm": 2400,
+      "terminales": [
+        {
+          "id": "a",
+          "cables": ["ninguno"],
+          "poste_kgf": 1050,
+          "retenidas": 1,
+          "deFases": 1,
+          "plano_m": 120,
+          "separacion_m": 230,
+          "puntos": {
+            "Raven": {"vano_m": 200, "cable_pulg": "1/4", "angulo_deg": 30},
+            "Quail": {"vano_m": 100, "cable_pulg": "1/4", "angulo_deg": 30},
+            "Penguin": {"vano_m": 56, "cable_pulg": "3/8", "angulo_deg": 40},
+            "Waxwing": {"vano_m": 34, "cable_pulg": "3/8", "angulo_deg": 40}
+          }
+        },
+        {
+          "id": "b",
+          "cables": ["ninguno"],
+          "poste_kgf": 1050,
+          "retenidas": 2,
+          "deFases": 1,
+          "plano_m": 140,
+          "separacion_m": 230,
+          "posteAuxiliar": {"alto_m": 8, "carga_kgf": 1050},
+          "puntos": {
+            "Raven": {"vano_m": 200, "cable_pulg": "1/4", "angulo_deg": 30},
+            "Quail": {"vano_m": 160, "cable_pulg": "1/4", "angulo_deg": 40},
+            "Penguin": {"vano_m": 65, "cable_pulg": "3/8", "angulo_deg": 40},
+            "Waxwing": {"vano_m": 50, "cable_pulg": "3/8", "angulo_deg": 40}
+          }
+        },
+        {
+          "id": "c",
+          "cables": ["guarda", "neutro"],
+          "poste_kgf": 1350,
+          "retenidas": 3,
+          "deFases": 1,
+          "plano_m": 120,
+          "separacion_m": 230,
+          "puntos": {
+            "Raven": {"vano_m": 140, "cable_pulg": "1/4", "angulo_deg": 30},
+            "Quail": {"vano_m": 100, "cable_pulg": "1/4", "angulo_deg": 30},
+            "Penguin": {"vano_m": 95, "cable_pulg": "1/4", "angulo_deg": 40},
+            "Waxwing": {"vano_m": 70, "cable_pulg": "1/4", "angulo_deg": 40}
+          }
+        },
+        {
+          "id": "d",
+          "cables": ["guarda", "neutro"],
+          "poste_kgf": 1050,
+          "retenidas": 3,
+          "deFases": 1,
+          "plano_m": 120,
+          "separacion_m": 230,
+          "posteAuxiliar": {"alto_m": 8, "carga_kgf": 1050},
+          "puntos": {
+            "Raven": {"vano_m": 80, "cable_pulg": "1/4", "angulo_deg": 30},
+            "Quail": {"vano_m": 70, "cable_pulg": "1/4", "angulo_deg": 40},
+            "Penguin": {"vano_m": 100, "cable_pulg": "3/8", "angulo_deg": 40},
+            "Waxwing": {"vano_m": 60, "cable_pulg": "3/8", "angulo_deg": 40}
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "NC-RA2-344",
+      "disposicion": "bandera",
+      "configuracion": "terminal",
+      "edicion": "Junio de 2020",
+      "pagina": 8,
+      "postes": 1,
+      "alto_m": 12,
+      "cruceta_mm": 2400,
+      "terminales": [
+        {
+          "id": "a",
+          "cables": ["ninguno"],
+          "poste_kgf": 1050,
+          "retenidas": 3,
+          "deFases": 1,
+          "plano_m": 110,
+          "posteAuxiliar": {"alto_m": 8, "carga_kgf": 1050},
+          "puntos": {
+            "Raven": {"vano_m": 200, "cable_pulg": "3/8", "angulo_deg": 30},
+            "Quail": {"vano_m": 200, "cable_pulg": "3/8", "angulo_deg": 30},
+            "Penguin": {"vano_m": 100, "cable_pulg": "3/8", "angulo_deg": 30},
+            "Waxwing": {"vano_m": 40, "cable_pulg": "3/8", "angulo_deg": 30}
+          }
+        },
+        {
+          "id": "b",
+          "cables": ["neutro"],
+          "poste_kgf": 1050,
+          "retenidas": 3,
+          "deFases": 1,
+          "plano_m": 110,
+          "posteAuxiliar": {"alto_m": 8, "carga_kgf": 1050},
+          "puntos": {
+            "Raven": {"vano_m": 160, "cable_pulg": "3/8", "angulo_deg": 30},
+            "Quail": {"vano_m": 110, "cable_pulg": "3/8", "angulo_deg": 30},
+            "Penguin": {"vano_m": 50, "cable_pulg": "3/8", "angulo_deg": 30},
+            "Waxwing": {"vano_m": 40, "cable_pulg": "3/8", "angulo_deg": 30}
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "NC-RA2-543",
+      "disposicion": "hache",
+      "configuracion": "terminal",
+      "edicion": "Versión 1, enero de 2023",
+      "pagina": 10,
+      "postes": 2,
+      "alto_m": 12,
+      "cruceta_mm": 4500,
+      "terminales": [
+        {
+          "id": "a",
+          "cables": ["ninguno"],
+          "poste_kgf": 1050,
+          "retenidas": 2,
+          "deFases": 1,
+          "plano_m": 150,
+          "separacion_m": 540,
+          "puntos": {
+            "Raven": {"vano_m": 200, "cable_pulg": "1/4", "angulo_deg": 40},
+            "Quail": {"vano_m": 200, "cable_pulg": "3/8", "angulo_deg": 40},
+            "Penguin": {"vano_m": 200, "cable_pulg": "3/8", "angulo_deg": 40},
+            "Waxwing": {"vano_m": 115, "cable_pulg": "3/8", "angulo_deg": 40}
+          }
+        },
+        {
+          "id": "b",
+          "cables": ["guarda", "neutro"],
+          "poste_kgf": 1050,
+          "retenidas": 3,
+          "deFases": 1,
+          "plano_m": 110,
+          "separacion_m": 540,
+          "puntos": {
+            "Raven": {"vano_m": 200, "cable_pulg": "1/4", "angulo_deg": 30},
+            "Quail": {"vano_m": 200, "cable_pulg": "1/4", "angulo_deg": 30},
+            "Penguin": {"vano_m": 115, "cable_pulg": "3/8", "angulo_deg": 30},
+            "Waxwing": {"vano_m": 48, "cable_pulg": "3/8", "angulo_deg": 30}
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "NC-RA3-444",
+      "disposicion": "vertical",
+      "configuracion": "terminal",
+      "edicion": "Revisión 1, marzo de 2025",
+      "pagina": 9,
+      "postes": 1,
+      "alto_m": 10,
+      "terminales": [
+        {
+          "id": "a",
+          "cables": ["neutro"],
+          "poste_kgf": 750,
+          "retenidas": 1,
+          "deFases": 1,
+          "plano_m": 90,
+          "puntos": {
+            "Sparrow": {"vano_m": 200, "cable_pulg": "1/4", "angulo_deg": 30},
+            "Raven": {"vano_m": 200, "cable_pulg": "1/4", "angulo_deg": 30},
+            "Quail": {"vano_m": 200, "cable_pulg": "1/4", "angulo_deg": 30},
+            "Penguin": {"vano_m": 50, "cable_pulg": "1/4", "angulo_deg": 40}
+          }
+        }
+      ]
+    }
+  ]
+}
