@@ -2,7 +2,7 @@ import { hablaDePantalla, pidePantalla } from './app';
 import { AGENTES, leerReparto, promptDe, REPARTO, type Agente, type AgenteId } from './agentes';
 import { correrHerramienta, esquemaDe, actual, type Hecho, type Muestra, type Sesion } from './herramienta';
 import { RespuestaMala, type Mensaje, type Motor, type Peticion, type RespuestaModelo } from './motor';
-import { numeralesDe, numerosDe, numerosDichos, numerosSinFuente } from './numeros';
+import { medidasDe, numeralesDe, numerosDe, numerosDichos, numerosSinFuente } from './numeros';
 import { citaQueFalta } from './norma';
 import { contextoProyecto, nombraAlgoDe } from './proyecto';
 
@@ -92,6 +92,7 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
   // Con qué cifras se puede calcular: las que escribió la persona, las de la conversación y las que vayan dando las herramientas. En la respuesta pueden salir
   // además las del proyecto abierto y los nombres de las normas; en un cálculo no, porque «TD-1» no es 1 kW.
   const dichos = [...numerosDichos(pregunta), ...anteriores.slice(-TURNOS_ANTERIORES).flatMap((t) => [...numerosDichos(t.pregunta), ...t.pasos.flatMap((p) => numerosDe(p.hecho.paraModelo))])], deContexto = [...NOMBRES, ...numerosDe(contexto)];
+  const medidas = [pregunta, ...anteriores.slice(-TURNOS_ANTERIORES).map((t) => t.pregunta)].flatMap(medidasDe);
   const sinFuente = (t: string) => numerosSinFuente(t, [...dichos, ...deContexto]);
   const numerales = new Set([...numeralesDe(pregunta), ...anteriores.flatMap((t) => t.pasos.flatMap((p) => numeralesDe(p.hecho.paraModelo)))]);
   const textos: string[] = [];
@@ -145,7 +146,7 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
           hechas.add(`${c.nombre} ${c.argumentos}`);
           o.alAvanzar?.({ tipo: 'herramienta', nombre: c.nombre });
           const h = a.herramientas.find((x) => x.nombre === c.nombre);
-          const { hecho, datos } = h ? await correrHerramienta(h, c.argumentos, sesion, dichos) : { hecho: { error: true, paraModelo: `No existe la herramienta ${c.nombre}.` }, datos: {} };
+          const { hecho, datos } = h ? await correrHerramienta(h, c.argumentos, sesion, dichos, medidas) : { hecho: { error: true, paraModelo: `No existe la herramienta ${c.nombre}.` }, datos: {} };
           turno.pasos.push({ agente: a.id, herramienta: c.nombre, datos, hecho });
           if (hecho.muestra && !hecho.error) turno.muestras.push(hecho.muestra);
           if (!hecho.error) { dichos.push(...numerosDe(hecho.paraModelo)); for (const n of numeralesDe(hecho.paraModelo)) numerales.add(n); }

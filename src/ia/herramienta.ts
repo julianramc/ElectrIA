@@ -5,7 +5,7 @@ import type { Calculo } from '../consulta/herramientas';
 import type { Project } from '../types';
 import type { MainView } from '../views';
 import type { EsquemaHerramienta } from './motor';
-import { fueDicho, leerNumero } from './numeros';
+import { enSuUnidad, fueDicho, leerNumero, type Medida } from './numeros';
 
 /** Lo que un agente puede usar. Una herramienta devuelve dos cosas: un texto corto para el modelo y lo que se le muestra a la persona, que sale de la app y no del modelo. */
 
@@ -97,15 +97,18 @@ export function arreglar(h: HerramientaIA, crudos: Record<string, unknown>): Rec
 }
 
 /** Corre una herramienta con lo que escribió el modelo. Un dato obligatorio que nadie dijo no se acepta: se devuelve para que lo pregunte. Uno opcional
- * que nadie dijo se cambia por el valor de la herramienta. `dichos` son las cifras que escribió la persona o que ya dieron otras herramientas. */
-export async function correrHerramienta(h: HerramientaIA, argumentos: string, s: Sesion, dichos: readonly number[]): Promise<{ hecho: Hecho; datos: Record<string, unknown> }> {
+ * que nadie dijo se cambia por el valor de la herramienta. `dichos` son las cifras que escribió la persona o que ya dieron otras herramientas; `medidas`, las suyas con unidad. */
+export async function correrHerramienta(h: HerramientaIA, argumentos: string, s: Sesion, dichos: readonly number[], medidas: readonly Medida[] = []): Promise<{ hecho: Hecho; datos: Record<string, unknown> }> {
   let crudos: unknown;
   try { crudos = JSON.parse(argumentos || '{}'); } catch { crudos = undefined; }
   if (!crudos || typeof crudos !== 'object' || Array.isArray(crudos)) return { hecho: { error: true, paraModelo: 'Error: los datos no son un objeto JSON.' }, datos: {} };
   const datos = arreglar(h, crudos as Record<string, unknown>), { properties = {}, required = [] } = objetoDe(h);
   const inventados: string[] = [], supuestos: string[] = [];
   for (const [k, v] of Object.entries(datos)) {
-    if (typeof v !== 'number' || h.libres?.includes(k) || (v !== 0 && fueDicho(v, dichos, k))) continue;
+    if (typeof v !== 'number' || h.libres?.includes(k)) continue;
+    const bien = enSuUnidad(v, k, medidas, dichos);
+    if (bien !== undefined && bien !== v) { datos[k] = bien; continue; }
+    if (v !== 0 && bien !== undefined && fueDicho(v, dichos, k)) continue;
     // Un cero donde tiene que haber una medida es la manera del modelo de decir «no sé», y uno solo es lo normal en una cantidad.
     if (v === properties[k].default || (v === 1 && properties[k].type === 'integer')) continue;
     if (required.includes(k)) inventados.push(k);

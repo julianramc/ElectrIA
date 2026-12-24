@@ -36,6 +36,39 @@ export function fueDicho(valor: number, dichos: readonly number[], clave = ''): 
   return dichos.some((d) => escalas.some((k) => cerca(valor, d * k)));
 }
 
+/** Una cifra con la unidad que le puso la persona. Cada familia se mide en su unidad base: vatios, voltios, amperios, metros… */
+export interface Medida { valor: number; familia: string; escala: number }
+const HP_W = 745.7;
+/** El vatio y el voltamperio van juntos: quien dice «una carga de 5 kVA» habla de lo mismo, y la tarjeta muestra con cuál se hizo la cuenta. */
+const UNIDADES: [RegExp, string, number][] = [
+  [/^(?:k|kilo)(?:wh|vatios?[ -]?hora)\b/i, 'energía', 1000], [/^wh\b/i, 'energía', 1],
+  [/^(?:kwp?|kva|kilovatios?|kilowatts?|kilovoltamperios?)\b/i, 'potencia', 1000], [/^(?:MW|MVA)\b/, 'potencia', 1e6], [/^(?:wp?|va|vatios?|watts?|voltamperios?)\b/i, 'potencia', 1], [/^(?:hp|caballos?)\b/i, 'potencia', HP_W],
+  [/^(?:kv|kilovoltios?)\b/i, 'tensión', 1000], [/^(?:v|vac|vdc|voltios?|volts?)\b/i, 'tensión', 1],
+  // «12 a 30 metros»: la «a» minúscula es una palabra, no amperios.
+  [/^kA\b/, 'corriente', 1000], [/^(?:A|[aA]mp(?:s|erios?|eres?)?)\b/, 'corriente', 1],
+  [/^(?:Ω|ohm(?:ios?|s)?)[ ·.*-]*(?:m|metros?)\b/i, 'resistividad', 1], [/^(?:Ω|ohm(?:ios?|s)?\b)/i, 'resistencia', 1],
+  [/^km\b/i, 'longitud', 1000], [/^cm\b/i, 'longitud', 0.01], [/^mm\b(?!²|2)/i, 'longitud', 0.001], [/^(?:m|mts?|metros?)\b(?!²|2|³|3)/i, 'longitud', 1],
+  [/^(?:°|º|grados?)/i, 'temperatura', 1]
+];
+export const medidasDe = (texto: string): Medida[] => [...texto.matchAll(N)].flatMap((m) => {
+  const sigue = texto.slice(m.index + m[0].length).trimStart(), u = UNIDADES.find(([re]) => re.test(sigue));
+  return u ? [{ valor: leerNumero(m[0]), familia: u[1], escala: u[2] }] : [];
+});
+
+const DE_CLAVE: Record<string, [string, number]> = {
+  W: ['potencia', 1], kW: ['potencia', 1000], kWp: ['potencia', 1000], kVA: ['potencia', 1000], hp: ['potencia', HP_W], V: ['tensión', 1], kV: ['tensión', 1000], A: ['corriente', 1], kA: ['corriente', 1000],
+  m: ['longitud', 1], ohm: ['resistencia', 1], ohm_m: ['resistividad', 1], C: ['temperatura', 1], kWh_mes: ['energía', 1000]
+};
+/** El dato, en la unidad que pide el cálculo. Si la persona dijo «3500 W» y el modelo puso 3500 en kW, devuelve 3,5. Si esa cifra se dijo de otra cosa («240 V» puesto como
+ * potencia), undefined: nadie dijo ese dato. */
+export function enSuUnidad(valor: number, clave: string, medidas: readonly Medida[], dichos: readonly number[]): number | undefined {
+  const u = DE_CLAVE[/_(ohm_m|kWh_mes|kWp|kW|W|hp|kVA|kV|V|kA|A|ohm|m|C)$/.exec(clave)?.[1] ?? ''], iguales = medidas.filter((m) => cerca(m.valor, valor));
+  if (!u || !iguales.length || iguales.some((m) => m.familia === u[0] && m.escala === u[1])) return valor;
+  const otra = iguales.find((m) => m.familia === u[0]);
+  if (otra) return Number((valor * otra.escala / u[1]).toPrecision(4));
+  return dichos.filter((d) => cerca(d, valor)).length > iguales.length ? valor : undefined;
+}
+
 const decimales = (t: string) => (/,(\d+)$/.exec(t) ?? /^\d+\.(\d{1,2})$/.exec(t))?.[1].length ?? 0;
 
 /** Los números de un texto que no están entre los conocidos. Se acepta el mismo número redondeado, y los de una cuenta corta («dos opciones» escrito «2»). */

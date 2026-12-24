@@ -117,6 +117,14 @@ describe('el ingeniero junior', () => {
     expect(await preguntar(pregunta, sesion(), [], motorDe(reparto('app'), perdido, '', buscar, 'Es de advertencia (RETIE 1.3.3.3).'))).toMatchObject({ agentes: ['app', 'norma'], texto: 'Es de advertencia (RETIE 1.3.3.3).' });
   });
 
+  it('si el modelo confunde vatios con kilovatios, la cuenta sale bien', async () => {
+    const m = motorDe(reparto('calculo'), [{ herramienta: 'corriente_de_carga', datos: { potencia_kW: 3500, tension_V: 240, fases: 1, factor_potencia: 0.9 } }], 'Son 16,2 A.');
+    const t = await preguntar('corriente de una carga de 3500 W a 240 V monofásica', sesion(), [], m);
+    // A mano: 3.500 / (240 × 0,9) = 16,2 A.
+    expect(t.muestras[0]).toMatchObject({ datos: { potencia_kW: 3.5 }, calculo: { principal: { valor: expect.closeTo(16.2, 1) } } });
+    expect(t.texto).toBe('Son 16,2 A.');
+  });
+
   it('sin cifras, no ofrece hacer cuentas', async () => {
     const m = motorDe(reparto('calculo'), [{ herramienta: 'no_existe', datos: {} }], '¿De cuántos vatios es?'), ver = (i: number) => (m.pedidos[i].tools ?? []).map((t) => t.function.name);
     await preguntar('¿qué calibre lleva una estufa?', sesion(), [], m);

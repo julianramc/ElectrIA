@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cuenta, fueDicho, leerNumero, numeralesDe, numerosDe, numerosDichos, numerosSinFuente } from './numeros';
+import { cuenta, enSuUnidad, fueDicho, leerNumero, medidasDe, numeralesDe, numerosDe, numerosDichos, numerosSinFuente } from './numeros';
 
 describe('los números de la IA', () => {
   it('lee los números como se escriben aquí', () => {
@@ -15,6 +15,20 @@ describe('los números de la IA', () => {
     expect([20, 208].map((v) => fueDicho(v, dichos, 'tension_V'))).toEqual([false, false]);
     // «Suelo de 100 Ω·m» no dice que la varilla mida 1 m.
     expect(fueDicho(1, [100], 'longitud_m')).toBe(false);
+  });
+  it('lee la unidad que se le puso a cada cifra', () => {
+    expect(medidasDe('ducha de 5.500 W a 220 voltios, a 18 metros en 12 a 30 °C, suelo de 100 Ω·m, 420 kWh, 30 A, tubo de 20 m² y 3 tomas').map((m) => [m.valor, m.familia, m.escala])).toEqual([
+      [5500, 'potencia', 1], [220, 'tensión', 1], [18, 'longitud', 1], [30, 'temperatura', 1], [100, 'resistividad', 1], [420, 'energía', 1000], [30, 'corriente', 1]
+    ]);
+  });
+  it('pasa el dato a la unidad del cálculo y rechaza el que se dijo de otra cosa', () => {
+    const q = 'carga de 3500 W a 240 V, y un motor de 3 hp a 25 m', m = medidasDe(q), d = numerosDichos(q), en = (v: number, k: string) => enSuUnidad(v, k, m, d);
+    // 3.500 W son 3,5 kW; 3 hp × 745,7 W/hp = 2,237 kW (1 hp = 550 pies·libra por segundo).
+    expect([en(3500, 'potencia_kW'), en(3.5, 'potencia_kW'), en(3500, 'potencia_W'), en(3, 'potencia_kW'), en(3, 'potencia_hp'), en(25, 'longitud_m')]).toEqual([3.5, 3.5, 3500, 2.237, 3, 25]);
+    // Los 240 son voltios: nadie dijo una potencia de 240.
+    expect([en(240, 'potencia_kW'), en(25, 'corriente_A')]).toEqual([undefined, undefined]);
+    // Sin unidad no se puede saber, y si otra herramienta dio la misma cifra, sirve.
+    expect([enSuUnidad(20, 'longitud_m', medidasDe('a 20 del tablero'), [20]), enSuUnidad(25, 'corriente_A', m, [...d, 25])]).toEqual([20, 25]);
   });
   it('encuentra los que nadie dio y deja pasar los redondeados', () => {
     expect(numerosSinFuente('Toma 22,9 A con breaker de 30 A en 10 AWG y caída de 1,8 %. A 55 A no sirve.', [22.916, 30, 10, 1.76])).toEqual(['55']);

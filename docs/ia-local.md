@@ -32,6 +32,16 @@ npm run ia:medir -- --url http://127.0.0.1:8080 --nombre mi-modelo
 - **Los modelos (`tools/ia/modelos.json`):** archivo, revisión y huella de cada uno. La app ofrece los de `src/ia/modelos.ts`, que salen de ahí.
 - **En GitHub:** la acción «Medir la IA» los corre en máquinas ARM. «IA en Android» instala la app en un emulador, enciende el motor, pregunta, lo cierra a la fuerza y revisa que se recupere.
 
+## Entrenarlo (*fine-tuning*)
+
+No se hizo todavía, y no por costo.
+
+- **Qué daría:** escoger mejor el agente y la herramienta, y escribir como se quiere. No daría conocimiento confiable: las cifras y la norma seguirían saliendo de las herramientas, porque un modelo entrenado también inventa y no se actualiza cuando cambia el RETIE.
+- **Lo que ya se sabe:** el proyecto original entrenó un modelo de comandos con unas 16.500 frases hechas con plantillas (`tools/assistant-model/`). Pasó de 17 % a 97 % en frases parecidas a las del entrenamiento, y cayó a 63 % con frases escritas por otro (`fresh4-findings.md`). Con plantillas, el modelo aprende las plantillas.
+- **Qué falta:** unas 300 preguntas reales de obra, escritas como se habla, con lo que se debía hacer en cada una. Sirven también para medir. Las demás, unas 3.000, se pueden generar de las herramientas y revisar con el motor.
+- **Dónde y cuánto:** Gemma 4 E2B con QLoRA cabe en una tarjeta de 16 GB. Kaggle presta una sin costo, por horas a la semana y con una cuenta propia; alquilada, una RTX 4090 costaba entre 0,34 y 0,89 dólares la hora en RunPod el 23 dic 2026. Son unas pocas horas por intento, más la medición, que es gratis en GitHub.
+- **Cómo entraría:** como un archivo aparte de unos cientos de MB que llama-server carga sobre el mismo modelo (`--lora`), así que se puede quitar si empeora.
+
 ## Agregar algo
 
 - **Un cálculo:** en `src/consulta/herramientas.ts`. Aparece también en «Preguntar al RETIE» y en el servidor MCP.
