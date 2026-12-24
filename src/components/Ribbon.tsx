@@ -512,7 +512,7 @@ const TAB_VIEWS: Record<RibbonTab, MainView[]> = {
   schedule: ['load-schedule', 'enclosure'],
   sld: ['design', 'panels', 'enclosure', 'engines', 'calculators', 'drawings', 'drawing-register'],
   mv: ['transformador', 'red-aerea', 'mv-side', 'sizing', 'substation-area'],
-  home: ['projects', 'dashboard', 'help', 'parameters', 'titleblock', 'building', 'design'],
+  home: ['projects', 'guias', 'dashboard', 'help', 'parameters', 'titleblock', 'building', 'design'],
   concept: ['building', 'load-assessment', 'sizing', 'substation-area', 'space-planning', 'dashboard'],
   schematic: ['panels', 'design', 'busbar', 'pfc', 'ups', 'solar', 'lightning', 'earth-schematic', 'elv', 'inbox', 'drawings', 'drawing-register'],
   detailed: ['acometida', 'selection', 'voltage-drop', 'earthing', 'coordination'],

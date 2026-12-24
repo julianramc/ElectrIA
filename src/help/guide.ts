@@ -27,6 +27,7 @@ export const WORKFLOW: GuideStep[] = [
 export interface QuickPath { task: string; where: string; steps: string; go: MainView }
 export const QUICK_PATHS: QuickPath[] = [
   { task: tr('A quick number (amps, kW ↔ kVA, cable, voltage drop, lux)'), where: tr('SLD → More → Quick calcs'), steps: tr('Type values — instant; nothing changes in the project.'), go: 'calculators' },
+  { task: tr('How to wire something on site'), where: tr('Projects → Installation guides'), steps: tr('Choose the job → what you have → diagram, materials and steps to tick.'), go: 'guias' },
   { task: tr('One DB load schedule'), where: tr('Documents → Load schedule'), steps: tr('Click the DB in the tree → enter circuits → Load schedule → Check → Export → PDF: this form or Excel: this form.'), go: 'load-schedule' },
   { task: tr('DEWA forms (MD, TCL summary, bus riser)'), where: tr('Documents → Load schedule → tabs'), steps: tr('Check the details → Load schedule → Export → Submission pack (Excel).'), go: 'load-schedule' },
   { task: tr('Short circuit (or any study) for chosen MDBs'), where: tr('Documents → Study reports'), steps: tr('Tick boards → tick studies → Export PDF.'), go: 'study-reports' },

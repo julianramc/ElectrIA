@@ -214,6 +214,37 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
 **La fase cierra cuando** el ejemplo se arma completo en español, el unifilar muestra los colores del RETIE y las pruebas IEC siguen
 pasando. Cumplido.
 
+## Guías de instalación
+
+Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). Van en paralelo y no bloquean las fases. No son de un proyecto: la pantalla (`src/components/GuiasInstalacion.tsx`) se abre desde el inicio.
+
+- [x] **G.1** Luz exterior con fotocelda.
+  - **Contenido:** `src/guias/`, una guía por archivo. `armar(elegido)` devuelve materiales, pasos y esquema según lo que la persona tiene. Se escribe directo en español, sin `tr()`.
+  - **Esquema:** datos (aparatos, hilos y empalmes numerados) que dibuja `Esquema`, en `src/ui/design/`. Cada paso resalta sus hilos.
+  - **Colores:** negro a la fase, blanco al neutro y rojo a la lámpara (instructivos Truper 47228 y 47229, e Intermatic K121). Con dos fases el blanco va a la segunda, y la guía lo advierte.
+  - **Avance:** lo marcado y lo elegido se guardan en el equipo (`electria.guia.<id>`), no en el proyecto.
+  - **Límite:** es para la luz de una casa o finca. No sirve para redes de alumbrado público (RETIE, Libro 3, 3.14.3), que además piden el RETILAP; no se pudo abrir el Libro 3 de 2026.
+  - **Pendiente:** probarla en un trabajo real.
+- [x] **G.2** El esquema en 3D (`src/equipos3d/`, con three.js 0.188, MIT, empaquetado: la app no usa internet).
+  - **Piezas:** cada equipo es una función que devuelve su modelo y sus bornes, en centímetros. Se registran en `PIEZAS` (`index.ts`). Los tamaños son los usuales, no los de una marca.
+  - **Montaje:** datos, no dibujo: piezas con su sitio y cables de `pieza.borne` a `pieza.borne`. `montar()` falla si un borne no existe. Es el formato para que la IA arme proyectos (G.5).
+  - **Visor** (`visor.ts`, `src/components/Visor3D.tsx`): dibuja solo cuando algo cambia. Los puntos muestran el camino de la corriente, no su sentido: es alterna. Los cables van más gruesos que en la realidad.
+  - **Igual al plano:** los cables del 3D se llaman como los hilos del esquema, y una prueba compara nombres, colores y números.
+  - **Si no hay WebGL** o el sistema quita la tarjeta gráfica, queda el esquema plano y la guía lo dice.
+  - **Pendiente:** verlo en un celular real. Aquí se probó con la gráfica simulada de Chromium.
+- [x] **G.3** Toma de 120 V y luz con suiche conmutable (`src/guias/toma.ts`, `src/guias/suiche.ts`).
+  - **Toma:** dorado la fase, plateado el neutro y verde la tierra (instructivo Leviton 5320). Cerca del agua va GFCI, por los bornes LINE (Leviton GFTA1; RETIE, Libro 3, 3.28.1). Con seis cables en la caja, los empalmes llevan puente.
+  - **Conmutable:** la fase entra por el común del primero, la lámpara sale del común del segundo y los viajeros van en los dorados (Leviton 5603). El neutro no pasa por los suiches (RETIE, Libro 3, 3.17.20).
+  - **Piezas nuevas** (`src/equipos3d/pared.ts`): `toma`, `suiche` y `marca`, un punto numerado sin empalme. El `tablero` ya deja escoger el orden de sus barrajes y si los cables salen por arriba o por abajo.
+  - **`notaEsquema`:** cada guía dice qué son sus números, porque no siempre son empalmes.
+- [x] **G.4** Ducha eléctrica y motor (`src/guias/ducha.ts`, `src/guias/motor.ts`).
+  - **Ducha:** circuito exclusivo, conector a prueba de agua y breaker fuera del alcance (RETIE, Libro 3, 3.17.15). Si la resistencia no es blindada, breaker diferencial. En uno de un polo, el neutro de la ducha va al breaker y no al barraje (Square D HOM115GFI).
+  - **Motor trifásico:** triángulo une U1-W2, V1-U2 y W1-V2; estrella, W2-U2-V2 (Siemens 1LG0). Solo motores de seis bornes: los de 9 y 12 cables, comunes en 220/440 V, no están y la guía lo dice.
+  - **Motor de 120 V:** la fase pasa por los tres polos del guardamotor en serie (guía técnica de Siemens y FA240644 de Schneider).
+  - **Lo que no calcula:** el breaker y el calibre del motor. La guía pide que los calcule un electricista con la corriente de la placa. Más adelante los puede dar el motor de cálculo.
+  - **`aviso`:** texto que sale antes que todo en una guía que no es para una primera vez.
+  - **Piezas nuevas** (`src/equipos3d/maquinas.ts`): `ducha`, `guardamotor` y `motor`; y `muro` en `pared.ts`. El breaker ya puede ser diferencial.
+
 ## Fase 2: solar y conductores
 
 - [x] **2.1** `src/calc/fv/`, portado de pvlib 0.16.2 (en `..\referencias\pvlib-python`; licencia en `THIRD_PARTY.md`): posición solar SPA, irradiancia en
