@@ -70,4 +70,5 @@ jobs:
           script: node tests/android/ia.mjs android/app/build/outputs/apk/debug/app-debug.apk Qwen3.5-0.8B-Q4_0.gguf
       - name: Lo que dijo Android
         if: failure()
-        run: adb logcat -d 2>/dev/null | grep -iE "co.electria|llama|AndroidRuntime|avc: +denied|lowmemory|phantom" | tail -80 || true
+        run: |
+          adb logcat -d 2>/dev/null | grep -iE "co.electria|llama|AndroidRuntime|avc: +denied|lowmemory|phantom" | tail -80 || true

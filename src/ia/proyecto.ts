@@ -64,11 +64,14 @@ function cambiar(s: Sesion, siguiente: Project, resumen: string): Hecho {
 const PUNTO: Record<string, PointType> = { alumbrado: 'ltg', tomas: 's15', ducha: 'wh', calentador: 'wh', estufa: 'cooker', aire: 'sac', motor: 'pump', otro: 'spare1' };
 const TIPOS = Object.keys(PUNTO) as [string, ...string[]];
 
-/** Lo que se le cuenta al modelo del proyecto abierto antes de cada pregunta. */
+const CIRCUITOS_NOMBRADOS = 30;
+
+/** Lo que se le cuenta al modelo del proyecto abierto antes de cada pregunta. Con los nombres de los circuitos entiende «los tomas de la cocina quedaron a 16 m». */
 export function contextoProyecto(p: Project): string {
+  const cargas = p.feeders.filter((f) => !f.feedsBoardId && f.name), nombres = cargas.slice(0, CIRCUITOS_NOMBRADOS).map((f) => `${f.id} ${f.name}`).join('; ');
   const red = esTrifilar(p) ? '120/240 V monofásico' : `${Math.round(p.voltageV / Math.sqrt(3))}/${p.voltageV} V trifásico`;
   const tableros = p.boards.slice(0, 15).map((b) => `${b.id} (${b.name}${b.upstreamId ? `, alimentado desde ${b.upstreamId}` : ''}, ${p.feeders.filter((f) => f.boardId === b.id && !f.feedsBoardId).length} circuitos)`);
-  return `Proyecto abierto: «${p.name}», ${red}. Tableros: ${tableros.join('; ') || 'ninguno'}${p.boards.length > 15 ? ` y ${p.boards.length - 15} más` : ''}.`;
+  return `Proyecto abierto: «${p.name}», ${red}. Tableros: ${tableros.join('; ') || 'ninguno'}${p.boards.length > 15 ? ` y ${p.boards.length - 15} más` : ''}.${nombres ? ` Circuitos: ${nombres}${cargas.length > CIRCUITOS_NOMBRADOS ? ` y ${cargas.length - CIRCUITOS_NOMBRADOS} más` : ''}.` : ''}`;
 }
 
 const tablero = z.string().describe('Código o nombre del tablero');
@@ -145,7 +148,7 @@ export const PROYECTO: HerramientaIA[] = [
     }
   }),
   herramientaIA({
-    nombre: 'agregar_tablero', cambia: true, descripcion: 'Agrega un tablero al proyecto y lo alimenta desde otro.',
+    nombre: 'agregar_tablero', cambia: true, descripcion: 'Agrega un tablero al proyecto y lo alimenta desde otro. Si no dicen la longitud, no la preguntes: queda en 20 m y la app avisa.',
     entradas: { codigo: z.string().min(1).describe('Código corto, como TD-2'), nombre: z.string().optional().describe('Nombre, como «Cocina»'), alimentado_desde: z.string().describe('Tablero que lo alimenta'), longitud_m: z.number().positive().default(20).describe('Longitud del alimentador, m') },
     usar(e, s, supuestos) {
       const p = abierto(s), padre = tableroDe(p, e.alimentado_desde), id = e.codigo.trim().toUpperCase().replace(/\s+/g, '-');
