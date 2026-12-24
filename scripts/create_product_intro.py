@@ -148,7 +148,7 @@ def alpha_paste(base: Image.Image, overlay: Image.Image, xy: tuple[int, int], op
 class Assets:
     def __init__(self) -> None:
         self.icon = Image.open(ROOT / "public/icon-512.png").convert("RGBA").resize((156, 156), Image.Resampling.LANCZOS)
-        screenshots = ROOT / "docs/screenshots"
+        screenshots = ROOT / "docs/brand/video/screenshots"
         self.sld = screenshot_card(screenshots / "01-single-line-diagram.png", 1080)
         self.schedule = screenshot_card(screenshots / "02-load-schedule.png", 1100)
         self.transformer = screenshot_card(screenshots / "03-transformer-generator.png", 720)

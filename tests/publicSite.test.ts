@@ -40,8 +40,7 @@ describe('public website source', () => {
     expect(html).not.toContain('<script>');
     expect(html).toContain("script-src 'none'");
     expect(html).toContain("media-src 'self'");
-    expect(html).toContain('<video class="product-video" controls preload="metadata" playsinline');
-    expect(html).toContain('../media/lv-design-studio-product-intro-30s.mp4');
+    expect(html).toContain('<img class="product-video" src="../media/flujo.gif"');
     // No script element and nothing that loads a .js file; a plain link to an address ending in .js is not a script.
     expect(html).not.toMatch(/<script\b|\bsrc=["'][^"']+\.js\b|<link\b[^>]*\.js\b/i);
     expect('<a href="https://example.test/lib.js">lib</a>').not.toMatch(/<script\b|\bsrc=["'][^"']+\.js\b|<link\b[^>]*\.js\b/i);
@@ -51,10 +50,10 @@ describe('public website source', () => {
   it('adds Get involved with link addresses fixed by the generator, not taken from content text', () => {
     const product = readProduct();
     const html = renderAbout(product);
-    expect(html).toContain('<h2>Get involved</h2>');
-    expect(html).toContain(`<a class="card-link" href="${product.getInvolved.linkedin}">Follow on LinkedIn</a>`);
-    expect(html).toContain('href="https://github.com/julianramc/electria/issues/new">Open an issue<svg');
-    expect(html).toContain('href="https://github.com/julianramc/electria">View the source<svg');
+    expect(html).toContain('<h2>Participa</h2>');
+    expect(html).toContain(`<a class="card-link" href="${product.getInvolved.linkedin}">Seguirlo en LinkedIn</a>`);
+    expect(html).toContain('href="https://github.com/julianramc/electria/issues/new">Abrir un reporte<svg');
+    expect(html).toContain('href="https://github.com/julianramc/electria">Ver el código<svg');
     const withLinkedin = (linkedin: unknown) => ({ ...product, getInvolved: { ...product.getInvolved, linkedin } });
     for (const bad of ['https://example.test/in/someone/', 'http://www.linkedin.com/in/someone/', 'https://www.linkedin.com/in/someone/?x=1', 'https://www.linkedin.com/in/a"onclick="x/', 'javascript:alert(1)', undefined]) {
       expect(() => renderAbout(withLinkedin(bad))).toThrow('getInvolved linkedin is invalid');
@@ -79,7 +78,7 @@ describe('public website source', () => {
         expect(style.slice(0, split)).toContain(`--${name}:${token(dark, name)}`);
         expect(lightStyle).toContain(`--${name}:${token(light, name)}`);
       }
-      expect(html).toContain(`<a class="out" href="${readProduct().getInvolved.linkedin}">Follow on LinkedIn</a>`);
+      expect(html).toContain(`<a class="out" href="${readProduct().getInvolved.linkedin}">Autor original en LinkedIn</a>`);
     }
   });
 
@@ -87,6 +86,7 @@ describe('public website source', () => {
     const product = readProduct();
     const html = renderAbout(product);
     const [lead, second] = product.screenshots;
+    expect(html).toContain('<html lang="es-CO">');
     expect(html).toContain(`<img class="frame" src="../screenshots/${lead.file}"`);
     expect(html).toContain(`<img class="frame small" src="../screenshots/${second.file}"`);
     expect(html.match(/<figure class="shot">/g)).toHaveLength(product.screenshots.length - 1);
@@ -98,7 +98,7 @@ describe('public website source', () => {
     expect(html).toContain(`https://github.com/julianramc/electria/releases/download/v${version}/${names.macos}`);
     expect(html).not.toContain('example.test');
     expect(html).not.toContain('onerror');
-    expect(html).toContain('Do not use the beta for production issue work.');
+    expect(html).toContain('No la uses para entregar diseños definitivos.');
   });
 
   it('builds static pages, copied screenshots and the strict updater manifest', () => {
@@ -118,7 +118,7 @@ describe('public website source', () => {
       buildSite({ outDir: out, releaseFile, checksumsFile: sumsFile });
       expect(existsSync(join(out, 'about/index.html'))).toBe(true);
       expect(existsSync(join(out, 'download/index.html'))).toBe(true);
-      expect(existsSync(join(out, 'media', 'lv-design-studio-product-intro-30s.mp4'))).toBe(true);
+      expect(existsSync(join(out, 'media', 'flujo.gif'))).toBe(true);
       for (const shot of readProduct().screenshots) expect(existsSync(join(out, 'screenshots', shot.file))).toBe(true);
       expect(JSON.parse(readFileSync(join(out, 'download/beta.json'), 'utf8'))).toEqual({
         schemaVersion: 1,
