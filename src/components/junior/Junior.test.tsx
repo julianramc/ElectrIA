@@ -141,6 +141,16 @@ describe('la conversación con el ingeniero junior', () => {
     expect(texto()).not.toContain('de memoria');
   });
 
+  it('un concepto que el RETIE no define lo explica la app, y dice que no sale de la norma', async () => {
+    const { equipo, espia } = equipoDe({});
+    await montar(equipo);
+    await preguntar('¿Para qué sirve un totalizador?');
+    await esperar(() => texto().includes('interruptor principal'));
+    expect(espia.pedir).not.toHaveBeenCalled();
+    expect(texto()).toContain('no viene del RETIE');
+    expect(texto()).not.toContain('de memoria');
+  });
+
   it('si algo falla lo dice y deja la pregunta escrita', async () => {
     const { equipo } = equipoDe({}, [new Error('El motor no respondió')]);
     await montar(equipo);

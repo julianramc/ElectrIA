@@ -475,9 +475,9 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). Van en para
     tabla: los datos, su lector en `LECTORES` y unas preguntas en `leerTablas.test.ts`. La app también contesta sin el modelo las definiciones (`definir.ts`) y en qué pantalla se hace cada cosa (`src/ia/app.ts`).
   - **Buscador entrenado:** `npm run ia:entrenar` (dos minutos, sin tarjeta de video) escribe `src/data/retie/aprendido.json`. **Si cambia el texto del RETIE o la manera de partirlo, hay que volver a correrlo:** `aprendido.test.ts` falla y, mientras
     tanto, el buscador sigue solo con palabras.
-  - **Medido:** @@CONTINUAR
-  - **No ajustes nada con `tools/ia/examen3.json`:** es el que da la nota. Para eso están `practica.json`, `examen.json` y `examen2.json`, que ya se gastaron. Un examen nuevo se hace con la acción «Datos para la IA» y otra semilla.
-  - **Afinar el modelo:** los datos (`tools/ia/datosAfinar.mjs`) y el programa (`tools/ia/afinar.py`) están listos; falta decidir dónde correrlo. @@AFINAR
+  - **Medido:** tercer examen, 627 preguntas nuevas: E4B 554 (88 %) y E2B 546 (87 %). Cálculos 83 de 86, tablas 276 de 306, norma 93 de 117. Después se corrigió con lo que mostró; esa mejora todavía no tiene nota.
+  - **Los tres exámenes ya se gastaron:** se corrigió con lo que mostraron. Para una nota nueva hace falta un examen nuevo: se hace con la acción «Datos para la IA» y otra semilla.
+  - **Afinar el modelo:** los datos (`tools/ia/datosAfinar.mjs`) y el programa (`tools/ia/afinar.py`) están listos; falta decidir dónde correrlo. Las opciones, con su costo, están en `docs/ia-local.md`. Lo que más falla en la norma es la búsqueda, y eso no lo arregla: subiría cerca de 1 punto del total.
 
 
 ## Fase 6: pulido y publicación

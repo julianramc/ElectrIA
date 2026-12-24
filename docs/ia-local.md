@@ -8,7 +8,8 @@ Un modelo pequeño que corre en el celular o en el PC, sin internet y sin mandar
    - **38 tablas del RETIE** están en el código (`src/data/retie/tablas.ts`), con su numeral y su página. Una prueba compara cada valor con el texto oficial. `src/consulta/leerTablas.ts` entiende la pregunta, llega a la fila y
      contesta con el caso que leyó («para 13,2 kV», «en corriente alterna»). Si faltan datos, da las opciones. Si la persona dice cuánto tiene, dice si cumple. La tarjeta muestra la tabla con la fila resaltada y la página oficial.
    - **Las definiciones** de los artículos 1.2.1 y 1.2.2: «¿qué es un DPS?» (`src/consulta/definir.ts`).
-   - **Dónde queda cada función de la app**: sale del mapa de pantallas (`src/ia/mapa.ts`).
+   - **Los conceptos de todos los días** que el RETIE no define: «¿para qué sirve un totalizador?» (`src/ia/conceptos.ts`). Son explicaciones propias, sin cifras de ninguna norma.
+   - **Dónde queda cada función de la app**: sale del mapa de pantallas (`src/ia/mapa.ts`). La escogen las palabras y una red pequeña entrenada con las preguntas de los bancos (`src/ia/pantallas.json`).
 1. **Reparte.** Atiende uno de cinco agentes: norma, cálculo, proyecto, guía de la app o conversación. Lo que se ve en las palabras lo deciden reglas (`src/ia/reparto.ts`): ocho de cada diez preguntas. Lo dudoso lo
    escoge el modelo (`src/ia/agentes.ts`) y se corrige si las palabras lo desmienten.
 2. **Usa herramientas.** Cada agente tiene las suyas, porque un modelo pequeño escoge bien entre ocho y mal entre cuarenta: 19 cálculos, 2 para el RETIE, 13 para el proyecto y 3 para la app. El primer paso lo da la app
@@ -43,12 +44,35 @@ npm run ia:medir -- --url http://127.0.0.1:8080 --nombre mi-modelo
 - **Los modelos (`tools/ia/modelos.json`):** archivo, revisión y huella de cada uno. La app ofrece los de `src/ia/modelos.ts`, que salen de ahí.
 - **El de práctica (`practica.json`, 606):** preguntas armadas al azar por el programa y redactadas por otro modelo; con ellas se ajusta.
 - **El segundo examen (`examen2.json`, 624):** igual, con otra semilla y otro modelo que las redacta, más 63 escritas a mano. Se corrió una vez, se corrigió con lo que mostró y ya no sirve para medir.
-- **El tercero (`examen3.json`, 627), el que da la nota:** otra semilla, 61 escritas a mano. Se revisaron una por una contra la norma, con el programa ya congelado, y 28 se descartaron por mal hechas: están al final del archivo, con el motivo.
+- **El tercero (`examen3.json`, 627), el que da la nota:** otra semilla, 61 escritas a mano. Se revisaron una por una contra la norma, con el programa ya congelado, y 28 se descartaron por mal hechas: están al final del archivo, con el motivo. Se corrió una vez por modelo.
+  Después se corrigió con lo que mostró, así que también se gastó: la próxima nota necesita un examen nuevo.
 - **Hacer un banco nuevo:** la acción «Datos para la IA» con `tarea=redactar semilla=N`, y `tools/ia/armar.mjs`. La respuesta correcta sale del dato con que se armó la pregunta (la casilla de la tabla, las cifras del cálculo,
   el artículo del párrafo), no de quien la redacta.
 - **En GitHub:** la acción «Medir la IA» los corre en máquinas ARM. «IA en Android» instala la app en un emulador, enciende el motor, pregunta, lo cierra a la fuerza y revisa que se recupere.
 
-@@RESULTADOS2
+### Tercer examen (24 dic 2026, la nota vigente)
+
+627 preguntas nuevas, una sola vez por modelo:
+
+| | Gemma 4 E4B | Gemma 4 E2B |
+| --- | --- | --- |
+| **Bien** | **554 (88 %)** | **546 (87 %)** |
+| Tablas del RETIE | 276 de 306 | 273 de 306 |
+| Cálculos | 83 de 86 | 81 de 86 |
+| Norma abierta | 93 de 117 | 90 de 117 |
+| Función de la app | 48 de 57 | 48 de 57 |
+| Decir que no sabe | 27 de 28 | 26 de 28 |
+| Cambios del proyecto | 7 de 10 | 8 de 10 |
+| Seguir la conversación | 8 de 8 | 8 de 8 |
+| Pedir el dato que falta, leer el proyecto | 10 de 10 | 9 de 10 |
+| Explicar conceptos | 2 de 5 | 3 de 5 |
+
+- **Cómo falla E4B:** de las 73 malas, 29 veces dijo que no lo encontró o pidió un dato que ya tenía, y 44 veces respondió mal con seguridad: 20 en tablas, 13 en norma, 6 en la app y 5 en proyecto y conceptos. En cálculos, ninguna.
+- **La norma sale un poco mejor de lo que dice la tabla:** en 6 de las 24 malas citó otro artículo que también contesta. Se cuentan mal porque no era el del examen.
+- **El tiempo:** 277 de las 306 tablas las contestó la app sola, en el momento. Donde sí trabaja el modelo, en GitHub la del medio tardó 46 s con E4B y 27 s con E2B.
+- **El calificador tuvo un error, ya corregido:** no aceptaba «eso no lo sé» como respuesta. Por eso la primera cuenta dio 543 y 536.
+- **Lo que se corrigió después**, y que esta nota no refleja: casi todas las fallas de tablas (hoy 300 de esas 306, pero ya no son preguntas nuevas), las cuentas que no se reconocían, los cambios del proyecto con dos datos, la pantalla de la app y un glosario de conceptos.
+- **No es el 99 %.** En cálculos y tablas se puede acercar sumando preguntas de práctica. En la norma abierta el tope lo pone la búsqueda.
 
 ### Primer examen (24 dic 2026, antes de las tablas en el código)
 
@@ -84,10 +108,15 @@ El examen de 75 preguntas nuevas, una sola vez por modelo:
 bancos ya gastados (`--repaso`). Tarda dos
 minutos en un computador normal, sin tarjeta de video y sin costo. El resultado (`src/data/retie/aprendido.json`, 1 MB) va dentro de la app y responde en milésimas.
 
-@@BUSCADOR
+- **En el tercer examen, que no vio:** de 117 preguntas de norma, el artículo que contesta estuvo entre lo que leyó el modelo en 107 (91 %).
 - También mejora «Preguntar al RETIE»: en su banco de 50, 47 bien citadas de primera (antes 38), y 41 muestran de una vez el párrafo con el dato (antes 30). Esas 50 también se usaron para entrenarlo.
 - El puntaje mínimo (`minimoAprendido`) sale de esos mismos bancos: con 0,82 no se pierde ninguna de las 326 preguntas de norma que encuentra bien. Si se vuelve a entrenar, hay que revisarlo.
 - **Si cambia el texto del RETIE**, hay que volver a correrlo. Una prueba lo avisa.
+
+### El que escoge la pantalla, ya entrenado
+
+`npm run ia:pantallas` hace lo mismo con las preguntas de la app: aprende de los bancos a qué pantalla lleva cada forma de preguntar. Tarda segundos. Entrenado sin el tercer examen, acertó 55 de sus 57 preguntas; con las palabras solas eran 50.
+Se probó también con las tablas y no sirvió (146 de 306): ahí mandan las reglas.
 
 ### El modelo (*fine-tuning*)
 
@@ -96,7 +125,8 @@ Está listo para correr, pero **no se ha corrido**: necesita una tarjeta de vide
 - **Los datos:** `node tools/ia/datosAfinar.mjs --cuantos 3000 --salida afinar.jsonl` (cuatro minutos). Cada ejemplo es lo mismo que recibe el modelo en la app (instrucciones, pregunta y párrafos) y la respuesta sacada del texto oficial, con
   su cita. Uno de cada ocho va sin el artículo que contesta, para que aprenda a decir que no lo encontró. Ninguno trae frases de los párrafos con que se mide.
 - **El programa:** `tools/ia/afinar.py`, LoRA de 4 bits. Corrió completo en GitHub con un modelo en miniatura: eso prueba que el programa funciona, no que enseñe.
-- **Cuánto podría mejorar:** @@TECHO
+- **Cuánto podría mejorar:** poco. En el tercer examen, E4B falló 24 de 117 preguntas de norma. En 10 la búsqueda no trajo el artículo, y eso no lo arregla entrenar el modelo. En 14 lo tuvo delante y citó otro; 6 de esos otros también contestan. Quedan 8:
+  unos 7 puntos en norma y algo más de 1 en el total.
 - **Dónde correrlo** (consultado el 24 dic 2026). Todas piden crear una cuenta y aceptar sus términos:
 
 | Dónde | Costo | Límite |

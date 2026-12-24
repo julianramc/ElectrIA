@@ -153,6 +153,7 @@ function Respuesta({ t, onAbrir }: { t: Turno; onAbrir: Props['onAbrir'] }) {
       <div className="ed-junior-respuesta">
         {parrafos(t.texto).map((p, i) => (typeof p === 'string' ? <p key={i}>{p}</p> : <ul key={i}>{p.map((x) => <li key={x}>{conMayuscula(x)}</li>)}</ul>))}
         {t.sinRespaldo && t.texto && <p className="ed-nota">Esto lo dice el modelo de memoria: no viene de la norma ni de un cálculo.</p>}
+        {t.pasos.some((p) => p.herramienta === 'concepto') && <p className="ed-nota">Explicación de la app: no viene del RETIE.</p>}
         {t.muestras.map((m, i) => <Ficha key={i} m={m} texto={t.texto} onAbrir={onAbrir} />)}
       </div>
     </>
