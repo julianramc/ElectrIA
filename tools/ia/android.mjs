@@ -100,14 +100,15 @@ const preguntar = async (q) => {
   return r;
 };
 paso('Preguntar');
-exigir((await preguntar('corriente de una carga de 3500 W a 240 V monofásica')).length > 10, 'responde');
+// A mano, con factor de potencia 0,9: 3.500 ÷ (240 × 0,9) = 16,2 A y 1.500 ÷ (120 × 0,9) = 13,9 A.
+exigir(/16,2/.test(await preguntar('corriente de una carga de 3500 W a 240 V monofásica')), 'responde con la corriente correcta');
 await p.foto('respuesta');
 
 paso('El motor se cae y vuelve');
 const pid = adb('shell', 'run-as', APP, 'sh', '-c', '"ps -A -o PID,ARGS | grep libllama-server | grep -v grep"').trim().split(/\s+/)[0];
 console.log('motor', pid);
 adb('shell', 'run-as', APP, 'kill', '-9', pid);
-exigir((await preguntar('corriente de una carga de 1500 W a 120 V monofásica')).length > 10, 'responde aunque Android haya cerrado el motor');
+exigir(/13,8|13,9/.test(await preguntar('corriente de una carga de 1500 W a 120 V monofásica')), 'responde aunque Android haya cerrado el motor');
 exigir(await p.evaluar('!document.querySelector(".ed-junior [role=alert]")'), 'sin mostrar un error');
 console.log((await p.evaluar(`${IA}.registro()`)).texto.slice(-2500));
 process.exit(0);
