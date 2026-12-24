@@ -15,7 +15,7 @@ export type Muestra =
   | { tipo: 'articulo'; articulo: Articulo }
   | { tipo: 'datos'; titulo: string; filas: { etiqueta: string; valor: string }[]; nota?: string }
   | { tipo: 'cambio'; resumen: string }
-  | { tipo: 'abrir'; vista: MainView | 'settings'; nombre: string; paraQue: string; guia?: string };
+  | { tipo: 'abrir'; vista: MainView | 'settings'; nombre: string; paraQue: string; guia?: string; /** Las otras pantallas que se parecían: si la respuesta nombra una de ellas, el botón es de esa. */ otras?: { vista: MainView | 'settings'; nombre: string; paraQue: string }[] };
 
 export interface Hecho {
   paraModelo: string;

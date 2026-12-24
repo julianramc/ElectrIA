@@ -179,6 +179,11 @@ describe('el ingeniero junior', () => {
     expect((await preguntar('necesito el presupuesto de la obra', sesion(), [], m)).muestras).toMatchObject([{ tipo: 'abrir', vista: 'boq' }]);
   });
 
+  it('el botón abre la pantalla que nombra la respuesta', async () => {
+    const t = await preguntar('cómo cambio la tensión del proyecto a 208', sesion(true), [], motorDe('Ve a Ajustes del proyecto y escoge 208.'));
+    expect(t.muestras).toMatchObject([{ tipo: 'abrir', vista: 'settings' }]);
+  });
+
   it('si el modelo insiste en calcular sin los datos, la app los pide', async () => {
     const mal = [{ herramienta: 'circuito_completo', datos: { potencia_kW: 5.5, tension_V: 220, longitud_m: 20 } }];
     const t = await preguntar('¿Qué cable para una ducha de 5500 W?', sesion(), [], motorDe(reparto('calculo'), mal, ''));

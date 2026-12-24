@@ -1,4 +1,4 @@
-import { hablaDePantalla } from './app';
+import { hablaDePantalla, laQueNombra } from './app';
 import { AGENTES, leerReparto, promptDe, REPARTO, type Agente, type AgenteId } from './agentes';
 import { correrHerramienta, esquemaDe, actual, type Hecho, type Muestra, type Sesion } from './herramienta';
 import { RespuestaMala, type Mensaje, type Motor, type Peticion, type RespuestaModelo } from './motor';
@@ -130,6 +130,7 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
     if (otro) { textos.length = 0; turno.agentes.push(otro); await turnar(otro); }
   }
   turno.texto = textos.join('\n') || respuestaDeHechos(turno.pasos);
+  turno.muestras = turno.muestras.map((m) => laQueNombra(m, turno.texto));
   turno.sinRespaldo = !turno.pasos.some((p) => !p.hecho.error);
   return turno;
 

@@ -28,7 +28,8 @@ const TAMANO = /\b(?:transformador|planta|ups|circuito|calibre|cables?|breaker|i
 
 const PARA_MI = /\b(?:uso|pongo|lleva|necesit\w+|compro|instalo|sirve|dimension\w+|calcul\w+|me da)\b/;
 const CONSUMO = /\b(?:genera|energia|gasta|consume|cuesta|pago|horas|mes|paneles|solar)\b/;
-const CONCEPTO = /^(?:hola|buen[oa]s|gracias|explica\w*|que (?:es|son)|para que sirve|que diferencia|en que me)\b/;
+const SALUDO = /^(?:hola|buen[oa]s (?:dias|tardes|noches)|buenas|gracias|listo|ok|que mas)\b/;
+const CONCEPTO = /^(?:explica\w*|que (?:es|son)|para que sirve|que diferencia|en que me)\b/;
 
 /** La parte de la pregunta que se atiende aparte: «…y dime dónde lo veo», «…y llévame al cuadro». */
 const Y_LA_APP = / y (?:dime (?:donde|como)|llevame|abre\w*|muestrame|ensename)\b/;
@@ -39,6 +40,7 @@ export async function repartirPorReglas(pregunta: string, proyecto: Project | un
   const nombra = proyecto !== undefined && (nombraAlgoDe(proyecto, pregunta) || nombraConArticulo(proyecto, pregunta)), norma = NORMA.test(q) || EXIGE.test(q);
   const y = (id: AgenteId): AgenteId[] => (id !== 'app' && Y_LA_APP.test(` ${q}`) ? [id, 'app'] : [id]);
 
+  if (SALUDO.test(q) && q.split(' ').length < 5) return ['charla'];
   if (pidePantalla(pregunta)) return ['app'];
   if (proyecto && !norma) {
     if (CAMBIA.test(q) && (nombra || DEL_PROYECTO.test(q)) || /^(?:agreg|anad|adicion|borr|elimin|quit)\w*/.test(q)) return y('proyecto');

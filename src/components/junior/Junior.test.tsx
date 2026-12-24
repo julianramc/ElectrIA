@@ -22,7 +22,13 @@ function equipoDe(estado: Partial<EstadoEquipo>, guion: (RespuestaModelo | Error
     descargar: vi.fn(() => { poner({ descargas: [{ archivo: m.archivo, bajados: 1e9, estado: 'bajando' }] }); return Promise.resolve(); }),
     cancelarDescarga: vi.fn(() => { poner({ descargas: [] }); return Promise.resolve(); }), terminarDescarga: vi.fn(() => { poner({ descargas: [], modelos: [{ archivo: m.archivo, bytes: m.bytes }] }); return Promise.resolve(); }),
     borrar: vi.fn(() => { poner({ modelos: [] }); return Promise.resolve(); }),
-    pedir: vi.fn((_: Peticion) => { const r = guion.shift() ?? dice('Fin.'); return r instanceof Error ? Promise.reject(r) : Promise.resolve(r); })
+    // Lo que la app resolvió sin preguntarle (quién atiende, la primera búsqueda o la cuenta) se salta del guion.
+    pedir: vi.fn((p: Peticion) => {
+      const que = () => (guion[0] instanceof Error ? undefined : guion[0]), [pide, resultado] = p.messages.slice(-2);
+      if (!p.response_format && que()?.texto.startsWith('{"agentes"')) guion.shift();
+      if (resultado?.role === 'tool' && pide.role === 'assistant' && pide.tool_calls?.[0].id === 'primero' && que()?.llamadas[0]?.nombre === pide.tool_calls[0].function.name) guion.shift();
+      const r = guion.shift() ?? dice('Fin.'); return r instanceof Error ? Promise.reject(r) : Promise.resolve(r);
+    })
   };
   return { equipo: equipo as unknown as Equipo, espia: equipo, poner };
 }

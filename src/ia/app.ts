@@ -1,13 +1,13 @@
 import { z } from 'zod';
 import { GUIAS } from '../guias';
 import { sinTildes, raiz } from '../consulta/raiz';
-import { actual, herramientaIA, type HerramientaIA } from './herramienta';
+import { actual, herramientaIA, type HerramientaIA, type Muestra } from './herramienta';
 import { COMO, LUGARES, type Lugar } from './mapa';
 
 /** Las herramientas para usar la app: encontrar una función, abrir su pantalla y abrir una guía de instalación. */
 
 const raices = (t: string) => new Set((sinTildes(t).toLowerCase().match(/[a-z]{3,}/g) ?? []).map(raiz));
-const vacias = raices('como donde para que una con los las del por hago hacer puedo quiero ver veo pongo poner saco sacar esta este app pantalla abre abrir muestra llevame parte necesito');
+const vacias = raices('como donde para que una con los las del por hago hacer puedo quiero ver veo pongo poner saco sacar esta este app pantalla abre abrir muestra llevame parte necesito calculo calcular diseno disenar cambio cambiar entro entrar');
 
 const igual = (a: string, b: string) => sinTildes(a).toLowerCase().trim() === sinTildes(b).toLowerCase().trim();
 
@@ -37,6 +37,13 @@ export function pidePantalla(pregunta: string): boolean {
 /** Si lo que se pide se parece bastante a una pantalla: «¿cómo hago el presupuesto?». */
 export const hablaDePantalla = (pregunta: string): boolean => LUGARES.some((l) => parecido(l, pregunta) >= 3);
 
+/** El botón abre la pantalla que nombra la respuesta, no siempre la que más se parecía a la pregunta. */
+export function laQueNombra(m: Muestra, texto: string): Muestra {
+  if (m.tipo !== 'abrir' || !m.otras?.length) return m;
+  const t = sinTildes(texto).toLowerCase(), esta = (nombre: string) => t.includes(sinTildes(nombre).toLowerCase()), otra = esta(m.nombre) ? undefined : m.otras.find((x) => esta(x.nombre));
+  return { ...m, ...otra, otras: undefined };
+}
+
 export const APP: HerramientaIA[] = [
   herramientaIA({
     nombre: 'ayuda_de_la_app', descripcion: 'Explica cómo se hace algo en ElectrIA o dónde está una función: en qué pantalla, por dónde se entra y qué se toca.', entradas: { tema: z.string().min(2).describe('Lo que se quiere hacer, con sus palabras') },
@@ -46,7 +53,7 @@ export const APP: HerramientaIA[] = [
       const [l] = lugares;
       return {
         paraModelo: [como && `Cómo se hace: ${como.pasos}`, ...lugares.map((x) => `${x.nombre}. Está en: ${x.donde}. Sirve para: ${x.paraQue}${x.como ? ` Cómo: ${x.como}` : ''}`), !actual(s) && 'Ojo: no hay un proyecto abierto.'].filter(Boolean).join('\n'),
-        ...(l && !como ? { muestra: { tipo: 'abrir' as const, vista: l.vista, nombre: l.nombre, paraQue: l.paraQue } } : {})
+        ...(l && !como ? { muestra: { tipo: 'abrir' as const, vista: l.vista, nombre: l.nombre, paraQue: l.paraQue, otras: lugares.slice(1).map(({ vista, nombre, paraQue }) => ({ vista, nombre, paraQue })) } } : {})
       };
     }
   }),
