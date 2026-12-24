@@ -195,7 +195,10 @@
           "unitWatts": 500
         }
       ],
-      "claseDemanda": "cocina"
+      "claseDemanda": "cocina",
+      "tierra": {
+        "enToma": true
+      }
     },
     {
       "id": "TD-1-R4",
@@ -225,7 +228,10 @@
           "unitWatts": 1500
         }
       ],
-      "claseDemanda": "lavanderia"
+      "claseDemanda": "lavanderia",
+      "tierra": {
+        "enToma": true
+      }
     },
     {
       "id": "TD-1-RYB5",

@@ -14,6 +14,7 @@ export const NOVEDADES: Release[] = [
       { title: 'Demanda del tablero', text: 'En el cuadro de cargas eliges cómo se calcula la demanda máxima: con los factores de la NTC 2050 para una casa o un local, o con las curvas de EPM para el tablero de varias viviendas. Se ve el factor de cada tipo de carga y la acometida usa ese valor.' },
       { title: 'Calibre y tubería', text: 'Cada circuito dice en qué tubería caben sus conductores y qué tan llena queda. En Cálculos rápidos puedes sacar el calibre, la protección y la tierra de una carga, y la tubería de cualquier grupo de cables.' },
       { title: 'Regulación de tensión', text: 'La página de caída de tensión separa la acometida, los alimentadores y el ramal, y los compara con lo que exige el RETIE y lo que recomienda la NTC 2050. En Cálculos rápidos puedes hacer la misma cuenta sin tener un proyecto.' },
+      { title: 'Protecciones', text: 'La página de protección dice qué circuitos necesitan GFCI o diferencial, por el lugar de las tomas, y cuáles no lo tienen. También revisa que cada interruptor guarde la proporción con el de arriba. En Cálculos rápidos hay una tarjeta para el circuito de un motor: conductor, interruptor o fusible y relé térmico.' },
       { title: 'Todo en español', text: 'Pantallas, planos, cuadros de cargas, cantidades en pesos e informes en español de Colombia.' }
     ]
   }

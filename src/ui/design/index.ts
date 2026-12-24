@@ -9,3 +9,4 @@ export { Conductores } from './Conductores';
 export { BarrasMes } from './BarrasMes';
 export { CampoRango } from './CampoRango';
 export { CampoLista } from './CampoLista';
+export { CampoVarios } from './CampoVarios';

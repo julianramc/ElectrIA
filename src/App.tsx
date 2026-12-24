@@ -39,6 +39,7 @@ import { FaultPointsTable } from './components/FaultPointsTable';
 import BoardPanel from './components/BoardPanel';
 const EarthingStudy = lazy(() => import('./components/studies/EarthingStudy'));
 const SelectionStudy = lazy(() => import('./components/studies/SelectionStudy'));
+const ProteccionesNormas = lazy(() => import('./components/ProteccionesNormas'));
 const VoltageDropStudy = lazy(() => import('./components/studies/VoltageDropStudy'));
 const RevisionsView = lazy(() => import('./components/docs/RevisionsView'));
 const SpacePlanView = lazy(() => import('./components/docs/SpacePlanView'));
@@ -2363,7 +2364,7 @@ export default function App() {
                 onStatus={setStatus}
               />
             )}
-            {!estudioDisponible(project, view) && <EstudioNoDisponible onAjustes={() => setShowSettings(true)} />}
+            {!estudioDisponible(project, view) && view !== 'coordination' && <EstudioNoDisponible onAjustes={() => setShowSettings(true)} />}
             {view === 'engines' && estudioDisponible(project, view) && (
               <>
                 <section className="stage"><h3>{tr('Load flow — engine comparison')}</h3></section>
@@ -2376,6 +2377,7 @@ export default function App() {
             {/* Pages that also change the design act on the live project, so
                 they only apply changes while their results are up to date. */}
             {view === 'selection' && <SelectionStudy project={calcProject} focus={focus} onClearFocus={() => setFocus(null)} onChange={staleKeys.length ? blocked : setProject} />}
+            {view === 'coordination' && project.perfil === 'co' && <ProteccionesNormas project={project} onChange={(p) => setProject(p, { step: true })} />}
             {view === 'coordination' && estudioDisponible(project, view) && <CoordinationStudy project={calcProject} board={board?.id} onBoard={setActiveBoardId} />}
             {view === 'sizing' && <TransformerGeneratorStudy project={project} onStatus={setStatus} onOpen={(v, kva) => { if (v === 'panels') setEmgKva(kva); setView(v); }} onChange={(p) => setProject(p, { step: true })} />}
             {(view === 'drawings' || view === 'drawing-register') && (

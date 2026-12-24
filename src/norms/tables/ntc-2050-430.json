@@ -1,0 +1,53 @@
+{
+  "norma": "NTC 2050",
+  "edicion": "Segunda actualización, 2020",
+  "tablas": {
+    "monofasicos": {"tabla": "430.248", "pagina": 423, "paginaPdf": 424},
+    "trifasicos": {"tabla": "430.250", "pagina": 424, "paginaPdf": 425, "nota": "La copia digital corta la tabla después de 2 hp. De ahí en adelante, con pendiente: true, los valores son los de la tabla 430.250 del NEC publicada, y falta verlos en la página. La norma misma confirma en sus ejemplos 25 y 30 hp a 460 V, y 50 y 100 hp a 208 V."},
+    "proteccion": {"tabla": "430.52", "pagina": 405, "paginaPdf": 406}
+  },
+  "columnas": [{"columna": "115", "desde_V": 110, "hasta_V": 120}, {"columna": "208", "desde_V": 200, "hasta_V": 210}, {"columna": "230", "desde_V": 220, "hasta_V": 240}, {"columna": "460", "desde_V": 440, "hasta_V": 480}],
+  "proteccion": [
+    {"id": "interruptor", "nombre": "Interruptor termomagnético", "nominal_pct": 250, "tope_pct": 400, "topeMas100A_pct": 300},
+    {"id": "fusible-retardo", "nombre": "Fusible con retardo", "nominal_pct": 175, "tope_pct": 225},
+    {"id": "fusible-rapido", "nombre": "Fusible sin retardo", "nominal_pct": 300, "tope_pct": 400}
+  ],
+  "sobrecarga": {"conFactor": {"nominal_pct": 125, "tope_pct": 140}, "resto": {"nominal_pct": 115, "tope_pct": 130}},
+  "monofasicos": [
+    {"nombre": "1/6", "potencia_hp": 0.1667, "corriente_A": {"115": 4.4, "208": 2.4, "230": 2.2}},
+    {"nombre": "1/4", "potencia_hp": 0.25, "corriente_A": {"115": 5.8, "208": 3.2, "230": 2.9}},
+    {"nombre": "1/3", "potencia_hp": 0.3333, "corriente_A": {"115": 7.2, "208": 4, "230": 3.6}},
+    {"nombre": "1/2", "potencia_hp": 0.5, "corriente_A": {"115": 9.8, "208": 5.4, "230": 4.9}},
+    {"nombre": "3/4", "potencia_hp": 0.75, "corriente_A": {"115": 13.8, "208": 7.6, "230": 6.9}},
+    {"nombre": "1", "potencia_hp": 1, "corriente_A": {"115": 16, "208": 8.8, "230": 8}},
+    {"nombre": "1 1/2", "potencia_hp": 1.5, "corriente_A": {"115": 20, "208": 11, "230": 10}},
+    {"nombre": "2", "potencia_hp": 2, "corriente_A": {"115": 24, "208": 13.2, "230": 12}},
+    {"nombre": "3", "potencia_hp": 3, "corriente_A": {"115": 34, "208": 18.7, "230": 17}},
+    {"nombre": "5", "potencia_hp": 5, "corriente_A": {"115": 56, "208": 30.8, "230": 28}},
+    {"nombre": "7 1/2", "potencia_hp": 7.5, "corriente_A": {"115": 80, "208": 44, "230": 40}},
+    {"nombre": "10", "potencia_hp": 10, "corriente_A": {"115": 100, "208": 55, "230": 50}}
+  ],
+  "trifasicos": [
+    {"nombre": "1/2", "potencia_hp": 0.5, "corriente_A": {"115": 4.4, "208": 2.4, "230": 2.2, "460": 1.1}},
+    {"nombre": "3/4", "potencia_hp": 0.75, "corriente_A": {"115": 6.4, "208": 3.5, "230": 3.2, "460": 1.6}},
+    {"nombre": "1", "potencia_hp": 1, "corriente_A": {"115": 8.4, "208": 4.6, "230": 4.2, "460": 2.1}},
+    {"nombre": "1 1/2", "potencia_hp": 1.5, "corriente_A": {"115": 12, "208": 6.6, "230": 6, "460": 3}},
+    {"nombre": "2", "potencia_hp": 2, "corriente_A": {"115": 13.6, "208": 7.5, "230": 6.8, "460": 3.4}},
+    {"nombre": "3", "potencia_hp": 3, "corriente_A": {"208": 10.6, "230": 9.6, "460": 4.8}, "pendiente": true},
+    {"nombre": "5", "potencia_hp": 5, "corriente_A": {"208": 16.7, "230": 15.2, "460": 7.6}, "pendiente": true},
+    {"nombre": "7 1/2", "potencia_hp": 7.5, "corriente_A": {"208": 24.2, "230": 22, "460": 11}, "pendiente": true},
+    {"nombre": "10", "potencia_hp": 10, "corriente_A": {"208": 30.8, "230": 28, "460": 14}, "pendiente": true},
+    {"nombre": "15", "potencia_hp": 15, "corriente_A": {"208": 46.2, "230": 42, "460": 21}, "pendiente": true},
+    {"nombre": "20", "potencia_hp": 20, "corriente_A": {"208": 59.4, "230": 54, "460": 27}, "pendiente": true},
+    {"nombre": "25", "potencia_hp": 25, "corriente_A": {"208": 74.8, "230": 68, "460": 34}, "pendiente": true},
+    {"nombre": "30", "potencia_hp": 30, "corriente_A": {"208": 88, "230": 80, "460": 40}, "pendiente": true},
+    {"nombre": "40", "potencia_hp": 40, "corriente_A": {"208": 114, "230": 104, "460": 52}, "pendiente": true},
+    {"nombre": "50", "potencia_hp": 50, "corriente_A": {"208": 143, "230": 130, "460": 65}, "pendiente": true},
+    {"nombre": "60", "potencia_hp": 60, "corriente_A": {"208": 169, "230": 154, "460": 77}, "pendiente": true},
+    {"nombre": "75", "potencia_hp": 75, "corriente_A": {"208": 211, "230": 192, "460": 96}, "pendiente": true},
+    {"nombre": "100", "potencia_hp": 100, "corriente_A": {"208": 273, "230": 248, "460": 124}, "pendiente": true},
+    {"nombre": "125", "potencia_hp": 125, "corriente_A": {"208": 343, "230": 312, "460": 156}, "pendiente": true},
+    {"nombre": "150", "potencia_hp": 150, "corriente_A": {"208": 396, "230": 360, "460": 180}, "pendiente": true},
+    {"nombre": "200", "potencia_hp": 200, "corriente_A": {"208": 528, "230": 480, "460": 240}, "pendiente": true}
+  ]
+}

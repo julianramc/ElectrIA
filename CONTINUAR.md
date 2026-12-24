@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 23 dic 2026 · Rama: `fase-2-8-regulacion` (parte de `fase-2-7-calibre-tuberia`) · Base: LV Design Studio v2.559.0
+Actualizado: 23 dic 2026 · Rama: `fase-3-1-protecciones` (parte de `fase-2-8-regulacion`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 3.1, protecciones.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7) y luego el de la 2.8.
+**Siguiente tarea: 3.2, cortocircuito en baja tensión.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8) y luego el de la 3.1.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -305,3 +305,15 @@ pasando. Cumplido.
     cuadran con esa fórmula (usan 7,6 kV y no cuentan el regreso): resolverlo en la 4.2 antes de usarlas.
   - **Las dos filas dañadas de HE-01-1** (FP 0,9): 1/0 debe ser 4,052 × 10⁻⁴ y trae la de 2 AWG a 208 V; 4/0 debe ser 2,1508 × 10⁻⁴ y parte de la K de 2/0 a 208 V. SOP-01-2 no trae cables de baja tensión, así que se comprobó con las demás columnas de la misma hoja.
   - **Comprobado:** cuatro circuitos resueltos de PDHonline E426 a menos de 1,5 %, tres constantes de HE-01-1 y cuatro de SOP-01-2 con seis cifras.
+
+## Fase 3: protección y memorias
+
+- [x] **3.1** Protecciones. Página Protección, en perfil Colombia y también en 120/240 V, y una tarjeta de motores en Cálculos rápidos.
+  - **Falla a tierra (`fallaTierra.ts`):** dónde lo exige la NTC 2050 en 210.8 (vivienda y otros usos), y los dos casos del RETIE Libro 3: ducha eléctrica sin resistencia blindada (3.17.15 c) y cargador de vehículo (3.17.7 l). El lugar de las tomas se
+    sugiere por el nombre del circuito y se guarda en `Feeder.tierra`. El uso sale de `Project.usoInstalacion` o del escogido en la demanda.
+  - **Qué protección sirve:** GFCI en la toma o diferencial de 30 mA o menos en el tablero (RETIE L3 3.28.1 h y L2 2.3.17.2.1 a). Con más de 6 mA avisa que la NTC define el GFCI como Clase A. Uno de 100 mA o más no cuenta para personas.
+  - **No incluye:** piscinas, clínicas, obras ni las excepciones de 210.8 (deshielo, alarmas, industria con personal calificado).
+  - **Coordinación (`coordinacion.ts`):** por corriente, razón de 1,6 o más en sobrecarga. Es condición de los fabricantes (guía de Schneider), no de una norma: menos de 1,6 sale "Revisar". En cortocircuito dice hasta qué corriente dispara solo el de abajo.
+    En 120/240 V falta el cortocircuito de la red, que es la 3.2. GM-14 de EPM trata fusibles y reconectadores de media tensión: va con la 4.1.
+  - **Motores (`motor.ts`):** sección 430. **Pendiente de confirmar:** la copia digital corta la tabla 430.250 después de 2 hp. De 3 a 200 hp los valores son los del NEC publicado y el resultado lo avisa. La norma confirma cuatro en sus ejemplos. Página 425 del PDF.
+  - **Comprobado:** ejemplo D8 de la NTC 2050 completo (tres protecciones y sus topes), uno de EC&M y uno de Bussmann.

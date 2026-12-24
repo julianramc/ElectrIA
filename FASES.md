@@ -11,12 +11,12 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | 0. Cimientos | Casi cerrada | Compilar el APK en GitHub e instalarlo en un celular real |
 | 1. Perfil Colombia | Cerrada | Nada que bloquee; quedan mejoras anotadas |
 | 2. Solar y conductores | Hecha | Unir los PR en orden |
-| 3. Protección y memorias | Sin empezar | 3.1 a 3.6 |
+| 3. Protección y memorias | En curso | 3.1 hecha; faltan 3.2 a 3.6 |
 | 4. Media tensión | Sin empezar | 4.1 a 4.4 |
 | 5. Copiloto IA y rayos | Sin empezar | 5.1 a 5.6 |
 | 6. Pulido y publicación | Sin empezar | 6.1 a 6.5 |
 
-**Siguiente tarea: 3.1.**
+**Siguiente tarea: 3.2.**
 
 ## Cómo tomar una tarea
 
@@ -105,8 +105,8 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 
 **Necesita de Julián:** una lista de precios unitarios en pesos (3.6).
 
-- [ ] **3.1 Protecciones.** Interruptores y fusibles, coordinación básica por corriente y sitios que exigen GFCI (NTC 2050, 210.8, a la que remite el RETIE).
-  Base: `protection.ts`, `incomerBreaker.ts`. Norma EPM: GM-14.
+- [x] **3.1** Protecciones: qué circuitos exigen GFCI o diferencial y si lo tienen, coordinación por corriente entre interruptores en serie, y el circuito de un motor con interruptor o fusible. Pasa el ejemplo D8 de la NTC 2050.
+  Falta confirmar la tabla 430.250 de 3 hp en adelante (ver `CONTINUAR.md`).
 - [ ] **3.2 Cortocircuito en baja tensión** con aporte del transformador, incluido el de devanado partido en 120/240 V. Base: `faultPoints.ts`, `minFault.ts`, `src/engines/`. Norma EPM: GM-10.
   Comparar con pandapower donde se pueda.
 - [ ] **3.3 Puesta a tierra.** Varillas y malla, resistencia, tensiones de paso y contacto, con los valores del RETIE Libro 3 y el método de IEEE 80. Base: `earthing.ts`. Norma EPM: GM-04 y la herramienta HE-04 de CENS.
