@@ -82,12 +82,14 @@ export const HERRAMIENTAS_SOLAR = [
   'Guantes aislados y gafas', 'Arnés, línea de vida y casco', 'Taladro y nivel', 'Candado y aviso para el breaker'
 ];
 
+export const FUENTE_EPM = 'EPM, instructivo y preguntas frecuentes de autogeneradores (consultados el 24 dic 2026)';
 export const PERMISO_RED: NonNullable<ContenidoGuia['previo']>[number] = {
   titulo: 'El permiso del operador de red', puntos: [
-    'Hasta 100 kW es un trámite simplificado, sin estudio de conexión (CREG 174 de 2021). Pídelo antes de comprar.',
-    'Te piden el certificado de producto del inversor, la experiencia o capacitación de quien instala y los documentos del RETIE.',
+    'Hasta 100 kW es un trámite simplificado (CREG 174 de 2021). Antes de comprar, consulta en la página del operador si tu circuito tiene cupo. En EPM, si sale en rojo piden un estudio de conexión aunque el sistema sea pequeño.',
+    'Con la solicitud, EPM pide el unifilar, las memorias de cálculo, las fichas de los equipos, la protección anti-isla y el certificado de experiencia o competencia de quien instala. Para conectar piden además la declaración y el dictamen del RETIE.',
+    'El inversor debe tener certificado de producto. El formulario de EPM pregunta si cumple UL 1741, IEEE 1547 o IEC 61727.',
     'La aprobación dura 6 meses, y se puede prorrogar 3 más.',
-    'Si vas a entregar excedentes, el medidor debe ser bidireccional. Si no, el inversor lleva un control que impide inyectar y el medidor se queda.'
+    'Si vas a entregar excedentes, el medidor debe ser bidireccional: el que vende el operador, o uno tuyo que pase por su laboratorio. Si no, el inversor lleva un control que impide inyectar, y se describe en la solicitud.'
   ]
 };
 

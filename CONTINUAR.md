@@ -258,6 +258,7 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.7 de `FASES.md`). Van en para
   - **Lo común** está en `solarComun.ts` (riesgo de continua, techo, conectores, rótulos) y `solar3d.ts` (techo con la cadena de paneles).
   - **Con el proyecto:** `src/calc/fv/instalacion.ts` arma la lista de números desde `disenoFv`, sin calcular nada; el botón «Cómo se instala» de la página Solar abre la guía que corresponde.
   - **Colores:** rojo el positivo y negro el negativo (RETIE, Tabla 3.5.b, inversor sin transformador). En el 3D el puente entre paneles es negro, como los cables de fábrica.
+  - **Permiso (`PERMISO_RED`):** CREG 174 y lo que pide el instructivo de EPM para autogeneradores, leído el 24 dic 2026. Cambia seguido: revisarlo antes de cada versión.
   - **Por confirmar en el PDF de la NTC 2050:** 690.8, 690.12, 690.13 y 705.12 se tomaron de artículos públicos sobre el NEC; cada guía lo dice (`salvedad`).
   - **Piezas nuevas** (`src/equipos3d/solar.ts`): `panel`, `techo`, `seccionador`, `cajaContinua`, `cajaBateria`, `corteBateria`, `inversor`, `regulador`, `bateria`, `medidor` y `varilla`.
     El inversor y el regulador reciben sus bornes en una lista. `EstadoMontaje.alReves` marca los cables por los que ahora la corriente va al contrario, como una batería que se carga.

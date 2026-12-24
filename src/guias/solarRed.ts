@@ -5,7 +5,7 @@ import type { DatosEsquema } from '../ui/design';
 import { retie } from './comun';
 import { cadena, idsPaneles, idsSerie, techoSolar } from './solar3d';
 import {
-  APAGADO_RAPIDO, AVISO_SOLAR, CABLE_SOLAR, CANALIZACION, CREG_174, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_POR_CONFIRMAR, PARAR_SOLAR, PASO_ISLA, pasosPaneles, pasosTablero, pasosTecho, PERMISO_RED, RAYOS, ROTULO_PANELES, TECHO
+  APAGADO_RAPIDO, AVISO_SOLAR, CABLE_SOLAR, CANALIZACION, CREG_174, FUENTE_EPM, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_POR_CONFIRMAR, PARAR_SOLAR, PASO_ISLA, pasosPaneles, pasosTablero, pasosTecho, PERMISO_RED, RAYOS, ROTULO_PANELES, TECHO
 } from './solarComun';
 import type { Guia } from './tipos';
 
@@ -169,7 +169,7 @@ export const SOLAR_RED: Guia = {
         { sintoma: 'Produce menos de lo calculado', revisar: 'Sombra, polvo o un panel dañado. Mide la corriente de cada cadena con la pinza y compara.' }
       ],
       referencias: [retie('3.17.23'), retie('3.17.21'), retie('3.18.3'), retie('3.17.14'), retie('Tabla 3.5.b'), ntc('690'), ntc('705.12'), CREG_174],
-      fuentes: ['Growatt MIN 2500-6000TL-X y MIN 3-11.4kTL-XH-US', 'Stäubli, conectores MC4', 'LONGi, instalación de paneles', 'Enstall ClickFit EVO, estructura', 'Enel Colombia, guía de autogeneración 2026'],
+      fuentes: ['Growatt MIN 2500-6000TL-X y MIN 3-11.4kTL-XH-US', 'Stäubli, conectores MC4', 'LONGi, instalación de paneles', 'Enstall ClickFit EVO, estructura', 'Enel Colombia, guía de autogeneración 2026', FUENTE_EPM],
       salvedad: NTC_POR_CONFIRMAR
     };
   }

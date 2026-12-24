@@ -4,7 +4,7 @@ import type { DatosEsquema, HiloEsquema } from '../ui/design';
 import { retie } from './comun';
 import { enTecho, GIRO_TECHO, idsPaneles, techoSolar, xPanel } from './solar3d';
 import {
-  CREG_174, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_POR_CONFIRMAR, PARAR_SOLAR, PASO_ISLA, pasosTablero, pasosTecho, PERMISO_RED, RAYOS, TECHO
+  CREG_174, FUENTE_EPM, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_POR_CONFIRMAR, PARAR_SOLAR, PASO_ISLA, pasosTablero, pasosTecho, PERMISO_RED, RAYOS, TECHO
 } from './solarComun';
 import type { Guia } from './tipos';
 
@@ -157,7 +157,7 @@ export const SOLAR_MICRO: Guia = {
         { sintoma: 'Los últimos del ramal se apagan a mediodía', revisar: 'El voltaje sube al final del troncal. Hay demasiados en el ramal o el cable es largo: divídelo en dos.' }
       ],
       referencias: [retie('3.17.23'), retie('3.17.21'), retie('3.18.3'), ntc('690'), ntc('705.12'), CREG_174],
-      fuentes: ['Enphase IQ8, microinversores', 'Hoymiles HMS-1000-2T y HMS-2000-4T', 'LONGi, instalación de paneles', 'Enstall ClickFit EVO, estructura', 'Enel Colombia, guía de autogeneración 2026'],
+      fuentes: ['Enphase IQ8, microinversores', 'Hoymiles HMS-1000-2T y HMS-2000-4T', 'LONGi, instalación de paneles', 'Enstall ClickFit EVO, estructura', 'Enel Colombia, guía de autogeneración 2026', FUENTE_EPM],
       salvedad: NTC_POR_CONFIRMAR
     };
   }
