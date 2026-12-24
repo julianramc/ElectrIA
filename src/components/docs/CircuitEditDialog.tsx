@@ -5,7 +5,8 @@ import { EtiquetaFase } from '../FaseRed';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { POINT_TYPES, type Board, type CircuitLoadItem, type Feeder, type PointType, type Project } from '../../types';
 import { sizesWith, sizeCell, sizeText } from '../../calc/cableTable';
-import { defaultCpcMm2, disconnectionLabel } from '../../calc/earthing';
+import { disconnectionLabel } from '../../calc/earthing';
+import { cpcAuto } from '../../calc/cableTable';
 import { izText } from '../../calc/electrical';
 import { STATUS_TEXT } from '../../calc/statusText';
 import { breakerRatings } from '../../calc/sizing';
@@ -235,7 +236,7 @@ export default function CircuitEditDialog({
             </label>
             <label>{tr('ECC mm²')}
               <select data-field="ecc" value={ecc ?? ''} disabled={!manual} onChange={(e) => setEcc(e.target.value === '' ? undefined : +e.target.value)}>
-                <option value="">{tr`${sizeCell(defaultCpcMm2(wire, mcb))} (default)`}</option>
+                <option value="">{tr`${sizeCell(cpcAuto({ ...f, cableCsaMm2: wire, breakerRatingA: mcb }, project))} (default)`}</option>
                 {sizesWith(ecc).filter((c) => c <= wire || c === ecc).map((c) => <option key={c} value={c}>{sizeCell(c)}</option>)}
               </select>
             </label>

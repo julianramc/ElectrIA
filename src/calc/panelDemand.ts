@@ -4,6 +4,7 @@ import { boardOf, feedersOn } from './network';
 import { recordedPQ } from '../model/existing';
 import { fasesDe } from './sistema';
 import { boardTotals } from './summary';
+import { factorDemanda } from './co/demandaTablero';
 
 /** Connected load and maximum demand of a panel (TCL, DF, MDL = TCL × DF) —
  * the figures on its MD form, shared by the form, the SLD and the busbar riser. */
@@ -47,6 +48,8 @@ export function connectedPhaseKw(project: Project, boardId: string, seen = new S
 /** The panel's own diversity factor: typed on the panel, else its own loads'
  * maximum demand ÷ connected load (not the project's). */
 export function panelDf(project: Project, board: Board): number {
+  // El método elegido en Colombia: la demanda sale completa del motor, sin redondear ni topar en 1 (el área puede pedir más que lo conectado).
+  if (factorDemanda(project, board) !== undefined) { const t = boardTotals(project, board.id); return t.connectedKw > 0 ? t.demandKw / t.connectedKw : 1; }
   if (board.mdDemandFactor !== undefined) return board.mdDemandFactor;
   // The project's demand factor for the MD forms, as on the TCL summary and riser forms.
   if (project.info?.mdDemandFactor !== undefined) return project.info.mdDemandFactor;

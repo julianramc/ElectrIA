@@ -56,7 +56,7 @@ export function feederBuild(project: Project, f: Feeder): CableBuild {
   const d = cableTypeOf(project, f);
   const type = d.fireRated || d.code === cableTypeDef(DEFAULT_CABLE_TYPE).code ? SWA : d.value;
   const armoured = d.fireRated || d.armoured;
-  return { runs: runsOf(f), cores: f.cores, csa: f.cableCsaMm2, type, ecc: armoured ? cpcOf(f) : undefined };
+  return { runs: runsOf(f), cores: f.cores, csa: f.cableCsaMm2, type, ecc: armoured ? cpcOf(f, project) : undefined };
 }
 
 /** Every reference: the standard list, then the project's own (persisted). */

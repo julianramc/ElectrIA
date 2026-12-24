@@ -160,7 +160,7 @@ export function buildMdSheet(project: Project, boardId: string, opts?: MdSheetOp
     line[at('cores')] = `${f.cores}C`;
     line[at('type')] = f.cableType ?? DEFAULT_CABLE_TYPE;
     line[at('size')] = runsOf(f) > 1 ? `${runsOf(f)}x${sizeCell(f.cableCsaMm2)}` : sizeValue(f.cableCsaMm2);
-    line[at('ecc')] = sizeValue(cpcOf(f));
+    line[at('ecc')] = sizeValue(cpcOf(f, project));
     line[at('length')] = f.lengthM;
   };
 

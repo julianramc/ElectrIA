@@ -3,24 +3,13 @@ import { CURVA_PAREJA, CURVA_RESIDENCIAL_W } from '../calc/fv/consumo';
 import { AUTONOMIA_INICIAL_DIAS, type AlmacenamientoFv, type AnioConConsumo } from '../calc/fv/flujos';
 import type { Resultado } from '../calc/resultado';
 import type { PvSystem } from '../calc/solar';
-import { BarrasMes, CampoRango, numero, TarjetaCalculo } from '../ui/design';
+import { BarrasMes, CampoLista, CampoRango, numero, TarjetaCalculo } from '../ui/design';
 
 type Forma = 'casa' | 'pareja' | 'propia';
 const FORMAS: Record<Forma, string> = { casa: 'Casa', pareja: 'Igual todo el día', propia: 'Hora por hora' };
 const VACIO = { valor: null, pasos: [], advertencias: [], referencias: [] };
 const formaDe = (curva?: number[]): Forma => (!curva ? 'casa' : curva.every((x) => x === curva[0]) ? 'pareja' : 'propia');
 const CURVAS: Record<Forma, number[] | undefined> = { casa: undefined, pareja: [...CURVA_PAREJA], propia: CURVA_RESIDENCIAL_W.map((x) => Math.round(x)) };
-
-function Lista({ etiqueta, valor, opciones, onCambio }: { etiqueta: string; valor: string; opciones: Record<string, string>; onCambio: (v: string) => void }) {
-  return (
-    <label className="ed-campo">
-      <span className="ed-etiqueta">{etiqueta}</span>
-      <span className="ed-campo-caja">
-        <select value={valor} onChange={(e) => onCambio(e.target.value)}>{Object.entries(opciones).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>
-      </span>
-    </label>
-  );
-}
 
 /** Cuánto del consumo cubren los paneles, con batería o sin ella. Solo pregunta y muestra: el cálculo está en calc/fv/flujos. */
 export default function ConsumoBateria({ pv, flujos, onCambio }: { pv: PvSystem; flujos?: Resultado<AnioConConsumo | null>; onCambio: (a: AlmacenamientoFv) => void }) {
@@ -34,7 +23,7 @@ export default function ConsumoBateria({ pv, flujos, onCambio }: { pv: PvSystem;
       <TarjetaCalculo titulo="Consumo y batería" resultado={a.consumo.mensual_kWh > 0 && flujos ? flujos : VACIO} principal={{ etiqueta: 'Consumo que cubre el sol', valor: v?.cubierto_pct ?? null, unidad: '%', decimales: 0 }}>
         <CampoRango etiqueta="Consumo de un mes" unidad="kWh" valor={a.consumo.mensual_kWh || undefined} min={1} max={1000000} onValor={(x) => consumo({ mensual_kWh: x })} />
         <p className="ed-nota">El promedio que sale en la factura de energía.</p>
-        <Lista etiqueta="Cómo se reparte en el día" valor={forma} opciones={FORMAS} onCambio={(f) => consumo({ curva: CURVAS[f as Forma] })} />
+        <CampoLista etiqueta="Cómo se reparte en el día" valor={forma} opciones={FORMAS} onCambio={(f) => consumo({ curva: CURVAS[f as Forma] })} />
         {forma === 'propia' && curva && (
           <details className="ed-grupo">
             <summary>Consumo de cada hora</summary>
@@ -46,10 +35,10 @@ export default function ConsumoBateria({ pv, flujos, onCambio }: { pv: PvSystem;
             </div>
           </details>
         )}
-        <Lista etiqueta="Sistema" valor={a.aislado ? 'aislado' : 'red'} opciones={{ red: 'Conectado a la red', aislado: 'Aislado, sin red' }}
+        <CampoLista etiqueta="Sistema" valor={a.aislado ? 'aislado' : 'red'} opciones={{ red: 'Conectado a la red', aislado: 'Aislado, sin red' }}
           onCambio={(t) => cambia(t === 'aislado' ? { aislado: true, bateria: b ?? BATERIA_INICIAL } : { aislado: undefined })} />
         {a.aislado && <CampoRango etiqueta="Días sin sol que debe aguantar" unidad="días" valor={a.autonomia_dias ?? AUTONOMIA_INICIAL_DIAS} min={0.5} max={30} onValor={(x) => cambia({ autonomia_dias: x })} />}
-        <Lista etiqueta="Batería" valor={b ? 'si' : 'no'} opciones={{ no: 'Sin batería', si: 'Con batería' }} onCambio={(t) => cambia({ bateria: t === 'si' ? BATERIA_INICIAL : undefined })} />
+        <CampoLista etiqueta="Batería" valor={b ? 'si' : 'no'} opciones={{ no: 'Sin batería', si: 'Con batería' }} onCambio={(t) => cambia({ bateria: t === 'si' ? BATERIA_INICIAL : undefined })} />
         {b && (
           <>
             <CampoRango etiqueta="Capacidad" unidad="kWh" valor={b.capacidad_kWh} min={0} max={100000} onValor={(x) => cambia({ bateria: { ...b, capacidad_kWh: x } })} />

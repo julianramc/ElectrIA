@@ -358,7 +358,7 @@ export default function SingleLineDiagram({
               const lines = [
                 `${runsOf(f) > 1 ? `${runsOf(f)} × ` : ''}${f.cores}C × ${sizeTight(f.cableCsaMm2)} · ${f.lengthM} m`,
                 ...(t ? [`CU/${t.code}`] : []),
-                ...(t?.armoured ? [`+1C ${sizeTight(cpcOf(f))} ECC`] : []),
+                ...(t?.armoured ? [`+1C ${sizeTight(cpcOf(f, project))} ECC`] : []),
                 `Vd ${fmtFixed(r.vdTotalPct, 1)}% total`
               ];
               return lines.map((l, k) => (

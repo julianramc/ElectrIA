@@ -5,7 +5,8 @@ import './heredado.css';
 
 export * from './componentes';
 export { entrarPagina, revelarDesde } from './movimiento';
+export { Esquema, type ColorHilo, type DatosEsquema } from './Esquema';
 export { Conductores } from './Conductores';
 export { BarrasMes } from './BarrasMes';
 export { CampoRango } from './CampoRango';
-export { Esquema, type ColorHilo, type DatosEsquema } from './Esquema';
+export { CampoLista } from './CampoLista';

@@ -1,5 +1,7 @@
 import { sizeText } from './cableTable';
 import { fasesCircuito } from './co/tablero';
+import { nombreTamano } from './co/tuberia';
+import { tuberiaCircuito } from './co/tuberiaCircuito';
 import { tr } from '../idioma';
 import type { Board, Feeder, PointType, Project, Rmu } from '../types';
 import { form4SizeText } from './form4';
@@ -188,7 +190,7 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
       // With an earthing schematic, its pits are counted below instead.
       if (!p.earthingPlan) add('I', `earth-pit:${el}`, tr`Earth pit: ${el} m copper-bonded earth electrode with inspection pit and cover, tested`, 'no', b.earthing?.pits ?? 2, b.id);
       const inc = p.feeders.find((f) => f.feedsBoardId === b.id);
-      const mm = b.earthing?.conductorMm2 ?? (inc ? Math.max(16, cpcOf(inc)) : 50);
+      const mm = b.earthing?.conductorMm2 ?? (inc ? Math.max(16, cpcOf(inc, p)) : 50);
       add('I', `met:${mm}`, tr`Main earth terminal bar with test link; earth conductor 1C × ${mm} mm² Cu/PVC to the pits (length to site)`, 'set', 1, b.id);
     }
     if (b.sourceKva) {
@@ -318,7 +320,9 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
     if (p.perfil === 'co' && !f.cableType && !t.fireRated) {
       // Conductores sueltos en tubería: metros de cada conductor. Sin prensaestopas ni cable armado; la tubería se mide aparte.
       add('E', `wire-conductor:${f.cableCsaMm2}`, tr`Copper conductor ${sizeText(f.cableCsaMm2)}, 75 °C (conductor metres; conduit measured separately)`, 'm', len * f.cores, f.boardId);
-      add('I', `cpc:${cpcOf(f)}`, tr`Equipment grounding conductor ${sizeText(cpcOf(f))} Cu, green (conductor metres)`, 'm', len, f.boardId);
+      add('I', `cpc:${cpcOf(f, p)}`, tr`Equipment grounding conductor ${sizeText(cpcOf(f, p))} Cu, green (conductor metres)`, 'm', len, f.boardId);
+      const t = tuberiaCircuito(p, f), v = t?.resultado.valor;
+      if (t && v) add('H', `conduit:${t.tipo}:${v.tamano.designacion_mm}`, tr`Tubería conduit ${t.nombre}, ${nombreTamano(v.tamano)}`, 'm', f.lengthM * t.tubos, f.boardId, { quantitySource: tr('Longitud del circuito por número de tuberías; curvas, uniones y cajas aparte') });
       continue;
     }
     if (isFinal(f)) {
@@ -326,12 +330,12 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
       // Distinct keys prevent legacy circuit-route rates from silently transferring.
       const basis = { quantitySource: tr('Conductor metres: circuit route length × parallel runs × conductor count; rounded up after aggregation') };
       add('E', `wire-conductor:${f.cableCsaMm2}`, tr`Single-core live / neutral wiring ${f.cableCsaMm2} mm² Cu/PVC (conductor metres; conduit measured separately)`, 'm', len * f.cores, f.boardId, basis);
-      add('I', `cpc:${cpcOf(f)}`, tr`Circuit protective conductor 1C × ${cpcOf(f)} mm² Cu/PVC, green/yellow (conductor metres)`, 'm', len, f.boardId,
+      add('I', `cpc:${cpcOf(f, p)}`, tr`Circuit protective conductor 1C × ${cpcOf(f, p)} mm² Cu/PVC, green/yellow (conductor metres)`, 'm', len, f.boardId,
         { quantitySource: tr('CPC conductor metres: circuit route length × parallel runs; rounded up after aggregation') });
       continue;
     }
     add('E', `cable:${t.value}:${f.cores}C:${f.cableCsaMm2}`, `${f.cores}C × ${f.cableCsaMm2} mm² Cu ${t.label.replace(/ \(.*\)$/, '')}`, 'm', len, f.boardId);
-    const cpc = cpcOf(f);
+    const cpc = cpcOf(f, p);
     if (t.armoured) add('I', `ecc:${cpc}`, tr`Earth continuity conductor 1C × ${cpc} mm² Cu/PVC, green/yellow`, 'm', len, f.boardId);
     // Two ends per run: glands and lugs
     const g = glandSize(f.cableCsaMm2, f.cores);

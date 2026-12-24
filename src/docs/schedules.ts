@@ -35,7 +35,7 @@ export function cableSchedule(project: Project): Schedule {
         const r = evaluateFeeder(project, f);
         return [
           `C-${f.id}`, f.boardId, f.feedsBoardId ?? f.name, (() => { const c = cableRefOf(project, f); return `${c.ref}${c.fireRated ? ' *' : ''}`; })(), cableTypeOf(project, f).label, cableSizeText(f),
-          cpcOf(f), fig.plain(cableLengthM(f.lengthM), 2), f.trayRoute ?? '', fig.current(r.breakerIb ?? r.ib), f.breakerRatingA, fig.current(r.ampacity), fig.pct(r.vdPct), fig.pct(r.vdTotalPct),
+          cpcOf(f, project), fig.plain(cableLengthM(f.lengthM), 2), f.trayRoute ?? '', fig.current(r.breakerIb ?? r.ib), f.breakerRatingA, fig.current(r.ampacity), fig.pct(r.vdPct), fig.pct(r.vdTotalPct),
           STATUS_TEXT[r.status]
         ];
       })

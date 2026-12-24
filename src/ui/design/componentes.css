@@ -173,6 +173,7 @@ button.ed-chip:active, .ed-boton:active { scale: .97; }
 /* Página Solar: dos tarjetas por fila si caben. */
 .ed-pareja { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; align-items: start; margin-bottom: 16px; }
 .ed-pareja > .ed-radiacion { width: 100%; margin: 0; }
+.ed-seccion { margin-top: 16px; }
 .ed-columna { display: grid; gap: 12px; min-width: 0; }
 .ed-grafica { padding: 16px 20px; border: 1px solid var(--ed-borde); border-radius: 8px; background: var(--ed-superficie-1); }
 .ed-grupo { border-top: 1px solid var(--ed-borde); }

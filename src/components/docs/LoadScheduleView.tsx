@@ -13,7 +13,7 @@ import { supplyChain } from '../../model/transformers';
 import { Keyboard, ListPlus, Scale, ShieldCheck, Square, SquareDashed, Trash2, X } from 'lucide-react';
 import { RCD_TYPES, type Board, type Feeder, type Phase, type PointType, type Project, type RcdType, type SpareWay } from '../../types';
 import { sizesWith, sizeCell } from '../../calc/cableTable';
-import { defaultCpcMm2 } from '../../calc/earthing';
+import { cpcAuto } from '../../calc/cableTable';
 import { breakerRatings } from '../../calc/sizing';
 import { RCBO_KIND_TEXT, type RcboKind, elcbGroups, itemizedTypes, loadItemsText, missingWatts, oddElcbCircuits, pointColumns, pointLabel, pointWattsFor, isScheduleCircuit, rcbosOf, circuitCategory, type ElcbGroup } from '../../calc/loadSchedule';
 import { settingsOf } from '../../types';
@@ -42,6 +42,7 @@ import { screenBoardOrder, screenOrder } from '../../model/scheduleBoardFilter';
 import CircuitEditDialog from './CircuitEditDialog';
 import ElcbDialog, { type ElcbTarget, type ElcbValues } from './ElcbDialog';
 import { addBoardElcb, editElcbAt, ELCB_SIZES, newElcbsChoice, regroupElcbs, setNewRcbos, removeElcbAt, resizeElcb, setNewElcbSize, setNoRcd, setRcbo, type ElcbSize } from '../../model/elcbs';
+import DemandaTablero from '../DemandaTablero';
 import ElcbCellMenu, { ElcbSizes, elcbWaysText } from './ElcbCellMenu';
 import RegroupDialog from './RegroupDialog';
 import TemplateExportDialog from './TemplateExportDialog';
@@ -711,7 +712,7 @@ export default function LoadScheduleView({
                         </td>
                         <td>
                           <select data-cell={cell(f.id, 'ecc')} value={f.cpcMm2 ?? ''} onChange={(e) => patch(f.id, { cpcMm2: e.target.value === '' ? undefined : +e.target.value })} title={tr('Protective (earth) conductor')}>
-                            <option value="">{sizeCell(defaultCpcMm2(f.cableCsaMm2, f.breakerRatingA))}</option>
+                            <option value="">{sizeCell(cpcAuto(f, project))}</option>
                             {sizesWith(f.cpcMm2).filter((c) => c <= f.cableCsaMm2 || c === f.cpcMm2).map((c) => <option key={c} value={c}>{sizeCell(c)}*</option>)}
                           </select>
                         </td>
@@ -771,6 +772,10 @@ export default function LoadScheduleView({
             {otherFeeders.length > 0 && tr` Also on this board (not schedule circuits): ${otherFeeders.map((f) => f.id).join(', ')}.`}
           </p>
         </>
+      )}
+      {co && (form === 'db' || form === 'md') && (
+        <DemandaTablero key={board.id} project={project} board={board} onTablero={(p) => setBoard(p)}
+          onClase={(id, claseDemanda) => onChange({ ...project, feeders: project.feeders.map((f) => (f.id === id ? { ...f, claseDemanda } : f)) })} />
       )}
     </Page>
   );

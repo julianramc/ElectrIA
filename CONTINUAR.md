@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 23 dic 2026 · Rama: `fase-2-5-creg-174` (parte de `fase-2-4-baterias`) · Base: LV Design Studio v2.559.0
+Actualizado: 23 dic 2026 · Rama: `fase-2-8-regulacion` (parte de `fase-2-7-calibre-tuberia`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 2.6, cuadro de cargas.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4) y luego el de la 2.5.
+**Siguiente tarea: 3.1, protecciones.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7) y luego el de la 2.8.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -215,6 +215,37 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
 **La fase cierra cuando** el ejemplo se arma completo en español, el unifilar muestra los colores del RETIE y las pruebas IEC siguen
 pasando. Cumplido.
 
+## Guías de instalación
+
+Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). Van en paralelo y no bloquean las fases. No son de un proyecto: la pantalla (`src/components/GuiasInstalacion.tsx`) se abre desde el inicio.
+
+- [x] **G.1** Luz exterior con fotocelda.
+  - **Contenido:** `src/guias/`, una guía por archivo. `armar(elegido)` devuelve materiales, pasos y esquema según lo que la persona tiene. Se escribe directo en español, sin `tr()`.
+  - **Esquema:** datos (aparatos, hilos y empalmes numerados) que dibuja `Esquema`, en `src/ui/design/`. Cada paso resalta sus hilos.
+  - **Colores:** negro a la fase, blanco al neutro y rojo a la lámpara (instructivos Truper 47228 y 47229, e Intermatic K121). Con dos fases el blanco va a la segunda, y la guía lo advierte.
+  - **Avance:** lo marcado y lo elegido se guardan en el equipo (`electria.guia.<id>`), no en el proyecto.
+  - **Límite:** es para la luz de una casa o finca. No sirve para redes de alumbrado público (RETIE, Libro 3, 3.14.3), que además piden el RETILAP; no se pudo abrir el Libro 3 de 2026.
+  - **Pendiente:** probarla en un trabajo real.
+- [x] **G.2** El esquema en 3D (`src/equipos3d/`, con three.js 0.188, MIT, empaquetado: la app no usa internet).
+  - **Piezas:** cada equipo es una función que devuelve su modelo y sus bornes, en centímetros. Se registran en `PIEZAS` (`index.ts`). Los tamaños son los usuales, no los de una marca.
+  - **Montaje:** datos, no dibujo: piezas con su sitio y cables de `pieza.borne` a `pieza.borne`. `montar()` falla si un borne no existe. Es el formato para que la IA arme proyectos (G.5).
+  - **Visor** (`visor.ts`, `src/components/Visor3D.tsx`): dibuja solo cuando algo cambia. Los puntos muestran el camino de la corriente, no su sentido: es alterna. Los cables van más gruesos que en la realidad.
+  - **Igual al plano:** los cables del 3D se llaman como los hilos del esquema, y una prueba compara nombres, colores y números.
+  - **Si no hay WebGL** o el sistema quita la tarjeta gráfica, queda el esquema plano y la guía lo dice.
+  - **Pendiente:** verlo en un celular real. Aquí se probó con la gráfica simulada de Chromium.
+- [x] **G.3** Toma de 120 V y luz con suiche conmutable (`src/guias/toma.ts`, `src/guias/suiche.ts`).
+  - **Toma:** dorado la fase, plateado el neutro y verde la tierra (instructivo Leviton 5320). Cerca del agua va GFCI, por los bornes LINE (Leviton GFTA1; RETIE, Libro 3, 3.28.1). Con seis cables en la caja, los empalmes llevan puente.
+  - **Conmutable:** la fase entra por el común del primero, la lámpara sale del común del segundo y los viajeros van en los dorados (Leviton 5603). El neutro no pasa por los suiches (RETIE, Libro 3, 3.17.20).
+  - **Piezas nuevas** (`src/equipos3d/pared.ts`): `toma`, `suiche` y `marca`, un punto numerado sin empalme. El `tablero` ya deja escoger el orden de sus barrajes y si los cables salen por arriba o por abajo.
+  - **`notaEsquema`:** cada guía dice qué son sus números, porque no siempre son empalmes.
+- [x] **G.4** Ducha eléctrica y motor (`src/guias/ducha.ts`, `src/guias/motor.ts`).
+  - **Ducha:** circuito exclusivo, conector a prueba de agua y breaker fuera del alcance (RETIE, Libro 3, 3.17.15). Si la resistencia no es blindada, breaker diferencial. En uno de un polo, el neutro de la ducha va al breaker y no al barraje (Square D HOM115GFI).
+  - **Motor trifásico:** triángulo une U1-W2, V1-U2 y W1-V2; estrella, W2-U2-V2 (Siemens 1LG0). Solo motores de seis bornes: los de 9 y 12 cables, comunes en 220/440 V, no están y la guía lo dice.
+  - **Motor de 120 V:** la fase pasa por los tres polos del guardamotor en serie (guía técnica de Siemens y FA240644 de Schneider).
+  - **Lo que no calcula:** el breaker y el calibre del motor. La guía pide que los calcule un electricista con la corriente de la placa. Más adelante los puede dar el motor de cálculo.
+  - **`aviso`:** texto que sale antes que todo en una guía que no es para una primera vez.
+  - **Piezas nuevas** (`src/equipos3d/maquinas.ts`): `ducha`, `guardamotor` y `motor`; y `muro` en `pared.ts`. El breaker ya puede ser diferencial.
+
 ## Fase 2: solar y conductores
 
 - [x] **2.1** `src/calc/fv/`, portado de pvlib 0.16.2 (en `..\referencias\pvlib-python`; licencia en `THIRD_PARTY.md`): posición solar SPA, irradiancia en
@@ -275,34 +306,33 @@ pasando. Cumplido.
   - **Sin leer:** la 101 097 de 2026 (topes por precio de escasez, artículos 24 y 25) y la 101 125 de 2026; el sitio de la CREG no respondió. El borrador 701 160 de 2026 no se usó.
   - **No incluye:** subsidio ni contribución, alumbrado público, impuestos, tope por precio de escasez, ni usuarios con precio pactado. La bolsa va con un promedio.
   - **Autogeneración remota y comunidades energéticas** (101 099 de 2026 y 101 072 de 2025) quedan fuera.
-
-## Guías de instalación
-
-Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). El PR de las guías sale de `fase-2-5-creg-174` y no bloquea las fases. No son de un proyecto: la pantalla (`src/components/GuiasInstalacion.tsx`) se abre desde el inicio.
-
-- [x] **G.1** Luz exterior con fotocelda.
-  - **Contenido:** `src/guias/`, una guía por archivo. `armar(elegido)` devuelve materiales, pasos y esquema según lo que la persona tiene. Se escribe directo en español, sin `tr()`.
-  - **Esquema:** datos (aparatos, hilos y empalmes numerados) que dibuja `Esquema`, en `src/ui/design/`. Cada paso resalta sus hilos.
-  - **Colores:** negro a la fase, blanco al neutro y rojo a la lámpara (instructivos Truper 47228 y 47229, e Intermatic K121). Con dos fases el blanco va a la segunda, y la guía lo advierte.
-  - **Avance:** lo marcado y lo elegido se guardan en el equipo (`electria.guia.<id>`), no en el proyecto.
-  - **Límite:** es para la luz de una casa o finca. No sirve para redes de alumbrado público (RETIE, Libro 3, 3.14.3), que además piden el RETILAP; no se pudo abrir el Libro 3 de 2026.
-  - **Pendiente:** probarla en un trabajo real.
-- [x] **G.2** El esquema en 3D (`src/equipos3d/`, con three.js 0.188, MIT, empaquetado: la app no usa internet).
-  - **Piezas:** cada equipo es una función que devuelve su modelo y sus bornes, en centímetros. Se registran en `PIEZAS` (`index.ts`). Los tamaños son los usuales, no los de una marca.
-  - **Montaje:** datos, no dibujo: piezas con su sitio y cables de `pieza.borne` a `pieza.borne`. `montar()` falla si un borne no existe. Es el formato para que la IA arme proyectos (G.5).
-  - **Visor** (`visor.ts`, `src/components/Visor3D.tsx`): dibuja solo cuando algo cambia. Los puntos muestran el camino de la corriente, no su sentido: es alterna. Los cables van más gruesos que en la realidad.
-  - **Igual al plano:** los cables del 3D se llaman como los hilos del esquema, y una prueba compara nombres, colores y números.
-  - **Si no hay WebGL** o el sistema quita la tarjeta gráfica, queda el esquema plano y la guía lo dice.
-  - **Pendiente:** verlo en un celular real. Aquí se probó con la gráfica simulada de Chromium.
-- [x] **G.3** Toma de 120 V y luz con suiche conmutable (`src/guias/toma.ts`, `src/guias/suiche.ts`).
-  - **Toma:** dorado la fase, plateado el neutro y verde la tierra (instructivo Leviton 5320). Cerca del agua va GFCI, por los bornes LINE (Leviton GFTA1; RETIE, Libro 3, 3.28.1). Con seis cables en la caja, los empalmes llevan puente.
-  - **Conmutable:** la fase entra por el común del primero, la lámpara sale del común del segundo y los viajeros van en los dorados (Leviton 5603). El neutro no pasa por los suiches (RETIE, Libro 3, 3.17.20).
-  - **Piezas nuevas** (`src/equipos3d/pared.ts`): `toma`, `suiche` y `marca`, un punto numerado sin empalme. El `tablero` ya deja escoger el orden de sus barrajes y si los cables salen por arriba o por abajo.
-  - **`notaEsquema`:** cada guía dice qué son sus números, porque no siempre son empalmes.
-- [x] **G.4** Ducha eléctrica y motor (`src/guias/ducha.ts`, `src/guias/motor.ts`).
-  - **Ducha:** circuito exclusivo, conector a prueba de agua y breaker fuera del alcance (RETIE, Libro 3, 3.17.15). Si la resistencia no es blindada, breaker diferencial. En uno de un polo, el neutro de la ducha va al breaker y no al barraje (Square D HOM115GFI).
-  - **Motor trifásico:** triángulo une U1-W2, V1-U2 y W1-V2; estrella, W2-U2-V2 (Siemens 1LG0). Solo motores de seis bornes: los de 9 y 12 cables, comunes en 220/440 V, no están y la guía lo dice.
-  - **Motor de 120 V:** la fase pasa por los tres polos del guardamotor en serie (guía técnica de Siemens y FA240644 de Schneider).
-  - **Lo que no calcula:** el breaker y el calibre del motor. La guía pide que los calcule un electricista con la corriente de la placa. Más adelante los puede dar el motor de cálculo.
-  - **`aviso`:** texto que sale antes que todo en una guía que no es para una primera vez.
-  - **Piezas nuevas** (`src/equipos3d/maquinas.ts`): `ducha`, `guardamotor` y `motor`; y `muro` en `pared.ts`. El breaker ya puede ser diferencial.
+- [x] **2.6** Demanda del tablero. `demandaGeneral` y `demandaOpcional` (`src/calc/co/demanda.ts`) hacen la sección 220 de la NTC 2050; `demandaEpm` (`demandaEpm.ts`), las curvas de RA8-009.
+  `demandaTablero.ts` reúne los circuitos del tablero y convierte el resultado en un factor que `boardDiversity` aplica. Así la acometida, el unifilar, el cuadro y las cantidades dicen lo mismo.
+  El método se guarda en `Board.demanda` y el tipo de cada circuito en `Feeder.claseDemanda` (si falta, sale de sus puntos). Sin método nada cambia.
+  - **Comprobado:** ejemplos D1(a), D2(b), D3 y los tramos de D4(a) del anexo D; ejemplos 1 y 3 de RA8-009; y la vivienda de ejemplo a mano: 10.728 VA con 140 m².
+  - **Alumbrado:** cuenta el mayor entre área × VA/m² y lo conectado. Es lo que hace el ejemplo D3 de la norma. En vivienda, las tomas de uso general van dentro de ese valor, 220.14(J).
+  - **Cocina y lavandería:** se cuentan al menos dos circuitos y uno, de 1.500 VA, aunque el tablero no los tenga, y sale un aviso.
+  - **Método opcional (220.82):** solo se aplica en red de tres hilos y con acometida de 100 A o más; si no, muestra el valor y dice por qué no lo usa.
+  - **EPM tiene dos ediciones vigentes a la vista.** La de 2019 solo trae la curva de EPM para estratos 1 y 2; las de 3 y 4, y 5 y 6 salen de la de 2017 (Valle de Aburrá). Sirven para grupos: una sola vivienda va con la NTC 2050.
+  - **Pendiente de confirmar contra la página:** en `src/norms/tables/ntc-2050-220.json`, las filas con `pendiente: true` (Tabla 220.12 fuera de vivienda y tienda, 220.42 de hospital, hotel y depósito, 220.55 y 220.56). Salen de una
+    transcripción automática de las imágenes. Al usarlas, el resultado lo avisa. Páginas del PDF: 76, 78, 80 y 81.
+  - **No incluye:** demanda del neutro (220.61), calefacción, vitrinas y rieles (220.43), viviendas multifamiliares por la NTC (220.84) ni el factor de EPM para inmuebles de 14 kVA o más.
+- [x] **2.7** Calibre y tubería. `calibreCircuito` (`src/calc/co/calibre.ts`) saca calibre y protección de una carga; `tuberiaMinima` y `llenadoTuberia` (`tuberia.ts`), el tubo del capítulo 9. Están en Cálculos rápidos.
+  `tuberiaCircuito.ts` los aplica a cada circuito del proyecto. Se ve en el formulario del circuito, el panel de resultados, el cuadro de cargas y las cantidades (metros de tubería, sin curvas, uniones ni cajas).
+  - **Se guarda en `Feeder.tuberia`:** tipo, tamaño, aislamiento y corridas separadas. Sin nada escogido usa PVC cédula 40 y THHN/THWN-2, y el tamaño mínimo. La cédula 40 tiene menos espacio que el tipo A.
+  - **Corridas en paralelo:** con "cada corrida en su propia tubería" cada tubo cuenta 3 conductores y el agrupamiento no baja la ampacidad. Se cuenta una tierra por corrida en los dos casos.
+  - **Tierra de equipos, 250.122(B):** `cpcOf` crece en la misma proporción que las fases (en kcmil) cuando son mayores que el calibre mínimo por ampacidad. Ese mínimo sale de la regla del motor: que cubra la protección.
+    Hay que pasarle el proyecto (`cpcOf(f, project)`): sin él supone 30 °C.
+  - **De dónde salen las áreas:** la copia digital de la norma trae incompletas las tablas 4 y 5. Lo que falta se convirtió de tablas NEC públicas en pulgadas y se comparó con el Anexo C, que sí está completo: 3.544 cantidades,
+    3.456 iguales, 87 a un conductor por el redondeo y una mal transcrita. Falta verlas en las páginas 954 a 960 del PDF. XHHW-2 desde 600 kcmil queda sin valor.
+  - **Comprobado:** calibre con el ejemplo D3(a) de la norma, en sus dos variantes, y tres ejemplos de EC&M; llenado con cuatro casos de EC&M y las cantidades del Anexo C; 250.122(B) con el caso de Electrical Contractor.
+  - **No incluye:** varios circuitos en la misma tubería, que bajan la ampacidad. Hoy cada circuito va en la suya.
+- [x] **2.8** Regulación de tensión. `regulacion.ts` calcula la caída de un tramo, la acumulada y los límites; `regulacionProyecto.ts` lo aplica con las caídas que ya da `voltageDrop.ts` (no hay un segundo motor). Se ve en la página de caída de
+  tensión, en su PDF, en los pendientes del proyecto y en Cálculos rápidos.
+  - **Qué obliga y qué no:** el RETIE obliga a 3 % en la acometida y 5 % en alimentadores y ramales (Libro 3, Título 26, literal f, página 144). El 3 % en un alimentador o en un ramal es una nota informativa de la NTC 2050, que según 90.5(C) no obliga: sale "Revisar", no "No cumple".
+  - **La acometida va aparte del 5 %.** El límite del proyecto (`vdLimitPct`, 5 % en Colombia) sigue midiendo de la fuente a la carga con la acometida adentro: es más exigente que el RETIE. Si se quiere usar todo el margen del RETIE hay que subirlo en Ajustes; los dos máximos obligatorios se siguen revisando.
+  - **Cuál cable es la acometida:** el que se escribe en el primer tablero o, si no hay, el único que sale de ese tablero cuando no tiene transformador propio. Se corrige en el circuito, campo "Tramo" (`Feeder.tramo`).
+  - **Constantes de EPM:** la fórmula da las de SOP-01-2 (media tensión, ACSR) y las de HE-01-1. En SOP-01-2 la columna K está con la tensión en voltios y hay que multiplicarla por 10⁶ para tener % por kVA·km. Sus filas de 7,62 kV monofásico no
+    cuadran con esa fórmula (usan 7,6 kV y no cuentan el regreso): resolverlo en la 4.2 antes de usarlas.
+  - **Las dos filas dañadas de HE-01-1** (FP 0,9): 1/0 debe ser 4,052 × 10⁻⁴ y trae la de 2 AWG a 208 V; 4/0 debe ser 2,1508 × 10⁻⁴ y parte de la K de 2/0 a 208 V. SOP-01-2 no trae cables de baja tensión, así que se comprobó con las demás columnas de la misma hoja.
+  - **Comprobado:** cuatro circuitos resueltos de PDHonline E426 a menos de 1,5 %, tres constantes de HE-01-1 y cuatro de SOP-01-2 con seis cifras.

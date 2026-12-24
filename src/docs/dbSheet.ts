@@ -154,7 +154,7 @@ export function buildDbSheet(project: Project, boardId: string): DbSheet {
     line[at('ref')] = r.ref;
     line[at('mcb')] = f.breakerRatingA;
     line[at('wire')] = sizeValue(f.cableCsaMm2);
-    line[at('ecc')] = sizeValue(cpcOf(f));
+    line[at('ecc')] = sizeValue(cpcOf(f, project));
     line[at('room')] = f.room ?? f.name ?? '';
     for (const p of points) line[at(`pt:${p.value}`)] = f.points?.[p.value] || '';
     // Mixed items show each item's own watts, e.g. "10 / 20" for 6 × L1 10 W + 4 × L2 20 W.

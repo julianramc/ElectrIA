@@ -10,14 +10,14 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | --- | --- | --- |
 | 0. Cimientos | Casi cerrada | Compilar el APK en GitHub e instalarlo en un celular real |
 | 1. Perfil Colombia | Cerrada | Nada que bloquee; quedan mejoras anotadas |
-| 2. Solar y conductores | En curso | 2.1 a 2.5 hechas; faltan 2.6 a 2.8 |
+| 2. Solar y conductores | Hecha | Unir los PR en orden |
 | 3. Protección y memorias | Sin empezar | 3.1 a 3.6 |
 | 4. Media tensión | Sin empezar | 4.1 a 4.4 |
 | 5. Copiloto IA y rayos | Sin empezar | 5.1 a 5.6 |
 | 6. Pulido y publicación | Sin empezar | 6.1 a 6.5 |
 | G. Guías de instalación | En curso | G.1 a G.4 hechas; falta G.5 |
 
-**Siguiente tarea: 2.6.**
+**Siguiente tarea: 3.1.**
 
 ## Cómo tomar una tarea
 
@@ -75,8 +75,9 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 
 - [ ] **Cortocircuito en 120/240 V:** falta modelar el transformador de devanado partido con una fuente confiable. Hoy sale "sin dato". Va con la 3.2.
 - [ ] **Otros estudios en 120/240 V** (`SIN_ADAPTAR` en `src/calc/sistema.ts`): lazo de tierra, arranque de motores, flujo desbalanceado, plantas, por unidad, factor de potencia, solar y OpenDSS.
-- [ ] **Corridas en paralelo:** se cuentan todas en el mismo tubo. Falta un dato para decir que cada una va en el suyo. Va con la 2.7.
-- [ ] **Tierra de equipos:** no se aumenta por caída de tensión, 250.122(B). Va con la 2.7.
+- [x] **Corridas en paralelo:** se puede decir que cada una va en su propio tubo (hecho en la 2.7).
+- [x] **Tierra de equipos:** crece con las fases, 250.122(B) (hecho en la 2.7).
+- [ ] **Varios circuitos en la misma tubería:** falta poder juntarlos para revisar el llenado y bajar la ampacidad. Hoy cada circuito va en su tubo.
 - [ ] **Precios:** los ítems salen "falta el precio" hasta tener una lista en pesos. Va con la 3.6.
 
 ## Fase 2: solar y conductores
@@ -93,29 +94,13 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
   consumo sale de la factura y de una curva del día, medida o escrita por el usuario.
 - [x] **2.5** Excedentes con la CREG 174 de 2021 en la página Solar: crédito de energía, venta de lo que pasa del crédito y ahorro del año, con los cambios de 2025. Las
   tarifas las escribe el usuario. Revisar si la CREG ya expidió la regla del MCm antes de volver a tocarla (ver `CONTINUAR.md`).
+- [x] **2.6** Demanda del tablero en el cuadro de cargas: método general y opcional de la NTC 2050 (sección 220) y curvas de EPM (RA8-009). Muestra el factor de cada tipo
+  de carga y lo aplica a la acometida. Pasa los ejemplos D1(a), D2(b), D3 y D4(a) de la norma y los de EPM. Falta confirmar unas filas contra la página (ver `CONTINUAR.md`).
+- [x] **2.7** Calibre y tubería: tubo mínimo de cada circuito según el capítulo 9, corridas en tubos separados, tierra que crece con las fases y metros de tubería en las cantidades. También hay dos cálculos sueltos
+  en Cálculos rápidos. Pasa el ejemplo D3(a) de la norma, siete casos publicados y las cantidades del Anexo C.
+- [x] **2.8** Regulación por tramos: acometida, alimentadores y ramal, con lo que obliga el RETIE y lo que recomienda la NTC 2050. Pasa cuatro circuitos de libro y las constantes de EPM. Las dos filas dañadas de HE-01-1 quedaron explicadas en `CONTINUAR.md`.
 
-### 2.6 Cuadro de cargas con factores de demanda
-
-- **Qué hacer:** demanda con los factores de la NTC 2050 (sección 220) y la demanda diversificada de EPM (RA8-009). El usuario elige el método y ve el factor aplicado.
-- **Base:** `src/calc/panelDemand.ts`, `loadSchedule.ts` y `phaseBalance.ts`. Los valores van a `src/norms/tables/` con tabla y página.
-- **Pruebas:** tres casos de libro, uno de ellos la vivienda de ejemplo.
-
-### 2.7 Calibre y tubería
-
-- **Ya existe:** ampacidad con temperatura, agrupamiento y tope de terminales en `src/calc/co/ampacidad.ts`.
-- **Falta:** llenado de tubería (capítulo 9), corridas en tubos separados, 250.122(B) y medir la tubería en las cantidades.
-- **Valores que faltan:** áreas de tubería y de conductores con aislamiento, del capítulo 9.
-- **Pruebas:** tres casos de libro para calibre y tres para llenado.
-
-### 2.8 Regulación de tensión
-
-- **Qué hacer:** caída por tramo y acumulada desde la acometida, con el Medidor de límite.
-- **Base:** `src/calc/voltageDrop.ts` y `src/calc/co/conductores.ts`. Comparar con las constantes de EPM (SOP-01-2).
-- **Cuidado:** en la hoja K REG de HE-01-1 dos valores no cuadran (1/0 y 4/0 con factor de potencia 0,9). Verificar contra SOP-01-2 antes de usarlos.
-- **Límite:** citar de dónde sale cada porcentaje y si es obligatorio o recomendado.
-- **Pruebas:** tres casos de libro.
-
-**La fase cierra cuando** 5 kWp en Medellín da la energía anual a menos de 3 % de pvlib, y calibres y regulación pasan tres casos de libro cada uno.
+**Cerrada:** 5 kWp en Medellín da la energía anual a menos de 3 % de pvlib, y calibres y regulación pasan más de tres casos de libro cada uno.
 
 ## Fase 3: protección y memorias
 

@@ -96,10 +96,10 @@ function cableLoop(project: Project, f: Feeder): Impedance {
   const km = cableLengthM(f.lengthM) / 1000, family = feederFamily(project, f);
   // The protective conductor is of the cable's family; a size that family is not made in (a small separate
   // conductor beside an aluminium cable) is taken as copper.
-  const cpcFamily = resolveCable(cpcOf(f), family) ? family : undefined;
+  const cpcFamily = resolveCable(cpcOf(f, project), family) ? family : undefined;
   return {
     // Each run carries its own protective conductor, in parallel too.
-    r: ((rOperatingOhmPerKm(f.cableCsaMm2, undefined, family) + rOperatingOhmPerKm(cpcOf(f), undefined, cpcFamily)) * km) / runsOf(f),
+    r: ((rOperatingOhmPerKm(f.cableCsaMm2, undefined, family) + rOperatingOhmPerKm(cpcOf(f, project), undefined, cpcFamily)) * km) / runsOf(f),
     x: (getCable(f.cableCsaMm2, family).xOhmPerKm * km) / runsOf(f)
   };
 }
@@ -344,7 +344,7 @@ export function evaluateEarthing(project: Project, f: Feeder, standby?: ReturnTy
   // each CPC carries 1 ÷ runs of the total there. Whether that holds for every fault (a fault inside one
   // run, unequal runs, a shared CPC) isn't known from the data, so a pass that relies on sharing is only
   // 'warn'. The total fault current still sets the disconnection check above.
-  const cpcMm2 = cpcOf(f);
+  const cpcMm2 = cpcOf(f, project);
   const runs = runsOf(f);
   const cpcCurrentA = faultA / runs;
   const k = kCpcOf(feederFamily(project, f));
