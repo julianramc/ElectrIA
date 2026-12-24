@@ -22,3 +22,9 @@ Lo que ElectrIA copió o portó, con su origen. El código heredado de LV Design
 - **Cambios:** se tomaron 6 variables y se escribieron en el formato de `src/calc/fv/datosSolares.ts`, sin cambiar ningún valor. La hora legal
   de Leticia se puso en UTC-5; la NSRDB trae UTC-4.
 - **Cita:** Sengupta, M. y otros (2018), "The National Solar Radiation Data Base (NSRDB)", *Renewable and Sustainable Energy Reviews* 89, 51-60.
+
+## Curva de consumo residencial
+
+- **Origen:** Hernández, K. y Carrillo, J. (2017), *Análisis de la curva de demanda eléctrica para usuarios residenciales estrato 4 en la ciudad de Bogotá ante diferentes escenarios
+  de los hábitos de consumo*, trabajo de grado, Universidad Distrital Francisco José de Caldas: https://repository.udistrital.edu.co/server/api/core/bitstreams/80f1d919-b15b-402e-acdc-dce3ba001d96/content
+- **Qué se incluye:** las 24 potencias medias por hora de la tabla IV, en `src/calc/fv/consumo.ts`. No se copió texto ni figuras.

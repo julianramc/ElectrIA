@@ -7,3 +7,4 @@ export * from './componentes';
 export { entrarPagina, revelarDesde } from './movimiento';
 export { Conductores } from './Conductores';
 export { BarrasMes } from './BarrasMes';
+export { CampoRango } from './CampoRango';

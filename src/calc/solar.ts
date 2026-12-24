@@ -1,5 +1,6 @@
 import { tr } from '../idioma';
 import type { Project } from '../types';
+import type { AlmacenamientoFv } from './fv/flujos';
 import type { PerdidasFv } from './fv/perdidas';
 import type { Montaje } from './fv/potencia';
 import { enColombia } from './perfilActivo';
@@ -79,6 +80,8 @@ export interface PvSystem {
   montaje?: Montaje;
   /** Solo las que el usuario cambió; las demás son las de PVWatts (calc/fv/perdidas). */
   perdidas_pct?: PerdidasFv;
+  /** Consumo del sitio, batería y si trabaja sin red. */
+  almacenamiento?: AlmacenamientoFv;
 }
 
 /** Lo que sizePv necesita saber de la red y del sitio, aparte de la tensión. */

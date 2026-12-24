@@ -177,3 +177,4 @@ button.ed-chip:active, .ed-boton:active { scale: .97; }
 .ed-grafica { padding: 16px 20px; border: 1px solid var(--ed-borde); border-radius: 8px; background: var(--ed-superficie-1); }
 .ed-grupo { border-top: 1px solid var(--ed-borde); }
 .ed-grupo > div { display: grid; gap: 12px; padding: 4px 0 12px; }
+.ed-horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }

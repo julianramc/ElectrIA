@@ -10,13 +10,13 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | --- | --- | --- |
 | 0. Cimientos | Casi cerrada | Compilar el APK en GitHub e instalarlo en un celular real |
 | 1. Perfil Colombia | Cerrada | Nada que bloquee; quedan mejoras anotadas |
-| 2. Solar y conductores | En curso | 2.1 a 2.3 hechas; faltan 2.4 a 2.8 |
+| 2. Solar y conductores | En curso | 2.1 a 2.4 hechas; faltan 2.5 a 2.8 |
 | 3. Protección y memorias | Sin empezar | 3.1 a 3.6 |
 | 4. Media tensión | Sin empezar | 4.1 a 4.4 |
 | 5. Copiloto IA y rayos | Sin empezar | 5.1 a 5.6 |
 | 6. Pulido y publicación | Sin empezar | 6.1 a 6.5 |
 
-**Siguiente tarea: 2.4.**
+**Siguiente tarea: 2.5.**
 
 ## Cómo tomar una tarea
 
@@ -88,12 +88,8 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
   1.837 kWh/m² al año. Las decisiones están en `CONTINUAR.md`.
 - [x] **2.3** Simulación de un año, hora por hora, en la página Solar y también en 120/240 V: energía de cada mes, kWh/kWp, relación de desempeño y cada pérdida
   editable. 5 kWp en Medellín dan 6.613 kWh al año, igual que pvlib. Queda pendiente dar P50 y P90 con varios años reales.
-
-### 2.4 Baterías
-
-- **Qué hacer:** autoconsumo con batería, profundidad de descarga, eficiencia y días de autonomía para sistemas aislados.
-- **Referencia de método:** SAM y `ssc` (BSD 3; citar archivo si se copia). Necesita la curva de consumo por hora del usuario.
-- **Pruebas:** balance de energía hora a hora que cierre; batería de 0 kWh igual a no tener batería; tres casos resueltos.
+- [x] **2.4** Consumo y batería en la página Solar: autoconsumo, consumo cubierto, sobrantes y faltantes hora por hora, y sistemas aislados con días de autonomía. El
+  consumo sale de la factura y de una curva del día, medida o escrita por el usuario.
 
 ### 2.5 CREG 174 de 2021
 

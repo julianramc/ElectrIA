@@ -5,10 +5,13 @@ import { viviendaEjemplo } from '../../data/viviendaEjemplo';
 import { buildPvReportHtml } from '../../docs/upsSolarReport';
 import { pvToSld } from '../../model/pvFeeder';
 import type { Project } from '../../types';
+import { buildBom } from '../bom';
 import { calibreDe } from '../co/cables';
 import { setPerfil } from '../perfilActivo';
 import { acConnection, PV_DEFAULTS, sizePv, type PvSystem } from '../solar';
 import referencia from './medellin.anual.json';
+import { BATERIA_INICIAL } from './bateria';
+import type { AlmacenamientoFv } from './flujos';
 import { disenoFv } from './proyecto';
 
 const MEDELLIN = await cargarCiudad('medellin');
@@ -66,6 +69,26 @@ describe('energía del proyecto', () => {
     const p = cincoKwp(), { pv, r, anio } = disenoFv(p), html = buildPvReportHtml(p, pv, r, anio);
     for (const t of ['Medellín', '6.613 kWh al año', 'Suciedad 2,0 %', 'Ene', '240 V entre las dos fases']) expect(html).toContain(t);
     expect(html).not.toMatch(/Peak sun hours|phase not set/);
+  });
+});
+
+describe('consumo y batería del proyecto', () => {
+  const con = (x: Partial<AlmacenamientoFv> = {}, pv: Partial<PvSystem> = {}) => cincoKwp({ ...pv, almacenamiento: { consumo: { mensual_kWh: 300 }, ...x } });
+  it('sin el consumo escrito no hay reparto', () => {
+    expect(disenoFv(cincoKwp()).flujos).toBeUndefined();
+    expect(disenoFv(con({ consumo: { mensual_kWh: 0 } })).flujos).toBeUndefined();
+  });
+  it('el ahorro cuenta solo lo que se deja de comprar, y sin red no hay ahorro', () => {
+    const { r, flujos } = disenoFv(con({}, { tariff: 1000 })), v = flujos!.valor!;
+    expect(r.savings).toBeCloseTo((3600 - v.falta_kWh) * 1000, 3);
+    expect(r.savings!).toBeLessThan(referencia.sur10.ac_kWh * 1000);
+    expect(disenoFv(con({ aislado: true, bateria: BATERIA_INICIAL }, { tariff: 1000 })).r.savings).toBeUndefined();
+  });
+  it('el reporte y las cantidades llevan la batería', () => {
+    const p = con({ bateria: BATERIA_INICIAL }), { pv, r, anio, flujos } = disenoFv(p), html = buildPvReportHtml(p, pv, r, anio, flujos);
+    for (const t of ['Consumo y batería', '12,5 kWh y 5,0 kW', 'Universidad Distrital', 'Energía de la red en cada mes']) expect(html).toContain(t);
+    expect(buildBom(p).filter((x) => x.key.startsWith('pv-battery:')).map((x) => x.qty)).toEqual([1]);
+    expect(buildBom(con()).some((x) => x.key.startsWith('pv-battery:'))).toBe(false);
   });
 });
 

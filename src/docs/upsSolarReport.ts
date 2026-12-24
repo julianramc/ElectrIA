@@ -2,6 +2,7 @@ import { tr } from '../idioma';
 import { sizeUps, type UpsSystem } from '../calc/ups';
 import type { Resultado } from '../calc/resultado';
 import type { AnioFv } from '../calc/fv/anio';
+import { AUTONOMIA_INICIAL_DIAS, type AnioConConsumo } from '../calc/fv/flujos';
 import { PERDIDAS, perdidasEnUso } from '../calc/fv/perdidas';
 import { MONTAJE_INICIAL, NOMBRE_MONTAJE, PLANO_INICIAL } from '../calc/fv/proyecto';
 import type { PvResult, PvSystem } from '../calc/solar';
@@ -82,12 +83,33 @@ export function buildUpsReportHtml(project: Project, systems: UpsSystem[]): stri
   return printDoc(project, { title: tr`${project.name} — UPS sizing`, headRight: tr('UPS & battery sizing'), footer: docFooter(project), body: `<style>${CSS}</style>${pages}` });
 }
 
+const co = (x: number, dec = 0) => x.toLocaleString('es-CO', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+const porMes = (kWh: number[]) => `<table><thead><tr>${MESES.map((m) => `<th style="width:auto">${m.slice(0, 3)}</th>`).join('')}</tr></thead><tbody><tr>${kWh.map((x) => `<td>${co(x)}</td>`).join('')}</tr></tbody></table>`;
+
+/** Cuánto del consumo cubren los paneles, y qué hace la batería. */
+function consumoYBateria(s: PvSystem, flujos: Resultado<AnioConConsumo | null>): string {
+  const a = s.almacenamiento, v = flujos.valor, b = a?.bateria;
+  if (!a || !v) return `<p>${flujos.advertencias.map(esc).join(' · ')}</p>`;
+  const forma = !a.consumo.curva ? 'curva medida en 19 casas de estrato 4 de Bogotá (Universidad Distrital, 2017)' : a.consumo.curva.every((x) => x === a.consumo.curva![0]) ? 'igual todo el día' : 'escrita hora por hora';
+  return `${rows([
+    ['Consumo', `${co(a.consumo.mensual_kWh, 0)} kWh al mes; ${forma}`],
+    ['Sistema', a.aislado ? `Aislado, sin red, con ${co(a.autonomia_dias ?? AUTONOMIA_INICIAL_DIAS, 1)} días de autonomía` : 'Conectado a la red'],
+    ['Batería', b ? `${co(b.capacidad_kWh, 1)} kWh y ${co(b.potencia_kW, 1)} kW; descarga ${co(b.descarga_pct)} %, rendimiento ${co(b.rendimiento_pct)} %` : 'Sin batería'],
+    ['Consumo que cubre el sol', `<b>${co(v.cubierto_pct)} %</b>: ${co(v.directo_kWh)} kWh en el momento${b ? ` y ${co(v.descargado_kWh)} kWh de la batería` : ''}`],
+    [a.aislado ? 'Sin servicio' : 'De la red', `${co(v.falta_kWh)} kWh al año${a.aislado ? `, en ${co(v.horasConFalta)} horas` : ''}`],
+    [a.aislado ? 'Sobra y se pierde' : 'Sobra y va a la red', `${co(v.sobra_kWh)} kWh al año. Autoconsumo: ${co(v.autoconsumo_pct)} %`],
+    ...(v.bateriaNecesaria_kWh !== undefined ? [['Batería necesaria', `${co(v.bateriaNecesaria_kWh, 1)} kWh para la autonomía pedida`] as [string, string]] : []),
+    ...(v.panelesNecesarios_kWp !== undefined ? [['Paneles necesarios', `${co(v.panelesNecesarios_kWp, 1)} kWp para cubrir el mes de menos sol`] as [string, string]] : [])
+  ])}
+  ${porMes(v.mensualFalta_kWh)}
+  <p class="note">${a.aislado ? 'Energía sin servicio de cada mes' : 'Energía de la red en cada mes'}, en kWh. ${flujos.advertencias.map(esc).join(' ')} Supone que todos los días se consume igual y promedia cada hora.</p>`;
+}
+
 /** La energía del año simulado con los datos del sitio, con cada supuesto que la mueve. */
-function energiaDelAnio(project: Project, s: PvSystem, anio: Resultado<AnioFv | null>): string {
+function energiaDelAnio(project: Project, s: PvSystem, anio: Resultado<AnioFv | null>, ahorro?: number): string {
   const d = project.radiacion, v = anio.valor;
   if (!d) return '';
   if (!v) return `<p>${anio.advertencias.map((a) => esc(a)).join(' · ')}</p>`;
-  const co = (x: number, dec = 0) => x.toLocaleString('es-CO', { minimumFractionDigits: dec, maximumFractionDigits: dec });
   const plano = { inclinacion_deg: s.inclinacion_deg ?? PLANO_INICIAL.inclinacion_deg, azimut_deg: s.azimut_deg ?? PLANO_INICIAL.azimut_deg };
   const usadas = perdidasEnUso(s.perdidas_pct);
   return `${rows([
@@ -97,14 +119,14 @@ function energiaDelAnio(project: Project, s: PvSystem, anio: Resultado<AnioFv | 
     ['Desempeño (PR)', `${co(v.pr_pct, 1)} %, con ${co(v.plano_kWhm2)} kWh/m² al año en el panel`],
     ['Energía recortada por el inversor', `${co(v.recorte_kWh)} kWh al año`],
     ['Pérdidas del sistema', PERDIDAS.map((p) => `${p.nombre} ${co(usadas[p.id], 1)} %`).join(' · ')],
-    ...(s.tariff !== undefined ? [['Ahorro', `${co(v.ac_kWh * s.tariff)} al año, a ${co(s.tariff, 2)} por kWh`] as [string, string]] : []),
+    ...(s.tariff !== undefined && ahorro !== undefined ? [['Ahorro', `${co(ahorro)} al año, a ${co(s.tariff, 2)} por kWh${s.almacenamiento?.consumo.mensual_kWh ? ', solo por la energía que se deja de comprar' : ''}`] as [string, string]] : []),
     ...(s.gridKgPerKwh > 0 ? [['CO₂ evitado', `${co((v.ac_kWh * s.gridKgPerKwh) / 1000, 1)} t al año, a ${co(s.gridKgPerKwh, 3)} kg/kWh`] as [string, string]] : [])
   ])}
-  <table><thead><tr>${MESES.map((m) => `<th style="width:auto">${m.slice(0, 3)}</th>`).join('')}</tr></thead><tbody><tr>${v.mensual_kWh.map((x) => `<td>${co(x)}</td>`).join('')}</tr></tbody></table>
+  ${porMes(v.mensual_kWh)}
   <p class="note">Energía de cada mes en kWh. ${anio.advertencias.map((a) => esc(a)).join(' ')} Simulación hora por hora con las ecuaciones de pvlib; ${anio.referencias.map((x) => esc([x.norma, x.edicion].filter(Boolean).join(', '))).join('; ')}. Es una estimación: un año real puede dar más o menos y las sombras del sitio no están en los datos. Los valores del panel y del inversor son los escritos en la página.</p>`;
 }
 
-export function buildPvReportHtml(project: Project, s: PvSystem, r: PvResult, anio?: Resultado<AnioFv | null>): string {
+export function buildPvReportHtml(project: Project, s: PvSystem, r: PvResult, anio?: Resultado<AnioFv | null>, flujos?: Resultado<AnioConConsumo | null>): string {
   const board = s.boardId ?? project.boards.find((b) => !b.upstreamId)?.id ?? project.boards[0]?.id;
   const conn = board && r.inverters ? pvConnection(project, s, r, board) : undefined;
   const ok = (b: boolean) => `<span class="${b ? 'ok' : 'bad'}">${statusSpan(b ? STATUS_TEXT.ok : STATUS_TEXT.bad)}</span>`;
@@ -132,7 +154,7 @@ export function buildPvReportHtml(project: Project, s: PvSystem, r: PvResult, an
     [tr('MPPT current'), `${r.stringsPerMppt} × 1.25 × ${s.panel.iscA} A = ${fig.current(r.mpptCurrentA)} A ≤ ${s.inverter.maxInputA} A ${ok(r.mpptCurrentA <= s.inverter.maxInputA)}`],
     [tr('Panels per string that fit'), `${r.minPerString} – ${r.maxPerString}`]
   ])}
-  <h2>${anio ? 'Energía del año' : tr('Energy')}</h2>${anio ? energiaDelAnio(project, s, anio) : project.perfil === 'co' ? '<p>Falta elegir la ciudad o cargar los datos de radiación del sitio para calcular la energía.</p>' : rows([
+  <h2>${anio ? 'Energía del año' : tr('Energy')}</h2>${anio ? energiaDelAnio(project, s, anio, r.savings) : project.perfil === 'co' ? '<p>Falta elegir la ciudad o cargar los datos de radiación del sitio para calcular la energía.</p>' : rows([
     [tr('Peak sun hours'), `${s.peakSunHours} kWh/m²/day`],
     [tr('Losses'), tr`temperature ${n(r.tempLossPct)} % · soiling ${s.soilingPct} % · mismatch ${s.mismatchPct} % · DC cable ${s.dcCablePct} % · AC cable ${s.acCablePct} % · inverter ${n(100 - s.inverter.efficiencyPct)} %`],
     [tr('Performance ratio'), `${n(r.prPct)} %`],
@@ -140,6 +162,7 @@ export function buildPvReportHtml(project: Project, s: PvSystem, r: PvResult, an
     [tr('Savings'), r.savings !== undefined ? tr`${fig.fixed(r.savings, 2)} per year at ${s.tariff} per kWh` : '—'],
     ['CO₂ avoided', tr`${n(r.co2Tonnes)} t/year at ${s.gridKgPerKwh} kg/kWh`]
   ])}
+  ${flujos ? `<h2>Consumo y batería</h2>${consumoYBateria(s, flujos)}` : ''}
   ${r.notes.length ? `<p>${esc(r.notes.join(' · '))}</p>` : ''}
   ${anio || project.perfil === 'co' ? '' : `<p class="note">${tr('Yield = kWp × peak sun hours × performance ratio (first estimate; confirm with a detailed yield simulation for the final design). Panel and inverter values from the datasheets entered.')}</p>`}
   </section>`;

@@ -4,6 +4,7 @@ import { DEFAULT_INVERTER, PV_DEFAULTS, sizePv, type PvResult, type PvSystem } f
 import { esTrifilar } from '../sistema';
 import { simularAnio, type AnioFv, type SistemaFv } from './anio';
 import { resumenRadiacion } from './datosSolares';
+import { simularConsumo, type AnioConConsumo } from './flujos';
 import type { Montaje } from './potencia';
 
 /** El sistema solar del proyecto, dimensionado y con su energía del año si ya tiene datos del sitio. Todo lo que muestre el sistema
@@ -47,6 +48,8 @@ export interface DisenoFv {
   r: PvResult;
   /** La energía del año; ausente si el proyecto no tiene datos del sitio. */
   anio?: Resultado<AnioFv | null>;
+  /** El año con el consumo del sitio y su batería; ausente si no se ha escrito el consumo. */
+  flujos?: Resultado<AnioConConsumo | null>;
   /** Si `r` trae energía que se pueda mostrar: calculada con el sitio o, fuera de Colombia, estimada con las horas de sol pico escritas. */
   hayEnergia: boolean;
 }
@@ -73,11 +76,14 @@ function calcular(p: Project): DisenoFv {
   const anio = r.kwp > 0 ? simularAnio(radiacion, sistemaFvDe(pv, r.kwp, r.inverters * pv.inverter.acKw)) : undefined;
   const v = anio?.valor;
   if (!v) return { pv, r, anio, hayEnergia: false };
+  const a = pv.almacenamiento, flujos = a && a.consumo.mensual_kWh > 0 ? simularConsumo(radiacion, v.ac_W, r.kwp, a) : undefined;
+  // Con el consumo escrito, el ahorro es solo lo que se deja de comprar: lo que va a la red se paga con otras reglas. Sin red no hay qué comprar.
+  const evitado_kWh = a?.aislado ? undefined : flujos?.valor ? flujos.valor.consumo_kWh - flujos.valor.falta_kWh : v.ac_kWh;
   return {
-    pv, anio, hayEnergia: true,
+    pv, anio, flujos, hayEnergia: true,
     r: {
       ...r, dailyKwh: v.diario_kWh, annualKwh: v.ac_kWh, specificYield: v.especifico_kWhkWp, prPct: v.pr_pct,
-      savings: pv.tariff === undefined ? undefined : v.ac_kWh * pv.tariff, co2Tonnes: (v.ac_kWh * pv.gridKgPerKwh) / 1000
+      savings: pv.tariff === undefined || evitado_kWh === undefined ? undefined : evitado_kWh * pv.tariff, co2Tonnes: (v.ac_kWh * pv.gridKgPerKwh) / 1000
     }
   };
 }

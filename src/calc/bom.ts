@@ -366,6 +366,8 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
       pvLine('pv-connector', tr('PV connector pair (male + female), matched to the module connectors'), 'set', 2 * r.strings);
       pvLine(`pv-dc-isol:${inverter.maxDcV}`, tr`DC switch-disconnector ${inverter.maxDcV} V DC per MPPT input in use (IEC 60364-7-712)`, 'no', Math.min(r.strings, r.inverters * inverter.mppts));
       pvLine(`pv-dc-spd:${inverter.maxDcV}`, tr`DC surge protection device Type 2, ${inverter.maxDcV} V DC, per inverter`, 'no', r.inverters);
+      const bateria = p.pv.almacenamiento?.bateria;
+      if (bateria && bateria.capacidad_kWh > 0) pvLine(`pv-battery:${bateria.capacidad_kWh}:${bateria.potencia_kW}`, tr`battery storage ${bateria.capacidad_kWh} kWh, ${bateria.potencia_kW} kW, with its battery inverter`, 'no', 1);
       const drawn = p.feeders.some((f) => !f.existing && loadTypeOf(f) === 'pv');
       if (!drawn && r.acBreakerA) {
         const poles = inverter.phases === 3 ? 'TP+N' : 'SP+N';
