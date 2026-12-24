@@ -2,7 +2,7 @@
 
 const plano = (t) => String(t ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const cerca = (a, b) => Math.abs(a - b) <= 0.01 * Math.max(1e-9, Math.abs(b));
-const NO_SABE = /no (?:lo |la |se |te |me )?(?:dice|encontr|aparece|trae|habla|menciona|tengo|puedo|esta\b|conten|incluye|cubre|especific|defin|recomiendo|es (?:un )?tema|respond)|sol[oa](?:mente)? (?:te )?(?:ayudo|puedo|estoy)|fuera de/;
+const NO_SABE = /no (?:lo |la |se |te |me )?(?:dice|encontr|aparece|trae|habla|menciona|tengo|puedo|esta\b|conten|incluye|cubre|especific|defin|recomiendo|es (?:un )?tema|respond)|sol[oa](?:mente)? (?:te )?(?:ayudo|puedo|estoy)|fuera de|eso no lo se\b|no tiene informacion/;
 const PIDE = /\?|dime|necesito|falta|indica|cual es|me das|me dices|confirma|necesitas? saber|hace falta/;
 
 const dato = (real, k, v) => {
