@@ -8,4 +8,4 @@ export { entrarPagina, revelarDesde } from './movimiento';
 export { Conductores } from './Conductores';
 export { BarrasMes } from './BarrasMes';
 export { CampoRango } from './CampoRango';
-export { Esquema, type DatosEsquema } from './Esquema';
+export { Esquema, type ColorHilo, type DatosEsquema } from './Esquema';

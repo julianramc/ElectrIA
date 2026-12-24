@@ -1,4 +1,5 @@
 import type { DatosEsquema } from '../ui/design';
+import { montajeFotocelda } from './fotocelda3d';
 import { cableDeCobre, dejarSinCorriente, NTC_RAMALES, retie } from './comun';
 import type { Guia, PasoGuia } from './tipos';
 
@@ -105,7 +106,7 @@ export const FOTOCELDA: Guia = {
       cuidado: 'El rojo de la fotocelda no va al tablero. Es la corriente que ella deja pasar cuando oscurece.'
     };
     const fase: PasoGuia = {
-      id: 'fase', titulo: `Empalme ${enLuminaria ? 3 : 4}: la fase, de última`, resalta: ['fase', 'fase-base', 'e-fase'],
+      id: 'fase', titulo: `Empalme ${enLuminaria ? 3 : 4}: la fase, de última`, resalta: ['fase', 'fase-base', 'fase-luz', 'e-fase'],
       detalle: enLuminaria ? 'Une la fase del circuito con el borne L de la luminaria.' : 'Une la fase del circuito con el negro de la fotocelda. En tu tablero la fase puede ser de otro color, pero nunca blanca, verde ni desnuda.'
     };
     return {
@@ -123,6 +124,7 @@ export const FOTOCELDA: Guia = {
           + 'que al sensor le llegue la luz del día y, si no dice que es para intemperie, que quede bajo techo.'
       } }),
       esquema: esquema(ff, enLuminaria),
+      montaje: montajeFotocelda(ff, enLuminaria),
       materiales: [
         `Luminaria para exterior, IP65 o más, que diga ${voltaje} en la etiqueta.`,
         `Fotocelda para ${voltaje}${enLuminaria ? ', del tipo que gira en la base de la luminaria' : ', con su base'}. En la etiqueta debe soportar más vatios que la luminaria; si es LED, mira el dato para LED.`,

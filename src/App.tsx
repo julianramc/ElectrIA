@@ -2103,7 +2103,7 @@ export default function App() {
           </div>
         </div>
         <div className="crumb">
-          {view === 'guias' ? <><button className="linkish" onClick={() => setView('projects')} title={tr('All projects')}>{tr('Projects')}</button> / <b>{tr('Installation guides')}</b></> : home ? <b>{tr('Projects')}</b> : <>
+          {view === 'guias' ? <><button className="linkish" onClick={() => setView('projects')} title={tr('All projects')}>{tr('Projects')}</button> / <b>{tr('Guides')}</b></> : home ? <b>{tr('Projects')}</b> : <>
             <button className="linkish" onClick={() => setView('projects')} title={tr('All projects')}>{tr('Projects')}</button> / <button className="linkish crumb-project" onClick={() => setView('dashboard')} title={tr`${project.name} — Overview`}><b>{project.name}</b></button>
             {' / '}{view === 'dashboard' ? <b>{tr('Overview')}</b> : <button className="linkish" onClick={() => setView('dashboard')} title={tr('This project\'s overview')}>{tr('Overview')}</button>}
           </>}

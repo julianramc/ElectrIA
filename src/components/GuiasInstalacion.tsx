@@ -1,7 +1,10 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
-import { EMERGENCIA, GUIAS, porDefecto, QUIEN, type Elegido, type Guia, type PasoGuia } from '../guias';
+import { EMERGENCIA, GUIAS, porDefecto, QUIEN, type ContenidoGuia, type Elegido, type Guia, type PasoGuia } from '../guias';
 import { Boton, ChipNorma, Esquema, Selector, type DatosEsquema } from '../ui/design';
+
+/** three.js solo se carga al abrir una guía. */
+const Visor3D = lazy(() => import('./Visor3D'));
 
 /** Guías de instalación: una lista y, al elegir una, el esquema y los pasos para chulear en el sitio.
  * No pertenecen a ningún proyecto. Lo escrito está en src/guias; aquí solo se muestra. */
@@ -21,7 +24,7 @@ function leerAvance(g: Guia): Avance {
   }
 }
 
-function Paso({ paso, numero, hecho, onHecho, esquema }: { paso: PasoGuia; numero: number; hecho: boolean; onHecho: (si: boolean) => void; esquema: DatosEsquema }) {
+function Paso({ paso, numero, hecho, onHecho, esquema, onVer3D }: { paso: PasoGuia; numero: number; hecho: boolean; onHecho: (si: boolean) => void; esquema: DatosEsquema; onVer3D?: () => void }) {
   return (
     <li className="ed-paso" data-hecho={hecho || undefined}>
       <label className="ed-paso-titulo">
@@ -31,17 +34,25 @@ function Paso({ paso, numero, hecho, onHecho, esquema }: { paso: PasoGuia; numer
       <p>{paso.detalle}</p>
       {paso.cuidado && <p className="ed-cuidado">{paso.cuidado}</p>}
       {paso.resalta && <Esquema datos={esquema} resalta={paso.resalta} />}
+      {paso.resalta && onVer3D && <Boton onClick={onVer3D}>Ver este empalme en 3D</Boton>}
     </li>
   );
 }
 
+const pasosConEmpalme = (c: ContenidoGuia) => c.etapas.flatMap((e) => e.pasos).flatMap((p) => (p.resalta ? [{ id: p.id, titulo: p.titulo, resalta: p.resalta }] : []));
+
 function VerGuia({ guia }: { guia: Guia }) {
   const [avance, setAvance] = useState(() => leerAvance(guia));
   const { elegido, hechos } = avance;
-  const c = guia.armar(elegido);
+  const c = useMemo(() => guia.armar(elegido), [guia, elegido]);
   const pasos = c.etapas.flatMap((e) => e.pasos);
   const listos = pasos.filter((p) => hechos.includes(p.id)).length;
   const cambiar = (a: Avance) => { setAvance(a); try { localStorage.setItem(llave(guia.id), JSON.stringify(a)); } catch { /* no se guarda */ } };
+  const [vista, setVista] = useState<'3d' | 'plano'>('3d');
+  const [sin3D, setSin3D] = useState(false);
+  const [enVisor, setEnVisor] = useState<string | null>(null);
+  const dibujo = useRef<HTMLElement>(null);
+  const empalmes = useMemo(() => pasosConEmpalme(c), [c]);
   let numero = 0;
   return (
     <>
@@ -65,10 +76,19 @@ function VerGuia({ guia }: { guia: Guia }) {
         {c.atajo && <div className="ed-guia-atajo"><h4>{c.atajo.titulo}</h4><p>{c.atajo.texto}</p></div>}
       </section>
 
-      <section className="ed-guia-bloque">
+      <section className="ed-guia-bloque ed-guia-dibujo" ref={dibujo}>
         <h3>Esquema</h3>
-        <Esquema datos={c.esquema} />
-        <p className="ed-nota">Los números son los empalmes, en el orden en que se hacen. Van dentro de la caja, cada uno con su conector.</p>
+        {sin3D ? <p className="ed-nota">Este equipo no puede mostrar el 3D. El esquema plano dice lo mismo.</p>
+          : <Selector etiqueta="Tipo de esquema" valor={vista} opciones={[{ id: '3d', texto: 'En 3D' }, { id: 'plano', texto: 'Plano' }]} onCambio={setVista} />}
+        {!sin3D && vista === '3d' ? (
+          <Suspense fallback={<p className="ed-nota">Cargando el 3D…</p>}>
+            <Visor3D montaje={c.montaje} titulo={c.esquema.titulo} pasos={empalmes} paso={enVisor} onPaso={setEnVisor} onFalla={() => setSin3D(true)} />
+          </Suspense>
+        ) : <Esquema datos={c.esquema} />}
+        <p className="ed-nota">
+          Los números son los empalmes, en el orden en que se hacen. Van dentro de la caja, cada uno con su conector.
+          {!sin3D && vista === '3d' && ' Arrastra hacia los lados para girar y junta o separa dos dedos para acercar. Los cables se dibujan más gruesos de lo que son.'}
+        </p>
       </section>
 
       <div className="ed-guia-listas">
@@ -87,7 +107,8 @@ function VerGuia({ guia }: { guia: Guia }) {
             <h4>{e.titulo}</h4>
             <ol className="ed-guia-pasos">
               {e.pasos.map((p) => (
-                <Paso key={p.id} paso={p} numero={++numero} esquema={c.esquema} hecho={hechos.includes(p.id)}
+                <Paso key={p.id} paso={p} numero={++numero} esquema={c.esquema}
+                  onVer3D={sin3D ? undefined : () => { setVista('3d'); setEnVisor(p.id); dibujo.current?.scrollIntoView?.({ behavior: 'smooth' }); }} hecho={hechos.includes(p.id)}
                   onHecho={(si) => cambiar({ elegido, hechos: si ? [...hechos, p.id] : hechos.filter((x) => x !== p.id) })} />
               ))}
             </ol>

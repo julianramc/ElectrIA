@@ -278,7 +278,7 @@ pasando. Cumplido.
 
 ## Guías de instalación
 
-Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). No son de un proyecto: la pantalla (`src/components/GuiasInstalacion.tsx`) se abre desde el inicio.
+Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). El PR de las guías sale de `fase-2-5-creg-174` y no bloquea las fases. No son de un proyecto: la pantalla (`src/components/GuiasInstalacion.tsx`) se abre desde el inicio.
 
 - [x] **G.1** Luz exterior con fotocelda.
   - **Contenido:** `src/guias/`, una guía por archivo. `armar(elegido)` devuelve materiales, pasos y esquema según lo que la persona tiene. Se escribe directo en español, sin `tr()`.
@@ -287,3 +287,10 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). No son de u
   - **Avance:** lo marcado y lo elegido se guardan en el equipo (`electria.guia.<id>`), no en el proyecto.
   - **Límite:** es para la luz de una casa o finca. No sirve para redes de alumbrado público (RETIE, Libro 3, 3.14.3), que además piden el RETILAP; no se pudo abrir el Libro 3 de 2026.
   - **Pendiente:** probarla en un trabajo real.
+- [x] **G.2** El esquema en 3D (`src/equipos3d/`, con three.js 0.188, MIT, empaquetado: la app no usa internet).
+  - **Piezas:** cada equipo es una función que devuelve su modelo y sus bornes, en centímetros. Se registran en `PIEZAS` (`index.ts`). Los tamaños son los usuales, no los de una marca.
+  - **Montaje:** datos, no dibujo: piezas con su sitio y cables de `pieza.borne` a `pieza.borne`. `montar()` falla si un borne no existe. Es el formato para que la IA arme proyectos (G.5).
+  - **Visor** (`visor.ts`, `src/components/Visor3D.tsx`): dibuja solo cuando algo cambia. Los puntos muestran el camino de la corriente, no su sentido: es alterna. Los cables van más gruesos que en la realidad.
+  - **Igual al plano:** los cables del 3D se llaman como los hilos del esquema, y una prueba compara nombres, colores y números.
+  - **Si no hay WebGL** o el sistema quita la tarjeta gráfica, queda el esquema plano y la guía lo dice.
+  - **Pendiente:** verlo en un celular real. Aquí se probó con la gráfica simulada de Chromium.

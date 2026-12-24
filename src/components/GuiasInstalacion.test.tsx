@@ -4,6 +4,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import GuiasInstalacion from './GuiasInstalacion';
 
+// jsdom no trae WebGL: aquí se prueba la guía y su reemplazo plano; el 3D se arma en src/guias/guias.test.ts.
+
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let caja: HTMLElement, raiz: Root;
 const volver = vi.fn();
@@ -36,6 +38,14 @@ it('el esquema de un paso atenúa lo que no toca', () => {
   expect(dibujo.querySelector('[data-hilo="neutro-base"]')!.hasAttribute('data-apagado')).toBe(false);
   expect(dibujo.querySelector('[data-hilo="fase"]')!.hasAttribute('data-apagado')).toBe(true);
 });
+
+it('si el equipo no puede con el 3D, muestra el esquema plano y lo dice', async () => {
+  act(() => boton('Luz exterior con fotocelda').click());
+  await vi.waitFor(async () => { await act(async () => { await new Promise((r) => { setTimeout(r, 20); }); }); expect(caja.textContent).toContain('Este equipo no puede mostrar el 3D'); }, { timeout: 15000 });
+  expect(caja.querySelector('.ed-guia-dibujo svg.ed-esquema')).not.toBeNull();
+  expect(caja.querySelector('canvas')).toBeNull();
+  expect(boton('Ver este empalme en 3D')).toBeUndefined();
+}, 20000);
 
 it('vuelve a la lista y de ahí al inicio; un avance dañado no la tumba', () => {
   localStorage.setItem('electria.guia.fotocelda', '{"elegido":{"red":"otra"},"hechos":7}');

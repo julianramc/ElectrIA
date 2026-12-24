@@ -5,4 +5,4 @@ import type { Guia } from './tipos';
 export const GUIAS: Guia[] = [FOTOCELDA];
 
 export { EMERGENCIA, QUIEN } from './comun';
-export { porDefecto, type Elegido, type Guia, type PasoGuia } from './tipos';
+export { porDefecto, type ContenidoGuia, type Elegido, type Guia, type PasoGuia } from './tipos';

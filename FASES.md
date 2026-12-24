@@ -15,7 +15,7 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | 4. Media tensión | Sin empezar | 4.1 a 4.4 |
 | 5. Copiloto IA y rayos | Sin empezar | 5.1 a 5.6 |
 | 6. Pulido y publicación | Sin empezar | 6.1 a 6.5 |
-| G. Guías de instalación | En curso | G.1 hecha; faltan G.2 a G.5 |
+| G. Guías de instalación | En curso | G.1 y G.2 hechas; faltan G.3 a G.5 |
 
 **Siguiente tarea: 2.6.**
 
@@ -173,11 +173,13 @@ Agregadas por Julián el 23 dic 2026: guías prácticas, con esquema, para quien
 
 - [x] **G.1 Sección de guías y luz con fotocelda.** Desde el inicio de la app, sin abrir un proyecto y sin internet: cuándo parar, esquema, materiales, pasos para
   chulear, pruebas y fallas. Cambia según el breaker y el tipo de fotocelda.
-- [ ] **G.2 Esquemas en 3D** con three.js empaquetado, y el plano siempre disponible por si el celular no puede con el 3D. Cada aparato es una pieza reutilizable, con sus bornes.
+- [x] **G.2 Esquemas en 3D** con three.js empaquetado: se giran, se arman empalme por empalme y muestran por dónde pasa la corriente. El plano sigue ahí, y es lo que sale si el celular
+  no puede con el 3D. Cada aparato es una pieza reutilizable, con sus bornes.
 - [ ] **G.3 Toma y suiche conmutable.**
 - [ ] **G.4 Ducha eléctrica y motor.**
 - [ ] **G.5 Biblioteca de equipos 3D.** Muchos equipos ya modelados (tableros, breakers, luminarias, motores, transformadores, apoyos, paneles) con medidas y bornes, para que la IA de
-  la fase 5 los ensamble en un proyecto. La IA solo elige y conecta piezas; las reglas y los números siguen saliendo del motor. Base: las piezas de la G.2.
+  la fase 5 los ensamble en un proyecto. La IA solo elige y conecta piezas; las reglas y los números siguen saliendo del motor. La base ya está en `src/equipos3d/`: un montaje es una
+  lista de piezas y de cables entre bornes (`Montaje`), que se puede escribir a mano o generar. Va después de la 5.3, que le da a la IA las herramientas del motor.
 
 **Reglas de estas guías:** RETIE y NTC 2050 mandan; lo que es de un producto sale del instructivo de su fabricante, y se cita. Toda guía dice cuándo llamar a un electricista, quita la
 corriente y mide antes de tocar, y conecta la tierra primero y la fase de última. Lo cuida `src/guias/guias.test.ts`.

@@ -1,0 +1,9 @@
+import { cajaConexiones, empalme } from './conexion';
+import { bombillo, fotocelda, luminaria } from './iluminacion';
+import { breaker, tablero } from './tablero';
+import type { Fabrica } from './tipos';
+
+/** La biblioteca de equipos. Para sumar uno: una fábrica que devuelva su grupo y sus bornes, y una línea aquí. */
+export const PIEZAS: Record<string, Fabrica> = { breaker, tablero, cajaConexiones, empalme, fotocelda, luminaria, bombillo };
+
+export type { CableMontado, EstadoMontaje, Montaje, PiezaMontada } from './tipos';

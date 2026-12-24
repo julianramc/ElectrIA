@@ -1,4 +1,5 @@
 import type { Ref } from '../calc/resultado';
+import type { Montaje } from '../equipos3d/tipos';
 import type { DatosEsquema } from '../ui/design';
 
 /** Una guía de instalación: para quien nunca lo ha hecho y la lee en el celular, junto al tablero.
@@ -28,6 +29,8 @@ export interface ContenidoGuia {
   /** Una manera más fácil de lograr lo mismo, si la hay. */
   atajo?: { titulo: string; texto: string };
   esquema: DatosEsquema;
+  /** Lo mismo en 3D: sus cables y empalmes se llaman igual que en el esquema. */
+  montaje: Montaje;
   materiales: string[];
   herramientas: string[];
   etapas: { titulo: string; pasos: PasoGuia[] }[];

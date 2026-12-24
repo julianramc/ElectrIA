@@ -226,3 +226,19 @@ button.ed-chip:active, .ed-boton:active { scale: .97; }
 .ed-guia-fallas dt { font-weight: 600; }
 .ed-guia-fallas dd { margin: 2px 0 0; }
 .ed-guia-normas { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* El esquema en 3D. En grande ocupa la pantalla sin salir de la guía. */
+.ed-guia-dibujo { scroll-margin-top: 8px; }
+.ed-visor { display: grid; gap: 12px; min-width: 0; }
+.ed-visor-lienzo { position: relative; height: min(120vw, 520px); overflow: hidden; border-radius: 8px; background: var(--ed-superficie-2); }
+.ed-visor canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.ed-visor canvas:active { cursor: grabbing; }
+.ed-visor-botones { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 8px; }
+.ed-visor-botones button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--ed-borde-campo); border-radius: 6px; background: var(--ed-superficie-1); color: var(--ed-texto); cursor: pointer; }
+.ed-visor-controles { display: grid; gap: 10px; }
+.ed-visor-pasos { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 48px; text-align: center; font-weight: 500; }
+.ed-visor-pasos .ed-boton { display: grid; place-items: center; padding: 0 12px; }
+.ed-visor-pasos .ed-boton:disabled { opacity: .35; }
+.ed-visor[data-grande] { position: fixed; inset: 0; z-index: 1000; grid-template-rows: minmax(0, 1fr) auto; gap: 0; background: var(--ed-fondo); }
+.ed-visor[data-grande] .ed-visor-lienzo { height: 100%; border-radius: 0; }
+.ed-visor[data-grande] .ed-visor-controles { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ed-borde); background: var(--ed-superficie-1); }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import colores from '../norms/tables/retie-3-5-a.json';
+import { montar } from '../equipos3d/montar';
 import type { Elegido, Guia } from './tipos';
 import { GUIAS } from '.';
 
@@ -43,6 +44,28 @@ describe.each(casos)('$nombre', ({ c }) => {
     expect(conectar[conectar.length - 1]).toBe('fase');
   });
 
+  it('el 3D arma sin bornes sueltos y dice lo mismo que el esquema plano: mismos hilos, colores y números', () => {
+    const { montaje } = c;
+    expect(montar(montaje).cables.size).toBe(montaje.cables.length);
+    for (const h of hilos) expect(montaje.cables.find((x) => x.id === h.id)?.color, h.id).toBe(h.color);
+    for (const x of montaje.cables) expect(pasos.some((p) => p.resalta?.includes(x.id)), x.id).toBe(true);
+    const numeros = (l: { id: string; numero?: number }[]) => Object.fromEntries(l.flatMap((x) => (x.numero ? [[x.id, x.numero]] : [])));
+    expect(numeros(montaje.piezas)).toEqual(numeros(empalmes));
+  });
+
+  it('al verlo funcionar, los cables y las piezas existen, y con el breaker abajo no pasa corriente', () => {
+    const { piezas, cables, funciona } = c.montaje;
+    if (!funciona) return;
+    for (const e of combinaciones({ opciones: funciona.controles.map((x) => ({ ...x, valores: x.valores.map((v) => ({ ...v, ayuda: '' })) })) } as Guia)) {
+      const s = funciona.ver(e);
+      for (const id of s.conCorriente) expect(cables.some((x) => x.id === id), id).toBe(true);
+      for (const id of [...s.encendidas, ...Object.keys(s.posiciones ?? {})]) expect(piezas.some((x) => x.id === id), id).toBe(true);
+      // Por la tierra solo pasa corriente en una falla.
+      expect(s.conCorriente.filter((id) => id.startsWith('tierra'))).toEqual([]);
+      if (e.breaker === 'abajo') expect([s.conCorriente, s.encendidas]).toEqual([[], []]);
+    }
+  });
+
   it('no repite pasos y dice cuándo parar', () => {
     expect(new Set(pasos.map((p) => p.id)).size).toBe(pasos.length);
     expect(c.parar.length).toBeGreaterThan(2);
@@ -57,6 +80,14 @@ describe('luz con fotocelda', () => {
     const e = { red: 'fn', base: 'cables' };
     expect(['fase-base', 'neutro-base', 'salida-base'].map((id) => color(e, id))).toEqual(['negro', 'blanco', 'rojo']);
     expect(color(e, 'neutro')).toBe('blanco');
+  });
+
+  it('de noche la corriente sale por el rojo; de día no (así trabaja una fotocelda: Truper 47228)', () => {
+    const { ver } = g.armar({ red: 'fn', base: 'cables' }).montaje.funciona!;
+    expect(ver({ hora: 'dia', breaker: 'arriba' }).conCorriente).not.toContain('salida-base');
+    const noche = ver({ hora: 'noche', breaker: 'arriba' });
+    expect(noche.conCorriente).toEqual(expect.arrayContaining(['fase', 'fase-base', 'salida-base', 'salida-luz', 'neutro-luz', 'neutro']));
+    expect(noche.encendidas).toEqual(['luminaria']);
   });
 
   it('con dos fases el blanco de la base va a la otra fase, y lo advierte (Intermatic K121: 208, 240 y 480 V)', () => {
