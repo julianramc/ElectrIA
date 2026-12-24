@@ -1,0 +1,18 @@
+{
+  "norma": "NTC 2050",
+  "edicion": "Segunda actualización, 2020",
+  "tabla": "250.66",
+  "pagina": 140,
+  "paginaPdf": 141,
+  "nota": "Conductor del electrodo de puesta a tierra, en cobre, según el conductor de fase más grande de la acometida o el área equivalente en paralelo.",
+  "filas": [
+    {"hastaCobre_mm2": 33.62, "hastaAluminio_mm2": 53.5, "calibre": "8"},
+    {"hastaCobre_mm2": 53.5, "hastaAluminio_mm2": 85.02, "calibre": "6"},
+    {"hastaCobre_mm2": 85.02, "hastaAluminio_mm2": 126.67, "calibre": "4"},
+    {"hastaCobre_mm2": 177.34, "hastaAluminio_mm2": 253.35, "calibre": "2"},
+    {"hastaCobre_mm2": 304.02, "hastaAluminio_mm2": 456.03, "calibre": "1/0"},
+    {"hastaCobre_mm2": 557.37, "hastaAluminio_mm2": 886.73, "calibre": "2/0"},
+    {"hastaCobre_mm2": null, "hastaAluminio_mm2": null, "calibre": "3/0"}
+  ],
+  "varillas": {"seccion": "250.66(A)", "calibreMaximo": "6"}
+}

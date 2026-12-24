@@ -29,6 +29,7 @@ import { nombreTamano } from './co/tuberia';
 import { tuberiasPorRevisar } from './co/tuberiaCircuito';
 import { regulacionPorRevisar } from './co/regulacionProyecto';
 import { tierraExigida } from './co/fallaTierraProyecto';
+import { tierraDeProyecto } from './co/puestaTierraProyecto';
 import { sheetChecks } from '../model/drawingSet';
 import { currentRevision } from '../model/revisions';
 import { fig, fmtDate, fmtUpTo } from '../util/format';
@@ -218,6 +219,11 @@ export function buildDashboard(project: Project, run?: CalcRun, stale: StudyKey[
   }
   const sinTierra = full ? tierraExigida(project).filter((x) => x.resultado.valor.estado === 'no-cumple').map((x) => x.f) : [];
   if (sinTierra.length) todo.push({ status: 'bad', text: tr`Falta GFCI o diferencial en ${sinTierra.length} circuito(s) que lo exigen: ${sinTierra.slice(0, 4).map((f) => f.room || f.name || f.id).join(', ')}${sinTierra.length > 4 ? '…' : ''}`, go: { view: 'coordination' } });
+  const tierra = full && project.perfil === 'co' ? tierraDeProyecto(project) : undefined, electrodo = (tierra?.malla ?? tierra?.varillas)?.valor;
+  if (electrodo && electrodo.estado !== 'cumple') {
+    const malla = electrodo.estado === 'no-cumple';
+    todo.push({ status: malla ? 'bad' : 'warn', text: malla ? tr('La malla de puesta a tierra pasa de la tensión de paso o de contacto que permite el RETIE') : tr`La puesta a tierra da ${fmtUpTo(electrodo.resistencia_ohm, 1)} Ω y el valor de referencia es ${electrodo.maximo_ohm} Ω`, go: { view: 'earthing' } });
+  }
   if (full) for (const c of regulacionPorRevisar(project)) {
     todo.push({ status: 'bad', text: tr`${c.f.id} (${c.f.name}): ${c.id === 'acometida' ? tr('la acometida cae') : tr('los alimentadores y el ramal caen')} ${fmtUpTo(c.caida_pct, 2)} % y el RETIE permite ${c.limite_pct} %`, go: { view: 'voltage-drop' } });
   }

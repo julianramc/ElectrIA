@@ -1,0 +1,47 @@
+{
+  "norma": "RETIE",
+  "edicion": "Resolución 40284 del 23 de junio de 2026",
+  "libro": 3,
+  "contacto": {
+    "tabla": "3.12.1.a",
+    "pagina": 44,
+    "nota": "Tensión máxima aplicada a una persona, según el tiempo de despeje. Entre dos tiempos se toma la del mayor, que es la más exigente. El tiempo null es más de 2 s.",
+    "filas": [
+      {"tiempo_s": 0.05, "publico_V": 345, "ocupacional_V": 518},
+      {"tiempo_s": 0.1, "publico_V": 320, "ocupacional_V": 366},
+      {"tiempo_s": 0.15, "publico_V": 300, "ocupacional_V": 299},
+      {"tiempo_s": 0.2, "publico_V": 270, "ocupacional_V": 259},
+      {"tiempo_s": 0.3, "publico_V": 200, "ocupacional_V": 211},
+      {"tiempo_s": 0.4, "publico_V": 130, "ocupacional_V": 183},
+      {"tiempo_s": 0.5, "publico_V": 80, "ocupacional_V": 164},
+      {"tiempo_s": 0.7, "publico_V": 70, "ocupacional_V": 138},
+      {"tiempo_s": 1, "publico_V": 55, "ocupacional_V": 116},
+      {"tiempo_s": null, "publico_V": 50, "ocupacional_V": 82}
+    ]
+  },
+  "resistencia": {
+    "tabla": "3.12.3.a",
+    "pagina": 47,
+    "filas": [
+      {"id": "bt", "nombre": "Neutro de la acometida en baja tensión", "maximo_ohm": 25},
+      {"id": "mt", "nombre": "Subestación de media tensión", "maximo_ohm": 10},
+      {"id": "at", "nombre": "Subestación de alta o extra alta tensión", "maximo_ohm": 1},
+      {"id": "rayos", "nombre": "Protección contra rayos", "maximo_ohm": 10},
+      {"id": "equipos", "nombre": "Equipos electrónicos o sensibles", "maximo_ohm": 10},
+      {"id": "guarda", "nombre": "Estructuras de líneas o redes con cable de guarda", "maximo_ohm": 20}
+    ]
+  },
+  "conductor": {
+    "tabla": "3.12.2.2.a",
+    "pagina": 46,
+    "minimo_mm2": 50,
+    "minimo": "Libro 2, Tabla 2.3.15.1.1.a, cable trenzado de cobre, página 52",
+    "filas": [
+      {"id": "cobre-blando", "nombre": "Cobre blando", "kf": 7},
+      {"id": "cobre-exotermica", "nombre": "Cobre duro con soldadura exotérmica", "kf": 7.06},
+      {"id": "cobre-mecanico", "nombre": "Cobre duro con conector mecánico", "kf": 11.78},
+      {"id": "acero-cobre-40", "nombre": "Alambre de acero recubierto de cobre, 40 %", "kf": 10.45},
+      {"id": "acero-cobre-30", "nombre": "Alambre de acero recubierto de cobre, 30 %", "kf": 14.64}
+    ]
+  }
+}
