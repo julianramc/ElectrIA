@@ -24,7 +24,7 @@ Windows 11, Node 24.18.0, npm 11.16.0, Python 3.14.6.
 | `npm ci` | Pasa; avisa de 10 vulnerabilidades (6 altas, 4 moderadas), sin revisar | Sin cambios |
 | `npm run typecheck` | Pasa | Pasa |
 | `npm run lint` | Falla | **Pasa** |
-| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **4 fallan (las de Windows), 8.573 pasan, 25 omitidas** |
+| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **4 fallan (las de Windows), 8.576 pasan, 25 omitidas** |
 | `npm run test:pdf` y `npm run test:electron` | Pasan (37 y 14) | Pasan (37 y 14) |
 | Empaquetar para Windows | Sin medir | Pasa, medido en la 0.1: `release/win-unpacked/ElectrIA.exe` |
 
@@ -192,7 +192,7 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   - Los plurales con "(s)" se resuelven solos: clave `{0} sheet{1}`, traducción `{0} hoja(s){1}` (`plural()` en `src/idioma/index.ts`).
   - **Colombia en pantalla y planos:** fases A, B y C; conductores con el color del RETIE en el unifilar (rayas sobre el
     alimentador, y en la leyenda); cuadro de cargas propio; polos 1P, 2P y 3P; "1φ 3H" en la hoja de un tablero 120/240 V.
-  - El RETIE no dice qué par de colores va en 120/240 V: se usó negro y rojo, con una nota. Julián lo confirmó el 23 dic 2026.
+  - El RETIE no dice qué par de colores va en 120/240 V: se usó negro y rojo, con una nota. Julián confirmó el par el 23 dic 2026; la nota sigue, porque depende de la red.
   - En 120/240 V ya no sale ningún cortocircuito calculado con fórmulas trifásicas: dice "sin dato".
   - **Cantidades en Colombia:** moneda COP y conductores en tubería, sin cable armado ni prensaestopas. Los precios de muestra heredados
     son dírhams y no se usan: los ítems salen "falta el precio" hasta cargar una lista. No se mide la tubería: va con la 2.7.
