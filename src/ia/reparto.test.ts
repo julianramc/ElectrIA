@@ -58,6 +58,11 @@ describe('el primer paso', () => {
     expect(['cuántos amperios consume un horno de 4 kW', 'calcula la caída de tensión de un cable 10 a 30 metros', 'cuánto suman 12 bombillos de 9 W, 6 tomas de 180 W y una nevera de 350 W', '¿cuántos paneles necesito?'].map((q) => primerPaso('calculo', q, false))).toEqual([undefined, undefined, undefined, undefined]);
   });
 
+  it('de una conexión abre su guía', () => {
+    const cual = (q: string) => primerPaso('app', q, false)?.datos.cual;
+    expect(['¿cómo conecto un toma?', 'enséñame a conectar una luz con fotocelda', '¿cómo se conecta un suiche conmutable?', 'cómo instalo la ducha', '¿dónde está el unifilar?'].map(cual)).toEqual(['toma', 'fotocelda', 'suiche', 'ducha', undefined]);
+  });
+
   it('en la norma busca con las palabras de la persona, menos cuando sigue otra pregunta', () => {
     expect(primerPaso('norma', '¿De qué color es el neutro?', false)).toEqual({ nombre: 'buscar_retie', datos: { consulta: '¿De qué color es el neutro?' } });
     expect(primerPaso('norma', '¿y en el baño?', true)).toBeUndefined();

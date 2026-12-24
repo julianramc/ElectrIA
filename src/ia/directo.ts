@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { leerPedido } from '../consulta/leerPedido';
 import { sinTildes } from '../consulta/raiz';
 import { CIUDADES } from '../data/radiacion';
+import { GUIAS } from '../guias';
 import type { AgenteId } from './agentes';
 import { CALCULO } from './calculo';
 import { enSuUnidad, fueDicho, medidasDe, numerosDichos } from './numeros';
@@ -14,6 +15,15 @@ export interface PrimerPaso { nombre: string; datos: Record<string, unknown> }
 const plano = (t: string) => sinTildes(t).toLowerCase();
 /** «¿y con aluminio?» no se entiende sin lo que venía antes. */
 export const sigue = (pregunta: string): boolean => /^\W*(?:y|pero|entonces|o)\b/.test(plano(pregunta)) || pregunta.trim().split(/\s+/).length < 4;
+
+/** La guía que pide «¿cómo conecto un toma?». Cada una se reconoce por lo que se conecta. */
+const DE_GUIA: [RegExp, RegExp][] = [[/fotocelda/, /fotocelda/], [/conmutable|suiche|interruptor/, /suiche|conmutable/], [/ducha/, /ducha/], [/motor|guardamotor/, /motor/], [/\btomas?\b|tomacorriente/, /toma/]];
+function guiaDe(pregunta: string): string | undefined {
+  const q = plano(pregunta);
+  if (!/\b(?:conect|instal|mont|cable|alambr)\w+/.test(q)) return undefined;
+  const de = DE_GUIA.find(([re]) => re.test(q))?.[1];
+  return de && GUIAS.find((g) => de.test(plano(`${g.id} ${g.titulo}`)))?.id;
+}
 
 const ciudadDe = (q: string) => CIUDADES.find((c) => { const n = plano(c.sitio).split(/[,(]/)[0].trim(); return new RegExp(`\\b${n}\\b`).test(q); })?.sitio.split(',')[0];
 
@@ -36,7 +46,7 @@ function usaTodo(pregunta: string, datos: Record<string, unknown>): boolean {
 export function primerPaso(id: AgenteId, pregunta: string, seguida: boolean): PrimerPaso | undefined {
   if (seguida && sigue(pregunta)) return undefined;
   if (id === 'norma') return pregunta.trim().length > 2 ? { nombre: 'buscar_retie', datos: { consulta: pregunta } } : undefined;
-  if (id === 'app') return { nombre: 'ayuda_de_la_app', datos: { tema: pregunta } };
+  if (id === 'app') { const cual = guiaDe(pregunta); return cual ? { nombre: 'guia_de_instalacion', datos: { cual } } : { nombre: 'ayuda_de_la_app', datos: { tema: pregunta } }; }
   if (id === 'proyecto') return /\b(?:que|cuales|todo|algo|cosas)\b.*\b(?:in)?cumpl\w+/.test(plano(pregunta)) ? { nombre: 'revisar_proyecto', datos: {} } : undefined;
   if (id !== 'calculo') return undefined;
   const p = energia(pregunta) ?? ((x) => x && { nombre: x.herramienta, datos: x.datos })(leerPedido(pregunta)), h = p && CALCULO.find((x) => x.nombre === p.nombre);
