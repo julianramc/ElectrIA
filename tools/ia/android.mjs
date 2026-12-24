@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Prueba la IA dentro de la app, en un Android de verdad (el emulador de .github/workflows/android-ia.yml): instala el APK, deja un modelo pequeño donde lo
 // deja la descarga, abre el ingeniero junior y le pregunta. Habla con la pantalla de la app por el depurador del WebView.
-//   node tests/android/ia.mjs app.apk modelo.gguf
+//   node tools/ia/android.mjs app.apk modelo.gguf
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
