@@ -7,7 +7,7 @@ import { buscarLugar } from './app';
 import { arreglar, correrHerramienta, esquemaDe, type HerramientaIA, type Sesion } from './herramienta';
 import { LUGARES } from './mapa';
 import { numerosDe } from './numeros';
-import { circuitoDe, tableroDe } from './proyecto';
+import { circuitoDe, nombraAlgoDe, tableroDe } from './proyecto';
 
 const todas = Object.values(AGENTES).flatMap((a) => a.herramientas);
 const h = (n: string): HerramientaIA => todas.find((x) => x.nombre === n)!;
@@ -51,6 +51,18 @@ describe('las herramientas de la IA', () => {
     expect(s.borrador!.feeders.some((f) => f.name === 'Aire acondicionado')).toBe(false);
   });
 
+  it('sabe si una pregunta nombra algo del proyecto', () => {
+    const p = viviendaEjemplo();
+    expect(['los tomas de la cocina quedaron a 16 m', 'agrega en el TD-1 una nevera', 'súbele la potencia al aire acondicionado'].map((q) => nombraAlgoDe(p, q))).toEqual([true, true, true]);
+    expect(['¿qué cable para una ducha de 5 kW?', '¿a qué altura va el medidor?', '¿dónde está el cuadro de cargas?'].map((q) => nombraAlgoDe(p, q))).toEqual([false, false, false]);
+  });
+
+  it('un cero en una medida es que no se sabe: queda el supuesto y se avisa', async () => {
+    const { hecho, s } = await usar('agregar_tablero', { codigo: 'TD-3', alimentado_desde: 'TD-1', longitud_m: 0 });
+    expect(hecho.paraModelo).toMatch(/20 m \(supuesto: corrígelo\)/);
+    expect(s.borrador!.boards.some((b) => b.id === 'TD-3')).toBe(true);
+  });
+
   it('copia un tablero con sus circuitos', async () => {
     const { s } = await usar('copiar_tablero', { tablero: 'TD-1', codigo_nuevo: 'TD-2', alimentado_desde: 'MEDIDOR' });
     const de = (id: string) => s.borrador!.feeders.filter((f) => f.boardId === id).map((f) => f.name).sort();
@@ -76,5 +88,12 @@ describe('las herramientas de la IA', () => {
     }
     expect(buscarLugar('dónde saco el presupuesto')[0].vista).toBe('boq');
     expect(buscarLugar('cómo hago la malla de tierra')[0].vista).toBe('earthing');
+  });
+
+  it('dice cómo se hace y deja el botón de la pantalla', async () => {
+    expect((await usar('ayuda_de_la_app', { tema: 'exportar el unifilar a PDF' })).hecho).toMatchObject({ muestra: { tipo: 'abrir', vista: 'design' } });
+    const deshacer = (await usar('ayuda_de_la_app', { tema: 'me equivoqué, deshacer' })).hecho;
+    expect(deshacer.paraModelo).toMatch(/flecha de deshacer/);
+    expect(deshacer.muestra).toBeUndefined();
   });
 });

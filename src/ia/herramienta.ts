@@ -100,8 +100,9 @@ export async function correrHerramienta(h: HerramientaIA, argumentos: string, s:
   const datos = arreglar(h, crudos as Record<string, unknown>), { properties = {}, required = [] } = objetoDe(h);
   const inventados: string[] = [], supuestos: string[] = [];
   for (const [k, v] of Object.entries(datos)) {
-    if (typeof v !== 'number' || h.libres?.includes(k) || fueDicho(v, dichos, k)) continue;
-    if (v === properties[k].default) continue;
+    if (typeof v !== 'number' || h.libres?.includes(k) || (v !== 0 && fueDicho(v, dichos, k))) continue;
+    // Un cero donde tiene que haber una medida es la manera del modelo de decir «no sé», y uno solo es lo normal en una cantidad.
+    if (v === properties[k].default || (v === 1 && properties[k].type === 'integer')) continue;
     if (required.includes(k)) inventados.push(k);
     delete datos[k];
   }

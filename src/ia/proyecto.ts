@@ -64,6 +64,12 @@ function cambiar(s: Sesion, siguiente: Project, resumen: string): Hecho {
 const PUNTO: Record<string, PointType> = { alumbrado: 'ltg', tomas: 's15', ducha: 'wh', calentador: 'wh', estufa: 'cooker', aire: 'sac', motor: 'pump', otro: 'spare1' };
 const TIPOS = Object.keys(PUNTO) as [string, ...string[]];
 
+/** Si una pregunta nombra un tablero o un circuito del proyecto: «los tomas de la cocina quedaron a 16 m». */
+export function nombraAlgoDe(p: Project, pregunta: string): boolean {
+  const q = ` ${plano(pregunta).replace(/s\b/g, '')} `, dice = (nombre: string) => { const ws = plano(nombre).replace(/s\b/g, '').split(' ').filter((w) => w.length > 2); return ws.length > 1 && ws.every((w) => q.includes(` ${w} `)); };
+  return p.boards.some((b) => (/\d/.test(b.id) && q.includes(` ${plano(b.id)} `)) || dice(b.name ?? '')) || p.feeders.some((f) => dice(f.name));
+}
+
 const CIRCUITOS_NOMBRADOS = 30;
 
 /** Lo que se le cuenta al modelo del proyecto abierto antes de cada pregunta. Con los nombres de los circuitos entiende «los tomas de la cocina quedaron a 16 m». */

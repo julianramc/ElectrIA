@@ -11,19 +11,28 @@ const vacias = raices('como donde para que una con los las del por hago hacer pu
 
 const igual = (a: string, b: string) => sinTildes(a).toLowerCase().trim() === sinTildes(b).toLowerCase().trim();
 
+const palabras = (pedido: string) => [...raices(pedido)].filter((r) => !vacias.has(r));
+/** Qué tanto se parece un lugar a lo que se pide: el nombre pesa más que los sinónimos, y estos más que la explicación. */
+function parecido(l: Lugar, pedido: string, q = palabras(pedido)): number {
+  const n = raices(l.nombre), t = raices(l.tambien), d = raices(`${l.paraQue} ${l.como ?? ''}`);
+  return q.reduce((s, r) => s + (n.has(r) ? 3 : 0) + (t.has(r) ? 2 : 0) + (d.has(r) ? 1 : 0), 0) + (n.size && [...n].every((r) => q.includes(r)) ? 4 : 0) + (igual(l.nombre, pedido) ? 100 : 0);
+}
 /** Los lugares que más se parecen a lo que se pide. */
 export function buscarLugar(pedido: string, cuantos = 3): Lugar[] {
-  const q = [...raices(pedido)].filter((r) => !vacias.has(r));
-  const nota = (l: Lugar) => { const n = raices(l.nombre), t = raices(l.tambien), d = raices(`${l.paraQue} ${l.como ?? ''}`); return q.reduce((s, r) => s + (n.has(r) ? 3 : 0) + (t.has(r) ? 2 : 0) + (d.has(r) ? 1 : 0), 0) + (n.size && [...n].every((r) => q.includes(r)) ? 4 : 0) + (igual(l.nombre, pedido) ? 100 : 0); };
-  return LUGARES.map((l) => ({ l, n: nota(l) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, cuantos).map((x) => x.l);
+  const q = palabras(pedido);
+  return LUGARES.map((l) => ({ l, n: parecido(l, pedido, q) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, cuantos).map((x) => x.l);
 }
-const comoSeHace = (pedido: string) => { const q = [...raices(pedido)].filter((r) => !vacias.has(r)); return COMO.map((c) => ({ c, n: q.filter((r) => raices(c.tema).has(r)).length })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n)[0]?.c; };
+/** Lo que no es de una sola pantalla. Se deja pasar solo si se parece más que la mejor pantalla: «exportar el unifilar» es del unifilar. */
+function comoSeHace(pedido: string, mejor: number) {
+  const q = palabras(pedido);
+  return COMO.map((c) => ({ c, n: q.filter((r) => raices(c.tema).has(r)).length * 3 })).filter((x) => x.n > mejor).sort((a, b) => b.n - a.n)[0]?.c;
+}
 
 export const APP: HerramientaIA[] = [
   herramientaIA({
     nombre: 'ayuda_de_la_app', descripcion: 'Explica cómo se hace algo en ElectrIA o dónde está una función: en qué pantalla, por dónde se entra y qué se toca.', entradas: { tema: z.string().min(2).describe('Lo que se quiere hacer, con sus palabras') },
     usar({ tema }, s) {
-      const lugares = buscarLugar(tema), como = comoSeHace(tema);
+      const pedido = `${tema} ${s.pregunta ?? ''}`, lugares = buscarLugar(pedido), como = comoSeHace(pedido, lugares[0] ? parecido(lugares[0], pedido) : 0);
       if (!lugares.length && !como) return { paraModelo: 'La app no tiene una función para eso, o no la encontré. Dilo así.' };
       const [l] = lugares;
       return {

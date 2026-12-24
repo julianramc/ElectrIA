@@ -12,11 +12,15 @@
 .ed-junior button:focus-visible, .ed-junior textarea:focus-visible, .ed-junior input:focus-visible { outline: 2px solid var(--ed-acento); outline-offset: 1px; }
 .ed-junior-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; padding: 16px; overflow-y: auto; overscroll-behavior: contain; }
 
-.ed-junior-inicio, .ed-junior-inicio ul, .ed-junior-turnos, .ed-junior-respuesta, .ed-junior-normas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.ed-junior-inicio, .ed-junior-inicio ul, .ed-junior-turnos, .ed-junior-turno, .ed-junior-calculo, .ed-junior-respuesta, .ed-junior-normas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .ed-junior-inicio ul { gap: 8px; }
 .ed-junior-inicio .ed-boton { width: 100%; padding-block: 10px; line-height: 1.4; text-align: left; }
 .ed-junior-turnos { gap: 16px; }
 .ed-junior-turnos:empty { display: none; }
+.ed-junior-turno { gap: 12px; scroll-margin-top: 12px; }
+.ed-junior-calculo { justify-items: start; }
+.ed-junior-calculo > :is(.ed-tarjeta, .ed-datos, .ed-junior-titulo) { width: 100%; }
+.ed-junior-titulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ed-junior-pregunta { justify-self: end; max-width: 88%; padding: 9px 14px; border-radius: 12px 12px 3px; background: var(--ed-superficie-2); overflow-wrap: anywhere; white-space: pre-line; }
 .ed-junior-respuesta { margin-bottom: 8px; }
 .ed-junior-respuesta > p { overflow-wrap: anywhere; }
@@ -60,5 +64,7 @@
 .ed-ia-datos input { width: 20px; height: 20px; accent-color: var(--ed-acento); }
 .ed-ia-prueba { padding-top: 16px; border-top: 1px solid var(--ed-borde); }
 
+/* En una pantalla ancha la página se corre para que no quede nada tapado. */
+@media (min-width: 1200px) { .app-root:has(> .ed-junior:not([hidden])) > :not(.top, .ed-junior) { margin-right: 440px; } }
 @media (max-width: 640px) { .ed-junior { inset: 0; z-index: 60; width: 100%; padding-top: env(safe-area-inset-top); border: 0; background: var(--ed-fondo); } }
 @media (prefers-reduced-motion: reduce) { .ed-junior-avance::before { animation: none; } }

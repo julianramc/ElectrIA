@@ -2,7 +2,8 @@ import { AGENTES, leerReparto, promptDe, REPARTO, type Agente, type AgenteId } f
 import { correrHerramienta, esquemaDe, actual, type Hecho, type Muestra, type Sesion } from './herramienta';
 import { RespuestaMala, type Mensaje, type Motor, type Peticion, type RespuestaModelo } from './motor';
 import { numeralesDe, numerosDe, numerosDichos, numerosSinFuente } from './numeros';
-import { contextoProyecto } from './proyecto';
+import { citaQueFalta } from './norma';
+import { contextoProyecto, nombraAlgoDe } from './proyecto';
 
 /** El ingeniero junior: reparte la pregunta entre los agentes, los deja usar sus herramientas y revisa lo que escriben antes de mostrarlo. */
 
@@ -74,7 +75,7 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
 
   const enRetie = async () => (await sesion.buscador()).buscar(pregunta, 1)[0]?.seguro === true;
   turno.agentes = o.agentes ?? leerReparto((await pedir({
-    messages: [{ role: 'system', content: REPARTO.instrucciones }, ...antes.slice(-2), { role: 'user', content: `(${contexto})\n${pregunta}` }],
+    messages: [{ role: 'system', content: REPARTO.instrucciones }, ...antes.slice(-2), { role: 'user', content: `${proyecto && nombraAlgoDe(proyecto, pregunta) ? '(Habla del proyecto abierto.) ' : ''}${pregunta}` }],
     response_format: { type: 'json_schema', json_schema: { name: 'reparto', strict: true, schema: REPARTO.esquema } }, max_tokens: 30, temperature: 0
   })).texto);
   // Lo que el RETIE sí trata no se contesta de memoria.
@@ -88,11 +89,15 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
     o.alAvanzar?.({ tipo: 'agente', agente: id });
     const previo = turno.pasos.filter((p) => !p.hecho.error).map((p) => p.hecho.paraModelo).join('\n\n');
     const texto = await atender(AGENTES[id], previo);
-    if (texto) textos.push(texto);
+    if (!texto) return;
+    // Una respuesta de norma siempre lleva su cita. Si el modelo la olvidó, se pone la del artículo del que salió.
+    const hallazgos = turno.pasos.flatMap((p) => (p.agente === id && p.hecho.muestra?.tipo === 'norma' ? p.hecho.muestra.hallazgos : []));
+    const cita = id === 'norma' && !numeralesDe(texto).length && !/T[ií]tulo \d/.test(texto) ? citaQueFalta(texto, hallazgos) : undefined;
+    textos.push(cita ? `${texto.replace(/\.$/, '')} (${cita}).` : texto);
   };
   for (const id of turno.agentes) await turnar(id);
   // Un reparto equivocado se nota porque ninguna herramienta sirvió. Si el RETIE habla de eso, lo intenta quien sabe de norma.
-  if (!turno.pasos.some((p) => !p.hecho.error || p.hecho.faltan) && turno.agentes.some((a) => a !== 'charla') && !turno.agentes.includes('norma') && await enRetie().catch(() => false)) {
+  if (!turno.pasos.some((p) => !p.hecho.error || p.hecho.faltan) && !textos.some((t) => t.includes('?')) && turno.agentes.some((a) => a !== 'charla') && !turno.agentes.includes('norma') && await enRetie().catch(() => false)) {
     textos.length = 0;
     turno.agentes.push('norma');
     await turnar('norma');
@@ -107,12 +112,12 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
       { role: 'system', content: promptDe(a) }, ...antes,
       { role: 'user', content: `${a.id === 'proyecto' || a.id === 'app' ? `(${contexto})\n` : ''}${previo ? `(Un compañero ya encontró esto:\n${previo})\nAtiende solo lo que falta de tu oficio.\n` : ''}${pregunta}` }
     ];
-    let corregido = false, errores = 0, enredos = 0;
+    let corregido = false, insistido = false, errores = 0, enredos = 0;
     for (let paso = 0; paso < PASOS_MAXIMOS; paso++) {
       const ultimo = paso === PASOS_MAXIMOS - 1 || errores >= ERRORES_MAXIMOS;
       let r: RespuestaModelo;
       try {
-        r = await pedir({ messages: mensajes, ...(enredos ? { temperature: 0.7 } : {}), ...(herramientas.length ? { tools: herramientas, tool_choice: paso === 0 ? 'required' : ultimo ? 'none' : 'auto' } : {}) });
+        r = await pedir({ messages: mensajes, ...(enredos ? { temperature: 0.7 } : {}), ...(herramientas.length ? { tools: herramientas, tool_choice: paso === 0 || (insistido && paso === 1) ? 'required' : ultimo ? 'none' : 'auto' } : {}) });
       } catch (e) {
         // A veces escribe a medias el pedido de una herramienta y el motor no lo entiende: se le pide otra vez, con más variedad.
         if (!(e instanceof RespuestaMala) || ++enredos > 2) { if (e instanceof RespuestaMala) return ''; throw e; }
@@ -136,7 +141,7 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
         continue;
       }
       // No todo motor obliga a usar una herramienta aunque se le pida. Sin ella, lo que escriba sale de su memoria: se le insiste una vez.
-      if (paso === 0 && herramientas.length && !ultimo) { mensajes.push({ role: 'assistant', content: r.texto }, { role: 'user', content: 'Usa una herramienta para averiguarlo antes de responder.' }); continue; }
+      if (paso === 0 && herramientas.length && !ultimo) { insistido = true; mensajes.push({ role: 'assistant', content: r.texto }, { role: 'user', content: 'Usa una herramienta para averiguarlo antes de responder.' }); continue; }
       o.alAvanzar?.({ tipo: 'escribiendo' });
       const texto = limpiar(r.texto);
       if (!texto) return '';

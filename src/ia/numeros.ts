@@ -13,8 +13,9 @@ export function leerNumero(t: string): number {
   return Number(s.replace(',', '.'));
 }
 
+/** Sin «un» ni «una»: «en un suelo de 100 Ω·m» no dice que algo mida 1. */
 const PALABRAS: Record<string, number> = {
-  un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, quince: 15, veinte: 20, treinta: 30, cuarenta: 40, cincuenta: 50, cien: 100, mil: 1000,
+  dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, quince: 15, veinte: 20, treinta: 30, cuarenta: 40, cincuenta: 50, cien: 100, mil: 1000,
   medio: 0.5, media: 0.5, doble: 2, par: 2, trifasico: 3, trifasica: 3, monofasico: 1, monofasica: 1, bifasico: 2, bifasica: 2
 };
 

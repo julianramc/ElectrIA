@@ -72,6 +72,12 @@ describe('el ingeniero junior', () => {
     expect(falso.texto).toBe('Esto es lo que dice el RETIE.');
   });
 
+  it('si el modelo olvida la cita, la app la pone', async () => {
+    const buscar = [{ herramienta: 'buscar_retie', datos: { consulta: 'caja de inspección puesta a tierra dimensiones' } }];
+    const t = await preguntar('¿De qué tamaño es la caja para revisar la varilla de tierra?', sesion(), [], motorDe(reparto('norma'), buscar, 'La caja de inspección del electrodo de puesta a tierra debe tener dimensión interna mínima de 30 cm por 30 cm, o 30 cm de diámetro si es circular.'));
+    expect(t.texto).toMatch(/si es circular \(RETIE 3\.12\.1\)\.$/);
+  });
+
   it('los cambios van a un borrador y el proyecto no se toca', async () => {
     const s = sesion(true), antes = s.proyecto!;
     const ducha = { herramienta: 'agregar_circuito', datos: { tablero: 'TD-1', nombre: 'Ducha', tipo: 'ducha', potencia_W: 5000, longitud_m: 12, conexion: 'dos fases' } };

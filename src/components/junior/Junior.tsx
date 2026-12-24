@@ -9,7 +9,7 @@ import type { Equipo } from '../../ia/equipo';
 import type { Muestra, Sesion } from '../../ia/herramienta';
 import { preguntar, type Avance, type Turno } from '../../ia/junior';
 import type { Project } from '../../types';
-import { AbrirNorma, Boton, TarjetaCalculo } from '../../ui/design';
+import { AbrirNorma, Boton, numero, Sello, TarjetaCalculo } from '../../ui/design';
 import type { MainView } from '../../views';
 import { Cuenta } from '../Consulta';
 import { ModeloLocal } from './ModeloLocal';
@@ -65,15 +65,31 @@ function Pasajes({ hallazgos, texto }: { hallazgos: Hallazgo[]; texto: string })
   );
 }
 
+/** El resultado, corto. Al abrirlo salen los pasos, las normas y los datos para cambiarlos: en un celular la tarjeta entera taparía la respuesta. */
+function FichaCalculo({ m }: { m: Extract<Muestra, { tipo: 'calculo' }> }) {
+  const [abierta, setAbierta] = useState(false), { calculo: c } = m, p = c.principal;
+  return (
+    <div className="ed-junior-calculo">
+      {!abierta && (
+        <>
+          <div className="ed-junior-titulo"><h4>{c.titulo}</h4>{c.estado && <Sello estado={c.estado} />}</div>
+          <dl className="ed-datos">
+            <div><dt>{p.etiqueta}</dt><dd><strong>{p.texto ?? (p.valor === null ? 'Sin resultado' : numero(p.valor, p.decimales ?? 2))} {p.unidad}</strong></dd></div>
+            {c.datos.map((d) => <div key={d.etiqueta}><dt>{d.etiqueta}</dt><dd>{d.valor}</dd></div>)}
+          </dl>
+          {m.supuestos.length > 0 && <p className="ed-nota">Supuse {m.supuestos.join(', ')}.</p>}
+        </>
+      )}
+      {abierta && (herramientaPorNombre(m.herramienta) ? <Cuenta pedido={{ herramienta: m.herramienta, datos: m.datos as Pedido['datos'] }} /> : <TarjetaCalculo titulo={c.titulo} estado={c.estado} principal={p} resultado={c.resultado}>{null}</TarjetaCalculo>)}
+      <Boton aria-expanded={abierta} onClick={() => setAbierta(!abierta)}>{abierta ? 'Ver menos' : 'Ver los pasos y las normas'}</Boton>
+    </div>
+  );
+}
+
 function Ficha({ m, texto, onAbrir }: { m: Muestra; texto: string; onAbrir: Props['onAbrir'] }) {
   const abrir = useContext(AbrirNorma);
   switch (m.tipo) {
-    case 'calculo': return herramientaPorNombre(m.herramienta) ? <Cuenta pedido={{ herramienta: m.herramienta, datos: m.datos as Pedido['datos'] }} /> : (
-      <>
-        <TarjetaCalculo titulo={m.calculo.titulo} estado={m.calculo.estado} principal={m.calculo.principal} resultado={m.calculo.resultado}>{m.supuestos.length > 0 && <p className="ed-nota">Supuse {m.supuestos.join(', ')}.</p>}</TarjetaCalculo>
-        {m.calculo.datos.length > 0 && <dl className="ed-datos">{m.calculo.datos.map((d) => <div key={d.etiqueta}><dt>{d.etiqueta}</dt><dd>{d.valor}</dd></div>)}</dl>}
-      </>
-    );
+    case 'calculo': return <FichaCalculo m={m} />;
     case 'norma': return m.hallazgos.length ? <Pasajes hallazgos={m.hallazgos} texto={texto} /> : null;
     case 'articulo': return <div><Boton onClick={abrir({ norma: `RETIE L${m.articulo.libro}`, numeral: `Artículo ${m.articulo.numeral}`, edicion: m.articulo.edicion })}>Ver {cita(m.articulo)}</Boton></div>;
     case 'datos': return (
@@ -104,7 +120,7 @@ export default function Junior({ equipo, abierto, proyecto, onAplicar, onAbrir, 
   const id = useId(), uso = useModelo(equipo);
   const [turnos, setTurnos] = useState<Turno[]>([]), [texto, setTexto] = useState(''), [preguntando, setPreguntando] = useState<string>(), [avance, setAvance] = useState<string>();
   const [cambios, setCambios] = useState<string[]>([]), [aviso, setAviso] = useState<string>(), [viendoModelo, setViendoModelo] = useState(false);
-  const sesion = useRef<Sesion>({ cambios: [], buscador: cargarBuscador }), parar = useRef<AbortController>(), final = useRef<HTMLDivElement>(null), campo = useRef<HTMLTextAreaElement>(null);
+  const sesion = useRef<Sesion>({ cambios: [], buscador: cargarBuscador }), parar = useRef<AbortController>(), final = useRef<HTMLDivElement>(null), ultima = useRef<HTMLDivElement>(null), campo = useRef<HTMLTextAreaElement>(null);
   const hayModelo = !!uso.elegido, { prender } = uso;
 
   // El borrador parte del proyecto como estaba. Si la persona lo cambia por su lado, aplicarlo borraría ese trabajo: se descarta y se dice.
@@ -119,7 +135,9 @@ export default function Junior({ equipo, abierto, proyecto, onAplicar, onAbrir, 
   // El modelo tarda unos segundos en cargar: se enciende al abrir, para que la primera pregunta no espere.
   useEffect(() => { if (abierto && hayModelo) void prender(); }, [abierto, hayModelo, prender]);
   useEffect(() => { if (abierto && hayModelo && !viendoModelo && window.matchMedia?.('(pointer: fine)').matches) campo.current?.focus(); }, [abierto, hayModelo, viendoModelo]);
-  useEffect(() => { final.current?.scrollIntoView?.({ block: 'end', behavior: 'smooth' }); }, [turnos.length, preguntando, cambios.length]);
+  // Al preguntar se baja al final; al llegar la respuesta queda arriba la pregunta, para leerla desde el principio.
+  useEffect(() => { if (preguntando) final.current?.scrollIntoView?.({ block: 'end' }); }, [preguntando]);
+  useEffect(() => { ultima.current?.scrollIntoView?.({ block: 'start' }); }, [turnos.length]);
   useEffect(() => () => parar.current?.abort(), []);
 
   const enviar = async (q: string) => {
@@ -172,7 +190,7 @@ export default function Junior({ equipo, abierto, proyecto, onAplicar, onAbrir, 
               </div>
             )}
             <div className="ed-junior-turnos" role="log" aria-label="Conversación">
-              {turnos.map((t, i) => <Respuesta key={i} t={t} onAbrir={onAbrir} />)}
+              {turnos.map((t, i) => <div key={i} ref={i === turnos.length - 1 ? ultima : undefined} className="ed-junior-turno"><Respuesta t={t} onAbrir={onAbrir} /></div>)}
             </div>
             {preguntando && <><p className="ed-junior-pregunta">{preguntando}</p><p className="ed-junior-avance" role="status">{avance}…</p></>}
             {cambios.length > 0 && !preguntando && (

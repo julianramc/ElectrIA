@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { cita, type Articulo, type Buscador, type Hallazgo } from '../consulta/buscador';
+import { raiz, sinTildes } from '../consulta/raiz';
 import { herramientaIA, type HerramientaIA } from './herramienta';
 
 /** Las herramientas de la norma: buscar en el RETIE y leer un artículo. El texto es el de la app, con su numeral y su página. */
@@ -36,6 +37,15 @@ function buscarDoble(b: Buscador, pregunta: string | undefined, consulta: string
   for (let i = 0; i < 3; i++) for (const h of [a[i], c[i]]) if (h && !junto.some((x) => x.articulo.numeral === h.articulo.numeral && x.articulo.libro === h.articulo.libro)) junto.push(h);
   const seguros = junto.filter((h) => h.seguro);
   return (seguros.length ? seguros : junto).slice(0, 4);
+}
+
+const raices = (t: string) => new Set((sinTildes(t).toLowerCase().match(/[a-z0-9]{4,}/g) ?? []).map(raiz));
+
+/** El artículo del que salió una respuesta que se escribió sin su cita: el que comparte más de la mitad de sus palabras. undefined si no es claro. */
+export function citaQueFalta(texto: string, hallazgos: readonly Hallazgo[]): string | undefined {
+  const r = [...raices(texto)];
+  const mejor = hallazgos.map((h) => { const a = raices(`${h.articulo.titulo} ${h.pasaje} ${h.ademas?.pasaje ?? ''}`); return { h, n: r.filter((x) => a.has(x)).length / Math.max(1, r.length) }; }).sort((x, y) => y.n - x.n)[0];
+  return mejor && mejor.n >= 0.5 ? `RETIE ${mejor.h.articulo.numeral}` : undefined;
 }
 
 export const NORMA: HerramientaIA[] = [

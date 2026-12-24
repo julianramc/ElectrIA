@@ -324,10 +324,14 @@ public class ElectriaIAPlugin extends Plugin {
     private void arrancar(File modelo, boolean gpu, int contexto) throws IOException {
         matarViejos();
         canal().delete();
+        File leido = new File(getContext().getCacheDir(), "ia-leido");
+        leido.mkdirs();
         int nucleos = Runtime.getRuntime().availableProcessors();
         List<String> orden = new ArrayList<>(List.of(
             programa().getPath(), "-m", modelo.getPath(), "--host", canal().getPath(), "-c", String.valueOf(contexto), "-np", "1", "-t", String.valueOf(Math.max(2, Math.min(6, nucleos - 2))),
-            "--jinja", "--cache-ram", "768", "--sleep-idle-seconds", "300", "--offline", "--no-ui", "-lv", "4"));
+            "--jinja", "--sleep-idle-seconds", "300",
+            // Las instrucciones y las herramientas de cada agente son siempre las mismas: se leen una vez y quedan guardadas, también al cerrar la app.
+            "--cache-ram", "768", "--cache-disk", leido.getPath(), "--cache-disk-max-size", "1024", "--cache-disk-min-tokens", "400", "--offline", "--no-ui", "-lv", "4"));
         orden.addAll(gpu ? List.of("-ngl", "99") : List.of("-ngl", "0", "--device", "none"));
         ProcessBuilder p = new ProcessBuilder(orden).redirectErrorStream(true).redirectOutput(registro());
         String libs = programa().getParent();
@@ -434,8 +438,9 @@ public class ElectriaIAPlugin extends Plugin {
         call.resolve();
     }
 
+    /** Con destroy() el motor alcanza a guardar lo que ya leyó; si se demora, matarViejos() lo cierra la próxima vez. */
     private void apagarMotor() {
-        if (motor != null) motor.destroyForcibly();
+        if (motor != null) motor.destroy();
         motor = null;
         encendido = null;
     }
@@ -448,8 +453,11 @@ public class ElectriaIAPlugin extends Plugin {
             try (InputStream in = new FileInputStream(new File(p, "cmdline"))) {
                 byte[] b = new byte[512];
                 int n = in.read(b);
-                if (n > 0 && new String(b, 0, n, StandardCharsets.UTF_8).contains(PROGRAMA)) android.os.Process.killProcess(Integer.parseInt(p.getName()));
-            } catch (IOException | NumberFormatException ignored) { /* no es nuestro */ }
+                if (n > 0 && new String(b, 0, n, StandardCharsets.UTF_8).contains(PROGRAMA)) {
+                    android.os.Process.killProcess(Integer.parseInt(p.getName()));
+                    Thread.sleep(150); // que suelte la memoria antes de cargar otro
+                }
+            } catch (IOException | NumberFormatException ignored) { /* no es nuestro */ } catch (InterruptedException e) { Thread.currentThread().interrupt(); return; }
         }
     }
 
