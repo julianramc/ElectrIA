@@ -231,7 +231,7 @@ export const supplyIncomerFeeder = (b: Board): Feeder | undefined => {
 /** The given X/R of the supply fault level of an LV-supplied first board (above zero), else undefined. */
 export const supplyXr = (b: Board): number | undefined => (lvSupplied(b) && positive(b.supply?.xr) ? b.supply.xr : undefined);
 /** Whether any value given from upstream (beyond the stated fault level, device and rating) is set. */
-export const supplyGiven = (b: Board): boolean => lvSupplied(b) && !!b.supply && ['fedBy', 'ref', 'xr', 'ratedKva', 'xdPct', 'raPct', 'xdTransientPct', 'sustainedMultiple', 'faultMultiple', 'faultKaMin', 'vdUsedPct', 'zeOhm', 'allowedA', 'incomer'].some((k) => (b.supply as Record<string, unknown>)[k] !== undefined);
+export const supplyGiven = (b: Board): boolean => lvSupplied(b) && !!b.supply && ['fedBy', 'ref', 'xr', 'ratedKva', 'xdPct', 'raPct', 'xdTransientPct', 'sustainedMultiple', 'faultMultiple', 'faultKaMin', 'faultKaFn', 'trafoKva', 'trafoZPct', 'vdUsedPct', 'zeOhm', 'allowedA', 'incomer'].some((k) => (b.supply as Record<string, unknown>)[k] !== undefined);
 /** The supply's stated fault level (kA), when there is a usable one (above zero). */
 export const supplyFaultKa = (b: Board): number | undefined => (b.supply?.faultKa && b.supply.faultKa > 0 ? b.supply.faultKa : undefined);
 
@@ -731,6 +731,9 @@ export interface Board {
     sustainedMultiple?: number; // sustained fault current of a generator, × rated current (excitation support, e.g. 3): the minimum fault current in place of X′d
     faultMultiple?: number; // fault current of an inverter source as a multiple of its rated current (absent = 1.2)
     faultKaMin?: number; // minimum fault level, kA: the Ze estimate when no Ze is typed
+    faultKaFn?: number; // red 120/240 V: falla de fase a neutro en el punto de entrega, kA (faultKa es la de entre fases)
+    trafoKva?: number; // transformador que alimenta la entrega, kVA: sin faultKa, el cortocircuito se calcula con él y con el cable de entrada
+    trafoZPct?: number; // impedancia de placa de ese transformador, %
     vdUsedPct?: number; // voltage drop already used upstream of the supply point, % of nominal
     zeOhm?: number; // earth fault loop impedance at the supply point, Ω
     allowedA?: number; // load the supply can give, A

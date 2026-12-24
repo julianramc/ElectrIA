@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 23 dic 2026 · Rama: `fase-3-1-protecciones` (parte de `fase-2-8-regulacion`) · Base: LV Design Studio v2.559.0
+Actualizado: 23 dic 2026 · Rama: `fase-3-2-cortocircuito` (parte de `fase-3-1-protecciones`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 3.2, cortocircuito en baja tensión.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8) y luego el de la 3.1.
+**Siguiente tarea: 3.3, puesta a tierra.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1) y luego el de la 3.2.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -161,10 +161,9 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   trifilar 120/240 V; ausente = trifásico, sin cambios. Las reglas están en `src/calc/sistema.ts`.
   - Un circuito de 2 conductores en fase R o Y va a 120 V; con fase RYB, o de 3 conductores, a 240 V. La fase B no existe.
   - Adaptado: corriente, selección de conductor, caída (con el neutro del alimentador), balance, corriente de neutro.
-  - **Sin adaptar (`SIN_ADAPTAR`):** cortocircuito, lazo de tierra, arranque de motores, flujo desbalanceado, plantas,
-    por unidad, factor de potencia, solar y OpenDSS. El cortocircuito sale vacío y sus chequeos "sin verificar"; la lista de
-    pendientes del proyecto lo avisa.
-  - Para el cortocircuito falta modelar el devanado partido del transformador, con una fuente para sus factores.
+  - **Sin adaptar (`SIN_ADAPTAR`):** arranque de motores, flujo desbalanceado, plantas,
+    por unidad, factor de potencia y OpenDSS. La lista de pendientes del proyecto lo avisa.
+  - El cortocircuito y el lazo de tierra se calculan desde la 3.2, si el proyecto dice qué transformador lo alimenta.
 - [x] **1.3** Selector de perfil en los ajustes del proyecto (`src/components/PerfilNormas.tsx`): Colombia o IEC y, en Colombia,
   120/240, 120/208 o 277/480 V con los colores del RETIE. Desde la 1.4 se elige también
   al crear el proyecto.
@@ -196,7 +195,7 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   - **Colombia en pantalla y planos:** fases A, B y C; conductores con el color del RETIE en el unifilar (rayas sobre el
     alimentador, y en la leyenda); cuadro de cargas propio; polos 1P, 2P y 3P; "1φ 3H" en la hoja de un tablero 120/240 V.
   - El RETIE no dice qué par de colores va en 120/240 V: se usó negro y rojo, con una nota. Julián confirmó el par el 23 dic 2026; la nota sigue, porque depende de la red.
-  - En 120/240 V ya no sale ningún cortocircuito calculado con fórmulas trifásicas: dice "sin dato".
+  - En 120/240 V ya no sale ningún cortocircuito calculado con fórmulas trifásicas: sin los datos del transformador dice "sin dato".
   - **Cantidades en Colombia:** moneda COP y conductores en tubería, sin cable armado ni prensaestopas. Los precios de muestra heredados
     son dírhams y no se usan: los ítems salen "falta el precio" hasta cargar una lista. No se mide la tubería: va con la 2.7.
   - En el celular el unifilar tiene su propia distribución: barras compactas y el dibujo ajustado al ancho.
@@ -314,6 +313,15 @@ pasando. Cumplido.
   - **Qué protección sirve:** GFCI en la toma o diferencial de 30 mA o menos en el tablero (RETIE L3 3.28.1 h y L2 2.3.17.2.1 a). Con más de 6 mA avisa que la NTC define el GFCI como Clase A. Uno de 100 mA o más no cuenta para personas.
   - **No incluye:** piscinas, clínicas, obras ni las excepciones de 210.8 (deshielo, alarmas, industria con personal calificado).
   - **Coordinación (`coordinacion.ts`):** por corriente, razón de 1,6 o más en sobrecarga. Es condición de los fabricantes (guía de Schneider), no de una norma: menos de 1,6 sale "Revisar". En cortocircuito dice hasta qué corriente dispara solo el de abajo.
-    En 120/240 V falta el cortocircuito de la red, que es la 3.2. GM-14 de EPM trata fusibles y reconectadores de media tensión: va con la 4.1.
+    GM-14 de EPM trata fusibles y reconectadores de media tensión: va con la 4.1.
   - **Motores (`motor.ts`):** sección 430. **Pendiente de confirmar:** la copia digital corta la tabla 430.250 después de 2 hp. De 3 a 200 hp los valores son los del NEC publicado y el resultado lo avisa. La norma confirma cuatro en sus ejemplos. Página 425 del PDF.
   - **Comprobado:** ejemplo D8 de la NTC 2050 completo (tres protecciones y sus topes), uno de EC&M y uno de Bussmann.
+- [x] **3.2** Cortocircuito en baja tensión. Sección nueva en la página Protección y tarjeta en Cálculos rápidos.
+  - **Cálculo (`cortocircuito.ts`):** IEC 60909, que es la que pide GM-10 de EPM: c = 1,05 para la máxima y 0,95 para la mínima. En 120/240 V saca la falla entre fases con el devanado completo y la de fase a neutro con medio devanado, y manda la mayor.
+    Para el medio devanado usa los factores de la IEEE 242 (0,75 en R y 0,6 en X, en base de media potencia), en `ieee-242-monofasicos.json`. Son los mismos del modelo de Kersting para el transformador entrelazado; una prueba lo comprueba.
+  - **Datos de la red:** el transformador que alimenta la entrega (`supply.trafoKva`, `supply.trafoZPct`), o el cortocircuito que dé el operador (`faultKa`, y `faultKaFn` para fase a neutro). El segundo manda. Sin ninguno no hay número. Sirve también en trifásico.
+  - **Motores heredados:** `impedanceToBoard` sigue sin valor en 120/240 V, a propósito: los estudios de `SIN_ADAPTAR` suponen una impedancia por fase. La falla sale por `faultWithUnits`, `minFaultAtBoardKa`, `earthLoopPath` y `phaseNeutralFault`, que preguntan a
+    `cortocircuitoProyecto.ts`. Con eso ya funcionan en esa red la capacidad de los interruptores, el lazo de tierra, los puntos de falla del unifilar y la página de curvas.
+  - **Supuestos que la app avisa:** no descuenta la red de media tensión si solo se da el transformador; si falta la falla fase a neutro de la entrega, toma 1,5 veces la de fases para la máxima y 0,5 para la mínima.
+  - **Pendiente:** comparar el caso trifásico con pandapower. Falta un dato de EPM sobre el nivel de cortocircuito típico en la entrega; RA8-020 solo pide interruptores de 6 kA o más.
+  - **Comprobado:** Bussmann, 75 kVA a 120/240 V (en bornes y a 25 pies) y 1.500 kVA a 480 V (en bornes y en dos tableros). Entre fases y trifásico la diferencia es de 1,3 % o menos. A neutro es de 4,4 % en bornes y 2,7 % a 25 pies: Bussmann redondea a 1,5 veces y aquí se usan los factores de R y X.

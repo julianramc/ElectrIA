@@ -10,7 +10,8 @@ import { elcbGroups, hasNoRcd, isScheduleCircuit, rcbosOf } from './loadSchedule
 import { lvSupplied, supplyFaultKa, supplyIncomerFeeder, supplyXr, type Board, type BreakerType, type Feeder, type Project } from '../types';
 import { fmtFixed } from '../util/format';
 import { minImpedanceToBoard } from './minFault';
-import { esTrifilar, FALTA_CORTO, faseNeutro_V } from './sistema';
+import { esTrifilar, faseNeutro_V } from './sistema';
+import { cortoTrifilar } from './co/cortocircuitoProyecto';
 
 const SQRT3 = Math.sqrt(3);
 
@@ -90,7 +91,7 @@ export function requiredDisconnectionS(f: Feeder, project?: Pick<Project, 'volta
 }
 
 /** Phase + protective conductor loop impedance of one cable run. */
-function cableLoop(project: Project, f: Feeder): Impedance {
+export function cableLoop(project: Project, f: Feeder): Impedance {
   const bl = busductLoop(f);
   if (bl) return bl;
   const km = cableLengthM(f.lengthM) / 1000, family = feederFamily(project, f);
@@ -121,7 +122,7 @@ function supplyEarthLoop(project: Project, board: Board): { z: Impedance; missin
   const inverter = level.z.x === 0;
   // A generator: its transient reactance (or typed sustained current), not the sub-transient level.
   const gen = generatorMinSource(project, board);
-  const from = inverter || !gen ? tr`the inverter fault current at ${board.id}` : tr`the generator's ${gen.text} at ${board.id}${gen.assumed ? tr(' (assumed: type X′d, the sustained fault current or the minimum fault level)') : ''}`;
+  const from = level.trafo ? tr`the transformer ${level.text ?? ''} at ${board.id}` : inverter || !gen ? tr`the inverter fault current at ${board.id}` : tr`the generator's ${gen.text} at ${board.id}${gen.assumed ? tr(' (assumed: type X′d, the sustained fault current or the minimum fault level)') : ''}`;
   const base = ze !== undefined ? { z: { r: ze, x: 0 } } : ka || kaMin
     ? { z: supplyImpedance(kaMin ?? ka!, boardVoltageV(project, board.id), supplyXr(board)), estimated: tr`Ze estimated from the supply ${kaMin ? tr('minimum ') : ''}fault level at ${board.id}` }
     : level.basis === 'calculated'
@@ -154,7 +155,11 @@ export const opensEarthLoop = (vectorGroup: string | undefined): boolean => {
 export function earthLoopPath(project: Project, boardId: string, seen = new Set<string>()): { z: Impedance; missing?: string; estimated?: string; subTransient?: boolean } {
   const board = boardOf(project, boardId);
   if (!board) return { z: { r: 0, x: 0 }, missing: tr`board ${boardId} not found` };
-  if (esTrifilar(project)) return { z: { r: 0, x: 0 }, missing: FALTA_CORTO };
+  if (esTrifilar(project)) {
+    // El lazo de una fase al conductor de protección, desde medio devanado del transformador (src/calc/co/cortocircuito.ts).
+    const r = cortoTrifilar(project, boardId, 'minima'), z = r.valor?.lazoTierra;
+    return z ? { z: { r: z.r_ohm, x: z.x_ohm } } : { z: { r: 0, x: 0 }, missing: r.advertencias[0] };
+  }
   if (seen.has(boardId)) return { z: { r: 0, x: 0 }, missing: tr`the supply path loops back to ${boardId}` };
   seen.add(boardId);
   if (!board.upstreamId) {

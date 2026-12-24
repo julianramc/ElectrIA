@@ -1,0 +1,18 @@
+{
+  "norma": "IEEE 242",
+  "edicion": "1986, reafirmada en 1991",
+  "tabla": "Datos de impedancia de transformadores monofásicos con derivación central",
+  "fuente": "Reproducida por Bussmann en Short-Circuit Current Calculations, tabla 1",
+  "nota": "Los factores de la falla fase a neutro se aplican a la impedancia en la base de medio devanado: la mitad de la potencia de placa.",
+  "filas": [
+    {"potencia_kVA": 25, "xr": 1.1, "factorX": 0.6, "factorR": 0.75},
+    {"potencia_kVA": 37.5, "xr": 1.4, "factorX": 0.6, "factorR": 0.75},
+    {"potencia_kVA": 50, "xr": 1.6, "factorX": 0.6, "factorR": 0.75},
+    {"potencia_kVA": 75, "xr": 1.8, "factorX": 0.6, "factorR": 0.75},
+    {"potencia_kVA": 100, "xr": 2, "factorX": 0.6, "factorR": 0.75},
+    {"potencia_kVA": 167, "xr": 2.5, "factorX": 1, "factorR": 0.75},
+    {"potencia_kVA": 250, "xr": 3.6, "factorX": 1, "factorR": 0.75},
+    {"potencia_kVA": 333, "xr": 4.7, "factorX": 1, "factorR": 0.75},
+    {"potencia_kVA": 500, "xr": 5.5, "factorX": 1, "factorR": 0.75}
+  ]
+}

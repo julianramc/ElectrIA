@@ -50,7 +50,7 @@ describe('protección contra falla a tierra en un proyecto', () => {
 
 describe('coordinación en un proyecto', () => {
   it('cada interruptor con el de encima: 80 A sobre los ocho del tablero', () => {
-    const pares = paresCoordinados(viviendaEjemplo());
+    const casa = viviendaEjemplo(), pares = paresCoordinados({ ...casa, boards: casa.boards.map((b) => ({ ...b, supply: undefined })) });
     expect(pares).toHaveLength(8);
     expect(new Set(pares.map((p) => p.arriba.id))).toEqual(new Set(['ACOMETIDA']));
     // Caja moldeada con magnético en 10 × 80 A y 20 % de tolerancia. Sin cortocircuito de la red no dice si alcanza.

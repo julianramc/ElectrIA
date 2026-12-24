@@ -11,12 +11,12 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | 0. Cimientos | Casi cerrada | Compilar el APK en GitHub e instalarlo en un celular real |
 | 1. Perfil Colombia | Cerrada | Nada que bloquee; quedan mejoras anotadas |
 | 2. Solar y conductores | Hecha | Unir los PR en orden |
-| 3. Protección y memorias | En curso | 3.1 hecha; faltan 3.2 a 3.6 |
+| 3. Protección y memorias | En curso | 3.1 y 3.2 hechas; faltan 3.3 a 3.6 |
 | 4. Media tensión | Sin empezar | 4.1 a 4.4 |
 | 5. Copiloto IA y rayos | Sin empezar | 5.1 a 5.6 |
 | 6. Pulido y publicación | Sin empezar | 6.1 a 6.5 |
 
-**Siguiente tarea: 3.2.**
+**Siguiente tarea: 3.3.**
 
 ## Cómo tomar una tarea
 
@@ -72,7 +72,7 @@ con número y página (esto último ya funciona).
 
 Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 
-- [ ] **Cortocircuito en 120/240 V:** falta modelar el transformador de devanado partido con una fuente confiable. Hoy sale "sin dato". Va con la 3.2.
+- [x] **Cortocircuito en 120/240 V:** hecho con la 3.2.
 - [ ] **Otros estudios en 120/240 V** (`SIN_ADAPTAR` en `src/calc/sistema.ts`): lazo de tierra, arranque de motores, flujo desbalanceado, plantas, por unidad, factor de potencia, solar y OpenDSS.
 - [x] **Corridas en paralelo:** se puede decir que cada una va en su propio tubo (hecho en la 2.7).
 - [x] **Tierra de equipos:** crece con las fases, 250.122(B) (hecho en la 2.7).
@@ -107,8 +107,8 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 
 - [x] **3.1** Protecciones: qué circuitos exigen GFCI o diferencial y si lo tienen, coordinación por corriente entre interruptores en serie, y el circuito de un motor con interruptor o fusible. Pasa el ejemplo D8 de la NTC 2050.
   Falta confirmar la tabla 430.250 de 3 hp en adelante (ver `CONTINUAR.md`).
-- [ ] **3.2 Cortocircuito en baja tensión** con aporte del transformador, incluido el de devanado partido en 120/240 V. Base: `faultPoints.ts`, `minFault.ts`, `src/engines/`. Norma EPM: GM-10.
-  Comparar con pandapower donde se pueda.
+- [x] **3.2** Cortocircuito en baja tensión con el transformador que alimenta, incluido el de devanado partido en 120/240 V, y la capacidad de cada interruptor. Coincide con los ejemplos de Bussmann y con el modelo de tres devanados de Kersting.
+  Falta compararlo con pandapower (el caso trifásico; pandapower no modela el devanado partido).
 - [ ] **3.3 Puesta a tierra.** Varillas y malla, resistencia, tensiones de paso y contacto, con los valores del RETIE Libro 3 y el método de IEEE 80. Base: `earthing.ts`. Norma EPM: GM-04 y la herramienta HE-04 de CENS.
 - [ ] **3.4 Acometidas EPM.** Aérea y subterránea, medida directa y semidirecta. Módulo nuevo en `src/calc/co/`. Normas EPM: RA8-020, RA8-030 y las demás RA8. Solo valores y referencias, sin texto ni figuras.
 - [ ] **3.5 Memoria de cálculo.** Junta los `pasos` y `referencias` de cada `Resultado`, y exporta a PDF y Word. Ya hay informes en PDF en la app: ampliarlos antes de crear otro sistema.

@@ -27,7 +27,7 @@ export function viviendaEjemplo(): Project {
   let p: Project = {
     ...base,
     boards: [
-      { id: 'MEDIDOR', name: 'Caja del medidor', kind: 'MDB', ratedCurrentA: 100, busbarMaterial: 'copper', location: 'Fachada' },
+      { id: 'MEDIDOR', name: 'Caja del medidor', kind: 'MDB', ratedCurrentA: 100, busbarMaterial: 'copper', location: 'Fachada', supply: { trafoKva: 25, trafoZPct: 3 } },
       { id: 'TD-1', name: 'Tablero de distribución', kind: 'DB', upstreamId: 'MEDIDOR', ratedCurrentA: 125, busbarMaterial: 'copper', location: 'Cocina' }
     ],
     feeders: []

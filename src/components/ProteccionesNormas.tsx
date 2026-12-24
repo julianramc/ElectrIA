@@ -8,6 +8,7 @@ import { circuitoMotor, DISPOSITIVOS, potencias, type DispositivoMotor } from '.
 import { conductor } from '../calc/co/conductores';
 import type { Feeder, Project } from '../types';
 import { CampoLista, CampoNumero, CampoVarios, leerNumero, numero, Sello, Selector, TarjetaCalculo } from '../ui/design';
+import CortocircuitoNormas from './CortocircuitoNormas';
 import { Page } from './ui';
 
 /** Protección de personas y coordinación de los interruptores de un proyecto en perfil Colombia. Solo pregunta y muestra. */
@@ -85,8 +86,9 @@ function CoordinacionPares({ project }: { project: Project }) {
 
 export default function ProteccionesNormas({ project, onChange }: { project: Project; onChange: (p: Project) => void }) {
   return (
-    <Page title={tr('Protecciones')} intro={tr('Qué circuitos necesitan GFCI o diferencial y si cada interruptor guarda la proporción con el de arriba.')}>
+    <Page title={tr('Protecciones')} intro={tr('Qué circuitos necesitan GFCI o diferencial, si cada interruptor aguanta el cortocircuito y si guarda la proporción con el de arriba.')}>
       <FallaTierra project={project} onChange={onChange} />
+      <CortocircuitoNormas project={project} onChange={onChange} />
       <CoordinacionPares project={project} />
     </Page>
   );
