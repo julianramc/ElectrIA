@@ -1,0 +1,53 @@
+{
+  "acometidas": {
+    "norma": "EPM RA8-020",
+    "edicion": "Revisión 4, 2020",
+    "calibreMinimo": {"numeral": "5.1.2 a", "cobre": "8", "aluminio": "6"},
+    "concentricoHasta": {"numeral": "5.1.2 c", "calibre": "4"},
+    "proteccion": {"numeral": "5.1.4", "factor": 1.25, "minima_A": 40, "ruptura_kA": 6},
+    "caja": {"numeral": "5.1.5", "altura_mm": 1800, "trifasicaHasta": "1/0"},
+    "puestaTierra": {"numeral": "5.1.6", "calibreMinimo": "8", "profundidad_mm": 150},
+    "aerea": {"numeral": "5.1.7", "alturaVia_m": 5.5, "grapas_mm": 800, "distanciaPoste_m": 1},
+    "subterranea": {
+      "numeral": "5.3",
+      "bajante_m": [{"poste_m": 8, "bajante_m": 5}, {"poste_m": 10, "bajante_m": 6}],
+      "tuberiaIndividual": "1",
+      "cruceCalzada": "3",
+      "maximoPorCaja": 8,
+      "ductoBajante": {"tabla": "2", "pagina": 17, "filas": [{"acometidas": 4, "pulgadas": "2"}, {"acometidas": 6, "pulgadas": "2 1/2"}, {"acometidas": 8, "pulgadas": "3"}]}
+    },
+    "multiple": {"numeral": "6.1", "calibreCobre": "4", "calibresMasAluminio": 2, "tuberiaMinima": "1 1/2", "bajante_m": 5, "sinCaja_m": 30, "sinCajaCurvas": 2},
+    "rural": {"numeral": "6.2", "posteDesde_m": 20, "poste_m": 6, "posteRotura_kgf": 250, "vanoConcentrico_m": 30, "cajasPorPoste": 4}
+  },
+  "tableros": {
+    "norma": "EPM RA8-012",
+    "edicion": "Revisión 0, 2015",
+    "ruptura": {"numeral": "3.5 j", "residencial_kA": 10},
+    "totalizador": {"numeral": "4.3", "desde": 7},
+    "ubicacion": {"tabla": "6", "pagina": 29, "filas": [{"hasta": 4, "lugar": "En la fachada"}, {"hasta": 6, "lugar": "En la fachada, empotrado"}, {"hasta": 24, "lugar": "En la fachada, empotrado, o dentro del edificio"}, {"hasta": null, "lugar": "En un cuarto técnico"}]},
+    "semidirecta": {"numeral": "5.1 y 5.2", "compartimento_mm": [400, 400, 200], "cableCorriente": "10", "cableTension": "12"}
+  },
+  "medida": {
+    "norma": "EPM RA8-030",
+    "edicion": "Versión 5, 2023",
+    "directaHasta_A": {"numeral": "9 d", "valor": 100},
+    "semidirectaHasta_kVA": {"numeral": "Tabla 5", "pagina": 22, "valor": 100},
+    "transformadorPropio_kVA": {"numeral": "Tabla 5, nota 7", "pagina": 23, "valor": 15},
+    "reactivaDesde_kVA": {"numeral": "4.3", "valor": 15},
+    "corto_kA": {"numeral": "3.9.2 d", "valor": 10},
+    "maximasDirecta_A": [60, 100],
+    "puntos": {"tabla": "1", "pagina": 14, "filas": [{"tipo": 1, "desde_MVA": 30}, {"tipo": 2, "desde_MVA": 1}, {"tipo": 3, "desde_MVA": 0.1}, {"tipo": 4, "desde_MVA": 0.01}, {"tipo": 5, "desde_MVA": 0}]},
+    "exactitud": {
+      "tabla": "2",
+      "pagina": 15,
+      "filas": [
+        {"tipo": 1, "activa": "0,2 S", "reactiva": "2", "corriente": "0,2 S"},
+        {"tipo": 2, "activa": "0,5 S", "reactiva": "2", "corriente": "0,5 S"},
+        {"tipo": 3, "activa": "0,5 S", "reactiva": "2", "corriente": "0,5 S"},
+        {"tipo": 4, "activa": "1", "reactiva": "2", "corriente": "0,5"},
+        {"tipo": 5, "activa": "1", "reactiva": "2", "corriente": null}
+      ]
+    },
+    "transformadores": {"numeral": "5.1.3", "tabla": "9", "pagina": 31, "minimo": 0.8, "cargabilidad": 1.2, "secundaria_A": 5, "primarias_A": [50, 60, 75, 100, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 3000, 4000]}
+  }
+}
