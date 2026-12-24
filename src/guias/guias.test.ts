@@ -198,6 +198,21 @@ describe('luz con fotocelda', () => {
     expect(g.armar(e).etapas.flatMap((x) => x.pasos).find((p) => p.id === 'neutro')?.cuidado).toContain('lleva corriente');
   });
 
+  it('con el sensor integrado son tres cables: café a la fase, azul al neutro y sin fotocelda aparte (Truper 45862 y 29937, Macroled Lumax)', () => {
+    const e = { red: 'fn', base: 'integrada' }, c = g.armar(e);
+    expect(['fase-luz', 'neutro-luz', 'tierra-luz'].map((id) => color(e, id))).toEqual(['cafe', 'azul', 'verde']);
+    expect(['fase', 'neutro'].map((id) => color(e, id))).toEqual(['negro', 'blanco']);
+    expect(c.materiales.some((m) => m.startsWith('Fotocelda'))).toBe(false);
+    expect(c.montaje.piezas.some((p) => p.tipo === 'fotocelda')).toBe(false);
+    expect(c.etapas.flatMap((x) => x.pasos).some((p) => p.id === 'encajar')).toBe(false);
+  });
+
+  it('con el sensor integrado y dos fases, el azul va a la otra fase, y lo advierte', () => {
+    const e = { red: 'ff', base: 'integrada' };
+    expect([color(e, 'neutro'), color(e, 'neutro-luz')]).toEqual(['azul', 'azul']);
+    expect(g.armar(e).etapas.flatMap((x) => x.pasos).find((p) => p.id === 'neutro')?.cuidado).toContain('el azul lleva corriente');
+  });
+
   it('el calibre es el de la NTC 2050, Tabla 210.24: 14 AWG con 15 A y 12 AWG con 20 A', () => {
     const cable = g.armar({ red: 'fn', base: 'cables' }).materiales.find((m) => m.startsWith('Cable de cobre'));
     expect(cable).toContain('14 AWG si el breaker es de 15 A');

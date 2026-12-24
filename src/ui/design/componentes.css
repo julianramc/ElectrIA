@@ -253,15 +253,15 @@ button.ed-chip:active, .ed-boton:active { scale: .97; }
 .ed-horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
 
 /* Esquema de conexión. El contorno separa el conductor negro y el blanco de cualquier fondo. */
-.ed-esquema { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; font: 400 13px var(--ed-letra-texto); fill: var(--ed-texto); }
-.ed-esquema path { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: opacity var(--ed-medio); }
-.ed-esquema-contorno { stroke: var(--ed-borde-campo); stroke-width: 8; }
-.ed-esquema-hilo { stroke-width: 5; }
-.ed-esquema-aparato { fill: var(--ed-superficie-2); stroke: var(--ed-borde-campo); }
-.ed-esquema-nombre { font-weight: 600; font-size: 14px; }
-.ed-esquema-empalme { fill: var(--ed-acento); stroke: var(--ed-superficie-1); stroke-width: 2; }
-.ed-esquema-numero { fill: var(--ed-sobre-acento); font-weight: 600; }
-.ed-esquema [data-apagado] { opacity: .18; }
+.ed-cableado { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; font: 400 13px var(--ed-letra-texto); fill: var(--ed-texto); }
+.ed-cableado path { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: opacity var(--ed-medio); }
+.ed-cableado-contorno { stroke: var(--ed-borde-campo); stroke-width: 8; }
+.ed-cableado-hilo { stroke-width: 5; }
+.ed-cableado-aparato { fill: var(--ed-superficie-2); stroke: var(--ed-borde-campo); }
+.ed-cableado-nombre { font-weight: 600; font-size: 14px; }
+.ed-cableado-empalme { fill: var(--ed-acento); stroke: var(--ed-superficie-1); stroke-width: 2; }
+.ed-cableado-numero { fill: var(--ed-sobre-acento); font-weight: 600; }
+.ed-cableado [data-apagado] { opacity: .18; }
 
 /* Guías de instalación. Una columna que se lee de arriba abajo, con el celular en la mano. */
 .ed-guias { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; width: min(100%, 820px); margin: 0 auto; padding: 16px 16px calc(40px + env(safe-area-inset-bottom)); color: var(--ed-texto); font: 400 16px/1.55 var(--ed-letra-texto); }

@@ -21,11 +21,11 @@ it('abre la guía, y lo elegido y lo hecho siguen ahí al volver a abrir la app'
   expect(caja.querySelector('h2')!.textContent).toBe('Luz exterior con fotocelda');
   expect(caja.textContent).toContain('Empalme 3: la salida a la lámpara');
   act(() => paso('Comprueba que el probador sirve').click());
-  act(() => paso('En la luminaria').click());
+  act(() => paso('En una base').click());
   expect(caja.textContent).not.toContain('la salida a la lámpara');
   cerrar(); abrir();
   act(() => boton('Luz exterior con fotocelda').click());
-  expect(paso('En la luminaria').checked).toBe(true);
+  expect(paso('En una base').checked).toBe(true);
   expect(paso('Comprueba que el probador sirve').checked).toBe(true);
   expect(caja.querySelector('[role=status]')!.textContent).toMatch(/^1 de \d+ hechos$/);
   act(() => boton('Empezar de nuevo').click());
@@ -42,7 +42,7 @@ it('el esquema de un paso atenúa lo que no toca', () => {
 it('si el equipo no puede con el 3D, muestra el esquema plano y lo dice', async () => {
   act(() => boton('Luz exterior con fotocelda').click());
   await vi.waitFor(async () => { await act(async () => { await new Promise((r) => { setTimeout(r, 20); }); }); expect(caja.textContent).toContain('Este equipo no puede mostrar el 3D'); }, { timeout: 15000 });
-  expect(caja.querySelector('.ed-guia-dibujo svg.ed-esquema')).not.toBeNull();
+  expect(caja.querySelector('.ed-guia-dibujo svg.ed-cableado')).not.toBeNull();
   expect(caja.querySelector('canvas')).toBeNull();
   expect(boton('Ver este paso en 3D')).toBeUndefined();
 }, 20000);

@@ -1,7 +1,11 @@
 import type { CableMontado, Montaje, PiezaMontada } from '../equipos3d/tipos';
 
+/** Cómo viene la fotocelda: aparte con su base de tres cables, encajada en la base de la luminaria, o adentro de la carcasa. */
+export type TipoFotocelda = 'cables' | 'luminaria' | 'integrada';
+
 /** La luz con fotocelda en 3D. Los cables y empalmes se llaman igual que en el esquema plano, así los pasos resaltan los mismos. */
-export function montajeFotocelda(dosFases: boolean, enLuminaria: boolean): Montaje {
+export function montajeFotocelda(dosFases: boolean, tipo: TipoFotocelda): Montaje {
+  const integrada = tipo === 'integrada', enLuminaria = tipo !== 'cables';
   const segundo = dosFases ? 'azul' as const : 'blanco' as const;
   const tablero: PiezaMontada = { id: 'tablero', tipo: 'tablero', en: [0, -40, 0], opciones: { polos: dosFases ? 2 : 1, orden: dosFases ? 'fase,tierra' : 'fase,neutro,tierra' }, rotulo: { texto: 'Tablero', en: [0, -8, 9] } };
   const deTablero = dosFases ? 'tablero.fase2' : 'tablero.neutro';
@@ -22,18 +26,23 @@ export function montajeFotocelda(dosFases: boolean, enLuminaria: boolean): Monta
 
   if (enLuminaria) {
     const cables: CableMontado[] = [
-      { id: 'fase', color: 'negro', de: 'tablero.fase', a: 'e-fase.abajo' }, { id: 'fase-luz', color: 'negro', de: 'e-fase.arriba', a: 'luminaria.fase' },
-      { id: 'neutro-luz', color: 'blanco', de: 'luminaria.neutro', a: 'e-neutro.arriba' }, { id: 'neutro', color: segundo, de: 'e-neutro.abajo', a: deTablero },
+      { id: 'fase', color: 'negro', de: 'tablero.fase', a: 'e-fase.abajo' }, { id: 'fase-luz', color: integrada ? 'cafe' : 'negro', de: 'e-fase.arriba', a: 'luminaria.fase' },
+      { id: 'neutro-luz', color: integrada ? 'azul' : 'blanco', de: 'luminaria.neutro', a: 'e-neutro.arriba' }, { id: 'neutro', color: segundo, de: 'e-neutro.abajo', a: deTablero },
       { id: 'tierra', color: 'verde', de: 'tablero.tierra', a: 'e-tierra.abajo' }, { id: 'tierra-luz', color: 'verde', de: 'e-tierra.arriba', a: 'luminaria.tierra' },
       { id: 'tierra-metal', color: 'verde', de: 'e-tierra.derecha', a: 'caja.metal' }
     ];
     return {
       piezas: [
         tablero,
-        { id: 'caja', tipo: 'cajaConexiones', en: [0, 0, 0], opciones: { alto: 24, boquillas: `arriba:0;abajo:${dosFases ? '-15,-11,16' : '-16,0,16'}` }, rotulo: { texto: 'Caja', en: [0, 12, 8] } },
+        { id: 'caja', tipo: 'cajaConexiones', en: [0, 0, 0], opciones: { alto: 24, boquillas: `arriba:${integrada ? -16 : 0};abajo:${dosFases ? '-15,-11,16' : '-16,0,16'}` }, rotulo: { texto: 'Caja', en: [0, 12, 8] } },
         empalme('e-fase', 3, -14, 0), empalme('e-neutro', 2, 0, 0), empalme('e-tierra', 1, 14, 0),
-        { id: 'luminaria', tipo: 'luminaria', en: [0, 38, 0], opciones: { base: true }, escala: 1.25, rotulo: { texto: 'Luminaria', en: [0, -4, 14] } },
-        { id: 'fotocelda', tipo: 'fotocelda', en: [0, 50.5, 6.2], opciones: { base: false }, escala: 1.1, rotulo: { texto: 'Fotocelda', en: [0, 9.5, 2] } }
+        ...(integrada ? [
+          { id: 'luminaria', tipo: 'luminariaVial', en: [-16, 24, 0], rotulo: { texto: 'Luminaria', en: [54, 31, 8] } },
+          { id: 'sensor', tipo: 'marca', en: [21, 63, 6], rotulo: { texto: 'Sensor', en: [-2, 6.5, 0] } }
+        ] as PiezaMontada[] : [
+          { id: 'luminaria', tipo: 'luminaria', en: [0, 38, 0], opciones: { base: true }, escala: 1.25, rotulo: { texto: 'Luminaria', en: [0, -4, 14] } },
+          { id: 'fotocelda', tipo: 'fotocelda', en: [0, 50.5, 6.2], opciones: { base: false }, escala: 1.1, rotulo: { texto: 'Fotocelda', en: [0, 9.5, 2] } }
+        ] as PiezaMontada[])
       ],
       cables,
       funciona: { controles: [hora, breaker], ver: ver(['fase', 'fase-luz', 'neutro-luz', 'neutro'], []) }

@@ -1,4 +1,4 @@
-import { Color, PointLight, SphereGeometry, SpotLight } from 'three';
+import { CatmullRomCurve3, Color, PointLight, SphereGeometry, SpotLight, TubeGeometry, Vector3 } from 'three';
 import { caja, cilindro, grupo, malla, material } from './kit';
 import type { Fabrica, Modelo } from './tipos';
 
@@ -51,4 +51,35 @@ export const bombillo: Fabrica = () => {
   g.add(luz);
   const borne = (x: number) => ({ en: [x, -5.6, 1.2] as [number, number, number], sale: [0, -1, 0] as [number, number, number] });
   return { grupo: g, bornes: { fase: borne(-3), neutro: borne(0), tierra: borne(3) }, poner: ({ encendida }) => { vidrio.emissiveIntensity = encendida ? 1.5 : 0; luz.intensity = encendida ? 260 : 0; } };
+};
+
+/** Luminaria de calle con el sensor en la carcasa, montada en su brazo. Los cables de la luminaria bajan por dentro del tubo y asoman por la punta de abajo:
+ * bornes 'fase', 'neutro' y 'tierra'. El origen es esa punta. */
+export const luminariaVial: Fabrica = () => {
+  const vidrio = material('vidrio'), carcasa = material('lamina');
+  vidrio.emissive = new Color('#FFF1D0');
+  vidrio.emissiveIntensity = 0;
+  const domo = material('vidrio');
+  domo.color = new Color('#7FB2D9');
+  // De lado: el cuello a la izquierda, la óptica hacia abajo y el sensor hacia el cielo.
+  const cabeza = grupo(
+    cilindro(3.7, 13, carcasa, [6, 0, 0], 'x', 40), cilindro(4.1, 1.2, carcasa, [0.6, 0, 0], 'x', 40), cilindro(4.1, 1.2, carcasa, [6.4, 0, 0], 'x', 40), cilindro([3, 3.7], 4, carcasa, [14.2, 0, 0], 'x', 40),
+    caja(38, 4.6, 17, carcasa, [34, 0, 0], 1.6), caja(29, 0.8, 13, vidrio, [36, -2.5, 0], 0.3),
+    cilindro(2, 1.2, 'baquelita', [21, 2.8, 0], 'y', 32), malla(new SphereGeometry(1.7, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), domo, [21, 3.4, 0])
+  );
+  for (let i = 0; i < 9; i++) cabeza.add(caja(1, 1.2, 12, carcasa, [27.5 + i * 2.6, 2.7, 0], 0.2));
+  for (const x of [3.5, 9.3]) cabeza.add(cilindro(0.7, 1.4, 'acero', [x, 3.9, 0], 'y', 6));
+  const brazo = new CatmullRomCurve3([[0, 0, 6], [0, 16, 6], [3, 25, 6], [11, 29.5, 6], [22, 32, 6]].map((q) => new Vector3(...q)), false, 'catmullrom', 0.4);
+  cabeza.position.set(17, 30.9, 6);
+  cabeza.rotation.z = 0.2;
+  const luz = new SpotLight('#FFF1D0', 0, 300, 1.1, 1, 1);
+  luz.position.set(52, 32, 16);
+  luz.target.position.set(46, -60, 0);
+  const g = grupo(malla(new TubeGeometry(brazo, 60, 2.9, 24), 'acero'), caja(9, 3, 1, 'acero', [0, 4, 0.5], 0.2), caja(9, 3, 1, 'acero', [0, 14, 0.5], 0.2), caja(3, 3, 5, 'acero', [0, 4, 3], 0.2), caja(3, 3, 5, 'acero', [0, 14, 3], 0.2), cabeza);
+  g.add(luz, luz.target);
+  const borne = (x: number) => ({ en: [x, 0.4, 6] as [number, number, number], sale: [x * 0.12, -1, 0] as [number, number, number] });
+  return {
+    grupo: g, bornes: { fase: borne(-1.4), neutro: borne(0), tierra: borne(1.4) },
+    poner: ({ encendida }) => { vidrio.emissiveIntensity = encendida ? 1.8 : 0; luz.intensity = encendida ? 1400 : 0; }
+  };
 };
