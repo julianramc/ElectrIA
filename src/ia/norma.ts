@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { cita, type Articulo, type Buscador, type Hallazgo } from '../consulta/buscador';
+import { tablasDe } from '../consulta/leerTablas';
 import { raiz, sinTildes } from '../consulta/raiz';
 import { herramientaIA, type HerramientaIA } from './herramienta';
 
@@ -9,21 +10,23 @@ import { herramientaIA, type HerramientaIA } from './herramienta';
 const LARGOS = [2400, 1000, 500, 500], LARGO_ARTICULO = 2600;
 const corto = (t: string, largo: number) => (t.length <= largo ? t : `${t.slice(0, largo).replace(/\s+\S*$/, '')} […]`);
 
-/** Las tablas de distancias llegan del RETIE en un solo renglón, «66/57,5 2,5 44/34,5/33 2,3», y el modelo corre las parejas: leyó 1,10 m (33 kV) para 13,2 kV. Aquí cada tensión vuelve
+/** Una tabla del RETIE llega en un solo renglón, «66/57,5 2,5 44/34,5/33 2,3», y el modelo corre las parejas: leyó 1,10 m (33 kV) para 13,2 kV. Las que están en el código
+ * (src/data/retie/tablas.ts) se le dan con un renglón por fila y solo con las filas que se preguntan. */
+const idDe = (p: string) => /^Tabla ([\d.]+?)\.? ?([a-z])?\.(?= |$)/.exec(p)?.slice(1).filter(Boolean).join('.');
+function enLimpio(a: Articulo, pregunta: string): (p: string) => string {
+  const datos = new Map(tablasDe(a.numeral, pregunta).map((x) => [x.id, x.texto])), bloques = datos.size ? parrafosDe(a).filter((p) => datos.has(idDe(p) ?? '')) : [];
+  // Un pasaje puede ser un pedazo de la tabla, sin su título.
+  return (p) => datos.get(idDe(p) ?? '') ?? datos.get(idDe(bloques.find((x) => /\d/.test(p) && x.includes(p.split('\n')[0].trim())) ?? '') ?? '') ?? separarTabla(p);
+}
+
+/** Un trozo de tabla que no se reconoció llega en un solo renglón, «66/57,5 2,5 44/34,5/33 2,3», y el modelo corre las parejas: leyó 1,10 m (33 kV) para 13,2 kV. Aquí cada tensión vuelve
  * a quedar con su distancia. Se reconocen porque traen grupos de tensiones con barra. */
 const TENSION = '(?:hasta \\d+|<\\s?\\d+|\\d+(?:[.,]\\d+)?-\\d+(?:[.,]\\d+)?|\\d+(?:,\\d+)?(?:/\\d+(?:,\\d+)?)+|\\d{2,3})', METROS = '\\d{1,2}(?:,\\d{1,2})?(?![\\d,/])';
 const PAREJAS = new RegExp(`(?<![\\d,/])${TENSION} ${METROS}(?:\\s+${TENSION} ${METROS})*`, 'g'), PAREJA = new RegExp(`(${TENSION}) (${METROS})`, 'g');
 export const separarTabla = (t: string): string => t.replace(PAREJAS, (filas, en: number) => (/\d\/\d+(?:,\d+)? \d/.test(filas) && !/^\s+\d/.test(t.slice(en + filas.length)) ? `${[...filas.matchAll(PAREJA)].map((f) => `${f[1]} kV → ${f[2]} m`).join('; ')}.` : filas));
 
-/** La Tabla 3.12.6.a tiene tres columnas con el mismo título repetido y en texto queda «Baja 1 5 1»: cada cifra vuelve con el suyo. Revisada contra la página 51 del Libro 3. */
-const cada = (n: string) => `cada ${n} ${n === '1' ? 'año' : 'años'}`;
-const separarColumnas = (t: string): string => (t.includes('Tabla 3.12.6. a.') ? t.replace(/^(Baja|Media|Alta y Extra Alta) (\d) (\d) (\d)$/gm, (_, nivel: string, visual: string, medida: string, critico: string) =>
-  `${nivel} tensión: inspección visual ${cada(visual)}; inspección visual y mediciones ${cada(medida)}; en sistemas críticos, inspección visual y mediciones ${cada(critico)}.`) : t);
-
-const aclarar = (t: string): string => separarColumnas(separarTabla(t));
-
 /** Los primeros van con los párrafos del artículo que tocan la pregunta: el que mejor se parece no siempre es el que la contesta. */
-const paraModelo = (h: Hallazgo, i: number, pregunta: string, b: Buscador) => `[${cita(h.articulo)}] ${h.articulo.titulo}, página ${h.pagina}${h.seguro ? '' : ' (parecido, puede que no hable de esto)'}:\n${aclarar(conPasaje(h, pregunta, b, LARGOS[Math.min(i, LARGOS.length - 1)]))}`;
+const paraModelo = (h: Hallazgo, i: number, pregunta: string, b: Buscador) => `[${cita(h.articulo)}] ${h.articulo.titulo}, página ${h.pagina}${h.seguro ? '' : ' (parecido, puede que no hable de esto)'}:\n${conPasaje(h, pregunta, b, LARGOS[Math.min(i, LARGOS.length - 1)])}`;
 
 /** Los párrafos de un artículo. Una tabla va entera, desde su título hasta su fuente, aunque cambie de página: por renglones sueltos no dice nada. */
 function parrafosDe(a: Articulo): string[] {
@@ -40,7 +43,7 @@ function parrafosDe(a: Articulo): string[] {
 
 /** Los párrafos que tocan la pregunta, en su orden, hasta llenar el espacio. */
 function losQueTocan(a: Articulo, pregunta: string, b: Pick<Buscador, 'marcar'>, largo: number): { parrafos: string[]; recortado: boolean } {
-  const parrafos = parrafosDe(a);
+  const limpia = enLimpio(a, pregunta), parrafos = parrafosDe(a).map((p) => (idDe(p) ? limpia(p) : p));
   if (parrafos.reduce((s, p) => s + p.length + 1, 0) <= largo) return { parrafos, recortado: false };
   // El párrafo que trae la misma cifra de la pregunta («13,2 kV») casi siempre es el de la respuesta.
   const cifras = (pregunta.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => new RegExp(`(?<![\\d,.])${n.replace(/[.,]/, '[.,]')}(?![\\d]|[.,]\\d)`));
@@ -59,10 +62,10 @@ export function recortarArticulo(a: Articulo, pregunta: string, b: Pick<Buscador
 const RESUMEN = '(Es un resumen: el artículo completo está en la app.)';
 
 function conPasaje(h: Hallazgo, pregunta: string, b: Buscador, largo: number): string {
-  const pasaje = corto(h.pasaje, Math.round(largo * 0.7)), queda = largo - pasaje.length;
+  const limpia = enLimpio(h.articulo, pregunta), pasaje = corto(limpia(h.pasaje), Math.round(largo * 0.7)), queda = largo - pasaje.length;
   if (queda < 300) return pasaje;
   const { parrafos, recortado } = losQueTocan(h.articulo, pregunta, b, queda);
-  return [pasaje, ...parrafos.filter((p) => !h.pasaje.includes(p.split('\n')[0].trim())), ...(recortado ? [RESUMEN] : [])].join('\n');
+  return [pasaje, ...parrafos.filter((p) => !h.pasaje.includes(p.split('\n')[0].trim()) && !pasaje.startsWith(p.slice(0, 60))), ...(recortado ? [RESUMEN] : [])].join('\n');
 }
 
 /** Lo que se encuentra con las palabras de la persona y con las del modelo, sin repetir y empezando por las primeras. */
@@ -109,7 +112,7 @@ export const NORMA: HerramientaIA[] = [
     async usar({ numeral, tema }, s) {
       const b = await s.buscador(), n = /\d+(?:\.\d+)+/.exec(numeral)?.[0] ?? numeral, a = b.articulo(n);
       if (!a) return { error: true, paraModelo: `El numeral ${n} no existe en el RETIE. Usa buscar_retie.` };
-      return { paraModelo: `[${cita(a)}] ${a.titulo}, página ${a.pagina}:\n${aclarar(recortarArticulo(a, tema ?? a.titulo, b))}`, muestra: { tipo: 'articulo', articulo: a } };
+      return { paraModelo: `[${cita(a)}] ${a.titulo}, página ${a.pagina}:\n${recortarArticulo(a, tema ?? a.titulo, b)}`, muestra: { tipo: 'articulo', articulo: a } };
     }
   })
 ];

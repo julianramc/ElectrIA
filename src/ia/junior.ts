@@ -2,10 +2,12 @@ import { hablaDePantalla, laQueNombra } from './app';
 import { AGENTES, leerReparto, promptDe, REPARTO, type Agente, type AgenteId } from './agentes';
 import { correrHerramienta, esquemaDe, actual, type Hecho, type Muestra, type Sesion } from './herramienta';
 import { RespuestaMala, type Mensaje, type Motor, type Peticion, type RespuestaModelo } from './motor';
+import { leerPedido } from '../consulta/leerPedido';
 import { llano } from '../consulta/raiz';
 import { medidasDe, numeralesDe, numerosDe, numerosDichos, numerosSinFuente } from './numeros';
 import { citaQueFalta } from './norma';
 import { contextoProyecto, nombraAlgoDe } from './proyecto';
+import { contestarSinModelo } from './tablas';
 import { primerPaso, sigue, type PrimerPaso } from './directo';
 import { pideCambio, repartirPorReglas, revisarReparto } from './reparto';
 
@@ -55,6 +57,7 @@ export function respuestaDeHechos(pasos: readonly PasoTurno[]): string {
     case 'calculo': return 'Este es el resultado. Los pasos y las normas están en la tarjeta.';
     case 'norma': return m.hallazgos.length ? 'Esto es lo que dice el RETIE.' : 'No encontré eso en el RETIE.';
     case 'articulo': return 'Este es el artículo del RETIE.';
+    case 'tabla': return m.respuestas.map((r) => r.texto).join('\n');
     case 'datos': return 'Esto es lo que hay en el proyecto.';
     case 'cambio': return 'Preparé los cambios. Revísalos y aplícalos con el botón.';
     case 'abrir': return `Eso está en ${m.nombre}.`;
@@ -100,6 +103,20 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
   const seguida = anteriores.length > 0;
   // «¿Y con cuatro?», «a 240 V»: sigue quien venía atendiendo, menos si ahora piden una pantalla o un cambio.
   const ultimos = anteriores[anteriores.length - 1]?.agentes.filter((x) => x !== 'charla') ?? [], continua = seguida && sigue(pregunta) && ultimos.length && !/\b(?:donde|abre\w*|muestra\w*|llevame)\b/.test(llano(pregunta)) && !pideCambio(pregunta);
+  // Un valor de una tabla o una definición los contesta la app, sin el modelo: al instante y con la cifra tal como se publicó.
+  const deAntes = anteriores[anteriores.length - 1]?.muestras.flatMap((m) => (m.tipo === 'tabla' ? m.respuestas : []));
+  const directa = async (q: string, antesT?: typeof deAntes): Promise<string | undefined> => {
+    const d = await contestarSinModelo(q, sesion, antesT);
+    if (!d) return undefined;
+    o.alAvanzar?.({ tipo: 'herramienta', nombre: d.herramienta });
+    turno.pasos.push({ agente: 'norma', herramienta: d.herramienta, datos: d.datos, hecho: d.hecho });
+    if (d.hecho.muestra) turno.muestras.push(d.hecho.muestra);
+    return d.texto;
+  };
+  if (!o.agentes && !pideCambio(pregunta) && !leerPedido(pregunta)) {
+    const texto = await directa(pregunta, continua || seguida && sigue(pregunta) ? deAntes : undefined);
+    if (texto) return Object.assign(turno, { texto, agentes: ['norma'], sinRespaldo: false });
+  }
   turno.agentes = o.agentes ?? (continua ? ultimos : undefined) ?? (seguida && sigue(pregunta) ? undefined : await repartirPorReglas(pregunta, proyecto, () => enRetie().catch(() => false))) ?? await revisarReparto(leerReparto((await pedir({
     messages: [{ role: 'system', content: REPARTO.instrucciones }, ...antes.slice(-2), { role: 'user', content: `${proyecto && nombraAlgoDe(proyecto, pregunta) ? '(Habla del proyecto abierto.) ' : ''}${pregunta}` }],
     response_format: { type: 'json_schema', json_schema: { name: 'reparto', strict: true, schema: REPARTO.esquema } }, max_tokens: 30, temperature: 0
@@ -114,6 +131,8 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
   const textos: string[] = [];
   const turnar = async (id: AgenteId) => {
     o.alAvanzar?.({ tipo: 'agente', agente: id });
+    const yaEsta = id === 'norma' ? await directa(sesion.pregunta ?? pregunta) : undefined;
+    if (yaEsta) { textos.push(yaEsta); return; }
     const previo = turno.pasos.filter((p) => !p.hecho.error).map((p) => p.hecho.paraModelo).join('\n\n');
     const texto = await atender(AGENTES[id], previo, o.agentes ? undefined : primerPaso(id, sesion.pregunta ?? pregunta, seguida, actual(sesion)));
     if (!texto) return;

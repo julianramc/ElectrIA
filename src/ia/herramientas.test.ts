@@ -140,10 +140,10 @@ describe('las tablas del RETIE', () => {
     const b = crearBuscador(await cargarRetie());
     const lee = async (consulta: string) => (await correrHerramienta(h('buscar_retie'), JSON.stringify({ consulta }), { pregunta: consulta, cambios: [], buscador: () => Promise.resolve(b) }, [])).hecho.paraModelo;
     // RETIE, Libro 3, Tabla 3.19.1.a: torres de 110/115 kV, 20 m. La tabla sigue en la página de al lado.
-    expect(await lee('¿Qué ancho tiene la servidumbre de una línea de 110 kV en torres?')).toMatch(/Tabla 3\.19\.1\. a\.[^]*Torres\/postes\n500[^]*Torres\n110\/115 \(2 Ctos\.\) 20/);
+    expect(await lee('¿Qué ancho tiene la servidumbre de una línea de 110 kV en torres?')).toMatch(/Tabla 3\.19\.1\.a\.[^]*Torres, 110\/115 kV, dos circuitos: 20 m\nTorres, 110\/115 kV, un circuito: 20 m/);
     // RETIE, Libro 3, Tabla 3.12.6.a: baja tensión, visual 1 año y con mediciones 5; críticos, 1.
-    expect(await lee('¿Cada cuánto hay que revisar la puesta a tierra en baja tensión?')).toContain('Baja tensión: inspección visual cada 1 año; inspección visual y mediciones cada 5 años; en sistemas críticos, inspección visual y mediciones cada 1 año.');
+    expect(await lee('¿Cada cuánto hay que revisar la puesta a tierra en baja tensión?')).toMatch(/Baja: inspección visual: 1 año; inspección visual y mediciones: 5 años; sistemas críticos, inspección visual y mediciones: 1 año/i);
     // RETIE, Libro 3, Tabla 3.15.6.a: 13,2 kV, 0,95 m.
-    expect(await lee('¿Qué tanto se puede acercar un trabajador a una línea viva de 13,2 kV?')).toContain('7,6/11,4/13,2/13,8 kV → 0,95 m');
+    expect(await lee('¿Qué tanto se puede acercar un trabajador a una línea viva de 13,2 kV?')).toMatch(/Tabla 3\.15\.6\.a\.[^\n]*\n7,6\/11,4\/13,2\/13,8 kV: 0,95 m\n/);
   });
 });

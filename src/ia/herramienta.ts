@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Articulo, Buscador, Hallazgo } from '../consulta/buscador';
+import type { RespuestaTabla } from '../consulta/leerTablas';
 import { llano } from '../consulta/raiz';
 import type { Calculo } from '../consulta/herramientas';
 import type { Project } from '../types';
@@ -13,6 +14,7 @@ export type Muestra =
   | { tipo: 'calculo'; herramienta: string; /** Los que dijo la persona. */ datos: Record<string, unknown>; /** Lo que nadie dijo y la herramienta supuso. */ supuestos: string[]; calculo: Calculo }
   | { tipo: 'norma'; hallazgos: Hallazgo[] }
   | { tipo: 'articulo'; articulo: Articulo }
+  | { tipo: 'tabla'; respuestas: RespuestaTabla[] }
   | { tipo: 'datos'; titulo: string; filas: { etiqueta: string; valor: string }[]; nota?: string }
   | { tipo: 'cambio'; resumen: string }
   | { tipo: 'abrir'; vista: MainView | 'settings'; nombre: string; paraQue: string; guia?: string; /** Las otras pantallas que se parecían: si la respuesta nombra una de ellas, el botón es de esa. */ otras?: { vista: MainView | 'settings'; nombre: string; paraQue: string }[] };

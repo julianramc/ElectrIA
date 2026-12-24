@@ -1,8 +1,9 @@
 import { useContext, useEffect, useId, useRef, useState } from 'react';
 import { ArrowUp, Check, Settings2, Square, SquarePen, X } from 'lucide-react';
-import { cita, type Hallazgo } from '../../consulta/buscador';
+import { cita, type Buscador, type Hallazgo } from '../../consulta/buscador';
 import { cargarBuscador } from '../../consulta/cargar';
 import { herramientaPorNombre } from '../../consulta/herramientas';
+import { nombreEje, vecinas, type RespuestaTabla } from '../../consulta/leerTablas';
 import type { Pedido } from '../../consulta/leerPedido';
 import { AGENTES } from '../../ia/agentes';
 import type { Equipo } from '../../ia/equipo';
@@ -33,7 +34,7 @@ interface Props {
 }
 
 const HACIENDO: Record<string, string> = {
-  buscar_retie: 'Buscando en el RETIE', leer_retie: 'Leyendo el artículo', ayuda_de_la_app: 'Buscando en la app', abrir_pantalla: 'Buscando la pantalla', guia_de_instalacion: 'Buscando la guía', ver_proyecto: 'Mirando el proyecto', ver_tablero: 'Mirando el tablero',
+  buscar_retie: 'Buscando en el RETIE', tabla_retie: 'Leyendo la tabla del RETIE', definicion_retie: 'Buscando la definición', leer_retie: 'Leyendo el artículo', ayuda_de_la_app: 'Buscando en la app', abrir_pantalla: 'Buscando la pantalla', guia_de_instalacion: 'Buscando la guía', ver_proyecto: 'Mirando el proyecto', ver_tablero: 'Mirando el tablero',
   buscar_circuitos: 'Mirando los circuitos', revisar_proyecto: 'Revisando el proyecto', energia_solar: 'Calculando la energía', paneles_para_consumo: 'Calculando los paneles', cuenta: 'Haciendo la cuenta'
 };
 const decirAvance = (a: Avance): string => {
@@ -88,12 +89,41 @@ function FichaCalculo({ m }: { m: Extract<Muestra, { tipo: 'calculo' }> }) {
   );
 }
 
+/** Una tabla del RETIE: las filas de la respuesta, marcadas entre sus vecinas, y la página como se publicó para comprobarla. */
+function FichaTabla({ r }: { r: RespuestaTabla }) {
+  const abrir = useContext(AbrirNorma), [libro, setLibro] = useState<Buscador>(), { tabla: t } = r;
+  useEffect(() => { let sigue = true; void cargarBuscador().then((b) => { if (sigue) setLibro(b); }); return () => { sigue = false; }; }, []);
+  const a = libro?.articulo(t.numeral, t.libro), filas = vecinas(r);
+  return (
+    <div className="ed-junior-tabla">
+      <h4>Tabla {t.id}. {t.titulo}</h4>
+      <div className="ed-junior-tabla-ancho" role="region" aria-label={`Tabla ${t.id}`} tabIndex={0}>
+        <table>
+          <thead><tr>{filas.ejes.map((e) => <th key={e.clave} scope="col">{e.nombre}{e.unidad && ` (${e.unidad})`}</th>)}{r.columnas.map((c) => <th key={c.clave} scope="col">{c.nombre}{c.unidad && ` (${c.unidad})`}</th>)}</tr></thead>
+          <tbody>{filas.filas.map((f, i) => <tr key={i} data-responde={r.filas.includes(f) || undefined}>{filas.ejes.map((e) => <td key={e.clave}>{nombreEje(t, f, e.clave)}</td>)}{r.columnas.map((c) => <td key={c.clave}>{f.valores[c.clave] || 'Sin valor'}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      {t.notas?.map((n) => <p key={n} className="ed-nota">{n}</p>)}
+      {a && (
+        <details className="ed-grupo">
+          <summary><span>Ver la página oficial</span></summary>
+          <div>
+            {t.paginas.map((p) => tieneImagen(a, p) && <PaginaOficial key={p} articulo={a} pagina={p} />)}
+            <Boton onClick={abrir({ norma: `RETIE L${a.libro}`, numeral: `Artículo ${a.numeral}`, edicion: a.edicion })}>Ver el artículo completo</Boton>
+          </div>
+        </details>
+      )}
+    </div>
+  );
+}
+
 function Ficha({ m, texto, onAbrir }: { m: Muestra; texto: string; onAbrir: Props['onAbrir'] }) {
   const abrir = useContext(AbrirNorma);
   switch (m.tipo) {
     case 'calculo': return <FichaCalculo m={m} />;
     case 'norma': return m.hallazgos.length ? <Pasajes hallazgos={m.hallazgos} texto={texto} /> : null;
     case 'articulo': return <div><Boton onClick={abrir({ norma: `RETIE L${m.articulo.libro}`, numeral: `Artículo ${m.articulo.numeral}`, edicion: m.articulo.edicion })}>Ver {cita(m.articulo)}</Boton></div>;
+    case 'tabla': return <>{m.respuestas.map((r) => <FichaTabla key={r.tabla.id} r={r} />)}</>;
     case 'datos': return (
       <details className="ed-grupo ed-junior-datos" open={m.filas.length < 8}>
         <summary>{m.titulo}</summary>
