@@ -43,7 +43,7 @@ const DE_LA_CONSULTA: HerramientaIA[] = HERRAMIENTAS.map((h) => {
 });
 
 const plano = (t: string) => llano(t).replace(/[^a-z]+/g, ' ').trim();
-const ciudad = z.string().describe('Capital de departamento de Colombia');
+const ciudad = z.string().describe('La ciudad, capital de departamento de Colombia');
 async function datosDe(nombre: string) {
   const c = CIUDADES.find((x) => plano(x.sitio).includes(plano(nombre)) || plano(x.id) === plano(nombre));
   if (!c) throw new Error(`no hay datos de sol para ${nombre}. Las ciudades son las capitales de departamento: pregunta cuál le queda más cerca.`);

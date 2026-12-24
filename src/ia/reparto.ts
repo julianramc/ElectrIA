@@ -21,7 +21,7 @@ const TODA_LA_CASA = /\b(?:el proyecto|la casa|mi casa|la instalacion|la viviend
 const EN_LA_CASA = /\b(?:dentro|fuera|afuera|adentro|por|en|desde|hasta|cerca) (?:de )?(?:la|mi|una) (?:casa|vivienda|obra)\b/g;
 const ESTADO = /\b(?:cargas?|demanda|resumen|como va|falta\w* por|me falta|pendientes?|revisa(?:me)?|mal[oa]?)\b/;
 /** «¿Quién revisa la instalación?», «¿qué pasa si la casa no cumple?»: hablan de cualquier instalación, no de la que está abierta. */
-const EN_GENERAL = /^(?:si |y )?(?:quien|cuando|por que|para que|puedo|como (?:se|debo|puedo|cambian|revisamos|demuestro|simular)|que (?:pasa|debo|hago|hacer|tipo|requisitos?|condicion\w*|documentos?|papeles|formulario|datos|proceso|funcion|genera|nivel))\b/;
+const EN_GENERAL = /^(?:si |y )?(?:quien|cuando|en que (?:momento|casos?)|por que|para que|puedo|como (?:se|debo|puedo|cambian|revisamos|demuestro|simular)|que (?:pasa|debo|hago|hacer|tipo|requisitos?|condicion\w*|documentos?|papeles|formulario|datos|proceso|funcion|genera|nivel|aparato|equipo|instrumento))\b/;
 /** Las palabras con que se pregunta por una obligación. */
 const EXIGE = /\b(?:debe[ns]?|tienen? que|no puedes|(?:que|cuant[oa]s?|se) (?:me |nos |le )?piden?|toca|obliga\w*|exigen?|permiten?|prohiben?|requieren?|hay que|se (?:puede|necesita|acepta|permite|exige)n?|(?:desde|hasta|a partir de|cada) cuant[oa]s?|pueden? (?:tener|llevar|ir|quedar|estar|haber)|(?:min|max)im[oa]s?)\b/;
 const NORMA = /\b(?:retie|ntc|normas?|reglas?(?! de tres)|reglamento|dictamen|certificad\w*)\b/;
@@ -47,8 +47,6 @@ const DAME = /^(?:(?:por favor|oye) )*(?:necesito|quiero|dame|sacame) (?:el|la|l
 const GUIA = /\b(?:como (?:se )?(?:conect|instal|mont|cable)\w+|conectar (?:un|una|el|la)\b).*\b(?:tomas?|tomacorriente|suiches?|interruptor|conmutables?|ducha|fotocelda|motor|guardamotor)\b/;
 const TAMANO = /\b(?:transformador|planta|ups|circuito|calibre|cables?|breaker|interruptor|tubo|tuberia|proteccion|conductor|amperios|corriente|kva|paneles)\b/;
 
-/** Lo que preguntan es el tamaño de algo: eso se calcula, aunque digan «debe llevar». */
-const QUE_TAMANO = /\b(?:que|cual(?:es)?|cuant[oa]s?|de que) (?:es el |es la |el |la )?(?:transformador|planta|ups|calibre|cables?|breaker|interruptor|tubo|tuberia|proteccion|conductor|corriente|kva|paneles|circuito)\b/;
 /** Pide el resultado de una cuenta o el tamaño de algo. */
 const CUENTA = /^(?:(?:por favor|oye|necesito|quiero) )*(?:calcul|dimension|hall|sacame|cuanto suma)\w*|\b(?:que|cual(?:es)?|cuant[oa]s?|de que) (?:es el |es la |el |la )?(?:transformador|planta|ups|calibre|cables?|breaker|interruptor|tubo|tuberia|proteccion|conductor|corriente|amperios|amperaje|kva|kvar|kwh|kw|kilovatios?|kilowatts?|energia|paneles|diametro|resistencia|caida|potencia|baterias?)\b|\bcuanto (?:consume|gasta|genera|produce|pierde|suman?|cae|da)\b|^(?:la )?(?:corriente|caida(?: de tension)?|calibre|breaker|cable) (?:de|para) /;
 /** «¿Qué cable le pongo a la ducha?»: el tamaño de algo suyo, sin un solo dato. «¿Qué protección necesita el equipo de una mina?» es de la norma. */
@@ -58,10 +56,9 @@ const DE_PASO = new Set(['ley_de_ohm', 'potencia_de_corriente', 'corriente_de_ca
 /** Cuentas que se piden sin un solo dato: «¿cuánto consume la nevera?», «¿cuánta corriente de cortocircuito hay en el transformador?». */
 const SOLA = /\bcuanto (?:consume|gasta) .*\b(?:mes|dia|nevera|aire|ducha|lavadora|casa|bomba|motor)\b|\bcuant[oa]s? (?:corriente|amperios|energia)\b.{0,25}\b(?:hay|tiene|da|toma|consume)\b (?:en )?(?:el|la|un|una|mi)\b/;
 /** De qué habla un electricista. Lo demás (el clima, una receta) no se busca en la norma. */
-const TECNICO = /\b(?:electri\w*|cables?|alambr\w*|conductor\w*|tension\w*|voltaj\w*|volti\w*|corriente\w*|amper\w*|tableros?|breakers?|interruptor\w*|suiches?|tomas?|tomacorriente\w*|transformador\w*|trafos?|postes?|lineas?|redes|red|subestacion\w*|acometidas?|medidor\w*|contador\w*|tierra|varillas?|electrodos?|pararrayos|rayos?|dps|plantas?|generador\w*|motor\w*|ducha|bandejas?|tubos?|tuberias?|ductos?|canaliza\w*|luminarias?|lamparas?|alumbrado|iluminacion|lumenes|paneles|solar\w*|inversor\w*|baterias?|ups|instalacion\w*|circuitos?|cortocircuito\w*|fusibles?|protecci\w*|encerramiento\w*|gabinete\w*|celdas?|barrajes?|aisla\w*|empalme\w*|servidumbre\w*|inspector\w*|inspeccion\w*|certifica\w*|dictamen\w*|obra|minas?|piscinas?|ascensor\w*|quirofano\w*|hospital\w*|extintor\w*|incendio\w*|calentador\w*|cerca|ruido|decibel\w*|diferencial\w*|miliamper\w*|neutro|fases?|ohmios?|kv|kva|riesgos?|voltio\w*|senal\w*|simbolo\w*|servidores|vano|templete\w*|aerogenerador\w*|chimenea\w*|guayas?)\b/;
+const TECNICO = /\b(?:electri\w*|cables?|alambr\w*|conductor\w*|tension\w*|voltaj\w*|volti\w*|corriente\w*|amper\w*|tableros?|breakers?|interruptor\w*|suiches?|tomas?|tomacorriente\w*|transformador\w*|trafos?|postes?|lineas?|redes|red|subestacion\w*|acometidas?|medidor\w*|contador\w*|tierra|varillas?|electrodos?|pararrayos|rayos?|dps|plantas?|generador\w*|motor\w*|ducha|bandejas?|tubos?|tuberias?|ductos?|canaliza\w*|luminarias?|lamparas?|alumbrado|iluminacion|lumenes|paneles|solar\w*|inversor\w*|baterias?|ups|instalacion\w*|circuitos?|cortocircuito\w*|fusibles?|protecci\w*|encerramiento\w*|gabinete\w*|celdas?|barrajes?|aisla\w*|empalme\w*|servidumbre\w*|inspector\w*|inspeccion\w*|certifica\w*|dictamen\w*|obra|minas?|piscinas?|ascensor\w*|quirofano\w*|hospital\w*|extintor\w*|incendio\w*|calentador\w*|cerca|ruido|decibel\w*|diferencial\w*|miliamper\w*|neutro|fases?|ohmios?|kv|kva|riesgos?|voltio\w*|senal\w*|simbolo\w*|servidores|vano|templete\w*|aerogenerador\w*|chimenea\w*|guayas?|cumpl\w+|requisitos?|planos?|permisos?|permitid[oa]s?|corrientazo\w*|mantenimiento|profesional\w*|vecinos)\b/;
 /** Precios, tarifas y marcas: la IA no los sabe, y una herramienta tampoco se los da. */
 const PRECIO = /\b(?:cuanto (?:cuestan?|valen?|cobran?|pagan?|me pagan)|a (?:como|cuanto) (?:estan?|pagan?)|precios?|tarifas?|que marcas?)\b/;
-const PARA_MI = /\b(?:uso|pongo|lleva|necesit\w+|compro|instalo|sirve|dimension\w+|calcul\w+|me da)\b/;
 const CONSUMO = /\b(?:genera|energia|gasta|consume|cuesta|pago|horas|mes|paneles|solar)\b/;
 const SALUDO = /^(?:hola|buen[oa]s (?:dias|tardes|noches)|buenas|gracias|listo|ok|que mas)\b/;
 const CONCEPTO = /^(?:explica\w*|que (?:es|son)|para que sirve|que diferencia|en que me)\b/, PARA_QUE = /^(?:explica\w*|para que (?:sirven?|se (?!debe|necesit|exig)\w+)|que diferencia)\b/;
@@ -119,7 +116,7 @@ export async function repartirPorReglas(pregunta: string, proyecto: Project | un
   if (/\b(?:milimetros cuadrados|mm2)\b/.test(q) && /\b\d{1,3}(?: 0)?\b/.test(q) && !norma) return ['calculo'];
   if (CONCEPTO.test(q) && !norma && !await enRetie()) return ['charla'];
   if (PARA_QUE.test(q) && !norma) return ['charla'];
-  return norma || TECNICO.test(q) || await enRetie() ? ['norma'] : ['charla'];
+  return norma || OBLIGA.test(q) || TECNICO.test(q) || await enRetie() ? ['norma'] : ['charla'];
 }
 
 /** «¿Cómo exporto el unifilar?» no nombra la app, pero habla de una pantalla suya y no de la obra. */

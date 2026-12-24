@@ -170,6 +170,28 @@ describe('el ingeniero junior', () => {
     expect(JSON.stringify(m.pedidos[0].messages)).toContain('circuito_completo');
   });
 
+  it('«¿y con 8 horas al día?» repite la cuenta con el dato que cambió', async () => {
+    const casos: [string, string, Record<string, unknown>][] = [
+      ['¿cuánto consume al mes un equipo de 1200 W prendido 3 horas al día?', '¿y con 8 horas al día?', { potencia_W: 1200, horas_dia: 8 }],
+      ['¿qué cable y protección lleva un motor trifásico de 15 hp a 220 V?', '¿y si fuera a 440 V?', { potencia_hp: 15, tension_V: 440 }],
+      ['caída de tensión con 30 A a 25 m en cable 8 a 240 V', '¿y a 60 metros?', { corriente_A: 30, longitud_m: 60, calibre: '8' }]
+    ];
+    for (const [antes, despues, datos] of casos) {
+      const s = sesion(), uno = await preguntar(antes, s, [], motorDe('Listo.')), m = motorDe('Listo.');
+      expect((await preguntar(despues, s, [uno], m)).pasos[0].datos, despues).toMatchObject(datos);
+      expect(m.pedidos).toHaveLength(1);
+    }
+  });
+
+  it('una ciudad que nadie dijo no sirve: la pide', async () => {
+    const mal = [{ herramienta: 'energia_solar', datos: { ciudad: 'Bogotá', potencia_kWp: 0.55 } }];
+    const t = await preguntar('¿cuánta energía da un panel de 550 W?', sesion(), [], motorDe(mal, ''));
+    expect(t.muestras).toEqual([]);
+    expect(t.texto).toMatch(/^Para hacerlo dime .*la ciudad/);
+    const bien = await preguntar('¿cuánta energía da un panel de 550 W en Bogotá?', sesion(), [], motorDe(mal, 'Listo.'));
+    expect(bien.muestras).toHaveLength(1);
+  });
+
   it('«¿y con cuatro?» la atiende quien venía atendiendo', async () => {
     const s = sesion(), una = await preguntar('¿Qué resistencia dan 2 varillas de 2,4 m en un suelo de 80 ohm-metro?', s, [], motorDe('Está en la tarjeta.'));
     expect(una.agentes).toEqual(['calculo']);

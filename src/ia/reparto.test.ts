@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import type { Buscador } from '../consulta/buscador';
 import { armarBuscador } from '../consulta/cargar';
+import { cargarAprendido } from '../data/retie/aprendido';
 import { viviendaEjemplo } from '../data/viviendaEjemplo';
 import { AGENTES } from './agentes';
 import { primerPaso } from './directo';
@@ -21,11 +22,18 @@ const sirve = ({ espera: e }: Caso, r: string[]) => (e.pregunta ? ['calculo', 'p
   : [e.numerales && 'norma', e.herramienta && (DE_PROYECTO.includes(e.herramienta[0]) ? 'proyecto' : 'calculo'), e.cambio ? 'proyecto' : undefined, e.vista && 'app'].every((x) => !x || r.includes(x)));
 
 describe('quién atiende', () => {
-  it('las reglas deciden ocho de cada diez preguntas de desarrollo, y ninguna mal', async () => {
+  it('las reglas reparten todas las preguntas de desarrollo, y ninguna mal', async () => {
     const dadas = await Promise.all(casos.map(async (c) => ({ c, r: await reglas(c.pregunta) })));
-    expect(dadas.filter(({ c, r }) => r && !sirve(c, r)).map(({ c, r }) => `${c.id} ${r}: ${c.pregunta}`)).toEqual([]);
-    expect(dadas.filter(({ r }) => r).length / casos.length).toBeGreaterThan(0.8);
+    expect(dadas.filter(({ c, r }) => !r.length || !sirve(c, r)).map(({ c, r }) => `${c.id} ${r}: ${c.pregunta}`)).toEqual([]);
   });
+
+  it('una pregunta del RETIE no se va a los cálculos ni a las pantallas', async () => {
+    // Una de cada quince de las 12.408 que escribió un modelo leyendo la norma. Antes se perdía una de cada nueve.
+    const { preguntas } = await cargarAprendido(), muestra = preguntas.flat().filter((_, i) => i % 15 === 0), mal: string[] = [];
+    for (const q of muestra) { const r = await reglas(q); if (!r.includes('norma')) mal.push(`${r}: ${q}`); }
+    expect(muestra.length).toBeGreaterThan(800);
+    expect(mal.length / muestra.length, mal.join('\n')).toBeLessThan(0.02);
+  }, 60000);
 
   it('lo que la IA no sabe, como un precio o una marca, no sale de un cálculo', async () => {
     expect(await reglas('¿Cuánto cuesta un metro de cable 12 AWG?')).toEqual(['charla']);

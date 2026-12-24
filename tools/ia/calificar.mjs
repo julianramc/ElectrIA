@@ -23,7 +23,9 @@ function revisarCambio(c, p) {
     const b = p.boards.find((x) => x.id === q.id), inc = p.feeders.find((f) => f.feedsBoardId === q.id);
     if (!b || (q.desde && b.upstreamId !== q.desde) || (q.m && !cerca(inc?.lengthM ?? 0, q.m))) mal.push(`tablero ${q.id}; hay ${p.boards.map((x) => `${x.id}<${x.upstreamId ?? ''}`).join(' ')}`);
   }
-  for (const id of c.ausentes ?? []) if (p.boards.some((b) => b.id === id) || p.feeders.some((f) => f.id === id)) mal.push(`${id} sigue ahí`);
+  // El circuito nuevo puede quedar en el puesto del que se borró, con su mismo código.
+  const nuevo = (f) => (c.circuitos ?? []).some((q) => new RegExp(q.nombre).test(plano(f.name)));
+  for (const id of c.ausentes ?? []) if (p.boards.some((b) => b.id === id) || p.feeders.some((f) => f.id === id && !nuevo(f))) mal.push(`${id} sigue ahí`);
   if (c.nombre && p.name !== c.nombre) mal.push(`se llama ${p.name}`);
   if (c.propietario && !(p.info?.owner ?? '').startsWith(c.propietario)) mal.push(`propietario: ${p.info?.owner}`);
   return mal;

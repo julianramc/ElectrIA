@@ -4,6 +4,7 @@
 // demás. Corre en un computador normal en minutos y en el celular responde en milésimas.
 //   npm run ia:entrenar                       con las preguntas que ya tiene la app, y guarda el resultado en src/data/retie/aprendido.json
 //   … -- --preguntas crudo.json               con las que escribió «Datos para la IA» (tarea=preguntas): [[pasaje, [preguntas]], …]
+//   … -- --repaso tools/ia/practica.json,…    suma las preguntas de los bancos que ya se usaron para corregir; nunca el del examen que falta por correr
 //   … -- --probar a.json,b.json --sin-guardar mide con [{ pregunta, numerales }], sin tocar la app
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -22,7 +23,18 @@ const crudo = arg('preguntas') && new Map(JSON.parse(readFileSync(arg('preguntas
 // Las que se salen de tamaño o se repiten en varios párrafos no distinguen nada.
 const cuantas = new Map(); for (const qs of crudo?.values() ?? []) for (const q of new Set(qs)) cuantas.set(q, (cuantas.get(q) ?? 0) + 1);
 const preguntas = crudo ? pasajes.map((_, i) => [...new Set((crudo.get(i) ?? []).map((q) => q.trim()))].filter((q) => q.length > 12 && q.length <= 140 && cuantas.get(q) < 3)) : (await cargarAprendido()).preguntas;
-const pares = barajar(preguntas.flatMap((qs, i) => qs.map((q) => [i, q])));
+// Las preguntas de los bancos que ya se gastaron en medir también enseñan: la de norma cuenta tres veces, porque se parece más a lo que pregunta una persona. No se guardan con las demás.
+const repasos = [];
+if (arg('repaso')) {
+  const b = crearBuscador(articulos, { ...PESOS, minimoAprendido: 0 }, await cargarAprendido());
+  for (const f of arg('repaso').split(',')) for (const c of JSON.parse(readFileSync(f, 'utf8')).casos) {
+    if (!['norma', 'tabla'].includes(c.grupo) || !c.espera.numerales) continue;
+    const h = b.buscar(c.pregunta, 30).find((x) => c.espera.numerales.includes(x.articulo.numeral)), j = h?.orden[0]?.puesto;
+    if (j !== undefined) for (let i = 0; i < (c.grupo === 'norma' ? 3 : 1); i++) repasos.push([j, c.pregunta]);
+  }
+  console.log(`${repasos.length} preguntas de repaso`);
+}
+const pares = barajar(repasos.concat(preguntas.flatMap((qs, i) => qs.map((q) => [i, q]))));
 
 // Vocabulario: lo que sale dos veces o más, con su rareza.
 const veces = new Map(), textoDe = (i) => `${utiles[pasajes[i].de].titulo}. ${pasajes[i].texto}`;
@@ -45,8 +57,11 @@ const vector = (c, salida = new Float32Array(D)) => {
 let t = 0;
 // Se tapan palabras al azar para que no se aprenda las frases de memoria.
 const tapar = (c, parte) => { const r = c.filter(() => azar() > parte); return r.length ? r : c; };
+// Una persona cuenta el caso además de preguntar («estoy en una obra y el cliente me dice…»). A la mayoría se le agregan palabras de otras preguntas, para que aprenda a no hacerles caso.
+const PAJA = Number(arg('paja', 0.8)), HASTA = Number(arg('hasta', 16));
+const conPaja = (c) => { if (azar() > PAJA) return c; const r = new Set(c), n = 2 + Math.floor(azar() * (HASTA - 1)); for (let i = 0; i < n; i++) { const o = cq[Math.floor(azar() * cq.length)]; if (o.length) r.add(o[Math.floor(azar() * o.length)]); } return [...r]; };
 function lote(ids) {
-  const B = ids.length, tq = ids.map((i) => tapar(cq[i], 0.25)), tp = ids.map((i) => tapar(cp[pares[i][0]], 0.3)), q = tq.map((c) => vector(c)), p = tp.map((c) => vector(c)), S = new Float32Array(B * B), gq = ids.map(() => new Float32Array(D)), gp = ids.map(() => new Float32Array(D));
+  const B = ids.length, tq = ids.map((i) => conPaja(tapar(cq[i], 0.25))), tp = ids.map((i) => tapar(cp[pares[i][0]], 0.3)), q = tq.map((c) => vector(c)), p = tp.map((c) => vector(c)), S = new Float32Array(B * B), gq = ids.map(() => new Float32Array(D)), gp = ids.map(() => new Float32Array(D));
   let perdida = 0;
   for (let i = 0; i < B; i++) for (let j = 0; j < B; j++) { let d = 0; for (let k = 0; k < D; k++) d += q[i][0][k] * p[j][0][k]; S[i * B + j] = d / TEMP; }
   // Dos preguntas del mismo párrafo no compiten entre sí.
