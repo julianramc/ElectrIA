@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cargarBuscador } from '../../consulta/cargar';
 import { viviendaEjemplo } from '../../data/viviendaEjemplo';
 import type { Equipo, EstadoEquipo } from '../../ia/equipo';
 import { MODELOS } from '../../ia/modelos';
@@ -34,6 +35,8 @@ function equipoDe(estado: Partial<EstadoEquipo>, guion: (RespuestaModelo | Error
 }
 
 let caja: HTMLDivElement, raiz: Root;
+// La pantalla pide el buscador al abrirse. Sin esto, las pruebas pueden acabar a mitad de esa carga y Vitest lo toma como un error.
+afterAll(async () => { await cargarBuscador(); });
 const texto = () => caja.textContent ?? '';
 const boton = (t: string) => [...caja.querySelectorAll('button')].find((b) => b.textContent!.includes(t) || b.ariaLabel === t || b.getAttribute('aria-label') === t)!;
 const toca = (t: string) => act(async () => { boton(t).click(); });
