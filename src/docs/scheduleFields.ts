@@ -125,7 +125,7 @@ export function templateData(project: Project, boardId: string, at = new Date())
     }
     const r = e.row;
     return {
-      ...common, ...points, 'row.ref': r.ref, 'row.phase': letrasFase(project, r.f.phase), 'row.mcb': r.f.breakerRatingA, 'row.wire': r.f.cableCsaMm2, 'row.ecc': cpcOf(r.f), 'row.length': r.f.lengthM,
+      ...common, ...points, 'row.ref': r.ref, 'row.phase': letrasFase(project, r.f.phase), 'row.mcb': r.f.breakerRatingA, 'row.wire': r.f.cableCsaMm2, 'row.ecc': cpcOf(r.f, project), 'row.length': r.f.lengthM,
       'row.room': r.f.room || r.f.name, 'row.description': r.f.room || r.f.name, 'row.R': r.ph.R, 'row.Y': r.ph.Y, 'row.B': r.ph.B, 'row.watts': num(r.watts),
       'row.demandFactor': r.f.demandFactor, 'row.demandWatts': num(r.watts * r.f.demandFactor), 'row.powerFactor': r.f.powerFactor,
       'row.designCurrent': Math.round(designCurrentA(r.f, project) * 100) / 100, 'row.breakerType': breakerTypeOf(r.f), 'row.breakerIcu': r.f.breakerIcuKa,

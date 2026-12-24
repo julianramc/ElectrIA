@@ -308,7 +308,7 @@ const m2s = (ids?: string[]) => (ids?.length ? ids.join(', ') : undefined);
 export function earthConductorOf(project: Project, b: Board): number {
   if (b.earthing?.conductorMm2) return b.earthing.conductorMm2;
   const inc = project.feeders.find((f) => f.feedsBoardId === b.id);
-  return inc ? Math.max(16, cpcOf(inc)) : 50;
+  return inc ? Math.max(16, cpcOf(inc, project)) : 50;
 }
 
 /** A starter box's centre below its way's busbar: under the breaker (which ends at 34), so its link meets the cable
@@ -2194,7 +2194,7 @@ export default function SystemDiagram({
           const brkLabel = tr`${g.breakerRatingA !== undefined ? `${g.breakerRatingA} A ` : ''}TP ${g.breakerDevice}`;
           const titleLabel = tr`${g.riser.name} · ${g.buswayRatingA !== undefined ? `${g.buswayRatingA} A ` : ''}${g.materialLabel} Busway · ${g.lengthM.toFixed(1)} m`;
           const dataLabel = tr`${g.icwKa !== undefined ? tr`Icw ${g.icwKa} kA · ` : ''}MD ${g.mdlKw.toFixed(1)} kW · Ib ${g.designA.toFixed(1)} A · ${g.tapOffCount} tap-off${g.tapOffCount === 1 ? '' : 's'}`;
-          const tapCableKey = (f: Feeder) => `${runsOf(f)}|${f.cores}|${f.cableCsaMm2}|${cableTypeOf(project, f).code}|${cpcOf(f)}|${f.lengthM}`;
+          const tapCableKey = (f: Feeder) => `${runsOf(f)}|${f.cores}|${f.cableCsaMm2}|${cableTypeOf(project, f).code}|${cpcOf(f, project)}|${f.lengthM}`;
           const tapY = by + 22;
           return (
             <g key={`riser:${g.riser.id}`} className={`riser-way${off(rn.boardId) ? ' off' : ''}`} data-riser-way={g.riser.id}>

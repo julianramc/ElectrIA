@@ -1,5 +1,5 @@
 import { tr } from '../idioma';
-import { iecAmbientFactor, cablesInUse, INSTALL_METHODS, isBuried, methodOf, methodRating, type CableSource, type InstallMethod } from './cableTable';
+import { iecAmbientFactor, cablesInUse, INSTALL_METHODS, isBuried, methodOf, methodRating, type CableSource, tendidoDe, type InstallMethod } from './cableTable';
 import { bunchedFactor } from './cableTray';
 import { buriedGroupFactor, GROUND_TEMP_RANGE_C, groundTempFactor, SOIL_RANGE_KMW, soilFactor } from './containment';
 import type { Feeder, Project } from '../types';
@@ -39,18 +39,17 @@ export interface RatingBasis {
 export const methodLabel = (m: InstallMethod) => INSTALL_METHODS.find((x) => x.id === m)!.label;
 
 /** Iz of a cable size laid by `method`, with `runs` in parallel. `trayFactor`: grouping from a tray route (method E). */
-export function ratingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 'soilResistivityKmW'>, csaMm2: number, method: InstallMethod, runs: number, trayFactor?: number, defaultGroup?: (runs: number) => number, family?: CableFamily): RatingBasis {
+export function ratingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 'soilResistivityKmW'>, csaMm2: number, method: InstallMethod, runs: number, trayFactor?: number, defaultGroup?: (runs: number) => number, family?: CableFamily, tuberia?: Feeder['tuberia']): RatingBasis {
   const rating = methodRating(csaMm2, method, family);
   const calibre = rating?.source === 'norma' ? calibreDe(csaMm2)?.calibre : undefined;
   if (calibre) {
-    // NTC 2050: una sola tabla para canalización, cable y tierra. Las corridas en paralelo se cuentan en la misma canalización.
-    const ambiente_C = isBuried(method) ? project.groundTempC ?? project.ambientC : project.ambientC;
-    const { valor, advertencias } = ampacidadConductor({ calibre, material: family?.conductor === 'al' ? 'aluminio' : 'cobre', ambiente_C, portadores: 3 * runs });
+    const { ambiente_C, portadores } = tendidoDe({ installMethod: method, tuberia }, project, runs);
+    const { valor, advertencias } = ampacidadConductor({ calibre, material: family?.conductor === 'al' ? 'aluminio' : 'cobre', ambiente_C, portadores });
     // En una ruta de bandeja vale el menor de los dos agrupamientos.
     const grupo = Math.min(valor.factorAgrupamiento, trayFactor ?? 1), bandeja = grupo < valor.factorAgrupamiento;
     const factors = valor.porTerminales && !bandeja
       ? [{ label: tr('terminales del equipo'), value: 1 }]
-      : [{ label: tr`ambiente ${ambiente_C} °C`, value: valor.factorAmbiente }, { label: bandeja ? tr('agrupamiento en la bandeja') : tr`agrupamiento, ${3 * runs} conductores`, value: grupo }];
+      : [{ label: tr`ambiente ${ambiente_C} °C`, value: valor.factorAmbiente }, { label: bandeja ? tr('agrupamiento en la bandeja') : tr`agrupamiento, ${portadores} conductores`, value: grupo }];
     if (valor.ampacidad_A === null) return { method, factors, runs, iz: NaN, missing: advertencias[0] };
     return { method, baseA: valor.base_A!, source: 'norma', factors, runs, iz: valor.base_A! * factors.reduce((p, f) => p * f.value, 1) * runs };
   }
@@ -71,9 +70,9 @@ export function ratingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 
 }
 
 /** The circuit's rating basis at its own (or a candidate) size and runs. */
-export function feederRatingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 'soilResistivityKmW'>, f: Pick<Feeder, 'installMethod'>, csaMm2: number, runs: number, trayFactor: number | undefined, defaultGroup: (runs: number) => number, family?: CableFamily): RatingBasis {
+export function feederRatingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 'soilResistivityKmW'>, f: Pick<Feeder, 'installMethod' | 'tuberia'>, csaMm2: number, runs: number, trayFactor: number | undefined, defaultGroup: (runs: number) => number, family?: CableFamily): RatingBasis {
   const method = methodOf(f);
-  return ratingBasis(project, csaMm2, method, runs, method === 'E' ? trayFactor : undefined, defaultGroup, family);
+  return ratingBasis(project, csaMm2, method, runs, method === 'E' ? trayFactor : undefined, defaultGroup, family, f.tuberia);
 }
 
 /** Text of the factors, e.g. "0.89 · 1.00 · 1.00". */

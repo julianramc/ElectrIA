@@ -318,6 +318,12 @@ export interface Feeder {
   /** What is actually connected, when a point type mixes wattages (e.g. 6 × L1 10 W + 4 × L2 20 W).
    * Point types listed here take their count and watts from these items; others use the DB's WATT / UNIT. */
   loadItems?: CircuitLoadItem[];
+  /** Perfil Colombia: tipo de carga para los factores de demanda. Ausente: sale de sus puntos. */
+  claseDemanda?: import('./calc/co/demanda').ClaseDemanda;
+  /** Perfil Colombia: tubería de los conductores sueltos. Ausente: la mínima en PVC cédula 40. */
+  tuberia?: import('./calc/co/tuberiaCircuito').TuberiaElegida;
+  /** Perfil Colombia: si el cable a otro tablero es la acometida o un alimentador, para los límites de caída. Ausente: lo decide la red. */
+  tramo?: 'acometida' | 'alimentador';
   remarks?: string;
   manualSize?: boolean; // MCB / wire / ECC set by hand — don't auto-size on load changes
   starter?: StarterType; // motors: default direct on line
@@ -738,6 +744,8 @@ export interface Board {
   substation?: string;
   /** Demand factor of this transformer on the summary form (else the project's). */
   mdDemandFactor?: number;
+  /** Perfil Colombia: con qué norma se calcula la demanda de este tablero (src/calc/co/demandaTablero.ts). Ausente: los factores de cada circuito. */
+  demanda?: import('./calc/co/demandaTablero').DemandaElegida;
   /** Transformer reference on the summary form, e.g. "SS1-LV-MDB-01" (else the board id). */
   txRef?: string;
   /** Typed on the summary form while nothing is drawn below this board. */

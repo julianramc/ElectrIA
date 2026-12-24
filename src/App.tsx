@@ -2329,7 +2329,7 @@ export default function App() {
                     <MotorStartingPanel project={sldDrawn} feeder={selectedFeeder} figures={msFig}
                       onChange={(patch) => { setProject((p) => ({ ...p, feeders: p.feeders.map((f) => (f.id === selectedFeeder.id ? { ...f, ...patch } : f)) }), { step: true }); setStatus(tr`${selectedFeeder.id}: motor starting settings changed`); }} />
                   )}
-                  <SidePanel results={boardResults} selected={selected} />
+                  <SidePanel results={boardResults} selected={selected} project={calcProject} />
                   {staleKeys.length > 0 && <StaleBanner stale={stale} onRun={runNow} what="the feeder results" />}
                   {selectedFeeder && calcProject.feeders.some((f) => f.id === selectedFeeder.id) && (
                     <DiscriminationPanel project={calcProject} feeder={calcProject.feeders.find((f) => f.id === selectedFeeder.id)!} />

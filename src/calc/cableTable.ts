@@ -3,7 +3,9 @@ import { supplyIncomerFeeder, type Feeder, type Project } from '../types';
 import { forgetNetworks } from './network';
 import { enColombia } from './perfilActivo';
 import { cablesCo, calibreDe } from './co/cables';
-import { factorAmbiente, tierraEquipos } from './co/ampacidad';
+import { ampacidadConductor, factorAmbiente, tierraEquipos } from './co/ampacidad';
+import { calibreMinimo } from './co/calibre';
+import type { Material } from './co/conductores';
 import { AL_R20_OHM_PER_KM, familyRatingA, DEFAULT_FAMILY, familyKey, familyLabel, feederFamily, familyOfType, isDefaultFamily, maxTempOf, singleCoreXOhmPerKm, type CableFamily } from './cableFamily';
 
 // Reference data for copper, XLPE-insulated, steel-wire-armoured (SWA) cable,
@@ -429,12 +431,39 @@ export function cableDataFindings(project: CableUse & Pick<Project, 'strictCable
 /** Protective conductor size from IEC 60364-5-54 Table 54.2 (same material
  * as the line conductor): S ≤ 16 → S; 16 < S ≤ 35 → 16; S > 35 → S/2,
  * rounded up to the next standard size. */
-export function defaultCpcMm2(phaseMm2: number, breakerA?: number, family?: CableFamily): number {
-  // Colombia: por la protección del circuito (NTC 2050, Tabla 250.122); sin protección, igual a la fase.
-  if (enColombia()) return (breakerA && tierraEquipos({ proteccion_A: breakerA, seccionFase_mm2: phaseMm2, material: family?.conductor === 'al' ? 'aluminio' : 'cobre' }).valor.seccion_mm2) || phaseMm2;
+export function defaultCpcMm2(phaseMm2: number, breakerA?: number, family?: CableFamily, tendido?: Tendido): number {
+  // Colombia: por la protección del circuito (NTC 2050, Tabla 250.122), y crece si las fases son mayores que lo que pide su
+  // ampacidad, 250.122(B). Sin protección, igual a la fase.
+  if (enColombia()) return tierraCo(phaseMm2, breakerA, family?.conductor === 'al' ? 'aluminio' : 'cobre', tendido);
   if (phaseMm2 <= 16) return phaseMm2;
   if (phaseMm2 <= 35) return 16;
   return cables().find((c) => c.csaMm2 >= phaseMm2 / 2)?.csaMm2 ?? phaseMm2;
 }
 
-export const cpcOf = (f: Feeder) => f.cpcMm2 ?? defaultCpcMm2(f.cableCsaMm2, f.breakerRatingA);
+/** Lo que cambia la ampacidad de un circuito además de su calibre. En Colombia decide desde cuándo una fase está engrosada. */
+export interface Tendido { ambiente_C: number; corridas: number; portadores: number; faseAluminio?: boolean }
+type ProyectoTendido = Pick<Project, 'ambientC'> & Partial<Pick<Project, 'groundTempC' | 'cableDataByType'>>;
+
+/** NTC 2050: una sola tabla para canalización, cable y tierra. Las corridas en paralelo se cuentan en la misma tubería, salvo
+ * que cada una vaya en la suya. */
+export const tendidoDe = (f: Pick<Feeder, 'installMethod' | 'parallel' | 'tuberia' | 'cableType'>, project?: ProyectoTendido, corridas = Math.max(1, Math.round(f.parallel ?? 1))): Tendido => ({
+  ambiente_C: (isBuried(methodOf(f)) ? project?.groundTempC : undefined) ?? project?.ambientC ?? 30, corridas, portadores: 3 * (f.tuberia?.separadas ? 1 : corridas),
+  ...(project && feederFamily(project, f).conductor === 'al' ? { faseAluminio: true } : {})
+});
+
+const tierras = new Map<string, number>(); // se pide muchas veces por circuito y solo depende de estos datos
+function tierraCo(phaseMm2: number, breakerA: number | undefined, material: Material, t: Tendido = { ambiente_C: 30, corridas: 1, portadores: 3 }): number {
+  if (!breakerA) return phaseMm2;
+  const clave = [phaseMm2, breakerA, material, t.ambiente_C, t.corridas, t.portadores, t.faseAluminio].join('|');
+  let v = tierras.get(clave);
+  if (v === undefined) {
+    const minima = calibreMinimo((c) => (ampacidadConductor({ calibre: c.calibre, material: t.faseAluminio ? 'aluminio' : material, ambiente_C: t.ambiente_C, portadores: t.portadores }).valor.ampacidad_A ?? 0) * t.corridas >= breakerA, t.corridas);
+    v = tierraEquipos({ proteccion_A: breakerA, seccionFase_mm2: phaseMm2, material, corridas: t.corridas, seccionMinima_mm2: minima?.seccion_mm2 }).valor.seccion_mm2 || phaseMm2;
+    tierras.set(clave, v);
+  }
+  return v;
+}
+
+/** El conductor de protección que la app propone para un circuito. */
+export const cpcAuto = (f: Feeder, project?: ProyectoTendido) => defaultCpcMm2(f.cableCsaMm2, f.breakerRatingA, undefined, tendidoDe(f, project));
+export const cpcOf = (f: Feeder, project?: ProyectoTendido) => f.cpcMm2 ?? cpcAuto(f, project);
