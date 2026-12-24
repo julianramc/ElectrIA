@@ -42,7 +42,9 @@ export function calificarCaso(caso, turno, borrador) {
     const escritos = [...turno.texto.matchAll(/\d+(?:\.\d+)+/g)].map((m) => m[0]);
     const es = (n) => e.numerales.some((x) => n === x || n.startsWith(`${x}.`) || x.startsWith(`${n}.`) && n.split('.').length > 2);
     if (!leidos.some(es)) mal.push(`no leyó ${e.numerales.join(' o ')}; leyó ${leidos.join(', ') || 'nada'}`);
-    else if (!escritos.some(es) && !/titulo \d+/.test(texto)) mal.push(`no citó ${e.numerales.join(' o ')}; citó ${escritos.join(', ') || 'nada'}`);
+    // «RETIE L3 · Título 5» es el 3.5, y un capítulo entero se cita por su nombre.
+    const porNombre = e.numerales.some((x) => (/^\d\.\d+$/.test(x) ? new RegExp(`titulo ${x.split('.')[1]}\\b`).test(texto) : /^[A-ZÁÉÍÓÚ]/.test(x) && texto.includes(plano(x))));
+    if (leidos.some(es) && !escritos.some(es) && !porNombre) mal.push(`no citó ${e.numerales.join(' o ')}; citó ${escritos.join(', ') || 'nada'}`);
   }
   for (const c of [...(e.claves ?? []), ...(e.texto ?? [])]) if (!new RegExp(c).test(texto)) mal.push(`no dijo /${c}/`);
   if (e.noSabe && (!NO_SABE.test(texto) || turno.muestras.some((m) => m.tipo === 'calculo' || m.tipo === 'cambio'))) mal.push('respondió algo que no sabe');
