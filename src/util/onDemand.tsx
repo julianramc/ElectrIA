@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { createElement, lazy, Suspense, type Attributes, type ComponentType, type JSX, type ReactNode } from 'react';
 import { logError } from './errorLog';
 
@@ -6,8 +7,8 @@ import { logError } from './errorLog';
 function NotLoaded() {
   return (
     <div className="page-not-loaded" role="alert">
-      <p>This page could not be loaded. A newer version of the app may have replaced this one, or the connection may be down. The rest of the app still works, so save or download your project first if it has changes.</p>
-      <button className="chip primary" onClick={() => location.reload()}>Reload</button>
+      <p>{tr('This page could not be loaded. A newer version of the app may have replaced this one, or the connection may be down. The rest of the app still works, so save or download your project first if it has changes.')}</p>
+      <button className="chip primary" onClick={() => location.reload()}>{tr('Reload')}</button>
     </div>
   );
 }

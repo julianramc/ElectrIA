@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import banco from '../../tools/consulta/banco.json';
+import { herramientaPorNombre } from './herramientas';
+import { leerDatos, leerPedido } from './leerPedido';
+
+describe('Leer un cálculo en una pregunta', () => {
+  it.each([
+    ['¿Cuánta caída de tensión hay con 20 A a 30 m en 12 AWG a 120 V?', 'caida_de_tension', { corriente_A: 20, longitud_m: 30, calibre: '12', tension_V: 120 }],
+    ['regulación de una acometida trifásica de 100 amperios, 25 metros en calibre 1/0 de aluminio a 208 voltios', 'caida_de_tension', { corriente_A: 100, longitud_m: 25, calibre: '1/0', tension_V: 208, fases: 3, material: 'aluminio', tramo: 'acometida' }],
+    ['¿Qué calibre necesito para 40 amperios?', 'calibre_de_circuito', { continua_A: 40 }],
+    ['que cable le pongo a un breaker de 50 A en aluminio', 'calibre_de_circuito', { continua_A: 50, material: 'aluminio' }],
+    ['¿Cuántos amperios aguanta un cable del 10 a 40 °C?', 'ampacidad', { calibre: '10', ambiente_C: 40 }],
+    ['¿Cuántos amperios toma un aire de 3.500 W a 220 V?', 'corriente_de_carga', { potencia_kW: 3.5, tension_V: 220 }],
+    ['corriente de 10 kW trifásicos a 208 V con factor de potencia 0,85', 'corriente_de_carga', { potencia_kW: 10, tension_V: 208, fases: 3, factor_potencia: 0.85 }],
+    ['¿Qué protección lleva un motor de 7,5 hp trifásico a 220 V?', 'circuito_de_motor', { potencia_hp: 7.5, tension_V: 220, fases: 3 }],
+    ['¿En qué tubo caben 4 cables del 12?', 'tuberia_minima', { calibre: '12', cantidad: 4 }],
+    ['¿De qué calibre va la tierra con un interruptor de 60 A?', 'tierra_de_equipos', { proteccion_A: 60 }],
+    ['¿Cuántos mm² tiene el 2/0 AWG?', 'seccion_de_calibre', { calibre: '2/0' }],
+    ['resistencia de 3 varillas en un terreno de 200 Ω·m', 'varillas_de_tierra', { resistividad_ohm_m: 200, cantidad: 3 }],
+    ['puesta a tierra con resistividad de 150', 'varillas_de_tierra', { resistividad_ohm_m: 150 }],
+    ['cortocircuito de un transformador de 75 kVA y 4 % a 208 V', 'cortocircuito', { transformador_kVA: 75, impedancia_pct: 4, tension_V: 208 }],
+    ['¿Qué transformador necesito para 60 kVA de demanda?', 'capacidad_de_transformador', { demanda_kVA: 60 }],
+    ['condensadores para 50 kW con factor de potencia 0,8 a 0,95', 'corregir_factor_de_potencia', { potencia_kW: 50, actual: 0.8, deseado: 0.95 }],
+    ['¿Qué potencia sale de 15 A a 120 V?', 'potencia_de_corriente', { corriente_A: 15, tension_V: 120 }],
+    ['resistencia de una estufa de 1500 W a 120 V', 'ley_de_ohm', { potencia_W: 1500, tension_V: 120 }]
+  ])('%s', (pregunta, herramienta, datos) => expect(leerPedido(pregunta)).toEqual({ herramienta, datos }));
+
+  it('lo que falta queda sin poner: nunca lo supone', () => {
+    expect(leerPedido('¿Cuánta caída de tensión hay a 30 m?')).toEqual({ herramienta: 'caida_de_tension', datos: { longitud_m: 30 } });
+  });
+
+  it('un número con punto de miles o de decimales se lee como se escribió', () => {
+    expect(leerDatos('1.500 W').potencia_kW).toBe(1.5);
+    expect(leerDatos('13.2 kV').tension_V).toBeCloseTo(13200, 6);
+    expect(leerDatos('7.5 hp').potencia_hp).toBe(7.5);
+  });
+
+  it('los datos leídos son de los que la herramienta conoce', () => {
+    for (const q of ['caída de tensión con 20 A a 30 m en 12 AWG a 120 V', 'motor de 5 hp a 220 V', 'calibre para 40 A', '4 cables del 12 en qué tubo caben']) {
+      const p = leerPedido(q)!;
+      const h = herramientaPorNombre(p.herramienta)!;
+      expect(Object.keys(p.datos).filter((k) => !(k in h.entradas))).toEqual([]);
+      expect(h.correr(p.datos).principal.valor, q).not.toBeNull();
+    }
+  });
+
+  it('una pregunta sobre lo que dice la norma no se vuelve un cálculo', () => {
+    expect(banco.preguntas.map((p) => p.pregunta).filter((q) => leerPedido(q))).toEqual([]);
+    expect(banco.fuera.filter((q) => leerPedido(q))).toEqual([]);
+  });
+});

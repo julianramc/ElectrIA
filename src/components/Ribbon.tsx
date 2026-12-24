@@ -512,7 +512,7 @@ const TAB_VIEWS: Record<RibbonTab, MainView[]> = {
   schedule: ['load-schedule', 'enclosure'],
   sld: ['design', 'panels', 'enclosure', 'engines', 'calculators', 'drawings', 'drawing-register'],
   mv: ['transformador', 'red-aerea', 'mv-side', 'sizing', 'substation-area'],
-  home: ['projects', 'guias', 'dashboard', 'help', 'parameters', 'titleblock', 'building', 'design'],
+  home: ['projects', 'guias', 'consulta', 'dashboard', 'help', 'parameters', 'titleblock', 'building', 'design'],
   concept: ['building', 'load-assessment', 'sizing', 'substation-area', 'space-planning', 'dashboard'],
   schematic: ['panels', 'design', 'busbar', 'pfc', 'ups', 'solar', 'lightning', 'earth-schematic', 'elv', 'inbox', 'drawings', 'drawing-register'],
   detailed: ['acometida', 'selection', 'voltage-drop', 'earthing', 'coordination'],
@@ -1005,6 +1005,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
         view('parameters', tr('Parameters'), Braces, tr('{Parameters}: designed / checked by, submission date, your own values — used in title blocks, notes and labels')),
         view('titleblock', tr('Title block'), PanelBottom, tr('Design your own title blocks with logo, text and {Parameters}')),
         { label: tr('Profile'), icon: UserRound, title: tr('Your name, designation, company, logo and new-project defaults'), onClick: a.onProfile },
+        ...(enColombia() ? [view('consulta', tr('Ask the RETIE'), MessageCircleQuestion, tr('Ask in your own words: the RETIE article that answers it, or the calculation'))] : []),
         view('help', tr('Help'), LifeBuoy, tr('How to use the app: the workflow start to finish, quick paths for one job, and a start-here checklist')),
         { label: a.folderLabel, icon: FolderCog, title: tr('Where projects are saved (e.g. a Google Drive folder)'), onClick: a.onChooseFolder }
       ]
@@ -1743,6 +1744,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
     <>
       <button role="menuitem" onClick={() => { setMoreOpen(false); a.onView('engines'); }}>{tr('Load flow (OpenDSS / pandapower)')}</button>
       <button role="menuitem" onClick={() => { setMoreOpen(false); a.onView('calculators'); }}>{tr('Quick calcs')}</button>
+      {enColombia() && <button role="menuitem" onClick={() => { setMoreOpen(false); a.onView('consulta'); }}>{tr('Ask the RETIE')}</button>}
       <button role="menuitem" onClick={() => { setMoreOpen(false); a.onView('report'); }}>{tr('Calculation report')}</button>
       <button role="menuitem" onClick={() => { setMoreOpen(false); a.onSettings(); }}>{tr('Project settings')}</button>
     </>

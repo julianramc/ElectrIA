@@ -82,7 +82,7 @@ describe('QuickStudyDialog', () => {
 
 describe('Projects home', () => {
   const home = (list: ProjectMeta[]) => act(() => root.render(
-    <ProjectsDashboard list={list} recent={list.map((m) => m.file)} currentName="x" dirty={false} folder="P" desktop onOpen={() => {}} onNew={() => {}} onQuickStudy={() => {}} onGuias={() => {}} onDuplicate={() => {}} onDelete={() => {}} onStatus={() => {}}
+    <ProjectsDashboard list={list} recent={list.map((m) => m.file)} currentName="x" dirty={false} folder="P" desktop onOpen={() => {}} onNew={() => {}} onQuickStudy={() => {}} onConsulta={() => {}} onGuias={() => {}} onDuplicate={() => {}} onDelete={() => {}} onStatus={() => {}}
       onChooseFolder={() => {}} onPick={() => {}} onContinue={() => {}} onSample={() => {}} onCompare={() => {}} onDetails={() => {}} onArchive={() => {}} trash={[]} onRestore={() => {}} onEmptyTrash={() => {}} />
   ));
 

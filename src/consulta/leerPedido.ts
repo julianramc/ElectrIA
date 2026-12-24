@@ -1,0 +1,83 @@
+import { CONDUCTORES } from '../calc/co/conductores';
+import { sinTildes } from './raiz';
+
+/** Reconoce cuándo la pregunta pide un cálculo y saca los datos que trae escritos: «caída de tensión con 20 A a 30 m en 12 AWG». Son
+ * reglas fijas, sin modelo. No calcula nada y no supone lo que falta: escoge la herramienta de herramientas.ts y le pasa lo leído. */
+
+export interface Pedido { herramienta: string; datos: Record<string, number | string> }
+
+const CALIBRES = new Set(CONDUCTORES.map((c) => c.calibre));
+const N = '(\\d+(?:[.,]\\d+)?)';
+const num = (t: string) => Number(t.replace(',', '.'));
+
+interface Leido {
+  corriente_A?: number; tension_V?: number; longitud_m?: number; potencia_kW?: number; potencia_hp?: number; potencia_kVA?: number; resistencia_ohm?: number; resistividad_ohm_m?: number;
+  impedancia_pct?: number; calibre?: string; fases?: 1 | 3; material?: string; factores: number[]; temperatura_C?: number; varillas?: number; conductores?: number;
+}
+
+/** Los datos que trae una frase, con su unidad. Lo que no dice queda sin poner. */
+export function leerDatos(texto: string): Leido {
+  // «1.500 W» son mil quinientos; «13.2 kV» se escribe 13,2.
+  let t = ` ${sinTildes(texto).toLowerCase().replace(/ω/g, 'ohm').replace(/(\d)\.(\d{3})(?!\d)/g, '$1$2').replace(/(\d)\.(\d)/g, '$1,$2')} `;
+  /** Saca la primera cifra con esa unidad y la quita, para que otra regla no la tome. */
+  const sacar = (unidad: string, antes = ''): number | undefined => {
+    const m = new RegExp(`${antes}${N}\\s*(?:${unidad})(?![a-z0-9])`).exec(t);
+    if (!m) return undefined;
+    t = `${t.slice(0, m.index)} ${t.slice(m.index + m[0].length)}`;
+    return num(m[1]);
+  };
+  const o: Leido = { factores: [] };
+  t = t.replace(new RegExp(`(?:factor de potencia|fp|cos phi|coseno)\\s*(?:de|actual|=|es)*\\s*${N}(?:\\s*(?:a|hasta)\\s*${N})?`, 'g'), (_m, a: string, b?: string) => { o.factores.push(num(a)); if (b) o.factores.push(num(b)); return ' '; });
+  o.resistividad_ohm_m = sacar('ohm(?:ios?|s)?\\s*(?:[·.*-]|por)?\\s*(?:m|metros?)') ?? (/resistividad/.test(t) ? sacar('ohm(?:ios?|s)?|', 'resistividad[^\\d]*') : undefined);
+  o.resistencia_ohm = sacar('ohm(?:ios?|s)?');
+  o.impedancia_pct = sacar('%|por ciento');
+  o.temperatura_C = sacar('°\\s*c?|grados(?: centigrados)?');
+  o.potencia_kVA = sacar('kva');
+  o.potencia_hp = sacar('hp|caballos?(?: de fuerza)?|cv');
+  const kW = sacar('kw|kilovatios?|kilowatts?'), W = kW === undefined ? sacar('w|vatios?|watts?') : undefined;
+  o.potencia_kW = kW ?? (W === undefined ? undefined : W / 1000);
+  const kV = sacar('kv|kilovoltios?');
+  o.tension_V = kV === undefined ? sacar('v|voltios?|volts?') : kV * 1000;
+  // En «4 cables del 12» se saca el 4 y queda «cables del 12», que es lo que dice el calibre.
+  const cables = /(\d{1,2})\s*(?=(?:cables|conductores|hilos|alambres)(?![a-z]))/.exec(t);
+  if (cables) { o.conductores = num(cables[1]); t = `${t.slice(0, cables.index)} ${t.slice(cables.index + cables[0].length)}`; }
+  // El calibre va antes que los amperios: en «cable del 10 a 40 °C» la «a» no es de amperios.
+  const calibre = new RegExp('(\\d{1,4}(?:/0)?)\\s*(?:awg|kcmil|mcm)(?![a-z])|(?:calibre|numero|n[o°]\\.?|#|cables? (?:de cobre |de aluminio )?(?:del?|en)|conductor(?:es)? (?:de cobre |de aluminio )?(?:del?|en)|alambres? (?:del?|en))\\s*(\\d{1,4}(?:/0)?)(?![\\d,/]|\\s*(?:m|mts?|metros?|mm2?|cm)(?![a-z]))').exec(t);
+  const cual = calibre && (calibre[1] ?? calibre[2]);
+  if (cual && CALIBRES.has(cual)) { o.calibre = cual; t = `${t.slice(0, calibre.index)} ${t.slice(calibre.index + calibre[0].length)}`; }
+  o.corriente_A = sacar('a|amp|amps|amperios?|amperes?');
+  o.varillas = sacar('varillas?|electrodos?');
+  o.longitud_m = sacar('m|mts?|metros?');
+  if (/trifasic|tres fases/.test(t)) o.fases = 3; else if (/monofasic|bifasic|una fase|dos fases/.test(t)) o.fases = 1;
+  if (/alumini/.test(t)) o.material = 'aluminio'; else if (/cobre/.test(t)) o.material = 'cobre';
+  return o;
+}
+
+const UNA_VARILLA_M = [1.5, 3.5] as const;
+
+/** La herramienta que pide la pregunta, o undefined si no trae cifras o no pide un cálculo. */
+export function leerPedido(pregunta: string): Pedido | undefined {
+  const d = leerDatos(pregunta), t = sinTildes(pregunta).toLowerCase(), dice = (re: RegExp) => re.test(t);
+  const hay = (...xs: unknown[]) => xs.some((x) => x !== undefined);
+  const pedido = (herramienta: string, datos: Record<string, number | string | undefined>): Pedido => ({ herramienta, datos: Object.fromEntries(Object.entries(datos).filter((e): e is [string, number | string] => e[1] !== undefined)) });
+  const red = { tension_V: d.tension_V, fases: d.fases }, fp = d.factores[0];
+
+  if (dice(/caida de (?:tension|voltaje)|regulacion/) && hay(d.corriente_A, d.longitud_m, d.calibre)) {
+    return pedido('caida_de_tension', { corriente_A: d.corriente_A, longitud_m: d.longitud_m, calibre: d.calibre, ...red, material: d.material, factor_potencia: fp, tramo: dice(/acometida/) ? 'acometida' : dice(/alimentador/) ? 'alimentador' : undefined });
+  }
+  if (dice(/condensador|capacitor|corregir|mejorar/) && dice(/condensador|capacitor|factor de potencia|\bfp\b/) && hay(d.potencia_kW, fp)) return pedido('corregir_factor_de_potencia', { potencia_kW: d.potencia_kW, actual: fp, deseado: d.factores[1] });
+  if (hay(d.potencia_hp)) return pedido('circuito_de_motor', { potencia_hp: d.potencia_hp, ...red, material: d.material, dispositivo: dice(/fusible/) ? 'fusible-retardo' : undefined });
+  if (dice(/varilla|electrodo|puesta a tierra/) && hay(d.resistividad_ohm_m)) return pedido('varillas_de_tierra', { resistividad_ohm_m: d.resistividad_ohm_m, cantidad: d.varillas, longitud_m: d.longitud_m !== undefined && d.longitud_m >= UNA_VARILLA_M[0] && d.longitud_m <= UNA_VARILLA_M[1] ? d.longitud_m : undefined });
+  if (dice(/corto ?circuito|\bcorto\b|corriente de falla/) && hay(d.potencia_kVA)) return pedido('cortocircuito', { transformador_kVA: d.potencia_kVA, impedancia_pct: d.impedancia_pct, tension_V: d.tension_V, longitud_m: d.longitud_m, calibre: d.calibre, material: d.material });
+  if (dice(/transformador|\btrafo/) && dice(/\bque\b|cual|necesit|capacidad|escog|demanda/) && hay(d.potencia_kVA) && !dice(/poste|distancia|boveda/)) return pedido('capacidad_de_transformador', { demanda_kVA: d.potencia_kVA, fases: d.fases });
+  if (dice(/tubo|tuberia|ducto|conduit/) && dice(/cabe|que tubo|que tuberia|cual tubo|diametro|llen/) && hay(d.calibre)) return pedido('tuberia_minima', { calibre: d.calibre, cantidad: d.conductores, tipo: dice(/\bemt\b/) ? 'emt' : dice(/\bimc\b/) ? 'imc' : undefined });
+  if (dice(/\btierra\b/) && dice(/calibre|cable|conductor|alambre/) && hay(d.corriente_A)) return pedido('tierra_de_equipos', { proteccion_A: d.corriente_A, material: d.material });
+  if (dice(/mm2|mm²|milimetros|seccion|equivale/) && hay(d.calibre)) return pedido('seccion_de_calibre', { calibre: d.calibre });
+  if (dice(/ampacidad|aguant|soport|cuant[oa]s? (?:amperios|corriente)/) && hay(d.calibre)) return pedido('ampacidad', { calibre: d.calibre, material: d.material, ambiente_C: d.temperatura_C, portadores: d.conductores });
+  if (dice(/calibre|que cable|cual cable|que conductor|que alambre|breaker|proteccion|interruptor/) && hay(d.corriente_A) && !d.calibre) return pedido('calibre_de_circuito', { [dice(/no continua/) ? 'no_continua_A' : 'continua_A']: d.corriente_A, material: d.material, ambiente_C: d.temperatura_C, portadores: d.conductores });
+  if (dice(/amperios|amperaje|corriente|consume|\btoma\b|jala/) && hay(d.potencia_kW)) return pedido('corriente_de_carga', { potencia_kW: d.potencia_kW, ...red, factor_potencia: fp });
+  if (dice(/potencia|kilovatios|\bkw\b|vatios/) && hay(d.corriente_A) && hay(d.tension_V)) return pedido('potencia_de_corriente', { corriente_A: d.corriente_A, ...red, factor_potencia: fp });
+  const ohm = { tension_V: d.tension_V, corriente_A: d.corriente_A, resistencia_ohm: d.resistencia_ohm, potencia_W: d.potencia_kW === undefined ? undefined : d.potencia_kW * 1000 };
+  if (dice(/ohm|resistencia/) && Object.values(ohm).filter((x) => x !== undefined).length === 2) return pedido('ley_de_ohm', ohm);
+  return undefined;
+}

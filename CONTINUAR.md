@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 24 dic 2026 · Rama: `fase-5-3-herramientas` (parte de `fase-5-1-busqueda`) · Base: LV Design Studio v2.559.0
+Actualizado: 24 dic 2026 · Rama: `fase-5-4-consulta` (parte de `unir-guias`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 5.4, pantalla de consulta.** La 5.2 (qué modelo local usar) la decide Julián. La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1), #18 (4.2), #19 (4.3), #20 (4.4), #21 (5.1 y 5.5) y luego el de la 5.3.
+**Siguiente tarea: 6.1, rendimiento.** La 5.2 (qué modelo local usar) la decide Julián y la 5.6 espera la NTC 4552. La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1), #18 (4.2), #19 (4.3), #20 (4.4), #21 (5.1 y 5.5), #22 (5.3), el que une las guías de instalación (trae el #6, el #8 y el #10) y el de la 5.4.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -425,7 +425,7 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). Van en para
   - **Puntos de partida:** 25 °C todos los días y 15 °C con el viento. EPM tiene los suyos en un documento de parámetros meteorológicos que no está en la carpeta.
   - **Por revisar:** el módulo y la dilatación de los ACSR vienen de la misma hoja de cálculo mecánico que las filas de CENTELSA.
   - **Por fuera:** volcamiento del poste (figuras 28 a 38 de la RA6-001), amortiguadores y retenidas de amarre.
-- [x] **5.1 y 5.5** Buscar en el RETIE por lo que se quiere decir, sin internet, y el banco de preguntas que lo mide. Todavía no tiene pantalla: es la 5.4.
+- [x] **5.1 y 5.5** Buscar en el RETIE por lo que se quiere decir, sin internet, y el banco de preguntas que lo mide. Su pantalla es la 5.4.
   - **El texto (`src/data/retie/texto.json`):** los cuatro libros y los anexos de la Resolución 40284 de 2026, 534 artículos en 385 KB. Lo escribe `npm run normas:exportar` desde la base local; solo deja salir el RETIE, que es una norma pública.
   - **El buscador (`src/consulta/buscador.ts`):** raíces de palabras (Snowball), sinónimos del oficio («breaker», «suiche», «plafón»), palabras que van juntas y la unidad que se pregunta. Devuelve el numeral, la página y el párrafo, y avisa cuando no está seguro. Arma el índice en 0,16 s y responde en 2 ms en el computador de la nube.
   - **No usa un modelo de vectores.** Desde la nube no se puede descargar uno. Si más adelante se quiere, se mide con el mismo banco.
@@ -437,3 +437,10 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). Van en para
   - **Regla:** el modelo escoge la herramienta y pasa los datos; el número sale del motor. Un dato que falta o no sirve da un error, nunca un valor supuesto.
   - **Servidor MCP (`src/headless/coTools.ts`):** las mismas, con el prefijo `co_`, más `buscar_retie` y `leer_retie`. Van en el grupo `co` (`lvds mcp --tools co`). Las `calc_` que ya estaban siguen con criterio IEC.
   - **Nuevo en el motor:** `corrienteDeCarga` (I = P ÷ FP ÷ V), que hacía falta para preguntar «cuántos amperios toma un aire de 2 kW».
+- [x] **5.4** Pantalla «Preguntar al RETIE» (`src/components/Consulta.tsx`), desde el inicio y desde la cinta. No abre un proyecto; «Volver» lleva a donde uno estaba.
+  - **Una pregunta de la norma:** el párrafo que mejor responde, con numeral, página y las palabras de la pregunta marcadas; otro del mismo artículo si responde casi igual, y dos artículos más. Si el RETIE no habla de eso, lo dice.
+  - **Una cuenta:** `src/consulta/leerPedido.ts` reconoce con reglas fijas qué cálculo se pide y con qué datos («20 A a 30 m en 12 AWG»). La hace la herramienta de la 5.3. Lo que supuso queda escrito y se puede cambiar; si falta un dato, lo pide. No se usa un modelo.
+  - **Tablas y figuras:** 61 páginas del RETIE como imagen (`src/data/retie/paginas/`, 3 MB), porque en el texto corrido una tabla no se entiende. Las escribe `tools/consulta/paginas.py` desde los libros oficiales.
+  - **Las citas del RETIE de toda la app** ya son botones que abren su artículo (`ProveedorNorma`). Una prueba revisa que cada numeral que se cita en los cálculos y en las guías exista. Las de la NTC 2050 y EPM solo se leen: su texto no puede ir en la app.
+  - **Medido:** en 30 de las 38 preguntas bien citadas de primera, lo que se muestra ya trae el dato; en las otras está al abrir el artículo. Cuánto se parece el segundo párrafo se escogió mirando ese mismo banco.
+  - **Pendiente:** probarla en un celular real, y las preguntas que mezclan varias cosas.

@@ -7,7 +7,7 @@ import { cita, crearBuscador, palabras, PESOS, type Articulo, type Buscador } fr
 
 let retie: Buscador;
 beforeAll(async () => { retie = crearBuscador(await cargarRetie()); });
-const citar = (pregunta: string) => { const h = retie.buscar(pregunta, 10); return { numerales: h.map((x) => x.articulo.numeral), seguro: h[0]?.seguro ?? false }; };
+const citar = (pregunta: string) => { const h = retie.buscar(pregunta, 10); return { numerales: h.map((x) => x.articulo.numeral), seguro: h[0]?.seguro ?? false, pasaje: h[0] && `${h[0].pasaje}\n${h[0].ademas?.pasaje ?? ''}` }; };
 
 describe('El RETIE dentro de la app', () => {
   it('trae los cuatro libros y los anexos de la edición vigente, y ninguna otra norma', () => {
@@ -28,7 +28,7 @@ describe('El RETIE dentro de la app', () => {
 
   it('dice en qué numeral, libro y página está', () => {
     const [h] = retie.buscar('¿Cada cuánto hay que revisar la puesta a tierra en baja tensión?');
-    expect([cita(h.articulo), h.pagina, h.seguro]).toEqual(['RETIE L3 · 3.12.6', 50, true]);
+    expect([cita(h.articulo), h.pagina, h.seguro]).toEqual(['RETIE L3 · 3.12.6', 51, true]);
     expect(cita(retie.articulo('3.12')!)).toBe('RETIE L3 · Título 12');
     expect(cita(retie.articulo('Anexo 5')!)).toBe('RETIE · Anexo 5');
   });
@@ -49,6 +49,7 @@ describe('El RETIE dentro de la app', () => {
     const nota = calificar(banco, citar);
     expect(nota.primero).toBeGreaterThanOrEqual(38);
     expect(nota.tres).toBeGreaterThanOrEqual(47);
+    expect(nota.muestra).toBeGreaterThanOrEqual(30);
     expect(nota.bienFuera).toBe(10);
   });
 });
@@ -70,6 +71,19 @@ describe('Buscar', () => {
   it('un título que solo agrupa a otros no se cita como respuesta, pero ayuda a los de abajo', () => {
     const b = crearBuscador([art('1.1', 'Postes de madera', ''), art('1.1.1', 'Altura', 'Mide 8 m.'), art('1.2.1', 'Altura', 'Mide 9 m.')], { ...PESOS, minimo: 0 });
     expect(b.buscar('altura de un poste de madera').map((h) => h.articulo.numeral)).toEqual(['1.1.1', '1.2.1']);
+  });
+
+  it('un párrafo partido entre dos páginas se muestra completo', () => {
+    const b = crearBuscador([{ ...art('1.1', 'Postes', ''), texto: [{ pagina: 1, texto: 'Primero.\nLos postes de madera deben' }, { pagina: 2, texto: 'tener 8 m.\nOtra cosa.' }] }], { ...PESOS, minimo: 0 });
+    const [h] = b.buscar('postes de madera');
+    expect([h.pasaje, h.pagina]).toEqual(['Primero.\nLos postes de madera deben tener 8 m.', 1]);
+  });
+
+  it('marca las palabras de la pregunta y sus sinónimos sin cambiar el texto', () => {
+    const texto = 'La regulación (caída de tensión) no supere el 3 %.';
+    const trozos = retie.marcar('¿Cuánta caída se permite?', texto);
+    expect(trozos.map((t) => t.texto).join('')).toBe(texto);
+    expect(trozos.filter((t) => t.marca).map((t) => t.texto)).toEqual(['caída']);
   });
 
   it('un nombre como «constructor» se busca como cualquier palabra', () => {

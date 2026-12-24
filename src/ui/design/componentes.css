@@ -307,3 +307,46 @@ button.ed-chip:active, .ed-boton:active { scale: .97; }
 .ed-visor[data-grande] { position: fixed; inset: 0; z-index: 1000; grid-template-rows: minmax(0, 1fr) auto; gap: 0; background: var(--ed-fondo); }
 .ed-visor[data-grande] .ed-visor-lienzo { height: 100%; border-radius: 0; }
 .ed-visor[data-grande] .ed-visor-controles { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ed-borde); background: var(--ed-superficie-1); }
+
+/* Consulta. Una columna corta: la pregunta arriba, la respuesta de una vez debajo. */
+.ed-consulta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; width: min(100%, 820px); margin: 0 auto; padding: 16px 16px calc(40px + env(safe-area-inset-bottom)); color: var(--ed-texto); font: 400 16px/1.55 var(--ed-letra-texto); }
+:is(.ed-consulta, .ed-consulta > section) > :is(h2, h3, p, ul), .ed-respuesta :is(h3, p, blockquote), .ed-norma :is(h3, h4, p) { margin: 0; }
+.ed-consulta h2 { font: 600 26px/1.25 var(--ed-letra-titulo); }
+.ed-consulta h3 { font: 600 18px/1.3 var(--ed-letra-titulo); }
+.ed-consulta > p { max-width: 68ch; color: inherit; font-size: inherit; }
+.ed-consulta .ed-nota { font-size: 14px; }
+.ed-consulta-volver { display: inline-flex; align-items: center; gap: 8px; justify-self: start; }
+.ed-consulta-pregunta { scroll-margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; }
+.ed-consulta-pregunta label { grid-column: 1 / -1; }
+.ed-consulta-pregunta textarea { min-width: 0; min-height: 68px; padding: 10px 14px; resize: none; field-sizing: content; border: 1px solid var(--ed-borde-campo); border-radius: 6px; background: var(--ed-superficie-2); color: var(--ed-texto); font: 400 16px/1.45 var(--ed-letra-texto); }
+.ed-consulta-pregunta textarea:focus-visible { outline: 2px solid var(--ed-acento); outline-offset: 1px; }
+.ed-consulta > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+/* Quien pregunta quiere ver el número de primero; los datos quedan debajo para corregirlos. */
+.ed-consulta .ed-tarjeta-resultado { order: -1; }
+@container (min-width: 520px) { .ed-consulta .ed-tarjeta-resultado { order: 0; } }
+.ed-consulta-respuesta:is(:focus, :focus-visible) { outline: 0; box-shadow: none; }
+.ed-consulta-ejemplos, .ed-consulta-otros { display: grid; gap: 8px; padding: 0; list-style: none; }
+.ed-consulta-ejemplos .ed-boton { width: 100%; padding-block: 10px; text-align: left; }
+.ed-consulta-otros button { display: grid; gap: 2px; width: 100%; padding: 12px 16px; border: 1px solid var(--ed-borde-campo); border-radius: 8px; background: var(--ed-superficie-1); color: var(--ed-texto); font: inherit; text-align: left; cursor: pointer; }
+.ed-consulta-otros button:hover { border-color: var(--ed-acento); }
+.ed-consulta-otros strong { font-weight: 600; }
+.ed-consulta-otros span { color: var(--ed-texto-suave); font-size: 14px; }
+.ed-respuesta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; justify-items: start; padding: 18px 16px; border: 1px solid var(--ed-borde); border-radius: 8px; background: var(--ed-superficie-1); }
+.ed-respuesta blockquote { max-width: 68ch; padding: 0; border: 0; color: var(--ed-texto); font-size: 17px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.ed-respuesta > blockquote ~ blockquote { width: 100%; padding-top: 12px; border-top: 1px solid var(--ed-borde); }
+.ed-respuesta .ed-grupo { width: 100%; }
+.ed-respuesta .ed-grupo blockquote { padding-bottom: 12px; font-size: 15px; }
+.ed-respuesta blockquote .ed-nota { display: block; }
+:is(.ed-respuesta, .ed-norma) mark { padding: 0 2px; border-radius: 2px; background: color-mix(in srgb, var(--ed-acento) 26%, transparent); color: inherit; }
+.ed-aviso { padding: 10px 14px; border-radius: 6px; background: color-mix(in srgb, var(--ed-revisar) 14%, var(--ed-superficie-1)); }
+.ed-norma, .ed-norma section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.ed-norma h3 { font: 600 18px/1.3 var(--ed-letra-titulo); }
+.ed-norma h4 { padding-top: 12px; border-top: 1px solid var(--ed-borde); color: var(--ed-texto-suave); font: 500 13px/1.3 var(--ed-letra-texto); }
+.ed-norma p { overflow-wrap: anywhere; }
+.ed-norma [data-aqui] { margin-inline: -10px; padding: 4px 10px; border-radius: 4px; background: var(--ed-superficie-2); }
+.ed-pagina { display: grid; gap: 6px; width: 100%; margin: 0; }
+.ed-pagina button { display: block; max-width: 100%; max-height: 80dvh; padding: 0; overflow: auto; border: 1px solid var(--ed-borde); border-radius: 6px; background: none; cursor: zoom-in; }
+.ed-pagina img { display: block; width: 100%; height: auto; }
+.ed-pagina button[aria-pressed="true"] { cursor: zoom-out; }
+.ed-pagina button[aria-pressed="true"] img { width: 852px; max-width: none; }
+.ed-pagina button:focus-visible { outline: 2px solid var(--ed-acento); outline-offset: 1px; }

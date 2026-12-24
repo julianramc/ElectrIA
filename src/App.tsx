@@ -60,6 +60,7 @@ const StudyReportsView = lazy(() => import('./components/docs/StudyReportsView')
 const HerramientasBolsillo = lazy(() => import('./components/HerramientasBolsillo'));
 const QuickCalcs = lazy(() => import('./components/QuickCalcs'));
 const GuiasInstalacion = lazy(() => import('./components/GuiasInstalacion'));
+const Consulta = lazy(() => import('./components/Consulta'));
 const CoordinationStudy = lazy(() => import('./components/studies/CoordinationStudy'));
 const TransformerGeneratorStudy = lazy(() => import('./components/studies/SizingStudy').then((m) => ({ default: m.TransformerGeneratorStudy })));
 const PfcStudy = lazy(() => import('./components/studies/PfcStudy'));
@@ -271,7 +272,7 @@ const PALETTE_PAGES: [MainView, string][] = [
   ['study-reports', tr('Study reports')], ['report', tr('Calculation report')], ['revisions', tr('Revisions')], ['modifications', tr('Changes')], ['review', tr('Review')],
   ['elv', tr('ELV systems')], ['inbox', tr('Inbox')],
   ['received-docs', tr('Received documents')], ['submissions', tr('Submissions')], ['parameters', tr('Parameters')], ['titleblock', tr('Title block')], ['database', tr('Database')],
-  ['design-references', tr('Design references')], ['guias', tr('Installation guides')], ['help', tr('Help')]
+  ['design-references', tr('Design references')], ['guias', tr('Installation guides')], ['consulta', tr('Ask the RETIE')], ['help', tr('Help')]
 ];
 
 export default function App() {
@@ -1805,8 +1806,11 @@ export default function App() {
   const navRecent = [...recent.map((f) => projectList.find((m) => m.file === f)).filter((m): m is ProjectMeta => !!m), ...projectList]
     .filter((m, i, a) => a.indexOf(m) === i).slice(0, 5);
 
-  // Las guías de instalación no son de un proyecto: se ven como el inicio, sin la cinta.
-  const home = view === 'projects' || view === 'guias';
+  // Las guías de instalación y la consulta no son de un proyecto: se ven como el inicio, sin la cinta.
+  const home = view === 'projects' || view === 'guias' || view === 'consulta';
+  // De la consulta se vuelve a donde uno estaba, que puede ser la mitad de un cálculo.
+  const antesDeConsulta = useRef<MainView>('projects');
+  useEffect(() => { if (view !== 'consulta') antesDeConsulta.current = view; }, [view]);
 
   // Live link (MCP plan step 5): while Preferences → Appearance & saving has it on, `lvds mcp` can read the open
   // project, run the calculations and open a view (src/model/liveLink.ts). Desktop only; read only.
@@ -1842,7 +1846,7 @@ export default function App() {
                     onDeleteComponent={(id) => setProject((p) => ({ ...p, components: (p.components ?? []).filter((c) => c.id !== id), feeders: p.feeders.map((f) => (f.componentId === id ? { ...f, componentId: undefined, componentValues: undefined } : f)) }), { step: true })} />
   );
   // Design CAD has its properties palette there instead: the Panels list is for SLD, the load schedule and the rest.
-  const showTree = !['projects', 'guias', 'dashboard', 'help', 'parameters', 'titleblock', 'database', 'design-references', 'calculators', 'cad'].includes(view);
+  const showTree = !['projects', 'guias', 'consulta', 'dashboard', 'help', 'parameters', 'titleblock', 'database', 'design-references', 'calculators', 'cad'].includes(view);
 
   // What the ribbon acts on, for the page it shows: `view` is the page (Design CAD's own window passes 'cad').
   const ribbonA = (view: MainView, cs = cadS): RibbonActions => ({
@@ -2111,7 +2115,7 @@ export default function App() {
           </div>
         </div>
         <div className="crumb">
-          {view === 'guias' ? <><button className="linkish" onClick={() => setView('projects')} title={tr('All projects')}>{tr('Projects')}</button> / <b>{tr('Guides')}</b></> : home ? <b>{tr('Projects')}</b> : <>
+          {view === 'guias' || view === 'consulta' ? <><button className="linkish" onClick={() => setView('projects')} title={tr('All projects')}>{tr('Projects')}</button> / <b>{view === 'guias' ? tr('Guides') : tr('Ask the RETIE')}</b></> : home ? <b>{tr('Projects')}</b> : <>
             <button className="linkish" onClick={() => setView('projects')} title={tr('All projects')}>{tr('Projects')}</button> / <button className="linkish crumb-project" onClick={() => setView('dashboard')} title={tr`${project.name} — Overview`}><b>{project.name}</b></button>
             {' / '}{view === 'dashboard' ? <b>{tr('Overview')}</b> : <button className="linkish" onClick={() => setView('dashboard')} title={tr('This project\'s overview')}>{tr('Overview')}</button>}
           </>}
@@ -2408,6 +2412,7 @@ export default function App() {
                   .catch((e: unknown) => setStatus(e instanceof Error ? e.message : String(e)));
               }} />}
             {view === 'guias' && <GuiasInstalacion onVolver={() => setView('projects')} />}
+            {view === 'consulta' && <Consulta onVolver={() => setView(antesDeConsulta.current)} />}
             {view === 'help' && <HelpView project={project} run={run} stale={staleKeys} saved={!!currentFile && !dirty} onGo={(v) => (v === 'settings' ? setShowSettings(true) : setView(v))} onWhatsNew={showLatestRelease} />}
             {view === 'dashboard' && (
               <ProjectDashboard
@@ -2508,6 +2513,7 @@ export default function App() {
                 onNew={startNewProject}
                 onQuickStudy={createQuickStudy}
                 onGuias={() => setView('guias')}
+                onConsulta={() => setView('consulta')}
                 onDuplicate={duplicateFile}
                 onDelete={deleteFile}
                 onStatus={setFileStatus}

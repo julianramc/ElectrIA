@@ -14,7 +14,7 @@ try {
   const texto = (n) => buscador.articulos.filter((a) => a.numeral === n).flatMap((a) => a.texto.map((t) => t.texto)).join('\n') || null;
   const problemas = revisarBanco(banco, texto);
   if (problemas.length) throw new Error(`El banco no coincide con la norma cargada:\n${problemas.join('\n')}`);
-  const nota = calificar(banco, (pregunta) => { const h = buscador.buscar(pregunta, 10); return { numerales: h.map((x) => x.articulo.numeral), seguro: h[0]?.seguro ?? false }; });
+  const nota = calificar(banco, (pregunta) => { const h = buscador.buscar(pregunta, 10); return { numerales: h.map((x) => x.articulo.numeral), seguro: h[0]?.seguro ?? false, pasaje: h[0] && `${h[0].pasaje}\n${h[0].ademas?.pasaje ?? ''}` }; });
   console.log(resumen(nota, process.argv.includes('--todo')));
 } catch (e) {
   console.error(e.message);

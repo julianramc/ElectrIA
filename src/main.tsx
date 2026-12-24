@@ -3,6 +3,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { ProveedorNorma } from './components/ProveedorNorma';
 import './theme/tokens.css';
 import './styles.css';
 import { loadPrefs } from './model/profile';
@@ -25,7 +26,7 @@ if (params.has('lvds-export')) {
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <ErrorBoundary level="app">
-        <App />
+        <ProveedorNorma><App /></ProveedorNorma>
       </ErrorBoundary>
     </React.StrictMode>
   );

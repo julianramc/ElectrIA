@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
 import type { Estado, Ref, Resultado } from '../../calc/resultado';
 import { useCambios } from './movimiento';
 
@@ -48,8 +48,12 @@ export function Sello({ estado }: { estado: Estado }) {
   );
 }
 
-/** Cita de una norma. Con onAbrir es un botón que lleva al artículo. */
-export function ChipNorma({ referencia, onAbrir }: { referencia: Ref; onAbrir?: (r: Ref) => void }) {
+/** Lo pone la app: dada una cita, devuelve cómo abrir su texto, o undefined si la app no lo trae. */
+export const AbrirNorma = createContext<(r: Ref) => (() => void) | undefined>(() => undefined);
+
+/** Cita de una norma. Es un botón que lleva al artículo cuando la app trae su texto, o cuando recibe onAbrir. */
+export function ChipNorma({ referencia, onAbrir: propio }: { referencia: Ref; onAbrir?: (r: Ref) => void }) {
+  const deLaApp = useContext(AbrirNorma)(referencia), onAbrir = propio ?? deLaApp;
   const texto = `${referencia.norma} · ${referencia.numeral}`;
   if (!onAbrir) return <span className="ed-chip" title={referencia.edicion}>{texto}</span>;
   return (
