@@ -1,5 +1,7 @@
 # CONTINUAR: estado de ElectrIA
 
+**Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
+
 Actualizado: 23 dic 2026 · Rama: `fase-2-1-simulacion-solar` · Base: LV Design Studio v2.559.0
 
 **Siguiente tarea: 2.2, datos de radiación** (importar un año horario por ubicación y guardarlo en el proyecto). La Fase 1 está unida a
@@ -12,8 +14,7 @@ mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cor
 **Tablas de la NTC 2050 revisadas** (23 dic 2026): 9, 310.15(B)(16), 310.15(B)(2)(a), 310.15(B)(3)(a), 240.6(A) y 250.122. Se
 transcribieron otra vez desde la imagen de cada página del PDF de ICONTEC y un programa comparó los 620 datos: sin diferencias.
 
-Subir a GitHub y compilar allá el APK quedó aplazado hasta que la app tenga algo útil que instalar (decisión del 22 dic 2026).
-Antes de subir, resolver "Pendiente de decisión".
+Repositorio: https://github.com/julianramc/ElectrIA (público, desde el 23 dic 2026). Falta compilar allá el APK e instalarlo en un celular.
 
 ## Estado de las pruebas
 
@@ -60,8 +61,8 @@ Git en Windows convertía los archivos a CRLF y eso rompía 21 pruebas y el lint
 ### Pendiente de decisión
 
 - **Versión.** Sigue en 2.559.0, la de LV Design Studio. Falta decidir desde qué número arranca ElectrIA.
-- **Página web.** `pages.yml` publica la web en cada cambio a `main`. Sus capturas, video y textos son del proyecto
-  original: revisarlos o desactivar ese workflow antes de subir a GitHub.
+- **Página web.** `pages.yml` ya no publica con cada cambio a `main`: solo a mano o después de una versión beta. Antes de activar GitHub Pages
+  hay que cambiar sus capturas, video y textos, que son del proyecto original.
 - **Versión de Python.** Los motores Python opcionales declaran probado de 3.9 a 3.12 y el PC tiene 3.14.
 
 ## Normas
@@ -99,11 +100,11 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   - Se conservan a propósito: la extensión `.lvds`, el comando `lvds`, los `$id` de `contracts/`, el formato de presets,
     el historial de novedades, los planos de muestra, los manuales en PDF, el video y las licencias.
   - Los Excel exportados con el nombre anterior siguen recuperando sus fórmulas (hay prueba).
-  - Los enlaces ya apuntan a `julianramc/electria`, que no existe hasta el paso 5 del plan.
+  - Los enlaces dicen `julianramc/electria`; el repositorio se llama `ElectrIA`. GitHub abre los dos. Revisar la dirección de la web en la 6.3.
 - [x] **0.2** App Android con Capacitor 9.2 (`android/`, `capacitor.config.json`) y workflow `android-apk.yml`, a mano y
   en cada PR. El APK compila en el PC y se probó en un emulador con Android 14 en modo avión: abre, carga y calcula el
   ejemplo, y conserva un proyecto guardado al cerrar la app.
-  - Falta correr el workflow en GitHub (necesita el repositorio del paso 5) e instalar en un celular real.
+  - Falta correr el workflow en GitHub e instalar en un celular real.
   - Compilar en el PC: `npm run android:sync` y luego, en `android/`, `./gradlew assembleDebug`.
 - [x] **0.2b** Exportar y abrir archivos en Android. Un plugin propio (`ElectriaFilesPlugin.java`, usado por
   `src/util/phone.ts`) abre "Guardar como" y el diálogo de impresión del sistema; `FileChooser.java` deja elegir `.lvds`
@@ -225,3 +226,4 @@ pasando. Cumplido.
     energía. Corregirlo en la 2.3, con una fuente para el perfil de viento.
 - [ ] **2.2** Datos por ubicación, guardados en el proyecto. Fuente ya elegida (arriba). Año típico leído para Medellín (1.837 kWh/m² al año), Bogotá
   (1.666) y Barranquilla (2.209). También se leen los años reales: Medellín 2023 dio 1.829.
+  - `tools/solar/nsrdb.py` lee cualquier punto, año típico o real. Probado con Medellín: iguales los 8.760 datos de cada variable.
