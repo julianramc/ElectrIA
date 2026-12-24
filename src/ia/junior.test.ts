@@ -134,6 +134,8 @@ describe('el ingeniero junior', () => {
     expect(b.agentes).toEqual(['app']);
     const c = await preguntar('¿qué calibre uso para una estufa eléctrica?', sesion(), [], motorDe(reparto('calculo'), [{ herramienta: 'circuito_completo', datos: {} }], '¿De cuántos vatios es?'));
     expect(c.agentes).toEqual(['calculo']);
+    const d = await preguntar('los circuitos con caída mayor al 2 %', sesion(true), [], motorDe(reparto('calculo'), [{ herramienta: 'buscar_circuitos', datos: {} }], 'Son estos.'));
+    expect(d.agentes).toEqual(['proyecto']);
   });
 
   it('si el modelo confunde vatios con kilovatios, la cuenta sale bien', async () => {

@@ -92,6 +92,8 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
   })).texto);
   // Lo que el RETIE sí trata no se contesta de memoria.
   if (!o.agentes && turno.agentes[0] === 'charla' && await enRetie().catch(() => false)) turno.agentes = ['norma'];
+  // «Los circuitos con caída mayor al 2 %» se buscan en el proyecto abierto: para una cuenta suelta se habla de uno y se dan sus vatios, voltios o metros.
+  if (!o.agentes && turno.agentes.join() === 'calculo' && proyecto && /\b(?:circuitos|tableros)\b/i.test(pregunta) && !medidasDe(pregunta).some((m) => ['potencia', 'tensión', 'longitud'].includes(m.familia))) turno.agentes = ['proyecto'];
   // Una cuenta sin una sola cifra suele ser otra cosa: «¿en qué obras toca…?» es norma y «¿cómo hago el presupuesto?» es la app.
   if (!o.agentes && turno.agentes.join() === 'calculo' && !anteriores.length && !numerosDichos(pregunta).length) {
     const q = sinTildes(pregunta).toLowerCase();
