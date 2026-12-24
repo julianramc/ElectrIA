@@ -1,7 +1,8 @@
 import type { Aiu, TotalPresupuesto } from '../calc/co/presupuesto';
 import { IVA_PCT } from '../calc/co/presupuesto';
 import { enLetras } from '../idioma/enLetras';
-import type { PricedBom, PricedItem, PriceList } from '../model/priceList';
+import { avisoVigencia } from '../calc/co/preciosReferencia';
+import { textoReferencia, type PricedBom, type PricedItem, type PriceList } from '../model/priceList';
 import type { Project } from '../types';
 import { fmtDate } from '../util/format';
 
@@ -32,8 +33,10 @@ export const sinCobro = (it: PricedItem): string | null => (it.source !== 'exclu
 export const NO_INCLUYE = 'No incluye suiches, cajas de paso, curvas ni uniones, regatas y resanes, el diseño firmado, el dictamen de inspección ni los trámites con el operador de red. Agrégalos como ítems si van en la oferta.';
 
 export function notasPresupuesto(p: Project, bom: PricedBom, list?: PriceList): string[] {
+  const deReferencia = textoReferencia(bom), vencidos = deReferencia ? avisoVigencia(new Date()) : undefined;
   return [
     ...(bom.missing ? [`${bom.missing === 1 ? 'Falta el precio de 1 ítem' : `Faltan los precios de ${bom.missing} ítems`}. El total está incompleto.`] : []),
+    ...(deReferencia ? [deReferencia] : []), ...(vencidos ? [vencidos] : []),
     'Las cantidades salen del diseño: metros de cada conductor, tubería por el largo de cada circuito y salidas del cuadro de cargas. Se miden otra vez en la obra.',
     NO_INCLUYE,
     ...(list?.name ? [`Lista de precios: ${list.name}${list.date ? `, con fecha ${fmtDate(list.date)}` : ''}.`] : []),

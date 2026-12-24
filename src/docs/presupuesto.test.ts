@@ -57,3 +57,51 @@ describe('presupuesto', () => {
     expect(html).not.toMatch(/Subtotal|Supply|BILL|undefined|NaN/);
   });
 });
+
+describe('presupuesto con precios de referencia', () => {
+  const con = (l?: PriceList, extra = {}) => priceBom(buildBom(p), l, { referencia: true, ...extra });
+  it('solo entran si la persona los pide', () => {
+    expect(priceBom(buildBom(p), undefined, {}).subtotal).toBe(0);
+    const b = con();
+    expect(b.missing).toBe(0);
+    expect(b.subtotal).toBeGreaterThan(1_000_000);
+  });
+  it('el precio de la persona manda, parte por parte', () => {
+    const clave = 'co-salida:toma', propia = { ...newPriceList('Mía'), rates: { [clave]: { rate: 9000 } } };
+    const it1 = con(propia).items.find((x) => x.key === clave)!, it0 = con().items.find((x) => x.key === clave)!;
+    expect(it1.rate).toBe(9000);
+    expect(it1.labour).toBe(it0.labour);
+    expect(it1.referencia).toEqual({ instalacion: it0.referencia!.instalacion });
+    expect(con({ ...propia, rates: { [clave]: { rate: 9000, labour: 0 } } }).items.find((x) => x.key === clave)!.referencia).toBeUndefined();
+  });
+  it('lo que pone otro no trae precio de referencia', () => {
+    const b = con(undefined, { overrides: { 'co-salida:toma': { supplyBy: 'client' } } }), x = b.items.find((i) => i.key === 'co-salida:toma')!;
+    expect(x.referencia?.suministro).toBeUndefined();
+    expect(x.amount).toBe(x.qty * x.labour);
+  });
+  // Un cable de 2.700 con IVA vale 2.269 sin IVA. El 19 % del total lo vuelve a sumar una sola vez.
+  it('con el IVA sobre todo, el material no lo lleva dos veces', () => {
+    const cable = (b: ReturnType<typeof con>) => b.items.find((x) => x.key === 'wire-conductor:3.31')!.rate;
+    expect(cable(con())).toBe(2700);
+    expect(cable(con(undefined, { aiu: { iva: 'utilidad' } }))).toBe(2700);
+    expect(cable(con(undefined, { aiu: { iva: 'total' } }))).toBe(2269);
+  });
+  it('el Excel marca los estimados y dice de dónde sale cada precio', () => {
+    const b = con(), wb = presupuestoExcel(p, b, {}), ws = wb.getWorksheet('Presupuesto')!, hoja = wb.getWorksheet('Precios de referencia')!;
+    expect(ws.getCell('I4').value).toBe('Origen del precio');
+    const origenes = Array.from({ length: ws.rowCount }, (_, i) => ws.getCell(i + 1, 9).value).filter(Boolean).slice(1);
+    expect(origenes).toHaveLength(b.items.length);
+    expect(origenes).toContain('Suministro publicado, instalación estimada');
+    expect(origenes).toContain('Suministro e instalación estimados');
+    expect(hoja.rowCount).toBe(1 + 2 * b.items.length);
+    expect(presupuestoExcel(p, priceBom(buildBom(p), lista, {}), {}).getWorksheet('Precios de referencia')).toBeUndefined();
+  });
+  it('el PDF también, con el método de cada estimado', () => {
+    const html = presupuestoHtml(p, con(), {});
+    expect(html).toContain('Suministro publicado, instalación estimada');
+    expect(html).toContain('De dónde salen los precios de referencia');
+    expect(html).toMatch(/Van con precio de referencia \d+ de \d+ ítems\..*No reemplaza una cotización\./);
+    expect(html).not.toMatch(/undefined|NaN/);
+    expect(presupuestoHtml(p, priceBom(buildBom(p), lista, {}), {})).not.toContain('precio de referencia');
+  });
+});
