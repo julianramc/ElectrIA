@@ -457,7 +457,15 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). Van en para
     «Medir la velocidad» y «Copiar el informe» para eso.
   - **Si el celular tiene menos de 7 GB de memoria**, la app lo dice y manda a «Preguntar al RETIE», que no necesita modelo.
   - **Nuevo en el motor:** circuito de punta a punta (`circuitoCompleto.ts`), energía de un sistema solar y paneles para un consumo (`fv/rapido.ts`) y energía del mes. También los usa «Preguntar al RETIE».
-  - **Pendiente:** preguntas reales de Julián para el banco, y decidir si se entrena el modelo.
+  - **Pendiente:** preguntas reales de Julián para el banco.
+- [x] **5.8** Precisión: que lo que es un dato no dependa del modelo. Todo está en `docs/ia-local.md`.
+  - **Tablas en el código:** `src/data/retie/tablas.ts` tiene 38 tablas del RETIE como datos y `tablas.test.ts` compara cada valor con el texto oficial. `src/consulta/leerTablas.ts` lleva la pregunta a su fila. Para agregar una
+    tabla: los datos, su lector en `LECTORES` y unas preguntas en `leerTablas.test.ts`. La app también contesta sin el modelo las definiciones (`definir.ts`) y en qué pantalla se hace cada cosa (`src/ia/app.ts`).
+  - **Buscador entrenado:** `npm run ia:entrenar` (dos minutos, sin tarjeta de video) escribe `src/data/retie/aprendido.json`. **Si cambia el texto del RETIE o la manera de partirlo, hay que volver a correrlo:** `aprendido.test.ts` falla y, mientras
+    tanto, el buscador sigue solo con palabras.
+  - **Medido:** @@CONTINUAR
+  - **No ajustes nada con `tools/ia/examen.json` ni `examen2.json`.** Para eso está `practica.json`. Un examen nuevo se hace con la acción «Datos para la IA» y otra semilla.
+  - **Afinar el modelo:** los datos (`tools/ia/datosAfinar.mjs`) y el programa (`tools/ia/afinar.py`) están listos; falta decidir dónde correrlo. @@AFINAR
 
 
 ## Fase 6: pulido y publicación

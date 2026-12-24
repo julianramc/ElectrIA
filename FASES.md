@@ -140,18 +140,18 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 **Regla central:** la IA busca, explica y cita. Ningún número sale del modelo.
 
 - [x] **5.1 Búsqueda por significado** sobre el RETIE, dentro de la app y sin internet, con raíces de palabras y sinónimos del oficio.
-  El plan decía un modelo de vectores. Queda pendiente: desde la nube no se puede descargar, y se decide con lo que dé el banco.
+  El plan decía un modelo de vectores: desde la 5.8 lleva una red pequeña propia, entrenada con preguntas sobre cada párrafo (`npm run ia:entrenar`).
 - [ ] **5.2 Modelos locales.** Hecha, por probar en el celular real. llama.cpp en Android y Ollama en el PC detrás de una sola interfaz (`src/ia/equipo.ts`). El motor es el mismo de PocketPal AI (MIT), sin copiar su código. El modelo se escogió con
   133 preguntas de desarrollo y un examen de 75 nuevas (`docs/ia-local.md`). **Falta** medir la velocidad y la memoria en el celular de Julián.
 - [x] **5.3 Herramientas para el modelo.** 14 cálculos del motor con nombre, descripción y esquema de entradas, y dos para consultar el RETIE. También las ofrece el servidor MCP.
 - [x] **5.4 Pantalla de consulta.** Respuesta con cita, chips de norma que abren el artículo, tablas y figuras como se publicaron, y Tarjetas de cálculo. Funciona sin modelo: con el de la 5.2 se podrá preguntar con más libertad.
   El asistente actual (`src/assistant/`) entiende órdenes fijas en español, sin modelo.
-- [x] **5.5 Banco de 50 preguntas** con respuesta y numeral esperados: `npm run normas:medir`. Hoy cita bien 38 de primera y 47 entre las tres primeras.
+- [x] **5.5 Banco de 50 preguntas** con respuesta y numeral esperados: `npm run normas:medir`. Hoy cita bien 40 de primera y 47 entre las tres primeras.
   Conviene sumarle preguntas reales de obra.
 - [ ] **5.6 Riesgo por rayos** según NTC 4552. Falta esa norma: sin ella, la tarea se salta. `lightningRisk.ts` ya existe con criterio internacional. Charlightning es GPL: solo para comparar resultados.
 
 - [x] **5.7 Agentes para usar la app.** Cinco agentes (norma, cálculo, proyecto, guía de la app y conversación) que buscan, calculan, preparan cambios en un borrador y llevan a la pantalla. La persona aplica los cambios.
-- [ ] **5.8 Entrenar el modelo** con preguntas reales de obra. La evaluación, con datos y costo, está en `docs/ia-local.md`. Primero hacen falta unas 300 preguntas de Julián, que también mejoran el banco.
+- [x] **5.8 Precisión de la IA.** 38 tablas del RETIE en el código, que la app contesta sin el modelo; el buscador entrenado con 12.408 preguntas, y un examen nuevo de @@N2. @@FASES
 
 **Cierra cuando** 45 de 50 preguntas citan el numeral correcto y ninguna respuesta trae un número que no venga del motor.
 
