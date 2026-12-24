@@ -117,9 +117,10 @@ export function partirEnPasajes(utiles: readonly Articulo[]): Pasaje[] {
 }
 
 /** Pesos ajustados con tools/consulta/ajuste.json; el banco de preguntas no se usó para ajustarlos. */
-export const PESOS = { titulo: 0.9, contexto: 0.25, articulo: 0.55, pasaje: 1, sinonimo: 0.75, unidad: 0.12, unidadVista: 0.35, segundo: 0.6, nombreUnidad: 0.35, pareja: 0.5, cobertura: 1.2, junto: 0.5, ensayos: 0.7, anexos: 0.6, minimo: 0.2, seguro: 0.45 };
+export const PESOS = { titulo: 0.9, contexto: 0.25, articulo: 0.55, pasaje: 1, sinonimo: 0.75, unidad: 0.12, unidadVista: 0.35, segundo: 0.6, nombreUnidad: 0.35, pareja: 0.5, cobertura: 1.2, junto: 0.5, ensayos: 0.7, anexos: 0.6, minimo: 0.2, seguro: 0.45, pregunta: 0 };
 
-export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS): Buscador {
+/** `preguntas`: por cada pasaje, las preguntas que contesta (src/data/retie/preguntas.json). Con ellas se encuentra un párrafo aunque la persona no use las palabras de la norma. */
+export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS, preguntas: readonly (readonly string[])[] = []): Buscador {
   const porNumeral = new Map<string, Articulo[]>();
   for (const a of articulos) porNumeral.set(a.numeral, [...(porNumeral.get(a.numeral) ?? []), a]);
   // Los que solo agrupan a otros no responden nada por sí mismos: dan contexto a los que tienen debajo.
@@ -140,6 +141,9 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS): Bu
   const contextos = new Indice(utiles.map((a) => conParejas(contexto(a))), 0.3);
   const enteros = new Indice(utiles.map((a) => conParejas(`${a.titulo} ${a.texto.map((t) => t.texto).join(' ')}`)), 0.6);
   const partes = new Indice(pasajes.map((p) => conParejas(p.texto)), 0.5);
+  // Cada pregunta por aparte: parecerse mucho a una dice más que parecerse un poco a todas.
+  const sueltas = new Indice(preguntas.flatMap((qs) => qs.map(conParejas)), 0.4), primera: number[] = [0];
+  for (const qs of preguntas) primera.push(primera[primera.length - 1] + qs.length);
   const deArticulo = utiles.map(() => [] as number[]);
   pasajes.forEach((p, i) => deArticulo[p.de].push(i));
 
@@ -178,6 +182,18 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS): Bu
     const total = cs.reduce((s, c) => s + c.rareza, 0);
     if (!total) return [];
     const dichas = new Set(palabras(pregunta));
+    /** Cuánto se parece la pregunta a la más parecida de las que contesta el pasaje. */
+    const comoPregunta = (j: number): number => {
+      let m = 0;
+      for (let k = primera[j] ?? 0; k < (primera[j + 1] ?? 0); k++) {
+        let s = 0, aqui = 0;
+        for (const c of cs) { const w = puntuar(sueltas, k, c); s += w; if (w) aqui += c.rareza; }
+        if (!s) continue;
+        for (const d of juntas) s += pesos.pareja * sueltas.peso(d, k);
+        m = Math.max(m, s * (aqui / total) ** pesos.junto);
+      }
+      return m;
+    };
     const unidades = UNIDADES.filter(([, , p]) => p.split(' ').some((x) => dichas.has(x))).map(([u]) => u);
     const hallazgos: Hallazgo[] = [];
     utiles.forEach((articulo, i) => {
@@ -188,7 +204,7 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS): Bu
         if (e || k) cubierto += c.rareza;
       }
       for (const d of juntas) titulo += pesos.pareja * titulos.peso(d, i);
-      if (!entero && !titulo) return;
+      if (!entero && !titulo && !pesos.pregunta) return;
       let mejor = -1, segundo = -1, suma = 0, vista = 0, vista2 = 0;
       for (const j of deArticulo[i]) {
         let s = 0, aqui = 0;
@@ -197,6 +213,7 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS): Bu
         const conUnidad = unidades.some((u) => pasajes[j].unidades.has(u));
         if (s && conUnidad) s += pesos.unidad * total;
         s *= (aqui / total) ** pesos.junto;
+        if (pesos.pregunta) s += pesos.pregunta * comoPregunta(j);
         suma = Math.max(suma, s);
         // Para mostrar pesa más la unidad: si preguntan «cada cuánto», se enseña el párrafo o la tabla con los años.
         const v = s && conUnidad ? s + pesos.unidadVista * total : s;

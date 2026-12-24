@@ -71,7 +71,7 @@ describe('las preguntas que contesta una tabla del RETIE', () => {
     const r = consultarTablas('tensión de contacto máxima si despeja en 600 ms')[0];
     expect(r.fuera).toBe('600 ms');
     expect(r.texto).toMatch(/^La tabla no trae 600 ms\. Trae 700 ms: .*70 V.* y 500 ms: .*80 V.*no da un valor intermedio/);
-    expect(consultarTablas('¿a qué distancia de una ventana puede pasar una línea de 115 kV?')[0].texto).toMatch(/^La tabla no trae 115 kV\. Trae .*66\/57,5 kV: 2,5 m\. De ahí en adelante no da valor/);
+    expect(consultarTablas('¿a qué distancia de una ventana puede pasar una línea de 115 kV?')[0].texto).toMatch(/^La tabla no trae 115 kV\. Trae .*66\/57,5 kV: 2,5 m\. Fuera de eso no da valor/);
   });
 
   it('«¿y para 66?» sigue en la misma tabla', () => {

@@ -38,7 +38,9 @@ export function tensiones(q: string): Tramo[] {
   tomar(new RegExp(`(?<![\\d.,/])(7[.,]6|11[.,]4|13[.,]2|13[.,]8|34[.,]5|57[.,]5|33|44|66|110|115|230|345|500)(?![\\d/]|[.,]\\d|\\s*(?:m|mts?|metros?|cm|mm\\d?|a|ma|amp\\w*|kva|kw|w|hp|%|°|ohm\\w*|kgf|kg|anos?|grados?|personas|awg|pulgadas?)\\b)`), (m) => punto(num(m[1]), `${m[1]} kV`));
   // «220» solo es una torre si se habla de transmisión; si no, son voltios.
   tomar(/(?<![\d.,/])(?:220|120|208|240|440|480)(?![\d/]|[.,]\d)/, (m) => (/\b(?:torres?|transmision|servidumbre)\b/.test(q) ? punto(Number(m[0]), `${m[0]} kV`) : punto(Number(m[0]) / 1000, `${m[0]} V`)));
-  return hallados.sort((a, b) => a.en - b.en).map((x) => x.t);
+  const t = hallados.sort((a, b) => a.en - b.en).map((x) => x.t);
+  // «La primaria es de 13.200 voltios» nombra una sola tensión dos veces: queda la cifra.
+  return t.filter((x) => x.desde === x.hasta || !t.some((y) => y.desde === y.hasta && y.desde >= x.desde && y.desde <= x.hasta));
 }
 
 const COMUNICACIONES = /\b(?:telefon\w*|fibra|internet|comunicacion\w*|television|telematic\w*|datos|cable ?operador\w*)\b/;
@@ -49,17 +51,23 @@ function pulgadas(q: string): Leido {
   const m = /(?<![\d/,.])(?:(\d)\s*(?:y\s*)?)?(1\/2|3\/4|1\/4|½|¾|¼)/.exec(t) ?? /(?<![\d/,.])(\d)()\s*(?:"|''|pulgadas?|pulg\b)/.exec(t);
   if (!m) return undefined;
   const v = Number(m[1] ?? 0) + (m[2] ? FRACCION[m[2]] : 0);
-  return { tramo: punto(v, `${m[0].replace(/pulg\w*|"/g, '').trim()} pulgadas`) };
+  return { tramo: punto(v, `${m[0].replace(/pulg\w*|"/g, '').trim()} ${v === 1 ? 'pulgada' : 'pulgadas'}`) };
 }
 const medida = (q: string, unidades: string, escala = 1, rotulo = ''): Leido => { const m = new RegExp(`${N}\\s*(?:${unidades})(?![a-z])`).exec(q); return m ? { tramo: punto(num(m[1]) * escala, `${m[1]}${rotulo}`) } : undefined; };
+/** «A metro y medio», «a 2 metros», «a 80 cm»; en metros, y solo si es una. */
+function metrosDichos(q: string): number | undefined {
+  const t = q.replace(/\b(?:un )?metro y medio\b/g, '1,5 m').replace(/\b(un|dos|tres|cuatro|cinco|seis|siete|ocho|diez) metros?(?: y medio)?\b/g, (x, n: string) => `${{ un: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, diez: 10 }[n]! + (/medio$/.test(x) ? 0.5 : 0)} m`);
+  const m = [...t.matchAll(new RegExp(`${N}\\s*(m|mts?|metros?|cm|centimetros?)(?![a-z0-9])`, 'g'))];
+  return m.length === 1 ? num(m[0][1]) / (/^c/.test(m[0][2]) ? 100 : 1) : undefined;
+}
 const cual = (q: string, o: [string, RegExp][]): Leido => { const si = o.filter(([, re]) => re.test(q)).map(([id]) => id); return si.length ? { opciones: si } : undefined; };
 /** La primera que case, para las que se contienen unas a otras. */
 const primera = (q: string, o: [string, RegExp][]): Leido => { const x = o.find(([, re]) => re.test(q)); return x && { opciones: [x[0]] }; };
 const unaTension = (q: string): Leido => { const t = tensiones(q); return t.length ? { tramo: t[0] } : undefined; };
 
 const LINEA = /\b(?:lineas?|red(?:es)?|cables?|conductor(?:es)?|alambres?|cuerdas?|circuitos?|(?:alta|media|baja) tension|\d ?kv|energizad\w+|primaria|secundaria|electric\w+)\b/;
-const CUANTO = /\b(?:distancia\w*|a cuant\w+|cuant\w+ metros|cuanto (?:espacio|tengo|debe|hay|toca|es)|que tan\w* (?:cerca|lejos|alt\w+|retirad\w+|separad\w+|arriba|pegad\w+)|separ\w+|altura\w*|alejad\w+|retirad\w+|retiro|lejos|metros|acerc\w+|arrim\w+|alto|minim\w+|pegad\w+)\b/;
-const EDIFICIO = /\b(?:ventanas?|ventanal\w*|balcon\w*|muros?|pared\w*|fachadas?|edificios?|edificacion\w*|construccion\w*|casas?|viviendas?|techos?|tejados?|terrazas?|azoteas?|planchas?|cubiertas?|aleros?|marquesinas?|antepechos?|salientes?)\b/;
+const CUANTO = /\b(?:a \d+(?:[.,]\d+)? (?:m|metros)|metro y medio|(?:esta|queda) (?:bien|mal)|distancia\w*|a cuant\w+|cuant\w+ metros|cuanto (?:espacio|tengo|debe|hay|toca|es)|que tan\w* (?:cerca|lejos|alt\w+|retirad\w+|separad\w+|arriba|pegad\w+)|separ\w+|altura\w*|alejad\w+|retirad\w+|retiro|lejos|metros|acerc\w+|arrim\w+|alto|minim\w+|pegad\w+)\b/;
+const EDIFICIO = /\b(?:ventanas?|ventanal\w*|balcon\w*|muros?|pared\w*|fachadas?|edificios?|edificacion\w*|construccion\w*|casas?|viviendas?|techos?|tejados?|terrazas?|azoteas?|planchas?|cubiertas?|aleros?|marquesinas?|antepechos?|salientes?|construir)\b/;
 const VIA = /\b(?:calles?|carreteras?|avenidas?|vias?|callejon\w*|peaton\w*|anden\w*|autopistas?|carros?|camion\w*|vehicul\w+|parqueaderos?|trafico|transito)\b/;
 const CANCHA = /\b(?:canchas?|campos? deportivos?|futbol|estadios?|polideportivos?|coliseos?|graderias?)\b/, RIO = /\b(?:rios?|quebradas?|canal(?:es)?|embalses?|represas?|lagos?|lagunas?|canos?|agua)\b/, TREN = /\b(?:ferrocarril\w*|trene?s?|tranvias?|telefericos?|metrocables?|troleb\w+|ferre\w+|metro\b(?! de))/;
 const CAMPO = /\b(?:cultiv\w+|potreros?|pastos?|sembrad\w+|huert\w+|arbustos?|bosques?|cafetal\w*|plataner\w+|cana|maquinaria agricola|tractor\w*|cosechador\w+|agricol\w+)\b/;
@@ -86,6 +94,8 @@ interface Lector {
   columnas?: (q: string) => string[];
   /** La respuesta cuando queda una fila: `v` son los valores con su unidad y `e`, cómo se llama cada eje. */
   dice: (v: Record<string, string>, e: Record<string, string>, q: string, f: Fila) => string;
+  /** El valor es una distancia mínima que se puede comparar con la que diga la persona. */
+  compara?: true;
   /** Los ejes que la pregunta tiene que decir. Sin ellos se parece a otra cosa: «la caja para revisar la varilla» no pregunta por la varilla. */
   exige?: readonly string[];
   /** La respuesta corta cuando no se dice ningún eje y casi todas las filas coinciden. */
@@ -123,8 +133,8 @@ const LECTORES: Record<string, Lector> = {
     exige: ['nivel'], ejes: { nivel: (q) => primera(q, [['muyalto', /\briesgo (?:\w+ )?muy alto/], ['muybajo', /\briesgo (?:\w+ )?muy bajo/], ['alto', /\briesgo (?:\w+ )?alto/], ['medio', /\briesgo (?:\w+ )?medio/], ['bajo', /\briesgo (?:\w+ )?bajo/]]) }, dice: (v) => [v.decision, v.permiso, v.trabajo.endsWith(':') ? '' : v.trabajo].filter(Boolean).join(' ')
   },
   '2.3.15.1.1.a': {
-    habla: (q) => /\b(?:varillas?|electrodos?|placas?|flejes?|cintas?|cooper ?weld|copper ?weld)\b/.test(q) && (TIERRA.test(q) || /\bw?eld\b/.test(q)) && /\b(?:diametro|gros\w+|grues\w+|espesor\w*|recubrimiento|capa|area|seccion|micras|medidas?|tamano)\b/.test(q) && !/\b(?:rayos?|pararrayos|bajantes?|captacion|cuantas varillas|cajas?|inspeccion|revis\w+|largo|longitud|separ\w+|profund\w+|resistencia|resistividad|constante|kf|conductividad|calibre)\b/.test(q),
-    exige: ['tipo'], ejes: { tipo: (q) => cual(q, [['varilla', /\bvarillas?\b/], ['tubo', /\btubos?\b/], ['fleje', /\b(?:flejes?|cintas?)\b/], ['cable', /\bcables?\b/], ['alambre', /\balambres?\b/], ['placa', /\bplacas?\b/]]), material: (q) => primera(q, [['inoxidable', /\binox\w*/], ['electrodepositado', /\belectro ?deposit\w+|\bcopper ?weld|\bcooper ?weld|\belectrolitic\w+/], ['galvanizado', /\bgalvaniz\w+/], ['recubierto', /\brecubiert\w+|\brecubrimiento total/], ['zincado', /\bzincad\w+/], ['aleacion', /\baleacion\w*/], ['cobre', /\bcobre\b/]]) },
+    habla: (q) => /\b(?:varillas?|electrodos?|placas?|flejes?|cintas?|cooper ?weld|copper ?weld)\b/.test(q) && (TIERRA.test(q) || /\bw?eld\b/.test(q)) && /\b(?:diametro|gros\w+|grues\w+|espesor\w*|recubrimiento|capa|area|seccion|micras|milimetros|mm|medidas?|tamano)\b/.test(q) && !/\b(?:rayos?|pararrayos|bajantes?|captacion|cuantas varillas|cajas?|inspeccion|revis\w+|largo|longitud|separ\w+|profund\w+|resistencia|resistividad|constante|kf|conductividad|calibre)\b/.test(q),
+    exige: ['tipo'], ejes: { tipo: (q) => cual(q, [['varilla', /\bvarillas?\b/], ['tubo', /\btubos?\b/], ['fleje', /\b(?:flejes?|cintas?)\b/], ['cable', /\bcables?\b/], ['alambre', /\balambres?\b/], ['placa', /\bplacas?\b/]]), material: (q) => /\bcobrizad\w+/.test(q) ? { opciones: ['electrodepositado', 'recubierto'] } : primera(q, [['inoxidable', /\binox\w*/], ['electrodepositado', /\belectro ?deposit\w+|\bcopper ?weld|\bcooper ?weld|\belectrolitic\w+/], ['galvanizado', /\bgalvaniz\w+/], ['recubierto', /\brecubiert\w+|\brecubrimiento total/], ['zincado', /\bzincad\w+/], ['aleacion', /\baleacion\w*/], ['cobre', /\bcobre\b/]]) },
     columnas: (q) => [...(/\b(?:diametro|gros\w+|grues\w+)\b/.test(q) ? ['diametro'] : []), ...(/\b(?:area|seccion)\b/.test(q) ? ['area'] : []), ...(/\bespesor\w*(?! del recub| de la capa)|\bgrues\w+/.test(q) && !/\b(?:varillas?)\b/.test(q) ? ['espesor'] : []), ...(/\b(?:recubrimiento|capa|micras)\b/.test(q) && !/\bcon recubrimiento\b.*\bdiametro|\bdiametro\b.*\bcon recubrimiento\b/.test(q) ? ['recubrimiento'] : [])],
     dice: (v, e) => `${e.tipo} de ${e.material.toLowerCase()}: ${[v.diametro && `${v.diametro} de diámetro`, v.area && `${v.area} de área`, v.espesor && `${v.espesor} de espesor`, v.recubrimiento && `${v.recubrimiento} de recubrimiento`].filter(Boolean).join(', ')}, como mínimo.`
   },
@@ -147,7 +157,7 @@ const LECTORES: Record<string, Lector> = {
     columnas: (q) => [...(/\bpositivo\b/.test(q) ? ['positivo'] : []), ...(/\bnegativo\b/.test(q) ? ['negativo'] : []), ...(/\bconductor medio\b/.test(q) && !/\b(?:con|sin) conductor medio\b/.test(q) ? ['medio'] : []), ...(/\btierra\b/.test(q) && !/\btierra aislada\b/.test(q) ? ['tierra'] : [])],
     dice: (v, e) => `En corriente continua${e.sistema && `, ${e.sistema}`}: ${[v.positivo && `positivo en ${v.positivo.toLowerCase()}`, v.negativo && `negativo en ${v.negativo.toLowerCase().replace(/\*/g, '')}`, v.medio && `conductor medio: ${v.medio.toLowerCase()}`, v.tierra && `tierra de protección: ${v.tierra.toLowerCase()}`].filter(Boolean).join('; ')}.`
   },
-  '3.10.1.a': {
+  '3.10.1.a': { compara: true,
     habla: (q) => EDIFICIO.test(q) && LINEA.test(q) && CUANTO.test(q) && /\b(?:lineas?|red(?:es)?|(?:alta|media|baja) tension|kv|cables? (?:de la calle|del poste|de alta|de media|electric\w+)|conductor(?:es)?|cuerdas?|primaria|secundaria|postes?|13[.,]2|34[.,]5)\b/.test(q) && !/\b(?:servidumbre|subestacion\w*|cercas? electric\w+|tableros?|medidor\w*|tomas?|enterrad\w+|subterrane\w+|transformador\w*|rayos?|bajantes?|acometidas?|tub\w+|bandejas?|motor\w*|puesta a tierra)\b/.test(q) && !VIA.test(q) && !CANCHA.test(q) && !PROFANO.test(q) && !/\b(?:trabajador\w*|operari\w+|linier\w+)\b/.test(q),
     ejes: {
       donde: (q) => {
@@ -159,7 +169,7 @@ const LECTORES: Record<string, Lector> = {
     },
     dice: (v, e) => `${v.m} como mínimo para ${kilovoltios(e.kV)}. Es la distancia ${e.donde}.`
   },
-  '3.10.2.a': {
+  '3.10.2.a': { compara: true,
     habla: (q) => (VIA.test(q) || CANCHA.test(q) || RIO.test(q) || TREN.test(q) || CAMPO.test(q)) && LINEA.test(q) && (CUANTO.test(q) || /\b(?:puede|debe) (?:ir|pasar|quedar)\b/.test(q)) && !/\b(?:servidumbre|subestacion\w*|cercas? electric\w+|tableros?|enterrad\w+|subterrane\w+|zanja|profund\w+|cargador\w*|vehiculos? electric\w+|carros? electric\w+|postes? (?:de|del) (?:alumbrado|luz)|luminaria\w*|tomas?|puesta a tierra|gas|bandejas?|tub\w+)\b/.test(q) && !/\b(?:trabajador\w*|operari\w+|linier\w+)\b/.test(q),
     ejes: {
       donde: (q) => {
@@ -174,7 +184,7 @@ const LECTORES: Record<string, Lector> = {
     },
     dice: (v, e) => `${v.m} como mínimo para ${kilovoltios(e.kV)}. Es la ${e.donde.replace(/^(cruce|altura|distancia)/, (x) => (x === 'cruce' ? 'altura en el cruce' : x))}.`
   },
-  '3.10.3.a': {
+  '3.10.3.a': { compara: true,
     habla: (q) => /\b(?:cruz\w+|cruce\w*|atravies\w+|atraves\w+|encima|debajo|arriba|abajo|sobre)\b/.test(q) && LINEA.test(q) && !MISMO_POSTE.test(q) && !VIA.test(q) && !RIO.test(q) && !EDIFICIO.test(q) && !CANCHA.test(q) && !CAMPO.test(q) && !TREN.test(q) && !/\b(?:enterrad\w+|subterrane\w+|tub\w+|bandejas?|tableros?|gas|trabaj\w+|servidumbre)\b/.test(q) && (tensiones(q).length > 1 || tensiones(q).length === 1 && (COMUNICACIONES.test(q) || /\b(?:dos|dos lineas|entre lineas|otra (?:linea )?igual|misma tension)\b/.test(q))),
     ejes: {
       superior: (q) => { const t = tensiones(q); return { tramo: COMUNICACIONES.test(q) ? t[0] : t.reduce((a, b) => (b.hasta > a.hasta ? b : a)) }; },
@@ -223,7 +233,7 @@ const LECTORES: Record<string, Lector> = {
     dice: (v, e) => `${e.material.replace(/\.$/, '')}: ${[v.kf && `KF = ${v.kf}`, v.conductividad && `conductividad de ${v.conductividad}`, v.tm && `Tm de ${v.tm}`].filter(Boolean).join(', ')}.`
   },
   '3.12.3.a': {
-    habla: (q) => /\b(?:resistencia|ohmios?|ohms?)\b/.test(q) && (TIERRA.test(q) || /\b(?:pararrayos|rayos)\b/.test(q)) && /\b(?:maxim\w+|cuant\w+|limite|debe\w*|permit\w+|valor\w*|exige|pide|referencia|minim\w+|que resistencia)\b/.test(q) && !/\b(?:resistividad|medir|mide|medicion|metodo|separ\w+|cuantas varillas|terreno|suelo|dan|calcul\w+|aislamiento|\d+ varillas?|concreto|mecanica|poste|kgf|persona|cuerpo)\b/.test(q),
+    habla: (q) => (/\b(?:resistencia|ohmios?|ohms?)\b/.test(q) || /\bcuanto (?:debe|tiene que|puede|deberia) (?:dar|medir|marcar)(?:me)?\b/.test(q)) && (TIERRA.test(q) || /\b(?:pararrayos|rayos)\b|\bmalla\b.*\bsubestacion/.test(q)) && /\b(?:maxim\w+|cuant\w+|limite|debe\w*|permit\w+|valor\w*|exige|pide|referencia|minim\w+|que resistencia)\b/.test(q) && !/\b(?:resistividad|medir|mide|medicion|metodo|separ\w+|cuantas varillas|terreno|suelo|dan|calcul\w+|aislamiento|\d+ varillas?|concreto|mecanica|poste|kgf|persona|cuerpo)\b/.test(q),
     ejes: { para: (q) => primera(q, [['rayos', /\b(?:rayos|pararrayos|apantallamiento)\b/], ['electronicos', /\b(?:electronic\w+|computador\w*|servidor\w*|centro de datos|sensibles?|telecomunicacion\w*|sistemas?)\b(?! de (?:puesta|tierra))/], ['at', /\b(?:alta tension|extra ?alta|115|110|230|220 ?kv|500)\b/], ['mt', /\b(?:media tension|subestacion\w*|13[.,]2|34[.,]5|transformador\w*)\b/], ['estructura', /\b(?:torres?|torrecillas?|postes?|estructuras?|cable de guarda)\b/], ['bt', /\b(?:casas?|viviendas?|acometidas?|baja tension|residencial\w*|apartamentos?|edificios?|neutro|local\w*|fincas?|bodegas?|oficinas?)\b/]]) },
     dice: (v, e) => `${v.ohm} como máximo. Es el valor de referencia para ${e.para.replace(/\.$/, '').toLowerCase()}.`
   },
@@ -243,16 +253,16 @@ const LECTORES: Record<string, Lector> = {
     habla: (q) => /\b(?:bajantes?|anillos?)\b/.test(q) && /\b(?:separ\w+|distancia|cada cuant\w+|entre (?:una|bajantes|ellas))\b/.test(q) && /\b(?:rayos?|pararrayos|bajantes?|npr|nivel de proteccion)\b/.test(q) && !/\b(?:gas|tub\w+|agua|ventana|puerta)\b/.test(q),
     ejes: { npr: (q) => primera(q.replace(/\bnivel (?:de proteccion )?(?:contra rayos )?(?:npr )?/g, 'npr '), [['III', /\bnpr (?:iii|3|tres)\b/], ['IV', /\bnpr (?:iv|4|cuatro)\b/], ['II', /\bnpr (?:ii|2|dos)\b/], ['I', /\bnpr (?:i|1|uno)\b/]]) }, dice: (v, e) => `${v.m} entre bajantes, y entre anillos, para un nivel de protección ${e.npr}.`
   },
-  '3.15.6.a': {
+  '3.15.6.a': { compara: true,
     habla: (q) => LINEA.test(q) && /\b(?:acerc\w+|distancia|cerca|arrim\w+|que tan|a cuant\w+)\b/.test(q) && (EXPERTO.test(q.replace(PROFANO, ' ')) || /\b(?:persona|alguien|uno|yo|me (?:puedo|debo)|se puede acercar|acercar\w*)\b/.test(q)) && !PROFANO.test(q) && !EQUIPO.test(q.replace(/\blineas? \w+/g, ' ')) && !/\b(?:subestacion\w*|servidumbre|cercas? electric\w+|enterrad\w+|puesta a tierra|arbol\w*)\b/.test(q) && !EDIFICIO.test(q) && !RIO.test(q),
     ejes: { kV: unaTension }, dice: (v, e) => `Una persona competente que trabaja cerca de la línea guarda ${v.m} como mínimo, con ${kilovoltios(e.kV)}.`
   },
-  '3.15.8.a': {
+  '3.15.8.a': { compara: true,
     habla: (q) => (LINEA.test(q) || EQUIPO.test(q)) && /\b(?:acerc\w+|distancia|cerca|arrim\w+|que tan|a cuant\w+)\b/.test(q) && (PROFANO.test(q) || /\b(?:persona|alguien|uno|yo|me (?:puedo|debo)|se puede acercar|acercar\w*)\b/.test(q) && !EXPERTO.test(q)) && !/\b(?:subestacion\w*|servidumbre|cercas? electric\w+|enterrad\w+|puesta a tierra)\b/.test(q) && !RIO.test(q) && !VIA.test(q.replace(/\bpeaton\w*/g, ' ')) && !(EQUIPO.test(q) && !PROFANO.test(q)),
     ejes: { kV: unaTension }, dice: (v, e) => `Una persona no competente, como un ayudante o alguien del público, no se acerca a menos de ${v.m}. Es el valor para ${e.kV.toLowerCase().replace(/kv/g, 'kV').replace(/ v$/, ' V').replace('instalaciones menores a', 'instalaciones de menos de').replace(/^mayor o igual a/, 'tensiones desde').replace(' y menor a', ' hasta menos de')}.`
   },
   '3.17.3.a': {
-    habla: (q) => /\b(?:baterias?|acumulador\w*|almacenamiento)\b/.test(q) && /\b(?:kwh|energia|capacidad|umbral|limite)\b/.test(q) && /\b(?:umbral|limite|desde cuant\w+|a partir|maxim\w+|cuant\w+|requisit\w+)\b/.test(q) && !/\b(?:cuantas baterias|autonomia|necesito|banco de \d|dias|dimension\w+|inversor|descarga|profundidad)\b/.test(q),
+    habla: (q) => /\b(?:baterias?|acumulador\w*|almacenamiento)\b/.test(q) && /\b(?:kwh|energia|capacidad|umbral|limite)\b/.test(q) && /\b(?:umbral|limite|desde (?:cuant|que)\w*|a partir|maxim\w+|cuant\w+|requisit\w+|aplica\w*)\b/.test(q) && !/\b(?:cuantas baterias|autonomia|necesito|banco de \d|dias|dimension\w+|inversor|descarga|profundidad)\b/.test(q),
     ejes: { bateria: (q) => primera(q, [['litio', /\blitio\b|\blifepo4\b/], ['plomo', /\bplomo\b|\bagm\b|\bgel\b/], ['niquel', /\bniquel\b|\bnicd\b/], ['sodio', /\bsodio\b/], ['flujo', /\b(?:flujo|vanadio)\b/], ['otra', /\botr[ao]s?\b/]]) }, dice: (v, e) => `${v.kWh} para ${e.bateria.replace(/, todos los tipos/, '').toLowerCase()}. Desde esa energía se cumplen además los requisitos de la sección 1207.1 del International Fire Code.`
   },
   '3.17.6.2.a': {
@@ -261,20 +271,20 @@ const LECTORES: Record<string, Lector> = {
     dice: () => ''
   },
   '3.17.6.2.b': { habla: (q) => /\b(?:bandejas?|escalerillas?)\b/.test(q) && /\b(?:llen\w+|ocup\w+|area|cab\w+)\b/.test(q) && /\b(?:monopolar\w*|unipolar\w*|un solo conductor|sencill\w+)\b/.test(q), exige: ['mm'], ejes: { mm: (q) => medida(q, 'mm|milimetros?', 1, ' mm') ?? medida(q, 'cm|centimetros?', 10, ' cm') }, dice: () => '' },
-  '3.17.9.a': {
+  '3.17.9.a': { compara: true,
     habla: (q) => /\b(?:cerc[ao]s? (?:electric\w+|electrificad\w+)|cercado electric\w+)\b/.test(q) && (CUANTO.test(q) || /\bcerca de (?:la|una)\b/.test(q)) && (/\b(?:lineas?|red(?:es)?|kv|tension|13[.,]2|34[.,]5|circuitos?|postes?)\b/.test(q)) && !/\b(?:letrero\w*|aviso\w*|senal\w*|voltaje de la cerca)\b/.test(q),
     ejes: { kV: unaTension }, dice: (v, e) => `${v.m} como mínimo entre la cerca eléctrica y una red de ${e.kV.replace('> 1 y < 33', 'más de 1 kV y menos de 33').replace(/^< 1$/, 'menos de 1').replace('≥33', '33')} kV${e.kV === '≥33' ? ' o más' : ''}.`
   },
-  '3.19.1.a': {
-    habla: (q) => /\b(?:servidumbre\w*|franja de (?:seguridad|la linea)|derecho de via|corredor de (?:la )?linea)\b/.test(q) && /\b(?:ancho|anch\w+|cuant\w+|metros|mide|tamano|que tan)\b/.test(q) && !/\b(?:pag\w+|arboles?|sembrar|construir|quien)\b/.test(q),
+  '3.19.1.a': { compara: true,
+    habla: (q) => /\b(?:servidumbre\w*|franja de (?:seguridad|la linea)|derecho de via|corredor de (?:la )?linea)\b/.test(q) && (/\b(?:ancho|anch\w+|cuant\w+|metros|mide|tamano|que tan)\b/.test(q) || tensiones(q).length > 0 && q.split(/\s+/).length < 13) && !/\b(?:pag\w+|arboles?|sembrar|construir|quien)\b/.test(q),
     ejes: { estructura: (q) => cual(q, [['torres', /\btorres?\b/], ['postes', /\bpostes?\b/]]), kV: unaTension, circuitos: (q) => primera(q, [['2', /\b(?:doble circuito|dos circuitos|2 circuitos|circuito doble)\b/], ['1', /\b(?:un (?:solo )?circuito|1 circuito|circuito sencillo|sencillo)\b/]]) },
     dice: (v, e) => `${v.m} de ancho, como mínimo, en ${e.estructura.toLowerCase()}${e.kV && ` de ${/^\d+(?:[.,]\d+)? kV$/.test(e.kV) ? e.kV : `${e.kV} kV`}`}, con ${e.circuitos}.`
   },
-  '3.22.1.a': {
+  '3.22.1.a': { compara: true,
     habla: (q) => /\b(?:subestacion\w*|patio)\b/.test(q) && /\b(?:mallas?|cerramiento\w*|cercos?|cercas?|rejas?|encerramiento\w*|reja\w*)\b/.test(q) && CUANTO.test(q) && !/\b(?:puesta a tierra|pared|altura (?:de|del|minima de) (?:la |el )?(?:malla|cerramiento|cerca|cerco|muro)|tension de paso|resistencia|que alto|que tan alt\w+)\b/.test(q),
     ejes: { kV: unaTension }, dice: (v, e) => `${v.m} como mínimo entre el cerramiento y las partes energizadas, con ${kilovoltios(e.kV)}. Es la dimensión «R».`
   },
-  '3.22.1.b': {
+  '3.22.1.b': { compara: true,
     habla: (q) => /\b(?:subestacion\w*|media tension|\d ?kv|encerramiento)\b/.test(q) && /\bpared(?:es)?\b/.test(q) && /\b(?:energizad\w+|vivas?|activas?|subestacion\w*)\b/.test(q) && CUANTO.test(q) && !/\blineas?\b/.test(q),
     ejes: { V: (q) => { const t = tensiones(q)[0]; return t && { tramo: { desde: t.desde * 1000, hasta: t.hasta * 1000, dicho: t.dicho } }; } }, dice: (v, e) => `${v.m} como mínimo entre la pared y las partes energizadas, para ${e.V.toLowerCase()} V a tierra.`
   },
@@ -345,13 +355,18 @@ export function leerTabla(t: Tabla, pregunta: string, previos: Record<string, Le
     if (varias > 1) return [k, varias === 2 && t.ejes.find((e) => e.clave === k)?.opciones ? [...new Set(filas.map((g) => nombres(t, g)[k]))].join(' o ') : ''];
     return [k, d && 'tramo' in d && d.tramo.desde === d.tramo.hasta && Array.isArray(r) && d.tramo.dicho !== 'comunicaciones' ? d.tramo.dicho : v];
   }));
-  const una = (f: Fila) => l.dice(valores(f), enRespuesta(f), q, f) || `${renglon(t, f, columnas)}.`;
+  /** «¿Se puede construir a 2 metros?»: además del valor, si la medida que dijo alcanza. */
+  const alcanza = (f: Fila): string => {
+    const min = l.compara && t.columnas.length === 1 ? Number(/^\d+(?:,\d+)?$/.exec(f.valores.m ?? '')?.[0].replace(',', '.')) : NaN, dio = Number.isNaN(min) ? undefined : metrosDichos(q);
+    return dio === undefined || !/\b(?:puede\w*|puedo|bien|cumpl\w+|sirve|alcanz\w+|permit\w+|esta mal|legal|vale|problema)\b/.test(q) ? '' : dio < min - 1e-9 ? `No cumple: ${es(dio)} m es menos que lo exigido. Son ` : `Sí cumple: ${es(dio)} m alcanzan. Son `;
+  };
+  const una = (f: Fila) => alcanza(f) + l.dice(valores(f), enRespuesta(f), q, f) || `${renglon(t, f, columnas)}.`;
   const distintas = filas.filter((f, i) => filas.findIndex((g) => clave(g) === clave(f)) === i);
   const cita = `(RETIE ${t.numeral}, Tabla ${t.id})`;
   const resumen = t.ejes.some((e) => leidos[e.clave]) ? undefined : l.resumen?.(pedidas);
   let texto: string;
   if (resumen) texto = `${resumen} ${cita}.`;
-  else if (fuera !== undefined) texto = `La tabla no trae ${fuera}. Trae ${filas.map((f) => renglon(t, f, columnas, t.ejes.filter((e) => e.clave === ejeFuera || new Set(filas.map((g) => JSON.stringify(g.en[e.clave]))).size > 1))).join('; y ')}. ${filas.length > 1 ? 'El RETIE no da un valor intermedio' : 'De ahí en adelante no da valor'} ${cita}.`;
+  else if (fuera !== undefined) texto = `La tabla no trae ${fuera}. Trae ${filas.map((f) => renglon(t, f, columnas, t.ejes.filter((e) => e.clave === ejeFuera || new Set(filas.map((g) => JSON.stringify(g.en[e.clave]))).size > 1))).join('; y ')}. ${filas.length > 1 ? 'El RETIE no da un valor intermedio' : 'Fuera de eso no da valor'} ${cita}.`;
   else if (distintas.length === 1) texto = `${una(filas[0]).replace(/\.$/, '')} ${cita}.`;
   else {
     const ejes = t.ejes.filter((e) => new Set(filas.map((f) => JSON.stringify(f.en[e.clave]))).size > 1);
