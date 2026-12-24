@@ -106,6 +106,9 @@ describe('el ingeniero junior', () => {
     const buscar = [{ herramienta: 'buscar_retie', datos: { consulta: 'caja de inspección puesta a tierra dimensiones' } }];
     const t = await preguntar('¿De qué tamaño es la caja para revisar la varilla de tierra?', sesion(), [], motorDe(reparto('norma'), buscar, 'La caja de inspección del electrodo de puesta a tierra debe tener dimensión interna mínima de 30 cm por 30 cm, o 30 cm de diámetro si es circular.'));
     expect(t.texto).toMatch(/si es circular \(RETIE 3\.12\.1\)\.$/);
+    // El artículo de un decreto no es la cita del RETIE.
+    const registro = await preguntar('¿En qué sistema registran los certificados los organismos de certificación?', sesion(), [], motorDe('El organismo de certificación acreditado debe registrar los certificados de conformidad en SICERCO, según el artículo 2.2.1.7.17.5 del Decreto 1074 de 2015.'));
+    expect(registro.texto).toMatch(/\(RETIE 4\.2\.6\)\.$/);
     // Esta respuesta junta otros párrafos del artículo, no el que mejor se parece a la pregunta.
     const sancion = await preguntar('¿Quién sanciona si no cumplo el RETIE?', sesion(), [], motorDe(reparto('norma'), [{ herramienta: 'buscar_retie', datos: { consulta: 'sanciones por incumplimiento RETIE' } }],
       'El incumplimiento del RETIE se sanciona según lo establecido en la legislación colombiana vigente, dependiendo de si es una empresa de servicios públicos o una persona competente responsable de las instalaciones. Las sanciones disciplinarias también pueden ser impuestas por los consejos profesionales.'));

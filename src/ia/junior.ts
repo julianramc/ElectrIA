@@ -84,6 +84,9 @@ function parteDeNorma(q: string): string {
   return otras.length && otras.length < partes.length ? [...otras, tema].join('. ') : q;
 }
 
+/** «El artículo 2.2.1.7.17.5 del Decreto 1074» no es una cita del RETIE. */
+const DE_OTRA_NORMA = /\d+(?:\.\d+){2,} de(?:l| la) (?:decreto|ley|resoluci[oó]n|c[oó]digo)\b/gi;
+
 /** Quita marcas de formato que la pantalla no dibuja. */
 const limpiar = (t: string) => t.replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '').replace(/^\s*[-*•]\s+/gm, '').replace(/\[Us[eé]:[^\]]*\]/g, '').trim();
 
@@ -148,7 +151,7 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
     // Una respuesta de norma siempre lleva su cita. Si el modelo la olvidó, se pone la del artículo del que salió.
     const hallazgos = turno.pasos.flatMap((p) => (p.agente === id && p.hecho.muestra?.tipo === 'norma' ? p.hecho.muestra.hallazgos : []));
     // Un numeral que el párrafo solo nombra no es la cita: tiene que estar el de un artículo que se leyó.
-    const leida = numeralesDe(texto).some((n) => hallazgos.some((h) => h.articulo.numeral === n || h.articulo.numeral.startsWith(`${n}.`) || n.startsWith(`${h.articulo.numeral}.`)));
+    const leida = numeralesDe(texto.replace(DE_OTRA_NORMA, ' ')).some((n) => hallazgos.some((h) => h.articulo.numeral === n || h.articulo.numeral.startsWith(`${n}.`) || n.startsWith(`${h.articulo.numeral}.`)));
     const cita = id === 'norma' && texto !== NO_ENCONTRE && !leida && !/(?:T[ií]tulo|Cap[ií]tulo|Anexo) \d/.test(texto) ? citaQueFalta(texto, hallazgos) : undefined;
     textos.push(cita ? `${texto.replace(/\.$/, '')} (${cita}).` : id === 'norma' ? arreglarCitas(texto, hallazgos) : texto);
   };
