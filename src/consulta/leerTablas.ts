@@ -323,7 +323,7 @@ export function leerTabla(t: Tabla, pregunta: string, previos: Record<string, Le
   const q = llano(pregunta), l = LECTORES[t.id], leidos = Object.fromEntries(t.ejes.map((e) => [e.clave, (q ? l.ejes[e.clave]?.(q) : undefined) ?? previos[e.clave]]));
   const cumple = (f: Fila, sin?: string) => t.ejes.every((e) => { const d = leidos[e.clave], v = f.en[e.clave]; return e.clave === sin || !d || ('opciones' in d ? d.opciones.includes(v as string) : enRango(v as Rango, d.tramo)); });
   const pedidas = l.columnas?.(q) ?? [], columnas = pedidas.length ? t.columnas.filter((c) => pedidas.includes(c.clave)) : [...t.columnas];
-  let filas = t.filas.filter((f) => cumple(f)), fuera: string | undefined;
+  let filas = t.filas.filter((f) => cumple(f)), fuera: string | undefined, ejeFuera: string | undefined;
   if (!filas.length) {
     // La tensión que dijo no está: las de al lado, sin interpolar.
     for (const e of t.ejes) {
@@ -332,6 +332,7 @@ export function leerTabla(t: Tabla, pregunta: string, previos: Record<string, Le
       const x = (d.tramo.desde + d.tramo.hasta) / 2, orden = [...new Set(cerca.map((f) => centro(f.en[e.clave] as Rango)))].sort((a, b) => a - b), abajo = orden.filter((v) => v < x).pop(), arriba = orden.find((v) => v > x);
       filas = cerca.filter((f) => [abajo, arriba].includes(centro(f.en[e.clave] as Rango)));
       fuera = d.tramo.dicho;
+      ejeFuera = e.clave;
       break;
     }
   }
@@ -350,7 +351,7 @@ export function leerTabla(t: Tabla, pregunta: string, previos: Record<string, Le
   const resumen = t.ejes.some((e) => leidos[e.clave]) ? undefined : l.resumen?.(pedidas);
   let texto: string;
   if (resumen) texto = `${resumen} ${cita}.`;
-  else if (fuera !== undefined) texto = `La tabla no trae ${fuera}. Trae ${filas.map((f) => renglon(t, f, columnas, t.ejes.filter((e) => new Set(filas.map((g) => JSON.stringify(g.en[e.clave]))).size > 1))).join('; y ')}. El RETIE no da un valor intermedio ${cita}.`;
+  else if (fuera !== undefined) texto = `La tabla no trae ${fuera}. Trae ${filas.map((f) => renglon(t, f, columnas, t.ejes.filter((e) => e.clave === ejeFuera || new Set(filas.map((g) => JSON.stringify(g.en[e.clave]))).size > 1))).join('; y ')}. ${filas.length > 1 ? 'El RETIE no da un valor intermedio' : 'De ahí en adelante no da valor'} ${cita}.`;
   else if (distintas.length === 1) texto = `${una(filas[0]).replace(/\.$/, '')} ${cita}.`;
   else {
     const ejes = t.ejes.filter((e) => new Set(filas.map((f) => JSON.stringify(f.en[e.clave]))).size > 1);
