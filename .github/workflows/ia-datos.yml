@@ -1,0 +1,69 @@
+name: Datos para la IA
+
+# Lo que un modelo abierto escribe una sola vez y queda en el repositorio:
+#   tarea=preguntas   las preguntas que contesta cada párrafo del RETIE, para el buscador (tools/ia/preguntas.mjs)
+#   tarea=redactar    un banco nuevo de preguntas para medir (tools/ia/redactar.mjs); semilla=N cambia las preguntas
+# A mano desde Actions, o con un commit en la rama ia-datos: «datos: tarea=redactar modelo=ministral-3-14b semilla=2 partes=4».
+on:
+  workflow_dispatch:
+    inputs:
+      que:
+        description: 'tarea=preguntas|redactar modelo=id partes=N semilla=N'
+        default: 'tarea=preguntas modelo=gemma-4-e4b partes=16'
+  push:
+    branches: [ia-datos]
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      plan: ${{ steps.plan.outputs.plan }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: plan
+        env:
+          QUE: ${{ inputs.que || github.event.head_commit.message }}
+        run: node tools/ia/planDatos.mjs >> "$GITHUB_OUTPUT"
+
+  datos:
+    needs: plan
+    if: needs.plan.outputs.plan != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: ${{ fromJson(needs.plan.outputs.plan).partes }}
+    name: ${{ fromJson(needs.plan.outputs.plan).tarea }} ${{ matrix.parte }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    env:
+      PLAN: ${{ needs.plan.outputs.plan }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Motor, modelo y dependencias
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/motor"
+          (npm ci --ignore-scripts --no-audit --no-fund > "$RUNNER_TEMP/npm.log" 2>&1 || { cat "$RUNNER_TEMP/npm.log"; exit 1; }) & n=$!
+          read -r motor url sha < <(node -p "const p=JSON.parse(process.env.PLAN);[p.motor,p.url,p.sha256].join(' ')")
+          gh release download "$motor" -R ggml-org/llama.cpp -p "llama-$motor-bin-ubuntu-arm64.tar.gz" -O - | tar -xz -C "$RUNNER_TEMP/motor"
+          curl -fsSL --retry 4 -o "$RUNNER_TEMP/modelo.gguf" "$url"
+          sha256sum "$RUNNER_TEMP/modelo.gguf"
+          [ "$sha" = "sin" ] || echo "$sha  $RUNNER_TEMP/modelo.gguf" | sha256sum -c -
+          wait $n
+      - name: Encender el modelo
+        run: |
+          servidor=$(find "$RUNNER_TEMP/motor" -name llama-server -type f | head -1)
+          nohup "$servidor" -m "$RUNNER_TEMP/modelo.gguf" --host 127.0.0.1 --port 8080 -c 4096 -np 1 -t 4 --jinja > "$RUNNER_TEMP/servidor.log" 2>&1 &
+          for i in $(seq 1 180); do curl -fs http://127.0.0.1:8080/health > /dev/null && exit 0; sleep 1; done
+          tail -50 "$RUNNER_TEMP/servidor.log"; exit 1
+      - name: Escribir
+        run: node "tools/ia/$(node -p 'JSON.parse(process.env.PLAN).tarea').mjs" --parte "${{ matrix.parte }}" $(node -p 'JSON.parse(process.env.PLAN).extra')
