@@ -181,6 +181,9 @@ button.ed-chip:active, .ed-boton:active { scale: .97; }
 .ed-esquema svg { width: 100%; max-height: 260px; }
 .ed-esquema :is(line, polyline) { fill: none; stroke: var(--ed-texto-suave); stroke-width: 1.5px; }
 .ed-esquema circle { fill: var(--ed-acento); }
+.ed-esquema :is(path, rect) { fill: none; stroke: var(--ed-texto-suave); stroke-width: 1.5px; }
+.ed-unifilar circle { fill: var(--ed-superficie-1); stroke: var(--ed-texto-suave); stroke-width: 1.5px; }
+.ed-esquema text { fill: var(--ed-texto); font: 500 10px var(--ed-letra-texto); text-anchor: middle; }
 .ed-esquema figcaption { color: var(--ed-texto-suave); font: 400 13px/1.45 var(--ed-letra-texto); }
 .ed-grupo { border-top: 1px solid var(--ed-borde); }
 .ed-grupo > div { display: grid; gap: 12px; padding: 4px 0 12px; }

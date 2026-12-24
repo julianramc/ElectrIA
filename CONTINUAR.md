@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 23 dic 2026 · Rama: `fase-3-3-puesta-a-tierra` (parte de `fase-3-2-cortocircuito`) · Base: LV Design Studio v2.559.0
+Actualizado: 23 dic 2026 · Rama: `fase-3-4-acometidas-epm` (parte de `fase-3-3-puesta-a-tierra`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 3.4, acometidas de EPM.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2) y luego el de la 3.3.
+**Siguiente tarea: 3.5, memoria de cálculo.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3) y luego el de la 3.4.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -334,3 +334,14 @@ pasando. Cumplido.
   - **Conductores:** el de la malla con la ecuación y los Kf del RETIE, con mínimo de 50 mm² (RETIE L2, tabla de electrodos). El del electrodo en baja tensión con la Tabla 250.66 de la NTC 2050, hasta 6 AWG si solo va a varillas.
   - **No incluye:** terreno de dos capas, anillos y contrapesos, mallas en L, ni tensiones transferidas; la app lo avisa. La corriente que sale por la malla la escribe el usuario: repartirla con el cable de guarda (método EPRI de la GM-04) quedó por fuera.
   - **Comprobado:** anexo E de la GM-04 (7,44 Ω, 7.733 V, 1.549 V y 1.104 V, igual), ejercicio B.1 de la IEEE 80 (2,776 Ω y 5.296 V, igual; malla a 0,7 %) y las series de Dwight para dos varillas (0,1 %).
+- [x] **3.4** Acometidas de EPM. Página nueva, **Acometida**, en Etapas, 3 Diseño detallado (solo perfil Colombia), y tarjeta en Cálculos rápidos. Toma del proyecto la carga, la demanda, el cable y el cortocircuito; lo que la persona escriba
+  queda en `Project.acometidaEpm`.
+  - **Medida (`sistemaMedida`):** la corriente de la carga instalada decide: menos de 100 A, directa (RA8-030, 9 d); desde ahí, semidirecta. Con transformador propio de más de 15 kVA, o de 100 kVA en adelante, es indirecta y queda para la fase 4.
+    Clases del medidor y de los transformadores según el tipo de punto de medición, solo por capacidad instalada: si el consumo mensual lo sube de tipo, hay que revisarlo a mano.
+  - **Transformadores de corriente:** los que dejan la carga entre el 80 % y el 120 %. Dan lo mismo que las 21 filas de la Tabla 9.
+  - **Cable (`cableAcometida`):** 1,25 veces la demanda, interruptor de 40 A o más, mínimo 8 AWG en cobre o 6 en aluminio, y sube hasta que la caída no pase del 3 %. Con bornes de 75 °C salen las dos excepciones de EPM: 50 A con 8 AWG y 80 A con 4 AWG.
+    La ampacidad es la de tubería de la NTC 2050, más baja que la del cable al aire.
+  - **Fases desparejas:** el cable y el interruptor salen de la fase más cargada del cuadro de cargas, como en el resto de la app. Si la persona escribe otra demanda, se toman parejas.
+  - **Varias cuentas:** 4 AWG como mínimo, y en aluminio dos calibres sobre el de cobre. Tablero en fachada o en cuarto técnico según cuántos medidores haya; interruptor general desde siete.
+  - **Dos normas no dicen lo mismo:** la RA8-012 (2015) pide caja trifásica desde calibres mayores que 6 AWG y la RA8-020 (2020) desde mayores que 4 AWG. Se usa la más nueva.
+  - **Por fuera:** el sistema parrilla del centro, los provisionales de obra y la medida contra incendios.
