@@ -52,3 +52,36 @@ describe('presupuesto en pesos', () => {
     expect(ultimo.priceList).toBeUndefined();
   });
 });
+
+describe('precios de referencia', () => {
+  const boton = (texto: string) => [...caja.querySelectorAll('button')].find((b) => b.textContent === texto)!;
+  const usar = () => act(() => boton('Usar precios de referencia').click());
+  const origen = (item: string) => precio(`Suministro: ${item}`).closest('li')!.querySelector('.ed-origen')!.textContent!;
+  it('con un botón llena lo que falta, y dice qué es estimado y de dónde sale', () => {
+    usar();
+    expect(ultimo.boq?.referencia).toBe(true);
+    expect(caja.textContent).not.toContain('Faltan datos');
+    expect(caja.textContent).toMatch(/Van con precio de referencia \d+ de \d+ ítems/);
+    expect(precio('Suministro: Salida de alumbrado').value).toBe('7.010'); // caja 1.600 + portalámpara 5.410
+    expect(precio('Suministro: Salida de alumbrado').closest('label')!.dataset.origen).toBe('publicado');
+    expect(precio('Instalación: Salida de alumbrado').closest('label')!.dataset.origen).toBe('estimado');
+    expect(origen('Salida de alumbrado')).toMatch(/^Suministro publicado, instalación estimada.*Electrificadora Capital/);
+    expect(ultimo.priceList).toBeUndefined(); // no se guardan como si fueran suyos
+  });
+  it('el precio propio reemplaza al de referencia, y al borrarlo vuelve', () => {
+    usar();
+    escribir(precio('Suministro: Salida de alumbrado'), '12.000');
+    expect(Object.values(ultimo.priceList!.rates)).toEqual([expect.objectContaining({ rate: 12000 })]);
+    expect(precio('Suministro: Salida de alumbrado').closest('label')!.dataset.origen).toBeUndefined();
+    expect(origen('Salida de alumbrado')).toMatch(/^Instalación estimada/);
+    expect(caja.textContent).toContain('Si tu precio de suministro ya trae la instalación, escribe 0 en Instalación.');
+    escribir(precio('Suministro: Salida de alumbrado'), '');
+    expect(precio('Suministro: Salida de alumbrado').value).toBe('7.010');
+  });
+  it('se pueden quitar', () => {
+    usar();
+    act(() => boton('Quitar los precios de referencia').click());
+    expect(ultimo.boq?.referencia).toBeUndefined();
+    expect(caja.textContent).toContain('Aún no hay precios');
+  });
+});

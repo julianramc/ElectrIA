@@ -2,7 +2,7 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 24 dic 2026 · Rama: `fase-6-4-readme` (parte de `fase-6-2-accesibilidad`) · Base: LV Design Studio v2.559.0
+Actualizado: 24 dic 2026 · Rama: `fase-3-6-precios` (parte de `main`) · Base: LV Design Studio v2.559.0
 
 **No queda tarea de la fase 6 que no dependa de Julián.** De él dependen la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552. La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1), #18 (4.2), #19 (4.3), #20 (4.4), #21 (5.1 y 5.5), #22 (5.3), #23 (une las guías de instalación: trae el #6, el #8 y el #10), #24 (5.4), #25 (6.1) y luego el de la 6.2.
 
@@ -197,7 +197,7 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   - El RETIE no dice qué par de colores va en 120/240 V: se usó negro y rojo, con una nota. Julián confirmó el par el 23 dic 2026; la nota sigue, porque depende de la red.
   - En 120/240 V ya no sale ningún cortocircuito calculado con fórmulas trifásicas: sin los datos del transformador dice "sin dato".
   - **Cantidades en Colombia:** moneda COP y conductores en tubería, sin cable armado ni prensaestopas. Los precios de muestra heredados
-    son dírhams y no se usan: los ítems salen "falta el precio" hasta cargar una lista. No se mide la tubería: va con la 2.7.
+    son dírhams y no se usan: los ítems salen "falta el precio" hasta cargar una lista o pedir los de referencia (3.6). No se mide la tubería: va con la 2.7.
   - En el celular el unifilar tiene su propia distribución: barras compactas y el dibujo ajustado al ancho.
   - El asistente entiende en español (`src/assistant/espanol.ts`) crear, mover, copiar, renombrar y eliminar tableros; agregar y
     eliminar circuitos; los datos del proyecto; y preguntas como qué no cumple o la demanda. No cambia calibres, interruptores ni
@@ -388,7 +388,14 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). Van en para
   - **Total (`src/calc/co/presupuesto.ts`):** administración, imprevistos y utilidad sobre el costo directo, e IVA del 19 % sobre la utilidad (construcción de inmueble, Decreto 1625 de 2016, 1.3.1.7.9) o sobre todo (mantenimiento). Queda en `Project.boq.aiu`.
     La app no escoge cuál aplica: empieza sin AIU y sin IVA.
   - **Salidas:** `presupuestoExcel.ts` (con fórmulas en todo, para que se pueda editar) y `presupuestoHtml.ts` para el PDF.
-  - **Precios:** la app no trae ninguno. Se escriben, se importan de una hoja que ella misma arma, o se usan los de otra lista guardada.
+  - **Precios:** se escriben, se importan de una hoja que la app misma arma, o se usan los de otra lista guardada. Desde el 24 dic 2026 también trae precios de referencia, que solo entran con el botón "Usar precios de referencia" (`Project.boq.referencia`).
+    - **Datos (`src/data/precios-co.json`):** 231 precios de tienda de Colombia, leídos entre el 26 sep y el 24 dic 2026, cada uno con su tienda, enlace, fecha, unidad e IVA. No son cotizaciones.
+    - **Cuenta (`src/calc/co/preciosReferencia.ts`):** el suministro es *publicado* si una tienda tiene ese ítem, y *estimado* si se dedujo de otro (la medida siguiente, entre dos vecinas, en proporción al material o con la regla de los seis décimos). Siempre dice cómo.
+      La instalación siempre es estimada: horas por el salario mínimo de 2027 con prestaciones. Las horas salen de la lista oficial de Boyacá de 2026, de CYPE Colombia o, si no hay, son un supuesto y lo dicen.
+    - **Contraste:** 28 ítems instalados contra la Resolución 0033 de 2026 de Boyacá. Todos quedan a menos de 20 %, menos el tubo PVC (hasta 53 %), porque la lista oficial usa tubo DB y aquí es cédula 40.
+    - **Marcas:** cada renglón dice si es publicado o estimado, y de dónde sale, en la página, en el Excel (columna y hoja aparte) y en el PDF (renglón y anexo). El precio de la persona manda, parte por parte. Con el IVA sobre todo, al material se le quita el IVA para no cobrarlo dos veces.
+    - **Sin precio:** transferencias automáticas, interruptores abiertos, AFDD, celdas de media tensión, transformadores y plantas de más de 600 kVA, tableros de más de 225 A y bancos de condensadores automáticos. Ninguna tienda los publica: la app pide cotizarlos.
+    - **Por actualizar:** pasados seis meses de la lectura, la página y lo exportado lo avisan. Los paneles, inversores y controladores van sin IVA; una ley aprobada el 21 dic 2026, sin sanción todavía, cambiaría eso desde 2029.
   - **No cuenta:** suiches, cajas de paso, curvas, uniones, regatas, diseño firmado, dictamen ni trámites. Lo dice la página, el Excel y el PDF.
 - [x] **4.1** Transformadores. Página nueva, **Transformador**, en Media tensión (solo perfil Colombia), y tarjeta en Cálculos rápidos. Toma del proyecto la demanda y la tensión; lo escogido queda en `Project.transformadorCo`.
   - **Capacidad (`capacidadTransformador`):** crecimiento por año o reserva fija, como la GM-05 de EPM. Las potencias son las de las NTC 818 y 819 que trae la GM-02. Con los de bajas pérdidas de EPM se escoge por la potencia real de la RA2-027.

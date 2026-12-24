@@ -1,4 +1,5 @@
 import { sizeText } from './cableTable';
+import type { DatosPrecio } from './co/preciosReferencia';
 import { cajaMedidor, esCajaMedidor, polosTablero, puestaTierraCantidades, redTablero, salidasTablero, type LineaCantidad } from './co/cantidades';
 import { fasesCircuito } from './co/tablero';
 import { nombreTamano } from './co/tuberia';
@@ -64,6 +65,8 @@ export interface BomItem {
   supplyBy?: 'contractor' | 'client' | 'others';
   /** Who installs it, when the design knows (e.g. DEWA's RMU: others). */
   installBy?: 'contractor' | 'client' | 'others';
+  /** Perfil Colombia: polos, fases y corriente, para los precios de referencia. */
+  datosPrecio?: DatosPrecio;
 }
 
 const kindOf = (b: Board) => b.kind ?? (b.upstreamId ? 'DB' : 'MDB');
@@ -115,13 +118,15 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
   // Items of the emergency system (EMDB and everything below it) are listed on their own lines.
   const emergency = new Set(p.boards.filter((b) => scheduleGroupOf(p, b) === 'emg').map((b) => b.id));
   const add = (section: BomSection, key0: string, description0: string, unit: BomItem['unit'], qty: number, where: string,
-    basis: Pick<BomItem, 'quantitySource' | 'supplyBy' | 'installBy'> = {}) => {
+    basis: Pick<BomItem, 'quantitySource' | 'supplyBy' | 'installBy' | 'datosPrecio'> = {}) => {
     if (!(qty > 0)) return;
     const emg = emergency.has(where);
     const key = emg ? `${key0}:emg` : key0;
     const description = emg ? tr`Emergency system — ${description0}` : description0;
     const it = m.get(key) ?? { key, section, description, unit, qty: 0, where: [], quantitySource: tr('Design model'), supplyBy: 'contractor', ...basis };
     it.qty += qty;
+    // Dos tableros en el mismo renglón: el precio va con el de más polos.
+    if ((basis.datosPrecio?.polos ?? 0) > (it.datosPrecio?.polos ?? 0)) it.datosPrecio = basis.datosPrecio;
     if (where && !it.where.includes(where)) it.where.push(where);
     m.set(key, it);
   };
@@ -145,7 +150,8 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
     if (caja) cajaMedidor(p).forEach(linea(b.id));
     else add('A', `panel:${k}:${rating ?? '-'}:${b.ipRating ?? '-'}:${bus}:${makeKey}${encKey}`,
       co ? `${kindLabel(k)} ${redTablero(p, b)}${rating ? `, ${rating} A` : ''}, barraje en ${bus === 'Al' ? 'aluminio' : 'cobre'}, para ${polosTablero(p, b)} polos o más${make ? `, ${make}` : ''}${b.ipRating ? `, ${b.ipRating}` : ''}${encText}`
-        : tr`${kindLabel(k)} (${k})${rating ? `, ${rating} A` : ''}, ${bus} busbar${make ? `, ${make}` : ''}${b.ipRating ? `, ${b.ipRating}` : ''}${encText}, form of separation to spec.`, 'no', 1, b.id);
+        : tr`${kindLabel(k)} (${k})${rating ? `, ${rating} A` : ''}, ${bus} busbar${make ? `, ${make}` : ''}${b.ipRating ? `, ${b.ipRating}` : ''}${encText}, form of separation to spec.`, 'no', 1, b.id,
+      co ? { datosPrecio: { polos: polosTablero(p, b), trifilar: esTrifilar(p), corriente_A: rating } } : {});
     // Extra the supplier's chart adds for the enclosure case (e.g. an 800 mm busbar).
     if (enc?.extra) add('A', `enc-extra:${enc.extra}`, enc.extra.replace(/ to add in the estimate$/, '').replace(/^./, (c) => c.toUpperCase()) + tr(' for the distribution board (supplier chart allowance)'), 'no', 1, b.id);
     // Incomer device of a board fed from a transformer or the authority
@@ -210,7 +216,7 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
     }
     if (b.sourceKva) {
       const kv = txKv(p, b); // an 11 kV transformer keeps its key, and so its BOQ item number
-      add('D', `tx:${b.sourceKva}:${b.sourceImpedancePct ?? '-'}${kv === '11' ? '' : `:${kv}kV`}`, tr`Distribution transformer ${b.sourceKva} kVA, ${txRatio(p, b, '/')}, ${b.vectorGroup ?? tr('Dyn11')}${b.sourceImpedancePct ? `, Z ${b.sourceImpedancePct} %` : ''}`, 'no', (units ??= txUnits(p)).get(b.id) ?? 1, b.id);
+      add('D', `tx:${b.sourceKva}:${b.sourceImpedancePct ?? '-'}${kv === '11' ? '' : `:${kv}kV`}`, tr`Distribution transformer ${b.sourceKva} kVA, ${txRatio(p, b, '/')}, ${b.vectorGroup ?? tr('Dyn11')}${b.sourceImpedancePct ? `, Z ${b.sourceImpedancePct} %` : ''}`, 'no', (units ??= txUnits(p)).get(b.id) ?? 1, b.id, co ? { datosPrecio: { trifilar: esTrifilar(p) } } : {});
     }
     if (k === 'UPS' && b.upsKva) add('D', `ups:${b.upsKva}`, tr`UPS ${b.upsKva} kVA online double conversion, with batteries`, 'no', 1, b.id);
   }

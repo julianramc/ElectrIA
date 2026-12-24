@@ -2,6 +2,7 @@ import { tr } from '../idioma';
 import { pushLibrary } from '../database/librarySync';
 import type { BomItem, BomSection } from '../calc/bom';
 import { BOM_SECTIONS } from '../calc/bom';
+import { precioReferencia, type PrecioReferencia } from '../calc/co/preciosReferencia';
 import { totalPresupuesto, type Aiu } from '../calc/co/presupuesto';
 import { enColombia } from '../calc/perfilActivo';
 import { breakerRateAed, cableRatePerM, monedaBase } from '../data/rates';
@@ -129,6 +130,7 @@ export interface BoqCustom {
   discountPct?: number;
   vatPct?: number; // VAT on the total after markup and discount, e.g. 5 (UAE)
   aiu?: Aiu; // perfil Colombia: administración, imprevistos, utilidad e IVA, en lugar de margen, descuento e IVA sobre todo
+  referencia?: boolean; // perfil Colombia: donde la persona no puso precio, usa el de referencia
   document?: BoqDocument; // cover page and footer of the PDF BOQ
   makes?: BoqMakeList; // approved makes, specification references and preambles (copy of an office list)
 }
@@ -164,6 +166,7 @@ export interface PricedItem extends BomItem {
   evidence?: string;
   makes?: string; // "A / B / C or approved equal"
   specRef?: string; // specification clause
+  referencia?: PrecioReferencia; // las partes que van con precio de referencia, con su origen
 }
 export interface PricedBom {
   items: PricedItem[];
@@ -229,6 +232,23 @@ function applyScope(raw: BomItem, scope: BoqLineScope, quote: PriceEntry | undef
 export const aiuDe = (custom?: BoqCustom, list?: PriceList): Aiu =>
   custom?.aiu ?? { ...(list?.markupPct ? { administracion_pct: list.markupPct } : {}), ...(custom?.vatPct ? { iva: 'total' as const } : {}) };
 
+/** El precio de un ítem: el de la persona y, parte por parte, el de referencia donde falte, si lo pidió en el proyecto. */
+export function cotizar(raw: Pick<BomItem, 'key' | 'description' | 'datosPrecio'>, list?: PriceList, custom?: BoqCustom): { quote?: PriceEntry; source: 'list' | 'typical' | 'missing'; referencia?: PrecioReferencia } {
+  const e = list?.rates[raw.key], fb = e ? undefined : fallbackPriceEntry(raw.key), propio = e ?? fb, source = e ? 'list' : fb ? 'typical' : 'missing';
+  const r = custom?.referencia && enColombia() ? precioReferencia(raw, { sinIva: aiuDe(custom, list).iva === 'total' }).valor : null;
+  const suministro = propio?.rate === undefined ? r?.suministro : undefined, instalacion = propio?.labour === undefined ? r?.instalacion : undefined;
+  if (!suministro && !instalacion) return { quote: propio, source };
+  return {
+    quote: { ...propio, rate: propio?.rate ?? suministro?.valor, labour: propio?.labour ?? instalacion?.valor }, source: e ? 'list' : 'typical',
+    referencia: { ...(suministro && { suministro }), ...(instalacion && { instalacion }) }
+  };
+}
+/** Solo lo que se cobra: si el suministro lo pone otro, su precio de referencia no cuenta ni se muestra. */
+function referenciaCobrada(it: PricedItem, r: PrecioReferencia | undefined): Pick<PricedItem, 'referencia'> {
+  const suministro = it.supplyCharge ? r?.suministro : undefined, instalacion = it.installCharge ? r?.instalacion : undefined;
+  return suministro || instalacion ? { referencia: { ...(suministro && { suministro }), ...(instalacion && { instalacion }) } } : {};
+}
+
 export function priceBom(items: BomItem[], list?: PriceList, custom?: BoqCustom): PricedBom {
   const ov = custom?.overrides ?? {};
   const priced: PricedItem[] = items.map((raw) => {
@@ -237,9 +257,9 @@ export function priceBom(items: BomItem[], list?: PriceList, custom?: BoqCustom)
     const qty = o?.qty ?? design;
     const it = { ...raw, qty, description: o?.description || raw.description };
     const extra = { designQty: o?.qty !== undefined && o.qty !== design ? design : undefined, changed: o?.designQty !== undefined && o.designQty !== design };
-    const e = list?.rates[raw.key];
-    const fb = e ? undefined : fallbackPriceEntry(raw.key);
-    return { ...applyScope({ ...it, quantitySource: o?.qty !== undefined ? tr`${raw.quantitySource ?? tr('Design model')}; BOQ quantity override` : raw.quantitySource }, o ?? {}, e ?? fb, e ? 'list' : fb ? 'typical' : 'missing', o?.excluded), ...extra, ...lineMakes(raw.key, custom?.makes, o) };
+    const { quote, source, referencia } = cotizar(raw, list, custom);
+    const cobrado = applyScope({ ...it, quantitySource: o?.qty !== undefined ? tr`${raw.quantitySource ?? tr('Design model')}; BOQ quantity override` : raw.quantitySource }, o ?? {}, quote, source, o?.excluded);
+    return { ...cobrado, ...referenciaCobrada(cobrado, referencia), ...extra, ...lineMakes(raw.key, custom?.makes, o) };
   });
   for (const m of custom?.manual ?? []) {
     const scoped = applyScope({ key: `manual:${m.id}`, section: m.section, description: m.description, unit: m.unit, qty: m.qty, where: [], quantitySource: tr('Manual quantity') }, m, { rate: m.rate, labour: m.labour }, 'manual');
@@ -252,7 +272,7 @@ export function priceBom(items: BomItem[], list?: PriceList, custom?: BoqCustom)
     if (!parent) continue;
     const it = priced[i];
     priced[i] = { ...it, amount: 0, source: 'excluded', missingRate: false, supplyRateMissing: false, installRateMissing: false,
-      supplyCharge: false, installCharge: false, note: [it.note, tr`Included in package: ${parent.description}`].filter(Boolean).join(' · ') };
+      supplyCharge: false, installCharge: false, referencia: undefined, note: [it.note, tr`Included in package: ${parent.description}`].filter(Boolean).join(' · ') };
   }
   const titles = sectionTitles(custom);
   const order = [...Object.keys(titles), ...new Set(priced.map((x) => x.section).filter((s) => !(s in titles)))];
@@ -334,6 +354,27 @@ export function compareBom(before: BomItem[], after: BomItem[], list?: PriceList
   return out.sort((p, q) => p.section.localeCompare(q.section) || Math.abs(q.cost) - Math.abs(p.cost));
 }
 
+/** Cuánto del presupuesto va con precios de referencia, y qué parte del costo directo es estimada. */
+export function resumenReferencia(bom: PricedBom): { items: number; publicados: number; estimados: number; instalaciones: number; estimado_pct: number } | null {
+  const con = bom.items.filter((x) => x.referencia);
+  if (!con.length) return null;
+  const estimado = con.reduce((s, { qty, referencia: r }) => s + qty * ((r!.suministro?.origen === 'estimado' ? r!.suministro.valor : 0) + (r!.instalacion?.valor ?? 0)), 0);
+  const n = (o: 'publicado' | 'estimado') => con.filter((x) => x.referencia!.suministro?.origen === o).length;
+  return { items: con.length, publicados: n('publicado'), estimados: n('estimado'), instalaciones: con.filter((x) => x.referencia!.instalacion).length, estimado_pct: bom.subtotal > 0 ? (100 * estimado) / bom.subtotal : 0 };
+}
+/** Lo mismo en palabras, para la página y para lo que se exporta. */
+export function textoReferencia(bom: PricedBom): string | null {
+  const r = resumenReferencia(bom);
+  if (!r) return null;
+  const s = r.publicados + r.estimados, parte = Math.round(r.estimado_pct);
+  return [
+    `Van con precio de referencia ${r.items} de ${bom.items.length} ítems.`,
+    ...(s ? [`Del suministro, ${r.publicados} ${r.publicados === 1 ? 'es publicado' : 'son publicados'} por una tienda y ${r.estimados} ${r.estimados === 1 ? 'es estimado' : 'son estimados'}.`] : []),
+    ...(r.instalaciones ? ['La instalación siempre es estimada: horas por el salario mínimo de 2027 con prestaciones.'] : []),
+    `En total, el ${parte} % del costo directo es estimado. No reemplaza una cotización.`
+  ].join(' ');
+}
+
 /** How the BOQ total is made up, for the reader of the PDF / Excel:
  * items priced from the list, at the built-in typical rates, with no rate
  * (left out of the total), by others, and quantities you changed. */
@@ -341,13 +382,14 @@ export interface PricingBasis { list: number; typical: number; missing: number; 
 export function pricingBasis(bom: PricedBom, list?: PriceList): PricingBasis {
   const n = (f: (x: PricedItem) => boolean) => bom.items.filter(f).length;
   const b = {
-    list: n((x) => x.source === 'list'), typical: n((x) => x.source === 'typical'), missing: bom.missing,
+    list: n((x) => x.source === 'list'), typical: n((x) => x.source === 'typical' && !x.referencia), missing: bom.missing,
     manual: n((x) => x.source === 'manual' && !x.missingRate), excluded: n((x) => x.source === 'excluded'),
     qtyChanged: n((x) => x.designQty !== undefined), designMoved: bom.changed
   };
   const lines = [
     list ? tr`${b.list} item(s) priced from ${list.name}${list.date ? ` (${fmtDate(list.date)})` : ''}.` : tr('No price list selected.'),
     ...(b.typical ? [tr`${b.typical} item(s) at built-in typical rates — illustrative, replace with quoted rates.`] : []),
+    ...(textoReferencia(bom) ? [textoReferencia(bom)!] : []),
     ...(b.manual ? [tr`${b.manual} item(s) with rates entered by hand.`] : []),
     ...(b.missing ? [tr`${b.missing} item(s) have an unquoted supply or installation charge — the total is incomplete; known charges remain included.`] : []),
     ...(b.excluded ? [tr`${b.excluded} item(s) retained, by others or included in priced packages (not separately charged).`] : []),
