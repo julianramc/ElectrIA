@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { crearBuscador, type Buscador } from '../consulta/buscador';
-import { cargarRetie } from '../data/retie';
+import type { Buscador } from '../consulta/buscador';
+import { armarBuscador } from '../consulta/cargar';
 import { viviendaEjemplo } from '../data/viviendaEjemplo';
 import { AGENTES, leerReparto } from './agentes';
 import type { Sesion } from './herramienta';
@@ -29,7 +29,7 @@ function motorDe(...guion: Guion[]): Motor & { pedidos: Peticion[] } {
 }
 
 let buscador: Buscador;
-beforeAll(async () => { buscador = crearBuscador(await cargarRetie()); });
+beforeAll(async () => { buscador = await armarBuscador(); });
 const sesion = (con = false): Sesion => ({ cambios: [], buscador: async () => buscador, ...(con ? { proyecto: viviendaEjemplo() } : {}) });
 const reparto = (...a: string[]) => JSON.stringify({ agentes: a });
 

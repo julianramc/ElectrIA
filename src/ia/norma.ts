@@ -76,7 +76,8 @@ function buscarDoble(b: Buscador, pregunta: string | undefined, consulta: string
   const producto = (h: Hallazgo) => h.articulo.libro === 2;
   // Las definiciones nombran casi todo y no exigen nada: van de últimas, salvo que se pregunte qué es algo.
   const define = /\b(?:que (?:es|son|significa|quiere decir)|defin\w+)\b/.test(sinTildes(`${pregunta ?? ''} ${consulta}`).toLowerCase()), ultimo = (h: Hallazgo) => !define && /^definiciones/i.test(h.articulo.titulo) || producto(h);
-  const seguros = junto.filter((h) => h.seguro), orden = seguros.length ? seguros : junto;
+  // Los que se quedan muy atrás del primero solo confunden al modelo.
+  const mejor = Math.max(0, ...junto.map((h) => h.puntaje)), orden = junto.filter((h) => h.puntaje >= 0.5 * mejor);
   return [...orden.filter((h) => !ultimo(h)), ...orden.filter(ultimo)].slice(0, 4);
 }
 

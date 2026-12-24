@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { runCalculations } from '../calc/runs';
-import { crearBuscador } from '../consulta/buscador';
-import { cargarRetie } from '../data/retie';
+import { armarBuscador } from '../consulta/cargar';
 import { viviendaEjemplo } from '../data/viviendaEjemplo';
 import { AGENTES } from './agentes';
 import { buscarLugar, pidePantalla } from './app';
@@ -137,7 +136,7 @@ describe('las tablas del RETIE', () => {
   });
 
   it('una tabla llega entera, y va el párrafo que trae la cifra de la pregunta', async () => {
-    const b = crearBuscador(await cargarRetie());
+    const b = await armarBuscador();
     const lee = async (consulta: string) => (await correrHerramienta(h('buscar_retie'), JSON.stringify({ consulta }), { pregunta: consulta, cambios: [], buscador: () => Promise.resolve(b) }, [])).hecho.paraModelo;
     // RETIE, Libro 3, Tabla 3.19.1.a: torres de 110/115 kV, 20 m. La tabla sigue en la página de al lado.
     expect(await lee('¿Qué ancho tiene la servidumbre de una línea de 110 kV en torres?')).toMatch(/Tabla 3\.19\.1\.a\.[^]*Torres, 110\/115 kV, dos circuitos: 20 m\nTorres, 110\/115 kV, un circuito: 20 m/);

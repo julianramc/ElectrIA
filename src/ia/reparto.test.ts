@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { crearBuscador, type Buscador } from '../consulta/buscador';
-import { cargarRetie } from '../data/retie';
+import type { Buscador } from '../consulta/buscador';
+import { armarBuscador } from '../consulta/cargar';
 import { viviendaEjemplo } from '../data/viviendaEjemplo';
 import { AGENTES } from './agentes';
 import { primerPaso } from './directo';
@@ -12,7 +12,7 @@ interface Caso { id: string; grupo: string; pregunta: string; espera: Espera }
 const casos: Caso[] = ['ajuste', 'banco'].flatMap((f) => JSON.parse(readFileSync(`tools/ia/${f}.json`, 'utf8')).casos).filter((c: Caso) => c.grupo !== 'seguida');
 
 let buscador: Buscador;
-beforeAll(async () => { buscador = crearBuscador(await cargarRetie()); });
+beforeAll(async () => { buscador = await armarBuscador(); });
 const reglas = (q: string) => repartirPorReglas(q, viviendaEjemplo(), async () => buscador.buscar(q, 1)[0]?.seguro === true);
 const DE_PROYECTO = AGENTES.proyecto.herramientas.map((h) => h.nombre);
 
