@@ -16,8 +16,8 @@ android {
         versionCode 1
         // Shown by Android in the app's details: the version in package.json.
         versionName new groovy.json.JsonSlurper().parse(file('../../package.json')).version
-        // Phones only. The emulator of the tests is a PC: -Pabi=x86_64.
-        ndk { abiFilters project.findProperty('abi') ?: 'arm64-v8a' }
+        // Phones only.
+        ndk { abiFilters 'arm64-v8a' }
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -34,6 +34,9 @@ android {
         }
     }
 }
+
+// The emulator that tests the AI is a PC (.github/workflows/android-ia.yml): -Pabi=x86_64. Never in a build for people.
+if (project.hasProperty('abi')) android.defaultConfig.ndk.abiFilters = [project.property('abi')] as Set
 
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
