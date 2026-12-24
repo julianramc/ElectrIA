@@ -42,9 +42,14 @@ describe('el ingeniero junior', () => {
     expect(m.pedidos).toHaveLength(1);
   });
 
-  it('reparte, calcula con la herramienta y deja la tarjeta', async () => {
+  it('reparte la app; el modelo solo lo hace cuando la pregunta sigue de una charla', async () => {
+    const primera = motorDe('Te sirve una PVC de 1/2".'), una = await preguntar('con qué tubo me voy para llevar 4 del 12', sesion(), [], primera);
+    expect(una).toMatchObject({ agentes: ['calculo'], pasos: [{ herramienta: 'tuberia_minima', datos: { calibre: '12', cantidad: 4 } }] });
+    expect(primera.pedidos).toHaveLength(1);
+
+    const hola = await preguntar('hola, ¿en qué me ayudas?', sesion(), [], motorDe('En la norma, los cálculos y tu proyecto.'));
     const m = motorDe(reparto('calculo'), [{ herramienta: 'tuberia_minima', datos: { calibre: '12', cantidad: 4 } }], 'Te sirve una PVC de 1/2".');
-    const t = await preguntar('con qué tubo me voy para llevar 4 del 12', sesion(), [], m);
+    const t = await preguntar('¿y para meter 4 de los del 12 cuál uso?', sesion(), [hola], m);
     expect(t).toMatchObject({ agentes: ['calculo'], sinRespaldo: false, correcciones: 0, muestras: [{ tipo: 'calculo', herramienta: 'tuberia_minima' }] });
     // Quien reparte no ve herramientas; el agente solo ve las suyas y la primera vez tiene que usar una.
     expect(m.pedidos[0].tools).toBeUndefined();
@@ -87,7 +92,8 @@ describe('el ingeniero junior', () => {
     expect(t.texto).toContain('3.17.15');
     const falso = await preguntar('¿La ducha necesita su propio circuito?', sesion(), [], motorDe(reparto('norma'), buscar, 'Sí (RETIE 8.88.8).', 'Sí (RETIE 8.88.8).'));
     expect(falso.texto).not.toContain('8.88.8');
-    expect(falso.texto).toBe('Esto es lo que dice el RETIE.');
+    // Queda el párrafo de la norma tal como está, con su artículo.
+    expect(falso.texto).toMatch(/^El RETIE dice esto: «.*duchas.*» \(RETIE 3\.17\.15\)\.$/s);
   });
 
   it('una definición no le gana al artículo que exige', async () => {
@@ -159,7 +165,9 @@ describe('el ingeniero junior', () => {
     const m = motorDe(reparto('calculo'), [{ herramienta: 'circuito_completo', datos: { ...datos, longitud_m: 40 } }], 'Listo.');
     const dos = await preguntar('¿y si queda a 40 metros?', s, [uno], m);
     expect(dos.pasos[0]).toMatchObject({ datos: { potencia_kW: 5.5, longitud_m: 40 }, hecho: { muestra: { tipo: 'calculo' } } });
-    expect(JSON.stringify(m.pedidos[1].messages)).toContain('circuito_completo');
+    // La cuenta la repite la app con el dato que cambió; el modelo solo la redacta.
+    expect(m.pedidos).toHaveLength(1);
+    expect(JSON.stringify(m.pedidos[0].messages)).toContain('circuito_completo');
   });
 
   it('«¿y con cuatro?» la atiende quien venía atendiendo', async () => {
@@ -224,8 +232,12 @@ describe('el ingeniero junior', () => {
   });
 
   it('si nada sirvió y se parece a una pantalla, atiende la guía de la app', async () => {
-    const m = motorDe(reparto('calculo'), [{ herramienta: 'no_existe', datos: {} }], '', [{ herramienta: 'ayuda_de_la_app', datos: { tema: 'presupuesto' } }], 'En Cantidades de obra.');
-    expect((await preguntar('necesito el presupuesto de la obra', sesion(), [], m)).muestras).toMatchObject([{ tipo: 'abrir', vista: 'boq' }]);
+    const m = motorDe([{ herramienta: 'no_existe', datos: {} }], '', [{ herramienta: 'ayuda_de_la_app', datos: { tema: 'cámaras' } }], 'En Seguridad electrónica.');
+    const t = await preguntar('calcula las cámaras de la obra', sesion(), [], m);
+    expect(t.agentes).toEqual(['calculo', 'app']);
+    expect(t.muestras).toMatchObject([{ tipo: 'abrir' }]);
+    // Lo que se ve en las palabras no llega al modelo.
+    expect((await preguntar('necesito el presupuesto de la obra', sesion(), [], motorDe('En Cantidades de obra.'))).muestras).toMatchObject([{ tipo: 'abrir', vista: 'boq' }]);
   });
 
   it('el botón abre la pantalla que nombra la respuesta', async () => {

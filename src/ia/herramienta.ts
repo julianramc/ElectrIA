@@ -37,6 +37,8 @@ export interface Sesion {
   proyecto?: Project;
   borrador?: Project;
   cambios: string[];
+  /** Todo lo que ha escrito la persona en esta conversación y lo que dice el proyecto abierto: una ciudad que no esté aquí se la inventó el modelo. */
+  dicho?: string;
   /** Lo que ya se leyó de la norma para esta pregunta: buscar otra vez es para encontrar algo distinto. */
   leido?: { articulos: Set<string>; parrafos: Set<string> };
   buscador(): Promise<Buscador>;
@@ -106,11 +108,12 @@ export function arreglar(h: HerramientaIA, crudos: Record<string, unknown>): Rec
  * que nadie dijo se cambia por el valor de la herramienta. `dichos` son las cifras que escribió la persona o que ya dieron otras herramientas; `medidas`, las suyas con unidad. */
 export async function correrHerramienta(h: HerramientaIA, argumentos: string, s: Sesion, dichos: readonly number[], medidas: readonly Medida[] = []): Promise<{ hecho: Hecho; datos: Record<string, unknown> }> {
   let crudos: unknown;
-  const { properties = {}, required = [] } = objetoDe(h);
+  const { properties = {}, required = [] } = objetoDe(h), nombre = (k: string) => (properties[k]?.description ?? k.replace(/_/g, ' ')).replace(/[.:,(].*$/, '').trim(), sinDecir = required.filter((k) => !dichoPara(k, medidas, {}).length);
   try { crudos = JSON.parse(argumentos || '{}'); } catch { crudos = undefined; }
-  if (!crudos || typeof crudos !== 'object' || Array.isArray(crudos)) return { hecho: { error: true, paraModelo: `Error: los datos no son un objeto JSON. Repite con ${required.length ? `todos estos: ${required.map((k) => `"${k}"`).join(', ')}` : '{}'}.` }, datos: {} };
+  if (!crudos || typeof crudos !== 'object' || Array.isArray(crudos)) return { hecho: { error: true, paraModelo: `Error: los datos no son un objeto JSON. Repite con ${required.length ? `todos estos: ${required.map((k) => `"${k}"`).join(', ')}` : '{}'}.`, ...(sinDecir.length ? { faltan: sinDecir.map(nombre).map((n) => n.replace(/^\p{Lu}(?=\p{Ll})/u, (l) => l.toLowerCase())) } : {}) }, datos: {} };
   const datos = arreglar(h, crudos as Record<string, unknown>);
   const inventados: string[] = [], supuestos: string[] = [];
+  if (typeof datos.ciudad === 'string' && s.dicho !== undefined && !plano(s.dicho).includes(plano(datos.ciudad).split(' ')[0])) { inventados.push('ciudad'); delete datos.ciudad; }
   for (const [k, v] of Object.entries(datos)) {
     if (typeof v !== 'number' || h.libres?.includes(k)) continue;
     const bien = enSuUnidad(v, k, medidas, dichos);
@@ -121,7 +124,7 @@ export async function correrHerramienta(h: HerramientaIA, argumentos: string, s:
     if (required.includes(k)) inventados.push(k);
     delete datos[k];
   }
-  const nombre = (k: string) => (properties[k]?.description ?? k.replace(/_/g, ' ')).replace(/[.:,(].*$/, '').trim(), etiqueta = (k: string) => `${k} (${nombre(k)})`;
+  const etiqueta = (k: string) => `${k} (${nombre(k)})`;
   const faltantes = (ks: string[]) => [...new Set([...ks, ...required.filter((k) => !(k in datos))])].map((k) => nombre(k).replace(/^\p{Lu}(?=\p{Ll})/u, (l) => l.toLowerCase()));
   const olvidados = required.filter((k) => !(k in datos)).map((k) => ({ k, dijo: dichoPara(k, medidas, datos) }));
   if (olvidados.length && olvidados.every((x) => x.dijo.length)) return { hecho: { error: true, paraModelo: `No se hizo: falta ${olvidados.map(({ k, dijo }) => `${etiqueta(k)}, y la persona dijo ${dijo.join(' y ').replace(/\./g, ',')}`).join('; ')}. Pon el que corresponde y repite.` }, datos };

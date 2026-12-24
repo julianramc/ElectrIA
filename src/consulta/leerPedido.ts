@@ -46,6 +46,8 @@ export function leerDatos(texto: string): Leido {
   const kV = sacar('kv|kilovoltios?');
   o.tension_V = kV === undefined ? sacar('v|voltios?|volts?') : kV * 1000;
   // En «4 cables del 12» se saca el 4 y queda «cables del 12», que es lo que dice el calibre.
+  // «4 del 12» dentro de un tubo: cuatro cables calibre 12.
+  if (/\btub|\bducto|\bconduit/.test(t)) t = t.replace(/\b(\d{1,2}) (?=(?:del?|#) ?\d{1,3}(?:\/0)?(?![\d,.]|\s*(?:m|mm|cm|metros?|pulg\w*|"|v|kv|a|w|kw)(?![a-z])))/, '$1 cables ');
   const cables = /(\d{1,2})\s*(?=(?:cables|conductores|hilos|alambres)(?![a-z]))/.exec(t);
   if (cables) { o.conductores = num(cables[1]); t = `${t.slice(0, cables.index)} ${t.slice(cables.index + cables[0].length)}`; }
   // El calibre va antes que los amperios: en «cable del 10 a 40 °C» la «a» no es de amperios.
@@ -62,7 +64,7 @@ export function leerDatos(texto: string): Leido {
   if (o.tension_V === undefined) o.tension_V = num(/\ba (110|115|120|127|208|220|240|440|480)(?!\s*[a-z%]|\d)/.exec(t.replace(/[.?!]\s*$/, ' '))?.[1] ?? 'x') || undefined;
   if (o.factores.length === 1) { const otro = /\b(?:a|hasta|en) (0,\d+)/.exec(t); if (otro) o.factores.push(num(otro[1])); }
   // «Hoy tiene 0,8 y quiero 0,95»: con condensadores, un número entre 0,5 y 1 es un factor de potencia.
-  if (/condensador|capacitor/.test(t)) for (const m of t.matchAll(/(?<![\d,])0,[5-9]\d?(?![\d,])/g)) if (o.factores.length < 2 && !o.factores.includes(num(m[0]))) o.factores.push(num(m[0]));
+  if (/condensador|capacitor|kvar|kilovar/.test(t)) for (const m of t.matchAll(/(?<![\d,])0,[5-9]\d?(?![\d,])/g)) if (o.factores.length < 2 && !o.factores.includes(num(m[0]))) o.factores.push(num(m[0]));
   if (/trifasic|tres fases/.test(t)) o.fases = 3; else if (/monofasic|bifasic|una fase|dos fases/.test(t)) o.fases = 1;
   if (/alumini/.test(t)) o.material = 'aluminio'; else if (/cobre/.test(t)) o.material = 'cobre';
   return o;
@@ -73,6 +75,8 @@ const UNA_VARILLA_M = [1.5, 3.5] as const;
 /** La herramienta que pide la pregunta, o undefined si no trae cifras o no pide un cálculo. */
 export function leerPedido(pregunta: string): Pedido | undefined {
   const d = leerDatos(pregunta), t = sinTildes(pregunta).toLowerCase(), dice = (re: RegExp) => re.test(t);
+  // Un color nunca es una cuenta, aunque traiga tensiones y amperios.
+  if (dice(/\bcolor(?:es)?\b/)) return undefined;
   const hay = (...xs: unknown[]) => xs.some((x) => x !== undefined);
   const pedido = (herramienta: string, datos: Record<string, number | string | undefined>): Pedido => ({ herramienta, datos: Object.fromEntries(Object.entries(datos).filter((e): e is [string, number | string] => e[1] !== undefined)) });
   const red = { tension_V: d.tension_V, fases: d.fases }, fp = d.factores[0];
@@ -85,12 +89,12 @@ export function leerPedido(pregunta: string): Pedido | undefined {
   if (d.calibre && d.corriente_A !== undefined && d.longitud_m !== undefined && d.tension_V !== undefined || dice(/caida|regulacion/) && hay(d.corriente_A, d.longitud_m, d.calibre)) {
     return pedido('caida_de_tension', { corriente_A: d.corriente_A, longitud_m: d.longitud_m, calibre: d.calibre, ...red, material: d.material, factor_potencia: fp, tramo: dice(/acometida/) ? 'acometida' : dice(/alimentador/) ? 'alimentador' : undefined });
   }
-  if (dice(/condensador|capacitor|corregir|mejorar/) && dice(/condensador|capacitor|factor de potencia|\bfp\b/) && hay(d.potencia_kW, fp)) return pedido('corregir_factor_de_potencia', { potencia_kW: d.potencia_kW, actual: fp, deseado: d.factores[1] });
+  if (dice(/condensador|capacitor|corregir|mejorar|kvar|kilovar|reactiv/) && dice(/condensador|capacitor|factor de potencia|\bfp\b/) && hay(d.potencia_kW, fp)) return pedido('corregir_factor_de_potencia', { potencia_kW: d.potencia_kW, actual: fp, deseado: d.factores[1] });
   if (hay(d.potencia_hp)) return pedido('circuito_de_motor', { potencia_hp: d.potencia_hp, ...red, material: d.material, dispositivo: dice(/fusible/) ? 'fusible-retardo' : undefined });
   if (dice(/varilla|electrodo|puesta a tierra/) && hay(d.resistividad_ohm_m)) return pedido('varillas_de_tierra', { resistividad_ohm_m: d.resistividad_ohm_m, cantidad: d.varillas, longitud_m: d.longitud_m !== undefined && d.longitud_m >= UNA_VARILLA_M[0] && d.longitud_m <= UNA_VARILLA_M[1] ? d.longitud_m : undefined, separacion_m: d.separacion_m });
   if (dice(/corto ?circuito|\bcorto\b|corriente de falla/) && hay(d.potencia_kVA)) return pedido('cortocircuito', { transformador_kVA: d.potencia_kVA, impedancia_pct: d.impedancia_pct, tension_V: d.tension_V, longitud_m: d.longitud_m, calibre: d.calibre, material: d.material });
   if (dice(/transformador|\btrafo/) && dice(/\bque\b|cual|necesit|capacidad|escog|demanda|cuantos kva/) && hay(d.potencia_kVA) && !dice(/poste|distancia|boveda|\bpes[ao]|kilos/)) return pedido('capacidad_de_transformador', { demanda_kVA: d.potencia_kVA, fases: d.fases, crecimiento_pct: dice(/crec|sub[ei]|aument/) ? d.impedancia_pct : undefined, anios: d.anios });
-  if (dice(/tubo|tuberia|ducto|conduit/) && (dice(/cabe|que tubo|que tuberia|cual tubo|diametro|llen/) || d.conductores !== undefined) && hay(d.calibre)) return pedido('tuberia_minima', { calibre: d.calibre, cantidad: d.conductores, tipo: dice(/\bemt\b/) ? 'emt' : dice(/\bimc\b/) ? 'imc' : undefined });
+  if (dice(/tubo|tuberia|ducto|conduit|\bcanos?\b/) && (dice(/cabe|que tubo|con que tubo|que tuberia|cual tubo|diametro|llen/) || d.conductores !== undefined) && hay(d.calibre)) return pedido('tuberia_minima', { calibre: d.calibre, cantidad: d.conductores, tipo: dice(/\bemt\b/) ? 'emt' : dice(/\bimc\b/) ? 'imc' : undefined });
   if (dice(/\btierra\b/) && dice(/calibre|cable|conductor|alambre|breaker|proteccion|interruptor/) && hay(d.corriente_A)) return pedido('tierra_de_equipos', { proteccion_A: d.corriente_A, material: d.material });
   if (dice(/mm2|mm²|milimetros|seccion|equivale/) && hay(d.calibre)) return pedido('seccion_de_calibre', { calibre: d.calibre });
   if (dice(/ampacidad|aguant|soport|cuant[oa]s? (?:amperios|corriente)/) && hay(d.calibre)) return pedido('ampacidad', { calibre: d.calibre, material: d.material, ambiente_C: d.temperatura_C, portadores: d.conductores });

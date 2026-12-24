@@ -246,8 +246,9 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS, apr
       hallazgos.push(h); vistas.set(h, cadaUno);
     });
     hallazgos.sort((a, b) => b.puntaje - a.puntaje);
-    // Si ni el mejor habla de lo que se pregunta, es más honesto decir que no está.
-    return hallazgos.length && hallazgos[0].puntaje >= (enUso ? pesos.minimoAprendido : pesos.minimo) ? hallazgos.slice(0, limite).map((h) => ({ ...h, orden: vistas.get(h)!.filter(([v]) => v > 0).sort((a, b) => b[0] - a[0]).slice(0, 12).map(([, j]) => ({ pasaje: completo(j), puesto: j })) })) : [];
+    // Si ni el mejor habla de lo que se pregunta, es más honesto decir que no está. Una pregunta larga cuenta el caso además de preguntar, y esas palabras bajan el puntaje de todos: se le pide menos.
+    const largo = pregunta.split(/\s+/).length, minimo = enUso ? pesos.minimoAprendido * Math.min(1, Math.max(0.7, 16 / largo)) : pesos.minimo;
+    return hallazgos.length && hallazgos[0].puntaje >= minimo ? hallazgos.slice(0, limite).map((h) => ({ ...h, orden: vistas.get(h)!.filter(([v]) => v > 0).sort((a, b) => b[0] - a[0]).slice(0, 12).map(([, j]) => ({ pasaje: completo(j), puesto: j })) })) : [];
   }
 
   function marcar(pregunta: string, texto: string) {

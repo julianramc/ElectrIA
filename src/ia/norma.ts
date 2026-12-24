@@ -8,7 +8,7 @@ import { herramientaIA, type HerramientaIA } from './herramienta';
 
 /** Cuánto lee el modelo de cada artículo que se encontró. Los párrafos del RETIE son largos y la cifra suele estar al final: el primero va casi entero. */
 const LARGOS = [2400, 1500, 900, 600], LARGO_ARTICULO = 2600, LARGO_SEGUNDA = 700;
-const corto = (t: string, largo: number) => (t.length <= largo ? t : `${t.slice(0, largo).replace(/\s+\S*$/, '')} […]`);
+export const corto = (t: string, largo: number) => (t.length <= largo ? t : `${t.slice(0, largo).replace(/\s+\S*$/, '')} […]`);
 
 /** Una tabla del RETIE llega en un solo renglón, «66/57,5 2,5 44/34,5/33 2,3», y el modelo corre las parejas: leyó 1,10 m (33 kV) para 13,2 kV. Las que están en el código
  * (src/data/retie/tablas.ts) se le dan con un renglón por fila y solo con las filas que se preguntan. */

@@ -37,7 +37,7 @@ export function pidePantalla(pregunta: string): boolean {
 }
 
 /** Si lo que se pide se parece bastante a una pantalla: «¿cómo hago el presupuesto?». */
-export const hablaDePantalla = (pregunta: string): boolean => (parecidos(pregunta)[0]?.n ?? 0) >= 2;
+export const hablaDePantalla = (pregunta: string, minimo = 2): boolean => (parecidos(pregunta)[0]?.n ?? 0) >= minimo;
 
 /** El botón abre la pantalla que nombra la respuesta, no siempre la que más se parecía a la pregunta. */
 export function laQueNombra(m: Muestra, texto: string): Muestra {

@@ -5,7 +5,7 @@ import { RespuestaMala, type Mensaje, type Motor, type Peticion, type RespuestaM
 import { leerPedido } from '../consulta/leerPedido';
 import { llano } from '../consulta/raiz';
 import { medidasDe, numeralesDe, numerosDe, numerosDichos, numerosSinFuente } from './numeros';
-import { arreglarCitas, citaQueFalta } from './norma';
+import { arreglarCitas, citaQueFalta, corto } from './norma';
 import { contextoProyecto, nombraAlgoDe } from './proyecto';
 import { contestarSinModelo } from './tablas';
 import { primerPaso, sigue, type PrimerPaso } from './directo';
@@ -55,7 +55,8 @@ export function respuestaDeHechos(pasos: readonly PasoTurno[]): string {
   if (!m) return pasos.length ? 'No pude resolverlo con esos datos. Escríbelo con la tensión, la potencia y la distancia, o de otra manera.' : 'No tengo cómo responder eso con certeza. Sé buscar en el RETIE, hacer los cálculos de la app, trabajar en tu proyecto y mostrarte dónde está cada cosa.';
   switch (m.tipo) {
     case 'calculo': return 'Este es el resultado. Los pasos y las normas están en la tarjeta.';
-    case 'norma': return m.hallazgos.length ? 'Esto es lo que dice el RETIE.' : 'No encontré eso en el RETIE.';
+    // El modelo no escribió nada: queda el párrafo que más se parece, tal como está en la norma.
+    case 'norma': return m.hallazgos.length ? `El RETIE dice esto: «${corto(m.hallazgos[0].pasaje, 420)}» (RETIE ${m.hallazgos[0].articulo.numeral}).` : 'No encontré eso en el RETIE.';
     case 'articulo': return 'Este es el artículo del RETIE.';
     case 'tabla': return m.respuestas.map((r) => r.texto).join('\n');
     case 'datos': return 'Esto es lo que hay en el proyecto.';
@@ -89,6 +90,7 @@ const limpiar = (t: string) => t.replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '
 export async function preguntar(pregunta: string, sesion: Sesion, anteriores: readonly Turno[], motor: Motor, o: Opciones = {}): Promise<Turno> {
   sesion.pregunta = pregunta;
   sesion.leido = undefined;
+  sesion.dicho = [pregunta, ...anteriores.map((t) => t.pregunta)].join('\n');
   const turno: Turno = { pregunta, texto: '', agentes: [], pasos: [], muestras: [], sinRespaldo: true, quitadas: [], correcciones: 0, tiempos: { leidas: 0, escritas: 0, leer_s: 0, escribir_s: 0, pedidos: 0 } };
   const pedir = async (p: Peticion): Promise<RespuestaModelo> => {
     o.senal?.throwIfAborted();
@@ -99,6 +101,7 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
   };
   const antes = historia(anteriores), proyecto = actual(sesion);
   const contexto = proyecto ? contextoProyecto(proyecto) : 'No hay un proyecto abierto.';
+  sesion.dicho += `\n${contexto}`;
 
   const enRetie = async () => (await sesion.buscador()).buscar(pregunta, 1)[0]?.seguro === true;
   // Lo claro se reparte con reglas; lo dudoso lo decide el modelo, y se revisa.
@@ -139,7 +142,8 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
     const yaEsta = id === 'norma' ? await directa(sesion.pregunta ?? pregunta) : undefined;
     if (yaEsta) { textos.push(yaEsta); return; }
     const previo = turno.pasos.filter((p) => !p.hecho.error).map((p) => p.hecho.paraModelo).join('\n\n');
-    const texto = await atender(AGENTES[id], previo, o.agentes ? undefined : primerPaso(id, sesion.pregunta ?? pregunta, seguida, actual(sesion)));
+    const cuentaDeAntes = anteriores[anteriores.length - 1]?.pasos.filter((p) => p.agente === 'calculo' && !p.hecho.error).pop();
+    const texto = await atender(AGENTES[id], previo, o.agentes ? undefined : primerPaso(id, sesion.pregunta ?? pregunta, seguida, actual(sesion), cuentaDeAntes && { nombre: cuentaDeAntes.herramienta, datos: cuentaDeAntes.datos }));
     if (!texto) return;
     // Una respuesta de norma siempre lleva su cita. Si el modelo la olvidó, se pone la del artículo del que salió.
     const hallazgos = turno.pasos.flatMap((p) => (p.agente === id && p.hecho.muestra?.tipo === 'norma' ? p.hecho.muestra.hallazgos : []));

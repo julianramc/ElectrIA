@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { leerPedido } from '../consulta/leerPedido';
+import { leerDatos, leerPedido } from '../consulta/leerPedido';
 import { llano } from '../consulta/raiz';
 import { CIUDADES } from '../data/radiacion';
 import { GUIAS } from '../guias';
@@ -59,10 +59,26 @@ function cambio(pregunta: string, p: Project): PrimerPaso | undefined {
 }
 
 /** «¿Qué no cumple?», «¿todo está cumpliendo?»: hablan del proyecto abierto. «¿Qué deben cumplir las estructuras?» es de la norma. */
-export const QUE_CUMPLE = /^(?!.*\b(?:debe\w*|tiene\w* que|obligacion|requisitos?|exige\w*)\b).{0,60}\b(?:que|cuales|todo|algo|cosas)\b.{0,30}\b(?:in)?cumpl(?:e|en|iendo|imos)\b/;
+export const QUE_CUMPLE = /^(?:(?:y|oye|dime|revisa) )*(?:que|cuales|todo|hay algo que|algo)(?: (?!funcion|documento|papel)\w+){0,2} (?:no )?(?:(?:esta|estan) )?(?:in)?cumpl(?:e|en|iendo|imos)\b(?: (?:en|de) (?:el|mi|la|este) \w+(?: \w+)?| o .*| y .*)?$/;
 
-export function primerPaso(id: AgenteId, pregunta: string, seguida: boolean, proyecto?: Project): PrimerPaso | undefined {
-  if (seguida && sigue(pregunta)) return undefined;
+/** «¿Y con 8 horas al día?», «¿y si fuera a 440 V?»: la misma cuenta de antes con el dato que cambió. Si la frase trae algo que no se sabe dónde va, la lee el modelo. */
+export function seguirCuenta(antes: PrimerPaso, pregunta: string): PrimerPaso | undefined {
+  const h = CALCULO.find((x) => x.nombre === antes.nombre), q = plano(pregunta);
+  if (!h) return undefined;
+  const d = leerDatos(pregunta), horas = /(\d+(?:[.,]\d+)?) horas/.exec(q)?.[1], pesos = /(\d+(?:[.,]\d+)?) (?:pesos|cop)\b/.exec(q)?.[1], ciudad = ciudadDe(q), W = d.potencia_kW === undefined ? undefined : d.potencia_kW * 1000;
+  const nuevos: Record<string, unknown> = {
+    potencia_kW: d.potencia_kW, potencia_W: W, potencia_kWp: d.potencia_kW, tension_V: d.tension_V, longitud_m: d.longitud_m, corriente_A: d.corriente_A, proteccion_A: d.corriente_A, continua_A: d.corriente_A, calibre: d.calibre, material: d.material, fases: d.fases,
+    potencia_hp: d.potencia_hp, demanda_kVA: d.potencia_kVA, transformador_kVA: d.potencia_kVA, impedancia_pct: d.impedancia_pct, ambiente_C: d.temperatura_C, cantidad: d.varillas ?? d.conductores, portadores: d.conductores, anios: d.anios, resistencia_ohm: d.resistencia_ohm,
+    resistividad_ohm_m: d.resistividad_ohm_m, separacion_m: d.separacion_m, factor_potencia: d.factores[0], horas_dia: horas && Number(horas.replace(',', '.')), tarifa_COPkWh: pesos && Number(pesos.replace(',', '.')), ciudad
+  };
+  const cambian = Object.fromEntries(Object.entries(nuevos).filter(([k, v]) => v !== undefined && v !== '' && k in h.entradas));
+  if (!Object.keys(cambian).length || !usaTodo(pregunta, cambian)) return undefined;
+  const datos = { ...antes.datos, ...cambian };
+  return z.object(h.entradas).safeParse(datos).success ? { nombre: antes.nombre, datos } : undefined;
+}
+
+export function primerPaso(id: AgenteId, pregunta: string, seguida: boolean, proyecto?: Project, antes?: PrimerPaso): PrimerPaso | undefined {
+  if (seguida && sigue(pregunta)) return id === 'calculo' && antes ? seguirCuenta(antes, pregunta) : undefined;
   if (id === 'norma') return pregunta.trim().length > 2 ? { nombre: 'buscar_retie', datos: { consulta: pregunta } } : undefined;
   if (id === 'app') { const cual = guiaDe(pregunta); return cual ? { nombre: 'guia_de_instalacion', datos: { cual } } : { nombre: 'ayuda_de_la_app', datos: { tema: pregunta } }; }
   if (id === 'proyecto') return QUE_CUMPLE.test(plano(pregunta)) ? { nombre: 'revisar_proyecto', datos: {} } : proyecto && cambio(pregunta, proyecto);

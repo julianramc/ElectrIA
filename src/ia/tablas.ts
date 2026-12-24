@@ -1,6 +1,6 @@
 import type { Hallazgo } from '../consulta/buscador';
 import { definicionCorta, definiciones, definir, pideDefinicion, type Definicion } from '../consulta/definir';
-import { consultarTablas, seguirTabla, type RespuestaTabla } from '../consulta/leerTablas';
+import { consultarTablas, cuantoDice, seguirTabla, tablaDelArticulo, type RespuestaTabla } from '../consulta/leerTablas';
 import type { Hecho, Sesion } from './herramienta';
 
 /** Lo que la app contesta sin el modelo: un valor de una tabla del RETIE o una definición suya. Sale al instante y no se puede equivocar al copiar una cifra, que era el error de los
@@ -20,9 +20,15 @@ export async function contestarSinModelo(pregunta: string, s: Sesion, antes?: re
     if (r.length === antes.length) return deTablas(r);
   }
   const tablas = consultarTablas(pregunta);
-  if (tablas.length) return deTablas(tablas);
-  if (!pideDefinicion(pregunta)) return undefined;
+  if (tablas.length && tablas.every((x) => cuantoDice(x) === 'todo')) return deTablas(tablas);
   const b = await s.buscador();
+  if (!pideDefinicion(pregunta)) {
+    // Sin todos los datos, las reglas solas no bastan: el buscador tiene que traer el mismo artículo.
+    const numerales = b.buscar(pregunta, 3).map((h) => h.articulo.numeral), cerca = tablas.length ? numerales.indexOf(tablas[0].tabla.numeral) : -1;
+    if (tablas.length) return cerca === 0 || cerca > 0 && tablas.every((x) => cuantoDice(x) === 'parte') ? deTablas(tablas) : undefined;
+    const otra = tablaDelArticulo(pregunta, numerales);
+    return otra.length ? deTablas(otra) : undefined;
+  }
   if (glosario?.de !== b) glosario = { de: b, mapa: definiciones(b.articulos) };
   const d = definir(pregunta, glosario.mapa);
   if (!d) return undefined;
