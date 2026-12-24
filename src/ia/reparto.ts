@@ -22,7 +22,7 @@ const EXIGE = /\b(?:deben?|toca|obliga\w*|exigen?|permiten?|prohiben?|requieren?
 const NORMA = /\b(?:retie|normas?|reglamento|dictamen|certificad\w*)\b/;
 /** «Dónde saco…», «cómo hago…», «por dónde entro»: quien pregunta quiere usar la app. «¿Dónde va el DPS?» no es eso. */
 const YO_HAGO = /\b(?:donde|en que parte|por donde|como|puedo)\b(?: \w+){0,2} (?:abro|abrir|busco|buscar|calculo|cambio|cambiar|configuro|dibujo|dibujar|diseno|disenar|dimensiono|dimensionar|encuentro|entro|escojo|escribo|exporto|exportar|guardo|hago|hacer|imprimo|imprimir|importo|lleno|meto|miro|paso|pongo|reviso|saco|sacar|veo|ver|balanceo)\b/;
-const PIDE_VER = /^(?:(?:por favor|ahora|y) )*(?:abre\w*|abrir|lleva\w*|muestra\w*|ensena\w*|ve a|vamos a|(?:quiero|necesito) (?:ver|abrir|sacar|exportar|imprimir|entrar|buscar|ir|hacer)) /;
+const PIDE_VER = /^(?:(?:por favor|ahora|y) )*(?:abre\w*|abrir|lleva\w*|muestra\w*|ensena\w*|exporta\w*|imprim\w+|ve a|vamos a|(?:quiero|necesito) (?:ver|abrir|sacar|exportar|imprimir|entrar|buscar|ir|hacer)) /;
 const GUIA = /\b(?:como (?:se )?(?:conect|instal|mont|cable)\w+|conectar (?:un|una|el|la)\b).*\b(?:tomas?|tomacorriente|suiches?|interruptor|conmutables?|ducha|fotocelda|motor|guardamotor)\b/;
 const TAMANO = /\b(?:transformador|planta|ups|circuito|calibre|cables?|breaker|interruptor|tubo|tuberia|proteccion|conductor|amperios|corriente|kva|paneles)\b/;
 
@@ -41,7 +41,7 @@ export async function repartirPorReglas(pregunta: string, proyecto: Project | un
 
   if (pidePantalla(pregunta)) return ['app'];
   if (proyecto && !norma) {
-    if (CAMBIA.test(q) && (nombra || DEL_PROYECTO.test(q))) return y('proyecto');
+    if (CAMBIA.test(q) && (nombra || DEL_PROYECTO.test(q)) || /^(?:agreg|anad|adicion|borr|elimin|quit)\w*/.test(q)) return y('proyecto');
     if (nombra && CAMBIO.test(q)) return ['proyecto'];
     if (/\b(?:propietari[oa]|duen[oa]|cliente)\b/.test(q) || /\bproyecto se llama\b/.test(q)) return ['proyecto'];
   }
@@ -49,7 +49,7 @@ export async function repartirPorReglas(pregunta: string, proyecto: Project | un
   if (GUIA.test(q) || /\b(?:la app|electria)\b/.test(q)) return ['app'];
   if (PIDE_VER.test(q) && hablaDePantalla(pregunta) && !nombra && !medidas.length) return ['app'];
   if (proyecto && !medidas.some((m) => ['potencia', 'tensión', 'longitud'].includes(m.familia)) && !NORMA.test(q)) {
-    if (/\b(?:circuitos|tableros)\b/.test(q) && !EXIGE.test(q)) return ['proyecto'];
+    if (/\b(?:circuitos|tableros)\b/.test(q) && !EXIGE.test(q) && !/\bcuant[oa]s (?:circuitos|tableros) (?:necesit|lleva|pongo|van|hago)/.test(q)) return ['proyecto'];
     if (nombra && !EXIGE.test(q)) return ['proyecto'];
     if (TODA_LA_CASA.test(q) && ESTADO.test(q) && !EXIGE.test(q)) return ['proyecto'];
     if (/\b(?:que|cuales|todo|algo|cosas)\b.*\b(?:in)?cumpl\w+/.test(q)) return ['proyecto'];
