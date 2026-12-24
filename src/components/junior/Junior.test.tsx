@@ -40,7 +40,8 @@ afterAll(async () => { await cargarBuscador(); });
 const texto = () => caja.textContent ?? '';
 const boton = (t: string) => [...caja.querySelectorAll('button')].find((b) => b.textContent!.includes(t) || b.ariaLabel === t || b.getAttribute('aria-label') === t)!;
 const toca = (t: string) => act(async () => { boton(t).click(); });
-const esperar = (que: () => boolean) => act(async () => { for (let i = 0; i < 300 && !que(); i++) await new Promise((r) => { setTimeout(r, 10); }); if (!que()) throw new Error(`No pasó. Se ve: ${texto()}`); });
+// Cada espera va en su propio `act`: React no pinta nada hasta que el `act` termina, y con uno solo no se veía lo que tarda en llegar, como el buscador la primera vez.
+const esperar = async (que: () => boolean) => { for (let i = 0; i < 300 && !que(); i++) await act(async () => { await new Promise((r) => { setTimeout(r, 10); }); }); if (!que()) throw new Error(`No pasó. Se ve: ${texto()}`); };
 const onAplicar = vi.fn(), onAbrir = vi.fn();
 const montar = (equipo: Equipo, proyecto?: Project) => act(async () => { raiz.render(<Junior equipo={equipo} abierto proyecto={proyecto} onAplicar={onAplicar} onAbrir={onAbrir} onCerrar={() => {}} />); });
 const preguntar = (q: string) => act(async () => {

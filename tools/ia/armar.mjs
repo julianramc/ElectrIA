@@ -36,7 +36,10 @@ if (de && a) {
   const retie = JSON.parse(gunzipSync(Buffer.from(JSON.parse(readFileSync('src/data/retie/texto.json', 'utf8')).articulos, 'base64')));
   const casos = JSON.parse(readFileSync(de, 'utf8')).map(({ id, grupo, pregunta, espera: e }) => (grupo === 'tabla'
     ? { id, grupo, pregunta, espera: { numerales: e.numerales, claves: [claveDe(e.valor)] }, tabla: e.tabla, valor: `${e.valor} ${e.unidad}`.trim(), caso: e.caso }
-    : { id, grupo, pregunta, espera: grupo === 'norma' ? { numerales: [...new Set([...e.numerales, ...tambienEn(e.parrafo ?? '', retie)])] } : e })).sort((x, y) => (x.id < y.id ? -1 : 1));
+    : grupo === 'norma'
+      // El comienzo del párrafo queda para que «datosAfinar» no enseñe justo lo que se va a medir.
+      ? { id, grupo, pregunta, espera: { numerales: [...new Set([...e.numerales, ...tambienEn(e.parrafo ?? '', retie)])] }, parrafo: (e.parrafo ?? '').replace(/\s+/g, ' ').slice(0, 80) }
+      : { id, grupo, pregunta, espera: e })).sort((x, y) => (x.id < y.id ? -1 : 1));
   if (otras) casos.push(...JSON.parse(readFileSync(otras, 'utf8')).casos);
   // Un renglón por pregunta: así se revisa y se compara sin perderse.
   writeFileSync(a, `{ "que_es": ${JSON.stringify(queEs ?? '')},\n"casos": [\n${casos.map((c) => JSON.stringify(c)).join(',\n')}\n] }\n`);

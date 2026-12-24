@@ -16,7 +16,10 @@ try {
     ['/src/ia/junior.ts', '/src/consulta/cargar.ts', '/src/consulta/buscador.ts', '/src/data/retie/index.ts', '/src/data/retie/aprendido.ts', '/src/ia/tablas.ts', '/src/consulta/leerPedido.ts'].map((m) => vite.ssrLoadModule(m)));
   const buscador = await armarBuscador(), utiles = (await cargarRetie()).filter((a) => a.texto.length), pasajes = partirEnPasajes(utiles), { preguntas } = await cargarAprendido();
   // Los párrafos con que se mide no se enseñan: si no, la nota sería de memoria.
-  const llano = (t) => t.toLowerCase().replace(/\s+/g, ' '), medidos = new Set(['practica', 'examen', 'examen2', 'banco'].flatMap((f) => { try { return JSON.parse(readFileSync(`tools/ia/${f}.json`, 'utf8')).casos.flatMap((c) => c.espera.parrafo ?? []); } catch { return []; } }).map((t) => llano(t).slice(0, 80)));
+  const llano = (t) => t.toLowerCase().replace(/\s+/g, ' '), medidos = new Set(['practica', 'examen2', 'examen3'].flatMap((f) => JSON.parse(readFileSync(`tools/ia/${f}.json`, 'utf8')).casos.flatMap((c) => c.parrafo ?? [])).map((t) => llano(t).slice(0, 80)));
+  if (medidos.size < 300) throw new Error('Los bancos perdieron el comienzo de sus párrafos: se enseñaría lo mismo que se mide.');
+  // Varios artículos repiten la misma frase: tampoco se enseña desde el otro.
+  const textoMedido = pasajes.map((p) => llano(p.texto)).filter((x) => medidos.has(x.slice(0, 80))).join('\n');
   const posibles = preguntas.flatMap((qs, i) => (/^(?:Tabla|Figura|Fuente)/.test(pasajes[i].texto) || medidos.has(llano(pasajes[i].texto).slice(0, 80)) ? [] : qs.map((q) => [i, q]))).map((x) => [azar(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 
   /** Las frases del párrafo que contestan, tal como están en la norma. */
@@ -32,7 +35,7 @@ try {
   for (const [i, q] of posibles) {
     if (ejemplos.length >= CUANTOS) break;
     const de = utiles[pasajes[i].de], sin = ejemplos.length % 8 === 7, bien = respuesta(q, i);
-    if (!bien || leerPedido(q) || await contestarSinModelo(q, { cambios: [], buscador: async () => buscador })) continue;
+    if (!bien || bien.replace(/ \(RETIE [^)]*\)\.$/, '').split('. ').some((f) => textoMedido.includes(llano(f))) || leerPedido(q) || await contestarSinModelo(q, { cambios: [], buscador: async () => buscador })) continue;
     // Se corre la app de verdad con un modelo que solo anota lo que le llega.
     let pedido;
     const suyo = sin ? { ...buscador, buscar: (x, n = 5) => buscador.buscar(x, n + 4).filter((h) => h.articulo.numeral !== de.numeral).slice(0, n) } : buscador;

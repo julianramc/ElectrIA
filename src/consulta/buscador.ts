@@ -120,7 +120,7 @@ export function partirEnPasajes(utiles: readonly Articulo[]): Pasaje[] {
 }
 
 /** Pesos ajustados con tools/consulta/ajuste.json; el banco de preguntas no se usó para ajustarlos. */
-export const PESOS = { titulo: 0.9, contexto: 0.25, articulo: 0.55, pasaje: 1, sinonimo: 0.75, unidad: 0.12, unidadVista: 0.35, segundo: 0.6, nombreUnidad: 0.35, pareja: 0.5, cobertura: 1.2, junto: 0.5, ensayos: 0.7, anexos: 0.6, minimo: 0.2, seguro: 0.45, pregunta: 1, entrenado: 1, coberturaAprendido: 0.8, minimoAprendido: 0.6, seguroAprendido: 1.1 };
+export const PESOS = { titulo: 0.9, contexto: 0.25, articulo: 0.55, pasaje: 1, sinonimo: 0.75, unidad: 0.12, unidadVista: 0.35, segundo: 0.6, nombreUnidad: 0.35, pareja: 0.5, cobertura: 1.2, junto: 0.5, ensayos: 0.7, anexos: 0.6, minimo: 0.2, seguro: 0.45, pregunta: 1, entrenado: 1, coberturaAprendido: 0.8, minimoAprendido: 0.82, seguroAprendido: 1.1 };
 
 /** Lo que se aprendió de cada pasaje, para encontrarlo aunque la persona no use las palabras de la norma: las preguntas que contesta y la red entrenada con ellas (tools/ia/entrenar.mjs). */
 export interface Aprendido { /** De qué pasajes es; si no son estos, no se usa. */ huella?: string; preguntas: readonly (readonly string[])[]; vectores?: Vectores }
