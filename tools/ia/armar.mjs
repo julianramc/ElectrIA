@@ -14,7 +14,7 @@ export function claveDe(valor) {
   if (/^no (?:es |esta )?permitid/.test(t)) return 'no (?:es |esta |se )?permit';
   const con = /^(?:menor|mayor)(?: o igual)? ?a? (\d[\d.]*(?:,\d+)?) ?([a-z]+)?/.exec(t);
   if (con) return `(?<![\\d.,])${numero(con[1])}${con[2] ? `[^a-z0-9]*${con[2]}` : ''}`;
-  return (t.match(/[a-z0-9,.]+/g) ?? []).slice(0, 4).filter((x, i, w) => !(i > 1 && /^(?:de|diametro)$/.test(x) && /^\d/.test(w[0]))).map((x) => x.replace(/[.,]$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/(\d)(?:,|\\\.)(\d)/g, '$1[.,]$2')).join('[^a-z0-9]+');
+  return (t.match(/[a-z0-9,.]+/g) ?? []).slice(0, 4).filter((x, i, w) => !(i > 1 && w[2] === 'de' && /^\d/.test(w[0]))).map((x) => x.replace(/[.,]$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/(\d)(?:,|\\\.)(\d)/g, '$1[.,]$2')).join('[^a-z0-9]+');
 }
 
 if (de && a) {
