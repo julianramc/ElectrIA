@@ -1,0 +1,24 @@
+#!/usr/bin/env node
+// Mide cuántas preguntas del banco citan el numeral correcto con el buscador de la app: npm run normas:medir
+//   --ajuste  usa las preguntas con que se ajusta el buscador        --todo  muestra también las que acertó
+import { readFileSync } from 'node:fs';
+import { createServer } from 'vite';
+import { calificar, resumen, revisarBanco } from './calificar.mjs';
+
+const banco = JSON.parse(readFileSync(new URL(process.argv.includes('--ajuste') ? './ajuste.json' : './banco.json', import.meta.url), 'utf8'));
+const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } });
+try {
+  const { cargarRetie } = await vite.ssrLoadModule('/src/data/retie/index.ts');
+  const { crearBuscador } = await vite.ssrLoadModule('/src/consulta/buscador.ts');
+  const buscador = crearBuscador(await cargarRetie());
+  const texto = (n) => buscador.articulos.filter((a) => a.numeral === n).flatMap((a) => a.texto.map((t) => t.texto)).join('\n') || null;
+  const problemas = revisarBanco(banco, texto);
+  if (problemas.length) throw new Error(`El banco no coincide con la norma cargada:\n${problemas.join('\n')}`);
+  const nota = calificar(banco, (pregunta) => { const h = buscador.buscar(pregunta, 10); return { numerales: h.map((x) => x.articulo.numeral), seguro: h[0]?.seguro ?? false }; });
+  console.log(resumen(nota, process.argv.includes('--todo')));
+} catch (e) {
+  console.error(e.message);
+  process.exitCode = 1;
+} finally {
+  await vite.close();
+}

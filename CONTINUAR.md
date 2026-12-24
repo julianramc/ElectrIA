@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 24 dic 2026 · Rama: `fase-4-4-retenidas` (parte de `fase-4-3-estructuras`) · Base: LV Design Studio v2.559.0
+Actualizado: 24 dic 2026 · Rama: `fase-5-1-busqueda` (parte de `fase-4-4-retenidas`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 5.1, búsqueda por significado.** Conviene hacer con ella el banco de preguntas de la 5.5, para medirla. La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1), #18 (4.2), #19 (4.3) y luego el de la 4.4.
+**Siguiente tarea: 5.3, herramientas para el modelo.** La 5.2 (qué modelo local usar) la decide Julián. La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1), #18 (4.2), #19 (4.3), #20 (4.4) y luego el de la 5.1.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -394,3 +394,10 @@ pasando. Cumplido.
   - **Puntos de partida:** 25 °C todos los días y 15 °C con el viento. EPM tiene los suyos en un documento de parámetros meteorológicos que no está en la carpeta.
   - **Por revisar:** el módulo y la dilatación de los ACSR vienen de la misma hoja de cálculo mecánico que las filas de CENTELSA.
   - **Por fuera:** volcamiento del poste (figuras 28 a 38 de la RA6-001), amortiguadores y retenidas de amarre.
+- [x] **5.1 y 5.5** Buscar en el RETIE por lo que se quiere decir, sin internet, y el banco de preguntas que lo mide. Todavía no tiene pantalla: es la 5.4.
+  - **El texto (`src/data/retie/texto.json`):** los cuatro libros y los anexos de la Resolución 40284 de 2026, 534 artículos en 385 KB. Lo escribe `npm run normas:exportar` desde la base local; solo deja salir el RETIE, que es una norma pública.
+  - **El buscador (`src/consulta/buscador.ts`):** raíces de palabras (Snowball), sinónimos del oficio («breaker», «suiche», «plafón»), palabras que van juntas y la unidad que se pregunta. Devuelve el numeral, la página y el párrafo, y avisa cuando no está seguro. Arma el índice en 0,16 s y responde en 2 ms en el computador de la nube.
+  - **No usa un modelo de vectores.** Desde la nube no se puede descargar uno. Si más adelante se quiere, se mide con el mismo banco.
+  - **El banco (`tools/consulta/banco.json`):** 50 preguntas con su respuesta y su numeral, y 10 que el RETIE no responde. Una prueba revisa que cada respuesta esté escrita en el artículo que cita. Se mide con `npm run normas:medir`.
+  - **Resultado:** 38 de 50 con el numeral correcto de primero y 47 entre los tres primeros. En las 10 de afuera nunca da una respuesta por segura. La búsqueda de `npm run normas:buscar` da 24, 37 y 0.
+  - **Cómo se midió:** los sinónimos y los pesos se ajustaron con otras 40 preguntas (`ajuste.json`), donde da 35 y 39. Las 90 las escribió la misma mano que el buscador, así que conviene sumar preguntas reales de obra.
