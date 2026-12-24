@@ -3,7 +3,7 @@ import type { DatosEsquema, HiloEsquema } from '../ui/design';
 import { retie } from './comun';
 import { cadena, idsPaneles, idsSerie, techoSolar } from './solar3d';
 import {
-  APAGADO_RAPIDO, AVISO_BATERIA, AVISO_SOLAR, CABLE_SOLAR, CANALIZACION, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_POR_CONFIRMAR, PARAR_SOLAR, pasosPaneles, pasosTecho, RAYOS, ROTULO_PANELES, TECHO
+  APAGADO_RAPIDO, AVISO_BATERIA, AVISO_SOLAR, CABLE_SOLAR, CANALIZACION, CREG_174, FUENTE_EPM, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_POR_CONFIRMAR, PARAR_SOLAR, pasosPaneles, pasosTecho, PERMISO_RED, RAYOS, ROTULO_PANELES, TECHO
 } from './solarComun';
 import { ejemplo5kW } from './solarRed';
 import type { Guia } from './tipos';
@@ -137,10 +137,7 @@ export const SOLAR_HIBRIDO: Guia = {
           ]
         },
         entrega ? {
-          titulo: 'El permiso del operador de red', puntos: [
-            'Como entrega a la red, sigue el trámite de la CREG 174 de 2021: simplificado hasta 100 kW. Pídelo antes de comprar.',
-            'Si el formulario pregunta por baterías, declara la tuya. Si no vas a vender excedentes, activa el límite de inyección, y para eso el inversor necesita sus sensores de corriente (CT).'
-          ]
+          titulo: PERMISO_RED.titulo, puntos: [...PERMISO_RED.puntos, 'El formulario de EPM pregunta también si hay baterías y de qué capacidad. Para limitar la inyección, el inversor necesita sus sensores de corriente (CT).']
         } : {
           titulo: 'Con el operador de red', puntos: ['Como no puede inyectar, para la red es una carga más. Guarda la ficha donde lo dice, por si te la piden. La instalación igual debe cumplir el RETIE.']
         }
@@ -200,8 +197,8 @@ export const SOLAR_HIBRIDO: Guia = {
         ...(entrega ? [{ sintoma: 'Compra energía aunque sobre sol', revisar: 'Un sensor CT al revés o en la fase equivocada.' }] : []),
         { sintoma: 'Marca falla de aislamiento o de arco', revisar: 'Abre el seccionador de los paneles y revisa conectores y cables contra el riel. No la reinicies hasta encontrarla.' }
       ],
-      referencias: [retie('3.17.23'), retie('3.17.21'), retie('3.17.3'), retie('3.17.27'), retie('3.18.3'), retie('Tabla 3.5.b'), ntc('690'), ntc('705.12'), ...(entrega ? [{ norma: 'CREG', numeral: '174', edicion: 'Resolución 174 de 2021' }] : [])],
-      fuentes: [entrega ? 'Deye SUN-5/6/8/10/12K-SG05LP2, inversor híbrido' : 'Growatt SPF 3500 y 5000 ES, inversor cargador', 'Pylontech US5000, batería de litio', 'Stäubli, conectores MC4', 'LONGi, instalación de paneles', 'Enstall ClickFit EVO, estructura'],
+      referencias: [retie('3.17.23'), retie('3.17.21'), retie('3.17.3'), retie('3.17.27'), retie('3.18.3'), retie('Tabla 3.5.b'), ntc('690'), ntc('705.12'), ...(entrega ? [CREG_174] : [])],
+      fuentes: [entrega ? 'Deye SUN-5/6/8/10/12K-SG05LP2, inversor híbrido' : 'Growatt SPF 3500 y 5000 ES, inversor cargador', 'Pylontech US5000, batería de litio', 'Stäubli, conectores MC4', 'LONGi, instalación de paneles', 'Enstall ClickFit EVO, estructura', ...(entrega ? [FUENTE_EPM] : [])],
       salvedad: NTC_POR_CONFIRMAR
     };
   }

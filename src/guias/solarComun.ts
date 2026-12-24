@@ -1,12 +1,13 @@
 import type { Ref } from '../calc/resultado';
 import { DEFAULT_PANEL } from '../calc/solar';
 import { numeroEs } from '../calc/numeroEs';
-import type { OpcionGuia, PasoGuia } from './tipos';
+import type { ContenidoGuia, OpcionGuia, PasoGuia } from './tipos';
 
 /** Lo que se repite en las guías solares: el riesgo de la corriente continua, el techo, los conectores y los rótulos. */
 
 const NTC = 'Segunda actualización, 2020';
 export const ntc = (numeral: string): Ref => ({ norma: 'NTC 2050', numeral, edicion: NTC });
+export const CREG_174: Ref = { norma: 'CREG', numeral: '174', edicion: 'Resolución 174 de 2021' };
 /** Lo que se citó de la NTC sin poder abrir su PDF. */
 export const NTC_POR_CONFIRMAR = 'Lo citado de la NTC 2050 en este tema sale de resúmenes públicos del NEC, la norma en la que se basa. Confírmalo en tu ejemplar antes de firmar.';
 
@@ -80,3 +81,26 @@ export const HERRAMIENTAS_SOLAR = [
   'Multímetro de 600 V o más en continua, categoría III', 'Pinza amperimétrica que mida continua', 'Ponchadora y llaves para MC4', 'Destornillador dinamométrico',
   'Guantes aislados y gafas', 'Arnés, línea de vida y casco', 'Taladro y nivel', 'Candado y aviso para el breaker'
 ];
+
+export const FUENTE_EPM = 'EPM, instructivo y preguntas frecuentes de autogeneradores (consultados el 24 dic 2026)';
+export const PERMISO_RED: NonNullable<ContenidoGuia['previo']>[number] = {
+  titulo: 'El permiso del operador de red', puntos: [
+    'Hasta 100 kW es un trámite simplificado (CREG 174 de 2021). Antes de comprar, consulta en la página del operador si tu circuito tiene cupo. En EPM, si sale en rojo piden un estudio de conexión aunque el sistema sea pequeño.',
+    'Con la solicitud, EPM pide el unifilar, las memorias de cálculo, las fichas de los equipos, la protección anti-isla y el certificado de experiencia o competencia de quien instala. Para conectar piden además la declaración y el dictamen del RETIE.',
+    'El inversor debe tener certificado de producto. El formulario de EPM pregunta si cumple UL 1741, IEEE 1547 o IEC 61727.',
+    'La aprobación dura 6 meses, y se puede prorrogar 3 más.',
+    'Si vas a entregar excedentes, el medidor debe ser bidireccional: el que vende el operador, o uno tuyo que pase por su laboratorio. Si no, el inversor lleva un control que impide inyectar, y se describe en la solicitud.'
+  ]
+};
+
+/** Dejar sin corriente el tablero donde entra el sistema. `ademas`: lo que falte abrir. */
+export const pasosTablero = (ademas = ''): PasoGuia[] => [
+  { id: 'probador', titulo: 'Comprueba que el multímetro sirve', detalle: 'Mide en un toma con corriente: debe marcar cerca de 120 V. Mide también una pila o batería en voltios de continua. Si alguno falla, no lo uses.' },
+  { id: 'cortar', titulo: 'Baja el breaker principal y bloquéalo', detalle: `Baja el principal del tablero, porque vas a trabajar junto al barraje. Ponle candado y un aviso: "No energizar".${ademas && ` ${ademas}`}` },
+  { id: 'medir', titulo: 'Mide que no haya corriente', detalle: 'En el barraje, entre las dos fases, de cada fase al neutro y de cada fase a tierra. Todo debe dar cero. Vuelve a la pila y confirma que el multímetro sigue marcando.', cuidado: 'La entrada del breaker principal sigue con corriente aunque lo bajes: viene del medidor. No la toques.' }
+];
+
+export const PASO_ISLA: PasoGuia = {
+  id: 'isla', titulo: 'Prueba la protección anti-isla', detalle: 'Con sol y el inversor entregando, baja su breaker. Debe dejar de entregar en 2 segundos o menos, y volver solo unos minutos después de subirlo.',
+  cuidado: 'Si sigue entregando sin red, apágalo y no lo uses: puede matar a un liniero.'
+};

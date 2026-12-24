@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import colores from '../norms/tables/retie-3-5-a.json';
 import continua from '../norms/tables/retie-3-5-b.json';
 import { montar } from '../equipos3d/montar';
+import { ejemploBombeo } from './solarBombeo';
+import { microsPorRamal } from './solarMicro';
 import { ejemplo5kW } from './solarRed';
 import type { Elegido, Guia } from './tipos';
 import { GUIAS } from '.';
@@ -245,12 +247,14 @@ describe('sistemas solares', () => {
   const cables = (id: string, e: Elegido) => Object.fromEntries(guia(id).armar(e).montaje.cables.map((c) => [c.id, c]));
   const solares = GUIAS.filter((g) => g.id.startsWith('solar')).flatMap((g) => combinaciones(g).map((e) => ({ nombre: `${g.id} ${Object.values(e).join(' ')}`, c: g.armar(e) })));
 
-  it.each(solares)('$nombre: avisa que un panel no se apaga, mide la cadena antes de cerrar y dice en qué orden se apaga', ({ c }) => {
+  it.each(solares)('$nombre: avisa que un panel no se apaga, mide antes de encender y lleva el rótulo del RETIE', ({ c }) => {
     const pasos = c.etapas.flatMap((x) => x.pasos), ids = pasos.map((p) => p.id);
     expect(c.aviso).toContain('siempre tiene voltaje');
-    expect(ids[ids.indexOf('paneles') + 1]).toBe('medir-cadena');
-    expect(ids.indexOf('mc4')).toBeLessThan(ids.indexOf('paneles'));
-    expect(ids.indexOf('encender')).toBeGreaterThan(ids.indexOf('medir-cadena'));
+    // Con microinversores no hay cadena: se mide cada panel antes de enchufarlo.
+    const cadena = c.montaje.cables.some((x) => x.id === 'serie-1');
+    if (cadena) expect([ids[ids.indexOf('paneles') + 1], ids.includes('mc4')]).toEqual(['medir-cadena', true]);
+    else expect(ids[ids.indexOf('paneles') - 1]).toBe('medir-panel');
+    expect(ids.indexOf('encender')).toBeGreaterThan(ids.indexOf('paneles') + (cadena ? 1 : 0));
     // RETIE 3.17.23 b): el rótulo va con estas palabras.
     expect(pasos.find((p) => p.id === 'rotulos')!.detalle).toContain('ADVERTENCIA: FUENTE DE ALIMENTACIÓN FOTOVOLTAICA');
     expect(c.salvedad).toContain('NTC 2050');
@@ -314,6 +318,34 @@ describe('sistemas solares', () => {
     const dia = (entrega: string) => guia('solar-hibrido').armar({ entrega, techo: 'teja' }).montaje.funciona!.ver({ sol: 'dia', red: 'hay' });
     expect(dia('si').alReves).toContain('fase');
     expect(dia('no').conCorriente).not.toContain('fase');
+  });
+
+  it('microinversores: los que caben en un ramal de 20 A son los de la tabla de Enphase IQ8 a 240 V', () => {
+    // Potencia continua de cada modelo y su máximo por ramal, según la ficha.
+    for (const [va, maximo] of [[240, 16], [290, 13], [325, 11], [349, 11], [380, 10]]) expect(microsPorRamal(240, va), `${va} VA`).toBe(maximo);
+    expect(guia('solar-micro').armar({ red: '240', techo: 'teja' }).previo![0].puntos[0]).toContain('caben 12');
+  });
+
+  it('microinversores: la sombra apaga solo un panel, y sin red se apagan todos', () => {
+    const { ver } = guia('solar-micro').armar({ red: '240', techo: 'teja' }).montaje.funciona!;
+    const sombra = ver({ sol: 'sombra', breaker: 'arriba' });
+    expect(sombra.conCorriente).toEqual(expect.arrayContaining(['mas-1', 'mas-3', 'troncal', 'fase']));
+    expect(sombra.conCorriente).not.toContain('mas-2');
+    expect(ver({ sol: 'dia', breaker: 'abajo' }).encendidas).toEqual([]);
+  });
+
+  it('bombeo: 5 m³ a 40 m son 545 Wh en el agua, y con 45 % de aprovechamiento y 4,5 h de sol, unos 360 W de paneles', () => {
+    const e = ejemploBombeo(5, 40, 4.5);
+    // ρ·g·V·h ÷ 3.600: 1.000 × 9,81 × 5 × 40 ÷ 3.600.
+    expect(e.hidraulica_Wh).toBeCloseTo(1000 * 9.81 * 5 * 40 / 3600, 0);
+    expect(e.paneles_W).toBeCloseTo(359, 0);
+  });
+
+  it('bombeo: para con el tanque lleno, con el pozo bajo o de noche, y nada corta entre el controlador y la bomba (Lorentz PS2)', () => {
+    const c = guia('solar-bombeo').armar({ techo: 'placa' }), ver = c.montaje.funciona!.ver, motor = ['fase', 'fase-2', 'fase-3'];
+    expect(ver({ sol: 'dia', tanque: 'bajo', pozo: 'agua' }).conCorriente).toEqual(expect.arrayContaining(motor));
+    for (const e of [{ sol: 'dia', tanque: 'lleno', pozo: 'agua' }, { sol: 'dia', tanque: 'bajo', pozo: 'seco' }, { sol: 'noche', tanque: 'bajo', pozo: 'agua' }]) expect(ver(e).conCorriente).toEqual([]);
+    for (const x of c.montaje.cables.filter((y) => motor.includes(y.id))) expect([x.de.split('.')[0], x.a.split('.')[0]]).toEqual(['controlador', 'pozo']);
   });
 
   it('en el tablero de respaldo el neutro y la tierra van separados', () => {

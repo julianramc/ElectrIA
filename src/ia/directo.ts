@@ -21,7 +21,7 @@ export const sigue = (pregunta: string): boolean => /^\W*(?:y|pero|entonces|o)\b
 /** La guía que pide «¿cómo conecto un toma?». Cada una se reconoce por lo que se conecta. */
 const DE_GUIA: [RegExp, RegExp][] = [
   // Las solares van primero: «cómo conecto las baterías de los paneles al inversor» también nombra otras cosas. Sin más señas, la conectada a la red es la más común.
-  [/(?=.*(?:solar|panel|fotovoltaic)).*bomb/, /bomb/], [/microinversor/, /microinversor/], [/(?=.*(?:solar|panel|fotovoltaic|inversor)).*hibrid/, /hibrid/], [/(?=.*(?:solar|panel|fotovoltaic|inversor)).*(?:bateria|aislad|sin red|no (?:hay|llega))/, /aislad/], [/solar|paneles|fotovoltaic/, /solar red/],
+  [/(?=.*(?:solar|panel|fotovoltaic)).*bomb/, /bomb/], [/micro ?-?inversor/, /microinversor/], [/(?=.*(?:solar|panel|fotovoltaic|inversor)).*hibrid/, /hibrid/], [/(?=.*(?:solar|panel|fotovoltaic|inversor)).*(?:bateria|aislad|sin red|no (?:hay|llega))/, /aislad/], [/solar|paneles|fotovoltaic/, /solar red/],
   [/fotocelda/, /fotocelda/], [/conmutable|suiche|interruptor/, /suiche|conmutable/], [/ducha/, /ducha/], [/motor|guardamotor/, /motor/], [/\btomas?\b|tomacorriente/, /toma/]];
 function guiaDe(pregunta: string): string | undefined {
   const q = plano(pregunta);

@@ -147,7 +147,7 @@ describe('el primer paso', () => {
 
   it('de un sistema solar abre la guía de su tipo', async () => {
     const cual = (q: string) => primerPaso('app', q, false)?.datos.cual;
-    expect(['¿cómo instalo paneles solares?', '¿cómo conecto un sistema solar aislado?', '¿cómo conecto las baterías de los paneles al inversor?', 'cómo se instala un inversor híbrido con paneles'].map(cual)).toEqual(['solar-red', 'solar-aislado', 'solar-aislado', 'solar-hibrido']);
+    expect(['¿cómo instalo paneles solares?', '¿cómo conecto un sistema solar aislado?', '¿cómo conecto las baterías de los paneles al inversor?', 'cómo se instala un inversor híbrido con paneles', '¿cómo conecto los microinversores?', '¿cómo instalo una bomba solar en el pozo de la finca?'].map(cual)).toEqual(['solar-red', 'solar-aislado', 'solar-aislado', 'solar-hibrido', 'solar-micro', 'solar-bombeo']);
     expect(await reglas('¿cómo instalo paneles solares en mi casa?')).toEqual(['app']);
     expect(await reglas('¿Qué debe cumplir la instalación de paneles solares según el RETIE?')).toEqual(['norma']);
   });

@@ -6,24 +6,26 @@ import type { CableMontado, PiezaMontada, Punto } from '../equipos3d/tipos';
 const INCLINA = 38;
 
 /** Un punto del techo, en las medidas de la pared: `x` a lo ancho, `y` hacia el caballete y `alto` sobre las tejas. */
-function enTecho([cx, cy, cz]: Punto, [x, y, alto]: Punto): Punto {
+export function enTecho([cx, cy, cz]: Punto, [x, y, alto]: Punto): Punto {
   const s = Math.sin(INCLINA * Math.PI / 180), c = Math.cos(INCLINA * Math.PI / 180);
   return [cx + x, cy + y * c + alto * s, cz - y * s + alto * c];
 }
 
 const CADA = 27, PANEL: Punto = [25, 41, 6];
-const xPanel = (i: number, paneles: number) => (i - (paneles - 1) / 2) * CADA;
+export const xPanel = (i: number, paneles: number) => (i - (paneles - 1) / 2) * CADA;
 
-export interface TechoSolar { paneles: number; tipo: string; en: Punto }
+/** `largo` y `sube`: cuánto techo se ve y cuánto suben los paneles en él, para dejar sitio debajo. */
+export interface TechoSolar { paneles: number; tipo: string; en: Punto; largo?: number; sube?: number; rotulo?: string }
+export const GIRO_TECHO: Punto = [-INCLINA, 0, 0];
 
 /** Los paneles de la cadena, de izquierda a derecha: el positivo sale del primero y el negativo del último. */
-export function techoSolar({ paneles, tipo, en }: TechoSolar): PiezaMontada[] {
-  const giro: Punto = [-INCLINA, 0, 0];
+export function techoSolar({ paneles, tipo, en, largo = 50, sube = 1, rotulo = 'Paneles en serie' }: TechoSolar): PiezaMontada[] {
+  const giro = GIRO_TECHO;
   return [
-    { id: 'techo', tipo: 'techo', en, giro, opciones: { ancho: paneles * CADA + 6, largo: 50, tipo } },
+    { id: 'techo', tipo: 'techo', en, giro, opciones: { ancho: paneles * CADA + 6, largo, tipo } },
     ...Array.from({ length: paneles }, (_, i): PiezaMontada => ({
-      id: `panel${i + 1}`, tipo: 'panel', en: enTecho(en, [xPanel(i, paneles), 1, PANEL[2]]), giro, opciones: { ancho: PANEL[0], alto: PANEL[1] },
-      ...(i === 0 ? { rotulo: { texto: 'Paneles en serie', en: [-xPanel(0, paneles), 4, 8] as Punto } } : {})
+      id: `panel${i + 1}`, tipo: 'panel', en: enTecho(en, [xPanel(i, paneles), sube, PANEL[2]]), giro, opciones: { ancho: PANEL[0], alto: PANEL[1] },
+      ...(i === 0 ? { rotulo: { texto: rotulo, en: [-xPanel(0, paneles), 4, 8] as Punto } } : {})
     }))
   ];
 }

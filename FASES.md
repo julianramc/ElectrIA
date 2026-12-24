@@ -15,7 +15,7 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | 4. Media tensión | Hecha, por unir | Ninguna |
 | 5. Copiloto IA y rayos | En curso | Probar la 5.2 en el celular, y 5.6 (falta la norma) |
 | 6. Pulido y publicación | En curso | 6.3 y 6.5 |
-| G. Guías de instalación | En curso | G.1 a G.4 y G.6 hechas; faltan G.5 y G.7 |
+| G. Guías de instalación | En curso | G.1 a G.4, G.6 y G.7 hechas; falta G.5 |
 
 **Lo que sigue depende de Julián:** probar la IA en su celular (5.2), la 6.3 (publicar la página) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
@@ -182,7 +182,8 @@ Agregadas por Julián el 23 dic 2026: guías prácticas, con esquema, para quien
   lista de piezas y de cables entre bornes (`Montaje`), que se puede escribir a mano o generar. Va después de la 5.3, que le da a la IA las herramientas del motor.
 - [x] **G.6 Sistemas solares: conectado a la red, aislado con baterías e híbrido.** Pedida por Julián el 24 dic 2026. Cambian según la red, la batería y el techo. Desde la página Solar se
   abren con los números del proyecto. En 3D se ve por dónde va la energía con sol, de noche y sin red.
-- [ ] **G.7 Microinversores y bombeo solar.** Con la misma forma y las mismas piezas de la G.6.
+- [x] **G.7 Microinversores y bombeo solar.** Con la misma forma y las mismas piezas de la G.6. El de microinversores muestra qué pasa con la sombra en un panel; el de bombeo, la sonda del
+  pozo y el flotador del tanque.
 
 **Reglas de estas guías:** RETIE y NTC 2050 mandan; lo que es de un producto sale del instructivo de su fabricante, y se cita. Toda guía dice cuándo llamar a un electricista, quita la
 corriente y mide antes de tocar, y conecta la tierra primero y la fase de última. Lo cuida `src/guias/guias.test.ts`.

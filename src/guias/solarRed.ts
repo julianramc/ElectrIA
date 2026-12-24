@@ -5,7 +5,7 @@ import type { DatosEsquema } from '../ui/design';
 import { retie } from './comun';
 import { cadena, idsPaneles, idsSerie, techoSolar } from './solar3d';
 import {
-  APAGADO_RAPIDO, AVISO_SOLAR, CABLE_SOLAR, CANALIZACION, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_POR_CONFIRMAR, PARAR_SOLAR, pasosPaneles, pasosTecho, RAYOS, ROTULO_PANELES, TECHO
+  APAGADO_RAPIDO, AVISO_SOLAR, CABLE_SOLAR, CANALIZACION, CREG_174, FUENTE_EPM, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_POR_CONFIRMAR, PARAR_SOLAR, PASO_ISLA, pasosPaneles, pasosTablero, pasosTecho, PERMISO_RED, RAYOS, ROTULO_PANELES, TECHO
 } from './solarComun';
 import type { Guia } from './tipos';
 
@@ -117,14 +117,7 @@ export const SOLAR_RED: Guia = {
             'Caída de tensión: 3 % o menos entre el inversor y el punto de conexión.', APAGADO_RAPIDO, RAYOS
           ]
         },
-        {
-          titulo: 'El permiso del operador de red', puntos: [
-            'Hasta 100 kW es un trámite simplificado, sin estudio de conexión (CREG 174 de 2021). Pídelo antes de comprar.',
-            'Te piden el certificado de producto del inversor, la experiencia o capacitación de quien instala y los documentos del RETIE.',
-            'La aprobación dura 6 meses, y se puede prorrogar 3 más.',
-            'Si vas a entregar excedentes, el medidor debe ser bidireccional. Si no, el inversor lleva un control que impide inyectar y el medidor se queda.'
-          ]
-        }
+        PERMISO_RED
       ],
       esquema: esquema(red),
       notaEsquema: `Los números son el orden en que se conecta: 1 tierra, 2 continua entre la caja y el inversor, 3 alterna, 4 paneles. El dibujo trae ${PANELES} paneles; el tuyo lleva los que dé el cálculo.`,
@@ -147,9 +140,7 @@ export const SOLAR_RED: Guia = {
         },
         {
           titulo: '2. Quitar la corriente', pasos: [
-            { id: 'probador', titulo: 'Comprueba que el multímetro sirve', detalle: 'Mide en un toma con corriente: debe marcar cerca de 120 V. Mide también una pila o batería en voltios de continua. Si alguno falla, no lo uses.' },
-            { id: 'cortar', titulo: 'Baja el breaker principal y bloquéalo', detalle: 'Baja el principal del tablero, porque vas a trabajar junto al barraje. Ponle candado y un aviso: "No energizar". Deja abierto el seccionador de continua.' },
-            { id: 'medir', titulo: 'Mide que no haya corriente', detalle: 'En el barraje, entre las dos fases, de cada fase al neutro y de cada fase a tierra. Todo debe dar cero. Vuelve a la pila y confirma que el multímetro sigue marcando.', cuidado: 'La entrada del breaker principal sigue con corriente aunque lo bajes: viene del medidor. No la toques.' }
+            ...pasosTablero('Deja abierto el seccionador de continua.')
           ]
         },
         {
@@ -164,7 +155,7 @@ export const SOLAR_RED: Guia = {
           titulo: '5. Rotular y encender', pasos: [
             { id: 'rotulos', titulo: 'Pon los rótulos', detalle: `${ROTULO_PANELES} En el breaker escribe: "Alimentado por el sistema solar. No mover de lugar".` },
             { id: 'encender', titulo: 'Enciende: primero la alterna', detalle: `Con la conexión aprobada, sube el principal y luego el breaker del inversor. Después cierra el seccionador de continua. En la pantalla escoge la red de ${v} V y 60 Hz. Se demora unos minutos en sincronizarse.` },
-            { id: 'isla', titulo: 'Prueba la protección anti-isla', detalle: 'Con sol y el inversor entregando, baja su breaker. Debe dejar de entregar en 2 segundos o menos, y volver solo unos minutos después de subirlo.', cuidado: 'Si sigue entregando sin red, apágalo y no lo uses: puede matar a un liniero.' },
+            PASO_ISLA,
             { id: 'apagar', titulo: 'Aprende a apagarlo', detalle: 'Primero el breaker de alterna, que le quita la carga, y después el seccionador de continua. Antes de abrir el inversor espera el tiempo que dice su etiqueta, porque adentro queda carga.', cuidado: 'Jamás sueltes un MC4 con el inversor trabajando.' }
           ]
         }
@@ -177,8 +168,8 @@ export const SOLAR_RED: Guia = {
         { sintoma: 'Marca falla de arco', revisar: 'Un conector flojo o mal prensado. Hasta encontrarlo no lo reinicies: es lo que inicia un incendio.' },
         { sintoma: 'Produce menos de lo calculado', revisar: 'Sombra, polvo o un panel dañado. Mide la corriente de cada cadena con la pinza y compara.' }
       ],
-      referencias: [retie('3.17.23'), retie('3.17.21'), retie('3.18.3'), retie('3.17.14'), retie('Tabla 3.5.b'), ntc('690'), ntc('705.12'), { norma: 'CREG', numeral: '174', edicion: 'Resolución 174 de 2021' }],
-      fuentes: ['Growatt MIN 2500-6000TL-X y MIN 3-11.4kTL-XH-US', 'Stäubli, conectores MC4', 'LONGi, instalación de paneles', 'Enstall ClickFit EVO, estructura', 'Enel Colombia, guía de autogeneración 2026'],
+      referencias: [retie('3.17.23'), retie('3.17.21'), retie('3.18.3'), retie('3.17.14'), retie('Tabla 3.5.b'), ntc('690'), ntc('705.12'), CREG_174],
+      fuentes: ['Growatt MIN 2500-6000TL-X y MIN 3-11.4kTL-XH-US', 'Stäubli, conectores MC4', 'LONGi, instalación de paneles', 'Enstall ClickFit EVO, estructura', 'Enel Colombia, guía de autogeneración 2026', FUENTE_EPM],
       salvedad: NTC_POR_CONFIRMAR
     };
   }
