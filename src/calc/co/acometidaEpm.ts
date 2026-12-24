@@ -217,6 +217,8 @@ export function alojamiento(p: { medidores: number; medida: TipoMedida; servicio
 export interface PedidoAcometida extends Omit<PedidoMedida, 'plenaCarga_A'>, Omit<PedidoCable, 'demanda_A' | 'general'> {
   /** De toda la acometida. */
   demanda_kVA: number;
+  /** Corriente de la fase más cargada, si se conoce. Con las fases desparejas es mayor que la que sale de la demanda, y manda ella. */
+  faseMayor_A?: number;
   tendido: 'aerea' | 'subterranea';
   medidores: number;
   zona: 'urbana' | 'rural';
@@ -245,7 +247,7 @@ const pulgadas = (x: string): TamanoTuberia => PVC40.tamanos.find((t) => t.pulga
 const mayor = (a: TamanoTuberia, b: TamanoTuberia): TamanoTuberia => (b.diametro_mm > a.diametro_mm ? b : a);
 
 export function acometidaEpm(p: PedidoAcometida): Resultado<Acometida | null> {
-  const s = servicio(p.servicio), n = Math.max(1, Math.round(p.medidores)), demanda_A = (p.demanda_kVA * 1000) / s.divisor_V;
+  const s = servicio(p.servicio), n = Math.max(1, Math.round(p.medidores)), pareja_A = (p.demanda_kVA * 1000) / s.divisor_V, demanda_A = Math.max(pareja_A, p.faseMayor_A ?? 0);
   const cable = cableAcometida({ ...p, demanda_A, general: n > 1 });
   // Con varias cuentas la demanda es de todas: la de cada una no pasa de su carga instalada.
   const plenaCarga_A = n > 1 ? Math.min((p.instalada_kVA * 1000) / s.divisor_V, demanda_A) : demanda_A, medida = sistemaMedida({ ...p, plenaCarga_A });
@@ -277,7 +279,7 @@ export function acometidaEpm(p: PedidoAcometida): Resultado<Acometida | null> {
     pide(ra020('5.1.7'), c.concentrico ? `Cable concéntrico a la vista, con grapas cada ${A.aerea.grapas_mm / 10} cm o menos y entrada por el lado de la caja, nunca por arriba.` : 'En la fachada va en tubería empotrada, o metálica intermedia si queda a la vista.');
     pide(ra020(n > 1 ? '5.1.7 f' : '5.1.1 c'), n > 1 ? 'El cable va entero, sin empalmes.' : `La conexión a la red queda a ${A.aerea.distanciaPoste_m} m del poste, y el cable va entero, sin empalmes.`);
   } else {
-    const minima = pulgadas(n > 1 || !c.concentrico ? A.multiple.tuberiaMinima : A.subterranea.tuberiaIndividual);
+    const minima = pulgadas(n > 1 ? A.multiple.tuberiaMinima : A.subterranea.tuberiaIndividual);
     const calculada = c.concentrico ? undefined : tuberiaMinima({ tipo: 'pvc40', aislamiento: 'XHHW', conductores: [{ calibre: c.calibre, cantidad: s.polos + 1 }] }).valor?.tamano;
     tuberia = calculada ? mayor(minima, calculada) : minima;
     pide(ra020(n > 1 ? '6.1 e' : '5.3 g'), `Tubería de PVC tipo 40 de ${nombreTamano(tuberia)} hasta el medidor. Si cruza la calzada, PVC-DB de ${A.subterranea.cruceCalzada}" o PVC tipo 80.`);
@@ -290,7 +292,10 @@ export function acometidaEpm(p: PedidoAcometida): Resultado<Acometida | null> {
   const cumple = c.caida_pct <= c.limite_pct + 1e-9 && requisitos.every((r) => r.estado !== 'no-cumple');
   return {
     valor: { demanda_A, medida: m, cable: c, polos: s.polos, ruptura_kA, alojamiento: caja, tierra, ...(tuberia ? { tuberia } : {}), requisitos, estado: !cumple ? 'no-cumple' : advertencias.length || m.tipo === 'indirecta' ? 'revisar' : 'cumple' },
-    pasos: [{ nombre: 'Corriente de la demanda', formula: s.formula, sustitucion: `${es(p.demanda_kVA * 1000)} / ${es(s.divisor_V)}`, valor: demanda_A, unidad: 'A' }, ...medida.pasos, ...cable.pasos],
+    pasos: [
+      { nombre: s.polos > 1 ? 'Corriente de la demanda, con las fases parejas' : 'Corriente de la demanda', formula: s.formula, sustitucion: `${es(p.demanda_kVA * 1000)} / ${es(s.divisor_V)}`, valor: pareja_A, unidad: 'A' },
+      ...(demanda_A > pareja_A ? [{ nombre: 'Corriente de la fase más cargada', formula: 'la mayor de las fases del cuadro de cargas', valor: demanda_A, unidad: 'A' }] : []), ...medida.pasos, ...cable.pasos
+    ],
     advertencias, referencias: [...referencias, ra020('5.1 a 6.3'), ra012('3.5 y 4')]
   };
 }

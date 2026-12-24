@@ -4,7 +4,8 @@ import { feederFamily } from '../cableFamily';
 import { connectedPhaseKw } from '../panelDemand';
 import type { Estado, Resultado } from '../resultado';
 import { boardDemandKva } from '../sizing';
-import { esTrifilar } from '../sistema';
+import { boardPhasePQ } from '../loadSchedule';
+import { esTrifilar, faseNeutro_V } from '../sistema';
 import { acometidaEpm, type Acometida, type PedidoAcometida, type ServicioId } from './acometidaEpm';
 import { CONDUCTORES } from './conductores';
 import { cortoTablero } from './cortocircuitoProyecto';
@@ -34,16 +35,19 @@ export function datosDeProyecto(project: Project): AcometidaElegida {
   if (!raiz) return {};
   const demanda_kVA = boardDemandKva(project, raiz.id), kw = connectedPhaseKw(project, raiz.id), instalada_kW = kw.R + kw.Y + kw.B, cable = cableDeAcometida(project), corto_kA = cortoTablero(project, raiz.id).valor?.mayor_kA;
   // La carga instalada se pasa a kVA con el factor de potencia de la vivienda corriente: en el cuadro cada circuito trae el suyo.
+  const fases = boardPhasePQ(project, raiz.id, new Set(), false, true), mayor_kVA = Math.max(...[fases.R, fases.Y, fases.B].map((f) => Math.hypot(f.p, f.q)));
   const servicio: ServicioId = esTrifilar(project) ? '1f3h' : '3f4h', redondo = (n: number) => Math.round(n * 100) / 100;
   return {
     servicio, ambiente_C: project.ambientC,
     ...(demanda_kVA > 0 ? { demanda_kVA: redondo(demanda_kVA) } : {}), ...(instalada_kW > 0 ? { instalada_kVA: redondo(Math.max(instalada_kW / POR_DEFECTO.factorPotencia, demanda_kVA)) } : {}),
+    ...(mayor_kVA > 0 ? { faseMayor_A: redondo((mayor_kVA * 1000) / faseNeutro_V(project, boardVoltageV(project, raiz.id))) } : {}),
     ...(cable ? { longitud_m: cable.longitud_m, material: cable.material } : {}), ...(corto_kA ? { corto_kA: redondo(corto_kA) } : {}), ...(raiz.sourceKva ? { transformadorPropio_kVA: raiz.sourceKva } : {})
   };
 }
 
-export const pedidoDe = (e: AcometidaElegida, datos: AcometidaElegida = {}): PedidoAcometida =>
-  ({ instalada_kVA: NaN, demanda_kVA: NaN, longitud_m: NaN, ...POR_DEFECTO, ...datos, ...Object.fromEntries(Object.entries(e).filter(([, v]) => v !== undefined)) });
+/** Con otra demanda o con otro servicio, la fase más cargada del proyecto ya no dice nada. */
+export const pedidoDe = (e: AcometidaElegida, { faseMayor_A, ...datos }: AcometidaElegida = {}): PedidoAcometida =>
+  ({ instalada_kVA: NaN, demanda_kVA: NaN, longitud_m: NaN, ...POR_DEFECTO, ...(e.demanda_kVA === undefined && e.servicio === undefined ? { faseMayor_A } : {}), ...datos, ...Object.fromEntries(Object.entries(e).filter(([, v]) => v !== undefined)) });
 
 export interface AcometidaDeProyecto {
   resultado: Resultado<Acometida | null>;

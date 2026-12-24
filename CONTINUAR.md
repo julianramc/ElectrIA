@@ -341,6 +341,7 @@ pasando. Cumplido.
   - **Transformadores de corriente:** los que dejan la carga entre el 80 % y el 120 %. Dan lo mismo que las 21 filas de la Tabla 9.
   - **Cable (`cableAcometida`):** 1,25 veces la demanda, interruptor de 40 A o más, mínimo 8 AWG en cobre o 6 en aluminio, y sube hasta que la caída no pase del 3 %. Con bornes de 75 °C salen las dos excepciones de EPM: 50 A con 8 AWG y 80 A con 4 AWG.
     La ampacidad es la de tubería de la NTC 2050, más baja que la del cable al aire.
+  - **Fases desparejas:** el cable y el interruptor salen de la fase más cargada del cuadro de cargas, como en el resto de la app. Si la persona escribe otra demanda, se toman parejas.
   - **Varias cuentas:** 4 AWG como mínimo, y en aluminio dos calibres sobre el de cobre. Tablero en fachada o en cuarto técnico según cuántos medidores haya; interruptor general desde siete.
   - **Dos normas no dicen lo mismo:** la RA8-012 (2015) pide caja trifásica desde calibres mayores que 6 AWG y la RA8-020 (2020) desde mayores que 4 AWG. Se usa la más nueva.
   - **Por fuera:** el sistema parrilla del centro, los provisionales de obra y la medida contra incendios.

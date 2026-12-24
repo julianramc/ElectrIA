@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { viviendaEjemplo } from '../../data/viviendaEjemplo';
 import type { Project } from '../../types';
 import { setPerfil } from '../perfilActivo';
+import { evaluateFeeder } from '../electrical';
 import { boardDemandKva } from '../sizing';
 import { acometidaDeProyecto, cableDeAcometida, datosDeProyecto } from './acometidaProyecto';
 
@@ -24,6 +25,13 @@ describe('acometida de un proyecto', () => {
     expect(resultado.valor).toMatchObject({ estado: 'cumple', medida: { tipo: 'directa' } });
     expect(cable).toMatchObject({ calibre: cableDeAcometida(p)!.calibre, estado: 'cumple' });
     expect(otraTension_V).toBeUndefined();
+  });
+  it('dimensiona con la fase más cargada, como el resto de la app: 80 A y 3 AWG, no los 70 A de las fases parejas', () => {
+    const { resultado } = acometidaDeProyecto(p), ib = evaluateFeeder(p, p.feeders.find((f) => f.id === 'ACOMETIDA')!).ib;
+    expect(resultado.valor!.demanda_A).toBeCloseTo(ib, 1);
+    expect(resultado.valor!.demanda_A).toBeGreaterThan((boardDemandKva(p, 'MEDIDOR') * 1000) / 240);
+    expect(resultado.valor!.cable).toMatchObject({ proteccion_A: 80, calibre: '3' });
+    expect(resultado.pasos[1].nombre).toBe('Corriente de la fase más cargada');
   });
   it('lo que la persona escribe manda sobre lo del proyecto', () => {
     const r = acometidaDeProyecto({ ...p, acometidaEpm: { demanda_kVA: 40, instalada_kVA: 45, longitud_m: undefined } });
