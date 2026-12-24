@@ -15,6 +15,8 @@ const plano = (t: string) => llano(t).replace(/[¿?¡!.,;:«»"()]+/g, ' ').repl
 const CAMBIA = /^(?:(?:por favor|ahora|y|oye|bueno|entonces) )*(?:agreg|anad|adicion|pon|mete|cre[ae]|arm[ae]|mont[ae]|borr|elimin|quit|sac[ao]l|cambi|renombr|sub[ea]|baj[ae]|muev|pas[ae]|copi|duplic|corrig|dej[ae]|aument|reduc|actualiz|haz (?:una )?copia|hazme (?:un|una|otr[oa]) )\w*/;
 /** «El aire quedó a 28 metros», «ya no va la lavadora»: cuentan un cambio sin pedirlo. */
 const CAMBIO = /\b(?:quedo|quedaron|pasaron|movieron|ya no|ahora (?:es|son|esta|queda)|en vez de)\b/;
+/** «Necesito otro circuito en el TD-1…», «el circuito de la lavadora pásalo a 20 metros». «Necesito un circuito para una ducha» es una cuenta. */
+const CAMBIA_DESPUES = /^(?:necesito|quiero|falta|hace falta|me falta) (?:otr[oa]|un|una)(?: nuev[oa])? (?:circuito|tablero)\b.*\btd-?\w+|\b(?:(?:pas|cambi|baj|dej|quit|borr|elimin)a|(?:sub|corrig|muev)e|pon)l[oae]s?\b/;
 const DEL_PROYECTO = /\b(?:proyecto|circuitos?|tableros?|td-?\w+)\b/;
 const TODA_LA_CASA = /\b(?:el proyecto|la casa|mi casa|la instalacion|la vivienda|la obra)\b/;
 /** «Dentro de la casa» es un lugar, no el proyecto. */
@@ -28,9 +30,9 @@ const NORMA = /\b(?:retie|ntc|normas?|reglas?(?! de tres)|reglamento|dictamen|ce
 /** «Dónde saco…», «cómo hago…», «por dónde entro»: quien pregunta quiere usar la app. «¿Dónde va el DPS?» no es eso. */
 const YO_HAGO = /\b(?:donde|en que parte|por donde|como|puedo)\b(?: \w+){0,3} (?:abro|abrir|busco|buscar|calculo|cambio|cambiar|configuro|configura|configurar|dibujo|dibujar|diseno|disenar|dimensiono|dimensionar|encuentro|encontrar|entro|escojo|escribo|exporto|exportar|guardo|hago|hacer|imprimo|imprimir|importo|lleno|meto|miro|paso|pongo|reviso|saco|sacar|veo|ver|balanceo)\b/;
 /** «¿En qué parte se arman las planchas?», «¿dónde dimensionan el banco?»: el que busca una pantalla no siempre habla de sí mismo. */
-const DONDE_SE_HACE = /\b(?:donde|en que (?:parte|seccion|pestana|menu|pantalla)|por donde|(?:de que manera|como) me)\b.{0,40}?\b(?:se )?(?:actualiz|arm|calcul|cambi|configur|consult|dibuj|dimension|disen|edit|encuentr|escog|export|import|modific|pon|revis|sac|sincroniz|ve\b|ven\b)\w*/;
+const DONDE_SE_HACE = /\b(?:donde(?! no\b)|en que (?:parte|seccion|pestana|menu|pantalla)|por donde|(?:de que manera|como) me)\b.{0,40}?\b(?:se )?(?:actualiz|arm|calcul|cambi|configur|consult|dibuj|dimension|disen|edit|encuentr|escog|export|import|modific|pon|revis|sac|sincroniz|ve\b|ven\b)\w*/;
 /** Palabras que solo se dicen de un programa. */
-const EN_LA_APP = /\b(?:(?:la|tu|esta) (?:app|aplicacion)|electria|pestanas?)\b|\b(?:que|cual) (?:es la |es el )?(?:pestana|menu|pantalla|modulo de|boton)\b|\ben que (?:seccion|parte|opcion|modulo) (?:de la app|(?:le |me |se )?(?:doy|meto|entro|veo|digo|edito|dibuj|disen|arm|calcul))/;
+const EN_LA_APP = /\b(?:(?:la|tu|esta) (?:app|aplicacion)|electria|pestanas?|clic|(?:el|este) programa (?!de\b))\b|\b(?:subo|subir|cargo|importo|importar) (?:ese |este |un |el |mi )?(?:archivo|excel|csv)\b|\b(?:que|cual) (?:es la |es el )?(?:pestana|menu|pantalla|modulo de|boton)\b|\ben que (?:seccion|parte|opcion|modulo) (?:de la app|(?:le |me |se )?(?:doy|meto|entro|veo|digo|edito|dibuj|disen|arm|calcul))/;
 const PIDE_LUGAR = /\b(?:donde|por donde|(?:en |por )?(?:que|cual) (?:es la |es el )?(?:parte|seccion|pestana|menu|pantalla|modulo|opcion|paso|boton)|como (?:entro|llego|abro|hago|se hace|se llega))\b/;
 /** «¿Dónde se pone el transformador?», «¿dónde va la tierra?». */
 const EN_LA_OBRA = /\b(?:poner|pongo|pone[n]?|instal\w*|ir|van?|unir|estar|permiten?|conect\w*|puedo)\b/;
@@ -73,11 +75,14 @@ export const pideCambio = (pregunta: string): boolean => CAMBIA.test(plano(pregu
 
 /** Lo que la IA no tiene de dónde saber: precios, marcas y lo que trae el manual de cada equipo. Un modelo pequeño contesta de todos modos, así que lo dice la app. */
 const DEL_EQUIPO = /\b(?:wi-?fi|bluetooth|contrasena|clave|firmware|codigo de error|error e?\d+|manual (?:de|del) (?!usuario de electria))\b/;
+/** Repartir paneles en un techo pide las medidas del panel y del techo: la app todavía no lo hace. */
+const CABEN = /\bpaneles\b.*\bcaben\b|\bcaben\b.*\bpaneles\b/;
 export function loQueNoSabe(pregunta: string): string | undefined {
   const q = plano(pregunta);
   if (QUE_SABES.test(q) && q.split(' ').length < 9) return 'Soy el ingeniero junior de ElectrIA. Busco en el RETIE y te digo en qué artículo está, hago los cálculos de la app, leo y cambio tu proyecto con tu visto bueno, y te digo en qué pantalla está cada cosa.';
   if (NORMA.test(q)) return undefined;
   if (DEL_EQUIPO.test(q)) return 'Eso depende del equipo y está en su manual, que no tengo. Con la potencia y la tensión de la placa sí te ayudo a escoger el cable, la protección y la tierra.';
+  if (CABEN.test(q)) return 'Todavía no calculo cuántos paneles caben en un techo. Sí te digo cuántos necesitas: dime la ciudad y cuántos kWh gastas al mes.';
   if (PRECIO.test(q)) return 'No tengo precios, tarifas ni marcas. Te puedo decir qué capacidad y qué requisitos necesitas, y los precios los escribes en Cantidades de obra.';
   return SALUDO.test(q) || CONCEPTO.test(q) || /\b(?:sabes|puedes|haces|eres|ayud\w*|para que)\b/.test(q) ? undefined : 'Eso no lo sé: lo que respondo sale del RETIE, de los cálculos de la app y de tu proyecto. Pregúntame algo de eso.';
 }
@@ -94,7 +99,7 @@ export async function repartirPorReglas(pregunta: string, proyecto: Project | un
   if (pidePantalla(pregunta) && !OBLIGA.test(q) && !EN_LA_OBRA.test(q)) return ['app'];
   if (proyecto && !norma) {
     if (CAMBIA.test(q) && (nombra || DEL_PROYECTO.test(q)) || /^(?:agreg|anad|adicion|borr|elimin|quit)\w*/.test(q)) return y('proyecto');
-    if (nombra && CAMBIO.test(q)) return ['proyecto'];
+    if (nombra && CAMBIO.test(q) || (nombra || DEL_PROYECTO.test(q)) && CAMBIA_DESPUES.test(q)) return ['proyecto'];
     if (/\b(?:el|la) (?:propietari[oa]|duen[oa]|cliente) (?:es|se llama)\b/.test(q) || /\bproyecto se llama\b/.test(q)) return ['proyecto'];
   }
   if (GUIA.test(q) && !exige && !OBLIGA.test(q)) return ['app'];
@@ -110,6 +115,7 @@ export async function repartirPorReglas(pregunta: string, proyecto: Project | un
   if (medidas.length > 1 && NORMA.test(q) && / y /.test(q) && (pedido || CUENTA.test(q))) return ['calculo', 'norma'];
   // «¿Qué color debe encender la alarma si baja de 50 ohm por voltio, en una red de 480 V?» trae los datos de una cuenta y no la pide.
   if ((pedido || primerPaso('calculo', pregunta, false)) && (!exige || CUENTA.test(q) || pedido && !DE_PASO.has(pedido.herramienta))) return / y /.test(q) && NORMA.test(q) ? ['calculo', 'norma'] : y('calculo');
+  if (CABEN.test(q) && !norma) return ['charla'];
   if (/\b(?:paneles|solar(?:es)?)\b/.test(q) && !NORMA.test(q) && medidas.some((m) => m.familia === 'energía')) return ['calculo'];
   // Piden el tamaño de algo o cuánto da una cuenta, y es para un trabajo suyo o traen con qué hacerla. Lo que falte se les pregunta.
   if (!norma && (CUENTA.test(q) && medidas.length || TALLA.test(q) || SOLA.test(q))) return y('calculo');

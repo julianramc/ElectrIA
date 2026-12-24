@@ -1,11 +1,14 @@
 import type { Hallazgo } from '../consulta/buscador';
 import { definicionCorta, definiciones, definir, pideDefinicion, type Definicion } from '../consulta/definir';
 import { consultarTablas, cuantoDice, seguirTabla, tablaDelArticulo, type RespuestaTabla } from '../consulta/leerTablas';
+import { explicarConcepto } from './conceptos';
 import type { Hecho, Sesion } from './herramienta';
 
 /** Lo que la app contesta sin el modelo: un valor de una tabla del RETIE o una definición suya. Sale al instante y no se puede equivocar al copiar una cifra, que era el error de los
  * modelos pequeños. Si la pregunta no es clara, no contesta y sigue el camino de siempre. */
-export interface Directa { texto: string; herramienta: 'tabla_retie' | 'definicion_retie'; datos: Record<string, unknown>; hecho: Hecho }
+export interface Directa { texto: string; herramienta: 'tabla_retie' | 'definicion_retie' | 'concepto'; datos: Record<string, unknown>; hecho: Hecho }
+
+const deConcepto = (pregunta: string): Directa | undefined => { const texto = explicarConcepto(pregunta); return texto === undefined ? undefined : { texto, herramienta: 'concepto', datos: {}, hecho: { paraModelo: texto } }; };
 
 const deTablas = (r: RespuestaTabla[]): Directa => {
   const texto = r.map((x) => x.texto).join('\n');
@@ -27,11 +30,11 @@ export async function contestarSinModelo(pregunta: string, s: Sesion, antes?: re
     const numerales = b.buscar(pregunta, 3).map((h) => h.articulo.numeral), cerca = tablas.length ? numerales.indexOf(tablas[0].tabla.numeral) : -1;
     if (tablas.length) return cerca === 0 || cerca > 0 && tablas.every((x) => cuantoDice(x) === 'parte') ? deTablas(tablas) : undefined;
     const otra = tablaDelArticulo(pregunta, numerales);
-    return otra.length ? deTablas(otra) : undefined;
+    return otra.length ? deTablas(otra) : deConcepto(pregunta);
   }
   if (glosario?.de !== b) glosario = { de: b, mapa: definiciones(b.articulos) };
   const d = definir(pregunta, glosario.mapa);
-  if (!d) return undefined;
+  if (!d) return deConcepto(pregunta);
   const h: Hallazgo = { articulo: d.articulo, pagina: d.pagina, pasaje: `${d.termino}: ${d.texto}`, puntaje: 1, cobertura: 1, orden: [], seguro: true }, texto = `${d.termino}: ${definicionCorta(d)} (RETIE ${d.articulo.numeral}).`;
   return { texto, herramienta: 'definicion_retie', datos: { termino: d.termino }, hecho: { paraModelo: texto, muestra: { tipo: 'norma', hallazgos: [h] } } };
 }

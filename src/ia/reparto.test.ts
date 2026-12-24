@@ -109,14 +109,35 @@ describe('el primer paso', () => {
     expect(['cuántos amperios consume un horno de 4 kW', 'calcula la caída de tensión de un cable 10 a 30 metros', 'cuánto suman 12 bombillos de 9 W, 6 tomas de 180 W y una nevera de 350 W', '¿cuántos paneles necesito?'].map((q) => primerPaso('calculo', q, false))).toEqual([undefined, undefined, undefined, undefined]);
   });
 
-  it('cambia un circuito cuando se nombra uno solo con una sola medida nueva', () => {
+  it('cambia un circuito cuando se nombra uno solo con su medida nueva, o con la longitud y la potencia', () => {
     const p = viviendaEjemplo(), paso = (q: string) => primerPaso('proyecto', q, false, p);
     const aire = p.feeders.find((f) => /aire/i.test(f.name))!;
     expect(paso('el aire acondicionado quedó a 28 metros, corrígelo')).toEqual({ nombre: 'cambiar_circuito', datos: { circuito: aire.id, longitud_m: 28 } });
     expect(paso(`cambia ${aire.id} a 31 m`)).toEqual({ nombre: 'cambiar_circuito', datos: { circuito: aire.id, longitud_m: 31 } });
     expect(paso('el aire ahora es de 1,8 kW')).toEqual({ nombre: 'cambiar_circuito', datos: { circuito: aire.id, potencia_W: 1800 } });
-    // Relativo, una pregunta, dos medidas, uno nuevo o algo que no está: lo lee el modelo.
-    for (const q of ['súbele 2 metros más al aire', '¿y si el aire quedara a 40 m?', 'el aire quedó a 28 m y es de 1800 W', 'agrega un aire nuevo a 12 m', 'la piscina quedó a 40 metros']) expect(paso(q), q).toBeUndefined();
+    expect(paso('el aire quedó a 28 m y es de 1800 W')).toEqual({ nombre: 'cambiar_circuito', datos: { circuito: aire.id, longitud_m: 28, potencia_W: 1800 } });
+    // Relativo, una pregunta, uno nuevo o algo que no está: lo lee el modelo.
+    for (const q of ['súbele 2 metros más al aire', '¿y si el aire quedara a 40 m?', 'agrega un aire nuevo a 12 m', 'la piscina quedó a 40 metros']) expect(paso(q), q).toBeUndefined();
+  });
+
+  it('lee un tablero nuevo entero, o se lo deja al modelo', () => {
+    const p = viviendaEjemplo(), paso = (q: string) => primerPaso('proyecto', q, false, p);
+    expect(paso('crea el tablero TD-2 desde el TD-1 a 25 metros')).toEqual({ nombre: 'agregar_tablero', datos: { codigo: 'TD-2', alimentado_desde: 'TD-1', longitud_m: 25 } });
+    expect(paso('agrega un tablero TD-3 alimentado del TD-1')).toEqual({ nombre: 'agregar_tablero', datos: { codigo: 'TD-3', alimentado_desde: 'TD-1' } });
+    expect(paso('crea el tablero TD-2 desde el TD-1 con los mismos circuitos')).toBeUndefined();
+    expect(paso('el circuito de la lavadora pásalo a 20 metros y 2000 W')).toMatchObject({ nombre: 'cambiar_circuito', datos: { longitud_m: 20, potencia_W: 2000 } });
+    expect(paso('el circuito de la lavadora pásalo de 1500 W a 2000 W')).toBeUndefined();
+  });
+
+  it('un cambio dicho al final también es del proyecto, y un programa es la app', async () => {
+    expect(await reglas('necesito otro circuito en el TD-1 para una nevera de 350 W a 8 metros')).toEqual(['proyecto']);
+    expect(await reglas('el circuito de la lavadora pásalo a 20 metros y 2000 W')).toEqual(['proyecto']);
+    expect(await reglas('un aire de 4000 W a 208 V y 18 metros del tablero, ¿qué calibre y qué breaker debo ponerle en ese circuito?')).toEqual(['calculo']);
+    expect(await reglas('¿Dónde le doy clic para comparar dos versiones del proyecto?')).toEqual(['app']);
+    expect(await reglas('quiero que el programa use mis equipos, ¿cómo subo ese archivo?')).toEqual(['app']);
+    expect(await reglas('En conexiones de puesta a tierra donde no se ven, ¿qué método de unión se puede usar?')).toEqual(['norma']);
+    expect(await reglas('¿cuántos paneles caben en un techo de 40 metros cuadrados?')).toEqual(['charla']);
+    expect(loQueNoSabe('¿cuántos paneles caben en un techo de 40 metros cuadrados?')).toMatch(/Todavía no calculo/);
   });
 
   it('de una conexión abre su guía', () => {

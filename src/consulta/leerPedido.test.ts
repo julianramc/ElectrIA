@@ -10,6 +10,7 @@ describe('Leer un cálculo en una pregunta', () => {
     ['¿Qué calibre necesito para 40 amperios?', 'calibre_de_circuito', { continua_A: 40 }],
     ['que cable le pongo a un breaker de 50 A en aluminio', 'calibre_de_circuito', { continua_A: 50, material: 'aluminio' }],
     ['¿Cuántos amperios aguanta un cable del 10 a 40 °C?', 'ampacidad', { calibre: '10', ambiente_C: 40 }],
+    ['capacidad de corriente de un cable de cobre 1/0 AWG a 75 °C', 'ampacidad', { calibre: '1/0', material: 'cobre' }],
     ['¿Cuántos amperios toma un aire de 3.500 W a 220 V?', 'corriente_de_carga', { potencia_kW: 3.5, tension_V: 220 }],
     ['¿Qué cable y breaker para una bomba de 2 kW a 208 V que queda a 45 metros?', 'circuito_completo', { potencia_kW: 2, tension_V: 208, longitud_m: 45 }],
     ['conductor para un horno trifásico de 12 kW a 208 V a 35 m, trabaja todo el día', 'circuito_completo', { potencia_kW: 12, tension_V: 208, longitud_m: 35, fases: 3, continua: 'true' }],
@@ -37,6 +38,11 @@ describe('Leer un cálculo en una pregunta', () => {
     ['¿Qué potencia sale de 15 A a 120 V?', 'potencia_de_corriente', { corriente_A: 15, tension_V: 120 }],
     ['resistencia de una estufa de 1500 W a 120 V', 'ley_de_ohm', { potencia_W: 1500, tension_V: 120 }]
   ])('%s', (pregunta, herramienta, datos) => expect(leerPedido(pregunta)).toEqual({ herramienta, datos }));
+
+  it('la columna de otra temperatura no es la que usa la cuenta, y una sección ya dicha no se pregunta', () => {
+    expect(leerPedido('capacidad de corriente de un cable 12 AWG a 75 °C')).toBeUndefined();
+    expect(leerPedido('En un cable de 5,25 mm² (10 AWG), ¿qué debo revisar en el terminal?')).toBeUndefined();
+  });
 
   it('lo que falta queda sin poner: nunca lo supone', () => {
     expect(leerPedido('¿Cuánta caída de tensión hay a 30 m?')).toEqual({ herramienta: 'caida_de_tension', datos: { longitud_m: 30 } });

@@ -34,7 +34,7 @@ interface Props {
 }
 
 const HACIENDO: Record<string, string> = {
-  buscar_retie: 'Buscando en el RETIE', tabla_retie: 'Leyendo la tabla del RETIE', definicion_retie: 'Buscando la definición', leer_retie: 'Leyendo el artículo', ayuda_de_la_app: 'Buscando en la app', abrir_pantalla: 'Buscando la pantalla', guia_de_instalacion: 'Buscando la guía', ver_proyecto: 'Mirando el proyecto', ver_tablero: 'Mirando el tablero',
+  buscar_retie: 'Buscando en el RETIE', tabla_retie: 'Leyendo la tabla del RETIE', definicion_retie: 'Buscando la definición', concepto: 'Buscando la explicación', leer_retie: 'Leyendo el artículo', ayuda_de_la_app: 'Buscando en la app', abrir_pantalla: 'Buscando la pantalla', guia_de_instalacion: 'Buscando la guía', ver_proyecto: 'Mirando el proyecto', ver_tablero: 'Mirando el tablero',
   buscar_circuitos: 'Mirando los circuitos', revisar_proyecto: 'Revisando el proyecto', energia_solar: 'Calculando la energía', paneles_para_consumo: 'Calculando los paneles', cuenta: 'Haciendo la cuenta'
 };
 const decirAvance = (a: Avance): string => {

@@ -32,7 +32,7 @@ const ciudadDe = (q: string) => CIUDADES.find((c) => { const n = plano(c.sitio).
 /** Las cuentas de energía, que solo tiene la IA. */
 function energia(pregunta: string): PrimerPaso | undefined {
   const q = plano(pregunta), m = medidasDe(pregunta), W = m.find((x) => x.familia === 'potencia'), kWh = m.find((x) => x.familia === 'energía'), ciudad = ciudadDe(q), sol = /\b(?:solar(?:es)?|panel(?:es)?|fotovoltaic\w+|kwp)\b/.test(q);
-  if (sol && ciudad && W && /\b(?:genera|energia|produce|da|saca|kwh)\b/.test(q)) return { nombre: 'energia_solar', datos: { ciudad, potencia_kWp: W.valor * W.escala / 1000 } };
+  if (sol && ciudad && W && /\b(?:genera\w*|energia|produce\w*|da|dan|saca\w*|echan?|kwh)\b/.test(q)) return { nombre: 'energia_solar', datos: { ciudad, potencia_kWp: W.valor * W.escala / 1000 } };
   if (sol && ciudad && kWh) return { nombre: 'paneles_para_consumo', datos: { ciudad, consumo_kWh_mes: kWh.valor * kWh.escala / 1000 } };
   const horas = /(\d+(?:[.,]\d+)?) horas/.exec(q.replace(/\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|doce)(?= horas\b)/g, (x) => String(numerosDichos(x)[0])))?.[1], pesos = /(\d+(?:[.,]\d+)?) (?:pesos|cop)\b/.exec(q)?.[1] ?? /\b(?:vale|esta a|cuesta|a) \$? ?(\d{3,4})\b(?! ?(?:w|v|m|vatios|voltios)\b)/.exec(q)?.[1];
   if (W && horas && /\b(?:dia|diari[ao]s?|diariamente|mes|mensual\w*)\b/.test(q)) return { nombre: 'energia_del_mes', datos: { potencia_W: W.valor * W.escala, horas_dia: Number(horas.replace(',', '.')), ...(pesos ? { tarifa_COPkWh: Number(pesos.replace(',', '.')) } : {}) } };
@@ -41,8 +41,15 @@ function energia(pregunta: string): PrimerPaso | undefined {
 
 /** Si cada cifra de la pregunta quedó en un dato distinto: en «3 varillas separadas 3 m» son dos treses. Si sobra una, quien leyó no entendió todo. */
 function usaTodo(pregunta: string, datos: Record<string, unknown>): boolean {
-  const m = medidasDe(pregunta), libres = Object.entries(datos), limpia = pregunta.replace(/\b(?:una|dos|tres) fases\b/gi, ' ').replace(/\b(?:120\/)(?=2\d\d\b)/g, ' ');
+  const m = medidasDe(pregunta), libres = Object.entries(datos), base = m.map((x) => `${x.familia} ${Number((x.valor * x.escala).toPrecision(6))}`);
+  // «1300 watts (1,3 kW)» dice dos veces lo mismo.
+  const repetidos = m.filter((_, i) => base.indexOf(base[i]) < i).map((x) => x.valor);
+  const limpia = pregunta.replace(/\b(?:una|dos|tres) fases\b/gi, ' ').replace(/\b(?:120\/)(?=2\d\d\b)/g, ' ')
+    // «A 75 °C» dice la columna de la tabla y leerPedido ya la revisó.
+    .replace('calibre' in datos && !('ambiente_C' in datos) ? /\b(?:60|75|90) ?[°º] ?c\b/gi : /$^/, ' ');
   return numerosDichos(limpia).every((n) => {
+    const r = repetidos.indexOf(n);
+    if (r >= 0) { repetidos.splice(r, 1); return true; }
     const i = libres.findIndex(([k, v]) => (typeof v === 'number' ? fueDicho(v, [n], k) || enSuUnidad(n, k, m, []) === v : String(v).split('/')[0] === String(n)) || (k === 'fases' && [1, 3].includes(n)));
     if (i < 0) return false;
     libres.splice(i, 1);
@@ -50,12 +57,19 @@ function usaTodo(pregunta: string, datos: Record<string, unknown>): boolean {
   });
 }
 
-/** «El aire quedó a 28 metros»: un circuito que ya está y una sola medida nueva. «Dos metros más» o dos circuitos se los lee el modelo. */
+/** «Crea el tablero TD-2 desde el TD-1 a 25 metros»: el código, de dónde se alimenta y, si la dicen, la longitud. Cualquier palabra de más se la deja al modelo. */
+const TABLERO_NUEVO = /^(?:(?:por favor|ahora|y|oye) )*(?:crea\w*|agreg\w+|anad\w+|pon\w*|haz\w*|arma\w*|necesito|quiero) (?:un |el |otro )?(?:nuevo )?(?:sub)?tablero (?:nuevo )?(?:llamado )?(td-?[a-z0-9]+) (?:alimentado |colgado |que (?:salga|cuelgue) |conectado )?(?:desde|del|de|por|al) (?:el |la )?(?:tablero )?(td-?[a-z0-9]+)(?: a (\d+(?:[.,]\d+)?) (?:m|mts?|metros?))?$/;
+function tableroNuevo(pregunta: string): PrimerPaso | undefined {
+  const m = TABLERO_NUEVO.exec(plano(pregunta));
+  return m ? { nombre: 'agregar_tablero', datos: { codigo: m[1].toUpperCase(), alimentado_desde: m[2].toUpperCase(), ...(m[3] ? { longitud_m: Number(m[3].replace(',', '.')) } : {}) } } : undefined;
+}
+
+/** «El aire quedó a 28 metros»: un circuito que ya está y su medida nueva, o la longitud y la potencia juntas. «Dos metros más» o dos circuitos se los lee el modelo. */
 function cambio(pregunta: string, p: Project): PrimerPaso | undefined {
   const q = plano(pregunta), m = medidasDe(pregunta), f = unCircuito(p, pregunta);
-  if (!f || m.length !== 1 || numerosDichos(pregunta.split(f.id).join(' ')).length !== 1 || /[?¿]|\b(?:mas|menos|doble|mitad|agrega\w*|anad\w*|nuev[oa]|cre[ae]|copi\w*|si)\b/.test(q) || !/\b(?:qued\w+|cambi\w+|corrig\w+|pas[aoe]\w*|sub[ea]\w*|baj[ae]\w*|pon\w*|ahora|es de|son|actualiz\w+)\b/.test(q)) return undefined;
-  const valor = Number((m[0].valor * m[0].escala).toPrecision(6));
-  return m[0].familia === 'longitud' ? { nombre: 'cambiar_circuito', datos: { circuito: f.id, longitud_m: valor } } : m[0].familia === 'potencia' ? { nombre: 'cambiar_circuito', datos: { circuito: f.id, potencia_W: valor } } : undefined;
+  if (!f || !m.length || m.length > 2 || m[0].familia === m[1]?.familia || numerosDichos(pregunta.split(f.id).join(' ')).length !== m.length || /[?¿]|\b(?:mas|menos|doble|mitad|agrega\w*|anad\w*|nuev[oa]|cre[ae]|copi\w*|si)\b/.test(q) || !/\b(?:qued\w+|cambi\w+|corrig\w+|pas[aoe]\w*|sub[ea]\w*|baj[ae]\w*|pon\w*|ahora|es de|son|actualiz\w+)\b/.test(q)) return undefined;
+  if (m.some((x) => x.familia !== 'longitud' && x.familia !== 'potencia')) return undefined;
+  return { nombre: 'cambiar_circuito', datos: { circuito: f.id, ...Object.fromEntries(m.map((x) => [x.familia === 'longitud' ? 'longitud_m' : 'potencia_W', Number((x.valor * x.escala).toPrecision(6))])) } };
 }
 
 /** «¿Qué no cumple?», «¿todo está cumpliendo?»: hablan del proyecto abierto. «¿Qué deben cumplir las estructuras?» es de la norma. */
@@ -81,7 +95,7 @@ export function primerPaso(id: AgenteId, pregunta: string, seguida: boolean, pro
   if (seguida && sigue(pregunta)) return id === 'calculo' && antes ? seguirCuenta(antes, pregunta) : undefined;
   if (id === 'norma') return pregunta.trim().length > 2 ? { nombre: 'buscar_retie', datos: { consulta: pregunta } } : undefined;
   if (id === 'app') { const cual = guiaDe(pregunta); return cual ? { nombre: 'guia_de_instalacion', datos: { cual } } : { nombre: 'ayuda_de_la_app', datos: { tema: pregunta } }; }
-  if (id === 'proyecto') return QUE_CUMPLE.test(plano(pregunta)) ? { nombre: 'revisar_proyecto', datos: {} } : proyecto && cambio(pregunta, proyecto);
+  if (id === 'proyecto') return QUE_CUMPLE.test(plano(pregunta)) ? { nombre: 'revisar_proyecto', datos: {} } : proyecto && (tableroNuevo(pregunta) ?? cambio(pregunta, proyecto));
   if (id !== 'calculo') return undefined;
   const p = energia(pregunta) ?? ((x) => x && { nombre: x.herramienta, datos: x.datos })(leerPedido(pregunta)), h = p && CALCULO.find((x) => x.nombre === p.nombre);
   if (!p || !h || !usaTodo(pregunta, p.datos)) return undefined;

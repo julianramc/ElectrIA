@@ -1,8 +1,10 @@
 import { z } from 'zod';
 import { GUIAS } from '../guias';
+import { crearClasificador } from '../consulta/clasificador';
 import { llano, raiz } from '../consulta/raiz';
 import { actual, herramientaIA, type HerramientaIA, type Muestra } from './herramienta';
 import { COMO, LUGARES, type Lugar } from './mapa';
+import PANTALLAS from './pantallas.json';
 
 /** Las herramientas para usar la app: encontrar una función, abrir su pantalla y abrir una guía de instalación. */
 
@@ -22,8 +24,16 @@ function parecido({ l, n, t, d, frases }: (typeof INDICE)[number], pedido: strin
     + Math.max(0, ...frases.filter((f) => f.every((r) => q.includes(r))).map((f) => f.length)) + (propio.length && propio.every((r) => q.includes(r)) ? 1 + propio.length : 0) + (igual(l.nombre, pedido) ? 100 : 0);
 }
 const parecidos = (pedido: string, q = palabras(pedido)) => INDICE.map((x) => ({ l: x.l, n: parecido(x, pedido, q) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
-/** Los lugares que más se parecen a lo que se pide. */
-export const buscarLugar = (pedido: string, cuantos = 3): Lugar[] => parecidos(pedido).slice(0, cuantos).map((x) => x.l);
+const escoge = crearClasificador(PANTALLAS);
+/** Los lugares que más se parecen a lo que se pide, del mejor al peor: las palabras del mapa y lo que se aprendió de las preguntas de los bancos (tools/ia/entrenarPantallas.mjs). */
+/** Desde qué probabilidad vale lo aprendido cuando no coincide ni una palabra. */
+const SOLO = 0.6;
+function ordenar(pedido: string) {
+  const de = new Map(parecidos(pedido).map((x) => [x.l, x.n])), tope = Math.max(1, ...de.values()), p = escoge(pedido);
+  // Lo aprendido solo ordena: una pantalla con la que no coincide ni una palabra entra si está casi seguro.
+  return LUGARES.map((l) => { const n = de.get(l) ?? 0, visto = p.get(l.vista) ?? 0; return { l, n, claro: n >= 2 || visto > 0.3, v: n / tope + 2 * visto }; }).filter((x) => x.n > 0 || (p.get(x.l.vista) ?? 0) > SOLO).sort((a, b) => b.v - a.v);
+}
+export const buscarLugar = (pedido: string, cuantos = 3): Lugar[] => ordenar(pedido).slice(0, cuantos).map((x) => x.l);
 /** Lo que no es de una sola pantalla. Se deja pasar solo si se parece más que la mejor pantalla: «exportar el unifilar» es del unifilar. */
 function comoSeHace(pedido: string, mejor: number) {
   const q = palabras(pedido);
@@ -58,13 +68,13 @@ export const APP: HerramientaIA[] = [
   herramientaIA({
     nombre: 'ayuda_de_la_app', descripcion: 'Explica cómo se hace algo en ElectrIA o dónde está una función: en qué pantalla, por dónde se entra y qué se toca.', entradas: { tema: z.string().min(2).describe('Lo que se quiere hacer, con sus palabras') },
     usar({ tema }, s) {
-      const pedido = `${tema} ${s.pregunta ?? ''}`, orden = parecidos(pedido), lugares = orden.slice(0, 3).map((x) => x.l), como = comoSeHace(pedido, orden[0]?.n ?? 0);
+      const pedido = `${tema} ${s.pregunta ?? ''}`, orden = ordenar(pedido), lugares = orden.slice(0, 3).map((x) => x.l), como = comoSeHace(pedido, Math.max(0, ...orden.map((x) => x.n)));
       if (!lugares.length && !como) return { paraModelo: 'La app no tiene una función para eso, o no la encontré. Dilo así.' };
       const [l] = lugares;
       return {
         paraModelo: [como && `Cómo se hace: ${como.pasos}`, ...lugares.map((x) => `${x.nombre}. Está en: ${x.donde}. Sirve para: ${x.paraQue}${x.como ? ` Cómo: ${x.como}` : ''}`), !actual(s) && 'Ojo: no hay un proyecto abierto.'].filter(Boolean).join('\n'),
         // Con menos de dos puntos apenas comparten una palabra suelta: que lo mire el modelo.
-        lista: como?.pasos ?? (orden[0].n >= 2 ? explicar(l, orden[1]?.n > 0.75 * orden[0].n ? lugares[1] : undefined) : undefined),
+        lista: como?.pasos ?? (orden[0].claro ? explicar(l, orden[1]?.v > 0.75 * orden[0].v ? lugares[1] : undefined) : undefined),
         ...(l && !como ? { muestra: { tipo: 'abrir' as const, vista: l.vista, nombre: l.nombre, paraQue: l.paraQue, otras: lugares.slice(1).map(({ vista, nombre, paraQue }) => ({ vista, nombre, paraQue })) } } : {})
       };
     }

@@ -25,7 +25,9 @@ export function numerosDe(texto: string): number[] {
   return [...limpio.matchAll(N)].map((m) => leerNumero(m[0])).filter(Number.isFinite);
 }
 
-export const numerosDichos = (texto: string): number[] => [...numerosDe(texto), ...sinTildes(texto).toLowerCase().split(/[^a-zñ]+/).flatMap((p) => (p in PALABRAS ? [PALABRAS[p]] : []))];
+/** «De por medio», «en medio de», «por medio de»: ahí no hay una mitad. */
+const SIN_CANTIDAD = /\b(?:de por|en|por) medio\b|\bmedio (?:ambiente|dia)\b/g;
+export const numerosDichos = (texto: string): number[] => [...numerosDe(texto), ...sinTildes(texto).toLowerCase().replace(SIN_CANTIDAD, ' ').split(/[^a-zñ]+/).flatMap((p) => (p in PALABRAS ? [PALABRAS[p]] : []))];
 
 const cerca = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
 

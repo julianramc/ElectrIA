@@ -1,3 +1,4 @@
+import { columnaTerminal } from '../calc/co/ampacidad';
 import { CONDUCTORES } from '../calc/co/conductores';
 import { sinTildes } from './raiz';
 
@@ -66,7 +67,9 @@ export function leerDatos(texto: string): Leido {
   // «Hoy tiene 0,8 y quiero 0,95»: con condensadores, un número entre 0,5 y 1 es un factor de potencia.
   if (/condensador|capacitor|kvar|kilovar/.test(t)) for (const m of t.matchAll(/(?<![\d,])0,[5-9]\d?(?![\d,])/g)) if (o.factores.length < 2 && !o.factores.includes(num(m[0]))) o.factores.push(num(m[0]));
   if (/trifasic|tres fases/.test(t)) o.fases = 3; else if (/monofasic|bifasic|una fase|dos fases/.test(t)) o.fases = 1;
-  if (/alumini/.test(t)) o.material = 'aluminio'; else if (/cobre/.test(t)) o.material = 'cobre';
+  // Se busca en la frase entera: «cable de cobre 1/0» ya se quitó con el calibre.
+  const entera = sinTildes(texto).toLowerCase();
+  if (/alumini/.test(entera)) o.material = 'aluminio'; else if (/cobre/.test(entera)) o.material = 'cobre';
   return o;
 }
 
@@ -96,8 +99,13 @@ export function leerPedido(pregunta: string): Pedido | undefined {
   if (dice(/transformador|\btrafo/) && dice(/\bque\b|cual|necesit|capacidad|escog|demanda|cuantos kva/) && hay(d.potencia_kVA) && !dice(/poste|distancia|boveda|\bpes[ao]|kilos/)) return pedido('capacidad_de_transformador', { demanda_kVA: d.potencia_kVA, fases: d.fases, crecimiento_pct: dice(/crec|sub[ei]|aument/) ? d.impedancia_pct : undefined, anios: d.anios });
   if (dice(/tubo|tuberia|ducto|conduit|\bca[nñ]os?(?![a-zñ])/) && (dice(/cabe|que tubo|con que tubo|que tuberia|cual tubo|diametro|llen/) || d.conductores !== undefined) && hay(d.calibre)) return pedido('tuberia_minima', { calibre: d.calibre, cantidad: d.conductores, tipo: dice(/\bemt\b/) ? 'emt' : dice(/\bimc\b/) ? 'imc' : undefined });
   if (dice(/\btierra\b/) && dice(/calibre|cable|conductor|alambre|breaker|proteccion|interruptor/) && hay(d.corriente_A)) return pedido('tierra_de_equipos', { proteccion_A: d.corriente_A, material: d.material });
-  if (dice(/mm2|mm²|milimetros|seccion|equivale/) && hay(d.calibre)) return pedido('seccion_de_calibre', { calibre: d.calibre });
-  if (dice(/ampacidad|aguant|soport|cuant[oa]s? (?:amperios|corriente)/) && hay(d.calibre)) return pedido('ampacidad', { calibre: d.calibre, material: d.material, ambiente_C: d.temperatura_C, portadores: d.conductores });
+  // «Un cable de 5,25 mm² (10 AWG)» ya trae la sección: no la pregunta.
+  if (dice(/mm2|mm²|milimetros|seccion|equivale/) && hay(d.calibre) && !dice(/\d\s*(?:mm2|mm²|milimetros cuadrados)/)) return pedido('seccion_de_calibre', { calibre: d.calibre });
+  if (dice(/ampacidad|aguant|soport|capacidad de corriente|cuant[oa]s? (?:amperios|corriente)/) && hay(d.calibre)) {
+    // «A 75 °C» es la columna de la tabla, no el calor del lugar. La cuenta ya usa la de los terminales; si piden otra, no es esta cuenta.
+    const columna = [60, 75, 90].includes(d.temperatura_C ?? 0) && !dice(/ambiente|cuarto|techo|clima/) ? d.temperatura_C : undefined, c = CONDUCTORES.find((x) => x.calibre === d.calibre);
+    if (!columna || c && columnaTerminal(c) === columna) return pedido('ampacidad', { calibre: d.calibre, material: d.material, ambiente_C: columna ? undefined : d.temperatura_C, portadores: d.conductores });
+  }
   if (dice(/calibre|que cable|cual cable|que conductor|que alambre|breaker|proteccion|interruptor/) && hay(d.corriente_A) && !d.calibre) return pedido('calibre_de_circuito', { [dice(/no continua/) ? 'no_continua_A' : 'continua_A']: d.corriente_A, material: d.material, ambiente_C: d.temperatura_C, portadores: d.conductores });
   if (dice(/amperios|amperes|amperaje|corriente|consume|\btoma\b|jala/) && hay(d.potencia_kW)) return pedido('corriente_de_carga', { potencia_kW: d.potencia_kW, ...red, factor_potencia: fp });
   if (dice(/potencia|kilovatios|\bkw\b|vatios/) && hay(d.corriente_A) && hay(d.tension_V)) return pedido('potencia_de_corriente', { corriente_A: d.corriente_A, ...red, factor_potencia: fp });
