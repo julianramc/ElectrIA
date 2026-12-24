@@ -12,6 +12,7 @@ export function claveDe(valor) {
   const v = valor.trim(), numero = (n) => `${n.replace(/\./g, '\\.?').replace(/,(\d*?)0*$/, (_m, d) => (d ? `[.,]${d}0*` : '(?:[.,]0+)?')).replace(/^(\d+(?:\\\.\?\d+)*)$/, '$1(?:[.,]0+)?')}(?![\\d]|[.,]\\d)`;
   if (/^\d[\d.]*(?:,\d+)?$/.test(v)) return `(?<![\\d.,])${numero(v)}`;
   const t = llano(v);
+  if (t === 'na') return '\\bna\\b|no (?:aplica|existe|hay|trae)';
   if (/^no (?:es |esta )?permitid/.test(t)) return 'no (?:es |esta |se )?permit';
   const con = /^(?:menor|mayor)(?: o igual)? ?a? (\d[\d.]*(?:,\d+)?) ?([a-z]+)?/.exec(t);
   if (con) return `(?<![\\d.,])${numero(con[1])}${con[2] ? `[^a-z0-9]*${con[2]}` : ''}`;
