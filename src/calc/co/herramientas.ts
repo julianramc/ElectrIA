@@ -1,11 +1,12 @@
 import tabla from '../../norms/tables/ntc-2050-conductores.json';
 import type { Paso, Ref, Resultado } from '../resultado';
 import { CONDUCTORES } from './conductores';
+import { numeroEs } from '../numeroEs';
 
 /** Herramientas de bolsillo: ley de Ohm, potencia, factor de potencia y AWG a mm². Son relaciones de circuitos, no
  * verificaciones de norma: por eso no llevan veredicto. Un dato que falta o no sirve da valor null y dice por qué. */
 
-const n = (x: number) => Number(x.toPrecision(6)).toLocaleString('es-CO', { maximumFractionDigits: 6 });
+const n = (x: number) => numeroEs(Number(x.toPrecision(6)), 6);
 const positivo = (x: number | undefined): x is number => x !== undefined && Number.isFinite(x) && x > 0;
 const falta = (motivo: string): Resultado<null> => ({ valor: null, pasos: [], advertencias: [motivo], referencias: [] });
 

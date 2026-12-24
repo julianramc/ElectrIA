@@ -1,6 +1,7 @@
 import type { Paso, Ref, Resultado } from '../resultado';
 import { ampacidadTabla_A, columnaTerminal, factorAgrupamiento, factorAmbiente, INTERRUPTORES_A, type ColumnaTemp } from './ampacidad';
 import { CONDUCTORES, conductor, type Conductor, type Material } from './conductores';
+import { numeroEs } from '../numeroEs';
 
 /** Calibre de un circuito desde su carga, como lo hacen los ejemplos del Anexo D de la NTC 2050: por separado, lo que piden
  * los terminales y lo que piden el ambiente y el agrupamiento, y manda el mayor. */
@@ -61,7 +62,7 @@ export function calibreCircuito(p: PedidoCalibre): Resultado<Calibre | null> {
   const utiles = CONDUCTORES.filter((c) => ampacidadTabla_A(c.calibre, p.material, 60) !== undefined); // desde 14 AWG
   const minimos = requisitos.map(([manda, cumple]) => ({ manda, i: utiles.findIndex((c, k) => cumple(c) && utiles.slice(k).every(cumple)) }));
   if (minimos.some((m) => m.i < 0)) return sin('Ningún conductor de la tabla alcanza. Reparte la carga en conductores en paralelo.');
-  const mayor = minimos.reduce((a, b) => (b.i > a.i ? b : a)), c = utiles[mayor.i], es = (n: number) => n.toLocaleString('es-CO', { maximumFractionDigits: 2 });
+  const mayor = minimos.reduce((a, b) => (b.i > a.i ? b : a)), c = utiles[mayor.i], es = (n: number) => numeroEs(n, 2);
   const base_A = ampacidadTabla_A(c.calibre, p.material, p.aislamiento_C)!, ampacidad_A = corregida(c), columna = terminal(c);
   const pasos: Paso[] = [
     { nombre: 'Corriente de diseño', formula: '1,25 × continua + no continua', sustitucion: `1,25 × ${es(p.continua_A)} + ${es(p.noContinua_A)}`, valor: diseno_A, unidad: 'A' },

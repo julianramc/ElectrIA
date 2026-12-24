@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 24 dic 2026 · Rama: `fase-5-4-consulta` (parte de `unir-guias`) · Base: LV Design Studio v2.559.0
+Actualizado: 24 dic 2026 · Rama: `fase-6-1-rendimiento` (parte de `fase-5-4-consulta`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 6.1, rendimiento.** La 5.2 (qué modelo local usar) la decide Julián y la 5.6 espera la NTC 4552. La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1), #18 (4.2), #19 (4.3), #20 (4.4), #21 (5.1 y 5.5), #22 (5.3), el que une las guías de instalación (trae el #6, el #8 y el #10) y el de la 5.4.
+**Siguiente tarea: 6.2, accesibilidad.** La 5.2 (qué modelo local usar) la decide Julián y la 5.6 espera la NTC 4552. La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1), #18 (4.2), #19 (4.3), #20 (4.4), #21 (5.1 y 5.5), #22 (5.3), #23 (une las guías de instalación: trae el #6, el #8 y el #10), #24 (5.4) y luego el de la 6.1.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -444,3 +444,12 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). Van en para
   - **Las citas del RETIE de toda la app** ya son botones que abren su artículo (`ProveedorNorma`). Una prueba revisa que cada numeral que se cita en los cálculos y en las guías exista. Las de la NTC 2050 y EPM solo se leen: su texto no puede ir en la app.
   - **Medido:** en 30 de las 38 preguntas bien citadas de primera, lo que se muestra ya trae el dato; en las otras está al abrir el artículo. Cuánto se parece el segundo párrafo se escogió mirando ese mismo banco.
   - **Pendiente:** probarla en un celular real, y las preguntas que mezclan varias cosas.
+
+
+## Fase 6: pulido y publicación
+
+- [x] **6.1** Rendimiento. Se mide con `npx vitest run -c tests/performance/vitest.config.ts tests/performance/colombia.perf.ts`.
+  - **Recalcular 50 circuitos:** el motor pasó de 34 a 4 ms en el computador de la nube. Más del 80 % se iba en escribir números con `toLocaleString`, que arma el formato en cada llamada; ahora `src/calc/numeroEs.ts` lo guarda. En `src/calc` hay que usar esa función.
+  - **En pantalla, con el procesador frenado cuatro veces:** F5 con 50 circuitos pasó de 323 a 81 ms, y abrir ese proyecto, de 681 a 506 ms.
+  - **Abrir la app:** 1,1 s la primera vez con el procesador frenado cuatro veces y 1,6 s frenado ocho veces. No hizo falta cambiar nada.
+  - **Pendiente:** medirlo en un celular real. Frenar el procesador se parece, pero no cuenta el arranque de Android.

@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useId, useRef, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
+import { numeroEs } from '../../calc/numeroEs';
 import type { Estado, Ref, Resultado } from '../../calc/resultado';
 import { useCambios } from './movimiento';
 
 /** Número como se escribe en Colombia: 1.234,5. */
-export const numero = (n: number, decimales = 2) =>
-  n.toLocaleString('es-CO', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+export const numero = (n: number, decimales = 2) => numeroEs(n, decimales, true);
 
 /** Lee lo que se escribe en un campo: 12,5 o 12.5. NaN si no se entiende. "1.234" también da NaN:
  * puede ser mil doscientos treinta y cuatro o uno coma dos, y aquí no se adivina. */

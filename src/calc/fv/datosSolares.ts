@@ -1,4 +1,5 @@
 import type { Resultado } from '../resultado';
+import { numeroEs } from '../numeroEs';
 
 /** Un año de radiación y clima de un sitio, como se guarda dentro del proyecto (`Project.radiacion`).
  *
@@ -127,7 +128,7 @@ export interface ResumenRadiacion {
   ambienteDia_C: number;
 }
 
-const num = (x: number, d: number) => x.toLocaleString('es-CO', { maximumFractionDigits: d });
+const num = (x: number, d: number) => numeroEs(x, d);
 
 /** Lo que dicen los datos del sitio, sin suponer ningún sistema solar. */
 export function resumenRadiacion(d: DatosSolares): Resultado<ResumenRadiacion | null> {

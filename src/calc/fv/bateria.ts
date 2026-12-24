@@ -1,4 +1,5 @@
 import type { Resultado } from '../resultado';
+import { numeroEs } from '../numeroEs';
 
 /** Reparto hora por hora de la energía entre los paneles, el consumo, la batería y la red. Es un balance propio, sin código portado: la
  * batería solo guarda lo que sobra de los paneles, como el control por defecto de SAM (NREL/TP-6A20-68614), y lo entrega en cuanto falta. */
@@ -102,7 +103,7 @@ export interface AisladoPedido {
   rendimiento_pct: number;
 }
 
-const es = (x: number, d = 2) => x.toLocaleString('es-CO', { maximumFractionDigits: d });
+const es = (x: number, d = 2) => numeroEs(x, d);
 
 /** La batería que atiende el consumo de varios días sin sol. Solo cuenta la pérdida de salida, porque ya está cargada. */
 export function capacidadAislado({ consumoDia_kWh, autonomia_dias, descarga_pct, rendimiento_pct }: AisladoPedido): Resultado<number | null> {

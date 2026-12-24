@@ -4,6 +4,7 @@ import { desnudo, type Desnudo } from './conductoresDesnudos';
 import { empotramiento_m, EQUIVALENTES, estructurasDeRed, type Apoyo, type MontajeTerminal } from './estructuras';
 import { CLIMAS, type RedAerea, type TramoRed } from './redAerea';
 import { CABLE_GUARDA, cableDesnudo, cargaConViento_kgm, flecha_m, GM_12, MAXIMO_VIENTO_PCT, tensionDiaria_kgf, tensionEnEstado_kgf, tensionGuarda_kgf, vientoCable_kgm, VIENTO_kmh, type Cable } from './tendido';
+import { numeroEs } from '../numeroEs';
 
 /** Retenidas de una red aérea: la fuerza que hacen los cables donde la línea gira, se deriva o termina, y el cable, la varilla y
  * el sitio del ancla que la aguantan (EPM NC-RA6-001 y GM-12). */
@@ -63,7 +64,7 @@ export interface TensionTramo { id: string; conductor: Desnudo; vano_m: number; 
 export interface RetenidasRed { tensiones: TensionTramo[]; retenidas: Retenida[]; cable_m: number; estado: Estado }
 
 export const RETENIDAS_POR_DEFECTO = { suelo: 'medio' as Suelo, retenida_deg: 30, diaria_C: 25, viento_C: 15, desdePunta_m: 0.6 };
-const es = (n: number, d = 0) => n.toLocaleString('es-CO', { maximumFractionDigits: d });
+const es = (n: number, d = 0) => numeroEs(n, d);
 
 export function retenidasDeRed(red: RedAerea): Resultado<RetenidasRed | null> {
   const e = estructurasDeRed(red), referencias: Ref[] = [GM_12('8.2 y 8.3'), RA6_001('6.2 y 6.3')], advertencias: string[] = [], pasos: Paso[] = [], sinValor = (texto: string): Resultado<null> => ({ valor: null, pasos: [], advertencias: [texto], referencias });

@@ -2,6 +2,7 @@ import type { Resultado } from '../resultado';
 import { bateriaMala, capacidadAislado, repartirEnergia, type BateriaFv, type Flujos } from './bateria';
 import { consumoHorario_W, consumoMalo, type ConsumoFv } from './consumo';
 import { abrirDatosSolares, type DatosSolares } from './datosSolares';
+import { numeroEs } from '../numeroEs';
 
 /** El año del sistema solar con el consumo del sitio y, si tiene, su batería: cuánto se usa, cuánto sobra y cuánto falta. */
 
@@ -23,7 +24,7 @@ export interface AnioConConsumo extends Flujos {
   panelesNecesarios_kWp?: number;
 }
 
-const num = (x: number, d = 0) => x.toLocaleString('es-CO', { maximumFractionDigits: d });
+const num = (x: number, d = 0) => numeroEs(x, d);
 const falta = (motivo: string): Resultado<null> => ({ valor: null, pasos: [], advertencias: [motivo], referencias: [] });
 
 /** `ac_W`: la potencia del año simulado (AnioFv.ac_W), de `pico_kW` de paneles, con los mismos datos. */

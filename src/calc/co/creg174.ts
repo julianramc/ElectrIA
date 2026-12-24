@@ -1,4 +1,5 @@
 import type { Resultado } from '../resultado';
+import { numeroEs } from '../numeroEs';
 
 /** Liquidación de los excedentes de un autogenerador a pequeña escala (AGPE) con fuente renovable: Resolución CREG 174 de 2021, artículos 3,
  * 25 y 26, con los cambios de las Resoluciones CREG 101 072 y 101 087 de 2025. Un solo mes de facturación por llamada.
@@ -43,7 +44,7 @@ export const REFERENCIAS_CREG = [
   { norma: 'CREG 101 087', numeral: 'Artículos 1 y 4, sigue el precio de bolsa', edicion: '2025' }
 ];
 
-const num = (x: number, d = 0) => x.toLocaleString('es-CO', { maximumFractionDigits: d });
+const num = (x: number, d = 0) => numeroEs(x, d);
 const falta = (motivo: string): Resultado<null> => ({ valor: null, pasos: [], advertencias: [motivo], referencias: [] });
 const precio = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x) && x >= 0;
 

@@ -14,10 +14,10 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | 3. Protección y memorias | Lista | 3.1 a 3.6 hechas |
 | 4. Media tensión | Hecha, por unir | Ninguna |
 | 5. Copiloto IA y rayos | En curso | 5.2 (la decide Julián) y 5.6 (falta la norma) |
-| 6. Pulido y publicación | Sin empezar | 6.1 a 6.5 |
+| 6. Pulido y publicación | En curso | 6.2 a 6.5 |
 | G. Guías de instalación | En curso | G.1 a G.4 hechas; falta G.5 |
 
-**Siguiente tarea: 6.1.** La 5.2 la decide Julián y la 5.6 espera la NTC 4552.
+**Siguiente tarea: 6.2.** La 5.2 la decide Julián y la 5.6 espera la NTC 4552.
 
 ## Cómo tomar una tarea
 
@@ -153,7 +153,8 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 
 ## Fase 6: pulido y publicación
 
-- [ ] **6.1 Rendimiento.** Abre en menos de 2 s en un celular de gama media y recalcula 50 circuitos en menos de 300 ms.
+- [x] **6.1 Rendimiento.** Abre en menos de 2 s en un celular de gama media y recalcula 50 circuitos en menos de 300 ms.
+  Se cumple en el navegador con el procesador frenado cuatro veces (1,1 s y 81 ms). Falta medirlo en un celular real.
 - [ ] **6.2 Accesibilidad.** Contraste AA, zonas de toque de 44 px o más y formularios que funcionen con lector de pantalla.
 - [ ] **6.3 Demo web** en GitHub Pages, sin normas con derechos de autor. Antes hay que cambiar capturas, video y textos, que son del proyecto original.
 - [ ] **6.4 README en español** con capturas, un GIF del flujo completo, licencias de terceros y aviso de prediseño.

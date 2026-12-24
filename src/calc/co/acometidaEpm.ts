@@ -6,6 +6,7 @@ import { conductor, CONDUCTORES, impedanciaConductor, type Material } from './co
 import { conductorElectrodo } from './puestaTierra';
 import { caidaTramo, LIMITES_CAIDA } from './regulacion';
 import { nombreTamano, TUBERIAS, tuberiaMinima, type TamanoTuberia } from './tuberia';
+import { numeroEs } from '../numeroEs';
 
 /** Acometidas de baja tensión de EPM: tipo de medida, medidor, transformadores de corriente, interruptor, calibre, caja o
  * tablero y canalización. Los valores están en src/norms/tables/epm-acometidas.json; aquí solo se aplican. */
@@ -17,7 +18,7 @@ const ra030 = (numeral: string): Ref => ({ norma: M.norma, numeral, edicion: M.e
 const retie26 = (literal: string): Ref => ({ norma: 'RETIE L3', numeral: `Título 26, ${literal}`, edicion: 'Resolución 40284 del 23 de junio de 2026' });
 
 const positivo = (n: number | undefined): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0;
-const es = (n: number, decimales = 1) => n.toLocaleString('es-CO', { maximumFractionDigits: decimales });
+const es = (n: number, decimales = 1) => numeroEs(n, decimales);
 
 export type ServicioId = '1f2h' | '1f3h' | '2f3h' | '3f4h';
 export interface Servicio {

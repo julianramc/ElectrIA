@@ -2,6 +2,7 @@ import type { Ref, Resultado } from '../resultado';
 import { irradianciaEnPlano, pasoVidrio, pasoVidrioDifusa, type Irradiancia, type Plano } from './irradiancia';
 import { posicionSolar, type Lugar, type Sol } from './posicionSolar';
 import { perdidasTotales_pct, potenciaAC_W, potenciaDC_W, temperaturaCelda_C, type Montaje } from './potencia';
+import { numeroEs } from '../numeroEs';
 
 /** Lo que entrega un sistema fotovoltaico en un instante, con sus pasos. */
 
@@ -43,7 +44,7 @@ export const REFERENCIAS_FV: Ref[] = [
   { norma: 'NREL/TP-6A20-62641', numeral: 'PVWatts versión 5, potencia DC y AC', edicion: '2014' }
 ];
 
-const num = (x: number, d = 1) => x.toLocaleString('es-CO', { maximumFractionDigits: d });
+const num = (x: number, d = 1) => numeroEs(x, d);
 const diaDelAnio = (ms: number) => Math.floor((ms - Date.UTC(new Date(ms).getUTCFullYear(), 0, 1)) / 86400000) + 1;
 
 /** Fracción de luz difusa que pasa el vidrio. Depende solo de la inclinación. */

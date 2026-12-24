@@ -1,5 +1,6 @@
 import type { Paso, Ref, Resultado } from '../resultado';
 import T from '../../norms/tables/iva-co.json';
+import { numeroEs } from '../numeroEs';
 
 /** Del costo directo al total: administración, imprevistos, utilidad (AIU) e IVA. */
 
@@ -12,7 +13,7 @@ export interface TotalPresupuesto { directo: number; administracion: number; imp
 export const IVA_PCT = T.tarifaGeneral_pct;
 const ref = (x: { norma: string; numeral: string; edicion: string }): Ref => ({ norma: x.norma, numeral: x.numeral, edicion: x.edicion });
 const valido = (n: number | undefined) => (n !== undefined && Number.isFinite(n) && n >= 0 && n <= 100 ? n : 0);
-const pct = (n: number) => n.toLocaleString('es-CO', { maximumFractionDigits: 2 }), pesos = (n: number) => n.toLocaleString('es-CO', { maximumFractionDigits: 0 });
+const pct = (n: number) => numeroEs(n, 2), pesos = (n: number) => numeroEs(n, 0);
 
 export function totalPresupuesto(directo: number, a: Aiu = {}): Resultado<TotalPresupuesto> {
   const advertencias: string[] = [], pasos: Paso[] = [{ nombre: 'Costo directo', formula: 'suma de cantidad × (suministro + instalación)', valor: directo, unidad: '$' }];
