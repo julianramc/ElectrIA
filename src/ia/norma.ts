@@ -35,8 +35,10 @@ function conPasaje(h: Hallazgo, pregunta: string, b: Buscador): string {
 function buscarDoble(b: Buscador, pregunta: string | undefined, consulta: string): Hallazgo[] {
   const a = pregunta ? b.buscar(pregunta, 3) : [], c = b.buscar(consulta, 3), junto: Hallazgo[] = [];
   for (let i = 0; i < 3; i++) for (const h of [a[i], c[i]]) if (h && !junto.some((x) => x.articulo.numeral === h.articulo.numeral && x.articulo.libro === h.articulo.libro)) junto.push(h);
-  const seguros = junto.filter((h) => h.seguro);
-  return (seguros.length ? seguros : junto).slice(0, 4);
+  // Las definiciones nombran casi todo y no exigen nada: van de últimas, salvo que se pregunte qué es algo.
+  const define = /\b(?:que (?:es|son|significa|quiere decir)|defin\w+)\b/.test(sinTildes(`${pregunta ?? ''} ${consulta}`).toLowerCase()), ultimo = (h: Hallazgo) => !define && /^definiciones/i.test(h.articulo.titulo);
+  const seguros = junto.filter((h) => h.seguro), orden = seguros.length ? seguros : junto;
+  return [...orden.filter((h) => !ultimo(h)), ...orden.filter(ultimo)].slice(0, 4);
 }
 
 const raices = (t: string) => new Set((sinTildes(t).toLowerCase().match(/[a-z0-9]{4,}/g) ?? []).map(raiz));

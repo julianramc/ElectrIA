@@ -38,7 +38,7 @@ export function calificarCaso(caso, turno, borrador) {
     else if (!usadas.some((p) => Object.entries(e.datos ?? {}).every(([k, v]) => dato(p.datos, k, v)))) mal.push(`datos: ${JSON.stringify(usadas.map((p) => p.datos))}`);
   }
   if (e.numerales) {
-    const leidos = turno.muestras.flatMap((m) => (m.tipo === 'norma' ? m.hallazgos.slice(0, 3).map((h) => h.articulo.numeral) : m.tipo === 'articulo' ? [m.articulo.numeral] : []));
+    const leidos = turno.muestras.flatMap((m) => (m.tipo === 'norma' ? m.hallazgos.map((h) => h.articulo.numeral) : m.tipo === 'articulo' ? [m.articulo.numeral] : []));
     const escritos = [...turno.texto.matchAll(/\d+(?:\.\d+)+/g)].map((m) => m[0]);
     const es = (n) => e.numerales.some((x) => n === x || n.startsWith(`${x}.`) || x.startsWith(`${n}.`) && n.split('.').length > 2);
     if (!leidos.some(es)) mal.push(`no leyó ${e.numerales.join(' o ')}; leyó ${leidos.join(', ') || 'nada'}`);

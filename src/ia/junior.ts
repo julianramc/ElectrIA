@@ -1,5 +1,6 @@
 import { hablaDePantalla, pidePantalla } from './app';
 import { AGENTES, leerReparto, promptDe, REPARTO, type Agente, type AgenteId } from './agentes';
+import { sinTildes } from '../consulta/raiz';
 import { correrHerramienta, esquemaDe, actual, type Hecho, type Muestra, type Sesion } from './herramienta';
 import { RespuestaMala, type Mensaje, type Motor, type Peticion, type RespuestaModelo } from './motor';
 import { medidasDe, numeralesDe, numerosDe, numerosDichos, numerosSinFuente } from './numeros';
@@ -58,6 +59,9 @@ export function respuestaDeHechos(pasos: readonly PasoTurno[]): string {
   }
 }
 
+/** Las palabras con que se pregunta por una obligación. */
+const EXIGE = /\b(?:deben?|toca|obliga\w*|exigen?|permiten?|prohiben?|requieren?|hay que|se (?:puede|necesita)n?|(?:min|max)im[oa]s?)\b/;
+
 /** De una pregunta con dos partes, la que no es una cuenta. */
 function parteDeNorma(q: string): string {
   const partes = q.split(/\s+y\s+|[?.;]\s*/).filter((p) => p.trim().split(/\s+/).length > 2), otras = partes.filter((p) => !numerosDe(p).length);
@@ -88,6 +92,12 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
   })).texto);
   // Lo que el RETIE sí trata no se contesta de memoria.
   if (!o.agentes && turno.agentes[0] === 'charla' && await enRetie().catch(() => false)) turno.agentes = ['norma'];
+  // Una cuenta sin una sola cifra suele ser otra cosa: «¿en qué obras toca…?» es norma y «¿cómo hago el presupuesto?» es la app.
+  if (!o.agentes && turno.agentes.join() === 'calculo' && !anteriores.length && !numerosDichos(pregunta).length) {
+    const q = sinTildes(pregunta).toLowerCase();
+    if (/^\W*(?:como|donde)\b/.test(q) && hablaDePantalla(pregunta)) turno.agentes = ['app'];
+    else if (EXIGE.test(q) && !/\b(?:calibre|breaker|amperios)\b/.test(q) && await enRetie().catch(() => false)) turno.agentes = ['norma'];
+  }
 
   // Con qué cifras se puede calcular: las que escribió la persona, las de la conversación y las que vayan dando las herramientas. En la respuesta pueden salir
   // además las del proyecto abierto y los nombres de las normas; en un cálculo no, porque «TD-1» no es 1 kW.

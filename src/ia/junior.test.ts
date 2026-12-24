@@ -77,6 +77,12 @@ describe('el ingeniero junior', () => {
     expect(falso.texto).toBe('Esto es lo que dice el RETIE.');
   });
 
+  it('una definición no le gana al artículo que exige', async () => {
+    const primero = async (q: string) => { const m = (await preguntar(q, sesion(), [], motorDe(reparto('norma'), [{ herramienta: 'buscar_retie', datos: { consulta: q } }], 'Está en el artículo.'))).muestras[0]; return m.tipo === 'norma' ? m.hallazgos[0].articulo.titulo : ''; };
+    expect(await primero('¿a qué altura máxima va el breaker?')).toBe('Interruptores automáticos de baja tensión');
+    expect(await primero('¿Qué significa interruptor de falla a tierra?')).toMatch(/^Definiciones/);
+  });
+
   it('si el modelo olvida la cita, la app la pone', async () => {
     const buscar = [{ herramienta: 'buscar_retie', datos: { consulta: 'caja de inspección puesta a tierra dimensiones' } }];
     const t = await preguntar('¿De qué tamaño es la caja para revisar la varilla de tierra?', sesion(), [], motorDe(reparto('norma'), buscar, 'La caja de inspección del electrodo de puesta a tierra debe tener dimensión interna mínima de 30 cm por 30 cm, o 30 cm de diámetro si es circular.'));
@@ -121,6 +127,15 @@ describe('el ingeniero junior', () => {
     expect(await preguntar(pregunta, sesion(), [], motorDe(reparto('app'), perdido, '', buscar, 'Es de advertencia (RETIE 1.3.3.3).'))).toMatchObject({ agentes: ['app', 'norma'], texto: 'Es de advertencia (RETIE 1.3.3.3).' });
   });
 
+  it('una cuenta sin cifras se le pasa a quien sí la contesta', async () => {
+    const a = await preguntar('¿Con cuántas cuentas de energía ya se necesita diseño?', sesion(), [], motorDe(reparto('calculo'), [{ herramienta: 'buscar_retie', datos: { consulta: 'cuentas de energía diseño' } }], 'Depende de la obra (RETIE 3.3.1).'));
+    expect(a.agentes).toEqual(['norma']);
+    const b = await preguntar('¿cómo hago el presupuesto de la obra?', sesion(), [], motorDe(reparto('calculo'), [{ herramienta: 'ayuda_de_la_app', datos: { tema: 'presupuesto' } }], 'En Cantidades de obra.'));
+    expect(b.agentes).toEqual(['app']);
+    const c = await preguntar('¿qué calibre uso para una estufa eléctrica?', sesion(), [], motorDe(reparto('calculo'), [{ herramienta: 'circuito_completo', datos: {} }], '¿De cuántos vatios es?'));
+    expect(c.agentes).toEqual(['calculo']);
+  });
+
   it('si el modelo confunde vatios con kilovatios, la cuenta sale bien', async () => {
     const m = motorDe(reparto('calculo'), [{ herramienta: 'corriente_de_carga', datos: { potencia_kW: 3500, tension_V: 240, fases: 1, factor_potencia: 0.9 } }], 'Son 16,2 A.');
     const t = await preguntar('corriente de una carga de 3500 W a 240 V monofásica', sesion(), [], m);
@@ -146,7 +161,7 @@ describe('el ingeniero junior', () => {
 
   it('si nada sirvió y se parece a una pantalla, atiende la guía de la app', async () => {
     const m = motorDe(reparto('calculo'), [{ herramienta: 'no_existe', datos: {} }], '', [{ herramienta: 'ayuda_de_la_app', datos: { tema: 'presupuesto' } }], 'En Cantidades de obra.');
-    expect((await preguntar('¿cómo hago el presupuesto de la obra?', sesion(), [], m)).muestras).toMatchObject([{ tipo: 'abrir', vista: 'boq' }]);
+    expect((await preguntar('necesito el presupuesto de la obra', sesion(), [], m)).muestras).toMatchObject([{ tipo: 'abrir', vista: 'boq' }]);
   });
 
   it('si el modelo insiste en calcular sin los datos, la app los pide', async () => {
