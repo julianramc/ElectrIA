@@ -41,11 +41,16 @@ function buscarDoble(b: Buscador, pregunta: string | undefined, consulta: string
 
 const raices = (t: string) => new Set((sinTildes(t).toLowerCase().match(/[a-z0-9]{4,}/g) ?? []).map(raiz));
 
-/** El artículo del que salió una respuesta que se escribió sin su cita: el que comparte más de la mitad de sus palabras. undefined si no es claro. */
+/** El artículo del que salió una respuesta que se escribió sin su cita: el que comparte la mitad de sus palabras en el párrafo que se encontró o, si no, seis de cada diez en
+ * todo el artículo, porque el modelo también lee otros párrafos. undefined si no es claro. */
 export function citaQueFalta(texto: string, hallazgos: readonly Hallazgo[]): string | undefined {
   const r = [...raices(texto)];
-  const mejor = hallazgos.map((h) => { const a = raices(`${h.articulo.titulo} ${h.pasaje} ${h.ademas?.pasaje ?? ''}`); return { h, n: r.filter((x) => a.has(x)).length / Math.max(1, r.length) }; }).sort((x, y) => y.n - x.n)[0];
-  return mejor && mejor.n >= 0.5 ? `RETIE ${mejor.h.articulo.numeral}` : undefined;
+  const mejor = (de: (h: Hallazgo) => string, minimo: number) => {
+    const m = hallazgos.map((h) => { const a = raices(`${h.articulo.titulo} ${de(h)}`); return { h, n: r.filter((x) => a.has(x)).length / Math.max(1, r.length) }; }).sort((x, y) => y.n - x.n)[0];
+    return m && m.n >= minimo ? m.h : undefined;
+  };
+  const h = mejor((x) => `${x.pasaje} ${x.ademas?.pasaje ?? ''}`, 0.5) ?? mejor((x) => x.articulo.texto.map((t) => t.texto).join(' '), 0.6);
+  return h && `RETIE ${h.articulo.numeral}`;
 }
 
 export const NORMA: HerramientaIA[] = [
