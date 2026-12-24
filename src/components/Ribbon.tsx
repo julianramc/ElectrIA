@@ -511,7 +511,7 @@ export const tabForStage = (s: DesignStage): RibbonTab => STAGE_TABS.find((t) =>
 const TAB_VIEWS: Record<RibbonTab, MainView[]> = {
   schedule: ['load-schedule', 'enclosure'],
   sld: ['design', 'panels', 'enclosure', 'engines', 'calculators', 'drawings', 'drawing-register'],
-  mv: ['mv-side', 'sizing', 'substation-area'],
+  mv: ['transformador', 'mv-side', 'sizing', 'substation-area'],
   home: ['projects', 'dashboard', 'help', 'parameters', 'titleblock', 'building', 'design'],
   concept: ['building', 'load-assessment', 'sizing', 'substation-area', 'space-planning', 'dashboard'],
   schematic: ['panels', 'design', 'busbar', 'pfc', 'ups', 'solar', 'lightning', 'earth-schematic', 'elv', 'inbox', 'drawings', 'drawing-register'],
@@ -975,6 +975,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
 
   const stageGroups: Record<Exclude<RibbonTab, 'schedule' | 'sld'>, Tool[][]> = {
     mv: [[
+      ...(enColombia() ? [view('transformador', tr('Transformador'), TransformerIcon, tr('Transformador: potencia, fusible, interruptor, pérdidas y caída'))] : []),
       view('mv-side', tr('MV side'), Zap, tr('MV side: substation schedule, grid supply, generators and sync panel, transformers and RMUs')),
       view('sizing', tr('Tx & Gen sizing'), TxGenSizingIcon, tr('Transformer and generator sizing: size list, duty / standby, generator boards and motor start')),
       view('substation-area', tr('Substation area'), Building2, tr('Minimum substation, RMU and LV room areas (Dubai Municipality DM-D-013)'))

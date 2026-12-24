@@ -1,0 +1,14 @@
+{
+  "norma": "NTC 2050",
+  "edicion": "Segunda actualización, 2020",
+  "tabla": "450.3(A)",
+  "pagina": 437,
+  "paginaPdf": 438,
+  "nota": "Protección máxima, en porcentaje de la corriente nominal, para transformadores de más de 1.000 V. La tabla es una imagen en la copia digital: se transcribió de su descripción y coincide con la 450.3(A) del NEC.",
+  "filas": [
+    {"lugar": "cualquiera", "impedanciaHasta_pct": 6, "primarioInterruptor_pct": 600, "primarioFusible_pct": 300, "secundarioMtInterruptor_pct": 300, "secundarioMtFusible_pct": 250, "secundarioBt_pct": 125},
+    {"lugar": "cualquiera", "impedanciaHasta_pct": 10, "primarioInterruptor_pct": 400, "primarioFusible_pct": 300, "secundarioMtInterruptor_pct": 250, "secundarioMtFusible_pct": 225, "secundarioBt_pct": 125},
+    {"lugar": "supervisado", "impedanciaHasta_pct": 6, "primarioInterruptor_pct": 600, "primarioFusible_pct": 300, "secundarioMtInterruptor_pct": 300, "secundarioMtFusible_pct": 250, "secundarioBt_pct": 250},
+    {"lugar": "supervisado", "impedanciaHasta_pct": 10, "primarioInterruptor_pct": 400, "primarioFusible_pct": 300, "secundarioMtInterruptor_pct": 250, "secundarioMtFusible_pct": 225, "secundarioBt_pct": 250}
+  ]
+}
