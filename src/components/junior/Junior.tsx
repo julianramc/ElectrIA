@@ -12,6 +12,7 @@ import type { Project } from '../../types';
 import { AbrirNorma, Boton, numero, Sello, TarjetaCalculo } from '../../ui/design';
 import type { MainView } from '../../views';
 import { Cuenta } from '../Consulta';
+import { PaginaOficial } from '../TextoNorma';
 import { ModeloLocal } from './ModeloLocal';
 import { useModelo } from './useModelo';
 import './junior.css';
@@ -56,6 +57,7 @@ function Pasajes({ hallazgos, texto }: { hallazgos: Hallazgo[]; texto: string })
           <summary><span>{cita(h.articulo)}. {h.articulo.titulo}</span></summary>
           <div>
             <blockquote>{h.pasaje}</blockquote>
+            {/^Tabla \d/m.test(h.pasaje) && <PaginaOficial articulo={h.articulo} pagina={h.pagina} plegada />}
             <p className="ed-nota">Página {h.pagina}. {h.articulo.edicion}</p>
             <Boton onClick={abrir({ norma: `RETIE L${h.articulo.libro}`, numeral: `Artículo ${h.articulo.numeral}`, edicion: h.articulo.edicion })}>Ver el artículo completo</Boton>
           </div>

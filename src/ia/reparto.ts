@@ -18,7 +18,7 @@ const DEL_PROYECTO = /\b(?:proyecto|circuitos?|tableros?|td-?\w+)\b/;
 const TODA_LA_CASA = /\b(?:el proyecto|la casa|mi casa|la instalacion|la vivienda|la obra)\b/;
 const ESTADO = /\b(?:cargas?|demanda|resumen|como va|cumpl\w+|incumpl\w+|falta\w*|pendientes?|revis\w+|corriente|mal[oa]?)\b/;
 /** Las palabras con que se pregunta por una obligación. */
-const EXIGE = /\b(?:deben?|toca|obliga\w*|exigen?|permiten?|prohiben?|requieren?|hay que|se (?:puede|necesita|acepta|permite|exige)n?|(?:min|max)im[oa]s?)\b/;
+const EXIGE = /\b(?:deben?|toca|obliga\w*|exigen?|permiten?|prohiben?|requieren?|hay que|se (?:puede|necesita|acepta|permite|exige)n?|(?:desde|hasta|a partir de|cada) cuant[oa]s?|(?:min|max)im[oa]s?)\b/;
 const NORMA = /\b(?:retie|normas?|reglamento|dictamen|certificad\w*)\b/;
 /** «Dónde saco…», «cómo hago…», «por dónde entro»: quien pregunta quiere usar la app. «¿Dónde va el DPS?» no es eso. */
 const YO_HAGO = /\b(?:donde|en que parte|por donde|como|puedo)\b(?: \w+){0,2} (?:abro|abrir|busco|buscar|calculo|cambio|cambiar|configuro|dibujo|dibujar|diseno|disenar|dimensiono|dimensionar|encuentro|entro|escojo|escribo|exporto|exportar|guardo|hago|hacer|imprimo|imprimir|importo|lleno|meto|miro|paso|pongo|reviso|saco|sacar|veo|ver|balanceo)\b/;
@@ -26,10 +26,12 @@ const PIDE_VER = /^(?:(?:por favor|ahora|y) )*(?:abre\w*|abrir|lleva\w*|muestra\
 const GUIA = /\b(?:como (?:se )?(?:conect|instal|mont|cable)\w+|conectar (?:un|una|el|la)\b).*\b(?:tomas?|tomacorriente|suiches?|interruptor|conmutables?|ducha|fotocelda|motor|guardamotor)\b/;
 const TAMANO = /\b(?:transformador|planta|ups|circuito|calibre|cables?|breaker|interruptor|tubo|tuberia|proteccion|conductor|amperios|corriente|kva|paneles)\b/;
 
+/** Lo que preguntan es el tamaño de algo: eso se calcula, aunque digan «debe llevar». */
+const QUE_TAMANO = /\b(?:que|cual(?:es)?|cuant[oa]s?|de que) (?:es el |es la |el |la )?(?:transformador|planta|ups|calibre|cables?|breaker|interruptor|tubo|tuberia|proteccion|conductor|corriente|kva|paneles|circuito)\b/;
 const PARA_MI = /\b(?:uso|pongo|lleva|necesit\w+|compro|instalo|sirve|dimension\w+|calcul\w+|me da)\b/;
 const CONSUMO = /\b(?:genera|energia|gasta|consume|cuesta|pago|horas|mes|paneles|solar)\b/;
 const SALUDO = /^(?:hola|buen[oa]s (?:dias|tardes|noches)|buenas|gracias|listo|ok|que mas)\b/;
-const CONCEPTO = /^(?:explica\w*|que (?:es|son)|para que sirve|que diferencia|en que me)\b/;
+const CONCEPTO = /^(?:explica\w*|que (?:es|son)|para que sirve|que diferencia|en que me)\b/, PARA_QUE = /^(?:explica\w*|para que sirven?|que diferencia)\b/;
 
 /** La parte de la pregunta que se atiende aparte: «…y dime dónde lo veo», «…y llévame al cuadro». */
 const Y_LA_APP = / y (?:dime (?:donde|como)|llevame|abre\w*|muestrame|ensename)\b/;
@@ -62,6 +64,8 @@ export async function repartirPorReglas(pregunta: string, proyecto: Project | un
   if (medidas.length > 1 && !norma && (TAMANO.test(q) || medidas.some((m) => ['potencia', 'corriente', 'energía'].includes(m.familia)))) return y('calculo');
   if (medidas.length && !norma && CONSUMO.test(q) && medidas.some((m) => ['potencia', 'energía'].includes(m.familia))) return ['calculo'];
   if (/\b(?:milimetros cuadrados|mm2)\b/.test(q) && /\b\d{1,3}(?: 0)?\b/.test(q)) return ['calculo'];
+  if (PARA_QUE.test(q) && !norma && !hablaDePantalla(pregunta)) return ['charla'];
+  if (EXIGE.test(q) && !QUE_TAMANO.test(q) && medidas.length < 2 && await enRetie()) return ['norma'];
   // Lo que queda y el RETIE trata: norma, menos cuando piden el tamaño de algo sin dar los datos, que hay que preguntarlos.
   if (!medidas.some((m) => ['potencia', 'corriente', 'longitud'].includes(m.familia)) && (norma || !(TAMANO.test(q) && PARA_MI.test(q))) && await enRetie()) return ['norma'];
   if (CONCEPTO.test(q)) return ['charla'];

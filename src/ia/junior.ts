@@ -49,7 +49,7 @@ const frasesDe = (t: string) => t.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡«(
 export function respuestaDeHechos(pasos: readonly PasoTurno[]): string {
   const m = pasos.map((p) => p.hecho).filter((h) => !h.error).pop()?.muestra, faltan = pasos.map((p) => p.hecho.faltan).filter(Boolean).pop();
   if (!m && faltan) return `Para hacerlo dime ${faltan.length > 1 ? `${faltan.slice(0, -1).join(', ')} y ` : ''}${faltan[faltan.length - 1]}.`;
-  if (!m) return pasos.length ? 'No pude resolverlo con esos datos. Escríbelo con la tensión, la potencia y la distancia, o de otra manera.' : 'No entendí la pregunta. Escríbela de otra manera.';
+  if (!m) return pasos.length ? 'No pude resolverlo con esos datos. Escríbelo con la tensión, la potencia y la distancia, o de otra manera.' : 'No tengo cómo responder eso con certeza. Sé buscar en el RETIE, hacer los cálculos de la app, trabajar en tu proyecto y mostrarte dónde está cada cosa.';
   switch (m.tipo) {
     case 'calculo': return 'Este es el resultado. Los pasos y las normas están en la tarjeta.';
     case 'norma': return m.hallazgos.length ? 'Esto es lo que dice el RETIE.' : 'No encontré eso en el RETIE.';
@@ -62,12 +62,16 @@ export function respuestaDeHechos(pasos: readonly PasoTurno[]): string {
 
 /** «¿Qué calibre uso?» es para un trabajo suyo: ahí hay que preguntarle los datos. */
 const PARA_LO_MIO = /\b(?:uso|pongo|compro|instalo|mi|mis)\b/i;
+/** Lo que un modelo pequeño le escribe a la app y no a la persona. */
+const DISCULPA = /^(?:disculp|perd[oó]n|lamento)[^.]*\b(?:herramienta|error|confusi[oó]n|respuesta|informaci[oó]n que)/i;
 const NO_DICE = /\bno (?:lo |la )?(?:dice|especifica|menciona|establece|trae|indica|habla|contiene|define|encontr\w+)\b/i;
 
 /** De una pregunta con dos partes, la que no es una cuenta. */
 function parteDeNorma(q: string): string {
   const partes = q.split(/\s+y\s+|[?.;]\s*/).filter((p) => p.trim().split(/\s+/).length > 2), otras = partes.filter((p) => !numerosDe(p).length);
-  return otras.length && otras.length < partes.length ? otras.join(' ') : q;
+  // «Calcula la caída de una acometida… y dime cuánto permite el RETIE»: de qué se habla está en la otra parte.
+  const tema = partes.filter((p) => numerosDe(p).length).join(' ').replace(/\S*\d\S*(?:\s+(?:k?[vw]a?|voltios|amperios|metros|m|a|awg|hp|watts|vatios)\b)?/gi, ' ').replace(/\s+/g, ' ').trim();
+  return otras.length && otras.length < partes.length ? [...otras, tema].join('. ') : q;
 }
 
 /** Quita marcas de formato que la pantalla no dibuja. */
@@ -176,14 +180,14 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
       // No todo motor obliga a usar una herramienta aunque se le pida. Sin ella, lo que escriba sale de su memoria: se le insiste una vez.
       if (paso === 0 && herramientas.length && !ultimo) { insistido = true; mensajes.push({ role: 'assistant', content: r.texto }, { role: 'user', content: 'Usa una herramienta para averiguarlo antes de responder.' }); continue; }
       o.alAvanzar?.({ tipo: 'escribiendo' });
-      const texto = limpiar(r.texto);
+      const texto = frasesDe(limpiar(r.texto)).filter((f) => !DISCULPA.test(f)).join(' ');
       if (!texto) return '';
       const malos = [...sinFuente(texto), ...numeralesDe(texto).filter((n) => !conocido(n))];
       if (!malos.length) return texto;
       if (!corregido && !ultimo) {
         corregido = true;
         turno.correcciones++;
-        mensajes.push({ role: 'assistant', content: r.texto }, { role: 'user', content: `Esto no salió de ninguna herramienta: ${[...new Set(malos)].join(', ')}. Escribe otra vez la respuesta sin eso, o usa una herramienta para obtenerlo.` });
+        mensajes.push({ role: 'assistant', content: r.texto }, { role: 'user', content: `Esto no salió de ninguna herramienta: ${[...new Set(malos)].join(', ')}. Vuelve a contestar «${sesion.pregunta}» sin eso, o usa una herramienta para obtenerlo. No te disculpes ni hables de este mensaje.` });
         continue;
       }
       const frases = frasesDe(texto), buenas = frases.filter((f) => !sinFuente(f).length && numeralesDe(f).every(conocido));
