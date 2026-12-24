@@ -19,12 +19,15 @@ const plano = (t: string) => llano(t);
 export const sigue = (pregunta: string): boolean => /^\W*(?:y|pero|entonces|o)\b/.test(plano(pregunta)) || pregunta.trim().split(/\s+/).length < 4;
 
 /** La guía que pide «¿cómo conecto un toma?». Cada una se reconoce por lo que se conecta. */
-const DE_GUIA: [RegExp, RegExp][] = [[/fotocelda/, /fotocelda/], [/conmutable|suiche|interruptor/, /suiche|conmutable/], [/ducha/, /ducha/], [/motor|guardamotor/, /motor/], [/\btomas?\b|tomacorriente/, /toma/]];
+const DE_GUIA: [RegExp, RegExp][] = [
+  // Las solares van primero: «cómo conecto las baterías de los paneles al inversor» también nombra otras cosas. Sin más señas, la conectada a la red es la más común.
+  [/(?=.*(?:solar|panel|fotovoltaic)).*bomb/, /bomb/], [/microinversor/, /microinversor/], [/(?=.*(?:solar|panel|fotovoltaic|inversor)).*hibrid/, /hibrid/], [/(?=.*(?:solar|panel|fotovoltaic|inversor)).*(?:bateria|aislad|sin red|no (?:hay|llega))/, /aislad/], [/solar|paneles|fotovoltaic/, /solar red/],
+  [/fotocelda/, /fotocelda/], [/conmutable|suiche|interruptor/, /suiche|conmutable/], [/ducha/, /ducha/], [/motor|guardamotor/, /motor/], [/\btomas?\b|tomacorriente/, /toma/]];
 function guiaDe(pregunta: string): string | undefined {
   const q = plano(pregunta);
   if (!/\b(?:conect\w+|instal(?:o|a|ar|an|e)|mont(?:o|a|ar|an|e)|cable(?:o|a|ar|an|e)|cableado|alambr(?:o|a|ar|an|ado))\b/.test(q)) return undefined;
   const de = DE_GUIA.find(([re]) => re.test(q))?.[1];
-  return de && GUIAS.find((g) => de.test(plano(`${g.id} ${g.titulo}`)))?.id;
+  return de && GUIAS.find((g) => de.test(plano(`${g.id} ${g.titulo}`).replace(/-/g, ' ')))?.id;
 }
 
 const ciudadDe = (q: string) => CIUDADES.find((c) => { const n = plano(c.sitio).split(/[,(]| d\.? ?c\b/)[0].trim(); return new RegExp(`\\b${n}\\b`).test(q); })?.sitio.split(',')[0];

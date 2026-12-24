@@ -188,9 +188,11 @@ export function crearVisor(canvas: HTMLCanvasElement, m: Montaje, alPerder: () =
       const van = new Set(estado.conCorriente);
       for (const c of largos) {
         if (!van.has(c.id)) continue;
+        const atras = estado.alReves?.includes(c.id);
         const cuantos = Math.max(1, Math.floor(c.largo * PUNTOS_POR_CM));
         for (let i = 0; i < cuantos; i++) {
-          c.curva.getPointAt(((i / cuantos) + recorrido / c.largo) % 1, lugar);
+          const t = ((i / cuantos) + recorrido / c.largo) % 1;
+          c.curva.getPointAt(atras ? 1 - t : t, lugar);
           puntos.setMatrixAt(n++, matriz.makeTranslation(lugar));
         }
       }

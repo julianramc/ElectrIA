@@ -46,7 +46,7 @@ const LISTA = /\b(?:mis|estos) (?:circuitos|tableros)\b|\b(?:que|cuales|cuant[oa
 const PIDE_VER = /^(?:(?:por favor|ahora|y) )*(?:abre\w*|abrir|lleva\w*|muestra\w*|ensena\w*|exporta\w*|imprim\w+|ve a|vamos a|(?:quiero|necesito) (?:ver|abrir|sacar|exportar|imprimir|entrar|buscar|ir|hacer)) /;
 /** «Necesito el presupuesto de la obra», «dame el cuadro de cargas». */
 const DAME = /^(?:(?:por favor|oye) )*(?:necesito|quiero|dame|sacame) (?:el|la|los|las|mis?) /;
-const GUIA = /\b(?:como (?:se )?(?:conect|instal|mont|cable)\w+|conectar (?:un|una|el|la)\b).*\b(?:tomas?|tomacorriente|suiches?|interruptor|conmutables?|ducha|fotocelda|motor|guardamotor)\b/;
+const GUIA = /\b(?:como (?:se )?(?:conect|instal|mont|cable)\w+|conectar (?:un|una|el|la)\b).*\b(?:tomas?|tomacorriente|suiches?|interruptor|conmutables?|ducha|fotocelda|motor|guardamotor|solar(?:es)?|paneles|fotovoltaic[oa]s?|microinversor(?:es)?)\b/;
 const TAMANO = /\b(?:transformador|planta|ups|circuito|calibre|cables?|breaker|interruptor|tubo|tuberia|proteccion|conductor|amperios|corriente|kva|paneles)\b/;
 
 /** Pide el resultado de una cuenta o el tamaño de algo. */

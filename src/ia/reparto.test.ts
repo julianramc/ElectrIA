@@ -145,6 +145,13 @@ describe('el primer paso', () => {
     expect(['¿cómo conecto un toma?', 'enséñame a conectar una luz con fotocelda', '¿cómo se conecta un suiche conmutable?', 'cómo instalo la ducha', '¿dónde está el unifilar?'].map(cual)).toEqual(['toma', 'fotocelda', 'suiche', 'ducha', undefined]);
   });
 
+  it('de un sistema solar abre la guía de su tipo', async () => {
+    const cual = (q: string) => primerPaso('app', q, false)?.datos.cual;
+    expect(['¿cómo instalo paneles solares?', '¿cómo conecto un sistema solar aislado?', '¿cómo conecto las baterías de los paneles al inversor?', 'cómo se instala un inversor híbrido con paneles'].map(cual)).toEqual(['solar-red', 'solar-aislado', 'solar-aislado', 'solar-hibrido']);
+    expect(await reglas('¿cómo instalo paneles solares en mi casa?')).toEqual(['app']);
+    expect(await reglas('¿Qué debe cumplir la instalación de paneles solares según el RETIE?')).toEqual(['norma']);
+  });
+
   it('en la norma busca con las palabras de la persona, menos cuando sigue otra pregunta', () => {
     expect(primerPaso('norma', '¿De qué color es el neutro?', false)).toEqual({ nombre: 'buscar_retie', datos: { consulta: '¿De qué color es el neutro?' } });
     expect(primerPaso('norma', '¿y en el baño?', true)).toBeUndefined();

@@ -88,7 +88,7 @@ export const APP: HerramientaIA[] = [
     }
   }),
   herramientaIA({
-    nombre: 'guia_de_instalacion', descripcion: 'Abre la guía paso a paso, con esquema en 3D, para conectar una luz con fotocelda, un toma, un suiche conmutable, una ducha eléctrica o un motor.',
+    nombre: 'guia_de_instalacion', descripcion: 'Abre la guía paso a paso, con esquema en 3D, para conectar una luz con fotocelda, un toma, un suiche conmutable, una ducha eléctrica, un motor o un sistema solar.',
     entradas: { cual: z.enum(GUIAS.map((g) => g.id) as [string, ...string[]]).describe(GUIAS.map((g) => `${g.id} = ${g.titulo}`).join('; ')) },
     usar({ cual }) {
       const g = GUIAS.find((x) => x.id === cual)!;

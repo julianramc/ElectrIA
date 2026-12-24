@@ -1,0 +1,82 @@
+import type { Ref } from '../calc/resultado';
+import { DEFAULT_PANEL } from '../calc/solar';
+import { numeroEs } from '../calc/numeroEs';
+import type { OpcionGuia, PasoGuia } from './tipos';
+
+/** Lo que se repite en las guías solares: el riesgo de la corriente continua, el techo, los conectores y los rótulos. */
+
+const NTC = 'Segunda actualización, 2020';
+export const ntc = (numeral: string): Ref => ({ norma: 'NTC 2050', numeral, edicion: NTC });
+/** Lo que se citó de la NTC sin poder abrir su PDF. */
+export const NTC_POR_CONFIRMAR = 'Lo citado de la NTC 2050 en este tema sale de resúmenes públicos del NEC, la norma en la que se basa. Confírmalo en tu ejemplar antes de firmar.';
+
+export const AVISO_SOLAR = 'Un panel con luz siempre tiene voltaje, y ningún breaker lo apaga. En serie los voltajes se suman: con diez paneles pasan de 400 V de continua. '
+  + 'Si abres un conector con corriente se forma un arco que no se apaga solo, porque la continua no pasa por cero.';
+export const AVISO_BATERIA = 'Una batería tampoco se apaga: en corto da miles de amperios, funde una llave y quema.';
+export const PARAR_SOLAR = [
+  'Hay que subir al techo y no tienes arnés, línea de vida y otra persona contigo, o está mojado o con viento.',
+  'Nadie ha confirmado que el techo aguanta el peso de los paneles y el empuje del viento.',
+  'Tu multímetro no mide por lo menos 600 V de corriente continua, categoría III.',
+  'Un panel tiene el vidrio roto o un conector quemado: así como está, sigue dando voltaje con sol.'
+];
+
+export const TECHO: OpcionGuia = {
+  id: 'techo', pregunta: '¿Dónde van los paneles?', valores: [
+    { id: 'teja', texto: 'Teja', ayuda: 'Teja de barro. Los ganchos entran por debajo de la teja y se atornillan a la viga.' },
+    { id: 'lamina', texto: 'Lámina', ayuda: 'Zinc o termoacústica. Si es fibrocemento viejo puede tener asbesto: no lo perfores ni lo cortes.' },
+    { id: 'placa', texto: 'Placa', ayuda: 'Terraza de concreto. Los paneles van sobre una estructura inclinada.' }
+  ]
+};
+
+export const materialesTecho = (techo: string): string[] => [
+  techo === 'teja' ? 'Ganchos para teja, rieles de aluminio y grapas de borde e intermedias, del mismo fabricante'
+    : techo === 'lamina' ? 'Soportes para lámina con empaque de caucho, rieles de aluminio y grapas de borde e intermedias, del mismo fabricante'
+      : 'Estructura inclinada de aluminio o acero galvanizado, con anclajes o contrapesos calculados para el viento, y grapas'
+];
+
+export function pasosTecho(techo: string): PasoGuia[] {
+  return [
+    { id: 'sombra', titulo: 'Marca dónde van los paneles', detalle: 'Que no les caiga sombra de árboles, tanques o antenas: un panel tapado frena a toda la cadena. Todos los de una cadena van con la misma inclinación y mirando al mismo lado. Deja 30 cm hasta los bordes del techo y un paso para el mantenimiento.' },
+    {
+      id: 'anclajes', titulo: 'Fija los anclajes a la estructura',
+      detalle: techo === 'teja' ? 'Levanta la teja, atornilla el gancho a la viga y vuelve a taparlo. El gancho no debe quedar apoyado en la teja, porque la parte.'
+        : techo === 'lamina' ? 'Atornilla los soportes a las correas y no solo a la lámina, por la parte alta de la onda y con su empaque. Sella cada hueco.'
+          : 'Ancla la estructura a la placa, o ponle los contrapesos del cálculo. Sella cada hueco del impermeabilizante. Inclínala 10° o más para que la lluvia limpie los paneles.',
+      cuidado: 'Arnés enganchado desde que subes, y nadie debajo. La escalera pasa 1 m por encima del alero.'
+    },
+    { id: 'rieles', titulo: 'Pon los rieles', detalle: 'Van nivelados y paralelos. Con las grapas y el panel encima deben quedar por lo menos 10 cm libres hasta el techo, para que pase el aire: un panel caliente produce menos.' }
+  ];
+}
+
+const es = (n: number, d = 0) => numeroEs(n, d);
+/** Con el panel de partida de la app. */
+export const vocDe = (paneles: number): string => `${es(paneles * DEFAULT_PANEL.vocV)} V`;
+export const PANEL_W = es(DEFAULT_PANEL.pmaxW);
+
+/** Armar conectores, subir los paneles y cerrar la cadena. `numero`: el de esta conexión en el esquema. `resalta`: lo que se conecta. */
+export function pasosPaneles(numero: number, paneles: number, resalta: string[]): PasoGuia[] {
+  return [
+    { id: 'mc4', titulo: 'Arma los conectores MC4', detalle: 'Pela de 6 a 7,5 mm, prensa el contacto con la pinza del fabricante y empújalo hasta que suene. Hala suave: no debe salirse. Aprieta la tuerca con su llave. Marca cada punta con + y −.', cuidado: 'No unas un MC4 con uno "compatible" de otra marca: hacen mal contacto, se calientan y pueden iniciar un incendio.' },
+    { id: 'subir', titulo: 'Sube los paneles y fíjalos', detalle: 'Agárralos del marco y no los pises. Las grapas van cerca de un cuarto del largo desde cada punta, y entre panel y panel queda 1 cm. Apriétalas al torque de su ficha. Deja los conectores de cada panel con su tapa.' },
+    {
+      id: 'paneles', titulo: `Conexión ${numero}: los paneles, de últimos`, resalta,
+      detalle: `Primero conecta las dos bajantes a la entrada del seccionador, que sigue abierto, con las puntas del techo tapadas. Después, en el techo, el + de un panel va con el − del siguiente. Quedan libres un + y un −: son los de la cadena, y van a las bajantes. Amarra los cables al riel: no deben tocar el techo ni quedar halados.`,
+      cuidado: 'Desde el primer panel hay voltaje. Guantes aislados, herramienta aislada y nunca las dos puntas al tiempo. Si puedes, tapa los paneles con un plástico negro.'
+    },
+    {
+      id: 'medir-cadena', titulo: 'Mide la cadena antes de cerrar el seccionador',
+      detalle: `Multímetro en voltios de continua, en la entrada del seccionador. Debe dar cerca del número de paneles por su Voc: con ${paneles} de ${PANEL_W} W, unos ${vocDe(paneles)}. Mide también de + a tierra y de − a tierra: las dos lecturas deben caer a cero.`,
+      cuidado: 'Si marca con signo menos, el + y el − están cambiados. Si contra tierra se queda un voltaje fijo, hay un cable pelado. No cierres hasta arreglarlo.'
+    }
+  ];
+}
+
+export const ROTULO_PANELES = 'Rotula los tubos y las cajas de continua: "ADVERTENCIA: FUENTE DE ALIMENTACIÓN FOTOVOLTAICA". Junto al corte principal pon la placa del sistema: voltaje, corriente y potencia máximos en alterna, y voltaje y corriente máximos en continua.';
+export const CABLE_SOLAR = 'Cable solar certificado para fotovoltaica, rojo y negro: su ampacidad debe ser de por lo menos 1,56 veces la Isc del panel (1,25 × 1,25)';
+export const CANALIZACION = 'Tubería solo para la continua: metálica desde que entra a la casa hasta el seccionador. Nunca en el mismo tubo que la alterna';
+export const APAGADO_RAPIDO = 'Apagado rápido: en el techo de un edificio, la NTC 2050 (690.12) pide poder bajar en 30 segundos el voltaje de los cables de los paneles, para los bomberos. Lo hacen unos módulos junto a cada panel, o los microinversores.';
+export const RAYOS = 'Rayos: el RETIE pide evaluar el riesgo (3.17.23 p). El DPS protege de lo que llega por los cables, no de un rayo directo.';
+export const HERRAMIENTAS_SOLAR = [
+  'Multímetro de 600 V o más en continua, categoría III', 'Pinza amperimétrica que mida continua', 'Ponchadora y llaves para MC4', 'Destornillador dinamométrico',
+  'Guantes aislados y gafas', 'Arnés, línea de vida y casco', 'Taladro y nivel', 'Candado y aviso para el breaker'
+];

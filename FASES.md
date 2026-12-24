@@ -15,7 +15,7 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | 4. Media tensión | Hecha, por unir | Ninguna |
 | 5. Copiloto IA y rayos | En curso | Probar la 5.2 en el celular, y 5.6 (falta la norma) |
 | 6. Pulido y publicación | En curso | 6.3 y 6.5 |
-| G. Guías de instalación | En curso | G.1 a G.4 hechas; falta G.5 |
+| G. Guías de instalación | En curso | G.1 a G.4 y G.6 hechas; faltan G.5 y G.7 |
 
 **Lo que sigue depende de Julián:** probar la IA en su celular (5.2), la 6.3 (publicar la página) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
@@ -63,7 +63,7 @@ No unas nada a main. Si falta un valor de norma, no lo inventes: márcalo como p
 - [ ] **Clave de firma fija.** Sin ella, cada APK obliga a desinstalar el anterior y se borran los proyectos. La clave va en los secretos de GitHub, nunca en el repo.
 - [ ] **Barras del sistema en Android:** salen blancas sobre la app oscura.
 - [ ] **Decidir** si se deja activa la copia de seguridad de Android (`allowBackup`).
-- [ ] **Tabla 3.5.b del RETIE** (colores en corriente continua), para el módulo solar.
+- [x] **Tabla 3.5.b del RETIE** (colores en corriente continua): `src/norms/tables/retie-3-5-b.json`; la usan las guías solares.
 - [ ] **Artículo en el panel lateral:** el chip de norma ya abre el panel; falta mostrar el texto del RETIE.
 
 **Cierra cuando** el APK compila en Actions e instala en un Android real, Julián aprueba la página `/estilo` y buscar "puesta a tierra" devuelve artículos
@@ -180,6 +180,9 @@ Agregadas por Julián el 23 dic 2026: guías prácticas, con esquema, para quien
 - [ ] **G.5 Biblioteca de equipos 3D.** Muchos equipos ya modelados (tableros, breakers, luminarias, motores, transformadores, apoyos, paneles) con medidas y bornes, para que la IA de
   la fase 5 los ensamble en un proyecto. La IA solo elige y conecta piezas; las reglas y los números siguen saliendo del motor. La base ya está en `src/equipos3d/`: un montaje es una
   lista de piezas y de cables entre bornes (`Montaje`), que se puede escribir a mano o generar. Va después de la 5.3, que le da a la IA las herramientas del motor.
+- [x] **G.6 Sistemas solares: conectado a la red, aislado con baterías e híbrido.** Pedida por Julián el 24 dic 2026. Cambian según la red, la batería y el techo. Desde la página Solar se
+  abren con los números del proyecto. En 3D se ve por dónde va la energía con sol, de noche y sin red.
+- [ ] **G.7 Microinversores y bombeo solar.** Con la misma forma y las mismas piezas de la G.6.
 
 **Reglas de estas guías:** RETIE y NTC 2050 mandan; lo que es de un producto sale del instructivo de su fabricante, y se cita. Toda guía dice cuándo llamar a un electricista, quita la
 corriente y mide antes de tocar, y conecta la tierra primero y la fase de última. Lo cuida `src/guias/guias.test.ts`.

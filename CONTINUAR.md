@@ -116,7 +116,7 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   `TarjetaCalculo`, `ChipNorma`, `MedidorLimite`, `Sello` y `CampoNumero`. `src/calc/resultado.ts` define `Resultado<T>`.
   - Las pantallas heredadas siguen con `src/theme/tokens.css`, desde la 1.4 con los colores de ElectrIA (paleta `electria`).
   - `src/norms/tables/retie-3-5-a.json` trae los colores de conductores c.a.; una prueba la compara con el PDF si existe
-    `NORMAS_DIR`. Falta la 3.5.b (c.c.), para el módulo solar.
+    `NORMAS_DIR`. La 3.5.b (c.c.) está en `retie-3-5-b.json`, leída del texto de la resolución; falta compararla con el PDF en una prueba.
   - `PanelLateral` ya abre desde un chip; falta mostrar el artículo, que necesita la base de la 0.5.
 - [x] **0.4** Página de estilo: `npm run dev` y abrir `http://localhost:5173/estilo` (en la web publicada, `?estilo`). Muestra
   todos los componentes en oscuro, claro y AMOLED, revisados a 390 px y 1440 px.
@@ -216,7 +216,7 @@ pasando. Cumplido.
 
 ## Guías de instalación
 
-Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). Van en paralelo y no bloquean las fases. No son de un proyecto: la pantalla (`src/components/GuiasInstalacion.tsx`) se abre desde el inicio.
+Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.7 de `FASES.md`). Van en paralelo y no bloquean las fases. No son de un proyecto: la pantalla (`src/components/GuiasInstalacion.tsx`) se abre desde el inicio.
 
 - [x] **G.1** Luz exterior con fotocelda.
   - **Contenido:** `src/guias/`, una guía por archivo. `armar(elegido)` devuelve materiales, pasos y esquema según lo que la persona tiene. Se escribe directo en español, sin `tr()`.
@@ -249,6 +249,18 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). Van en para
   - **Lo que no calcula:** el breaker y el calibre del motor. La guía pide que los calcule un electricista con la corriente de la placa. Más adelante los puede dar el motor de cálculo.
   - **`aviso`:** texto que sale antes que todo en una guía que no es para una primera vez.
   - **Piezas nuevas** (`src/equipos3d/maquinas.ts`): `ducha`, `guardamotor` y `motor`; y `muro` en `pared.ts`. El breaker ya puede ser diferencial.
+- [x] **G.6** Sistemas solares (`src/guias/solarRed.ts`, `solarAislado.ts`, `solarHibrido.ts`).
+  - **Orden de conexión:** tierras, continua sin voltaje, alterna, batería y, de últimos, los paneles: son la fuente que no se puede apagar (Growatt MIN TL-X; Victron SmartSolar). La prueba que pedía
+    la fase de última ahora deja después de ella solo la batería y los paneles.
+  - **Conectado a la red:** el inversor va entre las dos fases, sin neutro. El ejemplo de 5 kW usa `calibreCircuito`: 20,8 A, 30 A y 10 AWG a 240 V.
+  - **Aislado:** neutro y tierra se unen una vez, en el tablero, porque la salida del inversor no tiene referencia (Victron Phoenix). El botón TEST de un GFCI no comprueba ese puente; un probador externo sí.
+  - **Híbrido:** dos clases, el que entrega a la red (Deye SG05LP2, 120/240 V) y el que solo la usa (Growatt SPF). La red y la casa van en bornes distintos y en tableros distintos.
+  - **Lo común** está en `solarComun.ts` (riesgo de continua, techo, conectores, rótulos) y `solar3d.ts` (techo con la cadena de paneles).
+  - **Con el proyecto:** `src/calc/fv/instalacion.ts` arma la lista de números desde `disenoFv`, sin calcular nada; el botón «Cómo se instala» de la página Solar abre la guía que corresponde.
+  - **Colores:** rojo el positivo y negro el negativo (RETIE, Tabla 3.5.b, inversor sin transformador). En el 3D el puente entre paneles es negro, como los cables de fábrica.
+  - **Por confirmar en el PDF de la NTC 2050:** 690.8, 690.12, 690.13 y 705.12 se tomaron de artículos públicos sobre el NEC; cada guía lo dice (`salvedad`).
+  - **Piezas nuevas** (`src/equipos3d/solar.ts`): `panel`, `techo`, `seccionador`, `cajaContinua`, `cajaBateria`, `corteBateria`, `inversor`, `regulador`, `bateria`, `medidor` y `varilla`.
+    El inversor y el regulador reciben sus bornes en una lista. `EstadoMontaje.alReves` marca los cables por los que ahora la corriente va al contrario, como una batería que se carga.
 
 ## Fase 2: solar y conductores
 
