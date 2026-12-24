@@ -1,8 +1,9 @@
-import { caja, cajon, cilindro, grupo, tornillo } from './kit';
+import { CatmullRomCurve3, TubeGeometry, Vector3 } from 'three';
+import { caja, cajon, cilindro, grupo, malla, tornillo } from './kit';
 import type { Fabrica, Modelo } from './tipos';
 
 /** Breaker enchufable. La palanca va arriba cuando está conectado. `polos`: 1, 2 o 3 cuerpos con las palancas unidas.
- * Con `diferencial`, el botón de prueba. Bornes: 'polo1', 'polo2'..., por arriba, y 'polo1abajo'..., por abajo. */
+ * Con `diferencial`, el botón de prueba; si es de un polo, además recibe el neutro de la carga. Bornes: 'polo1', 'polo2'..., por arriba, y 'polo1abajo'..., por abajo. */
 export const breaker: Fabrica = ({ polos = 1, diferencial = false }) => {
   const n = Number(polos), ancho = 2.6;
   const g = grupo();
@@ -16,6 +17,11 @@ export const breaker: Fabrica = ({ polos = 1, diferencial = false }) => {
     bornes[`polo${i + 1}abajo`] = { en: [x, -3.6, 4.6], sale: [0, -1, 0] };
   }
   if (diferencial) g.add(caja(1.1, 0.9, 0.5, 'ambar', [0, -1.95, 5.15], 0.12));
+  if (diferencial && n === 1) {
+    g.add(caja(ancho, 8, 5, 'baquelita', [ancho, 0, 2.5], 0.25), tornillo('acero', [ancho, 3.1, 5.1], 0.5), tornillo('acero', [ancho, -3.1, 5.1], 0.5));
+    bornes.neutro = { en: [ancho, 3.6, 4.6], sale: [0, 1, 0] };
+    bornes.neutroabajo = { en: [ancho, -3.6, 4.6], sale: [0, -1, 0] };
+  }
   if (n > 1) palanca.add(caja((n - 1) * ancho, 0.5, 0.6, 'laminaClara', [0, 0.75, 1.2], 0.1));
   palanca.position.set(0, 0, 4.8);
   g.add(palanca);
@@ -42,6 +48,13 @@ export const tablero: Fabrica = ({ polos = 1, ancho = 48, orden = 'fase,neutro,t
     neutro: { en: [xn, 0.8 * s, 3.4], sale: [0, s, 0] }, tierra: { en: [xt, 0.8 * s, 3.4], sale: [0, s, 0] }
   };
   if (!neutro) delete bornes.neutro;
+  // El diferencial de un polo toma el neutro de la carga, y con su cable blanco se une al barraje.
+  const suyo = b.bornes[`neutro${s < 0 ? 'abajo' : ''}`]?.en;
+  if (neutro && suyo) {
+    bornes.neutro = { en: [suyo[0] * k + x0, suyo[1] * k, suyo[2] * k + 1], sale: [0, s, 0] };
+    const cola = new CatmullRomCurve3([[x0 + 2.6 * k, -4 * s, 4.5], [x0 + 2.6 * k, -7.5 * s, 4.5], [(x0 + xn) / 2 + 2, -8 * s, 4], [xn - 3, -5 * s, 4], [xn - 3, 0, 4]].map((p) => new Vector3(...p)));
+    g.add(malla(new TubeGeometry(cola, 40, 0.45, 10), 'plastico'));
+  }
   for (let i = 0; i < n; i++) {
     const [x, y, z] = b.bornes[`polo${i + 1}${s < 0 ? 'abajo' : ''}`].en;
     bornes[i ? `fase${i + 1}` : 'fase'] = { en: [x * k + x0, y * k, z * k + 1], sale: [0, s, 0] };

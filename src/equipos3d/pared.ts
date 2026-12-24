@@ -53,3 +53,6 @@ export const suiche: Fabrica = ({ conmutable = true }) => {
 
 /** Un punto con número donde no hay empalme: el tornillo de un aparato. */
 export const marca: Fabrica = () => ({ grupo: grupo(), bornes: {} });
+
+/** El borde de un muro que divide dos espacios, visto de frente: sale de la pared hacia quien mira. */
+export const muro: Fabrica = ({ alto = 60, fondo = 24 }) => ({ grupo: grupo(caja(2, Number(alto), Number(fondo), 'laminaClara', [0, 0, Number(fondo) / 2], 0.1)), bornes: {} });

@@ -299,3 +299,10 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). El PR de la
   - **Conmutable:** la fase entra por el común del primero, la lámpara sale del común del segundo y los viajeros van en los dorados (Leviton 5603). El neutro no pasa por los suiches (RETIE, Libro 3, 3.17.20).
   - **Piezas nuevas** (`src/equipos3d/pared.ts`): `toma`, `suiche` y `marca`, un punto numerado sin empalme. El `tablero` ya deja escoger el orden de sus barrajes y si los cables salen por arriba o por abajo.
   - **`notaEsquema`:** cada guía dice qué son sus números, porque no siempre son empalmes.
+- [x] **G.4** Ducha eléctrica y motor (`src/guias/ducha.ts`, `src/guias/motor.ts`).
+  - **Ducha:** circuito exclusivo, conector a prueba de agua y breaker fuera del alcance (RETIE, Libro 3, 3.17.15). Si la resistencia no es blindada, breaker diferencial. En uno de un polo, el neutro de la ducha va al breaker y no al barraje (Square D HOM115GFI).
+  - **Motor trifásico:** triángulo une U1-W2, V1-U2 y W1-V2; estrella, W2-U2-V2 (Siemens 1LG0). Solo motores de seis bornes: los de 9 y 12 cables, comunes en 220/440 V, no están y la guía lo dice.
+  - **Motor de 120 V:** la fase pasa por los tres polos del guardamotor en serie (guía técnica de Siemens y FA240644 de Schneider).
+  - **Lo que no calcula:** el breaker y el calibre del motor. La guía pide que los calcule un electricista con la corriente de la placa. Más adelante los puede dar el motor de cálculo.
+  - **`aviso`:** texto que sale antes que todo en una guía que no es para una primera vez.
+  - **Piezas nuevas** (`src/equipos3d/maquinas.ts`): `ducha`, `guardamotor` y `motor`; y `muro` en `pared.ts`. El breaker ya puede ser diferencial.

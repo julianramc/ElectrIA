@@ -11,7 +11,7 @@ export const NOVEDADES: Release[] = [
       { title: 'Energía solar de un año', text: 'Elige una de las 32 capitales o importa los datos de otro sitio, y la página Solar simula el año hora por hora: energía de cada mes, inclinación, orientación y cada pérdida a la vista. Funciona sin internet y también en redes 120/240 V.' },
       { title: 'Consumo y batería', text: 'Con el consumo de tu factura, la página Solar dice cuánto cubren los paneles, cuánto sobra y cuánto hay que comprar, con batería o sin ella. También sirve para sistemas aislados, con sus días de autonomía.' },
       { title: 'Excedentes con la CREG 174', text: 'Con la tarifa de tu comercializador, la página Solar calcula el crédito de energía, la venta de lo que sobra y el ahorro del año. Los precios los escribes tú.' },
-      { title: 'Guías de instalación', text: 'Desde el inicio, paso a paso y con esquema en 3D: qué comprar, cómo se conecta cada cable, por dónde pasa la corriente, cómo probarlo y cuándo llamar a un electricista. Van la luz exterior con fotocelda, el toma de 120 V y la luz con suiche conmutable.' },
+      { title: 'Guías de instalación', text: 'Desde el inicio, paso a paso y con esquema en 3D: qué comprar, cómo se conecta cada cable, por dónde pasa la corriente, cómo probarlo y cuándo llamar a un electricista. Van la luz exterior con fotocelda, el toma de 120 V, la luz con suiche conmutable, la ducha eléctrica y el motor.' },
       { title: 'Todo en español', text: 'Pantallas, planos, cuadros de cargas, cantidades en pesos e informes en español de Colombia.' }
     ]
   }

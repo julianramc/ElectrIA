@@ -24,6 +24,8 @@ export interface PasoGuia {
 }
 
 export interface ContenidoGuia {
+  /** Para las que no son de primera vez: se lee antes que todo. */
+  aviso?: string;
   /** Cuándo no seguir y llamar a un electricista. */
   parar: string[];
   /** Una manera más fácil de lograr lo mismo, si la hay. */

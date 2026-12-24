@@ -115,6 +115,64 @@ describe('luz con suiche', () => {
   });
 });
 
+describe('ducha', () => {
+  const g = GUIAS.find((x) => x.id === 'ducha')!;
+  const cable = (e: Elegido, id: string) => g.armar(e).montaje.cables.find((c) => c.id === id)!;
+
+  it('sin resistencia blindada lleva diferencial, y el neutro sale de él y no del barraje (RETIE 3.17.15 c; Square D HOM115GFI)', () => {
+    const c = g.armar({ red: 'fn', resistencia: 'desnuda' });
+    expect(c.materiales.join()).toContain('Breaker diferencial');
+    expect(c.montaje.piezas.find((p) => p.id === 'tablero')?.opciones?.diferencial).toBe(true);
+    expect(c.etapas.flatMap((x) => x.pasos).find((p) => p.id === 'neutro')?.cuidado).toContain('no al barraje');
+    expect(c.montaje.funciona!.ver({ llave: 'fuga', breaker: 'arriba' })).toMatchObject({ conCorriente: [], posiciones: { tablero: 'abajo' } });
+    expect(g.armar({ red: 'fn', resistencia: 'blindada' }).materiales.join()).not.toContain('diferencial');
+  });
+
+  it('se llena de agua antes de conectar la corriente (Lorenzetti; Truper 49491)', () => {
+    const ids = g.armar({ red: 'fn', resistencia: 'desnuda' }).etapas.flatMap((x) => x.pasos).map((p) => p.id);
+    expect(ids.indexOf('llenar')).toBeLessThan(ids.indexOf('subir'));
+  });
+
+  it('con dos fases no hay neutro, y el calibre es el de la NTC 2050: 10, 8 y 6 AWG con 30, 40 y 50 A', () => {
+    expect(cable({ red: 'ff', resistencia: 'blindada' }, 'neutro')).toMatchObject({ color: 'azul', de: 'tablero.fase2' });
+    const texto = g.armar({ red: 'fn', resistencia: 'desnuda' }).materiales.join();
+    for (const x of ['10 AWG si el breaker es de 30 A', '8 AWG si el breaker es de 40 A', '6 AWG si el breaker es de 50 A']) expect(texto).toContain(x);
+  });
+});
+
+describe('motor', () => {
+  const g = GUIAS.find((x) => x.id === 'motor')!;
+  const cables = (conexion: string) => Object.fromEntries(g.armar({ conexion }).montaje.cables.map((c) => [c.id, [c.de, c.a].map((x) => x.replace(/^motor\.(.*)p$/, '$1'))]));
+  const puentes = (conexion: string) => Object.entries(cables(conexion)).filter(([id]) => id.startsWith('puente')).map(([, x]) => x.join('-'));
+
+  it('en triángulo une U1-W2, V1-U2 y W1-V2; en estrella, W2-U2-V2 (Siemens 1LG0)', () => {
+    expect(puentes('triangulo')).toEqual(['U1-W2', 'V1-U2', 'W1-V2']);
+    expect(puentes('estrella')).toEqual(['W2-U2', 'U2-V2']);
+  });
+
+  it('las fases entran por 1, 3 y 5 y salen por 2, 4 y 6 a U1, V1 y W1, cada una con su color (RETIE, Tabla 3.5.a, 208 V)', () => {
+    const c = cables('triangulo');
+    expect([c.fase, c['fase-2'], c['fase-3']].map((x) => x[1])).toEqual(['guardamotor.1', 'guardamotor.3', 'guardamotor.5']);
+    expect([c['salida-1'], c['salida-2'], c['salida-3']]).toEqual([['guardamotor.2', 'motor.U1'], ['guardamotor.4', 'motor.V1'], ['guardamotor.6', 'motor.W1']]);
+    const color = (id: string) => g.armar({ conexion: 'triangulo' }).esquema.hilos.find((h) => h.id === id)?.color;
+    const y208 = colores.sistemas.find((s) => s.id === '3fy-208-120')!.fases;
+    expect(['fase', 'fase-2', 'fase-3'].map(color)).toEqual(y208);
+    expect(['salida-1', 'salida-2', 'salida-3'].map(color)).toEqual(y208);
+  });
+
+  it('el monofásico pasa por los tres polos en serie y su neutro no toca el guardamotor (Siemens; RETIE 3.17.20)', () => {
+    const c = cables('mono');
+    expect([c.fase[1], ...c['serie-1'], ...c['serie-2'], c.salida[0]]).toEqual([1, 2, 3, 4, 5, 6].map((n) => `guardamotor.${n}`));
+    expect(c.neutro).toEqual(['motor.N', 'tablero.neutro']);
+  });
+
+  it('trabado o apagado no le llega corriente, y avisa que no es para una primera vez', () => {
+    const c = g.armar({ conexion: 'estrella' });
+    for (const perilla of ['apagado', 'disparado']) expect(c.montaje.funciona!.ver({ perilla, breaker: 'arriba' })).toMatchObject({ conCorriente: [], encendidas: [] });
+    expect(c.aviso).toContain('primera vez');
+  });
+});
+
 describe('luz con fotocelda', () => {
   const g = GUIAS.find((x) => x.id === 'fotocelda')!;
   const color = (e: Elegido, id: string) => g.armar(e).esquema.hilos.find((h) => h.id === id)?.color;

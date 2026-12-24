@@ -58,6 +58,7 @@ function VerGuia({ guia }: { guia: Guia }) {
     <>
       <section className="ed-guia-bloque ed-guia-alto">
         <h3>Antes de empezar</h3>
+        {c.aviso && <p><strong>{c.aviso}</strong></p>}
         <p>{QUIEN}</p>
         <h4>Para y llama a un electricista si:</h4>
         <ul>{c.parar.map((x) => <li key={x}>{x}</li>)}</ul>

@@ -15,7 +15,7 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | 4. Media tensión | Sin empezar | 4.1 a 4.4 |
 | 5. Copiloto IA y rayos | Sin empezar | 5.1 a 5.6 |
 | 6. Pulido y publicación | Sin empezar | 6.1 a 6.5 |
-| G. Guías de instalación | En curso | G.1 a G.3 hechas; faltan G.4 y G.5 |
+| G. Guías de instalación | En curso | G.1 a G.4 hechas; falta G.5 |
 
 **Siguiente tarea: 2.6.**
 
@@ -177,7 +177,7 @@ Agregadas por Julián el 23 dic 2026: guías prácticas, con esquema, para quien
   no puede con el 3D. Cada aparato es una pieza reutilizable, con sus bornes.
 - [x] **G.3 Toma y suiche conmutable.** El toma cambia según el lugar (con GFCI cerca del agua) y los cables que hay en la caja; la luz, según se prenda desde uno o dos sitios. En 3D se mueven los
   suiches y se ve por qué prende o apaga.
-- [ ] **G.4 Ducha eléctrica y motor.**
+- [x] **G.4 Ducha eléctrica y motor.** La ducha cambia según el breaker y si la resistencia es blindada; el motor va en triángulo, en estrella o monofásico de 120 V, siempre con guardamotor.
 - [ ] **G.5 Biblioteca de equipos 3D.** Muchos equipos ya modelados (tableros, breakers, luminarias, motores, transformadores, apoyos, paneles) con medidas y bornes, para que la IA de
   la fase 5 los ensamble en un proyecto. La IA solo elige y conecta piezas; las reglas y los números siguen saliendo del motor. La base ya está en `src/equipos3d/`: un montaje es una
   lista de piezas y de cables entre bornes (`Montaje`), que se puede escribir a mano o generar. Va después de la 5.3, que le da a la IA las herramientas del motor.
