@@ -29,3 +29,23 @@ jobs:
           name: capturas
           path: capturas/salida
           retention-days: 3
+  # Aparte, para que lo que instala npm no tenga permiso de escritura.
+  guardar:
+    needs: capturas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: capturas
+          path: capturas/salida
+      - run: |
+          rm -f capturas/salida/*.pdf
+          git config user.name Claude
+          git config user.email noreply@anthropic.com
+          git add capturas/salida
+          git commit -m "Capturas del presupuesto con precios de referencia" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+          git push origin HEAD:capturas-precios
