@@ -53,6 +53,21 @@ export function potencia({ fases, tension_V, corriente_A, factorPotencia }: { fa
   };
 }
 
+/** Corriente de una carga a partir de su potencia activa. */
+export function corrienteDeCarga({ fases, tension_V, activa_kW, factorPotencia }: { fases: Fases; tension_V: number; activa_kW: number; factorPotencia: number }): Resultado<{ corriente_A: number; aparente_kVA: number } | null> {
+  if (!positivo(tension_V) || !positivo(activa_kW)) return falta('Escribe una tensión y una potencia mayores que cero.');
+  if (!positivo(factorPotencia) || factorPotencia > 1) return falta('El factor de potencia va de 0 a 1.');
+  const S = activa_kW / factorPotencia, k = fases === 3 ? '√3 × ' : '', I = (1000 * S) / ((fases === 3 ? Math.sqrt(3) : 1) * tension_V);
+  return {
+    valor: { corriente_A: I, aparente_kVA: S },
+    pasos: [
+      { nombre: 'Potencia aparente', formula: 'S = P ÷ FP', sustitucion: `${n(activa_kW)} ÷ ${n(factorPotencia)}`, valor: S, unidad: 'kVA' },
+      { nombre: 'Corriente', formula: `I = 1000 × S ÷ ${k ? `(${k}V)` : 'V'}`, sustitucion: `1000 × ${n(S)} ÷ ${k ? `(${k}${n(tension_V)})` : n(tension_V)}`, valor: I, unidad: 'A' }
+    ],
+    advertencias: [], referencias: []
+  };
+}
+
 /** Condensadores para subir el factor de potencia de una carga en atraso. */
 export function corregirFactorPotencia({ activa_kW, actual, deseado }: { activa_kW: number; actual: number; deseado: number }): Resultado<{ condensador_kvar: number; antes_kVA: number; despues_kVA: number } | null> {
   if (!positivo(activa_kW)) return falta('Escribe una potencia activa mayor que cero.');
