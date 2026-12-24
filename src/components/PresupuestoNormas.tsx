@@ -80,6 +80,8 @@ export default function PresupuestoNormas(o: PresupuestoNormasProps) {
   );
   const faltan = bom.missing > 0 ? [`${bom.missing === n ? 'Aún no hay precios' : bom.missing === 1 ? 'Falta el precio de 1 ítem' : `Faltan los precios de ${bom.missing} de ${n} ítems`}. ${bom.missing === n ? 'Escríbelos abajo, importa una lista o usa los de referencia.' : 'El total está incompleto.'}`] : [];
   const vencidos = o.referencia ? avisoVigencia(new Date()) : undefined, deReferencia = textoReferencia(bom);
+  // Un precio propio de suministro con la instalación de referencia: puede que ya la traiga adentro.
+  const mezcla = bom.items.some((x) => x.source === 'list' && x.supplyCharge && x.referencia?.instalacion && !x.referencia.suministro);
   return (
     <div className="ed-seccion ed-margen" lang="es">
       <section className="ed-pareja" aria-label="Total del presupuesto">
@@ -97,7 +99,7 @@ export default function PresupuestoNormas(o: PresupuestoNormasProps) {
             <Boton onClick={o.onPdf}>Guardar en PDF</Boton>
           </div>
           <div className="ed-columna">
-            <p className="ed-nota">{o.referencia ? `${deReferencia ?? 'Todos los ítems tienen precio tuyo.'}${aiu.iva === 'total' ? ' Al material se le quitó el IVA para no cobrarlo dos veces.' : ''}` : 'Hay precios de tiendas de Colombia, con su fuente y su fecha. Lo que no tiene precio publicado va estimado y marcado. Donde escribas el tuyo, manda el tuyo.'}</p>
+            <p className="ed-nota">{o.referencia ? `${deReferencia ?? 'Todos los ítems tienen precio tuyo.'}${aiu.iva === 'total' ? ' Al material se le quitó el IVA para no cobrarlo dos veces.' : ''}${mezcla ? ' Si tu precio de suministro ya trae la instalación, escribe 0 en Instalación.' : ''}` : 'Hay precios de tiendas de Colombia, con su fuente y su fecha. Lo que no tiene precio publicado va estimado y marcado. Donde escribas el tuyo, manda el tuyo.'}</p>
             <div className="ed-acciones"><Boton onClick={() => o.onReferencia(!o.referencia)}>{o.referencia ? 'Quitar los precios de referencia' : 'Usar precios de referencia'}</Boton></div>
           </div>
           {!sinPrecio && <dl className="ed-datos ed-cifras">

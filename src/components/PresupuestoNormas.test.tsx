@@ -74,6 +74,7 @@ describe('precios de referencia', () => {
     expect(Object.values(ultimo.priceList!.rates)).toEqual([expect.objectContaining({ rate: 12000 })]);
     expect(precio('Suministro: Salida de alumbrado').closest('label')!.dataset.origen).toBeUndefined();
     expect(origen('Salida de alumbrado')).toMatch(/^Instalación estimada/);
+    expect(caja.textContent).toContain('Si tu precio de suministro ya trae la instalación, escribe 0 en Instalación.');
     escribir(precio('Suministro: Salida de alumbrado'), '');
     expect(precio('Suministro: Salida de alumbrado').value).toBe('7.010');
   });
