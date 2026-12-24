@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 23 dic 2026 · Rama: `fase-3-4-acometidas-epm` (parte de `fase-3-3-puesta-a-tierra`) · Base: LV Design Studio v2.559.0
+Actualizado: 24 dic 2026 · Rama: `fase-3-5-memoria` (parte de `fase-3-4-acometidas-epm`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 3.5, memoria de cálculo.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3) y luego el de la 3.4.
+**Siguiente tarea: 3.6, presupuesto.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4) y luego el de la 3.5.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -345,3 +345,9 @@ pasando. Cumplido.
   - **Varias cuentas:** 4 AWG como mínimo, y en aluminio dos calibres sobre el de cobre. Tablero en fachada o en cuarto técnico según cuántos medidores haya; interruptor general desde siete.
   - **Dos normas no dicen lo mismo:** la RA8-012 (2015) pide caja trifásica desde calibres mayores que 6 AWG y la RA8-020 (2020) desde mayores que 4 AWG. Se usa la más nueva.
   - **Por fuera:** el sistema parrilla del centro, los provisionales de obra y la medida contra incendios.
+- [x] **3.5** Memoria de cálculo. Está en Documentos, **Memoria de cálculo**; con perfil Colombia abre la nueva y el informe de siempre queda plegado abajo ("Informe largo"). Con los demás perfiles no cambió nada.
+  - **Contenido (`src/docs/memoria.ts`):** arma los capítulos con los `Resultado` que ya calculan las páginas: parámetros, cargas, acometida y medida, cortocircuito, conductores y tubería, regulación, protecciones, puesta a tierra y solar. No calcula nada propio. Si falta un dato, el capítulo no sale.
+    Al final quedan las advertencias juntas (Por revisar) y las normas usadas con su edición y sus numerales.
+  - **Salidas:** `memoriaHtml.ts` para el PDF, con el pie y las tablas de los demás informes, y `memoriaWord.ts` para Word. Las dos leen la misma memoria. La portada pide lo que la RA8-001 de EPM: dirección, propietario, ingeniero, matrícula y firma. La firma siempre sale en blanco.
+  - **Pasos:** por defecto, los del circuito más exigido de cada capítulo; se pueden pedir los de todos. El aviso de prediseño sale en la portada, al final y en el pie de cada página.
+  - **Falta:** los conductores llevan su tabla y su norma, pero no los pasos uno a uno, porque salen del motor heredado (`evaluateFeeder`), que no los da.

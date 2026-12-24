@@ -18,6 +18,7 @@ export const NOVEDADES: Release[] = [
       { title: 'Cortocircuito', text: 'Con la potencia y la impedancia del transformador que te alimenta, la página de protección calcula el cortocircuito en cada tablero, también en 120/240 V, y dice qué interruptores no lo aguantan. En Cálculos rápidos está la misma cuenta para un transformador y un cable.' },
       { title: 'Acometida de EPM', text: 'Con la carga y la longitud, la app dice si la medida es directa o con transformadores de corriente, qué medidor va, el calibre, el interruptor, la caja o el tablero y la tubería. También da la lista de lo que se revisa en el sitio, con el numeral de cada norma.' },
       { title: 'Puesta a tierra', text: 'Escribes la resistividad del terreno y la app calcula la resistencia de tus varillas y cuántas faltan para cumplir. Para una subestación calcula la malla completa: resistencia, tensión de paso y de contacto y calibre del conductor, con los límites del RETIE.' },
+      { title: 'Memoria de cálculo', text: 'Con un botón sale la memoria del proyecto en PDF o en Word: cargas, acometida, cortocircuito, conductores, regulación, protecciones, puesta a tierra y solar, con las fórmulas, los números y el numeral de cada norma. Al final queda la lista de lo que falta por revisar.' },
       { title: 'Todo en español', text: 'Pantallas, planos, cuadros de cargas, cantidades en pesos e informes en español de Colombia.' }
     ]
   }

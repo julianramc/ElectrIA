@@ -11,12 +11,12 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | 0. Cimientos | Casi cerrada | Compilar el APK en GitHub e instalarlo en un celular real |
 | 1. Perfil Colombia | Cerrada | Nada que bloquee; quedan mejoras anotadas |
 | 2. Solar y conductores | Hecha | Unir los PR en orden |
-| 3. Protección y memorias | En curso | 3.1 a 3.4 hechas; faltan 3.5 y 3.6 |
+| 3. Protección y memorias | En curso | 3.1 a 3.5 hechas; falta la 3.6 |
 | 4. Media tensión | Sin empezar | 4.1 a 4.4 |
 | 5. Copiloto IA y rayos | Sin empezar | 5.1 a 5.6 |
 | 6. Pulido y publicación | Sin empezar | 6.1 a 6.5 |
 
-**Siguiente tarea: 3.5.**
+**Siguiente tarea: 3.6.**
 
 ## Cómo tomar una tarea
 
@@ -113,8 +113,8 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
   Falta compararla con la herramienta HE-04 de CENS, que no apareció en la carpeta de normas.
 - [x] **3.4** Acometidas de EPM: aérea y subterránea, medida directa y semidirecta, con medidor, transformadores de corriente, interruptor, cable, caja o tablero y tubería. Normas RA8-012, RA8-020 y RA8-030, solo valores y referencias.
   La medida indirecta se reconoce, pero sus transformadores van en la fase 4.
-- [ ] **3.5 Memoria de cálculo.** Junta los `pasos` y `referencias` de cada `Resultado`, y exporta a PDF y Word. Ya hay informes en PDF en la app: ampliarlos antes de crear otro sistema.
-  El aviso de que es un prediseño va siempre.
+- [x] **3.5** Memoria de cálculo: junta los `pasos` y `referencias` de cada `Resultado` y exporta a PDF y Word, con el formato de los informes que ya había. El aviso de que es un prediseño sale siempre.
+  Los conductores llevan tabla y norma, pero no pasos: el motor heredado no los da.
 - [ ] **3.6 Presupuesto.** Cantidades desde el proyecto (`bom.ts`), precios editables en pesos y exportación a Excel.
 
 **Cierra cuando** el proyecto de ejemplo exporta memoria y presupuesto, y cada valor de la memoria enlaza a su numeral.
