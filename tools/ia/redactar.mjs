@@ -16,12 +16,20 @@ const uno = (x) => x[Math.floor(azar() * x.length)], barajar = (x) => x.map((v) 
 
 const ESTILOS = ['corta, como un mensaje de chat, en minúsculas y sin signo de apertura', 'normal, completa y bien escrita', 'de maestro de obra, con palabras de la calle', 'directa: solo lo que necesita saber, sin verbo si no hace falta', 'con una frase antes que cuenta en qué trabajo está', 'de ingeniero que le pregunta a un colega'];
 const SISTEMA = `Escribes preguntas para probar una app que ayuda a ingenieros y técnicos electricistas de Colombia. Te doy un dato y escribes UNA pregunta que se contesta con ese dato.
-- La pregunta tiene que traer todos los datos del caso que te doy en «Caso», con sus cifras y unidades, para que solo tenga una respuesta. No agregues datos que no estén.
+- La pregunta tiene que traer todo lo que dice «Caso», con sus cifras y unidades, para que solo tenga una respuesta. Se entiende sola: nombra la cosa de la que habla (el poste, la bandeja, la subestación). No agregues datos que no estén.
 - No digas la respuesta ni des pistas de ella. No nombres la tabla ni el numeral.
 - Dila como habla la gente en Colombia, no copies las palabras del dato si hay una manera más natural.
-- Sin saludos ni explicaciones.
+- No digas «el reglamento», «la norma», «el párrafo» ni «lo más útil»: pregunta por la cosa. Sin saludos ni explicaciones.
 Responde solo con el JSON.`;
 const esquema = { type: 'object', properties: { pregunta: { type: 'string', maxLength: 260 } }, required: ['pregunta'], additionalProperties: false };
+
+/** De qué habla cada tabla cuando el título no basta para distinguirla de otra. */
+const DE_QUE = {
+  '3.5.a': 'cables de corriente alterna', '3.5.b': 'cables de corriente continua', '3.10.3.a': 'dos líneas aéreas que se cruzan, una por encima de la otra', '3.10.4.a': 'conductores en la misma cruceta o estructura, separados en horizontal', '3.10.4.b': 'conductores en el mismo poste, unos arriba y otros abajo',
+  '3.10.5.b': 'trabajo cerca de partes energizadas en corriente alterna', '3.10.5.c': 'trabajo cerca de partes energizadas en corriente continua', '3.12.6.a': 'revisión del sistema de puesta a tierra', '3.13.1.3.2.a': 'puntas captadoras y bajantes de un sistema contra rayos', '3.13.1.3.2.b': 'bajantes de un sistema contra rayos',
+  '3.15.6.a': 'un trabajador competente cerca de una línea energizada', '3.15.8.a': 'una persona que no es competente en electricidad', '3.17.6.2.a': 'bandeja portacables con cables de varios conductores', '3.17.6.2.b': 'bandeja portacables con cables de un solo conductor', '3.17.9.a': 'cerca eléctrica junto a una red de distribución',
+  '3.22.1.a': 'cerramiento de una subestación a la intemperie', '3.22.1.b': 'subestación, distancia de la pared a las partes energizadas', '3.22.1.c': 'subestación, distancias en el aire según su BIL', '2.3.15.1.1.a': 'electrodo de puesta a tierra', '2.3.26.2.2.1.a': 'galvanizado de herrajes', '2.3.29.4.1.a': 'espesor de la pared de un tubo', '3.12.2.2.a': 'conductor de puesta a tierra'
+};
 
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } });
 const casos = [];
@@ -44,7 +52,7 @@ try {
       const f = uno(t.filas), c = uno(t.columnas.filter((x) => f.valores[x.clave] && !/^(?:---|\(\*\))$/.test(f.valores[x.clave]))), llave = `${t.filas.indexOf(f)}/${c.clave}`;
       if (vistas.has(llave) && vistas.size < t.filas.length * t.columnas.length * 0.6) continue;
       vistas.add(llave); i++;
-      const caso = t.ejes.map((e) => `${e.nombre}: ${dichoDe(t, f, e)}`);
+      const caso = [...(DE_QUE[t.id] ? [DE_QUE[t.id]] : []), ...t.ejes.map((e) => `${e.nombre}: ${dichoDe(t, f, e)}`)];
       casos.push({ grupo: 'tabla', hechos: `Tema: ${t.titulo}\nCaso: ${caso.join('; ')}\nSe pregunta por: ${t.columnas.length > 1 ? c.nombre : t.titulo.toLowerCase()}\nRespuesta (no la digas): ${f.valores[c.clave]} ${c.unidad}`, espera: { tabla: t.id, numerales: [t.numeral], valor: f.valores[c.clave], unidad: c.unidad, columna: c.clave, caso } });
     }
   }
@@ -80,18 +88,31 @@ try {
   // ---- Norma abierta: un párrafo que exige algo. Las tablas van aparte.
   const utiles = (await cargarRetie()).filter((a) => a.texto.length), pasajes = partirEnPasajes(utiles).map((p, i) => ({ ...p, i, a: utiles[p.de] }));
   const sirven = barajar(pasajes.filter((p) => [3, 4].includes(p.a.libro) && p.a.tipo !== 'anexo' && p.texto.length > 140 && p.texto.length < 1500 && (p.texto.match(/\d+(?:,\d+)?/g) ?? []).length < 12 && !/^(?:Tabla|Figura|Fuente)/.test(p.texto) && /\b(?:deben?|podr\w+|puede\w*|prohib\w+|permit\w+|mínim\w+|máxim\w+|requier\w+)\b/i.test(p.texto)));
-  for (const p of sirven.slice(0, CUANTAS.norma)) casos.push({ grupo: 'norma', hechos: `Tema: ${p.a.titulo}\nCaso: lo que dice este párrafo del reglamento: «${p.texto.slice(0, 1300)}»\nSe pregunta por: el dato o la obligación más útil del párrafo. Nombra la cosa de la que habla`, espera: { numerales: [p.a.numeral], pasaje: p.i, parrafo: p.texto.slice(0, 1300) } });
+  for (const p of sirven.slice(0, CUANTAS.norma)) casos.push({ grupo: 'norma', hechos: `Tema: ${p.a.titulo}\nCaso: lo que dice este párrafo del reglamento: «${p.texto.slice(0, 1300)}»\nSe pregunta por: un dato o una obligación concreta del párrafo, la que más le sirva a quien instala`, espera: { numerales: [p.a.numeral], pasaje: p.i, parrafo: p.texto.slice(0, 1300) } });
 
   casos.forEach((c, i) => { c.id = `${semilla}${c.grupo[0]}${String(i + 1).padStart(3, '0')}`; c.estilo = ESTILOS[i % ESTILOS.length]; });
   const van = barajar(casos).filter((_, i) => i % partes === parte - 1);
   if (soloVer) { for (const c of van.slice(0, Number(arg('limite', 40)))) console.log(c.id, c.estilo, '\n', c.hechos, '\n', JSON.stringify(c.espera).slice(0, 300), '\n'); process.exit(); }
   const t0 = Date.now(), salida = [];
+  const cifras = (t) => (t.toLowerCase().match(/\d+(?:[.,]\d+)*/g) ?? []).map((x) => x.replace(/\.(?=\d{3}\b)/g, '').replace(',', '.'));
+  /** Lo que tiene mal una pregunta: le falta una cifra del caso o habla del papel y no de la cosa. */
+  const revisar = (c, q) => {
+    const caso = c.grupo === 'norma' || c.grupo === 'app' ? '' : /Caso: (.*)/.exec(c.hechos)[1].replace(/\([^)]*\)/g, ' '), hay = cifras(q), faltan = c.grupo === 'tabla' ? c.espera.caso.filter((x) => /: [\d.,]+ ?(?:k?V|mm|ms|mA|pulgadas|kVA)$/.test(x)).flatMap(cifras) : cifras(caso);
+    return faltan.some((x) => !hay.includes(x) && !hay.some((y) => Number(y) === Number(x) || Number(y) === Number(x) * 1000 || Number(y) * 1000 === Number(x))) ? 'falta una cifra' : /\b(?:reglamento|p[aá]rrafo|m[aá]s [uú]til|numeral|tabla)\b/i.test(q) ? 'habla del papel' : undefined;
+  };
   for (const c of van) {
     try {
-      const r = await fetch(`${url}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(400000), body: JSON.stringify({
-        messages: [{ role: 'system', content: SISTEMA }, { role: 'user', content: `${c.hechos}\nManera de escribirla: ${c.estilo}.` }], temperature: 0.7, top_p: 0.95, max_tokens: 160, cache_prompt: true, chat_template_kwargs: { enable_thinking: false },
-        response_format: { type: 'json_schema', json_schema: { name: 'pregunta', strict: true, schema: esquema } } }) });
-      salida.push({ id: c.id, grupo: c.grupo, pregunta: JSON.parse((await r.json()).choices[0].message.content).pregunta, espera: c.espera });
+      let pregunta;
+      for (let vez = 0; vez < 3; vez++) {
+        const r = await fetch(`${url}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(400000), body: JSON.stringify({
+          messages: [{ role: 'system', content: SISTEMA }, { role: 'user', content: `${c.hechos}\nManera de escribirla: ${c.estilo}.` }], temperature: 0.7 + 0.1 * vez, top_p: 0.95, max_tokens: 160, cache_prompt: true, chat_template_kwargs: { enable_thinking: false },
+          response_format: { type: 'json_schema', json_schema: { name: 'pregunta', strict: true, schema: esquema } } }) });
+        pregunta = JSON.parse((await r.json()).choices[0].message.content).pregunta;
+        if (!revisar(c, pregunta)) break;
+      }
+      // La que sigue mal no entra: una pregunta sin sus datos no tiene una sola respuesta.
+      const mal = revisar(c, pregunta);
+      if (mal) console.error(`✗ ${c.id} ${mal}`); else salida.push({ id: c.id, grupo: c.grupo, pregunta, espera: c.espera });
     } catch (e) { console.error(`✗ ${c.id} ${e.message}`); }
     if (salida.length % 25 === 1) console.error(`${salida.length}/${van.length} ${((Date.now() - t0) / 1000 / salida.length).toFixed(1)} s cada una`);
   }

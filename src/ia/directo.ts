@@ -27,15 +27,15 @@ function guiaDe(pregunta: string): string | undefined {
   return de && GUIAS.find((g) => de.test(plano(`${g.id} ${g.titulo}`)))?.id;
 }
 
-const ciudadDe = (q: string) => CIUDADES.find((c) => { const n = plano(c.sitio).split(/[,(]/)[0].trim(); return new RegExp(`\\b${n}\\b`).test(q); })?.sitio.split(',')[0];
+const ciudadDe = (q: string) => CIUDADES.find((c) => { const n = plano(c.sitio).split(/[,(]| d\.? ?c\b/)[0].trim(); return new RegExp(`\\b${n}\\b`).test(q); })?.sitio.split(',')[0];
 
 /** Las cuentas de energía, que solo tiene la IA. */
 function energia(pregunta: string): PrimerPaso | undefined {
-  const q = plano(pregunta), m = medidasDe(pregunta), W = m.find((x) => x.familia === 'potencia'), kWh = m.find((x) => x.familia === 'energía'), ciudad = ciudadDe(q), sol = /\b(?:solar|paneles?|fotovoltaic\w+|kwp)\b/.test(q);
+  const q = plano(pregunta), m = medidasDe(pregunta), W = m.find((x) => x.familia === 'potencia'), kWh = m.find((x) => x.familia === 'energía'), ciudad = ciudadDe(q), sol = /\b(?:solar(?:es)?|panel(?:es)?|fotovoltaic\w+|kwp)\b/.test(q);
   if (sol && ciudad && W && /\b(?:genera|energia|produce|da|saca|kwh)\b/.test(q)) return { nombre: 'energia_solar', datos: { ciudad, potencia_kWp: W.valor * W.escala / 1000 } };
   if (sol && ciudad && kWh) return { nombre: 'paneles_para_consumo', datos: { ciudad, consumo_kWh_mes: kWh.valor * kWh.escala / 1000 } };
-  const horas = /(\d+(?:[.,]\d+)?) horas/.exec(q)?.[1], pesos = /(\d+(?:[.,]\d+)?) (?:pesos|cop)\b/.exec(q)?.[1] ?? /\b(?:vale|esta a|cuesta|a) \$? ?(\d{3,4})\b(?! ?(?:w|v|m|vatios|voltios)\b)/.exec(q)?.[1];
-  if (W && horas && /\b(?:dia|diari[ao]s?|diariamente)\b/.test(q)) return { nombre: 'energia_del_mes', datos: { potencia_W: W.valor * W.escala, horas_dia: Number(horas.replace(',', '.')), ...(pesos ? { tarifa_COPkWh: Number(pesos.replace(',', '.')) } : {}) } };
+  const horas = /(\d+(?:[.,]\d+)?) horas/.exec(q.replace(/\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|doce)(?= horas\b)/g, (x) => String(numerosDichos(x)[0])))?.[1], pesos = /(\d+(?:[.,]\d+)?) (?:pesos|cop)\b/.exec(q)?.[1] ?? /\b(?:vale|esta a|cuesta|a) \$? ?(\d{3,4})\b(?! ?(?:w|v|m|vatios|voltios)\b)/.exec(q)?.[1];
+  if (W && horas && /\b(?:dia|diari[ao]s?|diariamente|mes|mensual\w*)\b/.test(q)) return { nombre: 'energia_del_mes', datos: { potencia_W: W.valor * W.escala, horas_dia: Number(horas.replace(',', '.')), ...(pesos ? { tarifa_COPkWh: Number(pesos.replace(',', '.')) } : {}) } };
   return undefined;
 }
 
@@ -58,11 +58,14 @@ function cambio(pregunta: string, p: Project): PrimerPaso | undefined {
   return m[0].familia === 'longitud' ? { nombre: 'cambiar_circuito', datos: { circuito: f.id, longitud_m: valor } } : m[0].familia === 'potencia' ? { nombre: 'cambiar_circuito', datos: { circuito: f.id, potencia_W: valor } } : undefined;
 }
 
+/** «¿Qué no cumple?», «¿todo está cumpliendo?»: hablan del proyecto abierto. «¿Qué deben cumplir las estructuras?» es de la norma. */
+export const QUE_CUMPLE = /^(?!.*\b(?:debe\w*|tiene\w* que|obligacion|requisitos?|exige\w*)\b).{0,60}\b(?:que|cuales|todo|algo|cosas)\b.{0,30}\b(?:in)?cumpl(?:e|en|iendo|imos)\b/;
+
 export function primerPaso(id: AgenteId, pregunta: string, seguida: boolean, proyecto?: Project): PrimerPaso | undefined {
   if (seguida && sigue(pregunta)) return undefined;
   if (id === 'norma') return pregunta.trim().length > 2 ? { nombre: 'buscar_retie', datos: { consulta: pregunta } } : undefined;
   if (id === 'app') { const cual = guiaDe(pregunta); return cual ? { nombre: 'guia_de_instalacion', datos: { cual } } : { nombre: 'ayuda_de_la_app', datos: { tema: pregunta } }; }
-  if (id === 'proyecto') return /\b(?:que|cuales|todo|algo|cosas)\b.*\b(?:in)?cumpl\w+/.test(plano(pregunta)) ? { nombre: 'revisar_proyecto', datos: {} } : proyecto && cambio(pregunta, proyecto);
+  if (id === 'proyecto') return QUE_CUMPLE.test(plano(pregunta)) ? { nombre: 'revisar_proyecto', datos: {} } : proyecto && cambio(pregunta, proyecto);
   if (id !== 'calculo') return undefined;
   const p = energia(pregunta) ?? ((x) => x && { nombre: x.herramienta, datos: x.datos })(leerPedido(pregunta)), h = p && CALCULO.find((x) => x.nombre === p.nombre);
   if (!p || !h || !usaTodo(pregunta, p.datos)) return undefined;

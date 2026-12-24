@@ -100,7 +100,7 @@ function FichaTabla({ r }: { r: RespuestaTabla }) {
       <div className="ed-junior-tabla-ancho" role="region" aria-label={`Tabla ${t.id}`} tabIndex={0}>
         <table>
           <thead><tr>{filas.ejes.map((e) => <th key={e.clave} scope="col">{e.nombre}{e.unidad && ` (${e.unidad})`}</th>)}{r.columnas.map((c) => <th key={c.clave} scope="col">{c.nombre}{c.unidad && ` (${c.unidad})`}</th>)}</tr></thead>
-          <tbody>{filas.filas.map((f, i) => <tr key={i} data-responde={r.filas.includes(f) || undefined}>{filas.ejes.map((e) => <td key={e.clave}>{nombreEje(t, f, e.clave)}</td>)}{r.columnas.map((c) => <td key={c.clave}>{f.valores[c.clave] || 'Sin valor'}</td>)}</tr>)}</tbody>
+          <tbody>{filas.filas.map((f, i) => <tr key={i} data-responde={r.filas.includes(f) || undefined}>{filas.ejes.map((e) => <td key={e.clave}>{conMayuscula(nombreEje(t, f, e.clave))}</td>)}{r.columnas.map((c) => <td key={c.clave}>{f.valores[c.clave] || 'Sin valor'}</td>)}</tr>)}</tbody>
         </table>
       </div>
       {t.notas?.map((n) => <p key={n} className="ed-nota">{n}</p>)}
@@ -135,12 +135,23 @@ function Ficha({ m, texto, onAbrir }: { m: Muestra; texto: string; onAbrir: Prop
   }
 }
 
+/** Los renglones que empiezan con guion van juntos en una lista. */
+function parrafos(texto: string): (string | string[])[] {
+  const salida: (string | string[])[] = [];
+  for (const l of texto.split('\n').filter(Boolean)) {
+    const de = salida[salida.length - 1];
+    if (!l.startsWith('- ')) salida.push(l); else if (Array.isArray(de)) de.push(l.slice(2)); else salida.push([l.slice(2)]);
+  }
+  return salida;
+}
+const conMayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
 function Respuesta({ t, onAbrir }: { t: Turno; onAbrir: Props['onAbrir'] }) {
   return (
     <>
       <p className="ed-junior-pregunta">{t.pregunta}</p>
       <div className="ed-junior-respuesta">
-        {t.texto.split('\n').filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}
+        {parrafos(t.texto).map((p, i) => (typeof p === 'string' ? <p key={i}>{p}</p> : <ul key={i}>{p.map((x) => <li key={x}>{x}</li>)}</ul>))}
         {t.sinRespaldo && t.texto && <p className="ed-nota">Esto lo dice el modelo de memoria: no viene de la norma ni de un cálculo.</p>}
         {t.muestras.map((m, i) => <Ficha key={i} m={m} texto={t.texto} onAbrir={onAbrir} />)}
       </div>

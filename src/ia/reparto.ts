@@ -1,6 +1,7 @@
 import type { Project } from '../types';
 import type { AgenteId } from './agentes';
 import { buscarLugar, hablaDePantalla, pidePantalla } from './app';
+import { QUE_CUMPLE } from './directo';
 import { leerPedido } from '../consulta/leerPedido';
 import { llano } from '../consulta/raiz';
 import { medidasDe, numerosDichos } from './numeros';
@@ -24,6 +25,8 @@ const EXIGE = /\b(?:deben?|toca|obliga\w*|exigen?|permiten?|prohiben?|requieren?
 const NORMA = /\b(?:retie|normas?|reglamento|dictamen|certificad\w*)\b/;
 /** «Dónde saco…», «cómo hago…», «por dónde entro»: quien pregunta quiere usar la app. «¿Dónde va el DPS?» no es eso. */
 const YO_HAGO = /\b(?:donde|en que parte|por donde|como|puedo)\b(?: \w+){0,2} (?:abro|abrir|busco|buscar|calculo|cambio|cambiar|configuro|dibujo|dibujar|diseno|disenar|dimensiono|dimensionar|encuentro|entro|escojo|escribo|exporto|exportar|guardo|hago|hacer|imprimo|imprimir|importo|lleno|meto|miro|paso|pongo|reviso|saco|sacar|veo|ver|balanceo)\b/;
+/** «¿En qué parte se arman las planchas?», «¿dónde dimensionan el banco?»: el que busca una pantalla no siempre habla de sí mismo. */
+const DONDE_SE_HACE = /\b(?:donde|en que (?:parte|seccion|pestana|menu|pantalla)|por donde|(?:de que manera|como) me)\b.{0,40}?\b(?:se )?(?:actualiz|arm|calcul|cambi|configur|consult|dibuj|dimension|disen|edit|encuentr|escog|export|import|modific|pon|revis|sac|sincroniz|ve\b|ven\b)\w*/;
 const PIDE_VER = /^(?:(?:por favor|ahora|y) )*(?:abre\w*|abrir|lleva\w*|muestra\w*|ensena\w*|exporta\w*|imprim\w+|ve a|vamos a|(?:quiero|necesito) (?:ver|abrir|sacar|exportar|imprimir|entrar|buscar|ir|hacer)) /;
 const GUIA = /\b(?:como (?:se )?(?:conect|instal|mont|cable)\w+|conectar (?:un|una|el|la)\b).*\b(?:tomas?|tomacorriente|suiches?|interruptor|conmutables?|ducha|fotocelda|motor|guardamotor)\b/;
 const TAMANO = /\b(?:transformador|planta|ups|circuito|calibre|cables?|breaker|interruptor|tubo|tuberia|proteccion|conductor|amperios|corriente|kva|paneles)\b/;
@@ -56,7 +59,7 @@ export async function repartirPorReglas(pregunta: string, proyecto: Project | un
     if (nombra && CAMBIO.test(q)) return ['proyecto'];
     if (/\b(?:propietari[oa]|duen[oa]|cliente)\b/.test(q) || /\bproyecto se llama\b/.test(q)) return ['proyecto'];
   }
-  if (YO_HAGO.test(q) && hablaDePantalla(pregunta) && !medidas.length) return ['app'];
+  if ((YO_HAGO.test(q) || DONDE_SE_HACE.test(q) && !norma) && hablaDePantalla(pregunta) && !medidas.length) return ['app'];
   if (GUIA.test(q) || /\b(?:la app|electria)\b/.test(q)) return ['app'];
   if (PIDE_VER.test(q) && hablaDePantalla(pregunta) && !nombra && !medidas.length) return ['app'];
   if (PRECIO.test(q) && !norma && !medidas.some((m) => ['potencia', 'energía'].includes(m.familia))) return [buscarLugar(pregunta, 1)[0]?.vista === 'boq' || proyecto && TODA_LA_CASA.test(q) ? 'app' : 'charla'];
@@ -64,15 +67,18 @@ export async function repartirPorReglas(pregunta: string, proyecto: Project | un
     if (/\b(?:circuitos|tableros)\b/.test(q) && !EXIGE.test(q) && !/\bcuant[oa]s (?:circuitos|tableros) (?:necesit|lleva|pongo|van|hago)/.test(q)) return ['proyecto'];
     if (nombra && !EXIGE.test(q)) return ['proyecto'];
     if (TODA_LA_CASA.test(q.replace(EN_LA_CASA, ' ')) && ESTADO.test(q) && !EXIGE.test(q)) return ['proyecto'];
-    if (/\b(?:que|cuales|todo|algo|cosas)\b.*\b(?:in)?cumpl\w+/.test(q)) return ['proyecto'];
+    if (QUE_CUMPLE.test(q)) return ['proyecto'];
   }
   if (proyecto && !norma && /\bcircuito (?:\w+ )?(?:con|de|que|mas|menos)\b/.test(q) && /\b(?:mas|mayor|menor|menos|peor)\b/.test(q) && !medidas.length) return ['proyecto'];
   if (medidas.length > 1 && NORMA.test(q) && / y /.test(q)) return ['calculo', 'norma'];
   if (pedido) return / y /.test(q) && NORMA.test(q) ? ['calculo', 'norma'] : y('calculo');
   if (medidas.length > 1 && !norma && (TAMANO.test(q) || medidas.some((m) => ['potencia', 'corriente', 'energía'].includes(m.familia)))) return y('calculo');
   if (medidas.length && !norma && CONSUMO.test(q) && medidas.some((m) => ['potencia', 'energía'].includes(m.familia))) return ['calculo'];
+  if (/\b(?:paneles|solar(?:es)?)\b/.test(q) && !NORMA.test(q) && medidas.some((m) => m.familia === 'energía')) return ['calculo'];
   if (/\b(?:milimetros cuadrados|mm2)\b/.test(q) && /\b\d{1,3}(?: 0)?\b/.test(q)) return ['calculo'];
   if (PARA_QUE.test(q) && !norma && !hablaDePantalla(pregunta)) return ['charla'];
+  // Quien nombra el reglamento quiere el reglamento, aunque el buscador dude con una pregunta larga.
+  if (NORMA.test(q) && !medidas.some((m) => ['potencia', 'corriente', 'longitud'].includes(m.familia))) return ['norma'];
   if (EXIGE.test(q) && !QUE_TAMANO.test(q) && medidas.length < 2 && await enRetie()) return ['norma'];
   // Lo que queda y el RETIE trata: norma, menos cuando piden el tamaño de algo sin dar los datos, que hay que preguntarlos.
   if (!medidas.some((m) => ['potencia', 'corriente', 'longitud'].includes(m.familia)) && (norma || !(TAMANO.test(q) && PARA_MI.test(q))) && await enRetie()) return ['norma'];

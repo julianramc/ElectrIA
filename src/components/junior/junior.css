@@ -33,11 +33,12 @@
 .ed-junior .ed-tarjeta .ed-grupo > div { justify-items: stretch; }
 .ed-junior-datos .ed-datos { width: 100%; }
 .ed-junior .ed-datos > div { grid-template-columns: minmax(96px, 2fr) minmax(0, 3fr); padding: 8px 12px; }
+.ed-junior .ed-junior-respuesta > ul { display: grid; gap: 6px; padding-left: 20px; list-style: disc; }
 .ed-junior-tabla { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .ed-junior-tabla-ancho { overflow-x: auto; border: 1px solid var(--ed-borde); border-radius: 8px; background: var(--ed-superficie-1); }
 .ed-junior-tabla-ancho:focus-visible { outline: 2px solid var(--ed-acento); outline-offset: 1px; }
-.ed-junior-tabla table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.4; }
-.ed-junior-tabla :is(th, td) { padding: 8px 12px; text-align: left; vertical-align: top; font-variant-numeric: tabular-nums; }
+.ed-junior-tabla table { width: 100%; min-width: 0; border-collapse: collapse; font-size: 14px; line-height: 1.4; }
+.ed-junior-tabla :is(th, td) { padding: 8px 12px; text-align: left; vertical-align: top; white-space: normal; font-variant-numeric: tabular-nums; }
 .ed-junior-tabla th { border-bottom: 1px solid var(--ed-borde); color: var(--ed-texto-suave); font-weight: 500; }
 .ed-junior-tabla tr + tr td { border-top: 1px solid var(--ed-borde); }
 .ed-junior-tabla tr[data-responde] td { background: var(--ed-superficie-2); font-weight: 600; }

@@ -44,7 +44,7 @@ describe('el ingeniero junior', () => {
 
   it('reparte, calcula con la herramienta y deja la tarjeta', async () => {
     const m = motorDe(reparto('calculo'), [{ herramienta: 'tuberia_minima', datos: { calibre: '12', cantidad: 4 } }], 'Te sirve una PVC de 1/2".');
-    const t = await preguntar('necesito un tubo para 4 cables 12', sesion(), [], m);
+    const t = await preguntar('con qué tubo me voy para llevar 4 del 12', sesion(), [], m);
     expect(t).toMatchObject({ agentes: ['calculo'], sinRespaldo: false, correcciones: 0, muestras: [{ tipo: 'calculo', herramienta: 'tuberia_minima' }] });
     // Quien reparte no ve herramientas; el agente solo ve las suyas y la primera vez tiene que usar una.
     expect(m.pedidos[0].tools).toBeUndefined();
