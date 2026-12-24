@@ -322,6 +322,8 @@ export interface Feeder {
   claseDemanda?: import('./calc/co/demanda').ClaseDemanda;
   /** Perfil Colombia: tubería de los conductores sueltos. Ausente: la mínima en PVC cédula 40. */
   tuberia?: import('./calc/co/tuberiaCircuito').TuberiaElegida;
+  /** Perfil Colombia: si el cable a otro tablero es la acometida o un alimentador, para los límites de caída. Ausente: lo decide la red. */
+  tramo?: 'acometida' | 'alimentador';
   remarks?: string;
   manualSize?: boolean; // MCB / wire / ECC set by hand — don't auto-size on load changes
   starter?: StarterType; // motors: default direct on line

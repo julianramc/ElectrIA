@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 23 dic 2026 · Rama: `fase-2-7-calibre-tuberia` (parte de `fase-2-6-cuadro-de-cargas`) · Base: LV Design Studio v2.559.0
+Actualizado: 23 dic 2026 · Rama: `fase-2-8-regulacion` (parte de `fase-2-7-calibre-tuberia`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 2.8, regulación de tensión.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6) y luego el de la 2.7.
+**Siguiente tarea: 3.1, protecciones.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7) y luego el de la 2.8.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -296,3 +296,12 @@ pasando. Cumplido.
     3.456 iguales, 87 a un conductor por el redondeo y una mal transcrita. Falta verlas en las páginas 954 a 960 del PDF. XHHW-2 desde 600 kcmil queda sin valor.
   - **Comprobado:** calibre con el ejemplo D3(a) de la norma, en sus dos variantes, y tres ejemplos de EC&M; llenado con cuatro casos de EC&M y las cantidades del Anexo C; 250.122(B) con el caso de Electrical Contractor.
   - **No incluye:** varios circuitos en la misma tubería, que bajan la ampacidad. Hoy cada circuito va en la suya.
+- [x] **2.8** Regulación de tensión. `regulacion.ts` calcula la caída de un tramo, la acumulada y los límites; `regulacionProyecto.ts` lo aplica con las caídas que ya da `voltageDrop.ts` (no hay un segundo motor). Se ve en la página de caída de
+  tensión, en su PDF, en los pendientes del proyecto y en Cálculos rápidos.
+  - **Qué obliga y qué no:** el RETIE obliga a 3 % en la acometida y 5 % en alimentadores y ramales (Libro 3, Título 26, literal f, página 144). El 3 % en un alimentador o en un ramal es una nota informativa de la NTC 2050, que según 90.5(C) no obliga: sale "Revisar", no "No cumple".
+  - **La acometida va aparte del 5 %.** El límite del proyecto (`vdLimitPct`, 5 % en Colombia) sigue midiendo de la fuente a la carga con la acometida adentro: es más exigente que el RETIE. Si se quiere usar todo el margen del RETIE hay que subirlo en Ajustes; los dos máximos obligatorios se siguen revisando.
+  - **Cuál cable es la acometida:** el que se escribe en el primer tablero o, si no hay, el único que sale de ese tablero cuando no tiene transformador propio. Se corrige en el circuito, campo "Tramo" (`Feeder.tramo`).
+  - **Constantes de EPM:** la fórmula da las de SOP-01-2 (media tensión, ACSR) y las de HE-01-1. En SOP-01-2 la columna K está con la tensión en voltios y hay que multiplicarla por 10⁶ para tener % por kVA·km. Sus filas de 7,62 kV monofásico no
+    cuadran con esa fórmula (usan 7,6 kV y no cuentan el regreso): resolverlo en la 4.2 antes de usarlas.
+  - **Las dos filas dañadas de HE-01-1** (FP 0,9): 1/0 debe ser 4,052 × 10⁻⁴ y trae la de 2 AWG a 208 V; 4/0 debe ser 2,1508 × 10⁻⁴ y parte de la K de 2/0 a 208 V. SOP-01-2 no trae cables de baja tensión, así que se comprobó con las demás columnas de la misma hoja.
+  - **Comprobado:** cuatro circuitos resueltos de PDHonline E426 a menos de 1,5 %, tres constantes de HE-01-1 y cuatro de SOP-01-2 con seis cifras.

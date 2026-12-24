@@ -1,3 +1,5 @@
+import { viviendaEjemplo } from '../data/viviendaEjemplo';
+import { setPerfil } from '../calc/perfilActivo';
 import { describe, expect, it } from 'vitest';
 import { sampleProject } from '../data/sampleProject';
 import { islandSample } from '../model/islandSample';
@@ -186,5 +188,15 @@ describe('voltage drop report defect fixes (VD1, VD3, VD4, VD5, VD15, VD16)', ()
     expect(html).not.toContain('z = 0.000 mΩ/m');
     expect(html).not.toContain('<th>Section</th>');
     expect(html).toContain('Not calculated');
+  });
+
+  it('perfil Colombia: una fila por límite, con su fuente y si obliga; en IEC no sale', () => {
+    const p = viviendaEjemplo(), rows = vdRows(p, vdCandidates(p).map((f) => f.id)), html = buildVdReportHtml(p, rows, 'Todo');
+    const tabla = html.slice(html.indexOf('Regulación por tramos'), html.indexOf('</table>', html.indexOf('Regulación por tramos')));
+    expect(tabla.match(/<tr>/g)).toHaveLength(4); // encabezado, acometida, interior y ramal
+    expect(tabla).toContain('RETIE L3, Título 26, literal f. Obligatorio');
+    expect(tabla).toContain('NTC 2050, 210.19(A)(1), nota 4. Recomendado');
+    setPerfil('iec');
+    expect(buildVdReportHtml(sampleProject, vdRows(sampleProject, vdCandidates(sampleProject).map((f) => f.id)), 'Entire system')).not.toContain('Regulación por tramos');
   });
 });

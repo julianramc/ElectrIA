@@ -8,6 +8,8 @@ import { BREAKER_TYPES, LOAD_TYPES, METER_TYPES, RCD_MA, type BreakerType, type 
 import { breakerTypeOf } from '../calc/earthing';
 import { cpcAuto } from '../calc/cableTable';
 import CamposTuberia from './CamposTuberia';
+import { NOMBRE_TRAMO } from '../calc/co/regulacion';
+import { tipoTramo } from '../calc/co/regulacionProyecto';
 import type { LibraryLoad } from '../database/database';
 import { autoCableTypeOf, CABLE_TYPE_DEFS, cableTypeOf, needsFireRated } from '../model/cableTypes';
 import { limitRule } from '../calc/authorityLimits';
@@ -293,6 +295,13 @@ export default function FeederForm({
           </select>
         </label>}
         {!study && <CamposTuberia project={project} f={f} onCambio={(t) => set('tuberia', t)} />}
+        {!study && project.perfil === 'co' && f.feedsBoardId && <label>{tr('Tramo, para los límites de caída')}
+          <select value={f.tramo ?? ''} onChange={(e) => set('tramo', (e.target.value || undefined) as Feeder['tramo'])}>
+            <option value="">{tr`Automático: ${NOMBRE_TRAMO[tipoTramo(project, { ...f, tramo: undefined })].toLowerCase()}`}</option>
+            <option value="acometida">{tr('Acometida')}</option>
+            <option value="alimentador">{tr('Alimentador')}</option>
+          </select>
+        </label>}
       </div>
       {f.feedsBoardId && (
         <>
