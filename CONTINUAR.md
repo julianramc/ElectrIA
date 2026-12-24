@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 23 dic 2026 · Rama: `fase-2-5-creg-174` (parte de `fase-2-4-baterias`) · Base: LV Design Studio v2.559.0
+Actualizado: 23 dic 2026 · Rama: `fase-2-6-cuadro-de-cargas` (parte de `fase-2-5-creg-174`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 2.6, cuadro de cargas.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4) y luego el de la 2.5.
+**Siguiente tarea: 2.7, calibre y tubería.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5) y luego el de la 2.6.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -275,3 +275,14 @@ pasando. Cumplido.
   - **Sin leer:** la 101 097 de 2026 (topes por precio de escasez, artículos 24 y 25) y la 101 125 de 2026; el sitio de la CREG no respondió. El borrador 701 160 de 2026 no se usó.
   - **No incluye:** subsidio ni contribución, alumbrado público, impuestos, tope por precio de escasez, ni usuarios con precio pactado. La bolsa va con un promedio.
   - **Autogeneración remota y comunidades energéticas** (101 099 de 2026 y 101 072 de 2025) quedan fuera.
+- [x] **2.6** Demanda del tablero. `demandaGeneral` y `demandaOpcional` (`src/calc/co/demanda.ts`) hacen la sección 220 de la NTC 2050; `demandaEpm` (`demandaEpm.ts`), las curvas de RA8-009.
+  `demandaTablero.ts` reúne los circuitos del tablero y convierte el resultado en un factor que `boardDiversity` aplica. Así la acometida, el unifilar, el cuadro y las cantidades dicen lo mismo.
+  El método se guarda en `Board.demanda` y el tipo de cada circuito en `Feeder.claseDemanda` (si falta, sale de sus puntos). Sin método nada cambia.
+  - **Comprobado:** ejemplos D1(a), D2(b), D3 y los tramos de D4(a) del anexo D; ejemplos 1 y 3 de RA8-009; y la vivienda de ejemplo a mano: 10.728 VA con 140 m².
+  - **Alumbrado:** cuenta el mayor entre área × VA/m² y lo conectado. Es lo que hace el ejemplo D3 de la norma. En vivienda, las tomas de uso general van dentro de ese valor, 220.14(J).
+  - **Cocina y lavandería:** se cuentan al menos dos circuitos y uno, de 1.500 VA, aunque el tablero no los tenga, y sale un aviso.
+  - **Método opcional (220.82):** solo se aplica en red de tres hilos y con acometida de 100 A o más; si no, muestra el valor y dice por qué no lo usa.
+  - **EPM tiene dos ediciones vigentes a la vista.** La de 2019 solo trae la curva de EPM para estratos 1 y 2; las de 3 y 4, y 5 y 6 salen de la de 2017 (Valle de Aburrá). Sirven para grupos: una sola vivienda va con la NTC 2050.
+  - **Pendiente de confirmar contra la página:** en `src/norms/tables/ntc-2050-220.json`, las filas con `pendiente: true` (Tabla 220.12 fuera de vivienda y tienda, 220.42 de hospital, hotel y depósito, 220.55 y 220.56). Salen de una
+    transcripción automática de las imágenes. Al usarlas, el resultado lo avisa. Páginas del PDF: 76, 78, 80 y 81.
+  - **No incluye:** demanda del neutro (220.61), calefacción, vitrinas y rieles (220.43), viviendas multifamiliares por la NTC (220.84) ni el factor de EPM para inmuebles de 14 kVA o más.

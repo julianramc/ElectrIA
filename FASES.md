@@ -10,13 +10,13 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | --- | --- | --- |
 | 0. Cimientos | Casi cerrada | Compilar el APK en GitHub e instalarlo en un celular real |
 | 1. Perfil Colombia | Cerrada | Nada que bloquee; quedan mejoras anotadas |
-| 2. Solar y conductores | En curso | 2.1 a 2.5 hechas; faltan 2.6 a 2.8 |
+| 2. Solar y conductores | En curso | 2.1 a 2.6 hechas; faltan 2.7 y 2.8 |
 | 3. Protección y memorias | Sin empezar | 3.1 a 3.6 |
 | 4. Media tensión | Sin empezar | 4.1 a 4.4 |
 | 5. Copiloto IA y rayos | Sin empezar | 5.1 a 5.6 |
 | 6. Pulido y publicación | Sin empezar | 6.1 a 6.5 |
 
-**Siguiente tarea: 2.6.**
+**Siguiente tarea: 2.7.**
 
 ## Cómo tomar una tarea
 
@@ -92,12 +92,8 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
   consumo sale de la factura y de una curva del día, medida o escrita por el usuario.
 - [x] **2.5** Excedentes con la CREG 174 de 2021 en la página Solar: crédito de energía, venta de lo que pasa del crédito y ahorro del año, con los cambios de 2025. Las
   tarifas las escribe el usuario. Revisar si la CREG ya expidió la regla del MCm antes de volver a tocarla (ver `CONTINUAR.md`).
-
-### 2.6 Cuadro de cargas con factores de demanda
-
-- **Qué hacer:** demanda con los factores de la NTC 2050 (sección 220) y la demanda diversificada de EPM (RA8-009). El usuario elige el método y ve el factor aplicado.
-- **Base:** `src/calc/panelDemand.ts`, `loadSchedule.ts` y `phaseBalance.ts`. Los valores van a `src/norms/tables/` con tabla y página.
-- **Pruebas:** tres casos de libro, uno de ellos la vivienda de ejemplo.
+- [x] **2.6** Demanda del tablero en el cuadro de cargas: método general y opcional de la NTC 2050 (sección 220) y curvas de EPM (RA8-009). Muestra el factor de cada tipo
+  de carga y lo aplica a la acometida. Pasa los ejemplos D1(a), D2(b), D3 y D4(a) de la norma y los de EPM. Falta confirmar unas filas contra la página (ver `CONTINUAR.md`).
 
 ### 2.7 Calibre y tubería
 

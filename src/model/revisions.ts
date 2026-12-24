@@ -124,7 +124,7 @@ type Fields<T> = [keyof T & string, string][];
 /** Circuit fields compared, with the name shown. Every field of the model that is not an identifier or app bookkeeping
  * has a line here (a test checks this against the classification in changeClass.ts). */
 export const FEEDER_FIELDS: Fields<Feeder> = [
-  ['name', tr('Name')], ['room', tr('Room')], ['points', tr('Points')], ['loadItems', tr('Load items')], ['loadKw', tr('Load (kW)')], ['demandFactor', tr('Demand factor')],
+  ['name', tr('Name')], ['room', tr('Room')], ['points', tr('Points')], ['loadItems', tr('Load items')], ['loadKw', tr('Load (kW)')], ['demandFactor', tr('Demand factor')], ['claseDemanda', tr('Tipo de carga para la demanda')],
   ['powerFactor', 'PF'], ['breakerRatingA', tr('Breaker (A)')], ['breakerType', tr('Breaker type')], ['breakerIcuKa', tr('Breaking capacity (kA)')],
   ['device', tr('Device')], ['cableCsaMm2', tr('Cable (mm²)')], ['cores', tr('Cores')], ['cableType', tr('Cable type')], ['cpcMm2', tr('ECC (mm²)')], ['installMethod', tr('Installation method')],
   ['lengthM', tr('Length (m)')], ['parallel', tr('Parallel runs')], ['busduct', tr('Busduct')], ['trayRoute', tr('Tray route')], ['cadVerticalM', tr('CAD vertical allowance (m)')], ['breakerImMultiple', tr('Instantaneous (× In)')], ['breakerIcmKa', tr('Making capacity Icm (kA)')], ['breakerClearingS', tr('Clearing time (s)')], ['breakerI2tA2s', tr('Let-through I²t (A²s)')],
@@ -141,7 +141,7 @@ export const BOARD_FIELDS: Fields<Board> = [
   ['voltageV', tr('Board voltage (V)')], ['sourceXr', tr('Transformer X/R')], ['sourcePkKw', tr('Transformer load loss Pk (kW)')], ['vectorGroup', tr('Vector group')], ['sourcePrimaryKv', tr('Transformer primary voltage (kV)')], ['sourceTapPct', tr('Transformer tap (%)')], ['protection', tr('Incomer protection')], ['upsKva', tr('UPS (kVA)')],
   ['busbarMaterial', tr('Busbar material')], ['busbarIcwKa', tr('Busbar Icw (kA, 1 s)')], ['sections', tr('Panel sections')], ['ipRating', tr('IP rating')], ['manufacturer', tr('Manufacturer')], ['model', tr('Model')], ['instruments', tr('Instruments on the SLD')], ['incomerDevice', tr('Incomer device on the SLD')], ['incomerBreaker', tr('Incomer breaker data')],
   ['earthing', tr('Earth pit detail on the SLD')], ['rmu', 'RMU'], ['spd', tr('Surge protection')], ['pmu', tr('Power meter (PMU) to BMS')], ['existing', tr('Existing (recorded maximum demand)')], ['enclosure', tr('Enclosure')], ['form4', tr('Form-4 enclosure')], ['substation', tr('Substation')],
-  ['mdDemandFactor', tr('MD demand factor')], ['txRef', tr('Transformer reference')], ['summaryLoad', tr('Summary load')], ['summaryMeters', tr('Summary meters')],
+  ['mdDemandFactor', tr('MD demand factor')], ['demanda', tr('Método de la demanda')], ['txRef', tr('Transformer reference')], ['summaryLoad', tr('Summary load')], ['summaryMeters', tr('Summary meters')],
   ['pointItems', tr('Library item per column')], ['spareNames', tr('Spare names')], ['spareWays', tr('Spares and spaces')], ['elcbs', tr('ELCBs (ways, poles, rating, mA)')], ['elcbRatingA', tr('ELCB rating (A)')]
 ];
 

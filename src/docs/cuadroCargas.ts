@@ -2,6 +2,7 @@ import type ExcelJS from 'exceljs';
 import { boardVoltageV } from '../calc/boardVoltage';
 import { coloresRed, fasesCircuito, letraFase, letrasFase, nombreCircuito, REF_COLORES } from '../calc/co/tablero';
 import { sizeText } from '../calc/cableTable';
+import { demandaTablero, NOMBRE_METODO } from '../calc/co/demandaTablero';
 import { cpcOf } from '../calc/earthing';
 import { evaluateFeeder } from '../calc/electrical';
 import { circuitWatts, pointColumns, wattUnitText } from '../calc/loadSchedule';
@@ -64,6 +65,7 @@ function armar(project: Project, boardId: string): CuadroCargas {
     ['', t, ...puntos.map(() => ''), entero(total), ...fases.map((p) => entero(por(p))), '', '', '', '', '', '', '', '', nota];
   const suma = (r: Record<'R' | 'Y' | 'B', number>) => fases.reduce((s, p) => s + r[p], 0);
   const red = coloresRed({ ...project, voltageV: tension_V });
+  const demanda = demandaTablero(project, board), dv = demanda?.factor !== undefined ? demanda.resultado.valor : null, metodo = board.demanda && NOMBRE_METODO[board.demanda.metodo];
   const color = (c: string) => (c === 'cafe' ? 'café' : c);
   return {
     titulo: `Cuadro de cargas, tablero ${board.id}`,
@@ -78,9 +80,10 @@ function armar(project: Project, boardId: string): CuadroCargas {
     columnas, filas,
     totales: [
       cola('Carga instalada', suma(connectedW), (p) => connectedW[p]),
-      cola('Demanda máxima', suma(phaseW) * 1000, (p) => phaseW[p] * 1000, others.length ? `Incluye ${others.map((f) => f.feedsBoardId ?? f.id).join(', ')}` : '')
+      cola('Demanda máxima', suma(phaseW) * 1000, (p) => phaseW[p] * 1000, [dv ? metodo : '', others.length ? `Incluye ${others.map((f) => f.feedsBoardId ?? f.id).join(', ')}` : ''].filter(Boolean).join('. '))
     ],
     notas: [
+      ...(dv ? [`Demanda con ${metodo}: ${dv.grupos.map((g) => `${g.nombre.toLowerCase()} ${celda(entero(g.contada_VA))} VA${g.factor === 1 ? '' : ` × ${celda(decimal(g.factor, 2))}`} (${g.numeral})`).join('; ')}. Total ${celda(entero(dv.demanda_VA))} VA, ${celda(decimal(demanda!.corriente_A!, 1))} A con las fases parejas.`] : []),
       ...(entries.some((e) => e.type === 'circuit' && evaluateFeeder(project, e.row.f).icuStatus === 'warn') ? ['Capacidad de interrupción sin verificar: falta la corriente de falla que entrega el operador de red.'] : []),
       ...(puntos.length ? [`Vatios por punto: ${puntos.map((c) => `${c.label} ${wattUnitText(project, board, c.value)}`).join(', ')}.`] : []),
       ...(red ? [`Colores de conductores (${REF_COLORES.norma}, ${REF_COLORES.numeral}): ${fases.map((p) => `fase ${letraFase(project, p)} ${color(red.fases[p]!)}`).join(', ')}, neutro ${red.neutro}, tierra ${red.tierra} o desnuda.${red.nota ? ` ${red.nota}` : ''}`] : []),
