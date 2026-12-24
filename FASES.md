@@ -167,7 +167,7 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 Agregadas por Julián el 23 dic 2026: guías prácticas, con esquema, para quien nunca ha hecho la instalación. Van en paralelo con las fases; no bloquean ninguna.
 
 - [x] **G.1 Sección de guías y luz con fotocelda.** Desde el inicio de la app, sin abrir un proyecto y sin internet: cuándo parar, esquema, materiales, pasos para
-  chulear, pruebas y fallas. Cambia según el breaker y el tipo de fotocelda.
+  chulear, pruebas y fallas. Cambia según el breaker y según la fotocelda venga con tres cables, en una base o integrada en la luminaria.
 - [x] **G.2 Esquemas en 3D** con three.js empaquetado: se giran, se arman empalme por empalme y muestran por dónde pasa la corriente. El plano sigue ahí, y es lo que sale si el celular
   no puede con el 3D. Cada aparato es una pieza reutilizable, con sus bornes.
 - [x] **G.3 Toma y suiche conmutable.** El toma cambia según el lugar (con GFCI cerca del agua) y los cables que hay en la caja; la luz, según se prenda desde uno o dos sitios. En 3D se mueven los
