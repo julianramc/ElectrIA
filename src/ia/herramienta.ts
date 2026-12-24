@@ -132,6 +132,9 @@ export async function correrHerramienta(h: HerramientaIA, argumentos: string, s:
     const malos = r.error.issues.filter((i) => i.path.length && String(i.path[0]) in datos).map((i) => String(i.path[0]));
     return { hecho: { error: true, ...(faltan.length ? { faltan: faltantes(faltan) } : {}), paraModelo: [faltan.length && `Falta ${[...new Set(faltan)].map(etiqueta).join(' y ')}. Pregúntaselo a la persona, no lo inventes.`, malos.length && `No sirve lo que pusiste en ${[...new Set(malos)].map(etiqueta).join(' y ')}.`].filter(Boolean).join(' ') || 'Los datos no sirven.' }, datos };
   }
+  // A 440 o 480 V, o con más de 20 kW, no se alimenta nada con una sola fase.
+  const { fases, tension_V, potencia_kW } = r.data as Record<string, number | undefined>;
+  if (fases === 1 && !('fases' in datos) && tension_V !== undefined && (tension_V >= 380 || tension_V > 200 && (potencia_kW ?? 0) > 20)) (r.data as Record<string, unknown>).fases = 3;
   for (const k of Object.keys(properties)) if (!(k in datos) && r.data[k] !== undefined) supuestos.push(k);
   // «3 varillas de 2,4 m separadas 3 m»: si iba a suponer la separación y sobra una medida que dijo la persona, es esa. Con dos dudas no se adivina.
   const suyas = medidasDe(s.pregunta ?? ''), sobran = supuestos.map((k) => ({ k, dijo: dichoPara(k, suyas, datos) })).filter((x) => x.dijo.length);

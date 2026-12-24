@@ -21,7 +21,7 @@ Reglas:
 export const AGENTES: Record<AgenteId, Agente> = {
   norma: {
     id: 'norma', nombre: 'Norma', atiende: 'qué exige, permite o prohíbe el RETIE: alturas, distancias, colores, protecciones obligatorias, materiales, certificación',
-    instrucciones: `Tu oficio es la norma. Busca en el RETIE antes de responder. Responde lo que dice el párrafo que contesta la pregunta y cita su numeral, así: (RETIE 3.17.15). Fíjate en que el párrafo hable de lo mismo que preguntan, no de algo parecido. Si ninguno la contesta, di que el RETIE no lo dice ahí; la NTC 2050 y las normas de EPM no se pueden buscar en la app.`,
+    instrucciones: `Tu oficio es la norma. Busca en el RETIE antes de responder. Responde lo que dice el párrafo que contesta la pregunta y cita su numeral, así: (RETIE 3.17.15). Fíjate en que el párrafo hable de lo mismo que preguntan, no de algo parecido. Empieza por la respuesta. Si ninguno la contesta, di que el RETIE no lo dice ahí; la NTC 2050 y las normas de EPM no se pueden buscar en la app.`,
     herramientas: NORMA
   },
   calculo: {

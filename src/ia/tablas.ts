@@ -26,6 +26,6 @@ export async function contestarSinModelo(pregunta: string, s: Sesion, antes?: re
   if (glosario?.de !== b) glosario = { de: b, mapa: definiciones(b.articulos) };
   const d = definir(pregunta, glosario.mapa);
   if (!d) return undefined;
-  const h: Hallazgo = { articulo: d.articulo, pagina: d.pagina, pasaje: `${d.termino}: ${d.texto}`, puntaje: 1, cobertura: 1, seguro: true }, texto = `${d.termino}: ${definicionCorta(d)} (RETIE ${d.articulo.numeral}).`;
+  const h: Hallazgo = { articulo: d.articulo, pagina: d.pagina, pasaje: `${d.termino}: ${d.texto}`, puntaje: 1, cobertura: 1, orden: [], seguro: true }, texto = `${d.termino}: ${definicionCorta(d)} (RETIE ${d.articulo.numeral}).`;
   return { texto, herramienta: 'definicion_retie', datos: { termino: d.termino }, hecho: { paraModelo: texto, muestra: { tipo: 'norma', hallazgos: [h] } } };
 }

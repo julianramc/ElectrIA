@@ -22,7 +22,7 @@ const EN_LA_CASA = /\b(?:dentro|fuera|afuera|adentro|por|en|desde|hasta|cerca) (
 const ESTADO = /\b(?:cargas?|demanda|resumen|como va|cumpl\w+|incumpl\w+|falta\w*|pendientes?|revis\w+|corriente|mal[oa]?)\b/;
 /** Las palabras con que se pregunta por una obligación. */
 const EXIGE = /\b(?:deben?|toca|obliga\w*|exigen?|permiten?|prohiben?|requieren?|hay que|se (?:puede|necesita|acepta|permite|exige)n?|(?:desde|hasta|a partir de|cada) cuant[oa]s?|pueden? (?:tener|llevar|ir|quedar|estar|haber)|(?:min|max)im[oa]s?)\b/;
-const NORMA = /\b(?:retie|normas?|reglamento|dictamen|certificad\w*)\b/;
+const NORMA = /\b(?:retie|normas?|reglas?(?! de tres)|reglamento|dictamen|certificad\w*)\b/;
 /** «Dónde saco…», «cómo hago…», «por dónde entro»: quien pregunta quiere usar la app. «¿Dónde va el DPS?» no es eso. */
 const YO_HAGO = /\b(?:donde|en que parte|por donde|como|puedo)\b(?: \w+){0,2} (?:abro|abrir|busco|buscar|calculo|cambio|cambiar|configuro|dibujo|dibujar|diseno|disenar|dimensiono|dimensionar|encuentro|entro|escojo|escribo|exporto|exportar|guardo|hago|hacer|imprimo|imprimir|importo|lleno|meto|miro|paso|pongo|reviso|saco|sacar|veo|ver|balanceo)\b/;
 /** «¿En qué parte se arman las planchas?», «¿dónde dimensionan el banco?»: el que busca una pantalla no siempre habla de sí mismo. */

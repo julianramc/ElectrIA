@@ -185,6 +185,11 @@ describe('el ingeniero junior', () => {
     expect(d.agentes).toEqual(['proyecto']);
   });
 
+  it('a 480 V, sin decir las fases, supone trifásico y lo avisa', async () => {
+    const t = await preguntar('¿Cuántos amperios toma una carga de 84 kW a 480 V?', sesion(), [], motorDe('Toma 112 A.'));
+    expect(t.pasos[0].hecho.muestra).toMatchObject({ tipo: 'calculo', herramienta: 'corriente_de_carga', supuestos: expect.arrayContaining([expect.stringMatching(/trif[aá]sic/i)]) });
+  });
+
   it('si el modelo confunde vatios con kilovatios, la cuenta sale bien', async () => {
     const m = motorDe(reparto('calculo'), [{ herramienta: 'corriente_de_carga', datos: { potencia_kW: 3500, tension_V: 240, fases: 1, factor_potencia: 0.9 } }], 'Son 16,2 A.');
     const t = await preguntar('corriente de una carga de 3500 W a 240 V monofásica', sesion(), [], m, { agentes: ['calculo'] });

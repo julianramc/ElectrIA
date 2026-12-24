@@ -7,7 +7,7 @@ import { herramientaIA, type HerramientaIA } from './herramienta';
 /** Las herramientas de la norma: buscar en el RETIE y leer un artículo. El texto es el de la app, con su numeral y su página. */
 
 /** Cuánto lee el modelo de cada artículo que se encontró. Los párrafos del RETIE son largos y la cifra suele estar al final: el primero va casi entero. */
-const LARGOS = [2400, 1000, 500, 500], LARGO_ARTICULO = 2600;
+const LARGOS = [2400, 1500, 900, 600], LARGO_ARTICULO = 2600;
 const corto = (t: string, largo: number) => (t.length <= largo ? t : `${t.slice(0, largo).replace(/\s+\S*$/, '')} […]`);
 
 /** Una tabla del RETIE llega en un solo renglón, «66/57,5 2,5 44/34,5/33 2,3», y el modelo corre las parejas: leyó 1,10 m (33 kV) para 13,2 kV. Las que están en el código
@@ -61,24 +61,36 @@ export function recortarArticulo(a: Articulo, pregunta: string, b: Pick<Buscador
 }
 const RESUMEN = '(Es un resumen: el artículo completo está en la app.)';
 
+/** Lo que lee el modelo de un artículo: el párrafo que mejor responde y, hasta llenar el espacio, los que le siguen en parecido, en el orden en que están. */
 function conPasaje(h: Hallazgo, pregunta: string, b: Buscador, largo: number): string {
-  const limpia = enLimpio(h.articulo, pregunta), pasaje = corto(limpia(h.pasaje), Math.round(largo * 0.7)), queda = largo - pasaje.length;
-  if (queda < 300) return pasaje;
-  const { parrafos, recortado } = losQueTocan(h.articulo, pregunta, b, queda);
-  return [pasaje, ...parrafos.filter((p) => !h.pasaje.includes(p.split('\n')[0].trim()) && !pasaje.startsWith(p.slice(0, 60))), ...(recortado ? [RESUMEN] : [])].join('\n');
+  const limpia = enLimpio(h.articulo, pregunta), pasaje = corto(limpia(h.pasaje), Math.round(largo * 0.7)), queda = largo - pasaje.length, cabe = h.articulo.texto.reduce((s, t) => s + t.texto.length, 0) <= largo;
+  if (queda < 200) return pasaje;
+  if (cabe || !h.orden.length) {
+    const { parrafos, recortado } = losQueTocan(h.articulo, pregunta, b, queda);
+    return [pasaje, ...parrafos.filter((p) => !h.pasaje.includes(p.split('\n')[0].trim()) && !pasaje.startsWith(p.slice(0, 60))), ...(recortado ? [RESUMEN] : [])].join('\n');
+  }
+  const van: { puesto: number; texto: string }[] = [];
+  let usado = 0;
+  for (const o of h.orden) {
+    const texto = limpia(o.pasaje);
+    if (o.pasaje === h.pasaje || van.some((x) => x.texto === texto) || usado + texto.length > queda) continue;
+    van.push({ puesto: o.puesto, texto }); usado += texto.length + 1;
+  }
+  return [pasaje, ...van.sort((x, y) => x.puesto - y.puesto).map((x) => x.texto), RESUMEN].join('\n');
 }
 
 /** Lo que se encuentra con las palabras de la persona y con las del modelo, sin repetir y empezando por las primeras. */
 function buscarDoble(b: Buscador, pregunta: string | undefined, consulta: string): Hallazgo[] {
-  const a = pregunta ? b.buscar(pregunta, 4) : [], c = consulta === pregunta ? [] : b.buscar(consulta, 3), junto: Hallazgo[] = [];
-  for (let i = 0; i < 4; i++) for (const h of [a[i], c[i]]) if (h && !junto.some((x) => x.articulo.numeral === h.articulo.numeral && x.articulo.libro === h.articulo.libro)) junto.push(h);
+  const a = pregunta ? b.buscar(pregunta, 8) : [], c = consulta === pregunta ? [] : b.buscar(consulta, 4), junto: Hallazgo[] = [];
+  for (let i = 0; i < 8; i++) for (const h of [a[i], c[i]]) if (h && !junto.some((x) => x.articulo.numeral === h.articulo.numeral && x.articulo.libro === h.articulo.libro)) junto.push(h);
   // El libro 2 es para quien fabrica y certifica productos: quien instala pregunta por el 3 y el 4.
   const producto = (h: Hallazgo) => h.articulo.libro === 2;
   // Las definiciones nombran casi todo y no exigen nada: van de últimas, salvo que se pregunte qué es algo.
   const define = /\b(?:que (?:es|son|significa|quiere decir)|defin\w+)\b/.test(sinTildes(`${pregunta ?? ''} ${consulta}`).toLowerCase()), ultimo = (h: Hallazgo) => !define && /^definiciones/i.test(h.articulo.titulo) || producto(h);
   // Los que se quedan muy atrás del primero solo confunden al modelo.
   const mejor = Math.max(0, ...junto.map((h) => h.puntaje)), orden = junto.filter((h) => h.puntaje >= 0.5 * mejor);
-  return [...orden.filter((h) => !ultimo(h)), ...orden.filter(ultimo)].slice(0, 4);
+  // Cuatro que hablan de instalar y, al final, los de producto que estaban entre los primeros.
+  return [...orden.filter((h) => !ultimo(h)).slice(0, 4), ...orden.slice(0, 4).filter(ultimo)];
 }
 
 const raices = (t: string) => new Set((sinTildes(t).toLowerCase().match(/[a-z0-9]{4,}/g) ?? []).map(raiz));
