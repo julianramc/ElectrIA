@@ -46,5 +46,4 @@ export function baseCaida(p: ConSistema, f: Pick<Feeder, 'cores' | 'phase' | 'fe
 }
 
 /** Los estudios que aún suponen una red trifásica. En un proyecto trifilar no dan resultado, o no deben usarse. */
-export const SIN_ADAPTAR = tr('cortocircuito, lazo de tierra, arranque de motores, flujo desbalanceado, plantas de emergencia, valores por unidad, corrección del factor de potencia y OpenDSS');
-export const FALTA_CORTO = tr('el cortocircuito en redes 120/240 V trifilares todavía no se calcula');
+export const SIN_ADAPTAR = tr('arranque de motores, flujo desbalanceado, plantas de emergencia, valores por unidad, corrección del factor de potencia y OpenDSS');

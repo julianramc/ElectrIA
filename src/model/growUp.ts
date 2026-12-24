@@ -47,7 +47,7 @@ function givenList(x: Board): string[] {
   // The rating, X″d and fault multiple count only while the board's source level reads them.
   const reads = takesSourceRating(x), k = sourceKindTakes(s.kind);
   const t: [number | undefined, (v: number) => string][] = [
-    [s.faultKa, (v) => `Ik″ ${num(v)} kA`], [s.xr, (v) => `X/R ${num(v)}`],
+    [s.faultKa, (v) => `Ik″ ${num(v)} kA`], [s.xr, (v) => `X/R ${num(v)}`], [s.trafoKva, (v) => `transformador ${num(v)} kVA`],
     [reads ? s.ratedKva : undefined, (v) => `${num(v)} kVA`], [reads && k.machine ? s.xdPct : undefined, (v) => `X″d ${num(v)} %`], [reads && k.machine ? s.xdTransientPct : undefined, (v) => `X′d ${num(v)} %`], [reads && k.machine ? s.sustainedMultiple : undefined, (v) => tr`sustained fault ${num(v)} × rated`], [reads && k.inverter ? s.faultMultiple : undefined, (v) => tr`fault current ${num(v)} × rated`], [s.faultKaMin, (v) => tr`minimum Ik″ ${num(v)} kA`],
     [s.vdUsedPct, (v) => tr`drop used ${num(v)} %`], [s.zeOhm, (v) => `Ze ${num(v)} Ω`], [s.allowedA, (v) => tr`allowed load ${num(v)} A`]
   ];

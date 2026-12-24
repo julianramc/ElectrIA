@@ -23,7 +23,11 @@
       "kind": "MDB",
       "ratedCurrentA": 100,
       "busbarMaterial": "copper",
-      "location": "Fachada"
+      "location": "Fachada",
+      "supply": {
+        "trafoKva": 25,
+        "trafoZPct": 3
+      }
     },
     {
       "id": "TD-1",
@@ -48,7 +52,7 @@
       "cableCsaMm2": 26.67,
       "cores": 3,
       "breakerRatingA": 80,
-      "breakerIcuKa": 10,
+      "breakerIcuKa": 6,
       "breakerType": "MCCB"
     },
     {

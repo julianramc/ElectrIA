@@ -1,6 +1,6 @@
 import { tr } from '../idioma';
 import { busductZ } from './busduct';
-import { C_MAX, C_MV, cableFaultSides, cableImpedance, faultBranches, gridFaultMva, gridSourceOf, gridXr, impedanceToBoard, inIsland, inverterOnlyIsland, inverterShares, mvBusSources, mvInverterKa, mvInverterShares, mvMachineImpedance, parallelZ, runsOf, transformerZ } from './electrical';
+import { C_MAX, C_MV, cableFaultSides, cableImpedance, faultBranches, faultWithUnits, gridFaultMva, gridSourceOf, gridXr, impedanceToBoard, inIsland, inverterOnlyIsland, inverterShares, mvBusSources, mvInverterKa, mvInverterShares, mvMachineImpedance, parallelZ, runsOf, transformerZ } from './electrical';
 import type { FaultBranch, Impedance } from './electrical';
 import { mvSourceIsMachine } from './mvSources';
 import { boardVoltageV } from './boardVoltage';
@@ -12,7 +12,9 @@ import { minCableImpedance, minFaultKa, minImpedanceToBoard } from './minFault';
 import { boardOf, feedersOn } from './network';
 import { scFaultPointResult, scNeedsSolver } from './scFromSld';
 import { baseMvaOf, lvBaseAt, peakFactor, puBase, toPu, type PuValue } from './perUnit';
-import type { FaultPoint, Feeder, GridSource, Project } from '../types';
+import { cortoFinal, cortoTrifilar } from './co/cortocircuitoProyecto';
+import { esTrifilar } from './sistema';
+import type { Board, FaultPoint, Feeder, GridSource, Project } from '../types';
 
 // Fault points: places the engineer marks on the SLD (a busbar, or a point along a cable) to get the fault there
 // as one table: per-unit path impedance, X/R, Ik″, the peak current, the minimum line-to-earth current and the
@@ -113,6 +115,24 @@ function mvFaultPointResult(project: Project, point: FaultPoint): FaultPointResu
 
 const puOf = (z: { r: number; x: number }): PuValue => ({ r: z.r, x: z.x, z: Math.hypot(z.r, z.x) });
 
+/** En la red 120/240 V: la mayor falla del punto, entre fases o de fase a neutro (src/calc/co/cortocircuitoProyecto.ts). */
+function trifilarFaultPoint(project: Project, point: FaultPoint, board: Board, f?: Feeder): FaultPointResult {
+  const d = f ? faultPointDistanceM(point, f) : 0;
+  const place = !f ? `${board.id} busbar` : d <= 0 ? `${f.id} cable, at ${board.id}` : d >= f.lengthM ? tr`${f.id} cable, far end (${m(f.lengthM)} m)` : `${f.id} cable, ${m(d)} m from ${board.id}`;
+  if (f && (d < 0 || d > f.lengthM)) return { point, place: `${f.id} cable`, problem: tr`${m(d)} m is not on the ${m(f.lengthM)} m cable of ${f.id}`, ...NONE };
+  const en = (modo: 'maxima' | 'minima') => (f && d > 0 ? cortoFinal(project, { ...f, lengthM: d }, modo) : cortoTrifilar(project, board.id, modo).valor);
+  const max = en('maxima'), min = en('minima');
+  if (!max || !min) return { point, place, problem: cortoTrifilar(project, board.id).advertencias[0], ...NONE };
+  const kv = boardVoltageV(project, board.id) / 1000, baseOhm = (kv * kv) / baseMvaOf(project), z = max.lazoFases, kappa = peakFactor(z.r_ohm, z.x_ohm);
+  const tablero = faultWithUnits(project, board.id, impedanceToBoard(project, board.id)), ikKa = max.mayor_A / 1000 + tablero.sumKa;
+  const icus = (f ? [f] : feedersOn(project, board.id)).map((x) => x.breakerIcuKa).filter((v) => v > 0), icuKa = icus.length ? Math.min(...icus) : undefined;
+  const menores = [min.entreFases_A, min.faseNeutro_A].filter((x): x is number => !!x);
+  return {
+    point, place, kv, pu: puOf({ r: z.r_ohm / baseOhm, x: z.x_ohm / baseOhm }), xr: z.r_ohm > 0 ? z.x_ohm / z.r_ohm : Infinity, ikKa, kappa, ipKa: kappa * Math.SQRT2 * (max.mayor_A / 1000) + Math.SQRT2 * tablero.sumKa,
+    ikMinKa: Math.min(...menores) / 1000, ...(min.faseTierra_A ? { earthKa: min.faseTierra_A / 1000 } : {}), ...(icuKa !== undefined ? { icuKa, icuOk: icuKa >= tablero.ikKa } : {})
+  };
+}
+
 export function faultPointResult(project: Project, point: FaultPoint): FaultPointResult {
   if (point.rmuName || point.txBoardId) return mvFaultPointResult(project, point);
   // A short circuit study with an in-line transformer or a board at another voltage: the sketch solver reads the whole network.
@@ -122,6 +142,7 @@ export function faultPointResult(project: Project, point: FaultPoint): FaultPoin
   const board = boardId ? boardOf(project, boardId) : undefined;
   if (point.feederId && !f) return { point, place: `circuit ${point.feederId}`, problem: tr`circuit ${point.feederId} is not in the project`, ...NONE };
   if (!board) return { point, place: boardId ? `${boardId} busbar` : 'not placed', problem: boardId ? tr`board ${boardId} is not in the project` : tr('the mark is on no board or circuit'), ...NONE };
+  if (esTrifilar(project)) return trifilarFaultPoint(project, point, board, f);
   let z = impedanceToBoard(project, board.id), place = `${board.id} busbar`, fraction = 0;
   let split: { near: Impedance; far: Impedance; nearZ: Impedance; farZ: Impedance; farBranches: FaultBranch[] } | undefined;
   if (f) {

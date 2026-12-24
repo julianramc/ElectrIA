@@ -55,7 +55,7 @@ export function supplyPoint(project: Pick<Project, 'voltageV'> & Partial<Pick<Pr
   const given = supplyFaultKa(b);
   const level = supplySourceLevel(project, b);
   const kaText = levelKaText(level.ka);
-  const fault = given ? tr`Ik″ ${given} kA given` : esTrifilar(project) ? tr('Ik″ not given') : tr`Ik″ ${kaText} kA ${tr(level.basis)}`;
+  const fault = given ? tr`Ik″ ${given} kA given` : esTrifilar(project) && level.basis === 'assumed' ? tr('Ik″ not given') : tr`Ik″ ${kaText} kA ${tr(level.basis)}`;
   // What a calculated level rests on ("250 kVA · X″d 15 %"), the line after the fault line.
   const basis = level.basis === 'calculated' && level.text ? level.text : '';
   if (mode === 'unset') {

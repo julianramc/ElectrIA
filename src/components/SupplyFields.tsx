@@ -79,8 +79,8 @@ export default function SupplyFields({ project, board, onChange, shortCircuit }:
   const shared = (
     <>
         <h4 className="kv-head">{tr('Given values')}</h4>
-        {num(tr('Fault level Ik″ (kA)'), 'faultKa', 0.1, esTrifilar(project) ? tr('not given') : `${levelKaText(level.ka)} ${tr(level.basis === 'calculated' ? 'calculated' : 'assumed')}`)}
-        {num('X/R', 'xr', 0.5, level.basis === 'calculated' ? (level.z.x === 0 ? 'not used' : String(GENERATOR_XR)) : String(DEFAULT_TRANSFORMER_XR))}
+        {num(tr('Fault level Ik″ (kA)'), 'faultKa', 0.1, esTrifilar(project) && level.basis === 'assumed' ? tr('not given') : `${levelKaText(level.ka)} ${tr(level.basis === 'calculated' ? 'calculated' : 'assumed')}`)}
+        {num('X/R', 'xr', 0.5, level.basis === 'calculated' && !level.trafo ? (level.z.x === 0 ? 'not used' : String(GENERATOR_XR)) : String(DEFAULT_TRANSFORMER_XR))}
         {num(tr('Minimum Ik (kA)'), 'faultKaMin', 0.1, tr('not given'))}
         {!shortCircuit && <>{num(tr('Drop already used (%)'), 'vdUsedPct', 0.1, '0')}
         {riseLimit}

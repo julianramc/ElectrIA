@@ -5,6 +5,8 @@ import { busductZ } from './busduct';
 import { C_MAX, cableImpedance, impedanceToBoard, runsOf, sourceAssumed, type Impedance } from './electrical';
 import { minCableImpedance, minImpedanceToBoard } from './minFault';
 import { boardOf, feedersOn } from './network';
+import { cortoFinal, cortoTrifilar } from './co/cortocircuitoProyecto';
+import { esTrifilar } from './sistema';
 import { supplyIncomerFeeder, type Feeder, type Project } from '../types';
 
 // Phase-neutral fault (simplified loop, as hand calculations take it): the three-phase source impedance at the board plus
@@ -43,6 +45,11 @@ function neutralPath(project: Project, boardId: string, mode: 'max' | 'min', see
 /** Phase-neutral fault current (kA) at a board's busbar, or at the far end of a circuit `f` on it (its phase and neutral
  * added). Undefined when the source fault level is assumed, a cable on the way has no neutral, or the circuit is 3-core. */
 export function phaseNeutralFault(project: Project, boardId: string, f?: Feeder): PhaseNeutralFault | undefined {
+  if (esTrifilar(project)) {
+    const de = (modo: 'maxima' | 'minima') => (f ? cortoFinal(project, f, modo) : cortoTrifilar(project, boardId, modo).valor)?.faseNeutro_A;
+    const maxA = de('maxima'), minA = de('minima');
+    return maxA === undefined ? undefined : { maxKa: maxA / 1000, ...(minA !== undefined ? { minKa: minA / 1000 } : {}) };
+  }
   if (sourceAssumed(project, boardId) || (f && f.cores === 3)) return undefined;
   const nMax = neutralPath(project, boardId, 'max');
   if (!nMax) return undefined;

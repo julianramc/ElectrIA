@@ -102,16 +102,28 @@ describe('red monofásica trifilar 120/240 V', () => {
     expect(evaluateFeeder(con, de(con, 'A')).vdStatus).not.toBe('bad');
   });
 
-  it('no da por bueno lo que todavía no calcula', () => {
+  // 16 mm², 15 m a 20 °C: 1,15 · 0,015 = 17,25 mΩ por conductor. A mano, con X/R 1,1 y Z = 69,12 mΩ del transformador.
+  it('cortocircuito con el transformador del tablero', () => {
     const f = de(p, 'TOMAS'), r = evaluateFeeder(p, f);
-    expect(sourceAssumed(p, 'TD')).toBe(true);
-    expect(impedanceToBoard(p, 'TD').r).toBeNaN();
+    expect(sourceAssumed(p, 'TD')).toBe(false);
+    expect(evaluateFeeder(p, de(p, 'ALIM')).breakerFaultKA).toBeCloseTo(5.425, 3); // 1,05 · 120 / 23,23 mΩ, fase a neutro
+    expect(r.breakerFaultKA).toBeGreaterThan(r.endFaultKA);
+    expect(r.icuStatus).toBe('ok');
+    expect(minFaultAtBoardKa(p, 'TD')!).toBeLessThan(r.breakerFaultKA);
+    expect(phaseNeutralFault(p, 'TD', f)!.maxKa).toBeCloseTo(r.endFaultKA, 9);
+  });
+
+  it('no da por bueno lo que no puede calcular: sin datos del transformador, o con un estudio trifásico', () => {
+    const q = { ...p, boards: p.boards.map((b) => (b.id === 'MED' ? { ...b, sourceKva: undefined, sourceImpedancePct: undefined } : b)) };
+    const f = de(q, 'TOMAS'), r = evaluateFeeder(q, f);
+    expect(sourceAssumed(q, 'TD')).toBe(true);
     expect(r.breakerFaultKA).toBeNaN();
     expect(r.endFaultKA).toBeNaN();
     expect(r.icuStatus).toBe('warn');
-    expect(minFaultAtBoardKa(p, 'TD')).toBeUndefined();
-    expect(phaseNeutralFault(p, 'TD', f)).toBeUndefined();
-    expect(evaluateEarthing(p, f).status).not.toBe('ok');
+    expect(minFaultAtBoardKa(q, 'TD')).toBeUndefined();
+    expect(phaseNeutralFault(q, 'TD', f)).toBeUndefined();
+    expect(evaluateEarthing(q, f).status).not.toBe('ok');
+    expect(impedanceToBoard(p, 'TD').r).toBeNaN();
     expect(unbalancedFlow(p).boards).toEqual([]);
     expect(exportDss(p).script).not.toContain('New ');
     expect(exportDss(p).warnings).toHaveLength(1);

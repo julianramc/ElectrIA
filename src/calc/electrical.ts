@@ -17,6 +17,7 @@ import { checkLimits, type LimitCheck } from './authorityLimits';
 import { buswayTapOf } from './busway';
 import { txTag } from '../model/transformers';
 import { baseCaida, entreFases, esTrifilar, factorPotencia, faseNeutro_V, faseUnica, type BaseCaida } from './sistema';
+import { cortoFinal, cortoTrifilar } from './co/cortocircuitoProyecto';
 
 const SQRT3 = Math.sqrt(3);
 
@@ -642,7 +643,7 @@ export const assumedSourceFaultKa = (project: Pick<Project, 'voltageV'> & Partia
 export const inverterZ = (kva: number, voltageV: number, k: number, c = C_MAX): Impedance => ({ r: (c * voltageV) / (SQRT3 * k * ((kva * 1000) / (SQRT3 * voltageV))), x: 0 });
 
 export type SourceBasis = 'given' | 'calculated' | 'assumed';
-export interface SourceLevel { basis: SourceBasis; ka: number; z: Impedance; text?: string }
+export interface SourceLevel { basis: SourceBasis; ka: number; z: Impedance; text?: string; /** Calculada con el transformador que alimenta la entrega (`supply.trafoKva`). */ trafo?: true }
 const n2 = (v: number): string => String(+v.toFixed(2));
 const positiveNum = (n: number | undefined): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0;
 /** The fault level at the supply point of a first board without a transformer, and where it comes from.
@@ -656,10 +657,16 @@ const positiveNum = (n: number | undefined): n is number => typeof n === 'number
  *   the safe side for the disconnection checks and immaterial for breaking capacity.
  * Limits: one source per first board (no parallel sources); motor contribution is not applied. The minimum fault
  * current of a generator is not this level: see generatorMinSource. */
-export function supplySourceLevel(project: Pick<Project, 'voltageV'> & Partial<Pick<Project, 'boards'>>, board: Board): SourceLevel {
+export function supplySourceLevel(project: Pick<Project, 'voltageV'> & Partial<Pick<Project, 'boards' | 'supplySystem'>>, board: Board): SourceLevel {
   const typed = supplyFaultKa(board);
   if (typed) return { basis: 'given', ka: typed, z: supplyImpedance(typed, boardVoltageV(project, board.id), supplyXr(board)) };
   const s = board.supply;
+  if (lvSupplied(board) && s && (s.kind ?? 'utility') === 'utility' && positiveNum(s.trafoKva) && positiveNum(s.trafoZPct)) {
+    const v = boardVoltageV(project, board.id), text = `${n2(s.trafoKva)} kVA · Z ${n2(s.trafoZPct)} %`;
+    const trifasica = transformerZ(s.trafoKva, s.trafoZPct, v, supplyXr(board), undefined, 'max');
+    const ka = faultCurrentKA(trifasica, v) * (esTrifilar(project) ? SQRT3 : 1);
+    return { basis: 'calculated', ka, z: esTrifilar(project) ? supplyImpedance(ka, v, supplyXr(board)) : trifasica, text, trafo: true };
+  }
   if (lvSupplied(board) && s && s.fedBy !== 'board' && positiveNum(s.ratedKva)) { // a board outside the project is the source: its own rating is not read
     const kind = s.kind, v = boardVoltageV(project, board.id);
     const iRated = (s.ratedKva * 1000) / (SQRT3 * v);
@@ -751,7 +758,8 @@ export function calculatedLevelCell(project: Pick<Project, 'voltageV'> & Partial
   return { cell: `${ka} (calc.)`, remark: tr`Ik″ ${ka} kA calculated${level.text ? `: ${level.text}` : ''}` };
 }
 
-/** Red trifilar: la impedancia de la fuente aún no se modela (devanado partido), así que no hay cortocircuito que mostrar. */
+/** Red trifilar: el devanado partido no cabe en una impedancia por fase. Quien use esta queda sin número; el cortocircuito
+ * de esa red sale de src/calc/co/cortocircuitoProyecto.ts, por `faultWithUnits`. */
 const SIN_CORTO: Impedance = { r: NaN, x: NaN };
 
 /** Impedance from the source (transformer) up to and including a board's
@@ -798,9 +806,8 @@ export const inIsland = (project: Project, board: Board): boolean => !!rootBoard
 /** Ik″ (kA) of a fault with impedance `z` on a board, with the converter units added (`inverterShares`): the voltage sources' `ikV`,
  * the units' `sumKa`, and their total `ikKa`. The peak is κ · √2 · ikV + √2 · sumKa. Nothing is added when no circuit feeds a fault. */
 export function faultWithUnits(project: Project, boardId: string, z: Impedance, voltageV: number = boardVoltageV(project, boardId)): { ikKa: number; ikV: number; sumKa: number } {
-  // La red 120/240 V trifilar aún no tiene cálculo de cortocircuito: sin número es mejor que uno trifásico (FALTA_CORTO).
-  if (esTrifilar(project)) return { ikKa: NaN, ikV: NaN, sumKa: 0 };
-  const ikV = faultCurrentKA(z, voltageV), board = boardOf(project, boardId);
+  // En la trifilar no hay impedancia por fase: manda la mayor entre la falla de fases y la de fase a neutro del tablero.
+  const board = boardOf(project, boardId), ikV = esTrifilar(project) ? (cortoTrifilar(project, boardId).valor?.mayor_A ?? NaN) / 1000 : faultCurrentKA(z, voltageV);
   const sumKa = board ? inverterShares(project, board, z).reduce((s, x) => s + x.ka, 0) : 0;
   return { ikKa: ikV + sumKa, ikV, sumKa };
 }
@@ -827,7 +834,7 @@ export function inverterContribution(project: Project, f: Feeder, island = false
     return { kind, kva, k: (ka * SQRT3 * v) / kva, machine: true, ka, z: addZ(z, cable) };
   }
   const k = island && kind === 'battery' && f.gridForming && positiveNum(f.surgeMultiple) ? f.surgeMultiple : positiveNum(f.faultMultiple) ? f.faultMultiple : INVERTER_FAULT_MULTIPLE;
-  return { kind, kva, k, machine: false, ka: (k * kva) / (SQRT3 * v), z: cable };
+  return { kind, kva, k, machine: false, ka: (k * kva) / (factorPotencia(project) * v), z: cable };
 }
 const genLabel = (kind: 'pv' | 'battery' | 'wind', id: string): string => `${kind === 'pv' ? tr('PV') : kind === 'battery' ? tr('Battery') : tr('Wind')} ${id}`;
 
@@ -1042,7 +1049,7 @@ export function faultBranches(project: Project, boardId: string, except?: string
  * chain has neither transformer data nor a supply fault level (or the chain is broken). Its fault-level checks
  * are then not verified. */
 export function sourceAssumed(project: Project, boardId: string): boolean {
-  if (esTrifilar(project)) return true;
+  if (esTrifilar(project)) return !cortoTrifilar(project, boardId).valor;
   return memoized(project, `srcAssumed:${boardId}`, () => {
     const seen = new Set<string>();
     for (let b = boardOf(project, boardId); b && !seen.has(b.id); b = b.upstreamId ? boardOf(project, b.upstreamId) : undefined) {
@@ -1220,7 +1227,7 @@ function evaluateFeederOf(project: Project, feeder: Feeder): FeederResult {
   const zCable = boardCable(project, feeder);
   const loop = feeder.cores >= 3 ? 1 : 2;
   // Behind an in-line transformer the cable end is on the secondary side: that fault, referred to the breaker's side (× Vs / Vp).
-  const endFaultKA = breakerRatio !== 1 && feeder.feedsBoardId
+  const endFaultKA = esTrifilar(project) ? (cortoFinal(project, feeder)?.mayor_A ?? NaN) / 1000 : breakerRatio !== 1 && feeder.feedsBoardId
     ? faultCurrentKA(addZ(impedanceToBoard(project, feeder.feedsBoardId), { r: zCable.r * (loop - 1), x: zCable.x * (loop - 1) }), boardVoltageV(project, feeder.feedsBoardId)) * breakerRatio
     : faultWithUnits(project, feeder.boardId, addZ(zBoard, { r: zCable.r * loop, x: zCable.x * loop }), vBoard).ikKa;
 
@@ -1230,8 +1237,9 @@ function evaluateFeederOf(project: Project, feeder: Feeder): FeederResult {
   const protectionStatus = breakerIb <= feeder.breakerRatingA && feeder.breakerRatingA / breakerRatio <= ampacity ? 'ok' : 'bad'; // In referred to the cable's side
   const faultAssumed = sourceAssumed(project, feeder.boardId);
   const icuStatus: Status = faultAssumed ? 'warn' : feeder.breakerIcuKa >= breakerFaultKA ? 'ok' : 'bad';
+  const lazo = esTrifilar(project) ? cortoTrifilar(project, feeder.boardId).valor?.lazoFases : undefined, zPico = lazo ? { r: lazo.r_ohm, x: lazo.x_ohm } : zBoard;
   const icm = feeder.breakerIcmKa !== undefined && feeder.breakerIcmKa > 0 ? feeder.breakerIcmKa : undefined;
-  const making = icm !== undefined ? ((ipKa: number) => ({ ipKa, status: (faultAssumed ? 'warn' : icm >= ipKa ? 'ok' : 'bad') as Status }))(peakFactor(zBoard.r, zBoard.x) * Math.SQRT2 * breakerUnits.ikV + Math.SQRT2 * breakerUnits.sumKa) : undefined;
+  const making = icm !== undefined ? ((ipKa: number) => ({ ipKa, status: (faultAssumed ? 'warn' : icm >= ipKa ? 'ok' : 'bad') as Status }))(peakFactor(zPico.r, zPico.x) * Math.SQRT2 * breakerUnits.ikV + Math.SQRT2 * breakerUnits.sumKa) : undefined;
   const loadingStatus: Status = loadingPct > 100 ? 'bad' : loadingPct > 85 ? 'warn' : 'ok';
 
   const limits = checkLimits(project, feeder, ib, runsOf(feeder));

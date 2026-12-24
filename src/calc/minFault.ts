@@ -1,5 +1,6 @@
 import { tr } from '../idioma';
-import { esTrifilar, FALTA_CORTO } from './sistema';
+import { esTrifilar } from './sistema';
+import { cortoTrifilar } from './co/cortocircuitoProyecto';
 import { C_MAX, C_MIN, OPEN_SUPPLY_Z, cableImpedance, generatorMinSource, inlineTxImpedance, mainSourceImpedance, mvInverterShares, referredZ, runsOf, supplyImpedance, supplySourceLevel, type Impedance } from './electrical';
 import { busductZ } from './busduct';
 import { boardVoltageV } from './boardVoltage';
@@ -31,7 +32,7 @@ const add = (a: Impedance, b: Impedance): Impedance => ({ r: a.r + b.r, x: a.x +
 export function minImpedanceToBoard(project: Project, boardId: string, seen = new Set<string>()): { z: Impedance; missing?: string } {
   const board = boardOf(project, boardId);
   if (!board) return { z: { r: 0, x: 0 }, missing: tr`board ${boardId} not found` };
-  if (esTrifilar(project)) return { z: { r: 0, x: 0 }, missing: FALTA_CORTO };
+  if (esTrifilar(project)) return { z: { r: 0, x: 0 }, missing: tr('la red 120/240 V no tiene una impedancia por fase') };
   if (seen.has(boardId)) return { z: { r: 0, x: 0 }, missing: tr`the supply path loops back to ${boardId}` };
   seen.add(boardId);
   return memoized(project, `zMin:${boardId}`, () => pathOf(project, board, seen));
@@ -77,6 +78,10 @@ export const minFaultKa = (z: Impedance, voltageV: number): number => {
 
 /** Minimum three-phase fault current (kA) at a board's busbar; undefined when there is no result (see minImpedanceToBoard). */
 export function minFaultAtBoardKa(project: Project, boardId: string): number | undefined {
+  if (esTrifilar(project)) {
+    const v = cortoTrifilar(project, boardId, 'minima').valor;
+    return v ? Math.min(v.entreFases_A, v.faseNeutro_A ?? Infinity) / 1000 : undefined;
+  }
   const p = minImpedanceToBoard(project, boardId), board = boardOf(project, boardId);
   if (p.missing) {
     if (!board || !p.missing.startsWith('the MV supply of ')) return undefined;

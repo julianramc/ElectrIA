@@ -53,7 +53,7 @@ export function projectInputIssues(p: Project): InputIssue[] {
   if (p.vdTempC !== undefined && !fin(p.vdTempC)) proj.push(tr`conductor temperature ${show(p.vdTempC)} °C (not a number)`);
   if (proj.length) out.push({ status: 'bad', text: tr`Project settings: ${proj.join('; ')}` });
   if (esTrifilar(p)) {
-    out.push({ status: 'warn', text: tr`Red 120/240 V trifilar: se calculan corrientes, conductores, caída de tensión y balance de fases. Aún no están adaptados: ${SIN_ADAPTAR}.` });
+    out.push({ status: 'warn', text: tr`Red 120/240 V trifilar: se calculan corrientes, conductores, caída de tensión, cortocircuito, lazo de tierra y balance de fases. Aún no están adaptados: ${SIN_ADAPTAR}.` });
     const enB = p.feeders.filter((f) => f.phase === 'B').map((f) => f.id);
     if (enB.length) out.push({ status: 'bad', text: tr`La red 120/240 V trifilar solo tiene las fases R e Y. Cambia la fase de: ${enB.join(', ')}` });
   }
@@ -95,6 +95,10 @@ export function projectInputIssues(p: Project): InputIssue[] {
       if (fin(sup.faultMultiple) && sup.faultMultiple > 10) bad.push(tr`supply source fault current multiple ${sup.faultMultiple} (must be between 1 and 10 × rated)`);
       else if (fin(sup.faultMultiple) && sup.faultMultiple > 0 && sup.faultMultiple < 1) bad.push(tr`supply source fault current multiple ${sup.faultMultiple} (must be between 1 and 10 × rated)`);
       pos(sup.faultKaMin, tr('supply minimum fault level'), ' kA');
+      pos(sup.faultKaFn, 'falla de fase a neutro de la entrega', ' kA');
+      pos(sup.trafoKva, 'potencia del transformador que alimenta', ' kVA');
+      pos(sup.trafoZPct, 'impedancia del transformador que alimenta', ' %');
+      if (fin(sup.trafoZPct) && sup.trafoZPct >= 100) bad.push(`impedancia del transformador que alimenta ${sup.trafoZPct} % (debe ser menor que 100 %)`);
       pos(sup.zeOhm, tr('supply Ze'), ' Ω');
       pos(sup.allowedA, tr('supply allowed load'), ' A');
       if (sup.vdUsedPct !== undefined && (!fin(sup.vdUsedPct) || sup.vdUsedPct < 0 || (fin(p.vdLimitPct) && sup.vdUsedPct >= p.vdLimitPct))) bad.push(tr`supply voltage drop used ${show(sup.vdUsedPct)} % (must be 0 or more and below the ${show(p.vdLimitPct)} % limit)`);

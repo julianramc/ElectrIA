@@ -117,10 +117,10 @@ export function exportDss(project: Project): DssExport {
         // like the LV side of the delta-wye transformers, so a closed tie to one of them carries no circulating current.
         // With an incoming cable the source sits on its own bus (the supply point) and the cable joins it to the busbar.
         // A calculated source: a machine keeps its X/R (generator default 10); an inverter is resistive (0.1 keeps the export valid).
-        const xr = level.basis === 'calculated' ? (level.z.x > 0 ? supplyXr(b) ?? GENERATOR_XR : 0.1) : supplyXr(b) ?? DEFAULT_TRANSFORMER_XR;
+        const xr = level.basis === 'calculated' && !level.trafo ? (level.z.x > 0 ? supplyXr(b) ?? GENERATOR_XR : 0.1) : supplyXr(b) ?? DEFAULT_TRANSFORMER_XR;
         const kvB = kvOf(b.id);
         const mva = fmt(Math.sqrt(3) * kvB * ka, 4);
-        if (level.basis === 'calculated') {
+        if (level.basis === 'calculated' && !level.trafo) {
           const w = `source equivalent of ${b.id} is for the fault study only: load-flow voltages are not valid`;
           warnings.push(w);
           out.push(`! WARNING: ${dssComment(w)}`);

@@ -83,7 +83,7 @@ export function puElements(project: Project, boardIds?: Set<string>): PuElement[
     } else if (lvSupplied(b)) {
       const level = supplySourceLevel(project, b);
       const data = level.basis === 'given' ? `Ik″ ${n(level.ka)} kA, X/R ${n(supplyXr(b) ?? DEFAULT_TRANSFORMER_XR)}` : level.basis === 'calculated' ? level.text ?? 'source rating' : tr`no source data: ${n(level.ka)} kA assumed`;
-      const how = level.basis === 'calculated' ? (level.z.x === 0 ? tr`c (${C_MAX}) × base current ÷ fault current` : tr('X″d × base MVA ÷ rated MVA')) : tr`c (${C_MAX}) × base current ÷ Ik″`;
+      const how = level.trafo ? tr('Z % × base MVA ÷ rated MVA') : level.basis === 'calculated' ? (level.z.x === 0 ? tr`c (${C_MAX}) × base current ÷ fault current` : tr('X″d × base MVA ÷ rated MVA')) : tr`c (${C_MAX}) × base current ÷ Ik″`;
       out.push({ element: tr`Source at ${b.id}`, data, baseKv: lvKv, pu: toPu(level.z, base), how });
       const incomer = supplyIncomerFeeder(b);
       if (incomer) out.push(cableRow(tr`Incoming cable of ${b.id}`, incomer));

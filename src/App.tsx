@@ -2364,7 +2364,7 @@ export default function App() {
                 onStatus={setStatus}
               />
             )}
-            {!estudioDisponible(project, view) && view !== 'coordination' && <EstudioNoDisponible onAjustes={() => setShowSettings(true)} />}
+            {!estudioDisponible(project, view) && <EstudioNoDisponible onAjustes={() => setShowSettings(true)} />}
             {view === 'engines' && estudioDisponible(project, view) && (
               <>
                 <section className="stage"><h3>{tr('Load flow — engine comparison')}</h3></section>
@@ -2378,7 +2378,7 @@ export default function App() {
                 they only apply changes while their results are up to date. */}
             {view === 'selection' && <SelectionStudy project={calcProject} focus={focus} onClearFocus={() => setFocus(null)} onChange={staleKeys.length ? blocked : setProject} />}
             {view === 'coordination' && project.perfil === 'co' && <ProteccionesNormas project={project} onChange={(p) => setProject(p, { step: true })} />}
-            {view === 'coordination' && estudioDisponible(project, view) && <CoordinationStudy project={calcProject} board={board?.id} onBoard={setActiveBoardId} />}
+            {view === 'coordination' && <CoordinationStudy project={calcProject} board={board?.id} onBoard={setActiveBoardId} />}
             {view === 'sizing' && <TransformerGeneratorStudy project={project} onStatus={setStatus} onOpen={(v, kva) => { if (v === 'panels') setEmgKva(kva); setView(v); }} onChange={(p) => setProject(p, { step: true })} />}
             {(view === 'drawings' || view === 'drawing-register') && (
               <CadSheets project={project} calcProject={calcProject} results={allResults} annotations={annotations} run={run} sheetId={sheetTab} tab={drawingsTab} ui={sheetUi}

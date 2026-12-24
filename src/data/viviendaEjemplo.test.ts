@@ -23,18 +23,25 @@ describe('vivienda de ejemplo', () => {
   // A mano: 800+700+1440+1440+1500+1500+3500+1400 = 12.280 W. Fase A: 800+700+1500+1500 + (3500+1400)/2 = 6950; B: 2880 + 2450 = 5330.
   it('suma 12.280 W', () => expect(cuadroCargas(p, 'TD-1').totales[0].filter((v) => typeof v === 'number')).toEqual([12280, 6950, 5330]));
 
-  // El cortocircuito trifilar no se calcula todavía: ningún número ni «no cumple» a partir de una falla supuesta.
+  // Sin el transformador que la alimenta: ningún número ni «no cumple» a partir de una falla supuesta.
+  const sinRed = (): Project => ({ ...p, boards: p.boards.map((b) => ({ ...b, supply: undefined })) });
   it('no juzga la capacidad de interrupción con una falla que nadie dio', () => {
-    expect(evaluateFeeder(p, p.feeders[0]).breakerFaultKA).toBeNaN();
+    expect(evaluateFeeder(sinRed(), p.feeders[0]).breakerFaultKA).toBeNaN();
     expect(sizeTransformers(p).every((r) => r.checks === undefined)).toBe(true);
+  });
+  // A mano: 25 kVA y 3 % a 240 V son 1,05 · 25.000 / (240 · 0,03) = 3.646 A entre fases, y a neutro cerca de 1,5 veces.
+  it('con el transformador de 25 kVA la falla en el medidor es de 5,4 kA y todos los interruptores aguantan', () => {
+    expect(evaluateFeeder(p, p.feeders[0]).breakerFaultKA).toBeCloseTo(5.43, 2);
+    expect(p.feeders.every((f) => evaluateFeeder(p, f).icuStatus === 'ok')).toBe(true);
   });
   // Queda un solo aviso, y es cierto: sin la corriente de falla del operador no se puede verificar la capacidad de interrupción.
   it('todos cumplen en corriente, protección, carga y caída', () => {
-    for (const f of p.feeders) {
-      const r = evaluateFeeder(p, f);
+    const q = sinRed();
+    for (const f of q.feeders) {
+      const r = evaluateFeeder(q, f);
       expect([f.name, r.vdStatus, r.ampacityStatus, r.protectionStatus, r.loadingPct <= 100, r.icuStatus]).toEqual([f.name, 'ok', 'ok', 'ok', true, 'warn']);
     }
-    const c = cuadroCargas(p, 'TD-1');
+    const c = cuadroCargas(q, 'TD-1');
     expect(c.filas.some((x) => String(x[x.length - 1]).includes('evisar'))).toBe(false);
     expect(c.notas[0]).toContain('corriente de falla');
   });

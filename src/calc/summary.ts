@@ -114,7 +114,8 @@ export function boardRatedA(board: Board): number | undefined {
 export function supplyAllowedA(project: Project, board: Board): number | undefined {
   if (!lvSupplied(board)) return undefined;
   if (board.supply!.allowedA! > 0) return board.supply!.allowedA;
-  return supplySourceLevel(project, board).basis === 'calculated' ? (board.supply!.ratedKva! * 1000) / (factorPotencia(project) * boardVoltageV(project, board.id)) : undefined;
+  const nivel = supplySourceLevel(project, board);
+  return nivel.basis === 'calculated' && !nivel.trafo ? (board.supply!.ratedKva! * 1000) / (factorPotencia(project) * boardVoltageV(project, board.id)) : undefined;
 }
 
 export function boardSummary(project: Project, board: Board): BoardSummary {
