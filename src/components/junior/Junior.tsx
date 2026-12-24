@@ -12,7 +12,7 @@ import type { Project } from '../../types';
 import { AbrirNorma, Boton, numero, Sello, TarjetaCalculo } from '../../ui/design';
 import type { MainView } from '../../views';
 import { Cuenta } from '../Consulta';
-import { PaginaOficial } from '../TextoNorma';
+import { PaginaOficial, tieneImagen } from '../TextoNorma';
 import { ModeloLocal } from './ModeloLocal';
 import { useModelo } from './useModelo';
 import './junior.css';
@@ -56,8 +56,8 @@ function Pasajes({ hallazgos, texto }: { hallazgos: Hallazgo[]; texto: string })
         <details key={h.articulo.numeral} className="ed-grupo">
           <summary><span>{cita(h.articulo)}. {h.articulo.titulo}</span></summary>
           <div>
-            <blockquote>{h.pasaje}</blockquote>
-            {/^Tabla \d/m.test(h.pasaje) && <PaginaOficial articulo={h.articulo} pagina={h.pagina} plegada />}
+            {/* Una tabla se lee mejor como se publicó que como texto corrido. */}
+            {h.pasaje.startsWith('Tabla') && tieneImagen(h.articulo, h.pagina) ? <PaginaOficial articulo={h.articulo} pagina={h.pagina} /> : <blockquote>{h.pasaje}</blockquote>}
             <p className="ed-nota">Página {h.pagina}. {h.articulo.edicion}</p>
             <Boton onClick={abrir({ norma: `RETIE L${h.articulo.libro}`, numeral: `Artículo ${h.articulo.numeral}`, edicion: h.articulo.edicion })}>Ver el artículo completo</Boton>
           </div>
