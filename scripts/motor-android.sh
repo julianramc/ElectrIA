@@ -41,5 +41,5 @@ cp "$trabajo/motor-$abi/bin/llama-server" "$destino/libllama-server.so"
 triple=$([ "$abi" = x86_64 ] && echo x86_64-linux-android || echo aarch64-linux-android)
 cp "$ndk/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/$triple/libc++_shared.so" "$destino/"
 "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" --strip-unneeded "$destino"/*.so
-echo "$version" > "$destino/../motor-$abi.txt"
+
 ls -l "$destino"; du -sh "$destino"
