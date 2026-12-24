@@ -5,15 +5,12 @@ import { herramientaIA, type HerramientaIA } from './herramienta';
 
 /** Las herramientas de la norma: buscar en el RETIE y leer un artículo. El texto es el de la app, con su numeral y su página. */
 
-const LARGO_PASAJE = 600, LARGO_PRIMERO = 1500, LARGO_ARTICULO = 2600;
+/** Cuánto lee el modelo de cada artículo que se encontró. Los párrafos del RETIE son largos y la cifra suele estar al final: el primero va casi entero. */
+const LARGOS = [2400, 1000, 500, 500], LARGO_ARTICULO = 2600;
 const corto = (t: string, largo: number) => (t.length <= largo ? t : `${t.slice(0, largo).replace(/\s+\S*$/, '')} […]`);
 
-/** El primero va con los párrafos del artículo que tocan la pregunta: el que mejor se parece no siempre es el que la contesta. */
-const paraModelo = (h: Hallazgo, i: number, pregunta: string, b: Buscador) => {
-  if (i === 0) return `[${cita(h.articulo)}] ${h.articulo.titulo}, página ${h.pagina}${h.seguro ? '' : ' (parecido, puede que no hable de esto)'}:\n${conPasaje(h, pregunta, b)}`;
-  const mas = h.ademas && h.pasaje.length < LARGO_PASAJE ? `\n${corto(h.ademas.pasaje, LARGO_PASAJE - h.pasaje.length)}` : '';
-  return `[${cita(h.articulo)}] ${h.articulo.titulo}, página ${h.pagina}${h.seguro ? '' : ' (parecido, puede que no hable de esto)'}:\n${corto(h.pasaje, LARGO_PASAJE)}${mas}`;
-};
+/** Los primeros van con los párrafos del artículo que tocan la pregunta: el que mejor se parece no siempre es el que la contesta. */
+const paraModelo = (h: Hallazgo, i: number, pregunta: string, b: Buscador) => `[${cita(h.articulo)}] ${h.articulo.titulo}, página ${h.pagina}${h.seguro ? '' : ' (parecido, puede que no hable de esto)'}:\n${conPasaje(h, pregunta, b, LARGOS[Math.min(i, LARGOS.length - 1)])}`;
 
 /** Un artículo largo no cabe en lo que lee el modelo: se dejan los párrafos que tocan la pregunta, en su orden. */
 export function recortarArticulo(a: Articulo, pregunta: string, b: Pick<Buscador, 'marcar'>, largo = LARGO_ARTICULO): string {
@@ -26,17 +23,20 @@ export function recortarArticulo(a: Articulo, pregunta: string, b: Pick<Buscador
   return `${parrafos.filter((_, i) => quedan.has(i)).map((p) => p.texto).join('\n')}\n(Es un resumen: el artículo completo está en la app.)`;
 }
 
-function conPasaje(h: Hallazgo, pregunta: string, b: Buscador): string {
-  const pasaje = corto(h.pasaje, LARGO_PASAJE), resto = recortarArticulo(h.articulo, pregunta, b, LARGO_PRIMERO - pasaje.length).split('\n').filter((l) => !h.pasaje.includes(l.trim()));
-  return [pasaje, ...resto].join('\n');
+function conPasaje(h: Hallazgo, pregunta: string, b: Buscador, largo: number): string {
+  const pasaje = corto(h.pasaje, Math.round(largo * 0.7)), queda = largo - pasaje.length;
+  if (queda < 300) return pasaje;
+  return [pasaje, ...recortarArticulo(h.articulo, pregunta, b, queda).split('\n').filter((l) => !h.pasaje.includes(l.trim()))].join('\n');
 }
 
 /** Lo que se encuentra con las palabras de la persona y con las del modelo, sin repetir y empezando por las primeras. */
 function buscarDoble(b: Buscador, pregunta: string | undefined, consulta: string): Hallazgo[] {
   const a = pregunta ? b.buscar(pregunta, 4) : [], c = consulta === pregunta ? [] : b.buscar(consulta, 3), junto: Hallazgo[] = [];
   for (let i = 0; i < 4; i++) for (const h of [a[i], c[i]]) if (h && !junto.some((x) => x.articulo.numeral === h.articulo.numeral && x.articulo.libro === h.articulo.libro)) junto.push(h);
+  // El libro 2 es para quien fabrica y certifica productos: quien instala pregunta por el 3 y el 4.
+  const producto = (h: Hallazgo) => h.articulo.libro === 2;
   // Las definiciones nombran casi todo y no exigen nada: van de últimas, salvo que se pregunte qué es algo.
-  const define = /\b(?:que (?:es|son|significa|quiere decir)|defin\w+)\b/.test(sinTildes(`${pregunta ?? ''} ${consulta}`).toLowerCase()), ultimo = (h: Hallazgo) => !define && /^definiciones/i.test(h.articulo.titulo);
+  const define = /\b(?:que (?:es|son|significa|quiere decir)|defin\w+)\b/.test(sinTildes(`${pregunta ?? ''} ${consulta}`).toLowerCase()), ultimo = (h: Hallazgo) => !define && /^definiciones/i.test(h.articulo.titulo) || producto(h);
   const seguros = junto.filter((h) => h.seguro), orden = seguros.length ? seguros : junto;
   return [...orden.filter((h) => !ultimo(h)), ...orden.filter(ultimo)].slice(0, 4);
 }
