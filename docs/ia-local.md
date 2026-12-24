@@ -52,20 +52,21 @@ npm run ia:medir -- --url http://127.0.0.1:8080 --nombre mi-modelo
 
 ### Tercer examen (24 dic 2026, la nota vigente)
 
-627 preguntas nuevas, una sola vez por modelo:
+627 preguntas nuevas, una sola vez por modelo. «Antes» es la versión de la 5.2, sin las tablas ni el buscador entrenado, con las mismas preguntas:
 
-| | Gemma 4 E4B | Gemma 4 E2B |
-| --- | --- | --- |
-| **Bien** | **554 (88 %)** | **546 (87 %)** |
-| Tablas del RETIE | 276 de 306 | 273 de 306 |
-| Cálculos | 83 de 86 | 81 de 86 |
-| Norma abierta | 93 de 117 | 90 de 117 |
-| Función de la app | 48 de 57 | 48 de 57 |
-| Decir que no sabe | 27 de 28 | 26 de 28 |
-| Cambios del proyecto | 7 de 10 | 8 de 10 |
-| Seguir la conversación | 8 de 8 | 8 de 8 |
-| Pedir el dato que falta, leer el proyecto | 10 de 10 | 9 de 10 |
-| Explicar conceptos | 2 de 5 | 3 de 5 |
+| | Antes, E4B | Ahora, Gemma 4 E4B | Ahora, Gemma 4 E2B |
+| --- | --- | --- | --- |
+| **Bien** | 311 (50 %) | **554 (88 %)** | **546 (87 %)** |
+| Tablas del RETIE | 92 de 306 | 276 de 306 | 273 de 306 |
+| Cálculos | 84 de 86 | 83 de 86 | 81 de 86 |
+| Norma abierta | 47 de 117 | 93 de 117 | 90 de 117 |
+| Función de la app | 37 de 57 | 48 de 57 | 48 de 57 |
+| Decir que no sabe | 25 de 28 | 27 de 28 | 26 de 28 |
+| Cambios del proyecto | 7 de 10 | 7 de 10 | 8 de 10 |
+| Seguir la conversación | 7 de 8 | 8 de 8 | 8 de 8 |
+| Pedir el dato que falta, leer el proyecto | 9 de 10 | 10 de 10 | 9 de 10 |
+| Explicar conceptos | 3 de 5 | 2 de 5 | 3 de 5 |
+| Mal, y con seguridad | 122 | 44 | 56 |
 
 - **Cómo falla E4B:** de las 73 malas, 29 veces dijo que no lo encontró o pidió un dato que ya tenía, y 44 veces respondió mal con seguridad: 20 en tablas, 13 en norma, 6 en la app y 5 en proyecto y conceptos. En cálculos, ninguna.
 - **La norma sale un poco mejor de lo que dice la tabla:** en 6 de las 24 malas citó otro artículo que también contesta. Se cuentan mal porque no era el del examen.

@@ -41,6 +41,8 @@ async function pantalla() {
     }
     await espera(1000);
   }
+  // El emulador se apaga apenas falla esto: lo que dijo Android se copia antes.
+  console.log(adb('logcat', '-d', '-t', '4000').split('\n').filter((l) => /co\.electria|AndroidRuntime|chromium|WebView|avc: +denied|lowmemory/i.test(l)).slice(-60).join('\n'));
   throw new Error('La app no abrió su pantalla');
 }
 async function hasta(que, f, segundos) {

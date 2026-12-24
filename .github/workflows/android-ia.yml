@@ -71,4 +71,4 @@ jobs:
       - name: Lo que dijo Android
         if: failure()
         run: |
-          adb logcat -d 2>/dev/null | grep -iE "co.electria|llama|AndroidRuntime|avc: +denied|lowmemory|phantom" | tail -80 || true
+          timeout 30 adb logcat -d 2>/dev/null | grep -iE "co.electria|llama|AndroidRuntime|avc: +denied|lowmemory|phantom" | tail -80 || true
