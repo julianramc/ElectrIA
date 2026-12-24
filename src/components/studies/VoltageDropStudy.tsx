@@ -12,6 +12,7 @@ import { resistanceFactor } from '../../calc/electrical';
 import { buildVdReportHtml, scopeLabel, startText, VD_HEADERS, vdCsvCells } from '../../docs/voltageDropReport';
 import { saveCsv, savePdf, safeFileName } from '../../util/files';
 import EditCell from '../EditCell';
+import RegulacionNormas from '../RegulacionNormas';
 import { CheckedNum, Page, ResultCard, ResultCards, StatusCell, StatusCounts } from '../ui';
 import type { Status } from '../../calc/electrical';
 import { txt } from '../../util/format';
@@ -181,6 +182,7 @@ export default function VoltageDropStudy({ project, calcProject = project, stale
         <ResultCard label={tr('Busbar risers')} value={risers.some((r) => r.noType) ? 'Not calculated' : worstRiser ? `${txt.pct(worstRiser.exactTopPct)} %` : '—'} status={risers.some((r) => r.noType) ? 'bad' : worstRiser?.status} sub={worstRiser ? tr`${worstRiser.riser.name} · top tap-off` : tr('None in the project')} />
       </ResultCards>
 
+      {project.perfil === 'co' && <RegulacionNormas project={calcProject} f={calcProject.feeders.find((f) => f.id === focusId)} />}
       {focus && path.length > 0 && <VdProfile path={path} limit={project.vdLimitPct} title={`${focus.feeder.id} → ${focus.toName}`} isWorst={focus === worst} />}
 
       <div className={`vd-layout${pickOpen ? '' : ' closed'}`}>

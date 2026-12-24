@@ -1,4 +1,5 @@
 import type { Board, Feeder, Project } from '../../types';
+import { factorDemanda } from '../co/demandaTablero';
 
 /** Network index and memo, shared by the calculations, screens and reports.
  *
@@ -143,8 +144,11 @@ export function feedersOn(project: Project, boardId: string): readonly Feeder[] 
  * the project-wide or derived fallbacks of panelDf are not used, so no board is reduced twice.
  * What multiplies what: board demand = (sum of its feeders' loadKw x per-feeder demandFactor, plus the
  * already-reduced demand of boards it feeds) x this factor. The per-feeder factor is the circuit's own;
- * this one is the panel's, applied once at the board's total. Off or unset: 1. */
+ * this one is the panel's, applied once at the board's total. Off or unset: 1.
+ * En Colombia, el factor del método que el usuario eligió para el tablero (NTC 2050 o EPM) va primero. */
 export function boardDiversity(project: Project, board: Board | undefined): number {
+  const norma = factorDemanda(project, board);
+  if (norma !== undefined) return norma;
   const df = board?.mdDemandFactor;
   return project.panelDiversityInIb && df !== undefined && Number.isFinite(df) && df > 0 ? df : 1;
 }

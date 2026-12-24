@@ -43,6 +43,7 @@ export const MAKE_CATEGORIES: MakeCategory[] = [
   { id: 'accessory', section: 'F', label: tr('Cable glands and lugs'), prefixes: ['gland', 'lug'] },
   { id: 'busway', section: 'G', label: tr('Busbar trunking'), prefixes: ['busway', 'busway-el', 'busway-end', 'busway-feed', 'busway-fix', 'busway-tap'] },
   { id: 'tray', section: 'H', label: tr('Cable tray and fittings'), prefixes: ['tray', 'tray-bend', 'tray-cover', 'tray-cpl', 'tray-red', 'tray-riser', 'tray-sup', 'tray-tee'] },
+  { id: 'conduit', section: 'H', label: tr('Tubería conduit'), prefixes: ['conduit'] },
   { id: 'earthing', section: 'I', label: tr('Earthing materials'), prefixes: ['earth-body', 'earth-feb', 'earth-link', 'earth-lv-cable', 'earth-panel-cpc', 'earth-pit', 'earth-riser-cable', 'met'] },
   { id: 'luminaire', section: 'J', label: tr('Luminaires (types L1…)'), prefixes: ['luminaire'] },
   { id: 'emergency', section: 'J', label: tr('Emergency lighting and signs'), prefixes: ['em'] }

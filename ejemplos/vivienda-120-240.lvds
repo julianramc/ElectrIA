@@ -194,7 +194,8 @@
           "quantity": 3,
           "unitWatts": 500
         }
-      ]
+      ],
+      "claseDemanda": "cocina"
     },
     {
       "id": "TD-1-R4",
@@ -223,7 +224,8 @@
           "quantity": 1,
           "unitWatts": 1500
         }
-      ]
+      ],
+      "claseDemanda": "lavanderia"
     },
     {
       "id": "TD-1-RYB5",

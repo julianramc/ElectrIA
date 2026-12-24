@@ -58,6 +58,10 @@
   :root[data-palette="electria"] .sysdiag-tools .sd-group:last-child { order: -1; }
 }
 
+/* Formularios en ventana: las listas con textos largos en español ensanchaban las columnas y cortaban los campos. */
+:root[data-palette="electria"] .grid2 > * { min-width: 0; }
+:root[data-palette="electria"] .grid2 select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+
 /* Fase con la muestra de su conductor (RETIE, Tabla 3.5.a). El contorno separa el negro y el blanco del fondo. */
 .ed-fase { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .ed-fase-hilos { display: inline-flex; gap: 2px; }

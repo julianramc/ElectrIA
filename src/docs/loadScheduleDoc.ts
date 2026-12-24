@@ -142,7 +142,7 @@ export function scheduleTable(project: Project, boardId: string): SheetTable {
   const elcb = (e: (typeof entries)[number], i: number) => (cells[i] ? elcbText(cells[i]!) : '');
   const rows = entries.map((e, i) => (e.type === 'spare'
     ? [String(e.sl), spareRef(e.spare), elcb(e, i), e.spare.kind === 'spare' ? String(e.spare.ratingA) : '', '', '', spareLabel(e.spare), ...columns.map(() => ''), '', '', '', e.spare.remarks ?? '']
-    : [String(e.sl), e.row.ref, elcb(e, i), String(e.row.f.breakerRatingA), String(e.row.f.cableCsaMm2), String(cpcOf(e.row.f)), e.row.f.room ?? e.row.f.name ?? '', ...columns.map((t) => String(e.row.f.points?.[t.value] || '')), w(e.row.ph.R), w(e.row.ph.Y), w(e.row.ph.B), `${remarksText(e.row.f)}${e.row.status !== 'ok' ? ` (${e.row.status === 'bad' ? 'fails check' : 'check'})` : ''}`]));
+    : [String(e.sl), e.row.ref, elcb(e, i), String(e.row.f.breakerRatingA), String(e.row.f.cableCsaMm2), String(cpcOf(e.row.f, project)), e.row.f.room ?? e.row.f.name ?? '', ...columns.map((t) => String(e.row.f.points?.[t.value] || '')), w(e.row.ph.R), w(e.row.ph.Y), w(e.row.ph.B), `${remarksText(e.row.f)}${e.row.status !== 'ok' ? ` (${e.row.status === 'bad' ? 'fails check' : 'check'})` : ''}`]));
   const blank = (n: number) => Array<string>(n).fill('');
   const foot = [
     [...blank(6), tr('TOTAL CONNECTED LOAD (W)'), ...columns.map(() => ''), fmtFixed(connectedW.R, 0), fmtFixed(connectedW.Y, 0), fmtFixed(connectedW.B, 0), `${fmtFixed(connectedW.R + connectedW.Y + connectedW.B, 0)} W`],
@@ -198,7 +198,7 @@ export function buildLoadScheduleHtml(project: Project, boardId: string): string
     </tr>` : ((r) => `<tr>
       ${i === 0 ? `<td class="v" rowspan="${rows.length}">${incomerText}</td>` : ''}
       ${elcbCell(i)}
-      <td>${r.sl}</td><td><b>${r.ref}</b></td><td>${r.f.breakerRatingA}</td><td>${r.f.cableCsaMm2}</td><td>${cpcOf(r.f)}</td>
+      <td>${r.sl}</td><td><b>${r.ref}</b></td><td>${r.f.breakerRatingA}</td><td>${r.f.cableCsaMm2}</td><td>${cpcOf(r.f, project)}</td>
       <td class="l">${esc(r.f.room ?? r.f.name)}</td>
       ${pointCols.map((t) => `<td>${r.f.points?.[t] || ''}</td>`).join('')}
       <td>${watts(r.ph.R)}</td><td>${watts(r.ph.Y)}</td><td>${watts(r.ph.B)}</td>
@@ -273,7 +273,7 @@ export function loadScheduleCsv(project: Project, boardId: string): { headers: s
     }
     const r = e.row;
     out.push([
-      elcbText(r), r.sl, r.ref, r.f.breakerRatingA, r.f.cableCsaMm2, cpcOf(r.f), r.f.room ?? '',
+      elcbText(r), r.sl, r.ref, r.f.breakerRatingA, r.f.cableCsaMm2, cpcOf(r.f, project), r.f.room ?? '',
       ...pointCols.map((t) => r.f.points?.[t] ?? ''), r.ph.R, r.ph.Y, r.ph.B, remarksText(r.f)
     ]);
   }

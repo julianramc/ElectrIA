@@ -13,6 +13,7 @@ import { docFooter, printDoc } from './printDoc';
 import type { Project } from '../types';
 import type { RiserVd } from '../calc/busbar';
 import { fmtFixed, fmtUpTo } from '../util/format';
+import { peoresCasos } from '../calc/co/regulacionProyecto';
 
 export const VD_HEADERS = [
   tr('Ref'), tr('From panel'), tr('To'), tr('Type'), tr('Load (kW)'), 'PF', tr('Ib (A)'), tr('Phase'), tr('Cable / busduct'), tr('Length (m)'),
@@ -67,6 +68,17 @@ const cmpTotal = (a: number, b: number) => {
   if (fa !== fb) return fa ? 1 : -1; // uncalculated / missing input first among failures
   return b - a;
 };
+
+/** Perfil Colombia: el circuito más exigido frente a cada límite del RETIE y de la NTC 2050. La acometida va aparte. */
+function regulacionHtml(project: Project): string {
+  const casos = project.perfil === 'co' ? peoresCasos(project) : [];
+  if (!casos.length) return '';
+  const ESTADO = { cumple: 'ok', revisar: 'warn', 'no-cumple': 'bad' } as const;
+  return `<h2>${tr('Regulación por tramos')}</h2>
+<table class="grid"><thead><tr><th>${tr('Límite de caída de tensión')}</th><th>${tr('Circuito más exigido')}</th><th class="n">${tr('Caída (%)')}</th><th class="n">${tr('Límite (%)')}</th><th>${tr('Fuente')}</th><th>${tr('Result')}</th></tr></thead><tbody>
+${casos.map((c) => `<tr><td>${esc(c.nombre)}</td><td>${esc([c.f.id, c.f.room || c.f.name].filter(Boolean).join(' · '))}</td><td class="n">${fmtFixed(c.caida_pct, 2)}</td><td class="n">${c.limite_pct}</td><td>${esc(`${c.ref.norma}, ${c.ref.numeral}. ${c.obligatorio ? tr('Obligatorio') : tr('Recomendado')}`)}</td><td class="${ESTADO[c.estado]}">${statusSpan(STATUS_TEXT[ESTADO[c.estado]])}</td></tr>`).join('')}
+</tbody></table>`;
+}
 
 /** Print-ready voltage drop report in the plain black-and-white style: document block,
  * results summary with the cables needing attention, design basis, then one table per
@@ -172,6 +184,7 @@ ${allItems}
   <tr><th>${tr('Method')}</th><td>Vd = mV/A/m × Ib × L ÷ 1000, with mV/A/m = k × (R·cos φ + X·sin φ); ${multiV ? tr('k = √3 for 3-phase (% of each board\'s line voltage), 2 for single-phase (% of phase voltage)') : tr`k = √3 for 3-phase (% of ${project.voltageV} V), 2 for single-phase (% of ${(project.voltageV / Math.sqrt(3)).toFixed(0)} V)`}. R at ${project.vdTempC === undefined ? tr('operating temperature (1.2 × R20') : `${project.vdTempC} °C (R20 × ${resistanceFactor(project.vdTempC).toFixed(3)}`}, IEC 60228).${hasMotors ? tr` Motor starting: upstream drop + cable drop × starting-current multiple (limit ${motorStartVdLimit()} %).` : ''}${hasInlineTx ? tr(' In-line transformers: regulation ε = (S ÷ Sn) · (uR·cos φ + uX·sin φ) less tap boost.') : ''}${hasBusduct ? tr(' Busducts: manufacturer R (× 1.2) and X per metre.') : ''}${hasAl ? tr(' Aluminium cables use aluminium conductor resistance.') : ''}${risers.length ? tr(' Busbar risers: section-by-section drop from each section\'s diversified P and Q, plus upstream drop.') : ''}</td></tr>
   <tr><th>${tr('Scope')}</th><td>Panel-to-panel and equipment cables. ${project.vdFinalCircuits ? tr('Each DB\'s worst final circuit is included (marked).') : tr('Final circuits below each DB are not included;')} a DB's load is taken from its load schedule. Total Vd = drop from the source to the From panel + this cable.</td></tr>
 </tbody></table>
+${regulacionHtml(project)}
 ${panels || '<p class="note">No cables selected.</p>'}
 ${riseHtml}
 ${risers.map((v) => `<h2>Busbar riser ${esc(v.riser.name)} — from ${esc(v.riser.sourceBoardId ?? '—')}</h2>

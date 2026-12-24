@@ -100,7 +100,7 @@ export interface TarjetaCalculoProps {
   /** Los campos de entrada (CampoNumero o lo que pida el cálculo). */
   children: ReactNode;
   /** El número que se busca. null: faltan datos. */
-  principal: { etiqueta: string; valor: number | null; unidad: string; decimales?: number };
+  principal: { etiqueta: string; valor: number | null; unidad: string; decimales?: number; /** En vez del número, cuando el resultado es un nombre: un calibre, una tubería. */ texto?: string };
   /** Sin estado no se muestra sello: hay cálculos que no se comparan con una norma. */
   estado?: Estado;
   limite?: Limite;
@@ -111,7 +111,7 @@ export interface TarjetaCalculoProps {
 /** Entradas a la izquierda, resultado a la derecha y al pie de dónde sale. Solo muestra: el cálculo llega hecho. */
 export function TarjetaCalculo({ titulo, children, principal, estado, limite, resultado, onAbrirNorma }: TarjetaCalculoProps) {
   const id = useId();
-  const { valor, unidad, decimales } = principal;
+  const { valor, unidad, decimales, texto } = principal;
   const hay = valor !== null && Number.isFinite(valor);
   return (
     <section className="ed-tarjeta" aria-labelledby={id}>
@@ -125,7 +125,7 @@ export function TarjetaCalculo({ titulo, children, principal, estado, limite, re
           <span className="ed-etiqueta">{principal.etiqueta}</span>
           <output className="ed-principal">
             {hay
-              ? <><Cifras valor={valor} decimales={decimales} /> <small>{unidad}</small></>
+              ? <>{texto ?? <Cifras valor={valor} decimales={decimales} />} <small>{unidad}</small></>
               : <span className="ed-sin-dato">Faltan datos</span>}
           </output>
           {hay && limite && <MedidorLimite {...limite} />}
