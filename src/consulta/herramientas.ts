@@ -51,7 +51,7 @@ const factorPotencia = z.number().gt(0).max(1).default(0.9).describe('Factor de 
 const material = z.enum(['cobre', 'aluminio']).default('cobre').describe('Material del conductor');
 const calibre = z.enum(CALIBRES).describe('Calibre: AWG de 18 a 1 y de 1/0 a 4/0, o kcmil desde 250');
 const tuberia = z.enum(['pvc', 'aluminio', 'acero']).default('pvc').describe('Material de la tubería');
-const TUBOS = { pvc40: 'PVC pesada (SCH 40)', pvc80: 'PVC SCH 80', pvcA: 'PVC liviana (tipo A)', emt: 'EMT', imc: 'IMC', rmc: 'RMC' } as const;
+export const TUBOS = { pvc40: 'PVC pesada (SCH 40)', pvc80: 'PVC SCH 80', pvcA: 'PVC liviana (tipo A)', emt: 'EMT', imc: 'IMC', rmc: 'RMC' } as const;
 
 export const HERRAMIENTAS: readonly Herramienta[] = [
   herramienta({

@@ -14,6 +14,8 @@ export interface Hallazgo {
   articulo: Articulo;
   /** El párrafo que mejor responde y su página. */
   pasaje: string; pagina: number;
+  /** Otro párrafo del mismo artículo que responde casi igual de bien: puede ser el que trae el dato. */
+  ademas?: { pasaje: string; pagina: number };
   puntaje: number;
   /** Qué parte de la pregunta aparece en el artículo, de 0 a 1. */
   cobertura: number;
@@ -23,6 +25,8 @@ export interface Hallazgo {
 export interface Buscador {
   buscar(pregunta: string, limite?: number): Hallazgo[];
   articulo(numeral: string, libro?: number): Articulo | undefined;
+  /** Parte un texto en trozos y marca las palabras que responden a la pregunta. */
+  marcar(pregunta: string, texto: string): { texto: string; marca: boolean }[];
   readonly articulos: readonly Articulo[];
 }
 
@@ -38,7 +42,7 @@ const VACIAS = new Set(('a al algo algun alguna ahi ante antes aqui asi aun cada
 const UNIDADES: [string, RegExp, string][] = [
   ['ohmio', /\d\s*(?:k|M)?Ω(?!\s*[·.]?\s*m)/, 'ohmio ohmios'], ['voltio', /\d\s*k?V\b/, 'voltio voltios voltaje'], ['amperio', /\d\s*k?A\b/, 'amperio amperios amperaje'], ['miliamperio', /\d\s*mA\b/, 'miliamperio miliamperios'],
   ['metro', /\d\s*(?:m|cm|mm)\b(?!2)/, 'metro metros centimetro centimetros milimetro milimetros altura distancia separacion lejos cerca acercar largo ancho alto tamano profundidad'], ['kva', /\d\s*kVA\b/, 'kva capacidad potencia'], ['kwh', /\d\s*kWh\b/, 'kwh'],
-  ['kgf', /\d\s*kgf\b/, 'peso kgf kilos kilogramos'], ['awg', /\d\s*(?:AWG|kcmil|mm2)\b/, 'calibre grueso awg grosor'], ['tiempo', /\d\s*(?:\)\s*)?(?:s|min|h|a[ñn]os?|mes(?:es)?|d[ií]as?|segundos?|minutos?|horas?)\b/, 'ano anos mes meses dia dias segundo segundos minuto minutos hora horas tiempo'],
+  ['kgf', /\d\s*kgf\b/, 'peso kgf kilos kilogramos'], ['awg', /\d\s*(?:AWG|kcmil|mm2)\b/, 'calibre grueso awg grosor'], ['tiempo', /(?:\d\s*(?:\)\s*)?|\()(?:s|min|h|a[ñn]os?|mes(?:es)?|d[ií]as?|segundos?|minutos?|horas?)\b/, 'ano anos mes meses dia dias segundo segundos minuto minutos hora horas tiempo cada dura durar'],
   ['porcentaje', /\d\s*%/, 'porcentaje caida'], ['ip', /\bIP\s*\d/, 'ip encerramiento'], ['micra', /\d\s*μm|recubrimiento/i, 'micra micras'], ['tesla', /μT|flujo magn/, 'tesla teslas microtesla microteslas']
 ];
 
@@ -64,6 +68,8 @@ for (const [de, a] of SINONIMOS) {
   const k = raices(de)[0];
   if (k) sinonimos.set(k, [...(sinonimos.get(k) ?? []), ...a.map(raices)]);
 }
+
+const expandir = (pregunta: string) => expresiones.reduce((t, [re, por]) => t.replace(re, por), sinTildes(pregunta).toLowerCase());
 
 interface Documento { largo: number; veces: Map<string, number> }
 function conParejas(texto: string): Documento {
@@ -91,7 +97,7 @@ class Indice {
 }
 
 /** Pesos ajustados con tools/consulta/ajuste.json; el banco de preguntas no se usó para ajustarlos. */
-export const PESOS = { titulo: 0.9, contexto: 0.25, articulo: 0.55, pasaje: 1, sinonimo: 0.75, unidad: 0.12, nombreUnidad: 0.35, pareja: 0.5, cobertura: 1.2, junto: 0.5, ensayos: 0.7, anexos: 0.6, minimo: 0.2, seguro: 0.45 };
+export const PESOS = { titulo: 0.9, contexto: 0.25, articulo: 0.55, pasaje: 1, sinonimo: 0.75, unidad: 0.12, unidadVista: 0.35, segundo: 0.6, nombreUnidad: 0.35, pareja: 0.5, cobertura: 1.2, junto: 0.5, ensayos: 0.7, anexos: 0.6, minimo: 0.2, seguro: 0.45 };
 
 export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS): Buscador {
   const porNumeral = new Map<string, Articulo[]>();
@@ -106,13 +112,24 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS): Bu
   const pasajes: { de: number; pagina: number; texto: string; unidades: Set<string> }[] = [];
   utiles.forEach((a, de) => {
     for (const { pagina, texto } of a.texto) {
-      // Un literal corto no dice de qué habla: los renglones se juntan hasta tener con qué comparar.
-      let junto = '';
+      // Un literal corto no dice de qué habla: los renglones se juntan hasta tener con qué comparar. Una tabla va entera.
+      let junto = '', tabla = false;
       const cerrar = () => { if (junto) pasajes.push({ de, pagina, texto: junto, unidades: new Set(UNIDADES.filter(([, re]) => re.test(junto)).map(([u]) => u)) }); junto = ''; };
-      for (const r of texto.split('\n')) { junto = junto ? `${junto}\n${r}` : r; if (junto.length > 220) cerrar(); }
+      for (const r of texto.split('\n')) {
+        if (/^Tabla \d/.test(r)) { cerrar(); tabla = true; }
+        junto = junto ? `${junto}\n${r}` : r;
+        if (/^Fuente:/.test(r)) tabla = false;
+        if (junto.length > (tabla ? 1200 : 220)) cerrar();
+      }
       cerrar();
     }
   });
+  /** Un párrafo que la hoja partió en dos se muestra completo, aunque se busque por mitades. */
+  const completo = (i: number): string => {
+    const p = pasajes[i], antes = pasajes[i - 1], sigue = pasajes[i + 1];
+    const partido = (x?: typeof p, y?: typeof p) => !!x && !!y && x.de === y.de && x.pagina !== y.pagina && /[^.:;]$/.test(x.texto) && !/^Tabla \d/.test(y.texto);
+    return `${partido(antes, p) ? `${antes.texto.split('\n').pop()} ` : ''}${p.texto}${partido(p, sigue) ? ` ${sigue.texto.split('\n')[0]}` : ''}`;
+  };
   const titulos = new Indice(utiles.map((a) => conParejas(a.titulo)), 0.3);
   const contextos = new Indice(utiles.map((a) => conParejas(contexto(a))), 0.3);
   const enteros = new Indice(utiles.map((a) => conParejas(`${a.titulo} ${a.texto.map((t) => t.texto).join(' ')}`)), 0.6);
@@ -150,7 +167,7 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS): Bu
     if (numeral && porNumeral.has(numeral)) {
       return porNumeral.get(numeral)!.slice(0, limite).map((articulo) => ({ articulo, pasaje: articulo.texto[0]?.texto ?? '', pagina: articulo.texto[0]?.pagina ?? articulo.pagina, puntaje: 1, cobertura: 1, seguro: true }));
     }
-    const dicho = expresiones.reduce((t, [re, por]) => t.replace(re, por), sinTildes(pregunta).toLowerCase());
+    const dicho = expandir(pregunta);
     const cs = conceptos(dicho), juntas = parejas(raices(dicho));
     const total = cs.reduce((s, c) => s + c.rareza, 0);
     if (!total) return [];
@@ -166,26 +183,49 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS): Bu
       }
       for (const d of juntas) titulo += pesos.pareja * titulos.peso(d, i);
       if (!entero && !titulo) return;
-      let mejor = -1, suma = 0;
+      let mejor = -1, segundo = -1, suma = 0, vista = 0, vista2 = 0;
       for (const j of deArticulo[i]) {
         let s = 0, aqui = 0;
         for (const c of cs) { const w = puntuar(partes, j, c); s += w; if (w) aqui += c.rareza; }
         for (const d of juntas) s += pesos.pareja * partes.peso(d, j);
-        if (s && unidades.some((u) => pasajes[j].unidades.has(u))) s += pesos.unidad * total;
+        const conUnidad = unidades.some((u) => pasajes[j].unidades.has(u));
+        if (s && conUnidad) s += pesos.unidad * total;
         s *= (aqui / total) ** pesos.junto;
-        if (s > suma) { suma = s; mejor = j; }
+        suma = Math.max(suma, s);
+        // Para mostrar pesa más la unidad: si preguntan «cada cuánto», se enseña el párrafo o la tabla con los años.
+        const v = s && conUnidad ? s + pesos.unidadVista * total : s;
+        if (v > vista) { [segundo, vista2] = [mejor, vista]; vista = v; mejor = j; } else if (v > vista2) { vista2 = v; segundo = j; }
       }
       const p = pasajes[mejor < 0 ? deArticulo[i][0] : mejor];
       const cobertura = cubierto / total;
       const puntaje = (pesos.titulo * titulo + pesos.contexto * arriba + pesos.articulo * entero + pesos.pasaje * suma) / total * cobertura ** pesos.cobertura * previo(articulo);
-      hallazgos.push({ articulo, pasaje: p.texto, pagina: p.pagina, puntaje, cobertura, seguro: puntaje >= pesos.seguro });
+      hallazgos.push({ articulo, pasaje: completo(mejor < 0 ? deArticulo[i][0] : mejor), pagina: p.pagina, puntaje, cobertura, seguro: puntaje >= pesos.seguro,
+        ...(segundo >= 0 && vista2 >= pesos.segundo * vista ? { ademas: { pasaje: completo(segundo), pagina: pasajes[segundo].pagina } } : {}) });
     });
     hallazgos.sort((a, b) => b.puntaje - a.puntaje);
     // Si ni el mejor habla de lo que se pregunta, es más honesto decir que no está.
     return hallazgos.length && hallazgos[0].puntaje >= pesos.minimo ? hallazgos.slice(0, limite) : [];
   }
 
-  return { buscar, articulo: (n, libro) => porNumeral.get(n)?.find((a) => libro === undefined || a.libro === libro), articulos };
+  function marcar(pregunta: string, texto: string) {
+    // Una palabra que está en media norma no ayuda a leer: solo se marcan las que distinguen.
+    const buscadas = new Set(conceptos(expandir(pregunta)).flatMap((c) => c.alternativas.filter((a) => a.raices.length === 1).map((a) => a.raices[0])).filter((r) => enteros.rareza(r) > 1.2));
+    const out: { texto: string; marca: boolean }[] = [];
+    const poner = (t: string, marca: boolean) => { const u = out[out.length - 1]; if (!t) return; if (u && u.marca === marca) u.texto += t; else out.push({ texto: t, marca }); };
+    let fin = 0;
+    for (const m of texto.matchAll(TROZOS)) {
+      poner(texto.slice(fin, m.index), false);
+      poner(m[0], raices(m[0]).some((r) => buscadas.has(r)));
+      fin = m.index + m[0].length;
+    }
+    poner(texto.slice(fin), false);
+    return out;
+  }
+
+  return { buscar, marcar, articulo: (n, libro) => porNumeral.get(n)?.find((a) => libro === undefined || a.libro === libro), articulos };
 }
+
+/** Palabras con tildes, tal como están en la norma. */
+const TROZOS = /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+|\d+(?:[.,]\d+)*/g;
 
 const media = (x: number[]) => x.reduce((s, v) => s + v, 0) / x.length;

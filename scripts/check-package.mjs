@@ -16,8 +16,8 @@ const NEEDED = ['package.json', 'dist/index.html', 'dist/third-party-licences.md
 // British English stays so a computer set to it keeps its 24-hour times and day-first dates.
 export const MAC_LANGUAGES = ['en.lproj', 'en_GB.lproj'];
 export const LOCALE_FILES = ['en-GB.pak', 'en-US.pak'];
-// app.asar is 20.2 MB: the 3D viewer of the installation guides (three.js) added 0.6 MB. Raise this when the app really grows; a jump means files came back.
-export const MAX_ASAR_MB = 22;
+// app.asar is about 24 MB: the 3D viewer of the installation guides (three.js) added 0.6 MB, and the RETIE that the app can be asked about, 3.4 MB (its text and 61 pages as pictures). Raise this when the app really grows; a jump means files came back.
+export const MAX_ASAR_MB = 26;
 // Electron's licence texts: beside the app on Windows and Linux, inside it on a Mac (scripts/mac-licences.cjs).
 export const NOTICES = ['LICENSE.electron.txt', 'LICENSES.chromium.html'];
 export const MAC_NOTICES = ['LICENSE.electron.txt', 'LICENSES.chromium.html.gz'];
