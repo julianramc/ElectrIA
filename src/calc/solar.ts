@@ -1,5 +1,6 @@
 import { tr } from '../idioma';
 import type { Project } from '../types';
+import type { TarifaCreg } from './co/creg174';
 import type { AlmacenamientoFv } from './fv/flujos';
 import type { PerdidasFv } from './fv/perdidas';
 import type { Montaje } from './fv/potencia';
@@ -50,6 +51,9 @@ export interface PvInverter {
 
 export type PvMode = 'kwp' | 'area' | 'energy';
 
+/** La tarifa como se va llenando, y de qué mes y comercializador es. */
+export type TarifaProyecto = Partial<Omit<TarifaCreg, 'bolsa_COPkWh'>> & { bolsa_COPkWh?: number; mes?: string };
+
 export interface PvSystem {
   mode: PvMode;
   targetKwp?: number;
@@ -82,6 +86,8 @@ export interface PvSystem {
   perdidas_pct?: PerdidasFv;
   /** Consumo del sitio, batería y si trabaja sin red. */
   almacenamiento?: AlmacenamientoFv;
+  /** Colombia: los precios para liquidar los excedentes (CREG 174). Los escribe el usuario. */
+  tarifaCreg?: TarifaProyecto;
 }
 
 /** Lo que sizePv necesita saber de la red y del sitio, aparte de la tensión. */

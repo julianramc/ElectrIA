@@ -1,9 +1,10 @@
 import type { Project } from '../../types';
 import type { Resultado } from '../resultado';
-import { DEFAULT_INVERTER, PV_DEFAULTS, sizePv, type PvResult, type PvSystem } from '../solar';
+import { liquidarAnio, tarifaIncompleta, type LiquidacionAnio, type TarifaCreg } from '../co/creg174';
+import { DEFAULT_INVERTER, PV_DEFAULTS, sizePv, type PvResult, type PvSystem, type TarifaProyecto } from '../solar';
 import { esTrifilar } from '../sistema';
 import { simularAnio, type AnioFv, type SistemaFv } from './anio';
-import { resumenRadiacion } from './datosSolares';
+import { abrirDatosSolares, resumenRadiacion, type DatosSolares } from './datosSolares';
 import { simularConsumo, type AnioConConsumo } from './flujos';
 import type { Montaje } from './potencia';
 
@@ -50,8 +51,19 @@ export interface DisenoFv {
   anio?: Resultado<AnioFv | null>;
   /** El año con el consumo del sitio y su batería; ausente si no se ha escrito el consumo. */
   flujos?: Resultado<AnioConConsumo | null>;
+  /** Colombia, conectado a la red y con el consumo escrito: la factura con y sin paneles (CREG 174). */
+  liquidacion?: Resultado<LiquidacionAnio | null>;
   /** Si `r` trae energía que se pueda mostrar: calculada con el sitio o, fuera de Colombia, estimada con las horas de sol pico escritas. */
   hayEnergia: boolean;
+}
+
+/** La tarifa para la CREG 174. Un proyecto que ya tenía su tarifa por kWh la conserva como CUv. */
+export const tarifaCregDe = (pv: PvSystem): TarifaProyecto => ({ ...pv.tarifaCreg, cuv_COPkWh: pv.tarifaCreg?.cuv_COPkWh ?? pv.tariff });
+
+function liquidar(d: DatosSolares, pv: PvSystem, f: AnioConConsumo, capacidadAC_kW: number): Resultado<LiquidacionAnio | null> {
+  const t = tarifaCregDe(pv), malo = tarifaIncompleta(t, capacidadAC_kW), { serie } = abrirDatosSolares(d);
+  if (malo || !serie) return { valor: null, pasos: [], advertencias: malo ? [malo] : [], referencias: [] };
+  return liquidarAnio({ importa_W: f.falta_W, exporta_W: f.sobra_W, inicio_ms: serie.inicio_ms, paso_ms: serie.paso_ms, zona_h: d.zona_h, consumo_kWh: f.consumo_kWh }, capacidadAC_kW, t as TarifaCreg & { bolsa_COPkWh: number });
 }
 
 const calculados = new WeakMap<Project, DisenoFv>();
@@ -79,11 +91,12 @@ function calcular(p: Project): DisenoFv {
   const a = pv.almacenamiento, flujos = a && a.consumo.mensual_kWh > 0 ? simularConsumo(radiacion, v.ac_W, r.kwp, a) : undefined;
   // Con el consumo escrito, el ahorro es solo lo que se deja de comprar: lo que va a la red se paga con otras reglas. Sin red no hay qué comprar.
   const evitado_kWh = a?.aislado ? undefined : flujos?.valor ? flujos.valor.consumo_kWh - flujos.valor.falta_kWh : v.ac_kWh;
+  const liquidacion = p.perfil === 'co' && a && !a.aislado && flujos?.valor ? liquidar(radiacion, pv, flujos.valor, r.inverters * pv.inverter.acKw) : undefined;
   return {
-    pv, anio, flujos, hayEnergia: true,
+    pv, anio, flujos, liquidacion, hayEnergia: true,
     r: {
       ...r, dailyKwh: v.diario_kWh, annualKwh: v.ac_kWh, specificYield: v.especifico_kWhkWp, prPct: v.pr_pct,
-      savings: pv.tariff === undefined || evitado_kWh === undefined ? undefined : evitado_kWh * pv.tariff, co2Tonnes: (v.ac_kWh * pv.gridKgPerKwh) / 1000
+      savings: liquidacion?.valor?.ahorro_COP ?? (pv.tariff === undefined || evitado_kWh === undefined ? undefined : evitado_kWh * pv.tariff), co2Tonnes: (v.ac_kWh * pv.gridKgPerKwh) / 1000
     }
   };
 }

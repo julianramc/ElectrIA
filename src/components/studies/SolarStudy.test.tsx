@@ -64,6 +64,14 @@ it('con el consumo de la factura dice cuánto cubre el sol, y la batería lo sub
   const sin = cubierto();
   expect(sin).toBeGreaterThan(40);
   expect(sin).toBeLessThan(55);
+  // Con la tarifa de la factura dice el ahorro (CREG 174); los precios son de ejemplo.
+  expect(caja.textContent).toContain('Excedentes y ahorro (CREG 174)');
+  await escribe('Costo del kWh (CUv)', '900');
+  expect(caja.textContent).toContain('Falta el costo de comercialización (Cv)');
+  await escribe('Comercialización (Cv)', '100');
+  await escribe('Precio de bolsa, promedio', '300');
+  const ahorro = [...caja.querySelectorAll('.ed-tarjeta')].find((t) => t.textContent!.includes('CREG 174'))!.querySelector('output')!.textContent!;
+  expect(Number(ahorro.replace(/[^\d]/g, ''))).toBeGreaterThan(3000000);
   await escribe('Batería', 'si');
   expect(cubierto()).toBeGreaterThan(95);
   expect(visto.pv!.almacenamiento!.bateria!.capacidad_kWh).toBe(12.5);
