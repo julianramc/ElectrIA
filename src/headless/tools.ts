@@ -23,6 +23,7 @@ import { BUILDING_TOOLS } from './buildingTools';
 import { ASSISTANT_TOOLS } from './assistantTools';
 import { substationSchedule } from '../calc/substationSchedule';
 import { CAD_TOOLS } from './cadTools';
+import { CO_TOOLS } from './coTools';
 
 /** The tools the command line, the MCP server and the local API offer — one list, so the three
  * always agree. The tools in this file read and check only; the ones that change a project are in editTools.ts.
@@ -261,13 +262,14 @@ export const TOOLS: Tool[] = [
 ];
 
 /** Every tool, read-only ones first. */
-export const allTools = (): Tool[] => [...TOOLS, ...LIVE_TOOLS, ...EDIT_TOOLS, ...BUILDING_TOOLS, ...ASSISTANT_TOOLS, ...CAD_TOOLS, ...EXCHANGE_TOOLS, ...ELV_TOOLS, ...EXPORT_TOOLS];
+export const allTools = (): Tool[] => [...TOOLS, ...CO_TOOLS, ...LIVE_TOOLS, ...EDIT_TOOLS, ...BUILDING_TOOLS, ...ASSISTANT_TOOLS, ...CAD_TOOLS, ...EXCHANGE_TOOLS, ...ELV_TOOLS, ...EXPORT_TOOLS];
 /** Tool groups a server can leave out (--tools): an AI client reads every offered tool's description and inputs at the
  * start of each conversation, so a session that only designs panels need not pay for the CAD, ELV, exchange and export
  * tools. The core tools (projects, panels, circuits, checks, changes, buildings) are always offered. */
-export const TOOL_GROUPS = ['calc', 'cad', 'exchange', 'elv', 'export'] as const;
+export const TOOL_GROUPS = ['calc', 'co', 'cad', 'exchange', 'elv', 'export'] as const;
 export type ToolGroup = (typeof TOOL_GROUPS)[number];
 export function groupOf(t: Tool): ToolGroup | 'core' {
+  if (CO_TOOLS.includes(t)) return 'co';
   if (CAD_TOOLS.includes(t)) return 'cad';
   if (EXCHANGE_TOOLS.includes(t)) return 'exchange';
   if (ELV_TOOLS.includes(t)) return 'elv';

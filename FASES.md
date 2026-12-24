@@ -13,10 +13,10 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | 2. Solar y conductores | Hecha | Unir los PR en orden |
 | 3. Protección y memorias | Lista | 3.1 a 3.6 hechas |
 | 4. Media tensión | Hecha, por unir | Ninguna |
-| 5. Copiloto IA y rayos | En curso | 5.2 a 5.4 y 5.6 |
+| 5. Copiloto IA y rayos | En curso | 5.2, 5.4 y 5.6 |
 | 6. Pulido y publicación | Sin empezar | 6.1 a 6.5 |
 
-**Siguiente tarea: 5.3.** La 5.2 la decide Julián.
+**Siguiente tarea: 5.4.** La 5.2 la decide Julián.
 
 ## Cómo tomar una tarea
 
@@ -141,7 +141,7 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 - [x] **5.1 Búsqueda por significado** sobre el RETIE, dentro de la app y sin internet, con raíces de palabras y sinónimos del oficio.
   El plan decía un modelo de vectores. Queda pendiente: desde la nube no se puede descargar, y se decide con lo que dé el banco.
 - [ ] **5.2 Modelos locales.** llama.cpp en Android y Ollama en el PC detrás de una sola interfaz. Referencia: PocketPal AI (MIT), citando lo que se copie. El modelo se elige midiendo en el celular real.
-- [ ] **5.3 Herramientas para el modelo.** Cada función del motor con nombre, descripción y esquema de entradas. El servidor MCP de `src/headless/` ya expone varias: reutilizarlo.
+- [x] **5.3 Herramientas para el modelo.** 14 cálculos del motor con nombre, descripción y esquema de entradas, y dos para consultar el RETIE. También las ofrece el servidor MCP.
 - [ ] **5.4 Pantalla de consulta.** Respuesta con cita, chips de norma, figuras y Tarjetas de cálculo. El asistente actual (`src/assistant/`) entiende órdenes fijas en español, sin modelo.
 - [x] **5.5 Banco de 50 preguntas** con respuesta y numeral esperados: `npm run normas:medir`. Hoy cita bien 38 de primera y 47 entre las tres primeras.
   Conviene sumarle preguntas reales de obra.

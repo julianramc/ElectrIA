@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { corregirFactorPotencia, leyOhm, potencia, seccionDeCalibre } from './herramientas';
+import { corregirFactorPotencia, corrienteDeCarga, leyOhm, potencia, seccionDeCalibre } from './herramientas';
 
 describe('ley de Ohm', () => {
   // Hecho a mano: 120 V sobre 14,4 Ω son 8,3333 A y 1000 W.
@@ -24,6 +24,14 @@ describe('potencia', () => {
   it('monofásica', () => expect(potencia({ fases: 1, tension_V: 240, corriente_A: 50, factorPotencia: 0.8 }).valor).toEqual({ aparente_kVA: 12, activa_kW: expect.closeTo(9.6, 9), reactiva_kvar: expect.closeTo(7.2, 9) }));
   // A mano: √3 × 208 × 100 ÷ 1000 = 36,027 kVA.
   it('trifásica', () => expect(potencia({ fases: 3, tension_V: 208, corriente_A: 100, factorPotencia: 1 }).valor).toEqual({ aparente_kVA: expect.closeTo(36.0267, 4), activa_kW: expect.closeTo(36.0267, 4), reactiva_kvar: 0 }));
+  // La vuelta de los dos casos de arriba, más uno de los libros: 10 kW trifásicos a 220 V con 0,9 son 29,16 A.
+  it('corriente desde la potencia', () => {
+    expect(corrienteDeCarga({ fases: 1, tension_V: 240, activa_kW: 9.6, factorPotencia: 0.8 }).valor).toEqual({ corriente_A: expect.closeTo(50, 9), aparente_kVA: expect.closeTo(12, 9) });
+    expect(corrienteDeCarga({ fases: 3, tension_V: 208, activa_kW: 36.0267, factorPotencia: 1 }).valor!.corriente_A).toBeCloseTo(100, 3);
+    expect(corrienteDeCarga({ fases: 3, tension_V: 220, activa_kW: 10, factorPotencia: 0.9 }).valor!.corriente_A).toBeCloseTo(29.16, 2);
+    expect(corrienteDeCarga({ fases: 3, tension_V: 220, activa_kW: 0, factorPotencia: 0.9 }).valor).toBeNull();
+    expect(corrienteDeCarga({ fases: 3, tension_V: 220, activa_kW: 1, factorPotencia: 1.1 }).valor).toBeNull();
+  });
   it('rechaza un factor de potencia mayor que 1', () => expect(potencia({ fases: 1, tension_V: 120, corriente_A: 1, factorPotencia: 1.2 }).valor).toBeNull());
 });
 
