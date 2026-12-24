@@ -5,7 +5,7 @@ import { armarBuscador } from '../consulta/cargar';
 import { viviendaEjemplo } from '../data/viviendaEjemplo';
 import { AGENTES } from './agentes';
 import { primerPaso } from './directo';
-import { repartirPorReglas, revisarReparto } from './reparto';
+import { loQueNoSabe, repartirPorReglas, revisarReparto } from './reparto';
 
 interface Espera { numerales?: string[]; herramienta?: string[]; datos?: Record<string, unknown>; cambio?: unknown; vista?: string[]; pregunta?: string; concepto?: string; noSabe?: boolean }
 interface Caso { id: string; grupo: string; pregunta: string; espera: Espera }
@@ -33,6 +33,20 @@ describe('quién atiende', () => {
     expect(await reglas('¿cuánto vale el proyecto?')).toEqual(['app']);
     expect(await reglas('¿cuánto valen los materiales?')).toEqual(['app']);
     expect(await reglas('¿cuánto cuesta dejar prendido un aire de 1500 W 8 horas al día?')).toEqual(['calculo']);
+  });
+
+  it('lo que no tiene de dónde saber lo dice, sin inventar ni pedir más datos', () => {
+    expect(loQueNoSabe('¿Qué marca de breaker me recomiendas?')).toMatch(/^No tengo precios, tarifas ni marcas/);
+    expect(loQueNoSabe('¿Cómo conecto el inversor al wifi?')).toMatch(/manual, que no tengo/);
+    expect(loQueNoSabe('¿Qué certificado pide la norma para una marca nueva?')).toBeUndefined();
+    expect(loQueNoSabe('¿para qué sirve el neutro?')).toBeUndefined();
+  });
+
+  it('entiende la norma aunque la pregunten con rodeos', async () => {
+    expect(await reglas('¿Qué se pide que no hagan compartir los circuitos de los sistemas de emergencia con otras fuentes?')).not.toEqual(['proyecto']);
+    expect(await reglas('¿Qué deben cumplir los diseños de una estructura en las líneas de transmisión?')).not.toEqual(['proyecto']);
+    expect(await reglas('¿todo está cumpliendo?')).toEqual(['proyecto']);
+    expect(await reglas('una casa que gasta 360 kWh al mes en Bogotá, ¿cuántos paneles solares se necesitan?')).toEqual(['calculo']);
   });
 
   it('la eñe no estorba', async () => {

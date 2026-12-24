@@ -5,11 +5,11 @@ import { RespuestaMala, type Mensaje, type Motor, type Peticion, type RespuestaM
 import { leerPedido } from '../consulta/leerPedido';
 import { llano } from '../consulta/raiz';
 import { medidasDe, numeralesDe, numerosDe, numerosDichos, numerosSinFuente } from './numeros';
-import { citaQueFalta } from './norma';
+import { arreglarCitas, citaQueFalta } from './norma';
 import { contextoProyecto, nombraAlgoDe } from './proyecto';
 import { contestarSinModelo } from './tablas';
 import { primerPaso, sigue, type PrimerPaso } from './directo';
-import { pideCambio, repartirPorReglas, revisarReparto } from './reparto';
+import { loQueNoSabe, pideCambio, repartirPorReglas, revisarReparto } from './reparto';
 
 /** El ingeniero junior: reparte la pregunta entre los agentes, los deja usar sus herramientas y revisa lo que escriben antes de mostrarlo. */
 
@@ -72,6 +72,7 @@ const DISCULPA = /^(?:disculp|perd[oó]n|lamento)[^.]*\b(?:herramienta|error|con
 const DICE_HECHO = /\b(?:ha sido|han sido|fue|fueron|quedo|quedaron|esta|ya) (?:\w+ )?(?:agregad|eliminad|quitad|cambiad|actualizad|cread|modificad|copiad|corregid|anadid|ajustad)[oa]s?\b|\b(?:agregue|elimine|quite|cambie|actualice|cree|modifique|copie|corregi|anadi|ajuste|deje)\b/;
 const PROMETE = /\b(?:agregare|eliminare|quitare|cambiare|actualizare|creare|modificare|copiare|corregire|anadire|ajustare|procedere|voy a (?:agregar|eliminar|quitar|cambiar|actualizar|crear|modificar|copiar|corregir|anadir|ajustar))\b/;
 const NO_SE_HIZO = 'No pude hacer ese cambio y el proyecto sigue igual. Pídelo de a uno, con el nombre del circuito como sale en el cuadro de cargas.';
+const NO_ENCONTRE = 'No lo encontré en el RETIE. Busqué dos veces y ninguno de los artículos que se parecen lo dice; abajo los puedes abrir.';
 const NO_DICE = /\bno (?:lo |la )?(?:dice|especifica|menciona|establece|trae|indica|habla|contiene|define|encontr\w+)\b/i;
 
 /** De una pregunta con dos partes, la que no es una cuenta. */
@@ -87,7 +88,7 @@ const limpiar = (t: string) => t.replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '
 
 export async function preguntar(pregunta: string, sesion: Sesion, anteriores: readonly Turno[], motor: Motor, o: Opciones = {}): Promise<Turno> {
   sesion.pregunta = pregunta;
-  sesion.leidos = new Set();
+  sesion.leido = undefined;
   const turno: Turno = { pregunta, texto: '', agentes: [], pasos: [], muestras: [], sinRespaldo: true, quitadas: [], correcciones: 0, tiempos: { leidas: 0, escritas: 0, leer_s: 0, escribir_s: 0, pedidos: 0 } };
   const pedir = async (p: Peticion): Promise<RespuestaModelo> => {
     o.senal?.throwIfAborted();
@@ -123,6 +124,9 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
     response_format: { type: 'json_schema', json_schema: { name: 'reparto', strict: true, schema: REPARTO.esquema } }, max_tokens: 30, temperature: 0
   })).texto), pregunta, seguida, () => enRetie().catch(() => false));
 
+  const noSabe = !o.agentes && turno.agentes.join() === 'charla' ? loQueNoSabe(pregunta) : undefined;
+  if (noSabe) return Object.assign(turno, { texto: noSabe, sinRespaldo: false });
+
   // Con qué cifras se puede calcular: las que escribió la persona, las de la conversación y las que vayan dando las herramientas. En la respuesta pueden salir
   // además las del proyecto abierto y los nombres de las normas; en un cálculo no, porque «TD-1» no es 1 kW.
   const dichos = [...numerosDichos(pregunta), ...anteriores.slice(-TURNOS_ANTERIORES).flatMap((t) => [...numerosDichos(t.pregunta), ...t.pasos.flatMap((p) => numerosDe(p.hecho.paraModelo))])], deContexto = [...NOMBRES, ...numerosDe(contexto)];
@@ -139,8 +143,10 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
     if (!texto) return;
     // Una respuesta de norma siempre lleva su cita. Si el modelo la olvidó, se pone la del artículo del que salió.
     const hallazgos = turno.pasos.flatMap((p) => (p.agente === id && p.hecho.muestra?.tipo === 'norma' ? p.hecho.muestra.hallazgos : []));
-    const cita = id === 'norma' && !numeralesDe(texto).length && !/T[ií]tulo \d/.test(texto) ? citaQueFalta(texto, hallazgos) : undefined;
-    textos.push(cita ? `${texto.replace(/\.$/, '')} (${cita}).` : texto);
+    // Un numeral que el párrafo solo nombra no es la cita: tiene que estar el de un artículo que se leyó.
+    const leida = numeralesDe(texto).some((n) => hallazgos.some((h) => h.articulo.numeral === n || h.articulo.numeral.startsWith(`${n}.`) || n.startsWith(`${h.articulo.numeral}.`)));
+    const cita = id === 'norma' && texto !== NO_ENCONTRE && !leida && !/(?:T[ií]tulo|Cap[ií]tulo|Anexo) \d/.test(texto) ? citaQueFalta(texto, hallazgos) : undefined;
+    textos.push(cita ? `${texto.replace(/\.$/, '')} (${cita}).` : id === 'norma' ? arreglarCitas(texto, hallazgos) : texto);
   };
   for (const id of turno.agentes) {
     // «¿Qué cable para la ducha y a qué altura va el breaker?»: para buscar en la norma sobra la parte de la cuenta.
@@ -152,7 +158,7 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
     const pide = textos.splice(0);
     turno.agentes.push('norma');
     await turnar('norma');
-    if (NO_DICE.test(textos.join(' '))) textos.length = 0;
+    if (NO_DICE.test(llano(textos.join(' ')))) textos.length = 0;
     textos.push(...pide);
   }
   // Un reparto equivocado se nota porque ninguna herramienta sirvió. Lo intenta quien sabe de norma, si el RETIE habla de eso, o quien sabe de la app.
@@ -173,7 +179,7 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
       { role: 'user', content: `${a.id === 'proyecto' || a.id === 'app' ? `(${contexto})\n` : ''}${previo ? `(Un compañero ya encontró esto:\n${previo})\nAtiende solo lo que falta de tu oficio.\n` : ''}${pregunta}${parte}` }
     ];
     const habia = sesion.cambios.length, cambia = () => sesion.proyecto !== undefined && (pideCambio(pregunta) || turno.pasos.some((p) => a.herramientas.some((h) => h.cambia && h.nombre === p.herramienta)));
-    let corregido = false, insistido = false, rebuscado = false, busca = false, reclamado = false, errores = 0, enredos = 0;
+    let corregido = false, insistido = false, rebuscado = false, primera = '', reclamado = false, errores = 0, enredos = 0;
     const usar = async (llamadas: { id: string; nombre: string; argumentos: string }[], texto = '') => {
       mensajes.push({ role: 'assistant', content: texto, tool_calls: llamadas.map((c) => ({ id: c.id, type: 'function', function: { name: c.nombre, arguments: c.argumentos } })) });
       for (const c of llamadas) {
@@ -196,14 +202,13 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
       const ultimo = paso === PASOS_MAXIMOS - 1 || errores >= ERRORES_MAXIMOS;
       let r: RespuestaModelo;
       try {
-        r = await pedir({ messages: mensajes, ...(enredos ? { temperature: 0.7 } : {}), ...(herramientas.length ? { tools: herramientas, tool_choice: paso === 0 || busca || (insistido && paso === 1) ? 'required' : ultimo ? 'none' : 'auto' } : {}) });
+        r = await pedir({ messages: mensajes, ...(enredos ? { temperature: 0.7 } : {}), ...(herramientas.length ? { tools: herramientas, tool_choice: paso === 0 || (insistido && paso === 1) ? 'required' : ultimo ? 'none' : 'auto' } : {}) });
       } catch (e) {
         // A veces escribe a medias el pedido de una herramienta y el motor no lo entiende: se le pide otra vez, con más variedad.
         if (!(e instanceof RespuestaMala) || ++enredos > 2) { if (e instanceof RespuestaMala) return ''; throw e; }
         paso--;
         continue;
       }
-      busca = false;
       const nuevas = r.llamadas.filter((c) => !hechas.has(`${c.nombre} ${c.argumentos}`));
       if (nuevas.length && !ultimo) {
         await usar(nuevas, r.texto);
@@ -214,10 +219,15 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
       o.alAvanzar?.({ tipo: 'escribiendo' });
       const texto = frasesDe(limpiar(r.texto)).filter((f) => !DISCULPA.test(f)).join(' ');
       if (!texto) return '';
-      // «El RETIE no lo dice» se lee como «no hay regla». Antes de decirlo se busca otra vez, con las palabras que usaría el reglamento.
-      if (a.id === 'norma' && !rebuscado && !ultimo && NO_DICE.test(texto)) {
-        rebuscado = busca = true;
-        mensajes.push({ role: 'assistant', content: r.texto }, { role: 'user', content: 'Antes de decir que no está, busca otra vez con buscar_retie y con otras palabras: las que usaría el reglamento para nombrar eso.' });
+      // «El RETIE no lo dice» se lee como «no hay regla». Antes de decirlo se leen los artículos que siguen en parecido.
+      if (a.id === 'norma' && rebuscado && NO_DICE.test(llano(texto)) && !numeralesDe(texto).length) return numeralesDe(primera).length ? primera : NO_ENCONTRE;
+      if (a.id === 'norma' && !rebuscado && !ultimo && !texto.includes('?') && NO_DICE.test(llano(texto))) {
+        rebuscado = true;
+        const antes = turno.muestras.length;
+        await usar([{ id: 'otra', nombre: 'buscar_retie', argumentos: JSON.stringify({ consulta: sesion.pregunta }) }]);
+        if (turno.muestras.length === antes) return numeralesDe(texto).length ? texto : NO_ENCONTRE;
+        primera = texto;
+        mensajes.push({ role: 'user', content: `Esos son otros párrafos que se parecen menos. Si alguno contesta «${sesion.pregunta}», responde con él y su numeral. Si no, escribe solo: No lo encontré en el RETIE.` });
         continue;
       }
       if (!texto.includes('?') && cambia()) {

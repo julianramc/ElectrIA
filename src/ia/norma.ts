@@ -7,7 +7,7 @@ import { herramientaIA, type HerramientaIA } from './herramienta';
 /** Las herramientas de la norma: buscar en el RETIE y leer un artículo. El texto es el de la app, con su numeral y su página. */
 
 /** Cuánto lee el modelo de cada artículo que se encontró. Los párrafos del RETIE son largos y la cifra suele estar al final: el primero va casi entero. */
-const LARGOS = [2400, 1500, 900, 600], LARGO_ARTICULO = 2600;
+const LARGOS = [2400, 1500, 900, 600], LARGO_ARTICULO = 2600, LARGO_SEGUNDA = 700;
 const corto = (t: string, largo: number) => (t.length <= largo ? t : `${t.slice(0, largo).replace(/\s+\S*$/, '')} […]`);
 
 /** Una tabla del RETIE llega en un solo renglón, «66/57,5 2,5 44/34,5/33 2,3», y el modelo corre las parejas: leyó 1,10 m (33 kV) para 13,2 kV. Las que están en el código
@@ -25,8 +25,9 @@ const TENSION = '(?:hasta \\d+|<\\s?\\d+|\\d+(?:[.,]\\d+)?-\\d+(?:[.,]\\d+)?|\\d
 const PAREJAS = new RegExp(`(?<![\\d,/])${TENSION} ${METROS}(?:\\s+${TENSION} ${METROS})*`, 'g'), PAREJA = new RegExp(`(${TENSION}) (${METROS})`, 'g');
 export const separarTabla = (t: string): string => t.replace(PAREJAS, (filas, en: number) => (/\d\/\d+(?:,\d+)? \d/.test(filas) && !/^\s+\d/.test(t.slice(en + filas.length)) ? `${[...filas.matchAll(PAREJA)].map((f) => `${f[1]} kV → ${f[2]} m`).join('; ')}.` : filas));
 
-/** Los primeros van con los párrafos del artículo que tocan la pregunta: el que mejor se parece no siempre es el que la contesta. */
-const paraModelo = (h: Hallazgo, i: number, pregunta: string, b: Buscador) => `[${cita(h.articulo)}] ${h.articulo.titulo}, página ${h.pagina}${h.seguro ? '' : ' (parecido, puede que no hable de esto)'}:\n${conPasaje(h, pregunta, b, LARGOS[Math.min(i, LARGOS.length - 1)])}`;
+/** Los primeros van con los párrafos del artículo que tocan la pregunta: el que mejor se parece no siempre es el que la contesta. `vistos` son los párrafos que ya leyó. */
+const encabezado = (h: Hallazgo) => `[${cita(h.articulo)}] ${h.articulo.titulo}, página ${h.pagina}${h.seguro ? '' : ' (parecido, puede que no hable de esto)'}:`;
+const paraModelo = (h: Hallazgo, i: number, pregunta: string, b: Buscador, vistos: Set<string>) => `${encabezado(h)}\n${conPasaje(h, pregunta, b, LARGOS[Math.min(i, LARGOS.length - 1)], vistos)}`;
 
 /** Los párrafos de un artículo. Una tabla va entera, desde su título hasta su fuente, aunque cambie de página: por renglones sueltos no dice nada. */
 function parrafosDe(a: Articulo): string[] {
@@ -62,10 +63,12 @@ export function recortarArticulo(a: Articulo, pregunta: string, b: Pick<Buscador
 const RESUMEN = '(Es un resumen: el artículo completo está en la app.)';
 
 /** Lo que lee el modelo de un artículo: el párrafo que mejor responde y, hasta llenar el espacio, los que le siguen en parecido, en el orden en que están. */
-function conPasaje(h: Hallazgo, pregunta: string, b: Buscador, largo: number): string {
+function conPasaje(h: Hallazgo, pregunta: string, b: Buscador, largo: number, vistos: Set<string>): string {
   const limpia = enLimpio(h.articulo, pregunta), pasaje = corto(limpia(h.pasaje), Math.round(largo * 0.7)), queda = largo - pasaje.length, cabe = h.articulo.texto.reduce((s, t) => s + t.texto.length, 0) <= largo;
+  vistos.add(h.pasaje);
   if (queda < 200) return pasaje;
   if (cabe || !h.orden.length) {
+    for (const o of h.orden) vistos.add(o.pasaje);
     const { parrafos, recortado } = losQueTocan(h.articulo, pregunta, b, queda);
     return [pasaje, ...parrafos.filter((p) => !h.pasaje.includes(p.split('\n')[0].trim()) && !pasaje.startsWith(p.slice(0, 60))), ...(recortado ? [RESUMEN] : [])].join('\n');
   }
@@ -74,10 +77,33 @@ function conPasaje(h: Hallazgo, pregunta: string, b: Buscador, largo: number): s
   for (const o of h.orden) {
     const texto = limpia(o.pasaje);
     if (o.pasaje === h.pasaje || van.some((x) => x.texto === texto) || usado + texto.length > queda) continue;
-    van.push({ puesto: o.puesto, texto }); usado += texto.length + 1;
+    vistos.add(o.pasaje); van.push({ puesto: o.puesto, texto }); usado += texto.length + 1;
   }
   return [pasaje, ...van.sort((x, y) => x.puesto - y.puesto).map((x) => x.texto), RESUMEN].join('\n');
 }
+
+/** Una segunda mirada: lo que faltó por leer de los artículos que ya salieron y los que les siguen en parecido. */
+function loQueSigue(b: Buscador, pregunta: string, vistos: Set<string>, leidos: Set<string>): { texto: string; hallazgos: Hallazgo[] } {
+  const hallazgos: Hallazgo[] = [], textos: string[] = [];
+  for (const h of b.buscar(pregunta, 14)) {
+    if (textos.join('').length > 3000) break;
+    const nuevo = !leidos.has(claveDe(h));
+    if (/^definiciones/i.test(h.articulo.titulo) || (nuevo && hallazgos.filter((x) => !leidos.has(claveDe(x))).length >= 3)) continue;
+    const limpia = enLimpio(h.articulo, pregunta), van: { puesto: number; texto: string }[] = [];
+    let usado = 0;
+    for (const o of h.orden) {
+      const texto = limpia(o.pasaje);
+      if (vistos.has(o.pasaje) || van.some((x) => x.texto === texto) || usado + texto.length > LARGO_SEGUNDA) continue;
+      vistos.add(o.pasaje); van.push({ puesto: o.puesto, texto }); usado += texto.length + 1;
+    }
+    if (!van.length) continue;
+    hallazgos.push({ ...h, pasaje: van[0].texto });
+    textos.push(`${encabezado(h)}\n${van.sort((x, y) => x.puesto - y.puesto).map((x) => x.texto).join('\n')}`);
+  }
+  for (const h of hallazgos) leidos.add(claveDe(h));
+  return { texto: textos.join('\n\n'), hallazgos };
+}
+const claveDe = (h: Hallazgo) => `${h.articulo.libro} ${h.articulo.numeral}`;
 
 /** Lo que se encuentra con las palabras de la persona y con las del modelo, sin repetir y empezando por las primeras. */
 function buscarDoble(b: Buscador, pregunta: string | undefined, consulta: string): Hallazgo[] {
@@ -107,18 +133,36 @@ export function citaQueFalta(texto: string, hallazgos: readonly Hallazgo[]): str
   return h && `RETIE ${h.articulo.numeral}`;
 }
 
+/** El modelo a veces dice lo de un artículo y pone el numeral de otro, que leyó o que el texto nombra. Se cambia solo si la frase sale claramente de uno de los que leyó. */
+export function arreglarCitas(texto: string, hallazgos: readonly Hallazgo[]): string {
+  const leidos = [...new Map(hallazgos.map((h) => [h.articulo.numeral, h.articulo])).values()].map((a) => ({ numeral: a.numeral, tiene: raices(`${a.titulo} ${a.texto.map((t) => t.texto).join(' ')}`) }));
+  const cambio = new Map<string, string>();
+  return texto.replace(/([^()]*)\(RETIE[^()]*?(\d+(?:\.\d+){1,5})[^()]*\)/g, (todo: string, frase: string, citado: string) => {
+    if (cambio.has(citado)) return `${frase}(RETIE ${cambio.get(citado)})`;
+    const palabras = [...raices(frase.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/).pop() ?? '')], suyo = leidos.find((x) => x.numeral === citado || x.numeral.startsWith(`${citado}.`));
+    if (!leidos.length || palabras.length < 6 || frase.includes(citado)) return todo;
+    const cuanto = (x: (typeof leidos)[number]) => palabras.filter((p) => x.tiene.has(p)).length / palabras.length, mejor = leidos.map((x) => ({ x, n: cuanto(x) })).sort((a, b) => b.n - a.n)[0];
+    if (mejor.n < 0.8 || mejor.n - (suyo ? cuanto(suyo) : 0) < 0.2) return todo;
+    cambio.set(citado, mejor.x.numeral);
+    return `${frase}(RETIE ${mejor.x.numeral})`;
+  });
+}
+
 export const NORMA: HerramientaIA[] = [
   herramientaIA({
     nombre: 'buscar_retie',
     descripcion: 'Busca en el RETIE 2026 (reglamento técnico de instalaciones eléctricas) qué exige, permite o prohíbe la norma: alturas, distancias, colores, protecciones, materiales, certificación. Devuelve los párrafos con su numeral.',
     entradas: { consulta: z.string().min(3).describe('Lo que se busca, con las palabras de la pregunta') },
     async usar({ consulta }, s) {
-      const b = await s.buscador(), leidos = (s.leidos ??= new Set()), ya = (h: Hallazgo) => leidos.has(`${h.articulo.libro} ${h.articulo.numeral}`), otra = leidos.size > 0;
-      const hallazgos = otra ? b.buscar(consulta, 6).filter((h) => !ya(h)).slice(0, 3) : buscarDoble(b, s.pregunta, consulta);
-      for (const h of hallazgos) leidos.add(`${h.articulo.libro} ${h.articulo.numeral}`);
-      if (otra && !hallazgos.length) return { paraModelo: 'No hay más artículos que hablen de eso. Responde con lo que ya encontraste o di que no lo encontraste.' };
+      const b = await s.buscador(), { articulos, parrafos } = (s.leido ??= { articulos: new Set(), parrafos: new Set() });
+      if (articulos.size) {
+        const { texto, hallazgos } = loQueSigue(b, consulta, parrafos, articulos);
+        return hallazgos.length ? { paraModelo: texto, muestra: { tipo: 'norma', hallazgos } } : { paraModelo: 'No hay más párrafos que hablen de eso. Responde con lo que ya encontraste o di que no lo encontraste.' };
+      }
+      const hallazgos = buscarDoble(b, s.pregunta, consulta);
       if (!hallazgos.length) return { paraModelo: 'El RETIE no dice nada de eso. Dilo así, sin suponer la respuesta.', muestra: { tipo: 'norma', hallazgos: [] } };
-      return { paraModelo: hallazgos.map((h, i) => paraModelo(h, i, s.pregunta ?? consulta, b)).join('\n\n'), muestra: { tipo: 'norma', hallazgos } };
+      for (const h of hallazgos) articulos.add(claveDe(h));
+      return { paraModelo: hallazgos.map((h, i) => paraModelo(h, i, s.pregunta ?? consulta, b, parrafos)).join('\n\n'), muestra: { tipo: 'norma', hallazgos } };
     }
   }),
   herramientaIA({

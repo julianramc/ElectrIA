@@ -37,8 +37,8 @@ export interface Sesion {
   proyecto?: Project;
   borrador?: Project;
   cambios: string[];
-  /** Los artículos que ya se leyeron para esta pregunta: buscar otra vez es para encontrar otros. */
-  leidos?: Set<string>;
+  /** Lo que ya se leyó de la norma para esta pregunta: buscar otra vez es para encontrar algo distinto. */
+  leido?: { articulos: Set<string>; parrafos: Set<string> };
   buscador(): Promise<Buscador>;
 }
 export const actual = (s: Sesion): Project | undefined => s.borrador ?? s.proyecto;

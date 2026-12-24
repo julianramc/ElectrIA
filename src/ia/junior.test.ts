@@ -106,16 +106,26 @@ describe('el ingeniero junior', () => {
     expect(sancion.texto).toMatch(/\(RETIE 4\.[56]\)\.$/);
   });
 
-  it('antes de decir que el RETIE no trae algo, busca otra vez con otras palabras y lee artículos distintos', async () => {
-    const m = motorDe('El RETIE no lo dice ahí.', [{ herramienta: 'buscar_retie', datos: { consulta: 'esquema de puesta a tierra de fuentes de emergencia' } }], 'No lo encontré en el RETIE.');
-    const t = await preguntar('¿Qué dice el RETIE del color de la carcasa de una planta?', sesion(), [], m);
-    expect(m.pedidos[1]).toMatchObject({ tool_choice: 'required' });
-    const [a, b] = t.pasos.map((p) => (p.hecho.muestra?.tipo === 'norma' ? p.hecho.muestra.hallazgos.map((h) => h.articulo.numeral) : []));
-    expect(a.length).toBeGreaterThan(0);
-    expect(b.filter((n) => a.includes(n))).toEqual([]);
-    // Una sola vez: si tampoco aparece, lo dice.
-    expect(m.pedidos).toHaveLength(3);
-    expect(t.texto).toBe('No lo encontré en el RETIE.');
+  it('antes de decir que el RETIE no trae algo, lee los párrafos que siguen en parecido', async () => {
+    const m = motorDe('El RETIE no lo dice ahí.', 'No lo encontré en el RETIE.'), t = await preguntar('¿Qué dice el RETIE del color de la carcasa de una planta?', sesion(), [], m);
+    expect(t.pasos.map((p) => p.herramienta)).toEqual(['buscar_retie', 'buscar_retie']);
+    const [a, b] = t.pasos.map((p) => p.hecho.paraModelo.split('\n').filter((l) => l.length > 80 && !l.startsWith('[')));
+    expect(b.length).toBeGreaterThan(2);
+    expect(b.filter((l) => a.includes(l))).toEqual([]);
+    // Una sola vez: si tampoco aparece, lo dice sin suponer.
+    expect(m.pedidos).toHaveLength(2);
+    expect(t.texto).toMatch(/^No lo encontré en el RETIE\. Busqué dos veces/);
+  });
+
+  it('si está en los que siguen, contesta con ese', async () => {
+    const m = motorDe('El RETIE no lo especifica.', 'Eso sí está regulado, en otro artículo.'), t = await preguntar('¿Puedo guardar herramientas y cajas en el cuarto eléctrico?', sesion(), [], m);
+    expect(m.pedidos).toHaveLength(2);
+    expect(t.texto).toContain('Eso sí está regulado');
+  });
+
+  it('si pone el numeral de otro artículo, la app lo cambia por el de donde salió la frase', async () => {
+    const t = await preguntar('¿Qué normas aplican para las instalaciones eléctricas en minas?', sesion(), [], motorDe('Las instalaciones eléctricas en las minas deben cumplir los requisitos adaptados de las normas IEC 61557-8 y NTC 6057 (RETIE L3 · 3.1.1).'));
+    expect(t.texto).toMatch(/\(RETIE 3\.28\.6\)\.$/);
   });
 
   it('los cambios van a un borrador y el proyecto no se toca', async () => {

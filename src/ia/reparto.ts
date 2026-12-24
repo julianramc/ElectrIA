@@ -21,7 +21,7 @@ const TODA_LA_CASA = /\b(?:el proyecto|la casa|mi casa|la instalacion|la viviend
 const EN_LA_CASA = /\b(?:dentro|fuera|afuera|adentro|por|en|desde|hasta|cerca) (?:de )?(?:la|mi|una) (?:casa|vivienda|obra)\b/g;
 const ESTADO = /\b(?:cargas?|demanda|resumen|como va|cumpl\w+|incumpl\w+|falta\w*|pendientes?|revis\w+|corriente|mal[oa]?)\b/;
 /** Las palabras con que se pregunta por una obligación. */
-const EXIGE = /\b(?:deben?|toca|obliga\w*|exigen?|permiten?|prohiben?|requieren?|hay que|se (?:puede|necesita|acepta|permite|exige)n?|(?:desde|hasta|a partir de|cada) cuant[oa]s?|pueden? (?:tener|llevar|ir|quedar|estar|haber)|(?:min|max)im[oa]s?)\b/;
+const EXIGE = /\b(?:deben?|(?:que|cuant[oa]s?|se) (?:me |nos |le )?piden?|toca|obliga\w*|exigen?|permiten?|prohiben?|requieren?|hay que|se (?:puede|necesita|acepta|permite|exige)n?|(?:desde|hasta|a partir de|cada) cuant[oa]s?|pueden? (?:tener|llevar|ir|quedar|estar|haber)|(?:min|max)im[oa]s?)\b/;
 const NORMA = /\b(?:retie|normas?|reglas?(?! de tres)|reglamento|dictamen|certificad\w*)\b/;
 /** «Dónde saco…», «cómo hago…», «por dónde entro»: quien pregunta quiere usar la app. «¿Dónde va el DPS?» no es eso. */
 const YO_HAGO = /\b(?:donde|en que parte|por donde|como|puedo)\b(?: \w+){0,2} (?:abro|abrir|busco|buscar|calculo|cambio|cambiar|configuro|dibujo|dibujar|diseno|disenar|dimensiono|dimensionar|encuentro|entro|escojo|escribo|exporto|exportar|guardo|hago|hacer|imprimo|imprimir|importo|lleno|meto|miro|paso|pongo|reviso|saco|sacar|veo|ver|balanceo)\b/;
@@ -45,6 +45,15 @@ const Y_LA_APP = / y (?:dime (?:donde|como)|llevame|abre\w*|muestrame|ensename)\
 
 /** Si la frase manda a cambiar algo. */
 export const pideCambio = (pregunta: string): boolean => CAMBIA.test(plano(pregunta));
+
+/** Lo que la IA no tiene de dónde saber: precios, marcas y lo que trae el manual de cada equipo. Un modelo pequeño contesta de todos modos, así que lo dice la app. */
+const DEL_EQUIPO = /\b(?:wi-?fi|bluetooth|contrasena|clave|firmware|codigo de error|error e?\d+|manual (?:de|del) (?!usuario de electria))\b/;
+export function loQueNoSabe(pregunta: string): string | undefined {
+  const q = plano(pregunta);
+  if (NORMA.test(q)) return undefined;
+  if (DEL_EQUIPO.test(q)) return 'Eso depende del equipo y está en su manual, que no tengo. Con la potencia y la tensión de la placa sí te ayudo a escoger el cable, la protección y la tierra.';
+  return PRECIO.test(q) ? 'No tengo precios, tarifas ni marcas. Te puedo decir qué capacidad y qué requisitos necesitas, y los precios los escribes en Cantidades de obra.' : undefined;
+}
 
 /** Los agentes que deben atender, o undefined si hay que preguntarle al modelo. `enRetie` dice si el RETIE habla con seguridad de lo que se pregunta. */
 export async function repartirPorReglas(pregunta: string, proyecto: Project | undefined, enRetie: () => Promise<boolean>): Promise<AgenteId[] | undefined> {
