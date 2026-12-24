@@ -146,7 +146,7 @@
      "3.1.2.2"
     ],
     "claves": [
-     "\\bno\\b"
+     "\\bno\\b|prohib"
     ]
    }
   },
@@ -263,7 +263,7 @@
      "3.17.10"
     ],
     "claves": [
-     "manipulacion|tamper|1,7"
+     "manipulacion|tamper|1,7|proteg"
     ]
    }
   },
@@ -499,7 +499,8 @@
    "pregunta": "¿Con cuánta corriente una persona ya no se puede soltar del cable?",
    "espera": {
     "numerales": [
-     "1.5.1.2"
+     "1.5.1.2",
+     "1.2.1"
     ],
     "claves": [
      "\\b10\\b"

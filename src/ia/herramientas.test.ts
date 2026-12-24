@@ -4,6 +4,7 @@ import { runCalculations } from '../calc/runs';
 import { viviendaEjemplo } from '../data/viviendaEjemplo';
 import { AGENTES } from './agentes';
 import { buscarLugar, pidePantalla } from './app';
+import { separarTabla } from './norma';
 import { arreglar, correrHerramienta, esquemaDe, type HerramientaIA, type Sesion } from './herramienta';
 import { LUGARES } from './mapa';
 import { numerosDe } from './numeros';
@@ -100,5 +101,14 @@ describe('las herramientas de la IA', () => {
     const deshacer = (await usar('ayuda_de_la_app', { tema: 'me equivoqué, deshacer' })).hecho;
     expect(deshacer.paraModelo).toMatch(/flecha de deshacer/);
     expect(deshacer.muestra).toBeUndefined();
+  });
+});
+
+describe('las tablas del RETIE', () => {
+  it('cada tensión queda con su distancia', () => {
+    // Tabla 3.15.6 como sale del texto del RETIE.
+    expect(separarTabla('Tensión nominal entre fases (kV) Distancia mínima (m) hasta 1 0,80 7,6/11,4/13,2/13,8 0,95 33/34,5 1,10 44 1,20 500 5,5')).toBe(
+      'Tensión nominal entre fases (kV) Distancia mínima (m): hasta 1 kV → 0,80 m; 7,6/11,4/13,2/13,8 kV → 0,95 m; 33/34,5 kV → 1,10 m; 44 kV → 1,20 m; 500 kV → 5,5 m ');
+    expect(separarTabla('Toda distancia (m) se mide a 1,8 m del suelo.')).toBe('Toda distancia (m) se mide a 1,8 m del suelo.');
   });
 });

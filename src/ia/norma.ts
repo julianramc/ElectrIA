@@ -9,8 +9,14 @@ import { herramientaIA, type HerramientaIA } from './herramienta';
 const LARGOS = [2400, 1000, 500, 500], LARGO_ARTICULO = 2600;
 const corto = (t: string, largo: number) => (t.length <= largo ? t : `${t.slice(0, largo).replace(/\s+\S*$/, '')} […]`);
 
+/** Una tabla de dos columnas llega del RETIE en un solo renglón, y el modelo corre las parejas: leyó 1,10 m (33 kV) para 13,2 kV. Aquí cada tensión vuelve a quedar con su distancia. */
+export function separarTabla(t: string): string {
+  return t.replace(/\(kV\)([^()\n]*)\((m)\) ((?:(?:hasta )?[\d,./-]+ \d+(?:,\d+)?(?: |$))+)/g, (_todo, que: string, u: string, filas: string) =>
+    `(kV)${que}(${u}): ${[...filas.matchAll(/((?:hasta )?[\d,./-]+) (\d+(?:,\d+)?)(?= |$)/g)].map((f) => `${f[1]} kV → ${f[2]} ${u}`).join('; ')} `);
+}
+
 /** Los primeros van con los párrafos del artículo que tocan la pregunta: el que mejor se parece no siempre es el que la contesta. */
-const paraModelo = (h: Hallazgo, i: number, pregunta: string, b: Buscador) => `[${cita(h.articulo)}] ${h.articulo.titulo}, página ${h.pagina}${h.seguro ? '' : ' (parecido, puede que no hable de esto)'}:\n${conPasaje(h, pregunta, b, LARGOS[Math.min(i, LARGOS.length - 1)])}`;
+const paraModelo = (h: Hallazgo, i: number, pregunta: string, b: Buscador) => `[${cita(h.articulo)}] ${h.articulo.titulo}, página ${h.pagina}${h.seguro ? '' : ' (parecido, puede que no hable de esto)'}:\n${separarTabla(conPasaje(h, pregunta, b, LARGOS[Math.min(i, LARGOS.length - 1)]))}`;
 
 /** Un artículo largo no cabe en lo que lee el modelo: se dejan los párrafos que tocan la pregunta, en su orden. */
 export function recortarArticulo(a: Articulo, pregunta: string, b: Pick<Buscador, 'marcar'>, largo = LARGO_ARTICULO): string {

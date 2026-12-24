@@ -4,8 +4,10 @@ Un modelo pequeño que corre en el celular o en el PC, sin internet y sin mandar
 
 ## Cómo trabaja
 
-1. **Reparte.** El modelo lee la pregunta y escoge quién la atiende: norma, cálculo, proyecto, guía de la app o conversación (`src/ia/agentes.ts`). Un modelo pequeño escoge bien entre ocho herramientas y mal entre cuarenta.
-2. **Usa herramientas.** Cada agente tiene las suyas: 19 cálculos, 2 para el RETIE, 13 para el proyecto y 3 para la app. El primer paso siempre es una herramienta, no una respuesta de memoria.
+1. **Reparte.** Atiende uno de cinco agentes: norma, cálculo, proyecto, guía de la app o conversación. Lo que se ve en las palabras lo deciden reglas (`src/ia/reparto.ts`): ocho de cada diez preguntas. Lo dudoso lo
+   escoge el modelo (`src/ia/agentes.ts`) y se corrige si las palabras lo desmienten.
+2. **Usa herramientas.** Cada agente tiene las suyas, porque un modelo pequeño escoge bien entre ocho y mal entre cuarenta: 19 cálculos, 2 para el RETIE, 13 para el proyecto y 3 para la app. El primer paso lo da la app
+   cuando se puede (`src/ia/directo.ts`): busca en el RETIE con las palabras de la persona, o hace la cuenta que trae todos sus datos. El modelo solo la cuenta. Es menos espera y menos errores.
 3. **Se le revisa.** `src/ia/junior.ts` mira la respuesta antes de mostrarla:
    - Un dato que nadie dijo no entra a un cálculo: se le pregunta a la persona. Lo que la herramienta supone queda escrito.
    - Una cifra o un numeral que no salió de una herramienta se manda a corregir y, si sigue ahí, esa frase se quita.
@@ -27,8 +29,9 @@ El modelo no viene en la app. Se baja una vez, por decisión de la persona, de u
 npm run ia:medir -- --url http://127.0.0.1:8080 --nombre mi-modelo
 ```
 
-- **El banco (`tools/ia/banco.json`):** 133 preguntas que no se usan para ajustar nada. Cada una dice qué herramienta y qué datos se esperan, qué numeral, qué cambio en el proyecto o qué pantalla. Se califica con reglas (`tools/ia/calificar.mjs`), no con otro modelo.
-- **Los ajustes (`tools/ia/ajuste.json`):** 41 casos para escribir las instrucciones de los agentes.
+- **El examen (`tools/ia/examen.json`):** 75 preguntas que nunca se miran para ajustar. Las de norma salieron de párrafos del RETIE tomados al azar. De aquí sale la nota.
+- **Las de desarrollo (`tools/ia/banco.json`, 133, y `ajuste.json`, 41):** con ellas se encuentran fallas y se corrigen. Unas pruebas revisan que las reglas de reparto y el primer paso sigan acertando en todas.
+- **Cómo se califica:** con reglas (`tools/ia/calificar.mjs`), no con otro modelo: qué herramienta usó y con qué datos, qué numeral citó, qué cambió en el proyecto o qué pantalla abrió.
 - **Los modelos (`tools/ia/modelos.json`):** archivo, revisión y huella de cada uno. La app ofrece los de `src/ia/modelos.ts`, que salen de ahí.
 - **En GitHub:** la acción «Medir la IA» los corre en máquinas ARM. «IA en Android» instala la app en un emulador, enciende el motor, pregunta, lo cierra a la fuerza y revisa que se recupere.
 
