@@ -1,0 +1,36 @@
+{
+  "norma": "NTC 2050",
+  "edicion": "Segunda actualización, 2020",
+  "revisadoContra": "Texto de la norma y ejemplos D1(a), D2(b), D3 y D4(a) del anexo D (páginas 1073 a 1080). Las filas con pendiente solo se han leído de una transcripción automática de la imagen: falta compararlas con la página.",
+  "alumbrado": {"tabla": "220.12", "pagina": 75, "paginaPdf": 76, "usos": [
+    {"id": "vivienda", "nombre": "Vivienda", "carga_VAm2": 33, "tramos": "vivienda"},
+    {"id": "comercio", "nombre": "Tienda o local", "carga_VAm2": 33, "tramos": "demas"},
+    {"id": "oficina", "nombre": "Oficina", "carga_VAm2": 39, "tramos": "demas", "pendiente": true},
+    {"id": "escuela", "nombre": "Escuela", "carga_VAm2": 33, "tramos": "demas", "pendiente": true},
+    {"id": "restaurante", "nombre": "Restaurante", "carga_VAm2": 22, "tramos": "demas", "pendiente": true},
+    {"id": "iglesia", "nombre": "Iglesia", "carga_VAm2": 11, "tramos": "demas", "pendiente": true},
+    {"id": "hospital", "nombre": "Hospital", "carga_VAm2": 22, "tramos": "hospital", "pendiente": true},
+    {"id": "hotel", "nombre": "Hotel", "carga_VAm2": 22, "tramos": "hotel", "pendiente": true},
+    {"id": "bodega", "nombre": "Bodega o depósito", "carga_VAm2": 3, "tramos": "deposito", "pendiente": true}
+  ]},
+  "factoresAlumbrado": {"tabla": "220.42", "pagina": 77, "paginaPdf": 78, "tramos": {
+    "vivienda": [{"hasta_VA": 3000, "factor_pct": 100}, {"hasta_VA": 120000, "factor_pct": 35}, {"hasta_VA": null, "factor_pct": 25}],
+    "hospital": [{"hasta_VA": 50000, "factor_pct": 40}, {"hasta_VA": null, "factor_pct": 20}],
+    "hotel": [{"hasta_VA": 20000, "factor_pct": 50}, {"hasta_VA": 100000, "factor_pct": 40}, {"hasta_VA": null, "factor_pct": 30}],
+    "deposito": [{"hasta_VA": 12500, "factor_pct": 100}, {"hasta_VA": null, "factor_pct": 50}],
+    "demas": [{"hasta_VA": null, "factor_pct": 100}]
+  }},
+  "factoresTomas": {"tabla": "220.44", "pagina": 77, "paginaPdf": 78, "tramos": [{"hasta_VA": 10000, "factor_pct": 100}, {"hasta_VA": null, "factor_pct": 50}]},
+  "tomasOficina": {"numeral": "220.14(K)", "pagina": 76, "carga_VAm2": 11},
+  "circuitosVivienda": {"numeral": "220.52", "pagina": 78, "carga_VA": 1500, "minimoCocina": 2, "minimoLavanderia": 1},
+  "artefactosFijos": {"numeral": "220.53", "pagina": 78, "desde": 4, "factor_pct": 75},
+  "secadora": {"numeral": "220.54", "pagina": 78, "minimo_VA": 5000},
+  "estufas": {"tabla": "220.55", "pagina": 79, "paginaPdf": 80, "minimo_kW": 1.75, "limiteA_kW": 3.5, "limiteB_kW": 8.75, "limiteC_kW": 12, "aumento_pct": 5, "maximo_kW": 27,
+    "A_pct": [80, 75, 70, 66, 62, 59, 56, 53, 51, 49, 47, 45],
+    "B_pct": [80, 65, 55, 50, 45, 43, 40, 36, 35, 34, 32, 32],
+    "C_kW": [8, 11, 14, 17, 20, 21, 22, 23, 24, 25, 26, 27],
+    "confirmadas": "C con 1, 10 y 20 estufas (ejemplos D1(a) y D4(a)); B con 3 (ejemplo D2(b)) y con 1 (ejemplo D4(b))", "pendiente": true},
+  "cocinaComercial": {"tabla": "220.56", "pagina": 80, "paginaPdf": 81, "factor_pct": [100, 100, 90, 80, 70, 65], "pendiente": true},
+  "opcionalVivienda": {"numeral": "220.82", "pagina": 80, "primeros_VA": 10000, "resto_pct": 40, "acometidaMinima_A": 100},
+  "motorMayor": {"numeral": "430.24", "factor_pct": 125}
+}

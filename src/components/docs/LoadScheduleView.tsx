@@ -42,6 +42,7 @@ import { screenBoardOrder, screenOrder } from '../../model/scheduleBoardFilter';
 import CircuitEditDialog from './CircuitEditDialog';
 import ElcbDialog, { type ElcbTarget, type ElcbValues } from './ElcbDialog';
 import { addBoardElcb, editElcbAt, ELCB_SIZES, newElcbsChoice, regroupElcbs, setNewRcbos, removeElcbAt, resizeElcb, setNewElcbSize, setNoRcd, setRcbo, type ElcbSize } from '../../model/elcbs';
+import DemandaTablero from '../DemandaTablero';
 import ElcbCellMenu, { ElcbSizes, elcbWaysText } from './ElcbCellMenu';
 import RegroupDialog from './RegroupDialog';
 import TemplateExportDialog from './TemplateExportDialog';
@@ -771,6 +772,10 @@ export default function LoadScheduleView({
             {otherFeeders.length > 0 && tr` Also on this board (not schedule circuits): ${otherFeeders.map((f) => f.id).join(', ')}.`}
           </p>
         </>
+      )}
+      {co && (form === 'db' || form === 'md') && (
+        <DemandaTablero key={board.id} project={project} board={board} onTablero={(p) => setBoard(p)}
+          onClase={(id, claseDemanda) => onChange({ ...project, feeders: project.feeders.map((f) => (f.id === id ? { ...f, claseDemanda } : f)) })} />
       )}
     </Page>
   );

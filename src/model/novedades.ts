@@ -11,6 +11,7 @@ export const NOVEDADES: Release[] = [
       { title: 'Energía solar de un año', text: 'Elige una de las 32 capitales o importa los datos de otro sitio, y la página Solar simula el año hora por hora: energía de cada mes, inclinación, orientación y cada pérdida a la vista. Funciona sin internet y también en redes 120/240 V.' },
       { title: 'Consumo y batería', text: 'Con el consumo de tu factura, la página Solar dice cuánto cubren los paneles, cuánto sobra y cuánto hay que comprar, con batería o sin ella. También sirve para sistemas aislados, con sus días de autonomía.' },
       { title: 'Excedentes con la CREG 174', text: 'Con la tarifa de tu comercializador, la página Solar calcula el crédito de energía, la venta de lo que sobra y el ahorro del año. Los precios los escribes tú.' },
+      { title: 'Demanda del tablero', text: 'En el cuadro de cargas eliges cómo se calcula la demanda máxima: con los factores de la NTC 2050 para una casa o un local, o con las curvas de EPM para el tablero de varias viviendas. Se ve el factor de cada tipo de carga y la acometida usa ese valor.' },
       { title: 'Todo en español', text: 'Pantallas, planos, cuadros de cargas, cantidades en pesos e informes en español de Colombia.' }
     ]
   }

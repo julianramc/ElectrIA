@@ -3,6 +3,7 @@ import { tr } from '../idioma';
 import { boardDiversity, boardOf, feedersOn, memoized } from './network';
 import { recordedPQ } from '../model/existing';
 import { switchedOnBoard } from './capSwitching';
+import { factorDemanda } from './co/demandaTablero';
 import { esTrifilar, entreFases, faseNeutro_V, fasesDe, faseUnica } from './sistema';
 import { hasRules, resolveRule, type RuleContext } from '../model/designRules';
 import { DEFAULT_POINT_WATTS, LIGHTING_POINTS, POINT_TYPES, pointTemplateOf, settingsOf, type Board, type BoardElcb, type CircuitLoadItem, type Feeder, type LoadType, type Phase, type PointType, type Project, type RcdType } from '../types';
@@ -261,6 +262,8 @@ export function boardPhaseKw(project: Project, boardId: string, seen = new Set<s
     const kw = f.loadKw * f.demandFactor;
     put(f, kw);
   }
+  const norma = factorDemanda(project, board);
+  if (norma !== undefined) for (const ph of fases) out[ph] *= norma;
   return out;
 }
 
