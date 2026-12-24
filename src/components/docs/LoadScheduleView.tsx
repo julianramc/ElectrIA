@@ -13,7 +13,7 @@ import { supplyChain } from '../../model/transformers';
 import { Keyboard, ListPlus, Scale, ShieldCheck, Square, SquareDashed, Trash2, X } from 'lucide-react';
 import { RCD_TYPES, type Board, type Feeder, type Phase, type PointType, type Project, type RcdType, type SpareWay } from '../../types';
 import { sizesWith, sizeCell } from '../../calc/cableTable';
-import { defaultCpcMm2 } from '../../calc/earthing';
+import { cpcAuto } from '../../calc/cableTable';
 import { breakerRatings } from '../../calc/sizing';
 import { RCBO_KIND_TEXT, type RcboKind, elcbGroups, itemizedTypes, loadItemsText, missingWatts, oddElcbCircuits, pointColumns, pointLabel, pointWattsFor, isScheduleCircuit, rcbosOf, circuitCategory, type ElcbGroup } from '../../calc/loadSchedule';
 import { settingsOf } from '../../types';
@@ -712,7 +712,7 @@ export default function LoadScheduleView({
                         </td>
                         <td>
                           <select data-cell={cell(f.id, 'ecc')} value={f.cpcMm2 ?? ''} onChange={(e) => patch(f.id, { cpcMm2: e.target.value === '' ? undefined : +e.target.value })} title={tr('Protective (earth) conductor')}>
-                            <option value="">{sizeCell(defaultCpcMm2(f.cableCsaMm2, f.breakerRatingA))}</option>
+                            <option value="">{sizeCell(cpcAuto(f, project))}</option>
                             {sizesWith(f.cpcMm2).filter((c) => c <= f.cableCsaMm2 || c === f.cpcMm2).map((c) => <option key={c} value={c}>{sizeCell(c)}*</option>)}
                           </select>
                         </td>

@@ -5,7 +5,9 @@ import { STARTERS, starterInfo } from '../calc/motor';
 import { DEFAULT_START_PF } from '../calc/motorStarting';
 import { useState } from 'react';
 import { BREAKER_TYPES, LOAD_TYPES, METER_TYPES, RCD_MA, type BreakerType, type Feeder, type LoadType, type MeterType, type Project } from '../types';
-import { breakerTypeOf, defaultCpcMm2 } from '../calc/earthing';
+import { breakerTypeOf } from '../calc/earthing';
+import { cpcAuto } from '../calc/cableTable';
+import CamposTuberia from './CamposTuberia';
 import type { LibraryLoad } from '../database/database';
 import { autoCableTypeOf, CABLE_TYPE_DEFS, cableTypeOf, needsFireRated } from '../model/cableTypes';
 import { limitRule } from '../calc/authorityLimits';
@@ -286,10 +288,11 @@ export default function FeederForm({
         </label>
         {!study && <label>{tr('Protective conductor')}
           <select value={f.cpcMm2 ?? ''} onChange={(e) => set('cpcMm2', e.target.value === '' ? undefined : +e.target.value)}>
-            <option value="">{tr`Auto — ${sizeText(defaultCpcMm2(f.cableCsaMm2, f.breakerRatingA))} (${project.perfil === 'co' ? tr('NTC 2050, 250.122') : tr('IEC 60364-5-54')})`}</option>
+            <option value="">{tr`Auto — ${sizeText(cpcAuto(f, project))} (${project.perfil === 'co' ? tr('NTC 2050, 250.122') : tr('IEC 60364-5-54')})`}</option>
             {sizesWith(f.cpcMm2).filter((c) => c <= f.cableCsaMm2 || c === f.cpcMm2).map((c) => <option key={c} value={c}>{sizeText(c)}</option>)}
           </select>
         </label>}
+        {!study && <CamposTuberia project={project} f={f} onCambio={(t) => set('tuberia', t)} />}
       </div>
       {f.feedsBoardId && (
         <>

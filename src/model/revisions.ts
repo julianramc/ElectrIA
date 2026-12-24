@@ -126,7 +126,7 @@ type Fields<T> = [keyof T & string, string][];
 export const FEEDER_FIELDS: Fields<Feeder> = [
   ['name', tr('Name')], ['room', tr('Room')], ['points', tr('Points')], ['loadItems', tr('Load items')], ['loadKw', tr('Load (kW)')], ['demandFactor', tr('Demand factor')], ['claseDemanda', tr('Tipo de carga para la demanda')],
   ['powerFactor', 'PF'], ['breakerRatingA', tr('Breaker (A)')], ['breakerType', tr('Breaker type')], ['breakerIcuKa', tr('Breaking capacity (kA)')],
-  ['device', tr('Device')], ['cableCsaMm2', tr('Cable (mm²)')], ['cores', tr('Cores')], ['cableType', tr('Cable type')], ['cpcMm2', tr('ECC (mm²)')], ['installMethod', tr('Installation method')],
+  ['device', tr('Device')], ['cableCsaMm2', tr('Cable (mm²)')], ['cores', tr('Cores')], ['cableType', tr('Cable type')], ['cpcMm2', tr('ECC (mm²)')], ['installMethod', tr('Installation method')], ['tuberia', tr('Tubería')],
   ['lengthM', tr('Length (m)')], ['parallel', tr('Parallel runs')], ['busduct', tr('Busduct')], ['trayRoute', tr('Tray route')], ['cadVerticalM', tr('CAD vertical allowance (m)')], ['breakerImMultiple', tr('Instantaneous (× In)')], ['breakerIcmKa', tr('Making capacity Icm (kA)')], ['breakerClearingS', tr('Clearing time (s)')], ['breakerI2tA2s', tr('Let-through I²t (A²s)')],
   ['rcdMa', tr('RCD (mA)')], ['essential', tr('Essential (generator)')], ['standbyUnit', tr('Standby unit')], ['kvar', tr('Capacitor (kvar)')], ['starter', tr('Starter')], ['startMultiple', tr('Start current (× Ir)')], ['startPf', tr('Start power factor')],
   ['loadType', tr('Load type')], ['phase', tr('Phase')], ['way', tr('Way')], ['kwhMeter', tr('kWh meter')], ['feedsBoardId', tr('Feeds')], ['inlineTx', tr('In-line transformer')], ['remarks', tr('Remarks')],

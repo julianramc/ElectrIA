@@ -238,7 +238,7 @@ export function trayLines(project: Project, plan: TrayPlan, route: TrayRoute): T
       unknownSize: !c?.odMm && csa > 0 && !d.found
     });
     if (f && plan.settings.includeEcc) {
-      const e = cpcOf(f);
+      const e = cpcOf(f, project);
       const de = lookupOd(ods, 1, e);
       out.push({ id: `${id}:ecc`, cableId: c?.id, feederId: f.id, from, to, description: tr`1C × ${e} mm² ECC`, cores: 1, csaMm2: e, qty, odMm: de.odMm, kgPerM: de.kgPerM, bendMm: de.bendMm, bendEstimated: de.bendEstimated, ecc: true, unknownSize: !de.found });
     }

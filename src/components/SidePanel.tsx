@@ -3,14 +3,18 @@ import { sizeText } from '../calc/cableTable';
 import { izText, type FeederResult } from '../calc/electrical';
 import { useState } from 'react';
 import { STATUS_TEXT } from '../calc/statusText';
-import { txt } from '../util/format';
+import { fmtUpTo, txt } from '../util/format';
+import { nombreTamano } from '../calc/co/tuberia';
+import { tuberiaCircuito } from '../calc/co/tuberiaCircuito';
+import type { Project } from '../types';
 
 type Tab = 'general' | 'cable' | 'protection';
 const TABS: [Tab, string][] = [['general', tr('General')], ['cable', tr('Cable')], ['protection', tr('Protection')]];
 
-export default function SidePanel({ results, selected }: { results: FeederResult[]; selected: string | null }) {
+export default function SidePanel({ results, selected, project }: { results: FeederResult[]; selected: string | null; project?: Project }) {
   const [tab, setTab] = useState<Tab>('general');
   const r = results.find((r) => r.feeder.id === selected) ?? results[0];
+  const tubo = project && r ? tuberiaCircuito(project, r.feeder) : undefined, llenado = tubo?.resultado.valor;
   const passed = results.filter((r) => r.status === 'ok').length;
   const warned = results.filter((r) => r.status === 'warn').length;
   const failed = results.filter((r) => r.status === 'bad').length;
@@ -53,6 +57,12 @@ export default function SidePanel({ results, selected }: { results: FeederResult
               <dd>{r.feeder.lengthM} m</dd>
               <dt>{tr('Cable rating Iz')}</dt>
               <dd className={r.protectionStatus}>{izText(r.ampacity)} A {r.protectionStatus === 'ok' ? tr('(Ib ≤ In ≤ Iz)') : tr('(Ib ≤ In ≤ Iz fails)')}</dd>
+              {tubo && (
+                <>
+                  <dt>{tr('Tubería')}</dt>
+                  <dd className={llenado?.cumple ? 'ok' : 'bad'}>{llenado ? tr`${tubo.tubos > 1 ? `${tubo.tubos} × ` : ''}${nombreTamano(llenado.tamano)} ${tubo.nombre}, llena al ${fmtUpTo(llenado.llenado_pct, 1)} %` : tubo.resultado.advertencias[0]}</dd>
+                </>
+              )}
               {r.tray && (
                 <>
                   <dt>{tr('Grouping')}</dt>

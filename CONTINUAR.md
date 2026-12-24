@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 23 dic 2026 · Rama: `fase-2-6-cuadro-de-cargas` (parte de `fase-2-5-creg-174`) · Base: LV Design Studio v2.559.0
+Actualizado: 23 dic 2026 · Rama: `fase-2-7-calibre-tuberia` (parte de `fase-2-6-cuadro-de-cargas`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 2.7, calibre y tubería.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5) y luego el de la 2.6.
+**Siguiente tarea: 2.8, regulación de tensión.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6) y luego el de la 2.7.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -286,3 +286,13 @@ pasando. Cumplido.
   - **Pendiente de confirmar contra la página:** en `src/norms/tables/ntc-2050-220.json`, las filas con `pendiente: true` (Tabla 220.12 fuera de vivienda y tienda, 220.42 de hospital, hotel y depósito, 220.55 y 220.56). Salen de una
     transcripción automática de las imágenes. Al usarlas, el resultado lo avisa. Páginas del PDF: 76, 78, 80 y 81.
   - **No incluye:** demanda del neutro (220.61), calefacción, vitrinas y rieles (220.43), viviendas multifamiliares por la NTC (220.84) ni el factor de EPM para inmuebles de 14 kVA o más.
+- [x] **2.7** Calibre y tubería. `calibreCircuito` (`src/calc/co/calibre.ts`) saca calibre y protección de una carga; `tuberiaMinima` y `llenadoTuberia` (`tuberia.ts`), el tubo del capítulo 9. Están en Cálculos rápidos.
+  `tuberiaCircuito.ts` los aplica a cada circuito del proyecto. Se ve en el formulario del circuito, el panel de resultados, el cuadro de cargas y las cantidades (metros de tubería, sin curvas, uniones ni cajas).
+  - **Se guarda en `Feeder.tuberia`:** tipo, tamaño, aislamiento y corridas separadas. Sin nada escogido usa PVC cédula 40 y THHN/THWN-2, y el tamaño mínimo. La cédula 40 tiene menos espacio que el tipo A.
+  - **Corridas en paralelo:** con "cada corrida en su propia tubería" cada tubo cuenta 3 conductores y el agrupamiento no baja la ampacidad. Se cuenta una tierra por corrida en los dos casos.
+  - **Tierra de equipos, 250.122(B):** `cpcOf` crece en la misma proporción que las fases (en kcmil) cuando son mayores que el calibre mínimo por ampacidad. Ese mínimo sale de la regla del motor: que cubra la protección.
+    Hay que pasarle el proyecto (`cpcOf(f, project)`): sin él supone 30 °C.
+  - **De dónde salen las áreas:** la copia digital de la norma trae incompletas las tablas 4 y 5. Lo que falta se convirtió de tablas NEC públicas en pulgadas y se comparó con el Anexo C, que sí está completo: 3.544 cantidades,
+    3.456 iguales, 87 a un conductor por el redondeo y una mal transcrita. Falta verlas en las páginas 954 a 960 del PDF. XHHW-2 desde 600 kcmil queda sin valor.
+  - **Comprobado:** calibre con el ejemplo D3(a) de la norma, en sus dos variantes, y tres ejemplos de EC&M; llenado con cuatro casos de EC&M y las cantidades del Anexo C; 250.122(B) con el caso de Electrical Contractor.
+  - **No incluye:** varios circuitos en la misma tubería, que bajan la ampacidad. Hoy cada circuito va en la suya.
