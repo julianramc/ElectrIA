@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import medellin from '../../data/radiacion/medellin.json';
 import { cargarCiudad, CIUDADES } from '../../data/radiacion';
 import { checkProjectShape, projectInputIssues } from '../../model/projectValidate';
 import { migrateProject } from '../../model/projectMigrate';
@@ -9,7 +8,7 @@ import type { Project } from '../../types';
 import { abrirDatosSolares, codificar, decodificar, resumenRadiacion, VARIABLES, type DatosSolares } from './datosSolares';
 import referencia from './medellin.pvlib.json';
 
-const MEDELLIN = medellin as DatosSolares;
+const MEDELLIN = await cargarCiudad('medellin');
 const vivienda: Project = viviendaEjemplo();
 const abrirArchivo = (texto: string) => migrateProject(checkProjectShape(JSON.parse(texto)));
 

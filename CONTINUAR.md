@@ -230,7 +230,7 @@ pasando. Cumplido.
   - **Cómo llegan a la app:** el año típico de las 32 capitales va empaquetado en `src/data/radiacion/` y se carga solo el de la ciudad elegida. Para otro
     sitio se importa el CSV del NSRDB Viewer o el JSON de `tools/solar/nsrdb.py` (`src/calc/fv/importarSolar.ts`). Nada se baja de internet: la app
     lo tiene bloqueado.
-  - **Medido:** 105 KB por ciudad en el proyecto y 3,4 MB las 32 en la app (1,0 MB comprimidas, que es lo que suman al APK). Abrir un año toma milisegundos.
+  - **Medido:** 105 KB por ciudad en el proyecto. En la app las series van comprimidas y las 32 ciudades suman 1,4 MB; sin comprimir eran 3,4 MB y el instalador de Linux pasaba el límite de 20 MB de `scripts/check-package.mjs`. Abrir un año toma milisegundos.
   - **Formato** (`src/calc/fv/datosSolares.ts`): dos letras por dato, sin perder ninguna cifra. Con los datos van fuente, versión, celda, coordenadas, altitud, tipo de año,
     hora UTC y altura de medida.
   - **Al importar:** un hueco de hasta 3 horas se interpola y queda avisado; uno mayor, o más del 5 % del año, se rechaza. De 0 a −4 W/m² es ruido y pasa a cero.

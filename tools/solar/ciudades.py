@@ -5,6 +5,8 @@
 
 CARPETA guarda la lista de celdas (260 MB) y queda fuera del repo. Se repite solo si la NSRDB publica una versión nueva.
 """
+import base64
+import gzip
 import json
 import os
 import sys
@@ -48,6 +50,15 @@ def codificar(valores, por_unidad, desde):
     return ''.join(LETRAS[a >> 6] + LETRAS[a & 63] for a in x.tolist())
 
 
+def guardar(clave, datos):
+    """Las series van comprimidas (gzip en base64): 32 ciudades sin comprimir sumaban 3,4 MB al instalador."""
+    datos = dict(datos)
+    datos['series'] = base64.b64encode(gzip.compress(json.dumps(datos['series'], separators=(',', ':')).encode(), 9, mtime=0)).decode()
+    with open(os.path.join(DESTINO, clave + '.json'), 'w', encoding='utf-8', newline='\n') as archivo:
+        json.dump(datos, archivo, ensure_ascii=False, indent=1)
+        archivo.write('\n')
+
+
 def ciudad(tarea):
     carpeta, (clave, sitio, lat, lon) = tarea
     f = abrir(ARCHIVO)
@@ -67,9 +78,7 @@ def ciudad(tarea):
     datos = {'formato': 1, 'sitio': sitio, 'fuente': 'NSRDB GOES', 'version': '4.0.0', 'tipo': 'tipico', 'conjunto': CONJUNTO, 'celda': i,
              'latitud_deg': round(float(celda['latitude']), 2), 'longitud_deg': round(float(celda['longitude']), 2), 'altitud_m': int(celda['elevation']),
              'zona_h': -5, 'inicio_utc': '2025-01-01T00:30Z', 'paso_min': 60, 'alturaMedida_m': 2, 'series': series}
-    with open(os.path.join(DESTINO, clave + '.json'), 'w', encoding='utf-8', newline='\n') as archivo:
-        json.dump(datos, archivo, ensure_ascii=False, indent=1)
-        archivo.write('\n')
+    guardar(clave, datos)
     return f"{sitio:40s} a {d2[i] ** 0.5 * 111:.1f} km, {celda['county'].decode()}, {f['ghi'][:, i].sum() / 1000:.0f} kWh/m²"
 
 

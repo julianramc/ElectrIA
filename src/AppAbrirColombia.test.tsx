@@ -4,11 +4,10 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import App from './App';
 import { setPerfil } from './calc/perfilActivo';
-import medellin from './data/radiacion/medellin.json';
+import { cargarCiudad } from './data/radiacion';
 import { viviendaEjemplo } from './data/viviendaEjemplo';
 import { migrateProject } from './model/projectMigrate';
 import { saveProjectFile } from './model/projectStore';
-import type { Project } from './types';
 
 /** La app real: un proyecto de Colombia guardado se abre desde la lista recién arrancada la app, cuando las tablas puestas todavía
  * son las del proyecto IEC con el que inicia. Antes fallaba con "No cable data for 26.67 mm²" (3 AWG). */
@@ -31,7 +30,7 @@ beforeEach(async () => {
   Element.prototype.scrollIntoView ??= () => {};
   host = document.body.appendChild(document.createElement('div'));
   localStorage.clear();
-  await saveProjectFile(undefined, migrateProject({ ...viviendaEjemplo(), name: 'Casa guardada', radiacion: medellin as Project['radiacion'] }));
+  await saveProjectFile(undefined, migrateProject({ ...viviendaEjemplo(), name: 'Casa guardada', radiacion: await cargarCiudad('medellin') }));
   setPerfil(undefined); // como recién arrancada la app
 });
 afterEach(() => { act(() => root.unmount()); host.remove(); document.body.innerHTML = ''; vi.unstubAllGlobals(); setPerfil(undefined); });

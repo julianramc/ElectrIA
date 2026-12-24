@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import medellin from '../../data/radiacion/medellin.json';
+import { cargarCiudad } from '../../data/radiacion';
 import { abrirDatosSolares, resumenRadiacion, type DatosSolares } from './datosSolares';
 import { importarDatosSolares } from './importarSolar';
 
 /** Los archivos de prueba se arman con el año típico de Medellín y el encabezado de un CSV real de la NSRDB 4.0.1 (el de las
  * pruebas de pvlib, `tests/data/test_read_psm4.csv`). El total esperado es el de la descarga original: 1.836,683 kWh/m². */
 const ANUAL = 1836.683;
-const { serie } = abrirDatosSolares(medellin as DatosSolares);
+const medellin = await cargarCiudad('medellin');
+const { serie } = abrirDatosSolares(medellin);
 const s = serie!;
 type Fila = [t_ms: number, ghi: number, dni: number, dhi: number, ta: number, v: number, alb: number];
 const FILAS: Fila[] = Array.from({ length: s.n }, (_, i) => [s.inicio_ms + i * s.paso_ms, s.ghi_Wm2[i], s.dni_Wm2[i], s.dhi_Wm2[i], s.ambiente_C[i], s.viento_ms[i], s.albedo[i]]);
