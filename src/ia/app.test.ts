@@ -8,7 +8,7 @@ const de = (f: string): Caso[] => JSON.parse(readFileSync(`tools/ia/${f}.json`, 
 describe('qué pantalla abrir', () => {
   it('encuentra la pantalla en las preguntas de los bancos', () => {
     // Con las palabras solas eran 50 de las 57 del tercer examen; con lo aprendido de los otros bancos, 55.
-    for (const f of ['banco', 'practica', 'examen2', 'examen3']) {
+    for (const f of ['banco', 'practica', 'examen2', 'examen3', 'practica4']) {
       const casos = de(f), mal = casos.filter((c) => !c.espera.vista!.includes(buscarLugar(c.pregunta, 1)[0]?.vista ?? ''));
       expect(mal.length / casos.length, `${f}: ${mal.map((c) => `${c.id} ${c.pregunta}`).join('\n')}`).toBeLessThan(0.06);
     }

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { TABLAS } from '../data/retie/tablas';
-import { consultarTablas, leerTabla, renglon, seguirTabla, tablasDe } from './leerTablas';
+import { limpiarDicho } from '../ia/numeros';
+import { leerPedido } from './leerPedido';
+import { consultarTablas, cuantoDice, leerTabla, renglon, seguirTabla, tablasDe } from './leerTablas';
+import { llano } from './raiz';
 
 /** Cada valor está en la tabla que se nombra (src/data/retie/tablas.ts, que se compara con el texto oficial). Aquí se prueba que la pregunta llegue a su casilla. */
 const RESPONDE: [string, string, RegExp][] = [
@@ -75,6 +79,33 @@ describe('las preguntas que contesta una tabla del RETIE', () => {
     expect(r.fuera).toBe('600 ms');
     expect(r.texto).toMatch(/^La tabla no trae 600 ms\. Trae 700 ms: .*70 V.* y 500 ms: .*80 V.*no da un valor intermedio/);
     expect(consultarTablas('¿a qué distancia de una ventana puede pasar una línea de 115 kV?')[0].texto).toMatch(/^La tabla no trae 115 kV\. Trae .*66\/57,5 kV: 2,5 m\. Fuera de eso no da valor/);
+  });
+
+  it('las preguntas de los bancos que contesta sin modelo dan el valor publicado', () => {
+    // Las que no reconoce las busca el modelo con el artículo; las que reconoce no pueden salir mal. Las cuatro de «practica4» preguntan por otra cosa que la que esperan.
+    interface Caso { id: string; grupo: string; pregunta: string; espera: { claves?: string[] } }
+    for (const [f, minimo, malas] of [['examen2', 0.9, []], ['examen3', 0.88, []], ['practica4', 0.9, ['4t075', '4t167', '4t651', '4t673']]] as const) {
+      const casos = (JSON.parse(readFileSync(`tools/ia/${f}.json`, 'utf8')) as { casos: Caso[] }).casos.filter((c) => c.grupo === 'tabla'), mal: string[] = [];
+      let bien = 0;
+      for (const c of casos) {
+        const q = limpiarDicho(c.pregunta), r = leerPedido(q) ? [] : consultarTablas(q);
+        if (!r.length || !r.every((x) => cuantoDice(x) === 'todo')) continue;
+        if (c.espera.claves!.every((k) => new RegExp(k).test(llano(r.map((x) => x.texto).join('\n'))))) bien++; else mal.push(c.id);
+      }
+      expect(mal.filter((id) => !(malas as readonly string[]).includes(id)), f).toEqual([]);
+      expect(bien / casos.length, f).toBeGreaterThan(minimo);
+    }
+  });
+
+  it('a quien trabaja cerca de algo energizado le da los dos valores del RETIE', () => {
+    const t = consultarTablas('¿a qué distancia de una línea energizada de 34.500 voltios trabaja un electricista?').map((r) => r.tabla.id);
+    expect(t).toEqual(['3.15.6.a', '3.10.5.b']);
+    expect(consultarTablas('límite de aproximación restringida a 34,5 kV').map((r) => r.tabla.id)).toEqual(['3.10.5.b']);
+  });
+
+  it('«áreas de alto riesgo» no es el resultado de un análisis', () => {
+    expect(consultarTablas('¿Qué requisitos deben cumplir las instalaciones en áreas de alto riesgo?')).toEqual([]);
+    expect(consultarTablas('si el trabajo sale de alto riesgo, ¿quién da luz verde al permiso?')[0].tabla.id).toBe('1.5.1.4.1.b');
   });
 
   it('«¿y para 66?» sigue en la misma tabla', () => {

@@ -13,7 +13,7 @@ try {
   let s = 11; const azar = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const barajar = (x) => { for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(azar() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
   // Además de las preguntas, cada pantalla enseña con lo que dice de ella el mapa.
-  const ej = [...arg('bancos', 'banco,ajuste,examen,practica,examen2,examen3').split(',').flatMap(lee), ...LUGARES.flatMap((l) => [l.nombre, l.paraQue, ...l.tambien.split(',')].map((q) => ({ q: q.trim(), y: l.vista })))];
+  const ej = [...arg('bancos', 'banco,ajuste,examen,practica,examen2,examen3,practica4').split(',').flatMap(lee), ...LUGARES.flatMap((l) => [l.nombre, l.paraQue, ...l.tambien.split(',')].map((q) => ({ q: q.trim(), y: l.vista })))];
   const clases = LUGARES.map((l) => l.vista), K = clases.length, veces = new Map();
   for (const x of ej) for (const r of (x.r = rasgosDePregunta(x.q))) veces.set(r, (veces.get(r) ?? 0) + 1);
   const rasgos = [...veces].filter(([, n]) => n > 1).map(([r]) => r), id = new Map(rasgos.map((r, i) => [r, i])), W = new Float32Array(rasgos.length * K), G = new Float32Array(rasgos.length * K).fill(1e-3);

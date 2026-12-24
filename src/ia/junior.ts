@@ -4,7 +4,7 @@ import { correrHerramienta, esquemaDe, actual, type Hecho, type Muestra, type Se
 import { RespuestaMala, type Mensaje, type Motor, type Peticion, type RespuestaModelo } from './motor';
 import { leerPedido } from '../consulta/leerPedido';
 import { llano } from '../consulta/raiz';
-import { medidasDe, numeralesDe, numerosDe, numerosDichos, numerosSinFuente } from './numeros';
+import { limpiarDicho, medidasDe, numeralesDe, numerosDe, numerosDichos, numerosSinFuente } from './numeros';
 import { arreglarCitas, citaQueFalta, corto } from './norma';
 import { contextoProyecto, nombraAlgoDe } from './proyecto';
 import { contestarSinModelo } from './tablas';
@@ -90,11 +90,12 @@ const DE_OTRA_NORMA = /\d+(?:\.\d+){2,} de(?:l| la) (?:decreto|ley|resoluci[oó]
 /** Quita marcas de formato que la pantalla no dibuja. */
 const limpiar = (t: string) => t.replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '').replace(/^\s*[-*•]\s+/gm, '').replace(/\[Us[eé]:[^\]]*\]/g, '').trim();
 
-export async function preguntar(pregunta: string, sesion: Sesion, anteriores: readonly Turno[], motor: Motor, o: Opciones = {}): Promise<Turno> {
+export async function preguntar(escrita: string, sesion: Sesion, anteriores: readonly Turno[], motor: Motor, o: Opciones = {}): Promise<Turno> {
+  const pregunta = limpiarDicho(escrita) || escrita;
   sesion.pregunta = pregunta;
   sesion.leido = undefined;
   sesion.dicho = [pregunta, ...anteriores.map((t) => t.pregunta)].join('\n');
-  const turno: Turno = { pregunta, texto: '', agentes: [], pasos: [], muestras: [], sinRespaldo: true, quitadas: [], correcciones: 0, tiempos: { leidas: 0, escritas: 0, leer_s: 0, escribir_s: 0, pedidos: 0 } };
+  const turno: Turno = { pregunta: escrita, texto: '', agentes: [], pasos: [], muestras: [], sinRespaldo: true, quitadas: [], correcciones: 0, tiempos: { leidas: 0, escritas: 0, leer_s: 0, escribir_s: 0, pedidos: 0 } };
   const pedir = async (p: Peticion): Promise<RespuestaModelo> => {
     o.senal?.throwIfAborted();
     const r = await motor.pedir(p, { senal: o.senal });

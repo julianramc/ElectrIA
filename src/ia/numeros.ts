@@ -25,8 +25,11 @@ export function numerosDe(texto: string): number[] {
   return [...limpio.matchAll(N)].map((m) => leerNumero(m[0])).filter(Number.isFinite);
 }
 
-/** «De por medio», «en medio de», «por medio de»: ahí no hay una mitad. */
-const SIN_CANTIDAD = /\b(?:de por|en|por) medio\b|\bmedio (?:ambiente|dia)\b/g;
+/** «De por medio», «media tensión»: ahí no hay una mitad. */
+const SIN_CANTIDAD = /\b(?:de por|en|por) medio\b|\bmedio (?:ambiente|dia)\b|\bmedia tension\b/g;
+
+/** Una pregunta pegada de otra parte trae marcas de formato, y «(ej.: 10 AWG, 30 A)» dice cómo quiere la respuesta y no es un dato. */
+export const limpiarDicho = (t: string): string => t.replace(/\*+/g, '').replace(/\((?:ej|por ejemplo|p\. ?ej)\b[^)]*\)/gi, ' ').trim();
 export const numerosDichos = (texto: string): number[] => [...numerosDe(texto), ...sinTildes(texto).toLowerCase().replace(SIN_CANTIDAD, ' ').split(/[^a-zñ]+/).flatMap((p) => (p in PALABRAS ? [PALABRAS[p]] : []))];
 
 const cerca = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
@@ -43,8 +46,8 @@ export interface Medida { valor: number; familia: string; escala: number }
 const HP_W = 745.7;
 /** El vatio y el voltamperio van juntos: quien dice «una carga de 5 kVA» habla de lo mismo, y la tarjeta muestra con cuál se hizo la cuenta. */
 const UNIDADES: [RegExp, string, number][] = [
-  [/^(?:k|kilo)(?:wh|vatios?[ -]?hora)\b/i, 'energía', 1000], [/^wh\b/i, 'energía', 1],
-  [/^(?:kwp?|kva|kilovatios?|kilowatts?|kilovoltamperios?)\b/i, 'potencia', 1000], [/^(?:MW|MVA)\b/, 'potencia', 1e6], [/^(?:wp?|va|vatios?|watts?|voltamperios?)\b/i, 'potencia', 1], [/^(?:hp|caballos?)\b/i, 'potencia', HP_W],
+  [/^(?:k|kilo)(?:wh|[vw]atios?[ -]?horas?)\b/i, 'energía', 1000], [/^wh\b/i, 'energía', 1],
+  [/^(?:kwp?|kva|kilo[vw]atios?|kilowatts?|kilovoltamperios?)\b/i, 'potencia', 1000], [/^(?:MW|MVA)\b/, 'potencia', 1e6], [/^(?:wp?|va|[vw]atios?|watts?|voltamperios?)\b/i, 'potencia', 1], [/^(?:hp|caballos?)\b/i, 'potencia', HP_W],
   [/^(?:kv|kilovoltios?)\b/i, 'tensión', 1000], [/^(?:v|vac|vdc|voltios?|volts?)\b/i, 'tensión', 1],
   // «12 a 30 metros»: la «a» minúscula es una palabra, no amperios.
   [/^kA\b/, 'corriente', 1000], [/^(?:A|[aA]mp(?:s|erios?|eres?)?)\b/, 'corriente', 1],

@@ -44,6 +44,13 @@ describe('Leer un cálculo en una pregunta', () => {
     expect(leerPedido('En un cable de 5,25 mm² (10 AWG), ¿qué debo revisar en el terminal?')).toBeUndefined();
   });
 
+  it('«que no se quede corto» no es un cortocircuito, y «AWG 8» es un calibre', () => {
+    expect(leerPedido('¿qué transformador para 80 kVA que sube 3 % anual, para que no se quede corto en 10 años?')).toEqual({ herramienta: 'capacidad_de_transformador', datos: { demanda_kVA: 80, crecimiento_pct: 3, anios: 10 } });
+    expect(leerPedido('¿cuántos amperios soporta un cable AWG 8?')).toEqual({ herramienta: 'ampacidad', datos: { calibre: '8' } });
+    expect(leerPedido('una bandeja portacables de 500 milímetros de ancho, ¿qué área puedo ocupar?')).toBeUndefined();
+    expect(leerPedido('una casa que consume 400 kilovatios hora al mes')).toBeUndefined();
+  });
+
   it('lo que falta queda sin poner: nunca lo supone', () => {
     expect(leerPedido('¿Cuánta caída de tensión hay a 30 m?')).toEqual({ herramienta: 'caida_de_tension', datos: { longitud_m: 30 } });
   });

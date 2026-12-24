@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { cuenta, enSuUnidad, fueDicho, leerNumero, medidasDe, numeralesDe, numerosDe, numerosDichos, numerosSinFuente } from './numeros';
+import { cuenta, enSuUnidad, fueDicho, leerNumero, limpiarDicho, medidasDe, numeralesDe, numerosDe, numerosDichos, numerosSinFuente } from './numeros';
 
 describe('los números de la IA', () => {
+  it('quita lo que trae una pregunta pegada y no es un dato', () => {
+    expect(limpiarDicho('un horno de **5100 vatios** a 19 metros (ej: 10 AWG, 30A)')).toBe('un horno de 5100 vatios a 19 metros');
+    expect(numerosDichos('en un circuito de media tensión, sin obstáculos de por medio')).toEqual([]);
+  });
+
   it('lee los números como se escriben aquí', () => {
     expect(['1.500', '13,2', '13.2', '0.85', '12.500,5', '1.234.567', '5 500'].map(leerNumero)).toEqual([1500, 13.2, 13.2, 0.85, 12500.5, 1234567, 5500]);
   });

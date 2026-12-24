@@ -39,7 +39,7 @@ export function leerDatos(texto: string): Leido {
   o.anios = sacar('a[nñ]os?');
   o.potencia_kVA = sacar('kva');
   o.potencia_hp = sacar('hp|caballos?(?: de fuerza)?|cv');
-  const kW = sacar('kw|kilovatios?|kilowatts?'), W = kW === undefined ? sacar('w|vatios?|watts?') : undefined;
+  const kW = sacar('(?:kw|kilo[vw]atios?|kilowatts?)(?!\\s*-?\\s*h(?:oras?)?(?![a-z]))'), W = kW === undefined ? sacar('w|wp|[vw]atios?|watts?') : undefined;
   o.potencia_kW = kW ?? (W === undefined ? undefined : W / 1000);
   // «120/208 trifásica» es de 208 V entre fases, y «120/240», de 240.
   const par = /(\d{3})\s*\/\s*(\d{3})(?!\d)/.exec(t);
@@ -52,7 +52,7 @@ export function leerDatos(texto: string): Leido {
   const cables = /(\d{1,2})\s*(?=(?:cables|conductores|hilos|alambres)(?![a-z]))/.exec(t);
   if (cables) { o.conductores = num(cables[1]); t = `${t.slice(0, cables.index)} ${t.slice(cables.index + cables[0].length)}`; }
   // El calibre va antes que los amperios: en «cable del 10 a 40 °C» la «a» no es de amperios.
-  const calibre = new RegExp('(\\d{1,4}(?:/0)?)\\s*(?:awg|kcmil|mcm)(?![a-z])|(?:calibre|numero|n[o°]\\.?|#|(?:cables?|conductor(?:es)?|alambres?) (?:de cobre |de aluminio )?(?:(?:del?|en) )?)\\s*(\\d{1,4}(?:/0)?)(?![\\d/]|,\\d)(?!\\s*(?:m|mm2?|cm|mts?|metros?|v|voltios?|kv|amp\\w*|kw|w|vatios?|hilos?|%)(?![a-z]))').exec(t);
+  const calibre = new RegExp('(\\d{1,4}(?:/0)?)\\s*(?:awg|kcmil|mcm)(?![a-z])|(?:\\bawg|calibre|numero|n[o°]\\.?|#|\\b(?:cables?|conductor(?:es)?|alambres?) (?:de cobre |de aluminio )?(?:(?:del?|en) )?)\\s*(\\d{1,4}(?:/0)?)(?![\\d/]|,\\d)(?!\\s*(?:m|mm2?|cm|milimetros?|centimetros?|mts?|metros?|v|voltios?|kv|amp\\w*|kw|w|vatios?|hilos?|%)(?![a-z]))').exec(t);
   const cual = calibre && (calibre[1] ?? calibre[2]);
   if (cual && CALIBRES.has(cual)) { o.calibre = cual; t = `${t.slice(0, calibre.index)} ${t.slice(calibre.index + calibre[0].length)}`; }
   // Una «a» seguida de otra cifra es una palabra: «cable a 220 a 20 metros».
@@ -95,8 +95,9 @@ export function leerPedido(pregunta: string): Pedido | undefined {
   if (dice(/condensador|capacitor|corregir|mejorar|kvar|kilovar|reactiv/) && dice(/condensador|capacitor|factor de potencia|\bfp\b/) && hay(d.potencia_kW, fp)) return pedido('corregir_factor_de_potencia', { potencia_kW: d.potencia_kW, actual: fp, deseado: d.factores[1] });
   if (hay(d.potencia_hp)) return pedido('circuito_de_motor', { potencia_hp: d.potencia_hp, ...red, material: d.material, dispositivo: dice(/fusible/) ? 'fusible-retardo' : undefined });
   if (dice(/varilla|electrodo|puesta a tierra/) && hay(d.resistividad_ohm_m)) return pedido('varillas_de_tierra', { resistividad_ohm_m: d.resistividad_ohm_m, cantidad: d.varillas, longitud_m: d.longitud_m !== undefined && d.longitud_m >= UNA_VARILLA_M[0] && d.longitud_m <= UNA_VARILLA_M[1] ? d.longitud_m : undefined, separacion_m: d.separacion_m });
-  if (dice(/corto ?circuito|\bcorto\b|corriente de falla/) && hay(d.potencia_kVA)) return pedido('cortocircuito', { transformador_kVA: d.potencia_kVA, impedancia_pct: d.impedancia_pct, tension_V: d.tension_V, longitud_m: d.longitud_m, calibre: d.calibre, material: d.material });
-  if (dice(/transformador|\btrafo/) && dice(/\bque\b|cual|necesit|capacidad|escog|demanda|cuantos kva/) && hay(d.potencia_kVA) && !dice(/poste|distancia|boveda|\bpes[ao]|kilos/)) return pedido('capacidad_de_transformador', { demanda_kVA: d.potencia_kVA, fases: d.fases, crecimiento_pct: dice(/crec|sub[ei]|aument/) ? d.impedancia_pct : undefined, anios: d.anios });
+  // «Que no se quede corto» no habla de un cortocircuito.
+  if (dice(/corto ?circuito|(?<!qued[a-z]{1,4} )\bcorto\b(?! de)|corriente de falla/) && hay(d.potencia_kVA)) return pedido('cortocircuito', { transformador_kVA: d.potencia_kVA, impedancia_pct: d.impedancia_pct, tension_V: d.tension_V, longitud_m: d.longitud_m, calibre: d.calibre, material: d.material });
+  if (dice(/transformador|\btrafo/) && dice(/\bque\b|cual|necesit|capacidad|escog|demanda|cuantos kva/) && hay(d.potencia_kVA) && !dice(/poste|distancia|boveda|\bpes[ao]|kilos/)) return pedido('capacidad_de_transformador', { demanda_kVA: d.potencia_kVA, fases: d.fases, crecimiento_pct: dice(/crec|sub[ei]|aument|anual|cada ano|por ano|cada año|por año|mas de demanda/) ? d.impedancia_pct : undefined, anios: d.anios });
   if (dice(/tubo|tuberia|ducto|conduit|\bca[nñ]os?(?![a-zñ])/) && (dice(/cabe|que tubo|con que tubo|que tuberia|cual tubo|diametro|llen/) || d.conductores !== undefined) && hay(d.calibre)) return pedido('tuberia_minima', { calibre: d.calibre, cantidad: d.conductores, tipo: dice(/\bemt\b/) ? 'emt' : dice(/\bimc\b/) ? 'imc' : undefined });
   if (dice(/\btierra\b/) && dice(/calibre|cable|conductor|alambre|breaker|proteccion|interruptor/) && hay(d.corriente_A)) return pedido('tierra_de_equipos', { proteccion_A: d.corriente_A, material: d.material });
   // «Un cable de 5,25 mm² (10 AWG)» ya trae la sección: no la pregunta.
@@ -107,7 +108,7 @@ export function leerPedido(pregunta: string): Pedido | undefined {
     if (!columna || c && columnaTerminal(c) === columna) return pedido('ampacidad', { calibre: d.calibre, material: d.material, ambiente_C: columna ? undefined : d.temperatura_C, portadores: d.conductores });
   }
   if (dice(/calibre|que cable|cual cable|que conductor|que alambre|breaker|proteccion|interruptor/) && hay(d.corriente_A) && !d.calibre) return pedido('calibre_de_circuito', { [dice(/no continua/) ? 'no_continua_A' : 'continua_A']: d.corriente_A, material: d.material, ambiente_C: d.temperatura_C, portadores: d.conductores });
-  if (dice(/amperios|amperes|amperaje|corriente|consume|\btoma\b|jala/) && hay(d.potencia_kW)) return pedido('corriente_de_carga', { potencia_kW: d.potencia_kW, ...red, factor_potencia: fp });
+  if (dice(/amperios|amperes|amperaje|corriente|consume|\btoma\b|jala/) && !dice(/kwh|kilo[vw]atios?[ -]?hora/) && hay(d.potencia_kW)) return pedido('corriente_de_carga', { potencia_kW: d.potencia_kW, ...red, factor_potencia: fp });
   if (dice(/potencia|kilovatios|\bkw\b|vatios/) && hay(d.corriente_A) && hay(d.tension_V)) return pedido('potencia_de_corriente', { corriente_A: d.corriente_A, ...red, factor_potencia: fp });
   const ohm = { tension_V: d.tension_V, corriente_A: d.corriente_A, resistencia_ohm: d.resistencia_ohm, potencia_W: d.potencia_kW === undefined ? undefined : d.potencia_kW * 1000 };
   if (dice(/ohm|resistencia/) && Object.values(ohm).filter((x) => x !== undefined).length === 2) return pedido('ley_de_ohm', ohm);

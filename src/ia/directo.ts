@@ -25,7 +25,7 @@ const DE_GUIA: [RegExp, RegExp][] = [
   [/fotocelda/, /fotocelda/], [/conmutable|suiche|interruptor/, /suiche|conmutable/], [/ducha/, /ducha/], [/motor|guardamotor/, /motor/], [/\btomas?\b|tomacorriente/, /toma/]];
 function guiaDe(pregunta: string): string | undefined {
   const q = plano(pregunta);
-  if (!/\b(?:conect\w+|instal(?:o|a|ar|an|e)|mont(?:o|a|ar|an|e)|cable(?:o|a|ar|an|e)|cableado|alambr(?:o|a|ar|an|ado))\b/.test(q)) return undefined;
+  if (!/\b(?:conect\w+|conexion(?:es)? de (?:un|una|el|la)|instal(?:o|a|ar|an|e)|mont(?:o|a|ar|an|e)|cable(?:o|a|ar|an|e)|cableado|alambr(?:o|a|ar|an|ado))\b/.test(q)) return undefined;
   const de = DE_GUIA.find(([re]) => re.test(q))?.[1];
   return de && GUIAS.find((g) => de.test(plano(`${g.id} ${g.titulo}`).replace(/-/g, ' ')))?.id;
 }
@@ -36,9 +36,10 @@ const ciudadDe = (q: string) => CIUDADES.find((c) => { const n = plano(c.sitio).
 function energia(pregunta: string): PrimerPaso | undefined {
   const q = plano(pregunta), m = medidasDe(pregunta), W = m.find((x) => x.familia === 'potencia'), kWh = m.find((x) => x.familia === 'energía'), ciudad = ciudadDe(q), sol = /\b(?:solar(?:es)?|panel(?:es)?|fotovoltaic\w+|kwp)\b/.test(q);
   if (sol && ciudad && W && /\b(?:genera\w*|energia|produce\w*|da|dan|saca\w*|echan?|kwh)\b/.test(q)) return { nombre: 'energia_solar', datos: { ciudad, potencia_kWp: W.valor * W.escala / 1000 } };
-  if (sol && ciudad && kWh) return { nombre: 'paneles_para_consumo', datos: { ciudad, consumo_kWh_mes: kWh.valor * kWh.escala / 1000 } };
+  if (sol && ciudad && kWh) return { nombre: 'paneles_para_consumo', datos: { ciudad, consumo_kWh_mes: kWh.valor * kWh.escala / 1000, ...(W ? { panel_W: W.valor * W.escala } : {}) } };
   const horas = /(\d+(?:[.,]\d+)?) horas/.exec(q.replace(/\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|doce)(?= horas\b)/g, (x) => String(numerosDichos(x)[0])))?.[1], pesos = /(\d+(?:[.,]\d+)?) (?:pesos|cop)\b/.exec(q)?.[1] ?? /\b(?:vale|esta a|cuesta|a) \$? ?(\d{3,4})\b(?! ?(?:w|v|m|vatios|voltios)\b)/.exec(q)?.[1];
-  if (W && horas && /\b(?:dia|diari[ao]s?|diariamente|mes|mensual\w*)\b/.test(q)) return { nombre: 'energia_del_mes', datos: { potencia_W: W.valor * W.escala, horas_dia: Number(horas.replace(',', '.')), ...(pesos ? { tarifa_COPkWh: Number(pesos.replace(',', '.')) } : {}) } };
+  const dias = /\b(\d{1,2}) dias\b/.exec(q)?.[1];
+  if (W && horas && /\b(?:dia|diari[ao]s?|diariamente|mes|mensual\w*)\b/.test(q)) return { nombre: 'energia_del_mes', datos: { potencia_W: W.valor * W.escala, horas_dia: Number(horas.replace(',', '.')), ...(dias && Number(dias) <= 31 ? { dias_mes: Number(dias) } : {}), ...(pesos ? { tarifa_COPkWh: Number(pesos.replace(',', '.')) } : {}) } };
   return undefined;
 }
 
@@ -49,6 +50,8 @@ function usaTodo(pregunta: string, datos: Record<string, unknown>): boolean {
   const repetidos = m.filter((_, i) => base.indexOf(base[i]) < i).map((x) => x.valor);
   const limpia = pregunta.replace(/\b(?:una|dos|tres) fases\b/gi, ' ').replace(/\b(?:120\/)(?=2\d\d\b)/g, ' ')
     // «A 75 °C» dice la columna de la tabla y leerPedido ya la revisó.
+    // «Transformador trifásico»: si la cuenta no usa las fases, no es un dato que sobre.
+    .replace('fases' in datos ? /$^/ : /\b(?:tri|mono|bi)f[aá]sic[oa]s?\b/gi, ' ')
     .replace('calibre' in datos && !('ambiente_C' in datos) ? /\b(?:60|75|90) ?[°º] ?c\b/gi : /$^/, ' ');
   return numerosDichos(limpia).every((n) => {
     const r = repetidos.indexOf(n);
