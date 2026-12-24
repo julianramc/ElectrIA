@@ -41,3 +41,13 @@ it('cambia lo que se busca', () => {
   act(() => radios[3].click());
   expect(salida(0)).toBe('1.200,00 W');
 });
+it('regulación: el ramal inicial y el aviso al alargarlo', () => {
+  const tarjeta = caja.querySelectorAll<HTMLElement>('.ed-tarjeta')[6];
+  // Acometida: 4 AWG, Z = 1,02 · 0,9 + 0,157 · 0,4359; 60 A, 15 m, 240 V. Ramal: 12 AWG, 12 A, 20 m, 120 V, 2,41 %.
+  expect(tarjeta.textContent).toContain('Ramal: 20 m en 12');
+  expect(tarjeta.querySelectorAll('.ed-medidor')).toHaveLength(3);
+  expect(tarjeta.querySelector('.ed-sello')!.textContent).toBe('Cumple');
+  escribir(6, 5, '45');
+  expect(tarjeta.querySelector('.ed-sello')!.textContent).toBe('No cumple');
+  expect(tarjeta.textContent).toContain('máximo obligatorio de 5 % del RETIE');
+});

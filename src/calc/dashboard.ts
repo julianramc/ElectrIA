@@ -27,6 +27,7 @@ import { disenoFv } from './fv/proyecto';
 import { fireRatingIssues } from '../model/cableTypes';
 import { nombreTamano } from './co/tuberia';
 import { tuberiasPorRevisar } from './co/tuberiaCircuito';
+import { regulacionPorRevisar } from './co/regulacionProyecto';
 import { sheetChecks } from '../model/drawingSet';
 import { currentRevision } from '../model/revisions';
 import { fig, fmtDate, fmtUpTo } from '../util/format';
@@ -213,6 +214,9 @@ export function buildDashboard(project: Project, run?: CalcRun, stale: StudyKey[
   if (full) for (const { f, t } of tuberiasPorRevisar(project)) {
     const v = t.resultado.valor;
     todo.push({ status: 'bad', text: v ? tr`${f.id} (${f.name}): la tubería de ${nombreTamano(v.tamano)} queda llena al ${fmtUpTo(v.llenado_pct, 1)} % y el máximo es ${v.limite_pct} %` : tr`${f.id} (${f.name}): ${t.resultado.advertencias[0]}`, go: { view: 'design', feederId: f.id } });
+  }
+  if (full) for (const c of regulacionPorRevisar(project)) {
+    todo.push({ status: 'bad', text: tr`${c.f.id} (${c.f.name}): ${c.id === 'acometida' ? tr('la acometida cae') : tr('los alimentadores y el ramal caen')} ${fmtUpTo(c.caida_pct, 2)} % y el RETIE permite ${c.limite_pct} %`, go: { view: 'voltage-drop' } });
   }
   if (full) for (const t of transformers) if (t.status !== 'ok') todo.push({ status: t.status, text: tr`${t.boardId} transformer ${fig.loading(t.loadingPct)} % loaded (limit ${t.limitPct} %)`, go: { view: 'sizing' } });
   if (full) for (const r of sizeTransformers(project)) if (r.checks?.icuOk === false) todo.push({ status: 'bad', text: tr`${r.board.id}: a breaker's Icu (${r.checks.minIcuKa} kA) is below the ${fig.fault(r.checks.faultKa)} kA fault level`, go: { view: 'sizing' } });

@@ -10,13 +10,13 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | --- | --- | --- |
 | 0. Cimientos | Casi cerrada | Compilar el APK en GitHub e instalarlo en un celular real |
 | 1. Perfil Colombia | Cerrada | Nada que bloquee; quedan mejoras anotadas |
-| 2. Solar y conductores | En curso | 2.1 a 2.7 hechas; falta 2.8 |
+| 2. Solar y conductores | Hecha | Unir los PR en orden |
 | 3. Protección y memorias | Sin empezar | 3.1 a 3.6 |
 | 4. Media tensión | Sin empezar | 4.1 a 4.4 |
 | 5. Copiloto IA y rayos | Sin empezar | 5.1 a 5.6 |
 | 6. Pulido y publicación | Sin empezar | 6.1 a 6.5 |
 
-**Siguiente tarea: 2.8.**
+**Siguiente tarea: 3.1.**
 
 ## Cómo tomar una tarea
 
@@ -97,16 +97,9 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
   de carga y lo aplica a la acometida. Pasa los ejemplos D1(a), D2(b), D3 y D4(a) de la norma y los de EPM. Falta confirmar unas filas contra la página (ver `CONTINUAR.md`).
 - [x] **2.7** Calibre y tubería: tubo mínimo de cada circuito según el capítulo 9, corridas en tubos separados, tierra que crece con las fases y metros de tubería en las cantidades. También hay dos cálculos sueltos
   en Cálculos rápidos. Pasa el ejemplo D3(a) de la norma, siete casos publicados y las cantidades del Anexo C.
+- [x] **2.8** Regulación por tramos: acometida, alimentadores y ramal, con lo que obliga el RETIE y lo que recomienda la NTC 2050. Pasa cuatro circuitos de libro y las constantes de EPM. Las dos filas dañadas de HE-01-1 quedaron explicadas en `CONTINUAR.md`.
 
-### 2.8 Regulación de tensión
-
-- **Qué hacer:** caída por tramo y acumulada desde la acometida, con el Medidor de límite.
-- **Base:** `src/calc/voltageDrop.ts` y `src/calc/co/conductores.ts`. Comparar con las constantes de EPM (SOP-01-2).
-- **Cuidado:** en la hoja K REG de HE-01-1 dos valores no cuadran (1/0 y 4/0 con factor de potencia 0,9). Verificar contra SOP-01-2 antes de usarlos.
-- **Límite:** citar de dónde sale cada porcentaje y si es obligatorio o recomendado.
-- **Pruebas:** tres casos de libro.
-
-**La fase cierra cuando** 5 kWp en Medellín da la energía anual a menos de 3 % de pvlib, y calibres y regulación pasan tres casos de libro cada uno.
+**Cerrada:** 5 kWp en Medellín da la energía anual a menos de 3 % de pvlib, y calibres y regulación pasan más de tres casos de libro cada uno.
 
 ## Fase 3: protección y memorias
 
