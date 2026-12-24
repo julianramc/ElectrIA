@@ -40,8 +40,10 @@ export const hablaDePantalla = (pregunta: string): boolean => LUGARES.some((l) =
 /** El botón abre la pantalla que nombra la respuesta, no siempre la que más se parecía a la pregunta. */
 export function laQueNombra(m: Muestra, texto: string): Muestra {
   if (m.tipo !== 'abrir' || !m.otras?.length) return m;
-  const t = sinTildes(texto).toLowerCase(), esta = (nombre: string) => t.includes(sinTildes(nombre).toLowerCase()), otra = esta(m.nombre) ? undefined : m.otras.find((x) => esta(x.nombre));
-  return { ...m, ...otra, otras: undefined };
+  const t = sinTildes(texto).toLowerCase(), { nombre, vista, paraQue } = m;
+  // «Planos CAD» también dice «planos»: gana el nombre más largo, y si no nombra ninguna queda la primera.
+  const dicha = [{ nombre, vista, paraQue }, ...m.otras].filter((x) => t.includes(sinTildes(x.nombre).toLowerCase())).sort((a, b) => b.nombre.length - a.nombre.length)[0];
+  return { ...m, ...dicha, otras: undefined };
 }
 
 export const APP: HerramientaIA[] = [

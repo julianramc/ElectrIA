@@ -118,6 +118,19 @@ describe('el ingeniero junior', () => {
     expect(t.muestras).toMatchObject([{ tipo: 'cambio' }]);
   });
 
+  it('no deja decir que hizo un cambio que no se hizo', async () => {
+    const quita = 'quita la lavadora y agrega una secadora de 5 kW a dos fases a 14 m', mal = [{ herramienta: 'eliminar', datos: { que: 'circuito', cual: 'el jacuzzi' } }];
+    const s = sesion(true), t = await preguntar(quita, s, [], motorDe(mal, 'El circuito de la lavadora ha sido eliminado del proyecto. Ahora agregaré la secadora.', 'Listo: eliminé la lavadora.'));
+    expect(t.texto).toMatch(/^No pude hacer ese cambio y el proyecto sigue igual/);
+    expect(s.cambios).toEqual([]);
+    // Con el reclamo a tiempo, lo hace. El modelo a veces escribe el código y el nombre juntos.
+    const lavadora = viviendaEjemplo().feeders.find((f) => /lavadora/i.test(f.name))!, s2 = sesion(true), m = motorDe(mal, 'Ya quité la lavadora.', [{ herramienta: 'eliminar', datos: { que: 'circuito', cual: `${lavadora.id} ${lavadora.name}` } }], 'Dejé lista la quitada de la lavadora.');
+    const t2 = await preguntar('quita la lavadora', s2, [], m);
+    expect(m.pedidos[2].messages.slice(-1)[0].content).toContain('Eso no está hecho');
+    expect(s2.cambios).toHaveLength(1);
+    expect(t2).toMatchObject({ texto: 'Dejé lista la quitada de la lavadora.', muestras: [{ tipo: 'cambio' }] });
+  });
+
   it('una pregunta de seguimiento puede usar los datos de la anterior', async () => {
     const s = sesion(), datos = { potencia_kW: 5.5, tension_V: 220, longitud_m: 18 };
     const uno = await preguntar('Ducha de 5500 W a 220 V a 18 metros, ¿qué cable?', s, [], motorDe(reparto('calculo'), [{ herramienta: 'circuito_completo', datos }], 'Listo.'));

@@ -37,7 +37,7 @@ export function tableroDe(p: Project, dicho: string): Board {
 /** Un circuito por su código o por lo que alimenta. */
 export function circuitoDe(p: Project, dicho: string): Feeder {
   const t = plano(dicho).replace(/^(?:el |la )?(?:circuito )?(?:de |del )?(?:la |el |las |los )?/, ''), junto = (x: string) => plano(x).replace(/ /g, '');
-  const f = p.feeders.find((x) => junto(x.id) === junto(dicho)) ?? p.feeders.find((x) => plano(x.name) === t);
+  const f = p.feeders.find((x) => junto(x.id) === junto(dicho)) ?? p.feeders.find((x) => plano(x.name) === t) ?? p.feeders.find((x) => `${plano(dicho)} `.startsWith(`${plano(x.id)} `));
   if (f) return f;
   const parecidos = p.feeders.filter((x) => t && (plano(x.name).includes(t) || t.split(' ').filter((w) => !/^(?:de|del|la|el|las|los|en|y)$/.test(w)).every((w) => plano(x.name).includes(w.replace(/s$/, '')))));
   if (parecidos.length === 1) return parecidos[0];

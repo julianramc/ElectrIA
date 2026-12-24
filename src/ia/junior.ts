@@ -2,6 +2,7 @@ import { hablaDePantalla, laQueNombra } from './app';
 import { AGENTES, leerReparto, promptDe, REPARTO, type Agente, type AgenteId } from './agentes';
 import { correrHerramienta, esquemaDe, actual, type Hecho, type Muestra, type Sesion } from './herramienta';
 import { RespuestaMala, type Mensaje, type Motor, type Peticion, type RespuestaModelo } from './motor';
+import { sinTildes } from '../consulta/raiz';
 import { medidasDe, numeralesDe, numerosDe, numerosDichos, numerosSinFuente } from './numeros';
 import { citaQueFalta } from './norma';
 import { contextoProyecto, nombraAlgoDe } from './proyecto';
@@ -64,6 +65,10 @@ export function respuestaDeHechos(pasos: readonly PasoTurno[]): string {
 const PARA_LO_MIO = /\b(?:uso|pongo|compro|instalo|mi|mis)\b/i;
 /** Lo que un modelo pequeño le escribe a la app y no a la persona. */
 const DISCULPA = /^(?:disculp|perd[oó]n|lamento)[^.]*\b(?:herramienta|error|confusi[oó]n|respuesta|informaci[oó]n que)/i;
+/** Dice que ya cambió el proyecto, o que lo va a cambiar. Lo primero se le cree solo si la herramienta lo hizo; lo segundo no sirve, porque la respuesta termina ahí. */
+const DICE_HECHO = /\b(?:ha sido|han sido|fue|fueron|quedo|quedaron|esta|ya) (?:\w+ )?(?:agregad|eliminad|quitad|cambiad|actualizad|cread|modificad|copiad|corregid|anadid|ajustad)[oa]s?\b|\b(?:agregue|elimine|quite|cambie|actualice|cree|modifique|copie|corregi|anadi|ajuste|deje)\b/;
+const PROMETE = /\b(?:agregare|eliminare|quitare|cambiare|actualizare|creare|modificare|copiare|corregire|anadire|ajustare|procedere|voy a (?:agregar|eliminar|quitar|cambiar|actualizar|crear|modificar|copiar|corregir|anadir|ajustar))\b/;
+const NO_SE_HIZO = 'No pude hacer ese cambio y el proyecto sigue igual. Pídelo de a uno, con el nombre del circuito como sale en el cuadro de cargas.';
 const NO_DICE = /\bno (?:lo |la )?(?:dice|especifica|menciona|establece|trae|indica|habla|contiene|define|encontr\w+)\b/i;
 
 /** De una pregunta con dos partes, la que no es una cuenta. */
@@ -145,7 +150,8 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
       { role: 'system', content: promptDe(a) }, ...antes,
       { role: 'user', content: `${a.id === 'proyecto' || a.id === 'app' ? `(${contexto})\n` : ''}${previo ? `(Un compañero ya encontró esto:\n${previo})\nAtiende solo lo que falta de tu oficio.\n` : ''}${pregunta}${parte}` }
     ];
-    let corregido = false, insistido = false, errores = 0, enredos = 0;
+    const habia = sesion.cambios.length, cambia = () => sesion.proyecto !== undefined && (pideCambio(pregunta) || turno.pasos.some((p) => a.herramientas.some((h) => h.cambia && h.nombre === p.herramienta)));
+    let corregido = false, insistido = false, reclamado = false, errores = 0, enredos = 0;
     const usar = async (llamadas: { id: string; nombre: string; argumentos: string }[], texto = '') => {
       mensajes.push({ role: 'assistant', content: texto, tool_calls: llamadas.map((c) => ({ id: c.id, type: 'function', function: { name: c.nombre, arguments: c.argumentos } })) });
       for (const c of llamadas) {
@@ -182,6 +188,15 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
       o.alAvanzar?.({ tipo: 'escribiendo' });
       const texto = frasesDe(limpiar(r.texto)).filter((f) => !DISCULPA.test(f)).join(' ');
       if (!texto) return '';
+      if (!texto.includes('?') && cambia()) {
+        const t = sinTildes(texto).toLowerCase(), hecho = sesion.cambios.length > habia, miente = DICE_HECHO.test(t) && (!hecho || errores > 0);
+        if ((miente || PROMETE.test(t)) && !reclamado && !ultimo) {
+          reclamado = true;
+          mensajes.push({ role: 'assistant', content: r.texto }, { role: 'user', content: 'Eso no está hecho: ninguna herramienta lo hizo. Hazlo ahora con la herramienta, o di en una frase qué te falta.' });
+          continue;
+        }
+        if (miente) return hecho ? `${texto} En la lista de abajo está lo que sí quedó.` : NO_SE_HIZO;
+      }
       const malos = [...sinFuente(texto), ...numeralesDe(texto).filter((n) => !conocido(n))];
       if (!malos.length) return texto;
       if (!corregido && !ultimo) {
