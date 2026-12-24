@@ -14,7 +14,7 @@ export interface Campo {
   obligatorio: boolean;
 }
 
-const UNIDADES: [RegExp, string][] = [[/_ohm_m$/, 'Ω·m'], [/_kW$/, 'kW'], [/_kVA$/, 'kVA'], [/_hp$/, 'hp'], [/_ohm$/, 'Ω'], [/_pct$/, '%'], [/_V$/, 'V'], [/_A$/, 'A'], [/_W$/, 'W'], [/_C$/, '°C'], [/_m$/, 'm']];
+const UNIDADES: [RegExp, string][] = [[/_ohm_m$/, 'Ω·m'], [/_kW$/, 'kW'], [/_kVA$/, 'kVA'], [/_hp$/, 'hp'], [/_ohm$/, 'Ω'], [/_pct$/, '%'], [/_V$/, 'V'], [/_A$/, 'A'], [/_W$/, 'W'], [/_COPkWh$/, '$/kWh'], [/_C$/, '°C'], [/_m$/, 'm']];
 const unidadDe = (clave: string) => UNIDADES.find(([re]) => re.test(clave))?.[1] ?? '';
 
 const ETIQUETAS: Record<string, string> = {
@@ -23,11 +23,13 @@ const ETIQUETAS: Record<string, string> = {
   continua_A: 'Carga continua (3 horas o más)', no_continua_A: 'Carga no continua', aislamiento_C: 'Aislamiento', proteccion_A: 'Protección', longitud_m: 'Longitud', tuberia: 'Tubería', tramo: 'Tramo', cantidad: 'Conductores, con neutro y tierra',
   tipo: 'Tubería', aislamiento: 'Aislamiento', dispositivo: 'Protección', factor_servicio: 'Factor de servicio de 1,15 o más', transformador_kVA: 'Transformador', impedancia_pct: 'Impedancia de la placa',
   resistividad_ohm_m: 'Resistividad del terreno', separacion_m: 'Separación entre varillas', demanda_kVA: 'Demanda de hoy', crecimiento_pct: 'Crecimiento por año', anios: 'Años que debe alcanzar',
-  'varillas_de_tierra.cantidad': 'Varillas', 'varillas_de_tierra.longitud_m': 'Largo de cada varilla', 'cortocircuito.longitud_m': 'Cable desde el transformador', 'caida_de_tension.longitud_m': 'Longitud, solo de ida'
+  continua: 'Trabaja tres horas seguidas o más', horas_dia: 'Horas de uso al día', dias_mes: 'Días de uso al mes', tarifa_COPkWh: 'Tarifa',
+  'varillas_de_tierra.cantidad': 'Varillas', 'circuito_completo.longitud_m': 'Distancia del tablero a la carga', 'varillas_de_tierra.longitud_m': 'Largo de cada varilla', 'cortocircuito.longitud_m': 'Cable desde el transformador', 'caida_de_tension.longitud_m': 'Longitud, solo de ida'
 };
 const OPCIONES: Record<string, Record<string, string>> = {
   fases: { 1: 'Monofásico', 3: 'Trifásico' }, material: { cobre: 'Cobre', aluminio: 'Aluminio' }, tuberia: { pvc: 'PVC', aluminio: 'Aluminio', acero: 'Acero' }, tramo: { acometida: 'Acometida', alimentador: 'Alimentador', ramal: 'Circuito ramal' },
-  tipo: TUBOS, dispositivo: { interruptor: 'Interruptor', 'fusible-retardo': 'Fusible con retardo', 'fusible-rapido': 'Fusible rápido' }, factor_servicio: { true: 'Sí', false: 'No' },
+  tipo: TUBOS, dispositivo: { interruptor: 'Interruptor', 'fusible-retardo': 'Fusible con retardo', 'fusible-rapido': 'Fusible rápido' }, factor_servicio: { true: 'Sí', false: 'No' }, continua: { true: 'Sí', false: 'No' },
+  'circuito_completo.tuberia': TUBOS,
   calibre: Object.fromEntries(CONDUCTORES.map((c) => [c.calibre, `${c.calibre} ${c.unidad}`]))
 };
 
@@ -40,7 +42,7 @@ export function camposDe(h: Herramienta): Campo[] {
     const unidad = unidadDe(clave), lista = p.enum ?? p.anyOf?.map((o) => o.const!) ?? (p.type === 'boolean' ? [true, false] : undefined);
     return {
       clave, unidad, etiqueta: ETIQUETAS[`${h.nombre}.${clave}`] ?? ETIQUETAS[clave] ?? clave, obligatorio: required.includes(clave),
-      ...(lista ? { opciones: lista.map((v): [string, string] => [String(v), OPCIONES[clave]?.[String(v)] ?? `${v} ${unidad}`.trim()]) } : {}),
+      ...(lista ? { opciones: lista.map((v): [string, string] => [String(v), (OPCIONES[`${h.nombre}.${clave}`] ?? OPCIONES[clave])?.[String(v)] ?? `${v} ${unidad}`.trim()]) } : {}),
       ...(p.default === undefined ? {} : { supuesto: conComa(p.default) })
     };
   });

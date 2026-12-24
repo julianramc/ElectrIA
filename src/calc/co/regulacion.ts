@@ -117,7 +117,7 @@ export const CONEXIONES: readonly Conexion[] = SISTEMAS_BT.flatMap((s): Conexion
   ...(s.fases === 3 ? [{ id: `3f-${s.tensionFaseFase_V}`, nombre: `${s.tensionFaseFase_V} V, trifásico`, fases: 3 as const, tension_V: s.tensionFaseFase_V }] : [])
 ]).filter((c, i, todas) => todas.findIndex((x) => x.id === c.id) === i);
 
-export interface TramoSuelto { tipo: TipoTramo; conexion: string; corriente_A: number; /** Sin longitud, el tramo no se cuenta. */ longitud_m: number; calibre: string }
+export interface TramoSuelto { tipo: TipoTramo; /** El id de una de CONEXIONES o, para otra tensión como 220 V, sus fases y voltios. */ conexion: string | Pick<Conexion, 'fases' | 'tension_V'>; corriente_A: number; /** Sin longitud, el tramo no se cuenta. */ longitud_m: number; calibre: string }
 
 /** La regulación de una instalación sin proyecto: los tramos en orden, con el mismo material, tubería y factor de potencia.
  * Conductores a 75 °C, como la tabla 9 de la NTC 2050. */
@@ -125,7 +125,7 @@ export function regulacionSuelta(p: { material: Material; tuberia: Tuberia; fact
   const tramos: Tramo[] = [], pasos: Paso[] = [], advertencias: string[] = [];
   for (const t of p.tramos) {
     if (!Number.isFinite(t.longitud_m)) continue;
-    const c = CONEXIONES.find((x) => x.id === t.conexion), nombre = NOMBRE_TRAMO[t.tipo];
+    const c = typeof t.conexion === 'string' ? CONEXIONES.find((x) => x.id === t.conexion) : t.conexion, nombre = NOMBRE_TRAMO[t.tipo];
     const z = impedanciaConductor({ calibre: t.calibre, material: p.material, tuberia: p.tuberia, temperatura_C: 75 });
     const { resistencia_ohm_km, reactancia_ohm_km } = z.valor;
     const r = c && resistencia_ohm_km !== null && reactancia_ohm_km !== null

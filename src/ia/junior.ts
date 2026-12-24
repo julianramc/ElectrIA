@@ -1,0 +1,134 @@
+import { AGENTES, leerReparto, promptDe, REPARTO, type Agente, type AgenteId } from './agentes';
+import { correrHerramienta, esquemaDe, actual, type Hecho, type Muestra, type Sesion } from './herramienta';
+import type { Mensaje, Motor, Peticion, RespuestaModelo } from './motor';
+import { numeralesDe, numerosDe, numerosDichos, numerosSinFuente } from './numeros';
+import { contextoProyecto } from './proyecto';
+
+/** El ingeniero junior: reparte la pregunta entre los agentes, los deja usar sus herramientas y revisa lo que escriben antes de mostrarlo. */
+
+export interface PasoTurno { agente: AgenteId; herramienta: string; datos: Record<string, unknown>; hecho: Hecho }
+export interface Turno {
+  pregunta: string;
+  texto: string;
+  agentes: AgenteId[];
+  pasos: PasoTurno[];
+  muestras: Muestra[];
+  /** La respuesta no usó ninguna herramienta: es lo que sabe el modelo, y así se le dice a la persona. */
+  sinRespaldo: boolean;
+  /** Frases que se quitaron porque traían un número o un numeral que nadie dio. */
+  quitadas: string[];
+  /** Veces que se le pidió corregir la respuesta. */
+  correcciones: number;
+  tiempos: { leidas: number; escritas: number; leer_s: number; escribir_s: number; pedidos: number };
+}
+export type Avance = { tipo: 'agente'; agente: AgenteId } | { tipo: 'herramienta'; nombre: string } | { tipo: 'escribiendo' };
+
+export interface Opciones { senal?: AbortSignal; alAvanzar?: (a: Avance) => void; /** Para medir: salta el reparto. */ agentes?: AgenteId[] }
+
+/** Cifras que son nombres de normas y no cantidades: NTC 2050, RETIE 2026, CREG 174. */
+const NOMBRES = [2050, 2026, 2024, 2020, 174];
+const PASOS_MAXIMOS = 8;
+/** Cuánto de la conversación se vuelve a leer: con más, un celular tarda. */
+const TURNOS_ANTERIORES = 3;
+
+const historia = (turnos: readonly Turno[]): Mensaje[] => turnos.slice(-TURNOS_ANTERIORES).flatMap((t): Mensaje[] => {
+  const usadas = t.pasos.filter((p) => !p.hecho.error).slice(-2).map((p) => `${p.herramienta} ${JSON.stringify(p.datos)}`).join('; ');
+  return [{ role: 'user', content: t.pregunta }, { role: 'assistant', content: `${t.texto}${usadas ? `\n[Usé: ${usadas}]` : ''}` }];
+});
+
+/** Las frases de un texto, sin cortar en «2.1» ni en «art. 3». */
+const frasesDe = (t: string) => t.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡«(])|\n+/).map((f) => f.trim()).filter(Boolean);
+
+/** Lo que se dice si el modelo no logró escribir una respuesta que se pueda revisar: los hechos, sin adornos. */
+export function respuestaDeHechos(pasos: readonly PasoTurno[]): string {
+  const m = pasos.map((p) => p.hecho).filter((h) => !h.error).pop()?.muestra;
+  if (!m) return pasos.length ? 'No pude resolverlo con esos datos. Escríbelo con la tensión, la potencia y la distancia, o de otra manera.' : 'No entendí la pregunta. Escríbela de otra manera.';
+  switch (m.tipo) {
+    case 'calculo': return 'Este es el resultado. Los pasos y las normas están en la tarjeta.';
+    case 'norma': return m.hallazgos.length ? 'Esto es lo que dice el RETIE.' : 'No encontré eso en el RETIE.';
+    case 'articulo': return 'Este es el artículo del RETIE.';
+    case 'datos': return 'Esto es lo que hay en el proyecto.';
+    case 'cambio': return 'Preparé los cambios. Revísalos y aplícalos con el botón.';
+    case 'abrir': return `Eso está en ${m.nombre}.`;
+  }
+}
+
+/** Quita marcas de formato que la pantalla no dibuja. */
+const limpiar = (t: string) => t.replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '').replace(/^\s*[-*•]\s+/gm, '').replace(/\[Us[eé]:[^\]]*\]/g, '').trim();
+
+export async function preguntar(pregunta: string, sesion: Sesion, anteriores: readonly Turno[], motor: Motor, o: Opciones = {}): Promise<Turno> {
+  const turno: Turno = { pregunta, texto: '', agentes: [], pasos: [], muestras: [], sinRespaldo: true, quitadas: [], correcciones: 0, tiempos: { leidas: 0, escritas: 0, leer_s: 0, escribir_s: 0, pedidos: 0 } };
+  const pedir = async (p: Peticion): Promise<RespuestaModelo> => {
+    o.senal?.throwIfAborted();
+    const r = await motor.pedir(p, { senal: o.senal });
+    turno.tiempos.pedidos++;
+    if (r.tiempos) for (const k of ['leidas', 'escritas', 'leer_s', 'escribir_s'] as const) turno.tiempos[k] += r.tiempos[k];
+    return r;
+  };
+  const antes = historia(anteriores), proyecto = actual(sesion);
+  const contexto = proyecto ? contextoProyecto(proyecto) : 'No hay un proyecto abierto.';
+
+  turno.agentes = o.agentes ?? leerReparto((await pedir({
+    messages: [{ role: 'system', content: REPARTO.instrucciones }, ...antes.slice(-2), { role: 'user', content: pregunta }],
+    response_format: { type: 'json_schema', json_schema: { name: 'reparto', strict: true, schema: REPARTO.esquema } }, max_tokens: 30, temperature: 0
+  })).texto);
+
+  // Lo que se puede decir con cifras: lo que escribió la persona, lo que ya había en la conversación y lo que vayan dando las herramientas.
+  const dichos = [...NOMBRES, ...numerosDichos(pregunta), ...anteriores.slice(-TURNOS_ANTERIORES).flatMap((t) => [...numerosDichos(t.pregunta), ...t.pasos.flatMap((p) => numerosDe(p.hecho.paraModelo))]), ...numerosDe(contexto)];
+  const numerales = new Set([...numeralesDe(pregunta), ...anteriores.flatMap((t) => t.pasos.flatMap((p) => numeralesDe(p.hecho.paraModelo)))]);
+  const textos: string[] = [];
+  for (const id of turno.agentes) {
+    o.alAvanzar?.({ tipo: 'agente', agente: id });
+    const previo = turno.pasos.filter((p) => !p.hecho.error).map((p) => p.hecho.paraModelo).join('\n\n');
+    const texto = await atender(AGENTES[id], previo);
+    if (texto) textos.push(texto);
+  }
+  turno.texto = textos.join('\n') || respuestaDeHechos(turno.pasos);
+  turno.sinRespaldo = !turno.pasos.some((p) => !p.hecho.error);
+  return turno;
+
+  async function atender(a: Agente, previo: string): Promise<string> {
+    const herramientas = a.herramientas.map(esquemaDe), hechas = new Set<string>();
+    const mensajes: Mensaje[] = [
+      { role: 'system', content: promptDe(a) }, ...antes,
+      { role: 'user', content: `${a.id === 'proyecto' || a.id === 'app' ? `(${contexto})\n` : ''}${previo ? `(Un compañero ya encontró esto:\n${previo})\nAtiende solo lo que falta de tu oficio.\n` : ''}${pregunta}` }
+    ];
+    let corregido = false;
+    for (let paso = 0; paso < PASOS_MAXIMOS; paso++) {
+      const ultimo = paso === PASOS_MAXIMOS - 1;
+      const r = await pedir({ messages: mensajes, ...(herramientas.length ? { tools: herramientas, tool_choice: paso === 0 ? 'required' : ultimo ? 'none' : 'auto' } : {}) });
+      const nuevas = r.llamadas.filter((c) => !hechas.has(`${c.nombre} ${c.argumentos}`));
+      if (nuevas.length && !ultimo) {
+        mensajes.push({ role: 'assistant', content: r.texto, tool_calls: nuevas.map((c) => ({ id: c.id, type: 'function', function: { name: c.nombre, arguments: c.argumentos } })) });
+        for (const c of nuevas) {
+          hechas.add(`${c.nombre} ${c.argumentos}`);
+          o.alAvanzar?.({ tipo: 'herramienta', nombre: c.nombre });
+          const h = a.herramientas.find((x) => x.nombre === c.nombre);
+          const { hecho, datos } = h ? await correrHerramienta(h, c.argumentos, sesion, dichos) : { hecho: { error: true, paraModelo: `No existe la herramienta ${c.nombre}.` }, datos: {} };
+          turno.pasos.push({ agente: a.id, herramienta: c.nombre, datos, hecho });
+          if (hecho.muestra && !hecho.error) turno.muestras.push(hecho.muestra);
+          if (!hecho.error) { dichos.push(...numerosDe(hecho.paraModelo)); for (const n of numeralesDe(hecho.paraModelo)) numerales.add(n); }
+          mensajes.push({ role: 'tool', tool_call_id: c.id, content: hecho.paraModelo });
+        }
+        continue;
+      }
+      o.alAvanzar?.({ tipo: 'escribiendo' });
+      const texto = limpiar(r.texto);
+      if (!texto) return '';
+      const malos = [...numerosSinFuente(texto, dichos), ...numeralesDe(texto).filter((n) => !conocido(n))];
+      if (!malos.length) return texto;
+      if (!corregido && !ultimo) {
+        corregido = true;
+        turno.correcciones++;
+        mensajes.push({ role: 'assistant', content: r.texto }, { role: 'user', content: `Esto no salió de ninguna herramienta: ${[...new Set(malos)].join(', ')}. Escribe otra vez la respuesta sin eso, o usa una herramienta para obtenerlo.` });
+        continue;
+      }
+      const frases = frasesDe(texto), buenas = frases.filter((f) => !numerosSinFuente(f, dichos).length && numeralesDe(f).every(conocido));
+      turno.quitadas.push(...frases.filter((f) => !buenas.includes(f)));
+      return buenas.join(' ');
+    }
+    return '';
+  }
+  /** Un numeral que está en lo leído, o que contiene a uno leído: citar 3.17 cuando se leyó 3.17.15 no es inventar. */
+  function conocido(n: string): boolean { return [...numerales].some((x) => x === n || x.startsWith(`${n}.`)); }
+}

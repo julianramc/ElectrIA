@@ -1,0 +1,70 @@
+import { sinTildes } from '../consulta/raiz';
+
+/** Los números de la IA. Un modelo pequeño los inventa sin darse cuenta, así que aquí se revisan los dos extremos: el dato que le pasa a un cálculo tiene que
+ * haberlo dicho la persona (o haber salido de otra herramienta), y el número que escribe en su respuesta tiene que estar en lo que dieron las herramientas. */
+
+const N = /\d+(?:[.,\u00a0 ]\d{3})+(?:,\d+)?(?!\d)|\d+(?:[.,]\d+)?/g;
+
+/** «1.500» son mil quinientos y «1,5» uno y medio; «13.2» y «0.85» son decimales escritos a la inglesa. */
+export function leerNumero(t: string): number {
+  const s = t.replace(/[\u00a0 ]/g, '');
+  if (/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(s) && !/^0\./.test(s)) return Number(s.replace(/\./g, '').replace(',', '.'));
+  if (/^\d{1,3}(?:,\d{3}){2,}$/.test(s)) return Number(s.replace(/,/g, ''));
+  return Number(s.replace(',', '.'));
+}
+
+const PALABRAS: Record<string, number> = {
+  un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, quince: 15, veinte: 20, treinta: 30, cuarenta: 40, cincuenta: 50, cien: 100, mil: 1000,
+  medio: 0.5, media: 0.5, doble: 2, par: 2, trifasico: 3, trifasica: 3, monofasico: 1, monofasica: 1, bifasico: 2, bifasica: 2
+};
+
+/** Las cifras de un texto. Los numerales de una norma (3.17.15) y los calibres 1/0 no son cantidades. */
+export function numerosDe(texto: string): number[] {
+  const limpio = texto.replace(/\d+(?:\.\d+){2,}/g, ' ').replace(/\b[1-4]\/0\b/g, ' ');
+  return [...limpio.matchAll(N)].map((m) => leerNumero(m[0])).filter(Number.isFinite);
+}
+
+export const numerosDichos = (texto: string): number[] => [...numerosDe(texto), ...sinTildes(texto).toLowerCase().split(/[^a-zñ]+/).flatMap((p) => (p in PALABRAS ? [PALABRAS[p]] : []))];
+
+const cerca = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
+
+/** Si un dato sale de lo que se dijo, tal cual o cambiado de unidad: 5.500 W y 5,5 kW, 13,2 kV y 13.200 V, 90 % y 0,9. */
+export const fueDicho = (valor: number, dichos: readonly number[]): boolean =>
+  dichos.some((d) => [1, 1000, 1 / 1000, 1 / 100, 100].some((k) => cerca(valor, d * k)));
+
+const decimales = (t: string) => (/,(\d+)$/.exec(t) ?? /^\d+\.(\d{1,2})$/.exec(t))?.[1].length ?? 0;
+
+/** Los números de un texto que no están entre los conocidos. Se acepta el mismo número redondeado, y los de una cuenta corta («dos opciones» escrito «2»). */
+export function numerosSinFuente(texto: string, conocidos: readonly number[]): string[] {
+  const limpio = texto.replace(/\d+(?:\.\d+){2,}/g, ' ').replace(/\b[1-4]\/0\b/g, ' ');
+  return [...limpio.matchAll(N)].map((m) => m[0].trim()).filter((t) => {
+    const v = leerNumero(t), medio = 0.5 * 10 ** -decimales(t) + 1e-9;
+    return !conocidos.some((c) => Math.abs(c - v) <= medio || fueDicho(v, [c]));
+  });
+}
+
+/** Los numerales que cita un texto: 3.17.15. */
+export const numeralesDe = (texto: string): string[] => [...new Set([...texto.matchAll(/\b\d+(?:\.\d+){1,5}\b/g)].map((m) => m[0]).filter((n) => n.split('.').length > 2))];
+
+/** Una cuenta suelta escrita como en una calculadora. null si no es una cuenta: no se ejecuta texto. */
+export function cuenta(expresion: string): number | null {
+  const t = expresion.replace(/\s+/g, '').replace(/[×x]/gi, '*').replace(/÷/g, '/').replace(/√/g, 'raiz').replace(/sqrt/gi, 'raiz').replace(/\*\*/g, '^');
+  if (t.length > 200) return null;
+  let i = 0;
+  const numero = (): number => {
+    const m = /^\d+(?:[.,]\d+)*/.exec(t.slice(i));
+    if (!m) throw new Error();
+    i += m[0].length;
+    return leerNumero(m[0]);
+  };
+  const atomo = (): number => {
+    if (t[i] === '-') { i++; return -atomo(); }
+    if (t.startsWith('raiz(', i)) { i += 5; const v = suma(); if (t[i++] !== ')') throw new Error(); return Math.sqrt(v); }
+    if (t[i] === '(') { i++; const v = suma(); if (t[i++] !== ')') throw new Error(); return v; }
+    return numero();
+  };
+  const potencia = (): number => { const b = atomo(); if (t[i] !== '^') return b; i++; return b ** potencia(); };
+  const producto = (): number => { let v = potencia(); while (t[i] === '*' || t[i] === '/') { const o = t[i++], d = potencia(); v = o === '*' ? v * d : v / d; } return v; };
+  const suma = (): number => { let v = producto(); while (t[i] === '+' || t[i] === '-') { const o = t[i++], d = producto(); v = o === '+' ? v + d : v - d; } return v; };
+  try { const v = suma(); return i === t.length && Number.isFinite(v) ? v : null; } catch { return null; }
+}

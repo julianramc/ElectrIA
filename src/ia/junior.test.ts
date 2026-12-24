@@ -1,0 +1,108 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { crearBuscador, type Buscador } from '../consulta/buscador';
+import { cargarRetie } from '../data/retie';
+import { viviendaEjemplo } from '../data/viviendaEjemplo';
+import { AGENTES, leerReparto } from './agentes';
+import type { Sesion } from './herramienta';
+import { preguntar } from './junior';
+import type { Motor, Peticion, RespuestaModelo } from './motor';
+
+/** Un modelo de mentira: responde lo que se le escriba, en orden, y guarda lo que le pidieron. */
+type Guion = string | { herramienta: string; datos: Record<string, unknown> }[];
+function motorDe(...guion: Guion[]): Motor & { pedidos: Peticion[] } {
+  const pedidos: Peticion[] = [];
+  return {
+    pedidos,
+    async pedir(p): Promise<RespuestaModelo> {
+      pedidos.push(structuredClone(p));
+      const g = guion[pedidos.length - 1];
+      if (g === undefined) throw new Error('El guion se acabó');
+      return typeof g === 'string' ? { texto: g, llamadas: [] } : { texto: '', llamadas: g.map((x, i) => ({ id: `c${pedidos.length}-${i}`, nombre: x.herramienta, argumentos: JSON.stringify(x.datos) })) };
+    }
+  };
+}
+
+let buscador: Buscador;
+beforeAll(async () => { buscador = crearBuscador(await cargarRetie()); });
+const sesion = (con = false): Sesion => ({ cambios: [], buscador: async () => buscador, ...(con ? { proyecto: viviendaEjemplo() } : {}) });
+const reparto = (...a: string[]) => JSON.stringify({ agentes: a });
+
+describe('el ingeniero junior', () => {
+  it('reparte, calcula con la herramienta y deja la tarjeta', async () => {
+    const m = motorDe(reparto('calculo'), [{ herramienta: 'circuito_completo', datos: { potencia_kW: 5.5, tension_V: 220, longitud_m: 18 } }], 'Ponle 10 AWG en cobre con un interruptor de 30 A.');
+    const t = await preguntar('Tengo una ducha de 5500 W a 220 V a 18 metros. ¿Qué cable y breaker?', sesion(), [], m);
+    expect(t).toMatchObject({ agentes: ['calculo'], sinRespaldo: false, correcciones: 0, muestras: [{ tipo: 'calculo', herramienta: 'circuito_completo' }] });
+    expect(t.texto).toContain('10 AWG');
+    // Quien reparte no ve herramientas; el agente solo ve las suyas y la primera vez tiene que usar una.
+    expect(m.pedidos[0].tools).toBeUndefined();
+    expect(m.pedidos[1]).toMatchObject({ tool_choice: 'required' });
+    expect(m.pedidos[1].tools).toHaveLength(AGENTES.calculo.herramientas.length);
+  });
+
+  it('un dato que nadie dijo no se acepta: le toca preguntarlo', async () => {
+    const m = motorDe(reparto('calculo'), [{ herramienta: 'circuito_completo', datos: { potencia_kW: 5.5, tension_V: 220, longitud_m: 20 } }], '¿A qué tensión va y a cuántos metros queda del tablero?');
+    const t = await preguntar('¿Qué cable le pongo a una ducha de 5500 W?', sesion(), [], m);
+    expect(t.pasos[0].hecho).toMatchObject({ error: true });
+    expect(t.pasos[0].hecho.paraModelo).toMatch(/tension_V .*longitud_m/);
+    expect(t.muestras).toEqual([]);
+    expect(t.texto).toContain('tensión');
+  });
+
+  it('uno opcional que inventó se cambia por el de la herramienta y queda como supuesto', async () => {
+    const m = motorDe(reparto('calculo'), [{ herramienta: 'corriente_de_carga', datos: { potencia_kW: 3.5, tension_V: 240, factor_potencia: 0.8 } }], 'Toma 16,2 A.');
+    const t = await preguntar('cuántos amperios jala un horno de 3,5 kW a 240 voltios', sesion(), [], m);
+    expect(t.pasos[0].datos).toMatchObject({ factor_potencia: 0.9 });
+    expect(t.muestras[0]).toMatchObject({ supuestos: expect.arrayContaining(['factor de potencia 0,9']) });
+  });
+
+  it('un número que no dio ninguna herramienta se corrige una vez y, si insiste, se quita', async () => {
+    const llamar = [{ herramienta: 'corriente_de_carga', datos: { potencia_kW: 3.5, tension_V: 240 } }];
+    const corrige = await preguntar('amperios de 3,5 kW a 240 V', sesion(), [], motorDe(reparto('calculo'), llamar, 'Toma 16,2 A. Usa un breaker de 25 A.', 'Toma 16,2 A.'));
+    expect(corrige).toMatchObject({ texto: 'Toma 16,2 A.', correcciones: 1, quitadas: [] });
+    const insiste = await preguntar('amperios de 3,5 kW a 240 V', sesion(), [], motorDe(reparto('calculo'), llamar, 'Toma 16,2 A. Usa un breaker de 25 A.', 'Toma 16,2 A. Usa un breaker de 25 A.'));
+    expect(insiste).toMatchObject({ texto: 'Toma 16,2 A.', quitadas: ['Usa un breaker de 25 A.'] });
+  });
+
+  it('cita solo numerales que leyó', async () => {
+    const buscar = [{ herramienta: 'buscar_retie', datos: { consulta: 'ducha eléctrica circuito exclusivo' } }];
+    const t = await preguntar('¿La ducha necesita su propio circuito?', sesion(), [], motorDe(reparto('norma'), buscar, 'Sí, un circuito exclusivo (RETIE 3.17.15).'));
+    expect(t.texto).toContain('3.17.15');
+    const falso = await preguntar('¿La ducha necesita su propio circuito?', sesion(), [], motorDe(reparto('norma'), buscar, 'Sí (RETIE 8.88.8).', 'Sí (RETIE 8.88.8).'));
+    expect(falso.texto).not.toContain('8.88.8');
+    expect(falso.texto).toBe('Esto es lo que dice el RETIE.');
+  });
+
+  it('los cambios van a un borrador y el proyecto no se toca', async () => {
+    const s = sesion(true), antes = s.proyecto!;
+    const ducha = { herramienta: 'agregar_circuito', datos: { tablero: 'TD-1', nombre: 'Ducha', tipo: 'ducha', potencia_W: 5000, longitud_m: 12, conexion: 'dos fases' } };
+    const t = await preguntar('Agrega en el TD-1 una ducha de 5000 W a dos fases a 12 metros', s, [], motorDe(reparto('proyecto'), [ducha], 'Dejé la ducha en el borrador. Revísala y aplícala.'));
+    expect(s.proyecto).toBe(antes);
+    expect(s.cambios).toHaveLength(1);
+    const f = s.borrador!.feeders.find((x) => x.name === 'Ducha')!;
+    // A mano: 5.000 W ÷ 240 V = 20,8 A, interruptor de 25 A.
+    expect(f).toMatchObject({ boardId: 'TD-1', loadKw: 5, lengthM: 12, phase: 'RYB', cores: 2, breakerRatingA: 25 });
+    expect(t.muestras).toMatchObject([{ tipo: 'cambio' }]);
+  });
+
+  it('una pregunta de seguimiento puede usar los datos de la anterior', async () => {
+    const s = sesion(), datos = { potencia_kW: 5.5, tension_V: 220, longitud_m: 18 };
+    const uno = await preguntar('Ducha de 5500 W a 220 V a 18 metros, ¿qué cable?', s, [], motorDe(reparto('calculo'), [{ herramienta: 'circuito_completo', datos }], 'Listo.'));
+    const m = motorDe(reparto('calculo'), [{ herramienta: 'circuito_completo', datos: { ...datos, longitud_m: 40 } }], 'Listo.');
+    const dos = await preguntar('¿y si queda a 40 metros?', s, [uno], m);
+    expect(dos.pasos[0]).toMatchObject({ datos: { potencia_kW: 5.5, longitud_m: 40 }, hecho: { muestra: { tipo: 'calculo' } } });
+    expect(JSON.stringify(m.pedidos[1].messages)).toContain('circuito_completo');
+  });
+
+  it('sin herramientas avisa que no tiene respaldo, y un modelo que se enreda no deja la pantalla vacía', async () => {
+    expect(await preguntar('¿qué es el neutro?', sesion(), [], motorDe(reparto('charla'), 'Es el conductor por donde regresa la corriente.'))).toMatchObject({ sinRespaldo: true });
+    const vacio = await preguntar('corriente de 3 kW a 240 V', sesion(), [], motorDe(reparto('calculo'), [{ herramienta: 'corriente_de_carga', datos: { potencia_kW: 3, tension_V: 240 } }], ''));
+    expect(vacio.texto).toBe('Este es el resultado. Los pasos y las normas están en la tarjeta.');
+  });
+
+  it('entiende el reparto aunque venga mal escrito', () => {
+    expect(leerReparto('{"agentes":["calculo","norma"]}')).toEqual(['calculo', 'norma']);
+    expect(leerReparto('proyecto')).toEqual(['proyecto']);
+    expect(leerReparto('charla, norma')).toEqual(['norma']);
+    expect(leerReparto('???')).toEqual(['norma']);
+  });
+});
