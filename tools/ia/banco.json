@@ -1,5 +1,5 @@
 {
- "que_es": "Banco para medir el ingeniero junior (npm run ia:medir). No se usa para ajustar instrucciones ni herramientas: para eso está ajuste.json. En «espera», las claves son expresiones regulares sin tildes ni mayúsculas.",
+ "que_es": "Preguntas para desarrollar al ingeniero junior: con ellas se encuentran fallas y se corrigen. La nota que se publica sale de examen.json. En «espera», las claves son expresiones regulares sin tildes ni mayúsculas.",
  "casos": [
   {
    "id": "n01",

@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       que:
-        description: 'banco=banco|ajuste modelos=id,id partes=N grupo=norma,calculo'
-        default: 'banco=banco modelos=todos partes=3'
+        description: 'banco=examen|banco|ajuste modelos=id,id partes=N grupo=norma,calculo'
+        default: 'banco=examen modelos=todos partes=3'
   push:
     branches: [medir-ia]
 

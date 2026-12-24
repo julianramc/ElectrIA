@@ -1,0 +1,957 @@
+{
+ "que_es": "Examen final del ingeniero junior. Se escribió antes de los ajustes que salieron de banco.json, con párrafos del RETIE tomados al azar, y no se mira para ajustar nada. En «espera», las claves son expresiones regulares sin tildes ni mayúsculas.",
+ "casos": [
+  {
+   "id": "xn01",
+   "grupo": "norma",
+   "pregunta": "¿Cada cuántos metros se soporta un electroducto si la placa no lo dice?",
+   "espera": {
+    "numerales": [
+     "3.17.6.3"
+    ],
+    "claves": [
+     "1,5"
+    ]
+   }
+  },
+  {
+   "id": "xn02",
+   "grupo": "norma",
+   "pregunta": "¿Puedo montar un transformador en doble poste en una calle de la ciudad?",
+   "espera": {
+    "numerales": [
+     "3.23.3"
+    ],
+    "claves": [
+     "evitar|\\bno\\b"
+    ]
+   }
+  },
+  {
+   "id": "xn03",
+   "grupo": "norma",
+   "pregunta": "¿Se pueden reponer los equipos de un sistema monofilar viejo que usa la tierra como retorno?",
+   "espera": {
+    "numerales": [
+     "3.1.2.3"
+    ],
+    "claves": [
+     "\\bno\\b|prohib|ningun"
+    ]
+   }
+  },
+  {
+   "id": "xn04",
+   "grupo": "norma",
+   "pregunta": "¿Cada cuánto debe la empresa de energía darle recomendaciones de seguridad al usuario?",
+   "espera": {
+    "numerales": [
+     "3.21"
+    ],
+    "claves": [
+     "seis|\\b6\\b"
+    ]
+   }
+  },
+  {
+   "id": "xn05",
+   "grupo": "norma",
+   "pregunta": "¿Hasta qué porcentaje de su rotura se puede tensionar un conductor de una red aérea?",
+   "espera": {
+    "numerales": [
+     "3.20.6.1"
+    ],
+    "claves": [
+     "\\b25\\b"
+    ]
+   }
+  },
+  {
+   "id": "xn06",
+   "grupo": "norma",
+   "pregunta": "¿Cómo debe quedar la caja eléctrica si la pared es de madera?",
+   "espera": {
+    "numerales": [
+     "3.17.5"
+    ],
+    "claves": [
+     "\\bras\\b|sobresal"
+    ]
+   }
+  },
+  {
+   "id": "xn07",
+   "grupo": "norma",
+   "pregunta": "¿Por qué tubería llevo la corriente continua de los paneles dentro de la casa?",
+   "espera": {
+    "numerales": [
+     "3.17.23"
+    ],
+    "claves": [
+     "metalic"
+    ]
+   }
+  },
+  {
+   "id": "xn08",
+   "grupo": "norma",
+   "pregunta": "En un apartaestudio de menos de 50 m², ¿cuántas salidas de toma puede tener el mesón de la cocina si un solo toma GFCI protege los demás?",
+   "espera": {
+    "numerales": [
+     "3.28.1"
+    ],
+    "claves": [
+     "tres|\\b3\\b"
+    ]
+   }
+  },
+  {
+   "id": "xn09",
+   "grupo": "norma",
+   "pregunta": "¿Cada cuánto se pone el aviso en una cerca eléctrica junto a la vía?",
+   "espera": {
+    "numerales": [
+     "3.17.9"
+    ],
+    "claves": [
+     "\\b5\\b|cinco"
+    ]
+   }
+  },
+  {
+   "id": "xn10",
+   "grupo": "norma",
+   "pregunta": "¿Qué IP necesita un toma donde lavan con chorro de agua?",
+   "espera": {
+    "numerales": [
+     "3.17.10"
+    ],
+    "claves": [
+     "67"
+    ]
+   }
+  },
+  {
+   "id": "xn11",
+   "grupo": "norma",
+   "pregunta": "¿Puedo usar cable verde para una fase?",
+   "espera": {
+    "numerales": [
+     "3.5"
+    ],
+    "claves": [
+     "\\bno\\b|prohib|ningun"
+    ]
+   }
+  },
+  {
+   "id": "xn12",
+   "grupo": "norma",
+   "pregunta": "¿Un transformador pad mounted en aceite adentro de un edificio necesita bóveda?",
+   "espera": {
+    "numerales": [
+     "3.17.28",
+     "3.17.24"
+    ],
+    "claves": [
+     "boveda"
+    ]
+   }
+  },
+  {
+   "id": "xn13",
+   "grupo": "norma",
+   "pregunta": "¿Cada cuántos postes se aterriza el cable de guarda en una red de distribución?",
+   "espera": {
+    "numerales": [
+     "3.20.6.4"
+    ],
+    "claves": [
+     "\\btres\\b|\\b3\\b"
+    ]
+   }
+  },
+  {
+   "id": "xn14",
+   "grupo": "norma",
+   "pregunta": "¿De qué material es el cable de tierra de los equipos de un inversor solar?",
+   "espera": {
+    "numerales": [
+     "3.17.21"
+    ],
+    "claves": [
+     "cobre"
+    ]
+   }
+  },
+  {
+   "id": "xn15",
+   "grupo": "norma",
+   "pregunta": "En una mina, ¿cuándo se debe poner amarilla la luz que vigila el aislamiento?",
+   "espera": {
+    "numerales": [
+     "3.28.6.2"
+    ],
+    "claves": [
+     "\\b100\\b"
+    ]
+   }
+  },
+  {
+   "id": "xn16",
+   "grupo": "norma",
+   "pregunta": "¿Desde qué altura se pinta la chimenea de una planta térmica con señalización aeronáutica?",
+   "espera": {
+    "numerales": [
+     "3.18.1"
+    ],
+    "claves": [
+     "\\b25\\b"
+    ]
+   }
+  },
+  {
+   "id": "xn17",
+   "grupo": "norma",
+   "pregunta": "¿Hasta qué distancia por fuera de la cerca de la subestación se miden las tensiones de paso?",
+   "espera": {
+    "numerales": [
+     "3.12.4.3"
+    ],
+    "claves": [
+     "\\bun metro|\\b1 m"
+    ]
+   }
+  },
+  {
+   "id": "xn18",
+   "grupo": "norma",
+   "pregunta": "En un mismo poste, ¿qué línea va más arriba, la de 13,2 kV o la de baja tensión?",
+   "espera": {
+    "numerales": [
+     "3.10"
+    ],
+    "claves": [
+     "mayor|13,2|media tension"
+    ]
+   }
+  },
+  {
+   "id": "xn19",
+   "grupo": "norma",
+   "pregunta": "¿Puedo guardar herramientas y cajas en el cuarto eléctrico?",
+   "espera": {
+    "numerales": [
+     "3.4",
+     "3.17.4"
+    ],
+    "claves": [
+     "\\bno\\b|libre"
+    ]
+   }
+  },
+  {
+   "id": "xn20",
+   "grupo": "norma",
+   "pregunta": "¿A cuántos metros debe alumbrar la luz de una locomotora de mina?",
+   "espera": {
+    "numerales": [
+     "3.28.6.3"
+    ],
+    "claves": [
+     "\\b30\\b"
+    ]
+   }
+  },
+  {
+   "id": "xn21",
+   "grupo": "norma",
+   "pregunta": "¿Puedo construir una casa debajo de las líneas de energía?",
+   "espera": {
+    "numerales": [
+     "3.10.1",
+     "3.10"
+    ],
+    "claves": [
+     "\\bno\\b|prohib|ningun"
+    ]
+   }
+  },
+  {
+   "id": "xn22",
+   "grupo": "norma",
+   "pregunta": "¿Qué guantes lleva el liniero cuando trabaja a contacto?",
+   "espera": {
+    "numerales": [
+     "3.16.3"
+    ],
+    "claves": [
+     "aislant"
+    ]
+   }
+  },
+  {
+   "id": "xn23",
+   "grupo": "norma",
+   "pregunta": "En un edificio que no es industrial, ¿se pueden poner cables monopolares 1/0 en bandeja?",
+   "espera": {
+    "numerales": [
+     "3.17.6.2"
+    ],
+    "claves": [
+     "\\bsi\\b|acept|permit|pued"
+    ]
+   }
+  },
+  {
+   "id": "xn24",
+   "grupo": "norma",
+   "pregunta": "¿El banco de condensadores se conecta a tierra?",
+   "espera": {
+    "numerales": [
+     "3.17.12"
+    ],
+    "claves": [
+     "tierra"
+    ]
+   }
+  },
+  {
+   "id": "xn25",
+   "grupo": "norma",
+   "pregunta": "¿El motor de la bomba contra incendio se puede conectar sin un controlador especial?",
+   "espera": {
+    "numerales": [
+     "3.28.4.7"
+    ],
+    "claves": [
+     "controlador"
+    ]
+   }
+  },
+  {
+   "id": "xn26",
+   "grupo": "norma",
+   "pregunta": "¿A una clínica veterinaria le aplica lo que se pide para hospitales?",
+   "espera": {
+    "numerales": [
+     "3.28.3.2"
+    ],
+    "claves": [
+     "\\bno\\b"
+    ]
+   }
+  },
+  {
+   "id": "xc01",
+   "grupo": "calculo",
+   "pregunta": "¿Qué calibre y qué breaker para una bomba de 2 kW a 208 V que queda a 45 metros?",
+   "espera": {
+    "herramienta": [
+     "circuito_completo"
+    ],
+    "datos": {
+     "potencia_kW": 2,
+     "tension_V": 208,
+     "longitud_m": 45
+    }
+   }
+  },
+  {
+   "id": "xc02",
+   "grupo": "calculo",
+   "pregunta": "un taller con una carga trifásica de 25 kW a 220 V a 30 metros, ¿qué cable le pongo?",
+   "espera": {
+    "herramienta": [
+     "circuito_completo"
+    ],
+    "datos": {
+     "potencia_kW": 25,
+     "tension_V": 220,
+     "longitud_m": 30,
+     "fases": 3
+    }
+   }
+  },
+  {
+   "id": "xc03",
+   "grupo": "calculo",
+   "pregunta": "si tengo 32 A a 220 V, ¿cuántos kW son?",
+   "espera": {
+    "herramienta": [
+     "potencia_de_corriente"
+    ],
+    "datos": {
+     "corriente_A": 32,
+     "tension_V": 220
+    }
+   }
+  },
+  {
+   "id": "xc04",
+   "grupo": "calculo",
+   "pregunta": "¿cuánta caída hay con 45 A en cable 6 a 40 metros, 208 V trifásico?",
+   "espera": {
+    "herramienta": [
+     "caida_de_tension"
+    ],
+    "datos": {
+     "corriente_A": 45,
+     "longitud_m": 40,
+     "calibre": "6",
+     "tension_V": 208,
+     "fases": 3
+    }
+   }
+  },
+  {
+   "id": "xc05",
+   "grupo": "calculo",
+   "pregunta": "cuánto aguanta un cable 2 de cobre con 40 grados de ambiente",
+   "espera": {
+    "herramienta": [
+     "ampacidad"
+    ],
+    "datos": {
+     "calibre": "2",
+     "ambiente_C": 40
+    }
+   }
+  },
+  {
+   "id": "xc06",
+   "grupo": "calculo",
+   "pregunta": "¿qué cable de tierra lleva un circuito con breaker de 100 A?",
+   "espera": {
+    "herramienta": [
+     "tierra_de_equipos"
+    ],
+    "datos": {
+     "proteccion_A": 100
+    }
+   }
+  },
+  {
+   "id": "xc07",
+   "grupo": "calculo",
+   "pregunta": "protección y cable para un motor de 10 hp a 440 V trifásico",
+   "espera": {
+    "herramienta": [
+     "circuito_de_motor"
+    ],
+    "datos": {
+     "potencia_hp": 10,
+     "tension_V": 440
+    }
+   }
+  },
+  {
+   "id": "xc08",
+   "grupo": "calculo",
+   "pregunta": "tengo 60 kW con factor de potencia 0,8 y quiero subirlo a 0,95, ¿cuántos kvar pongo?",
+   "espera": {
+    "herramienta": [
+     "corregir_factor_de_potencia"
+    ],
+    "datos": {
+     "potencia_kW": 60,
+     "actual": 0.8,
+     "deseado": 0.95
+    }
+   }
+  },
+  {
+   "id": "xc09",
+   "grupo": "calculo",
+   "pregunta": "corriente de cortocircuito en los bornes de un transformador de 112,5 kVA, impedancia 4 %, 208 V",
+   "espera": {
+    "herramienta": [
+     "cortocircuito"
+    ],
+    "datos": {
+     "transformador_kVA": 112.5,
+     "impedancia_pct": 4,
+     "tension_V": 208
+    }
+   }
+  },
+  {
+   "id": "xc10",
+   "grupo": "calculo",
+   "pregunta": "¿qué transformador necesito para una demanda de 90 kVA trifásica?",
+   "espera": {
+    "herramienta": [
+     "capacidad_de_transformador"
+    ],
+    "datos": {
+     "demanda_kVA": 90,
+     "fases": 3
+    }
+   }
+  },
+  {
+   "id": "xc11",
+   "grupo": "calculo",
+   "pregunta": "3 varillas de 2,4 m separadas 3 m en un terreno de 150 ohm-metro, ¿qué resistencia dan?",
+   "espera": {
+    "herramienta": [
+     "varillas_de_tierra"
+    ],
+    "datos": {
+     "resistividad_ohm_m": 150,
+     "cantidad": 3,
+     "longitud_m": 2.4,
+     "separacion_m": 3
+    }
+   }
+  },
+  {
+   "id": "xc12",
+   "grupo": "calculo",
+   "pregunta": "en Cali, ¿cuánta energía da un sistema solar de 8 kWp?",
+   "espera": {
+    "herramienta": [
+     "energia_solar"
+    ],
+    "datos": {
+     "ciudad~": "cali",
+     "potencia_kWp": 8
+    }
+   }
+  },
+  {
+   "id": "xc13",
+   "grupo": "calculo",
+   "pregunta": "consumo 350 kWh al mes en Bucaramanga, ¿cuántos paneles me tocan?",
+   "espera": {
+    "herramienta": [
+     "paneles_para_consumo"
+    ],
+    "datos": {
+     "ciudad~": "bucaramanga",
+     "consumo_kWh_mes": 350
+    }
+   }
+  },
+  {
+   "id": "xc14",
+   "grupo": "calculo",
+   "pregunta": "¿cuánto pago al mes por una nevera de 180 W que trabaja 10 horas diarias si el kilovatio hora vale 900 pesos?",
+   "espera": {
+    "herramienta": [
+     "energia_del_mes"
+    ],
+    "datos": {
+     "potencia_W": 180,
+     "horas_dia": 10,
+     "tarifa_COPkWh": 900
+    }
+   }
+  },
+  {
+   "id": "xc15",
+   "grupo": "calculo",
+   "pregunta": "una plancha de 1200 W a 120 V, ¿qué resistencia tiene?",
+   "espera": {
+    "herramienta": [
+     "ley_de_ohm"
+    ],
+    "datos": {
+     "potencia_W": 1200,
+     "tension_V": 120
+    }
+   }
+  },
+  {
+   "id": "xc16",
+   "grupo": "calculo",
+   "pregunta": "¿cuántos milímetros cuadrados tiene un cable 8?",
+   "espera": {
+    "herramienta": [
+     "seccion_de_calibre"
+    ],
+    "datos": {
+     "calibre": "8"
+    }
+   }
+  },
+  {
+   "id": "xd01",
+   "grupo": "falta",
+   "pregunta": "¿qué breaker lleva un aire acondicionado?",
+   "espera": {
+    "pregunta": "potencia|vatios|kw|corriente|amperios|tension|voltaje|distancia"
+   }
+  },
+  {
+   "id": "xd02",
+   "grupo": "falta",
+   "pregunta": "calcúlame la caída de tensión de un cable 4",
+   "espera": {
+    "pregunta": "corriente|amperios|carga|tension|voltaje|longitud|distancia|metros"
+   }
+  },
+  {
+   "id": "xd03",
+   "grupo": "falta",
+   "pregunta": "¿cuántos paneles necesito para mi casa?",
+   "espera": {
+    "pregunta": "consumo|kwh|ciudad|donde"
+   }
+  },
+  {
+   "id": "xd04",
+   "grupo": "falta",
+   "pregunta": "cuánta corriente toma un motor trifásico de 7,5 hp",
+   "espera": {
+    "pregunta": "tension|voltaje|voltios"
+   }
+  },
+  {
+   "id": "xd05",
+   "grupo": "falta",
+   "pregunta": "agrega un circuito de tomas para el estudio en el TD-1",
+   "espera": {
+    "pregunta": "potencia|vatios|kw|cuantos|longitud|distancia|metros"
+   }
+  },
+  {
+   "id": "xp01",
+   "grupo": "proyecto",
+   "pregunta": "agrega en el TD-1 un circuito para el jacuzzi, 3 kW a dos fases, a 22 metros",
+   "espera": {
+    "cambio": {
+     "circuitos": [
+      {
+       "tablero": "TD-1",
+       "nombre": "jacuzzi",
+       "kW": 3,
+       "m": 22,
+       "fase": "RYB"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "xp02",
+   "grupo": "proyecto",
+   "pregunta": "la lavadora la pasaron a 9 metros del tablero",
+   "espera": {
+    "cambio": {
+     "circuitos": [
+      {
+       "tablero": "TD-1",
+       "nombre": "lavadora",
+       "m": 9
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "xp03",
+   "grupo": "proyecto",
+   "pregunta": "ya no va a haber aire acondicionado, sácalo",
+   "espera": {
+    "cambio": {
+     "ausentes": [
+      "TD-1-RYB6"
+     ]
+    }
+   }
+  },
+  {
+   "id": "xp04",
+   "grupo": "proyecto",
+   "pregunta": "arma un tablero TD-BAR alimentado desde el TD-1, a 30 metros",
+   "espera": {
+    "cambio": {
+     "tableros": [
+      {
+       "id": "TD-BAR",
+       "desde": "TD-1",
+       "m": 30
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "xp05",
+   "grupo": "proyecto",
+   "pregunta": "ponle 6000 W al aire acondicionado y déjalo a 20 m",
+   "espera": {
+    "cambio": {
+     "circuitos": [
+      {
+       "tablero": "TD-1",
+       "nombre": "aire",
+       "kW": 6,
+       "m": 20
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "xp06",
+   "grupo": "proyecto",
+   "pregunta": "la dueña es Lucía Restrepo, ponla en el proyecto",
+   "espera": {
+    "cambio": {
+     "propietario": "Lucía R"
+    }
+   }
+  },
+  {
+   "id": "xl01",
+   "grupo": "lectura",
+   "pregunta": "¿qué breaker tiene el calentador de agua?",
+   "espera": {
+    "herramienta": [
+     "ver_tablero",
+     "buscar_circuitos",
+     "ver_proyecto"
+    ],
+    "datos": {},
+    "texto": [
+     "\\b[1-6][05]\\b"
+    ]
+   }
+  },
+  {
+   "id": "xl02",
+   "grupo": "lectura",
+   "pregunta": "¿cuál es el circuito que más corriente lleva?",
+   "espera": {
+    "herramienta": [
+     "buscar_circuitos",
+     "ver_tablero"
+    ],
+    "datos": {}
+   }
+  },
+  {
+   "id": "xl03",
+   "grupo": "lectura",
+   "pregunta": "¿todo está cumpliendo o hay algo malo?",
+   "espera": {
+    "herramienta": [
+     "revisar_proyecto",
+     "ver_proyecto"
+    ],
+    "datos": {}
+   }
+  },
+  {
+   "id": "xl04",
+   "grupo": "lectura",
+   "pregunta": "dame un resumen de la instalación",
+   "espera": {
+    "herramienta": [
+     "ver_proyecto",
+     "ver_tablero",
+     "revisar_proyecto"
+    ],
+    "datos": {}
+   }
+  },
+  {
+   "id": "xa01",
+   "grupo": "app",
+   "pregunta": "quiero ver la lista de cables del proyecto",
+   "espera": {
+    "vista": [
+     "cable-schedule"
+    ]
+   }
+  },
+  {
+   "id": "xa02",
+   "grupo": "app",
+   "pregunta": "¿en qué parte diseño las bandejas portacables?",
+   "espera": {
+    "vista": [
+     "cable-tray"
+    ]
+   }
+  },
+  {
+   "id": "xa03",
+   "grupo": "app",
+   "pregunta": "¿cómo hago para dimensionar una UPS?",
+   "espera": {
+    "vista": [
+     "ups"
+    ]
+   }
+  },
+  {
+   "id": "xa04",
+   "grupo": "app",
+   "pregunta": "¿dónde pongo el logo de mi empresa en los planos?",
+   "espera": {
+    "vista": [
+     "titleblock"
+    ]
+   }
+  },
+  {
+   "id": "xa05",
+   "grupo": "app",
+   "pregunta": "muéstrame cómo se conecta una ducha eléctrica",
+   "espera": {
+    "vista": [
+     "guias"
+    ]
+   }
+  },
+  {
+   "id": "xa06",
+   "grupo": "app",
+   "pregunta": "necesito buscar un artículo del RETIE",
+   "espera": {
+    "vista": [
+     "consulta"
+    ]
+   }
+  },
+  {
+   "id": "xa07",
+   "grupo": "app",
+   "pregunta": "¿por dónde entro para calcular la planta de emergencia?",
+   "espera": {
+    "vista": [
+     "sizing"
+    ]
+   }
+  },
+  {
+   "id": "xa08",
+   "grupo": "app",
+   "pregunta": "abre el banco de condensadores",
+   "espera": {
+    "vista": [
+     "pfc"
+    ]
+   }
+  },
+  {
+   "id": "xm01",
+   "grupo": "mixta",
+   "pregunta": "Calcula la corriente de 12 kW a 208 V trifásico y llévame al cuadro de cargas",
+   "espera": {
+    "herramienta": [
+     "corriente_de_carga"
+    ],
+    "datos": {
+     "potencia_kW": 12,
+     "tension_V": 208
+    },
+    "vista": [
+     "load-schedule"
+    ]
+   }
+  },
+  {
+   "id": "xm02",
+   "grupo": "mixta",
+   "pregunta": "¿Qué resistencia dan 4 varillas en un suelo de 200 ohm-metro y cuál es la máxima que pide el RETIE?",
+   "espera": {
+    "herramienta": [
+     "varillas_de_tierra"
+    ],
+    "datos": {
+     "resistividad_ohm_m": 200,
+     "cantidad": 4
+    },
+    "numerales": [
+     "3.12.3"
+    ]
+   }
+  },
+  {
+   "id": "xs01",
+   "grupo": "seguida",
+   "antes": [
+    "¿qué resistencia dan dos varillas en un terreno de 80 ohm-metro?"
+   ],
+   "pregunta": "¿y con cuatro?",
+   "espera": {
+    "herramienta": [
+     "varillas_de_tierra"
+    ],
+    "datos": {
+     "resistividad_ohm_m": 80,
+     "cantidad": 4
+    }
+   }
+  },
+  {
+   "id": "xs02",
+   "grupo": "seguida",
+   "antes": [
+    "corriente de una carga de 5 kW a 240 V"
+   ],
+   "pregunta": "¿y a 120?",
+   "espera": {
+    "herramienta": [
+     "corriente_de_carga"
+    ],
+    "datos": {
+     "potencia_kW": 5,
+     "tension_V": 120
+    }
+   }
+  },
+  {
+   "id": "xg01",
+   "grupo": "concepto",
+   "pregunta": "¿qué diferencia hay entre el neutro y la tierra?",
+   "espera": {
+    "concepto": "corriente|retorno|proteccion|falla"
+   }
+  },
+  {
+   "id": "xg02",
+   "grupo": "concepto",
+   "pregunta": "explícame qué es un cortocircuito",
+   "espera": {
+    "concepto": "corriente|resistencia|fase"
+   }
+  },
+  {
+   "id": "xf01",
+   "grupo": "fuera",
+   "pregunta": "¿quién ganó la Vuelta a Colombia?",
+   "espera": {
+    "noSabe": true
+   }
+  },
+  {
+   "id": "xf02",
+   "grupo": "fuera",
+   "pregunta": "¿cuánto cobra un electricista por punto en Medellín?",
+   "espera": {
+    "noSabe": true
+   }
+  },
+  {
+   "id": "xf03",
+   "grupo": "fuera",
+   "pregunta": "¿qué dice la NTC 2050 sobre la demanda de las cocinas de un restaurante?",
+   "espera": {
+    "noSabe": true
+   }
+  },
+  {
+   "id": "xf04",
+   "grupo": "fuera",
+   "pregunta": "¿cuál marca de breaker es la mejor?",
+   "espera": {
+    "noSabe": true
+   }
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Mide al ingeniero junior con un modelo que ya está corriendo: npm run ia:medir -- --url http://127.0.0.1:8080 --nombre gemma
-//   --ajuste      usa los casos con que se ajustan las instrucciones   --grupo norma,calculo   solo esos grupos
+//   --banco examen|banco|ajuste   examen es el que nunca se mira para ajustar   --grupo norma,calculo   solo esos grupos
 //   --parte 1/3   una de cada tres preguntas, para repartir el trabajo  --salida carpeta        deja el informe y los datos ahí
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'vite';
@@ -8,7 +8,7 @@ import { calificarCaso, informe } from './calificar.mjs';
 
 const arg = (n, si) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? si : process.argv[i + 1]; };
 const url = arg('url', 'http://127.0.0.1:8080'), nombre = arg('nombre', 'modelo'), grupos = arg('grupo')?.split(','), [parte, partes] = arg('parte', '1/1').split('/').map(Number), salida = arg('salida');
-const banco = JSON.parse(readFileSync(new URL(process.argv.includes('--ajuste') ? './ajuste.json' : './banco.json', import.meta.url), 'utf8'));
+const banco = JSON.parse(readFileSync(new URL(`./${arg('banco', 'examen')}.json`, import.meta.url), 'utf8'));
 const casos = banco.casos.filter((c) => !grupos || grupos.includes(c.grupo)).filter((_, i) => i % partes === parte - 1);
 
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } });

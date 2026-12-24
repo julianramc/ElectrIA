@@ -13,11 +13,11 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | 2. Solar y conductores | Hecha | Unir los PR en orden |
 | 3. Protección y memorias | Lista | 3.1 a 3.6 hechas |
 | 4. Media tensión | Hecha, por unir | Ninguna |
-| 5. Copiloto IA y rayos | En curso | 5.2 (la decide Julián) y 5.6 (falta la norma) |
+| 5. Copiloto IA y rayos | En curso | Probar la 5.2 en el celular, y 5.6 (falta la norma) |
 | 6. Pulido y publicación | En curso | 6.3 y 6.5 |
 | G. Guías de instalación | En curso | G.1 a G.4 hechas; falta G.5 |
 
-**Lo que sigue depende de Julián:** la 5.2 (qué modelo local usar), la 6.3 (publicar la página) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
+**Lo que sigue depende de Julián:** probar la IA en su celular (5.2), la 6.3 (publicar la página) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
 ## Cómo tomar una tarea
 
@@ -141,13 +141,17 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 
 - [x] **5.1 Búsqueda por significado** sobre el RETIE, dentro de la app y sin internet, con raíces de palabras y sinónimos del oficio.
   El plan decía un modelo de vectores. Queda pendiente: desde la nube no se puede descargar, y se decide con lo que dé el banco.
-- [ ] **5.2 Modelos locales.** llama.cpp en Android y Ollama en el PC detrás de una sola interfaz. Referencia: PocketPal AI (MIT), citando lo que se copie. El modelo se elige midiendo en el celular real.
+- [ ] **5.2 Modelos locales.** Hecha, por probar en el celular real. llama.cpp en Android y Ollama en el PC detrás de una sola interfaz (`src/ia/equipo.ts`). El motor es el mismo de PocketPal AI (MIT), sin copiar su código. El modelo se escogió con un banco
+  de 133 preguntas (`docs/ia-local.md`). **Falta** medir la velocidad y la memoria en el celular de Julián.
 - [x] **5.3 Herramientas para el modelo.** 14 cálculos del motor con nombre, descripción y esquema de entradas, y dos para consultar el RETIE. También las ofrece el servidor MCP.
 - [x] **5.4 Pantalla de consulta.** Respuesta con cita, chips de norma que abren el artículo, tablas y figuras como se publicaron, y Tarjetas de cálculo. Funciona sin modelo: con el de la 5.2 se podrá preguntar con más libertad.
   El asistente actual (`src/assistant/`) entiende órdenes fijas en español, sin modelo.
 - [x] **5.5 Banco de 50 preguntas** con respuesta y numeral esperados: `npm run normas:medir`. Hoy cita bien 38 de primera y 47 entre las tres primeras.
   Conviene sumarle preguntas reales de obra.
 - [ ] **5.6 Riesgo por rayos** según NTC 4552. Falta esa norma: sin ella, la tarea se salta. `lightningRisk.ts` ya existe con criterio internacional. Charlightning es GPL: solo para comparar resultados.
+
+- [x] **5.7 Agentes para usar la app.** Cinco agentes (norma, cálculo, proyecto, guía de la app y conversación) que buscan, calculan, preparan cambios en un borrador y llevan a la pantalla. La persona aplica los cambios.
+- [ ] **5.8 Entrenar el modelo** con preguntas reales de obra. La evaluación, con datos y costo, está en `docs/ia-local.md`. Primero hacen falta unas 300 preguntas de Julián, que también mejoran el banco.
 
 **Cierra cuando** 45 de 50 preguntas citan el numeral correcto y ninguna respuesta trae un número que no venga del motor.
 
