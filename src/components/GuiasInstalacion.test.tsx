@@ -55,3 +55,20 @@ it('vuelve a la lista y de ahí al inicio; un avance dañado no la tumba', () =>
   act(() => boton('Volver').click());
   expect(volver).toHaveBeenCalledOnce();
 });
+
+it('desde la página Solar abre la guía del sistema con los números del proyecto, y se devuelve a él', () => {
+  cerrar();
+  caja = document.body.appendChild(document.createElement('div')); raiz = createRoot(caja);
+  act(() => raiz.render(<GuiasInstalacion onVolver={volver} delProyecto={{ guia: 'solar-hibrido', numeros: [{ nombre: 'Paneles', valor: '10 de 550 W' }] }} />));
+  expect(caja.querySelector('h2')!.textContent).toBe('Solar híbrido: red y batería');
+  expect(caja.textContent).toContain('Los números de tu proyecto');
+  expect(caja.textContent).toContain('10 de 550 W');
+  act(() => boton('Volver al proyecto').click());
+  expect(volver).toHaveBeenCalledOnce();
+});
+
+it('una guía abierta desde el inicio no muestra números de ningún proyecto', () => {
+  act(() => boton('Solar conectado a la red').click());
+  expect(caja.textContent).not.toContain('Los números de tu proyecto');
+  expect(caja.textContent).toContain('Antes de comprar');
+});

@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
+import type { InstalacionFv, NumeroInstalacion } from '../calc/fv/instalacion';
 import { EMERGENCIA, GUIAS, porDefecto, QUIEN, type ContenidoGuia, type Elegido, type Guia, type PasoGuia } from '../guias';
 import { Boton, ChipNorma, Esquema, Selector, type DatosEsquema } from '../ui/design';
 
@@ -41,7 +42,7 @@ function Paso({ paso, numero, hecho, onHecho, esquema, onVer3D }: { paso: PasoGu
 
 const pasosDeConexion = (c: ContenidoGuia) => c.etapas.flatMap((e) => e.pasos).flatMap((p) => (p.resalta ? [{ id: p.id, titulo: p.titulo, resalta: p.resalta }] : []));
 
-function VerGuia({ guia }: { guia: Guia }) {
+function VerGuia({ guia, numeros }: { guia: Guia; numeros?: NumeroInstalacion[] }) {
   const [avance, setAvance] = useState(() => leerAvance(guia));
   const { elegido, hechos } = avance;
   const c = useMemo(() => guia.armar(elegido), [guia, elegido]);
@@ -64,6 +65,14 @@ function VerGuia({ guia }: { guia: Guia }) {
         <ul>{c.parar.map((x) => <li key={x}>{x}</li>)}</ul>
         <p><strong>{EMERGENCIA}</strong></p>
       </section>
+
+      {numeros && (
+        <section className="ed-guia-bloque">
+          <h3>Los números de tu proyecto</h3>
+          <dl className="ed-guia-fallas">{numeros.map((x) => <div key={x.nombre}><dt>{x.nombre}</dt><dd>{x.valor}</dd></div>)}</dl>
+          <p className="ed-nota">Salen de la página Solar. Donde la guía dé un ejemplo, usa estos.</p>
+        </section>
+      )}
 
       <section className="ed-guia-bloque">
         <h3>Lo que tienes</h3>
@@ -91,6 +100,13 @@ function VerGuia({ guia }: { guia: Guia }) {
           {!sin3D && vista === '3d' && ' Arrastra hacia los lados para girar y junta o separa dos dedos para acercar. Los cables se dibujan más gruesos de lo que son.'}
         </p>
       </section>
+
+      {c.previo && (
+        <section className="ed-guia-bloque">
+          <h3>Antes de comprar</h3>
+          {c.previo.map((x) => <Fragment key={x.titulo}><h4>{x.titulo}</h4><ul>{x.puntos.map((p) => <li key={p}>{p}</li>)}</ul></Fragment>)}
+        </section>
+      )}
 
       <div className="ed-guia-listas">
         <section className="ed-guia-bloque"><h3>Materiales</h3><ul>{c.materiales.map((x) => <li key={x}>{x}</li>)}</ul></section>
@@ -127,13 +143,15 @@ function VerGuia({ guia }: { guia: Guia }) {
         <h3>De dónde sale</h3>
         <div className="ed-guia-normas">{c.referencias.map((r) => <ChipNorma key={r.numeral} referencia={r} />)}</div>
         <p className="ed-nota">Instructivos consultados: {c.fuentes.join('; ')}. El instructivo que trae tu equipo manda sobre esta guía.</p>
+        {c.salvedad && <p className="ed-nota">{c.salvedad}</p>}
       </section>
     </>
   );
 }
 
-export default function GuiasInstalacion({ onVolver }: { onVolver: () => void }) {
-  const [abierta, setAbierta] = useState<string | null>(null);
+/** `delProyecto`: la guía que se abre de una vez, con los números del sistema solar del proyecto. */
+export default function GuiasInstalacion({ onVolver, delProyecto }: { onVolver: () => void; delProyecto?: InstalacionFv }) {
+  const [abierta, setAbierta] = useState<string | null>(delProyecto?.guia ?? null);
   const guia = GUIAS.find((g) => g.id === abierta);
   const titulo = useRef<HTMLHeadingElement>(null);
   const id = useId();
@@ -141,10 +159,10 @@ export default function GuiasInstalacion({ onVolver }: { onVolver: () => void })
   useEffect(() => { titulo.current?.focus({ preventScroll: true }); titulo.current?.scrollIntoView?.({ block: 'end' }); }, [abierta]);
   return (
     <article className="ed-guias" lang="es" aria-labelledby={id}>
-      <Boton className="ed-guias-volver" onClick={() => (guia ? setAbierta(null) : onVolver())}><ArrowLeft size={18} aria-hidden />{guia ? 'Todas las guías' : 'Volver'}</Boton>
+      <Boton className="ed-guias-volver" onClick={() => (guia && !delProyecto ? setAbierta(null) : onVolver())}><ArrowLeft size={18} aria-hidden />{delProyecto ? 'Volver al proyecto' : guia ? 'Todas las guías' : 'Volver'}</Boton>
       <h2 id={id} ref={titulo} tabIndex={-1}>{guia ? guia.titulo : 'Guías de instalación'}</h2>
       <p>{guia ? guia.resumen : 'Qué comprar, cómo se conecta y en qué orden, para quien lo va a hacer por primera vez. Funcionan sin internet.'}</p>
-      {guia ? <VerGuia key={guia.id} guia={guia} /> : (
+      {guia ? <VerGuia key={guia.id} guia={guia} numeros={delProyecto?.numeros} /> : (
         <ul className="ed-guias-lista">
           {GUIAS.map((g) => (
             <li key={g.id}><button type="button" onClick={() => setAbierta(g.id)}><strong>{g.titulo}</strong><span>{g.resumen}</span><ChevronRight size={20} aria-hidden /></button></li>

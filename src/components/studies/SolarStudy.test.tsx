@@ -5,17 +5,18 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import referencia from '../../calc/fv/medellin.anual.json';
 import { setPerfil } from '../../calc/perfilActivo';
 import { viviendaEjemplo } from '../../data/viviendaEjemplo';
+import type { InstalacionFv } from '../../calc/fv/instalacion';
 import type { Project } from '../../types';
 import SolarStudy from './SolarStudy';
 
 /** La página completa, desde la pantalla: elegir la ciudad, escribir el sistema y leer la energía del año. */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-let caja: HTMLElement, raiz: Root, visto: Project;
+let caja: HTMLElement, raiz: Root, visto: Project, guia: InstalacionFv | undefined;
 function Prueba() {
   const [p, setP] = useState<Project>(() => viviendaEjemplo());
   visto = p;
-  return <SolarStudy project={p} onChange={setP} onStatus={() => {}} />;
+  return <SolarStudy project={p} onChange={setP} onStatus={() => {}} onGuia={(g) => { guia = g; }} />;
 }
 const tarjeta = () => [...caja.querySelectorAll('.ed-tarjeta')].find((t) => t.textContent!.includes('Energía del año'))!;
 const energia = () => Number(tarjeta().querySelector('output')!.textContent!.replace(/[^\d]/g, ''));
@@ -80,4 +81,10 @@ it('con el consumo de la factura dice cuánto cubre el sol, y la batería lo sub
   await escribe('Sistema', 'aislado');
   expect(caja.textContent).toContain('necesita batería');
   expect(caja.textContent).toContain('Sin servicio');
+});
+
+it('«Cómo se instala» abre la guía de su sistema, con el breaker y el cable del unifilar', async () => {
+  await act(async () => [...caja.querySelectorAll('button')].find((b) => b.textContent === 'Cómo se instala')!.click());
+  expect(guia!.guia).toBe('solar-red');
+  expect(guia!.numeros.find((x) => x.nombre === 'Conexión al tablero')!.valor).toMatch(/interruptor de 30 A.*10 AWG/);
 });

@@ -29,8 +29,9 @@ export const breaker: Fabrica = ({ polos = 1, diferencial = false }) => {
 };
 
 /** Tablero sin tapa, con un breaker y los barrajes de neutro y de tierra. Bornes: 'fase' (y 'fase2', 'fase3'), 'neutro' y 'tierra', hacia el lado de `salida`.
- * `orden`: de izquierda a derecha, para que los cables no se crucen. Sin 'neutro' en la lista, no lo lleva. */
-export const tablero: Fabrica = ({ polos = 1, ancho = 48, orden = 'fase,neutro,tierra', salida = 'arriba', diferencial = false }) => {
+ * `orden`: de izquierda a derecha, para que los cables no se crucen. Sin 'neutro' en la lista, no lo lleva. `tierras`: cuántos cables llegan al barraje de tierra; el segundo es 'tierra2'. Con 0 solo llegan por abajo.
+ * `tierrasAbajo`: los que además salen por abajo, a la varilla: 'tierraAbajo', 'tierraAbajo2'. `puente`: bornes 'puenteN' y 'puenteT', para unir neutro y tierra adentro. */
+export const tablero: Fabrica = ({ polos = 1, ancho = 48, orden = 'fase,neutro,tierra', salida = 'arriba', diferencial = false, tierras = 1, tierrasAbajo = 0, puente = false }) => {
   const w = Number(ancho), alto = 24, n = Number(polos), s = salida === 'abajo' ? -1 : 1;
   const lista = String(orden).split(','), lugar = (q: string) => (lista.length > 1 ? -w / 2 + 8 + lista.indexOf(q) * (w - 16) / (lista.length - 1) : 0);
   const x0 = lugar('fase') + (n - 1) * 1.75, xn = lugar('neutro'), xt = lugar('tierra'), neutro = lista.includes('neutro');
@@ -48,6 +49,8 @@ export const tablero: Fabrica = ({ polos = 1, ancho = 48, orden = 'fase,neutro,t
     neutro: { en: [xn, 0.8 * s, 3.4], sale: [0, s, 0] }, tierra: { en: [xt, 0.8 * s, 3.4], sale: [0, s, 0] }
   };
   if (!neutro) delete bornes.neutro;
+  if (!Number(tierras)) delete bornes.tierra;
+  for (let i = 1; i < Number(tierras); i++) bornes[`tierra${i + 1}`] = { en: [xt - 3 * i, 0.8 * s, 3.4], sale: [0, s, 0] };
   // El diferencial de un polo toma el neutro de la carga, y con su cable blanco se une al barraje.
   const suyo = b.bornes[`neutro${s < 0 ? 'abajo' : ''}`]?.en;
   if (neutro && suyo) {
@@ -59,7 +62,12 @@ export const tablero: Fabrica = ({ polos = 1, ancho = 48, orden = 'fase,neutro,t
     const [x, y, z] = b.bornes[`polo${i + 1}${s < 0 ? 'abajo' : ''}`].en;
     bornes[i ? `fase${i + 1}` : 'fase'] = { en: [x * k + x0, y * k, z * k + 1], sale: [0, s, 0] };
   }
+  for (let i = 0; i < Number(tierrasAbajo); i++) bornes[i ? `tierraAbajo${i + 1}` : 'tierraAbajo'] = { en: [xt + 1.5 - 3 * i, -0.8 * s, 3.4], sale: [0, -s, 0] };
   // Boquillas por donde salen los cables.
-  for (const { en } of Object.values(bornes)) g.add(cilindro(1.5, 1.4, 'plasticoGris', [en[0], s * alto / 2, en[2]], 'y', 24));
+  for (const { en, sale } of Object.values(bornes)) g.add(cilindro(1.5, 1.4, 'plasticoGris', [en[0], sale[1] * alto / 2, en[2]], 'y', 24));
+  if (puente && neutro) {
+    bornes.puenteN = { en: [xn + 3, -0.8 * s, 3.4], sale: [0, -s, 0.2] };
+    bornes.puenteT = { en: [xt - 3, -0.8 * s, 3.4], sale: [0, -s, 0.2] };
+  }
   return { grupo: g, bornes, poner: b.poner };
 };

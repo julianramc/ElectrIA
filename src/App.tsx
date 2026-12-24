@@ -104,6 +104,7 @@ const hasBridge = typeof window !== 'undefined' && !!window.lvds;
 const hasDatabase = hasBridge && !!window.lvds.database;
 
 import type { MainView } from './views';
+import type { InstalacionFv } from './calc/fv/instalacion';
 import CommandPalette, { ShortcutHelp, type Command } from './components/CommandPalette';
 import AssistantPanel from './components/AssistantPanel';
 import { liveAnswer, type LiveActions, type LiveState } from './model/liveLink';
@@ -1810,6 +1811,9 @@ export default function App() {
   const home = view === 'projects' || view === 'guias' || view === 'consulta';
   // De la consulta se vuelve a donde uno estaba, que puede ser la mitad de un cálculo.
   const antesDeConsulta = useRef<MainView>('projects');
+  /** La guía que se pidió desde la página Solar, con los números del proyecto. Desde el inicio se abre la lista. */
+  const [guiaSolar, setGuiaSolar] = useState<InstalacionFv>();
+  useEffect(() => { if (view !== 'guias') setGuiaSolar(undefined); }, [view]);
   useEffect(() => { if (view !== 'consulta') antesDeConsulta.current = view; }, [view]);
 
   // Live link (MCP plan step 5): while Preferences → Appearance & saving has it on, `lvds mcp` can read the open
@@ -2411,7 +2415,7 @@ export default function App() {
                 void openDrawing(r.file, new TextEncoder().encode(r.dxf)).then((v) => { cadS.open(v); setView('cad'); setStatus(tr`${r.template.name} open in Design CAD: draw on it, then TBSAVE (or Save as template on the Properties palette)`); })
                   .catch((e: unknown) => setStatus(e instanceof Error ? e.message : String(e)));
               }} />}
-            {view === 'guias' && <GuiasInstalacion onVolver={() => setView('projects')} />}
+            {view === 'guias' && <GuiasInstalacion delProyecto={guiaSolar} onVolver={() => setView(guiaSolar ? 'solar' : 'projects')} />}
             {view === 'consulta' && <Consulta onVolver={() => setView(antesDeConsulta.current)} />}
             {view === 'help' && <HelpView project={project} run={run} stale={staleKeys} saved={!!currentFile && !dirty} onGo={(v) => (v === 'settings' ? setShowSettings(true) : setView(v))} onWhatsNew={showLatestRelease} />}
             {view === 'dashboard' && (
@@ -2482,7 +2486,7 @@ export default function App() {
             {view === 'enclosure' && <EnclosureSizing key={board?.id} project={project} boardId={board?.id} onChange={(p) => setProject(p, { step: true })} onStatus={setStatus} />}
             {view === 'substation-area' && <SubstationAreaView project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} />}
             {view === 'ups' && <UpsStudy project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} />}
-            {view === 'solar' && <SolarStudy project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} />}
+            {view === 'solar' && <SolarStudy project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} onGuia={(g) => { setGuiaSolar(g); setView('guias'); }} />}
             {view === 'lightning' && <LightningStudy project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} />}
             {view === 'sheets' && <SheetsPage openSheetId={sheetToOpen} project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} onUndo={history.undo} />}
             {view === 'specification' && <SpecPage project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} onUndo={history.undo} />}
