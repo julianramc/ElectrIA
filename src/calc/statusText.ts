@@ -5,7 +5,7 @@ import type { Status } from './electrical';
  * reports): it is the app's own calculation against the limits set in the
  * project, not an engineering approval or a statement of compliance —
  * that stays with the engineer (Checked / Approved on the sheets). */
-export const STATUS_TEXT: Record<Status, string> = { ok: 'PASS', warn: 'WARNING', bad: 'FAIL' };
+export const STATUS_TEXT: Record<Status, string> = { ok: tr('PASS'), warn: tr('WARNING'), bad: tr('FAIL') };
 /** The full status set of the design report: the three calculated results, plus a check that was not
  * made (nothing installed / selected to check against) and one that cannot be made without more data. */
 export type ReportStatus = Status | 'nc' | 'data';

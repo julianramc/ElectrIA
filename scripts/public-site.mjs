@@ -8,10 +8,10 @@ import { releaseMetadata } from './beta-release.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT_FILE = join(ROOT, 'docs/public-site/product.json');
 const SCREENSHOTS_DIR = join(ROOT, 'docs/screenshots');
-const INTRO_VIDEO_NAME = 'lv-design-studio-product-intro-30s.mp4';
-const INTRO_VIDEO_FILE = join(ROOT, 'docs/brand/video', INTRO_VIDEO_NAME);
+const TOUR_NAME = 'flujo.gif';
+const TOUR_FILE = join(ROOT, 'docs', TOUR_NAME);
 const README_FILE = join(ROOT, 'README.md');
-export const README_START = '<!-- PUBLIC-PRODUCT:START — generated from docs/public-site/product.json by scripts/public-site.mjs -->';
+export const README_START = '<!-- PUBLIC-PRODUCT:START: lo escribe scripts/public-site.mjs a partir de docs/public-site/product.json -->';
 export const README_END = '<!-- PUBLIC-PRODUCT:END -->';
 const REPOSITORY = 'https://github.com/julianramc/electria';
 const SITE = 'https://julianramc.github.io/electria';
@@ -20,10 +20,10 @@ const LINKEDIN_PAGE = /^https:\/\/www\.linkedin\.com\/(in|company)\/[A-Za-z0-9_%
 const INVOLVED_TARGETS = { linkedin: (involved) => involved.linkedin, issue: () => `${REPOSITORY}/issues/new`, source: () => REPOSITORY };
 const OPEN_SOURCE_CREDITS = [
   {
-    title: 'Application foundation',
-    description: 'provide the desktop runtime, interface, language and build system.',
+    title: 'Base de la app',
+    description: 'dan el programa de escritorio, la interfaz, el lenguaje y la compilación.',
     projects: [
-      ['LV Design Studio, the project ElectrIA is based on', 'https://github.com/Pdhruv15/LV-Design-Studio'],
+      ['LV Design Studio, el proyecto en que se basa ElectrIA', 'https://github.com/Pdhruv15/LV-Design-Studio'],
       ['Electron', 'https://github.com/electron/electron'],
       ['React', 'https://github.com/facebook/react'],
       ['TypeScript', 'https://github.com/microsoft/TypeScript'],
@@ -31,23 +31,31 @@ const OPEN_SOURCE_CREDITS = [
     ]
   },
   {
-    title: 'Electrical cross-checks',
-    description: 'provide the optional independent load-flow and fault-study engines.',
+    title: 'Verificación aparte',
+    description: 'son los motores opcionales para comparar el flujo de carga y el cortocircuito.',
     projects: [
       ['OpenDSSDirect.py', 'https://github.com/dss-extensions/OpenDSSDirect.py'],
       ['pandapower', 'https://github.com/e2nIEE/pandapower']
     ]
   },
   {
-    title: 'CAD interoperability',
-    description: 'provides the DWG and DXF foundation used by the built-in CAD reader.',
+    title: 'Solar y esquemas en 3D',
+    description: 'dan los modelos solares, portados a TypeScript, y el dibujo de las guías.',
+    projects: [
+      ['pvlib', 'https://github.com/pvlib/pvlib-python'],
+      ['three.js', 'https://github.com/mrdoob/three.js']
+    ]
+  },
+  {
+    title: 'Planos CAD',
+    description: 'es la base del lector de DWG y DXF.',
     projects: [
       ['acadrust', 'https://github.com/hakanaktt/acadrust']
     ]
   },
   {
-    title: 'Documents and tools',
-    description: 'help create and preview documents, protect imported content, validate data, provide command integrations and supply interface icons.',
+    title: 'Documentos y herramientas',
+    description: 'hacen y muestran los documentos, protegen lo que se importa, revisan los datos y dan los íconos.',
     projects: [
       ['ExcelJS', 'https://github.com/exceljs/exceljs'],
       ['docx', 'https://github.com/dolanmiu/docx'],
@@ -127,19 +135,15 @@ export function readmeProductBlock(product, packageVersion) {
 
 ${product.summary}
 
-[Try the browser app](${SITE}/)
-· [About the project](${SITE}/about/)
-· [Download an unsigned beta](${SITE}/download/)
-· [Calculation methods and limits](docs/engineering/calculation-methods.md)
-· [Privacy and project data](docs/privacy.md)
+**Versión ${displayVersion(packageVersion)}** (la de \`package.json\`), en desarrollo.
 
-**Version ${displayVersion(packageVersion)}** (see \`package.json\`). The app is in active use and active development.
+> **Es un prediseño.** ${product.engineeringStatus.replace(/^Es un prediseño\. /, '')}
 
-> **Engineering status.** ${product.engineeringStatus} Methods, assumptions and limits are in [docs/engineering/calculation-methods.md](docs/engineering/calculation-methods.md).
+![Recorrido de la app: del proyecto nuevo a la memoria de cálculo](docs/flujo.gif)
 
-## Screenshots
+## Capturas
 
-The built-in demonstration project shows the same project model across the design stages, calculations, drawings and deliverables.
+El proyecto es la casa de ejemplo que trae la app, con ocho circuitos a 120/240 V. Se le sumó un sistema solar con la radiación de Medellín.
 
 ${screenshotLines}
 ${README_END}`;
@@ -164,7 +168,7 @@ export function syncReadme(product = readProduct()) {
   const end = readme.indexOf(README_END);
   const next = start >= 0 && end >= start
     ? `${readme.slice(0, start)}${block}${readme.slice(end + README_END.length)}`
-    : `${block}\n\n${readme.replace(/^# ElectrIA[\s\S]*?(?=^## Setup\s*$)/m, '')}`;
+    : `${block}\n\n${readme.replace(/^# ElectrIA[\s\S]*?(?=^## Qué hace\s*$)/m, '')}`;
   writeFileSync(README_FILE, next, 'utf8');
 }
 
@@ -205,15 +209,15 @@ const CARD_ICONS = ['network', 'calculator', 'sheet', 'compare', 'megaphone', 'a
 const icon = (name) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 
 function page(title, description, current, body, product) {
-  const canonical = `${SITE}/${current === 'About' ? 'about/' : 'download/'}`;
-  const nav = [['Browser app', '../'], ['About', '../about/'], ['Beta downloads', '../download/'], ['Architecture', '../architecture/']];
+  const canonical = `${SITE}/${current === 'Acerca de' ? 'about/' : 'download/'}`;
+  const nav = [['Abrir la app', '../'], ['Acerca de', '../about/'], ['Descargas', '../download/'], ['Arquitectura', '../architecture/']];
   const linkedin = esc(product.getInvolved.linkedin);
   return `<!doctype html>
-<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+<html lang="es-CO"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; script-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" />
 <meta name="description" content="${esc(description)}" /><meta name="robots" content="index, follow" /><link rel="canonical" href="${canonical}" /><link rel="icon" href="../icon.svg" />
 <meta property="og:type" content="website" /><meta property="og:site_name" content="ElectrIA" /><meta property="og:title" content="${esc(title)}" /><meta property="og:description" content="${esc(description)}" /><meta property="og:url" content="${canonical}" /><meta property="og:image" content="${SITE}/icon-512.png" /><title>${esc(title)}</title><style>${STYLE}</style></head>
-<body><header class="site-header"><div class="shell header-inner"><a class="brand" href="../"><img src="../icon.svg" alt="" width="34" height="34" /><span>ElectrIA</span></a><nav class="nav" aria-label="Primary navigation">${nav.map(([label, href]) => `<a href="${href}"${label === current ? ' aria-current="page"' : ''}>${label}</a>`).join('')}<a href="${REPOSITORY}">Source code</a><a class="out" href="${linkedin}">Follow on LinkedIn</a></nav></div></header>${body}<footer class="site-footer"><div class="shell footer-inner"><span class="footer-brand"><img src="../icon.svg" alt="" width="26" height="26" />ElectrIA</span><div class="footer-links"><a href="${REPOSITORY}/blob/main/LICENSE-MIT">MIT License</a><a href="${REPOSITORY}/blob/main/LICENSE-APACHE">Apache-2.0 License</a><a href="${REPOSITORY}/blob/main/docs/privacy.md">Privacy</a><a href="${linkedin}">LinkedIn</a></div></div></footer></body></html>\n`;
+<body><header class="site-header"><div class="shell header-inner"><a class="brand" href="../"><img src="../icon.svg" alt="" width="34" height="34" /><span>ElectrIA</span></a><nav class="nav" aria-label="Navegación principal">${nav.map(([label, href]) => `<a href="${href}"${label === current ? ' aria-current="page"' : ''}>${label}</a>`).join('')}<a href="${REPOSITORY}">Código</a><a class="out" href="${linkedin}">Autor original en LinkedIn</a></nav></div></header>${body}<footer class="site-footer"><div class="shell footer-inner"><span class="footer-brand"><img src="../icon.svg" alt="" width="26" height="26" />ElectrIA</span><div class="footer-links"><a href="${REPOSITORY}/blob/main/LICENSE-MIT">Licencia MIT</a><a href="${REPOSITORY}/blob/main/LICENSE-APACHE">Licencia Apache 2.0</a><a href="${REPOSITORY}/blob/main/docs/privacy.md">Privacidad</a><a href="${linkedin}">LinkedIn del autor original</a></div></div></footer></body></html>\n`;
 }
 
 export function renderAbout(product) {
@@ -233,27 +237,27 @@ export function renderAbout(product) {
     const projects = credit.projects.map(([name, url]) => `<a href="${esc(url)}">${esc(name)}</a>`).join(', ');
     return `<article class="card"><span class="tile">${icon(CARD_ICONS[index % 4])}</span><h3>${esc(credit.title)}</h3><p>${projects} ${esc(credit.description)}</p></article>`;
   }).join('');
-  const body = `<main><section class="hero"><svg class="paper" aria-hidden="true"><defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 .5H.5V24" fill="none" stroke="currentColor"/></pattern><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" style="stop-color:var(--bg);stop-opacity:0"/><stop offset="1" style="stop-color:var(--bg);stop-opacity:1"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#grid)"/><rect width="100%" height="100%" fill="url(#fade)"/></svg><div class="shell hero-grid"><div><ul class="chips"><li>Open source</li><li>Offline first</li><li>Engineer controlled</li></ul><h1>${headline}</h1><p class="lede">${esc(product.summary)}</p><div class="actions"><a class="button button-primary" href="../download/">Download a beta</a><a class="button" href="../">Open the browser app</a></div><ul class="facts">${facts}</ul></div><div class="stage">${stage}</div></div></section>
-<section class="section"><div class="shell intro"><div><p class="eyebrow">Introduction</p><h2>LV design in 30 seconds</h2><p class="section-intro">See how the single-line diagram, load schedules, electrical studies and engineering deliverables come together in one offline-first workspace.</p></div><video class="product-video" controls preload="metadata" playsinline aria-label="30-second introduction to ElectrIA"><source src="../media/${INTRO_VIDEO_NAME}" type="video/mp4" />Your browser does not support embedded video.</video></div></section>
-<section class="section"><div class="shell"><div class="section-heading"><div><p class="eyebrow">What it does</p><h2>One project model</h2></div><p class="section-intro">Design information is shared across calculations, drawings and deliverables, reducing repeated entry while keeping the engineer responsible for every decision.</p></div><div class="cards">${capabilities}</div></div></section>
-<section class="section"><div class="shell"><div class="section-heading"><div><p class="eyebrow">Screens</p><h2>See the workspace</h2></div><p class="section-intro">Views of the built-in demonstration project: the same project model across the design stages, calculations, drawings and deliverables.</p></div><div class="gallery">${gallery}</div></div></section>
-<section class="section"><div class="shell two-column"><article class="note"><h2>${icon('lock')}Private by design</h2><p>The desktop application stores projects as local JSON files. The browser app keeps projects in that browser profile. No account, telemetry or hosted project database is required.</p><p>Back up project files regularly; clearing browser data removes browser-stored projects.</p></article><article class="note caution"><h2>${icon('alert')}Engineering responsibility</h2><p>${esc(product.engineeringStatus)}</p><a href="${REPOSITORY}/blob/main/docs/engineering/calculation-methods.md">Review calculation methods and limits${icon('arrow')}</a></article></div></section>
-<section class="section band"><div class="shell"><div class="section-heading"><div><p class="eyebrow">Acknowledgements</p><h2>Thank you, open source</h2></div><p class="section-intro">ElectrIA stands on work shared by open-source maintainers. Thank you to the people behind these projects.</p></div><div class="cards">${credits}</div><p class="meta">Read the <a href="${REPOSITORY}/blob/main/NOTICE.md">project licensing details</a> and the <a href="../third-party-licences.md">JavaScript licence notices</a> included with each build.</p></div></section>
-<section class="section"><div class="shell"><div class="section-heading"><div><p class="eyebrow">Community</p><h2>Get involved</h2></div><p class="section-intro">${esc(involved.intro)}</p></div><div class="cards">${ways}</div></div></section></main>`;
-  return page(`${product.name} — Offline low-voltage electrical design`, product.summary, 'About', body, product);
+  const body = `<main><section class="hero"><svg class="paper" aria-hidden="true"><defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 .5H.5V24" fill="none" stroke="currentColor"/></pattern><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" style="stop-color:var(--bg);stop-opacity:0"/><stop offset="1" style="stop-color:var(--bg);stop-opacity:1"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#grid)"/><rect width="100%" height="100%" fill="url(#fade)"/></svg><div class="shell hero-grid"><div><ul class="chips"><li>Código abierto</li><li>Sin internet</li><li>RETIE y NTC 2050</li></ul><h1>${headline}</h1><p class="lede">${esc(product.summary)}</p><div class="actions"><a class="button button-primary" href="../">Abrir la app</a><a class="button" href="../download/">Descargar</a></div><ul class="facts">${facts}</ul></div><div class="stage">${stage}</div></div></section>
+<section class="section"><div class="shell intro"><div><p class="eyebrow">Recorrido</p><h2>Del cuadro de cargas a la memoria</h2><p class="section-intro">Un solo proyecto: escribes los circuitos y de ahí salen el unifilar, los cálculos y los documentos.</p></div><img class="product-video" src="../media/${TOUR_NAME}" width="960" height="652" alt="Recorrido de la app: proyecto nuevo, cuadro de cargas, selección, caída de tensión, unifilar, solar, red aérea, RETIE, guías y memoria de cálculo" /></div></section>
+<section class="section"><div class="shell"><div class="section-heading"><div><p class="eyebrow">Qué hace</p><h2>Un solo proyecto para todo</h2></div><p class="section-intro">Los datos se escriben una vez y los usan los cálculos, los planos y los documentos. Las decisiones las toma el ingeniero.</p></div><div class="cards">${capabilities}</div></div></section>
+<section class="section"><div class="shell"><div class="section-heading"><div><p class="eyebrow">Capturas</p><h2>Así se ve</h2></div><p class="section-intro">La casa de ejemplo que trae la app, con ocho circuitos a 120/240 V. Se le sumó un sistema solar con la radiación de Medellín.</p></div><div class="gallery">${gallery}</div></div></section>
+<section class="section"><div class="shell two-column"><article class="note"><h2>${icon('lock')}Tus datos son tuyos</h2><p>En el computador, cada proyecto es un archivo en tu carpeta. En el navegador y en el celular, queda guardado en la app. No hay cuentas, no se recogen datos de uso y nada se sube a un servidor.</p><p>Descarga copias de tus proyectos: si borras los datos del navegador o desinstalas la app, se pierden.</p></article><article class="note caution"><h2>${icon('alert')}Es un prediseño</h2><p>${esc(product.engineeringStatus.replace(/^Es un prediseño\. /, ''))}</p><a href="${REPOSITORY}/blob/main/docs/engineering/calculation-methods.md">Ver los métodos y sus límites${icon('arrow')}</a></article></div></section>
+<section class="section band"><div class="shell"><div class="section-heading"><div><p class="eyebrow">Agradecimientos</p><h2>Gracias al código abierto</h2></div><p class="section-intro">ElectrIA existe por el trabajo que otras personas compartieron.</p></div><div class="cards">${credits}</div><p class="meta">Lee las <a href="${REPOSITORY}/blob/main/NOTICE.md">licencias del proyecto</a>, el <a href="${REPOSITORY}/blob/main/THIRD_PARTY.md">código y los datos de otros</a> y las <a href="../third-party-licences.md">licencias de las librerías</a> que van en cada compilación.</p></div></section>
+<section class="section"><div class="shell"><div class="section-heading"><div><p class="eyebrow">Comunidad</p><h2>Participa</h2></div><p class="section-intro">${esc(involved.intro)}</p></div><div class="cards">${ways}</div></div></section></main>`;
+  return page(`${product.name}: diseño eléctrico para Colombia`, product.summary, 'Acerca de', body, product);
 }
 
 const assetUrl = (tag, name) => `${REPOSITORY}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(name)}`;
 
 export function renderDownload(product, beta) {
   validateProduct(product);
-  const release = beta ? `<p class="meta">Version <strong>${esc(beta.version)}</strong> · Published ${esc(new Date(beta.publishedAt).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' }))} · Source <a href="${REPOSITORY}/commit/${esc(beta.sourceCommit)}"><code>${esc(beta.sourceCommit.slice(0, 12))}</code></a></p><div class="downloads">
-<article class="download"><h3>Windows Beta</h3><p>Windows x64 NSIS installer.</p><a class="button button-primary" href="${assetUrl(beta.tag, beta.windows.name)}">Download Windows Beta</a><p>SHA-256</p><code class="checksum">${esc(beta.windows.sha256)}</code></article>
-<article class="download"><h3>macOS Beta</h3><p>Apple-silicon (M-series) DMG.</p><a class="button button-primary" href="${assetUrl(beta.tag, beta.macos.name)}">Download macOS Beta</a><p>SHA-256</p><code class="checksum">${esc(beta.macos.sha256)}</code></article></div>` : '<p class="meta">No public beta installer has been published yet. This page will update automatically after the first approved build completes.</p>';
-  const body = `<main><section class="hero"><div class="shell"><p class="eyebrow">Public testing channel</p><h1>Download ElectrIA Beta</h1><p class="lede">Normal installer packages for testers. Installer files are hosted as GitHub Release assets and are not stored in the website repository.</p></div></section>
-<section class="section"><div class="shell"><div class="warning"><h2>Unsigned active-development build</h2><ul><li>macOS Gatekeeper and Windows SmartScreen or unknown-publisher warnings are expected.</li><li>Keep operating-system protections enabled; this project does not provide bypass instructions.</li><li>Back up project files before testing.</li><li>Do not use the beta for production issue work.</li></ul></div>${release}<div class="stable"><h2>Stable releases</h2><p>There is no stable desktop release channel yet. Stable releases will be a separate, manually approved process; beta builds are not promoted automatically.</p></div></div></section>
-<section class="section"><div class="shell two-column"><article><h2>Verify the installer</h2><p>Compare the downloaded file's SHA-256 value with the checksum shown above or with <code>SHA256SUMS.txt</code> in the matching GitHub prerelease.</p><p>A matching checksum detects an incomplete or changed download; it does not replace an operating-system signature.</p></article><article><h2>Update notifications</h2><p>Packaged beta apps check this site's small static manifest after startup and twice per day. Failures are quiet and never affect offline work.</p><p>When a newer beta exists, the app can open this page. It never downloads, runs, replaces or installs an update automatically.</p></article></div></section></main>`;
-  return page('Download ElectrIA Beta', 'Download unsigned ElectrIA beta installers for Windows x64 and Apple-silicon macOS.', 'Beta downloads', body, product);
+  const release = beta ? `<p class="meta">Versión <strong>${esc(beta.version)}</strong> · Publicada el ${esc(new Date(beta.publishedAt).toLocaleDateString('es-CO', { dateStyle: 'long', timeZone: 'UTC' }))} · Código <a href="${REPOSITORY}/commit/${esc(beta.sourceCommit)}"><code>${esc(beta.sourceCommit.slice(0, 12))}</code></a></p><div class="downloads">
+<article class="download"><h3>Windows</h3><p>Instalador para Windows de 64 bits.</p><a class="button button-primary" href="${assetUrl(beta.tag, beta.windows.name)}">Descargar para Windows</a><p>SHA-256</p><code class="checksum">${esc(beta.windows.sha256)}</code></article>
+<article class="download"><h3>macOS</h3><p>Archivo DMG para Mac con chip Apple (serie M).</p><a class="button button-primary" href="${assetUrl(beta.tag, beta.macos.name)}">Descargar para macOS</a><p>SHA-256</p><code class="checksum">${esc(beta.macos.sha256)}</code></article></div>` : '<p class="meta">Todavía no hay instaladores publicados. Esta página se actualiza sola cuando salga el primero.</p>';
+  const body = `<main><section class="hero"><div class="shell"><p class="eyebrow">Versión de prueba</p><h1>Descargar ElectrIA</h1><p class="lede">Instaladores para probar la app en el computador. Los archivos están en las versiones publicadas en GitHub.</p></div></section>
+<section class="section"><div class="shell"><div class="warning"><h2>Es una versión de prueba, sin firma digital</h2><ul><li>Es normal que Windows y macOS avisen que no conocen al editor.</li><li>No apagues las protecciones de tu sistema: este proyecto no da instrucciones para saltarlas.</li><li>Guarda una copia de tus proyectos antes de probarla.</li><li>No la uses para entregar diseños definitivos.</li></ul></div>${release}<div class="stable"><h2>Versiones estables</h2><p>Todavía no hay una versión estable. Cuando la haya, se publicará aparte y con una revisión a mano.</p></div></div></section>
+<section class="section"><div class="shell two-column"><article><h2>Comprueba el instalador</h2><p>Compara el valor SHA-256 del archivo con el de esta página o con <code>SHA256SUMS.txt</code>, en la misma versión de GitHub.</p><p>Si coinciden, la descarga está completa y sin cambios. Eso no reemplaza una firma digital.</p></article><article><h2>Avisos de versión nueva</h2><p>La versión de prueba para computador revisa un archivo de esta página al abrir y dos veces al día. Si no hay internet, sigue funcionando igual.</p><p>Cuando hay una versión nueva, la app puede abrir esta página. Nunca descarga ni instala nada sola.</p></article></div></section></main>`;
+  return page('Descargar ElectrIA', 'Instaladores de prueba de ElectrIA para Windows y macOS.', 'Descargas', body, product);
 }
 
 export function buildSite({ outDir = join(ROOT, 'dist'), releaseFile, checksumsFile } = {}) {
@@ -266,7 +270,7 @@ export function buildSite({ outDir = join(ROOT, 'dist'), releaseFile, checksumsF
   mkdirSync(join(outDir, 'screenshots'), { recursive: true });
   writeFileSync(join(outDir, 'about/index.html'), renderAbout(product), 'utf8');
   writeFileSync(join(outDir, 'download/index.html'), renderDownload(product, beta), 'utf8');
-  copyFileSync(INTRO_VIDEO_FILE, join(outDir, 'media', INTRO_VIDEO_NAME));
+  copyFileSync(TOUR_FILE, join(outDir, 'media', TOUR_NAME));
   for (const shot of product.screenshots) copyFileSync(join(SCREENSHOTS_DIR, shot.file), join(outDir, 'screenshots', shot.file));
   if (beta) writeFileSync(join(outDir, 'download/beta.json'), `${JSON.stringify({ schemaVersion: 1, channel: 'beta', version: beta.version, publishedAt: beta.publishedAt, sourceCommit: beta.sourceCommit }, null, 2)}\n`, 'utf8');
   return beta;

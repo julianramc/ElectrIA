@@ -23,6 +23,7 @@ import { fmtDate } from '../../util/format';
 const ACTION: Record<CommentStatus, string> = { open: tr('Reopen'), responded: tr('Record response'), 'awaiting-evidence': tr('Request evidence'), closed: tr('Close (reviewer)'), withdrawn: tr('Withdraw…') };
 const when = (iso: string) => fmtDate(iso);
 const FILTERS = ['active', 'all', 'closed', 'withdrawn'] as const;
+const FILTER_LABEL: Record<(typeof FILTERS)[number], string> = { active: tr('Active'), all: tr('All'), closed: tr('Closed'), withdrawn: tr('Withdrawn') };
 
 /** Design review comments: raised against equipment or a sheet, answered by the designer, and closed only by the reviewer.
  * A closed comment is flagged when the engineering values it was about change afterwards. Names are typed text. */
@@ -135,7 +136,7 @@ export default function ReviewView({ project, me = "", run, stale = [], onChange
           <span className="m">{tr('Contractor:')}</span><button disabled={!!busy} onClick={() => exportAs('pdf', true)} title={tr('Technical clarification: the received design, discrepancies, proposed changes and questions. No pricing.')}>{tr('Clarification PDF')}</button><button disabled={!!busy} onClick={() => exportAs('docx', true)}>{tr('Clarification Word')}</button>
         </div>
       </div>
-      <div className="row my">{FILTERS.map((x) => <button key={x} className={filter === x ? 'primary' : ''} onClick={() => setFilter(x)}>{x[0].toUpperCase() + x.slice(1)}</button>)}</div>
+      <div className="row my">{FILTERS.map((x) => <button key={x} className={filter === x ? 'primary' : ''} onClick={() => setFilter(x)}>{FILTER_LABEL[x]}</button>)}</div>
       {!shown.length ? <p className="m">{tr('No comments here.')}</p> : (
         <table className="tbl"><thead><tr><th>{tr('ID')}</th><th>{tr('Severity')}</th><th>{tr('Finding')}</th><th>{tr('About')}</th><th>{tr('Assigned')}</th><th>{tr('Status')}</th></tr></thead><tbody>
           {shown.map((c) => {

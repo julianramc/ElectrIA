@@ -165,7 +165,7 @@ function boardMenu(s: SldMenuState, id: string, where: SldWhere, here?: string) 
   const b = project.boards.find((x) => x.id === id);
   if (!b) return null;
   const kva = b.sourceKva ? tr`${b.sourceKva} kVA transformer` : undefined;
-  const detail = [kindOf(b), b.ratedCurrentA ? `${b.ratedCurrentA} A` : undefined, b.upstreamId ? `from ${b.upstreamId}` : kva].filter(Boolean).join(' · ');
+  const detail = [kindOf(b), b.ratedCurrentA ? `${b.ratedCurrentA} A` : undefined, b.upstreamId ? tr`from ${b.upstreamId}` : kva].filter(Boolean).join(' · ');
   const up = b.upstreamId;
   const grow = !growBlocked(project, id);
   const copied = s.copiedBoard && s.copiedBoard !== id && project.boards.some((x) => x.id === s.copiedBoard) ? s.copiedBoard : undefined;
@@ -293,7 +293,7 @@ function severalMenu(s: SldMenuState, items: PickItem[]) {
 /** An RMU in a transformer's RMU list: its configuration, then how many tee-offs are used and free, "full → RRTT"
  * where taking this transformer makes it a bigger unit, or full. */
 function rmuKey(c: RmuChoice): string {
-  const use = c.current ? `${c.count} of ${c.max}` : c.grow ? `full → ${c.grow}` : c.full ? `full · ${c.count} of ${c.max}` : `${c.count} of ${c.max} · ${c.max - c.count} free`;
+  const use = c.current ? tr`${c.count} of ${c.max}` : c.grow ? tr`full → ${c.grow}` : c.full ? tr`full · ${c.count} of ${c.max}` : tr`${c.count} of ${c.max} · ${c.max - c.count} free`;
   return [c.config, use].filter(Boolean).join(' · ');
 }
 
@@ -426,7 +426,7 @@ function mvMenu(s: SldMenuState, t: { kind: 'rmu' | 'substation'; name: string }
 function addTxRow(project: Project, name: string): CtxItem {
   const plan = rmuAddPlan(project, name);
   const used = rmuUsed(project, name);
-  const key = plan.blocked ? 'full' : plan.grow ? `→ ${plan.grow}` : `${Math.max(0, rmuTeeOffs(project, name) - used)} free`;
+  const key = plan.blocked ? tr('full') : plan.grow ? `→ ${plan.grow}` : tr`${Math.max(0, rmuTeeOffs(project, name) - used)} free`;
   return row(tr('Add transformer and main board'), 'addtx', { icon: 'plus', key, off: !!plan.blocked });
 }
 

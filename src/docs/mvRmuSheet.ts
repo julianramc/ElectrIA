@@ -143,7 +143,7 @@ export function buildMvRmuSheet(project: Project, opts: MvRmuSheetOptions = {}):
       l[7] = at < 0 ? '—' : at === 0 ? ends : order[at - 1];
       l[8] = at < 0 || (cfg && rmuWays(cfg).ring < 2) ? '—' : at === order.length - 1 ? ends : order[at + 1];
       l[9] = canNop ? r?.normallyOpen ?? '—' : '—';
-      l[10] = `${used} of ${takes}`;
+      l[10] = tr`${used} of ${takes}`;
       l[11] = labelOf(RMU_TOFFS, r?.tOff);
       l[12] = r?.tOff === 'fuse' ? (r.fuseA ? String(r.fuseA) : '') : r?.tOff === 'vcb' ? (r.relay ? [r.relay.curve, r.relay.pickupA ? `${r.relay.pickupA} A` : ''].filter(Boolean).join(' ') || 'relay set' : tr('relay not set')) : '—';
       l[13] = labelOf(RMU_OWNERS, r?.owner);
@@ -170,7 +170,7 @@ export function buildMvRmuSheet(project: Project, opts: MvRmuSheetOptions = {}):
   const totals = Array<string>(COLS).fill('');
   totals[0] = 'TOTAL';
   totals[1] = plural(names.length, 'RMU');
-  totals[10] = `${totalUsed} of ${totalTeeOffs}`;
+  totals[10] = tr`${totalUsed} of ${totalTeeOffs}`;
   totals[16] = allChecks ? tr`${allChecks} to check` : '✓';
 
   const titles = ['NAME', 'SUBSTATION', 'CONFIG', 'kV', tr('BUSBAR A'), tr('kA · s'), 'INSULATION', tr('RING IN'), tr('RING OUT'), 'N/O', 'USED', 'DEVICE', tr('FUSE A / RELAY'), 'OWNER', tr('FAULT kA / RATED'), tr('RING A ONE LEG OUT / CABLE'), 'STATUS'];

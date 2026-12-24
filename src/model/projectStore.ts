@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project, ProjectStatus } from '../types';
 import { currentRevision } from './revisions';
 import type { FileStamp, SaveOutcome } from './saveSafety';
@@ -87,13 +88,13 @@ export async function loadProjectStamped(file: string): Promise<{ project: Proje
     const p = r.project as Project & { _restoredFromBackup?: boolean };
     if (p._restoredFromBackup) {
       delete p._restoredFromBackup;
-      window.alert(`${file} was damaged (for example by a crash or a sync during saving). The last good version (${file}.bak) was opened instead — check it and save.`);
+      window.alert(tr`${file} was damaged (for example by a crash or a sync during saving). The last good version (${file}.bak) was opened instead — check it and save.`);
     }
     // Its drawn work, kept beside it in name.lvplan (model/planPackage), back in: revisions first, as they were split.
     return { project: await (await plans()).unpackPlan(unpackRevisions(p), r.plan), stamp: r.stamp };
   }
   const s = await webGet(fileKey(file));
-  if (!s) throw new Error(`${file} is not in this browser`);
+  if (!s) throw new Error(tr`${file} is not in this browser`);
   return { project: unpackRevisions(JSON.parse(s) as Project) };
 }
 
@@ -286,13 +287,13 @@ export function touchRecent(file: string, remove = false): string[] {
 /** "5 min ago", "yesterday", "12 Sep 2026". */
 export function whenText(ms: number, now = Date.now()): string {
   const min = Math.round((now - ms) / 60000);
-  if (min < 1) return 'just now';
-  if (min < 60) return `${min} min ago`;
+  if (min < 1) return tr('just now');
+  if (min < 60) return tr`${min} min ago`;
   const h = Math.round(min / 60);
-  if (h < 24 && new Date(ms).getDate() === new Date(now).getDate()) return `${h} h ago`;
+  if (h < 24 && new Date(ms).getDate() === new Date(now).getDate()) return tr`${h} h ago`;
   const days = Math.floor((new Date(now).setHours(0, 0, 0, 0) - new Date(ms).setHours(0, 0, 0, 0)) / 86400000);
-  if (days === 1) return 'yesterday';
-  if (days < 7) return `${days} days ago`;
+  if (days === 1) return tr('yesterday');
+  if (days < 7) return tr`${days} days ago`;
   return fmtDate(ms);
 }
 

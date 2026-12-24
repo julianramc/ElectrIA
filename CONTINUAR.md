@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 24 dic 2026 · Rama: `fase-6-2-accesibilidad` (parte de `fase-6-1-rendimiento`) · Base: LV Design Studio v2.559.0
+Actualizado: 24 dic 2026 · Rama: `fase-6-4-readme` (parte de `fase-6-2-accesibilidad`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 6.4, README en español.** La 5.2 (qué modelo local usar) la decide Julián, la 5.6 espera la NTC 4552, y la 6.3 y la 6.5 publican algo: esperan su visto bueno. La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1), #18 (4.2), #19 (4.3), #20 (4.4), #21 (5.1 y 5.5), #22 (5.3), #23 (une las guías de instalación: trae el #6, el #8 y el #10), #24 (5.4), #25 (6.1) y luego el de la 6.2.
+**No queda tarea de la fase 6 que no dependa de Julián.** Él decide la 5.2 (qué modelo local usar), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552. La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1), #18 (4.2), #19 (4.3), #20 (4.4), #21 (5.1 y 5.5), #22 (5.3), #23 (une las guías de instalación: trae el #6, el #8 y el #10), #24 (5.4), #25 (6.1) y luego el de la 6.2.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -458,3 +458,9 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). Van en para
   - **Zonas de toque:** nuestras tarjetas ya cumplían los 44 px. En las pantallas heredadas, los botones, campos y flechas medían de 14 a 32 px; con `pointer: coarse` ahora miden 44 (`src/ui/design/heredado.css`). Con ratón todo sigue igual.
   - **Lector de pantalla:** las celdas del cuadro de cargas y de las otras tablas editables dicen su columna y su renglón. La lista de estados de un proyecto tiene nombre, y ningún botón queda dentro de otro.
   - **Pendiente:** usarla con TalkBack en un celular real, y revisar las ventanas que se abren encima: axe pasó por las páginas, no por cada ventana.
+- [x] **6.4** README en español, con diez capturas, un recorrido animado (`docs/flujo.gif`), licencias de terceros y aviso de prediseño.
+  - **Cómo se cambia:** la primera parte del README sale de `docs/public-site/product.json` con `npm run sync:public-site`. El resto se escribe a mano. Las capturas de `docs/screenshots/` son las mismas del README y de la página web.
+  - **Lo heredado no se borró:** el texto técnico en inglés está en `docs/referencia-tecnica.md`, y las capturas del programa original en `docs/brand/video/screenshots/`, porque las usa el guion de su video.
+  - **Página web (6.3):** «Acerca de» y «Descargas» ya están en español y con nuestras capturas. No se ha publicado: la publica Julián desde Actions, «Deploy web app to GitHub Pages», después de escoger «GitHub Actions» en Settings, Pages.
+  - **Textos que seguían en inglés:** unos 140, en tarjetas, planos, hojas y mensajes. Para encontrarlos se recorrieron las 51 páginas de la app con un programa. En la lista para mover un tablero, la nota de «fuente actual» no salía en español; ya sale.
+  - **Pendiente:** «Arquitectura», en la página web, sigue en inglés, igual que los manuales y `docs/`.

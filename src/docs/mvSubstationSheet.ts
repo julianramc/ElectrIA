@@ -214,7 +214,7 @@ export function buildMvSubstationSheet(project: Project, opts: MvSubstationSheet
   if (!collapsed) push({ type: 'blank' }, line());
 
   const ratings = txSizeOptions(project).map(String);
-  const titles = ['NAME', tr('RING ORDER'), 'RMU', 'CONFIG', 'WAY', 'TAG', tr('RATING kVA'), tr('RATIO kV'), tr('FEEDS (LV MAIN BOARD)'), tr('MD kVA'), 'LOADING', tr('INSTALLED kVA'), tr('FIRM N−1 kVA'), tr('DEMAND kVA'), 'LOADING', tr('N−1 LOADING'), tr('MV CURRENT A'), 'STATUS'];
+  const titles = [tr('NAME'), tr('RING ORDER'), 'RMU', tr('CONFIG'), tr('WAY'), tr('TAG'), tr('RATING kVA'), tr('RATIO kV'), tr('FEEDS (LV MAIN BOARD)'), tr('MD kVA'), tr('LOADING'), tr('INSTALLED kVA'), tr('FIRM N−1 kVA'), tr('DEMAND kVA'), tr('LOADING'), tr('N−1 LOADING'), tr('MV CURRENT A'), tr('STATUS')];
   const widths = [130, 74, 80, 64, 44, 64, 78, 80, 150, 74, 70, 84, 84, 78, 70, 78, 80, 90];
   const left = new Set([0, 2, 8, 17]);
   const ringList = Array.from({ length: maxM }, (_, i) => String(i + 1));
@@ -235,7 +235,7 @@ export function buildMvSubstationSheet(project: Project, opts: MvSubstationSheet
   const named = data.substations.filter((s) => s.named).length;
   const warnings = data.substations.filter((s) => statusOf(s.total, limitPct).text !== '✓').length;
   const totals = Array<string>(COLS).fill('');
-  totals[0] = `TOTAL · ${named} SUBSTATIONS`;
+  totals[0] = tr`TOTAL · ${named} SUBSTATIONS`;
   totals[9] = kva(sum(data.substations.flatMap((s) => s.rmus.flatMap((m) => m.txs.map((x) => x.demandKva)))));
   totals[11] = kva(tot.installedKva || undefined);
   totals[13] = kva(tot.demandKva);
@@ -250,7 +250,7 @@ export function buildMvSubstationSheet(project: Project, opts: MvSubstationSheet
     })),
     data: lines,
     merges,
-    groups: [{ title: 'SUBSTATION', colspan: 2 }, { title: tr('RING MAIN UNIT'), colspan: 2 }, { title: 'TRANSFORMER', colspan: 4 }, { title: 'LOAD', colspan: 3 }, { title: tr('SUBSTATION TOTAL'), colspan: 6 }, { title: '', colspan: 1 }],
+    groups: [{ title: tr('SUBSTATION'), colspan: 2 }, { title: tr('RING MAIN UNIT'), colspan: 2 }, { title: tr('TRANSFORMER'), colspan: 4 }, { title: tr('LOAD'), colspan: 3 }, { title: tr('SUBSTATION TOTAL'), colspan: 6 }, { title: '', colspan: 1 }],
     totals,
     styles,
     editable,

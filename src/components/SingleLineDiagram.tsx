@@ -359,7 +359,7 @@ export default function SingleLineDiagram({
                 `${runsOf(f) > 1 ? `${runsOf(f)} × ` : ''}${f.cores}C × ${sizeTight(f.cableCsaMm2)} · ${f.lengthM} m`,
                 ...(t ? [`CU/${t.code}`] : []),
                 ...(t?.armoured ? [`+1C ${sizeTight(cpcOf(f, project))} ECC`] : []),
-                `Vd ${fmtFixed(r.vdTotalPct, 1)}% total`
+                tr`Vd ${fmtFixed(r.vdTotalPct, 1)}% total`
               ];
               return lines.map((l, k) => (
                 <text key={k} className="m" x={x + 8} y={190 + k * 12} style={{ fontSize: 10.5 }}>{k === 1 && t ? <title>{t.label}</title> : null}{l}</text>

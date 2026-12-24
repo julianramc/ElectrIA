@@ -227,8 +227,8 @@ export function servicesFromAssessment(project: Project, buildingId: string): Se
       case 'jockey': return { qty: s.fire ? 1 : 0, kw: f.jockeyKw, from: fire };
       case 'stair': return { qty: s.fire && floors > 4 ? 2 : 0, kw: f.stairFanKw, from: fire };
       case 'carpark': return { qty: park ? 1 : 0, kw: park ? Math.round(Math.max(11, park * f.carParkFanKwPerM2) * 10) / 10 : d.kw, from: park ? `${Math.round(park).toLocaleString('en-US')} m² × ${f.carParkFanKwPerM2} kW/m²` : 'no car park' };
-      case 'facade': return { qty: s.facade ? 1 : 0, kw: s.facade ? floors * f.facadeKwPerFloor : d.kw, from: s.facade ? `${f.facadeKwPerFloor} kW × ${floors} floors` : tr('façade lighting not ticked') };
-      case 'ev': return { qty: Math.round((bays * s.evPct) / 100), kw: f.evKw, label: tr`EV charger ${f.evKw} kW`, from: `${s.evPct} % of ${Math.round(bays)} bays` };
+      case 'facade': return { qty: s.facade ? 1 : 0, kw: s.facade ? floors * f.facadeKwPerFloor : d.kw, from: s.facade ? tr`${f.facadeKwPerFloor} kW × ${floors} floors` : tr('façade lighting not ticked') };
+      case 'ev': return { qty: Math.round((bays * s.evPct) / 100), kw: f.evKw, label: tr`EV charger ${f.evKw} kW`, from: tr`${s.evPct} % of ${Math.round(bays)} bays` };
       case 'pool': return { qty: s.pool ? 1 : 0, kw: f.poolKw, from: s.pool ? 'pool ticked' : 'pool not ticked' };
       default: return {};
     }

@@ -30,7 +30,7 @@ export function buildPlanSheet(plan: SpacePlan, info?: BuildingInfo): PlanSheet 
       ...where(a), a.name, useLabel(a.use), a.areaM2 ?? '',
       a.wPerM2 ?? '', a.kw ?? '', a.demandFactor ?? '', a.panel ?? '',
       l.connectedKw.toFixed(1), l.demandKw.toFixed(1),
-      a.from === 'la' ? 'assessment' : a.id.startsWith('room-') || a.id.startsWith('unit-') ? 'rooms' : ''
+      a.from === 'la' ? tr('assessment') : a.id.startsWith('room-') || a.id.startsWith('unit-') ? tr('rooms') : ''
     ];
   });
   const at = (k: Key) => KEYS.indexOf(k);
@@ -53,25 +53,25 @@ export function buildPlanSheet(plan: SpacePlan, info?: BuildingInfo): PlanSheet 
     rows,
     data,
     merges: {},
-    groups: [{ title: 'WHERE', colspan: 3 }, { title: 'LOAD', colspan: 5 }, { title: '', colspan: 1 }, { title: tr('CALCULATED (kW)'), colspan: 2 }, { title: '', colspan: 1 }],
+    groups: [{ title: tr('WHERE'), colspan: 3 }, { title: tr('LOAD'), colspan: 5 }, { title: '', colspan: 1 }, { title: tr('CALCULATED (kW)'), colspan: 2 }, { title: '', colspan: 1 }],
     totals,
     styles,
     editable,
     freezeColumns: 3,
     shape: JSON.stringify([rows.length, panels, uses.map((u) => u.id)]),
     cols: [
-      { title: 'BUILDING', width: 120, input: true, align: 'left' },
-      { title: 'FLOOR', width: 70, input: true },
+      { title: tr('BUILDING'), width: 120, input: true, align: 'left' },
+      { title: tr('FLOOR'), width: 70, input: true },
       { title: tr('AREA / ZONE'), width: 150, input: true, align: 'left' },
-      { title: 'USE', width: 170, input: true, source: uses.map((u) => u.label), align: 'left' },
+      { title: tr('USE'), width: 170, input: true, source: uses.map((u) => u.label), align: 'left' },
       { title: tr('AREA (m²)'), width: 80, input: true },
       { title: tr('W/m² (blank = use type)'), width: 90, input: true },
       { title: tr('SPECIFIC LOAD (kW)'), width: 90, input: true },
       { title: tr('DEMAND FACTOR (blank = use type)'), width: 100, input: true },
       { title: tr('FED FROM PANEL'), width: 120, input: true, source: ['', ...panels] },
-      { title: 'CONNECTED', width: 85, input: false },
-      { title: 'DEMAND', width: 85, input: false },
-      { title: 'FROM', width: 90, input: false, align: 'left' }
+      { title: tr('CONNECTED'), width: 85, input: false },
+      { title: tr('DEMAND'), width: 85, input: false },
+      { title: tr('FROM'), width: 90, input: false, align: 'left' }
     ]
   };
 }

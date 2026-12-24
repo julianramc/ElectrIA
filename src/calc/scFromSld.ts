@@ -236,12 +236,12 @@ export function scFaultPointResult(project: Project, point: FaultPoint): FaultPo
   const study = scStudyOf(project);
   const f = point.feederId ? project.feeders.find((x) => x.id === point.feederId) : undefined;
   const boardId = f ? f.boardId : point.boardId;
-  let place = f ? `circuit ${f.id}` : boardId ? `${boardId} busbar` : 'not placed';
+  let place = f ? tr`circuit ${f.id}` : boardId ? tr`${boardId} busbar` : tr('not placed');
   const problem = study.problems.get(point.id);
   if (problem) return { point, place, problem, ...NONE };
   if (f) {
     const d = point.distanceM ?? f.lengthM;
-    place = d <= 0 ? `${f.id} cable, at ${boardId}` : d >= f.lengthM ? tr`${f.id} cable, far end (${m(f.lengthM)} m)` : `${f.id} cable, ${m(d)} m from ${boardId}`;
+    place = d <= 0 ? tr`${f.id} cable, at ${boardId}` : d >= f.lengthM ? tr`${f.id} cable, far end (${m(f.lengthM)} m)` : tr`${f.id} cable, ${m(d)} m from ${boardId}`;
   }
   const board = boardId ? project.boards.find((b) => b.id === boardId) : undefined;
   const r = study.solution.faultPoints.find((x) => x.id === point.id);

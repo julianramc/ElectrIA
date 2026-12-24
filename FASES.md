@@ -14,10 +14,10 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | 3. Protección y memorias | Lista | 3.1 a 3.6 hechas |
 | 4. Media tensión | Hecha, por unir | Ninguna |
 | 5. Copiloto IA y rayos | En curso | 5.2 (la decide Julián) y 5.6 (falta la norma) |
-| 6. Pulido y publicación | En curso | 6.3, 6.4 y 6.5 |
+| 6. Pulido y publicación | En curso | 6.3 y 6.5 |
 | G. Guías de instalación | En curso | G.1 a G.4 hechas; falta G.5 |
 
-**Siguiente tarea: 6.4.** La 5.2 la decide Julián, la 5.6 espera la NTC 4552, y la 6.3 y la 6.5 esperan su visto bueno.
+**Lo que sigue depende de Julián:** la 5.2 (qué modelo local usar), la 6.3 (publicar la página) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
 ## Cómo tomar una tarea
 
@@ -156,8 +156,8 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 - [x] **6.1 Rendimiento.** Abre en menos de 2 s en un celular de gama media y recalcula 50 circuitos en menos de 300 ms.
   Se cumple en el navegador con el procesador frenado cuatro veces (1,1 s y 81 ms). Falta medirlo en un celular real.
 - [x] **6.2 Accesibilidad.** Contraste AA, zonas de toque de 44 px o más y formularios que funcionen con lector de pantalla. Falta probarla con TalkBack en un celular real.
-- [ ] **6.3 Demo web** en GitHub Pages, sin normas con derechos de autor. Antes hay que cambiar capturas, video y textos, que son del proyecto original.
-- [ ] **6.4 README en español** con capturas, un GIF del flujo completo, licencias de terceros y aviso de prediseño.
+- [ ] **6.3 Demo web** en GitHub Pages, sin normas con derechos de autor. Las capturas y los textos ya son nuestros; falta que Julián la publique.
+- [x] **6.4 README en español** con capturas, un GIF del flujo completo, licencias de terceros y aviso de prediseño.
 - [ ] **6.5 Versión 1.0** con notas de versión.
 
 **Cierra cuando** un colega ingeniero usa la app una semana en obra sin errores que bloqueen, y la demo está publicada.

@@ -368,7 +368,7 @@ export default function LoadScheduleView({
       if (!sheets.length) { onStatus(one ? tr('Choose a format for this panel in Sheets → My formats first.') : tr('No panel of this project has a format yet: choose them in Sheets → My formats.')); return; }
       const excel = kind === 'myXlsx' || kind === 'myXlsxAll', file = one ? `${safeFileName(board.id)}-schedule-my-format` : `${safeFileName(project.name)}-schedules-my-format`;
       const m = excel ? await saveBinary(`${file}.xlsx`, new Uint8Array(await (await import('../../docs/sheetXlsx')).buildXlsx(sheets).xlsx.writeBuffer()), tr('Excel workbook'), 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { output: 'loadSchedule', project, values: one ? { Board: board.id } : undefined }) : await savePdf(`${file}.pdf`, sheetsHtml(sheets, one ? `${project.name} — ${board.id}` : project.name), { cssPages: true }, { output: 'loadSchedule', project, values: one ? { Board: board.id } : undefined }); // each sheet on its own paper
-      if (m) onStatus(one ? m : `${m} — ${sheets.length} panels`);
+      if (m) onStatus(one ? m : tr`${m} — ${sheets.length} panels`);
       return;
     }
     if (kind === 'excel') await exportExcel(...formScope());

@@ -91,3 +91,7 @@ svg .ph-tag.co { color: var(--tx); }
 }
 /* La lista de tableros va arriba en pantallas angostas: con renglones de 44 px necesita más alto para que quepan tres. */
 @media (pointer: coarse) and (max-width: 1000px) { :root[data-palette="electria"] .tree { max-height: 300px; } }
+
+/* El conteo de una tarjeta de resultados pasa al renglón de abajo si no cabe, en vez de salirse. */
+:root[data-palette="electria"] .dash-sub .counts { flex-wrap: wrap; gap: 0 8px; margin-right: 0; }
+:root[data-palette="electria"] .dash-sub .counts > span { white-space: nowrap; }

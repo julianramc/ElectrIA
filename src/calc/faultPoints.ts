@@ -118,8 +118,8 @@ const puOf = (z: { r: number; x: number }): PuValue => ({ r: z.r, x: z.x, z: Mat
 /** En la red 120/240 V: la mayor falla del punto, entre fases o de fase a neutro (src/calc/co/cortocircuitoProyecto.ts). */
 function trifilarFaultPoint(project: Project, point: FaultPoint, board: Board, f?: Feeder): FaultPointResult {
   const d = f ? faultPointDistanceM(point, f) : 0;
-  const place = !f ? `${board.id} busbar` : d <= 0 ? `${f.id} cable, at ${board.id}` : d >= f.lengthM ? tr`${f.id} cable, far end (${m(f.lengthM)} m)` : `${f.id} cable, ${m(d)} m from ${board.id}`;
-  if (f && (d < 0 || d > f.lengthM)) return { point, place: `${f.id} cable`, problem: tr`${m(d)} m is not on the ${m(f.lengthM)} m cable of ${f.id}`, ...NONE };
+  const place = !f ? tr`${board.id} busbar` : d <= 0 ? tr`${f.id} cable, at ${board.id}` : d >= f.lengthM ? tr`${f.id} cable, far end (${m(f.lengthM)} m)` : tr`${f.id} cable, ${m(d)} m from ${board.id}`;
+  if (f && (d < 0 || d > f.lengthM)) return { point, place: tr`${f.id} cable`, problem: tr`${m(d)} m is not on the ${m(f.lengthM)} m cable of ${f.id}`, ...NONE };
   const en = (modo: 'maxima' | 'minima') => (f && d > 0 ? cortoFinal(project, { ...f, lengthM: d }, modo) : cortoTrifilar(project, board.id, modo).valor);
   const max = en('maxima'), min = en('minima');
   if (!max || !min) return { point, place, problem: cortoTrifilar(project, board.id).advertencias[0], ...NONE };
@@ -140,15 +140,15 @@ export function faultPointResult(project: Project, point: FaultPoint): FaultPoin
   const f = point.feederId ? project.feeders.find((x) => x.id === point.feederId) : undefined;
   const boardId = f ? f.boardId : point.boardId;
   const board = boardId ? boardOf(project, boardId) : undefined;
-  if (point.feederId && !f) return { point, place: `circuit ${point.feederId}`, problem: tr`circuit ${point.feederId} is not in the project`, ...NONE };
+  if (point.feederId && !f) return { point, place: tr`circuit ${point.feederId}`, problem: tr`circuit ${point.feederId} is not in the project`, ...NONE };
   if (!board) return { point, place: boardId ? `${boardId} busbar` : 'not placed', problem: boardId ? tr`board ${boardId} is not in the project` : tr('the mark is on no board or circuit'), ...NONE };
   if (esTrifilar(project)) return trifilarFaultPoint(project, point, board, f);
-  let z = impedanceToBoard(project, board.id), place = `${board.id} busbar`, fraction = 0;
+  let z = impedanceToBoard(project, board.id), place = tr`${board.id} busbar`, fraction = 0;
   let split: { near: Impedance; far: Impedance; nearZ: Impedance; farZ: Impedance; farBranches: FaultBranch[] } | undefined;
   if (f) {
     const d = faultPointDistanceM(point, f);
-    place = d <= 0 ? `${f.id} cable, at ${board.id}` : d >= f.lengthM ? tr`${f.id} cable, far end (${m(f.lengthM)} m)` : `${f.id} cable, ${m(d)} m from ${board.id}`;
-    if (d < 0 || d > f.lengthM) return { point, place: `${f.id} cable`, problem: tr`${m(d)} m is not on the ${m(f.lengthM)} m cable of ${f.id}`, ...NONE };
+    place = d <= 0 ? tr`${f.id} cable, at ${board.id}` : d >= f.lengthM ? tr`${f.id} cable, far end (${m(f.lengthM)} m)` : tr`${f.id} cable, ${m(d)} m from ${board.id}`;
+    if (d < 0 || d > f.lengthM) return { point, place: tr`${f.id} cable`, problem: tr`${m(d)} m is not on the ${m(f.lengthM)} m cable of ${f.id}`, ...NONE };
     fraction = f.lengthM > 0 ? d / f.lengthM : 0;
     const zc = busductZ(f, 'max') ?? cableImpedance(f.cableCsaMm2, f.lengthM, runsOf(f), feederFamily(project, f));
     const loop = (f.cores >= 3 ? 1 : 2) * fraction; // a 2-core circuit: the fault returns in the neutral

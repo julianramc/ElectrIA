@@ -110,12 +110,12 @@ export function buildResults(data: CalcData, scope: Scope): Results {
   if (amp) compliance.push({ check: tr('Cable capacity (Ib ≤ Iz)'), item: amp.feeder.id, calculated: `${fig.current(amp.ib)} A`, requirement: `${fig.current(amp.ampacity)} A`, margin: `${fig.current(amp.ampacity - amp.ib)} A`, status: worst(withFinals.map((r) => r.ampacityStatus)) });
   if (withFinals.length) {
     const off = withFinals.filter((r) => r.protectionStatus !== 'ok').length;
-    compliance.push({ check: tr('Overload protection (Ib ≤ In ≤ Iz)'), item: `${withFinals.length} circuits`, calculated: tr`${withFinals.length - off} of ${withFinals.length} meet it`, requirement: tr('All circuits'), margin: off ? `${off} circuit(s)` : '—', status: worst(withFinals.map((r) => r.protectionStatus)) });
+    compliance.push({ check: tr('Overload protection (Ib ≤ In ≤ Iz)'), item: tr`${withFinals.length} circuits`, calculated: tr`${withFinals.length - off} of ${withFinals.length} meet it`, requirement: tr('All circuits'), margin: off ? tr`${off} circuit(s)` : '—', status: worst(withFinals.map((r) => r.protectionStatus)) });
   }
   const limited = withFinals.filter((r) => r.limits);
   if (limited.length) {
     const off = limited.filter((r) => r.limits!.status !== 'ok');
-    compliance.push({ check: tr('Authority cable / breaker limits'), item: off[0]?.feeder.id ?? `${limited.length} circuits`, calculated: tr`${limited.length - off.length} of ${limited.length} meet it`, requirement: tr('All circuits'), margin: off.length ? `${off.length} circuit(s)` : '—', status: off.length ? 'bad' : 'ok' });
+    compliance.push({ check: tr('Authority cable / breaker limits'), item: off[0]?.feeder.id ?? tr`${limited.length} circuits`, calculated: tr`${limited.length - off.length} of ${limited.length} meet it`, requirement: tr('All circuits'), margin: off.length ? tr`${off.length} circuit(s)` : '—', status: off.length ? 'bad' : 'ok' });
   }
   const rated = sums.filter((s) => s.loadingPct !== undefined);
   const busy = pick(rated, (s) => s.loadingPct!);

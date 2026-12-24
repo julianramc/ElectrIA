@@ -53,8 +53,8 @@ export function validateReport(v: ValidationInput): ReportIssue[] {
   // Results: failures, warnings, invalid numbers
   for (const s of v.sections) {
     const bad = s.statuses.filter((x) => x === 'bad').length, warn = s.statuses.filter((x) => x === 'warn').length;
-    if (bad) add('error', tr('Failed calculations'), `${s.title}: ${bad} check(s) FAIL.`);
-    if (warn) add('warning', tr('Warnings'), `${s.title}: ${warn} check(s) WARNING.`);
+    if (bad) add('error', tr('Failed calculations'), tr`${s.title}: ${bad} check(s) FAIL.`);
+    if (warn) add('warning', tr('Warnings'), tr`${s.title}: ${warn} check(s) WARNING.`);
     // Empty / broken tables
     const shown = s.tables.filter((t) => t.rows.length);
     if (!shown.length && !s.verification?.rows.length) add('warning', tr('Empty sections'), tr`${s.title}: nothing in scope — the section has no results.`);

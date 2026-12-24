@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { cellAt, cellName, colName, shiftFormula } from '../calc/sheetFormula';
 import { panelKindOf } from '../model/addPanel';
 import { projectFormat, type PanelCategory } from '../model/scheduleFormats';
@@ -26,7 +27,7 @@ export const LINK_FIELDS: { key: string; label: string; kind: 'cell' | 'row'; ty
   // A point column's own heading and watts per unit, as the Excel template has them.
   ...POINT_TYPES.flatMap((t) => [
     { key: `label.${t.value}`, label: `Heading: ${t.label}`, kind: 'cell' as const, typed: false },
-    { key: `wattUnit.${t.value}`, label: `Watts per unit: ${t.label}`, kind: 'cell' as const, typed: false }
+    { key: `wattUnit.${t.value}`, label: tr`Watts per unit: ${t.label}`, kind: 'cell' as const, typed: false }
   ]),
   ...([
     ['row.sl', 'Serial number', false], ['row.ref', 'Circuit reference', false], ['row.phase', 'Phase', false], ['row.room', 'Room / area', true], ['row.description', 'Circuit description', false], ['row.watts', 'Circuit load, W', true],
@@ -93,15 +94,15 @@ export function templateIssues(sheet: Sheet): TemplateIssue[] {
   const issues: TemplateIssue[] = [], available = new Map(linkFields(link.category).map((f) => [f.key, f]));
   if (!Number.isInteger(link.firstRow) || link.firstRow < 1 || link.firstRow > MAX_ROWS) issues.push({ level: 'error', message: 'Choose a valid first circuit row.' });
   const dataColumns = Object.entries(link.columns).filter(([, field]) => field !== 'own');
-  if (!dataColumns.length) issues.push({ level: 'error', message: `Link at least one ${link.category === 'md' ? 'feeder' : 'circuit'} field in the repeating row.` });
+  if (!dataColumns.length) issues.push({ level: 'error', message: tr`Link at least one ${link.category === 'md' ? tr('feeder') : tr('circuit')} field in the repeating row.` });
   for (const [letters, field] of Object.entries(link.columns)) {
     const known = available.get(field);
     if (!known || known.kind !== 'row') issues.push({ level: 'error', message: `Column ${letters} uses an unknown row field: ${field}.` });
   }
   for (const [cell, binding] of Object.entries(link.cells)) {
     const at = cellAt(cell), known = available.get(binding.field);
-    if (!at) issues.push({ level: 'error', message: `Linked cell ${cell} is not a valid cell reference.` });
-    else if (inBlock(link, at.row)) issues.push({ level: 'error', message: `Linked cell ${cell} overlaps the repeating row.` });
+    if (!at) issues.push({ level: 'error', message: tr`Linked cell ${cell} is not a valid cell reference.` });
+    else if (inBlock(link, at.row)) issues.push({ level: 'error', message: tr`Linked cell ${cell} overlaps the repeating row.` });
     if (!known || known.kind !== 'cell') issues.push({ level: 'error', message: `Cell ${cell} uses an unknown fixed field: ${binding.field}.` });
   }
   if (!Object.keys(link.cells).length) issues.push({ level: 'warning', message: 'No project, panel or summary cells are linked.' });
@@ -499,17 +500,17 @@ type Place = { refused: string } | { plain: true } | { key: string; letters: str
 function placeOf(sheet: Sheet, k: string): Place {
   const link = sheet.link, p = cellAt(k)!, at = link && linkAt(sheet, p.row, p.col);
   if (!link || !at || at.own) return { plain: true };
-  if (linkMode(link) === 'output') return { refused: `${k} is filled from the project (output-only template).` };
-  if (link.cells[k]) return { refused: `${k} is filled from the project (${at.label}).` };
-  if (!linkFields(link.category).find((f) => f.key === at.field)?.typed) return { refused: `${k} is worked out by the app (${at.label}).` };
-  if (at.field === 'row.watts' && Object.values(link.columns).some((f) => f.startsWith('row.points.'))) return { refused: `${k}: the load comes from the points columns.` };
+  if (linkMode(link) === 'output') return { refused: tr`${k} is filled from the project (output-only template).` };
+  if (link.cells[k]) return { refused: tr`${k} is filled from the project (${at.label}).` };
+  if (!linkFields(link.category).find((f) => f.key === at.field)?.typed) return { refused: tr`${k} is worked out by the app (${at.label}).` };
+  if (at.field === 'row.watts' && Object.values(link.columns).some((f) => f.startsWith('row.points.'))) return { refused: tr`${k}: the load comes from the points columns.` };
   const i = p.row - link.firstRow, boardN = link.rows.filter((x) => !x.startsWith('new:')).length, letters = colName(p.col);
   if (i >= boardN) return { added: i - boardN, letters };
   const key = link.rows[i];
   if (!key) return { plain: true };
   if (key.startsWith('spare:')) {
-    if (link.category === 'md') { if (!['row.device', 'row.rating', 'row.fault', 'row.remarks'].includes(at.field)) return { refused: `${k}: a spare way takes only its device, rating, fault duty and remarks.` }; }
-    else if (at.field !== 'row.mcb' && at.field !== 'row.remarks') return { refused: `${k}: a spare way takes only its MCB rating and remarks.` };
+    if (link.category === 'md') { if (!['row.device', 'row.rating', 'row.fault', 'row.remarks'].includes(at.field)) return { refused: tr`${k}: a spare way takes only its device, rating, fault duty and remarks.` }; }
+    else if (at.field !== 'row.mcb' && at.field !== 'row.remarks') return { refused: tr`${k}: a spare way takes only its MCB rating and remarks.` };
   }
   return { key, letters };
 }

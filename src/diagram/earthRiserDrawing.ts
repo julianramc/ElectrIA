@@ -278,7 +278,7 @@ export function earthRiserDrawing(project: Project, buildingId: string, opts: Ea
         const landingOnBar = r.floors[0].boards.filter((b) => !b.toBoard && b.riser === bar.riser);
         const cond = formatPanelConductors(landingOnBar);
         const conductors = r.typical && cond !== '—' ? `${cond} / level` : cond;
-        rows.push([n ? '' : r.typical ? r.label.replace(/^TYPICAL /, '') : r.label, bar.tag, r.typical ? `${panels} (${r.floors.length} levels)` : String(panels), conductors, panels ? fno ?? '—' : '—']);
+        rows.push([n ? '' : r.typical ? r.label.replace(/^TYPICAL /, '') : r.label, bar.tag, r.typical ? tr`${panels} (${r.floors.length} levels)` : String(panels), conductors, panels ? fno ?? '—' : '—']);
       });
       if (!r.bars.length) rows.push([r.typical ? r.label.replace(/^TYPICAL /, '') : r.label, tr('— no riser'), '—', '—', '—']);
     }

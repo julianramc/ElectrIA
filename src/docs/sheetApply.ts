@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { circuitWatts } from '../calc/loadSchedule';
 import { addCircuit, updateCircuit } from '../model/schedule';
 import { addOutgoingFeeder } from '../model/mdFeeders';
@@ -58,11 +59,11 @@ export function dbKit(link: SheetLink, board: Board): Kit<SheetEdit, DbSheet> {
         if (!field || field === 'own' || y < 0) continue;
         if (field === 'row.watts') {
           const n = Number(text.trim().replace(',', '.'));
-          if (text.trim() !== '' && Number.isFinite(n) && n > 0) { watts = n; ok.add(letters); } else reject({ cell, text: `"${text}" is not a load in watts` });
+          if (text.trim() !== '' && Number.isFinite(n) && n > 0) { watts = n; ok.add(letters); } else reject({ cell, text: tr`"${text}" is not a load in watts` });
           continue;
         }
         const ck = columnOf(field), x = tbl.sheetCols.findIndex((c) => c.key === ck);
-        if (x < 0) { reject({ cell, text: `${labelOf(link, field)} is not a column of this DB` }); continue; }
+        if (x < 0) { reject({ cell, text: tr`${labelOf(link, field)} is not a column of this DB` }); continue; }
         const row = tbl.rows[y];
         if (row.type === 'spare' && row.spare.kind === 'space' && ck === 'mcb') { reject({ cell, text: 'a space has no breaker' }); continue; }
         if (!isItemizedCell(tbl, y, x) && !isEditable(tbl, y, x)) { reject({ cell, text: `${labelOf(link, field)} cannot be changed on this row` }); continue; }
@@ -75,7 +76,7 @@ export function dbKit(link: SheetLink, board: Board): Kit<SheetEdit, DbSheet> {
     wants: (o) => Object.entries(o).some(([l, t]) => { const f = link.columns[l]; return t.trim() !== '' && (f === 'row.room' || f === 'row.watts' || (f?.startsWith('row.points.') && Number(t) > 0)); }),
     need: 'a description or a load',
     add(p, boardId, slot) {
-      try { return addCircuit(p, boardId, slot?.phase, slot?.way); } catch { return `no free way on ${boardId}`; }
+      try { return addCircuit(p, boardId, slot?.phase, slot?.way); } catch { return tr`no free way on ${boardId}`; }
     }
   };
 }
@@ -104,7 +105,7 @@ export function mdPrepare(link: SheetLink, p: Project, tbl: MdSheet, y: number, 
     else if (field === 'row.device') device = [letters, text];
     else if (MD_COLUMN[field]) test(tbl.keys.indexOf(MD_COLUMN[field]), text, [letters], cellOf(letters), field);
   }
-  if (device && !DEVICES.some((d) => d === device![1].trim().toUpperCase())) { reject({ cell: cellOf(device[0]), text: `"${device[1]}" is not ACB, MCCB or ISOL` }); device = undefined; }
+  if (device && !DEVICES.some((d) => d === device![1].trim().toUpperCase())) { reject({ cell: cellOf(device[0]), text: tr`"${device[1]}" is not ACB, MCCB or ISOL` }); device = undefined; }
   if (device || rating) {
     const now = mdPresent(tbl.rows[y], tbl.board), dev = device ? device[1].trim().toUpperCase() as MdColKey : now.device;
     const [letters, field] = rating ? [rating[0], 'row.rating'] : [device![0], 'row.device'];
@@ -202,7 +203,7 @@ export function pendingMarks(project: Project, sheet: Sheet): Record<string, { k
   if (!link || !boardId) return marks;
   const r = run(project, sheet);
   const rows = link.category === 'md' ? [] : loadScheduleRows(r.project, boardId).rows; // a panel schedule has no check kind in this step
-  const checkOf = (key: string) => { const row = rows.find((x) => keyOf(x.f) === key); const why = row && (row.status !== 'ok' || row.belowMin) ? rowReasons(r.project, row) : []; return why.length ? `After Apply this circuit needs a check: ${why.join('; ')}` : undefined; };
+  const checkOf = (key: string) => { const row = rows.find((x) => keyOf(x.f) === key); const why = row && (row.status !== 'ok' || row.belowMin) ? rowReasons(r.project, row) : []; return why.length ? tr`After Apply this circuit needs a check: ${why.join('; ')}` : undefined; };
   const mark = (cell: string, field: string, key: string | undefined, a?: number) => {
     const ref = r.refs.find((x) => x.cell === cell || (a !== undefined && x.row === a));
     const text = ref ? undefined : key && link.category !== 'md' && ['row.mcb', 'row.wire', 'row.ecc'].includes(field) ? checkOf(key) : undefined;

@@ -116,7 +116,7 @@ export function SheetList({ project, active, selectedBoardId, onActive, onChange
             {schematic && (<>
             <div className="st-menu-h">{tr('SLD')}</div>
             <button onClick={() => void newFromSelection()}>{tr`Panel and its branch${selectedBoardId ? ` (${selectedBoardId})` : '…'}`}</button>
-            <button onClick={() => { close(); const r = addSheet(set, [], `SLD — sheet ${set.sheets.length + 1}`); save(r.set); onActive(r.id); }}>{tr('Empty sheet (tick panels)')}</button>
+            <button onClick={() => { close(); const r = addSheet(set, [], tr`SLD — sheet ${set.sheets.length + 1}`); save(r.set); onActive(r.id); }}>{tr('Empty sheet (tick panels)')}</button>
             {(() => {
               // One legend sheet per set: open it if it is already there.
               const legend = set.sheets.find((x) => x.kind === 'legend');
@@ -159,7 +159,7 @@ export function SheetList({ project, active, selectedBoardId, onActive, onChange
                 close();
                 const r = addPlanSheets(set, project, t);
                 if (!r.ids.length) { onStatus(planLevels(project, t).length ? tr`Every level's ${PLAN_LABEL[t].toLowerCase()} is in the set` : tr`Nothing placed for the ${PLAN_LABEL[t].toLowerCase()} yet (Design CAD → ${t === 'containment' ? tr('Cables and boards') : tr('Devices')})`); return; }
-                save(r.set); onActive(r.ids[0]); onStatus(`${r.ids.length} ${PLAN_LABEL[t].toLowerCase()} sheet(s) added`);
+                save(r.set); onActive(r.ids[0]); onStatus(tr`${r.ids.length} ${PLAN_LABEL[t].toLowerCase()} sheet(s) added`);
               }}>{tr`${PLAN_LABEL[t]}s — all levels`}</button>
             ))}
           </div>

@@ -1,111 +1,111 @@
 {
   "schemaVersion": 1,
   "name": "ElectrIA",
-  "tagline": "Low-voltage electrical design in one workspace.",
-  "summary": "An open-source, offline-first workspace for single-line diagrams, load schedules, electrical calculations, drawings and reports. Projects remain under the engineer's control as local files. Based on LV Design Studio.",
+  "tagline": "Diseño eléctrico para Colombia, sin internet.",
+  "summary": "App gratuita y de código abierto para diseñar instalaciones eléctricas en Colombia: cuadro de cargas, unifilar, calibres, regulación, protecciones, solar, media tensión y memoria de cálculo. Los cálculos muestran sus pasos y el numeral de la norma. Funciona sin internet y tus proyectos quedan en tu equipo. Está basada en LV Design Studio.",
   "facts": [
-    "No sign-in required",
-    "Projects remain under your control",
-    "MIT or Apache-2.0 licence"
+    "Sin cuenta ni registro",
+    "Tus proyectos quedan en tu equipo",
+    "Licencia MIT o Apache 2.0"
   ],
-  "engineeringStatus": "The calculations are first-pass design checks, not a substitute for an engineer's verified study. Built-in cable values are approximate references until replaced with manufacturer data, and some study methods are intentionally simplified. Nothing in the app constitutes approval by an electrical authority.",
+  "engineeringStatus": "Es un prediseño. No reemplaza el diseño ni la firma de un ingeniero electricista con matrícula profesional, que debe revisar los datos, los cálculos y la obra. Algunos métodos son simplificados a propósito, y ninguna entidad ni operador de red avala la app.",
   "capabilities": [
     {
-      "title": "Network and schedules",
-      "description": "Build board hierarchies, load schedules and single-line diagrams from the same project data."
+      "title": "Baja tensión",
+      "description": "Cuadro de cargas, demanda por la NTC 2050 y por EPM, calibre, tubería, caída de tensión, cortocircuito, coordinación de protecciones y puesta a tierra."
     },
     {
-      "title": "Electrical calculations",
-      "description": "Check cable and breaker sizing, voltage drop, short circuit, earthing, protection coordination, transformers, generators and power factor correction."
+      "title": "Solar",
+      "description": "Energía de un año hora por hora con el sol de las 32 capitales, baterías y excedentes según la CREG 174 de 2021."
     },
     {
-      "title": "Drawings and deliverables",
-      "description": "Prepare drawing sheets, schedules, bills of quantities and engineering reports from the current design model."
+      "title": "Media tensión",
+      "description": "Transformador, red aérea a 13,2 kV, estructuras y retenidas, con las normas de EPM."
     },
     {
-      "title": "Independent cross-checks",
-      "description": "Compare selected studies with optional OpenDSS and pandapower engines installed on your own computer."
+      "title": "Consulta y obra",
+      "description": "Preguntas al RETIE con el artículo y su página, y guías de instalación con esquema en 3D, materiales y pasos."
     }
   ],
   "screenshots": [
     {
-      "file": "10-overview-design-stages.png",
-      "title": "Overview and design stages",
-      "description": "Each stage's checklist, its stage gate and the key project figures."
+      "file": "02-cuadro-de-cargas.png",
+      "title": "Cuadro de cargas",
+      "description": "Los circuitos de una casa a 120/240 V, con su interruptor, su calibre y el balance entre fases."
     },
     {
-      "file": "01-single-line-diagram.png",
-      "title": "Single line diagram",
-      "description": "IEC and DEWA symbols, the panel tree and board properties."
+      "file": "03-unifilar.png",
+      "title": "Diagrama unifilar",
+      "description": "Sale de los mismos datos del cuadro y se puede editar arrastrando equipos."
     },
     {
-      "file": "02-load-schedule.png",
-      "title": "Load schedule",
-      "description": "The DEWA connected-load and maximum-demand schedule for the selected board."
+      "file": "04-caida-de-tension.png",
+      "title": "Caída de tensión",
+      "description": "Por tramos, separando lo que obliga el RETIE de lo que recomienda la NTC 2050."
     },
     {
-      "file": "03-transformer-generator.png",
-      "title": "Transformer and generator sizing",
-      "description": "Transformer fault level and regulation, plus generator sizing with motor starting."
+      "file": "05-energia-solar.png",
+      "title": "Energía solar",
+      "description": "Los paneles, el inversor y la energía de un año con la radiación del sitio."
     },
     {
-      "file": "04-power-factor-correction.png",
-      "title": "Power factor correction",
-      "description": "Central, group or individual correction with staged and detuned banks."
+      "file": "06-red-aerea.png",
+      "title": "Red aérea de media tensión",
+      "description": "Caída, carga del conductor y pérdidas, tramo por tramo."
     },
     {
-      "file": "05-earthing-with-panel-tree.png",
-      "title": "Earthing",
-      "description": "Earthing results filtered by the selected panel and its downstream boards."
+      "file": "07-preguntar-al-retie.png",
+      "title": "Preguntar al RETIE",
+      "description": "Escribes con tus palabras y sale el artículo, con su página. Sin internet."
     },
     {
-      "file": "06-study-reports.png",
-      "title": "Study reports",
-      "description": "Select boards and studies, then prepare PDF or Excel engineering deliverables."
+      "file": "08-guia-de-instalacion.png",
+      "title": "Guías de instalación",
+      "description": "Cómo se conecta, en 3D y en plano, con materiales y pasos para chulear."
     },
     {
-      "file": "07-cable-tray-schedule.png",
-      "title": "Cable tray schedule",
-      "description": "Route paths, tray sizing, grouping derating, cross-sections and quantities."
+      "file": "09-memoria-de-calculo.png",
+      "title": "Memoria de cálculo",
+      "description": "Tres páginas del PDF: cada fórmula, con los números puestos y su norma."
     },
     {
-      "file": "08-quick-calculators.png",
-      "title": "Quick calculators",
-      "description": "Fast checks for current, power, cable sizing, voltage drop, transformers and more."
+      "file": "10-en-el-celular.png",
+      "title": "En el celular",
+      "description": "La misma app en Android, con botones grandes y sin internet."
     },
     {
-      "file": "09-projects-dashboard.png",
-      "title": "Projects dashboard",
-      "description": "Recent local projects, status, search and duplication."
+      "file": "01-inicio.png",
+      "title": "Inicio",
+      "description": "Tus proyectos, las guías y las preguntas al RETIE en una sola pantalla."
     }
   ],
   "getInvolved": {
-    "intro": "ElectrIA is developed in the open. Follow the releases, report what does not work, and share the engineering data that improves the built-in references.",
+    "intro": "ElectrIA se desarrolla a la vista de todos. Cuenta qué no funciona y comparte los datos que mejoran sus tablas.",
     "linkedin": "https://www.linkedin.com/in/palanisami-govindasamy/",
     "items": [
       {
-        "title": "Follow the original project",
-        "description": "ElectrIA is based on LV Design Studio. Its developer, who is not part of ElectrIA, shares news of the original project on LinkedIn.",
-        "linkLabel": "Follow on LinkedIn",
-        "target": "linkedin"
-      },
-      {
-        "title": "Report a problem",
-        "description": "Open an issue with the steps that led to the problem. In the app, Help has Copy error log, which gives the details to paste in.",
-        "linkLabel": "Open an issue",
+        "title": "Reporta un problema",
+        "description": "Abre un reporte con los pasos que llevaron al problema. En la app, Ayuda tiene un botón para copiar el registro de errores.",
+        "linkLabel": "Abrir un reporte",
         "target": "issue"
       },
       {
-        "title": "Share engineering data",
-        "description": "Authority rules, manufacturer cable and breaker data and schedule formats can be reviewed for the built-in references. Name the source document so that it can be checked.",
-        "linkLabel": "Suggest data or an idea",
+        "title": "Comparte datos técnicos",
+        "description": "Sirven catálogos de conductores e interruptores, y normas de otros operadores de red. Di de qué documento salen, para poder comprobarlos.",
+        "linkLabel": "Proponer datos o una idea",
         "target": "issue"
       },
       {
-        "title": "Contribute code",
-        "description": "The source is open under the MIT or Apache-2.0 licence. The README gives the setup and the test commands.",
-        "linkLabel": "View the source",
+        "title": "Aporta código",
+        "description": "El código es abierto, con licencia MIT o Apache 2.0. El README dice cómo arrancarlo y cómo correr las pruebas.",
+        "linkLabel": "Ver el código",
         "target": "source"
+      },
+      {
+        "title": "Conoce el proyecto original",
+        "description": "ElectrIA está basada en LV Design Studio. Su autor no hace parte de ElectrIA y publica las novedades del suyo en LinkedIn.",
+        "linkLabel": "Seguirlo en LinkedIn",
+        "target": "linkedin"
       }
     ]
   }

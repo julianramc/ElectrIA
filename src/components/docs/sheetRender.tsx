@@ -357,7 +357,7 @@ export async function exportEverythingZip(project: Project, set: DrawingSet, run
         parts.push(one); titles.push(`${p.s.number}  ${p.s.title}`);
         zip.file(`PDF/${safeFileName(`${p.s.number}${p.s.rev ? `_Rev${p.s.rev}` : ''}`)}.pdf`, one);
       }
-      zip.file(`${safeFileName(tr`${project.name} drawing set`)}.pdf`, await (await import('../../docs/mergePdf')).mergePdfs(parts, `${project.name} · drawings · ${revisionStamp(project)}`, titles));
+      zip.file(`${safeFileName(tr`${project.name} drawing set`)}.pdf`, await (await import('../../docs/mergePdf')).mergePdfs(parts, tr`${project.name} · drawings · ${revisionStamp(project)}`, titles));
     }
     zip.file(`${safeFileName(tr`${project.name} drawing register`)}.xlsx`, await (await import('../../docs/formWorkbook')).workbookBytes((await import('../../docs/registerWorkbook')).buildRegisterWorkbook(project, set, sizes)));
     const m = await saveBinary(`${safeFileName(`${project.name} drawings`)}.zip`, await zip.generateAsync({ type: 'uint8array' }), 'ZIP', 'zip', 'application/zip', { output: 'drawingsZip', project });
@@ -415,7 +415,7 @@ export async function exportDrawingSet(project: Project, set: DrawingSet, run: C
     }
     const d = await renderDrawingSetPdf(project, set, run, toBytes, only, withRegister);
     const m = await saveBinary(d.name, d.bytes, 'PDF', 'pdf', 'application/pdf', { output: issued ? 'issuedDrawingsPdf' : 'drawingPdf', project, values: issued });
-    if (m) onStatus(`${m} — ${d.sheets} sheets${d.register ? ' + register' : ''}`);
+    if (m) onStatus(tr`${m} — ${d.sheets} sheets${d.register ? tr(' + register') : ''}`);
   } catch (e) {
     onStatus(tr`Export failed: ${e instanceof Error ? e.message : String(e)}`);
   }

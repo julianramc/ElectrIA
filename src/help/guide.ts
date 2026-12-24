@@ -39,7 +39,7 @@ export const QUICK_PATHS: QuickPath[] = [
   { task: tr('UPS or solar PV'), where: tr('Stages → 2 Schematic → UPS & battery / Solar PV'), steps: tr('Loads or roof → size → PDF.'), go: 'ups' },
   { task: tr('Substation room size (DM)'), where: tr('Stages → 1 Concept → Substation area'), steps: tr('Number and size of transformers → minimum room area.'), go: 'substation-area' },
   { task: tr('Voltage drop / earthing check'), where: tr('Stages → 3 Detailed design → the study'), steps: tr('Run (F5) → click a board in the tree to filter.'), go: 'earthing' },
-  { task: tr('Project at a glance / client summary'), where: 'Project → Overview', steps: tr('Numbers, charts, to-do → 1-page PDF.'), go: 'dashboard' }
+  { task: tr('Project at a glance / client summary'), where: tr('Project → Overview'), steps: tr('Numbers, charts, to-do → 1-page PDF.'), go: 'dashboard' }
 ];
 
 export interface ChecklistItem { id: string; label: string; done: boolean; go: MainView | 'settings' }

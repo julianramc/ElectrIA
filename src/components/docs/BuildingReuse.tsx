@@ -111,7 +111,7 @@ export function ReuseDialog({ project, onAdd, onClose, onStatus }: {
     if (!result) return;
     const from = source?.kind === 'preset' ? `preset "${source.preset.name}"` : `“${source?.name}”`;
     const extra = [
-      result.rooms ? `${result.rooms} rooms` : '',
+      result.rooms ? tr`${result.rooms} rooms` : '',
       result.unitTypesAdded.length ? tr`${result.unitTypesAdded.length} flat layouts` : '',
       result.roomTypesAdded.length ? tr`${result.roomTypesAdded.length} room types` : '',
       roomTypes === 'replace' && result.roomTypesDiffer.length ? tr`${result.roomTypesDiffer.length} room types updated` : ''

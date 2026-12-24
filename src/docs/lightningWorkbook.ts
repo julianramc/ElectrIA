@@ -118,7 +118,7 @@ function addRiskSheet(wb: ExcelJS.Workbook, project: Project, i: LpsInputs) {
   const blank = (...keys: (keyof typeof RK)[]) => `OR(${keys.map((x) => `${c(x)}=""`).join(',')})`;
   const size = (key: 'length' | 'width' | 'height', x: number) => (k.shape === 'rectangle' ? { formula: `IF(${b(key)}="","",${b(key)})`, result: x > 0 ? x : '' } : null);
   const inputs: [string, ExcelJS.CellValue, string][] = [
-    [tr('Thunderstorm days'), v(k.thunderDays), 'days/yr'], [tr('Strike point ratio'), v(k.strikeRatio), ''], [tr('Measured strike density (optional)'), v(k.strikeDensity), '/km²/yr'],
+    [tr('Thunderstorm days'), v(k.thunderDays), tr('days/yr')], [tr('Strike point ratio'), v(k.strikeRatio), ''], [tr('Measured strike density (optional)'), v(k.strikeDensity), '/km²/yr'],
     [tr('Building length'), size('length', i.lengthM), 'm'], [tr('Building width'), size('width', i.widthM), 'm'], [tr('Building height'), size('height', i.heightM), 'm'],
     [tr('Collection area, entered (optional)'), k.shape === 'rectangle' ? null : v(risk.collectionAreaM2), 'm²'],
     [tr('Location factor'), v(k.locationFactor), ''], [tr('Fire risk factor'), v(k.fireRisk), ''], [tr('Fire provisions factor'), v(k.fireProvisions), ''],

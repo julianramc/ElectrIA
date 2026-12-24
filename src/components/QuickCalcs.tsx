@@ -548,7 +548,7 @@ export default function QuickCalcs({ project }: { project: Project }) {
 
         <Card id="ohm" title={tr('Ohm\'s law & power')} errors={oErrors} onReset={resetO} formula="V = I · R;  P = V · I = I² · R = V² ÷ R  (DC / resistive)"
           result={oRes?.invalid ? <Warn>{oRes.invalid}</Warn> : oRes ? <><Out label={tr('Voltage')} value={fmt(oRes.v, 3)} unit="V" /><Out label={enEspanol() ? tr('Corriente') : tr('Current')} value={fmt(oRes.i, 3)} unit="A" /><Out label={tr('Resistance')} value={fmt(oRes.r, 3)} unit="Ω" /><Out label={enEspanol() ? tr('Potencia') : tr('Power')} value={fmt(oRes.p, 3)} unit="W" /></> : null}>
-          <Pick field="known" label={tr('You know')} value={o.known} options={Object.entries(oKnown).map(([k, x]) => [k, `${x[0]} and ${x[2]}`] as [string, string])} onChange={(x) => setO('known', x)} />
+          <Pick field="known" label={tr('You know')} value={o.known} options={Object.entries(oKnown).map(([k, x]) => [k, tr`${x[0]} and ${x[2]}`] as [string, string])} onChange={(x) => setO('known', x)} />
           <Field label={ok2[0]} v={o} k="x" set={setO} unit={ok2[1]} />
           <Field label={ok2[2]} v={o} k="y" set={setO} unit={ok2[3]} />
         </Card>
