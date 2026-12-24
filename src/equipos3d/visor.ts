@@ -5,7 +5,7 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { montar, type Armado } from './montar';
-import type { EstadoMontaje, Montaje } from './tipos';
+import type { EstadoMontaje, Montaje, Punto } from './tipos';
 
 /** Muestra un montaje en un canvas: se gira, se acerca, resalta los cables de un paso y enseña por dónde pasa la corriente.
  * Solo dibuja cuando algo cambia, para no gastar la batería. */
@@ -22,7 +22,7 @@ export interface Visor {
 }
 
 const PUNTOS_POR_CM = 0.12, VELOCIDAD = 14;
-const HACIA: [number, number, number] = [0.24, 0.12, 1];
+const DE_FRENTE: Punto = [0.24, 0.12, 1];
 
 /** Un letrero que siempre mira al frente y no lo tapa nada. */
 function letrero(texto: string, circulo: boolean): Sprite {
@@ -58,6 +58,7 @@ function soltar(o: Object3D) {
 
 /** Falla si el equipo no tiene WebGL: quien llama muestra el esquema plano. `alPerder`: el sistema quitó la tarjeta gráfica. */
 export function crearVisor(canvas: HTMLCanvasElement, m: Montaje, alPerder: () => void): Visor {
+  const desde = m.desde ?? DE_FRENTE;
   const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const pintor = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
   pintor.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -126,7 +127,7 @@ export function crearVisor(canvas: HTMLCanvasElement, m: Montaje, alPerder: () =
     const hasta = c.getCenter(new Vector3()), d1 = distancia(c);
     if (ya || quieto) {
       const dir = camara.position.clone().sub(mando.target);
-      if (dir.lengthSq() < 1e-6) dir.set(...HACIA);
+      if (dir.lengthSq() < 1e-6) dir.set(...desde);
       mando.target.copy(hasta);
       camara.position.copy(hasta).addScaledVector(dir.normalize(), d1);
       viaje = null;
@@ -213,7 +214,7 @@ export function crearVisor(canvas: HTMLCanvasElement, m: Montaje, alPerder: () =
     pintor.setSize(w, h, false);
     camara.aspect = w / h;
     camara.updateProjectionMatrix();
-    if (primera) camara.position.copy(todo.getCenter(mando.target)).add(new Vector3(...HACIA));
+    if (primera) camara.position.copy(todo.getCenter(mando.target)).add(new Vector3(...desde));
     primera = false;
     irA(resaltados ? cajaDe(resaltados) : todo, true);
   };
@@ -243,7 +244,7 @@ export function crearVisor(canvas: HTMLCanvasElement, m: Montaje, alPerder: () =
     },
     libre: (si) => { canvas.style.touchAction = si ? 'none' : 'pan-y'; mando.enablePan = si; pedir(); },
     reencuadrar: () => {
-      camara.position.copy(mando.target).add(new Vector3(...HACIA));
+      camara.position.copy(mando.target).add(new Vector3(...desde));
       irA(resaltados ? cajaDe(resaltados) : todo, true);
     },
     cerrar: () => {

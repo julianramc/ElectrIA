@@ -73,5 +73,7 @@ export interface Montaje {
   cables: CableMontado[];
   /** Por defecto todo cuelga de una pared. */
   sinPared?: boolean;
+  /** Desde dónde se mira al abrirlo, contado desde el centro. Por defecto, de frente y un poco desde arriba. */
+  desde?: Punto;
   funciona?: Funcionamiento;
 }
