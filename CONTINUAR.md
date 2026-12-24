@@ -1,9 +1,9 @@
 # CONTINUAR: estado de ElectrIA
 
-Actualizado: 23 dic 2026 · Rama: `fase-1-4-pantallas-espanol` · Base: LV Design Studio v2.559.0
+Actualizado: 23 dic 2026 · Rama: `fase-2-1-simulacion-solar` · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 2.1, simulación solar** (portar de pvlib la posición solar y la irradiancia). La Fase 1 está terminada y unida a
-`main`. pvlib y SAM ya están en `..\referencias\`.
+**Siguiente tarea: 2.2, datos de radiación** (importar un año horario por ubicación y guardarlo en el proyecto). La Fase 1 está unida a
+`main`; la 2.1 está en esta rama.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -211,3 +211,17 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
 
 **La fase cierra cuando** el ejemplo se arma completo en español, el unifilar muestra los colores del RETIE y las pruebas IEC siguen
 pasando. Cumplido.
+
+## Fase 2: solar y conductores
+
+- [x] **2.1** `src/calc/fv/`, portado de pvlib 0.16.2 (en `..\referencias\pvlib-python`; licencia en `THIRD_PARTY.md`): posición solar SPA, irradiancia en
+  plano inclinado (Perez 1990), reflexión del vidrio, temperatura de celda (Sandia) y potencia DC y AC de PVWatts. `instanteFv` da el resultado
+  con pasos, avisos y referencias. Todavía no lo usa ninguna pantalla.
+  - Con el año típico completo de Medellín y 5 kWp, la energía AC coincide con pvlib en más de 10 cifras, en dos orientaciones. El plan
+    pedía menos de 3 %. Las pruebas del repositorio usan 288 de esas horas; `tools/solar/referencia_pvlib.py` las vuelve a generar.
+  - Coincidir con pvlib prueba el cálculo, no la exactitud frente a una planta real: esa depende de los datos y de las pérdidas supuestas.
+  - **La hora importa:** la NSRDB da valores instantáneos a mitad de hora (:30, en UTC). El sol se calcula en ese minuto.
+  - **Viento:** Sandia lo pide a 10 m y la NSRDB lo da a 2 m (dicho en el archivo). Usarlo sin corregir calienta de más la celda y baja la
+    energía. Corregirlo en la 2.3, con una fuente para el perfil de viento.
+- [ ] **2.2** Datos por ubicación, guardados en el proyecto. Fuente ya elegida (arriba). Año típico leído para Medellín (1.837 kWh/m² al año), Bogotá
+  (1.666) y Barranquilla (2.209). También se leen los años reales: Medellín 2023 dio 1.829.
