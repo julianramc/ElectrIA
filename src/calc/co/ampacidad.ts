@@ -11,6 +11,7 @@ const AMBIENTE = ref(tabla, `Tabla ${tabla.tablas.factorAmbiente.tabla}`);
 const AGRUPAMIENTO = ref(tabla, `Tabla ${tabla.tablas.factorAgrupamiento.tabla}`);
 const TERMINALES = ref(tabla, '110.14(C)(1)');
 const TIERRA = ref(protecciones, `Tabla ${protecciones.tablas.tierraEquipos.tabla}`);
+const AUMENTO_TIERRA = ref(protecciones, '250.122(B)');
 
 export type ColumnaTemp = 60 | 75 | 90;
 const columna = (t: ColumnaTemp) => tabla.columnas_C.indexOf(t);
@@ -86,17 +87,38 @@ export function ampacidadConductor({ calibre, material, ambiente_C, portadores }
 /** Valores nominales normalizados de interruptores y fusibles, A. */
 export const INTERRUPTORES_A: number[] = protecciones.interruptores_A;
 
-/** Conductor de tierra de equipos: sale de la protección del circuito y nunca se exige mayor que los conductores de fase.
- * No aplica el aumento proporcional de 250.122(B) cuando las fases se engrosan por caída de tensión. */
-export function tierraEquipos({ proteccion_A, seccionFase_mm2, material }: { proteccion_A: number; seccionFase_mm2: number; material: Material }):
-Resultado<{ calibre: string | null; seccion_mm2: number | null }> {
-  const c = conductor(proteccion_A > 0 ? protecciones.tierraEquipos.find((f) => proteccion_A <= f.hasta_A)?.[material] ?? '' : '');
-  if (!c) return { valor: { calibre: null, seccion_mm2: null }, pasos: [], advertencias: [`La tabla no da el conductor de tierra para una protección de ${proteccion_A} A en ${material}.`], referencias: [TIERRA] };
-  const igualFase = c.seccion_mm2 > seccionFase_mm2;
+const MM2_POR_KCMIL = 0.506707;
+
+export interface PedidoTierra {
+  proteccion_A: number;
+  /** De cada corrida, si hay varias en paralelo. */
+  seccionFase_mm2: number;
+  material: Material;
+  /** La fase más pequeña con ampacidad suficiente. Si la instalada es mayor, la tierra crece en la misma proporción, 250.122(B). */
+  seccionMinima_mm2?: number;
+  corridas?: number;
+}
+
+/** Conductor de tierra de equipos: sale de la protección del circuito, crece con las fases cuando estas se engrosan (por
+ * caída de tensión, por ejemplo) y nunca se exige mayor que los conductores del circuito. */
+export function tierraEquipos({ proteccion_A, seccionFase_mm2, material, seccionMinima_mm2, corridas = 1 }: PedidoTierra): Resultado<{ calibre: string | null; seccion_mm2: number | null }> {
+  const base = conductor(proteccion_A > 0 ? protecciones.tierraEquipos.find((f) => proteccion_A <= f.hasta_A)?.[material] ?? '' : '');
+  if (!base) return { valor: { calibre: null, seccion_mm2: null }, pasos: [], advertencias: [`La tabla no da el conductor de tierra para una protección de ${proteccion_A} A en ${material}.`], referencias: [TIERRA] };
+  // La proporción se hace con el área en kcmil: los mm² de la tabla vienen redondeados y a veces suben un calibre de más.
+  const area_kcmil = (seccion_mm2: number) => CONDUCTORES.find((x) => x.seccion_mm2 === seccion_mm2)?.area_kcmil ?? seccion_mm2 / MM2_POR_KCMIL;
+  const crece = seccionMinima_mm2 !== undefined && seccionMinima_mm2 > 0 && seccionFase_mm2 > seccionMinima_mm2 ? area_kcmil(seccionFase_mm2) / area_kcmil(seccionMinima_mm2) : 1;
+  const pedida_kcmil = base.area_kcmil * crece;
+  const c = crece === 1 ? base : CONDUCTORES.find((x) => x.area_kcmil >= pedida_kcmil * (1 - 1e-6)) ?? CONDUCTORES[CONDUCTORES.length - 1];
+  const tope_mm2 = seccionFase_mm2 * corridas, pasaTope = c.seccion_mm2 > tope_mm2;
+  const es = (n: number) => n.toLocaleString('es-CO', { maximumFractionDigits: 2 });
+  const igual = pasaTope ? CONDUCTORES.filter((x) => x.seccion_mm2 <= tope_mm2).pop() : undefined;
   return {
-    valor: igualFase ? { calibre: CONDUCTORES.find((x) => x.seccion_mm2 === seccionFase_mm2)?.calibre ?? null, seccion_mm2: seccionFase_mm2 } : { calibre: c.calibre, seccion_mm2: c.seccion_mm2 },
-    pasos: [{ nombre: 'Sección mínima por la protección', formula: `Tabla ${protecciones.tablas.tierraEquipos.tabla}`, valor: c.seccion_mm2, unidad: 'mm²' }],
-    advertencias: igualFase ? ['No se exige mayor que los conductores del circuito.'] : [],
-    referencias: [TIERRA]
+    valor: !pasaTope ? { calibre: c.calibre, seccion_mm2: c.seccion_mm2 } : corridas === 1 || !igual ? { calibre: igual?.seccion_mm2 === tope_mm2 ? igual.calibre : null, seccion_mm2: tope_mm2 } : { calibre: igual.calibre, seccion_mm2: igual.seccion_mm2 },
+    pasos: [
+      { nombre: 'Sección mínima por la protección', formula: `Tabla ${protecciones.tablas.tierraEquipos.tabla}`, valor: base.seccion_mm2, unidad: 'mm²' },
+      ...(crece > 1 ? [{ nombre: 'Aumento igual al de las fases', formula: 'área × fase ÷ fase mínima', sustitucion: `${es(base.area_kcmil)} × ${es(area_kcmil(seccionFase_mm2))} ÷ ${es(area_kcmil(seccionMinima_mm2!))}`, valor: pedida_kcmil, unidad: 'kcmil' }] : [])
+    ],
+    advertencias: pasaTope ? ['No se exige mayor que los conductores del circuito.'] : [],
+    referencias: crece > 1 ? [TIERRA, AUMENTO_TIERRA] : [TIERRA]
   };
 }

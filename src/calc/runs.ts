@@ -35,7 +35,7 @@ const TOPOLOGY_F: FeederField[] = ['id', 'boardId', 'feedsBoardId'];
 // The supply (its fault level) and an existing board's recorded / kept load also set the results.
 const TOPOLOGY_B: BoardField[] = ['id', 'upstreamId', 'sourceKva', 'sourceImpedancePct', 'sourceXr', 'sourcePkKw', 'supply', 'existing'];
 const LOAD_F: FeederField[] = ['loadKw', 'demandFactor', 'powerFactor', 'phase', 'cores', 'kvar', 'generation', 'claseDemanda'];
-const CABLE_F: FeederField[] = ['lengthM', 'cableCsaMm2', 'parallel', 'cores'];
+const CABLE_F: FeederField[] = ['lengthM', 'cableCsaMm2', 'parallel', 'cores', 'tuberia'];
 const BREAKER_F: FeederField[] = ['breakerRatingA', 'breakerType', 'breakerImMultiple', 'breakerIcuKa'];
 
 const INPUTS: Record<StudyKey, { feeders: FeederField[]; boards: BoardField[]; project: (keyof Project)[] }> = {

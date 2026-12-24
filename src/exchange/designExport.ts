@@ -50,7 +50,7 @@ export function designExport(project0: Project, o: { exportedAt: string; sha256:
       name: f.name, ...opt('ref', circuitRef(f)), ...opt('phase', f.phase), loadType: loadTypeOf(f), ...opt('essential', f.essential),
       load: { kw: r3(f.loadKw), demandFactor: r3(f.demandFactor), powerFactor: r3(f.powerFactor), ...(points && Object.keys(points).length ? { points } : {}), ...opt('generation', f.generation) },
       breaker: { type: breakerTypeOf(f), ratingA: f.breakerRatingA, ...opt('icuKa', f.breakerIcuKa), ...opt('rcdMa', e?.rcdMa ?? f.rcdMa) },
-      cable: { type: cableTypeOf(project, f).value, cores: f.cores, runs: runsOf(f), csaMm2: f.cableCsaMm2, cpcMm2: cpcOf(f), lengthM: r3(f.lengthM), ...opt('installMethod', f.installMethod) },
+      cable: { type: cableTypeOf(project, f).value, cores: f.cores, runs: runsOf(f), csaMm2: f.cableCsaMm2, cpcMm2: cpcOf(f, project), lengthM: r3(f.lengthM), ...opt('installMethod', f.installMethod) },
       results: {
         designCurrentA: r3(r.ib), ampacityA: r3(r.ampacity), loadingPct: r3(r.loadingPct), vdPct: r3(r.vdPct), vdTotalPct: r3(r.vdTotalPct),
         breakerFaultKa: r3(r.breakerFaultKA), endFaultKa: r3(r.endFaultKA),

@@ -25,9 +25,11 @@ import { earthRiserLayout } from '../model/earthRiser';
 import { sizeUps } from './ups';
 import { disenoFv } from './fv/proyecto';
 import { fireRatingIssues } from '../model/cableTypes';
+import { nombreTamano } from './co/tuberia';
+import { tuberiasPorRevisar } from './co/tuberiaCircuito';
 import { sheetChecks } from '../model/drawingSet';
 import { currentRevision } from '../model/revisions';
-import { fig, fmtDate } from '../util/format';
+import { fig, fmtDate, fmtUpTo } from '../util/format';
 import type { MainView } from '../views';
 
 /** Everything the project dashboard shows, from the design as it is: the
@@ -208,6 +210,10 @@ export function buildDashboard(project: Project, run?: CalcRun, stale: StudyKey[
     if (s?.allowedLoadingPct !== undefined && s.allowedLoadingPct > 100) todo.push({ status: 'bad', text: tr`${b.id}: demand ${fig.current(s.currentA)} A is above the ${fig.current(s.allowedA)} A the supply can give (${fig.loading(s.allowedLoadingPct)} %)`, go: { view: 'design', boardId: b.id } });
   }
   if (full) for (const f of fireRatingIssues(project)) todo.push({ status: 'bad', text: tr`${f.id} (${f.name}) is life safety but not on fire-rated cable`, go: { view: 'design', feederId: f.id } });
+  if (full) for (const { f, t } of tuberiasPorRevisar(project)) {
+    const v = t.resultado.valor;
+    todo.push({ status: 'bad', text: v ? tr`${f.id} (${f.name}): la tubería de ${nombreTamano(v.tamano)} queda llena al ${fmtUpTo(v.llenado_pct, 1)} % y el máximo es ${v.limite_pct} %` : tr`${f.id} (${f.name}): ${t.resultado.advertencias[0]}`, go: { view: 'design', feederId: f.id } });
+  }
   if (full) for (const t of transformers) if (t.status !== 'ok') todo.push({ status: t.status, text: tr`${t.boardId} transformer ${fig.loading(t.loadingPct)} % loaded (limit ${t.limitPct} %)`, go: { view: 'sizing' } });
   if (full) for (const r of sizeTransformers(project)) if (r.checks?.icuOk === false) todo.push({ status: 'bad', text: tr`${r.board.id}: a breaker's Icu (${r.checks.minIcuKa} kA) is below the ${fig.fault(r.checks.faultKa)} kA fault level`, go: { view: 'sizing' } });
   if (full && gen && gen.demandKw > 0 && gen.recommendedKva === undefined) todo.push({ status: 'bad', text: tr`Standby generator: ${fig.power(Math.max(gen.runningDesignKva, gen.startDesignKva))} kVA needed (${gen.governing}) — above the largest standard set`, go: { view: 'sizing' } });

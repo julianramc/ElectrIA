@@ -320,6 +320,8 @@ export interface Feeder {
   loadItems?: CircuitLoadItem[];
   /** Perfil Colombia: tipo de carga para los factores de demanda. Ausente: sale de sus puntos. */
   claseDemanda?: import('./calc/co/demanda').ClaseDemanda;
+  /** Perfil Colombia: tubería de los conductores sueltos. Ausente: la mínima en PVC cédula 40. */
+  tuberia?: import('./calc/co/tuberiaCircuito').TuberiaElegida;
   remarks?: string;
   manualSize?: boolean; // MCB / wire / ECC set by hand — don't auto-size on load changes
   starter?: StarterType; // motors: default direct on line

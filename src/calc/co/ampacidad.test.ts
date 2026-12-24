@@ -64,6 +64,15 @@ describe('conductor de tierra de equipos', () => {
   it('sale de la protección', () => { expect([t(15, '14'), t(20, '12'), t(30, '10'), t(100, '1'), t(200, '3/0'), t(225, '4/0')]).toEqual(['14', '12', '10', '8', '6', '4']); });
   it('nunca se exige mayor que la fase', () => { expect(t(60, '12')).toBe('12'); });
   it('aluminio, y sin fila no hay valor', () => { expect(t(100, '1/0', 'aluminio')).toBe('6'); expect(t(7000, '500')).toBeNull(); expect(t(0, '12')).toBeNull(); });
+  it('crece con las fases cuando se engrosan, 250.122(B)', () => {
+    const crece = (proteccion_A: number, fase: string, minima: string, corridas = 1) => tierraEquipos({ proteccion_A, seccionFase_mm2: conductor(fase)!.seccion_mm2, seccionMinima_mm2: conductor(minima)!.seccion_mm2, material: 'cobre', corridas }).valor.calibre;
+    // 20 A de 12 a 10 AWG y 40 A de 8 a 6 AWG: la tierra sube lo mismo, un calibre.
+    expect([crece(20, '10', '12'), crece(40, '6', '8')]).toEqual(['10', '8']);
+    // Electrical Contractor, "Sizing Equipment Grounding Conductors": 400 A, de 600 a 800 kcmil, 3 AWG × 1,33 = 1 AWG.
+    expect(crece(400, '800', '600')).toBe('1');
+    expect(crece(20, '12', '12')).toBe('12'); // sin aumento, la de la tabla
+    expect(crece(20, '14', '12')).toBe('14'); // y nunca por encima de la fase
+  });
   it('crece con la protección en las dos columnas', () => {
     for (const m of ['cobre', 'aluminio'] as const) { const s = protecciones.tierraEquipos.map((f) => (f[m] === '1200' ? 608 : conductor(f[m])!.seccion_mm2)); expect(s.every((x, i) => !i || x >= s[i - 1])).toBe(true); }
   });

@@ -578,7 +578,7 @@ function baseSection(key: StudyReportKind, data: CalcData, scope: Scope): Sectio
       return other === 'ok' && r.faultAssumed ? NOT_CHECKED : S(worst([other, r.icuStatus]));
     };
     const cableRow = (r: FeederResult): Cell[] => [
-      tag(r.feeder), r.feeder.boardId, to(r.feeder), `${cableSizeText(r.feeder)} ${cableTypeOf(p, r.feeder).code} + ${cpcOf(r.feeder)} CPC`,
+      tag(r.feeder), r.feeder.boardId, to(r.feeder), `${cableSizeText(r.feeder)} ${cableTypeOf(p, r.feeder).code} + ${cpcOf(r.feeder, p)} CPC`,
       r.rating.method, `${factorsText(r.rating)}${r.tray && r.rating.method === 'E' ? ` (tray ${r.tray.route})` : ''}`,
       fig.current(r.ib), `${r.feeder.breakerRatingA} ${breakerTypeOf(r.feeder)}`, fig.current(r.ampacity), fig.pct(r.vdTotalPct),
       cableCellStatus(r)

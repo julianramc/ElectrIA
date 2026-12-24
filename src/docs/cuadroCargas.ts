@@ -3,6 +3,8 @@ import { boardVoltageV } from '../calc/boardVoltage';
 import { coloresRed, fasesCircuito, letraFase, letrasFase, nombreCircuito, REF_COLORES } from '../calc/co/tablero';
 import { sizeText } from '../calc/cableTable';
 import { demandaTablero, NOMBRE_METODO } from '../calc/co/demandaTablero';
+import { nombreTamano } from '../calc/co/tuberia';
+import { tuberiaCircuito } from '../calc/co/tuberiaCircuito';
 import { cpcOf } from '../calc/earthing';
 import { evaluateFeeder } from '../calc/electrical';
 import { circuitWatts, pointColumns, wattUnitText } from '../calc/loadSchedule';
@@ -10,7 +12,7 @@ import { withNetwork } from '../calc/network';
 import { esTrifilar, faseNeutro_V, fasesDe } from '../calc/sistema';
 import { boardLocation } from '../model/levels';
 import { spareLabel } from '../model/spareWays';
-import type { Project } from '../types';
+import type { Feeder, Project } from '../types';
 import { fmtFixed } from '../util/format';
 import { loadScheduleRows, remarksText } from './loadScheduleDoc';
 import type { SheetTable } from './sheetTable';
@@ -31,6 +33,11 @@ export interface CuadroCargas {
 /** El único aviso del circuito es que no se conoce la corriente de falla de la red. Se dice una vez, en las notas. */
 const soloFaltaFalla = (r: ReturnType<typeof evaluateFeeder>) => r.icuStatus === 'warn' && [r.vdStatus, r.ampacityStatus, r.protectionStatus, r.limits?.status ?? 'ok'].every((s) => s === 'ok') && r.loadingPct <= 85;
 
+/** '21 mm (3/4")', o '2 × 53 mm (2")' con las corridas separadas. Vacío si no va en tubería o no hay una que sirva. */
+const tuberiaTexto = (project: Project, f: Feeder): string => {
+  const t = tuberiaCircuito(project, f), v = t?.resultado.valor;
+  return t && v ? `${t.tubos > 1 ? `${t.tubos} × ` : ''}${nombreTamano(v.tamano)}` : '';
+};
 const entero = (v: number) => Math.round(v);
 const decimal = (v: number, d: number) => Number(v.toFixed(d));
 
@@ -44,25 +51,25 @@ function armar(project: Project, boardId: string): CuadroCargas {
     { titulo: 'Circuito', ancho: 6 }, { titulo: 'Descripción', izquierda: true, ancho: 15 }, ...puntos.map((c) => ({ titulo: c.label, ancho: 5 })),
     { titulo: 'Carga (W)', ancho: 6 }, ...fases.map((f) => ({ titulo: `Fase ${letraFase(project, f)} (W)`, ancho: 6 })),
     { titulo: 'Tensión (V)', ancho: 6 }, { titulo: 'Corriente (A)', ancho: 6 }, { titulo: 'Protección (polos × A)', ancho: 7 }, { titulo: 'Diferencial', ancho: 7 },
-    { titulo: 'Conductores activos y neutro', ancho: 9 }, { titulo: 'Tierra', ancho: 6 }, { titulo: 'Longitud (m)', ancho: 6 }, { titulo: 'Caída total (%)', ancho: 6 },
+    { titulo: 'Conductores activos y neutro', ancho: 9 }, { titulo: 'Tierra', ancho: 6 }, { titulo: 'Tubería', ancho: 7 }, { titulo: 'Longitud (m)', ancho: 6 }, { titulo: 'Caída total (%)', ancho: 6 },
     { titulo: 'Observaciones', izquierda: true, ancho: 12 }
   ];
   const filas = entries.map((e): (string | number)[] => {
     if (e.type === 'spare') {
       const nombre = nombreCircuito(project, e.spare.phase, e.spare.way) ?? '', polos = e.spare.phase === 'RYB' ? fases.length : 1;
-      return [nombre, spareLabel(e.spare), ...puntos.map(() => ''), '', ...fases.map(() => ''), '', '', e.spare.kind === 'spare' && e.spare.ratingA ? `${polos} × ${e.spare.ratingA}` : '', '', '', '', '', '', e.spare.remarks ?? ''];
+      return [nombre, spareLabel(e.spare), ...puntos.map(() => ''), '', ...fases.map(() => ''), '', '', e.spare.kind === 'spare' && e.spare.ratingA ? `${polos} × ${e.spare.ratingA}` : '', '', '', '', '', '', '', e.spare.remarks ?? ''];
     }
     const { f, ref, ph } = e.row, r = evaluateFeeder(project, f), n = fasesCircuito(project, f).length;
     const activos = n + (n === 1 || f.cores > n ? 1 : 0), dif = e.rcbo ? f.rcdMa : e.none ? undefined : e.group ? undefined : f.rcdMa;
     return [
       ref, f.room || f.name || '', ...puntos.map((c) => f.points?.[c.value] || ''), entero(circuitWatts(f, board) || 0), ...fases.map((p) => (ph[p] === '' ? '' : Number(ph[p]))),
       n === 1 ? neutro_V : tension_V, decimal(r.ib, 1), `${n || 1} × ${f.breakerRatingA}`, dif ? `${dif} mA` : e.group ? `Grupo ${e.group.index}` : '',
-      `${activos} × ${sizeText(f.cableCsaMm2)}`, sizeText(cpcOf(f)), f.lengthM, decimal(r.vdTotalPct, 2),
+      `${activos} × ${sizeText(f.cableCsaMm2)}`, sizeText(cpcOf(f, project)), tuberiaTexto(project, f), f.lengthM, decimal(r.vdTotalPct, 2),
       [remarksText(f), e.row.status === 'bad' ? 'No cumple: revisar' : e.row.status === 'warn' && (e.row.belowMin || !soloFaltaFalla(r)) ? 'Revisar' : ''].filter(Boolean).join('; ')
     ];
   });
   const cola = (t: string, total: number, por: (f: 'R' | 'Y' | 'B') => number, nota = ''): (string | number)[] =>
-    ['', t, ...puntos.map(() => ''), entero(total), ...fases.map((p) => entero(por(p))), '', '', '', '', '', '', '', '', nota];
+    ['', t, ...puntos.map(() => ''), entero(total), ...fases.map((p) => entero(por(p))), '', '', '', '', '', '', '', '', '', nota];
   const suma = (r: Record<'R' | 'Y' | 'B', number>) => fases.reduce((s, p) => s + r[p], 0);
   const red = coloresRed({ ...project, voltageV: tension_V });
   const demanda = demandaTablero(project, board), dv = demanda?.factor !== undefined ? demanda.resultado.valor : null, metodo = board.demanda && NOMBRE_METODO[board.demanda.metodo];
@@ -74,7 +81,7 @@ function armar(project: Project, boardId: string): CuadroCargas {
       ['Alimentado desde', board.upstreamId ?? 'Red del operador'],
       ['Sistema', esTrifilar(project) ? `Monofásico trifilar ${neutro_V}/${tension_V} V, ${project.frequencyHz} Hz` : `Trifásico ${neutro_V}/${tension_V} V, ${project.frequencyHz} Hz`],
       ['Protección principal', incomer ? `${fases.length} × ${incomer.breakerRatingA} A` : board.ratedCurrentA ? `${fases.length} × ${board.ratedCurrentA} A` : 'Sin definir'],
-      ['Acometida', incomer ? `${sizeText(incomer.cableCsaMm2)}, tierra ${sizeText(cpcOf(incomer))}, ${incomer.lengthM} m` : 'Sin definir'],
+      ['Acometida', incomer ? `${sizeText(incomer.cableCsaMm2)}, tierra ${sizeText(cpcOf(incomer, project))}${tuberiaTexto(project, incomer) && `, tubería ${tuberiaTexto(project, incomer)}`}, ${incomer.lengthM} m` : 'Sin definir'],
       ['Desbalance entre fases', `${fmtFixed(imbalance, 0)} %`]
     ],
     columnas, filas,

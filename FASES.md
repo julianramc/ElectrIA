@@ -10,13 +10,13 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | --- | --- | --- |
 | 0. Cimientos | Casi cerrada | Compilar el APK en GitHub e instalarlo en un celular real |
 | 1. Perfil Colombia | Cerrada | Nada que bloquee; quedan mejoras anotadas |
-| 2. Solar y conductores | En curso | 2.1 a 2.6 hechas; faltan 2.7 y 2.8 |
+| 2. Solar y conductores | En curso | 2.1 a 2.7 hechas; falta 2.8 |
 | 3. Protección y memorias | Sin empezar | 3.1 a 3.6 |
 | 4. Media tensión | Sin empezar | 4.1 a 4.4 |
 | 5. Copiloto IA y rayos | Sin empezar | 5.1 a 5.6 |
 | 6. Pulido y publicación | Sin empezar | 6.1 a 6.5 |
 
-**Siguiente tarea: 2.7.**
+**Siguiente tarea: 2.8.**
 
 ## Cómo tomar una tarea
 
@@ -74,8 +74,9 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 
 - [ ] **Cortocircuito en 120/240 V:** falta modelar el transformador de devanado partido con una fuente confiable. Hoy sale "sin dato". Va con la 3.2.
 - [ ] **Otros estudios en 120/240 V** (`SIN_ADAPTAR` en `src/calc/sistema.ts`): lazo de tierra, arranque de motores, flujo desbalanceado, plantas, por unidad, factor de potencia, solar y OpenDSS.
-- [ ] **Corridas en paralelo:** se cuentan todas en el mismo tubo. Falta un dato para decir que cada una va en el suyo. Va con la 2.7.
-- [ ] **Tierra de equipos:** no se aumenta por caída de tensión, 250.122(B). Va con la 2.7.
+- [x] **Corridas en paralelo:** se puede decir que cada una va en su propio tubo (hecho en la 2.7).
+- [x] **Tierra de equipos:** crece con las fases, 250.122(B) (hecho en la 2.7).
+- [ ] **Varios circuitos en la misma tubería:** falta poder juntarlos para revisar el llenado y bajar la ampacidad. Hoy cada circuito va en su tubo.
 - [ ] **Precios:** los ítems salen "falta el precio" hasta tener una lista en pesos. Va con la 3.6.
 
 ## Fase 2: solar y conductores
@@ -94,13 +95,8 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
   tarifas las escribe el usuario. Revisar si la CREG ya expidió la regla del MCm antes de volver a tocarla (ver `CONTINUAR.md`).
 - [x] **2.6** Demanda del tablero en el cuadro de cargas: método general y opcional de la NTC 2050 (sección 220) y curvas de EPM (RA8-009). Muestra el factor de cada tipo
   de carga y lo aplica a la acometida. Pasa los ejemplos D1(a), D2(b), D3 y D4(a) de la norma y los de EPM. Falta confirmar unas filas contra la página (ver `CONTINUAR.md`).
-
-### 2.7 Calibre y tubería
-
-- **Ya existe:** ampacidad con temperatura, agrupamiento y tope de terminales en `src/calc/co/ampacidad.ts`.
-- **Falta:** llenado de tubería (capítulo 9), corridas en tubos separados, 250.122(B) y medir la tubería en las cantidades.
-- **Valores que faltan:** áreas de tubería y de conductores con aislamiento, del capítulo 9.
-- **Pruebas:** tres casos de libro para calibre y tres para llenado.
+- [x] **2.7** Calibre y tubería: tubo mínimo de cada circuito según el capítulo 9, corridas en tubos separados, tierra que crece con las fases y metros de tubería en las cantidades. También hay dos cálculos sueltos
+  en Cálculos rápidos. Pasa el ejemplo D3(a) de la norma, siete casos publicados y las cantidades del Anexo C.
 
 ### 2.8 Regulación de tensión
 

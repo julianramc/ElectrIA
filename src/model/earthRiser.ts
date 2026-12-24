@@ -131,11 +131,11 @@ export function earthRiserLayout(project: Project, buildingId: string, L: EarthL
     const feeder = project.feeders.find((x) => x.feedsBoardId === b.id && x.boardId === b.upstreamId);
     const sameFloor = parent && parent.upstreamId && floorOf.get(parent.id)?.key === f.key;
     const row = rowOf.get(f.key)!;
-    if (sameFloor) { row.boards.push({ board: b, feeder, cpcMm2: feeder ? cpcOf(feeder) : undefined, toBoard: parent!.id }); continue; }
+    if (sameFloor) { row.boards.push({ board: b, feeder, cpcMm2: feeder ? cpcOf(feeder, project) : undefined, toBoard: parent!.id }); continue; }
     if (!row.febs.length) { more.noRiser.push(b.id); continue; }
     const chosen = b.earthRiser && row.febs.find((x) => x.riser === b.earthRiser);
     if (b.earthRiser && !chosen && defs.some((d) => d.id === b.earthRiser)) more.wrongRiser.push(b.id);
-    row.boards.push({ board: b, feeder, cpcMm2: feeder ? cpcOf(feeder) : undefined, riser: (chosen || row.febs[0]).riser });
+    row.boards.push({ board: b, feeder, cpcMm2: feeder ? cpcOf(feeder, project) : undefined, riser: (chosen || row.febs[0]).riser });
   }
   // A panel earthed through one on no riser is not drawn either.
   for (const r of rows) {

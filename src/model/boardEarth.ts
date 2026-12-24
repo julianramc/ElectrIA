@@ -60,6 +60,6 @@ export function boardEarth(project: Project, board: Board, L: EarthLayout = eart
   const verdict = e.adiabatic === 'ok' ? 'OK' : e.adiabatic === 'warn' ? tr('CHECK') : tr('FAIL');
   return {
     text, status,
-    conductor: { text: tr`CPC ${e.runs > 1 ? `${e.runs} × ` : ''}${cpcOf(incomer)} mm² Cu · I²t needs ${(e.runs > 1 ? e.adiabaticMinMm2 : e.adiabaticWholeMm2).toFixed(1)} mm² — ${verdict}`, status: e.adiabatic }
+    conductor: { text: tr`CPC ${e.runs > 1 ? `${e.runs} × ` : ''}${cpcOf(incomer, project)} mm² Cu · I²t needs ${(e.runs > 1 ? e.adiabaticMinMm2 : e.adiabaticWholeMm2).toFixed(1)} mm² — ${verdict}`, status: e.adiabatic }
   };
 }
