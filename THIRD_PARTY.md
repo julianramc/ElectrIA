@@ -13,6 +13,17 @@ Lo que ElectrIA copió o portó, con su origen. El código heredado de LV Design
 | `src/calc/fv/irradiancia.ts` | `pvlib/irradiance.py`, `pvlib/atmosphere.py`, `pvlib/iam.py` |
 | `src/calc/fv/potencia.ts` | `pvlib/temperature.py`, `pvlib/pvsystem.py`, `pvlib/inverter.py`, `pvlib/atmosphere.py` (`windspeed_powerlaw`) |
 
+## Snowball (BSD 3-Clause)
+
+- **Origen:** https://snowballstem.org, el algoritmo de raíces para el español. Licencia completa en `public/licencia-snowball.txt`, que va en cada compilación.
+- **Qué se tomó:** los pasos y las listas de terminaciones, escritos en TypeScript en `src/consulta/raiz.ts`. Se aplica sin tildes, así que se
+  quitaron unas pocas terminaciones que sin ellas se confunden con otras palabras.
+
+## RETIE
+
+- **Origen:** Ministerio de Minas y Energía, Resolución 40284 del 23 de junio de 2026, libros 1 a 4 y anexos. Es una norma pública.
+- **Qué se incluye:** su texto, en `src/data/retie/texto.json`. No lleva figuras, y las tablas quedan como texto corrido. El que vale es el oficial.
+
 ## Datos solares: NSRDB
 
 - **Origen:** National Solar Radiation Database, GOES 4.0.0, del National Laboratory of the Rockies: https://nsrdb.nlr.gov

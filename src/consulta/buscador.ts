@@ -1,0 +1,191 @@
+import { raiz, sinTildes } from './raiz';
+import { SINONIMOS } from './sinonimos';
+
+/** Busca en una norma por lo que significa la pregunta, sin internet y sin un modelo: raíces de palabras, sinónimos del oficio y la
+ * unidad que se está preguntando. Todo lo que devuelve es texto de la norma con su numeral y su página; aquí no se redacta nada. */
+
+export type TipoArticulo = 'capitulo' | 'titulo' | 'articulo' | 'numeral' | 'anexo';
+export interface Articulo {
+  norma: string; edicion: string; libro: number | null; tipo: TipoArticulo; numeral: string; titulo: string; pagina: number;
+  /** Un trozo por página, con un párrafo por renglón. */
+  texto: readonly { pagina: number; texto: string }[];
+}
+export interface Hallazgo {
+  articulo: Articulo;
+  /** El párrafo que mejor responde y su página. */
+  pasaje: string; pagina: number;
+  puntaje: number;
+  /** Qué parte de la pregunta aparece en el artículo, de 0 a 1. */
+  cobertura: number;
+  /** false: es lo más parecido que hay, pero puede que la norma no hable de eso. */
+  seguro: boolean;
+}
+export interface Buscador {
+  buscar(pregunta: string, limite?: number): Hallazgo[];
+  articulo(numeral: string, libro?: number): Articulo | undefined;
+  readonly articulos: readonly Articulo[];
+}
+
+/** Cómo se cita: «RETIE L3 · Título 12», «RETIE L3 · 3.12.3», «RETIE · Anexo 5». */
+export const cita = (a: Articulo) => `${a.norma}${a.libro ? ` L${a.libro}` : ''} · ${a.tipo === 'titulo' ? `Título ${a.numeral.split('.')[1]}` : a.numeral}`;
+
+const VACIAS = new Set(('a al algo algun alguna ahi ante antes aqui asi aun cada como con contra cual cuales cuando cuanto cuanta cuantos cuantas de debe deben deberia del desde donde e el ella en entre era es esa ese eso esta este esto estan'
+  + ' etc fue ha hace hacen hacer hago hasta hay haya la las le les lo los mas me mi mis ni no nos o otra otro para pero por porque puede pueden puedo pues que quien quienes se sea ser si sin sobre solo son su sus tal tan tanto te tener tenga'
+  + ' tiene tienen toca tocan todo todos tu un una unas uno unos va van ver ya y yo necesita necesitan necesito pone poner ponen pongo queda quedar quedan lleva llevan llevar usa usar uso permite permiten permitida permitido acepta aceptan dejar dejo deja mismo misma'
+  + ' minimo minima minimos minimas maximo maxima maximos maximas tipo dice cosa cosas segun aplica existe quiero saber exige normal favor sirve sirven retie reglamento norma normas meter meto mete traer trae traen traigo aguantar aguanta aguantan sacar saco saque mucho mucha muchos muchas poco poca pocos pocas sitio ya todavia bien mal cualquier vez veces parte partes considera consideran habla llama dentro').split(' '));
+
+/** Unidades: cómo se escriben después de un número y cómo se preguntan. */
+const UNIDADES: [string, RegExp, string][] = [
+  ['ohmio', /\d\s*(?:k|M)?Ω(?!\s*[·.]?\s*m)/, 'ohmio ohmios'], ['voltio', /\d\s*k?V\b/, 'voltio voltios voltaje'], ['amperio', /\d\s*k?A\b/, 'amperio amperios amperaje'], ['miliamperio', /\d\s*mA\b/, 'miliamperio miliamperios'],
+  ['metro', /\d\s*(?:m|cm|mm)\b(?!2)/, 'metro metros centimetro centimetros milimetro milimetros altura distancia separacion lejos cerca acercar largo ancho alto tamano profundidad'], ['kva', /\d\s*kVA\b/, 'kva capacidad potencia'], ['kwh', /\d\s*kWh\b/, 'kwh'],
+  ['kgf', /\d\s*kgf\b/, 'peso kgf kilos kilogramos'], ['awg', /\d\s*(?:AWG|kcmil|mm2)\b/, 'calibre grueso awg grosor'], ['tiempo', /\d\s*(?:\)\s*)?(?:s|min|h|a[ñn]os?|mes(?:es)?|d[ií]as?|segundos?|minutos?|horas?)\b/, 'ano anos mes meses dia dias segundo segundos minuto minutos hora horas tiempo'],
+  ['porcentaje', /\d\s*%/, 'porcentaje caida'], ['ip', /\bIP\s*\d/, 'ip encerramiento'], ['micra', /\d\s*μm|recubrimiento/i, 'micra micras'], ['tesla', /μT|flujo magn/, 'tesla teslas microtesla microteslas']
+];
+
+/** El nombre de una unidad dice cómo es la respuesta, no de qué se habla: pesa menos que las demás palabras. */
+const NOMBRE_DE_UNIDAD = new Set('ohmio ohmios voltio voltios amperio amperios miliamperio miliamperios metro metros centimetro centimetros milimetro milimetros kilo kilos ano anos mes meses dia dias segundo segundos minuto minutos hora horas microtesla microteslas micra micras'.split(' '));
+
+/** Las palabras de un texto. Los decimales quedan con coma, como en la norma. */
+export function palabras(texto: string): string[] {
+  const t = sinTildes(texto).toLowerCase().replace(/ω/g, ' ohmio ').replace(/μt/g, ' microtesla ').replace(/(\d)\.(\d{1,2})(?![\d.])/g, '$1,$2');
+  return t.match(/\d+(?:[.,]\d+)*|[a-zñ]+/g) ?? [];
+}
+/** «Entierra» y «enterrar», «prueba» y «probar», «cruza» y «cruce»: lo que cambia al conjugar se iguala. */
+const sinDiptongo = (r: string) => (r.length > 4 ? r.replace(/ie/g, 'e').replace(/(?<![qg])ue/g, 'o') : r).replace(/(?<=...)z$/, 'c');
+const IRREGULARES = new Map([['mido', 'medir'], ['mide', 'medir'], ['miden', 'medir'], ['midiendo', 'medir']]);
+const raices = (texto: string) => palabras(texto).filter((p) => !VACIAS.has(p)).map((p) => sinDiptongo(raiz(IRREGULARES.get(p) ?? p)));
+/** Las palabras seguidas dicen más que sueltas: «muy baja tensión» no es «baja» y «tensión» cada una por su lado. */
+const parejas = (r: string[]) => r.slice(1).map((p, i) => `${r[i]} ${p}`);
+
+const sinonimos = new Map<string, string[][]>();
+const expresiones: [RegExp, string][] = [];
+for (const [de, a] of SINONIMOS) {
+  if (de.includes(' ')) { expresiones.push([new RegExp(`\\b${sinTildes(de)}\\b`, 'g'), a.join(' ')]); continue; }
+  const k = raices(de)[0];
+  if (k) sinonimos.set(k, [...(sinonimos.get(k) ?? []), ...a.map(raices)]);
+}
+
+interface Documento { largo: number; veces: Map<string, number> }
+function conParejas(texto: string): Documento {
+  const r = raices(texto), veces = new Map<string, number>();
+  for (const p of r) veces.set(p, (veces.get(p) ?? 0) + 1);
+  for (const p of parejas(r)) veces.set(p, (veces.get(p) ?? 0) + 1);
+  return { largo: r.length, veces };
+}
+
+/** Un conjunto de textos con BM25: cuánto pesa cada palabra según qué tan rara es y cuánto se repite. */
+class Indice {
+  private readonly en = new Map<string, number>();
+  private readonly medio: number;
+  constructor(readonly docs: readonly Documento[], private readonly b: number, private readonly k = 1.2) {
+    for (const d of docs) for (const p of d.veces.keys()) this.en.set(p, (this.en.get(p) ?? 0) + 1);
+    this.medio = docs.reduce((s, d) => s + d.largo, 0) / Math.max(1, docs.length);
+  }
+  rareza(p: string): number { const n = this.en.get(p) ?? 0; return Math.log(1 + (this.docs.length - n + 0.5) / (n + 0.5)); }
+  tiene(p: string): boolean { return this.en.has(p); }
+  /** De 0 a la rareza de la palabra. */
+  peso(p: string, i: number): number {
+    const d = this.docs[i], f = d.veces.get(p) ?? 0;
+    return f ? this.rareza(p) * (f * (this.k + 1)) / (f + this.k * (1 - this.b + this.b * d.largo / this.medio)) / (this.k + 1) : 0;
+  }
+}
+
+/** Pesos ajustados con tools/consulta/ajuste.json; el banco de preguntas no se usó para ajustarlos. */
+export const PESOS = { titulo: 0.9, contexto: 0.25, articulo: 0.55, pasaje: 1, sinonimo: 0.75, unidad: 0.12, nombreUnidad: 0.35, pareja: 0.5, cobertura: 1.2, junto: 0.5, ensayos: 0.7, anexos: 0.6, minimo: 0.2, seguro: 0.45 };
+
+export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS): Buscador {
+  const porNumeral = new Map<string, Articulo[]>();
+  for (const a of articulos) porNumeral.set(a.numeral, [...(porNumeral.get(a.numeral) ?? []), a]);
+  // Los que solo agrupan a otros no responden nada por sí mismos: dan contexto a los que tienen debajo.
+  const utiles = articulos.filter((a) => a.texto.length);
+  const contexto = (a: Articulo) => {
+    const n = a.numeral.split('.'), arriba: string[] = [];
+    for (let i = n.length - 1; i >= 2; i--) arriba.push(porNumeral.get(n.slice(0, i).join('.'))?.[0]?.titulo ?? '');
+    return arriba.join(' ');
+  };
+  const pasajes: { de: number; pagina: number; texto: string; unidades: Set<string> }[] = [];
+  utiles.forEach((a, de) => {
+    for (const { pagina, texto } of a.texto) {
+      // Un literal corto no dice de qué habla: los renglones se juntan hasta tener con qué comparar.
+      let junto = '';
+      const cerrar = () => { if (junto) pasajes.push({ de, pagina, texto: junto, unidades: new Set(UNIDADES.filter(([, re]) => re.test(junto)).map(([u]) => u)) }); junto = ''; };
+      for (const r of texto.split('\n')) { junto = junto ? `${junto}\n${r}` : r; if (junto.length > 220) cerrar(); }
+      cerrar();
+    }
+  });
+  const titulos = new Indice(utiles.map((a) => conParejas(a.titulo)), 0.3);
+  const contextos = new Indice(utiles.map((a) => conParejas(contexto(a))), 0.3);
+  const enteros = new Indice(utiles.map((a) => conParejas(`${a.titulo} ${a.texto.map((t) => t.texto).join(' ')}`)), 0.6);
+  const partes = new Indice(pasajes.map((p) => conParejas(p.texto)), 0.5);
+  const deArticulo = utiles.map(() => [] as number[]);
+  pasajes.forEach((p, i) => deArticulo[p.de].push(i));
+
+  /** Lo que se puede encontrar por una palabra de la pregunta: ella misma o sus sinónimos, cada uno con su peso. */
+  type Concepto = { alternativas: { raices: string[]; peso: number }[]; rareza: number };
+  function conceptos(pregunta: string): Concepto[] {
+    const deUnidad = new Set(palabras(pregunta).filter((p) => NOMBRE_DE_UNIDAD.has(p)).flatMap(raices));
+    return [...new Set(raices(pregunta))].map((p) => {
+      const parte = deUnidad.has(p) ? pesos.nombreUnidad : 1;
+      const alternativas = [{ raices: [p], peso: parte }, ...(sinonimos.get(p) ?? []).map((r) => ({ raices: r, peso: pesos.sinonimo * parte }))].filter((a) => a.raices.length && a.raices.every((r) => enteros.tiene(r)));
+      // Una palabra que la norma no usa cuenta como la más rara: si la pregunta depende de ella, la respuesta no está.
+      const rareza = alternativas.length ? Math.max(...alternativas.map((a) => a.peso * media(a.raices.map((r) => enteros.rareza(r))))) : parte * enteros.rareza('');
+      return { alternativas, rareza };
+    });
+  }
+  const puntuar = (ix: Indice, i: number, c: Concepto) => {
+    let mejor = 0;
+    for (const a of c.alternativas) {
+      let s = 0;
+      for (const r of a.raices) { const w = ix.peso(r, i); if (!w) { s = 0; break; } s += w; }
+      mejor = Math.max(mejor, a.peso * s / a.raices.length);
+    }
+    return mejor;
+  };
+
+  /** Los ensayos de laboratorio de un producto y los formatos de inspección repiten las palabras de medio reglamento, y casi nunca son la respuesta. */
+  const previo = (a: Articulo) => (a.tipo === 'anexo' ? pesos.anexos : /^Ensayos? m[ií]nimos?/i.test(a.titulo) ? pesos.ensayos : 1);
+
+  function buscar(pregunta: string, limite = 5): Hallazgo[] {
+    const numeral = /^\s*(?:art[íi]culo\s+|numeral\s+)?(\d+(?:\.\d+)+)\.?\s*$/i.exec(pregunta)?.[1];
+    if (numeral && porNumeral.has(numeral)) {
+      return porNumeral.get(numeral)!.slice(0, limite).map((articulo) => ({ articulo, pasaje: articulo.texto[0]?.texto ?? '', pagina: articulo.texto[0]?.pagina ?? articulo.pagina, puntaje: 1, cobertura: 1, seguro: true }));
+    }
+    const dicho = expresiones.reduce((t, [re, por]) => t.replace(re, por), sinTildes(pregunta).toLowerCase());
+    const cs = conceptos(dicho), juntas = parejas(raices(dicho));
+    const total = cs.reduce((s, c) => s + c.rareza, 0);
+    if (!total) return [];
+    const dichas = new Set(palabras(pregunta));
+    const unidades = UNIDADES.filter(([, , p]) => p.split(' ').some((x) => dichas.has(x))).map(([u]) => u);
+    const hallazgos: Hallazgo[] = [];
+    utiles.forEach((articulo, i) => {
+      let entero = 0, titulo = 0, arriba = 0, cubierto = 0;
+      for (const c of cs) {
+        const e = puntuar(enteros, i, c), t = puntuar(titulos, i, c), k = puntuar(contextos, i, c);
+        entero += e; titulo += t; arriba += k;
+        if (e || k) cubierto += c.rareza;
+      }
+      for (const d of juntas) titulo += pesos.pareja * titulos.peso(d, i);
+      if (!entero && !titulo) return;
+      let mejor = -1, suma = 0;
+      for (const j of deArticulo[i]) {
+        let s = 0, aqui = 0;
+        for (const c of cs) { const w = puntuar(partes, j, c); s += w; if (w) aqui += c.rareza; }
+        for (const d of juntas) s += pesos.pareja * partes.peso(d, j);
+        if (s && unidades.some((u) => pasajes[j].unidades.has(u))) s += pesos.unidad * total;
+        s *= (aqui / total) ** pesos.junto;
+        if (s > suma) { suma = s; mejor = j; }
+      }
+      const p = pasajes[mejor < 0 ? deArticulo[i][0] : mejor];
+      const cobertura = cubierto / total;
+      const puntaje = (pesos.titulo * titulo + pesos.contexto * arriba + pesos.articulo * entero + pesos.pasaje * suma) / total * cobertura ** pesos.cobertura * previo(articulo);
+      hallazgos.push({ articulo, pasaje: p.texto, pagina: p.pagina, puntaje, cobertura, seguro: puntaje >= pesos.seguro });
+    });
+    hallazgos.sort((a, b) => b.puntaje - a.puntaje);
+    // Si ni el mejor habla de lo que se pregunta, es más honesto decir que no está.
+    return hallazgos.length && hallazgos[0].puntaje >= pesos.minimo ? hallazgos.slice(0, limite) : [];
+  }
+
+  return { buscar, articulo: (n, libro) => porNumeral.get(n)?.find((a) => libro === undefined || a.libro === libro), articulos };
+}
+
+const media = (x: number[]) => x.reduce((s, v) => s + v, 0) / x.length;
