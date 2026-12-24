@@ -106,9 +106,12 @@ describe('las herramientas de la IA', () => {
 
 describe('las tablas del RETIE', () => {
   it('cada tensión queda con su distancia', () => {
-    // Tabla 3.15.6 como sale del texto del RETIE.
+    // Tablas 3.15.6 y 3.10.1 como salen del texto del RETIE.
     expect(separarTabla('Tensión nominal entre fases (kV) Distancia mínima (m) hasta 1 0,80 7,6/11,4/13,2/13,8 0,95 33/34,5 1,10 44 1,20 500 5,5')).toBe(
-      'Tensión nominal entre fases (kV) Distancia mínima (m): hasta 1 kV → 0,80 m; 7,6/11,4/13,2/13,8 kV → 0,95 m; 33/34,5 kV → 1,10 m; 44 kV → 1,20 m; 500 kV → 5,5 m ');
-    expect(separarTabla('Toda distancia (m) se mide a 1,8 m del suelo.')).toBe('Toda distancia (m) se mide a 1,8 m del suelo.');
+      'Tensión nominal entre fases (kV) Distancia mínima (m) hasta 1 kV → 0,80 m; 7,6/11,4/13,2/13,8 kV → 0,95 m; 33/34,5 kV → 1,10 m; 44 kV → 1,20 m; 500 kV → 5,5 m.');
+    expect(separarTabla('Distancia horizontal “b” a ventanas. (Figura 3.10.1. a.) 66/57,5 2,5 44/34,5/33 2,3 13,8/13,2/11,4/7,6 2,3 <1 1,7 Distancia vertical “c”')).toBe(
+      'Distancia horizontal “b” a ventanas. (Figura 3.10.1. a.) 66/57,5 kV → 2,5 m; 44/34,5/33 kV → 2,3 m; 13,8/13,2/11,4/7,6 kV → 2,3 m; <1 kV → 1,7 m. Distancia vertical “c”');
+    // Lo que no es una tabla queda igual.
+    for (const t of ['Una placa de 10 cm x 20 cm, cada 5 m.', 'calibres menores o iguales a 1/0 en bandejas', 'para tuberías entre 25 y 51 mm; 1,8 m', 'Resolución 40284 23 de junio', 'a 120/240 V', '230/220 3,0 2,4 2,4 2,4 2,5']) expect(separarTabla(t)).toBe(t);
   });
 });

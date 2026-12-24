@@ -9,11 +9,11 @@ import { herramientaIA, type HerramientaIA } from './herramienta';
 const LARGOS = [2400, 1000, 500, 500], LARGO_ARTICULO = 2600;
 const corto = (t: string, largo: number) => (t.length <= largo ? t : `${t.slice(0, largo).replace(/\s+\S*$/, '')} […]`);
 
-/** Una tabla de dos columnas llega del RETIE en un solo renglón, y el modelo corre las parejas: leyó 1,10 m (33 kV) para 13,2 kV. Aquí cada tensión vuelve a quedar con su distancia. */
-export function separarTabla(t: string): string {
-  return t.replace(/\(kV\)([^()\n]*)\((m)\) ((?:(?:hasta )?[\d,./-]+ \d+(?:,\d+)?(?: |$))+)/g, (_todo, que: string, u: string, filas: string) =>
-    `(kV)${que}(${u}): ${[...filas.matchAll(/((?:hasta )?[\d,./-]+) (\d+(?:,\d+)?)(?= |$)/g)].map((f) => `${f[1]} kV → ${f[2]} ${u}`).join('; ')} `);
-}
+/** Las tablas de distancias llegan del RETIE en un solo renglón, «66/57,5 2,5 44/34,5/33 2,3», y el modelo corre las parejas: leyó 1,10 m (33 kV) para 13,2 kV. Aquí cada tensión vuelve
+ * a quedar con su distancia. Se reconocen porque traen grupos de tensiones con barra. */
+const TENSION = '(?:hasta \\d+|<\\s?\\d+|\\d+(?:[.,]\\d+)?-\\d+(?:[.,]\\d+)?|\\d+(?:,\\d+)?(?:/\\d+(?:,\\d+)?)+|\\d{2,3})', METROS = '\\d{1,2}(?:,\\d{1,2})?(?![\\d,/])';
+const PAREJAS = new RegExp(`(?<![\\d,/])${TENSION} ${METROS}(?:\\s+${TENSION} ${METROS})*`, 'g'), PAREJA = new RegExp(`(${TENSION}) (${METROS})`, 'g');
+export const separarTabla = (t: string): string => t.replace(PAREJAS, (filas, en: number) => (/\d\/\d+(?:,\d+)? \d/.test(filas) && !/^\s+\d/.test(t.slice(en + filas.length)) ? `${[...filas.matchAll(PAREJA)].map((f) => `${f[1]} kV → ${f[2]} m`).join('; ')}.` : filas));
 
 /** Los primeros van con los párrafos del artículo que tocan la pregunta: el que mejor se parece no siempre es el que la contesta. */
 const paraModelo = (h: Hallazgo, i: number, pregunta: string, b: Buscador) => `[${cita(h.articulo)}] ${h.articulo.titulo}, página ${h.pagina}${h.seguro ? '' : ' (parecido, puede que no hable de esto)'}:\n${separarTabla(conPasaje(h, pregunta, b, LARGOS[Math.min(i, LARGOS.length - 1)]))}`;
