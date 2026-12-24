@@ -5,6 +5,7 @@ import ExcelJS from 'exceljs';
 import type { Project } from '../types';
 import type { BomItem } from '../calc/bom';
 import { pricingBasis, validVat, type PriceList, type PricedBom, type PricedItem } from '../model/priceList';
+import { textoOrigen } from '../calc/co/preciosReferencia';
 import { preambleOf } from '../model/boqMakes';
 import { revisionStamp } from '../model/revisions';
 import { reportDoc } from './reportFrame';
@@ -62,6 +63,7 @@ const quantityDetails = (it: PricedItem) => [
   it.quantitySource ? tr`Quantity source: ${it.quantitySource}` : undefined,
   it.evidence ? tr`Evidence: ${it.evidence}` : undefined,
   it.includedIn ? tr`Package: ${it.includedIn}` : undefined,
+  ...(it.referencia ? textoOrigen(it.referencia) : []),
   it.note,
   it.where.slice(0, 6).join(', ') + (it.where.length > 6 ? '…' : '')
 ].filter(Boolean).join(' · ');
@@ -398,6 +400,7 @@ function itemNotes(it: PricedItem): string {
     (it.installBy ?? 'contractor') !== 'contractor' ? tr`Installation by ${it.installBy}` : undefined,
     it.where.length ? `Ref: ${it.where.slice(0, 6).join(', ')}${it.where.length > 6 ? ' …' : ''}` : undefined,
     it.evidence ? tr`Evidence: ${it.evidence}` : undefined,
+    ...(it.referencia ? textoOrigen(it.referencia) : []),
     it.note,
     it.designQty !== undefined ? tr`Qty adjusted (design ${qtyH(it.designQty)})${it.changed ? tr(' — design changed, review') : ''}` : undefined,
     !validQuantity(it) ? tr('Invalid quantity — omitted from the total') : undefined
@@ -419,7 +422,7 @@ function billRow(it: PricedItem, number: string, mark?: Mark): string {
     : m2(it.amount);
   const makes = [it.specRef ? tr`Spec ${it.specRef}` : '', it.makes ? tr`Makes: ${it.makes}` : ''].filter(Boolean).join(' · ');
   const notes = [mark ? escH(`Rev ${mark.rev}: ${changeNote(mark.change, m2, qtyH)}`) : '', escH(makes), itemNotes(it)].filter(Boolean).join(' · ');
-  return `<tr${mark ? ' class="chg"' : ''}><td>${mark ? `${tri(mark.rev)} ` : ''}${escH(number)}</td><td>${escH(it.description)}${it.source === 'typical' ? '<sup>†</sup>' : ''}${notes ? `<div class="ref">${notes}</div>` : ''}</td><td class="c">${escH(it.unit)}</td><td class="n">${valid ? qtyH(it.qty) : '<i>Invalid</i>'}</td><td class="n">${rate(supplyCharge(it), it.supplyRateMissing, it.rate)}</td><td class="n">${rate(installCharge(it), it.installRateMissing, it.labour)}</td><td class="n">${amount}</td></tr>`;
+  return `<tr${mark ? ' class="chg"' : ''}><td>${mark ? `${tri(mark.rev)} ` : ''}${escH(number)}</td><td>${escH(it.description)}${it.source === 'typical' || it.referencia ? '<sup>†</sup>' : ''}${notes ? `<div class="ref">${notes}</div>` : ''}</td><td class="c">${escH(it.unit)}</td><td class="n">${valid ? qtyH(it.qty) : '<i>Invalid</i>'}</td><td class="n">${rate(supplyCharge(it), it.supplyRateMissing, it.rate)}</td><td class="n">${rate(installCharge(it), it.installRateMissing, it.labour)}</td><td class="n">${amount}</td></tr>`;
 }
 
 /** An item omitted in the revision shown: struck through, kept under its number. */

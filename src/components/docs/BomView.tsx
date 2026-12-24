@@ -246,6 +246,7 @@ export default function BomView({ command, project, results, me = '', onChange, 
           onPrecio={(it, k, v) => { const t = v === undefined ? '' : String(v); if (it.manualId) setManualRate(it.manualId, k, t); else setRate(it.key, k, t, it.description); }}
           onAbrir={openRow} onEstado={onStatus} onExcel={exportBoq} onPdf={() => exportPdf(false)}
           onAgregar={() => setDialog({ kind: 'item', item: newItem(), isNew: true })} onAdicionales={() => setDialog({ kind: 'extras' })}
+          referencia={!!custom?.referencia} onReferencia={(x) => setCustom({ referencia: x || undefined })}
           lista={list} guardadas={library} onLista={edit} onUsar={applySavedList} onGuardarLista={saveToLibrary} onHoja={exportTemplate} onImportar={importRates} />
       )}
       {!dialog && tab === 'boq' && !co && (

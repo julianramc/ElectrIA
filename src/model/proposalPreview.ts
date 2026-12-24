@@ -3,7 +3,7 @@ import type { Project } from '../types';
 import { runCalculations, type CalcRun } from '../calc/runs';
 import { sizeUps, type UpsSystem } from '../calc/ups';
 import { buildBom } from '../calc/bom';
-import { fallbackPriceEntry, type PriceList } from './priceList';
+import { cotizar, type PriceList } from './priceList';
 import { impactBetween, type DesignImpact } from './designImpact';
 import { designFingerprint, withProposal, type ModificationRecord } from './designChanges';
 import { stableHash } from './proposalRules';
@@ -107,12 +107,12 @@ function quantityEffects(a: Project, b: Project, affectedFeeders: Set<string>, l
     const x = qa.get(key), y = qb.get(key), from = x?.qty ?? 0, to = y?.qty ?? 0;
     if (Math.abs(from - to) < EPS) continue;
     const it = (y ?? x)!, delta = to - from;
-    const quote = list?.rates[key] ?? fallbackPriceEntry(key);
+    const { quote, source } = cotizar(it, list, b.boq);
     const rate = (typeof quote?.rate === 'number' && quote.rate >= 0 ? quote.rate : 0) + (typeof quote?.labour === 'number' && quote.labour >= 0 ? quote.labour : 0);
     const priced = !!quote && (quote.rate !== undefined || quote.labour !== undefined);
     const cable = /^(cable|wire|cpc|tray)/.test(key) || /cable|conductor|wiring|alambrado/i.test(it.description);
     const cost: QuantityEffect['cost'] = cable && unmeasured ? 'Not determined' : priced ? delta * rate : 'Unpriced';
-    out.push({ key, description: it.description, unit: it.unit, from, to, delta, cost, note: cost === 'Not determined' ? tr('A circuit’s route length is a placeholder or not entered, so the quantity effect is not determined.') : cost === 'Unpriced' ? tr('No rate for this item.') : fallbackPriceEntry(key) && !list?.rates[key] ? tr('At the built-in typical rate: an estimate, not a quotation.') : undefined });
+    out.push({ key, description: it.description, unit: it.unit, from, to, delta, cost, note: cost === 'Not determined' ? tr('A circuit’s route length is a placeholder or not entered, so the quantity effect is not determined.') : cost === 'Unpriced' ? tr('No rate for this item.') : source === 'typical' ? tr('At the built-in typical rate: an estimate, not a quotation.') : undefined });
   }
   return out.sort((p, q) => p.description.localeCompare(q.description));
 }
