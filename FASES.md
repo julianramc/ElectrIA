@@ -141,8 +141,8 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 
 - [x] **5.1 Búsqueda por significado** sobre el RETIE, dentro de la app y sin internet, con raíces de palabras y sinónimos del oficio.
   El plan decía un modelo de vectores. Queda pendiente: desde la nube no se puede descargar, y se decide con lo que dé el banco.
-- [ ] **5.2 Modelos locales.** Hecha, por probar en el celular real. llama.cpp en Android y Ollama en el PC detrás de una sola interfaz (`src/ia/equipo.ts`). El motor es el mismo de PocketPal AI (MIT), sin copiar su código. El modelo se escogió con un banco
-  de 133 preguntas (`docs/ia-local.md`). **Falta** medir la velocidad y la memoria en el celular de Julián.
+- [ ] **5.2 Modelos locales.** Hecha, por probar en el celular real. llama.cpp en Android y Ollama en el PC detrás de una sola interfaz (`src/ia/equipo.ts`). El motor es el mismo de PocketPal AI (MIT), sin copiar su código. El modelo se escogió con
+  133 preguntas de desarrollo y un examen de 75 nuevas (`docs/ia-local.md`). **Falta** medir la velocidad y la memoria en el celular de Julián.
 - [x] **5.3 Herramientas para el modelo.** 14 cálculos del motor con nombre, descripción y esquema de entradas, y dos para consultar el RETIE. También las ofrece el servidor MCP.
 - [x] **5.4 Pantalla de consulta.** Respuesta con cita, chips de norma que abren el artículo, tablas y figuras como se publicaron, y Tarjetas de cálculo. Funciona sin modelo: con el de la 5.2 se podrá preguntar con más libertad.
   El asistente actual (`src/assistant/`) entiende órdenes fijas en español, sin modelo.

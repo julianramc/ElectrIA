@@ -4,7 +4,7 @@
 
 Actualizado: 24 dic 2026 · Rama: `fase-6-4-readme` (parte de `fase-6-2-accesibilidad`) · Base: LV Design Studio v2.559.0
 
-**No queda tarea de la fase 6 que no dependa de Julián.** Él decide la 5.2 (qué modelo local usar), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552. La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1), #18 (4.2), #19 (4.3), #20 (4.4), #21 (5.1 y 5.5), #22 (5.3), #23 (une las guías de instalación: trae el #6, el #8 y el #10), #24 (5.4), #25 (6.1) y luego el de la 6.2.
+**No queda tarea de la fase 6 que no dependa de Julián.** De él dependen la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552. La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1), #18 (4.2), #19 (4.3), #20 (4.4), #21 (5.1 y 5.5), #22 (5.3), #23 (une las guías de instalación: trae el #6, el #8 y el #10), #24 (5.4), #25 (6.1) y luego el de la 6.2.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -444,6 +444,20 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). Van en para
   - **Las citas del RETIE de toda la app** ya son botones que abren su artículo (`ProveedorNorma`). Una prueba revisa que cada numeral que se cita en los cálculos y en las guías exista. Las de la NTC 2050 y EPM solo se leen: su texto no puede ir en la app.
   - **Medido:** en 30 de las 38 preguntas bien citadas de primera, lo que se muestra ya trae el dato; en las otras está al abrir el artículo. Cuánto se parece el segundo párrafo se escogió mirando ese mismo banco.
   - **Pendiente:** probarla en un celular real, y las preguntas que mezclan varias cosas.
+- [ ] **5.2 y 5.7** (hechas, falta probarlas en el celular) El ingeniero junior: una IA que corre en el celular o en el PC, sin internet (`src/ia/`, `src/components/junior/`). Cómo está hecha, cómo se mide y qué falta para entrenarla: `docs/ia-local.md`.
+  - **Motor:** `llama-server` de llama.cpp (b13689), el mismo motor de PocketPal AI, compilado para arm64 y metido en el APK (12 MB más). Corre como un programa aparte del que la app es dueña: si se cae, vuelve a
+    encender. De PocketPal AI (MIT) no se copió código: es una app de React Native y esta no. En el PC usa Ollama, si está instalado.
+  - **Modelo:** Gemma 4 E4B (4,6 GB) para celulares de 12 GB y Gemma 4 E2B (2,8 GB) para los de 8 GB, en Q4_0. No vienen en la app: se bajan una vez, por decisión de la persona. Son los que mejor respondieron de los siete que se probaron.
+  - **Agentes:** norma, cálculo, proyecto, guía de la app y conversación. Cada uno ve solo sus herramientas: 19 cálculos, 2 del RETIE, 13 del proyecto y 3 de la app. Quién atiende y el primer paso los decide la app con
+    reglas cuando la pregunta es clara (`reparto.ts`, `directo.ts`): subió el acierto y bajó la espera un tercio.
+  - **Controles que no dependen del modelo:** un dato que nadie dijo no entra a una cuenta; «3500 W» puesto como 3500 kW se convierte; una cifra o un numeral que no salió de una herramienta se quita; una respuesta de
+    norma siempre lleva su cita; no puede decir que hizo un cambio que no hizo; los cambios quedan en un borrador que la persona aplica.
+  - **Medido:** en 75 preguntas nuevas, que no se usaron para ajustar, E4B acertó 64 (85 %) y E2B, 62 (83 %). En las 133 de desarrollo, 128 y 120. Fallan sobre todo en la norma, cuando la búsqueda no llega al artículo. No ajustes nada con `tools/ia/examen.json`: para eso están `banco.json` y `ajuste.json`.
+  - **Probado en Android:** en el emulador de GitHub («IA en Android») la app baja y revisa el modelo, responde y se recupera si el motor se cae. **Falta en un celular real:** la velocidad, la memoria y la GPU. La app trae
+    «Medir la velocidad» y «Copiar el informe» para eso.
+  - **Si el celular tiene menos de 7 GB de memoria**, la app lo dice y manda a «Preguntar al RETIE», que no necesita modelo.
+  - **Nuevo en el motor:** circuito de punta a punta (`circuitoCompleto.ts`), energía de un sistema solar y paneles para un consumo (`fv/rapido.ts`) y energía del mes. También los usa «Preguntar al RETIE».
+  - **Pendiente:** preguntas reales de Julián para el banco, y decidir si se entrena el modelo.
 
 
 ## Fase 6: pulido y publicación

@@ -54,11 +54,12 @@ El examen de 75 preguntas nuevas, una sola vez por modelo:
 | Tiempo por pregunta en GitHub (la del medio) | 29 s | 16 s |
 | Tamaño | 4,6 GB | 2,8 GB |
 
-- **En qué falla:** casi siempre en la norma. Dice que el RETIE no trata algo que sí trata, o contesta con otro artículo, porque la búsqueda no llegó al bueno. En una de las 26 de norma E4B dio una distancia de otra tabla.
+- **En qué falla:** casi siempre en la norma. Dice que el RETIE no trata algo que sí trata, o contesta con otro artículo, porque la búsqueda no llegó al bueno. A veces lee mal una tabla: E4B dio una distancia de subestaciones que era para otra cosa y, para un transformador de 75 kVA, el poste del de 150. Por eso la tarjeta muestra la tabla como se publicó.
 - **Lo que mostró el examen y se corrigió después:** «3 varillas separadas 3 m» se calculó con 5 m; «¿y con cuatro?» se perdió; y las palabras con eñe no entraban en las reglas. La nota de arriba es la de antes de corregir. Esas preguntas ya no sirven para
   medir: el próximo examen necesita preguntas nuevas.
-- **En desarrollo (133):** @@DEV@@
+- **En desarrollo (133):** con las correcciones, E4B 128 (96 %) y E2B 120 (90 %). Antes de las reglas de reparto y del primer paso eran 106 y 86, y la espera del medio bajó de 31 a 22 s y de 22 a 14 s. Con estas se ajustó, así que no son la nota.
 - **Otros modelos que se probaron (41 de ajuste, antes de las reglas de reparto):** Gemma 4 E2B 28, Qwen3.5 4B 27, Gemma 4 E4B 25, LFM3 1.7B 21, Qwen3.5 2B 12. Ministral 3 3B y Granite 4.2 3B pasaban de 45 s por pregunta y no terminaron.
+- **Por qué E4B para 12 GB:** acierta más en la norma (46 de 50 en desarrollo, contra 40) y suele decir mejor lo que no sabe. Cuesta casi el doble de espera y de espacio. Si en el celular resulta lento, E2B es la alternativa.
 - **Falta:** la velocidad en un celular real. La máquina de GitHub no tiene GPU.
 
 ## Entrenarlo (*fine-tuning*)
