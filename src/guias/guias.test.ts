@@ -72,6 +72,49 @@ describe.each(casos)('$nombre', ({ c }) => {
   });
 });
 
+describe('toma', () => {
+  const g = GUIAS.find((x) => x.id === 'toma')!;
+  const borne = (e: Elegido, id: string) => g.armar(e).montaje.cables.find((c) => c.id === id);
+
+  it('negro al dorado, blanco al plateado y verde al verde (Leviton 5320), también en 3D', () => {
+    for (const cables of ['tres', 'seis']) {
+      const c = g.armar({ lugar: 'seco', cables }), al = (id: string) => c.etapas.flatMap((x) => x.pasos).find((p) => p.id === id)!.detalle;
+      expect(al('fase')).toMatch(/negros? .*dorado/);
+      expect(al('neutro')).toMatch(/blancos? .*plateado/);
+      expect(al('tierra')).toMatch(/verdes? .*verde/);
+    }
+    const e = { lugar: 'seco', cables: 'tres' };
+    expect([borne(e, 'fase')?.a, borne(e, 'neutro')?.de, borne(e, 'tierra')?.a]).toEqual(['toma.fase', 'toma.neutro', 'toma.tierra']);
+  });
+
+  it('cerca del agua va con GFCI, por LINE, y se prueba con TEST y RESET (RETIE 3.28.1 g; Leviton GFTA1)', () => {
+    const c = g.armar({ lugar: 'agua', cables: 'seis' }), texto = JSON.stringify(c.etapas);
+    expect(c.materiales[0]).toContain('GFCI');
+    expect(texto).toContain('LINE');
+    expect(texto).toContain('TEST');
+    expect(c.referencias.some((r) => r.numeral === '3.28.1')).toBe(true);
+    expect(c.montaje.funciona!.ver({ uso: 'fuga', breaker: 'arriba' }).conCorriente).toEqual([]);
+  });
+});
+
+describe('luz con suiche', () => {
+  const g = GUIAS.find((x) => x.id === 'suiche')!;
+  const dos = g.armar({ sitios: 'dos' }).montaje;
+
+  it('con dos conmutables, mover cualquiera siempre cambia la luz', () => {
+    const luz = (s1: string, s2: string) => dos.funciona!.ver({ s1, s2, breaker: 'arriba' }).encendidas.length === 1;
+    expect([luz('a', 'a'), luz('a', 'b'), luz('b', 'b'), luz('b', 'a')]).toEqual([true, false, true, false]);
+  });
+
+  it('la fase entra por un común, la lámpara sale del otro y el neutro no pasa por los suiches (Leviton 5603; RETIE 3.17.20 a y b)', () => {
+    const c = Object.fromEntries(dos.cables.map((x) => [x.id, x]));
+    expect([c.fase.a, c.salida.de]).toEqual(['suiche1.comun', 'suiche2.comun']);
+    expect([c.neutro.de, c.neutro.a]).toEqual(['lampara.neutro', 'tablero.neutro']);
+    const viajeros = ['viajero-1', 'viajero-2'].flatMap((id) => [c[id].de, c[id].a]);
+    expect(new Set(viajeros)).toEqual(new Set(['suiche1.v1', 'suiche1.v2', 'suiche2.v1', 'suiche2.v2']));
+  });
+});
+
 describe('luz con fotocelda', () => {
   const g = GUIAS.find((x) => x.id === 'fotocelda')!;
   const color = (e: Elegido, id: string) => g.armar(e).esquema.hilos.find((h) => h.id === id)?.color;

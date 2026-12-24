@@ -29,6 +29,8 @@ export interface ContenidoGuia {
   /** Una manera más fácil de lograr lo mismo, si la hay. */
   atajo?: { titulo: string; texto: string };
   esquema: DatosEsquema;
+  /** Qué son los números del esquema. */
+  notaEsquema: string;
   /** Lo mismo en 3D: sus cables y empalmes se llaman igual que en el esquema. */
   montaje: Montaje;
   materiales: string[];
@@ -42,6 +44,7 @@ export interface ContenidoGuia {
 
 export type Elegido = Record<string, string>;
 
+/** Una guía: lo que se pregunta y cómo se arma con las respuestas. */
 export interface Guia {
   id: string;
   titulo: string;

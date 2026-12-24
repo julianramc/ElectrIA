@@ -6,7 +6,7 @@ import { Boton, Selector } from '../ui/design';
 
 export interface PasoVisor { id: string; titulo: string; resalta: string[] }
 
-/** El esquema en 3D con sus controles: recorrer los empalmes uno por uno, o ver por dónde pasa la corriente.
+/** El esquema en 3D con sus controles: recorrer las conexiones una por una, o ver por dónde pasa la corriente.
  * `paso`: el que está a la vista, null para todo. `onFalla`: el equipo no puede con el 3D. */
 export default function Visor3D({ montaje, titulo, pasos, paso, onPaso, onFalla }: { montaje: Montaje; titulo: string; pasos: PasoVisor[]; paso: string | null; onPaso: (id: string | null) => void; onFalla: () => void }) {
   const lienzo = useRef<HTMLCanvasElement>(null);
@@ -52,9 +52,9 @@ export default function Visor3D({ montaje, titulo, pasos, paso, onPaso, onFalla 
         {f && <Selector etiqueta="Qué ver" valor={modo} onCambio={(v) => { setModo(v); if (v === 'funciona') onPaso(null); }} opciones={[{ id: 'armar', texto: 'Cómo se conecta' }, { id: 'funciona', texto: 'Cómo funciona' }]} />}
         {modo === 'armar' ? (
           <div className="ed-visor-pasos">
-            <Boton aria-label="Empalme anterior" disabled={i < 0} onClick={() => onPaso(i > 0 ? pasos[i - 1].id : null)}><ChevronLeft size={20} aria-hidden /></Boton>
+            <Boton aria-label="Paso anterior" disabled={i < 0} onClick={() => onPaso(i > 0 ? pasos[i - 1].id : null)}><ChevronLeft size={20} aria-hidden /></Boton>
             <span aria-live="polite">{i < 0 ? 'Todo conectado' : pasos[i].titulo}</span>
-            <Boton aria-label="Empalme siguiente" disabled={i === pasos.length - 1} onClick={() => onPaso(pasos[i + 1].id)}><ChevronRight size={20} aria-hidden /></Boton>
+            <Boton aria-label="Paso siguiente" disabled={i === pasos.length - 1} onClick={() => onPaso(pasos[i + 1].id)}><ChevronRight size={20} aria-hidden /></Boton>
           </div>
         ) : (
           <>

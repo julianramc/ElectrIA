@@ -44,7 +44,7 @@ it('si el equipo no puede con el 3D, muestra el esquema plano y lo dice', async 
   await vi.waitFor(async () => { await act(async () => { await new Promise((r) => { setTimeout(r, 20); }); }); expect(caja.textContent).toContain('Este equipo no puede mostrar el 3D'); }, { timeout: 15000 });
   expect(caja.querySelector('.ed-guia-dibujo svg.ed-esquema')).not.toBeNull();
   expect(caja.querySelector('canvas')).toBeNull();
-  expect(boton('Ver este empalme en 3D')).toBeUndefined();
+  expect(boton('Ver este paso en 3D')).toBeUndefined();
 }, 20000);
 
 it('vuelve a la lista y de ahí al inicio; un avance dañado no la tumba', () => {

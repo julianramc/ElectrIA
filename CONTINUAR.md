@@ -294,3 +294,8 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). El PR de la
   - **Igual al plano:** los cables del 3D se llaman como los hilos del esquema, y una prueba compara nombres, colores y números.
   - **Si no hay WebGL** o el sistema quita la tarjeta gráfica, queda el esquema plano y la guía lo dice.
   - **Pendiente:** verlo en un celular real. Aquí se probó con la gráfica simulada de Chromium.
+- [x] **G.3** Toma de 120 V y luz con suiche conmutable (`src/guias/toma.ts`, `src/guias/suiche.ts`).
+  - **Toma:** dorado la fase, plateado el neutro y verde la tierra (instructivo Leviton 5320). Cerca del agua va GFCI, por los bornes LINE (Leviton GFTA1; RETIE, Libro 3, 3.28.1). Con seis cables en la caja, los empalmes llevan puente.
+  - **Conmutable:** la fase entra por el común del primero, la lámpara sale del común del segundo y los viajeros van en los dorados (Leviton 5603). El neutro no pasa por los suiches (RETIE, Libro 3, 3.17.20).
+  - **Piezas nuevas** (`src/equipos3d/pared.ts`): `toma`, `suiche` y `marca`, un punto numerado sin empalme. El `tablero` ya deja escoger el orden de sus barrajes y si los cables salen por arriba o por abajo.
+  - **`notaEsquema`:** cada guía dice qué son sus números, porque no siempre son empalmes.

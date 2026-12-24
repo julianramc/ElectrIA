@@ -125,6 +125,7 @@ export const FOTOCELDA: Guia = {
       } }),
       esquema: esquema(ff, enLuminaria),
       montaje: montajeFotocelda(ff, enLuminaria),
+      notaEsquema: 'Los números son los empalmes, en el orden en que se hacen. Van dentro de la caja, cada uno con su conector.',
       materiales: [
         `Luminaria para exterior, IP65 o más, que diga ${voltaje} en la etiqueta.`,
         `Fotocelda para ${voltaje}${enLuminaria ? ', del tipo que gira en la base de la luminaria' : ', con su base'}. En la etiqueta debe soportar más vatios que la luminaria; si es LED, mira el dato para LED.`,

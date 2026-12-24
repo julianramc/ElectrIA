@@ -1,4 +1,4 @@
-import { AdditiveBlending, Color, Mesh, MeshBasicMaterial, SphereGeometry, SpotLight } from 'three';
+import { Color, PointLight, SphereGeometry, SpotLight } from 'three';
 import { caja, cilindro, grupo, malla, material } from './kit';
 import type { Fabrica, Modelo } from './tipos';
 
@@ -46,10 +46,9 @@ export const bombillo: Fabrica = () => {
   vidrio.emissive = new Color('#FFE3A8');
   vidrio.emissiveIntensity = 0;
   const g = grupo(cilindro([3.2, 6.5], 2.4, 'plastico', [0, 0, 1.2], 'z'), cilindro(2.4, 3.5, 'plastico', [0, 0, 3.6], 'z'), cilindro([3.4, 2.1], 3, vidrio, [0, 0, 6.6], 'z'), malla(new SphereGeometry(4, 32, 20), vidrio, [0, 0, 9.4]));
-  const halo = new Mesh(new SphereGeometry(8, 32, 20), new MeshBasicMaterial({ color: '#FFE3A8', transparent: true, opacity: 0.16, blending: AdditiveBlending, depthWrite: false }));
-  halo.position.z = 9.4;
-  halo.visible = false;
-  g.add(halo);
+  const luz = new PointLight('#FFE3A8', 0, 120, 1.2);
+  luz.position.z = 17;
+  g.add(luz);
   const borne = (x: number) => ({ en: [x, -5.6, 1.2] as [number, number, number], sale: [0, -1, 0] as [number, number, number] });
-  return { grupo: g, bornes: { fase: borne(-3), neutro: borne(0), tierra: borne(3) }, poner: ({ encendida }) => { vidrio.emissiveIntensity = encendida ? 1.5 : 0; halo.visible = encendida; } };
+  return { grupo: g, bornes: { fase: borne(-3), neutro: borne(0), tierra: borne(3) }, poner: ({ encendida }) => { vidrio.emissiveIntensity = encendida ? 1.5 : 0; luz.intensity = encendida ? 260 : 0; } };
 };

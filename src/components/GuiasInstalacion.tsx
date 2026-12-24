@@ -34,12 +34,12 @@ function Paso({ paso, numero, hecho, onHecho, esquema, onVer3D }: { paso: PasoGu
       <p>{paso.detalle}</p>
       {paso.cuidado && <p className="ed-cuidado">{paso.cuidado}</p>}
       {paso.resalta && <Esquema datos={esquema} resalta={paso.resalta} />}
-      {paso.resalta && onVer3D && <Boton onClick={onVer3D}>Ver este empalme en 3D</Boton>}
+      {paso.resalta && onVer3D && <Boton onClick={onVer3D}>Ver este paso en 3D</Boton>}
     </li>
   );
 }
 
-const pasosConEmpalme = (c: ContenidoGuia) => c.etapas.flatMap((e) => e.pasos).flatMap((p) => (p.resalta ? [{ id: p.id, titulo: p.titulo, resalta: p.resalta }] : []));
+const pasosDeConexion = (c: ContenidoGuia) => c.etapas.flatMap((e) => e.pasos).flatMap((p) => (p.resalta ? [{ id: p.id, titulo: p.titulo, resalta: p.resalta }] : []));
 
 function VerGuia({ guia }: { guia: Guia }) {
   const [avance, setAvance] = useState(() => leerAvance(guia));
@@ -52,7 +52,7 @@ function VerGuia({ guia }: { guia: Guia }) {
   const [sin3D, setSin3D] = useState(false);
   const [enVisor, setEnVisor] = useState<string | null>(null);
   const dibujo = useRef<HTMLElement>(null);
-  const empalmes = useMemo(() => pasosConEmpalme(c), [c]);
+  const conexiones = useMemo(() => pasosDeConexion(c), [c]);
   let numero = 0;
   return (
     <>
@@ -82,11 +82,11 @@ function VerGuia({ guia }: { guia: Guia }) {
           : <Selector etiqueta="Tipo de esquema" valor={vista} opciones={[{ id: '3d', texto: 'En 3D' }, { id: 'plano', texto: 'Plano' }]} onCambio={setVista} />}
         {!sin3D && vista === '3d' ? (
           <Suspense fallback={<p className="ed-nota">Cargando el 3D…</p>}>
-            <Visor3D montaje={c.montaje} titulo={c.esquema.titulo} pasos={empalmes} paso={enVisor} onPaso={setEnVisor} onFalla={() => setSin3D(true)} />
+            <Visor3D montaje={c.montaje} titulo={c.esquema.titulo} pasos={conexiones} paso={enVisor} onPaso={setEnVisor} onFalla={() => setSin3D(true)} />
           </Suspense>
         ) : <Esquema datos={c.esquema} />}
         <p className="ed-nota">
-          Los números son los empalmes, en el orden en que se hacen. Van dentro de la caja, cada uno con su conector.
+          {c.notaEsquema}
           {!sin3D && vista === '3d' && ' Arrastra hacia los lados para girar y junta o separa dos dedos para acercar. Los cables se dibujan más gruesos de lo que son.'}
         </p>
       </section>

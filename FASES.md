@@ -15,7 +15,7 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | 4. Media tensión | Sin empezar | 4.1 a 4.4 |
 | 5. Copiloto IA y rayos | Sin empezar | 5.1 a 5.6 |
 | 6. Pulido y publicación | Sin empezar | 6.1 a 6.5 |
-| G. Guías de instalación | En curso | G.1 y G.2 hechas; faltan G.3 a G.5 |
+| G. Guías de instalación | En curso | G.1 a G.3 hechas; faltan G.4 y G.5 |
 
 **Siguiente tarea: 2.6.**
 
@@ -175,7 +175,8 @@ Agregadas por Julián el 23 dic 2026: guías prácticas, con esquema, para quien
   chulear, pruebas y fallas. Cambia según el breaker y el tipo de fotocelda.
 - [x] **G.2 Esquemas en 3D** con three.js empaquetado: se giran, se arman empalme por empalme y muestran por dónde pasa la corriente. El plano sigue ahí, y es lo que sale si el celular
   no puede con el 3D. Cada aparato es una pieza reutilizable, con sus bornes.
-- [ ] **G.3 Toma y suiche conmutable.**
+- [x] **G.3 Toma y suiche conmutable.** El toma cambia según el lugar (con GFCI cerca del agua) y los cables que hay en la caja; la luz, según se prenda desde uno o dos sitios. En 3D se mueven los
+  suiches y se ve por qué prende o apaga.
 - [ ] **G.4 Ducha eléctrica y motor.**
 - [ ] **G.5 Biblioteca de equipos 3D.** Muchos equipos ya modelados (tableros, breakers, luminarias, motores, transformadores, apoyos, paneles) con medidas y bornes, para que la IA de
   la fase 5 los ensamble en un proyecto. La IA solo elige y conecta piezas; las reglas y los números siguen saliendo del motor. La base ya está en `src/equipos3d/`: un montaje es una

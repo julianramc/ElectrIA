@@ -3,7 +3,7 @@ import type { CableMontado, Montaje, PiezaMontada } from '../equipos3d/tipos';
 /** La luz con fotocelda en 3D. Los cables y empalmes se llaman igual que en el esquema plano, así los pasos resaltan los mismos. */
 export function montajeFotocelda(dosFases: boolean, enLuminaria: boolean): Montaje {
   const segundo = dosFases ? 'azul' as const : 'blanco' as const;
-  const tablero: PiezaMontada = { id: 'tablero', tipo: 'tablero', en: [0, -40, 0], opciones: { polos: dosFases ? 2 : 1, neutro: !dosFases }, rotulo: { texto: 'Tablero', en: [0, -8, 9] } };
+  const tablero: PiezaMontada = { id: 'tablero', tipo: 'tablero', en: [0, -40, 0], opciones: { polos: dosFases ? 2 : 1, orden: dosFases ? 'fase,tierra' : 'fase,neutro,tierra' }, rotulo: { texto: 'Tablero', en: [0, -8, 9] } };
   const deTablero = dosFases ? 'tablero.fase2' : 'tablero.neutro';
   const empalme = (id: string, numero: number, x: number, y: number): PiezaMontada => ({ id, tipo: 'empalme', en: [x, y, 5], numero });
   const breaker = { id: 'breaker', pregunta: 'Breaker', valores: [{ id: 'arriba', texto: 'Breaker arriba' }, { id: 'abajo', texto: 'Breaker abajo' }] };
