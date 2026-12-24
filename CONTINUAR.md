@@ -471,7 +471,7 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). Van en para
   - **Buscador entrenado:** `npm run ia:entrenar` (dos minutos, sin tarjeta de video) escribe `src/data/retie/aprendido.json`. **Si cambia el texto del RETIE o la manera de partirlo, hay que volver a correrlo:** `aprendido.test.ts` falla y, mientras
     tanto, el buscador sigue solo con palabras.
   - **Medido:** @@CONTINUAR
-  - **No ajustes nada con `tools/ia/examen.json` ni `examen2.json`.** Para eso está `practica.json`. Un examen nuevo se hace con la acción «Datos para la IA» y otra semilla.
+  - **No ajustes nada con `tools/ia/examen3.json`:** es el que da la nota. Para eso están `practica.json`, `examen.json` y `examen2.json`, que ya se gastaron. Un examen nuevo se hace con la acción «Datos para la IA» y otra semilla.
   - **Afinar el modelo:** los datos (`tools/ia/datosAfinar.mjs`) y el programa (`tools/ia/afinar.py`) están listos; falta decidir dónde correrlo. @@AFINAR
 
 

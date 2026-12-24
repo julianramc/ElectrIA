@@ -37,12 +37,13 @@ El modelo no viene en la app. Se baja una vez, por decisión de la persona, de u
 npm run ia:medir -- --url http://127.0.0.1:8080 --nombre mi-modelo
 ```
 
-- **El examen (`tools/ia/examen.json`):** 75 preguntas que nunca se miran para ajustar. Las de norma salieron de párrafos del RETIE tomados al azar. De aquí sale la nota.
+- **El primer examen (`tools/ia/examen.json`):** 75 preguntas. Las de norma salieron de párrafos del RETIE tomados al azar. Dio la nota de la primera versión y ya se gastó.
 - **Las de desarrollo (`tools/ia/banco.json`, 133, y `ajuste.json`, 41):** con ellas se encuentran fallas y se corrigen. Unas pruebas revisan que las reglas de reparto y el primer paso sigan acertando en todas.
 - **Cómo se califica:** con reglas (`tools/ia/calificar.mjs`), no con otro modelo: qué herramienta usó y con qué datos, qué numeral citó, qué cambió en el proyecto o qué pantalla abrió.
 - **Los modelos (`tools/ia/modelos.json`):** archivo, revisión y huella de cada uno. La app ofrece los de `src/ia/modelos.ts`, que salen de ahí.
-- **El de práctica (`practica.json`, 606):** preguntas armadas al azar por el programa y redactadas por otro modelo; con ellas se ajusta. **El segundo examen (`examen2.json`, @@N2):** igual, pero con otra semilla y otro
-  modelo que las redacta, más 66 escritas a mano. Se corrió una sola vez, con el código ya terminado.
+- **El de práctica (`practica.json`, 606):** preguntas armadas al azar por el programa y redactadas por otro modelo; con ellas se ajusta.
+- **El segundo examen (`examen2.json`, 624):** igual, con otra semilla y otro modelo que las redacta, más 63 escritas a mano. Se corrió una vez, se corrigió con lo que mostró y ya no sirve para medir.
+- **El tercero (`examen3.json`, 627), el que da la nota:** otra semilla, 61 escritas a mano. Se revisaron una por una contra la norma, con el programa ya congelado, y 28 se descartaron por mal hechas: están al final del archivo, con el motivo.
 - **Hacer un banco nuevo:** la acción «Datos para la IA» con `tarea=redactar semilla=N`, y `tools/ia/armar.mjs`. La respuesta correcta sale del dato con que se armó la pregunta (la casilla de la tabla, las cifras del cálculo,
   el artículo del párrafo), no de quien la redacta.
 - **En GitHub:** la acción «Medir la IA» los corre en máquinas ARM. «IA en Android» instala la app en un emulador, enciende el motor, pregunta, lo cierra a la fuerza y revisa que se recupere.
@@ -79,17 +80,33 @@ El examen de 75 preguntas nuevas, una sola vez por modelo:
 
 ### El buscador, ya entrenado
 
-`npm run ia:entrenar` enseña a una red pequeña qué párrafo contesta cada pregunta. Se entrenó con 12.408 preguntas que un modelo escribió para cada párrafo del RETIE (acción «Datos para la IA», `tarea=preguntas`). Tarda dos
+`npm run ia:entrenar` enseña a una red pequeña qué párrafo contesta cada pregunta. Se entrenó con 12.408 preguntas que un modelo escribió para cada párrafo del RETIE (acción «Datos para la IA», `tarea=preguntas`) y con las de los
+bancos ya gastados (`--repaso`). Tarda dos
 minutos en un computador normal, sin tarjeta de video y sin costo. El resultado (`src/data/retie/aprendido.json`, 1 MB) va dentro de la app y responde en milésimas.
 
-- En 262 preguntas que no vio al entrenar, el artículo correcto queda entre los cuatro primeros en 259. Sin entrenar, en las 132 más cortas quedaba en 127; ahora, en 130.
-- El párrafo que contesta le llega al modelo en 129 de 130 preguntas de práctica. Antes de escoger los párrafos así, en 126, y las respuestas malas de norma eran casi todas de esas cuatro.
-- También mejora «Preguntar al RETIE»: en su banco de 50, 40 bien citadas de primera (antes 38), y 36 muestran de una vez el párrafo con el dato (antes 30).
+@@BUSCADOR
+- También mejora «Preguntar al RETIE»: en su banco de 50, 47 bien citadas de primera (antes 38), y 41 muestran de una vez el párrafo con el dato (antes 30). Esas 50 también se usaron para entrenarlo.
+- El puntaje mínimo (`minimoAprendido`) sale de esos mismos bancos: con 0,82 no se pierde ninguna de las 326 preguntas de norma que encuentra bien. Si se vuelve a entrenar, hay que revisarlo.
 - **Si cambia el texto del RETIE**, hay que volver a correrlo. Una prueba lo avisa.
 
 ### El modelo (*fine-tuning*)
 
-@@ENTRENAR
+Está listo para correr, pero **no se ha corrido**: necesita una tarjeta de video. Ni el computador de la nube ni las máquinas gratis de GitHub la tienen, y con procesador serían más de 100 horas (calculado de lo que tardó la versión en miniatura).
+
+- **Los datos:** `node tools/ia/datosAfinar.mjs --cuantos 3000 --salida afinar.jsonl` (cuatro minutos). Cada ejemplo es lo mismo que recibe el modelo en la app (instrucciones, pregunta y párrafos) y la respuesta sacada del texto oficial, con
+  su cita. Uno de cada ocho va sin el artículo que contesta, para que aprenda a decir que no lo encontró. Ninguno trae frases de los párrafos con que se mide.
+- **El programa:** `tools/ia/afinar.py`, LoRA de 4 bits. Corrió completo en GitHub con un modelo en miniatura: eso prueba que el programa funciona, no que enseñe.
+- **Cuánto podría mejorar:** @@TECHO
+- **Dónde correrlo** (consultado el 24 dic 2026). Todas piden crear una cuenta y aceptar sus términos:
+
+| Dónde | Costo | Límite |
+| --- | --- | --- |
+| Kaggle | Gratis | Dos T4 o una P100, unas 30 horas por semana y 12 por sesión |
+| Google Colab | Gratis | Una T4, hasta 12 horas; no publica cuánto presta y puede cortar |
+| Modal | US$ 30 de crédito al mes | Se paga lo que pase del crédito |
+| RunPod | Entre US$ 0,34 y 0,89 la hora con una RTX 4090 | Se recarga saldo antes de usarla |
+
+- **Cómo se decide:** se mide el modelo entrenado contra el original con un examen nuevo. Si no mejora, no entra. El resultado es un archivo aparte que se carga encima del modelo, así que se puede quitar.
 
 ## Agregar algo
 
