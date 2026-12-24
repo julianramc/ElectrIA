@@ -151,7 +151,7 @@ function Respuesta({ t, onAbrir }: { t: Turno; onAbrir: Props['onAbrir'] }) {
     <>
       <p className="ed-junior-pregunta">{t.pregunta}</p>
       <div className="ed-junior-respuesta">
-        {parrafos(t.texto).map((p, i) => (typeof p === 'string' ? <p key={i}>{p}</p> : <ul key={i}>{p.map((x) => <li key={x}>{x}</li>)}</ul>))}
+        {parrafos(t.texto).map((p, i) => (typeof p === 'string' ? <p key={i}>{p}</p> : <ul key={i}>{p.map((x) => <li key={x}>{conMayuscula(x)}</li>)}</ul>))}
         {t.sinRespaldo && t.texto && <p className="ed-nota">Esto lo dice el modelo de memoria: no viene de la norma ni de un cálculo.</p>}
         {t.muestras.map((m, i) => <Ficha key={i} m={m} texto={t.texto} onAbrir={onAbrir} />)}
       </div>
