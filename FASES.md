@@ -151,7 +151,7 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 - [ ] **5.6 Riesgo por rayos** según NTC 4552. Falta esa norma: sin ella, la tarea se salta. `lightningRisk.ts` ya existe con criterio internacional. Charlightning es GPL: solo para comparar resultados.
 
 - [x] **5.7 Agentes para usar la app.** Cinco agentes (norma, cálculo, proyecto, guía de la app y conversación) que buscan, calculan, preparan cambios en un borrador y llevan a la pantalla. La persona aplica los cambios.
-- [x] **5.8 Precisión de la IA.** 38 tablas del RETIE en el código, que la app contesta sin el modelo; el buscador entrenado con 12.408 preguntas, y un examen nuevo de 627. E4B acertó 554 (88 %; la versión anterior, 50 %): cálculos 83 de 86, tablas 276 de 306, norma abierta 93 de 117. Sin entrenar el modelo grande: la decisión de dónde hacerlo es de Julián.
+- [x] **5.8 Precisión de la IA.** 38 tablas del RETIE en el código, que la app contesta sin el modelo; el buscador entrenado con 12.408 preguntas, y un examen nuevo de 627. E4B acertó 554 (88 %; la versión anterior, 50 %): cálculos 83 de 86, tablas 276 de 306, norma abierta 93 de 117. Después de corregir, en otras 423 de tablas, cálculos y app acertó 401 (95 %). Sin entrenar el modelo grande: la decisión de dónde hacerlo es de Julián.
 
 **Cierra cuando** 45 de 50 preguntas citan el numeral correcto y ninguna respuesta trae un número que no venga del motor.
 

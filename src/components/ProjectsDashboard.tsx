@@ -15,7 +15,7 @@ const statusLabel = (s?: ProjectStatus) => PROJECT_STATUSES.find((x) => x.value 
 /** All saved projects: recent ones first as cards, then a searchable table
  * with where each job is (status), client, plot, revision and who saved it
  * last. Open, duplicate, delete, change status. */
-export default function ProjectsDashboard({ list, recent, currentFile, currentName, dirty, folder, desktop, onOpen, onNew, onQuickStudy, onGuias, onConsulta, onJunior, onDuplicate, onDelete, onStatus, onChooseFolder, onPick, onContinue, onSample, onCompare, onDetails, onArchive, trash, onRestore, onEmptyTrash }: {
+export default function ProjectsDashboard({ compilacion = __COMPILACION__, list, recent, currentFile, currentName, dirty, folder, desktop, onOpen, onNew, onQuickStudy, onGuias, onConsulta, onJunior, onDuplicate, onDelete, onStatus, onChooseFolder, onPick, onContinue, onSample, onCompare, onDetails, onArchive, trash, onRestore, onEmptyTrash }: {
   list: ProjectMeta[];
   recent: string[];
   currentFile?: string;
@@ -29,6 +29,8 @@ export default function ProjectsDashboard({ list, recent, currentFile, currentNa
   onQuickStudy: (spec: QuickStudySpec) => void;
   /** Guías de instalación paso a paso; no abren ningún proyecto. */
   onGuias: () => void;
+  /** Cuándo y de qué commit se armó esta copia, para saber cuál está instalada. Solo la trae el APK. */
+  compilacion?: string;
   /** Preguntas al RETIE; tampoco abren un proyecto. */
   onConsulta: () => void;
   /** El ingeniero junior, donde el equipo puede correr un modelo. */
@@ -99,6 +101,7 @@ export default function ProjectsDashboard({ list, recent, currentFile, currentNa
           <span>{!continueAct ? tr('No recent project yet') : currentFile || dirty ? tr`Open now${dirty ? tr(' · unsaved changes') : ''}${!currentFile ? tr(' · not saved yet') : ''}` : tr`Last opened ${whenText(last!.updatedAt)}`}</span>
         </button>
       </div>
+      {compilacion && <p className="m">Versión {__APP_VERSION__}, armada el {compilacion}</p>}
 
       {recentCards.length > 0 && (
         <>

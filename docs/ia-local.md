@@ -44,13 +44,34 @@ npm run ia:medir -- --url http://127.0.0.1:8080 --nombre mi-modelo
 - **Los modelos (`tools/ia/modelos.json`):** archivo, revisión y huella de cada uno. La app ofrece los de `src/ia/modelos.ts`, que salen de ahí.
 - **El de práctica (`practica.json`, 606):** preguntas armadas al azar por el programa y redactadas por otro modelo; con ellas se ajusta.
 - **El segundo examen (`examen2.json`, 624):** igual, con otra semilla y otro modelo que las redacta, más 63 escritas a mano. Se corrió una vez, se corrigió con lo que mostró y ya no sirve para medir.
-- **El tercero (`examen3.json`, 627), el que da la nota:** otra semilla, 61 escritas a mano. Se revisaron una por una contra la norma, con el programa ya congelado, y 28 se descartaron por mal hechas: están al final del archivo, con el motivo. Se corrió una vez por modelo.
-  Después se corrigió con lo que mostró, así que también se gastó: la próxima nota necesita un examen nuevo.
+- **El tercero (`examen3.json`, 627), el que da la nota de la norma abierta:** otra semilla, 61 escritas a mano. Se revisaron una por una contra la norma, con el programa ya congelado, y 28 se descartaron por mal hechas: están al final del archivo, con el motivo. Se corrió una vez por modelo.
+  Después se corrigió con lo que mostró, así que también se gastó.
+- **Otra práctica (`practica4.json`, 705):** preguntas nuevas con las que se corrigió lo que mostró el tercero, antes de volver a medir.
+- **El cuarto (`examen4.json`, 423):** solo tablas, cálculos y pantallas de la app, que es donde se corrigió. Es la misma tanda de la práctica, con otras preguntas: se apartaron antes de corregir. Se revisaron las 440 con el
+  programa congelado y 17 se descartaron por mal hechas. Se corrió una vez por modelo y también se gastó: la próxima nota necesita un examen nuevo.
 - **Hacer un banco nuevo:** la acción «Datos para la IA» con `tarea=redactar semilla=N`, y `tools/ia/armar.mjs`. La respuesta correcta sale del dato con que se armó la pregunta (la casilla de la tabla, las cifras del cálculo,
   el artículo del párrafo), no de quien la redacta.
 - **En GitHub:** la acción «Medir la IA» los corre en máquinas ARM. «IA en Android» instala la app en un emulador, enciende el motor, pregunta, lo cierra a la fuerza y revisa que se recupere.
 
-### Tercer examen (24 dic 2026, la nota vigente)
+### Cuarto examen (24 dic 2026, la nota vigente de tablas, cálculos y app)
+
+423 preguntas nuevas, una sola vez por modelo. La columna del tercero es la nota de E4B en esos mismos tres tipos, con otras preguntas:
+
+| | Tercer examen, E4B | Gemma 4 E4B | Gemma 4 E2B |
+| --- | --- | --- | --- |
+| **Bien** | 407 de 449 (91 %) | **401 de 423 (95 %)** | **399 de 423 (94 %)** |
+| Tablas del RETIE | 276 de 306 (90 %) | 268 de 283 (95 %) | 266 de 283 (94 %) |
+| Cálculos | 83 de 86 (97 %) | 76 de 80 (95 %) | 76 de 80 (95 %) |
+| Pantalla de la app | 48 de 57 (84 %) | 57 de 60 (95 %) | 57 de 60 (95 %) |
+
+- **Cómo falla E4B:** de las 22 malas, 4 dieron la cifra correcta con la tabla 3.10.2 y no con la 3.10.1, que trae la misma; en 6 dijo que no sabía o no dio la cifra; en 3 abrió otra pantalla, y en 9 respondió mal con seguridad, todas de tablas.
+  En cálculos ninguna cuenta salió mal: no reconoció la pregunta, por ejemplo «kilovatios al mes» por kilovatios-hora.
+- **La norma abierta no está en este examen:** su nota sigue siendo la del tercero, 93 de 117 (79 %).
+- **Lo que se corrigió después**, y que esta nota no refleja: lo que la pregunta niega («sin ser de metal»), las palabras mal escritas, los vehículos de 2,45 m y la zona restringida. Hoy la app sola contesta bien 278 de esas 283 tablas, pero ya no son
+  preguntas nuevas.
+- **No es el 99 %.** Lo que queda en tablas son maneras de preguntar que nadie había usado; cada tanda nueva de práctica muestra menos. En la norma abierta el tope lo pone la búsqueda.
+
+### Tercer examen (24 dic 2026, la nota vigente de la norma abierta)
 
 627 preguntas nuevas, una sola vez por modelo. «Antes» es la versión de la 5.2, sin las tablas ni el buscador entrenado, con las mismas preguntas:
 
@@ -73,7 +94,6 @@ npm run ia:medir -- --url http://127.0.0.1:8080 --nombre mi-modelo
 - **El tiempo:** 277 de las 306 tablas las contestó la app sola, en el momento. Donde sí trabaja el modelo, en GitHub la del medio tardó 46 s con E4B y 27 s con E2B.
 - **El calificador tuvo un error, ya corregido:** no aceptaba «eso no lo sé» como respuesta. Por eso la primera cuenta dio 543 y 536.
 - **Lo que se corrigió después**, y que esta nota no refleja: casi todas las fallas de tablas (hoy 300 de esas 306, pero ya no son preguntas nuevas), las cuentas que no se reconocían, los cambios del proyecto con dos datos, la pantalla de la app y un glosario de conceptos.
-- **No es el 99 %.** En cálculos y tablas se puede acercar sumando preguntas de práctica. En la norma abierta el tope lo pone la búsqueda.
 
 ### Primer examen (24 dic 2026, antes de las tablas en el código)
 

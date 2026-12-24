@@ -4,6 +4,8 @@ export {};
 declare global {
   /** App version, e.g. "1.2" (from package.json; raised with each release). */
   const __APP_VERSION__: string;
+  /** «24/12/2026 17:22 · 1a2b3c4d5» en el APK que arma GitHub; vacío en lo demás. */
+  const __COMPILACION__: string;
   interface Window {
     lvds: {
       settings: {

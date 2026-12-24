@@ -55,8 +55,9 @@ Git en Windows convertía los archivos a CRLF y eso rompía 21 pruebas y el lint
 
 ### Pendientes de Android
 
-- **Firma.** Cada APK de Actions trae una clave de depuración distinta: para instalar uno nuevo hay que desinstalar el
-  anterior, y con él se borran los proyectos. Hace falta una clave fija antes de usarlo en serio.
+- **Firma.** Los APK de Actions se firman con una clave fija, para que uno nuevo se instale encima del anterior y conserve los proyectos (la pidió Julián el 24 dic 2026). La contraseña es el secreto `CLAVE_APK`, que
+  puso él y solo él guarda; en `android/firma/` queda la clave cifrada y su huella. La hace una sola vez la acción «Clave del APK» (`scripts/clave-apk.sh crear`), que se niega a reemplazarla: **con otra clave, los
+  celulares no podrían actualizar.** Un APK que dice `clave-temporal` en el nombre salió sin ella. Quien tenga una versión de antes de la clave desinstala una última vez.
 - **Barras del sistema.** Salen blancas sobre la app oscura; ajustarlas a la paleta `electria` (1.4).
 - **Copia de seguridad.** `allowBackup` está activo: Android puede guardar los proyectos en la cuenta de Google.
 
@@ -494,8 +495,8 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.7 de `FASES.md`). Van en para
     tabla: los datos, su lector en `LECTORES` y unas preguntas en `leerTablas.test.ts`. La app también contesta sin el modelo las definiciones (`definir.ts`) y en qué pantalla se hace cada cosa (`src/ia/app.ts`).
   - **Buscador entrenado:** `npm run ia:entrenar` (dos minutos, sin tarjeta de video) escribe `src/data/retie/aprendido.json`. **Si cambia el texto del RETIE o la manera de partirlo, hay que volver a correrlo:** `aprendido.test.ts` falla y, mientras
     tanto, el buscador sigue solo con palabras.
-  - **Medido:** tercer examen, 627 preguntas nuevas: E4B 554 (88 %) y E2B 546 (87 %); la versión anterior, con las mismas, 311 (50 %). Cálculos 83 de 86, tablas 276 de 306, norma 93 de 117. Después se corrigió con lo que mostró; esa mejora todavía no tiene nota.
-  - **Los tres exámenes ya se gastaron:** se corrigió con lo que mostraron. Para una nota nueva hace falta un examen nuevo: se hace con la acción «Datos para la IA» y otra semilla.
+  - **Medido:** tercer examen, 627 preguntas nuevas: E4B 554 (88 %) y E2B 546 (87 %); la versión anterior, con las mismas, 311 (50 %). Cálculos 83 de 86, tablas 276 de 306, norma 93 de 117. Cuarto examen, 423 nuevas de tablas, cálculos y app, ya corregido: E4B 401 (95 %) y E2B 399 (94 %).
+  - **Los cuatro exámenes ya se gastaron:** se corrigió con lo que mostraron. Para una nota nueva hace falta un examen nuevo: se hace con la acción «Datos para la IA» y otra semilla.
   - **Afinar el modelo:** los datos (`tools/ia/datosAfinar.mjs`) y el programa (`tools/ia/afinar.py`) están listos; falta decidir dónde correrlo. Las opciones, con su costo, están en `docs/ia-local.md`. Lo que más falla en la norma es la búsqueda, y eso no lo arregla: subiría cerca de 1 punto del total.
 
 
