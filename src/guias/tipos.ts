@@ -1,0 +1,51 @@
+import type { Ref } from '../calc/resultado';
+import type { DatosEsquema } from '../ui/design';
+
+/** Una guía de instalación: para quien nunca lo ha hecho y la lee en el celular, junto al tablero.
+ * El contenido depende de lo que la persona tiene en la mano (voltaje, tipo de aparato), así que cada guía lo arma con sus opciones. */
+
+export interface OpcionGuia {
+  id: string;
+  pregunta: string;
+  /** La primera es la más común. `ayuda` dice cómo reconocerla. */
+  valores: { id: string; texto: string; ayuda: string }[];
+}
+
+export interface PasoGuia {
+  /** Fijo entre opciones: con él se recuerda lo que ya se hizo. */
+  id: string;
+  titulo: string;
+  detalle: string;
+  /** Lo que puede herir a alguien o dañar algo si se pasa por alto. */
+  cuidado?: string;
+  /** Los hilos y empalmes del esquema que toca este paso. */
+  resalta?: string[];
+}
+
+export interface ContenidoGuia {
+  /** Cuándo no seguir y llamar a un electricista. */
+  parar: string[];
+  /** Una manera más fácil de lograr lo mismo, si la hay. */
+  atajo?: { titulo: string; texto: string };
+  esquema: DatosEsquema;
+  materiales: string[];
+  herramientas: string[];
+  etapas: { titulo: string; pasos: PasoGuia[] }[];
+  fallas: { sintoma: string; revisar: string }[];
+  referencias: Ref[];
+  /** Instructivos de fabricantes que se leyeron. */
+  fuentes: string[];
+}
+
+export type Elegido = Record<string, string>;
+
+export interface Guia {
+  id: string;
+  titulo: string;
+  resumen: string;
+  opciones: OpcionGuia[];
+  armar: (elegido: Elegido) => ContenidoGuia;
+}
+
+/** La primera opción de cada pregunta. */
+export const porDefecto = (g: Guia): Elegido => Object.fromEntries(g.opciones.map((o) => [o.id, o.valores[0].id]));

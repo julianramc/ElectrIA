@@ -275,3 +275,15 @@ pasando. Cumplido.
   - **Sin leer:** la 101 097 de 2026 (topes por precio de escasez, artículos 24 y 25) y la 101 125 de 2026; el sitio de la CREG no respondió. El borrador 701 160 de 2026 no se usó.
   - **No incluye:** subsidio ni contribución, alumbrado público, impuestos, tope por precio de escasez, ni usuarios con precio pactado. La bolsa va con un promedio.
   - **Autogeneración remota y comunidades energéticas** (101 099 de 2026 y 101 072 de 2025) quedan fuera.
+
+## Guías de instalación
+
+Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). No son de un proyecto: la pantalla (`src/components/GuiasInstalacion.tsx`) se abre desde el inicio.
+
+- [x] **G.1** Luz exterior con fotocelda.
+  - **Contenido:** `src/guias/`, una guía por archivo. `armar(elegido)` devuelve materiales, pasos y esquema según lo que la persona tiene. Se escribe directo en español, sin `tr()`.
+  - **Esquema:** datos (aparatos, hilos y empalmes numerados) que dibuja `Esquema`, en `src/ui/design/`. Cada paso resalta sus hilos.
+  - **Colores:** negro a la fase, blanco al neutro y rojo a la lámpara (instructivos Truper 47228 y 47229, e Intermatic K121). Con dos fases el blanco va a la segunda, y la guía lo advierte.
+  - **Avance:** lo marcado y lo elegido se guardan en el equipo (`electria.guia.<id>`), no en el proyecto.
+  - **Límite:** es para la luz de una casa o finca. No sirve para redes de alumbrado público (RETIE, Libro 3, 3.14.3), que además piden el RETILAP; no se pudo abrir el Libro 3 de 2026.
+  - **Pendiente:** probarla en un trabajo real.

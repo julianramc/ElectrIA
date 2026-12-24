@@ -1,6 +1,6 @@
 import { tr } from '../idioma';
 import { useState } from 'react';
-import { FolderOpen, Zap, Copy, Trash2, Plus, Search, ArrowRight, Sparkles, Archive, ArchiveRestore, Pencil, ChevronUp, ChevronDown, Undo2, ChevronRight } from 'lucide-react';
+import { FolderOpen, Zap, Copy, Trash2, Plus, Search, ArrowRight, Sparkles, Archive, ArchiveRestore, Wrench, Pencil, ChevronUp, ChevronDown, Undo2, ChevronRight } from 'lucide-react';
 import { PROJECT_STATUSES, type ProjectStatus } from '../types';
 import { whenText, type ProjectMeta, type TrashedProject } from '../model/projectStore';
 import { facets, filterProjects, NO_FILTERS, sortProjects, type ArchiveFilter, type ListFilters, type SortBy, type SortKey } from '../model/projectList';
@@ -15,7 +15,7 @@ const statusLabel = (s?: ProjectStatus) => PROJECT_STATUSES.find((x) => x.value 
 /** All saved projects: recent ones first as cards, then a searchable table
  * with where each job is (status), client, plot, revision and who saved it
  * last. Open, duplicate, delete, change status. */
-export default function ProjectsDashboard({ list, recent, currentFile, currentName, dirty, folder, desktop, onOpen, onNew, onQuickStudy, onDuplicate, onDelete, onStatus, onChooseFolder, onPick, onContinue, onSample, onCompare, onDetails, onArchive, trash, onRestore, onEmptyTrash }: {
+export default function ProjectsDashboard({ list, recent, currentFile, currentName, dirty, folder, desktop, onOpen, onNew, onQuickStudy, onGuias, onDuplicate, onDelete, onStatus, onChooseFolder, onPick, onContinue, onSample, onCompare, onDetails, onArchive, trash, onRestore, onEmptyTrash }: {
   list: ProjectMeta[];
   recent: string[];
   currentFile?: string;
@@ -27,6 +27,8 @@ export default function ProjectsDashboard({ list, recent, currentFile, currentNa
   onNew: () => void;
   /** Quick study: create the project from the dialog's choices and open it on the SLD. */
   onQuickStudy: (spec: QuickStudySpec) => void;
+  /** Guías de instalación paso a paso; no abren ningún proyecto. */
+  onGuias: () => void;
   onDuplicate: (file: string) => void;
   onDelete: (file: string) => void;
   onStatus: (file: string, s: ProjectStatus) => void;
@@ -83,6 +85,7 @@ export default function ProjectsDashboard({ list, recent, currentFile, currentNa
       <div className="home-actions">
         <button className="home-act primary" onClick={onNew}><Plus size={22} /><b>{tr('New project')}</b><span>{tr('Start from your profile\'s defaults')}</span></button>
         <button className="home-act" onClick={() => setQuick(true)}><Zap size={22} /><b>{tr('Quick study')}</b><span>{tr('One study, no project setup — draw')}</span></button>
+        <button className="home-act" onClick={onGuias}><Wrench size={22} /><b>{tr('Installation guides')}</b><span>{tr('Diagram, materials and steps')}</span></button>
         <button className="home-act" onClick={onPick}><FolderOpen size={22} /><b>{tr('Open project…')}</b><span>{desktop ? tr('Choose a project file') : tr('A project file from this computer')}</span></button>
         <button className="home-act" onClick={onSample}><Sparkles size={22} /><b>{tr('Explore sample')}</b><span>{tr('A villa with an MDB, SMDBs and studies')}</span></button>
         <button className="home-act" onClick={continueAct} disabled={!continueAct}>
