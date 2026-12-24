@@ -198,6 +198,11 @@ describe('luz con fotocelda', () => {
     expect(g.armar(e).etapas.flatMap((x) => x.pasos).find((p) => p.id === 'neutro')?.cuidado).toContain('lleva corriente');
   });
 
+  it('en los tres casos se ve una luminaria de alumbrado público, con lo que cada una lleva encima', () => {
+    const encima = Object.fromEntries(['cables', 'luminaria', 'integrada'].map((base) => [base, g.armar({ red: 'fn', base }).montaje.piezas.filter((p) => p.id === 'luminaria').map((p) => [p.tipo, p.opciones?.fotocelda])]));
+    expect(encima).toEqual({ cables: [['luminariaVial', 'aparte']], luminaria: [['luminariaVial', 'base']], integrada: [['luminariaVial', 'sensor']] });
+  });
+
   it('con el sensor integrado son tres cables: café a la fase, azul al neutro y sin fotocelda aparte (Truper 45862 y 29937, Macroled Lumax)', () => {
     const e = { red: 'fn', base: 'integrada' }, c = g.armar(e);
     expect(['fase-luz', 'neutro-luz', 'tierra-luz'].map((id) => color(e, id))).toEqual(['cafe', 'azul', 'verde']);

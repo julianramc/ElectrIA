@@ -223,7 +223,9 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). Van en para
   - **Esquema:** datos (aparatos, hilos y empalmes numerados) que dibuja `Esquema`, en `src/ui/design/`. Cada paso resalta sus hilos.
   - **Colores:** negro a la fase, blanco al neutro y rojo a la lámpara (instructivos Truper 47228 y 47229, e Intermatic K121). Con dos fases el blanco va a la segunda, y la guía lo advierte.
   - **Sensor integrado** (24 dic 2026, por la luminaria de calle de la finca de Julián): café a la fase y azul al neutro, según los instructivos Truper 45862 y 29937, y Macroled Lumax. La Enerlux de la foto no
-    tiene ficha publicada, así que la guía manda a la etiqueta. En 3D es la pieza `luminariaVial`.
+    tiene ficha publicada, así que la guía manda a la etiqueta.
+  - **Luminaria en 3D:** en los tres casos es de alumbrado público (`luminariaVial`), con brazo, carcasa que se angosta y placa de LED, sin marca. Julián vio un reflector en su celular y no se parecía a
+    la suya. Se mira un poco desde abajo (`desde`, en el montaje) para que se vea la placa. El reflector (`luminaria`) queda en la biblioteca.
   - **Clase del plano:** `ed-cableado`. Se llamaba `ed-esquema`, igual que el esquema de puesta a tierra de la 3.3, y sus reglas le adelgazaban los cables.
   - **Avance:** lo marcado y lo elegido se guardan en el equipo (`electria.guia.<id>`), no en el proyecto.
   - **Límite:** es para la luz de una casa o finca. No sirve para redes de alumbrado público (RETIE, Libro 3, 3.14.3), que además piden el RETILAP; no se pudo abrir el Libro 3 de 2026.
