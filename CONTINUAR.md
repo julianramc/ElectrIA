@@ -2,10 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 23 dic 2026 · Rama: `fase-2-1-simulacion-solar` · Base: LV Design Studio v2.559.0
+Actualizado: 23 dic 2026 · Rama: `fase-2-2-datos-solares` (incluye la 2.1) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 2.2, datos de radiación** (importar un año horario por ubicación y guardarlo en el proyecto). La Fase 1 está unida a
-`main`; la 2.1 está en esta rama.
+**Siguiente tarea: 2.3, simulación de un año.** La Fase 1 está unida a `main`; la 2.1 y la 2.2 van juntas en el PR de esta rama.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -28,6 +27,9 @@ Windows 11, Node 24.18.0, npm 11.16.0, Python 3.14.6.
 | `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **4 fallan (las de Windows), 8.576 pasan, 25 omitidas** |
 | `npm run test:pdf` y `npm run test:electron` | Pasan (37 y 14) | Pasan (37 y 14) |
 | Empaquetar para Windows | Sin medir | Pasa, medido en la 0.1: `release/win-unpacked/ElectrIA.exe` |
+
+En Linux (Node 22.24, 4 núcleos, 23 dic 2026), sobre la 2.1 y antes de cambiar nada: **0 fallan, 8.627 pasan, 18 omitidas** en 5 minutos. Las 4 de
+Windows pasan allí.
 
 `npm test` se corre en cuatro partes a la vez, con un proceso cada una (`npx vitest run --maxWorkers=1 --shard=1/4` … `4/4`). Con
 más procesos, 16 GB no alcanzan.
@@ -224,6 +226,18 @@ pasando. Cumplido.
   - **La hora importa:** la NSRDB da valores instantáneos a mitad de hora (:30, en UTC). El sol se calcula en ese minuto.
   - **Viento:** Sandia lo pide a 10 m y la NSRDB lo da a 2 m (dicho en el archivo). Usarlo sin corregir calienta de más la celda y baja la
     energía. Corregirlo en la 2.3, con una fuente para el perfil de viento.
-- [ ] **2.2** Datos por ubicación, guardados en el proyecto. Fuente ya elegida (arriba). Año típico leído para Medellín (1.837 kWh/m² al año), Bogotá
-  (1.666) y Barranquilla (2.209). También se leen los años reales: Medellín 2023 dio 1.829.
-  - `tools/solar/nsrdb.py` lee cualquier punto, año típico o real. Probado con Medellín: iguales los 8.760 datos de cada variable.
+- [x] **2.2** Datos por ubicación. La tarjeta "Radiación del sitio", en la página Solar, guarda un año horario dentro del proyecto (`Project.radiacion`).
+  - **Cómo llegan a la app:** el año típico de las 32 capitales va empaquetado en `src/data/radiacion/` y se carga solo el de la ciudad elegida. Para otro
+    sitio se importa el CSV del NSRDB Viewer o el JSON de `tools/solar/nsrdb.py` (`src/calc/fv/importarSolar.ts`). Nada se baja de internet: la app
+    lo tiene bloqueado.
+  - **Medido:** 105 KB por ciudad en el proyecto y 3,4 MB las 32 en la app (1,0 MB comprimidas, que es lo que suman al APK). Abrir un año toma milisegundos.
+  - **Formato** (`src/calc/fv/datosSolares.ts`): dos letras por dato, sin perder ninguna cifra. Con los datos van fuente, versión, celda, coordenadas, altitud, tipo de año,
+    hora UTC y altura de medida.
+  - **Al importar:** un hueco de hasta 3 horas se interpola y queda avisado; uno mayor, o más del 5 % del año, se rechaza. De 0 a −4 W/m² es ruido y pasa a cero.
+    Si la radiación cae con el sol oculto, la zona horaria está mal y el archivo se rechaza. Probado con dos archivos reales de la NSRDB (2017 y 2023, de las pruebas de pvlib).
+  - **La celda importa.** Celdas vecinas difieren varios puntos: en Medellín, la de 6,25° N, 75,54° O (la de la 2.1) da 1.837 y la de al lado, 75,58° O, 1.940. En
+    Barranquilla el centro da 2.109 y la celda del oeste 2.209, la cifra que se había anotado antes.
+  - Probado con la app construida y la red cortada: el proyecto guardado abre, muestra 1.837 kWh/m² y deja cambiar de ciudad.
+  - **Corregido de paso:** un proyecto de Colombia guardado no abría desde la lista con la app recién iniciada ("Sin datos de cable para 26,67 mm²"). Se calculaba
+    con las tablas IEC del proyecto anterior. `loadIntoApp` ya pone el perfil antes de calcular; lo cuida `src/AppAbrirColombia.test.tsx`.
+  - `tools/solar/ciudades.py` vuelve a generar los archivos de las capitales. `tools/solar/nsrdb.py` lee cualquier punto, año típico o real.

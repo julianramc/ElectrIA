@@ -1,6 +1,7 @@
 import { tr } from '../idioma';
 import { esTrifilar, SIN_ADAPTAR } from '../calc/sistema';
 import { cables, projectCableIssues } from '../calc/cableTable';
+import { abrirDatosSolares } from '../calc/fv/datosSolares';
 import { POINT_TYPES, SOURCE_KINDS, type Project } from '../types';
 import type { MainView } from '../views';
 import { unsafeReason } from './projectSafety';
@@ -58,6 +59,9 @@ export function projectInputIssues(p: Project): InputIssue[] {
   }
   const cableRows = projectCableIssues(p.cableRows);
   if (cableRows.length) out.push({ status: 'bad', text: tr`Project cable rows (not used): ${cableRows.join('; ')}` });
+
+  const radiacion = p.radiacion === undefined ? undefined : abrirDatosSolares(p.radiacion).error;
+  if (radiacion) out.push({ status: 'bad', text: radiacion, go: { view: 'solar' } });
 
   for (const b of p.boards) {
     const bad: string[] = [];

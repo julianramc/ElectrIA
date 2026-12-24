@@ -44,7 +44,7 @@ function hashOf(s: string): string {
 
 const SECTION_LABEL: Record<string, string> = {
   name: tr('Project name'), boards: tr('Panels'), feeders: tr('Circuits'), revisions: tr('Issued revisions'), drawingSet: tr('Drawing sheets'), drawing: tr('SLD title block'), info: tr('Project information'),
-  params: tr('Parameters'), trays: tr('Cable trays'), upsSystems: tr('UPS systems'), pv: tr('Solar PV'), lightning: tr('Lightning protection'), sheets: tr('Sheets'), spec: tr('Specification'), building: tr('Building information'), boq: tr('BOQ changes'), priceList: tr('Price list'), earthingPlan: tr('Earthing plan'),
+  params: tr('Parameters'), trays: tr('Cable trays'), upsSystems: tr('UPS systems'), pv: tr('Solar PV'), radiacion: tr('Radiación del sitio'), lightning: tr('Lightning protection'), sheets: tr('Sheets'), spec: tr('Specification'), building: tr('Building information'), boq: tr('BOQ changes'), priceList: tr('Price list'), earthingPlan: tr('Earthing plan'),
   studyReport: tr('Study report setup'), status: tr('Status'), ties: tr('Bus couplers'), components: tr('Own components'), titleTemplates: tr('Title block templates'), voltageV: tr('System voltage'), ambientC: tr('Ambient temperature')
 };
 const IGNORED = new Set(['updatedAt', 'updatedBy']);

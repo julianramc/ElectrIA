@@ -10,6 +10,7 @@ import { NumField, Page } from '../ui';
 import { txt } from '../../util/format';
 import { fasesDe } from '../../calc/sistema';
 import { letraFase } from '../../calc/co/tablero';
+import RadiacionSitio from '../RadiacionSitio';
 
 const f1 = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 1 });
 const f0 = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 0 });
@@ -71,6 +72,7 @@ export default function SolarStudy({ project, onChange, onStatus }: {
       intro={tr('Size the array by kWp, by roof area or by daily energy; the string length comes from the panel voltages at the site\'s coldest and hottest cell temperatures against the inverter\'s DC and MPPT limits (IEC 62548). Yield = kWp × peak sun hours × performance ratio. Enter the chosen panel\'s and inverter\'s datasheet values — the defaults are generic.')}
       actions={<button className="chip primary" disabled={busy || !r.panels} onClick={exportPdf}>{busy ? tr('Exporting…') : tr('Export PDF')}</button>}
     >
+      <RadiacionSitio datos={project.radiacion} onCambio={(radiacion) => onChange({ ...project, radiacion }, true)} onEstado={onStatus} />
       <div className="sr-grid">
         <section className="sr-box">
           <h4>{tr('Array')}</h4>

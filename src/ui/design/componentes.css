@@ -145,3 +145,12 @@ button.ed-chip:active, .ed-boton:active { scale: .97; }
 /* Herramientas de bolsillo: dos tarjetas por fila si caben, una en el celular. */
 .ed-bolsillo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 16px; align-items: start; padding: 16px; }
 .ed-campo select { flex: 1; min-width: 0; height: 42px; padding: 0 12px; border: 0; background: var(--ed-superficie-2); color: var(--ed-texto); font-size: 16px; }
+
+/* Radiación del sitio: la tarjeta y, debajo, de dónde salen los datos. */
+.ed-radiacion { display: grid; gap: 12px; width: min(100%, 640px); margin: 0 auto 16px; }
+.ed-nota { margin: 0; color: var(--ed-texto-suave); font: 400 13px/1.45 var(--ed-letra-texto); }
+.ed-datos { display: grid; gap: 1px; margin: 0; overflow: hidden; border: 1px solid var(--ed-borde); border-radius: 8px; background: var(--ed-borde); }
+.ed-datos > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 4px 16px; padding: 10px 20px; background: var(--ed-superficie-1); color: var(--ed-texto); font: 400 14px/1.45 var(--ed-letra-texto); }
+.ed-datos dt { color: var(--ed-texto-suave); }
+.ed-datos dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .ed-datos > div { grid-template-columns: 112px minmax(0, 1fr); padding: 10px 16px; } }

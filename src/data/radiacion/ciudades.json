@@ -1,0 +1,130 @@
+[
+ {
+  "id": "arauca",
+  "sitio": "Arauca, Arauca"
+ },
+ {
+  "id": "armenia",
+  "sitio": "Armenia, Quindío"
+ },
+ {
+  "id": "barranquilla",
+  "sitio": "Barranquilla, Atlántico"
+ },
+ {
+  "id": "bogota",
+  "sitio": "Bogotá D. C."
+ },
+ {
+  "id": "bucaramanga",
+  "sitio": "Bucaramanga, Santander"
+ },
+ {
+  "id": "cali",
+  "sitio": "Cali, Valle del Cauca"
+ },
+ {
+  "id": "cartagena",
+  "sitio": "Cartagena, Bolívar"
+ },
+ {
+  "id": "cucuta",
+  "sitio": "Cúcuta, Norte de Santander"
+ },
+ {
+  "id": "florencia",
+  "sitio": "Florencia, Caquetá"
+ },
+ {
+  "id": "ibague",
+  "sitio": "Ibagué, Tolima"
+ },
+ {
+  "id": "inirida",
+  "sitio": "Inírida, Guainía"
+ },
+ {
+  "id": "leticia",
+  "sitio": "Leticia, Amazonas"
+ },
+ {
+  "id": "manizales",
+  "sitio": "Manizales, Caldas"
+ },
+ {
+  "id": "medellin",
+  "sitio": "Medellín, Antioquia"
+ },
+ {
+  "id": "mitu",
+  "sitio": "Mitú, Vaupés"
+ },
+ {
+  "id": "mocoa",
+  "sitio": "Mocoa, Putumayo"
+ },
+ {
+  "id": "monteria",
+  "sitio": "Montería, Córdoba"
+ },
+ {
+  "id": "neiva",
+  "sitio": "Neiva, Huila"
+ },
+ {
+  "id": "pasto",
+  "sitio": "Pasto, Nariño"
+ },
+ {
+  "id": "pereira",
+  "sitio": "Pereira, Risaralda"
+ },
+ {
+  "id": "popayan",
+  "sitio": "Popayán, Cauca"
+ },
+ {
+  "id": "puerto-carreno",
+  "sitio": "Puerto Carreño, Vichada"
+ },
+ {
+  "id": "quibdo",
+  "sitio": "Quibdó, Chocó"
+ },
+ {
+  "id": "riohacha",
+  "sitio": "Riohacha, La Guajira"
+ },
+ {
+  "id": "san-andres",
+  "sitio": "San Andrés, San Andrés y Providencia"
+ },
+ {
+  "id": "san-jose-del-guaviare",
+  "sitio": "San José del Guaviare, Guaviare"
+ },
+ {
+  "id": "santa-marta",
+  "sitio": "Santa Marta, Magdalena"
+ },
+ {
+  "id": "sincelejo",
+  "sitio": "Sincelejo, Sucre"
+ },
+ {
+  "id": "tunja",
+  "sitio": "Tunja, Boyacá"
+ },
+ {
+  "id": "valledupar",
+  "sitio": "Valledupar, Cesar"
+ },
+ {
+  "id": "villavicencio",
+  "sitio": "Villavicencio, Meta"
+ },
+ {
+  "id": "yopal",
+  "sitio": "Yopal, Casanare"
+ }
+]

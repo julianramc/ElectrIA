@@ -10,20 +10,20 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | --- | --- | --- |
 | 0. Cimientos | Casi cerrada | Compilar el APK en GitHub e instalarlo en un celular real |
 | 1. Perfil Colombia | Cerrada | Nada que bloquee; quedan mejoras anotadas |
-| 2. Solar y conductores | En curso | 2.1 hecha; faltan 2.2 a 2.8 |
+| 2. Solar y conductores | En curso | 2.1 y 2.2 hechas; faltan 2.3 a 2.8 |
 | 3. Protección y memorias | Sin empezar | 3.1 a 3.6 |
 | 4. Media tensión | Sin empezar | 4.1 a 4.4 |
 | 5. Copiloto IA y rayos | Sin empezar | 5.1 a 5.6 |
 | 6. Pulido y publicación | Sin empezar | 6.1 a 6.5 |
 
-**Siguiente tarea: 2.2.**
+**Siguiente tarea: 2.3.**
 
 ## Cómo tomar una tarea
 
 1. Leer `AGENTS.md`, `CONTINUAR.md` y la tarea en este archivo.
 2. Crear una rama por tarea: `fase-2-2-datos-solares`, por ejemplo. Partir de `main`; si la 2.1 todavía no está unida, partir de
    `fase-2-1-simulacion-solar`.
-3. `npm ci` y `npm test`. En Windows fallan siempre 4 pruebas conocidas (ver `CONTINUAR.md`); en Linux todavía no se ha medido.
+3. `npm ci` y `npm test`. En Windows fallan siempre 4 pruebas conocidas (ver `CONTINUAR.md`); en Linux no falla ninguna.
 4. Escribir primero las pruebas con el valor esperado y su fuente, y después el cálculo.
 5. Correr `npm run typecheck`, `npm run lint`, `npm test` y `npm run check:normas`. Si cambió la interfaz: capturas en 390 y 1440 px, oscuro y claro.
 6. Actualizar `CONTINUAR.md` y marcar la tarea aquí. Abrir un PR; Julián lo revisa y lo une.
@@ -84,16 +84,8 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 
 - [x] **2.1** Cálculo de un instante en `src/calc/fv/`: posición solar, irradiancia inclinada, temperatura de celda y potencia. Con el año típico de Medellín y
   5 kWp coincide con pvlib en más de 10 cifras. Ninguna pantalla lo usa todavía.
-
-### 2.2 Datos de radiación por ubicación
-
-- **Qué hacer:** importar un año horario, guardarlo dentro del proyecto `.lvds` y calcular con él sin internet.
-- **Fuente elegida:** NSRDB GOES 4.0.0. `tools/solar/nsrdb.py` ya lee cualquier punto (año típico o años reales de 1998 a 2025). La primera lectura baja unos 260 MB de
-  lista de celdas, así que la app no puede hacer lo mismo en el celular.
-- **Por decidir y medir:** cómo llegan los datos a la app. Propuesta: traer empaquetadas las ciudades principales en formato compacto e importar un archivo para cualquier otro sitio.
-- **Guardar con los datos:** fuente, versión, celda, coordenadas, altitud, si es año típico o real, hora UTC y altura de medida (2 m).
-- **Pruebas:** archivo válido, con horas faltantes, con valores negativos y con otra zona horaria; ida y vuelta del proyecto; un proyecto viejo sin datos abre igual.
-- **Lista cuando** un proyecto con datos de Medellín se abre sin internet y su suma anual da 1.837 kWh/m².
+- [x] **2.2** Datos de radiación por ubicación: 32 capitales en la app, sin internet, y archivo importado para cualquier otro sitio. Se guardan en el proyecto. Medellín da
+  1.837 kWh/m² al año. Las decisiones están en `CONTINUAR.md`.
 
 ### 2.3 Simulación de un año
 
