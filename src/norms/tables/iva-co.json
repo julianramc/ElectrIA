@@ -2,5 +2,6 @@
   "tarifaGeneral_pct": 19,
   "tarifa": { "norma": "Estatuto Tributario", "numeral": "Artículo 468", "edicion": "Modificado por la Ley 1819 de 2016, art. 184" },
   "construccion": { "norma": "Decreto 1625 de 2016", "numeral": "Artículo 1.3.1.7.9", "edicion": "Compila el Decreto 1372 de 1992, art. 3" },
-  "nota": "En la construcción de un inmueble el IVA va sobre los honorarios o, si no se pactaron, sobre la utilidad. Una instalación eléctrica cuenta si queda pegada a la obra; un mantenimiento no (Oficio DIAN 016896 de 2026)."
+  "nota": "En la construcción de un inmueble el IVA va sobre los honorarios o, si no se pactaron, sobre la utilidad. Una instalación eléctrica cuenta si queda pegada a la obra; un mantenimiento no (Oficio DIAN 016896 de 2026). El IVA de los materiales no se descuenta: es costo de la obra (Concepto DIAN 3524 de 2025).",
+  "aiu": "Ninguna norma fija los porcentajes de administración, imprevistos y utilidad (Consejo de Estado, sentencia 20811 de 2011; Colombia Compra Eficiente, concepto C-401 de 2023). El mínimo del 10 % del artículo 462-1 del Estatuto Tributario es para aseo, vigilancia y servicios temporales, no para construcción."
 }

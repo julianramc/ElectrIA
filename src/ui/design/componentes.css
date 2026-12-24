@@ -225,6 +225,14 @@ button.ed-chip:active, .ed-boton:active { scale: .97; }
 .ed-precio > span { display: none; }
 .ed-precio input { box-sizing: border-box; width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid var(--ed-borde-campo); border-radius: 6px; background: var(--ed-superficie-2); color: var(--ed-texto); font: 400 14px/1.2 var(--ed-letra-numero); text-align: right; }
 .ed-precio[data-falta] input { border-color: var(--ed-revisar); }
+/* El precio de referencia: el estimado va con borde punteado, y debajo se lee de dónde sale. */
+.ed-precio[data-origen='estimado'] input { border-style: dashed; }
+.ed-origen { grid-column: 1 / -1; color: var(--ed-texto-suave); font-size: 13px; }
+.ed-origen summary { display: flex; align-items: center; min-height: 32px; width: fit-content; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.ed-origen summary::-webkit-details-marker { display: none; }
+.ed-origen summary:focus-visible { outline: 2px solid var(--ed-acento); outline-offset: 1px; }
+.ed-origen p { margin: 0 0 6px; overflow-wrap: anywhere; }
+.ed-origen a { color: var(--ed-acento); }
 .ed-precio input:focus-visible, .ed-editar:focus-visible { outline: 2px solid var(--ed-acento); outline-offset: 1px; }
 .ed-editar { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 6px; background: none; color: var(--ed-texto-suave); cursor: pointer; }
 .ed-editar:hover { background: var(--ed-superficie-2); color: var(--ed-texto); }
@@ -233,7 +241,7 @@ button.ed-chip:active, .ed-boton:active { scale: .97; }
   .ed-precios li[aria-hidden] { display: none; }
   .ed-precios li > span:first-child { grid-column: 1 / -1; }
   .ed-precio > span { display: block; margin-bottom: 4px; }
-  .ed-precio input { min-height: 44px; }
+  .ed-precio input, .ed-origen summary { min-height: 44px; }
   .ed-precios li > .ed-numero { align-self: center; text-align: left; }
   .ed-editar { justify-self: end; }
 }

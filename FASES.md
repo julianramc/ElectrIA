@@ -78,7 +78,7 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 - [x] **Corridas en paralelo:** se puede decir que cada una va en su propio tubo (hecho en la 2.7).
 - [x] **Tierra de equipos:** crece con las fases, 250.122(B) (hecho en la 2.7).
 - [ ] **Varios circuitos en la misma tubería:** falta poder juntarlos para revisar el llenado y bajar la ampacidad. Hoy cada circuito va en su tubo.
-- [ ] **Precios:** la página del presupuesto ya los recibe (3.6). Falta la lista de Julián en pesos; mientras tanto se escriben o se importan de un Excel.
+- [x] **Precios:** la app trae precios de referencia en pesos, publicados o estimados y marcados (3.6). Julián puede poner los suyos encima.
 
 ## Fase 2: solar y conductores
 
@@ -104,7 +104,7 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 
 ## Fase 3: protección y memorias
 
-**Necesita de Julián:** una lista de precios unitarios en pesos (3.6).
+**Necesita de Julián:** nada para seguir. Si tiene su lista de precios en pesos, reemplaza a la de referencia (3.6).
 
 - [x] **3.1** Protecciones: qué circuitos exigen GFCI o diferencial y si lo tienen, coordinación por corriente entre interruptores en serie, y el circuito de un motor con interruptor o fusible. Pasa el ejemplo D8 de la NTC 2050.
   Falta confirmar la tabla 430.250 de 3 hp en adelante (ver `CONTINUAR.md`).
@@ -116,7 +116,7 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
   La medida indirecta se reconoce, pero sus transformadores van en la fase 4.
 - [x] **3.5** Memoria de cálculo: junta los `pasos` y `referencias` de cada `Resultado` y exporta a PDF y Word, con el formato de los informes que ya había. El aviso de que es un prediseño sale siempre.
   Los conductores llevan tabla y norma, pero no pasos: el motor heredado no los da.
-- [x] **3.6** Presupuesto: cantidades del proyecto como se compran en Colombia, precios en pesos, AIU e IVA, y exportación a Excel con fórmulas y a PDF. La lista de precios la pone Julián: la app no trae ninguna.
+- [x] **3.6** Presupuesto: cantidades del proyecto como se compran en Colombia, precios en pesos, AIU e IVA, y exportación a Excel con fórmulas y a PDF. Trae precios de referencia de tiendas de Colombia, con fuente y fecha; lo que no tiene precio publicado va estimado y marcado, y los precios propios mandan.
 
 **Cierra cuando** el proyecto de ejemplo exporta memoria y presupuesto, y cada valor de la memoria enlaza a su numeral.
 
