@@ -1,0 +1,73 @@
+import { Packer } from 'docx';
+import JSZip from 'jszip';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { cortoTablero } from '../calc/co/cortocircuitoProyecto';
+import { acometidaDeProyecto } from '../calc/co/acometidaProyecto';
+import { regulacionCircuito } from '../calc/co/regulacionProyecto';
+import { setPerfil } from '../calc/perfilActivo';
+import { viviendaEjemplo } from '../data/viviendaEjemplo';
+import type { Project } from '../types';
+import { AVISO, capitulosCon, memoria, valorPaso, type Memoria } from './memoria';
+import { memoriaHtml, secciones } from './memoriaHtml';
+import { memoriaDocx } from './memoriaWord';
+
+let p: Project;
+beforeEach(() => { p = { ...viviendaEjemplo(), puestaTierra: { resistividad_ohm_m: 100 } }; });
+afterEach(() => setPerfil(undefined));
+const cap = (m: Memoria, id: string) => m.capitulos.find((c) => c.id === id)!;
+
+describe('memoria de cálculo', () => {
+  it('trae los capítulos que el proyecto tiene, y el solar solo si hay paneles', () => {
+    expect(capitulosCon(p)).toEqual(['parametros', 'cargas', 'acometida', 'cortocircuito', 'circuitos', 'regulacion', 'protecciones', 'tierra']);
+    expect(capitulosCon({ ...p, pv: {} as Project['pv'] })).toContain('solar');
+    expect(memoria(p, { capitulos: ['tierra', 'solar'] }).capitulos.map((c) => c.id)).toEqual(['tierra']);
+  });
+  it('no calcula nada: muestra el mismo Resultado de cada módulo', () => {
+    const m = memoria(p);
+    expect(cap(m, 'cortocircuito').calculos[0].resultado).toEqual(cortoTablero(p, 'MEDIDOR'));
+    expect(cap(m, 'acometida').calculos[0].resultado).toEqual(acometidaDeProyecto(p).resultado);
+    const r = cap(m, 'regulacion').calculos[0], f = p.feeders.find((x) => r.titulo.includes(x.id))!;
+    expect(r.resultado).toEqual(regulacionCircuito(p, f));
+  });
+  it('cada circuito sale una vez en la tabla, y con «todos» sus pasos', () => {
+    const c = cap(memoria(p), 'circuitos'), t = cap(memoria(p, { todos: true }), 'circuitos');
+    expect(c.tablas[0].filas).toHaveLength(p.feeders.length);
+    expect([c.calculos.length, t.calculos.length]).toEqual([1, p.feeders.length]);
+    expect(cap(memoria(p, { todos: true }), 'regulacion').calculos).toHaveLength(p.feeders.length - 1); // todos menos la acometida
+  });
+  it('junta las normas sin repetir numerales', () => {
+    const { normas } = memoria(p), nombres = normas.map((x) => x.norma);
+    expect(nombres).toEqual(expect.arrayContaining(['NTC 2050', 'RETIE L3', 'EPM RA8-020', 'IEEE 142']));
+    for (const x of normas) expect(new Set(x.numerales).size).toBe(x.numerales.length);
+  });
+  it('lo que no cumple llega al final: una varilla en 100 Ω·m no alcanza y un interruptor corto se señala', () => {
+    const { pendientes } = memoria({ ...p, feeders: p.feeders.map((f, i) => (i === 1 ? { ...f, breakerIcuKa: 1 } : f)) });
+    expect(pendientes.some((x) => x.donde === 'Varillas de puesta a tierra')).toBe(true);
+    expect(pendientes.some((x) => x.donde === 'Cortocircuito' && x.texto.endsWith('no cumple.'))).toBe(true);
+  });
+  it('sin el dato de la red lo dice, y no inventa el cortocircuito', () => {
+    const sinRed = { ...p, boards: p.boards.map((b) => ({ ...b, supply: undefined })) }, m = memoria(sinRed);
+    expect(cap(m, 'cortocircuito').notas[0]).toContain('Falta el transformador');
+    expect(cap(m, 'parametros').datos!.find(([k]) => k === 'Cortocircuito en la entrada')![1]).toBe('Sin dato de la red');
+  });
+  it('los números pequeños no se vuelven cero', () => expect([valorPaso(0.000317), valorPaso(12.345), valorPaso(0), valorPaso(NaN)]).toEqual(['0,000317', '12,35', '0', 'Sin dato']));
+});
+
+describe('en papel', () => {
+  it('el PDF lleva portada, contenido, capítulos, normas y el aviso de prediseño', () => {
+    const m = memoria(p), html = memoriaHtml(p, m, 'MC-01'), titulos = secciones(m);
+    titulos.forEach((t, i) => { expect(html).toContain(`href="#cap-${i + 1}">${t}`); expect(html).toContain(`id="cap-${i + 1}"`); });
+    expect(html.split(AVISO)).toHaveLength(3); // portada y final
+    expect(html).toContain('Matrícula profesional');
+    expect(html).toContain('"Página " counter(page) " de " counter(pages)');
+    expect(html).not.toMatch(/undefined|NaN|\[object/);
+  });
+  it('escapa lo que escribió el usuario', () => expect(memoriaHtml({ ...p, name: '<img src=x>' }, memoria(p))).not.toContain('<img src=x>'));
+  it('el Word dice lo mismo', async () => {
+    const m = memoria(p), zip = await JSZip.loadAsync(await Packer.toBuffer(memoriaDocx(p, m, 'MC-01'))), xml = await zip.file('word/document.xml')!.async('string');
+    for (const t of [...secciones(m), 'Memoria de cálculo', p.name]) expect(xml).toContain(t);
+    expect(xml.split(AVISO)).toHaveLength(3);
+    expect(xml).toContain(m.capitulos.flatMap((c) => c.calculos)[1].titulo);
+    expect(xml).not.toMatch(/undefined|NaN|\[object/);
+  });
+});

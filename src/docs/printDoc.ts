@@ -20,7 +20,7 @@ export function docFooter(project: Project, o: { docNo?: string; rev?: string; d
 
 /** Shared CSS @page running header (company / logo left, project · document title right)
  * and running footer (doc no · rev · date left, Page X of Y right). */
-export function pageFrameCss(o: { company?: string; logo?: string; projectName: string; title: string; footer: string; landscape?: boolean; margin?: string }): string {
+export function pageFrameCss(o: { company?: string; logo?: string; projectName: string; title: string; footer: string; landscape?: boolean; margin?: string; /** Lo que va antes del número de página y antes del total. */ paginas?: [string, string] }): string {
   const company = o.company?.trim() ?? '';
   const headLogo = cssImage(o.logo);
   const box = (where: string, content: string, extra = '') => `@${where} { content: ${content}; ${extra} }`;
@@ -32,19 +32,19 @@ export function pageFrameCss(o: { company?: string; logo?: string; projectName: 
   ${headLogo ? box('top-left', '""', `width: 45mm; background: url("${headLogo}") no-repeat left bottom 2.5mm / auto 9mm; ${top}`) : box('top-left', cssStr(company), top)}
   ${box('top-right', cssStr(rightHead), top)}
   ${box('bottom-left', cssStr(o.footer), bottom)}
-  ${box('bottom-right', '"Page " counter(page) " of " counter(pages)', bottom)}
+  ${box('bottom-right', `${cssStr(o.paginas?.[0] ?? 'Page ')} counter(page) ${cssStr(o.paginas?.[1] ?? ' of ')} counter(pages)`, bottom)}
 }`;
 }
 
 /** A plain A4 print document: running header with the company logo (or company name) on the left
  * and project · `headRight` on the right, footer with `footer` (or doc no · rev · date) and
  * Page n of N, and the shared typography, table and break-hygiene styles. */
-export function printDoc(project: Project, o: { title: string; headRight: string; footer?: string; docNo?: string; rev?: string; date?: string | Date; body: string; landscape?: boolean; margin?: string }): string {
+export function printDoc(project: Project, o: { title: string; headRight: string; footer?: string; docNo?: string; rev?: string; date?: string | Date; body: string; landscape?: boolean; margin?: string; paginas?: [string, string] }): string {
   const company = project.drawing?.company?.trim() || project.info?.consultant?.trim() || '';
   const footer = o.footer ?? docFooter(project, o);
   const { body } = o;
   return `<!doctype html><html><head><meta charset="utf-8"><title>${escH(o.title)}</title><style>
-${pageFrameCss({ company, logo: project.drawing?.logo, projectName: project.name, title: o.headRight, footer, landscape: o.landscape, margin: o.margin })}
+${pageFrameCss({ company, logo: project.drawing?.logo, projectName: project.name, title: o.headRight, footer, landscape: o.landscape, margin: o.margin, paginas: o.paginas })}
 @page cover { size: A4${o.landscape ? ' landscape' : ''}; margin: ${o.landscape ? tr('16mm 14mm 14mm') : '16mm'}; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
 * { box-sizing: border-box; }
 body { font: 8.5pt/1.35 ${PRINT.font}; color: ${PRINT.ink}; margin: 0; }

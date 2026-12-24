@@ -1,0 +1,195 @@
+import { boardVoltageV } from '../calc/boardVoltage';
+import { NOMBRE_MEDIDA, servicio } from '../calc/co/acometidaEpm';
+import { acometidaDeProyecto, datosDeProyecto, pedidoDe } from '../calc/co/acometidaProyecto';
+import { CONDUCTORES } from '../calc/co/conductores';
+import { paresCoordinados } from '../calc/co/coordinacionProyecto';
+import { capacidades, cortoTablero } from '../calc/co/cortocircuitoProyecto';
+import { demandaTablero, NOMBRE_METODO } from '../calc/co/demandaTablero';
+import { tierraExigida, usoDe } from '../calc/co/fallaTierraProyecto';
+import { tierraDeProyecto } from '../calc/co/puestaTierraProyecto';
+import { peoresCasos, regulacionCircuito } from '../calc/co/regulacionProyecto';
+import { nombreTamano } from '../calc/co/tuberia';
+import { tuberiaCircuito } from '../calc/co/tuberiaCircuito';
+import { evaluateFeeder, sourceAssumed } from '../calc/electrical';
+import { disenoFv } from '../calc/fv/proyecto';
+import { connectedPhaseKw } from '../calc/panelDemand';
+import type { Estado, Ref, Resultado } from '../calc/resultado';
+import { boardDemandKva } from '../calc/sizing';
+import { esTrifilar } from '../calc/sistema';
+import type { Feeder, Project } from '../types';
+
+/** La memoria de cálculo: junta los resultados que ya calculan los módulos, con sus pasos y sus normas. Aquí no se calcula nada.
+ * El PDF (memoriaHtml.ts) y el Word (memoriaWord.ts) salen de esta misma estructura. */
+
+export type Celda = string | { texto: string; estado: Estado };
+export interface Tabla { titulo?: string; encabezados: string[]; filas: Celda[][] }
+export interface Calculo { titulo: string; principal?: string; estado?: Estado; resultado: Resultado<unknown> }
+export type CapituloId = 'parametros' | 'cargas' | 'acometida' | 'cortocircuito' | 'circuitos' | 'regulacion' | 'protecciones' | 'tierra' | 'solar';
+export interface Capitulo { id: CapituloId; titulo: string; datos?: [string, string][]; tablas: Tabla[]; calculos: Calculo[]; notas: string[] }
+export interface Pendiente { donde: string; texto: string }
+export interface Memoria {
+  capitulos: Capitulo[];
+  /** Cada norma con los numerales que se usaron, sin repetir. */
+  normas: { norma: string; edicion: string; numerales: string[] }[];
+  /** Lo que no cumple y las advertencias de todos los cálculos. */
+  pendientes: Pendiente[];
+}
+
+export const TITULO_CAPITULO: Record<CapituloId, string> = {
+  parametros: 'Parámetros de diseño', cargas: 'Cargas y demanda', acometida: 'Acometida y medida', cortocircuito: 'Cortocircuito', circuitos: 'Conductores, interruptores y tubería',
+  regulacion: 'Regulación de tensión', protecciones: 'Protecciones', tierra: 'Puesta a tierra', solar: 'Sistema solar'
+};
+export const CAPITULOS = Object.keys(TITULO_CAPITULO) as CapituloId[];
+export const AVISO = 'Esta memoria es un prediseño hecho con ElectrIA. No reemplaza el diseño ni la firma de un ingeniero electricista con matrícula profesional, que debe revisar los datos, los cálculos y la obra.';
+export const TEXTO_ESTADO: Record<Estado, string> = { cumple: 'Cumple', revisar: 'Revisar', 'no-cumple': 'No cumple' };
+
+const n = (x: number, d = 2) => x.toLocaleString('es-CO', { maximumFractionDigits: d });
+/** El valor de un paso: dos decimales, o tres cifras si es muy pequeño. */
+export const valorPaso = (x: number): string => (Number.isFinite(x) ? (x !== 0 && Math.abs(x) < 0.1 ? Number(x.toPrecision(3)).toLocaleString('es-CO', { maximumFractionDigits: 9 }) : n(x)) : 'Sin dato');
+const estado = (e: Estado): Celda => ({ texto: TEXTO_ESTADO[e], estado: e });
+const nombre = (f: Feeder) => f.room || f.name || f.id;
+const calibre = (seccion_mm2: number) => { const c = CONDUCTORES.find((x) => Math.abs(x.seccion_mm2 - seccion_mm2) < 0.1); return c ? `${c.calibre} ${c.unidad}` : `${n(seccion_mm2)} mm²`; };
+const vacio = (id: CapituloId): Capitulo => ({ id, titulo: TITULO_CAPITULO[id], tablas: [], calculos: [], notas: [] });
+
+function parametros(p: Project): Capitulo {
+  const c = vacio('parametros'), raiz = p.boards.find((b) => !b.upstreamId), s = raiz?.supply, corto = raiz && !sourceAssumed(p, raiz.id) ? cortoTablero(p, raiz.id).valor : undefined;
+  c.datos = [
+    ['Red', esTrifilar(p) ? 'Monofásica trifilar, 120/240 V' : `Trifásica, ${n(raiz ? boardVoltageV(p, raiz.id) : p.voltageV, 0)} V entre fases`], ['Frecuencia', `${p.frequencyHz} Hz`],
+    ['Uso de la instalación', usoDe(p) === 'vivienda' ? 'Vivienda' : 'Comercio, oficina u otro'], ['Temperatura ambiente', `${n(p.ambientC, 1)} °C`],
+    ['Transformador', raiz?.sourceKva ? `Propio, de ${n(raiz.sourceKva, 1)} kVA` : s?.trafoKva ? `De la red, de ${n(s.trafoKva, 1)} kVA${s.trafoZPct ? ` y ${n(s.trafoZPct, 1)} % de impedancia` : ''}` : 'Sin dato'],
+    ['Cortocircuito en la entrada', corto ? `${n(corto.mayor_kA)} kA` : 'Sin dato de la red'], ['Límite de caída del proyecto', `${n(p.vdLimitPct, 1)} %`]
+  ];
+  return c;
+}
+
+function cargas(p: Project): Capitulo {
+  const c = vacio('cargas');
+  c.tablas.push({
+    titulo: 'Carga de cada tablero', encabezados: ['Tablero', 'Conectada (kW)', 'Demanda (kVA)', 'Método'],
+    filas: p.boards.map((b) => { const k = connectedPhaseKw(p, b.id); return [b.id, n(k.R + k.Y + k.B), n(boardDemandKva(p, b.id)), b.demanda && demandaTablero(p, b)?.factor ? NOMBRE_METODO[b.demanda.metodo] : 'Factor de cada circuito']; })
+  });
+  for (const b of p.boards) {
+    const d = demandaTablero(p, b), v = d?.resultado.valor;
+    if (d) c.calculos.push({ titulo: `Demanda de ${b.id}: ${NOMBRE_METODO[b.demanda!.metodo]}`, principal: v ? `${n(v.demanda_VA / 1000)} kVA${d.corriente_A ? `, ${n(d.corriente_A, 1)} A` : ''}` : undefined, resultado: d.resultado });
+  }
+  return c;
+}
+
+function acometida(p: Project): Capitulo {
+  const c = vacio('acometida'), { resultado, cable } = acometidaDeProyecto(p), v = resultado.valor, e = pedidoDe(p.acometidaEpm ?? {}, datosDeProyecto(p));
+  if (v) {
+    const m = v.medida, tc = m.transformadores;
+    c.datos = [
+      ['Servicio', servicio(e.servicio).nombre], ['Tendido', `${e.tendido === 'aerea' ? 'Aéreo' : 'Subterráneo'}, ${n(e.longitud_m, 1)} m`], ['Medida', NOMBRE_MEDIDA[m.tipo]],
+      ['Medidor', `${m.medidor}, clase ${m.claseActiva} en activa${m.claseReactiva ? ` y ${m.claseReactiva} en reactiva` : ''}`],
+      ...(tc ? [['Transformadores de corriente', `${tc.cantidad} de ${tc.primaria_A}/5 A, clase ${tc.clase}`] as [string, string]] : []),
+      ['Interruptor', `${v.cable.proteccion_A} A, ${v.polos} ${v.polos === 1 ? 'polo' : 'polos'}, ${n(v.ruptura_kA, 1)} kA o más`], ['Cable', `${calibre(v.cable.seccion_mm2)} en ${e.material}`],
+      ...(cable ? [['Cable en el proyecto', `${calibre(cable.seccion_mm2)} en ${cable.material}`] as [string, string]] : [])
+    ];
+    c.tablas.push({ titulo: 'Requisitos de montaje', encabezados: ['Requisito', 'Norma'], filas: v.requisitos.map((r) => [r.texto, `${r.ref.norma}, ${r.ref.numeral}`]) });
+  }
+  c.calculos.push({ titulo: 'Acometida', estado: v?.estado, principal: v ? `Caída de ${n(v.cable.caida_pct)} %` : undefined, resultado });
+  return c;
+}
+
+function cortocircuito(p: Project): Capitulo {
+  const c = vacio('cortocircuito'), conRed = p.boards.filter((b) => !sourceAssumed(p, b.id)), lista = capacidades(p);
+  if (!conRed.length) c.notas.push('Falta el transformador o el nivel de cortocircuito de la red. Sin ese dato no se calcula.');
+  for (const b of conRed) { const r = cortoTablero(p, b.id); c.calculos.push({ titulo: `Tablero ${b.id}`, principal: r.valor ? `${n(r.valor.mayor_kA)} kA` : undefined, resultado: r }); }
+  if (lista.length) c.tablas.push({
+    titulo: 'Capacidad de los interruptores', encabezados: ['Circuito', 'Capacidad (kA)', 'Cortocircuito (kA)', 'Estado'],
+    filas: lista.map((x) => [`${x.f.id} ${nombre(x.f)}`, x.capacidad_kA > 0 ? n(x.capacidad_kA, 1) : 'Sin dato', n(x.corto_kA), estado(x.estado)])
+  });
+  return c;
+}
+
+/** Con `todos`, los pasos de cada circuito; si no, solo los del más exigido. */
+function circuitos(p: Project, todos: boolean): Capitulo {
+  const c = vacio('circuitos'), lista = p.feeders.filter((f) => !f.generation).map((f) => ({ f, r: evaluateFeeder(p, f), t: tuberiaCircuito(p, f) }));
+  c.tablas.push({
+    encabezados: ['Circuito', 'Corriente (A)', 'Interruptor (A)', 'Ampacidad (A)', 'Conductores', 'Tubería', 'Estado'],
+    filas: lista.map(({ f, r, t }) => {
+      const v = t?.resultado.valor, mal = r.ampacityStatus === 'bad' || r.protectionStatus === 'bad' || (v && !v.cumple);
+      return [`${f.id} ${nombre(f)}`, n(r.ib, 1), n(f.breakerRatingA, 0), n(r.ampacity, 1), t ? t.conductores.map((x) => `${x.cantidad} × ${x.calibre}`).join(' + ') : `${f.cores} × ${calibre(f.cableCsaMm2)}`,
+        v ? `${t!.nombre} de ${nombreTamano(v.tamano)}, ${n(v.llenado_pct, 0)} %` : 'Fuera de tubería', estado(mal ? 'no-cumple' : 'cumple')];
+    })
+  });
+  const conTubo = lista.filter((x) => x.t?.resultado.valor).sort((a, b) => b.t!.resultado.valor!.llenado_pct / b.t!.resultado.valor!.limite_pct - a.t!.resultado.valor!.llenado_pct / a.t!.resultado.valor!.limite_pct);
+  for (const { f, t } of todos ? lista.filter((x) => x.t) : conTubo.slice(0, 1)) {
+    const v = t!.resultado.valor;
+    c.calculos.push({ titulo: `Tubería de ${f.id} ${nombre(f)}`, principal: v ? `${n(v.llenado_pct, 1)} % de ${v.limite_pct} %` : undefined, estado: v ? (v.cumple ? 'cumple' : 'no-cumple') : 'revisar', resultado: t!.resultado });
+  }
+  c.notas.push('La corriente y la ampacidad salen del motor de cálculo de la app, con las tablas 310.15(B)(16), (B)(2)(a) y (B)(3)(a) de la NTC 2050. El interruptor debe quedar entre las dos.');
+  return c;
+}
+
+function regulacion(p: Project, todos: boolean): Capitulo {
+  const c = vacio('regulacion'), peores = peoresCasos(p), finales = p.feeders.filter((f) => !f.generation && !f.feedsBoardId);
+  c.tablas.push({
+    titulo: 'El circuito más exigido frente a cada límite', encabezados: ['Tramo', 'Circuito', 'Caída (%)', 'Límite (%)', 'Lo pide', 'Estado'],
+    filas: peores.map((x) => [x.nombre, `${x.f.id} ${nombre(x.f)}`, n(x.caida_pct), n(x.limite_pct, 1), `${x.ref.norma}, ${x.ref.numeral}${x.obligatorio ? '' : ' (recomienda)'}`, estado(x.estado)])
+  });
+  const elegidos = todos ? finales : [...new Set(peores.map((x) => x.f))];
+  for (const f of elegidos) { const r = regulacionCircuito(p, f), v = r.valor; c.calculos.push({ titulo: `De la red a ${f.id} ${nombre(f)}`, principal: v ? `${n(v.total_pct)} % en total` : undefined, estado: v?.estado, resultado: r }); }
+  return c;
+}
+
+function protecciones(p: Project): Capitulo {
+  const c = vacio('protecciones'), exigidos = tierraExigida(p), pares = paresCoordinados(p);
+  if (exigidos.length) c.tablas.push({
+    titulo: 'Circuitos que exigen GFCI o diferencial', encabezados: ['Circuito', 'Por qué', 'Norma', 'Estado'],
+    filas: exigidos.map(({ f, resultado: r }) => [`${f.id} ${nombre(f)}`, r.valor.motivos.map((m) => m.texto).join('. '), r.valor.motivos.map((m) => `${m.ref.norma}, ${m.ref.numeral}`).join('; '), estado(r.valor.estado ?? 'revisar')])
+  });
+  if (pares.length) c.tablas.push({
+    titulo: 'Coordinación entre interruptores en serie', encabezados: ['Arriba', 'Abajo', 'Relación', 'Coordinan hasta', 'Estado'],
+    filas: pares.map(({ arriba, abajo, resultado: r }) => [`${arriba.id}, ${n(arriba.breakerRatingA, 0)} A`, `${abajo.id}, ${n(abajo.breakerRatingA, 0)} A`, r.valor ? n(r.valor.razon) : 'Sin dato', r.valor?.limite_A ? `${n(r.valor.limite_A, 0)} A` : r.valor?.cortocircuito === 'total' ? 'Toda la falla' : 'Sin dato', r.valor ? estado(r.valor.estado) : 'Sin dato'])
+  });
+  for (const { f, resultado } of exigidos.slice(0, 1)) c.calculos.push({ titulo: `Falla a tierra en ${f.id} ${nombre(f)}`, estado: resultado.valor.estado, resultado });
+  for (const { arriba, abajo, resultado } of pares.slice(0, 1)) c.calculos.push({ titulo: `Coordinación de ${arriba.id} con ${abajo.id}`, estado: resultado.valor?.estado, resultado });
+  return c;
+}
+
+function tierra(p: Project): Capitulo {
+  const c = vacio('tierra'), t = tierraDeProyecto(p);
+  if (!t) { c.notas.push('Todavía no se ha escogido la puesta a tierra. Se define en la página Puesta a tierra, con la resistividad del terreno.'); return c; }
+  const e = (t.malla ?? t.varillas)!, v = e.valor;
+  if (t.resistividad.pasos.length) c.calculos.push({ titulo: 'Resistividad de diseño', principal: t.resistividad.valor ? `${n(t.resistividad.valor.resistividad_ohm_m, 1)} Ω·m` : undefined, resultado: t.resistividad });
+  c.calculos.push({ titulo: t.tipo === 'malla' ? 'Malla de puesta a tierra' : 'Varillas de puesta a tierra', principal: v ? `${n(v.resistencia_ohm)} Ω` : undefined, estado: v?.estado, resultado: e });
+  if (t.conductor) c.calculos.push({ titulo: t.tipo === 'malla' ? 'Conductor de la malla' : 'Conductor hasta el electrodo', principal: t.conductor.valor?.calibre ? `${t.conductor.valor.calibre} AWG en cobre` : undefined, resultado: t.conductor });
+  return c;
+}
+
+function solar(p: Project): Capitulo {
+  const c = vacio('solar'), d = disenoFv(p), v = d.anio?.valor, f = d.flujos?.valor, l = d.liquidacion?.valor, pesos = (x: number) => `$ ${n(x, 0)}`;
+  c.datos = [['Paneles', `${d.r.panels}, ${n(d.r.kwp)} kWp`], ['Inversores', `${d.r.inverters} de ${n(d.pv.inverter.acKw, 1)} kW`], ...(p.radiacion ? [['Datos de radiación', `${p.radiacion.sitio}, ${p.radiacion.conjunto}`] as [string, string]] : [])];
+  if (d.anio) c.calculos.push({ titulo: 'Energía del año', principal: v ? `${n(v.ac_kWh, 0)} kWh` : undefined, resultado: d.anio });
+  if (d.flujos) c.calculos.push({ titulo: 'Consumo que cubre el sol', principal: f ? `${n(f.cubierto_pct, 1)} %` : undefined, resultado: d.flujos });
+  if (d.liquidacion) c.calculos.push({ titulo: 'Excedentes, CREG 174', principal: l ? `${pesos(l.ahorro_COP)} al año` : undefined, resultado: d.liquidacion });
+  return c;
+}
+
+/** Los capítulos que tienen algo que decir en este proyecto. */
+export const capitulosCon = (p: Project): CapituloId[] => CAPITULOS.filter((id) => (id === 'solar' ? !!p.pv || !!p.radiacion : id === 'circuitos' || id === 'regulacion' || id === 'protecciones' || id === 'acometida' ? p.feeders.length > 0 : true));
+
+const HACER: Record<CapituloId, (p: Project, todos: boolean) => Capitulo> = { parametros, cargas, acometida, cortocircuito, circuitos, regulacion, protecciones, tierra, solar };
+
+const deCeldas = (c: Capitulo): Pendiente[] => c.tablas.flatMap((t) => t.filas.flatMap((fila) => {
+  const mal = fila.find((x) => typeof x === 'object' && x.estado === 'no-cumple');
+  return mal ? [{ donde: c.titulo, texto: `${fila.slice(0, 2).map((x) => (typeof x === 'object' ? x.texto : x)).join(', ')}: no cumple.` }] : [];
+}));
+
+export function memoria(p: Project, opciones: { capitulos?: readonly CapituloId[]; todos?: boolean } = {}): Memoria {
+  const hay = capitulosCon(p), ids = hay.filter((id) => !opciones.capitulos || opciones.capitulos.includes(id)), capitulos = ids.map((id) => HACER[id](p, !!opciones.todos));
+  const normas = new Map<string, { norma: string; edicion: string; numerales: string[] }>(), suma = (r: Ref) => {
+    const k = `${r.norma}|${r.edicion}`, x = normas.get(k) ?? { norma: r.norma, edicion: r.edicion, numerales: [] };
+    if (!x.numerales.includes(r.numeral)) x.numerales.push(r.numeral);
+    normas.set(k, x);
+  };
+  const vistos = new Set<string>(), pendientes: Pendiente[] = [], anota = (x: Pendiente) => { const k = `${x.donde}|${x.texto}`; if (!vistos.has(k)) { vistos.add(k); pendientes.push(x); } };
+  for (const c of capitulos) {
+    c.calculos.forEach((x) => x.resultado.referencias.forEach(suma));
+    deCeldas(c).forEach(anota);
+    for (const x of c.calculos) for (const texto of x.resultado.advertencias) anota({ donde: x.titulo, texto });
+  }
+  return { capitulos, normas: [...normas.values()].sort((a, b) => a.norma.localeCompare(b.norma, 'es')), pendientes };
+}

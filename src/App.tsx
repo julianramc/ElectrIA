@@ -40,6 +40,7 @@ import BoardPanel from './components/BoardPanel';
 const EarthingStudy = lazy(() => import('./components/studies/EarthingStudy'));
 const SelectionStudy = lazy(() => import('./components/studies/SelectionStudy'));
 const AcometidaNormas = lazy(() => import('./components/AcometidaNormas'));
+const MemoriaNormas = lazy(() => import('./components/MemoriaNormas'));
 const PuestaTierraNormas = lazy(() => import('./components/PuestaTierraNormas'));
 const ProteccionesNormas = lazy(() => import('./components/ProteccionesNormas'));
 const VoltageDropStudy = lazy(() => import('./components/studies/VoltageDropStudy'));
@@ -2437,7 +2438,9 @@ export default function App() {
             {view === 'pfc' && estudioDisponible(project, view) && <PfcStudy project={project} onChange={(p) => setProject(p, { step: true })} onStatus={setStatus} />}
             {view === 'cable-schedule' && <CableScheduleView project={calcProject} focus={focus} onClearFocus={() => setFocus(null)} onStatus={setStatus} />}
             {view === 'equipment' && <EquipmentScheduleView project={calcProject} onStatus={setStatus} />}
-            {view === 'report' && <ReportView project={calcProject} stale={staleKeys.length > 0} onRun={runNow} onStatus={setStatus}
+            {view === 'report' && project.perfil === 'co' && <MemoriaNormas project={project} docNo={project.calcReportDocNo} onDocNo={(v) => setProject((p) => ({ ...p, calcReportDocNo: v || undefined }))} onStatus={setStatus}
+              informe={<ReportView project={calcProject} stale={staleKeys.length > 0} onRun={runNow} onStatus={setStatus} docNo={project.calcReportDocNo} />} />}
+            {view === 'report' && project.perfil !== 'co' && <ReportView project={calcProject} stale={staleKeys.length > 0} onRun={runNow} onStatus={setStatus}
               docNo={project.calcReportDocNo} onDocNo={(v) => setProject((p) => ({ ...p, calcReportDocNo: v || undefined }))} />}
             {view === 'space-planning' && (
               <SpacePlanView
