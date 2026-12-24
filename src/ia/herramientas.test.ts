@@ -139,6 +139,8 @@ describe('las tablas del RETIE', () => {
     const lee = async (consulta: string) => (await correrHerramienta(h('buscar_retie'), JSON.stringify({ consulta }), { pregunta: consulta, cambios: [], buscador: () => Promise.resolve(b) }, [])).hecho.paraModelo;
     // RETIE, Libro 3, Tabla 3.19.1.a: torres de 110/115 kV, 20 m. La tabla sigue en la página de al lado.
     expect(await lee('¿Qué ancho tiene la servidumbre de una línea de 110 kV en torres?')).toMatch(/Tabla 3\.19\.1\. a\.[^]*Torres\/postes\n500[^]*Torres\n110\/115 \(2 Ctos\.\) 20/);
+    // RETIE, Libro 3, Tabla 3.12.6.a: baja tensión, visual 1 año y con mediciones 5; críticos, 1.
+    expect(await lee('¿Cada cuánto hay que revisar la puesta a tierra en baja tensión?')).toContain('Baja tensión: inspección visual cada 1 año; inspección visual y mediciones cada 5 años; en sistemas críticos, inspección visual y mediciones cada 1 año.');
     // RETIE, Libro 3, Tabla 3.15.6.a: 13,2 kV, 0,95 m.
     expect(await lee('¿Qué tanto se puede acercar un trabajador a una línea viva de 13,2 kV?')).toContain('7,6/11,4/13,2/13,8 kV → 0,95 m');
   });

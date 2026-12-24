@@ -36,6 +36,31 @@ npm run ia:medir -- --url http://127.0.0.1:8080 --nombre mi-modelo
 - **Los modelos (`tools/ia/modelos.json`):** archivo, revisión y huella de cada uno. La app ofrece los de `src/ia/modelos.ts`, que salen de ahí.
 - **En GitHub:** la acción «Medir la IA» los corre en máquinas ARM. «IA en Android» instala la app en un emulador, enciende el motor, pregunta, lo cierra a la fuerza y revisa que se recupere.
 
+### Resultados (24 dic 2026)
+
+El examen de 75 preguntas nuevas, una sola vez por modelo:
+
+| | Gemma 4 E4B | Gemma 4 E2B |
+| --- | --- | --- |
+| **Bien** | **64 (85 %)** | **62 (83 %)** |
+| Norma | 19 de 26 | 19 de 26 |
+| Cálculo | 15 de 16 | 15 de 16 |
+| Preguntar el dato que falta | 4 de 5 | 4 de 5 |
+| Cambios y lectura del proyecto | 10 de 10 | 10 de 10 |
+| Función de la app | 7 de 8 | 6 de 8 |
+| Cálculo y norma en la misma pregunta | 1 de 2 | 1 de 2 |
+| Seguir la conversación | 2 de 2 | 1 de 2 |
+| Decir que no sabe, y explicar conceptos | 6 de 6 | 6 de 6 |
+| Tiempo por pregunta en GitHub (la del medio) | 29 s | 16 s |
+| Tamaño | 4,6 GB | 2,8 GB |
+
+- **En qué falla:** casi siempre en la norma. Dice que el RETIE no trata algo que sí trata, o contesta con otro artículo, porque la búsqueda no llegó al bueno. En una de las 26 de norma E4B dio una distancia de otra tabla.
+- **Lo que mostró el examen y se corrigió después:** «3 varillas separadas 3 m» se calculó con 5 m; «¿y con cuatro?» se perdió; y las palabras con eñe no entraban en las reglas. La nota de arriba es la de antes de corregir. Esas preguntas ya no sirven para
+  medir: el próximo examen necesita preguntas nuevas.
+- **En desarrollo (133):** @@DEV@@
+- **Otros modelos que se probaron (41 de ajuste, antes de las reglas de reparto):** Gemma 4 E2B 28, Qwen3.5 4B 27, Gemma 4 E4B 25, LFM3 1.7B 21, Qwen3.5 2B 12. Ministral 3 3B y Granite 4.2 3B pasaban de 45 s por pregunta y no terminaron.
+- **Falta:** la velocidad en un celular real. La máquina de GitHub no tiene GPU.
+
 ## Entrenarlo (*fine-tuning*)
 
 No se hizo todavía, y no por costo.

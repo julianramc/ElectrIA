@@ -15,8 +15,15 @@ const TENSION = '(?:hasta \\d+|<\\s?\\d+|\\d+(?:[.,]\\d+)?-\\d+(?:[.,]\\d+)?|\\d
 const PAREJAS = new RegExp(`(?<![\\d,/])${TENSION} ${METROS}(?:\\s+${TENSION} ${METROS})*`, 'g'), PAREJA = new RegExp(`(${TENSION}) (${METROS})`, 'g');
 export const separarTabla = (t: string): string => t.replace(PAREJAS, (filas, en: number) => (/\d\/\d+(?:,\d+)? \d/.test(filas) && !/^\s+\d/.test(t.slice(en + filas.length)) ? `${[...filas.matchAll(PAREJA)].map((f) => `${f[1]} kV → ${f[2]} m`).join('; ')}.` : filas));
 
+/** La Tabla 3.12.6.a tiene tres columnas con el mismo título repetido y en texto queda «Baja 1 5 1»: cada cifra vuelve con el suyo. Revisada contra la página 51 del Libro 3. */
+const cada = (n: string) => `cada ${n} ${n === '1' ? 'año' : 'años'}`;
+const separarColumnas = (t: string): string => (t.includes('Tabla 3.12.6. a.') ? t.replace(/^(Baja|Media|Alta y Extra Alta) (\d) (\d) (\d)$/gm, (_, nivel: string, visual: string, medida: string, critico: string) =>
+  `${nivel} tensión: inspección visual ${cada(visual)}; inspección visual y mediciones ${cada(medida)}; en sistemas críticos, inspección visual y mediciones ${cada(critico)}.`) : t);
+
+const aclarar = (t: string): string => separarColumnas(separarTabla(t));
+
 /** Los primeros van con los párrafos del artículo que tocan la pregunta: el que mejor se parece no siempre es el que la contesta. */
-const paraModelo = (h: Hallazgo, i: number, pregunta: string, b: Buscador) => `[${cita(h.articulo)}] ${h.articulo.titulo}, página ${h.pagina}${h.seguro ? '' : ' (parecido, puede que no hable de esto)'}:\n${separarTabla(conPasaje(h, pregunta, b, LARGOS[Math.min(i, LARGOS.length - 1)]))}`;
+const paraModelo = (h: Hallazgo, i: number, pregunta: string, b: Buscador) => `[${cita(h.articulo)}] ${h.articulo.titulo}, página ${h.pagina}${h.seguro ? '' : ' (parecido, puede que no hable de esto)'}:\n${aclarar(conPasaje(h, pregunta, b, LARGOS[Math.min(i, LARGOS.length - 1)]))}`;
 
 /** Los párrafos de un artículo. Una tabla va entera, desde su título hasta su fuente, aunque cambie de página: por renglones sueltos no dice nada. */
 function parrafosDe(a: Articulo): string[] {
@@ -102,7 +109,7 @@ export const NORMA: HerramientaIA[] = [
     async usar({ numeral, tema }, s) {
       const b = await s.buscador(), n = /\d+(?:\.\d+)+/.exec(numeral)?.[0] ?? numeral, a = b.articulo(n);
       if (!a) return { error: true, paraModelo: `El numeral ${n} no existe en el RETIE. Usa buscar_retie.` };
-      return { paraModelo: `[${cita(a)}] ${a.titulo}, página ${a.pagina}:\n${recortarArticulo(a, tema ?? a.titulo, b)}`, muestra: { tipo: 'articulo', articulo: a } };
+      return { paraModelo: `[${cita(a)}] ${a.titulo}, página ${a.pagina}:\n${aclarar(recortarArticulo(a, tema ?? a.titulo, b))}`, muestra: { tipo: 'articulo', articulo: a } };
     }
   })
 ];
