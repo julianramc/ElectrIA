@@ -6,7 +6,7 @@ import { EJEMPLO_EPM, transformadorDelProyecto } from './transformadorProyecto';
 export type RedElegida = Partial<Omit<RedAerea, 'tramos'>> & { tramos: TramoRed[] };
 
 export const RED_POR_DEFECTO = {
-  sistema: 'trifasica', conductor: 'Raven', disposicion: 'delta', clima: 'templado', factorPotencia: 0.9, factorCarga: EJEMPLO_EPM.factorCarga, conductor_C: 75, operador: 'EPM', caidaMaxima_pct: CAIDA_MAXIMA_PCT
+  sistema: 'trifasica', conductor: 'Raven', disposicion: 'delta', clima: 'templado', factorPotencia: 0.9, factorCarga: EJEMPLO_EPM.factorCarga, conductor_C: 75, operador: 'EPM', caidaMaxima_pct: CAIDA_MAXIMA_PCT, cable: 'neutro', terreno: 'plano'
 } as const satisfies Omit<RedAerea, 'tramos'>;
 
 export const pedidoRed = (e: RedElegida | undefined): RedAerea => ({ ...RED_POR_DEFECTO, tramos: [], ...Object.fromEntries(Object.entries(e ?? {}).filter(([, v]) => v !== undefined)) });
@@ -32,7 +32,7 @@ export function origenesPosibles(tramos: readonly TramoRed[], id: string): strin
 /** Un ramal inventado para ver cómo funciona: una troncal trifásica con dos transformadores y un ramal monofásico. */
 export const RAMAL_EJEMPLO: RedElegida = {
   tramos: [
-    { id: '1', longitud_m: 1200, carga_kVA: 0 }, { id: '2', desde: '1', longitud_m: 900, carga_kVA: 225 }, { id: '3', desde: '2', longitud_m: 1100, carga_kVA: 150 },
+    { id: '1', longitud_m: 1200, carga_kVA: 0, angulo_deg: 6 }, { id: '2', desde: '1', longitud_m: 900, carga_kVA: 225, angulo_deg: 12 }, { id: '3', desde: '2', longitud_m: 1100, carga_kVA: 150 },
     { id: '4', desde: '1', longitud_m: 800, carga_kVA: 50, sistema: 'monofasica', conductor: 'Sparrow' }
   ]
 };

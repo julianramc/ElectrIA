@@ -30,6 +30,10 @@ export interface TramoRed {
   /** Ausentes: los de la red. */
   sistema?: SistemaRed;
   conductor?: string;
+  /** Distancia entre postes. Ausente: la de la red. */
+  vano_m?: number;
+  /** Lo que gira la línea al final del tramo, si sigue. */
+  angulo_deg?: number;
 }
 export interface RedAerea {
   tramos: TramoRed[];
@@ -47,6 +51,10 @@ export interface RedAerea {
   /** Cortocircuito al comienzo de la red y lo que tarda en despejarse, para revisar la sección. */
   corto_kA?: number;
   despeje_s?: number;
+  /** Para escoger las estructuras. */
+  vano_m?: number;
+  cable?: 'ninguno' | 'neutro' | 'guarda';
+  terreno?: 'plano' | 'ondulado';
 }
 
 export interface TramoCalculado {

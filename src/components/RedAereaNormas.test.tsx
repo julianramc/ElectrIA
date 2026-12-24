@@ -70,4 +70,21 @@ describe('red aérea del proyecto', () => {
     poner(caja, 'Conductor', 'aaac');
     expect(ultimo.redAerea!.conductor).toBe('Azusa');
   });
+  it('muestra las estructuras del ramal y las cambia con el vano y el giro', () => {
+    abrir(RAMAL_EJEMPLO);
+    const zona = () => caja.querySelector('section[aria-label=Estructuras]')!;
+    expect(zona().textContent).toContain('29 suspensiones');
+    expect(zona().textContent).toContain('NC-RA2-133, montaje b');
+    expect(dato('Retenidas')).toBe('8');
+    poner(zona(), 'Vano entre postes', '200');
+    expect(ultimo.redAerea!.vano_m).toBe(200);
+    expect(zona().textContent).toContain('el vano más largo que sirve es 140 m');
+    poner(zona(), 'Vano entre postes', '80');
+    poner(tramo(0), 'Giro de la línea', '');
+    expect(ultimo.redAerea!.tramos[0]).not.toHaveProperty('angulo_deg');
+    expect(zona().textContent).not.toContain('NC-RA2-122, montaje d. Vano de');
+    // El último tramo no tiene hacia dónde girar.
+    expect(tramo(2).textContent).not.toContain('Giro de la línea');
+    expect(caja.textContent).not.toMatch(/NaN|undefined/);
+  });
 });
