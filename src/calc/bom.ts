@@ -1,4 +1,5 @@
 import { sizeText } from './cableTable';
+import { cajaMedidor, esCajaMedidor, polosTablero, puestaTierraCantidades, redTablero, salidasTablero, type LineaCantidad } from './co/cantidades';
 import { fasesCircuito } from './co/tablero';
 import { nombreTamano } from './co/tuberia';
 import { tuberiaCircuito } from './co/tuberiaCircuito';
@@ -29,6 +30,7 @@ import { elcbGroups, isRcbo, isScheduleCircuit, normalizeLoadItems, pointLabel, 
 import { atsOf, changeoverBreakers, incomersOf } from '../model/changeover';
 import { luminaireSchedule } from '../model/luminaireSchedule';
 import { disenoFv } from './fv/proyecto';
+import { esTrifilar } from './sistema';
 import type { PvResult } from './solar';
 import { loadTypeOf } from './summary';
 
@@ -87,6 +89,12 @@ export function brandRef(kind: DeviceKind, poles: string | number, ratingA: numb
 export function breakerItem(f: Feeder, project?: Project): Pick<BomItem, 'key' | 'description'> {
   const t = f.device === 'ACB' || f.device === 'MCCB' ? f.device : breakerTypeOf(f);
   const p = polesOf(f, project);
+  if (project?.perfil === 'co' && t !== 'ACB' && f.device !== 'ISOL') {
+    // Sin referencia de marca: la biblioteca heredada es de aparatos de riel, no de los enchufables que se usan aquí.
+    return t === 'MCCB'
+      ? { key: `mccb:${f.breakerRatingA}:${p}:${f.breakerIcuKa}`, description: `Interruptor de caja moldeada ${f.breakerRatingA} A ${p}, ${f.breakerIcuKa} kA` }
+      : { key: `mcb:${t}:${f.breakerRatingA}:${p}:${f.breakerIcuKa}`, description: `Interruptor termomagnético ${f.breakerRatingA} A ${p}, ${f.breakerIcuKa} kA${t === 'C' ? '' : `, curva ${t}`}` };
+  }
   if (f.device === 'ISOL') return { key: `switch-isol:${f.breakerRatingA}:${p}`, description: tr`Feeder isolator ${f.breakerRatingA} A ${p}` };
   if (t === 'ACB') return { key: `acb:${f.breakerRatingA}:${p}:${f.breakerIcuKa}`, description: tr`ACB ${f.breakerRatingA} A ${p}, ${f.breakerIcuKa} kA, withdrawable, electronic trip unit${brandRef('ACB', p, f.breakerRatingA)}` };
   if (t === 'MCCB') return { key: `mccb:${f.breakerRatingA}:${p}:${f.breakerIcuKa}`, description: tr`MCCB ${f.breakerRatingA} A ${p}, ${f.breakerIcuKa} kA, adjustable thermal-magnetic${brandRef('MCCB', p, f.breakerRatingA)}` };
@@ -118,6 +126,7 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
     m.set(key, it);
   };
 
+  const co = p.perfil === 'co', linea = (where: string) => (l: LineaCantidad) => add(l.seccion, l.clave, l.descripcion, l.unidad, l.cantidad, where, l.origen ? { quantitySource: l.origen } : {});
   // Panels, incomers and board-mounted equipment (an existing board and its transformer are already installed)
   for (const b of p.boards) {
     if (b.existing) continue;
@@ -132,17 +141,21 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
       : f4 ? `:form4:${f4.dims.h}+${f4.dims.plinth}x${f4.dims.w}x${f4.dims.d}:${encodeURIComponent(f4.revision)}` : '';
     const make = [b.manufacturer, b.model].filter(Boolean).join(' ');
     const makeKey = [b.manufacturer, b.model].map((s) => encodeURIComponent(s?.trim() || '-')).join(':');
-    add('A', `panel:${k}:${rating ?? '-'}:${b.ipRating ?? '-'}:${bus}:${makeKey}${encKey}`,
-      tr`${kindLabel(k)} (${k})${rating ? `, ${rating} A` : ''}, ${bus} busbar${make ? `, ${make}` : ''}${b.ipRating ? `, ${b.ipRating}` : ''}${encText}, form of separation to spec.`, 'no', 1, b.id);
+    const caja = co && esCajaMedidor(p, b);
+    if (caja) cajaMedidor(p).forEach(linea(b.id));
+    else add('A', `panel:${k}:${rating ?? '-'}:${b.ipRating ?? '-'}:${bus}:${makeKey}${encKey}`,
+      co ? `${kindLabel(k)} ${redTablero(p, b)}${rating ? `, ${rating} A` : ''}, barraje en ${bus === 'Al' ? 'aluminio' : 'cobre'}, para ${polosTablero(p, b)} polos o más${make ? `, ${make}` : ''}${b.ipRating ? `, ${b.ipRating}` : ''}${encText}`
+        : tr`${kindLabel(k)} (${k})${rating ? `, ${rating} A` : ''}, ${bus} busbar${make ? `, ${make}` : ''}${b.ipRating ? `, ${b.ipRating}` : ''}${encText}, form of separation to spec.`, 'no', 1, b.id);
     // Extra the supplier's chart adds for the enclosure case (e.g. an 800 mm busbar).
     if (enc?.extra) add('A', `enc-extra:${enc.extra}`, enc.extra.replace(/ to add in the estimate$/, '').replace(/^./, (c) => c.toUpperCase()) + tr(' for the distribution board (supplier chart allowance)'), 'no', 1, b.id);
     // Incomer device of a board fed from a transformer or the authority
     const incomerRating = b.supply?.ratingA ?? rating;
-    if (!b.upstreamId && incomerRating) {
+    if (!b.upstreamId && incomerRating && !caja) {
       const dev = b.supply?.device ?? (incomerRating > 630 ? 'ACB' : 'MCCB');
-      add('B', `incomer:${dev}:${incomerRating}`, tr`Incomer ${dev} ${incomerRating} A 4P${dev === 'ACB' ? tr(', withdrawable, electronic trip unit') : ''}`, 'no', 1, b.id);
+      if (co) add('B', `incomer:${dev}:${incomerRating}:${esTrifilar(p) ? '2P' : '3P'}`, `Interruptor general ${incomerRating} A ${esTrifilar(p) ? '2P' : '3P'}`, 'no', 1, b.id);
+      else add('B', `incomer:${dev}:${incomerRating}`, tr`Incomer ${dev} ${incomerRating} A 4P${dev === 'ACB' ? tr(', withdrawable, electronic trip unit') : ''}`, 'no', 1, b.id);
     }
-    if (!b.upstreamId && b.supply?.meter) {
+    if (!b.upstreamId && b.supply?.meter && !caja) {
       const meter = b.supply.meter;
       add('C', `kwh:${meter}`, meter === 'CT' ? tr('kWh meter, CT operated, with CTs and test block') : tr`kWh meter, direct ${meter === '1-PH' ? tr('1-phase') : tr('3-phase')}`, 'no', 1, b.id);
     }
@@ -180,12 +193,14 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
       }
       add('D', `gen:${b.standby.kva}`, tr`Standby diesel generator ${b.standby.kva} kVA, 400/230 V, with AMF panel, fuel tank and canopy`, 'no', 1, b.id);
     }
-    if ((b.instruments ?? !b.upstreamId) && p.feeders.some((f) => f.boardId === b.id)) {
+    if ((b.instruments ?? (!co && !b.upstreamId)) && p.feeders.some((f) => f.boardId === b.id)) {
       add('C', 'ammeter-ss', tr('Ammeter with selector switch and CTs, 96 × 96 mm'), 'no', incomers, b.id);
       add('C', 'voltmeter-ss', tr('Voltmeter with selector switch and protection fuses, 96 × 96 mm'), 'no', incomers, b.id);
       add('C', 'lamps-ryb', tr('Indicating lamps R-Y-B, LED, with fuses'), 'set', incomers, b.id);
     }
-    if (b.earthing?.show ?? earthPitsByDefault(b)) {
+    if (co && !p.earthingPlan) {
+      if (!b.upstreamId || b.earthing?.show) puestaTierraCantidades(p, b).forEach(linea(b.id));
+    } else if (b.earthing?.show ?? earthPitsByDefault(b)) {
       const el = b.earthing?.electrodeM ?? p.earthingPlan?.electrodeM ?? 3;
       // With an earthing schematic, its pits are counted below instead.
       if (!p.earthingPlan) add('I', `earth-pit:${el}`, tr`Earth pit: ${el} m copper-bonded earth electrode with inspection pit and cover, tested`, 'no', b.earthing?.pits ?? 2, b.id);
@@ -394,7 +409,9 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
     { quantitySource: tr('Accessories placed on the CAD plans') });
 
   // Point counts are opt-in: a design load does not establish who supplies the equipment.
-  if (p.boq?.includeSchedulePoints) {
+  if (co) {
+    if (p.boq?.includeSchedulePoints !== false) for (const b of p.boards) salidasTablero(p, b).forEach(linea(b.id));
+  } else if (p.boq?.includeSchedulePoints) {
     const electricalPoints = new Set<PointType>(['ltg', 'shaver', 's13', 's15', 's13t', 'spur', 'isol']);
     for (const b of p.boards) for (const f of scheduleCircuits(p, b.id)) {
       if (f.existing) continue;

@@ -7,7 +7,7 @@ import type { Project } from '../../types';
 import type { FeederResult } from '../../calc/electrical';
 import { buildBom, BOM_SECTIONS } from '../../calc/bom';
 import {
-  designQty, validVat, EXTRA_SECTIONS, EXTRAS, fallbackPriceEntry, loadPriceLists, newPriceList, nextSectionId, priceBom, savePriceLists, sectionTitles,
+  aiuDe, designQty, validVat, EXTRA_SECTIONS, EXTRAS, fallbackPriceEntry, loadPriceLists, newPriceList, nextSectionId, priceBom, savePriceLists, sectionTitles,
   type BoqCustom, type BoqDocument, type BoqOverride, type LineMakesOverride, type ManualItem, type PriceList, type PricedBom, type PricedItem
 } from '../../model/priceList';
 import { boqReview, SCOPE_CHECKS, scopeSummary, type BoqLineScope } from '../../model/boqScope';
@@ -16,6 +16,9 @@ import { workbookBytes } from '../../docs/formWorkbook';
 import { safeFileName, saveBinary, savePdf } from '../../util/files';
 import type { SaveValues } from '../../model/outputRoles';
 import BoqTable from '../BoqTable';
+import PresupuestoNormas from '../PresupuestoNormas';
+import { presupuestoExcel } from '../../docs/presupuestoExcel';
+import { presupuestoHtml } from '../../docs/presupuestoHtml';
 import VariationsView from './VariationsView';
 import { variationsOf } from '../../model/variations';
 import { toggleIn } from '../../util/sets';
@@ -55,7 +58,7 @@ export default function BomView({ command, project, results, me = '', onChange, 
   const [filter, setFilter] = useState('');
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const list = project.priceList;
+  const list = project.priceList, co = project.perfil === 'co';
   const custom = project.boq;
   const items = useMemo(() => buildBom(project), [project]);
   const revisions = boqRevisionsOf(project);
@@ -119,12 +122,22 @@ export default function BomView({ command, project, results, me = '', onChange, 
   /** The issued BOQ revision, for the file name and its Rev-{BoqRev} folder; none while it is a draft. */
   const boqValues = (): SaveValues => { const s = boqRevisionState(project, bom); return s.rev !== undefined && !s.draft ? { Rev: String(s.rev), BoqRev: String(s.rev) } : {}; };
   async function exportBoq() {
+    if (co) {
+      const m = await saveBinary(`${safeFileName(`${project.name} presupuesto`)}.xlsx`, await workbookBytes(presupuestoExcel(project, bom, aiuDe(custom, list), list)), tr('Excel'), 'xlsx', XLSX, { output: 'boq', project, values: boqValues() });
+      if (m) onStatus(m);
+      return;
+    }
     const wb = buildBoqWorkbook(project, bom, list);
     const m = await saveBinary(`${safeFileName(project.name)} - BOQ.xlsx`, await workbookBytes(wb), tr('Excel'), 'xlsx', XLSX, { output: 'boq', project, values: boqValues() });
     if (m) onStatus(m);
   }
   async function exportPdf(summaryOnly: boolean) {
     try {
+      if (co) {
+        const m = await savePdf(`${safeFileName(`${project.name} presupuesto`)}.pdf`, presupuestoHtml(project, bom, aiuDe(custom, list), list, custom?.document?.docNo), { pageSize: 'A4', cssPages: true, selfNumbered: true }, { output: 'boq', project, values: boqValues() });
+        if (m) onStatus(m);
+        return;
+      }
       const make = (pages: Record<string, number>) => buildBoqHtml(project, bom, list, summaryOnly, pages);
       const name = `${safeFileName([project.name, custom?.document?.docNo].filter(Boolean).join(' '))} - BOQ${summaryOnly ? ' summary' : ''}.pdf`;
       const m = await savePdf(name, make({}), summaryOnly
@@ -178,10 +191,10 @@ export default function BomView({ command, project, results, me = '', onChange, 
     else if (c === 'add-section') setDialog({ kind: 'section' });
     else if (c === 'extras') setDialog({ kind: 'extras' });
     else if (c === 'wastage') setDialog({ kind: 'wastage' });
-    else if (c === 'markup') setDialog({ kind: 'markup' });
+    else if (c === 'markup') { if (co) { setTab('boq'); setDialog(null); } else setDialog({ kind: 'markup' }); }
     else if (c === 'document') setDialog({ kind: 'document' });
     else if (c === 'issue-rev') setDialog({ kind: 'issue' });
-  }, [command]);
+  }, [command, co]);
 
   const q = filter.trim().toLowerCase();
   const showTab = (t: typeof tab) => { setTab(t); setDialog(null); };
@@ -203,13 +216,15 @@ export default function BomView({ command, project, results, me = '', onChange, 
           {dialog && <button className="chip on" type="button">{dialog.kind === 'item' || dialog.kind === 'design' ? tr('Edit item') : dialog.kind === 'extras' ? tr('Extra scope') : dialog.kind === 'section' ? tr('Section') : dialog.kind === 'wastage' ? tr('Wastage') : dialog.kind === 'document' ? tr('BOQ document') : dialog.kind === 'makes' ? tr('Makes & preambles') : dialog.kind === 'issue' ? tr('Issue revision') : tr('Markup')}</button>}
         </div>
         <span className="sp" />
-        <button className="chip" onClick={() => setDialog({ kind: 'item', item: newItem(), isNew: true })}>{tr('+ Item')}</button>
-        <button className="chip" onClick={() => setDialog({ kind: 'extras' })}>{tr('+ Extras')}</button>
+        {!co && <>
+          <button className="chip" onClick={() => setDialog({ kind: 'item', item: newItem(), isNew: true })}>{tr('+ Item')}</button>
+          <button className="chip" onClick={() => setDialog({ kind: 'extras' })}>{tr('+ Extras')}</button>
+        </>}
         <button className="chip" onClick={() => setDialog({ kind: 'issue' })} title={tr('Record the bill as issued: the next BOQ revision')}>{tr`Issue Rev ${revisions.length}`}</button>
-        <button className="chip primary" onClick={exportBoq}>{tr('Excel BOQ')}</button>
+        {!co && <button className="chip primary" onClick={exportBoq}>{tr('Excel BOQ')}</button>}
       </section>
 
-      <section className="card bom-prices">
+      {!co && <section className="card bom-prices">
         <label>{tr('Price list')}
           <input className="bi-text" value={list?.name ?? ''} placeholder={project.perfil === 'co' ? tr('No price list yet') : tr('Typical rates (cables and breakers only)')} onChange={(e) => edit({ name: e.target.value })} />
         </label>
@@ -222,10 +237,18 @@ export default function BomView({ command, project, results, me = '', onChange, 
           <option value="">{tr('Use a saved price list…')}</option>
           {library.map((l) => <option key={l.id} value={l.id}>{tr`${l.name} (${Object.keys(l.rates).length} rates, ${l.date})`}</option>)}
         </select>
-        <input ref={fileRef} type="file" accept=".xlsx" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importRates(f); e.target.value = ''; }} />
-      </section>
+      </section>}
+      <input ref={fileRef} type="file" accept=".xlsx" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importRates(f); e.target.value = ''; }} />
 
-      {!dialog && tab === 'boq' && (
+      {!dialog && tab === 'boq' && co && (
+        <PresupuestoNormas bom={bom} aiu={aiuDe(custom, list)} onAiu={(aiu) => setCustom({ aiu })}
+          precioDe={(it, k) => (it.manualId ? custom?.manual?.find((x) => x.id === it.manualId)?.[k] : (list?.rates[it.key] ?? fallbackPriceEntry(it.key))?.[k])}
+          onPrecio={(it, k, v) => { const t = v === undefined ? '' : String(v); if (it.manualId) setManualRate(it.manualId, k, t); else setRate(it.key, k, t, it.description); }}
+          onAbrir={openRow} onEstado={onStatus} onExcel={exportBoq} onPdf={() => exportPdf(false)}
+          onAgregar={() => setDialog({ kind: 'item', item: newItem(), isNew: true })} onAdicionales={() => setDialog({ kind: 'extras' })}
+          lista={list} guardadas={library} onLista={edit} onUsar={applySavedList} onGuardarLista={saveToLibrary} onHoja={exportTemplate} onImportar={importRates} />
+      )}
+      {!dialog && tab === 'boq' && !co && (
         <>
           <div className="bom-totals">
             {bom.sections.map((s) => <span key={s.section} className="bom-sec"><b>{s.section}</b> {s.title} <span className="m">{money(s.amount)}</span></span>)}
@@ -294,7 +317,7 @@ export default function BomView({ command, project, results, me = '', onChange, 
         </>
       )}
 
-      {!dialog && tab === 'scope' && <ScopePage custom={custom} review={review} items={bom.items} onEdit={openRow} onChange={setCustom} onExtras={() => setDialog({ kind: 'extras' })} />}
+      {!dialog && tab === 'scope' && <ScopePage co={co} custom={custom} review={review} items={bom.items} onEdit={openRow} onChange={setCustom} onExtras={() => setDialog({ kind: 'extras' })} />}
 
       {!dialog && tab === 'changes' && <RevisionsPage revisions={revisions} bom={bom} cur={cur} onIssue={() => setDialog({ kind: 'issue' })} />}
 
@@ -338,7 +361,7 @@ export default function BomView({ command, project, results, me = '', onChange, 
   );
 }
 
-function ScopePage({ custom, review, items, onEdit, onChange, onExtras }: { custom?: BoqCustom; review: { id: string; message: string }[]; items: PricedItem[]; onEdit: (it: PricedItem) => void; onChange: (p: Partial<BoqCustom>) => void; onExtras: () => void }) {
+function ScopePage({ co = false, custom, review, items, onEdit, onChange, onExtras }: { co?: boolean; custom?: BoqCustom; review: { id: string; message: string }[]; items: PricedItem[]; onEdit: (it: PricedItem) => void; onChange: (p: Partial<BoqCustom>) => void; onExtras: () => void }) {
   const [filter, setFilter] = useState('all');
   const [page, setPage] = useState(0);
   const type = custom?.projectType;
@@ -354,7 +377,7 @@ function ScopePage({ custom, review, items, onEdit, onChange, onExtras }: { cust
         <label>{tr('Work type ')}<select className="chip" value={type ?? ''} onChange={(e) => onChange({ projectType: e.target.value as BoqCustom['projectType'] || undefined })}>
           <option value="">{tr('Choose work type…')}</option><option value="fit-out">{tr('Fit-out / alteration')}</option><option value="new-installation">{tr('New installation')}</option>
         </select></label>
-        <label><input type="checkbox" checked={!!custom?.includeSchedulePoints} onChange={(e) => onChange({ includeSchedulePoints: e.target.checked })} />{tr(' Include load schedule point counts')}</label>
+        <label><input type="checkbox" checked={custom?.includeSchedulePoints ?? co} onChange={(e) => onChange({ includeSchedulePoints: e.target.checked })} />{tr(' Include load schedule point counts')}</label>
         <button className="chip" onClick={onExtras}>{tr('+ Extra scope')}</button>
       </div>
       <p className="m">{tr('The work type selects a scope checklist. Review it against drawings and site conditions. Selecting a check does not add quantities. Schedule points count equipment; conduit, boxes and switching require a measured takeoff. Plant loads start as client supply with contractor installation; confirm the contract responsibility for each line.')}</p>

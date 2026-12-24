@@ -194,6 +194,35 @@ button.ed-chip:active, .ed-boton:active { scale: .97; }
 .ed-varios input { width: 18px; height: 18px; margin: 0; accent-color: var(--ed-acento); }
 @media (pointer: coarse) { .ed-varios label { min-height: 44px; } }
 /* Lista con su estado al final de cada renglón. */
+/* Precios: una fila por ítem. En el celular la descripción va arriba y los dos precios, debajo, con su nombre. */
+/* Una página que el marco heredado pega al borde. */
+.ed-margen { padding: 0 16px 16px; }
+.ed-capitulo { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; color: var(--ed-texto); }
+.ed-capitulo h3 { margin: 0; font: 600 16px/1.3 var(--ed-letra-texto); }
+.ed-cifras dd { text-align: right; }
+.ed-precios { display: grid; gap: 1px; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--ed-borde); border-radius: 8px; background: var(--ed-borde); list-style: none; }
+.ed-precios li { display: grid; grid-template-columns: minmax(0, 1fr) 124px 124px 132px 44px; align-items: center; gap: 4px 12px; padding: 8px 8px 8px 16px; background: var(--ed-superficie-1); color: var(--ed-texto); font: 400 14px/1.45 var(--ed-letra-texto); }
+.ed-precios li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.ed-precios li > .ed-numero, .ed-precios li[aria-hidden] > span:not(:first-child) { text-align: right; }
+.ed-precios li[aria-hidden] { color: var(--ed-texto-suave); font-size: 13px; }
+.ed-precios small { display: block; color: var(--ed-texto-suave); font-size: 13px; }
+.ed-precio { color: var(--ed-texto-suave); font-size: 13px; }
+.ed-precio > span { display: none; }
+.ed-precio input { box-sizing: border-box; width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid var(--ed-borde-campo); border-radius: 6px; background: var(--ed-superficie-2); color: var(--ed-texto); font: 400 14px/1.2 var(--ed-letra-numero); text-align: right; }
+.ed-precio[data-falta] input { border-color: var(--ed-revisar); }
+.ed-precio input:focus-visible, .ed-editar:focus-visible { outline: 2px solid var(--ed-acento); outline-offset: 1px; }
+.ed-editar { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 6px; background: none; color: var(--ed-texto-suave); cursor: pointer; }
+.ed-editar:hover { background: var(--ed-superficie-2); color: var(--ed-texto); }
+@media (max-width: 760px) {
+  .ed-precios li { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px 16px; }
+  .ed-precios li[aria-hidden] { display: none; }
+  .ed-precios li > span:first-child { grid-column: 1 / -1; }
+  .ed-precio > span { display: block; margin-bottom: 4px; }
+  .ed-precio input { min-height: 44px; }
+  .ed-precios li > .ed-numero { align-self: center; text-align: left; }
+  .ed-editar { justify-self: end; }
+}
+
 .ed-estados { display: grid; gap: 1px; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--ed-borde); border-radius: 8px; background: var(--ed-borde); list-style: none; }
 .ed-estados li { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 16px; background: var(--ed-superficie-1); color: var(--ed-texto); font: 400 14px/1.45 var(--ed-letra-texto); }
 .ed-estados li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
