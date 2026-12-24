@@ -1,3 +1,4 @@
+import { hablaDePantalla, pidePantalla } from './app';
 import { AGENTES, leerReparto, promptDe, REPARTO, type Agente, type AgenteId } from './agentes';
 import { correrHerramienta, esquemaDe, actual, type Hecho, type Muestra, type Sesion } from './herramienta';
 import { RespuestaMala, type Mensaje, type Motor, type Peticion, type RespuestaModelo } from './motor';
@@ -57,6 +58,12 @@ export function respuestaDeHechos(pasos: readonly PasoTurno[]): string {
   }
 }
 
+/** De una pregunta con dos partes, la que no es una cuenta. */
+function parteDeNorma(q: string): string {
+  const partes = q.split(/\s+y\s+|[?.;]\s*/).filter((p) => p.trim().split(/\s+/).length > 2), otras = partes.filter((p) => !numerosDe(p).length);
+  return otras.length && otras.length < partes.length ? otras.join(' ') : q;
+}
+
 /** Quita marcas de formato que la pantalla no dibuja. */
 const limpiar = (t: string) => t.replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '').replace(/^\s*[-*•]\s+/gm, '').replace(/\[Us[eé]:[^\]]*\]/g, '').trim();
 
@@ -74,15 +81,18 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
   const contexto = proyecto ? contextoProyecto(proyecto) : 'No hay un proyecto abierto.';
 
   const enRetie = async () => (await sesion.buscador()).buscar(pregunta, 1)[0]?.seguro === true;
-  turno.agentes = o.agentes ?? leerReparto((await pedir({
+  // «¿Dónde está el cuadro de cargas?» no necesita que nadie lo piense.
+  turno.agentes = o.agentes ?? (pidePantalla(pregunta) ? ['app'] : undefined) ?? leerReparto((await pedir({
     messages: [{ role: 'system', content: REPARTO.instrucciones }, ...antes.slice(-2), { role: 'user', content: `${proyecto && nombraAlgoDe(proyecto, pregunta) ? '(Habla del proyecto abierto.) ' : ''}${pregunta}` }],
     response_format: { type: 'json_schema', json_schema: { name: 'reparto', strict: true, schema: REPARTO.esquema } }, max_tokens: 30, temperature: 0
   })).texto);
   // Lo que el RETIE sí trata no se contesta de memoria.
   if (!o.agentes && turno.agentes[0] === 'charla' && await enRetie().catch(() => false)) turno.agentes = ['norma'];
 
-  // Lo que se puede decir con cifras: lo que escribió la persona, lo que ya había en la conversación y lo que vayan dando las herramientas.
-  const dichos = [...NOMBRES, ...numerosDichos(pregunta), ...anteriores.slice(-TURNOS_ANTERIORES).flatMap((t) => [...numerosDichos(t.pregunta), ...t.pasos.flatMap((p) => numerosDe(p.hecho.paraModelo))]), ...numerosDe(contexto)];
+  // Con qué cifras se puede calcular: las que escribió la persona, las de la conversación y las que vayan dando las herramientas. En la respuesta pueden salir
+  // además las del proyecto abierto y los nombres de las normas; en un cálculo no, porque «TD-1» no es 1 kW.
+  const dichos = [...numerosDichos(pregunta), ...anteriores.slice(-TURNOS_ANTERIORES).flatMap((t) => [...numerosDichos(t.pregunta), ...t.pasos.flatMap((p) => numerosDe(p.hecho.paraModelo))])], deContexto = [...NOMBRES, ...numerosDe(contexto)];
+  const sinFuente = (t: string) => numerosSinFuente(t, [...dichos, ...deContexto]);
   const numerales = new Set([...numeralesDe(pregunta), ...anteriores.flatMap((t) => t.pasos.flatMap((p) => numeralesDe(p.hecho.paraModelo)))]);
   const textos: string[] = [];
   const turnar = async (id: AgenteId) => {
@@ -95,22 +105,25 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
     const cita = id === 'norma' && !numeralesDe(texto).length && !/T[ií]tulo \d/.test(texto) ? citaQueFalta(texto, hallazgos) : undefined;
     textos.push(cita ? `${texto.replace(/\.$/, '')} (${cita}).` : texto);
   };
-  for (const id of turno.agentes) await turnar(id);
-  // Un reparto equivocado se nota porque ninguna herramienta sirvió. Si el RETIE habla de eso, lo intenta quien sabe de norma.
-  if (!turno.pasos.some((p) => !p.hecho.error || p.hecho.faltan) && !textos.some((t) => t.includes('?')) && turno.agentes.some((a) => a !== 'charla') && !turno.agentes.includes('norma') && await enRetie().catch(() => false)) {
-    textos.length = 0;
-    turno.agentes.push('norma');
-    await turnar('norma');
+  for (const id of turno.agentes) {
+    // «¿Qué cable para la ducha y a qué altura va el breaker?»: para buscar en la norma sobra la parte de la cuenta.
+    sesion.pregunta = id === 'norma' && turno.agentes.length > 1 ? parteDeNorma(pregunta) : pregunta;
+    await turnar(id);
+  }
+  // Un reparto equivocado se nota porque ninguna herramienta sirvió. Lo intenta quien sabe de norma, si el RETIE habla de eso, o quien sabe de la app.
+  if (!turno.pasos.some((p) => !p.hecho.error || p.hecho.faltan) && !textos.some((t) => t.includes('?')) && turno.agentes.some((a) => a !== 'charla')) {
+    const otro = !turno.agentes.includes('norma') && await enRetie().catch(() => false) ? 'norma' : !turno.agentes.includes('app') && hablaDePantalla(pregunta) ? 'app' : undefined;
+    if (otro) { textos.length = 0; turno.agentes.push(otro); await turnar(otro); }
   }
   turno.texto = textos.join('\n') || respuestaDeHechos(turno.pasos);
   turno.sinRespaldo = !turno.pasos.some((p) => !p.hecho.error);
   return turno;
 
   async function atender(a: Agente, previo: string): Promise<string> {
-    const herramientas = a.herramientas.map(esquemaDe), hechas = new Set<string>();
+    const herramientas = a.herramientas.map(esquemaDe), hechas = new Set<string>(), parte = sesion.pregunta !== pregunta ? `\nTu parte: ${sesion.pregunta}` : '';
     const mensajes: Mensaje[] = [
       { role: 'system', content: promptDe(a) }, ...antes,
-      { role: 'user', content: `${a.id === 'proyecto' || a.id === 'app' ? `(${contexto})\n` : ''}${previo ? `(Un compañero ya encontró esto:\n${previo})\nAtiende solo lo que falta de tu oficio.\n` : ''}${pregunta}` }
+      { role: 'user', content: `${a.id === 'proyecto' || a.id === 'app' ? `(${contexto})\n` : ''}${previo ? `(Un compañero ya encontró esto:\n${previo})\nAtiende solo lo que falta de tu oficio.\n` : ''}${pregunta}${parte}` }
     ];
     let corregido = false, insistido = false, errores = 0, enredos = 0;
     for (let paso = 0; paso < PASOS_MAXIMOS; paso++) {
@@ -145,7 +158,7 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
       o.alAvanzar?.({ tipo: 'escribiendo' });
       const texto = limpiar(r.texto);
       if (!texto) return '';
-      const malos = [...numerosSinFuente(texto, dichos), ...numeralesDe(texto).filter((n) => !conocido(n))];
+      const malos = [...sinFuente(texto), ...numeralesDe(texto).filter((n) => !conocido(n))];
       if (!malos.length) return texto;
       if (!corregido && !ultimo) {
         corregido = true;
@@ -153,7 +166,7 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
         mensajes.push({ role: 'assistant', content: r.texto }, { role: 'user', content: `Esto no salió de ninguna herramienta: ${[...new Set(malos)].join(', ')}. Escribe otra vez la respuesta sin eso, o usa una herramienta para obtenerlo.` });
         continue;
       }
-      const frases = frasesDe(texto), buenas = frases.filter((f) => !numerosSinFuente(f, dichos).length && numeralesDe(f).every(conocido));
+      const frases = frasesDe(texto), buenas = frases.filter((f) => !sinFuente(f).length && numeralesDe(f).every(conocido));
       turno.quitadas.push(...frases.filter((f) => !buenas.includes(f)));
       return buenas.join(' ');
     }

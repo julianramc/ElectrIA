@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { runCalculations } from '../calc/runs';
 import { viviendaEjemplo } from '../data/viviendaEjemplo';
 import { AGENTES } from './agentes';
-import { buscarLugar } from './app';
+import { buscarLugar, pidePantalla } from './app';
 import { arreglar, correrHerramienta, esquemaDe, type HerramientaIA, type Sesion } from './herramienta';
 import { LUGARES } from './mapa';
 import { numerosDe } from './numeros';
@@ -88,6 +88,11 @@ describe('las herramientas de la IA', () => {
     }
     expect(buscarLugar('dónde saco el presupuesto')[0].vista).toBe('boq');
     expect(buscarLugar('cómo hago la malla de tierra')[0].vista).toBe('earthing');
+  });
+
+  it('sabe cuándo piden una pantalla por su nombre', () => {
+    expect(['¿Dónde está el cuadro de cargas?', 'Ábreme la memoria de cálculo', 'llévame a la red aérea'].map(pidePantalla)).toEqual([true, true, true]);
+    expect(['¿Dónde se pone el DPS?', '¿Qué es la puesta a tierra?', '¿Dónde exige el RETIE diferencial?'].map(pidePantalla)).toEqual([false, false, false]);
   });
 
   it('dice cómo se hace y deja el botón de la pantalla', async () => {

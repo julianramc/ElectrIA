@@ -28,6 +28,15 @@ function comoSeHace(pedido: string, mejor: number) {
   return COMO.map((c) => ({ c, n: q.filter((r) => raices(c.tema).has(r)).length * 3 })).filter((x) => x.n > mejor).sort((a, b) => b.n - a.n)[0]?.c;
 }
 
+/** «¿Dónde está el cuadro de cargas?», «ábreme la memoria de cálculo»: preguntan por una pantalla y la llaman por su nombre. */
+export function pidePantalla(pregunta: string): boolean {
+  const q = sinTildes(pregunta).toLowerCase().replace(/[^a-z ]+/g, ' ').trim();
+  return /^(?:en |por )?(?:donde|abre|abreme|abrir|llevame|muestrame la pantalla)\b/.test(q) && LUGARES.some((l) => q.includes(sinTildes(l.nombre).toLowerCase()));
+}
+
+/** Si lo que se pide se parece bastante a una pantalla: «¿cómo hago el presupuesto?». */
+export const hablaDePantalla = (pregunta: string): boolean => LUGARES.some((l) => parecido(l, pregunta) >= 3);
+
 export const APP: HerramientaIA[] = [
   herramientaIA({
     nombre: 'ayuda_de_la_app', descripcion: 'Explica cómo se hace algo en ElectrIA o dónde está una función: en qué pantalla, por dónde se entra y qué se toca.', entradas: { tema: z.string().min(2).describe('Lo que se quiere hacer, con sus palabras') },

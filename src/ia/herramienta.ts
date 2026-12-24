@@ -58,13 +58,18 @@ const objetoDe = (h: HerramientaIA) => z.toJSONSchema(z.object(h.entradas), { io
 /** Una lista de más de doce valores (los calibres) no se le manda entera al modelo: gasta fichas y él ya sabe escribir «12». */
 const MAXIMO_LISTA = 12;
 
+/** Lo que ya dice el nombre del dato y su unidad no se le repite al modelo; lo que se repite en muchas herramientas va en pocas palabras. */
+const OBVIAS = /^(?:Material del conductor|Factor de potencia|Qué parte de la instalación es|Tensión, V: a neutro.*|pvc40 = .*|(?:Potencia(?: activa)?|Corriente|Tensión|Resistencia|Temperatura del ambiente), \S+)$/;
+const CORTAS: Record<string, string> = { '1 = monofásico o entre dos fases, 3 = trifásico': '3 si es trifásico; si no, 1', 'Calibre: AWG de 18 a 1 y de 1/0 a 4/0, o kcmil desde 250': 'AWG o kcmil, como 12, 1/0 o 250' };
+const cortar = (d: string | undefined) => (!d || OBVIAS.test(d) ? undefined : CORTAS[d] ?? d);
+
 /** El esquema que ve el modelo, corto: en un celular cada palabra de aquí se lee antes de responder. */
 export function esquemaDe(h: HerramientaIA): EsquemaHerramienta {
   const { properties = {}, required = [] } = objetoDe(h);
   const corto = Object.fromEntries(Object.entries(properties).map(([k, p]) => {
     const lista = p.enum ?? p.anyOf?.map((x) => x.const).filter((x) => x !== undefined), larga = (lista?.length ?? 0) > MAXIMO_LISTA;
     const tipo = p.type ?? (lista?.length ? typeof lista[0] : 'string');
-    return [k, { type: tipo === 'integer' ? 'integer' : tipo, ...(lista?.length && !larga ? { enum: lista } : {}), ...(p.items ? { items: p.items } : {}), ...(p.description ? { description: p.description } : {}) }];
+    return [k, { type: tipo === 'integer' ? 'integer' : tipo, ...(lista?.length && !larga ? { enum: lista } : {}), ...(p.items ? { items: p.items } : {}), ...(cortar(p.description) ? { description: cortar(p.description) } : {}) }];
   }));
   return { type: 'function', function: { name: h.nombre, description: h.descripcion, parameters: { type: 'object', properties: corto, required } } };
 }

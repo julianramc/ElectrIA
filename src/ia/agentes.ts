@@ -53,15 +53,18 @@ export const REPARTO = {
   instrucciones: `Eres quien reparte el trabajo en ElectrIA, una app de ingeniería eléctrica. Escoge quién atiende el mensaje.
 ${ORDEN.map((id) => `- ${id}: ${AGENTES[id].atiende}.`).join('\n')}
 Casi siempre es uno solo. Escoge dos únicamente si el mensaje pide dos cosas distintas, en el orden en que se hacen.
-Una cuenta trae datos (vatios, metros, voltios) o pide el tamaño de algo. Si pregunta un límite, un mínimo, una medida obligatoria, qué significa una señal o si algo se puede, es norma, aunque hable de cables o de transformadores.
+Una cuenta trae datos (vatios, metros, voltios) o pide el tamaño de algo. Si pregunta un límite, un mínimo, una medida obligatoria, qué significa una señal en qué casos se exige algo o si algo se puede, es norma, aunque hable de cables o de transformadores.
 Ejemplos:
 «¿Se puede empalmar dentro de un tubo?» norma
 «¿Cuál es el tamaño mínimo del aviso de peligro?» norma
+«¿En qué edificios piden pararrayos?» norma
 «Breaker para un horno de 4 kW a 220 V» calculo
 «¿Cuántos kWh consume una nevera de 200 W?» calculo
 «Súbele la longitud al circuito de la nevera» proyecto
 «¿Cuál tablero está más cargado?» proyecto
 «¿Cómo imprimo los planos?» app
+«¿Dónde veo la lista de equipos?» app
+«¿Cómo hago la acometida de EPM?» app
 «Quiero sacar la lista de cables en Excel» app
 «¿Qué es un transformador?» charla
 «Quita el circuito de la bomba y dime dónde veo los pendientes» proyecto, app

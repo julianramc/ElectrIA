@@ -48,6 +48,11 @@ describe('el ingeniero junior', () => {
     expect(t.texto).toContain('tensión');
   });
 
+  it('los números del proyecto abierto no sirven como datos: «TD-1-R2» no son 2 kW', async () => {
+    const m = motorDe(reparto('calculo'), [{ herramienta: 'corriente_de_carga', datos: { potencia_kW: 2, tension_V: 120 } }], '¿De cuántos vatios es y a qué tensión va?');
+    expect((await preguntar('¿qué calibre uso para una estufa eléctrica?', sesion(true), [], m)).muestras).toEqual([]);
+  });
+
   it('uno opcional que inventó se cambia por el de la herramienta y queda como supuesto', async () => {
     const m = motorDe(reparto('calculo'), [{ herramienta: 'corriente_de_carga', datos: { potencia_kW: 3.5, tension_V: 240, factor_potencia: 0.8 } }], 'Toma 16,2 A.');
     const t = await preguntar('cuántos amperios jala un horno de 3,5 kW a 240 voltios', sesion(), [], m);
@@ -110,6 +115,17 @@ describe('el ingeniero junior', () => {
     expect(await preguntar(pregunta, sesion(), [], motorDe(reparto('charla'), buscar, 'Es de advertencia (RETIE 1.3.3.3).'))).toMatchObject({ agentes: ['norma'], texto: 'Es de advertencia (RETIE 1.3.3.3).' });
     const perdido = [{ herramienta: 'no_existe', datos: {} }];
     expect(await preguntar(pregunta, sesion(), [], motorDe(reparto('app'), perdido, '', buscar, 'Es de advertencia (RETIE 1.3.3.3).'))).toMatchObject({ agentes: ['app', 'norma'], texto: 'Es de advertencia (RETIE 1.3.3.3).' });
+  });
+
+  it('de una pregunta doble, a la norma le llega su parte', async () => {
+    const m = motorDe(reparto('calculo', 'norma'), [{ herramienta: 'circuito_completo', datos: { potencia_kW: 5, tension_V: 220, longitud_m: 15 } }], 'Va en 10 AWG.', [{ herramienta: 'buscar_retie', datos: { consulta: 'cable para ducha 5 kW y altura máxima breaker' } }], 'La palanca va máximo a 2 m (RETIE 3.17.19).');
+    const t = await preguntar('¿Qué cable para una ducha de 5 kW a 220 V a 15 m y a qué altura máxima va el breaker según el RETIE?', sesion(), [], m);
+    expect(t.muestras[1]).toMatchObject({ tipo: 'norma', hallazgos: expect.arrayContaining([expect.objectContaining({ articulo: expect.objectContaining({ numeral: '3.17.19' }) })]) });
+  });
+
+  it('si nada sirvió y se parece a una pantalla, atiende la guía de la app', async () => {
+    const m = motorDe(reparto('calculo'), [{ herramienta: 'no_existe', datos: {} }], '', [{ herramienta: 'ayuda_de_la_app', datos: { tema: 'presupuesto' } }], 'En Cantidades de obra.');
+    expect((await preguntar('¿cómo hago el presupuesto de la obra?', sesion(), [], m)).muestras).toMatchObject([{ tipo: 'abrir', vista: 'boq' }]);
   });
 
   it('si el modelo insiste en calcular sin los datos, la app los pide', async () => {
