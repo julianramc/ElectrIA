@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import pkg from '../package.json';
 
@@ -26,12 +26,27 @@ describe('Android app', () => {
 });
 
 describe('Android APK workflow', () => {
-  it('runs by hand and on every pull request, with read-only access and no secrets', () => {
+  it('runs by hand and on every pull request, with read-only access', () => {
     expect(workflow).toMatch(/\non:\n {2}workflow_dispatch:\n {2}pull_request:\n/);
     expect(workflow).toMatch(/\npermissions:\n {2}contents: read\n/);
     expect(workflow).not.toContain('pull_request_target');
-    expect(workflow).not.toContain('secrets.');
     expect(workflow).not.toMatch(/: write/);
+  });
+
+  it('gives the signing password to one step only, on a machine that runs nothing from npm or Gradle', () => {
+    expect(workflow.match(/secrets\.\w+/g)).toEqual(['secrets.CLAVE_APK']);
+    const [construir, firmar] = workflow.split(/\n {2}firmar:\n/);
+    expect(construir).not.toContain('CLAVE_APK');
+    expect(firmar).toMatch(/needs: apk\n/);
+    expect(firmar).not.toMatch(/npm |npx |gradlew/);
+  });
+
+  it('never replaces the signing key, and keeps only the encrypted one in the repository', () => {
+    const guion = readFileSync('scripts/clave-apk.sh', 'utf8');
+    expect(guion).toContain('no se reemplaza');
+    expect(guion).toContain('-aes-256-cbc -pbkdf2');
+    expect(readFileSync('.github/workflows/clave-apk.yml', 'utf8')).toMatch(/\npermissions:\n {2}contents: read\n/);
+    expect(existsSync('android/firma') ? readdirSync('android/firma').sort() : ['electria.p12.cifrada', 'huella.txt']).toEqual(['electria.p12.cifrada', 'huella.txt']);
   });
 
   it('builds the web app before copying it into the APK, and uploads the debug APK', () => {

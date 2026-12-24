@@ -140,6 +140,11 @@ describe('el primer paso', () => {
     expect(loQueNoSabe('¿cuántos paneles caben en un techo de 40 metros cuadrados?')).toMatch(/Todavía no calculo/);
   });
 
+  it('«cuánto vale en milímetros» es una cuenta, no un precio', async () => {
+    expect(await reglas('¿Cuánto vale en milímetros cuadrados el calibre 10 AWG?')).toEqual(['calculo']);
+    expect(await reglas('¿Cuánto vale un rollo de cable 12?')).toEqual(['charla']);
+  });
+
   it('de una conexión abre su guía', () => {
     const cual = (q: string) => primerPaso('app', q, false)?.datos.cual;
     expect(['¿cómo conecto un toma?', 'enséñame a conectar una luz con fotocelda', '¿cómo se conecta un suiche conmutable?', 'cómo instalo la ducha', '¿dónde está el unifilar?'].map(cual)).toEqual(['toma', 'fotocelda', 'suiche', 'ducha', undefined]);

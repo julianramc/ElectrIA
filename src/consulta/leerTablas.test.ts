@@ -84,7 +84,7 @@ describe('las preguntas que contesta una tabla del RETIE', () => {
   it('las preguntas de los bancos que contesta sin modelo dan el valor publicado', () => {
     // Las que no reconoce las busca el modelo con el artículo; las que reconoce no pueden salir mal. Las cuatro de «practica4» preguntan por otra cosa que la que esperan.
     interface Caso { id: string; grupo: string; pregunta: string; espera: { claves?: string[] } }
-    for (const [f, minimo, malas] of [['examen2', 0.9, []], ['examen3', 0.88, []], ['practica4', 0.9, ['4t075', '4t167', '4t651', '4t673']]] as const) {
+    for (const [f, minimo, malas] of [['examen2', 0.9, []], ['examen3', 0.88, []], ['practica4', 0.9, ['4t075', '4t167', '4t651', '4t673']], ['examen4', 0.9, []]] as const) {
       const casos = (JSON.parse(readFileSync(`tools/ia/${f}.json`, 'utf8')) as { casos: Caso[] }).casos.filter((c) => c.grupo === 'tabla'), mal: string[] = [];
       let bien = 0;
       for (const c of casos) {
@@ -101,6 +101,19 @@ describe('las preguntas que contesta una tabla del RETIE', () => {
     const t = consultarTablas('¿a qué distancia de una línea energizada de 34.500 voltios trabaja un electricista?').map((r) => r.tabla.id);
     expect(t).toEqual(['3.15.6.a', '3.10.5.b']);
     expect(consultarTablas('límite de aproximación restringida a 34,5 kV').map((r) => r.tabla.id)).toEqual(['3.10.5.b']);
+  });
+
+  it('lee lo que la pregunta niega o aclara, como en el cuarto examen', () => {
+    const dice = (q: string) => consultarTablas(q).map((r) => r.texto).join('\n');
+    expect(dice('¿Cuál es la temperatura máxima del mando manual de un tablero, sin ser de material metálico, para que no queme al tocarlo?')).toMatch(/^65 °C/);
+    expect(dice('¿Qué temperatura máxima puede alcanzar una parte metálica que no se toca con las manos, pero sí se puede tocar por accidente?')).toMatch(/^70 °C/);
+    expect(dice('¿Cuál es la resistencia de puesta a tierra máxima de una subestación que trabaja en tensiones altas o extra altas?')).toMatch(/^1 Ω/);
+    expect(dice('¿Qué conductividad tiene el cobre blando, el que usan para las varillas y conexiones de puesta a tierra?')).toMatch(/^Cobre blando: conductividad de 100 %/);
+    expect(dice('¿Qué distancia vertical va de una línea de 110 kV a una carretera con tráfico de vehículos de más de 2,45 m?')).toMatch(/^6,1 m.*Tabla 3\.10\.1\.a/);
+    // El valor de las grandes avenidas es otro: si también nombra una calle, van los dos.
+    expect(dice('¿A qué altura cruza un cable de 440 voltios por encima de una avenida, carretera o calle?')).toMatch(/5,6 m[^]*5,0 m|5,0 m[^]*5,6 m/);
+    // «Lo que maneja la gente» no es alguien del público.
+    expect(consultarTablas('Un técnico trabaja cerca de un cable de 30 kV energizado. ¿Hasta dónde se acerca en zona restringida, según lo que maneja la gente en el oficio?').map((r) => r.tabla.id)).toEqual(['3.10.5.b']);
   });
 
   it('«áreas de alto riesgo» no es el resultado de un análisis', () => {

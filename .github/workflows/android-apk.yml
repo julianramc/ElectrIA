@@ -12,8 +12,9 @@ permissions:
   contents: read
 
 jobs:
-  # A debug APK to try on a phone (arm64). Signed with the throwaway debug key of the runner, so a new one
-  # does not install over the last: Android asks to remove the app first, and its projects go with it.
+  # A debug APK to try on a phone (arm64), which the next job signs with the app's own key (android/firma, scripts/clave-apk.sh), so a new
+  # one installs over the last and keeps its projects. Without the secret (a fork, or before the key exists) it keeps the runner's
+  # throwaway debug key and says so in its name: that one asks to remove the app first.
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -58,7 +59,37 @@ jobs:
           unzip -l "$apk" | grep -q lib/arm64-v8a/libggml-opencl.so
           ! unzip -l "$apk" | grep -q lib/x86_64/
           ls -l "$apk"
-          mkdir -p apk && cp "$apk" "apk/ElectrIA-$(node -p "require('./package.json').version")-arm64-debug.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-sin-clave
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  # The only job that sees the password: a clean machine that runs nothing from npm or Gradle.
+  firmar:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk-sin-clave
+          path: entrada
+      - name: Sign it
+        env:
+          CLAVE_APK: ${{ secrets.CLAVE_APK }}
+        run: |
+          nombre="apk/ElectrIA-$(node -p "require('./package.json').version")-arm64"
+          mkdir -p apk
+          if [ -n "$CLAVE_APK" ] && [ -f android/firma/electria.p12.cifrada ]; then
+            scripts/clave-apk.sh firmar entrada/app-debug.apk "$nombre.apk"
+          else
+            echo "::warning::Sin la clave de ElectrIA: este APK no se instala sobre otro."
+            cp entrada/app-debug.apk "$nombre-clave-temporal.apk"
+          fi
+          ls -l apk
       - uses: actions/upload-artifact@v4
         with:
           name: ElectrIA-APK

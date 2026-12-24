@@ -4,6 +4,8 @@ import { cuenta, enSuUnidad, fueDicho, leerNumero, limpiarDicho, medidasDe, nume
 describe('los números de la IA', () => {
   it('quita lo que trae una pregunta pegada y no es un dato', () => {
     expect(limpiarDicho('un horno de **5100 vatios** a 19 metros (ej: 10 AWG, 30A)')).toBe('un horno de 5100 vatios a 19 metros');
+    expect(limpiarDicho('una casa que consume 630 kilovatios al mes, a $820 el kilowatio')).toBe('una casa que consume 630 kWh al mes, a $820 el kilovatio');
+    expect(limpiarDicho('un motor de 780 vatos')).toBe('un motor de 780 vatios');
     expect(numerosDichos('en un circuito de media tensión, sin obstáculos de por medio')).toEqual([]);
   });
 

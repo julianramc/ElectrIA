@@ -29,7 +29,9 @@ export function numerosDe(texto: string): number[] {
 const SIN_CANTIDAD = /\b(?:de por|en|por) medio\b|\bmedio (?:ambiente|dia)\b|\bmedia tension\b/g;
 
 /** Una pregunta pegada de otra parte trae marcas de formato, y «(ej.: 10 AWG, 30 A)» dice cómo quiere la respuesta y no es un dato. */
-export const limpiarDicho = (t: string): string => t.replace(/\*+/g, '').replace(/\((?:ej|por ejemplo|p\. ?ej)\b[^)]*\)/gi, ' ').trim();
+export const limpiarDicho = (t: string): string => t.replace(/\*+/g, '').replace(/\((?:ej|por ejemplo|p\. ?ej)\b[^)]*\)/gi, ' ')
+  // «Vatos» y «kilowatio» son vatios. «630 kilovatios al mes» son kilovatios-hora: así se habla de la factura.
+  .replace(/\bvatos\b/gi, 'vatios').replace(/\b(?:quilo|kilo)w?v?atio(s?)\b/gi, 'kilovatio$1').replace(/\b(?:kilovatios?|kilowatts?|kw)(?= (?:al|por|cada) mes\b| mensuales\b)/gi, 'kWh').trim();
 export const numerosDichos = (texto: string): number[] => [...numerosDe(texto), ...sinTildes(texto).toLowerCase().replace(SIN_CANTIDAD, ' ').split(/[^a-zñ]+/).flatMap((p) => (p in PALABRAS ? [PALABRAS[p]] : []))];
 
 const cerca = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
