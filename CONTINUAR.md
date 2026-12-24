@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 24 dic 2026 · Rama: `fase-4-1-transformadores` (parte de `fase-3-6-presupuesto`) · Base: LV Design Studio v2.559.0
+Actualizado: 24 dic 2026 · Rama: `fase-4-2-redes-aereas` (parte de `fase-4-1-transformadores`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 4.2, redes aéreas de 13,2 kV.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6) y luego el de la 4.1.
+**Siguiente tarea: 4.3, estructuras.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1) y luego el de la 4.2.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -368,3 +368,12 @@ pasando. Cumplido.
   - **Comprobado:** los dos ejemplos de la GM-05 (27,06 kVA; 32,3 kVA, 45 kVA y 71,8 %), el de la GM-02 (1,239 %) y el ejemplo 2-5 de Chapman (2,1 % y 1,28 %).
     La GM-05 escoge uno monofásico de 30 kVA, que no está en la NTC 818: la app da 37,5, o 25 con potencia real de 37,5.
   - **Por confirmar en papel:** la Tabla 450.3(A) es una imagen en el PDF de la NTC 2050 (página 438). Se transcribió de su descripción y coincide con la del NEC.
+- [x] **4.2** Redes aéreas de 13,2 kV. Página nueva, **Red aérea**, en Media tensión (solo perfil Colombia). La red es un árbol de tramos que queda en `Project.redAerea`; el transformador del proyecto entra como carga del primero.
+  - **Conductores (`conductores-desnudos.json`):** ACSR del catálogo de CENTELSA de 2006, copiados de una hoja de cálculo mecánico; las notas se compararon con el catálogo y las filas no. AAAC con el diámetro, el peso y la rotura de un catálogo ASTM B399 y la resistencia con la resistividad de la norma.
+  - **Corriente admisible (`corrienteDesnudo_A`):** balance de calor de la IEEE 738 con el clima de la guía GM-09. Da lo de los dos catálogos (2,2 % en ACSR y 0,3 % en AAAC) y la Tabla 2 de la GM-09 a menos de 3 %.
+  - **Caída y pérdidas (`redAerea`):** el método de los momentos de la GM-01. Límites: 80 % del conductor (GM-09), 5 % de caída (GM-01) y las pérdidas de cada operador (EPM, 1,12 %).
+  - **Resistencia:** a 75 °C, que es lo más exigente. La GM-01 la toma en frío; se puede cambiar. La SOP-01-2 no cuenta el regreso en los tramos monofásicos; aquí sí, así que la caída sale el doble que con sus constantes.
+  - **Distancias entre fases:** sacadas de las cotas de las normas NC-RA2-111, 211, 311 y 511 y NC-RA3-433. En la delta, la altura del aislador se midió a escala.
+  - **Cortocircuito:** si se escribe, revisa la sección con k = 93, como la GM-01.
+  - **Comprobado:** el ejemplo de media tensión de la GM-01 (corrientes iguales, caída de cada tramo a menos de 2,5 %, total 4,64 % contra 4,70 %, y 38,47 mm² por cortocircuito) y dos tramos hechos a mano.
+  - **Por fuera:** reparto de los ramales monofásicos entre las fases y cables subterráneos.

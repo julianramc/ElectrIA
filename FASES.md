@@ -12,11 +12,11 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | 1. Perfil Colombia | Cerrada | Nada que bloquee; quedan mejoras anotadas |
 | 2. Solar y conductores | Hecha | Unir los PR en orden |
 | 3. Protección y memorias | Lista | 3.1 a 3.6 hechas |
-| 4. Media tensión | En curso | 4.2 a 4.4 |
+| 4. Media tensión | En curso | 4.3 y 4.4 |
 | 5. Copiloto IA y rayos | Sin empezar | 5.1 a 5.6 |
 | 6. Pulido y publicación | Sin empezar | 6.1 a 6.5 |
 
-**Siguiente tarea: 4.2.**
+**Siguiente tarea: 4.3.**
 
 ## Cómo tomar una tarea
 
@@ -125,7 +125,8 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 
 - [x] **4.1** Transformadores: potencia por demanda y crecimiento, fusible e interruptor máximos, pérdidas, caída y factor K, y un botón que lo deja en el proyecto. Pasa los ejemplos de las guías GM-05 y GM-02 de EPM.
   Falta confirmar la Tabla 450.3(A) en el PDF de la NTC 2050 (ver `CONTINUAR.md`).
-- [ ] **4.2 Redes aéreas de 13,2 kV.** Regulación y pérdidas por tramo, con conductores ACSR y AAAC. Las tablas de estos conductores no existen todavía en `src/norms/tables/`.
+- [x] **4.2** Redes aéreas de 13,2 kV: caída, carga del conductor y pérdidas por tramo, con ramales trifásicos y monofásicos, y el calibre más pequeño que cumple. Pasa el ejemplo de media tensión de la guía GM-01 de EPM.
+  Falta comparar las filas de la tabla ACSR con el catálogo de CENTELSA (ver `CONTINUAR.md`).
 - [ ] **4.3 Estructuras.** Catálogo de apoyos como datos: código, uso, límites y norma. Sin copiar figuras de EPM; los esquemas se dibujan de cero.
 - [ ] **4.4 Retenidas.** Tensión por ángulo y fin de línea, y su esquema dibujado. Norma EPM: GM-12 y RA6.
 

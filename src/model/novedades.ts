@@ -21,6 +21,7 @@ export const NOVEDADES: Release[] = [
       { title: 'Memoria de cálculo', text: 'Con un botón sale la memoria del proyecto en PDF o en Word: cargas, acometida, cortocircuito, conductores, regulación, protecciones, puesta a tierra y solar, con las fórmulas, los números y el numeral de cada norma. Al final queda la lista de lo que falta por revisar.' },
       { title: 'Presupuesto', text: 'En Cantidades y costo salen los materiales de tu proyecto: tableros por polos, medidor y caja de EPM, cable, tubería, varillas y salidas. Escribes los precios en pesos, o los importas, y la app suma administración, imprevistos, utilidad e IVA. Se guarda en PDF y en un Excel con fórmulas.' },
       { title: 'Transformador', text: 'En Media tensión, con la demanda de tu proyecto y lo que va a crecer, la app dice la potencia del transformador, el fusible y el interruptor más grandes que se permiten, las pérdidas de energía del año y la caída. Con un botón queda en el proyecto y el cortocircuito se calcula con él.' },
+      { title: 'Red aérea de 13,2 kV', text: 'Armas la red por tramos, con sus transformadores y ramales, y la app dice la caída hasta cada punto, qué tan cargado va el conductor según el clima, las pérdidas del año y el calibre más pequeño que cumple. Trae un ramal de ejemplo.' },
       { title: 'Todo en español', text: 'Pantallas, planos, cuadros de cargas, cantidades en pesos e informes en español de Colombia.' }
     ]
   }

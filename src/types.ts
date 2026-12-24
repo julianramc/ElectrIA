@@ -988,6 +988,8 @@ export interface Project {
   acometidaEpm?: import('./calc/co/acometidaProyecto').AcometidaElegida;
   /** Perfil Colombia: lo que se escogió para el transformador (src/calc/co/transformadorProyecto.ts). */
   transformadorCo?: import('./calc/co/transformadorProyecto').TransformadorElegido;
+  /** Perfil Colombia: la red aérea de media tensión, por tramos (src/calc/co/redAereaProyecto.ts). */
+  redAerea?: import('./calc/co/redAereaProyecto').RedElegida;
   /** Perfil de normas: 'co' = Colombia (NTC 2050, calibres AWG, 60 Hz). Ausente = IEC. Se cambia con cambiarPerfil (src/model/perfil.ts). */
   perfil?: 'co';
   /** Los ajustes que tenía el proyecto en el otro perfil, para devolverlos al volver a él. */
