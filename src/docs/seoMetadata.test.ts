@@ -11,11 +11,14 @@ const download = renderDownload(readProduct());
 const robots = readFileSync('public/robots.txt', 'utf8');
 const sitemap = readFileSync('public/sitemap.xml', 'utf8');
 
+/** Palabras que darían a entender un aval que la app no tiene, en inglés y en español. */
+const AVAL = /\b(certified|approved|compliant)\b|certificad|aprobad|avalad|homologad|cumple con/i;
+
 describe('public site discovery metadata', () => {
   it('describes the product without claiming certification or authority approval', () => {
     expect(index).toContain('name="description"');
     expect(index).toContain('property="og:description"');
-    expect(index).not.toMatch(/\b(certified|approved|compliant)\b/i);
+    expect(index).not.toMatch(AVAL);
     expect(index).not.toMatch(/\bDEWA\b/);
   });
 
@@ -36,19 +39,19 @@ describe('public site discovery metadata', () => {
 
   it('generates distinct, conservative product and download pages', () => {
     expect(about).toContain(`rel="canonical" href="${siteUrl}about/"`);
-    expect(about.replace(/<\/?em>/g, '')).toContain('Low-voltage electrical design in one workspace.');
+    expect(about.replace(/<\/?em>/g, '')).toContain('Diseño eléctrico para Colombia, sin internet.');
     const aboutMetadata = about.slice(0, about.indexOf('</head>'));
-    expect(aboutMetadata).not.toMatch(/\b(certified|approved|compliant)\b/i);
+    expect(aboutMetadata).not.toMatch(AVAL);
     expect(aboutMetadata).not.toMatch(/\bDEWA\b/);
     expect(download).toContain(`rel="canonical" href="${siteUrl}download/"`);
-    expect(download).toContain('Unsigned active-development build');
+    expect(download).toContain('Es una versión de prueba, sin firma digital');
     expect(about).toContain("script-src 'none'");
     expect(download).toContain("script-src 'none'");
   });
 
   it('thanks the open-source projects used by the application', () => {
-    expect(about).toContain('Thank you, open source');
-    for (const project of ['Electron', 'React', 'OpenDSSDirect.py', 'pandapower', 'acadrust', 'ExcelJS', 'docx', 'pdf-lib', 'PDF.js', 'JSZip', 'DOMPurify', 'Lucide', 'Model Context Protocol SDK', 'Zod', 'xmldom']) {
+    expect(about).toContain('Gracias al código abierto');
+    for (const project of ['Electron', 'React', 'OpenDSSDirect.py', 'pandapower', 'acadrust', 'ExcelJS', 'docx', 'pdf-lib', 'PDF.js', 'JSZip', 'DOMPurify', 'Lucide', 'Model Context Protocol SDK', 'Zod', 'xmldom', 'pvlib', 'three.js']) {
       expect(about).toContain(`>${project}</a>`);
     }
     expect(about).toContain('/blob/main/NOTICE.md');
