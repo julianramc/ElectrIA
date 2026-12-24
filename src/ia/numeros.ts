@@ -59,14 +59,21 @@ const DE_CLAVE: Record<string, [string, number]> = {
   W: ['potencia', 1], kW: ['potencia', 1000], kWp: ['potencia', 1000], kVA: ['potencia', 1000], hp: ['potencia', HP_W], V: ['tensión', 1], kV: ['tensión', 1000], A: ['corriente', 1], kA: ['corriente', 1000],
   m: ['longitud', 1], ohm: ['resistencia', 1], ohm_m: ['resistividad', 1], C: ['temperatura', 1], kWh_mes: ['energía', 1000]
 };
+const UNIDAD_DE_CLAVE = /_(ohm_m|kWh_mes|kWp|kW|W|hp|kVA|kV|V|kA|A|ohm|m|C)$/;
 /** El dato, en la unidad que pide el cálculo. Si la persona dijo «3500 W» y el modelo puso 3500 en kW, devuelve 3,5. Si esa cifra se dijo de otra cosa («240 V» puesto como
  * potencia), undefined: nadie dijo ese dato. */
 export function enSuUnidad(valor: number, clave: string, medidas: readonly Medida[], dichos: readonly number[]): number | undefined {
-  const u = DE_CLAVE[/_(ohm_m|kWh_mes|kWp|kW|W|hp|kVA|kV|V|kA|A|ohm|m|C)$/.exec(clave)?.[1] ?? ''], iguales = medidas.filter((m) => cerca(m.valor, valor));
+  const u = DE_CLAVE[UNIDAD_DE_CLAVE.exec(clave)?.[1] ?? ''], iguales = medidas.filter((m) => cerca(m.valor, valor));
   if (!u || !iguales.length || iguales.some((m) => m.familia === u[0] && m.escala === u[1])) return valor;
   const otra = iguales.find((m) => m.familia === u[0]);
   if (otra) return Number((valor * otra.escala / u[1]).toPrecision(4));
   return dichos.filter((d) => cerca(d, valor)).length > iguales.length ? valor : undefined;
+}
+
+/** Lo que la persona sí dijo de la clase de un dato que el modelo dejó por fuera, sin lo que ya puso en otro: «6 lámparas de 20 W» para `potencia_W`. */
+export function dichoPara(clave: string, medidas: readonly Medida[], puestos: readonly number[]): number[] {
+  const u = DE_CLAVE[UNIDAD_DE_CLAVE.exec(clave)?.[1] ?? ''];
+  return u ? [...new Set(medidas.filter((m) => m.familia === u[0]).map((m) => Number((m.valor * m.escala / u[1]).toPrecision(6))))].filter((v) => !puestos.some((p) => cerca(p, v))) : [];
 }
 
 const decimales = (t: string) => (/,(\d+)$/.exec(t) ?? /^\d+\.(\d{1,2})$/.exec(t))?.[1].length ?? 0;

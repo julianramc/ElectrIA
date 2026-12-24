@@ -5,7 +5,7 @@ import type { Calculo } from '../consulta/herramientas';
 import type { Project } from '../types';
 import type { MainView } from '../views';
 import type { EsquemaHerramienta } from './motor';
-import { enSuUnidad, fueDicho, leerNumero, type Medida } from './numeros';
+import { dichoPara, enSuUnidad, fueDicho, leerNumero, type Medida } from './numeros';
 
 /** Lo que un agente puede usar. Una herramienta devuelve dos cosas: un texto corto para el modelo y lo que se le muestra a la persona, que sale de la app y no del modelo. */
 
@@ -116,6 +116,8 @@ export async function correrHerramienta(h: HerramientaIA, argumentos: string, s:
   }
   const nombre = (k: string) => (properties[k]?.description ?? k.replace(/_/g, ' ')).replace(/[.:,(].*$/, '').trim(), etiqueta = (k: string) => `${k} (${nombre(k)})`;
   const faltantes = (ks: string[]) => [...new Set([...ks, ...required.filter((k) => !(k in datos))])].map((k) => nombre(k).replace(/^\p{Lu}(?=\p{Ll})/u, (l) => l.toLowerCase()));
+  const puestos = Object.values(datos).filter((v) => typeof v === 'number'), olvidados = inventados.length ? [] : required.filter((k) => !(k in datos)).map((k) => ({ k, dijo: dichoPara(k, medidas, puestos) }));
+  if (olvidados.length && olvidados.every((x) => x.dijo.length)) return { hecho: { error: true, paraModelo: `No se hizo: dejaste por fuera ${olvidados.map(({ k, dijo }) => `${etiqueta(k)}, y la persona dijo ${dijo.join(' y ').replace(/\./g, ',')}`).join('; ')}. Pon el que corresponde y repite.` }, datos };
   if (inventados.length) return { hecho: { error: true, faltan: faltantes(inventados), paraModelo: `No se hizo: nadie ha dicho ${inventados.map(etiqueta).join(' ni ')}. No lo inventes ni lo calcules tú: pregúntaselo a la persona en una frase.` }, datos };
   const r = z.object(h.entradas).safeParse(datos);
   if (!r.success) {

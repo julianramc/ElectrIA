@@ -7,7 +7,7 @@ import { buscarLugar, pidePantalla } from './app';
 import { separarTabla } from './norma';
 import { arreglar, correrHerramienta, esquemaDe, type HerramientaIA, type Sesion } from './herramienta';
 import { LUGARES } from './mapa';
-import { numerosDe } from './numeros';
+import { medidasDe, numerosDe } from './numeros';
 import { circuitoDe, nombraAlgoDe, tableroDe } from './proyecto';
 
 const todas = Object.values(AGENTES).flatMap((a) => a.herramientas);
@@ -17,6 +17,15 @@ const casa = (): Sesion => ({ proyecto: viviendaEjemplo(), cambios: [], buscador
 const usar = (n: string, datos: Record<string, unknown>, s = casa()) => correrHerramienta(h(n), JSON.stringify(datos), s, numerosDe(JSON.stringify(datos))).then((r) => ({ ...r, s }));
 
 describe('las herramientas de la IA', () => {
+  it('si el modelo dejó por fuera un dato que la persona sí dijo, se lo recuerda en vez de volver a preguntarlo', async () => {
+    const q = 'Agrega al TD-1 6 lámparas de 20 W a 30 m y una motobomba de 750 W a 40 m', pedir = (datos: object) => correrHerramienta(h('agregar_circuito'), JSON.stringify(datos), casa(), numerosDe(q), medidasDe(q));
+    const olvido = await pedir({ tablero: 'TD-1', nombre: 'Alumbrado', tipo: 'alumbrado', cantidad: 6, longitud_m: 30, conexion: '120' });
+    expect(olvido.hecho).toMatchObject({ error: true });
+    expect(olvido.hecho.faltan).toBeUndefined();
+    expect(olvido.hecho.paraModelo).toContain('la persona dijo 20 y 750');
+    expect((await pedir({ tablero: 'TD-1', nombre: 'Alumbrado', tipo: 'alumbrado', cantidad: 6, potencia_W: 20, longitud_m: 30, conexion: '120' })).hecho.error).toBeFalsy();
+  });
+
   it('cada una le llega al modelo con nombre propio, descripción y un esquema corto', () => {
     expect(new Set(todas.map((x) => x.nombre)).size).toBe(todas.length);
     for (const x of todas) {
