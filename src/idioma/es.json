@@ -17741,5 +17741,8 @@
 ", phase {0}": ", fase {0}",
 "— <b class=\"warn\">ESTIMATED: no datasheet Vmp coefficient; typical crystalline-silicon value, MPPT checks not verified</b>": "— <b class=\"warn\">ESTIMADO: falta el coeficiente de Vmp de la ficha técnica; valor típico del silicio cristalino, rango MPPT sin verificar</b>",
 "(datasheet)": "(ficha técnica)",
-"Voc {0} %/°C (maximum DC voltage) · Vmp {1} %/°C (MPPT window){2} · Pmax {3} %/°C (yield). Linear approximation V(T) = V<sub>STC</sub> × (1 + coefficient × (T − 25 °C)).": "Voc {0} %/°C (tensión CC máxima) · Vmp {1} %/°C (rango MPPT){2} · Pmax {3} %/°C (energía). Aproximación lineal V(T) = V<sub>STC</sub> × (1 + coeficiente × (T − 25 °C))."
+"Voc {0} %/°C (maximum DC voltage) · Vmp {1} %/°C (MPPT window){2} · Pmax {3} %/°C (yield). Linear approximation V(T) = V<sub>STC</sub> × (1 + coefficient × (T − 25 °C)).": "Voc {0} %/°C (tensión CC máxima) · Vmp {1} %/°C (rango MPPT){2} · Pmax {3} %/°C (energía). Aproximación lineal V(T) = V<sub>STC</sub> × (1 + coeficiente × (T − 25 °C)).",
+"battery storage {0} kWh, {1} kW, with its battery inverter": "batería de {0} kWh y {1} kW, con su inversor",
+"Solar PV batteries": "Baterías solares",
+"per kWh": "por kWh"
 }

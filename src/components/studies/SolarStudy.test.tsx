@@ -54,3 +54,22 @@ it('5 kWp en Medellín quedan a menos de 3 % de pvlib, y la orientación cambia 
   expect(Math.abs(energia() / referencia.oeste35.ac_kWh - 1)).toBeLessThan(0.03);
   expect(caja.textContent).toContain('Orientación: Occidente');
 });
+
+it('con el consumo de la factura dice cuánto cubre el sol, y la batería lo sube', async () => {
+  const cubierto = () => Number([...caja.querySelectorAll('.ed-tarjeta')].find((t) => t.textContent!.includes('Consumo y batería'))!.querySelector('output')!.textContent!.replace(/[^\d]/g, ''));
+  const ciudad = caja.querySelector<HTMLSelectElement>('.ed-radiacion select')!;
+  await act(async () => { ciudad.value = 'medellin'; ciudad.dispatchEvent(new Event('change', { bubbles: true })); });
+  await vi.waitFor(() => expect(caja.textContent).toContain('Consumo y batería'));
+  await escribe('Consumo de un mes', '300');
+  const sin = cubierto();
+  expect(sin).toBeGreaterThan(40);
+  expect(sin).toBeLessThan(55);
+  await escribe('Batería', 'si');
+  expect(cubierto()).toBeGreaterThan(95);
+  expect(visto.pv!.almacenamiento!.bateria!.capacidad_kWh).toBe(12.5);
+  await escribe('Capacidad', '0');
+  expect(cubierto()).toBe(sin);
+  await escribe('Sistema', 'aislado');
+  expect(caja.textContent).toContain('necesita batería');
+  expect(caja.textContent).toContain('Sin servicio');
+});

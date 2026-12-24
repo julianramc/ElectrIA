@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 23 dic 2026 · Rama: `fase-2-3-simulacion-anual` (parte de `fase-2-2-datos-solares`) · Base: LV Design Studio v2.559.0
+Actualizado: 23 dic 2026 · Rama: `fase-2-4-baterias` (parte de `fase-2-3-simulacion-anual`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 2.4, baterías.** La Fase 1 está unida a `main`. La 2.1 y la 2.2 van en el PR #1, que se une primero; la 2.3 va en el siguiente.
+**Siguiente tarea: 2.5, CREG 174.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3) y luego el de la 2.4.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -255,3 +255,14 @@ pasando. Cumplido.
   - **Pendiente:** un inversor monofásico conectado entre dos fases de una red 208Y/120 V. La app lo calcula entre fase y neutro y lo avisa.
   - **Pendiente:** P50 y P90. El año típico no los da; hacen falta varios años reales del mismo sitio.
   - **Pendiente:** los proyectos sin datos del sitio y sin perfil Colombia siguen con las horas de sol pico y las pérdidas de siempre. Es a propósito: los resultados IEC no cambian.
+- [x] **2.4** Consumo y batería. `simularConsumo` (`src/calc/fv/flujos.ts`) cruza la generación de cada hora con el consumo; `repartirEnergia` (`bateria.ts`) decide cuánto va
+  al consumo, a la batería y a la red. Se guarda en `Project.pv.almacenamiento`. Es un balance propio: no se copió código de SAM.
+  - **Comprobado:** en cada hora lo que entra es lo que sale; una batería de 0 kWh da lo mismo que no tenerla; cuatro casos resueltos a mano en `bateria.test.ts`.
+  - **Batería:** guarda solo lo que sobra de los paneles y entrega en cuanto falta; no carga de la red. La pérdida se reparte por mitades entre entrar y salir.
+    Valores de partida: 12,5 kWh, 5 kW y 85 % (NREL ATB 2024, residencial) y descarga de 80 % (de 95 a 15 %, NREL/TP-6A20-68614, tabla 1).
+  - **Curva del día:** la medida en 19 casas de estrato 4 de Bogotá entre semana (Hernández y Carrillo, Universidad Distrital, 2017, tabla IV). No encontramos una de Medellín
+    ni por estratos. El usuario puede poner una pareja o escribir las 24 horas.
+  - **Supuestos:** todos los días consumen igual y cada hora se promedia, así que el autoconsumo real es algo menor.
+  - **Aislado:** la batería sale de consumo · días ÷ (descarga · √rendimiento), y los paneles, del mes de menos sol. La simulación dice cuántas horas quedan sin servicio.
+  - **Ahorro:** con el consumo escrito cuenta solo la energía que se deja de comprar. Lo que va a la red lo valora la 2.5.
+  - **Pendiente:** la batería no sale en el unifilar ni se dimensiona su protección (NTC 2050, artículos 480 y 706).

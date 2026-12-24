@@ -13,6 +13,7 @@ import { sizeText } from '../../calc/cableTable';
 import { esTrifilar, fasesDe } from '../../calc/sistema';
 import { disenoFv } from '../../calc/fv/proyecto';
 import { resumenRadiacion, type DatosSolares } from '../../calc/fv/datosSolares';
+import ConsumoBateria from '../ConsumoBateria';
 import EnergiaAnual from '../EnergiaAnual';
 import RadiacionSitio from '../RadiacionSitio';
 
@@ -29,7 +30,7 @@ export default function SolarStudy({ project, onChange, onStatus }: {
   onChange: (p: Project, step?: boolean) => void;
   onStatus: (m: string) => void;
 }) {
-  const { pv: s, r, anio, hayEnergia } = disenoFv(project);
+  const { pv: s, r, anio, flujos, hayEnergia } = disenoFv(project);
   const trifilar = esTrifilar(project), co = project.perfil === 'co', conSitio = co || !!project.radiacion;
   const set = (p: Partial<PvSystem>, step = false) => onChange({ ...project, pv: { ...s, ...p } }, step);
   const setPanel = (p: Partial<PvPanel>) => set({ panel: { ...s.panel, ...p } });
@@ -61,7 +62,7 @@ export default function SolarStudy({ project, onChange, onStatus }: {
   async function exportPdf() {
     setBusy(true);
     try {
-      const m = await savePdf(tr`${safeFileName(project.name)} - Solar PV sizing.pdf`, buildPvReportHtml(project, s, r, anio), { pageSize: 'A4', landscape: false, cssPages: true }, { output: 'pvReport', project });
+      const m = await savePdf(tr`${safeFileName(project.name)} - Solar PV sizing.pdf`, buildPvReportHtml(project, s, r, anio, flujos), { pageSize: 'A4', landscape: false, cssPages: true }, { output: 'pvReport', project });
       if (m) onStatus(m);
     } finally {
       setBusy(false);
@@ -87,6 +88,7 @@ export default function SolarStudy({ project, onChange, onStatus }: {
         <RadiacionSitio datos={project.radiacion} onCambio={setSitio} onEstado={onStatus} />
         {conSitio && <EnergiaAnual datos={project.radiacion} pv={s} r={r} anio={anio} onCambio={(p) => set(p, true)} />}
       </div>
+      {anio?.valor && <ConsumoBateria pv={s} flujos={flujos} onCambio={(almacenamiento) => set({ almacenamiento }, true)} />}
       <div className="sr-grid">
         <section className="sr-box">
           <h4>{tr('Array')}</h4>
@@ -115,7 +117,7 @@ export default function SolarStudy({ project, onChange, onStatus }: {
             <NumField label={tr('DC cable')} unit="%" value={s.dcCablePct} min={0} onSet={(v) => set({ dcCablePct: v ?? 0 })} />
             <NumField label={tr('AC cable')} unit="%" value={s.acCablePct} min={0} onSet={(v) => set({ acCablePct: v ?? 0 })} />
           </>}
-          <NumField label={tr('Tariff')} unit="per kWh" value={s.tariff} optional onSet={(v) => set({ tariff: v })} />
+          <NumField label={tr('Tariff')} unit={tr('per kWh')} value={s.tariff} optional onSet={(v) => set({ tariff: v })} />
           <NumField label={tr('Grid emission factor')} unit="kg CO₂/kWh" value={s.gridKgPerKwh} min={0} onSet={(v) => set({ gridKgPerKwh: v ?? 0.4 })} />
         </section>
 

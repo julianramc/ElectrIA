@@ -37,6 +37,7 @@ export const MAKE_CATEGORIES: MakeCategory[] = [
   { id: 'ev', section: 'D', label: tr('EV chargers'), prefixes: ['ev-charger'] },
   { id: 'pv-module', section: 'D', label: tr('Solar PV modules'), prefixes: ['pv-module'] },
   { id: 'pv-inverter', section: 'D', label: tr('Solar PV inverters'), prefixes: ['pv-inverter'] },
+  { id: 'pv-battery', section: 'D', label: tr('Solar PV batteries'), prefixes: ['pv-battery'] },
   { id: 'pv-bos', section: 'D', label: tr('Solar PV mounting, DC cable and protection'), prefixes: ['pv-mount', 'pv-dc-cable', 'pv-connector', 'pv-dc-isol', 'pv-dc-spd', 'pv-ac-isol'] },
   { id: 'cable', section: 'E', label: tr('LV cables and wiring'), prefixes: ['cable', 'wire-conductor', 'cpc', 'ecc'] },
   { id: 'accessory', section: 'F', label: tr('Cable glands and lugs'), prefixes: ['gland', 'lug'] },
