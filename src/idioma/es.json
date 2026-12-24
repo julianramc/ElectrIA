@@ -9275,7 +9275,7 @@
 "Not {0}: {1} on {2} can't be sized as one {3} kW connection — {4}. Configure separate inverter groups / feeders explicitly.": "No quedó {0}: {1} en {2} no se puede dimensionar como una sola conexión de {3} kW: {4}. Configura por separado los grupos de inversores o alimentadores.",
 "updated": "actualizado",
 "added": "agregado",
-"{0} {1} on {2}: {3} kW {4}, {5} A, {6}C × {7} mm² — press Run (F5)": "{0} {1} en {2}: {3} kW {4}, {5} A, {6}C × {7} mm². Presiona Calcular (F5)",
+"{0} {1} on {2}: {3} kW {4}, {5} A, {6}C × {7} — press Run (F5)": "{0} {1} en {2}: {3} kW {4}, {5} A, {6}C × {7}. Presiona Calcular (F5)",
 "one-phase{0}": "monofásico{0}",
 "(phase not set)": "(fase sin definir)",
 "Estimated Vmp temperature coefficient — enter the datasheet value to verify": "Coeficiente de temperatura de Vmp estimado: escribe el de la hoja de datos para verificar",
@@ -17730,5 +17730,16 @@
 "e.g. 0.9": "p. ej. 0.9",
 "e.g. -EL": "p. ej. -EL",
 "e.g. 100": "p. ej. 100",
-"e.g. 630": "p. ej. 630"
+"e.g. 630": "p. ej. 630",
+"The minimum is the lowest of the year of data. If you know a lower one at the site, enter it: cold raises the string voltage.": "La mínima es la más baja del año de datos. Si conoces una menor en el sitio, escríbela: con frío sube la tensión de la cadena.",
+"Both phases, 240 V": "Las dos fases, 240 V",
+"on both phases, 240 V": "entre las dos fases, 240 V",
+"Size the array by kWp, by roof area or by daily energy; the string length comes from the panel voltages at the site's coldest and hottest cell temperatures against the inverter's DC and MPPT limits (IEC 62548). The energy of the year is simulated hour by hour with the radiation data of the site. Enter the chosen panel's and inverter's datasheet values — the defaults are generic.": "Dimensiona el arreglo por kWp, por área de cubierta o por energía diaria; la longitud de la cadena sale de las tensiones del panel con la celda más fría y más caliente del sitio, frente a los límites CC y MPPT del inversor (IEC 62548). La energía del año se simula hora por hora con los datos de radiación del sitio. Escribe los datos del panel y del inversor elegidos: los iniciales son genéricos.",
+"PV panel": "Panel solar",
+"<b>{0} panels = {1} kWp</b> in {2} strings of {3}": "<b>{0} paneles = {1} kWp</b>. Cadenas: {2}, de {3} paneles",
+"<b class=\"bad\">No suitable breaker in the available list — {0} A needed (1.25 × I), largest available {1} A</b>": "<b class=\"bad\">Ningún interruptor de la lista sirve: hacen falta {0} A (1,25 × I) y el mayor es de {1} A</b>",
+", phase {0}": ", fase {0}",
+"— <b class=\"warn\">ESTIMATED: no datasheet Vmp coefficient; typical crystalline-silicon value, MPPT checks not verified</b>": "— <b class=\"warn\">ESTIMADO: falta el coeficiente de Vmp de la ficha técnica; valor típico del silicio cristalino, rango MPPT sin verificar</b>",
+"(datasheet)": "(ficha técnica)",
+"Voc {0} %/°C (maximum DC voltage) · Vmp {1} %/°C (MPPT window){2} · Pmax {3} %/°C (yield). Linear approximation V(T) = V<sub>STC</sub> × (1 + coefficient × (T − 25 °C)).": "Voc {0} %/°C (tensión CC máxima) · Vmp {1} %/°C (rango MPPT){2} · Pmax {3} %/°C (energía). Aproximación lineal V(T) = V<sub>STC</sub> × (1 + coeficiente × (T − 25 °C))."
 }

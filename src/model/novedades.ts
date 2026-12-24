@@ -8,6 +8,7 @@ export const NOVEDADES: Release[] = [
       { title: 'Perfil Colombia', text: 'Los proyectos nuevos usan NTC 2050 y RETIE: calibres en AWG y kcmil, colores de conductores, circuitos ramales y límites de caída de tensión.' },
       { title: 'Red residencial 120/240 V', text: 'El motor calcula la red monofásica trifilar: circuitos a 120 V, equipos a 240 V, neutro y balance entre fases.' },
       { title: 'Herramientas de bolsillo', text: 'Ley de Ohm, potencia, factor de potencia, conversión de calibres y sección mínima, con los pasos y la referencia de cada resultado.' },
+      { title: 'Energía solar de un año', text: 'Elige una de las 32 capitales o importa los datos de otro sitio, y la página Solar simula el año hora por hora: energía de cada mes, inclinación, orientación y cada pérdida a la vista. Funciona sin internet y también en redes 120/240 V.' },
       { title: 'Todo en español', text: 'Pantallas, planos, cuadros de cargas, cantidades en pesos e informes en español de Colombia.' }
     ]
   }

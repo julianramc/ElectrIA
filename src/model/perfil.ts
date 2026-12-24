@@ -65,5 +65,5 @@ export const inicioColombia = (id: SistemaBtId): StartChoice => ({ level: id ===
 export const ENTIDAD_COLOMBIA = OPERADOR_DE_RED.charAt(0) + OPERADOR_DE_RED.slice(1).toLowerCase();
 
 /** Páginas cuyos estudios todavía suponen una red trifásica (SIN_ADAPTAR en src/calc/sistema.ts). */
-const SOLO_TRIFASICAS: readonly MainView[] = ['engines', 'coordination', 'pfc', 'solar'];
+const SOLO_TRIFASICAS: readonly MainView[] = ['engines', 'coordination', 'pfc'];
 export const estudioDisponible = (p: Pick<Project, 'supplySystem'>, vista: MainView): boolean => !esTrifilar(p) || !SOLO_TRIFASICAS.includes(vista);

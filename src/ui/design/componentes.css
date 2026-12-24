@@ -51,14 +51,14 @@ button.ed-chip:active, .ed-boton:active { scale: .97; }
 .ed-campo-caja > span { padding-right: 12px; }
 .ed-campo input { flex: 1; min-width: 0; height: 42px; padding: 0 12px; border: 0; background: none; color: var(--ed-texto); font-size: 16px; }
 .ed-campo input:focus { outline: 0; }
-.ed-campo-caja:focus-within, .ed-chip:focus-visible, .ed-pasos summary:focus-visible { outline: 2px solid var(--ed-acento); outline-offset: 1px; }
+.ed-campo-caja:focus-within, .ed-chip:focus-visible, :is(.ed-pasos, .ed-grupo) summary:focus-visible { outline: 2px solid var(--ed-acento); outline-offset: 1px; }
 
 .ed-advertencias { margin: 0 20px 16px; padding: 0 0 0 18px; }
 .ed-pasos { border-top: 1px solid var(--ed-borde); padding: 0 20px; }
-.ed-pasos summary { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 500; }
-.ed-pasos summary::-webkit-details-marker { display: none; }
-.ed-pasos summary::before { content: ''; width: 7px; height: 7px; margin: 0 2px; border: solid var(--ed-texto-suave); border-width: 0 2px 2px 0; rotate: -45deg; transition: rotate var(--ed-medio) var(--ed-frena); }
-.ed-pasos[open] summary::before { rotate: 45deg; }
+:is(.ed-pasos, .ed-grupo) summary { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 500; }
+:is(.ed-pasos, .ed-grupo) summary::-webkit-details-marker { display: none; }
+:is(.ed-pasos, .ed-grupo) summary::before { content: ''; width: 7px; height: 7px; margin: 0 2px; border: solid var(--ed-texto-suave); border-width: 0 2px 2px 0; rotate: -45deg; transition: rotate var(--ed-medio) var(--ed-frena); }
+:is(.ed-pasos, .ed-grupo)[open] summary::before { rotate: 45deg; }
 /* Abre a su altura real (Chromium 131 en adelante); en uno anterior abre de una vez. */
 .ed-pasos { interpolate-size: allow-keywords; }
 .ed-pasos::details-content { height: 0; opacity: 0; overflow: clip; transition: height var(--ed-largo) var(--ed-frena), opacity var(--ed-medio), content-visibility var(--ed-largo) allow-discrete; }
@@ -154,3 +154,26 @@ button.ed-chip:active, .ed-boton:active { scale: .97; }
 .ed-datos dt { color: var(--ed-texto-suave); }
 .ed-datos dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 480px) { .ed-datos > div { grid-template-columns: 112px minmax(0, 1fr); padding: 10px 16px; } }
+
+/* Barras por mes. La barra lleva el color; los textos, los suyos. */
+.ed-barras { display: grid; gap: 8px; min-width: 0; margin: 0; }
+.ed-barras figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
+.ed-barras-lectura { color: var(--ed-texto); font: 400 14px/1.4 var(--ed-letra-texto); }
+.ed-barras-lectura b { font-weight: 500; }
+.ed-barras-area { position: relative; height: 168px; margin: 8px 0 0 44px; }
+.ed-barras-linea { position: absolute; right: 0; left: 0; height: 1px; background: var(--ed-borde); }
+.ed-barras-linea i { position: absolute; right: calc(100% + 8px); bottom: -8px; color: var(--ed-texto-suave); font-size: 12px; font-style: normal; line-height: 16px; }
+.ed-barras-columnas { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.ed-barras-columnas button { display: flex; align-items: flex-end; justify-content: center; min-width: 0; height: 100%; padding: 0 1px; border: 0; border-radius: 0; background: none; cursor: default; }
+.ed-barras-columnas button > span { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--ed-acento); transition: height var(--ed-largo) var(--ed-frena), opacity var(--ed-corto); }
+.ed-barras-columnas:has(button:is(:hover, :focus-visible)) button:not([data-visto]) > span { opacity: .55; }
+.ed-barras-columnas button:focus-visible { outline: 2px solid var(--ed-texto); outline-offset: 1px; }
+.ed-barras-meses { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin-left: 44px; color: var(--ed-texto-suave); font: 400 12px/1.4 var(--ed-letra-texto); text-align: center; }
+
+/* Página Solar: dos tarjetas por fila si caben. */
+.ed-pareja { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; align-items: start; margin-bottom: 16px; }
+.ed-pareja > .ed-radiacion { width: 100%; margin: 0; }
+.ed-columna { display: grid; gap: 12px; min-width: 0; }
+.ed-grafica { padding: 16px 20px; border: 1px solid var(--ed-borde); border-radius: 8px; background: var(--ed-superficie-1); }
+.ed-grupo { border-top: 1px solid var(--ed-borde); }
+.ed-grupo > div { display: grid; gap: 12px; padding: 4px 0 12px; }

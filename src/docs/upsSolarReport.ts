@@ -1,7 +1,13 @@
 import { tr } from '../idioma';
 import { sizeUps, type UpsSystem } from '../calc/ups';
+import type { Resultado } from '../calc/resultado';
+import type { AnioFv } from '../calc/fv/anio';
+import { PERDIDAS, perdidasEnUso } from '../calc/fv/perdidas';
+import { MONTAJE_INICIAL, NOMBRE_MONTAJE, PLANO_INICIAL } from '../calc/fv/proyecto';
 import type { PvResult, PvSystem } from '../calc/solar';
 import { acConnection } from '../calc/solar';
+import { letraFase } from '../calc/co/tablero';
+import { esTrifilar } from '../calc/sistema';
 import { REPORT_STATUS_TEXT, STATUS_TEXT, type ReportStatus } from '../calc/statusText';
 import { pvConnection } from '../model/pvFeeder';
 import type { Project } from '../types';
@@ -9,6 +15,7 @@ import { docFooter, printDoc } from './printDoc';
 import { statusSpan } from './printStyles';
 import { esc, fig, statusWordHtml } from './report';
 import { fmtUpTo } from '../util/format';
+import { MESES } from '../util/meses';
 
 /** Printable UPS / battery and solar PV sizing sheets (A4 portrait). */
 
@@ -75,35 +82,57 @@ export function buildUpsReportHtml(project: Project, systems: UpsSystem[]): stri
   return printDoc(project, { title: tr`${project.name} — UPS sizing`, headRight: tr('UPS & battery sizing'), footer: docFooter(project), body: `<style>${CSS}</style>${pages}` });
 }
 
-export function buildPvReportHtml(project: Project, s: PvSystem, r: PvResult): string {
+/** La energía del año simulado con los datos del sitio, con cada supuesto que la mueve. */
+function energiaDelAnio(project: Project, s: PvSystem, anio: Resultado<AnioFv | null>): string {
+  const d = project.radiacion, v = anio.valor;
+  if (!d) return '';
+  if (!v) return `<p>${anio.advertencias.map((a) => esc(a)).join(' · ')}</p>`;
+  const co = (x: number, dec = 0) => x.toLocaleString('es-CO', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  const plano = { inclinacion_deg: s.inclinacion_deg ?? PLANO_INICIAL.inclinacion_deg, azimut_deg: s.azimut_deg ?? PLANO_INICIAL.azimut_deg };
+  const usadas = perdidasEnUso(s.perdidas_pct);
+  return `${rows([
+    ['Datos del sitio', `${esc(d.sitio)}, ${esc(d.conjunto)}`],
+    ['Paneles', `${co(plano.inclinacion_deg)}° de inclinación, ${co(plano.azimut_deg)}° de azimut (180° es sur). Montaje: ${esc(NOMBRE_MONTAJE[s.montaje ?? MONTAJE_INICIAL].toLowerCase())}`],
+    ['Energía que entrega el inversor', `<b>${co(v.ac_kWh)} kWh al año · ${co(v.diario_kWh, 1)} kWh al día</b> (${co(v.especifico_kWhkWp)} kWh/kWp)`],
+    ['Desempeño (PR)', `${co(v.pr_pct, 1)} %, con ${co(v.plano_kWhm2)} kWh/m² al año en el panel`],
+    ['Energía recortada por el inversor', `${co(v.recorte_kWh)} kWh al año`],
+    ['Pérdidas del sistema', PERDIDAS.map((p) => `${p.nombre} ${co(usadas[p.id], 1)} %`).join(' · ')],
+    ...(s.tariff !== undefined ? [['Ahorro', `${co(v.ac_kWh * s.tariff)} al año, a ${co(s.tariff, 2)} por kWh`] as [string, string]] : []),
+    ...(s.gridKgPerKwh > 0 ? [['CO₂ evitado', `${co((v.ac_kWh * s.gridKgPerKwh) / 1000, 1)} t al año, a ${co(s.gridKgPerKwh, 3)} kg/kWh`] as [string, string]] : [])
+  ])}
+  <table><thead><tr>${MESES.map((m) => `<th style="width:auto">${m.slice(0, 3)}</th>`).join('')}</tr></thead><tbody><tr>${v.mensual_kWh.map((x) => `<td>${co(x)}</td>`).join('')}</tr></tbody></table>
+  <p class="note">Energía de cada mes en kWh. ${anio.advertencias.map((a) => esc(a)).join(' ')} Simulación hora por hora con las ecuaciones de pvlib; ${anio.referencias.map((x) => esc([x.norma, x.edicion].filter(Boolean).join(', '))).join('; ')}. Es una estimación: un año real puede dar más o menos y las sombras del sitio no están en los datos. Los valores del panel y del inversor son los escritos en la página.</p>`;
+}
+
+export function buildPvReportHtml(project: Project, s: PvSystem, r: PvResult, anio?: Resultado<AnioFv | null>): string {
   const board = s.boardId ?? project.boards.find((b) => !b.upstreamId)?.id ?? project.boards[0]?.id;
   const conn = board && r.inverters ? pvConnection(project, s, r, board) : undefined;
   const ok = (b: boolean) => `<span class="${b ? 'ok' : 'bad'}">${statusSpan(b ? STATUS_TEXT.ok : STATUS_TEXT.bad)}</span>`;
-  const mppt = (b: boolean) => (r.vmpBasis === 'estimated' ? `<span class="${b ? 'warn' : 'bad'}">${statusSpan(b ? STATUS_TEXT.warn : STATUS_TEXT.bad)}</span> (estimated)` : ok(b));
+  const mppt = (b: boolean) => (r.vmpBasis === 'estimated' ? `<span class="${b ? 'warn' : 'bad'}">${statusSpan(b ? STATUS_TEXT.warn : STATUS_TEXT.bad)}</span>${tr(' (estimated)')}` : ok(b));
   const body = `<style>${CSS}</style>
   <section class="sheet">${head(tr('Solar PV sizing — panels and inverters'))}
   <h2>${tr('Array')}</h2>${rows([
     [tr('Sized by'), s.mode === 'kwp' ? tr`Target ${s.targetKwp} kWp` : s.mode === 'area' ? tr`Roof area ${s.roofAreaM2} m² (${s.roofUsePct} % usable)` : tr`Daily energy ${s.dailyKwh} kWh`],
-    [tr('Panel'), tr`${esc(s.panel.name)} — ${s.panel.pmaxW} W, Voc ${s.panel.vocV} V, Vmp ${s.panel.vmpV} V, Isc ${s.panel.iscA} A, ${s.panel.lengthM} × ${s.panel.widthM} m`],
-    [tr('Array'), `<b>${r.panels} panels = ${fig.power(r.kwp)} kWp</b> in ${r.strings} strings of ${r.perString}`],
+    [tr('PV panel'), tr`${esc(s.panel.name)} — ${s.panel.pmaxW} W, Voc ${s.panel.vocV} V, Vmp ${s.panel.vmpV} V, Isc ${s.panel.iscA} A, ${s.panel.lengthM} × ${s.panel.widthM} m`],
+    [tr('Array'), tr`<b>${r.panels} panels = ${fig.power(r.kwp)} kWp</b> in ${r.strings} strings of ${r.perString}`],
     [tr('Panel area / roof needed'), `${fig.size(r.arrayAreaM2)} m² / ≈ ${fig.size(r.roofNeededM2)} m²`]
   ])}
   <h2>${tr('Inverters')}</h2>${rows([
     [tr('Inverter'), tr`${esc(s.inverter.name)} — ${s.inverter.acKw} kW, ${s.inverter.phases}-phase, max DC ${s.inverter.maxDcV} V, MPPT ${s.inverter.mpptMinV}–${s.inverter.mpptMaxV} V, ${s.inverter.mppts} MPPTs × ${s.inverter.maxInputA} A`],
     [tr('Selected'), `<b>${r.inverters} × ${s.inverter.acKw} kW = ${fig.plain(r.inverters * s.inverter.acKw, 1)} kW AC</b>, DC/AC ${r.dcAcRatio.toFixed(2)}`],
-    [tr('AC connection'), `${fig.current(r.acCurrentA)} A → ${r.acBreakerNoFit ? `<b class="bad">No suitable breaker in the available list — ${fig.current(r.acBreakerRequiredA)} A needed (1.25 × I), largest available ${r.acBreakerMaxA} A</b>` : r.acBreakerA ? `${r.acBreakerA} A breaker` : tr('no breaker (no generation)')} (${acConnection(s, project.voltageV).text}${s.inverter.phases === 1 ? `${s.acPhase ? `, phase ${s.acPhase}` : tr(', phase not set')}${r.inverters > 1 ? tr`; ${r.inverters} inverters counted together` : ''}` : ''})`],
+    [tr('AC connection'), `${fig.current(r.acCurrentA)} A → ${r.acBreakerNoFit ? tr`<b class="bad">No suitable breaker in the available list — ${fig.current(r.acBreakerRequiredA)} A needed (1.25 × I), largest available ${r.acBreakerMaxA} A</b>` : r.acBreakerA ? tr`${r.acBreakerA} A breaker` : tr('no breaker (no generation)')} (${acConnection(s, project.voltageV, project).text}${s.inverter.phases === 1 ? `${s.acPhase ? tr`, phase ${letraFase(project, s.acPhase)}` : esTrifilar(project) ? '' : tr(', phase not set')}${r.inverters > 1 ? tr`; ${r.inverters} inverters counted together` : ''}` : ''})`],
     ...(conn ? [[tr('SLD connection'), conn.ok ? esc(conn.text) : `<b class="bad">${esc(conn.text)}</b>`] as [string, string]] : []),
   ])}
   <h2>${tr('String design (IEC 62548)')}</h2>${rows([
     [tr('Site temperatures'), tr`min ${s.tMinC} °C, max ${s.tMaxC} °C → max cell ${n(r.tCellMaxC, 0)} °C (NOCT ${s.panel.noctC} °C)`],
-    [tr('Temperature coefficients'), `Voc ${s.panel.betaVocPct} %/°C (maximum DC voltage) · Vmp ${r.vmpCoeffPct} %/°C (MPPT window)${r.vmpBasis === 'estimated' ? ' — <b class="warn">ESTIMATED: no datasheet Vmp coefficient; typical crystalline-silicon value, MPPT checks not verified</b>' : ' (datasheet)'} · Pmax ${s.panel.gammaPmaxPct} %/°C (yield). Linear approximation V(T) = V<sub>STC</sub> × (1 + coefficient × (T − 25 °C)).`],
+    [tr('Temperature coefficients'), tr`Voc ${s.panel.betaVocPct} %/°C (maximum DC voltage) · Vmp ${r.vmpCoeffPct} %/°C (MPPT window)${r.vmpBasis === 'estimated' ? tr(' — <b class="warn">ESTIMATED: no datasheet Vmp coefficient; typical crystalline-silicon value, MPPT checks not verified</b>') : tr(' (datasheet)')} · Pmax ${s.panel.gammaPmaxPct} %/°C (yield). Linear approximation V(T) = V<sub>STC</sub> × (1 + coefficient × (T − 25 °C)).`],
     [tr`String Voc at ${s.tMinC} °C`, `${r.perString} × ${n(r.vocColdV, 2)} = ${fig.volts(r.perString * r.vocColdV)} V ≤ ${s.inverter.maxDcV} V ${ok(r.perString * r.vocColdV <= s.inverter.maxDcV)}`],
     [tr`String Vmp at ${n(r.tCellMaxC, 0)} °C`, `${r.perString} × ${n(r.vmpHotV, 2)} = ${fig.volts(r.perString * r.vmpHotV)} V ≥ ${s.inverter.mpptMinV} V ${mppt(r.perString * r.vmpHotV >= s.inverter.mpptMinV)}`],
     [tr`String Vmp at ${s.tMinC} °C`, `${r.perString} × ${n(r.vmpColdV, 2)} = ${fig.volts(r.perString * r.vmpColdV)} V ≤ ${s.inverter.mpptMaxV} V ${mppt(r.perString * r.vmpColdV <= s.inverter.mpptMaxV)}`],
     [tr('MPPT current'), `${r.stringsPerMppt} × 1.25 × ${s.panel.iscA} A = ${fig.current(r.mpptCurrentA)} A ≤ ${s.inverter.maxInputA} A ${ok(r.mpptCurrentA <= s.inverter.maxInputA)}`],
     [tr('Panels per string that fit'), `${r.minPerString} – ${r.maxPerString}`]
   ])}
-  <h2>${tr('Energy')}</h2>${rows([
+  <h2>${anio ? 'Energía del año' : tr('Energy')}</h2>${anio ? energiaDelAnio(project, s, anio) : project.perfil === 'co' ? '<p>Falta elegir la ciudad o cargar los datos de radiación del sitio para calcular la energía.</p>' : rows([
     [tr('Peak sun hours'), `${s.peakSunHours} kWh/m²/day`],
     [tr('Losses'), tr`temperature ${n(r.tempLossPct)} % · soiling ${s.soilingPct} % · mismatch ${s.mismatchPct} % · DC cable ${s.dcCablePct} % · AC cable ${s.acCablePct} % · inverter ${n(100 - s.inverter.efficiencyPct)} %`],
     [tr('Performance ratio'), `${n(r.prPct)} %`],
@@ -112,7 +141,7 @@ export function buildPvReportHtml(project: Project, s: PvSystem, r: PvResult): s
     ['CO₂ avoided', tr`${n(r.co2Tonnes)} t/year at ${s.gridKgPerKwh} kg/kWh`]
   ])}
   ${r.notes.length ? `<p>${esc(r.notes.join(' · '))}</p>` : ''}
-  <p class="note">${tr('Yield = kWp × peak sun hours × performance ratio (first estimate; confirm with a detailed yield simulation for the final design). Panel and inverter values from the datasheets entered.')}</p>
+  ${anio || project.perfil === 'co' ? '' : `<p class="note">${tr('Yield = kWp × peak sun hours × performance ratio (first estimate; confirm with a detailed yield simulation for the final design). Panel and inverter values from the datasheets entered.')}</p>`}
   </section>`;
   return printDoc(project, { title: tr`${project.name} — Solar PV sizing`, headRight: tr('Solar PV sizing'), footer: docFooter(project), body });
 }

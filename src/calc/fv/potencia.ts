@@ -24,15 +24,23 @@ export function temperaturaCelda_C(irradiancia_Wm2: number, ambiente_C: number, 
 export const potenciaDC_W = (efectiva_Wm2: number, celda_C: number, pico_W: number, gammaPmax_pct: number) =>
   Math.max(0, (efectiva_Wm2 / 1000) * pico_W * (1 + (gammaPmax_pct / 100) * (celda_C - 25)));
 
-/** Potencia AC de PVWatts: rendimiento según la carga y recorte en la potencia nominal.
+/** Potencia AC de PVWatts antes del límite del inversor: rendimiento según la carga.
  * `rendimiento_pct`: el nominal (ponderado) de la ficha del inversor. */
-export function potenciaAC_W(dc_W: number, nominalAC_W: number, rendimiento_pct: number): number {
+export function acSinRecorte_W(dc_W: number, nominalAC_W: number, rendimiento_pct: number): number {
   if (dc_W <= 0 || nominalAC_W <= 0) return 0;
   const nominal = rendimiento_pct / 100;
   const carga = dc_W / (nominalAC_W / nominal);
-  const rendimiento = (nominal / 0.9637) * (-0.0162 * carga - 0.0059 / carga + 0.9858);
-  return Math.max(0, Math.min(nominalAC_W, rendimiento * dc_W));
+  return Math.max(0, (nominal / 0.9637) * (-0.0162 * carga - 0.0059 / carga + 0.9858) * dc_W);
 }
+
+/** Lo que entrega el inversor: recorta en su potencia nominal. */
+export const potenciaAC_W = (dc_W: number, nominalAC_W: number, rendimiento_pct: number) =>
+  Math.min(Math.max(0, nominalAC_W), acSinRecorte_W(dc_W, nominalAC_W, rendimiento_pct));
+
+/** Viento a otra altura con la ley de potencia de Hellmann (`windspeed_powerlaw` en `pvlib/atmosphere.py`). El exponente, 0,219, es el que
+ * midió Sandia para sus campos de prueba, los mismos de los coeficientes de temperatura (Menicucci y Hall, 1985, SAND84-2530). */
+export const EXPONENTE_VIENTO = 0.219;
+export const vientoAAltura_ms = (viento_ms: number, medido_m: number, pedido_m: number) => viento_ms * (pedido_m / medido_m) ** EXPONENTE_VIENTO;
 
 /** Suma de pérdidas que se multiplican entre sí, no se suman (`pvwatts_losses`). */
 export const perdidasTotales_pct = (perdidas_pct: number[]) => (1 - perdidas_pct.reduce((p, x) => p * (1 - x / 100), 1)) * 100;

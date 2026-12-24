@@ -1,0 +1,83 @@
+import type { Project } from '../../types';
+import type { Resultado } from '../resultado';
+import { DEFAULT_INVERTER, PV_DEFAULTS, sizePv, type PvResult, type PvSystem } from '../solar';
+import { esTrifilar } from '../sistema';
+import { simularAnio, type AnioFv, type SistemaFv } from './anio';
+import { resumenRadiacion } from './datosSolares';
+import type { Montaje } from './potencia';
+
+/** El sistema solar del proyecto, dimensionado y con su energía del año si ya tiene datos del sitio. Todo lo que muestre el sistema
+ * (página, reporte, resumen, cantidades) sale de aquí, para que diga lo mismo en todas partes. */
+
+/** Orientación de partida para un proyecto que no ha escrito la suya. Se cambia en la página. */
+export const PLANO_INICIAL = { inclinacion_deg: 10, azimut_deg: 180 } as const;
+export const MONTAJE_INICIAL = 'sobreTecho' as const;
+export const NOMBRE_MONTAJE: Record<Montaje, string> = {
+  sobreTecho: 'Sobre el techo', abierto: 'Estructura abierta', abiertoDobleVidrio: 'Abierta, doble vidrio', integrado: 'Integrado al techo'
+};
+
+/** Inversor residencial genérico para redes 120/240 V, mientras se escribe el de la ficha técnica. */
+const INVERSOR_RESIDENCIAL = { ...DEFAULT_INVERTER, name: 'Inversor de cadena (genérico)', acKw: 5, maxDcV: 600, mpptMinV: 100, mpptMaxV: 550, mppts: 2, maxInputA: 20, efficiencyPct: 97, phases: 1 as const };
+
+/** Punto de partida en Colombia: ni tarifa ni factor de emisión, que cambian y los escribe el usuario. */
+function inicialDe(p: Project): PvSystem {
+  if (p.perfil !== 'co') return PV_DEFAULTS;
+  const v = p.radiacion && resumenRadiacion(p.radiacion).valor;
+  return {
+    ...PV_DEFAULTS, tariff: undefined, gridKgPerKwh: 0,
+    ...(esTrifilar(p) ? { targetKwp: 5, inverter: INVERSOR_RESIDENCIAL } : {}),
+    ...(v ? { tMinC: v.ambienteMin_C, tMaxC: v.ambienteMax_C, tAvgC: v.ambienteDia_C } : {})
+  };
+}
+
+/** El sistema del proyecto con los valores que falten. */
+export function pvDe(p: Project): PvSystem {
+  const inicial = inicialDe(p);
+  return { ...inicial, ...p.pv, panel: { ...inicial.panel, ...p.pv?.panel }, inverter: { ...inicial.inverter, ...p.pv?.inverter } };
+}
+
+export const sistemaFvDe = (pv: PvSystem, pico_kW: number, nominalAC_kW: number): SistemaFv => ({
+  plano: { inclinacion_deg: pv.inclinacion_deg ?? PLANO_INICIAL.inclinacion_deg, azimut_deg: pv.azimut_deg ?? PLANO_INICIAL.azimut_deg },
+  montaje: pv.montaje ?? MONTAJE_INICIAL, pico_W: pico_kW * 1000, gammaPmax_pct: pv.panel.gammaPmaxPct, perdidas_pct: pv.perdidas_pct,
+  nominalAC_W: nominalAC_kW * 1000, rendimientoInversor_pct: pv.inverter.efficiencyPct
+});
+
+export interface DisenoFv {
+  pv: PvSystem;
+  r: PvResult;
+  /** La energía del año; ausente si el proyecto no tiene datos del sitio. */
+  anio?: Resultado<AnioFv | null>;
+  /** Si `r` trae energía que se pueda mostrar: calculada con el sitio o, fuera de Colombia, estimada con las horas de sol pico escritas. */
+  hayEnergia: boolean;
+}
+
+const calculados = new WeakMap<Project, DisenoFv>();
+
+export function disenoFv(p: Project): DisenoFv {
+  let d = calculados.get(p);
+  if (!d) calculados.set(p, d = calcular(p));
+  return d;
+}
+
+function calcular(p: Project): DisenoFv {
+  const pv = pvDe(p), { supplySystem, radiacion } = p;
+  if (!radiacion) {
+    // En Colombia no hay horas de sol pico de partida: sin los datos del sitio no se dimensiona por energía.
+    const falta = p.perfil === 'co' && pv.mode === 'energy';
+    const r = sizePv(falta ? { ...pv, dailyKwh: 0 } : pv, p.voltageV, { supplySystem });
+    return { pv, r: falta ? { ...r, status: 'bad', notes: ['Elige la ciudad en «Radiación del sitio» para dimensionar por energía'] } : r, hayEnergia: p.perfil !== 'co' };
+  }
+  // Lo que da 1 kWp en este sitio, para dimensionar por energía.
+  const unitario = simularAnio(radiacion, sistemaFvDe(pv, 1, 1 / pv.dcAcRatio)).valor;
+  const r = sizePv(pv, p.voltageV, { supplySystem, kWhPorKwpDia: unitario?.diario_kWh });
+  const anio = r.kwp > 0 ? simularAnio(radiacion, sistemaFvDe(pv, r.kwp, r.inverters * pv.inverter.acKw)) : undefined;
+  const v = anio?.valor;
+  if (!v) return { pv, r, anio, hayEnergia: false };
+  return {
+    pv, anio, hayEnergia: true,
+    r: {
+      ...r, dailyKwh: v.diario_kWh, annualKwh: v.ac_kWh, specificYield: v.especifico_kWhkWp, prPct: v.pr_pct,
+      savings: pv.tariff === undefined ? undefined : v.ac_kWh * pv.tariff, co2Tonnes: (v.ac_kWh * pv.gridKgPerKwh) / 1000
+    }
+  };
+}

@@ -6,7 +6,7 @@ import { safeFileName } from '../../util/files';
 import { buildDashboard } from '../../calc/dashboard';
 import { calcPfc } from '../../calc/pfcCalc';
 import { calcContainment } from '../../calc/containment';
-import { sizePv } from '../../calc/solar';
+import { disenoFv } from '../../calc/fv/proyecto';
 import { sizeAll } from '../../calc/cableTray';
 import { buildBom } from '../../calc/bom';
 import { buildingInfoOf } from '../../calc/building';
@@ -60,6 +60,9 @@ export interface ExportContext {
   /** Studies whose inputs changed since the run. */
   stale: StudyKey[];
 }
+
+/** El reporte solar con el mismo diseño y la misma energía que muestra la página. */
+const informeFv = ({ project }: ExportContext) => { const { pv, r, anio } = disenoFv(project); return buildPvReportHtml(project, pv, r, anio); };
 
 /** One PDF of a document (a document can be several, e.g. one load schedule per board). */
 export interface ExportPart { title: string; file: string; html: string; page: PdfPage }
@@ -132,7 +135,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   { key: 'solar', category: tr('Electrical calculations'), title: tr('Solar PV sizing'),
     description: tr('The PV array and inverters on the Solar PV page.'),
     missing: (c) => (c.project.pv ? undefined : tr('No PV system entered')),
-    build: (c) => one(tr('Solar PV sizing'), name(c, tr('Solar PV sizing')), buildPvReportHtml(c.project, c.project.pv!, sizePv(c.project.pv!, c.project.voltageV)), A4(false, SELF)) },
+    build: (c) => one(tr('Solar PV sizing'), name(c, tr('Solar PV sizing')), informeFv(c), A4(false, SELF)) },
   { key: 'containment', category: tr('Electrical calculations'), title: tr('Containment calculation'),
     description: tr('The tray / trunking / conduit / buried calculation as last entered.'),
     missing: (c) => (c.project.containmentCalc ? undefined : tr('No containment calculation entered')),

@@ -26,7 +26,8 @@ import { sizeRoute, trayPlanOf, trayQuantities } from './cableTray';
 import { elcbGroups, isRcbo, isScheduleCircuit, normalizeLoadItems, pointLabel, rcbosOf, scheduleCircuits } from './loadSchedule';
 import { atsOf, changeoverBreakers, incomersOf } from '../model/changeover';
 import { luminaireSchedule } from '../model/luminaireSchedule';
-import { sizePv } from './solar';
+import { disenoFv } from './fv/proyecto';
+import type { PvResult } from './solar';
 import { loadTypeOf } from './summary';
 
 /** Bill of materials: every item the design already knows about, rolled up
@@ -350,8 +351,8 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
 
   // Solar PV system from the PV sizing; the AC breaker is the PV way on the SLD when one is drawn.
   if (p.pv) {
-    let r: ReturnType<typeof sizePv> | undefined;
-    try { r = sizePv(p.pv, p.voltageV); } catch { /* incomplete PV data */ }
+    let r: PvResult | undefined;
+    try { r = disenoFv(p).r; } catch { /* incomplete PV data */ }
     if (r && r.panels > 0) {
       const { panel, inverter } = p.pv;
       const where = p.pv.boardId ?? tr('Solar PV');

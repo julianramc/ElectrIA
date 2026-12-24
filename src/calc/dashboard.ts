@@ -23,7 +23,7 @@ import { earthRiserChecks } from './earthRiserCheck';
 import { earthingLayout } from '../model/earthingPlan';
 import { earthRiserLayout } from '../model/earthRiser';
 import { sizeUps } from './ups';
-import { sizePv } from './solar';
+import { disenoFv } from './fv/proyecto';
 import { fireRatingIssues } from '../model/cableTypes';
 import { sheetChecks } from '../model/drawingSet';
 import { currentRevision } from '../model/revisions';
@@ -119,7 +119,7 @@ export function buildDashboard(project: Project, run?: CalcRun, stale: StudyKey[
   if (risers.length) extras.push(tr`${risers.length} busbar riser${risers.length > 1 ? 's' : ''}, ${Math.round(risers.reduce((a, r) => a + r.lengthM, 0))} m`);
   const ups = (project.upsSystems ?? []).map((u) => sizeUps(project, u).upsKva).filter((k): k is number => !!k);
   if (ups.length) extras.push(`UPS ${ups.map((k) => `${k} kVA`).join(' + ')}`);
-  if (project.pv) { try { const pv = sizePv(project.pv, project.voltageV); if (pv.kwp) extras.push(tr`Solar PV ${fig.power(pv.kwp)} kWp`); } catch { /* incomplete PV data */ } }
+  if (project.pv) { try { const { r: pv } = disenoFv(project); if (pv.kwp) extras.push(tr`Solar PV ${fig.power(pv.kwp)} kWp`); } catch { /* incomplete PV data */ } }
   if (project.boards.some((b) => b.upsKva)) extras.push(tr`${project.boards.filter((b) => b.upsKva).length} UPS board(s)`);
 
   // Studies (last run).
@@ -250,7 +250,7 @@ export function buildDashboard(project: Project, run?: CalcRun, stale: StudyKey[
   // References to panels and circuits that no longer exist (a deleted panel that a riser, plan or selection still names).
   for (const i of checkReferences(project)) if (i.view !== 'ups') todo.push({ status: 'bad', text: tr`${i.where}: ${i.problem} (“${i.ref}”) — reassign or remove it`, go: i.view ? { view: i.view } : undefined });
   if (full && project.pv) {
-    const r = sizePv(project.pv);
+    const { r } = disenoFv(project);
     if (r.status !== 'ok') todo.push({ status: r.status, text: tr`Solar PV: ${r.notes.join(' · ') || tr('solar design needs review')}`, go: { view: 'solar' } });
   }
   if (full && project.drawingSet) for (const c of sheetChecks(project, project.drawingSet)) todo.push({ status: c.level, text: tr`Drawings: ${c.text}`, go: { view: 'drawings' } });
