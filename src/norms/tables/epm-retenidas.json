@@ -27,6 +27,10 @@
     "peso_kgkm": 389.6,
     "diametro_mm": 9.78,
     "flechaDeFase": 0.85,
+    "seccion_mm2": 58.56,
+    "rotura_kgf": 7226,
+    "modulo_kgfmm2": 16170,
+    "dilatacion_porC": 1.26e-5,
     "nota": "EPM pide que su flecha quede entre el 80 y el 90 % de la de las fases (GM-12, 8.3.2)."
   },
   "viento": {
@@ -46,7 +50,7 @@
   },
   "anclaje": {
     "norma": "EPM NC-RA6-001",
-    "edicion": "2025",
+    "edicion": "Versión 3, marzo de 2024",
     "tabla": "Tabla 15",
     "pagina": 30,
     "nota": "Tensión máxima del cable, en kgf, según el ángulo con el suelo, la varilla en metros y el suelo. Con bloque de concreto o polimérico de EPM.",
@@ -59,7 +63,7 @@
   },
   "montaje": {
     "norma": "EPM NC-RA6-001",
-    "edicion": "2025",
+    "edicion": "Versión 3, marzo de 2024",
     "alturaAislador_m": 2.45,
     "anguloMinimo_deg": 30,
     "anguloMaximo_deg": 45,

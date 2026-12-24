@@ -3,6 +3,8 @@ import JSZip from 'jszip';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cortoTablero } from '../calc/co/cortocircuitoProyecto';
 import { acometidaDeProyecto } from '../calc/co/acometidaProyecto';
+import { estructurasDeRed } from '../calc/co/estructuras';
+import { pedidoRed, RAMAL_EJEMPLO } from '../calc/co/redAereaProyecto';
 import { regulacionCircuito } from '../calc/co/regulacionProyecto';
 import { setPerfil } from '../calc/perfilActivo';
 import { viviendaEjemplo } from '../data/viviendaEjemplo';
@@ -49,6 +51,14 @@ describe('memoria de cálculo', () => {
     const sinRed = { ...p, boards: p.boards.map((b) => ({ ...b, supply: undefined })) }, m = memoria(sinRed);
     expect(cap(m, 'cortocircuito').notas[0]).toContain('Falta el transformador');
     expect(cap(m, 'parametros').datos!.find(([k]) => k === 'Cortocircuito en la entrada')![1]).toBe('Sin dato de la red');
+  });
+  it('con red aérea y transformador salen sus capítulos, con las tablas de estructuras y retenidas', () => {
+    const conMt: Project = { ...p, redAerea: RAMAL_EJEMPLO, transformadorCo: {} }, m = memoria(conMt), red = cap(m, 'redAerea');
+    expect(capitulosCon(conMt)).toEqual(expect.arrayContaining(['transformador', 'redAerea']));
+    expect(red.tablas.map((t) => [t.titulo, t.filas.length])).toEqual([['Tramos', 4], ['Estructuras', 6], ['Retenidas', 4]]);
+    expect(red.calculos[1].resultado).toEqual(estructurasDeRed(pedidoRed(RAMAL_EJEMPLO)));
+    expect(cap(m, 'transformador').calculos.length).toBeGreaterThan(1);
+    expect(memoriaHtml(conMt, m)).not.toMatch(/undefined|NaN|\[object/);
   });
   it('los números pequeños no se vuelven cero', () => expect([valorPaso(0.000317), valorPaso(12.345), valorPaso(0), valorPaso(NaN)]).toEqual(['0,000317', '12,35', '0', 'Sin dato']));
 });

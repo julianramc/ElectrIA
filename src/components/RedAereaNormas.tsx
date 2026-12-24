@@ -7,6 +7,7 @@ import type { Project } from '../types';
 import { Boton, CampoLista, MedidorLimite, numero, Sello, TarjetaCalculo } from '../ui/design';
 import EstructurasRed from './EstructurasRed';
 import NumeroDato from './NumeroDato';
+import RetenidasRed from './RetenidasRed';
 import { Page } from './ui';
 
 /** Red aérea de 13,2 kV: tramos, caída, carga del conductor y pérdidas. Solo pregunta y muestra: el cálculo está en
@@ -139,6 +140,7 @@ export default function RedAereaNormas({ project, onChange }: { project: Project
             <div className="ed-acciones"><Boton principal onClick={agregar}>Agregar un tramo</Boton></div>
           </section>
           <EstructurasRed red={red} onCambio={poner} />
+          <RetenidasRed red={red} onCambio={poner} />
         </>
       )}
     </Page>

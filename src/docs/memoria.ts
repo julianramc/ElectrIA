@@ -7,6 +7,12 @@ import { capacidades, cortoTablero } from '../calc/co/cortocircuitoProyecto';
 import { demandaTablero, NOMBRE_METODO } from '../calc/co/demandaTablero';
 import { tierraExigida, usoDe } from '../calc/co/fallaTierraProyecto';
 import { tierraDeProyecto } from '../calc/co/puestaTierraProyecto';
+import { nombreDesnudo } from '../calc/co/conductoresDesnudos';
+import { CONFIGURACIONES, estructurasDeRed } from '../calc/co/estructuras';
+import { redAerea as calcularRed } from '../calc/co/redAerea';
+import { pedidoRed } from '../calc/co/redAereaProyecto';
+import { retenidasDeRed } from '../calc/co/retenidas';
+import { datosDelProyecto, pedidoTransformador, transformador } from '../calc/co/transformadorProyecto';
 import { peoresCasos, regulacionCircuito } from '../calc/co/regulacionProyecto';
 import { nombreTamano } from '../calc/co/tuberia';
 import { tuberiaCircuito } from '../calc/co/tuberiaCircuito';
@@ -24,7 +30,7 @@ import type { Feeder, Project } from '../types';
 export type Celda = string | { texto: string; estado: Estado };
 export interface Tabla { titulo?: string; encabezados: string[]; filas: Celda[][] }
 export interface Calculo { titulo: string; principal?: string; estado?: Estado; resultado: Resultado<unknown> }
-export type CapituloId = 'parametros' | 'cargas' | 'acometida' | 'cortocircuito' | 'circuitos' | 'regulacion' | 'protecciones' | 'tierra' | 'solar';
+export type CapituloId = 'parametros' | 'cargas' | 'acometida' | 'cortocircuito' | 'circuitos' | 'regulacion' | 'protecciones' | 'tierra' | 'transformador' | 'redAerea' | 'solar';
 export interface Capitulo { id: CapituloId; titulo: string; datos?: [string, string][]; tablas: Tabla[]; calculos: Calculo[]; notas: string[] }
 export interface Pendiente { donde: string; texto: string }
 export interface Memoria {
@@ -37,7 +43,7 @@ export interface Memoria {
 
 export const TITULO_CAPITULO: Record<CapituloId, string> = {
   parametros: 'Parámetros de diseño', cargas: 'Cargas y demanda', acometida: 'Acometida y medida', cortocircuito: 'Cortocircuito', circuitos: 'Conductores, interruptores y tubería',
-  regulacion: 'Regulación de tensión', protecciones: 'Protecciones', tierra: 'Puesta a tierra', solar: 'Sistema solar'
+  regulacion: 'Regulación de tensión', protecciones: 'Protecciones', tierra: 'Puesta a tierra', transformador: 'Transformador', redAerea: 'Red aérea de media tensión', solar: 'Sistema solar'
 };
 export const CAPITULOS = Object.keys(TITULO_CAPITULO) as CapituloId[];
 export const AVISO = 'Esta memoria es un prediseño hecho con ElectrIA. No reemplaza el diseño ni la firma de un ingeniero electricista con matrícula profesional, que debe revisar los datos, los cálculos y la obra.';
@@ -159,6 +165,24 @@ function tierra(p: Project): Capitulo {
   return c;
 }
 
+function mediaTension(p: Project): Capitulo {
+  const c = vacio('transformador'), t = transformador(pedidoTransformador(p.transformadorCo ?? {}, datosDelProyecto(p))), k = t.capacidad.valor, q = t.perdidas?.valor;
+  c.calculos.push({ titulo: 'Potencia del transformador', principal: k ? `${n(k.placa.potencia_kVA, 1)} kVA` : undefined, estado: k?.estado, resultado: t.capacidad });
+  if (t.proteccion) c.calculos.push({ titulo: 'Protección del transformador', resultado: t.proteccion });
+  if (t.perdidas) c.calculos.push({ titulo: 'Pérdidas del transformador', principal: q ? `${n(q.perdidas_pct)} %` : undefined, estado: q?.estado, resultado: t.perdidas });
+  if (t.regulacion) c.calculos.push({ titulo: 'Caída en el transformador', principal: t.regulacion.valor ? `${n(t.regulacion.valor.caida_pct)} %` : undefined, resultado: t.regulacion });
+  return c;
+}
+
+function redAerea(p: Project): Capitulo {
+  const c = vacio('redAerea'), red = pedidoRed(p.redAerea), r = calcularRed(red), e = estructurasDeRed(red), t = retenidasDeRed(red), v = r.valor;
+  if (v) c.tablas.push({ titulo: 'Tramos', encabezados: ['Tramo', 'Conductor', 'Longitud (m)', 'Corriente (A)', 'Carga (%)', 'Caída desde el arranque (%)', 'Estado'], filas: v.tramos.map((x) => [x.id, nombreDesnudo(x.conductor), n(red.tramos.find((y) => y.id === x.id)!.longitud_m, 0), n(x.corriente_A, 1), n(x.carga_pct, 1), n(x.acumulada_pct), estado(x.estado)]) });
+  if (e.valor) c.tablas.push({ titulo: 'Estructuras', encabezados: ['Norma EPM', 'Montaje', 'Función', 'Cantidad', 'Poste', 'Retenidas'], filas: e.valor.resumen.map((x) => [x.codigo, x.montaje, CONFIGURACIONES[x.configuracion].nombre, n(x.cantidad, 0), x.poste, n(x.retenidas, 0)]) });
+  if (t.valor?.retenidas.length) c.tablas.push({ titulo: 'Retenidas', encabezados: ['Dónde', 'Tensión en cada una (kgf)', 'Cable', 'Varilla (m)', 'Del poste al ancla (m)', 'Estado'], filas: t.valor.retenidas.map((x) => [`${x.lugar === 'derivacion' ? 'Derivación al tramo' : 'Final del tramo'} ${x.tramo}`, n(x.tension_kgf, 0), x.cable ? `${x.cable}"` : 'Ninguno alcanza', x.varilla ? n(x.varilla.largo_m, 1) : 'Ninguna alcanza', n(x.geometria.distancia_m, 1), estado(x.estado)]) });
+  c.calculos.push({ titulo: 'Caída y pérdidas de la red', principal: v ? `${n(v.peor.caida_pct)} % y ${n(v.energia_kWh, 0)} kWh al año` : undefined, estado: v?.estado, resultado: r }, { titulo: 'Estructuras de la red', principal: e.valor ? `${n(e.valor.postes, 0)} postes` : undefined, estado: e.valor?.estado, resultado: e }, { titulo: 'Retenidas de la red', estado: t.valor?.estado, resultado: t });
+  return c;
+}
+
 function solar(p: Project): Capitulo {
   const c = vacio('solar'), d = disenoFv(p), v = d.anio?.valor, f = d.flujos?.valor, l = d.liquidacion?.valor, pesos = (x: number) => `$ ${n(x, 0)}`;
   c.datos = [['Paneles', `${d.r.panels}, ${n(d.r.kwp)} kWp`], ['Inversores', `${d.r.inverters} de ${n(d.pv.inverter.acKw, 1)} kW`], ...(p.radiacion ? [['Datos de radiación', `${p.radiacion.sitio}, ${p.radiacion.conjunto}`] as [string, string]] : [])];
@@ -169,9 +193,9 @@ function solar(p: Project): Capitulo {
 }
 
 /** Los capítulos que tienen algo que decir en este proyecto. */
-export const capitulosCon = (p: Project): CapituloId[] => CAPITULOS.filter((id) => (id === 'solar' ? !!p.pv || !!p.radiacion : id === 'circuitos' || id === 'regulacion' || id === 'protecciones' || id === 'acometida' ? p.feeders.length > 0 : true));
+export const capitulosCon = (p: Project): CapituloId[] => CAPITULOS.filter((id) => (id === 'solar' ? !!p.pv || !!p.radiacion : id === 'transformador' ? !!p.transformadorCo : id === 'redAerea' ? !!p.redAerea?.tramos.length : id === 'circuitos' || id === 'regulacion' || id === 'protecciones' || id === 'acometida' ? p.feeders.length > 0 : true));
 
-const HACER: Record<CapituloId, (p: Project, todos: boolean) => Capitulo> = { parametros, cargas, acometida, cortocircuito, circuitos, regulacion, protecciones, tierra, solar };
+const HACER: Record<CapituloId, (p: Project, todos: boolean) => Capitulo> = { parametros, cargas, acometida, cortocircuito, circuitos, regulacion, protecciones, tierra, transformador: mediaTension, redAerea, solar };
 
 const deCeldas = (c: Capitulo): Pendiente[] => c.tablas.flatMap((t) => t.filas.flatMap((fila) => {
   const mal = fila.find((x) => typeof x === 'object' && x.estado === 'no-cumple');

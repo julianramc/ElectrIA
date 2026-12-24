@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 24 dic 2026 · Rama: `fase-4-3-estructuras` (parte de `fase-4-2-redes-aereas`) · Base: LV Design Studio v2.559.0
+Actualizado: 24 dic 2026 · Rama: `fase-4-4-retenidas` (parte de `fase-4-3-estructuras`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 4.4, retenidas.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1), #18 (4.2) y luego el de la 4.3.
+**Siguiente tarea: 5.1, búsqueda por significado.** Conviene hacer con ella el banco de preguntas de la 5.5, para medirla. La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1), #18 (4.2), #19 (4.3) y luego el de la 4.4.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -384,3 +384,13 @@ pasando. Cumplido.
   - **Vano peso:** en terreno plano nunca limita (lo revisa una prueba). Con lomas falta el perfil, y la app lo avisa.
   - **Decisiones por confirmar:** las derivaciones se toman como un terminal en el mismo poste, porque no hay norma para ellas en la carpeta. La NC-RA2-144 pide 2 retenidas en materiales y 3 en puntos de diseño para el montaje b: se toman 3.
   - **Falta:** la NC-RA3-433 (retención vertical); el archivo de Drive con ese nombre trae la 422. No están las redes compactas (RA2-7xx) ni la hache de dos crucetas (514, 535 y 546).
+- [x] **4.4** Retenidas y tensión de los cables, en la misma página. Cierra la fase 4.
+  - **Tensión (`tendido.ts`):** parte del porcentaje de la rotura de la GM-12 (Tabla 5) y la lleva a viento de 100 km/h con la ecuación de cambio de estado (ecuación 14, con catenaria). Da también la tabla de tendido, que reemplaza por ahora las ANX 12 de EPM.
+  - **Fuerza (`retenidas.ts`):** en el final de línea, la suma de los cables; en el giro, 2·T·sen(giro/2) más el viento. La retenida toma toda la fuerza, como dice la NC-RA6-001. El cable trabaja al 65 % de su rotura (GM-12, 9.4.5) y la varilla sale de la Tabla 15 según el suelo.
+  - **Cable de EPM:** si con la cuenta completa no alcanza el que trae la estructura, la app sube el calibre y lo dice. Pasa con los conductores gruesos, porque EPM cuenta también con el poste.
+  - **Dibujo:** el poste de lado, a escala, y la línea desde arriba.
+  - **Memoria de cálculo:** dos capítulos nuevos, Transformador y Red aérea, cuando el proyecto los tiene.
+  - **Comprobado:** el ejemplo de 300 kgf de la RA6-001, nueve medidas de su Tabla 17, la ecuación cúbica de los textos (a menos de 0,5 %), el terminal de Raven con 200 m de la NC-RA2-144 y la flecha a 140 m, que es la que EPM acepta en un poste de 12 m.
+  - **Puntos de partida:** 25 °C todos los días y 15 °C con el viento. EPM tiene los suyos en un documento de parámetros meteorológicos que no está en la carpeta.
+  - **Por revisar:** el módulo y la dilatación de los ACSR vienen de la misma hoja de cálculo mecánico que las filas de CENTELSA.
+  - **Por fuera:** volcamiento del poste (figuras 28 a 38 de la RA6-001), amortiguadores y retenidas de amarre.
