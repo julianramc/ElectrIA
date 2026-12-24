@@ -1067,6 +1067,9 @@ export default function App() {
       void tell(tr('This file can’t be opened'), msg);
       return;
     }
+    // Las tablas del proyecto que se abre, antes de calcular con él: hasta el siguiente dibujo siguen puestas las del anterior.
+    setPerfil(p.perfil);
+    setProjectCables(p.cableRows);
     // Older files get an id and version here; opening alone never counts as an unsaved change.
     const opened = normalised(p, file);
     history.load(opened);
