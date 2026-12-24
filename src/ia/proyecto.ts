@@ -70,6 +70,13 @@ export function nombraAlgoDe(p: Project, pregunta: string): boolean {
   return p.boards.some((b) => (/\d/.test(b.id) && q.includes(` ${plano(b.id)} `)) || dice(b.name ?? '')) || p.feeders.some((f) => dice(f.name));
 }
 
+const GENERICAS = new Set(['alumbrado', 'toma', 'circuito', 'tablero', 'salida', 'reserva', 'general', 'caja', 'distribucion', 'zona', 'agua', 'bano']);
+/** «El calentador», «la lavadora»: con artículo definido se habla del que ya está en el proyecto; «un calentador» es uno cualquiera. */
+export function nombraConArticulo(p: Project, pregunta: string): boolean {
+  const q = ` ${plano(pregunta).replace(/s\b/g, '')} `;
+  return p.feeders.some((f) => !f.feedsBoardId && plano(f.name).replace(/s\b/g, '').split(' ').some((w) => w.length > 3 && !GENERICAS.has(w) && new RegExp(` (?:el|la|lo|del|al|de la|a la) (?:circuito (?:de la|del|de) )?${w} `).test(q)));
+}
+
 const CIRCUITOS_NOMBRADOS = 30;
 
 /** Lo que se le cuenta al modelo del proyecto abierto antes de cada pregunta. Con los nombres de los circuitos entiende «los tomas de la cocina quedaron a 16 m». */

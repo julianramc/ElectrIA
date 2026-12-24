@@ -1,0 +1,65 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { crearBuscador, type Buscador } from '../consulta/buscador';
+import { cargarRetie } from '../data/retie';
+import { viviendaEjemplo } from '../data/viviendaEjemplo';
+import { AGENTES } from './agentes';
+import { primerPaso } from './directo';
+import { repartirPorReglas, revisarReparto } from './reparto';
+
+interface Espera { numerales?: string[]; herramienta?: string[]; datos?: Record<string, unknown>; cambio?: unknown; vista?: string[]; pregunta?: string; concepto?: string; noSabe?: boolean }
+interface Caso { id: string; grupo: string; pregunta: string; espera: Espera }
+const casos: Caso[] = ['ajuste', 'banco'].flatMap((f) => JSON.parse(readFileSync(`tools/ia/${f}.json`, 'utf8')).casos).filter((c: Caso) => c.grupo !== 'seguida');
+
+let buscador: Buscador;
+beforeAll(async () => { buscador = crearBuscador(await cargarRetie()); });
+const reglas = (q: string) => repartirPorReglas(q, viviendaEjemplo(), async () => buscador.buscar(q, 1)[0]?.seguro === true);
+const DE_PROYECTO = AGENTES.proyecto.herramientas.map((h) => h.nombre);
+
+/** Si quien atiende puede dar lo que el caso espera. */
+const sirve = ({ espera: e }: Caso, r: string[]) => (e.pregunta ? ['calculo', 'proyecto'].includes(r[0]) : e.concepto ? ['charla', 'norma'].includes(r[0]) : e.noSabe ? true
+  : [e.numerales && 'norma', e.herramienta && (DE_PROYECTO.includes(e.herramienta[0]) ? 'proyecto' : 'calculo'), e.cambio ? 'proyecto' : undefined, e.vista && 'app'].every((x) => !x || r.includes(x)));
+
+describe('quién atiende', () => {
+  it('las reglas deciden ocho de cada diez preguntas de desarrollo, y ninguna mal', async () => {
+    const dadas = await Promise.all(casos.map(async (c) => ({ c, r: await reglas(c.pregunta) })));
+    expect(dadas.filter(({ c, r }) => r && !sirve(c, r)).map(({ c, r }) => `${c.id} ${r}: ${c.pregunta}`)).toEqual([]);
+    expect(dadas.filter(({ r }) => r).length / casos.length).toBeGreaterThan(0.8);
+  });
+
+  it('lo que escoge el modelo se corrige cuando las palabras lo desmienten', async () => {
+    const revisar = (id: 'app' | 'proyecto' | 'calculo' | 'charla', q: string) => revisarReparto([id], q, false, async () => buscador.buscar(q, 1)[0]?.seguro === true);
+    expect(await revisar('app', '¿La ducha eléctrica necesita un circuito para ella sola?')).toEqual(['norma']);
+    expect(await revisar('proyecto', '¿Cuándo basta con un esquema constructivo y no hace falta diseño?')).toEqual(['norma']);
+    expect(await revisar('calculo', '¿qué calibre uso para una estufa eléctrica?')).toEqual(['calculo']);
+    expect(await revisar('charla', '¿Quién ganó el último mundial de fútbol?')).toEqual(['charla']);
+  });
+});
+
+describe('el primer paso', () => {
+  it('hace la cuenta que trae sus datos, con los mismos que escribió la persona', () => {
+    const mal: string[] = [];
+    let hechas = 0;
+    for (const c of casos.filter((x) => x.espera.herramienta && !DE_PROYECTO.includes(x.espera.herramienta[0]))) {
+      const p = primerPaso('calculo', c.pregunta, false);
+      if (!p) continue;
+      hechas++;
+      const bien = c.espera.herramienta!.includes(p.nombre) && Object.entries(c.espera.datos ?? {}).every(([k, v]) => {
+        const r = p.datos[k.replace('~', '')];
+        return k.endsWith('~') ? String(r).toLowerCase().includes(String(v)) : typeof v === 'number' ? Math.abs(Number(r) - v) <= 0.01 * v : String(r) === String(v);
+      });
+      if (!bien) mal.push(`${c.id} ${JSON.stringify(p)}`);
+    }
+    expect(mal).toEqual([]);
+    expect(hechas).toBeGreaterThanOrEqual(30);
+  });
+
+  it('si falta un dato o sobra una cifra, lo decide el modelo', () => {
+    expect(['cuántos amperios consume un horno de 4 kW', 'calcula la caída de tensión de un cable 10 a 30 metros', 'cuánto suman 12 bombillos de 9 W, 6 tomas de 180 W y una nevera de 350 W', '¿cuántos paneles necesito?'].map((q) => primerPaso('calculo', q, false))).toEqual([undefined, undefined, undefined, undefined]);
+  });
+
+  it('en la norma busca con las palabras de la persona, menos cuando sigue otra pregunta', () => {
+    expect(primerPaso('norma', '¿De qué color es el neutro?', false)).toEqual({ nombre: 'buscar_retie', datos: { consulta: '¿De qué color es el neutro?' } });
+    expect(primerPaso('norma', '¿y en el baño?', true)).toBeUndefined();
+  });
+});

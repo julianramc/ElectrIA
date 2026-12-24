@@ -1,0 +1,84 @@
+import type { Project } from '../types';
+import type { AgenteId } from './agentes';
+import { hablaDePantalla, pidePantalla } from './app';
+import { leerPedido } from '../consulta/leerPedido';
+import { sinTildes } from '../consulta/raiz';
+import { medidasDe, numerosDichos } from './numeros';
+import { nombraAlgoDe, nombraConArticulo } from './proyecto';
+
+/** Quién atiende, cuando se ve en las palabras. Un modelo pequeño se equivoca al repartir una de cada cuatro veces; lo que es claro se decide aquí y solo lo
+ * dudoso se le pregunta (agentes.ts). Estas reglas se escribieron con tools/ia/ajuste.json y banco.json; examen.json dice si sirven con otras preguntas. */
+
+const plano = (t: string) => sinTildes(t).toLowerCase().replace(/[¿?¡!.,;:«»"()]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+const CAMBIA = /^(?:(?:por favor|ahora|y|oye|bueno|entonces) )*(?:agreg|anad|adicion|pon|mete|cre[ae]|arm[ae]|mont[ae]|borr|elimin|quit|sac[ao]l|cambi|renombr|sub[ea]|baj[ae]|muev|pas[ae]|copi|duplic|corrig|dej[ae]|aument|reduc|actualiz|haz (?:una )?copia)\w*/;
+/** «El aire quedó a 28 metros», «ya no va la lavadora»: cuentan un cambio sin pedirlo. */
+const CAMBIO = /\b(?:quedo|quedaron|pasaron|movieron|ya no|ahora (?:es|son|esta|queda)|en vez de)\b/;
+const DEL_PROYECTO = /\b(?:proyecto|circuitos?|tableros?|td-?\w+)\b/;
+const TODA_LA_CASA = /\b(?:el proyecto|la casa|mi casa|la instalacion|la vivienda|la obra)\b/;
+const ESTADO = /\b(?:cargas?|demanda|resumen|como va|cumpl\w+|incumpl\w+|falta\w*|pendientes?|revis\w+|corriente|mal[oa]?)\b/;
+/** Las palabras con que se pregunta por una obligación. */
+const EXIGE = /\b(?:deben?|toca|obliga\w*|exigen?|permiten?|prohiben?|requieren?|hay que|se (?:puede|necesita|acepta|permite|exige)n?|(?:min|max)im[oa]s?)\b/;
+const NORMA = /\b(?:retie|normas?|reglamento|dictamen|certificad\w*)\b/;
+/** «Dónde saco…», «cómo hago…», «por dónde entro»: quien pregunta quiere usar la app. «¿Dónde va el DPS?» no es eso. */
+const YO_HAGO = /\b(?:donde|en que parte|por donde|como|puedo)\b(?: \w+){0,2} (?:abro|abrir|busco|buscar|calculo|cambio|cambiar|configuro|dibujo|dibujar|diseno|disenar|dimensiono|dimensionar|encuentro|entro|escojo|escribo|exporto|exportar|guardo|hago|hacer|imprimo|imprimir|importo|lleno|meto|miro|paso|pongo|reviso|saco|sacar|veo|ver|balanceo)\b/;
+const PIDE_VER = /^(?:(?:por favor|ahora|y) )*(?:abre\w*|abrir|lleva\w*|muestra\w*|ensena\w*|ve a|vamos a|(?:quiero|necesito) (?:ver|abrir|sacar|exportar|imprimir|entrar|buscar|ir|hacer)) /;
+const GUIA = /\b(?:como (?:se )?(?:conect|instal|mont|cable)\w+|conectar (?:un|una|el|la)\b).*\b(?:tomas?|tomacorriente|suiches?|interruptor|conmutables?|ducha|fotocelda|motor|guardamotor)\b/;
+const TAMANO = /\b(?:transformador|planta|ups|circuito|calibre|cables?|breaker|interruptor|tubo|tuberia|proteccion|conductor|amperios|corriente|kva|paneles)\b/;
+
+const PARA_MI = /\b(?:uso|pongo|lleva|necesit\w+|compro|instalo|sirve|dimension\w+|calcul\w+|me da)\b/;
+const CONSUMO = /\b(?:genera|energia|gasta|consume|cuesta|pago|horas|mes|paneles|solar)\b/;
+const CONCEPTO = /^(?:hola|buen[oa]s|gracias|explica\w*|que (?:es|son)|para que sirve|que diferencia|en que me)\b/;
+
+/** La parte de la pregunta que se atiende aparte: «…y dime dónde lo veo», «…y llévame al cuadro». */
+const Y_LA_APP = / y (?:dime (?:donde|como)|llevame|abre\w*|muestrame|ensename)\b/;
+
+/** Los agentes que deben atender, o undefined si hay que preguntarle al modelo. `enRetie` dice si el RETIE habla con seguridad de lo que se pregunta. */
+export async function repartirPorReglas(pregunta: string, proyecto: Project | undefined, enRetie: () => Promise<boolean>): Promise<AgenteId[] | undefined> {
+  const q = plano(pregunta), medidas = medidasDe(pregunta), pedido = leerPedido(pregunta);
+  const nombra = proyecto !== undefined && (nombraAlgoDe(proyecto, pregunta) || nombraConArticulo(proyecto, pregunta)), norma = NORMA.test(q) || EXIGE.test(q);
+  const y = (id: AgenteId): AgenteId[] => (id !== 'app' && Y_LA_APP.test(` ${q}`) ? [id, 'app'] : [id]);
+
+  if (pidePantalla(pregunta)) return ['app'];
+  if (proyecto && !norma) {
+    if (CAMBIA.test(q) && (nombra || DEL_PROYECTO.test(q))) return y('proyecto');
+    if (nombra && CAMBIO.test(q)) return ['proyecto'];
+    if (/\b(?:propietari[oa]|duen[oa]|cliente)\b/.test(q) || /\bproyecto se llama\b/.test(q)) return ['proyecto'];
+  }
+  if (YO_HAGO.test(q) && hablaDePantalla(pregunta) && !medidas.length) return ['app'];
+  if (GUIA.test(q) || /\b(?:la app|electria)\b/.test(q)) return ['app'];
+  if (PIDE_VER.test(q) && hablaDePantalla(pregunta) && !nombra && !medidas.length) return ['app'];
+  if (proyecto && !medidas.some((m) => ['potencia', 'tensión', 'longitud'].includes(m.familia)) && !NORMA.test(q)) {
+    if (/\b(?:circuitos|tableros)\b/.test(q) && !EXIGE.test(q)) return ['proyecto'];
+    if (nombra && !EXIGE.test(q)) return ['proyecto'];
+    if (TODA_LA_CASA.test(q) && ESTADO.test(q) && !EXIGE.test(q)) return ['proyecto'];
+    if (/\b(?:que|cuales|todo|algo|cosas)\b.*\b(?:in)?cumpl\w+/.test(q)) return ['proyecto'];
+  }
+  if (proyecto && !norma && /\bcircuito (?:\w+ )?(?:con|de|que|mas|menos)\b/.test(q) && /\b(?:mas|mayor|menor|menos|peor)\b/.test(q) && !medidas.length) return ['proyecto'];
+  if (medidas.length > 1 && NORMA.test(q) && / y /.test(q)) return ['calculo', 'norma'];
+  if (pedido) return / y /.test(q) && NORMA.test(q) ? ['calculo', 'norma'] : y('calculo');
+  if (medidas.length > 1 && !norma && (TAMANO.test(q) || medidas.some((m) => ['potencia', 'corriente', 'energía'].includes(m.familia)))) return y('calculo');
+  if (medidas.length && !norma && CONSUMO.test(q) && medidas.some((m) => ['potencia', 'energía'].includes(m.familia))) return ['calculo'];
+  if (/\b(?:milimetros cuadrados|mm2)\b/.test(q) && /\b\d{1,3}(?: 0)?\b/.test(q)) return ['calculo'];
+  // Lo que queda y el RETIE trata: norma, menos cuando piden el tamaño de algo sin dar los datos, que hay que preguntarlos.
+  if (!medidas.some((m) => ['potencia', 'corriente', 'longitud'].includes(m.familia)) && (norma || !(TAMANO.test(q) && PARA_MI.test(q))) && await enRetie()) return ['norma'];
+  if (CONCEPTO.test(q)) return ['charla'];
+  return undefined;
+}
+
+/** Lo que escogió el modelo, corregido donde las palabras lo desmienten. */
+export async function revisarReparto(agentes: AgenteId[], pregunta: string, seguida: boolean, enRetie: () => Promise<boolean>): Promise<AgenteId[]> {
+  if (agentes.length !== 1) return agentes;
+  const q = plano(pregunta), [id] = agentes, usarLaApp = YO_HAGO.test(q) || PIDE_VER.test(q) || GUIA.test(q);
+  // Lo que el RETIE sí trata no se contesta de memoria.
+  if (id === 'charla') return await enRetie() ? ['norma'] : agentes;
+  if (seguida) return agentes;
+  if (id === 'app' && !usarLaApp) return [await enRetie() ? 'norma' : 'charla'];
+  if (id === 'proyecto' && !DEL_PROYECTO.test(q) && !TODA_LA_CASA.test(q) && !CAMBIA.test(q) && !CAMBIO.test(q)) return ['norma'];
+  // Una cuenta sin una sola cifra ni el tamaño de algo es otra cosa: «¿en qué obras toca…?» es norma y «¿cómo hago el presupuesto?», la app.
+  if (id === 'calculo' && !numerosDichos(pregunta).length) {
+    if (usarLaApp && hablaDePantalla(pregunta)) return ['app'];
+    if (!TAMANO.test(q) && await enRetie()) return ['norma'];
+  }
+  return agentes;
+}

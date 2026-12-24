@@ -1,11 +1,12 @@
-import { hablaDePantalla, pidePantalla } from './app';
+import { hablaDePantalla } from './app';
 import { AGENTES, leerReparto, promptDe, REPARTO, type Agente, type AgenteId } from './agentes';
-import { sinTildes } from '../consulta/raiz';
 import { correrHerramienta, esquemaDe, actual, type Hecho, type Muestra, type Sesion } from './herramienta';
 import { RespuestaMala, type Mensaje, type Motor, type Peticion, type RespuestaModelo } from './motor';
 import { medidasDe, numeralesDe, numerosDe, numerosDichos, numerosSinFuente } from './numeros';
 import { citaQueFalta } from './norma';
 import { contextoProyecto, nombraAlgoDe } from './proyecto';
+import { primerPaso, sigue, type PrimerPaso } from './directo';
+import { repartirPorReglas, revisarReparto } from './reparto';
 
 /** El ingeniero junior: reparte la pregunta entre los agentes, los deja usar sus herramientas y revisa lo que escriben antes de mostrarlo. */
 
@@ -59,8 +60,9 @@ export function respuestaDeHechos(pasos: readonly PasoTurno[]): string {
   }
 }
 
-/** Las palabras con que se pregunta por una obligación. */
-const EXIGE = /\b(?:deben?|toca|obliga\w*|exigen?|permiten?|prohiben?|requieren?|hay que|se (?:puede|necesita)n?|(?:min|max)im[oa]s?)\b/;
+/** «¿Qué calibre uso?» es para un trabajo suyo: ahí hay que preguntarle los datos. */
+const PARA_LO_MIO = /\b(?:uso|pongo|compro|instalo|mi|mis)\b/i;
+const NO_DICE = /\bno (?:lo |la )?(?:dice|especifica|menciona|establece|trae|indica|habla|contiene|define|encontr\w+)\b/i;
 
 /** De una pregunta con dos partes, la que no es una cuenta. */
 function parteDeNorma(q: string): string {
@@ -85,21 +87,12 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
   const contexto = proyecto ? contextoProyecto(proyecto) : 'No hay un proyecto abierto.';
 
   const enRetie = async () => (await sesion.buscador()).buscar(pregunta, 1)[0]?.seguro === true;
-  // «¿Dónde está el cuadro de cargas?» no necesita que nadie lo piense.
-  turno.agentes = o.agentes ?? (pidePantalla(pregunta) ? ['app'] : undefined) ?? leerReparto((await pedir({
+  // Lo claro se reparte con reglas; lo dudoso lo decide el modelo, y se revisa.
+  const seguida = anteriores.length > 0;
+  turno.agentes = o.agentes ?? (seguida && sigue(pregunta) ? undefined : await repartirPorReglas(pregunta, proyecto, () => enRetie().catch(() => false))) ?? await revisarReparto(leerReparto((await pedir({
     messages: [{ role: 'system', content: REPARTO.instrucciones }, ...antes.slice(-2), { role: 'user', content: `${proyecto && nombraAlgoDe(proyecto, pregunta) ? '(Habla del proyecto abierto.) ' : ''}${pregunta}` }],
     response_format: { type: 'json_schema', json_schema: { name: 'reparto', strict: true, schema: REPARTO.esquema } }, max_tokens: 30, temperature: 0
-  })).texto);
-  // Lo que el RETIE sí trata no se contesta de memoria.
-  if (!o.agentes && turno.agentes[0] === 'charla' && await enRetie().catch(() => false)) turno.agentes = ['norma'];
-  // «Los circuitos con caída mayor al 2 %» se buscan en el proyecto abierto: para una cuenta suelta se habla de uno y se dan sus vatios, voltios o metros.
-  if (!o.agentes && turno.agentes.join() === 'calculo' && proyecto && /\b(?:circuitos|tableros)\b/i.test(pregunta) && !medidasDe(pregunta).some((m) => ['potencia', 'tensión', 'longitud'].includes(m.familia))) turno.agentes = ['proyecto'];
-  // Una cuenta sin una sola cifra suele ser otra cosa: «¿en qué obras toca…?» es norma y «¿cómo hago el presupuesto?» es la app.
-  if (!o.agentes && turno.agentes.join() === 'calculo' && !anteriores.length && !numerosDichos(pregunta).length) {
-    const q = sinTildes(pregunta).toLowerCase();
-    if (/^\W*(?:como|donde)\b/.test(q) && hablaDePantalla(pregunta)) turno.agentes = ['app'];
-    else if (EXIGE.test(q) && !/\b(?:calibre|breaker|amperios)\b/.test(q) && await enRetie().catch(() => false)) turno.agentes = ['norma'];
-  }
+  })).texto), pregunta, seguida, () => enRetie().catch(() => false));
 
   // Con qué cifras se puede calcular: las que escribió la persona, las de la conversación y las que vayan dando las herramientas. En la respuesta pueden salir
   // además las del proyecto abierto y los nombres de las normas; en un cálculo no, porque «TD-1» no es 1 kW.
@@ -111,7 +104,7 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
   const turnar = async (id: AgenteId) => {
     o.alAvanzar?.({ tipo: 'agente', agente: id });
     const previo = turno.pasos.filter((p) => !p.hecho.error).map((p) => p.hecho.paraModelo).join('\n\n');
-    const texto = await atender(AGENTES[id], previo);
+    const texto = await atender(AGENTES[id], previo, o.agentes ? undefined : primerPaso(id, sesion.pregunta ?? pregunta, seguida));
     if (!texto) return;
     // Una respuesta de norma siempre lleva su cita. Si el modelo la olvidó, se pone la del artículo del que salió.
     const hallazgos = turno.pasos.flatMap((p) => (p.agente === id && p.hecho.muestra?.tipo === 'norma' ? p.hecho.muestra.hallazgos : []));
@@ -123,6 +116,14 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
     sesion.pregunta = id === 'norma' && turno.agentes.length > 1 ? parteDeNorma(pregunta) : pregunta;
     await turnar(id);
   }
+  // «¿Con qué calibre se conecta un DPS?» parece una cuenta y la contesta el RETIE. Si a la cuenta le faltó todo, se busca también en la norma y la pregunta por los datos queda al final.
+  if (turno.agentes.join() === 'calculo' && !medidasDe(pregunta).length && !numerosDichos(pregunta).length && !PARA_LO_MIO.test(pregunta) && turno.pasos.length && turno.pasos.every((p) => p.hecho.faltan) && await enRetie().catch(() => false)) {
+    const pide = textos.splice(0);
+    turno.agentes.push('norma');
+    await turnar('norma');
+    if (NO_DICE.test(textos.join(' '))) textos.length = 0;
+    textos.push(...pide);
+  }
   // Un reparto equivocado se nota porque ninguna herramienta sirvió. Lo intenta quien sabe de norma, si el RETIE habla de eso, o quien sabe de la app.
   if (!turno.pasos.some((p) => !p.hecho.error || p.hecho.faltan) && !textos.some((t) => t.includes('?')) && turno.agentes.some((a) => a !== 'charla')) {
     const otro = !turno.agentes.includes('norma') && await enRetie().catch(() => false) ? 'norma' : !turno.agentes.includes('app') && hablaDePantalla(pregunta) ? 'app' : undefined;
@@ -132,7 +133,7 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
   turno.sinRespaldo = !turno.pasos.some((p) => !p.hecho.error);
   return turno;
 
-  async function atender(a: Agente, previo: string): Promise<string> {
+  async function atender(a: Agente, previo: string, primero?: PrimerPaso): Promise<string> {
     // Sin dos cifras no hay nada que sumar, y un modelo pequeño confunde «cuentas de energía» con hacer una cuenta.
     const herramientas = a.herramientas.filter((h) => h.nombre !== 'cuenta' || dichos.length > 1).map(esquemaDe), hechas = new Set<string>(), parte = sesion.pregunta !== pregunta ? `\nTu parte: ${sesion.pregunta}` : '';
     const mensajes: Mensaje[] = [
@@ -140,7 +141,22 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
       { role: 'user', content: `${a.id === 'proyecto' || a.id === 'app' ? `(${contexto})\n` : ''}${previo ? `(Un compañero ya encontró esto:\n${previo})\nAtiende solo lo que falta de tu oficio.\n` : ''}${pregunta}${parte}` }
     ];
     let corregido = false, insistido = false, errores = 0, enredos = 0;
-    for (let paso = 0; paso < PASOS_MAXIMOS; paso++) {
+    const usar = async (llamadas: { id: string; nombre: string; argumentos: string }[], texto = '') => {
+      mensajes.push({ role: 'assistant', content: texto, tool_calls: llamadas.map((c) => ({ id: c.id, type: 'function', function: { name: c.nombre, arguments: c.argumentos } })) });
+      for (const c of llamadas) {
+        hechas.add(`${c.nombre} ${c.argumentos}`);
+        o.alAvanzar?.({ tipo: 'herramienta', nombre: c.nombre });
+        const h = a.herramientas.find((x) => x.nombre === c.nombre);
+        const { hecho, datos } = h ? await correrHerramienta(h, c.argumentos, sesion, dichos, medidas) : { hecho: { error: true, paraModelo: `No existe la herramienta ${c.nombre}.` }, datos: {} };
+        turno.pasos.push({ agente: a.id, herramienta: c.nombre, datos, hecho });
+        if (hecho.muestra && !hecho.error) turno.muestras.push(hecho.muestra);
+        if (!hecho.error) { dichos.push(...numerosDe(hecho.paraModelo)); for (const n of numeralesDe(hecho.paraModelo)) numerales.add(n); }
+        errores = hecho.error ? errores + 1 : 0;
+        mensajes.push({ role: 'tool', tool_call_id: c.id, content: hecho.paraModelo });
+      }
+    };
+    if (primero) await usar([{ id: 'primero', nombre: primero.nombre, argumentos: JSON.stringify(primero.datos) }]);
+    for (let paso = primero ? 1 : 0; paso < PASOS_MAXIMOS; paso++) {
       const ultimo = paso === PASOS_MAXIMOS - 1 || errores >= ERRORES_MAXIMOS;
       let r: RespuestaModelo;
       try {
@@ -153,18 +169,7 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
       }
       const nuevas = r.llamadas.filter((c) => !hechas.has(`${c.nombre} ${c.argumentos}`));
       if (nuevas.length && !ultimo) {
-        mensajes.push({ role: 'assistant', content: r.texto, tool_calls: nuevas.map((c) => ({ id: c.id, type: 'function', function: { name: c.nombre, arguments: c.argumentos } })) });
-        for (const c of nuevas) {
-          hechas.add(`${c.nombre} ${c.argumentos}`);
-          o.alAvanzar?.({ tipo: 'herramienta', nombre: c.nombre });
-          const h = a.herramientas.find((x) => x.nombre === c.nombre);
-          const { hecho, datos } = h ? await correrHerramienta(h, c.argumentos, sesion, dichos, medidas) : { hecho: { error: true, paraModelo: `No existe la herramienta ${c.nombre}.` }, datos: {} };
-          turno.pasos.push({ agente: a.id, herramienta: c.nombre, datos, hecho });
-          if (hecho.muestra && !hecho.error) turno.muestras.push(hecho.muestra);
-          if (!hecho.error) { dichos.push(...numerosDe(hecho.paraModelo)); for (const n of numeralesDe(hecho.paraModelo)) numerales.add(n); }
-          errores = hecho.error ? errores + 1 : 0;
-          mensajes.push({ role: 'tool', tool_call_id: c.id, content: hecho.paraModelo });
-        }
+        await usar(nuevas, r.texto);
         continue;
       }
       // No todo motor obliga a usar una herramienta aunque se le pida. Sin ella, lo que escriba sale de su memoria: se le insiste una vez.

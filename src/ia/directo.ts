@@ -1,0 +1,45 @@
+import { z } from 'zod';
+import { leerPedido } from '../consulta/leerPedido';
+import { sinTildes } from '../consulta/raiz';
+import { CIUDADES } from '../data/radiacion';
+import type { AgenteId } from './agentes';
+import { CALCULO } from './calculo';
+import { enSuUnidad, fueDicho, medidasDe, numerosDichos } from './numeros';
+
+/** El primer paso de un agente cuando se ve en la pregunta: buscar en el RETIE lo que dijo la persona, o hacer la cuenta que trae todos sus datos. Es una vuelta menos
+ * del modelo, que en un celular son varios segundos, y un error menos. Si algo no cuadra, lo decide el modelo. */
+
+export interface PrimerPaso { nombre: string; datos: Record<string, unknown> }
+
+const plano = (t: string) => sinTildes(t).toLowerCase();
+/** «¿y con aluminio?» no se entiende sin lo que venía antes. */
+export const sigue = (pregunta: string): boolean => /^\W*(?:y|pero|entonces|o)\b/.test(plano(pregunta)) || pregunta.trim().split(/\s+/).length < 4;
+
+const ciudadDe = (q: string) => CIUDADES.find((c) => { const n = plano(c.sitio).split(/[,(]/)[0].trim(); return new RegExp(`\\b${n}\\b`).test(q); })?.sitio.split(',')[0];
+
+/** Las cuentas de energía, que solo tiene la IA. */
+function energia(pregunta: string): PrimerPaso | undefined {
+  const q = plano(pregunta), m = medidasDe(pregunta), W = m.find((x) => x.familia === 'potencia'), kWh = m.find((x) => x.familia === 'energía'), ciudad = ciudadDe(q), sol = /\b(?:solar|paneles?|fotovoltaic\w+|kwp)\b/.test(q);
+  if (sol && ciudad && W && /\b(?:genera|energia|produce|da|saca|kwh)\b/.test(q)) return { nombre: 'energia_solar', datos: { ciudad, potencia_kWp: W.valor * W.escala / 1000 } };
+  if (sol && ciudad && kWh) return { nombre: 'paneles_para_consumo', datos: { ciudad, consumo_kWh_mes: kWh.valor * kWh.escala / 1000 } };
+  const horas = /(\d+(?:[.,]\d+)?) horas/.exec(q)?.[1], pesos = /(\d+(?:[.,]\d+)?) (?:pesos|cop)\b/.exec(q)?.[1] ?? /\b(?:vale|esta a|cuesta|a) \$? ?(\d{3,4})\b(?! ?(?:w|v|m|vatios|voltios)\b)/.exec(q)?.[1];
+  if (W && horas && /\b(?:dia|diari[ao]s?|diariamente)\b/.test(q)) return { nombre: 'energia_del_mes', datos: { potencia_W: W.valor * W.escala, horas_dia: Number(horas.replace(',', '.')), ...(pesos ? { tarifa_COPkWh: Number(pesos.replace(',', '.')) } : {}) } };
+  return undefined;
+}
+
+/** Si cada cifra de la pregunta quedó en algún dato: si sobra una, quien leyó no entendió todo. */
+function usaTodo(pregunta: string, datos: Record<string, unknown>): boolean {
+  const m = medidasDe(pregunta), pares = Object.entries(datos), limpia = pregunta.replace(/\b(?:una|dos|tres) fases\b/gi, ' ').replace(/\b(?:120\/)(?=2\d\d\b)/g, ' ');
+  return numerosDichos(limpia).every((n) => pares.some(([k, v]) => (typeof v === 'number' ? fueDicho(v, [n], k) || enSuUnidad(n, k, m, []) === v : String(v).split('/')[0] === String(n)) || (k === 'fases' && [1, 3].includes(n))));
+}
+
+export function primerPaso(id: AgenteId, pregunta: string, seguida: boolean): PrimerPaso | undefined {
+  if (seguida && sigue(pregunta)) return undefined;
+  if (id === 'norma') return pregunta.trim().length > 2 ? { nombre: 'buscar_retie', datos: { consulta: pregunta } } : undefined;
+  if (id === 'app') return { nombre: 'ayuda_de_la_app', datos: { tema: pregunta } };
+  if (id === 'proyecto') return /\b(?:que|cuales|todo|algo|cosas)\b.*\b(?:in)?cumpl\w+/.test(plano(pregunta)) ? { nombre: 'revisar_proyecto', datos: {} } : undefined;
+  if (id !== 'calculo') return undefined;
+  const p = energia(pregunta) ?? ((x) => x && { nombre: x.herramienta, datos: x.datos })(leerPedido(pregunta)), h = p && CALCULO.find((x) => x.nombre === p.nombre);
+  if (!p || !h || !usaTodo(pregunta, p.datos)) return undefined;
+  return z.object(h.entradas).safeParse(p.datos.continua === 'true' ? { ...p.datos, continua: true } : p.datos).success ? { nombre: p.nombre, datos: p.datos } : undefined;
+}

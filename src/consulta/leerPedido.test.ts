@@ -11,6 +11,12 @@ describe('Leer un cálculo en una pregunta', () => {
     ['que cable le pongo a un breaker de 50 A en aluminio', 'calibre_de_circuito', { continua_A: 50, material: 'aluminio' }],
     ['¿Cuántos amperios aguanta un cable del 10 a 40 °C?', 'ampacidad', { calibre: '10', ambiente_C: 40 }],
     ['¿Cuántos amperios toma un aire de 3.500 W a 220 V?', 'corriente_de_carga', { potencia_kW: 3.5, tension_V: 220 }],
+    ['¿Qué cable y breaker para una bomba de 2 kW a 208 V que queda a 45 metros?', 'circuito_completo', { potencia_kW: 2, tension_V: 208, longitud_m: 45 }],
+    ['conductor para un horno trifásico de 12 kW a 208 V a 35 m, trabaja todo el día', 'circuito_completo', { potencia_kW: 12, tension_V: 208, longitud_m: 35, fases: 3, continua: 'true' }],
+    ['regulación de una acometida de 60 A, 25 m, cable 4, 120/208 trifásica', 'caida_de_tension', { corriente_A: 60, longitud_m: 25, calibre: '4', tension_V: 208, fases: 3, tramo: 'acometida' }],
+    ['protección de un motor trifásico de 10 caballos a 220', 'circuito_de_motor', { potencia_hp: 10, tension_V: 220, fases: 3 }],
+    ['kvar para una planta de 120 kW con factor de potencia 0,78 que quiero corregir a 0,95', 'corregir_factor_de_potencia', { potencia_kW: 120, actual: 0.78, deseado: 0.95 }],
+    ['Tierra para un breaker de 100 amperios', 'tierra_de_equipos', { proteccion_A: 100 }],
     ['corriente de 10 kW trifásicos a 208 V con factor de potencia 0,85', 'corriente_de_carga', { potencia_kW: 10, tension_V: 208, fases: 3, factor_potencia: 0.85 }],
     ['¿Qué protección lleva un motor de 7,5 hp trifásico a 220 V?', 'circuito_de_motor', { potencia_hp: 7.5, tension_V: 220, fases: 3 }],
     ['¿En qué tubo caben 4 cables del 12?', 'tuberia_minima', { calibre: '12', cantidad: 4 }],
@@ -27,6 +33,10 @@ describe('Leer un cálculo en una pregunta', () => {
 
   it('lo que falta queda sin poner: nunca lo supone', () => {
     expect(leerPedido('¿Cuánta caída de tensión hay a 30 m?')).toEqual({ herramienta: 'caida_de_tension', datos: { longitud_m: 30 } });
+  });
+
+  it('«cable 10 a 30 metros» son el calibre 10 y 30 metros, no 10 amperios', () => {
+    expect(leerPedido('caída de tensión de un cable 10 a 30 metros')).toEqual({ herramienta: 'caida_de_tension', datos: { calibre: '10', longitud_m: 30 } });
   });
 
   it('un número con punto de miles o de decimales se lee como se escribió', () => {

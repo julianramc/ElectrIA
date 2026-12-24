@@ -11,11 +11,17 @@ import { RespuestaMala, type Motor, type Peticion, type RespuestaModelo } from '
 type Guion = string | { herramienta: string; datos: Record<string, unknown> }[];
 function motorDe(...guion: Guion[]): Motor & { pedidos: Peticion[] } {
   const pedidos: Peticion[] = [];
+  let i = 0;
   return {
     pedidos,
     async pedir(p): Promise<RespuestaModelo> {
       pedidos.push(structuredClone(p));
-      const g = guion[pedidos.length - 1];
+      // Lo que la app resolvió sin preguntarle (quién atiende, la primera búsqueda o la cuenta) se salta del guion.
+      const [pide, resultado] = p.messages.slice(-2), llamada = resultado?.role === 'tool' && pide.role === 'assistant' ? pide.tool_calls?.[0] : undefined, deLaApp = llamada?.id === 'primero' ? llamada.function.name : undefined, sigue = () => guion[i];
+      if (!p.response_format && String(sigue()).startsWith('{"agentes"')) i++;
+      const g0 = sigue();
+      if (deLaApp && Array.isArray(g0) && g0[0].herramienta === deLaApp) i++;
+      const g = guion[i++];
       if (g === undefined) throw new Error('El guion se acabó');
       return typeof g === 'string' ? { texto: g, llamadas: [] } : { texto: '', llamadas: g.map((x, i) => ({ id: `c${pedidos.length}-${i}`, nombre: x.herramienta, argumentos: JSON.stringify(x.datos) })) };
     }
@@ -28,11 +34,18 @@ const sesion = (con = false): Sesion => ({ cambios: [], buscador: async () => bu
 const reparto = (...a: string[]) => JSON.stringify({ agentes: a });
 
 describe('el ingeniero junior', () => {
-  it('reparte, calcula con la herramienta y deja la tarjeta', async () => {
-    const m = motorDe(reparto('calculo'), [{ herramienta: 'circuito_completo', datos: { potencia_kW: 5.5, tension_V: 220, longitud_m: 18 } }], 'Ponle 10 AWG en cobre con un interruptor de 30 A.');
+  it('la cuenta que trae todos sus datos la hace la app, y el modelo solo la cuenta', async () => {
+    const m = motorDe('Ponle 10 AWG en cobre con un interruptor de 30 A.');
     const t = await preguntar('Tengo una ducha de 5500 W a 220 V a 18 metros. ¿Qué cable y breaker?', sesion(), [], m);
     expect(t).toMatchObject({ agentes: ['calculo'], sinRespaldo: false, correcciones: 0, muestras: [{ tipo: 'calculo', herramienta: 'circuito_completo' }] });
     expect(t.texto).toContain('10 AWG');
+    expect(m.pedidos).toHaveLength(1);
+  });
+
+  it('reparte, calcula con la herramienta y deja la tarjeta', async () => {
+    const m = motorDe(reparto('calculo'), [{ herramienta: 'tuberia_minima', datos: { calibre: '12', cantidad: 4 } }], 'Te sirve una PVC de 1/2".');
+    const t = await preguntar('necesito un tubo para 4 cables 12', sesion(), [], m);
+    expect(t).toMatchObject({ agentes: ['calculo'], sinRespaldo: false, correcciones: 0, muestras: [{ tipo: 'calculo', herramienta: 'tuberia_minima' }] });
     // Quien reparte no ve herramientas; el agente solo ve las suyas y la primera vez tiene que usar una.
     expect(m.pedidos[0].tools).toBeUndefined();
     expect(m.pedidos[1]).toMatchObject({ tool_choice: 'required' });
@@ -124,7 +137,7 @@ describe('el ingeniero junior', () => {
     const buscar = [{ herramienta: 'buscar_retie', datos: { consulta: 'señal triangular amarilla' } }], pregunta = '¿Qué significa una señal triangular amarilla?';
     expect(await preguntar(pregunta, sesion(), [], motorDe(reparto('charla'), buscar, 'Es de advertencia (RETIE 1.3.3.3).'))).toMatchObject({ agentes: ['norma'], texto: 'Es de advertencia (RETIE 1.3.3.3).' });
     const perdido = [{ herramienta: 'no_existe', datos: {} }];
-    expect(await preguntar(pregunta, sesion(), [], motorDe(reparto('app'), perdido, '', buscar, 'Es de advertencia (RETIE 1.3.3.3).'))).toMatchObject({ agentes: ['app', 'norma'], texto: 'Es de advertencia (RETIE 1.3.3.3).' });
+    expect(await preguntar(pregunta, sesion(), [], motorDe(perdido, '', buscar, 'Es de advertencia (RETIE 1.3.3.3).'), { agentes: ['app'] })).toMatchObject({ agentes: ['app', 'norma'], texto: 'Es de advertencia (RETIE 1.3.3.3).' });
   });
 
   it('una cuenta sin cifras se le pasa a quien sí la contesta', async () => {
@@ -140,19 +153,19 @@ describe('el ingeniero junior', () => {
 
   it('si el modelo confunde vatios con kilovatios, la cuenta sale bien', async () => {
     const m = motorDe(reparto('calculo'), [{ herramienta: 'corriente_de_carga', datos: { potencia_kW: 3500, tension_V: 240, fases: 1, factor_potencia: 0.9 } }], 'Son 16,2 A.');
-    const t = await preguntar('corriente de una carga de 3500 W a 240 V monofásica', sesion(), [], m);
+    const t = await preguntar('corriente de una carga de 3500 W a 240 V monofásica', sesion(), [], m, { agentes: ['calculo'] });
     // A mano: 3.500 / (240 × 0,9) = 16,2 A.
     expect(t.muestras[0]).toMatchObject({ datos: { potencia_kW: 3.5 }, calculo: { principal: { valor: expect.closeTo(16.2, 1) } } });
     expect(t.texto).toBe('Son 16,2 A.');
   });
 
   it('sin cifras, no ofrece hacer cuentas', async () => {
-    const m = motorDe(reparto('calculo'), [{ herramienta: 'no_existe', datos: {} }], '¿De cuántos vatios es?'), ver = (i: number) => (m.pedidos[i].tools ?? []).map((t) => t.function.name);
+    const m = motorDe(reparto('calculo'), [{ herramienta: 'no_existe', datos: {} }], '¿De cuántos vatios es?'), ver = (x: typeof m) => (x.pedidos.find((p) => p.tools)!.tools ?? []).map((t) => t.function.name);
     await preguntar('¿qué calibre lleva una estufa?', sesion(), [], m);
-    expect(ver(1)).not.toContain('cuenta');
+    expect(ver(m)).not.toContain('cuenta');
     const n = motorDe(reparto('calculo'), [{ herramienta: 'cuenta', datos: { expresion: '3*180' } }], 'Son 540.');
     await preguntar('¿cuánto suman 3 tomas de 180 W?', sesion(), [], n);
-    expect((n.pedidos[1].tools ?? []).map((t) => t.function.name)).toContain('cuenta');
+    expect(ver(n)).toContain('cuenta');
   });
 
   it('de una pregunta doble, a la norma le llega su parte', async () => {
@@ -175,8 +188,8 @@ describe('el ingeniero junior', () => {
   it('una llamada escrita a medias se intenta otra vez', async () => {
     const bueno = motorDe(reparto('calculo'), [{ herramienta: 'corriente_de_carga', datos: { potencia_kW: 3, tension_V: 240 } }], 'Toma 13,89 A.');
     let n = 0;
-    const m: Motor = { pedir: (p) => (++n === 2 ? Promise.reject(new RespuestaMala('a medias')) : bueno.pedir(p)) };
-    expect((await preguntar('corriente de 3 kW a 240 V', sesion(), [], m)).texto).toBe('Toma 13,89 A.');
+    const m: Motor = { pedir: (p) => (++n === 1 ? Promise.reject(new RespuestaMala('a medias')) : bueno.pedir(p)) };
+    expect((await preguntar('corriente de 3 kW a 240 V', sesion(), [], m, { agentes: ['calculo'] })).texto).toBe('Toma 13,89 A.');
   });
 
   it('entiende el reparto aunque venga mal escrito', () => {
