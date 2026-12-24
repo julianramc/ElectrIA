@@ -9,10 +9,12 @@ import { COMO, LUGARES, type Lugar } from './mapa';
 const raices = (t: string) => new Set((sinTildes(t).toLowerCase().match(/[a-z]{3,}/g) ?? []).map(raiz));
 const vacias = raices('como donde para que una con los las del por hago hacer puedo quiero ver veo pongo poner saco sacar esta este app pantalla abre abrir muestra llevame parte necesito');
 
+const igual = (a: string, b: string) => sinTildes(a).toLowerCase().trim() === sinTildes(b).toLowerCase().trim();
+
 /** Los lugares que más se parecen a lo que se pide. */
 export function buscarLugar(pedido: string, cuantos = 3): Lugar[] {
   const q = [...raices(pedido)].filter((r) => !vacias.has(r));
-  const nota = (l: Lugar) => { const n = raices(l.nombre), t = raices(l.tambien), d = raices(`${l.paraQue} ${l.como ?? ''}`); return q.reduce((s, r) => s + (n.has(r) ? 3 : 0) + (t.has(r) ? 2 : 0) + (d.has(r) ? 1 : 0), 0); };
+  const nota = (l: Lugar) => { const n = raices(l.nombre), t = raices(l.tambien), d = raices(`${l.paraQue} ${l.como ?? ''}`); return q.reduce((s, r) => s + (n.has(r) ? 3 : 0) + (t.has(r) ? 2 : 0) + (d.has(r) ? 1 : 0), 0) + (n.size && [...n].every((r) => q.includes(r)) ? 4 : 0) + (igual(l.nombre, pedido) ? 100 : 0); };
   return LUGARES.map((l) => ({ l, n: nota(l) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, cuantos).map((x) => x.l);
 }
 const comoSeHace = (pedido: string) => { const q = [...raices(pedido)].filter((r) => !vacias.has(r)); return COMO.map((c) => ({ c, n: q.filter((r) => raices(c.tema).has(r)).length })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n)[0]?.c; };
@@ -33,7 +35,7 @@ export const APP: HerramientaIA[] = [
   herramientaIA({
     nombre: 'abrir_pantalla', descripcion: 'Abre una pantalla de ElectrIA cuando la persona pide verla o que la lleven.', entradas: { pantalla: z.string().describe(`Una de: ${LUGARES.map((l) => l.nombre).join(', ')}`) },
     usar({ pantalla }) {
-      const igual = LUGARES.find((l) => sinTildes(l.nombre).toLowerCase() === sinTildes(pantalla).toLowerCase()), l = igual ?? buscarLugar(pantalla, 1)[0];
+      const exacto = LUGARES.find((l) => igual(l.nombre, pantalla)), l = exacto ?? buscarLugar(pantalla, 1)[0];
       if (!l) return { error: true, paraModelo: `No hay una pantalla «${pantalla}».` };
       return { paraModelo: `Listo el botón para abrir ${l.nombre}. Sirve para: ${l.paraQue}`, muestra: { tipo: 'abrir', vista: l.vista, nombre: l.nombre, paraQue: l.paraQue } };
     }

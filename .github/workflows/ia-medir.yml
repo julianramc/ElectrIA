@@ -1,0 +1,100 @@
+name: Medir la IA
+
+# Corre el banco de preguntas del ingeniero junior con los modelos de tools/ia/modelos.json, en máquinas ARM (la familia del procesador de un celular).
+# A mano desde Actions, o con un commit en la rama medir-ia que diga qué correr: «medir: banco=ajuste modelos=gemma-4-e2b,qwen3.5-4b partes=2».
+on:
+  workflow_dispatch:
+    inputs:
+      que:
+        description: 'banco=banco|ajuste modelos=id,id partes=N grupo=norma,calculo'
+        default: 'banco=banco modelos=todos partes=3'
+  push:
+    branches: [medir-ia]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medir-ia-${{ github.sha }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matriz: ${{ steps.plan.outputs.matriz }}
+      motor: ${{ steps.plan.outputs.motor }}
+      extra: ${{ steps.plan.outputs.extra }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: plan
+        env:
+          QUE: ${{ inputs.que || github.event.head_commit.message }}
+        run: node tools/ia/plan.mjs >> "$GITHUB_OUTPUT"
+
+  medir:
+    needs: plan
+    if: needs.plan.outputs.matriz != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.plan.outputs.matriz) }}
+    name: ${{ matrix.id }} ${{ matrix.parte }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Motor, modelo y dependencias
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MOTOR: ${{ needs.plan.outputs.motor }}
+          URL: https://huggingface.co/${{ matrix.repo }}/resolve/${{ matrix.revision }}/${{ matrix.archivo }}
+          SHA: ${{ matrix.sha256 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/motor"
+          (npm ci --ignore-scripts --no-audit --no-fund > "$RUNNER_TEMP/npm.log" 2>&1 || { cat "$RUNNER_TEMP/npm.log"; exit 1; }) & n=$!
+          gh release download "$MOTOR" -R ggml-org/llama.cpp -p "llama-$MOTOR-bin-ubuntu-arm64.tar.gz" -O - | tar -xz -C "$RUNNER_TEMP/motor"
+          curl -fsSL --retry 4 -o "$RUNNER_TEMP/modelo.gguf" "$URL"
+          echo "$SHA  $RUNNER_TEMP/modelo.gguf" | sha256sum -c -
+          wait $n
+      - name: Encender el modelo
+        run: |
+          servidor=$(find "$RUNNER_TEMP/motor" -name llama-server -type f | head -1)
+          nohup "$servidor" -m "$RUNNER_TEMP/modelo.gguf" --host 127.0.0.1 --port 8080 -c 12288 -np 1 -t 4 --jinja --cache-ram 6000 > "$RUNNER_TEMP/servidor.log" 2>&1 &
+          for i in $(seq 1 120); do curl -fs http://127.0.0.1:8080/health > /dev/null && exit 0; sleep 1; done
+          tail -50 "$RUNNER_TEMP/servidor.log"; exit 1
+      - name: Preguntas
+        env:
+          EXTRA: ${{ needs.plan.outputs.extra }}
+        run: node tools/ia/medir.mjs --nombre "${{ matrix.id }}" --parte "${{ matrix.parte }}" --salida resultados $EXTRA
+      - name: Lo que dijo el motor
+        if: always()
+        run: grep -vE "slot |srv  (log|update)" "$RUNNER_TEMP/servidor.log" | tail -40
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultados-${{ matrix.id }}-${{ strategy.job-index }}
+          path: resultados
+          retention-days: 30
+
+  informe:
+    needs: medir
+    if: always() && needs.medir.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: resultados-*
+          path: resultados
+      - run: node tools/ia/juntar.mjs resultados
+      - uses: actions/upload-artifact@v4
+        with:
+          name: informe
+          path: resultados/informe.md
+          retention-days: 90

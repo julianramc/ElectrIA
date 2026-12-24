@@ -10,7 +10,7 @@ import { fueDicho, leerNumero } from './numeros';
 /** Lo que un agente puede usar. Una herramienta devuelve dos cosas: un texto corto para el modelo y lo que se le muestra a la persona, que sale de la app y no del modelo. */
 
 export type Muestra =
-  | { tipo: 'calculo'; herramienta: string; datos: Record<string, unknown>; /** Lo que nadie dijo y la herramienta supuso. */ supuestos: string[]; calculo: Calculo }
+  | { tipo: 'calculo'; herramienta: string; /** Los que dijo la persona. */ datos: Record<string, unknown>; /** Lo que nadie dijo y la herramienta supuso. */ supuestos: string[]; calculo: Calculo }
   | { tipo: 'norma'; hallazgos: Hallazgo[] }
   | { tipo: 'articulo'; articulo: Articulo }
   | { tipo: 'datos'; titulo: string; filas: { etiqueta: string; valor: string }[]; nota?: string }

@@ -132,8 +132,8 @@ function VerGuia({ guia }: { guia: Guia }) {
   );
 }
 
-export default function GuiasInstalacion({ onVolver }: { onVolver: () => void }) {
-  const [abierta, setAbierta] = useState<string | null>(null);
+export default function GuiasInstalacion({ onVolver, inicial }: { onVolver: () => void; /** La guía con que se abre; sin ella, la lista. */ inicial?: string }) {
+  const [abierta, setAbierta] = useState<string | null>(inicial ?? null);
   const guia = GUIAS.find((g) => g.id === abierta);
   const titulo = useRef<HTMLHeadingElement>(null);
   const id = useId();

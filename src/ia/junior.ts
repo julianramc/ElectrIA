@@ -112,6 +112,8 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
         }
         continue;
       }
+      // No todo motor obliga a usar una herramienta aunque se le pida. Sin ella, lo que escriba sale de su memoria: se le insiste una vez.
+      if (paso === 0 && herramientas.length) { mensajes.push({ role: 'assistant', content: r.texto }, { role: 'user', content: 'Usa una herramienta para averiguarlo antes de responder.' }); continue; }
       o.alAvanzar?.({ tipo: 'escribiendo' });
       const texto = limpiar(r.texto);
       if (!texto) return '';

@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { runCalculations } from '../calc/runs';
+import { viviendaEjemplo } from '../data/viviendaEjemplo';
+import { AGENTES } from './agentes';
+import { buscarLugar } from './app';
+import { arreglar, correrHerramienta, esquemaDe, type HerramientaIA, type Sesion } from './herramienta';
+import { LUGARES } from './mapa';
+import { numerosDe } from './numeros';
+import { circuitoDe, tableroDe } from './proyecto';
+
+const todas = Object.values(AGENTES).flatMap((a) => a.herramientas);
+const h = (n: string): HerramientaIA => todas.find((x) => x.nombre === n)!;
+const casa = (): Sesion => ({ proyecto: viviendaEjemplo(), cambios: [], buscador: () => Promise.reject(new Error()) });
+/** Corre una herramienta como si la persona hubiera dicho todos los números. */
+const usar = (n: string, datos: Record<string, unknown>, s = casa()) => correrHerramienta(h(n), JSON.stringify(datos), s, numerosDe(JSON.stringify(datos))).then((r) => ({ ...r, s }));
+
+describe('las herramientas de la IA', () => {
+  it('cada una le llega al modelo con nombre propio, descripción y un esquema corto', () => {
+    expect(new Set(todas.map((x) => x.nombre)).size).toBe(todas.length);
+    for (const x of todas) {
+      const e = esquemaDe(x).function;
+      expect(e.name).toMatch(/^[a-z_0-9]{3,40}$/);
+      expect(e.description.length).toBeGreaterThan(20);
+      expect(JSON.stringify(e).length, x.nombre).toBeLessThan(1900);
+      expect((e.parameters as { type: string }).type).toBe('object');
+    }
+  });
+
+  it('entiende lo que un modelo pequeño escribe parecido', () => {
+    expect(arreglar(h('caida_de_tension'), { tension_V: '220V', fases: 'monofásico', calibre: '12 AWG', material: 'Cobre', longitud_m: '25,5 m', inventado: 1 })).toEqual({ tension_V: 220, fases: 1, calibre: '12', material: 'cobre', longitud_m: 25.5 });
+  });
+
+  it('encuentra un tablero y un circuito como los nombra la gente', () => {
+    const p = viviendaEjemplo();
+    expect(['TD-1', 'td1', 'tablero TD-1'].map((x) => tableroDe(p, x).id)).toEqual(['TD-1', 'TD-1', 'TD-1']);
+    expect(circuitoDe(p, 'el del aire').name).toBe('Aire acondicionado');
+    expect(circuitoDe(p, 'tomas de la cocina').name).toBe('Tomas cocina');
+    expect(() => tableroDe(p, 'TD-9')).toThrow(/TD-1/);
+  });
+
+  it('cambia el borrador, nunca el proyecto, y los cambios se acumulan', async () => {
+    const s = casa(), antes = JSON.stringify(s.proyecto);
+    await usar('cambiar_circuito', { circuito: 'calentador', longitud_m: 30 }, s);
+    await usar('agregar_tablero', { codigo: 'TD-2', nombre: 'Taller', alimentado_desde: 'TD-1', longitud_m: 15 }, s);
+    await usar('eliminar', { que: 'circuito', cual: 'aire acondicionado' }, s);
+    expect(JSON.stringify(s.proyecto)).toBe(antes);
+    expect(s.cambios).toHaveLength(3);
+    expect(s.borrador!.feeders.find((f) => f.name === 'Calentador de agua')!.lengthM).toBe(30);
+    expect(s.borrador!.boards.find((b) => b.id === 'TD-2')).toMatchObject({ name: 'Taller', upstreamId: 'TD-1' });
+    expect(s.borrador!.feeders.some((f) => f.name === 'Aire acondicionado')).toBe(false);
+  });
+
+  it('copia un tablero con sus circuitos', async () => {
+    const { s } = await usar('copiar_tablero', { tablero: 'TD-1', codigo_nuevo: 'TD-2', alimentado_desde: 'MEDIDOR' });
+    const de = (id: string) => s.borrador!.feeders.filter((f) => f.boardId === id).map((f) => f.name).sort();
+    expect(de('TD-2')).toEqual(de('TD-1'));
+  });
+
+  it('en un proyecto monofásico no acepta una carga trifásica', async () => {
+    const r = await usar('agregar_circuito', { tablero: 'TD-1', nombre: 'Motor', tipo: 'motor', potencia_W: 2000, longitud_m: 10, conexion: 'trifásico' });
+    expect(r.hecho).toMatchObject({ error: true });
+    expect(r.s.borrador).toBeUndefined();
+  });
+
+  it('los números que lee del proyecto son los del motor', async () => {
+    const { hecho } = await usar('ver_tablero', { tablero: 'TD-1' }), r = runCalculations(viviendaEjemplo()).results.find((x) => x.feeder.name === 'Aire acondicionado')!;
+    expect(hecho.paraModelo).toMatch(new RegExp(`Aire acondicionado: .*interruptor de ${r.feeder.breakerRatingA} A`));
+  });
+
+  it('cada pantalla del mapa existe y se encuentra por su nombre', () => {
+    const vistas = readFileSync('src/views.ts', 'utf8');
+    for (const l of LUGARES) {
+      expect(l.vista === 'settings' || vistas.includes(`'${l.vista}'`), l.vista).toBe(true);
+      expect(buscarLugar(l.nombre)[0]?.vista, l.nombre).toBe(l.vista);
+    }
+    expect(buscarLugar('dónde saco el presupuesto')[0].vista).toBe('boq');
+    expect(buscarLugar('cómo hago la malla de tierra')[0].vista).toBe('earthing');
+  });
+});

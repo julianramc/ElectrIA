@@ -39,7 +39,7 @@ export function circuitoDe(p: Project, dicho: string): Feeder {
   const t = plano(dicho).replace(/^(?:el |la )?(?:circuito )?(?:de |del )?(?:la |el |las |los )?/, ''), junto = (x: string) => plano(x).replace(/ /g, '');
   const f = p.feeders.find((x) => junto(x.id) === junto(dicho)) ?? p.feeders.find((x) => plano(x.name) === t);
   if (f) return f;
-  const parecidos = p.feeders.filter((x) => t && (plano(x.name).includes(t) || t.split(' ').every((w) => plano(x.name).includes(w.replace(/s$/, '')))));
+  const parecidos = p.feeders.filter((x) => t && (plano(x.name).includes(t) || t.split(' ').filter((w) => !/^(?:de|del|la|el|las|los|en|y)$/.test(w)).every((w) => plano(x.name).includes(w.replace(/s$/, '')))));
   if (parecidos.length === 1) return parecidos[0];
   throw new Error(parecidos.length ? `hay ${parecidos.length} circuitos así: ${parecidos.map((x) => `${x.id} (${x.name})`).join(', ')}. Pregunta cuál.` : `no hay un circuito «${dicho}». Los que hay: ${p.feeders.slice(0, 20).map((x) => `${x.id} (${x.name})`).join(', ')}.`);
 }

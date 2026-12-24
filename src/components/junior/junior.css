@@ -1,0 +1,64 @@
+/* El ingeniero junior: una columna a la derecha en el PC, para ver el proyecto mientras se conversa, y toda la pantalla en el celular. Solo tokens --ed-. */
+
+.ed-junior { position: fixed; inset: 48px 0 0 auto; z-index: 45; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: min(440px, 100%); border-left: 1px solid var(--ed-borde); background: var(--ed-fondo); color: var(--ed-texto); font: 400 16px/1.55 var(--ed-letra-texto); }
+.ed-junior[hidden] { display: none; }
+.ed-junior :is(h2, h3, h4, p, ul, blockquote, dl) { margin: 0; }
+.ed-junior h2 { flex: 1; min-width: 0; font: 600 18px/1.3 var(--ed-letra-titulo); }
+.ed-junior :is(h3, h4) { font: 600 16px/1.35 var(--ed-letra-titulo); }
+.ed-junior ul { padding: 0; list-style: none; }
+.ed-junior > header { display: flex; align-items: center; gap: 4px; padding: 6px 8px 6px 16px; border-bottom: 1px solid var(--ed-borde); background: var(--ed-superficie-1); }
+.ed-junior > header button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--ed-texto-suave); cursor: pointer; }
+.ed-junior > header button:is(:hover, [aria-pressed="true"]) { background: var(--ed-superficie-2); color: var(--ed-texto); }
+.ed-junior button:focus-visible, .ed-junior textarea:focus-visible, .ed-junior input:focus-visible { outline: 2px solid var(--ed-acento); outline-offset: 1px; }
+.ed-junior-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; padding: 16px; overflow-y: auto; overscroll-behavior: contain; }
+
+.ed-junior-inicio, .ed-junior-inicio ul, .ed-junior-turnos, .ed-junior-respuesta, .ed-junior-normas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.ed-junior-inicio ul { gap: 8px; }
+.ed-junior-inicio .ed-boton { width: 100%; padding-block: 10px; line-height: 1.4; text-align: left; }
+.ed-junior-turnos { gap: 16px; }
+.ed-junior-turnos:empty { display: none; }
+.ed-junior-pregunta { justify-self: end; max-width: 88%; padding: 9px 14px; border-radius: 12px 12px 3px; background: var(--ed-superficie-2); overflow-wrap: anywhere; white-space: pre-line; }
+.ed-junior-respuesta { margin-bottom: 8px; }
+.ed-junior-respuesta > p { overflow-wrap: anywhere; }
+.ed-junior blockquote { padding: 0 0 0 12px; border: 0; border-left: 2px solid var(--ed-borde-campo); color: var(--ed-texto); font-size: 15px; white-space: pre-line; overflow-wrap: anywhere; }
+.ed-junior .ed-grupo { border: 1px solid var(--ed-borde); border-radius: 8px; background: var(--ed-superficie-1); }
+.ed-junior .ed-grupo > summary { padding: 6px 14px; font-size: 15px; line-height: 1.4; }
+.ed-junior .ed-grupo > div { padding: 4px 14px 14px; justify-items: start; }
+.ed-junior .ed-tarjeta .ed-grupo { border-width: 1px 0 0; border-radius: 0; }
+.ed-junior .ed-tarjeta .ed-grupo > :is(summary, div) { padding-inline: 0; }
+.ed-junior .ed-tarjeta .ed-grupo > div { justify-items: stretch; }
+.ed-junior-datos .ed-datos { width: 100%; }
+.ed-junior .ed-datos > div { grid-template-columns: minmax(96px, 2fr) minmax(0, 3fr); padding: 8px 12px; }
+.ed-junior-avance { display: flex; align-items: center; gap: 10px; color: var(--ed-texto-suave); }
+.ed-junior-avance::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--ed-acento); animation: ed-junior-late 1.4s ease-in-out infinite; }
+@keyframes ed-junior-late { 50% { opacity: .25; } }
+
+.ed-junior-borrador { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--ed-acento); border-radius: 8px; background: var(--ed-superficie-1); }
+.ed-junior .ed-junior-borrador ul { display: grid; gap: 6px; padding-left: 18px; list-style: disc; font-size: 15px; }
+.ed-ia-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ed-ia-botones .ed-boton { display: inline-flex; align-items: center; gap: 8px; }
+
+.ed-junior > form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ed-borde); background: var(--ed-superficie-1); }
+.ed-junior > form textarea { min-width: 0; min-height: 44px; max-height: 30dvh; padding: 10px 14px; resize: none; field-sizing: content; border: 1px solid var(--ed-borde-campo); border-radius: 8px; background: var(--ed-superficie-2); color: var(--ed-texto); font: 400 16px/1.4 var(--ed-letra-texto); }
+.ed-junior > form textarea::placeholder { color: var(--ed-texto-suave); opacity: 1; }
+.ed-junior > form button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: var(--ed-acento); color: var(--ed-sobre-acento); cursor: pointer; }
+.ed-junior > form button:disabled { background: var(--ed-superficie-2); color: var(--ed-texto-suave); cursor: default; }
+
+.ed-ia-modelos, .ed-ia-lista, .ed-ia-modelo, .ed-ia-prueba, .ed-ia-avance { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.ed-ia-modelo { gap: 8px; justify-items: start; padding: 14px; border: 1px solid var(--ed-borde); border-radius: 8px; background: var(--ed-superficie-1); }
+.ed-ia-modelo[data-usado] { border-color: var(--ed-acento); }
+.ed-ia-modelo-nombre { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; }
+.ed-ia-modelo-nombre h4 { min-width: 0; overflow-wrap: anywhere; }
+.ed-ia-modelo-nombre .ed-numero { color: var(--ed-texto-suave); font-size: 14px; white-space: nowrap; }
+.ed-ia-sugerido { color: var(--ed-acento); }
+.ed-ia-usado { padding: 0 8px 0 0; color: var(--ed-acento); font-weight: 500; }
+.ed-ia-avance { width: 100%; gap: 6px; }
+.ed-ia-avance progress { width: 100%; height: 10px; border: 0; appearance: none; background: var(--ed-superficie-2); accent-color: var(--ed-acento); }
+.ed-ia-avance progress::-webkit-progress-bar { background: var(--ed-superficie-2); }
+.ed-ia-avance progress::-webkit-progress-value { background: var(--ed-acento); transition: width var(--ed-medio) linear; }
+.ed-ia-datos { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ed-texto); font: inherit; }
+.ed-ia-datos input { width: 20px; height: 20px; accent-color: var(--ed-acento); }
+.ed-ia-prueba { padding-top: 16px; border-top: 1px solid var(--ed-borde); }
+
+@media (max-width: 640px) { .ed-junior { inset: 0; z-index: 60; width: 100%; padding-top: env(safe-area-inset-top); border: 0; background: var(--ed-fondo); } }
+@media (prefers-reduced-motion: reduce) { .ed-junior-avance::before { animation: none; } }

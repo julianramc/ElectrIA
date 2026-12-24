@@ -1,0 +1,12 @@
+{
+  "motor": "b13689",
+  "modelos": [
+    { "id": "gemma-4-e2b", "nombre": "Gemma 4 E2B", "repo": "ggml-org/gemma-4-E2B-it-GGUF", "revision": "2a8538c2e2d4687953a86c422c7c623cfd022880", "archivo": "gemma-4-E2B-it-Q4_0.gguf", "bytes": 2841481184, "sha256": "8e30dff3ac4c8434c49a7036fa15564bdbb6044e42bf04550bf1a096ad7e6a52", "licencia": "Apache-2.0" },
+    { "id": "gemma-4-e4b", "nombre": "Gemma 4 E4B", "repo": "ggml-org/gemma-4-E4B-it-GGUF", "revision": "8903cb408c7df39cde2ed15fac397e6d7be92951", "archivo": "gemma-4-E4B-it-Q4_0.gguf", "bytes": 4590807392, "sha256": "a555b900214b477d8880e7832e0b8925e139b0159640036b09fe472b6f2097f2", "licencia": "Apache-2.0" },
+    { "id": "qwen3.5-4b", "nombre": "Qwen3.5 4B", "repo": "unsloth/Qwen3.5-4B-GGUF", "revision": "e87f176479d0855a907a41277aca2f8ee7a09523", "archivo": "Qwen3.5-4B-Q4_0.gguf", "bytes": 2583221408, "sha256": "298fcb5fe7a77ccc79745ae24751560c5ac56874caff4bb39b1f2055bd72b8bb", "licencia": "Apache-2.0" },
+    { "id": "qwen3.5-2b", "nombre": "Qwen3.5 2B", "repo": "unsloth/Qwen3.5-2B-GGUF", "revision": "f6d5376be1edb4d416d56da11e5397a961aca8ae", "archivo": "Qwen3.5-2B-Q4_0.gguf", "bytes": 1214873856, "sha256": "cd70221bebaee0503e0f6717e174250cd7825aa88438b3aabec9ad55731d9bb1", "licencia": "Apache-2.0" },
+    { "id": "lfm3-1.7b", "nombre": "LFM3 1.7B", "repo": "LiquidAI/LFM3-1.7B-GGUF", "revision": "cd0c74c575b5c416f3011b5b4c298077f26ca8c2", "archivo": "LFM3-1.7B-QAD-Q4_0.gguf", "bytes": 1049615680, "sha256": "43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452", "licencia": "LFM Open License" },
+    { "id": "granite-4.2-3b", "nombre": "Granite 4.2 3B", "repo": "ibm-granite/granite-4.2-3b-GGUF", "revision": "c40945d71cd90f249a56985e8155551a9188dc30", "archivo": "granite-4.2-3b-Q4_0.gguf", "bytes": 2129118752, "sha256": "d34a4a7c0b230d3f544eca502beb7e04efc3a0ebd59e2f2df50058f23cc20711", "licencia": "Apache-2.0" },
+    { "id": "ministral-3-3b", "nombre": "Ministral 3 3B", "repo": "mistralai/Ministral-3-3B-Instruct-2512-GGUF", "revision": "eb599d408350ea2bb60452cb86be7c7b2fc28227", "archivo": "Ministral-3-3B-Instruct-2512-Q4_K_M.gguf", "bytes": 2147023008, "sha256": "9ed150d4367e68df0ac8e1540f6ddc65b42d0ee26378329d1ecbca60f93fc5f8", "licencia": "Apache-2.0" }
+  ]
+}

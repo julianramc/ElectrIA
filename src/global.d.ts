@@ -36,6 +36,8 @@ declare global {
       };
       /** The error log file (src/util/errorLog.ts; missing in older desktop builds). */
       log?: { error: (text: string) => Promise<boolean> };
+      /** La IA en el PC, con Ollama (electron/ia.cjs). */
+      ia?: import('./ia/pc').PuenteIA;
       /** Live link (MCP plan step 5, electron/liveLink.cjs): `lvds mcp` reads the open project while it is on.
        * Missing in older desktop builds. */
       liveLink?: {

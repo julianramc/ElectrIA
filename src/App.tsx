@@ -61,6 +61,7 @@ const HerramientasBolsillo = lazy(() => import('./components/HerramientasBolsill
 const QuickCalcs = lazy(() => import('./components/QuickCalcs'));
 const GuiasInstalacion = lazy(() => import('./components/GuiasInstalacion'));
 const Consulta = lazy(() => import('./components/Consulta'));
+const Junior = lazy(() => import('./components/junior/Junior'));
 const CoordinationStudy = lazy(() => import('./components/studies/CoordinationStudy'));
 const TransformerGeneratorStudy = lazy(() => import('./components/studies/SizingStudy').then((m) => ({ default: m.TransformerGeneratorStudy })));
 const PfcStudy = lazy(() => import('./components/studies/PfcStudy'));
@@ -106,6 +107,8 @@ const hasDatabase = hasBridge && !!window.lvds.database;
 import type { MainView } from './views';
 import CommandPalette, { ShortcutHelp, type Command } from './components/CommandPalette';
 import AssistantPanel from './components/AssistantPanel';
+import { equipoDeAqui, hayIA } from './ia/aqui';
+import type { Equipo } from './ia/equipo';
 import { liveAnswer, type LiveActions, type LiveState } from './model/liveLink';
 import type { GotoView } from './assistant/terms';
 import SldSheetsMenu from './components/sld/SldSheetsMenu';
@@ -399,6 +402,11 @@ export default function App() {
   const [showAnonymized, setShowAnonymized] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
+  // El ingeniero junior (src/ia): el modelo corre en este equipo. Se carga la primera vez que se abre y después solo se esconde, para no perder la conversación.
+  const [equipoIA, setEquipoIA] = useState<Equipo>();
+  const [juniorAbierto, setJuniorAbierto] = useState(false);
+  const [guiaInicial, setGuiaInicial] = useState<string>();
+  const abrirJunior = () => { setJuniorAbierto((a) => !a); if (!equipoIA) equipoDeAqui().then(setEquipoIA, (e: Error) => setStatus(e.message)); };
   const [assistantInitial, setAssistantInitial] = useState<string | undefined>(undefined);
   const [assistantGhost, setAssistantGhost] = useState<{ project: Project; ids: string[] } | undefined>(undefined);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -2123,6 +2131,7 @@ export default function App() {
           {status && <span className="saved" title={status}>{status}</span>}
         </div>
         <div className="sp" />
+        {hayIA() && <button className="chip" aria-pressed={juniorAbierto} onClick={abrirJunior} title={tr('Ask in your own words: RETIE, calculations, your project and how to use the app. The model runs on this device')}>{tr('Junior engineer')}</button>}
         {home
           ? <button className="chip" onClick={() => setView('help')} title={tr('Help')}>{tr('Help')}</button>
           : <>
@@ -2411,7 +2420,7 @@ export default function App() {
                 void openDrawing(r.file, new TextEncoder().encode(r.dxf)).then((v) => { cadS.open(v); setView('cad'); setStatus(tr`${r.template.name} open in Design CAD: draw on it, then TBSAVE (or Save as template on the Properties palette)`); })
                   .catch((e: unknown) => setStatus(e instanceof Error ? e.message : String(e)));
               }} />}
-            {view === 'guias' && <GuiasInstalacion onVolver={() => setView('projects')} />}
+            {view === 'guias' && <GuiasInstalacion key={guiaInicial} inicial={guiaInicial} onVolver={() => { setGuiaInicial(undefined); setView('projects'); }} />}
             {view === 'consulta' && <Consulta onVolver={() => setView(antesDeConsulta.current)} />}
             {view === 'help' && <HelpView project={project} run={run} stale={staleKeys} saved={!!currentFile && !dirty} onGo={(v) => (v === 'settings' ? setShowSettings(true) : setView(v))} onWhatsNew={showLatestRelease} />}
             {view === 'dashboard' && (
@@ -2512,8 +2521,9 @@ export default function App() {
                 onOpen={openProject}
                 onNew={startNewProject}
                 onQuickStudy={createQuickStudy}
-                onGuias={() => setView('guias')}
+                onGuias={() => { setGuiaInicial(undefined); setView('guias'); }}
                 onConsulta={() => setView('consulta')}
+                onJunior={hayIA() ? abrirJunior : undefined}
                 onDuplicate={duplicateFile}
                 onDelete={deleteFile}
                 onStatus={setFileStatus}
@@ -2751,6 +2761,22 @@ export default function App() {
           onPreview={setAssistantGhost}
           onClose={() => { setAssistantOpen(false); setAssistantInitial(undefined); setAssistantGhost(undefined); }}
         />
+      )}
+      {equipoIA && (
+        <Suspense>
+          <Junior
+            equipo={equipoIA}
+            abierto={juniorAbierto}
+            proyecto={home ? undefined : project}
+            onAplicar={(next, m) => { setProject(next, { step: true }); setStatus(m); }}
+            onAbrir={(v, guia) => {
+              if (v === 'settings') setShowSettings(true);
+              else { if (v === 'guias') setGuiaInicial(guia); setView(v); }
+              if (window.matchMedia('(max-width: 640px)').matches) setJuniorAbierto(false);
+            }}
+            onCerrar={() => setJuniorAbierto(false)}
+          />
+        </Suspense>
       )}
       {helpOpen && <ShortcutHelp onClose={() => setHelpOpen(false)} />}
       {showAnonymized && <AnonymizedSampleDialog project={project} onClose={() => setShowAnonymized(false)} onStatus={setStatus} />}

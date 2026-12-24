@@ -24,7 +24,8 @@ function Entrada({ campo, valor, onCambio }: { campo: Campo; valor: string; onCa
   return <CampoNumero etiqueta={campo.etiqueta} unidad={campo.unidad} valor={valor} onCambio={onCambio} />;
 }
 
-function Cuenta({ pedido }: { pedido: Pedido }) {
+/** Una cuenta con sus datos a la vista, que se pueden cambiar. También la usa el ingeniero junior. */
+export function Cuenta({ pedido }: { pedido: Pedido }) {
   const h = herramientaPorNombre(pedido.herramienta)!;
   const campos = useMemo(() => camposDe(h), [h]);
   const [textos, setTextos] = useState<Textos>(() => textosIniciales(campos, pedido.datos));
@@ -68,7 +69,7 @@ function Pasaje({ articulo, pasaje, pagina, pregunta, buscador, otraPagina = tru
   );
 }
 
-function Respuesta({ hallazgo, pregunta, buscador, onVer }: { hallazgo: Hallazgo; pregunta: string; buscador: Buscador; onVer: () => void }) {
+export function Respuesta({ hallazgo, pregunta, buscador, onVer }: { hallazgo: Hallazgo; pregunta: string; buscador: Buscador; onVer: () => void }) {
   const { articulo, pagina, pasaje, ademas } = hallazgo, id = useId(), comun = { articulo, pregunta, buscador };
   return (
     <article className="ed-respuesta" aria-labelledby={id}>
