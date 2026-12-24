@@ -982,6 +982,8 @@ export interface Project {
   supplySystem?: '1f3h';
   /** Perfil Colombia: qué regla de 210.8 se aplica a las tomas. Ausente: sale del uso escogido en la demanda, o vivienda. */
   usoInstalacion?: import('./calc/co/fallaTierra').UsoInstalacion;
+  /** Perfil Colombia: varillas o malla de puesta a tierra (src/calc/co/puestaTierraProyecto.ts). */
+  puestaTierra?: import('./calc/co/puestaTierraProyecto').PuestaTierraElegida;
   /** Perfil de normas: 'co' = Colombia (NTC 2050, calibres AWG, 60 Hz). Ausente = IEC. Se cambia con cambiarPerfil (src/model/perfil.ts). */
   perfil?: 'co';
   /** Los ajustes que tenía el proyecto en el otro perfil, para devolverlos al volver a él. */

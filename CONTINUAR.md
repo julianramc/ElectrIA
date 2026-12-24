@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 23 dic 2026 · Rama: `fase-3-2-cortocircuito` (parte de `fase-3-1-protecciones`) · Base: LV Design Studio v2.559.0
+Actualizado: 23 dic 2026 · Rama: `fase-3-3-puesta-a-tierra` (parte de `fase-3-2-cortocircuito`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 3.3, puesta a tierra.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1) y luego el de la 3.2.
+**Siguiente tarea: 3.4, acometidas de EPM.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2) y luego el de la 3.3.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -325,3 +325,12 @@ pasando. Cumplido.
   - **Supuestos que la app avisa:** no descuenta la red de media tensión si solo se da el transformador; si falta la falla fase a neutro de la entrega, toma 1,5 veces la de fases para la máxima y 0,5 para la mínima.
   - **Pendiente:** comparar el caso trifásico con pandapower. Falta un dato de EPM sobre el nivel de cortocircuito típico en la entrega; RA8-020 solo pide interruptores de 6 kA o más.
   - **Comprobado:** Bussmann, 75 kVA a 120/240 V (en bornes y a 25 pies) y 1.500 kVA a 480 V (en bornes y en dos tableros). Entre fases y trifásico la diferencia es de 1,3 % o menos. A neutro es de 4,4 % en bornes y 2,7 % a 25 pies: Bussmann redondea a 1,5 veces y aquí se usan los factores de R y X.
+- [x] **3.3** Puesta a tierra. Sección nueva arriba de la página Puesta a tierra, en perfil Colombia, y tarjeta en Cálculos rápidos. Se guarda en `Project.puestaTierra`.
+  - **Terreno:** una resistividad, o varias medidas de campo. Con varias usa la que no se supera el 70 % de las veces, como la GM-04. El ejemplo del anexo D de la guía da 32,6 Ω·m porque suma la desviación fuera del logaritmo; con su propia ecuación 4 da 32,2.
+  - **Varillas (`varillas`):** la fórmula de una varilla y, para varias, un sistema de ecuaciones con la resistencia mutua según la distancia. Dice cuántas faltan. Revisa 2,4 m de largo (RETIE L2) y 1,8 m de separación (NTC 2050, 250.53).
+  - **Malla (`malla`):** resistencia de Sverak y tensiones de malla y de paso de la IEEE 80, como las resume la GM-04. Sin capa superficial el límite de contacto es el menor entre la fórmula y la Tabla 3.12.1.a del RETIE. Para el público calcula con 50 kg y
+    la columna de público; para personal, 70 kg y la columna ocupacional.
+  - **Varillas de la malla:** con "pocas" usa el factor Kii de la GM-04, más exigente; con "por todo el borde", Kii = 1 de la IEEE 80.
+  - **Conductores:** el de la malla con la ecuación y los Kf del RETIE, con mínimo de 50 mm² (RETIE L2, tabla de electrodos). El del electrodo en baja tensión con la Tabla 250.66 de la NTC 2050, hasta 6 AWG si solo va a varillas.
+  - **No incluye:** terreno de dos capas, anillos y contrapesos, mallas en L, ni tensiones transferidas; la app lo avisa. La corriente que sale por la malla la escribe el usuario: repartirla con el cable de guarda (método EPRI de la GM-04) quedó por fuera.
+  - **Comprobado:** anexo E de la GM-04 (7,44 Ω, 7.733 V, 1.549 V y 1.104 V, igual), ejercicio B.1 de la IEEE 80 (2,776 Ω y 5.296 V, igual; malla a 0,7 %) y las series de Dwight para dos varillas (0,1 %).

@@ -11,12 +11,12 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | 0. Cimientos | Casi cerrada | Compilar el APK en GitHub e instalarlo en un celular real |
 | 1. Perfil Colombia | Cerrada | Nada que bloquee; quedan mejoras anotadas |
 | 2. Solar y conductores | Hecha | Unir los PR en orden |
-| 3. Protección y memorias | En curso | 3.1 y 3.2 hechas; faltan 3.3 a 3.6 |
+| 3. Protección y memorias | En curso | 3.1 a 3.3 hechas; faltan 3.4 a 3.6 |
 | 4. Media tensión | Sin empezar | 4.1 a 4.4 |
 | 5. Copiloto IA y rayos | Sin empezar | 5.1 a 5.6 |
 | 6. Pulido y publicación | Sin empezar | 6.1 a 6.5 |
 
-**Siguiente tarea: 3.3.**
+**Siguiente tarea: 3.4.**
 
 ## Cómo tomar una tarea
 
@@ -109,7 +109,8 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
   Falta confirmar la tabla 430.250 de 3 hp en adelante (ver `CONTINUAR.md`).
 - [x] **3.2** Cortocircuito en baja tensión con el transformador que alimenta, incluido el de devanado partido en 120/240 V, y la capacidad de cada interruptor. Coincide con los ejemplos de Bussmann y con el modelo de tres devanados de Kersting.
   Falta compararlo con pandapower (el caso trifásico; pandapower no modela el devanado partido).
-- [ ] **3.3 Puesta a tierra.** Varillas y malla, resistencia, tensiones de paso y contacto, con los valores del RETIE Libro 3 y el método de IEEE 80. Base: `earthing.ts`. Norma EPM: GM-04 y la herramienta HE-04 de CENS.
+- [x] **3.3** Puesta a tierra: varillas y malla, resistencia, tensiones de paso y contacto y conductores, con los valores del RETIE Libro 3 y el método de la IEEE 80. Pasa el ejemplo de la guía GM-04 de EPM y el ejercicio B.1 de la IEEE 80.
+  Falta compararla con la herramienta HE-04 de CENS, que no apareció en la carpeta de normas.
 - [ ] **3.4 Acometidas EPM.** Aérea y subterránea, medida directa y semidirecta. Módulo nuevo en `src/calc/co/`. Normas EPM: RA8-020, RA8-030 y las demás RA8. Solo valores y referencias, sin texto ni figuras.
 - [ ] **3.5 Memoria de cálculo.** Junta los `pasos` y `referencias` de cada `Resultado`, y exporta a PDF y Word. Ya hay informes en PDF en la app: ampliarlos antes de crear otro sistema.
   El aviso de que es un prediseño va siempre.

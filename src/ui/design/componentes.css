@@ -176,6 +176,12 @@ button.ed-chip:active, .ed-boton:active { scale: .97; }
 .ed-seccion { margin-top: 16px; }
 .ed-columna { display: grid; gap: 12px; min-width: 0; }
 .ed-grafica { padding: 16px 20px; border: 1px solid var(--ed-borde); border-radius: 8px; background: var(--ed-superficie-1); }
+/* Un dibujo a escala: líneas y puntos con los colores del tema. */
+.ed-esquema { display: grid; gap: 8px; margin: 0; }
+.ed-esquema svg { width: 100%; max-height: 260px; }
+.ed-esquema :is(line, polyline) { fill: none; stroke: var(--ed-texto-suave); stroke-width: 1.5px; }
+.ed-esquema circle { fill: var(--ed-acento); }
+.ed-esquema figcaption { color: var(--ed-texto-suave); font: 400 13px/1.45 var(--ed-letra-texto); }
 .ed-grupo { border-top: 1px solid var(--ed-borde); }
 .ed-grupo > div { display: grid; gap: 12px; padding: 4px 0 12px; }
 .ed-varios { display: grid; gap: 0; min-width: 0; margin: 0; padding: 0; border: 0; }

@@ -39,6 +39,7 @@ import { FaultPointsTable } from './components/FaultPointsTable';
 import BoardPanel from './components/BoardPanel';
 const EarthingStudy = lazy(() => import('./components/studies/EarthingStudy'));
 const SelectionStudy = lazy(() => import('./components/studies/SelectionStudy'));
+const PuestaTierraNormas = lazy(() => import('./components/PuestaTierraNormas'));
 const ProteccionesNormas = lazy(() => import('./components/ProteccionesNormas'));
 const VoltageDropStudy = lazy(() => import('./components/studies/VoltageDropStudy'));
 const RevisionsView = lazy(() => import('./components/docs/RevisionsView'));
@@ -2373,6 +2374,7 @@ export default function App() {
             )}
             {STUDY_VIEWS.includes(view) && <StaleBanner stale={stale} onRun={runNow} what="the results on this page" />}
             {view === 'voltage-drop' && <VoltageDropStudy project={project} calcProject={calcProject} stale={staleKeys.length > 0} onChange={setProject} onStatus={setStatus} />}
+            {view === 'earthing' && project.perfil === 'co' && <PuestaTierraNormas project={project} onChange={(p) => setProject(p, { step: true })} />}
             {view === 'earthing' && <EarthingStudy project={calcProject} focus={focus} onClearFocus={() => setFocus(null)} onSelectFeeder={(id) => { setView('design'); selectFeeder(id); }} />}
             {/* Pages that also change the design act on the live project, so
                 they only apply changes while their results are up to date. */}
