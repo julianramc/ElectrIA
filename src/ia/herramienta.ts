@@ -117,8 +117,8 @@ export async function correrHerramienta(h: HerramientaIA, argumentos: string, s:
   }
   const nombre = (k: string) => (properties[k]?.description ?? k.replace(/_/g, ' ')).replace(/[.:,(].*$/, '').trim(), etiqueta = (k: string) => `${k} (${nombre(k)})`;
   const faltantes = (ks: string[]) => [...new Set([...ks, ...required.filter((k) => !(k in datos))])].map((k) => nombre(k).replace(/^\p{Lu}(?=\p{Ll})/u, (l) => l.toLowerCase()));
-  const olvidados = inventados.length ? [] : required.filter((k) => !(k in datos)).map((k) => ({ k, dijo: dichoPara(k, medidas, datos) }));
-  if (olvidados.length && olvidados.every((x) => x.dijo.length)) return { hecho: { error: true, paraModelo: `No se hizo: dejaste por fuera ${olvidados.map(({ k, dijo }) => `${etiqueta(k)}, y la persona dijo ${dijo.join(' y ').replace(/\./g, ',')}`).join('; ')}. Pon el que corresponde y repite.` }, datos };
+  const olvidados = required.filter((k) => !(k in datos)).map((k) => ({ k, dijo: dichoPara(k, medidas, datos) }));
+  if (olvidados.length && olvidados.every((x) => x.dijo.length)) return { hecho: { error: true, paraModelo: `No se hizo: falta ${olvidados.map(({ k, dijo }) => `${etiqueta(k)}, y la persona dijo ${dijo.join(' y ').replace(/\./g, ',')}`).join('; ')}. Pon el que corresponde y repite.` }, datos };
   if (inventados.length) return { hecho: { error: true, faltan: faltantes(inventados), paraModelo: `No se hizo: nadie ha dicho ${inventados.map(etiqueta).join(' ni ')}. No lo inventes ni lo calcules tú: pregúntaselo a la persona en una frase.` }, datos };
   const r = z.object(h.entradas).safeParse(datos);
   if (!r.success) {

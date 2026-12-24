@@ -33,6 +33,8 @@ describe('las herramientas de la IA', () => {
     expect(olvido.hecho).toMatchObject({ error: true });
     expect(olvido.hecho.faltan).toBeUndefined();
     expect(olvido.hecho.paraModelo).toContain('la persona dijo 20 y 750');
+    // El total que sacó el modelo (6 × 20) tampoco lo dijo nadie.
+    expect((await pedir({ tablero: 'TD-1', nombre: 'Alumbrado', tipo: 'alumbrado', cantidad: 6, potencia_W: 120, longitud_m: 30, conexion: '120' })).hecho.paraModelo).toContain('la persona dijo 20 y 750');
     expect((await pedir({ tablero: 'TD-1', nombre: 'Alumbrado', tipo: 'alumbrado', cantidad: 6, potencia_W: 20, longitud_m: 30, conexion: '120' })).hecho.error).toBeFalsy();
   });
 
