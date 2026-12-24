@@ -11,7 +11,11 @@ const llano = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerC
 export function claveDe(valor) {
   const v = valor.trim(), numero = (n) => `${n.replace(/\./g, '\\.?').replace(/,(\d*?)0*$/, (_m, d) => (d ? `[.,]${d}0*` : '(?:[.,]0+)?')).replace(/^(\d+(?:\\\.\?\d+)*)$/, '$1(?:[.,]0+)?')}(?![\\d]|[.,]\\d)`;
   if (/^\d[\d.]*(?:,\d+)?$/.test(v)) return `(?<![\\d.,])${numero(v)}`;
+  const porciento = /^(\d[\d.]*(?:,\d+)?) ?%$/.exec(v);
+  if (porciento) return `(?<![\\d.,])${numero(porciento[1])} ?(?:%|por ciento)`;
   const t = llano(v);
+  // «alto» no es «muy alto», y «trabajo» no es «bajo».
+  if (/^(?:alto|bajo)$/.test(t)) return `(?<!muy )\\b${t}\\b`;
   if (t === 'na') return '\\bna\\b|no (?:aplica|existe|hay|trae)';
   if (/^no (?:es |esta )?permitid/.test(t)) return 'no (?:es |esta |se )?permit';
   const con = /^(?:menor|mayor)(?: o igual)? ?a? (\d[\d.]*(?:,\d+)?) ?([a-z]+)?/.exec(t);

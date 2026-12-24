@@ -10,6 +10,6 @@
     { "id": "ministral-3-3b", "nombre": "Ministral 3 3B", "repo": "mistralai/Ministral-3-3B-Instruct-2512-GGUF", "revision": "eb599d408350ea2bb60452cb86be7c7b2fc28227", "archivo": "Ministral-3-3B-Instruct-2512-Q4_K_M.gguf", "bytes": 2147023008, "sha256": "9ed150d4367e68df0ac8e1540f6ddc65b42d0ee26378329d1ecbca60f93fc5f8", "licencia": "Apache-2.0" }
   ],
   "redactores": [
-    { "id": "ministral-3-14b", "nombre": "Ministral 3 14B", "repo": "mistralai/Ministral-3-14B-Instruct-2512-GGUF", "revision": "main", "archivo": "Ministral-3-14B-Instruct-2512-Q4_K_M.gguf", "sha256": "sin", "licencia": "Apache-2.0" }
+    { "id": "ministral-3-14b", "nombre": "Ministral 3 14B", "repo": "mistralai/Ministral-3-14B-Instruct-2512-GGUF", "revision": "main", "archivo": "Ministral-3-14B-Instruct-2512-Q4_K_M.gguf", "sha256": "824e0f3373e69b84f2cae46fdcb9bd1ebc6ab3bfc7acc125d818b7b8178cc613", "licencia": "Apache-2.0" }
   ]
 }
