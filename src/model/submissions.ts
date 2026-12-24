@@ -68,7 +68,7 @@ export function timeText(p: Project, s: Submission, today: string): string {
   if (s.responseDate && s.date) return `${daysBetween(s.date, s.responseDate)} d`;
   if (!isOpen(s) || !s.date) return '—';
   const due = dueOf(p, s);
-  return due && due < today ? `Overdue ${daysBetween(due, today)} d` : `${daysBetween(s.date, today)} d open`;
+  return due && due < today ? tr`Overdue ${daysBetween(due, today)} d` : tr`${daysBetween(s.date, today)} d open`;
 }
 
 /** A drawing issue as a submission: the record the register lists and the transmittal prints. */

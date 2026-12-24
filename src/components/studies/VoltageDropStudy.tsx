@@ -175,7 +175,7 @@ export default function VoltageDropStudy({ project, calcProject = project, stale
       <ResultCards>
         <ResultCard label={tr('Worst voltage drop')} value={worst ? `${txt.pct(worst.totalPct)} %` : '—'} status={worst?.status} sub={worst ? `${worst.feeder.id} → ${worst.toName}` : tr('No cables')} onClick={worst ? () => setFocusId(worst.feeder.id) : undefined} />
         <ResultCard label={tr('Limit')} value={`${project.vdLimitPct} %`} sub={tr`source to load · ${tempC === undefined ? 'R20 × 1.2' : `${tempC} °C`}`} />
-        <ResultCard label={tr('Results')} value={`${allRows.length} cables`} sub={<StatusCounts statuses={allRows.map((r) => r.status)} />} />
+        <ResultCard label={tr('Results')} value={tr`${allRows.length} cable${allRows.length === 1 ? '' : 's'}`} sub={<StatusCounts statuses={allRows.map((r) => r.status)} />} />
         <ResultCard label={tr('Longest cable')} value={longest ? `${longest.feeder.lengthM} m` : '—'} sub={longest ? `${longest.feeder.id} → ${longest.toName} · ${txt.pct(longest.totalPct)} %` : ''} onClick={longest ? () => setFocusId(longest.feeder.id) : undefined} />
         <ResultCard label={tr('Motor starting')} value={worstStart ? `${worstStart.startPct!.toFixed(1)} %` : '—'} status={worstStart ? (worstStart.startPct! > motorStartVdLimit() ? 'bad' : 'ok') : undefined}
           sub={worstStart ? tr`${worstStart.toName} · limit ${motorStartVdLimit()} %` : tr('No motors selected')} onClick={worstStart ? () => setFocusId(worstStart.feeder.id) : undefined} />

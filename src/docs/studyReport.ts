@@ -389,7 +389,7 @@ function mvProtectionTable(chains: MvGradingChain[]): Table | undefined {
       ...(anyHigh ? [num(r?.highSetA), r && pos(r.highSetA) ? String(+(r.highSetDelayS ?? 0.05).toFixed(2)) : '—'] : []),
       ...(anyEarth ? [num(r?.earthPickupA), r && pos(r.earthPickupA) ? (r.earthCurve ?? r.curve ?? 'SI') : '—', r && pos(r.earthPickupA) ? num(r.earthTms, 2) : '—'] : []),
       ...(anyFuse ? [r ? '—' : num(d.fuseA)] : []),
-      ...(anyPoints ? [pos(d.points) ? `${d.points} maker's points` : r ? '—' : tr('Generic')] : [])
+      ...(anyPoints ? [pos(d.points) ? tr`${d.points} maker's points` : r ? '—' : tr('Generic')] : [])
     ];
   });
   return { title: tr('MV protection settings'), headers, rows };
@@ -494,7 +494,7 @@ function baseSection(key: StudyReportKind, data: CalcData, scope: Scope): Sectio
           rows: marks.map((r) => (r.problem
             ? [r.point.id, `${r.point.name ? `${r.point.name}: ` : ''}${r.place}`, '—', '—', '—', '—', '—', '—', '—', '—', '—', { v: tr`No result: ${r.problem}`, s: 'warn' as const }]
             : [r.point.id, `${r.point.name ? `${r.point.name}: ` : ''}${r.place}`, String(+r.kv.toFixed(3)), pu3(r.pu.r), pu3(r.pu.x), pu3(r.pu.z), Number.isFinite(r.xr) ? r.xr.toFixed(1) : '—', fig.fault(r.ikKa), r.ikMinKa !== undefined ? fig.fault(r.ikMinKa) : '—', fig.fault(r.ipKa), r.earthKa !== undefined ? fig.fault(r.earthKa) : '—',
-              r.icuKa === undefined ? '—' : { v: `${r.icuKa} — ${r.icuOk ? 'PASS' : tr('below the fault at its terminals')}`, s: r.icuOk ? 'ok' as const : 'bad' as const }])) }] : [])
+              r.icuKa === undefined ? '—' : { v: `${r.icuKa} — ${r.icuOk ? tr('PASS') : tr('below the fault at its terminals')}`, s: r.icuOk ? 'ok' as const : 'bad' as const }])) }] : [])
       ]
     };
   }
@@ -625,7 +625,7 @@ function baseSection(key: StudyReportKind, data: CalcData, scope: Scope): Sectio
       const notes: string[] = [];
       if (commonK === undefined) notes.push(`k = ${e.adiabaticK}`);
       if (e.adiabaticByI2t) notes.push(tr`passes on let-through I²t ${e.feeder.breakerI2tA2s} A²s`);
-      if (e.runs > 1) notes.push(`${e.runs} runs, ${fig.current(e.cpcCurrentA)} A each${e.adiabatic === 'warn' ? tr(', assumed sharing') : ''}`);
+      if (e.runs > 1) notes.push(tr`${e.runs} runs, ${fig.current(e.cpcCurrentA)} A each${e.adiabatic === 'warn' ? tr(', assumed sharing') : ''}`);
       return { v: `${fig.plain(e.adiabaticMinMm2, 1)}${notes.length ? ` (${notes.join(', ')})` : ''}`, s: e.adiabatic };
     };
     const earthHeaders = [tr('Circuit'), tr('Board'), tr('Breaker'), tr('CPC (mm²)'), tr('Zs (Ω)'), tr('Max Zs (Ω)'), tr('If (A)'), tr('Ia (A)'), tr('Required (s)'), tr('Disconnection'), tr('CPC min, each (mm²)'), tr('Result')];

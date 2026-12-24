@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 /** Field-by-field comparison of nested design data (UPS systems, the earthing plan, drawing sheets, BOQ, …):
  * what changed, with before and after values. Used by the revision comparison. */
 export interface FieldChange { field: string; from: string; to: string }
@@ -124,5 +125,5 @@ export function leafChanges(before: unknown, after: unknown, o: LeafOptions = {}
   };
   walk(before, after, []);
   const max = o.max ?? 40;
-  return out.length > max ? [...out.slice(0, max), { field: '…', from: '', to: `and ${out.length - max} more` }] : out;
+  return out.length > max ? [...out.slice(0, max), { field: '…', from: '', to: tr`and ${out.length - max} more` }] : out;
 }

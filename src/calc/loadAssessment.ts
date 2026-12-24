@@ -211,21 +211,21 @@ const sp = (id: string, pct: number): LaRow => ({ ...DEFAULT_SPACES.find((s) => 
 const svc = (s: Partial<LaServices>): LaServices => ({ cool: 'vrf', dhw: 'local', cook: 'none', lifts: 'auto', fire: true, evPct: 0, itKw: 0, pool: false, kitchen: false, laundry: false, medical: false, facade: false, ...s });
 
 export const DEFAULT_TYPES: LaBuildingType[] = [
-  { id: 'res', label: 'Residential tower', rows: [sp('apt', 78), sp('lobby', 10), sp('gym', 3), sp('retail', 4), sp('plant', 5)], vaBand: [50, 90], essentialPct: 15,
+  { id: 'res', label: tr('Residential tower'), rows: [sp('apt', 78), sp('lobby', 10), sp('gym', 3), sp('retail', 4), sp('plant', 5)], vaBand: [50, 90], essentialPct: 15,
     services: svc({ dhw: 'elec', cook: 'elec', evPct: 10, pool: true, facade: true }) },
-  { id: 'villa', label: 'Villa compound', rows: [sp('villa', 92), sp('lobby', 2), sp('gym', 3), sp('plant', 3)], vaBand: [60, 110], essentialPct: 5,
+  { id: 'villa', label: tr('Villa compound'), rows: [sp('villa', 92), sp('lobby', 2), sp('gym', 3), sp('plant', 3)], vaBand: [60, 110], essentialPct: 5,
     services: svc({ cool: 'split', dhw: 'elec', cook: 'elec', lifts: 'none', fire: false, evPct: 20, pool: true }) },
-  { id: 'office', label: 'Office', rows: [sp('office', 75), sp('lobby', 12), sp('retail', 5), sp('plant', 8)], vaBand: [70, 120], essentialPct: 20, diversity: { pwr: 0.6 },
+  { id: 'office', label: tr('Office'), rows: [sp('office', 75), sp('lobby', 12), sp('retail', 5), sp('plant', 8)], vaBand: [70, 120], essentialPct: 20, diversity: { pwr: 0.6 },
     services: svc({ cool: 'chw', evPct: 10, itKw: 20, facade: true }) },
-  { id: 'mall', label: 'Retail mall', rows: [sp('retail', 62), sp('fnb', 12), sp('lobby', 18), sp('bo', 3), sp('plant', 5)], vaBand: [110, 180], essentialPct: 15, diversity: { ltg: 1, pwr: 0.7 },
+  { id: 'mall', label: tr('Retail mall'), rows: [sp('retail', 62), sp('fnb', 12), sp('lobby', 18), sp('bo', 3), sp('plant', 5)], vaBand: [110, 180], essentialPct: 15, diversity: { ltg: 1, pwr: 0.7 },
     services: svc({ cool: 'chw', cook: 'elec', evPct: 5, kitchen: true, facade: true }) },
-  { id: 'hotel', label: 'Hotel', rows: [sp('hotel', 58), sp('lobby', 14), sp('fnb', 8), sp('gym', 4), sp('bo', 10), sp('plant', 6)], vaBand: [80, 130], essentialPct: 30,
+  { id: 'hotel', label: tr('Hotel'), rows: [sp('hotel', 58), sp('lobby', 14), sp('fnb', 8), sp('gym', 4), sp('bo', 10), sp('plant', 6)], vaBand: [80, 130], essentialPct: 30,
     services: svc({ cool: 'chw', dhw: 'central', cook: 'elec', evPct: 5, itKw: 10, pool: true, kitchen: true, laundry: true, facade: true }) },
-  { id: 'hosp', label: 'Hospital', rows: [sp('ward', 45), sp('theatre', 10), sp('office', 12), sp('lobby', 18), sp('bo', 8), sp('plant', 7)], vaBand: [120, 200], essentialPct: 60, diversity: { pwr: 0.7, hvac: 0.9 },
+  { id: 'hosp', label: tr('Hospital'), rows: [sp('ward', 45), sp('theatre', 10), sp('office', 12), sp('lobby', 18), sp('bo', 8), sp('plant', 7)], vaBand: [120, 200], essentialPct: 60, diversity: { pwr: 0.7, hvac: 0.9 },
     services: svc({ cool: 'chw', dhw: 'central', cook: 'elec', evPct: 5, itKw: 30, kitchen: true, laundry: true, medical: true }) },
-  { id: 'school', label: 'School', rows: [sp('class', 60), sp('office', 10), sp('lobby', 18), sp('gym', 7), sp('plant', 5)], vaBand: [40, 80], essentialPct: 10,
+  { id: 'school', label: tr('School'), rows: [sp('class', 60), sp('office', 10), sp('lobby', 18), sp('gym', 7), sp('plant', 5)], vaBand: [40, 80], essentialPct: 10,
     services: svc({ cook: 'elec', itKw: 10, kitchen: true }) },
-  { id: 'wh', label: 'Warehouse', rows: [sp('store', 85), sp('office', 10), sp('plant', 5)], vaBand: [15, 40], essentialPct: 10,
+  { id: 'wh', label: tr('Warehouse'), rows: [sp('store', 85), sp('office', 10), sp('plant', 5)], vaBand: [15, 40], essentialPct: 10,
     services: svc({ cool: 'none', lifts: 'none', evPct: 10 }) }
 ];
 

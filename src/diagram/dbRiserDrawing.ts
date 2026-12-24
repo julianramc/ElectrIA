@@ -198,7 +198,7 @@ export function dbRiserDrawing(project: Project, buildingId: string, opts: DbRis
   const p = Math.min(Math.max(0, part), L.pages.length - 1), page = L.pages[p];
   const rowLo = page[0], rowHi = page[page.length - 1];
   const hasAbove = p < L.pages.length - 1, hasBelow = p > 0;
-  const noOf = (i: number) => opts.sheetNos?.[i] || `sheet ${i + 1}`;
+  const noOf = (i: number) => opts.sheetNos?.[i] || tr`sheet ${i + 1}`;
   const { groups, right } = groupsOf(L);
   const y0 = TOP + (hasAbove ? MATCH_H : 0);
   const { geom, bottom: rowsEnd } = rowGeometry(L, page, y0);
@@ -313,7 +313,7 @@ export function dbRiserDrawing(project: Project, buildingId: string, opts: DbRis
       }
       const nameX = g.x2 - 8;
       over.push(text(nameX, encl.y2 - 19, main.board.id, 'text-anchor="end" font-weight="bold"'));
-      over.push(text(nameX, encl.y2 - 7, [main.board.ratedCurrentA ? `${main.board.ratedCurrentA} A` : '', main.fromLocal ? `from ${main.fromLocal}` : ''].filter(Boolean).join(' · '), 'text-anchor="end" font-size="8"'));
+      over.push(text(nameX, encl.y2 - 7, [main.board.ratedCurrentA ? `${main.board.ratedCurrentA} A` : '', main.fromLocal ? tr`from ${main.fromLocal}` : ''].filter(Boolean).join(' · '), 'text-anchor="end" font-size="8"'));
       if (main.localEntries) {
         const localEs = [...rg.entryY].filter(([e]) => e.board.upstreamId === main.board.id && !e.runId);
         const ys = localEs.map(([, y]) => y);

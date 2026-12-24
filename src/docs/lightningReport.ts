@@ -75,7 +75,7 @@ function riskBlocks(k: RiskInputs, risk: RiskResult): LpsBlock[] {
   ];
   return [
     { key: 'risk', title: tr('Risk assessment — preliminary: inputs as entered'), riskSketch: k.shape !== 'area', pairs: [
-      [tr('Thunderstorm days'), val(k.thunderDays, 'days/yr')],
+      [tr('Thunderstorm days'), val(k.thunderDays, tr('days/yr'))],
       [tr('Strike point ratio'), fac(k.strikeRatio)],
       ...(k.strikeDensity !== undefined ? [[tr('Measured strike density'), val(k.strikeDensity, '/km²/yr')] as [string, string]] : []),
       [tr('Collection area'), k.shape === 'area' ? tr`Entered: ${val(k.collectionAreaM2, 'm²')}` : k.shape === 'outline' ? (k.parts?.length ? tr('Roof outline and its parts, each pushed out by 3 × its own height') : tr('Roof outline pushed out by 3 × height')) : tr('Building rectangle pushed out by 3 × height')],

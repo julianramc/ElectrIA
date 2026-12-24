@@ -76,7 +76,7 @@ export function unsafeReason(raw: Record<string, unknown>): string | undefined {
   for (const b of raw.boards as Record<string, unknown>[]) {
     if ((b.id as string).length > LIMITS.idChars) return tr`panel ID ${(b.id as string).slice(0, 40)}… is too long`;
     if (b.upstreamId !== undefined && b.upstreamId !== null && typeof b.upstreamId !== 'string') return tr`panel ${b.id}: "upstreamId" is not text`;
-    const r = numbers(b, BOARD_NUM, `panel ${b.id}`);
+    const r = numbers(b, BOARD_NUM, tr`panel ${b.id}`);
     if (r) return r;
     if (b.elcbs !== undefined) {
       if (!Array.isArray(b.elcbs)) return tr`panel ${b.id}: the ELCBs placed by hand are not a list`;
@@ -88,7 +88,7 @@ export function unsafeReason(raw: Record<string, unknown>): string | undefined {
   for (const f of raw.feeders as Record<string, unknown>[]) {
     if ((f.id as string).length > LIMITS.idChars) return tr`circuit ID ${(f.id as string).slice(0, 40)}… is too long`;
     if (f.feedsBoardId !== undefined && f.feedsBoardId !== null && typeof f.feedsBoardId !== 'string') return tr`circuit ${f.id}: "feedsBoardId" is not text`;
-    const r = numbers(f, FEEDER_NUM, `circuit ${f.id}`);
+    const r = numbers(f, FEEDER_NUM, tr`circuit ${f.id}`);
     if (r) return r;
     if (f.inlineTx !== undefined) {
       if (!isObj(f.inlineTx)) return tr`circuit ${f.id}: the in-line transformer is not a record`;

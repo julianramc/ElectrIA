@@ -320,14 +320,14 @@ export default function SheetsPage({ project, onChange, onStatus, onUndo, openSh
         </div>
         {tab === 'file' ? (
           <div className="shx-body">
-            <Group name="Sheets">
+            <Group name={tr('Sheets')}>
               <Big icon={FilePlus2} label={tr('New sheet')} onClick={addSheet} />
               <div className="shx-col">
                 <Small icon={Pencil} label={tr('Rename sheet')} onClick={() => setRenaming(sheet.name)} />
                 <Small icon={Trash2} label={tr('Delete sheet')} onClick={removeSheet} disabled={book.sheets.length < 2} />
               </div>
             </Group>
-            <Group name="Excel file">
+            <Group name={tr('Excel file')}>
               <Big icon={FolderOpen} label={tr('Open Excel file')} onClick={() => fileInput.current?.click()} disabled={busy} />
               <Big icon={Save} label={tr('Save as .xlsx')} onClick={() => void saveFile()} disabled={busy} />
               <input ref={fileInput} type="file" accept=".xlsx" hidden aria-label={tr('Excel file to open')} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void openFile(f); }} />
@@ -335,7 +335,7 @@ export default function SheetsPage({ project, onChange, onStatus, onUndo, openSh
           </div>
         ) : tab === 'electrical' ? (
           <div className="shx-body">
-            <Group name="Project link">
+            <Group name={tr('Project link')}>
               <Big icon={Link2} label={tr('Link columns')} onClick={() => setPanel(panel === 'link' ? null : 'link')} pressed={panel === 'link'} />
               <div className="shx-col">
                 <Small icon={Eye} label={tr('Show linked cells')} onClick={() => setShowLinks(!showLinks)} pressed={showLinks} />
@@ -343,16 +343,16 @@ export default function SheetsPage({ project, onChange, onStatus, onUndo, openSh
                 <Small icon={RefreshCw} label={tr('Refresh from project')} onClick={() => { save(discardPending(sheet)); onStatus?.(tr('Typed values that were not applied are removed.')); }} disabled={!waiting && !sheet.link?.added?.length} />
               </div>
             </Group>
-            <Group name="Circuits">
+            <Group name={tr('Circuits')}>
               <Small icon={Plus} label={sheet.link?.category === 'md' ? tr('Add feeder') : tr('Add circuit')} onClick={addCircuit} disabled={!editableLink || !sheet.link?.boardId} />
             </Group>
-            <Group name="Sheets for a board">
+            <Group name={tr('Sheets for a board')}>
               <Big icon={LayoutTemplate} label={tr('My formats')} onClick={() => setPanel(panel === 'formats' ? null : 'formats')} pressed={panel === 'formats'} />
             </Group>
           </div>
         ) : (
           <div className="shx-body">
-            <Group name="Clipboard">
+            <Group name={tr('Clipboard')}>
               <Big icon={ClipboardPaste} label={tr('Paste')} onClick={() => paste()} />
               <div className="shx-col">
                 <Small icon={Scissors} label={tr('Cut')} onClick={() => copy(true)} />
@@ -361,7 +361,7 @@ export default function SheetsPage({ project, onChange, onStatus, onUndo, openSh
                 <Small icon={Paintbrush} label={tr('Copy format')} />
               </div>
             </Group>
-            <Group name="Font">
+            <Group name={tr('Font')}>
               <div className="shx-icons">
                 <IconTool icon={Bold} label={tr('Bold')} onClick={() => toggle('bold')} pressed={!!cur.bold} />
                 <IconTool icon={Italic} label={tr('Italic')} onClick={() => toggle('italic')} pressed={!!cur.italic} />
@@ -371,7 +371,7 @@ export default function SheetsPage({ project, onChange, onStatus, onUndo, openSh
                 <IconTool icon={Grid2x2} label={tr('Borders')} onClick={() => style({ border: bordered ? undefined : 'trbl' })} pressed={bordered} />
               </div>
             </Group>
-            <Group name="Alignment">
+            <Group name={tr('Alignment')}>
               <div className="shx-icons">
                 <IconTool icon={AlignLeft} label={tr('Align left')} onClick={() => align('left')} pressed={cur.align === 'left'} />
                 <IconTool icon={AlignCenter} label={tr('Align centre')} onClick={() => align('center')} pressed={cur.align === 'center'} />
@@ -381,7 +381,7 @@ export default function SheetsPage({ project, onChange, onStatus, onUndo, openSh
                 <IconTool icon={RotateCw} label={tr('Rotate heading')} />
               </div>
             </Group>
-            <Group name="Number">
+            <Group name={tr('Number')}>
               <div className="shx-col">
                 <Small icon={Hash} label={tr('General')} onClick={() => fmt('general')} pressed={!cur.fmt} />
                 <Small icon={Dot} label={tr('Decimals 0.00')} onClick={() => fmt('dec2')} pressed={cur.fmt === 'dec2'} />
@@ -389,7 +389,7 @@ export default function SheetsPage({ project, onChange, onStatus, onUndo, openSh
                 <Small icon={Ruler} label={tr('Units')} />
               </div>
             </Group>
-            <Group name="Rows and columns">
+            <Group name={tr('Rows and columns')}>
               <Big icon={BetweenHorizontalStart} label={tr('Insert row')} onClick={() => save(insertRows(sheet, sel.r0, sel.r1 - sel.r0 + 1))} />
               <div className="shx-col">
                 <Small icon={Trash2} label={tr('Delete row')} onClick={() => { save(deleteRows(sheet, sel.r0, sel.r1 - sel.r0 + 1)); move(sel.r0, act.c); }} />
@@ -398,7 +398,7 @@ export default function SheetsPage({ project, onChange, onStatus, onUndo, openSh
                 <Small icon={MoveHorizontal} label={tr('Column width')} onClick={() => save(withNextWidth(sheet, sel))} />
               </div>
             </Group>
-            <Group name="Editing">
+            <Group name={tr('Editing')}>
               <div className="shx-col">
                 <Small icon={Sigma} label={tr('Sum')} onClick={sum} />
                 <Small icon={ArrowDownToLine} label={tr('Fill down')} onClick={fillDown} disabled={sel.r1 === sel.r0} />
@@ -408,7 +408,7 @@ export default function SheetsPage({ project, onChange, onStatus, onUndo, openSh
                 <Small icon={Undo2} label={tr('Undo')} onClick={onUndo} />
               </div>
             </Group>
-            <Group name="Project">
+            <Group name={tr('Project')}>
               <Big icon={Check} label={tr('Apply to project')} onClick={apply} disabled={!editableLink || !waiting} title={!editableLink ? tr('Output-only template') : undefined} />
             </Group>
           </div>

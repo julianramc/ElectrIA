@@ -52,8 +52,8 @@ export default function EarthingStudy({ project, onSelectFeeder, focus, onClearF
       <ResultCards>
         <ResultCard label={tr('Worst loop impedance')} value={worst && share(worst) >= 0 ? `${worst.zsOhm.toFixed(4)} Ω` : '—'} status={worst?.disconnection}
           sub={worst && share(worst) >= 0 ? tr`${worst.feeder.id} · max Zs ${worst.maxZsOhm.toFixed(4)} Ω` : tr('No circuits')} onClick={worst ? () => onSelectFeeder(worst.feeder.id) : undefined} />
-        <ResultCard label={tr('Results')} value={`${results.length} circuit${results.length === 1 ? '' : 's'}`} sub={<StatusCounts statuses={results.map((r) => r.status)} />} />
-        <ResultCard label={tr('Source data')} value={missing ? `${missing} not verified` : 'Complete'} status={missing ? 'bad' : undefined} sub={missing ? tr('Ze is not assumed — see below the table') : tr('Ze known for every circuit')} />
+        <ResultCard label={tr('Results')} value={tr`${results.length} circuit${results.length === 1 ? '' : 's'}`} sub={<StatusCounts statuses={results.map((r) => r.status)} />} />
+        <ResultCard label={tr('Source data')} value={missing ? tr`${missing} not verified` : tr('Complete')} status={missing ? 'bad' : undefined} sub={missing ? tr('Ze is not assumed — see below the table') : tr('Ze known for every circuit')} />
         <ResultCard label={tr('Protective conductors')} value={cpcSmall ? `${cpcSmall} too small` : 'Adequate'} status={cpcSmall ? 'bad' : undefined} sub={tr('adiabatic check, S ≥ I·√t / k')} />
       </ResultCards>
       <table>

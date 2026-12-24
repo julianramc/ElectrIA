@@ -109,7 +109,7 @@ export function buildMvLoopSheet(project: Project): MvLoopSheet {
   rows.push({ type: 'blank' });
   lines.push(line());
 
-  const titles = ['NAME', tr('FED FROM'), 'SECTION', 'kV', 'CABLE', tr('RATED A'), tr('LENGTH m'), 'RMUs', 'SUBSTATIONS', tr('DEMAND kVA'), tr('BOTH LEGS'), tr('ONE LEG OUT'), tr('N/O AT'), 'STATUS'];
+  const titles = [tr('NAME'), tr('FED FROM'), tr('SECTION'), 'kV', tr('CABLE'), tr('RATED A'), tr('LENGTH m'), 'RMUs', tr('SUBSTATIONS'), tr('DEMAND kVA'), tr('BOTH LEGS'), tr('ONE LEG OUT'), tr('N/O AT'), tr('STATUS')];
   const widths = [110, 170, 66, 56, 170, 70, 76, 56, 96, 90, 100, 90, 110, 200];
   const left = new Set([0, 1, 4, 12, 13]);
   const sources: Record<number, string[]> = { 1: ['—', ...choices.map((c) => c.label)], 2: ['A', 'B'] };
@@ -126,7 +126,7 @@ export function buildMvLoopSheet(project: Project): MvLoopSheet {
     cols: titles.map((title, x) => ({ title, width: widths[x], input: true, align: left.has(x) ? 'left' : 'center', source: sources[x] })),
     data: lines,
     merges: {},
-    groups: [{ title: 'LOOP', colspan: 4 }, { title: tr('RING CABLE'), colspan: 3 }, { title: tr('ON THE LOOP'), colspan: 3 }, { title: tr('CURRENT A'), colspan: 2 }, { title: '', colspan: 2 }],
+    groups: [{ title: tr('LOOP'), colspan: 4 }, { title: tr('RING CABLE'), colspan: 3 }, { title: tr('ON THE LOOP'), colspan: 3 }, { title: tr('CURRENT A'), colspan: 2 }, { title: '', colspan: 2 }],
     styles,
     editable,
     freezeColumns: 1,

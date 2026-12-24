@@ -6,7 +6,7 @@ import { PANEL_SYMBOL_IDS, Sym, SYM_SCALE, SYMBOLS } from './symbolLibrary';
 import { legendLineY, legendPxFor, legendRows } from './legendLayout';
 import { fmtFixed } from '../util/format';
 
-const SCHEDULE_HEADERS = ['FLOOR', 'BOARD', tr('TCL kW'), 'DF', tr('MD kW'), tr('TAP-OFF A'), 'MCCB A', tr('Isc kA'), 'Vd %'] as const;
+const SCHEDULE_HEADERS = [tr('FLOOR'), tr('BOARD'), tr('TCL kW'), 'DF', tr('MD kW'), tr('TAP-OFF A'), 'MCCB A', tr('Isc kA'), 'Vd %'] as const;
 
 const scheduleCells = (r: RiserScheduleRow): string[] => [
   r.floor,

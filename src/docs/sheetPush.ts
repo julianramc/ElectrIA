@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import { nombreCircuito, viaDeNombre } from '../calc/co/tablero';
 import { isScheduleCircuit, scheduleCircuits, SINGLE_PHASES } from '../calc/loadSchedule';
 import { cellAt, cellName } from '../calc/sheetFormula';
@@ -102,13 +103,13 @@ function pushDb(project: Project, sheet: Sheet, link: SheetLink, target: Target,
       let q = p, id = (slot ? mine.find((w) => w.phase === slot.phase && w.way === slot.way) : mine.find((w) => w.way && !touched.has(`spare:${w.id}`)))?.id;
       const fresh = !id;
       if (!id) {
-        if (slot && slotUsed(p, boardId, slot)) { fail(`Row ${r}: ${nombreCircuito(project, slot.phase, slot.way)} is already used on ${boardId}`); continue; }
+        if (slot && slotUsed(p, boardId, slot)) { fail(tr`Row ${r}: ${nombreCircuito(project, slot.phase, slot.way)} is already used on ${boardId}`); continue; }
         try {
           const a = addSpareWay(p, boardId, spare, slot?.phase ?? phase);
           if (!a.id) { fail(`Row ${r}: ${a.message}`); continue; }
           q = slot ? placeSpareWay(a.project, boardId, a.id, slot.phase, slot.way) : a.project;
           id = a.id;
-        } catch { fail(`Row ${r}: no free way on ${boardId}`); continue; }
+        } catch { fail(tr`Row ${r}: no free way on ${boardId}`); continue; }
       }
       const key = `spare:${id}`;
       if (touched.has(key)) { fail(`Row ${r}: ${slot ? `${nombreCircuito(project, slot.phase, slot.way)}` : 'that spare'} is already used by another row`); continue; }
@@ -127,10 +128,10 @@ function pushDb(project: Project, sheet: Sheet, link: SheetLink, target: Target,
     if (!slot) {
       const desc = (typed[letterOf('row.room') ?? ''] ?? '').toLowerCase(), same = desc ? circuits.filter((f) => !touched.has(keyOf(f)) && (f.room || f.name || '').trim().toLowerCase() === desc) : [];
       if (same.length === 1) existing = same[0];
-    } else if (!existing && slotUsed(p, boardId, slot)) { fail(`Row ${r}: ${nombreCircuito(project, slot.phase, slot.way)} is already used on ${boardId}`); continue; }
+    } else if (!existing && slotUsed(p, boardId, slot)) { fail(tr`Row ${r}: ${nombreCircuito(project, slot.phase, slot.way)} is already used on ${boardId}`); continue; }
     if (existing) {
       const key = keyOf(existing);
-      if (touched.has(key)) { fail(`Row ${r}: ${nombreCircuito(project, existing.phase, existing.way)} is already used by another row`); continue; }
+      if (touched.has(key)) { fail(tr`Row ${r}: ${nombreCircuito(project, existing.phase, existing.way)} is already used by another row`); continue; }
       const tbl = kit.build(p, boardId), prep = kit.prepare(p, tbl, key, typed, cellOf, reject);
       if (bad.length) { fail(...bad); continue; }
       p = kit.commit(p, tbl, prep.good);
@@ -216,7 +217,7 @@ function pushPanel(project: Project, sheet: Sheet, link: SheetLink, target: Targ
     const bad: string[] = [], reject = (x: Ref) => bad.push(x.cell ? `${x.cell}: ${x.text}` : x.text), cellOf = (letters: string) => `${letters}${r}`;
     const fail = (...why: string[]) => { rejected.push(...why); };
     const val = (field: string) => { const c = letterOf(field); return c ? typed[c] : undefined; };
-    if (row.kind === 'incomer') { notes.push(`Row ${r}: read as the panel's incomer.`); gone.push(i); continue; }
+    if (row.kind === 'incomer') { notes.push(tr`Row ${r}: read as the panel's incomer.`); gone.push(i); continue; }
     if (row.kind === 'label') { notes.push(`Row ${r} (${row.name}) is a heading: left out.`); gone.push(i); continue; }
 
     if (row.kind === 'spare' || row.kind === 'space') {
@@ -229,7 +230,7 @@ function pushPanel(project: Project, sheet: Sheet, link: SheetLink, target: Targ
         q = a.project; id = a.id;
       }
       const key = `spare:${id}`, tbl = kit.build(q, tid), y = tbl.rows.findIndex((x) => mdKey(x) === key);
-      if (y < 0) { fail(`Row ${r}: ${tid} has no spare ways`); continue; }
+      if (y < 0) { fail(tr`Row ${r}: ${tid} has no spare ways`); continue; }
       // Only the values the form lets a spare way take; the name SPARE is not one.
       const prep = mdPrepare(l, q, tbl, y, Object.fromEntries(Object.entries(typed).filter(([c]) => l.columns[c] !== 'row.name')), cellOf, reject, true);
       if (bad.length) { fail(...bad); continue; }
@@ -243,10 +244,10 @@ function pushPanel(project: Project, sheet: Sheet, link: SheetLink, target: Targ
       // A panel under this one: made, or connected, or its feeder updated.
       const have = find(S0), S = have?.id ?? S0;
       let q = p, how: 'added' | 'updated' = 'updated', connected = false;
-      if (have?.id === tid) { fail(`Row ${r}: ${S} is this sheet's own panel`); continue; }
-      if (have && below(p, have.id).has(tid)) { fail(`Row ${r}: ${S} is above ${tid} in the project`); continue; }
-      if (have?.upstreamId && have.upstreamId !== tid) { fail(`Row ${r}: ${S} is fed from ${have.upstreamId} in the project`); continue; }
-      if (have && !have.upstreamId && have.sourceKva !== undefined) { fail(`Row ${r}: ${S} has its own supply in the project`); continue; }
+      if (have?.id === tid) { fail(tr`Row ${r}: ${S} is this sheet's own panel`); continue; }
+      if (have && below(p, have.id).has(tid)) { fail(tr`Row ${r}: ${S} is above ${tid} in the project`); continue; }
+      if (have?.upstreamId && have.upstreamId !== tid) { fail(tr`Row ${r}: ${S} is fed from ${have.upstreamId} in the project`); continue; }
+      if (have && !have.upstreamId && have.sourceKva !== undefined) { fail(tr`Row ${r}: ${S} has its own supply in the project`); continue; }
       try {
         if (!have) {
           const bracket = /^[^\s(]+\s*\((.*)\)\s*$/.exec(row.name)?.[1].trim();
@@ -257,14 +258,14 @@ function pushPanel(project: Project, sheet: Sheet, link: SheetLink, target: Targ
       const f = q.feeders.find((x) => x.boardId === tid && x.feedsBoardId === S);
       if (!f) { fail(`Row ${r}: ${S} has no feeder on ${tid}`); continue; }
       const key = keyOf(f);
-      if (touched.has(key)) { fail(`Row ${r}: ${S} is already used by another row`); continue; }
+      if (touched.has(key)) { fail(tr`Row ${r}: ${S} is already used by another row`); continue; }
       // A panel's name is the board's and its load comes from its own schedule: neither is taken from the row.
       const tbl = kit.build(q, tid), prep = kit.prepare(q, tbl, key, Object.fromEntries(Object.entries(typed).filter(([c]) => !['row.name', 'row.tcl'].includes(l.columns[c]))), cellOf, reject);
       if (bad.length) { fail(...bad); continue; }
       p = kit.commit(q, tbl, prep.good);
       touched.add(key); out[i] = { key };
       if (how === 'added') { added++; made.push(S); } else updated++;
-      if (connected) notes.push(`${S} is now fed from ${tid}.`);
+      if (connected) notes.push(tr`${S} is now fed from ${tid}.`);
       if (val('row.tcl')) loadless.push(S);
       continue;
     }
@@ -285,6 +286,6 @@ function pushPanel(project: Project, sheet: Sheet, link: SheetLink, target: Targ
     touched.add(key); out[i] = { key }; if (how === 'added') added++; else updated++;
   }
   if (!added && !updated) return none(rejected.length ? rejected : ['This sheet has no feeder or spare rows to push.']);
-  if (loadless.length) notes.push(`Load not taken for ${loadless.join(', ')}: a panel's load comes from its own schedule. Push those sheets too.`);
+  if (loadless.length) notes.push(tr`Load not taken for ${loadless.join(', ')}: a panel's load comes from its own schedule. Push those sheets too.`);
   return { project: p, sheet: rebuilt(sheet, l, rows, out, gone), added, updated, made, rejected, notes };
 }

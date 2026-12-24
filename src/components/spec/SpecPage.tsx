@@ -324,7 +324,7 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
       <PageRibbon label={tr('Specification tools')} tab={tab} onTab={setTab} tabs={[{ id: 'file', name: tr('File') }, { id: 'home', name: 'Home' }, { id: 'setup', name: tr('Specification') }, { id: null, name: tr('Insert') }, { id: 'review', name: tr('Review') }]}>
         {tab === 'file' ? (
           <>
-            <Group name="Specification">
+            <Group name={tr('Specification')}>
               <Big icon={FilePlus2} label={tr('Starter wording')} onClick={startOver} />
               <Rows>
                 <Small icon={FolderOpen} label={tr('Open specification')} onClick={() => specFile.current?.click()} />
@@ -332,11 +332,11 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
                 <Small icon={FileText} label={tr('Open Word document')} onClick={() => wordFile.current?.click()} />
               </Rows>
             </Group>
-            <Group name="Templates">
+            <Group name={tr('Templates')}>
               <Big icon={LibraryBig} label={tr('Templates')} onClick={() => setPanel(panel === 'library' ? null : 'library')} />
               <Big icon={BookmarkPlus} label={tr('Save as template')} onClick={() => { setTplKind(clause ? 'clauses' : 'section'); setPanel(panel === 'save' ? null : 'save'); }} />
             </Group>
-            <Group name="Sections">
+            <Group name={tr('Sections')}>
               <Big icon={Plus} label={tr('Add section')} onClick={addNewSection} />
               <Rows>
                 <Small icon={Pencil} label={tr('Rename section')} onClick={() => setRenaming(true)} />
@@ -346,18 +346,18 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
                 <Small icon={Paperclip} label={tr('Appendix')} onClick={() => save(withAppendix(doc, section.id, !section.appendix))} pressed={!!section.appendix} />
               </Rows>
             </Group>
-            <Group name="Output">
+            <Group name={tr('Output')}>
               <Big icon={FileText} label={tr('Export Word')} onClick={() => void exportAs('docx')} disabled={busy || !included} />
               <Big icon={FileType} label={tr('Export PDF')} onClick={() => void exportAs('pdf')} disabled={busy || !included} />
             </Group>
           </>
         ) : tab === 'review' ? (
           <>
-            <Group name="Revision">
+            <Group name={tr('Revision')}>
               <Big icon={Stamp} label={tr('Issue revision')} onClick={issue} disabled={!!issueError} />
               <Rows><Small icon={WithdrawIcon} label={tr('Withdraw last')} onClick={withdraw} disabled={!lastRev} /></Rows>
             </Group>
-            <Group name="Show changes">
+            <Group name={tr('Show changes')}>
               <Rows>
                 <Small icon={MarkIcon} label={tr('Highlight')} onClick={() => save(withMarks(doc, { highlight: !marks.highlight }))} pressed={marks.highlight} />
                 <Small icon={Cloud} label={tr('Revision cloud')} onClick={() => save(withMarks(doc, { cloud: !marks.cloud }))} pressed={marks.cloud} />
@@ -368,43 +368,43 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
                 <Small icon={ListChecks} label={tr('Change list page')} onClick={() => save(withMarks(doc, { list: !marks.list }))} pressed={marks.list} />
               </Rows>
             </Group>
-            <Group name="Compare">
+            <Group name={tr('Compare')}>
               <select className="spx-insert" aria-label={tr('Compare with')} value={doc.marks?.against && revs.some((r) => r.id === doc.marks!.against) ? doc.marks.against : ''} disabled={revs.length === 0} onChange={(e) => save(withMarks(doc, { against: e.target.value || undefined }))}>
                 <option value="">{tr('Compare with the revision before')}</option>
                 {revs.filter((r) => !(changes.issued && r === lastRev)).map((r) => <option key={r.id} value={r.id}>{tr`Revision ${r.id} — ${fmtDate(r.date)}`}</option>)}
               </select>
             </Group>
-            <Group name="Output">
+            <Group name={tr('Output')}>
               <Big icon={FileText} label={tr('Export Word')} onClick={() => void exportAs('docx')} disabled={busy || !included} />
               <Big icon={FileType} label={tr('Export PDF')} onClick={() => void exportAs('pdf')} disabled={busy || !included} />
             </Group>
           </>
         ) : tab === 'setup' ? (
           <>
-            <Group name="Information">
+            <Group name={tr('Information')}>
               <Big icon={ListPlus} label={tr('Add detail')} onClick={() => save(addDetail(doc))} />
             </Group>
-            <Group name="Logo">
+            <Group name={tr('Logo')}>
               <Big icon={ImagePlus} label={tr('Choose logo')} onClick={() => logoFile.current?.click()} />
               <Big icon={ImageMinus} label={tr('Use project logo')} onClick={() => save(withSetup(doc, { logo: undefined }))} disabled={!doc.setup?.logo} />
             </Group>
-            <Group name="Pages">
+            <Group name={tr('Pages')}>
               <Rows>
                 <Small icon={BookOpen} label={tr('Cover page')} onClick={() => save(withCover(doc, { on: !setup.cover.on }))} pressed={setup.cover.on} />
                 <Small icon={TableOfContents} label={tr('Contents page')} onClick={() => save(withContents(doc, { on: !setup.contents.on }))} pressed={setup.contents.on} />
               </Rows>
             </Group>
-            <Group name="Page">
+            <Group name={tr('Page')}>
               <Big icon={RotateCcw} label={tr('Default page setup')} onClick={() => save({ ...doc, setup: doc.setup?.logo ? { logo: doc.setup.logo } : undefined })} disabled={!doc.setup} />
             </Group>
-            <Group name="Output">
+            <Group name={tr('Output')}>
               <Big icon={FileText} label={tr('Export Word')} onClick={() => void exportAs('docx')} disabled={busy || !included} />
               <Big icon={FileType} label={tr('Export PDF')} onClick={() => void exportAs('pdf')} disabled={busy || !included} />
             </Group>
           </>
         ) : (
           <>
-            <Group name="Clipboard">
+            <Group name={tr('Clipboard')}>
               <Big icon={ClipboardPaste} label={tr('Paste')} />
               <Rows>
                 <Small icon={Scissors} label={tr('Cut')} />
@@ -412,7 +412,7 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
                 <Small icon={Paintbrush} label={tr('Copy format')} />
               </Rows>
             </Group>
-            <Group name="Font">
+            <Group name={tr('Font')}>
               <Icons>
                 <IconTool icon={Bold} label={tr('Bold')} />
                 <IconTool icon={Italic} label={tr('Italic')} />
@@ -422,7 +422,7 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
                 <IconTool icon={AlignLeft} label={tr('Align left')} />
               </Icons>
             </Group>
-            <Group name="Clauses">
+            <Group name={tr('Clauses')}>
               <Big icon={ListOrdered} label={tr('Add clause')} onClick={() => add('clause')} />
               <Rows>
                 <Small icon={Heading2} label={tr('Add heading')} onClick={() => add('heading')} />
@@ -436,14 +436,14 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
                 <Small icon={List} label={tr('Bullets')} />
               </Rows>
             </Group>
-            <Group name="Styles">
+            <Group name={tr('Styles')}>
               <Rows>
                 <Small icon={Heading1} label={tr('Clause heading')} onClick={clause && !isBlock ? () => setKind('heading') : undefined} disabled={!clause || isBlock} pressed={clause?.kind === 'heading'} />
                 <Small icon={Pilcrow} label={tr('Clause')} onClick={clause && !isBlock ? () => setKind('clause') : undefined} disabled={!clause || isBlock} pressed={clause?.kind === 'clause'} />
                 <Small icon={StickyNote} label={tr('Note')} onClick={clause && !isBlock ? () => setKind('note') : undefined} disabled={!clause || isBlock} pressed={clause?.kind === 'note'} />
               </Rows>
             </Group>
-            <Group name="Tables and pictures">
+            <Group name={tr('Tables and pictures')}>
               <Big icon={TableIcon} label={tr('Add table')} onClick={() => addBlock('table', { table: { rows: [['', '', ''], ['', '', ''], ['', '', '']] } }, tr('Table added: 3 × 3'))} />
               <Rows>
                 <Small icon={ClipboardPaste} label={tr('Paste cells')} onClick={pasteCells} />
@@ -456,7 +456,7 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
                 </select>
               )}
             </Group>
-            <Group name="Project data">
+            <Group name={tr('Project data')}>
               <Rows><Small icon={Link2} label={tr('Link values')} onClick={() => { setLinkOff(new Set()); setPanel(panel === 'link' ? null : 'link'); }} pressed={panel === 'link'} /></Rows>
               <Braces size={26} aria-hidden style={{ color: 'var(--acc)' }} />
               <select className="spx-insert" aria-label={tr('Insert field')} value="" disabled={!clause || isBlock} title={clause ? tr('Put a project value in the clause being edited') : tr('Click a clause first')} onChange={(e) => insertField(e.target.value)}>
@@ -464,13 +464,13 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
                 {[...new Set(fields.map((f) => f.group))].map((g) => <optgroup key={g} label={g}>{fields.filter((f) => f.group === g).map((f) => <option key={f.key} value={f.key}>{f.label}{f.value === undefined ? tr(' — not set') : ` — ${f.value}`}</option>)}</optgroup>)}
               </select>
             </Group>
-            <Group name="Editing">
+            <Group name={tr('Editing')}>
               <Rows>
                 <Small icon={Search} label={tr('Find and replace')} />
                 <Small icon={Undo2} label={tr('Undo')} onClick={onUndo} />
               </Rows>
             </Group>
-            <Group name="Output">
+            <Group name={tr('Output')}>
               <Big icon={FileText} label={tr('Export Word')} onClick={() => void exportAs('docx')} disabled={busy || !included} />
             </Group>
           </>
@@ -480,7 +480,7 @@ export default function SpecPage({ project, onChange, onStatus, onUndo }: { proj
       <div className="spx-strip">
         <span>{tr('Document: ')}<b>{doc.title}</b>{info.number?.trim() ? <> · {info.number.trim()}</> : null}{info.status?.trim() ? <> · {info.status.trim()}</> : null}</span>
         <span>{setup.cover.on ? tr('Cover page') : tr('No cover page')} · {setup.contents.on ? tr('contents page') : tr('no contents page')}</span>
-        <span>{setup.paper} {setup.landscape ? 'landscape' : 'portrait'}{setup.watermark ? <>{tr(' · watermark ')}<b>{setup.watermark}</b></> : null}</span>
+        <span>{setup.paper} {setup.landscape ? tr('landscape') : tr('portrait')}{setup.watermark ? <>{tr(' · watermark ')}<b>{setup.watermark}</b></> : null}</span>
         <span>{lastRev ? (changes.issued ? <>{tr('Revision ')}<b>{lastRev.id}</b>{tr` issued ${fmtDate(lastRev.date)}`}</> : <>{tr('Draft of revision ')}<b>{changes.rev}</b>{tr` · ${changes.count} change${changes.count === 1 ? '' : 's'} since `}{changes.base}</>) : tr('No revision issued yet')}</span>
         <span>{tr`${included} of ${doc.sections.length} sections included`}</span>
         <span>{tr`${view.blocks.reduce((n, b) => n + b.lines.reduce((m, l) => m + l.runs.filter((r) => 'field' in r).length, 0), 0)} project values`}</span>

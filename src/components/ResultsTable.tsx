@@ -92,7 +92,7 @@ export default function ResultsTable({
           <>
             <td>{f.id}</td>
             <td className="num">{txt.fault(r.breakerFaultKA)}</td>
-            {bar(`${txt.fault(r.breakerFaultKA)} of ${f.breakerIcuKa}`, r.breakerFaultKA, f.breakerIcuKa, r.icuStatus)}
+            {bar(tr`${txt.fault(r.breakerFaultKA)} of ${f.breakerIcuKa}`, r.breakerFaultKA, f.breakerIcuKa, r.icuStatus)}
             <td className="num">{txt.fault(f.breakerIcuKa - r.breakerFaultKA)}</td>
             <td className="num">{txt.fault(r.endFaultKA)}</td>
             {statusCell(r.icuStatus, r.faultAssumed ? REPORT_STATUS_TEXT.nc : undefined)}

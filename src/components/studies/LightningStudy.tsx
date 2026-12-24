@@ -164,7 +164,7 @@ export default function LightningStudy({ project, onChange, onStatus }: { projec
       <section className="dm-card">
         <h4>{tr('Risk assessment — preliminary')}</h4>
         <div className="dm-head">
-          <NumField label={tr('Thunderstorm days')} unit="days/yr" value={k0.thunderDays} min={0} onSet={(v) => setRisk({ thunderDays: v })} optional />
+          <NumField label={tr('Thunderstorm days')} unit={tr('days/yr')} value={k0.thunderDays} min={0} onSet={(v) => setRisk({ thunderDays: v })} optional />
           <NumField label={tr('Strike point ratio')} value={k0.strikeRatio} min={0} onSet={(v) => setRisk({ strikeRatio: v })} optional />
           <NumField label={tr('Measured strike density (optional)')} unit="/km²/yr" value={k0.strikeDensity} min={0} onSet={(v) => setRisk({ strikeDensity: v })} optional />
         </div>

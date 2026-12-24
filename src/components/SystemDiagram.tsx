@@ -259,7 +259,7 @@ const upsTag = (project: Project, b: Board) => {
 const circuitLines = (project: Project, b: Board, circuits: Feeder[]): [string, string] => {
   const kw = circuits.reduce((sum, f) => sum + f.loadKw * f.demandFactor, 0);
   const ph = boardPhaseKw({ ...project, feeders: circuits }, b.id);
-  return [`${circuits.length} circuits${dbSpareText(b)} · ${fmtFixed(kw, 1)} kW`, `R ${fmtFixed(ph.R, 1)} · Y ${fmtFixed(ph.Y, 1)} · B ${fmtFixed(ph.B, 1)} kW`];
+  return [tr`${circuits.length} circuits${dbSpareText(b)} · ${fmtFixed(kw, 1)} kW`, `R ${fmtFixed(ph.R, 1)} · Y ${fmtFixed(ph.Y, 1)} · B ${fmtFixed(ph.B, 1)} kW`];
 };
 /** How far right of its incomer line the labels of a board with no outgoing ways reach: its incomer device, or the name,
  * tags and Level and room line beside its symbol. In DEWA style its frame runs BOARD_FRAME_PAD past them. */
@@ -2849,7 +2849,7 @@ export default function SystemDiagram({
               {(connect ? whole : project).boards.filter((t) => !(connect && t.id === item.id) && `${t.id} ${t.name}`.toLowerCase().includes(q)).map((t) => {
                 const sub = several?.some((x) => x.kind === 'board' && (x.id === t.id || below(project, x.id).has(t.id)));
                 const why = connect ? connectBlocked(whole, item.id, t.id) : several ? (sub ? tr`${t.id} is a picked board or below one` : undefined) : item.kind === 'board' ? moveBlocked(project, item.id, t.id) : t.id === own ? tr`${item.id} is already on ${t.id}` : undefined;
-                const note = why ? (several ? tr('picked branch') : item.kind === 'feeder' ? tr('current board') : why.includes('already') ? tr('current source') : why.includes('loop') || why === `${t.id} is fed from ${item.id}` ? tr('below it') : '') : t.name !== t.id ? t.name : '';
+                const note = why ? (several ? tr('picked branch') : item.kind === 'feeder' ? tr('current board') : whole.boards.find((x) => x.id === item.id)?.upstreamId === t.id ? tr('current source') : below(whole, item.id).has(t.id) ? tr('below it') : '') : t.name !== t.id ? t.name : '';
                 return <button key={t.id} disabled={!!why} title={why ?? (connect ? tr`Connect ${item.id} to ${t.id}` : several ? tr`Move ${several.length} to ${t.id}` : item.kind === 'board' ? tr`Supply ${item.id} from ${t.id}` : tr`Move ${item.id} to ${t.id}`)} onClick={() => { close(); if (connect) onMenu?.({ kind: 'board', id: item.id }, 'connectto', t.id); else if (several) onMenu?.({ kind: 'several', items: several }, 'moveto', t.id); else onMoveItem?.(item, { type: 'bus', boardId: t.id }); }}><b>{t.id}</b> <span className="m">{note}</span></button>;
               })}
             </div>

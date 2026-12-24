@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, ChevronsDownUp, Chevrons
 import type { Board, Project } from '../types';
 import type { FeederResult, Status } from '../calc/electrical';
 import { boardSummary } from '../calc/summary';
-import { incomerOf, indentTarget, moveBlocked, outdentTarget, siblings } from '../model/moveBoard';
+import { below, incomerOf, indentTarget, moveBlocked, outdentTarget, siblings } from '../model/moveBoard';
 import { txTags } from '../model/transformers';
 import { treeGroups, type TreeGroup, type TreeItem } from '../diagram/mvShow';
 import { onMvSide } from '../diagram/mvArrangement';
@@ -392,7 +392,7 @@ export default function PanelTree({ project, results, activeId, focusId, view, o
           <div className="tree-move-list">
             {project.boards.filter((t) => `${t.id} ${t.name}`.toLowerCase().includes(moveQ.trim().toLowerCase())).map((t) => {
               const why = moveBlocked(project, moveFor, t.id);
-              return <button key={t.id} disabled={!!why} title={why ?? tr`Supply ${moveFor} from ${t.id}`} onClick={() => { const id = moveFor; setMoveFor(null); menu.onMove!(id, t.id); }}><b>{t.id}</b> <span className="m">{why ? (why.includes('already') ? tr('current source') : why.includes('loop') ? tr('below it') : '') : t.name !== t.id ? t.name : ''}</span></button>;
+              return <button key={t.id} disabled={!!why} title={why ?? tr`Supply ${moveFor} from ${t.id}`} onClick={() => { const id = moveFor; setMoveFor(null); menu.onMove!(id, t.id); }}><b>{t.id}</b> <span className="m">{why ? (project.boards.find((x) => x.id === moveFor)?.upstreamId === t.id ? tr('current source') : below(project, moveFor).has(t.id) ? tr('below it') : '') : t.name !== t.id ? t.name : ''}</span></button>;
             })}
           </div>
         </div>

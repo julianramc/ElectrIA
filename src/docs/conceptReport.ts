@@ -70,7 +70,7 @@ function sldTransformers(r: ConceptReport): string | undefined {
   const text = [...groups].map(([kva, count]) => `${count} × ${fig.plain(kva)} kVA`).join(' + ');
   const src = r.roomSource === 'project' ? tr('Substation area') : r.roomSource;
   const loading = r.designed && r.designed.demandKva > 0 ? tr`, loaded to ${fig.loading((r.designed.demandKva / totalKva) * 100)} % at ${fig.power(r.designed.demandKva)} kVA maximum demand` : '';
-  return kv([[tr('Transformers'), `${esc(text)} (from ${esc(src)})${loading}`], [tr('Standby generator'), `<span class="missing">${TO_CONFIRM}</span>`]]);
+  return kv([[tr('Transformers'), tr`${esc(text)} (from ${esc(src)})${loading}`], [tr('Standby generator'), `<span class="missing">${TO_CONFIRM}</span>`]]);
 }
 
 export function conceptReportHtml(r: ConceptReport): string {

@@ -40,7 +40,7 @@ export default function SelectionStudy({ project, onChange, focus, onClearFocus 
       intro={tr('Fix only upsizes what fails and keeps anything already adequate; Optimise also downsizes oversized breakers, Icu ratings and cables. Criteria: breaker In ≥ Ib ÷ 0.85 (keeps loading under 85 %), Icu ≥ the fault level at the supply busbar, and the smallest cable with Iz ≥ In that keeps the total voltage drop within 85 % of the limit (incomers get a 1 % share). Apply all works top-down so each circuit sees the final upstream values.')}
     >
       <ResultCards>
-        <ResultCard label={tr('Results')} value={`${rows.length} circuit${rows.length === 1 ? '' : 's'}`} sub={<StatusCounts statuses={rows.map((r) => r.result.status)} />} />
+        <ResultCard label={tr('Results')} value={tr`${rows.length} circuit${rows.length === 1 ? '' : 's'}`} sub={<StatusCounts statuses={rows.map((r) => r.result.status)} />} />
         <ResultCard label={tr('Failing now')} value={String(rows.filter((r) => r.result.status === 'bad').length)} status={rows.some((r) => r.result.status === 'bad') ? 'bad' : rows.length ? 'ok' : undefined} sub={tr('breaker or cable as designed')} />
         <ResultCard label={tr('Changes recommended')} value={String(pending)} sub={mode === 'fix' ? tr('Fix only: upsizes what fails') : tr('Optimise: also downsizes oversized items')} />
       </ResultCards>

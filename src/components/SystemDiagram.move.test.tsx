@@ -10,6 +10,8 @@ import { sldMenu, type SldTarget } from '../model/sldMenu';
 import type { DropTarget, MoveItem } from '../model/sldEdit';
 import { DEFAULT_LAYERS } from '../diagram/annotations';
 import type { Project } from '../types';
+import { usarDiccionario } from '../idioma';
+import es from '../idioma/es.json';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -142,6 +144,18 @@ describe('SLD Move tool, Supply from… and the len? mark', () => {
     expect(moves).toEqual([[{ kind: 'board', id: 'SMDB-GF' }, { type: 'bus', boardId: 'SMDB-FF' }]]);
     expect(host.querySelector('.tree-move')).toBeNull();
     expect(menus).toEqual([]);
+  });
+
+  it('en español también dice cuál es la fuente actual y qué tablero queda aguas abajo', () => {
+    usarDiccionario(es);
+    try {
+      draw();
+      rightClick(host.querySelector('.sysdiag > svg g.bd[data-lv-id="board:SMDB-GF"]')!);
+      act(() => menuRow('Alimentar desde…').click());
+      const btn = (id: string) => [...host.querySelectorAll<HTMLButtonElement>('.tree-move-list button')].find((b) => b.querySelector('b')!.textContent === id)!;
+      expect(btn('MDB-1').textContent).toContain('fuente actual');
+      expect(btn('DB-GF1').textContent).toContain('está aguas abajo');
+    } finally { usarDiccionario(null); }
   });
 
   it('Move to board… for a load disables its own board; Esc and a click outside close the list', () => {

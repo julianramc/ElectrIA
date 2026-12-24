@@ -36,7 +36,7 @@ export function buildDashboardHtml(project: Project, d: Dashboard): string {
     [tr('Transformers'), d.transformers.length ? sizesText(d.transformers.map((t) => t.kva)) : '—', d.transformers.length ? `${fig.loading((d.demandKva / Math.max(1, d.transformerKva)) * 100)} % loaded · ${d.substations} substation(s)` : ''],
     [tr('Generators'), d.generators.length ? sizesText(d.generators.map((g) => g.kva)) : '—', d.generatorLoadingPct !== undefined ? `${fig.loading(d.generatorLoadingPct)} % loaded` : ''],
     [tr('Panels'), String(d.panels.total), d.panels.byKind.map((k) => `${k.n} ${k.label}`).join(' · ')],
-    [tr('Total area'), d.area ? `${f0(d.area.gfaM2)} m²` : '—', d.area?.source === 'building' ? `GFA · ${d.area.floors} floors` : d.area ? d.area.source : ''],
+    [tr('Total area'), d.area ? `${f0(d.area.gfaM2)} m²` : '—', d.area?.source === 'building' ? tr`GFA · ${d.area.floors} floors` : d.area ? d.area.source : ''],
     [tr('Power density'), d.density ? `${f1(d.density.connected)} W/m²` : '—', d.density ? `connected · ${f1(d.density.demand)} W/m² demand` : ''],
     [tr('Capacitors'), d.capacitorKvar ? `${f0(d.capacitorKvar)} kvar` : '—', ''],
     [tr('Cables'), lengthText(d.cableM), `${d.cableRuns} cables${d.extras.length ? ` · ${d.extras.join(' · ')}` : ''}`],

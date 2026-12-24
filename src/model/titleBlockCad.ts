@@ -1,3 +1,4 @@
+import { tr } from '../idioma';
 import type { Project, SketchItem } from '../types';
 import { toDxf, type DxfPrimitive } from '../docs/dxf';
 import { sketchOf, withSketchItems } from './cadSketch';
@@ -190,6 +191,6 @@ export function saveTitleBlockFromCad(p: Project, file: string): { project: Proj
   if (!t) return { project: p, message: 'This drawing is not a title block (open one with Project → Title block → Edit in CAD).' };
   const next = drawnFromSketch(sketchOf(p, file), t);
   const fields = (next.texts ?? []).filter((x) => FIELD.test(x.text));
-  const border = `${next.logo ? ` · logo area ${next.logo.w} × ${next.logo.h} mm` : ''}${next.border ? ` · whole border of ${next.border.paper}, drawing area ${next.border.area.w} × ${next.border.area.h} mm` : ''}`;
+  const border = `${next.logo ? tr` · logo area ${next.logo.w} × ${next.logo.h} mm` : ''}${next.border ? tr` · whole border of ${next.border.paper}, drawing area ${next.border.area.w} × ${next.border.area.h} mm` : ''}`;
   return { project: { ...p, titleTemplates: (p.titleTemplates ?? []).map((x) => (x.id === t.id ? next : x)) }, message: `Title block “${t.name}” saved: ${next.size!.w} × ${next.size!.h} mm, ${next.shapes?.length ?? 0} lines and shapes, ${fields.length} field(s)${border} · it prints on the sheets that use it` };
 }

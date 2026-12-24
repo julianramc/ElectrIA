@@ -14,7 +14,7 @@ export function ConceptToDesignTable({ project, here, heading }: { project: Proj
   const many = c.rows.some((r) => r.buildings.length > 1);
   const from = (r: ConceptRow) => r.key === 'assessment' ? tr`${here ? tr('this page') : tr('Load assessment')} · MD ${f0(c.mdKva)} kVA`
     : r.key === 'rooms' ? tr('Building · no diversity between flats; no lifts, pumps or EV')
-    : c.plannedDbs > 0 ? tr`${c.dbs} of ${c.plannedDbs} DBs` : `${c.boards} boards`;
+    : c.plannedDbs > 0 ? tr`${c.dbs} of ${c.plannedDbs} DBs` : tr`${c.boards} boards`;
   const note = (r: ConceptRow) => r.key === 'rooms' && c.mdOfRooms !== undefined ? tr`MD is ${c.mdOfRooms.toFixed(2)} of it`
     : r.key === 'designed' && c.designedPct !== undefined ? tr`${Math.round(c.designedPct)} % of the assessment` : undefined;
   const sub = (r: ConceptRow, p: ConceptPart) => <tr key={`${r.key}-${p.id}`}>

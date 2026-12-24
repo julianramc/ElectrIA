@@ -94,7 +94,7 @@ export function buildMvTransformerSheet(project: Project, opts: MvTransformerShe
 
   const ratings = txSizeOptions(project).map(String);
   const vectors = [...VECTOR_GROUPS];
-  const titles = ['TAG', 'SUBSTATION', tr('RMU · WAY'), 'DIRECTION', 'kVA', 'UNITS', tr('RATIO kV'), 'VECTOR', 'Z %', 'X/R', tr('TAP %'), 'FEEDS', tr('DEMAND kVA'), 'LOADING', tr('SIZE NEEDED kVA'), tr('LV FAULT kA'), 'STATUS'];
+  const titles = [tr('TAG'), tr('SUBSTATION'), tr('RMU · WAY'), tr('DIRECTION'), 'kVA', tr('UNITS'), tr('RATIO kV'), tr('VECTOR'), 'Z %', 'X/R', tr('TAP %'), tr('FEEDS'), tr('DEMAND kVA'), tr('LOADING'), tr('SIZE NEEDED kVA'), tr('LV FAULT kA'), tr('STATUS')];
   const widths = [60, 110, 110, 110, 74, 54, 110, 70, 58, 58, 62, 150, 84, 74, 100, 84, 130];
   const left = new Set([0, 1, 2, 3, 11, 16]);
 
@@ -106,7 +106,7 @@ export function buildMvTransformerSheet(project: Project, opts: MvTransformerShe
 
   const c = tx.totals.counts;
   const totals = Array<string>(COLS).fill('');
-  totals[0] = `TOTAL · ${[c['step-down'] && `${c['step-down']} STEP-DOWN`, c['step-up'] && `${c['step-up']} STEP-UP`, c.intake && `${c.intake} INTAKE`].filter(Boolean).join(' · ')}`;
+  totals[0] = `TOTAL · ${[c['step-down'] && tr`${c['step-down']} STEP-DOWN`, c['step-up'] && tr`${c['step-up']} STEP-UP`, c.intake && tr`${c.intake} INTAKE`].filter(Boolean).join(' · ')}`;
   totals[4] = kvaText(tx.totals.installedKva || undefined);
   totals[12] = kvaText(tx.totals.demandKva);
   totals[13] = pctText(tx.totals.loadingPct);
@@ -121,7 +121,7 @@ export function buildMvTransformerSheet(project: Project, opts: MvTransformerShe
     })),
     data: lines,
     merges,
-    groups: [{ title: 'TRANSFORMER', colspan: 4 }, { title: 'RATING', colspan: 7 }, { title: 'LOAD', colspan: 4 }, { title: 'FAULT', colspan: 1 }, { title: '', colspan: 1 }],
+    groups: [{ title: tr('TRANSFORMER'), colspan: 4 }, { title: tr('RATING'), colspan: 7 }, { title: tr('LOAD'), colspan: 4 }, { title: tr('FAULT'), colspan: 1 }, { title: '', colspan: 1 }],
     totals,
     styles,
     editable,

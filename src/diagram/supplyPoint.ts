@@ -80,7 +80,7 @@ export function supplyPoint(project: Pick<Project, 'voltageV'> & Partial<Pick<Pr
     device = s?.ratingA ? `${s.ratingA} A ${s.device ?? ''}`.trim() : '';
     lines = tail(device, fault, basis, used, cable, ref);
   } else if (!dewa) {
-    device = `${s?.ratingA ? `${s.ratingA} A ${s.device ?? ''}` : 'meter cabinet'}${s?.meter ? ` · ${s.meter} meter` : ''}`;
+    device = `${s?.ratingA ? `${s.ratingA} A ${s.device ?? ''}` : tr('meter cabinet')}${s?.meter ? tr` · ${s.meter} meter` : ''}`;
     lines = tail(device, fault, basis, used, cable, ref);
   } else {
     const ct = s?.ctRatio ?? b.protection?.ctRatio;

@@ -138,7 +138,7 @@ export function groupUnresolved(items: Unresolved[]): GroupedUnresolved {
     const sameCheck = list.every((u) => u.check === first.check);
     warnings.push({
       study: first.study, board: first.board, item: first.board!, status, count: list.length,
-      check: sameCheck ? `${list.length} circuits — ${first.check}` : `${list.length} items`, value: REPORT_STATUS_TEXT[status]
+      check: sameCheck ? tr`${list.length} circuits — ${first.check}` : tr`${list.length} items`, value: REPORT_STATUS_TEXT[status]
     });
   }
   for (const u of standalone) {

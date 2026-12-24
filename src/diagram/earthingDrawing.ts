@@ -194,7 +194,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
         const stud = r.x + (k === 0 ? 21 : 7);
         out.push(`<path data-bond="${esc(it.key)}" d="M${rise} ${by} V${lane}${hopRun(rise, stud, lane, r.verts).replace(/^M\S+ \S+/, '')} V${by}" stroke="${GREEN}" stroke-width="1.6" fill="none"/>`);
         const lo = Math.max(stud, ...r.verts.filter((v) => v < rise));
-        out.push(`<text x="${(lo + rise) / 2}" y="${lane - 4}" text-anchor="middle" font-size="8" fill="${GREEN}">${esc(k === 0 ? `1C ${mm} mm² to ${to}` : `to ${to}`)}</text>`);
+        out.push(`<text x="${(lo + rise) / 2}" y="${lane - 4}" text-anchor="middle" font-size="8" fill="${GREEN}">${esc(k === 0 ? tr`1C ${mm} mm² to ${to}` : tr`to ${to}`)}</text>`);
       } else {
         // The RMU is on another row: the cable ends with the bar it goes to.
         out.push(`<path data-bond="${esc(it.key)}" d="M${rise} ${by} V${lane} h-24" stroke="${GREEN}" stroke-width="1.6" fill="none"/><text x="${rise - 28}" y="${lane + 3}" text-anchor="end" font-size="8" fill="${GREEN}">to ${esc(to)}</text>`);
@@ -271,7 +271,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
         const cx = (nx + bx) / 2, cy = TOP + 80;
         out.push(txSymbol(cx, cy));
         out.push(`<text x="${cx}" y="${cy - 22}" text-anchor="middle" font-weight="bold">${esc(unitTag)}</text><text x="${cx}" y="${cy - 34}" text-anchor="middle" font-size="8">${b.sourceKva} kVA · ${esc(b.vectorGroup ?? 'Dyn11')}</text>`);
-        out.push(`<text x="${bx - 5}" y="${cy + 30}" text-anchor="end" font-size="8" fill="#5b6b82">tank / body</text><text x="${nx + 5}" y="${cy + 30}" font-size="8" fill="#5b6b82">star point (N)</text>`);
+        out.push(`<text x="${bx - 5}" y="${cy + 30}" text-anchor="end" font-size="8" fill="#5b6b82">${tr('tank / body')}</text><text x="${nx + 5}" y="${cy + 30}" font-size="8" fill="#5b6b82">${tr('star point (N)')}</text>`);
         viaBar(bd, bx, `M${cx - 13} ${cy + 18} H${bx}`, TOP, PY);
         viaBar(n, nx, `M${cx + 13} ${cy + 18} H${nx}`, TOP, PY);
         // The next transformer's tank cable to the RMU bar passes over these two conductors.
@@ -311,7 +311,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
       out.push(`${ln(bx + 22, LT + 70, bx + 196, LT + 70, 2.6)}<text x="${bx + 12}" y="${LT + 74}" text-anchor="middle" font-weight="bold">N</text><text x="${bx + 196}" y="${LT + 84}" text-anchor="end" font-size="8" fill="#5b6b82">N isolated from earth</text>`);
       out.push(`${ln(bx + 22, eY, bx + 196, eY, 2.6, GREEN)}<text x="${bx + 12}" y="${eY + 4}" text-anchor="middle" font-weight="bold" fill="${GREEN}">E</text>`);
       // Panel body bonded to the E bar: from the enclosure wall at the bottom to the bar.
-      out.push(`<circle cx="${bx + 60}" cy="${LT + 130}" r="2.5" fill="${GREEN}"/><path d="M${bx + 60} ${LT + 130} V${eY}" stroke="${GREEN}" stroke-width="1.4" fill="none"/><circle cx="${bx + 60}" cy="${eY}" r="2.5" fill="${GREEN}"/><text x="${bx + 66}" y="${LT + 124}" font-size="8" fill="#5b6b82">panel body</text>`);
+      out.push(`<circle cx="${bx + 60}" cy="${LT + 130}" r="2.5" fill="${GREEN}"/><path d="M${bx + 60} ${LT + 130} V${eY}" stroke="${GREEN}" stroke-width="1.4" fill="none"/><circle cx="${bx + 60}" cy="${eY}" r="2.5" fill="${GREEN}"/><text x="${bx + 66}" y="${LT + 124}" font-size="8" fill="#5b6b82">${tr('panel body')}</text>`);
       // Board E bar → main earth bar → test link → pits.
       const by = LT + 236, mx = cx + 70;
       out.push(`<circle cx="${mx}" cy="${eY}" r="3" fill="${GREEN}"/><path d="M${mx} ${eY} V${by}" stroke="${GREEN}" stroke-width="1.6" fill="none"/>`);
@@ -332,7 +332,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
       if (fed.length) {
         const ex = cx + 80, shown = fed.slice(0, 3), more = fed.length - shown.length;
         out.push(`<path d="M${ex + 54} ${by + 5} H${ex + 8}" stroke="${GREEN}" stroke-width="1.2" stroke-dasharray="7 3 1.5 3" fill="none"/>`, headLeft(ex, by + 5));
-        [...shown.map((id) => `from ${id}`), ...(more ? [`+ ${more} more`] : [])].forEach((t, i) => out.push(`<text x="${ex + 12}" y="${by + 24 + i * 10}" font-size="8" fill="${GREEN}">${esc(t)}</text>`));
+        [...shown.map((id) => tr`from ${id}`), ...(more ? [tr`+ ${more} more`] : [])].forEach((t, i) => out.push(`<text x="${ex + 12}" y="${by + 24 + i * 10}" font-size="8" fill="${GREEN}">${esc(t)}</text>`));
       }
       spread(it, LP, 76);
       x += w + 20;
@@ -360,7 +360,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
         // Generator: circle with G and 3~, its name, rating and the board it supplies through the ATS.
         out.push(`<circle cx="${cx}" cy="${cy}" r="20" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="${cx}" y="${cy + 2}" text-anchor="middle" font-weight="bold" font-size="13">G</text><text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="7">3~</text>`);
         out.push(`<text x="${cx}" y="${cy - 40}" text-anchor="middle" font-size="8">${b.standby!.kva} kVA · ATS to ${esc(b.id)}</text><text x="${cx}" y="${cy - 28}" text-anchor="middle" font-weight="bold">${esc(genTag(genBoards.indexOf(b)))}</text>`);
-        out.push(`<text x="${nx - 5}" y="${cy + 16}" text-anchor="end" font-size="8" fill="#5b6b82">star point (N)</text><text x="${bx + 5}" y="${cy + 16}" font-size="8" fill="#5b6b82">frame / body</text>`);
+        out.push(`<text x="${nx - 5}" y="${cy + 16}" text-anchor="end" font-size="8" fill="#5b6b82">${tr('star point (N)')}</text><text x="${bx + 5}" y="${cy + 16}" font-size="8" fill="#5b6b82">${tr('frame / body')}</text>`);
         out.push(`<circle cx="${cx - 20}" cy="${cy}" r="3" fill="${GREEN}"/><circle cx="${cx + 20}" cy="${cy}" r="3" fill="${GREEN}"/>`);
         viaBar(n, nx, `M${cx - 20} ${cy} H${nx}`, GT, GP);
         viaBar(bd, bx, `M${cx + 20} ${cy} H${bx}`, GT, GP);
@@ -390,7 +390,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
     shown.forEach((p, i) => { pitX.set(p.id, cx + (i - (shown.length - 1) / 2) * PIT); pitY.set(p.id, PY); });
     const study = project.lightning, method = AIR_METHODS.find((m) => m.id === study?.method)?.label ?? '';
     out.push(`<rect x="${cx - 120}" y="${T + 46}" width="240" height="62" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="${cx - 120}" y="${T + 40}" font-weight="bold">LIGHTNING PROTECTION SYSTEM</text>`);
-    out.push(`<text x="${cx}" y="${T + 70}" text-anchor="middle" font-size="9">Air termination: ${esc(method)}</text><text x="${cx}" y="${T + 84}" text-anchor="middle" font-size="9">Down conductors, each with a test joint</text><text x="${cx}" y="${T + 98}" text-anchor="middle" font-size="8" fill="#5b6b82">${study?.lpsClass ? tr`Protection class ${esc(study.lpsClass)} (as entered)` : tr('Protection class not entered')}</text>`);
+    out.push(`<text x="${cx}" y="${T + 70}" text-anchor="middle" font-size="9">${tr`Air termination: ${esc(method)}`}</text><text x="${cx}" y="${T + 84}" text-anchor="middle" font-size="9">${tr('Down conductors, each with a test joint')}</text><text x="${cx}" y="${T + 98}" text-anchor="middle" font-size="8" fill="#5b6b82">${study?.lpsClass ? tr`Protection class ${esc(study.lpsClass)} (as entered)` : tr('Protection class not entered')}</text>`);
     out.push(`<path d="M${cx} ${T + 108} V${by}" stroke="${GREEN}" stroke-width="1.6" fill="none"/>`, earthBar(cx, by, 'EB-LP', 160));
     out.push(`<text x="${cx - 88}" y="${by + 9}" text-anchor="end">RING EARTH CONDUCTOR</text>`);
     shown.forEach((p, i) => {
@@ -401,11 +401,11 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
       const [a, b] = shown.map((p) => pitX.get(p.id)!);
       // Below the chambers and their tags.
       out.push(`<path d="M${a} ${PY + 58} V${PY + 84} H${b} V${PY + 58}" stroke="${GREEN}" stroke-width="1.4" stroke-dasharray="7 4" fill="none"/>`);
-      out.push(`<text x="${(a + b) / 2}" y="${PY + 78}" text-anchor="middle" font-size="9" fill="${GREEN}">${esc(ps[0].id)} … ${esc(ps[ps.length - 1].id)}: ${ps.length} pits on the ring earth conductor</text><text x="${(a + b) / 2}" y="${PY + 98}" text-anchor="middle" font-size="8" fill="#5b6b82">one at each down conductor — every pit is in the schedule</text>`);
+      out.push(`<text x="${(a + b) / 2}" y="${PY + 78}" text-anchor="middle" font-size="9" fill="${GREEN}">${esc(ps[0].id)} … ${esc(ps[ps.length - 1].id)}: ${tr`${ps.length} pits on the ring earth conductor`}</text><text x="${(a + b) / 2}" y="${PY + 98}" text-anchor="middle" font-size="8" fill="#5b6b82">${tr('one at each down conductor — every pit is in the schedule')}</text>`);
     }
     const met = L.items.find((i) => i.kind === 'lv')?.equipment;
     if (study?.bondedToMet) out.push(`<path d="M${cx + 80} ${by + 5} H${cx + 150}" stroke="${GREEN}" stroke-width="1.2" stroke-dasharray="7 3 1.5 3" fill="none"/>`, `<path d="M${cx + 150} ${by + 1.5} L${cx + 158} ${by + 5} L${cx + 150} ${by + 8.5} Z" fill="${GREEN}"/>`, `<text x="${cx + 162}" y="${by + 8}" font-size="8" fill="${GREEN}">bonded to MAIN EARTH BAR${met ? ` (EB-LV-${esc(met)})` : ''}</text>`);
-    else out.push(`<text x="${cx + 88}" y="${by + 8}" font-size="8" fill="#5b6b82">not bonded to the main earth bar</text>`);
+    else out.push(`<text x="${cx + 88}" y="${by + 8}" font-size="8" fill="#5b6b82">${tr('not bonded to the main earth bar')}</text>`);
     zone(40, T, w + 40, tr('LIGHTNING PROTECTION'));
     endRow(x0 + w + 20);
     y += BAND_H;
@@ -457,7 +457,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
   const badge = (x: number, y: number, p: (typeof L.pits)[number], end: boolean) => {
     const net = netOf.get(p.id);
     const [fill, stroke] = net?.ok === undefined ? ['#fff', '#5b6b82'] : net.ok ? ['#e8f5ec', GREEN] : ['#fdecea', '#c0392b'];
-    const t = `${p.measured} Ω${opts.mono && net?.ok === false ? ' FAIL' : ''}`, w = 10 + t.length * 5.4, bx = end ? x - w : x;
+    const t = `${p.measured} Ω${opts.mono && net?.ok === false ? tr(' FAIL') : ''}`, w = 10 + t.length * 5.4, bx = end ? x - w : x;
     return `<rect x="${bx}" y="${y}" width="${w}" height="13" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="0.8"/><text x="${bx + w / 2}" y="${y + 9.5}" text-anchor="middle" font-size="8" font-weight="bold" fill="${stroke}">${esc(t)}</text>`;
   };
   for (const p of L.pits) {
@@ -535,7 +535,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
     const it = L.items.find((item) => item.key === p.itemKey)!;
     const st = pitStatus(p);
     return [`${p.id} ${tagOf.get(p.id) ?? ''}`.trim(), `${it.equipment} / ${it.point}`, `${kindInfo(p.kind).label}${p.kind === 'lp' ? '' : ` / ${it.group}`}`, p.limitOhm !== undefined ? `${p.limitOhm} ohm` : tr('Not entered'), tr`1C ${mm} mm² Cu/PVC, ${L.electrodeM} m Cu-bonded rod`,
-      p.measured === undefined ? blank || tr('Not tested') : `${p.measured} ohm`, [p.date, p.by].filter(Boolean).join(', ') || blank, st === 'pass' ? 'PASS' : st === 'fail' ? 'FAIL' : blank];
+      p.measured === undefined ? blank || tr('Not tested') : `${p.measured} ohm`, [p.date, p.by].filter(Boolean).join(', ') || blank, st === 'pass' ? tr('PASS') : st === 'fail' ? 'FAIL' : blank];
   })];
   /** The pit schedule at x, its title above `top` + 30, tableW wide: the SVG and the y below it. */
   const columnsOf = (tableW: number) => [0.08, 0.19, 0.17, 0.06, 0.15, 0.09, 0.16, 0.1].map((f) => f * tableW);
@@ -585,7 +585,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
     const dy = top === undefined ? 0 : top - ly;
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="Arial" font-size="10" fill="#111">
   <rect width="${w}" height="${h}" fill="#fff"/>
-  <text x="${w / 2}" y="30" text-anchor="middle" font-size="14" font-weight="bold">EARTHING SCHEMATIC DIAGRAM</text><text x="${w / 2}" y="44" text-anchor="middle" font-size="9" fill="#5b6b82">Earthing system: ${esc(L.system.name)}${sub}</text>
+  <text x="${w / 2}" y="30" text-anchor="middle" font-size="14" font-weight="bold">${tr('EARTHING SCHEMATIC DIAGRAM')}</text><text x="${w / 2}" y="44" text-anchor="middle" font-size="9" fill="#5b6b82">${tr`Earthing system: ${esc(L.system.name)}`}${sub}</text>
   ${body}
   ${opts.working || inColumn || top === undefined ? '' : dy ? `<g transform="translate(0 ${dy})">${furniture}</g>` : furniture}
   ${sch}
@@ -661,7 +661,7 @@ function drawAt(project: Project, L: EarthLayout, includeSchedule: boolean, opts
     return {
       count,
       draw: (part: number, nos: (string | undefined)[] = []) => {
-        const no = (k: number) => nos[k] || `sheet ${k + 1}`;
+        const no = (k: number) => nos[k] || tr`sheet ${k + 1}`;
         const rows = Math.max(0, Math.min(per, n - part * per));
         const usedCols = Math.ceil(rows / perCol);
         const own = ends.find((e) => e.sheet === part);
