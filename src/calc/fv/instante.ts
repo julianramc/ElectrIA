@@ -1,6 +1,6 @@
 import type { Ref, Resultado } from '../resultado';
 import { irradianciaEnPlano, pasoVidrio, pasoVidrioDifusa, type Irradiancia, type Plano } from './irradiancia';
-import { posicionSolar, type Lugar } from './posicionSolar';
+import { posicionSolar, type Lugar, type Sol } from './posicionSolar';
 import { perdidasTotales_pct, potenciaAC_W, potenciaDC_W, temperaturaCelda_C, type Montaje } from './potencia';
 
 /** Lo que entrega un sistema fotovoltaico en un instante, con sus pasos. */
@@ -36,7 +36,7 @@ export interface SalidaInstante {
   ac_W: number;
 }
 
-const REFERENCIAS: Ref[] = [
+export const REFERENCIAS_FV: Ref[] = [
   { norma: 'NREL/TP-560-34302', numeral: 'SPA, posición del sol', edicion: '2008' },
   { norma: 'Perez y otros, Solar Energy 44(5)', numeral: 'Irradiancia difusa en plano inclinado', edicion: '1990' },
   { norma: 'SAND2004-3535', numeral: 'Temperatura de celda', edicion: '2004' },
@@ -46,14 +46,20 @@ const REFERENCIAS: Ref[] = [
 const num = (x: number, d = 1) => x.toLocaleString('es-CO', { maximumFractionDigits: d });
 const diaDelAnio = (ms: number) => Math.floor((ms - Date.UTC(new Date(ms).getUTCFullYear(), 0, 1)) / 86400000) + 1;
 
+/** Fracción de luz difusa que pasa el vidrio. Depende solo de la inclinación. */
+export interface PasoDifusa { cielo: number; suelo: number }
+export const pasoDifusaDe = (inclinacion_deg: number): PasoDifusa => ({ cielo: pasoVidrioDifusa(inclinacion_deg, 'cielo'), suelo: pasoVidrioDifusa(inclinacion_deg, 'suelo') });
+
+/** La luz que recibe la celda y la temperatura que alcanza: lo común entre un instante y el año completo (`anio.ts`). */
+export function luzYCelda(e: Pick<EntradaInstante, 'tiempo_ms' | 'plano' | 'irradiancia' | 'ambiente_C' | 'viento_ms' | 'albedo' | 'montaje'>, sol: Sol, difusa: PasoDifusa) {
+  const irr = irradianciaEnPlano(e.plano, e.irradiancia, diaDelAnio(e.tiempo_ms), sol, e.albedo);
+  const efectiva_Wm2 = irr.directa_Wm2 * pasoVidrio(irr.incidencia_deg) + irr.difusaCielo_Wm2 * difusa.cielo + irr.difusaSuelo_Wm2 * difusa.suelo;
+  return { irr, efectiva_Wm2, celda_C: temperaturaCelda_C(irr.global_Wm2, e.ambiente_C, e.viento_ms, e.montaje) };
+}
+
 export function instanteFv(e: EntradaInstante): Resultado<SalidaInstante> {
   const sol = posicionSolar(e.tiempo_ms, e.lugar);
-  const irr = irradianciaEnPlano(e.plano, e.irradiancia, diaDelAnio(e.tiempo_ms), sol, e.albedo);
-  const vidrio = pasoVidrio(irr.incidencia_deg);
-  const efectiva = irr.directa_Wm2 * vidrio
-    + irr.difusaCielo_Wm2 * pasoVidrioDifusa(e.plano.inclinacion_deg, 'cielo')
-    + irr.difusaSuelo_Wm2 * pasoVidrioDifusa(e.plano.inclinacion_deg, 'suelo');
-  const celda_C = temperaturaCelda_C(irr.global_Wm2, e.ambiente_C, e.viento_ms, e.montaje);
+  const { irr, efectiva_Wm2: efectiva, celda_C } = luzYCelda(e, sol, pasoDifusaDe(e.plano.inclinacion_deg));
   const perdidas = perdidasTotales_pct(e.perdidas_pct);
   const dc_W = potenciaDC_W(efectiva, celda_C, e.pico_W, e.gammaPmax_pct) * (1 - perdidas / 100);
   const ac_W = potenciaAC_W(dc_W, e.nominalAC_W, e.rendimientoInversor_pct);
@@ -91,6 +97,6 @@ export function instanteFv(e: EntradaInstante): Resultado<SalidaInstante> {
       },
       { nombre: 'Potencia AC', formula: 'Potencia DC por el rendimiento del inversor a esa carga', valor: ac_W, unidad: 'W' }
     ],
-    advertencias, referencias: REFERENCIAS
+    advertencias, referencias: REFERENCIAS_FV
   };
 }

@@ -50,7 +50,6 @@ const LightningStudy = lazy(() => import('./components/studies/LightningStudy'))
 const SheetsPage = lazy(() => import('./components/sheets/SheetsPage'));
 const SpecPage = lazy(() => import('./components/spec/SpecPage'));
 const SolarStudy = lazy(() => import('./components/studies/SolarStudy'));
-const RadiacionSitio = lazy(() => import('./components/RadiacionSitio'));
 const StudyReportsView = lazy(() => import('./components/docs/StudyReportsView'));
 const HerramientasBolsillo = lazy(() => import('./components/HerramientasBolsillo'));
 const QuickCalcs = lazy(() => import('./components/QuickCalcs'));
@@ -2365,7 +2364,6 @@ export default function App() {
               />
             )}
             {!estudioDisponible(project, view) && <EstudioNoDisponible onAjustes={() => setShowSettings(true)} />}
-            {view === 'solar' && !estudioDisponible(project, view) && <RadiacionSitio datos={project.radiacion} onCambio={(radiacion) => setProject({ ...project, radiacion }, { step: true })} onEstado={setStatus} />}
             {view === 'engines' && estudioDisponible(project, view) && (
               <>
                 <section className="stage"><h3>{tr('Load flow — engine comparison')}</h3></section>
@@ -2461,7 +2459,7 @@ export default function App() {
             {view === 'enclosure' && <EnclosureSizing key={board?.id} project={project} boardId={board?.id} onChange={(p) => setProject(p, { step: true })} onStatus={setStatus} />}
             {view === 'substation-area' && <SubstationAreaView project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} />}
             {view === 'ups' && <UpsStudy project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} />}
-            {view === 'solar' && estudioDisponible(project, view) && <SolarStudy project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} />}
+            {view === 'solar' && <SolarStudy project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} />}
             {view === 'lightning' && <LightningStudy project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} />}
             {view === 'sheets' && <SheetsPage openSheetId={sheetToOpen} project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} onUndo={history.undo} />}
             {view === 'specification' && <SpecPage project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} onUndo={history.undo} />}

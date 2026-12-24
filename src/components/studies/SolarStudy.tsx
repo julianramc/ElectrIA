@@ -1,15 +1,19 @@
 import { tr } from '../../idioma';
 import { useState } from 'react';
 import type { Project } from '../../types';
-import { INVERTER_KW, PV_DEFAULTS, VMP_COEFF_ESTIMATE_PCT, acConnection, sizePv, type PvInverter, type PvMode, type PvPanel, type PvSystem } from '../../calc/solar';
+import { INVERTER_KW, VMP_COEFF_ESTIMATE_PCT, acConnection, type PvInverter, type PvMode, type PvPanel, type PvSystem } from '../../calc/solar';
 import { pvConnection, pvToSld } from '../../model/pvFeeder';
 import { boardsInSupplyOrder } from '../../calc/summary';
 import { buildPvReportHtml } from '../../docs/upsSolarReport';
 import { safeFileName, savePdf } from '../../util/files';
 import { NumField, Page } from '../ui';
 import { txt } from '../../util/format';
-import { fasesDe } from '../../calc/sistema';
 import { letraFase } from '../../calc/co/tablero';
+import { sizeText } from '../../calc/cableTable';
+import { esTrifilar, fasesDe } from '../../calc/sistema';
+import { disenoFv } from '../../calc/fv/proyecto';
+import { resumenRadiacion, type DatosSolares } from '../../calc/fv/datosSolares';
+import EnergiaAnual from '../EnergiaAnual';
 import RadiacionSitio from '../RadiacionSitio';
 
 const f1 = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 1 });
@@ -25,11 +29,16 @@ export default function SolarStudy({ project, onChange, onStatus }: {
   onChange: (p: Project, step?: boolean) => void;
   onStatus: (m: string) => void;
 }) {
-  const s: PvSystem = { ...PV_DEFAULTS, ...project.pv, panel: { ...PV_DEFAULTS.panel, ...project.pv?.panel }, inverter: { ...PV_DEFAULTS.inverter, ...project.pv?.inverter } };
+  const { pv: s, r, anio, hayEnergia } = disenoFv(project);
+  const trifilar = esTrifilar(project), co = project.perfil === 'co', conSitio = co || !!project.radiacion;
   const set = (p: Partial<PvSystem>, step = false) => onChange({ ...project, pv: { ...s, ...p } }, step);
   const setPanel = (p: Partial<PvPanel>) => set({ panel: { ...s.panel, ...p } });
   const setInv = (p: Partial<PvInverter>) => set({ inverter: { ...s.inverter, ...p } });
-  const r = sizePv(s, project.voltageV);
+  // Otro sitio trae otras temperaturas: las de la cadena salen de sus datos y se pueden cambiar después.
+  const setSitio = (radiacion: DatosSolares) => {
+    const v = resumenRadiacion(radiacion).valor;
+    onChange({ ...project, radiacion, ...(project.pv && v ? { pv: { ...s, tMinC: v.ambienteMin_C, tMaxC: v.ambienteMax_C, tAvgC: v.ambienteDia_C } } : {}) }, true);
+  };
   const boards = boardsInSupplyOrder(project);
   const target = s.boardId ?? boards[0]?.id ?? '';
   const pvId = `PV-${target}`;
@@ -47,12 +56,12 @@ export default function SolarStudy({ project, onChange, onStatus }: {
     }
     const sized = res.feeder;
     onChange(res.project, true);
-    onStatus(tr`${res.existing ? tr('Updated') : tr('Added')} ${pvId} on ${target}: ${txt.plain(acKw, 1)} kW ${s.inverter.phases === 1 ? tr`one-phase${sized.phase ? tr` on ${sized.phase}` : tr(' (phase not set)')}` : tr('three-phase')}, ${sized.breakerRatingA} A, ${sized.cores}C × ${sized.cableCsaMm2} mm² — press Run (F5)`);
+    onStatus(tr`${res.existing ? tr('Updated') : tr('Added')} ${pvId} on ${target}: ${txt.plain(acKw, 1)} kW ${s.inverter.phases === 3 ? tr('three-phase') : sized.phase === 'RYB' ? tr('on both phases, 240 V') : tr`one-phase${sized.phase ? tr` on ${sized.phase}` : tr(' (phase not set)')}`}, ${sized.breakerRatingA} A, ${sized.cores}C × ${sizeText(sized.cableCsaMm2)} — press Run (F5)`);
   }
   async function exportPdf() {
     setBusy(true);
     try {
-      const m = await savePdf(tr`${safeFileName(project.name)} - Solar PV sizing.pdf`, buildPvReportHtml(project, s, r), { pageSize: 'A4', landscape: false, cssPages: true }, { output: 'pvReport', project });
+      const m = await savePdf(tr`${safeFileName(project.name)} - Solar PV sizing.pdf`, buildPvReportHtml(project, s, r, anio), { pageSize: 'A4', landscape: false, cssPages: true }, { output: 'pvReport', project });
       if (m) onStatus(m);
     } finally {
       setBusy(false);
@@ -69,10 +78,15 @@ export default function SolarStudy({ project, onChange, onStatus }: {
   return (
     <Page
       title={tr('Solar PV — panels and inverter')}
-      intro={tr('Size the array by kWp, by roof area or by daily energy; the string length comes from the panel voltages at the site\'s coldest and hottest cell temperatures against the inverter\'s DC and MPPT limits (IEC 62548). Yield = kWp × peak sun hours × performance ratio. Enter the chosen panel\'s and inverter\'s datasheet values — the defaults are generic.')}
+      intro={conSitio
+        ? tr('Size the array by kWp, by roof area or by daily energy; the string length comes from the panel voltages at the site\'s coldest and hottest cell temperatures against the inverter\'s DC and MPPT limits (IEC 62548). The energy of the year is simulated hour by hour with the radiation data of the site. Enter the chosen panel\'s and inverter\'s datasheet values — the defaults are generic.')
+        : tr('Size the array by kWp, by roof area or by daily energy; the string length comes from the panel voltages at the site\'s coldest and hottest cell temperatures against the inverter\'s DC and MPPT limits (IEC 62548). Yield = kWp × peak sun hours × performance ratio. Enter the chosen panel\'s and inverter\'s datasheet values — the defaults are generic.')}
       actions={<button className="chip primary" disabled={busy || !r.panels} onClick={exportPdf}>{busy ? tr('Exporting…') : tr('Export PDF')}</button>}
     >
-      <RadiacionSitio datos={project.radiacion} onCambio={(radiacion) => onChange({ ...project, radiacion }, true)} onEstado={onStatus} />
+      <div className="ed-pareja">
+        <RadiacionSitio datos={project.radiacion} onCambio={setSitio} onEstado={onStatus} />
+        {conSitio && <EnergiaAnual datos={project.radiacion} pv={s} r={r} anio={anio} onCambio={(p) => set(p, true)} />}
+      </div>
       <div className="sr-grid">
         <section className="sr-box">
           <h4>{tr('Array')}</h4>
@@ -88,16 +102,19 @@ export default function SolarStudy({ project, onChange, onStatus }: {
           {s.mode === 'energy' && <NumField label={tr('Energy')} unit="kWh/day" value={s.dailyKwh} min={0} onSet={(v) => set({ dailyKwh: v })} />}
           <NumField label={tr('Roof usable for panels')} unit="%" value={s.roofUsePct} min={10} max={100} onSet={(v) => set({ roofUsePct: v ?? 60 })} title={tr('Access paths, setbacks, row spacing and shading')} />
           <NumField label={tr('DC / AC ratio')} value={s.dcAcRatio} min={0.8} max={1.6} onSet={(v) => set({ dcAcRatio: v ?? 1.2 })} />
-          <h4 className="sr-sub">{tr('Site (Dubai defaults)')}</h4>
-          <NumField label={tr('Peak sun hours')} unit="kWh/m²/day" value={s.peakSunHours} min={1} onSet={(v) => set({ peakSunHours: v ?? 5.8 })} />
+          <h4 className="sr-sub">{conSitio ? tr('Site temperatures') : tr('Site (Dubai defaults)')}</h4>
+          {!conSitio && <NumField label={tr('Peak sun hours')} unit="kWh/m²/day" value={s.peakSunHours} min={1} onSet={(v) => set({ peakSunHours: v ?? 5.8 })} />}
           <NumField label={tr('Min ambient')} unit="°C" value={s.tMinC} onSet={(v) => set({ tMinC: v ?? 10 })} />
           <NumField label={tr('Max ambient')} unit="°C" value={s.tMaxC} onSet={(v) => set({ tMaxC: v ?? 48 })} />
-          <NumField label={tr('Average daytime ambient')} unit="°C" value={s.tAvgC} onSet={(v) => set({ tAvgC: v ?? 35 })} />
-          <h4 className="sr-sub">{tr('Losses')}</h4>
-          <NumField label={tr('Soiling')} unit="%" value={s.soilingPct} min={0} onSet={(v) => set({ soilingPct: v ?? 0 })} />
-          <NumField label={tr('Mismatch')} unit="%" value={s.mismatchPct} min={0} onSet={(v) => set({ mismatchPct: v ?? 0 })} />
-          <NumField label={tr('DC cable')} unit="%" value={s.dcCablePct} min={0} onSet={(v) => set({ dcCablePct: v ?? 0 })} />
-          <NumField label={tr('AC cable')} unit="%" value={s.acCablePct} min={0} onSet={(v) => set({ acCablePct: v ?? 0 })} />
+          {conSitio && <p className="m">{tr('The minimum is the lowest of the year of data. If you know a lower one at the site, enter it: cold raises the string voltage.')}</p>}
+          {!conSitio && <>
+            <NumField label={tr('Average daytime ambient')} unit="°C" value={s.tAvgC} onSet={(v) => set({ tAvgC: v ?? 35 })} />
+            <h4 className="sr-sub">{tr('Losses')}</h4>
+            <NumField label={tr('Soiling')} unit="%" value={s.soilingPct} min={0} onSet={(v) => set({ soilingPct: v ?? 0 })} />
+            <NumField label={tr('Mismatch')} unit="%" value={s.mismatchPct} min={0} onSet={(v) => set({ mismatchPct: v ?? 0 })} />
+            <NumField label={tr('DC cable')} unit="%" value={s.dcCablePct} min={0} onSet={(v) => set({ dcCablePct: v ?? 0 })} />
+            <NumField label={tr('AC cable')} unit="%" value={s.acCablePct} min={0} onSet={(v) => set({ acCablePct: v ?? 0 })} />
+          </>}
           <NumField label={tr('Tariff')} unit="per kWh" value={s.tariff} optional onSet={(v) => set({ tariff: v })} />
           <NumField label={tr('Grid emission factor')} unit="kg CO₂/kWh" value={s.gridKgPerKwh} min={0} onSet={(v) => set({ gridKgPerKwh: v ?? 0.4 })} />
         </section>
@@ -129,14 +146,14 @@ export default function SolarStudy({ project, onChange, onStatus }: {
           </label>
           <label className="nf"><span>{tr('Phases')}</span>
             <select value={s.inverter.phases} onChange={(e) => setInv({ phases: +e.target.value as 1 | 3 })}>
-              <option value={3}>{tr('3-phase')}</option><option value={1}>{tr('1-phase')}</option>
+              {(!trifilar || s.inverter.phases === 3) && <option value={3}>{tr('3-phase')}</option>}<option value={1}>{tr('1-phase')}</option>
             </select>
           </label>
           {s.inverter.phases === 1 && (
             <label className="nf" title={tr('Which phase the one-phase connection uses. Not set: the generation is spread evenly over R / Y / B in the board\'s phase totals.')}>
               <span>{tr('Connected to')}</span>
               <select value={s.acPhase ?? ''} onChange={(e) => set({ acPhase: (e.target.value || undefined) as PvSystem['acPhase'] })}>
-                <option value="">{tr('Phase not set')}</option>{fasesDe(project).map((f) => <option key={f} value={f}>{letraFase(project, f)}</option>)}
+                <option value="">{trifilar ? tr('Both phases, 240 V') : tr('Phase not set')}</option>{fasesDe(project).map((f) => <option key={f} value={f}>{letraFase(project, f)}</option>)}
               </select>
             </label>
           )}
@@ -153,10 +170,10 @@ export default function SolarStudy({ project, onChange, onStatus }: {
         <div><span>{tr('Array')}</span><b>{tr`${r.panels} × ${s.panel.pmaxW} W = ${txt.power(r.kwp)} kWp`}</b><small>{tr`${r.strings} strings × ${r.perString} panels`}</small></div>
         <div><span>{tr('Inverters')}</span><b>{tr`${r.inverters} × ${s.inverter.acKw} kW = ${txt.plain(acKw, 1)} kW`}</b><small>{tr`DC/AC ${r.dcAcRatio.toFixed(2)} · ${r.stringsPerMppt} string${r.stringsPerMppt === 1 ? '' : 's'} per MPPT`}</small></div>
         <div><span>{tr('Area')}</span><b>{tr`${txt.size(r.arrayAreaM2)} m² of panels`}</b><small>{tr`≈ ${txt.size(r.roofNeededM2)} m² of roof at ${s.roofUsePct} % use`}</small></div>
-        <div><span>{tr('Energy')}</span><b>{tr`${txt.energy(r.dailyKwh)} kWh/day · ${txt.energy(r.annualKwh / 1000)} MWh/yr`}</b><small>{tr`${f0(r.specificYield)} kWh/kWp · PR ${f1(r.prPct)} %`}</small></div>
-        <div><span>{tr('Savings / CO₂')}</span><b>{r.savings !== undefined ? tr`${txt.fixed(r.savings, 2)} per year` : '—'}</b><small>{tr`${f1(r.co2Tonnes)} t CO₂ avoided per year`}</small></div>
+        {hayEnergia && <div><span>{tr('Energy')}</span><b>{tr`${txt.energy(r.dailyKwh)} kWh/day · ${txt.energy(r.annualKwh / 1000)} MWh/yr`}</b><small>{tr`${f0(r.specificYield)} kWh/kWp · PR ${f1(r.prPct)} %`}</small></div>}
+        {hayEnergia && (!co || r.savings !== undefined || r.co2Tonnes > 0) && <div><span>{tr('Savings / CO₂')}</span><b>{r.savings !== undefined ? tr`${txt.fixed(r.savings, 2)} per year` : '—'}</b><small>{tr`${f1(r.co2Tonnes)} t CO₂ avoided per year`}</small></div>}
         {conn && <div><span>{tr('SLD connection')}</span><b className={conn.ok ? '' : 'bad'}>{conn.ok ? tr('Can be built') : tr('Not as one connection')}</b><small className={conn.ok ? '' : 'bad'}>{conn.text}</small></div>}
-        <div><span>{tr('AC connection')}</span><b className={r.acBreakerNoFit ? 'bad' : ''}>{txt.current(r.acCurrentA)} A · {r.acBreakerNoFit ? tr('No suitable breaker in the available list') : r.acBreakerA ? tr`${r.acBreakerA} A breaker` : tr('no breaker (no generation)')}</b>{r.acBreakerNoFit && <small className="bad">{tr`needs ${txt.current(r.acBreakerRequiredA)} A (1.25 × I); largest available ${r.acBreakerMaxA} A`}</small>}<small>{acConnection(s, project.voltageV).text}{s.inverter.phases === 1 && r.inverters > 1 ? tr` · ${r.inverters} inverters counted together on one phase connection` : ''}</small></div>
+        <div><span>{tr('AC connection')}</span><b className={r.acBreakerNoFit ? 'bad' : ''}>{txt.current(r.acCurrentA)} A · {r.acBreakerNoFit ? tr('No suitable breaker in the available list') : r.acBreakerA ? tr`${r.acBreakerA} A breaker` : tr('no breaker (no generation)')}</b>{r.acBreakerNoFit && <small className="bad">{tr`needs ${txt.current(r.acBreakerRequiredA)} A (1.25 × I); largest available ${r.acBreakerMaxA} A`}</small>}<small>{acConnection(s, project.voltageV, project).text}{s.inverter.phases === 1 && r.inverters > 1 ? tr` · ${r.inverters} inverters counted together on one phase connection` : ''}</small></div>
       </div>
 
       <h3 className="section-title">{tr('String design check')}</h3>

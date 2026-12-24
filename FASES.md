@@ -10,13 +10,13 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | --- | --- | --- |
 | 0. Cimientos | Casi cerrada | Compilar el APK en GitHub e instalarlo en un celular real |
 | 1. Perfil Colombia | Cerrada | Nada que bloquee; quedan mejoras anotadas |
-| 2. Solar y conductores | En curso | 2.1 y 2.2 hechas; faltan 2.3 a 2.8 |
+| 2. Solar y conductores | En curso | 2.1 a 2.3 hechas; faltan 2.4 a 2.8 |
 | 3. Protección y memorias | Sin empezar | 3.1 a 3.6 |
 | 4. Media tensión | Sin empezar | 4.1 a 4.4 |
 | 5. Copiloto IA y rayos | Sin empezar | 5.1 a 5.6 |
 | 6. Pulido y publicación | Sin empezar | 6.1 a 6.5 |
 
-**Siguiente tarea: 2.3.**
+**Siguiente tarea: 2.4.**
 
 ## Cómo tomar una tarea
 
@@ -86,16 +86,8 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
   5 kWp coincide con pvlib en más de 10 cifras. Ninguna pantalla lo usa todavía.
 - [x] **2.2** Datos de radiación por ubicación: 32 capitales en la app, sin internet, y archivo importado para cualquier otro sitio. Se guardan en el proyecto. Medellín da
   1.837 kWh/m² al año. Las decisiones están en `CONTINUAR.md`.
-
-### 2.3 Simulación de un año
-
-- **Qué hacer:** energía AC por hora, mes y año, rendimiento específico (kWh/kWp) y relación de desempeño, con las cadenas e inversores de `src/calc/solar.ts`.
-- **Cuidado:** calcular el sol en el minuto :30 UTC del dato. `pasoVidrioDifusa` depende solo de la inclinación: una vez por plano.
-- **Viento:** el modelo de Sandia lo pide a 10 m y la NSRDB lo da a 2 m. Corregirlo con un perfil que tenga fuente y probar su efecto.
-- **Pérdidas:** cada una visible y editable, con su valor por defecto y su fuente. Con varios años reales se puede dar P50 y P90.
-- **Solar en 120/240 V:** está bloqueado hoy; habilitarlo aquí.
-- **Pantalla:** Tarjeta de cálculo y gráfica mensual. Aclarar que es una estimación y con qué datos.
-- **Lista cuando** el año completo de 5 kWp en Medellín queda a menos de 3 % de pvlib desde la pantalla, no solo en la prueba.
+- [x] **2.3** Simulación de un año, hora por hora, en la página Solar y también en 120/240 V: energía de cada mes, kWh/kWp, relación de desempeño y cada pérdida
+  editable. 5 kWp en Medellín dan 6.613 kWh al año, igual que pvlib. Queda pendiente dar P50 y P90 con varios años reales.
 
 ### 2.4 Baterías
 

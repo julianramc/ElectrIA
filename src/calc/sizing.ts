@@ -251,7 +251,9 @@ export function recommend(project: Project, f: Feeder, mode: SelectionMode = 'fi
   // Capacitor banks: In ≥ 1.43 × rated current (IEC 60831 — 1.3 for
   // harmonics × 1.1 capacitance tolerance); otherwise keep loading < 85 %.
   const limits = limitsApply(f) ? sizingLimitsOf(project) : undefined;
-  const minIn = nextStandard(breakerRatings(), Math.max(f.kvar ? ib * 1.43 : ibBreaker / 0.85, minBreakerA(limits, f)));
+  // En Colombia, la salida de un inversor solar lleva al menos 125 % de su corriente (NTC 2050, 705.60(B)): I ÷ 0,85 es solo 118 %.
+  const margen = f.loadType === 'pv' && enColombia() ? 1.25 : 1 / 0.85;
+  const minIn = nextStandard(breakerRatings(), Math.max(f.kvar ? ib * 1.43 : ibBreaker * margen, minBreakerA(limits, f)));
   const breakerRatingA = mode === 'fix' && minIn !== undefined && f.breakerRatingA >= minIn ? f.breakerRatingA : minIn;
   const faultKA = faultWithUnits(project, f.boardId, feederStartZ(project, f)).ikKa; // a tap-off MCCB: the fault at its tap-off
   const minIcu = nextStandard(icuSteps(), faultKA);

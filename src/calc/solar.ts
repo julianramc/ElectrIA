@@ -1,5 +1,10 @@
 import { tr } from '../idioma';
-import { STANDARD_BREAKER_A } from './sizing';
+import type { Project } from '../types';
+import type { PerdidasFv } from './fv/perdidas';
+import type { Montaje } from './fv/potencia';
+import { enColombia } from './perfilActivo';
+import { esTrifilar } from './sistema';
+import { breakerRatings, STANDARD_BREAKER_A } from './sizing';
 import { fig } from '../util/format';
 
 /** Solar PV sizing: number of panels, inverters, string design and yield.
@@ -67,10 +72,26 @@ export interface PvSystem {
   /** One-phase inverters: the phase they connect to (R / Y / B). Blank = not set — the app then
    * spreads the generation evenly over R / Y / B in the board's phase totals (no phase is assumed). */
   acPhase?: 'R' | 'Y' | 'B';
+  /** Para la energía del año con los datos del sitio (calc/fv/anio). Grados: 0 acostado, 90 vertical. */
+  inclinacion_deg?: number;
+  /** Hacia dónde mira el panel, desde el norte: 90 oriente, 180 sur. */
+  azimut_deg?: number;
+  montaje?: Montaje;
+  /** Solo las que el usuario cambió; las demás son las de PVWatts (calc/fv/perdidas). */
+  perdidas_pct?: PerdidasFv;
 }
 
-/** The AC connection's voltage: phase-to-neutral for one-phase inverters, line-to-line for three-phase. */
-export function acConnection(pv: Pick<PvSystem, 'inverter'>, systemV: number): { volts: number; text: string } {
+/** Lo que sizePv necesita saber de la red y del sitio, aparte de la tensión. */
+export interface OpcionesPv {
+  supplySystem?: Project['supplySystem'];
+  /** Energía de 1 kWp en un día promedio, calculada con los datos del sitio. Sin ella: horas de sol pico × PR. */
+  kWhPorKwpDia?: number;
+}
+
+/** The AC connection's voltage: phase-to-neutral for one-phase inverters, line-to-line for three-phase.
+ * En una red 120/240 V trifilar, un inversor monofásico va entre las dos fases, a 240 V, salvo que se le ponga una fase: entonces va a 120 V. */
+export function acConnection(pv: Pick<PvSystem, 'inverter' | 'acPhase'>, systemV: number, red: Pick<OpcionesPv, 'supplySystem'> = {}): { volts: number; text: string } {
+  if (esTrifilar(red)) return pv.acPhase ? { volts: systemV / 2, text: `Monofásica, ${systemV / 2} V entre fase y neutro` } : { volts: systemV, text: `Monofásica, ${systemV} V entre las dos fases` };
   return pv.inverter.phases === 3
     ? { volts: systemV, text: tr`3-phase, ${systemV} V line-to-line` }
     : { volts: systemV / Math.sqrt(3), text: tr`1-phase, ${Math.round(systemV / Math.sqrt(3))} V phase-to-neutral` };
@@ -144,9 +165,9 @@ export interface PvResult {
 /** Breakers the AC connection is chosen from: the app's shared list (the same as the general cable and
  * breaker sizing, from 16 A — up to 4000 A with the built-in list), so the Solar page can't refuse a
  * rating the SLD sizing would use. Never clamped to the largest: a load above it is reported as no fit. */
-const breakers = () => STANDARD_BREAKER_A.filter((b) => b >= 16);
+const breakers = () => (enColombia() ? breakerRatings().filter((b) => b >= 15) : STANDARD_BREAKER_A.filter((b) => b >= 16));
 
-export function sizePv(s: PvSystem, voltageV = 400): PvResult {
+export function sizePv(s: PvSystem, voltageV = 400, o: OpcionesPv = {}): PvResult {
   const p = s.panel;
   const inv = s.inverter;
   const notes: string[] = [];
@@ -158,7 +179,7 @@ export function sizePv(s: PvSystem, voltageV = 400): PvResult {
   const tCellAvg = s.tAvgC + ((p.noctC - 20) / 800) * 1000 * 0.8; // average daytime irradiance ≈ 800 W/m²
   const tempLoss = Math.max(0, -(p.gammaPmaxPct / 100) * (tCellAvg - 25));
   const pr = (1 - tempLoss) * (1 - s.soilingPct / 100) * (1 - s.mismatchPct / 100) * (1 - s.dcCablePct / 100) * (1 - s.acCablePct / 100) * (inv.efficiencyPct / 100);
-  const perKwpDaily = s.peakSunHours * pr;
+  const perKwpDaily = o.kWhPorKwpDia ?? s.peakSunHours * pr;
 
   // Number of panels.
   const panelArea = p.lengthM * p.widthM;
@@ -217,7 +238,9 @@ export function sizePv(s: PvSystem, voltageV = 400): PvResult {
   const dailyKwh = kwp * perKwpDaily;
   const annualKwh = dailyKwh * 365;
   const acKw = inverters * inv.acKw;
-  const acCurrentA = inv.phases === 3 ? (acKw * 1000) / (Math.sqrt(3) * voltageV) : (acKw * 1000) / (voltageV / Math.sqrt(3));
+  if (inv.phases === 3 && esTrifilar(o)) bad('El inversor es trifásico y la red es monofásica trifilar 120/240 V. Elige uno monofásico.');
+  if (inv.phases === 1 && enColombia() && !esTrifilar(o) && voltageV < 250) warn(`El inversor monofásico se calcula entre fase y neutro, a ${Math.round(voltageV / Math.sqrt(3))} V. Si el tuyo se conecta entre dos fases a ${voltageV} V, esa conexión todavía no está en la app.`);
+  const acCurrentA = inv.phases === 3 ? (acKw * 1000) / (Math.sqrt(3) * voltageV) : (acKw * 1000) / acConnection(s, voltageV, o).volts;
   const list = breakers();
   const acBreakerRequiredA = acCurrentA * 1.25;
   const acBreakerMaxA = list[list.length - 1];

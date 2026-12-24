@@ -51,7 +51,7 @@ describe('cambiar de perfil sin perder datos', () => {
   });
   it('en trifilar no se ofrecen los estudios sin adaptar', () => {
     const p = cambiarPerfil(newProject('X'), 'co');
-    expect([estudioDisponible(p, 'engines'), estudioDisponible(p, 'solar'), estudioDisponible(p, 'voltage-drop'), estudioDisponible(cambiarSistema(p, '3f4h-120-208'), 'solar')]).toEqual([false, false, true, true]);
+    expect([estudioDisponible(p, 'engines'), estudioDisponible(p, 'solar'), estudioDisponible(p, 'voltage-drop'), estudioDisponible(cambiarSistema(p, '3f4h-120-208'), 'solar')]).toEqual([false, true, true, true]); // solar, desde la 2.3
   });
 });
 

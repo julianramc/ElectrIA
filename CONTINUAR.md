@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 23 dic 2026 · Rama: `fase-2-2-datos-solares` (incluye la 2.1) · Base: LV Design Studio v2.559.0
+Actualizado: 23 dic 2026 · Rama: `fase-2-3-simulacion-anual` (parte de `fase-2-2-datos-solares`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 2.3, simulación de un año.** La Fase 1 está unida a `main`; la 2.1 y la 2.2 van juntas en el PR de esta rama.
+**Siguiente tarea: 2.4, baterías.** La Fase 1 está unida a `main`. La 2.1 y la 2.2 van en el PR #1, que se une primero; la 2.3 va en el siguiente.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -241,3 +241,17 @@ pasando. Cumplido.
   - **Corregido de paso:** un proyecto de Colombia guardado no abría desde la lista con la app recién iniciada ("Sin datos de cable para 26,67 mm²"). Se calculaba
     con las tablas IEC del proyecto anterior. `loadIntoApp` ya pone el perfil antes de calcular; lo cuida `src/AppAbrirColombia.test.tsx`.
   - `tools/solar/ciudades.py` vuelve a generar los archivos de las capitales. `tools/solar/nsrdb.py` lee cualquier punto, año típico o real.
+- [x] **2.3** Simulación de un año. `simularAnio` (`src/calc/fv/anio.ts`) recorre el año de datos del proyecto; `disenoFv` (`src/calc/fv/proyecto.ts`) arma el sistema del
+  proyecto y es lo que usan la página, el reporte, el resumen y las cantidades, para que todos digan lo mismo.
+  - **Resultado:** 5 kWp en Medellín, 10° al sur, sobre el techo: 6.613 kWh al año. Coincide con pvlib en más de 8 cifras en el año y en cada mes, en dos orientaciones.
+    `tools/solar/referencia_anual.py` genera los valores esperados. `src/components/studies/SolarStudy.test.tsx` lo comprueba desde la pantalla (criterio: 3 %).
+  - **Viento:** pasa de 2 a 10 m con la ley de potencia y exponente 0,219 (Menicucci y Hall, 1985, SAND84-2530; `windspeed_powerlaw` de pvlib). Efecto medido: 0,08 % en
+    Medellín y hasta 0,74 % en San Andrés. Ese exponente es para terreno abierto; en ciudad cambia, pero el efecto es de ese mismo tamaño.
+  - **Pérdidas:** las nueve de PVWatts versión 5 (NREL/TP-6A20-62641, tabla 6), 14,1 % en total, sin la de nieve. Son supuestos generales y se cambian una por una.
+  - **Colombia sin valores inventados:** no hay tarifa ni factor de emisión de partida. Las temperaturas salen de los datos del sitio. Sin ciudad elegida no se dimensiona por energía.
+  - **120/240 V:** el inversor monofásico va entre las dos fases, a 240 V: 5 kW son 20,8 A e interruptor de 30 A. Uno trifásico se rechaza. Se puede elegir una sola fase (120 V).
+  - **Interruptor del inversor:** el unifilar usaba la regla general, I ÷ 0,85, y ponía 25 A. En Colombia usa el 125 % de la NTC 2050, 705.60(B): 30 A y 10 AWG para 5 kW.
+  - **Pendiente:** comprobar el barraje del tablero donde entra el inversor, 705.12(B)(2)(3).
+  - **Pendiente:** un inversor monofásico conectado entre dos fases de una red 208Y/120 V. La app lo calcula entre fase y neutro y lo avisa.
+  - **Pendiente:** P50 y P90. El año típico no los da; hacen falta varios años reales del mismo sitio.
+  - **Pendiente:** los proyectos sin datos del sitio y sin perfil Colombia siguen con las horas de sol pico y las pérdidas de siempre. Es a propósito: los resultados IEC no cambian.

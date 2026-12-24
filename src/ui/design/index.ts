@@ -6,3 +6,4 @@ import './heredado.css';
 export * from './componentes';
 export { entrarPagina, revelarDesde } from './movimiento';
 export { Conductores } from './Conductores';
+export { BarrasMes } from './BarrasMes';
