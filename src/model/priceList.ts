@@ -2,6 +2,7 @@ import { tr } from '../idioma';
 import { pushLibrary } from '../database/librarySync';
 import type { BomItem, BomSection } from '../calc/bom';
 import { BOM_SECTIONS } from '../calc/bom';
+import { totalPresupuesto, type Aiu } from '../calc/co/presupuesto';
 import { enColombia } from '../calc/perfilActivo';
 import { breakerRateAed, cableRatePerM, monedaBase } from '../data/rates';
 import { catalog, catalogRate } from '../database/catalog';
@@ -127,6 +128,7 @@ export interface BoqCustom {
   wastage?: Record<string, number>; // % per section, on design quantities
   discountPct?: number;
   vatPct?: number; // VAT on the total after markup and discount, e.g. 5 (UAE)
+  aiu?: Aiu; // perfil Colombia: administración, imprevistos, utilidad e IVA, en lugar de margen, descuento e IVA sobre todo
   document?: BoqDocument; // cover page and footer of the PDF BOQ
   makes?: BoqMakeList; // approved makes, specification references and preambles (copy of an office list)
 }
@@ -178,7 +180,7 @@ export interface PricedBom {
 }
 
 export const sectionTitles = (custom?: BoqCustom): Record<string, string> => ({
-  ...BOM_SECTIONS, ...Object.fromEntries((custom?.sections ?? []).map((s) => [s.id, s.title]))
+  ...BOM_SECTIONS, ...(enColombia() ? { J: 'Salidas' } : {}), ...Object.fromEntries((custom?.sections ?? []).map((s) => [s.id, s.title]))
 });
 /** Next free section letter after the design ones. */
 export function nextSectionId(custom?: BoqCustom): string {
@@ -223,6 +225,10 @@ function applyScope(raw: BomItem, scope: BoqLineScope, quote: PriceEntry | undef
   };
 }
 
+/** El AIU del proyecto. Si trae margen o IVA de antes de tener AIU, se conservan: el margen como administración. */
+export const aiuDe = (custom?: BoqCustom, list?: PriceList): Aiu =>
+  custom?.aiu ?? { ...(list?.markupPct ? { administracion_pct: list.markupPct } : {}), ...(custom?.vatPct ? { iva: 'total' as const } : {}) };
+
 export function priceBom(items: BomItem[], list?: PriceList, custom?: BoqCustom): PricedBom {
   const ov = custom?.overrides ?? {};
   const priced: PricedItem[] = items.map((raw) => {
@@ -255,17 +261,18 @@ export function priceBom(items: BomItem[], list?: PriceList, custom?: BoqCustom)
     .filter((s) => s.items.length || (custom?.sections ?? []).some((c) => c.id === s.section))
     .map((s) => ({ ...s, amount: s.items.reduce((a, x) => a + x.amount, 0) }));
   const subtotal = priced.reduce((a, x) => a + x.amount, 0);
+  const resumen = { items: priced, sections, subtotal, missing: priced.filter((x) => x.missingRate).length, changed: priced.filter((x) => x.changed).length, projectType: custom?.projectType };
+  if (enColombia()) {
+    const t = totalPresupuesto(subtotal, aiuDe(custom, list)).valor;
+    return { ...resumen, markup: t.antesDeIva - t.directo, discount: 0, total: t.antesDeIva, vat: t.iva, grandTotal: t.total };
+  }
   const markupPct = list?.markupPct ?? 0;
   const discountPct = custom?.discountPct ?? 0;
   const markup = subtotal * (Number.isFinite(markupPct) && markupPct >= 0 ? markupPct / 100 : 0);
   const discount = (subtotal + markup) * (Number.isFinite(discountPct) && discountPct >= 0 && discountPct <= 100 ? discountPct / 100 : 0);
   const total = subtotal + markup - discount;
   const vat = total * validVat(custom?.vatPct) / 100;
-  return {
-    items: priced, sections, subtotal, markup, discount, total, vat, grandTotal: total + vat,
-    missing: priced.filter((x) => x.missingRate).length,
-    changed: priced.filter((x) => x.changed).length, projectType: custom?.projectType
-  };
+  return { ...resumen, markup, discount, total, vat, grandTotal: total + vat };
 }
 
 /** VAT % in use: 0 when unset or invalid (below 0 or above 100). */

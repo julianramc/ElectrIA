@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 24 dic 2026 · Rama: `fase-3-5-memoria` (parte de `fase-3-4-acometidas-epm`) · Base: LV Design Studio v2.559.0
+Actualizado: 24 dic 2026 · Rama: `fase-3-6-presupuesto` (parte de `fase-3-5-memoria`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 3.6, presupuesto.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4) y luego el de la 3.5.
+**Siguiente tarea: 4.1, transformadores.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5) y luego el de la 3.6.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -351,3 +351,11 @@ pasando. Cumplido.
   - **Salidas:** `memoriaHtml.ts` para el PDF, con el pie y las tablas de los demás informes, y `memoriaWord.ts` para Word. Las dos leen la misma memoria. La portada pide lo que la RA8-001 de EPM: dirección, propietario, ingeniero, matrícula y firma. La firma siempre sale en blanco.
   - **Pasos:** por defecto, los del circuito más exigido de cada capítulo; se pueden pedir los de todos. El aviso de prediseño sale en la portada, al final y en el pie de cada página.
   - **Falta:** los conductores llevan su tabla y su norma, pero no los pasos uno a uno, porque salen del motor heredado (`evaluateFeeder`), que no los da.
+- [x] **3.6** Presupuesto. En Cantidades / costo, con perfil Colombia, la tabla de siempre se cambió por una página de precios en pesos (`PresupuestoNormas.tsx`). Alcance, revisiones y variaciones siguen siendo las heredadas.
+  - **Cantidades (`src/calc/co/cantidades.ts`):** `bom.ts` ya no cobra a una casa amperímetro, voltímetro, pilotos ni totalizador de 4 polos. El primer tablero, si solo tiene un circuito hacia otro tablero, es la caja del medidor de EPM.
+    Los tableros van por número de polos, las varillas o la malla salen de la página Puesta a tierra, y las salidas de alumbrado, tomas, GFCI y equipos salen del cuadro de cargas.
+  - **Total (`src/calc/co/presupuesto.ts`):** administración, imprevistos y utilidad sobre el costo directo, e IVA del 19 % sobre la utilidad (construcción de inmueble, Decreto 1625 de 2016, 1.3.1.7.9) o sobre todo (mantenimiento). Queda en `Project.boq.aiu`.
+    La app no escoge cuál aplica: empieza sin AIU y sin IVA.
+  - **Salidas:** `presupuestoExcel.ts` (con fórmulas en todo, para que se pueda editar) y `presupuestoHtml.ts` para el PDF.
+  - **Precios:** la app no trae ninguno. Se escriben, se importan de una hoja que ella misma arma, o se usan los de otra lista guardada.
+  - **No cuenta:** suiches, cajas de paso, curvas, uniones, regatas, diseño firmado, dictamen ni trámites. Lo dice la página, el Excel y el PDF.

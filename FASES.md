@@ -11,12 +11,12 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | 0. Cimientos | Casi cerrada | Compilar el APK en GitHub e instalarlo en un celular real |
 | 1. Perfil Colombia | Cerrada | Nada que bloquee; quedan mejoras anotadas |
 | 2. Solar y conductores | Hecha | Unir los PR en orden |
-| 3. Protección y memorias | En curso | 3.1 a 3.5 hechas; falta la 3.6 |
+| 3. Protección y memorias | Lista | 3.1 a 3.6 hechas |
 | 4. Media tensión | Sin empezar | 4.1 a 4.4 |
 | 5. Copiloto IA y rayos | Sin empezar | 5.1 a 5.6 |
 | 6. Pulido y publicación | Sin empezar | 6.1 a 6.5 |
 
-**Siguiente tarea: 3.6.**
+**Siguiente tarea: 4.1.**
 
 ## Cómo tomar una tarea
 
@@ -77,7 +77,7 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 - [x] **Corridas en paralelo:** se puede decir que cada una va en su propio tubo (hecho en la 2.7).
 - [x] **Tierra de equipos:** crece con las fases, 250.122(B) (hecho en la 2.7).
 - [ ] **Varios circuitos en la misma tubería:** falta poder juntarlos para revisar el llenado y bajar la ampacidad. Hoy cada circuito va en su tubo.
-- [ ] **Precios:** los ítems salen "falta el precio" hasta tener una lista en pesos. Va con la 3.6.
+- [ ] **Precios:** la página del presupuesto ya los recibe (3.6). Falta la lista de Julián en pesos; mientras tanto se escriben o se importan de un Excel.
 
 ## Fase 2: solar y conductores
 
@@ -115,7 +115,7 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
   La medida indirecta se reconoce, pero sus transformadores van en la fase 4.
 - [x] **3.5** Memoria de cálculo: junta los `pasos` y `referencias` de cada `Resultado` y exporta a PDF y Word, con el formato de los informes que ya había. El aviso de que es un prediseño sale siempre.
   Los conductores llevan tabla y norma, pero no pasos: el motor heredado no los da.
-- [ ] **3.6 Presupuesto.** Cantidades desde el proyecto (`bom.ts`), precios editables en pesos y exportación a Excel.
+- [x] **3.6** Presupuesto: cantidades del proyecto como se compran en Colombia, precios en pesos, AIU e IVA, y exportación a Excel con fórmulas y a PDF. La lista de precios la pone Julián: la app no trae ninguna.
 
 **Cierra cuando** el proyecto de ejemplo exporta memoria y presupuesto, y cada valor de la memoria enlaza a su numeral.
 
