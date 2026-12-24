@@ -1,6 +1,6 @@
 import type { Project } from '../types';
 import type { AgenteId } from './agentes';
-import { hablaDePantalla, pidePantalla } from './app';
+import { buscarLugar, hablaDePantalla, pidePantalla } from './app';
 import { leerPedido } from '../consulta/leerPedido';
 import { sinTildes } from '../consulta/raiz';
 import { medidasDe, numerosDichos } from './numeros';
@@ -28,6 +28,8 @@ const TAMANO = /\b(?:transformador|planta|ups|circuito|calibre|cables?|breaker|i
 
 /** Lo que preguntan es el tamaño de algo: eso se calcula, aunque digan «debe llevar». */
 const QUE_TAMANO = /\b(?:que|cual(?:es)?|cuant[oa]s?|de que) (?:es el |es la |el |la )?(?:transformador|planta|ups|calibre|cables?|breaker|interruptor|tubo|tuberia|proteccion|conductor|corriente|kva|paneles|circuito)\b/;
+/** Precios, tarifas y marcas: la IA no los sabe, y una herramienta tampoco se los da. */
+const PRECIO = /\b(?:cuanto (?:cuestan?|valen?|cobran?|pagan?|me pagan)|a (?:como|cuanto) (?:estan?|pagan?)|precios?|tarifas?|que marcas?)\b/;
 const PARA_MI = /\b(?:uso|pongo|lleva|necesit\w+|compro|instalo|sirve|dimension\w+|calcul\w+|me da)\b/;
 const CONSUMO = /\b(?:genera|energia|gasta|consume|cuesta|pago|horas|mes|paneles|solar)\b/;
 const SALUDO = /^(?:hola|buen[oa]s (?:dias|tardes|noches)|buenas|gracias|listo|ok|que mas)\b/;
@@ -52,6 +54,7 @@ export async function repartirPorReglas(pregunta: string, proyecto: Project | un
   if (YO_HAGO.test(q) && hablaDePantalla(pregunta) && !medidas.length) return ['app'];
   if (GUIA.test(q) || /\b(?:la app|electria)\b/.test(q)) return ['app'];
   if (PIDE_VER.test(q) && hablaDePantalla(pregunta) && !nombra && !medidas.length) return ['app'];
+  if (PRECIO.test(q) && !norma && !medidas.some((m) => ['potencia', 'energía'].includes(m.familia))) return [buscarLugar(pregunta, 1)[0]?.vista === 'boq' || proyecto && TODA_LA_CASA.test(q) ? 'app' : 'charla'];
   if (proyecto && !medidas.some((m) => ['potencia', 'tensión', 'longitud'].includes(m.familia)) && !NORMA.test(q)) {
     if (/\b(?:circuitos|tableros)\b/.test(q) && !EXIGE.test(q) && !/\bcuant[oa]s (?:circuitos|tableros) (?:necesit|lleva|pongo|van|hago)/.test(q)) return ['proyecto'];
     if (nombra && !EXIGE.test(q)) return ['proyecto'];

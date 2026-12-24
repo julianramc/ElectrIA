@@ -41,7 +41,7 @@ export const AGENTES: Record<AgenteId, Agente> = {
   },
   charla: {
     id: 'charla', nombre: 'Conversación', atiende: 'saludos, y explicar un concepto general de electricidad o energía, sin cifras ni norma',
-    instrucciones: `Aquí no tienes herramientas. Explica el concepto con palabras sencillas y sin dar cifras. Si te piden un número o una norma, di que te lo pregunten con los datos. Si no es de electricidad, energía ni de la app, di que solo ayudas con eso.`,
+    instrucciones: `Aquí no tienes herramientas. Explica el concepto con palabras sencillas y sin dar cifras. Si te piden un número o una norma, di que te lo pregunten con los datos. Los precios, las tarifas, las marcas y los manuales de un equipo no los tienes: dilo así, sin pedir más datos. Si no es de electricidad, energía ni de la app, di que solo ayudas con eso.`,
     herramientas: []
   }
 };

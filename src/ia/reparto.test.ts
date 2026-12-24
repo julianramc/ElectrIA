@@ -27,6 +27,19 @@ describe('quién atiende', () => {
     expect(dadas.filter(({ r }) => r).length / casos.length).toBeGreaterThan(0.8);
   });
 
+  it('lo que la IA no sabe, como un precio o una marca, no sale de un cálculo', async () => {
+    expect(await reglas('¿Cuánto cuesta un metro de cable 12 AWG?')).toEqual(['charla']);
+    expect(await reglas('¿Qué marca de breaker me recomiendas?')).toEqual(['charla']);
+    expect(await reglas('¿cuánto vale el proyecto?')).toEqual(['app']);
+    expect(await reglas('¿cuánto valen los materiales?')).toEqual(['app']);
+    expect(await reglas('¿cuánto cuesta dejar prendido un aire de 1500 W 8 horas al día?')).toEqual(['calculo']);
+  });
+
+  it('un límite es norma y el tamaño de algo es cuenta', async () => {
+    expect(await reglas('¿Qué resistencia debe tener el poste para colgar un transformador de 75 kVA?')).toEqual(['norma']);
+    expect(await reglas('¿para qué sirve el neutro?')).toEqual(['charla']);
+  });
+
   it('lo que escoge el modelo se corrige cuando las palabras lo desmienten', async () => {
     const revisar = (id: 'app' | 'proyecto' | 'calculo' | 'charla', q: string) => revisarReparto([id], q, false, async () => buscador.buscar(q, 1)[0]?.seguro === true);
     expect(await revisar('app', '¿La ducha eléctrica necesita un circuito para ella sola?')).toEqual(['norma']);
