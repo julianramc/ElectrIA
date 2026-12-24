@@ -1,0 +1,31 @@
+# Rama temporal para sacar capturas. No se une a main.
+name: Capturas de precios
+on:
+  push:
+    branches: [capturas-precios]
+permissions:
+  contents: read
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx vite build
+      - name: Electron con su sandbox, como en ci.yml
+        run: |
+          node node_modules/electron/install.js
+          sudo chown root:root node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+      - run: xvfb-run --auto-servernum --server-args="-screen 0 3200x2600x24" npx electron capturas/sacar.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas
+          path: capturas/salida
+          retention-days: 3
