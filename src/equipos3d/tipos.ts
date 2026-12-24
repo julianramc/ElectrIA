@@ -56,6 +56,8 @@ export interface CableMontado {
 export interface EstadoMontaje {
   /** Los cables por los que pasa corriente. */
   conCorriente: string[];
+  /** De esos, los que ahora van de `a` hacia `de`: una batería que se carga. */
+  alReves?: string[];
   encendidas: string[];
   posiciones?: Record<string, string>;
   noche?: boolean;
@@ -73,5 +75,7 @@ export interface Montaje {
   cables: CableMontado[];
   /** Por defecto todo cuelga de una pared. */
   sinPared?: boolean;
+  /** Desde dónde se mira al abrirlo, contado desde el centro. Por defecto, de frente y un poco desde arriba. */
+  desde?: Punto;
   funciona?: Funcionamiento;
 }

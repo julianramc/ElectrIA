@@ -4,6 +4,8 @@ export {};
 declare global {
   /** App version, e.g. "1.2" (from package.json; raised with each release). */
   const __APP_VERSION__: string;
+  /** «24/12/2026 17:22 · 1a2b3c4d5» en el APK que arma GitHub; vacío en lo demás. */
+  const __COMPILACION__: string;
   interface Window {
     lvds: {
       settings: {
@@ -36,6 +38,8 @@ declare global {
       };
       /** The error log file (src/util/errorLog.ts; missing in older desktop builds). */
       log?: { error: (text: string) => Promise<boolean> };
+      /** La IA en el PC, con Ollama (electron/ia.cjs). */
+      ia?: import('./ia/pc').PuenteIA;
       /** Live link (MCP plan step 5, electron/liveLink.cjs): `lvds mcp` reads the open project while it is on.
        * Missing in older desktop builds. */
       liveLink?: {

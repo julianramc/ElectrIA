@@ -50,6 +50,14 @@ describe('Herramientas para el modelo', () => {
     expect(correr('tuberia_minima', { calibre: '12', cantidad: 4 }).principal.texto).toBe('16 mm (1/2")');
   });
 
+  it('un circuito de punta a punta trae todo, y 220 V se acepta aunque la red sea de 208 o 240', () => {
+    // 5,5 kW con factor de potencia 1 a 220 V son 25 A: interruptor de 25 A y 10 AWG por los terminales de 60 °C.
+    expect(correr('circuito_completo', { potencia_kW: 5.5, tension_V: 220, longitud_m: 15, factor_potencia: 1 }).principal.texto).toBe('10 AWG');
+    expect(datos('circuito_completo', { potencia_kW: 5.5, tension_V: 220, longitud_m: 15, factor_potencia: 1 })).toMatchObject({ Corriente: '25 A', Interruptor: '25 A', Tierra: '10 AWG' });
+    expect(correr('caida_de_tension', { corriente_A: 20, longitud_m: 15, calibre: '12', tension_V: 220 }).estado).toBe('cumple');
+    expect(datos('energia_del_mes', { potencia_W: 1500, horas_dia: 2, tarifa_COPkWh: 800 })).toEqual({ 'Costo del mes': '$ 72.000' });
+  });
+
   it('la falla en bornes es la corriente nominal entre la impedancia', () => {
     const c = correr('cortocircuito', { transformador_kVA: 75, impedancia_pct: 4, tension_V: 208 });
     expect(c.principal.valor! / (75 / (Math.sqrt(3) * 208 * 0.04))).toBeCloseTo(1, 1);

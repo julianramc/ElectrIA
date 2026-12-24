@@ -3,9 +3,15 @@ import type { Articulo, Buscador } from './buscador';
 
 let cargado: Promise<Buscador> | undefined;
 
+/** El buscador con el texto del RETIE y lo que aprendió de él. */
+export async function armarBuscador(): Promise<Buscador> {
+  const [{ crearBuscador, PESOS }, articulos, aprendido] = await Promise.all([import('./buscador'), import('../data/retie').then((m) => m.cargarRetie()), import('../data/retie/aprendido').then((m) => m.cargarAprendido())]);
+  return crearBuscador(articulos, PESOS, aprendido);
+}
+
 /** El buscador del RETIE, armado una sola vez y solo cuando alguien lo necesita. Si falla, la próxima vez vuelve a intentar. */
 export function cargarBuscador(): Promise<Buscador> {
-  cargado ??= Promise.all([import('./buscador'), import('../data/retie').then((m) => m.cargarRetie())]).then(([{ crearBuscador }, articulos]) => crearBuscador(articulos)).catch((e) => { cargado = undefined; throw e; });
+  cargado ??= armarBuscador().catch((e) => { cargado = undefined; throw e; });
   return cargado;
 }
 

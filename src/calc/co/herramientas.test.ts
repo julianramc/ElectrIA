@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { corregirFactorPotencia, corrienteDeCarga, leyOhm, potencia, seccionDeCalibre } from './herramientas';
+import { corregirFactorPotencia, corrienteDeCarga, energiaDelMes, leyOhm, potencia, seccionDeCalibre } from './herramientas';
 
 describe('ley de Ohm', () => {
   // Hecho a mano: 120 V sobre 14,4 Ω son 8,3333 A y 1000 W.
@@ -56,4 +56,12 @@ describe('AWG a mm²', () => {
     expect(r.referencias[0].numeral).toContain('Tabla 8');
   });
   it('un calibre que no existe no se estima', () => expect(seccionDeCalibre('13').valor).toBeNull());
+});
+
+describe('energía del mes', () => {
+  // A mano: 1.500 W × 2 h × 30 días = 90 kWh; a 800 $/kWh son 72.000 $.
+  it('con tarifa da también el costo', () => expect(energiaDelMes({ potencia_W: 1500, horasDia: 2, diasMes: 30, tarifa_COPkWh: 800 }).valor).toEqual({ energia_kWh: 90, costo_COP: 72000 }));
+  // Diez bombillos de 9 W, 5 horas, 30 días: 13,5 kWh.
+  it('sin tarifa no inventa el costo', () => expect(energiaDelMes({ potencia_W: 90, horasDia: 5, diasMes: 30 }).valor).toEqual({ energia_kWh: 13.5 }));
+  it('un día no tiene 25 horas', () => expect(energiaDelMes({ potencia_W: 90, horasDia: 25, diasMes: 30 }).valor).toBeNull());
 });

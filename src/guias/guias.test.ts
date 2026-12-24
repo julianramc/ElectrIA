@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import colores from '../norms/tables/retie-3-5-a.json';
+import continua from '../norms/tables/retie-3-5-b.json';
 import { montar } from '../equipos3d/montar';
+import { ejemploBombeo } from './solarBombeo';
+import { microsPorRamal } from './solarMicro';
+import { ejemplo5kW } from './solarRed';
 import type { Elegido, Guia } from './tipos';
 import { GUIAS } from '.';
 
@@ -37,11 +41,24 @@ describe.each(casos)('$nombre', ({ c }) => {
     for (const h of hilos) expect(h.color === 'verde', h.id).toBe(h.id.startsWith('tierra'));
   });
 
+  it('en continua el positivo es rojo y el negativo negro (RETIE, Tabla 3.5.b, inversor sin transformador)', () => {
+    const { positivo, negativo } = continua.sistemas.find((s) => s.id === 'tn-s')!;
+    for (const h of hilos) {
+      if (/^mas(-|$)/.test(h.id)) expect(positivo, h.id).toContain(h.color);
+      if (/^(menos|serie)(-|$)/.test(h.id)) expect([h.color, negativo.includes(h.color)], h.id).toEqual(['negro', true]);
+    }
+  });
+
   it('primero se quita la corriente y se mide, y la fase se conecta de última', () => {
-    expect(pasos.slice(0, 3).map((p) => p.id)).toEqual(['probador', 'cortar', 'medir']);
-    const conectar = pasos.filter((p) => p.resalta).map((p) => p.id);
+    const conectar = pasos.filter((p) => p.resalta).map((p) => p.id), ids = pasos.map((p) => p.id);
+    const con = (tipo: string) => c.montaje.piezas.some((p) => p.tipo === tipo);
+    // En las solares antes se arma el techo, que no toca ningún cable.
+    const desde = con('panel') ? ids.indexOf('probador') : 0;
+    expect(ids.slice(desde, desde + 3)).toEqual(['probador', 'cortar', 'medir']);
+    expect(ids.indexOf(conectar[0])).toBeGreaterThan(desde + 2);
     expect(conectar[0]).toBe('tierra');
-    expect(conectar[conectar.length - 1]).toBe('fase');
+    // Después de la fase solo van las fuentes que no se pueden apagar: la batería y, de últimos, los paneles (Growatt MIN TL-X; Victron SmartSolar).
+    expect(conectar.slice(conectar.indexOf('fase') + 1)).toEqual([...(con('bateria') ? ['bateria'] : []), ...(con('panel') ? ['paneles'] : [])]);
   });
 
   it('el 3D arma sin bornes sueltos y dice lo mismo que el esquema plano: mismos hilos, colores y números', () => {
@@ -198,9 +215,142 @@ describe('luz con fotocelda', () => {
     expect(g.armar(e).etapas.flatMap((x) => x.pasos).find((p) => p.id === 'neutro')?.cuidado).toContain('lleva corriente');
   });
 
+  it('en los tres casos se ve una luminaria de alumbrado público, con lo que cada una lleva encima', () => {
+    const encima = Object.fromEntries(['cables', 'luminaria', 'integrada'].map((base) => [base, g.armar({ red: 'fn', base }).montaje.piezas.filter((p) => p.id === 'luminaria').map((p) => [p.tipo, p.opciones?.fotocelda])]));
+    expect(encima).toEqual({ cables: [['luminariaVial', 'aparte']], luminaria: [['luminariaVial', 'base']], integrada: [['luminariaVial', 'sensor']] });
+  });
+
+  it('con el sensor integrado son tres cables: café a la fase, azul al neutro y sin fotocelda aparte (Truper 45862 y 29937, Macroled Lumax)', () => {
+    const e = { red: 'fn', base: 'integrada' }, c = g.armar(e);
+    expect(['fase-luz', 'neutro-luz', 'tierra-luz'].map((id) => color(e, id))).toEqual(['cafe', 'azul', 'verde']);
+    expect(['fase', 'neutro'].map((id) => color(e, id))).toEqual(['negro', 'blanco']);
+    expect(c.materiales.some((m) => m.startsWith('Fotocelda'))).toBe(false);
+    expect(c.montaje.piezas.some((p) => p.tipo === 'fotocelda')).toBe(false);
+    expect(c.etapas.flatMap((x) => x.pasos).some((p) => p.id === 'encajar')).toBe(false);
+  });
+
+  it('con el sensor integrado y dos fases, el azul va a la otra fase, y lo advierte', () => {
+    const e = { red: 'ff', base: 'integrada' };
+    expect([color(e, 'neutro'), color(e, 'neutro-luz')]).toEqual(['azul', 'azul']);
+    expect(g.armar(e).etapas.flatMap((x) => x.pasos).find((p) => p.id === 'neutro')?.cuidado).toContain('el azul lleva corriente');
+  });
+
   it('el calibre es el de la NTC 2050, Tabla 210.24: 14 AWG con 15 A y 12 AWG con 20 A', () => {
     const cable = g.armar({ red: 'fn', base: 'cables' }).materiales.find((m) => m.startsWith('Cable de cobre'));
     expect(cable).toContain('14 AWG si el breaker es de 15 A');
     expect(cable).toContain('12 AWG si el breaker es de 20 A');
+  });
+});
+
+describe('sistemas solares', () => {
+  const guia = (id: string) => GUIAS.find((x) => x.id === id)!;
+  const cables = (id: string, e: Elegido) => Object.fromEntries(guia(id).armar(e).montaje.cables.map((c) => [c.id, c]));
+  const solares = GUIAS.filter((g) => g.id.startsWith('solar')).flatMap((g) => combinaciones(g).map((e) => ({ nombre: `${g.id} ${Object.values(e).join(' ')}`, c: g.armar(e) })));
+
+  it.each(solares)('$nombre: avisa que un panel no se apaga, mide antes de encender y lleva el rótulo del RETIE', ({ c }) => {
+    const pasos = c.etapas.flatMap((x) => x.pasos), ids = pasos.map((p) => p.id);
+    expect(c.aviso).toContain('siempre tiene voltaje');
+    // Con microinversores no hay cadena: se mide cada panel antes de enchufarlo.
+    const cadena = c.montaje.cables.some((x) => x.id === 'serie-1');
+    if (cadena) expect([ids[ids.indexOf('paneles') + 1], ids.includes('mc4')]).toEqual(['medir-cadena', true]);
+    else expect(ids[ids.indexOf('paneles') - 1]).toBe('medir-panel');
+    expect(ids.indexOf('encender')).toBeGreaterThan(ids.indexOf('paneles') + (cadena ? 1 : 0));
+    // RETIE 3.17.23 b): el rótulo va con estas palabras.
+    expect(pasos.find((p) => p.id === 'rotulos')!.detalle).toContain('ADVERTENCIA: FUENTE DE ALIMENTACIÓN FOTOVOLTAICA');
+    expect(c.salvedad).toContain('NTC 2050');
+  });
+
+  it.each(solares)('$nombre: ni el + ni el − de continua van a tierra, y la cadena suma sus voltajes', ({ c }) => {
+    for (const x of c.montaje.cables) if (x.id.startsWith('tierra')) expect(`${x.de} ${x.a}`, x.id).not.toMatch(/mas|menos/i);
+    for (const x of c.montaje.cables.filter((y) => /^serie/.test(y.id))) expect([x.de.split('.')[1], x.a.split('.')[1]], x.id).toEqual(['mas', 'menos']);
+  });
+
+  it('conectado a la red va entre las dos fases, sin neutro: 20,8 A y 30 A a 240 V; 24 A a 208 V (Growatt MIN; NTC 2050, 705.60(B))', () => {
+    const c = cables('solar-red', { red: '240', techo: 'teja' });
+    expect([c.fase.a, c['fase-2'].a, c.neutro]).toEqual(['tablero.fase', 'tablero.fase2', undefined]);
+    expect(ejemplo5kW(240)).toEqual({ corriente: '20,8', breaker: 30, calibre: '10' });
+    expect(ejemplo5kW(208)).toMatchObject({ corriente: '24', breaker: 35 });
+    const y208 = colores.sistemas.find((s) => s.id === '3fy-208-120')!.fases!, d = cables('solar-red', { red: '208', techo: 'teja' });
+    for (const id of ['fase', 'fase-2']) expect(y208).toContain(d[id].color);
+  });
+
+  it('conectado a la red se apaga sin red, aunque haya sol (RETIE 3.17.21 j, anti-isla)', () => {
+    const { ver } = guia('solar-red').armar({ red: '240', techo: 'teja' }).montaje.funciona!;
+    expect(ver({ sol: 'dia', red: 'cayo', breaker: 'arriba' })).toMatchObject({ conCorriente: [], encendidas: [] });
+    expect(ver({ sol: 'dia', red: 'hay', breaker: 'arriba' }).conCorriente).toEqual(expect.arrayContaining(['mas', 'serie-1', 'menos', 'fase', 'fase-2']));
+    expect(ver({ sol: 'noche', red: 'hay', breaker: 'arriba' }).conCorriente).toEqual([]);
+  });
+
+  it('aislado: la batería antes que los paneles, y el neutro se une a tierra una sola vez (Victron SmartSolar y Phoenix)', () => {
+    for (const bateria of ['litio', 'plomo']) {
+      const e = { bateria, techo: 'teja' }, ids = guia('solar-aislado').armar(e).etapas.flatMap((x) => x.pasos).map((p) => p.id);
+      expect(ids.indexOf('despertar')).toBeGreaterThan(ids.indexOf('bateria'));
+      expect(ids.indexOf('despertar')).toBeLessThan(ids.indexOf('paneles'));
+      const puentes = Object.values(cables('solar-aislado', e)).filter((c) => /puente/.test(`${c.de}${c.a}`));
+      expect(puentes.map((c) => [c.de, c.a])).toEqual([['tablero.puenteN', 'tablero.puenteT']]);
+    }
+    const plomo = cables('solar-aislado', { bateria: 'plomo', techo: 'teja' });
+    expect([plomo['serie-bateria'].de, plomo['serie-bateria'].a]).toEqual(['bateria2.mas', 'bateria1.menos']);
+  });
+
+  it('aislado: de noche la casa vive de la batería, y descargada el inversor corta', () => {
+    const { ver } = guia('solar-aislado').armar({ bateria: 'litio', techo: 'teja' }).montaje.funciona!;
+    const noche = ver({ sol: 'noche', carga: 'media', casa: 'arriba' });
+    expect(noche.conCorriente).toEqual(expect.arrayContaining(['mas-bateria', 'mas-inversor', 'fase']));
+    expect(noche.conCorriente).not.toContain('mas');
+    expect(noche.alReves).toEqual([]);
+    expect(ver({ sol: 'dia', carga: 'media', casa: 'arriba' }).alReves).toContain('mas-bateria');
+    expect(ver({ sol: 'noche', carga: 'vacia', casa: 'arriba' }).conCorriente).toEqual([]);
+  });
+
+  it('híbrido: la red y la casa van en bornes distintos, y sin red solo sigue el respaldo (Deye SG05LP2; Growatt SPF ES)', () => {
+    for (const entrega of ['si', 'no']) {
+      const e = { entrega, techo: 'teja' }, c = cables('solar-hibrido', e), { ver } = guia('solar-hibrido').armar(e).montaje.funciona!;
+      expect([c.fase.de, c.fase.a, c['fase-casa'].de, c['fase-casa'].a]).toEqual(['principal.fase', 'inversor.red1', 'inversor.casa1', 'respaldo.fase']);
+      expect(c.neutro.a).toBe('principal.neutro');
+      for (const sol of ['dia', 'noche']) {
+        const { conCorriente } = ver({ sol, red: 'cayo' });
+        expect(conCorriente).toContain('fase-casa');
+        expect(conCorriente).not.toContain('fase');
+      }
+    }
+    // Solo el que entrega manda corriente hacia la red.
+    const dia = (entrega: string) => guia('solar-hibrido').armar({ entrega, techo: 'teja' }).montaje.funciona!.ver({ sol: 'dia', red: 'hay' });
+    expect(dia('si').alReves).toContain('fase');
+    expect(dia('no').conCorriente).not.toContain('fase');
+  });
+
+  it('microinversores: los que caben en un ramal de 20 A son los de la tabla de Enphase IQ8 a 240 V', () => {
+    // Potencia continua de cada modelo y su máximo por ramal, según la ficha.
+    for (const [va, maximo] of [[240, 16], [290, 13], [325, 11], [349, 11], [380, 10]]) expect(microsPorRamal(240, va), `${va} VA`).toBe(maximo);
+    expect(guia('solar-micro').armar({ red: '240', techo: 'teja' }).previo![0].puntos[0]).toContain('caben 12');
+  });
+
+  it('microinversores: la sombra apaga solo un panel, y sin red se apagan todos', () => {
+    const { ver } = guia('solar-micro').armar({ red: '240', techo: 'teja' }).montaje.funciona!;
+    const sombra = ver({ sol: 'sombra', breaker: 'arriba' });
+    expect(sombra.conCorriente).toEqual(expect.arrayContaining(['mas-1', 'mas-3', 'troncal', 'fase']));
+    expect(sombra.conCorriente).not.toContain('mas-2');
+    expect(ver({ sol: 'dia', breaker: 'abajo' }).encendidas).toEqual([]);
+  });
+
+  it('bombeo: 5 m³ a 40 m son 545 Wh en el agua, y con 45 % de aprovechamiento y 4,5 h de sol, unos 360 W de paneles', () => {
+    const e = ejemploBombeo(5, 40, 4.5);
+    // ρ·g·V·h ÷ 3.600: 1.000 × 9,81 × 5 × 40 ÷ 3.600.
+    expect(e.hidraulica_Wh).toBeCloseTo(1000 * 9.81 * 5 * 40 / 3600, 0);
+    expect(e.paneles_W).toBeCloseTo(359, 0);
+  });
+
+  it('bombeo: para con el tanque lleno, con el pozo bajo o de noche, y nada corta entre el controlador y la bomba (Lorentz PS2)', () => {
+    const c = guia('solar-bombeo').armar({ techo: 'placa' }), ver = c.montaje.funciona!.ver, motor = ['fase', 'fase-2', 'fase-3'];
+    expect(ver({ sol: 'dia', tanque: 'bajo', pozo: 'agua' }).conCorriente).toEqual(expect.arrayContaining(motor));
+    for (const e of [{ sol: 'dia', tanque: 'lleno', pozo: 'agua' }, { sol: 'dia', tanque: 'bajo', pozo: 'seco' }, { sol: 'noche', tanque: 'bajo', pozo: 'agua' }]) expect(ver(e).conCorriente).toEqual([]);
+    for (const x of c.montaje.cables.filter((y) => motor.includes(y.id))) expect([x.de.split('.')[0], x.a.split('.')[0]]).toEqual(['controlador', 'pozo']);
+  });
+
+  it('en el tablero de respaldo el neutro y la tierra van separados', () => {
+    const c = guia('solar-hibrido').armar({ entrega: 'si', techo: 'teja' });
+    expect(c.montaje.piezas.find((p) => p.id === 'respaldo')?.opciones?.puente).toBeUndefined();
+    expect(c.etapas.flatMap((x) => x.pasos).find((p) => p.id === 'separar')!.detalle).toContain('separados');
   });
 });
