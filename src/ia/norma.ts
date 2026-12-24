@@ -4,10 +4,12 @@ import { herramientaIA, type HerramientaIA } from './herramienta';
 
 /** Las herramientas de la norma: buscar en el RETIE y leer un artículo. El texto es el de la app, con su numeral y su página. */
 
-const LARGO_PASAJE = 700, LARGO_ARTICULO = 2600;
+const LARGO_PASAJE = 600, LARGO_PRIMERO = 1500, LARGO_ARTICULO = 2600;
 const corto = (t: string, largo: number) => (t.length <= largo ? t : `${t.slice(0, largo).replace(/\s+\S*$/, '')} […]`);
 
-const paraModelo = (h: Hallazgo) => {
+/** El primero va con los párrafos del artículo que tocan la pregunta: el que mejor se parece no siempre es el que la contesta. */
+const paraModelo = (h: Hallazgo, i: number, pregunta: string, b: Buscador) => {
+  if (i === 0) return `[${cita(h.articulo)}] ${h.articulo.titulo}, página ${h.pagina}${h.seguro ? '' : ' (parecido, puede que no hable de esto)'}:\n${conPasaje(h, pregunta, b)}`;
   const mas = h.ademas && h.pasaje.length < LARGO_PASAJE ? `\n${corto(h.ademas.pasaje, LARGO_PASAJE - h.pasaje.length)}` : '';
   return `[${cita(h.articulo)}] ${h.articulo.titulo}, página ${h.pagina}${h.seguro ? '' : ' (parecido, puede que no hable de esto)'}:\n${corto(h.pasaje, LARGO_PASAJE)}${mas}`;
 };
@@ -23,15 +25,28 @@ export function recortarArticulo(a: Articulo, pregunta: string, b: Pick<Buscador
   return `${parrafos.filter((_, i) => quedan.has(i)).map((p) => p.texto).join('\n')}\n(Es un resumen: el artículo completo está en la app.)`;
 }
 
+function conPasaje(h: Hallazgo, pregunta: string, b: Buscador): string {
+  const pasaje = corto(h.pasaje, LARGO_PASAJE), resto = recortarArticulo(h.articulo, pregunta, b, LARGO_PRIMERO - pasaje.length).split('\n').filter((l) => !h.pasaje.includes(l.trim()));
+  return [pasaje, ...resto].join('\n');
+}
+
+/** Lo que se encuentra con las palabras de la persona y con las del modelo, sin repetir y empezando por las primeras. */
+function buscarDoble(b: Buscador, pregunta: string | undefined, consulta: string): Hallazgo[] {
+  const a = pregunta ? b.buscar(pregunta, 3) : [], c = b.buscar(consulta, 3), junto: Hallazgo[] = [];
+  for (let i = 0; i < 3; i++) for (const h of [a[i], c[i]]) if (h && !junto.some((x) => x.articulo.numeral === h.articulo.numeral && x.articulo.libro === h.articulo.libro)) junto.push(h);
+  const seguros = junto.filter((h) => h.seguro);
+  return (seguros.length ? seguros : junto).slice(0, 4);
+}
+
 export const NORMA: HerramientaIA[] = [
   herramientaIA({
     nombre: 'buscar_retie',
     descripcion: 'Busca en el RETIE 2026 (reglamento técnico de instalaciones eléctricas) qué exige, permite o prohíbe la norma: alturas, distancias, colores, protecciones, materiales, certificación. Devuelve los párrafos con su numeral.',
     entradas: { consulta: z.string().min(3).describe('Lo que se busca, con las palabras de la pregunta') },
     async usar({ consulta }, s) {
-      const hallazgos = (await s.buscador()).buscar(consulta, 3);
+      const b = await s.buscador(), hallazgos = buscarDoble(b, s.pregunta, consulta);
       if (!hallazgos.length) return { paraModelo: 'El RETIE no dice nada de eso. Dilo así, sin suponer la respuesta.', muestra: { tipo: 'norma', hallazgos: [] } };
-      return { paraModelo: hallazgos.map(paraModelo).join('\n\n'), muestra: { tipo: 'norma', hallazgos } };
+      return { paraModelo: hallazgos.map((h, i) => paraModelo(h, i, s.pregunta ?? consulta, b)).join('\n\n'), muestra: { tipo: 'norma', hallazgos } };
     }
   }),
   herramientaIA({

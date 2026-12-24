@@ -1,6 +1,6 @@
 import { AGENTES, leerReparto, promptDe, REPARTO, type Agente, type AgenteId } from './agentes';
 import { correrHerramienta, esquemaDe, actual, type Hecho, type Muestra, type Sesion } from './herramienta';
-import type { Mensaje, Motor, Peticion, RespuestaModelo } from './motor';
+import { RespuestaMala, type Mensaje, type Motor, type Peticion, type RespuestaModelo } from './motor';
 import { numeralesDe, numerosDe, numerosDichos, numerosSinFuente } from './numeros';
 import { contextoProyecto } from './proyecto';
 
@@ -28,6 +28,8 @@ export interface Opciones { senal?: AbortSignal; alAvanzar?: (a: Avance) => void
 /** Cifras que son nombres de normas y no cantidades: NTC 2050, RETIE 2026, CREG 174. */
 const NOMBRES = [2050, 2026, 2024, 2020, 174];
 const PASOS_MAXIMOS = 8;
+/** Veces seguidas que una herramienta puede devolver un error antes de que el agente tenga que responder con lo que haya. */
+const ERRORES_MAXIMOS = 3;
 /** Cuánto de la conversación se vuelve a leer: con más, un celular tarda. */
 const TURNOS_ANTERIORES = 3;
 
@@ -41,7 +43,8 @@ const frasesDe = (t: string) => t.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡«(
 
 /** Lo que se dice si el modelo no logró escribir una respuesta que se pueda revisar: los hechos, sin adornos. */
 export function respuestaDeHechos(pasos: readonly PasoTurno[]): string {
-  const m = pasos.map((p) => p.hecho).filter((h) => !h.error).pop()?.muestra;
+  const m = pasos.map((p) => p.hecho).filter((h) => !h.error).pop()?.muestra, faltan = pasos.map((p) => p.hecho.faltan).filter(Boolean).pop();
+  if (!m && faltan) return `Para hacerlo dime ${faltan.length > 1 ? `${faltan.slice(0, -1).join(', ')} y ` : ''}${faltan[faltan.length - 1]}.`;
   if (!m) return pasos.length ? 'No pude resolverlo con esos datos. Escríbelo con la tensión, la potencia y la distancia, o de otra manera.' : 'No entendí la pregunta. Escríbela de otra manera.';
   switch (m.tipo) {
     case 'calculo': return 'Este es el resultado. Los pasos y las normas están en la tarjeta.';
@@ -57,6 +60,7 @@ export function respuestaDeHechos(pasos: readonly PasoTurno[]): string {
 const limpiar = (t: string) => t.replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '').replace(/^\s*[-*•]\s+/gm, '').replace(/\[Us[eé]:[^\]]*\]/g, '').trim();
 
 export async function preguntar(pregunta: string, sesion: Sesion, anteriores: readonly Turno[], motor: Motor, o: Opciones = {}): Promise<Turno> {
+  sesion.pregunta = pregunta;
   const turno: Turno = { pregunta, texto: '', agentes: [], pasos: [], muestras: [], sinRespaldo: true, quitadas: [], correcciones: 0, tiempos: { leidas: 0, escritas: 0, leer_s: 0, escribir_s: 0, pedidos: 0 } };
   const pedir = async (p: Peticion): Promise<RespuestaModelo> => {
     o.senal?.throwIfAborted();
@@ -68,20 +72,30 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
   const antes = historia(anteriores), proyecto = actual(sesion);
   const contexto = proyecto ? contextoProyecto(proyecto) : 'No hay un proyecto abierto.';
 
+  const enRetie = async () => (await sesion.buscador()).buscar(pregunta, 1)[0]?.seguro === true;
   turno.agentes = o.agentes ?? leerReparto((await pedir({
-    messages: [{ role: 'system', content: REPARTO.instrucciones }, ...antes.slice(-2), { role: 'user', content: pregunta }],
+    messages: [{ role: 'system', content: REPARTO.instrucciones }, ...antes.slice(-2), { role: 'user', content: `(${contexto})\n${pregunta}` }],
     response_format: { type: 'json_schema', json_schema: { name: 'reparto', strict: true, schema: REPARTO.esquema } }, max_tokens: 30, temperature: 0
   })).texto);
+  // Lo que el RETIE sí trata no se contesta de memoria.
+  if (!o.agentes && turno.agentes[0] === 'charla' && await enRetie().catch(() => false)) turno.agentes = ['norma'];
 
   // Lo que se puede decir con cifras: lo que escribió la persona, lo que ya había en la conversación y lo que vayan dando las herramientas.
   const dichos = [...NOMBRES, ...numerosDichos(pregunta), ...anteriores.slice(-TURNOS_ANTERIORES).flatMap((t) => [...numerosDichos(t.pregunta), ...t.pasos.flatMap((p) => numerosDe(p.hecho.paraModelo))]), ...numerosDe(contexto)];
   const numerales = new Set([...numeralesDe(pregunta), ...anteriores.flatMap((t) => t.pasos.flatMap((p) => numeralesDe(p.hecho.paraModelo)))]);
   const textos: string[] = [];
-  for (const id of turno.agentes) {
+  const turnar = async (id: AgenteId) => {
     o.alAvanzar?.({ tipo: 'agente', agente: id });
     const previo = turno.pasos.filter((p) => !p.hecho.error).map((p) => p.hecho.paraModelo).join('\n\n');
     const texto = await atender(AGENTES[id], previo);
     if (texto) textos.push(texto);
+  };
+  for (const id of turno.agentes) await turnar(id);
+  // Un reparto equivocado se nota porque ninguna herramienta sirvió. Si el RETIE habla de eso, lo intenta quien sabe de norma.
+  if (!turno.pasos.some((p) => !p.hecho.error || p.hecho.faltan) && turno.agentes.some((a) => a !== 'charla') && !turno.agentes.includes('norma') && await enRetie().catch(() => false)) {
+    textos.length = 0;
+    turno.agentes.push('norma');
+    await turnar('norma');
   }
   turno.texto = textos.join('\n') || respuestaDeHechos(turno.pasos);
   turno.sinRespaldo = !turno.pasos.some((p) => !p.hecho.error);
@@ -93,10 +107,18 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
       { role: 'system', content: promptDe(a) }, ...antes,
       { role: 'user', content: `${a.id === 'proyecto' || a.id === 'app' ? `(${contexto})\n` : ''}${previo ? `(Un compañero ya encontró esto:\n${previo})\nAtiende solo lo que falta de tu oficio.\n` : ''}${pregunta}` }
     ];
-    let corregido = false;
+    let corregido = false, errores = 0, enredos = 0;
     for (let paso = 0; paso < PASOS_MAXIMOS; paso++) {
-      const ultimo = paso === PASOS_MAXIMOS - 1;
-      const r = await pedir({ messages: mensajes, ...(herramientas.length ? { tools: herramientas, tool_choice: paso === 0 ? 'required' : ultimo ? 'none' : 'auto' } : {}) });
+      const ultimo = paso === PASOS_MAXIMOS - 1 || errores >= ERRORES_MAXIMOS;
+      let r: RespuestaModelo;
+      try {
+        r = await pedir({ messages: mensajes, ...(enredos ? { temperature: 0.7 } : {}), ...(herramientas.length ? { tools: herramientas, tool_choice: paso === 0 ? 'required' : ultimo ? 'none' : 'auto' } : {}) });
+      } catch (e) {
+        // A veces escribe a medias el pedido de una herramienta y el motor no lo entiende: se le pide otra vez, con más variedad.
+        if (!(e instanceof RespuestaMala) || ++enredos > 2) { if (e instanceof RespuestaMala) return ''; throw e; }
+        paso--;
+        continue;
+      }
       const nuevas = r.llamadas.filter((c) => !hechas.has(`${c.nombre} ${c.argumentos}`));
       if (nuevas.length && !ultimo) {
         mensajes.push({ role: 'assistant', content: r.texto, tool_calls: nuevas.map((c) => ({ id: c.id, type: 'function', function: { name: c.nombre, arguments: c.argumentos } })) });
@@ -108,12 +130,13 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
           turno.pasos.push({ agente: a.id, herramienta: c.nombre, datos, hecho });
           if (hecho.muestra && !hecho.error) turno.muestras.push(hecho.muestra);
           if (!hecho.error) { dichos.push(...numerosDe(hecho.paraModelo)); for (const n of numeralesDe(hecho.paraModelo)) numerales.add(n); }
+          errores = hecho.error ? errores + 1 : 0;
           mensajes.push({ role: 'tool', tool_call_id: c.id, content: hecho.paraModelo });
         }
         continue;
       }
       // No todo motor obliga a usar una herramienta aunque se le pida. Sin ella, lo que escriba sale de su memoria: se le insiste una vez.
-      if (paso === 0 && herramientas.length) { mensajes.push({ role: 'assistant', content: r.texto }, { role: 'user', content: 'Usa una herramienta para averiguarlo antes de responder.' }); continue; }
+      if (paso === 0 && herramientas.length && !ultimo) { mensajes.push({ role: 'assistant', content: r.texto }, { role: 'user', content: 'Usa una herramienta para averiguarlo antes de responder.' }); continue; }
       o.alAvanzar?.({ tipo: 'escribiendo' });
       const texto = limpiar(r.texto);
       if (!texto) return '';

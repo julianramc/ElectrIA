@@ -11,8 +11,10 @@ describe('los números de la IA', () => {
   });
   it('acepta el dato con otra unidad y en palabras', () => {
     const dichos = numerosDichos('una ducha de 5500 W a 220 voltios, trifásica, con doce metros y al 90 %');
-    expect([5.5, 220, 3, 12, 0.9].map((v) => fueDicho(v, dichos))).toEqual([true, true, true, true, true]);
-    expect([20, 208].map((v) => fueDicho(v, dichos))).toEqual([false, false]);
+    expect(([[5.5, 'potencia_kW'], [220, 'tension_V'], [3, 'fases'], [12, 'longitud_m'], [0.9, 'factor_potencia']] as const).map(([v, k]) => fueDicho(v, dichos, k))).toEqual([true, true, true, true, true]);
+    expect([20, 208].map((v) => fueDicho(v, dichos, 'tension_V'))).toEqual([false, false]);
+    // «Suelo de 100 Ω·m» no dice que la varilla mida 1 m.
+    expect(fueDicho(1, [100], 'longitud_m')).toBe(false);
   });
   it('encuentra los que nadie dio y deja pasar los redondeados', () => {
     expect(numerosSinFuente('Toma 22,9 A con breaker de 30 A en 10 AWG y caída de 1,8 %. A 55 A no sirve.', [22.916, 30, 10, 1.76])).toEqual(['55']);

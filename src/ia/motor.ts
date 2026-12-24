@@ -39,12 +39,15 @@ export const cuerpoDe = (p: Peticion, modelo?: string) => ({
 interface Eleccion { message?: { content?: string | null; tool_calls?: { id?: string; function?: { name?: string; arguments?: unknown } }[] } }
 interface Cruda { choices?: Eleccion[]; error?: { message?: string } | string; timings?: { prompt_n?: number; predicted_n?: number; prompt_ms?: number; predicted_ms?: number } }
 
+/** El modelo contestó algo que el motor no pudo leer. Con otro intento suele salir bien. */
+export class RespuestaMala extends Error {}
+
 /** Lee la respuesta del servidor. Algunos modelos dejan sus marcas de pensamiento aunque esté apagado: no se muestran. */
 export function leerRespuesta(cruda: unknown): RespuestaModelo {
   const r = cruda as Cruda;
-  if (r.error) throw new Error(typeof r.error === 'string' ? r.error : r.error.message ?? 'El modelo respondió con un error.');
+  if (r.error) throw new RespuestaMala(typeof r.error === 'string' ? r.error : r.error.message ?? 'El modelo respondió con un error.');
   const m = r.choices?.[0]?.message;
-  if (!m) throw new Error('El modelo no respondió.');
+  if (!m) throw new RespuestaMala('El modelo no respondió.');
   const t = r.timings;
   return {
     texto: (m.content ?? '').replace(/<think>[\s\S]*?(?:<\/think>|$)/g, '').trim(),

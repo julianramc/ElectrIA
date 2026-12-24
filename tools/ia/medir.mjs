@@ -35,7 +35,7 @@ try {
     } catch (e) { mal = [`falló: ${e.message}`]; turno = { texto: '', agentes: [], pasos: [], muestras: [], quitadas: [], correcciones: 0 }; }
     const segundos = (Date.now() - t0) / 1000;
     filas.push({ id: caso.id, grupo: caso.grupo, pregunta: caso.pregunta, mal, segundos, texto: turno.texto, agentes: turno.agentes, correcciones: turno.correcciones, quitadas: turno.quitadas, tiempos: turno.tiempos, pasos: turno.pasos.map((p) => ({ herramienta: p.herramienta, datos: p.datos, error: !!p.hecho.error, dijo: p.hecho.paraModelo.slice(0, 300) })) });
-    console.log(`${mal.length ? '✗' : '✓'} ${caso.id} ${segundos.toFixed(1)} s [${turno.agentes.join(',')}] ${caso.pregunta}${mal.length ? `\n    ${mal.join('\n    ')}` : ''}\n    » ${turno.texto.replace(/\n/g, ' ').slice(0, 300)}`);
+    console.log(`${mal.length ? '✗' : '✓'} ${caso.id} ${segundos.toFixed(1)} s [${turno.agentes.join(',')}] ${caso.pregunta}${mal.length ? `\n    ${mal.join('\n    ')}\n    · ${turno.pasos.map((p) => `${p.herramienta} ${JSON.stringify(p.datos)}${p.hecho.error ? ` ERROR ${p.hecho.paraModelo.slice(0, 160)}` : ''}`).join('\n    · ')}` : ''}\n    » ${turno.texto.replace(/\n/g, ' ').slice(0, 300)}`);
   }
 } finally { await vite.close(); }
 console.log(`\n${informe(nombre, filas)}`);

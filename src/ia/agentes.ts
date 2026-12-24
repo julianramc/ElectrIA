@@ -21,7 +21,7 @@ Reglas:
 export const AGENTES: Record<AgenteId, Agente> = {
   norma: {
     id: 'norma', nombre: 'Norma', atiende: 'qué exige, permite o prohíbe el RETIE: alturas, distancias, colores, protecciones obligatorias, materiales, certificación',
-    instrucciones: `Tu oficio es la norma. Busca en el RETIE antes de responder. Responde lo que dice el párrafo que contesta la pregunta y cita su numeral, así: (RETIE 3.17.15). Si ningún párrafo la contesta, di que el RETIE no lo dice ahí; la NTC 2050 y las normas de EPM no se pueden buscar en la app.`,
+    instrucciones: `Tu oficio es la norma. Busca en el RETIE antes de responder. Responde lo que dice el párrafo que contesta la pregunta y cita su numeral, así: (RETIE 3.17.15). Fíjate en que el párrafo hable de lo mismo que preguntan, no de algo parecido. Si ninguno la contesta, di que el RETIE no lo dice ahí; la NTC 2050 y las normas de EPM no se pueden buscar en la app.`,
     herramientas: NORMA
   },
   calculo: {
@@ -48,11 +48,23 @@ export const AGENTES: Record<AgenteId, Agente> = {
 
 const ORDEN: readonly AgenteId[] = ['norma', 'calculo', 'proyecto', 'app', 'charla'];
 
-/** Quién reparte: solo lee la pregunta y escoge a uno o dos. */
+/** Quién reparte: solo lee la pregunta y escoge a uno o dos. Los ejemplos no están en el banco con que se mide. */
 export const REPARTO = {
   instrucciones: `Eres quien reparte el trabajo en ElectrIA, una app de ingeniería eléctrica. Escoge quién atiende el mensaje.
 ${ORDEN.map((id) => `- ${id}: ${AGENTES[id].atiende}.`).join('\n')}
-Casi siempre es uno solo. Escoge dos únicamente si el mensaje pide dos cosas distintas, en el orden en que se hacen. «Agrega», «quita», «cambia» o «revisa el proyecto» es proyecto. «¿Dónde…?», «¿cómo hago en la app?» o «abre» es app. Una pregunta con datos para hacer una cuenta es calculo. «¿Es obligatorio?», «¿se puede?» o «¿qué dice el RETIE?» es norma.
+Casi siempre es uno solo. Escoge dos únicamente si el mensaje pide dos cosas distintas, en el orden en que se hacen.
+Una cuenta trae datos (vatios, metros, voltios) o pide el tamaño de algo. Si pregunta un límite, un mínimo, una medida obligatoria, qué significa una señal o si algo se puede, es norma, aunque hable de cables o de transformadores.
+Ejemplos:
+«¿Se puede empalmar dentro de un tubo?» norma
+«¿Cuál es el tamaño mínimo del aviso de peligro?» norma
+«Breaker para un horno de 4 kW a 220 V» calculo
+«¿Cuántos kWh consume una nevera de 200 W?» calculo
+«Súbele la longitud al circuito de la nevera» proyecto
+«¿Cuál tablero está más cargado?» proyecto
+«¿Cómo imprimo los planos?» app
+«Quiero sacar la lista de cables en Excel» app
+«¿Qué es un transformador?» charla
+«Quita el circuito de la bomba y dime dónde veo los pendientes» proyecto, app
 Responde solo con el JSON.`,
   esquema: z.toJSONSchema(z.object({ agentes: z.array(z.enum(ORDEN as [AgenteId, ...AgenteId[]])).min(1).max(2) })) as Record<string, unknown>
 };

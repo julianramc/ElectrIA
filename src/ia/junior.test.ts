@@ -5,7 +5,7 @@ import { viviendaEjemplo } from '../data/viviendaEjemplo';
 import { AGENTES, leerReparto } from './agentes';
 import type { Sesion } from './herramienta';
 import { preguntar } from './junior';
-import type { Motor, Peticion, RespuestaModelo } from './motor';
+import { RespuestaMala, type Motor, type Peticion, type RespuestaModelo } from './motor';
 
 /** Un modelo de mentira: responde lo que se le escriba, en orden, y guarda lo que le pidieron. */
 type Guion = string | { herramienta: string; datos: Record<string, unknown> }[];
@@ -94,9 +94,29 @@ describe('el ingeniero junior', () => {
   });
 
   it('sin herramientas avisa que no tiene respaldo, y un modelo que se enreda no deja la pantalla vacía', async () => {
-    expect(await preguntar('¿qué es el neutro?', sesion(), [], motorDe(reparto('charla'), 'Es el conductor por donde regresa la corriente.'))).toMatchObject({ sinRespaldo: true });
+    expect(await preguntar('¿qué es un superconductor?', sesion(), [], motorDe(reparto('charla'), 'Es un material que no opone resistencia a la corriente.'))).toMatchObject({ sinRespaldo: true });
     const vacio = await preguntar('corriente de 3 kW a 240 V', sesion(), [], motorDe(reparto('calculo'), [{ herramienta: 'corriente_de_carga', datos: { potencia_kW: 3, tension_V: 240 } }], ''));
     expect(vacio.texto).toBe('Este es el resultado. Los pasos y las normas están en la tarjeta.');
+  });
+
+  it('lo que el RETIE trata no se contesta de memoria, y un reparto equivocado se corrige', async () => {
+    const buscar = [{ herramienta: 'buscar_retie', datos: { consulta: 'señal triangular amarilla' } }], pregunta = '¿Qué significa una señal triangular amarilla?';
+    expect(await preguntar(pregunta, sesion(), [], motorDe(reparto('charla'), buscar, 'Es de advertencia (RETIE 1.3.3.3).'))).toMatchObject({ agentes: ['norma'], texto: 'Es de advertencia (RETIE 1.3.3.3).' });
+    const perdido = [{ herramienta: 'no_existe', datos: {} }];
+    expect(await preguntar(pregunta, sesion(), [], motorDe(reparto('app'), perdido, '', buscar, 'Es de advertencia (RETIE 1.3.3.3).'))).toMatchObject({ agentes: ['app', 'norma'], texto: 'Es de advertencia (RETIE 1.3.3.3).' });
+  });
+
+  it('si el modelo insiste en calcular sin los datos, la app los pide', async () => {
+    const mal = [{ herramienta: 'circuito_completo', datos: { potencia_kW: 5.5, tension_V: 220, longitud_m: 20 } }];
+    const t = await preguntar('¿Qué cable para una ducha de 5500 W?', sesion(), [], motorDe(reparto('calculo'), mal, ''));
+    expect(t.texto).toMatch(/^Para hacerlo dime tensión y distancia/);
+  });
+
+  it('una llamada escrita a medias se intenta otra vez', async () => {
+    const bueno = motorDe(reparto('calculo'), [{ herramienta: 'corriente_de_carga', datos: { potencia_kW: 3, tension_V: 240 } }], 'Toma 13,89 A.');
+    let n = 0;
+    const m: Motor = { pedir: (p) => (++n === 2 ? Promise.reject(new RespuestaMala('a medias')) : bueno.pedir(p)) };
+    expect((await preguntar('corriente de 3 kW a 240 V', sesion(), [], m)).texto).toBe('Toma 13,89 A.');
   });
 
   it('entiende el reparto aunque venga mal escrito', () => {

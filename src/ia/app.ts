@@ -45,7 +45,7 @@ export const APP: HerramientaIA[] = [
     entradas: { cual: z.enum(GUIAS.map((g) => g.id) as [string, ...string[]]).describe(GUIAS.map((g) => `${g.id} = ${g.titulo}`).join('; ')) },
     usar({ cual }) {
       const g = GUIAS.find((x) => x.id === cual)!;
-      return { paraModelo: `Guía lista para abrir: ${g.titulo}. ${g.resumen} No repitas los pasos: están en la guía, con el esquema.`, muestra: { tipo: 'abrir', vista: 'guias', nombre: g.titulo, paraQue: g.resumen, guia: g.id } };
+      return { paraModelo: `La app muestra un botón para abrir la guía «${g.titulo}», con materiales, pasos y esquema en 3D. ${g.resumen} Dile que la abra con ese botón.`, muestra: { tipo: 'abrir', vista: 'guias', nombre: g.titulo, paraQue: g.resumen, guia: g.id } };
     }
   })
 ];

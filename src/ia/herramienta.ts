@@ -17,10 +17,19 @@ export type Muestra =
   | { tipo: 'cambio'; resumen: string }
   | { tipo: 'abrir'; vista: MainView | 'settings'; nombre: string; paraQue: string; guia?: string };
 
-export interface Hecho { paraModelo: string; muestra?: Muestra; /** No sirvió: el modelo puede corregir y volver a intentar. */ error?: boolean }
+export interface Hecho {
+  paraModelo: string;
+  muestra?: Muestra;
+  /** No sirvió: el modelo puede corregir y volver a intentar. */
+  error?: boolean;
+  /** Los datos que faltan para poder hacerlo, como se le piden a la persona. */
+  faltan?: string[];
+}
 
 /** Lo que dura una conversación: el proyecto abierto y, aparte, el borrador con los cambios que la persona todavía no aplica. */
 export interface Sesion {
+  /** Lo último que se preguntó, tal cual: buscar con las palabras de la persona encuentra más que con las del modelo. */
+  pregunta?: string;
   proyecto?: Project;
   borrador?: Project;
   cambios: string[];
@@ -91,18 +100,19 @@ export async function correrHerramienta(h: HerramientaIA, argumentos: string, s:
   const datos = arreglar(h, crudos as Record<string, unknown>), { properties = {}, required = [] } = objetoDe(h);
   const inventados: string[] = [], supuestos: string[] = [];
   for (const [k, v] of Object.entries(datos)) {
-    if (typeof v !== 'number' || h.libres?.includes(k) || fueDicho(v, dichos)) continue;
+    if (typeof v !== 'number' || h.libres?.includes(k) || fueDicho(v, dichos, k)) continue;
     if (v === properties[k].default) continue;
     if (required.includes(k)) inventados.push(k);
     delete datos[k];
   }
-  const etiqueta = (k: string) => `${k} (${(properties[k]?.description ?? '').replace(/[.:,].*$/, '')})`;
-  if (inventados.length) return { hecho: { error: true, paraModelo: `No se hizo: nadie ha dicho ${inventados.map(etiqueta).join(' ni ')}. No lo inventes ni lo calcules tú: pregúntaselo a la persona en una frase.` }, datos };
+  const nombre = (k: string) => (properties[k]?.description ?? k.replace(/_/g, ' ')).replace(/[.:,(].*$/, '').trim(), etiqueta = (k: string) => `${k} (${nombre(k)})`;
+  const faltantes = (ks: string[]) => [...new Set([...ks, ...required.filter((k) => !(k in datos))])].map((k) => nombre(k).replace(/^\p{Lu}(?=\p{Ll})/u, (l) => l.toLowerCase()));
+  if (inventados.length) return { hecho: { error: true, faltan: faltantes(inventados), paraModelo: `No se hizo: nadie ha dicho ${inventados.map(etiqueta).join(' ni ')}. No lo inventes ni lo calcules tú: pregúntaselo a la persona en una frase.` }, datos };
   const r = z.object(h.entradas).safeParse(datos);
   if (!r.success) {
     const faltan = r.error.issues.filter((i) => i.path.length && !(String(i.path[0]) in datos)).map((i) => String(i.path[0]));
     const malos = r.error.issues.filter((i) => i.path.length && String(i.path[0]) in datos).map((i) => String(i.path[0]));
-    return { hecho: { error: true, paraModelo: [faltan.length && `Falta ${[...new Set(faltan)].map(etiqueta).join(' y ')}. Pregúntaselo a la persona, no lo inventes.`, malos.length && `No sirve lo que pusiste en ${[...new Set(malos)].map(etiqueta).join(' y ')}.`].filter(Boolean).join(' ') || 'Los datos no sirven.' }, datos };
+    return { hecho: { error: true, ...(faltan.length ? { faltan: faltantes(faltan) } : {}), paraModelo: [faltan.length && `Falta ${[...new Set(faltan)].map(etiqueta).join(' y ')}. Pregúntaselo a la persona, no lo inventes.`, malos.length && `No sirve lo que pusiste en ${[...new Set(malos)].map(etiqueta).join(' y ')}.`].filter(Boolean).join(' ') || 'Los datos no sirven.' }, datos };
   }
   for (const k of Object.keys(properties)) if (!(k in datos) && r.data[k] !== undefined) supuestos.push(k);
   try { return { hecho: await h.usar(r.data, s, supuestos), datos: r.data }; } catch (e) { return { hecho: { error: true, paraModelo: `No se pudo: ${e instanceof Error ? e.message : String(e)}` }, datos }; }

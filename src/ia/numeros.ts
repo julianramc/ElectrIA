@@ -28,9 +28,12 @@ export const numerosDichos = (texto: string): number[] => [...numerosDe(texto), 
 
 const cerca = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
 
-/** Si un dato sale de lo que se dijo, tal cual o cambiado de unidad: 5.500 W y 5,5 kW, 13,2 kV y 13.200 V, 90 % y 0,9. */
-export const fueDicho = (valor: number, dichos: readonly number[]): boolean =>
-  dichos.some((d) => [1, 1000, 1 / 1000, 1 / 100, 100].some((k) => cerca(valor, d * k)));
+/** Si un dato sale de lo que se dijo, tal cual o cambiado de unidad. El cambio depende del dato: una potencia puede pasar de 5.500 W a 5,5 kW y un factor de
+ * 90 % a 0,9, pero una varilla no mide 1 m porque el suelo tenga 100 Ω·m. */
+export function fueDicho(valor: number, dichos: readonly number[], clave = ''): boolean {
+  const escalas = /_(?:[kM]?W|k?V|[kM]?VA|k?A|kWp|kWh\w*)$/.test(clave) ? [1, 1000, 1 / 1000] : /factor|eficiencia|porcentaje|_pct|fraccion/.test(clave) ? [1, 1 / 100, 100] : [1];
+  return dichos.some((d) => escalas.some((k) => cerca(valor, d * k)));
+}
 
 const decimales = (t: string) => (/,(\d+)$/.exec(t) ?? /^\d+\.(\d{1,2})$/.exec(t))?.[1].length ?? 0;
 
@@ -39,7 +42,7 @@ export function numerosSinFuente(texto: string, conocidos: readonly number[]): s
   const limpio = texto.replace(/\d+(?:\.\d+){2,}/g, ' ').replace(/\b[1-4]\/0\b/g, ' ');
   return [...limpio.matchAll(N)].map((m) => m[0].trim()).filter((t) => {
     const v = leerNumero(t), medio = 0.5 * 10 ** -decimales(t) + 1e-9;
-    return !conocidos.some((c) => Math.abs(c - v) <= medio || fueDicho(v, [c]));
+    return !conocidos.some((c) => Math.abs(c - v) <= medio || cerca(v, c * 1000) || Math.abs(c / 1000 - v) <= medio || cerca(v, c * 100) && v <= 100 && c <= 1);
   });
 }
 
