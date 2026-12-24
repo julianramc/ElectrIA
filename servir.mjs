@@ -1,0 +1,3 @@
+import http from 'node:http'; import { readFileSync, existsSync } from 'node:fs'; import { extname, join, normalize } from 'node:path';
+const T = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.json': 'application/json', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.png': 'image/png' };
+http.createServer((q, r) => { const p = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)), f = join('x/assets/public', p === '/' ? 'index.html' : p); if (!f.startsWith('x/') || !existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[extname(f)] ?? 'application/octet-stream' }); r.end(readFileSync(f)); }).listen(5199, '127.0.0.1');

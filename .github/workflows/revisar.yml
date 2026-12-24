@@ -1,0 +1,18 @@
+name: Revisar el APK
+on:
+  push:
+    branches: [revisar-apk]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v4
+        with: { name: ElectrIA-APK, path: apk, run-id: "51677138032", github-token: "${{ github.token }}" }
+      - run: bash revisar.sh
