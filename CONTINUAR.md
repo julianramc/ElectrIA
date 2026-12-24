@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 24 dic 2026 · Rama: `fase-3-6-presupuesto` (parte de `fase-3-5-memoria`) · Base: LV Design Studio v2.559.0
+Actualizado: 24 dic 2026 · Rama: `fase-4-1-transformadores` (parte de `fase-3-6-presupuesto`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 4.1, transformadores.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5) y luego el de la 3.6.
+**Siguiente tarea: 4.2, redes aéreas de 13,2 kV.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6) y luego el de la 4.1.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -359,3 +359,12 @@ pasando. Cumplido.
   - **Salidas:** `presupuestoExcel.ts` (con fórmulas en todo, para que se pueda editar) y `presupuestoHtml.ts` para el PDF.
   - **Precios:** la app no trae ninguno. Se escriben, se importan de una hoja que ella misma arma, o se usan los de otra lista guardada.
   - **No cuenta:** suiches, cajas de paso, curvas, uniones, regatas, diseño firmado, dictamen ni trámites. Lo dice la página, el Excel y el PDF.
+- [x] **4.1** Transformadores. Página nueva, **Transformador**, en Media tensión (solo perfil Colombia), y tarjeta en Cálculos rápidos. Toma del proyecto la demanda y la tensión; lo escogido queda en `Project.transformadorCo`.
+  - **Capacidad (`capacidadTransformador`):** crecimiento por año o reserva fija, como la GM-05 de EPM. Las potencias son las de las NTC 818 y 819 que trae la GM-02. Con los de bajas pérdidas de EPM se escoge por la potencia real de la RA2-027.
+  - **Protección (`proteccionTransformador`):** Tabla 450.3(A) de la NTC 2050. El fusible que sale es **el más grande que permite la norma**: el de expulsión tipo T lo define EPM. En celda de 13,2 kV sale además el limitador de la RA8-002.
+  - **Pérdidas y caída:** GM-02 y GM-01. Más de 1,72 % de pérdidas sale por revisar: es lo que reconoce la CREG según la guía.
+  - **Al proyecto:** un botón deja la potencia y la impedancia en el primer tablero, así el cortocircuito sale con ellas.
+  - **Puntos de partida:** el crecimiento de 3,1 % y el factor de carga de 0,636 son los de los ejemplos de EPM. La página avisa mientras nadie los cambie.
+  - **Comprobado:** los dos ejemplos de la GM-05 (27,06 kVA; 32,3 kVA, 45 kVA y 71,8 %), el de la GM-02 (1,239 %) y el ejemplo 2-5 de Chapman (2,1 % y 1,28 %).
+    La GM-05 escoge uno monofásico de 30 kVA, que no está en la NTC 818: la app da 37,5, o 25 con potencia real de 37,5.
+  - **Por confirmar en papel:** la Tabla 450.3(A) es una imagen en el PDF de la NTC 2050 (página 438). Se transcribió de su descripción y coincide con la del NEC.
