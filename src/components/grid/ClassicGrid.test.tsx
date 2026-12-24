@@ -20,6 +20,11 @@ const mount = (onCellOpen?: (y: number, x: number) => boolean) => {
 const dbl = (el: Element) => act(() => { el.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); });
 afterEach(() => { act(() => root.unmount()); document.body.innerHTML = ''; });
 
+it('each input cell says its column and its row to a screen reader', () => {
+  mount();
+  expect([...document.querySelectorAll('td input')].map((i) => i.getAttribute('aria-label'))).toEqual(['A, a1', 'A, a2']);
+});
+
 describe('ClassicGrid double-click', () => {
   it('opens the row dialog as before when no onCellOpen is given', () => {
     mount();

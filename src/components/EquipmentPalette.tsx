@@ -198,10 +198,6 @@ export default function EquipmentPalette({ docked, shortCircuit, voltageDrop, mo
     const key = itemKey(item);
     return {
       draggable: true,
-      role: 'button',
-      tabIndex: 0,
-      'aria-pressed': armedKey === key,
-      'aria-label': `${entry.label} — ${entry.title}`,
       onDragStart: (e: React.DragEvent) => {
         setTip(null);
         setDragging(true);
@@ -222,11 +218,13 @@ export default function EquipmentPalette({ docked, shortCircuit, voltageDrop, mo
         if (missed) onHint(dropHint(item));
       },
       onClick: (e: React.MouseEvent) => arm(e, entry),
-      onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); arm(e, entry); } },
+      onKeyDown: (e: React.KeyboardEvent) => { if ((e.key === 'Enter' || e.key === ' ') && !(e.target as Element).closest('button')) { e.preventDefault(); arm(e, entry); } },
       onMouseEnter: showTip(entry),
       onMouseLeave: () => setTip(null)
     };
   };
+  /** What the keyboard and a screen reader reach is the name; the row's own buttons stay separate, as a button cannot hold others. */
+  const named = (entry: PaletteEntry) => ({ role: 'button', tabIndex: 0, 'aria-pressed': armedKey === itemKey(entry.item), 'aria-label': `${entry.label} — ${entry.title}` });
   const favBtn = (key: string) => {
     const fav = favs.includes(key);
     return (
@@ -259,7 +257,7 @@ export default function EquipmentPalette({ docked, shortCircuit, voltageDrop, mo
     return (
       <div key={key} className={`eq-row${on ? ' armed' : ''}${favs.includes(key) ? ' is-fav' : ''}`} {...handlers(entry)}>
         {symbol(item, 18)}
-        <span className="eq-rname">{label}</span>
+        <span className="eq-rname" {...named(entry)}>{label}</span>
         {on && qtyStep}
         {favBtn(key)}
         {dots(item)}
@@ -278,7 +276,7 @@ export default function EquipmentPalette({ docked, shortCircuit, voltageDrop, mo
       <div key={key} className={`palette-item has-card${fav ? ' is-fav' : ''}${on ? ' armed' : ''}`} {...handlers(entry)}>
         {symbol(item, 18)}
         <span className="palette-card">
-          <span className="palette-l1"><span className="palette-name">{c.title}</span>{c.value && <span className="palette-val">{c.value}</span>}</span>
+          <span className="palette-l1"><span className="palette-name" {...named(entry)}>{c.title}</span>{c.value && <span className="palette-val">{c.value}</span>}</span>
           {c.parts.length > 0 && <span className="palette-l2">{c.parts.join(' · ')}</span>}
           {on && qtyStep}
           {details === key && (
@@ -333,7 +331,7 @@ export default function EquipmentPalette({ docked, shortCircuit, voltageDrop, mo
             {strip.map((entry) => {
               const key = itemKey(entry.item);
               return (
-                <div key={key} className={`eq-mini${armedKey === key ? ' armed' : ''}`} {...handlers(entry)}>
+                <div key={key} className={`eq-mini${armedKey === key ? ' armed' : ''}`} {...handlers(entry)} {...named(entry)}>
                   {favs.includes(key) && <span className="eq-mini-fav" aria-hidden>★</span>}
                   {symbol(entry.item, 16)}
                 </div>
@@ -404,7 +402,7 @@ export default function EquipmentPalette({ docked, shortCircuit, voltageDrop, mo
             {strip.map((entry) => {
               const key = itemKey(entry.item);
               return (
-                <div key={key} className={`eq-mini${armedKey === key ? ' armed' : ''}`} {...handlers(entry)}>
+                <div key={key} className={`eq-mini${armedKey === key ? ' armed' : ''}`} {...handlers(entry)} {...named(entry)}>
                   {favs.includes(key) && <span className="eq-mini-fav" aria-hidden>★</span>}
                   {symbol(entry.item, 18)}
                 </div>

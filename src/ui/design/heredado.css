@@ -68,3 +68,26 @@
 .ed-fase-hilos i { width: 5px; height: 13px; border-radius: 2px; box-shadow: 0 0 0 1px var(--mut); }
 svg .marca-borde { stroke: var(--mut); stroke-width: 4; }
 svg .ph-tag.co { color: var(--tx); }
+
+/* La cifra de una pestaña elegida, en claro, no llegaba al contraste AA (3,9 a 1). */
+:root[data-palette="electria"] [role="tab"].on > .m { color: inherit; opacity: 1; }
+
+/* La lista de pestañas es solo de pestañas; su fila sigue siendo la misma. */
+.ribbon-tablist { display: contents; }
+.eq-row:has(.eq-rname:focus-visible), .palette-item:has(.palette-name:focus-visible) { outline: 2px solid var(--acc); outline-offset: -2px; }
+.eq-rname:focus-visible, .palette-name:focus-visible { outline: none; box-shadow: none; }
+
+/* Con el dedo, todo lo que se toca mide 44 px o más. Un enlace dentro de un renglón crece por fuera, sin mover el texto. */
+@media (pointer: coarse) {
+  :root[data-palette="electria"] { --control-h: 44px; }
+  :root[data-palette="electria"] :is(button, .chip, .icon-btn, .tree-tw, .ribbon-pin, .ribbon-split-arrow, select, summary, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])) { min-height: 44px; }
+  :root[data-palette="electria"] :is(.chip, .icon-btn, .tree-tw, .ribbon-pin, .ribbon-split-arrow) { min-width: 44px !important; }
+  :root[data-palette="electria"] :is(.eq-row, [role="option"], [role="menuitem"]) { min-height: 44px; }
+  :root[data-palette="electria"] :is(input[type="checkbox"], input[type="radio"]) { min-width: 22px; min-height: 22px; }
+  :root[data-palette="electria"] label:has(> :is(input[type="checkbox"], input[type="radio"])) { min-height: 44px; }
+  :root[data-palette="electria"] :is(.eq-rname, .palette-name) { display: flex; align-items: center; min-height: 44px; }
+  :root[data-palette="electria"] :is(.linkish, .link) { position: relative; min-height: 0; }
+  :root[data-palette="electria"] :is(.linkish, .link)::after { content: ''; position: absolute; inset: -13px -6px; }
+}
+/* La lista de tableros va arriba en pantallas angostas: con renglones de 44 px necesita más alto para que quepan tres. */
+@media (pointer: coarse) and (max-width: 1000px) { :root[data-palette="electria"] .tree { max-height: 300px; } }

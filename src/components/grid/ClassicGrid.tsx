@@ -14,6 +14,9 @@ function cellClass(style: string | undefined): string {
   return '';
 }
 
+/** How a cell says its row to a screen reader: the first text in it (a panel, a circuit), or its number. */
+const nombreDeFila = (row: readonly unknown[], y: number): string => (row.find((v) => typeof v === 'string' && /\p{L}/u.test(v)) as string | undefined) ?? tr`Row ${y + 1}`;
+
 /** What buttons outside the grid can do: the grid's key commands, and opening a row's edit dialog. */
 export interface ClassicGridHandle {
   cmds: GridCommands;
@@ -92,6 +95,7 @@ export default function ClassicGrid({ model, onEdits, onStatus, children, classN
                 const col = model.cols[x];
                 const cls = `${cellClass(model.styles[cellName(x, y)])} ${col.align === 'left' ? 'l' : ''}`.trim();
                 const value = v === undefined || v === null ? '' : String(v);
+                const rotulo = `${col.title}, ${nombreDeFila(row, y)}`;
                 if (!model.editable(y, x)) {
                   const custom = renderCell?.(y, x, value);
                   return <td key={x} colSpan={cs} rowSpan={rs} className={cls} data-cell={k}>{custom !== undefined ? custom : value}</td>;
@@ -99,7 +103,7 @@ export default function ClassicGrid({ model, onEdits, onStatus, children, classN
                 return (
                   <td key={x} colSpan={cs} rowSpan={rs} className={`gx-in ${cls}`}>
                     {col.source ? (
-                      <select data-cell={k} value={value} onChange={(e) => apply([{ y, x, value: e.target.value }])}>
+                      <select data-cell={k} aria-label={rotulo} value={value} onChange={(e) => apply([{ y, x, value: e.target.value }])}>
                         {!col.source.includes(value) && <option value={value}>{value}</option>}
                         {col.source.map((o) => <option key={o} value={o}>{o || '—'}</option>)}
                       </select>
@@ -107,6 +111,7 @@ export default function ClassicGrid({ model, onEdits, onStatus, children, classN
                       <input
                         key={value}
                         data-cell={k}
+                        aria-label={rotulo}
                         defaultValue={value}
                         inputMode={typeof v === 'number' ? 'decimal' : undefined}
                         onBlur={(e) => { if (e.target.value !== value) apply([{ y, x, value: e.target.value }]); }}

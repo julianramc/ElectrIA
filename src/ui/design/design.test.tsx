@@ -59,6 +59,15 @@ describe('tokens de ElectrIA', () => {
   });
 });
 
+it('con el dedo, los controles heredados miden 44 px o más', () => {
+  const [, dedo] = /@media \(pointer: coarse\) \{\n(.*?)\n\}/s.exec(leer('heredado.css'))!;
+  expect(dedo).toContain('--control-h: 44px');
+  // Ninguna regla para el dedo puede dejar algo más bajo que 44; las casillas crecen con su renglón.
+  const altos = [...dedo.replace(/^.*input\[type="checkbox"\], input\[type="radio"\]\) \{.*$/m, '').matchAll(/min-(?:height|width): (\d+)px/g)].map((m) => Number(m[1]));
+  expect(altos.length).toBeGreaterThan(3);
+  expect(Math.min(...altos)).toBe(44);
+});
+
 describe('RETIE, tabla 3.5.a', () => {
   it('cita su fuente y solo usa colores que existen como token', () => {
     expect(tabla).toMatchObject({ norma: 'RETIE', libro: 3, tabla: '3.5.a', pagina: 26 });

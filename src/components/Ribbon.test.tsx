@@ -28,6 +28,12 @@ describe('Ribbon', () => {
     expect(render('schedule')).toContain('Add load');
   });
 
+  it('the tab list holds only tabs: the button that collapses the ribbon is outside it', () => {
+    const [, list, after] = /role="tablist" aria-label="Ribbon">(.*?)<\/div>(.*?)<\/div>/s.exec(render('sld'))!;
+    expect([...list.matchAll(/<button[^>]*>/g)].filter((b) => !b[0].includes('role="tab"'))).toEqual([]);
+    expect(after).toContain('ribbon-pin');
+  });
+
   it('Project tab: Export JSON sits between Save as and Share sample', () => {
     expect(render('home')).toMatch(/>Save as<.*>Export JSON<.*>Share sample</s);
   });
