@@ -51,3 +51,11 @@ it('regulación: el ramal inicial y el aviso al alargarlo', () => {
   expect(tarjeta.querySelector('.ed-sello')!.textContent).toBe('No cumple');
   expect(tarjeta.textContent).toContain('máximo obligatorio de 5 % del RETIE');
 });
+it('motor: protección, conductor y cambio a monofásico', () => {
+  const tarjeta = () => caja.querySelectorAll<HTMLElement>('.ed-tarjeta')[7];
+  // 5 hp a 220 V: 15,2 A de tabla; 250 % son 38 A, interruptor de 40 A; conductor para 19 A, 12 AWG.
+  expect(tarjeta().querySelector('output')!.textContent).toBe('40 A');
+  expect(tarjeta().textContent).toContain('12 AWG, para 19,0 A');
+  act(() => tarjeta().querySelectorAll<HTMLInputElement>('input[type=radio]')[0].click());
+  expect(tarjeta().querySelector('output')!.textContent).toBe('70 A'); // 28 A a 230 V
+});

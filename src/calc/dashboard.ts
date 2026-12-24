@@ -28,6 +28,7 @@ import { fireRatingIssues } from '../model/cableTypes';
 import { nombreTamano } from './co/tuberia';
 import { tuberiasPorRevisar } from './co/tuberiaCircuito';
 import { regulacionPorRevisar } from './co/regulacionProyecto';
+import { tierraExigida } from './co/fallaTierraProyecto';
 import { sheetChecks } from '../model/drawingSet';
 import { currentRevision } from '../model/revisions';
 import { fig, fmtDate, fmtUpTo } from '../util/format';
@@ -215,6 +216,8 @@ export function buildDashboard(project: Project, run?: CalcRun, stale: StudyKey[
     const v = t.resultado.valor;
     todo.push({ status: 'bad', text: v ? tr`${f.id} (${f.name}): la tubería de ${nombreTamano(v.tamano)} queda llena al ${fmtUpTo(v.llenado_pct, 1)} % y el máximo es ${v.limite_pct} %` : tr`${f.id} (${f.name}): ${t.resultado.advertencias[0]}`, go: { view: 'design', feederId: f.id } });
   }
+  const sinTierra = full ? tierraExigida(project).filter((x) => x.resultado.valor.estado === 'no-cumple').map((x) => x.f) : [];
+  if (sinTierra.length) todo.push({ status: 'bad', text: tr`Falta GFCI o diferencial en ${sinTierra.length} circuito(s) que lo exigen: ${sinTierra.slice(0, 4).map((f) => f.room || f.name || f.id).join(', ')}${sinTierra.length > 4 ? '…' : ''}`, go: { view: 'coordination' } });
   if (full) for (const c of regulacionPorRevisar(project)) {
     todo.push({ status: 'bad', text: tr`${c.f.id} (${c.f.name}): ${c.id === 'acometida' ? tr('la acometida cae') : tr('los alimentadores y el ramal caen')} ${fmtUpTo(c.caida_pct, 2)} % y el RETIE permite ${c.limite_pct} %`, go: { view: 'voltage-drop' } });
   }

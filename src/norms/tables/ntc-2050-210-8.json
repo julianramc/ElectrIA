@@ -1,0 +1,24 @@
+{
+  "norma": "NTC 2050",
+  "edicion": "Segunda actualización, 2020",
+  "seccion": "210.8",
+  "pagina": 57,
+  "paginaPdf": 58,
+  "vivienda": {"tension_V": 125, "corrientes_A": [15, 20]},
+  "otro": {"tensionTierra_V": 150, "monofasico_A": 50, "trifasico_A": 100},
+  "lugares": [
+    {"id": "bano", "nombre": "Baño", "vivienda": "(A)(1)", "otro": "(B)(1)"},
+    {"id": "cocina", "nombre": "Mesón de la cocina", "vivienda": "(A)(6)", "otro": "(B)(2)"},
+    {"id": "lavaplatos", "nombre": "A menos de 1,8 m del lavaplatos", "vivienda": "(A)(7)", "otro": "(B)(5)"},
+    {"id": "lavanderia", "nombre": "Zona de ropas", "vivienda": "(A)(10)", "otro": null},
+    {"id": "ducha", "nombre": "A menos de 1,8 m de la ducha o la tina", "vivienda": "(A)(9)", "otro": null},
+    {"id": "exterior", "nombre": "Exterior: patio, balcón, jardín o fachada", "vivienda": "(A)(3)", "otro": "(B)(4)"},
+    {"id": "azotea", "nombre": "Azotea", "vivienda": "(A)(3)", "otro": "(B)(3)"},
+    {"id": "garaje", "nombre": "Garaje o depósito a nivel del suelo", "vivienda": "(A)(2)", "otro": "(B)(8)"},
+    {"id": "sotano", "nombre": "Sótano sin terminar", "vivienda": "(A)(5)", "otro": "(B)(10)"},
+    {"id": "gatera", "nombre": "Espacio bajo donde hay que agacharse", "vivienda": "(A)(4)", "otro": "(B)(9)"},
+    {"id": "mojado", "nombre": "Lugar mojado en interiores", "vivienda": null, "otro": "(B)(6)"},
+    {"id": "vestidor", "nombre": "Vestidor con duchas", "vivienda": null, "otro": "(B)(7)"},
+    {"id": "botes", "nombre": "Cobertizo para botes", "vivienda": "(A)(8)", "otro": null}
+  ]
+}

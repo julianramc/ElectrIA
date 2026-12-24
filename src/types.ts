@@ -324,6 +324,8 @@ export interface Feeder {
   tuberia?: import('./calc/co/tuberiaCircuito').TuberiaElegida;
   /** Perfil Colombia: si el cable a otro tablero es la acometida o un alimentador, para los límites de caída. Ausente: lo decide la red. */
   tramo?: 'acometida' | 'alimentador';
+  /** Perfil Colombia: dónde están las tomas y si el GFCI va en el tomacorriente. Ausente: se sugiere por el nombre. */
+  tierra?: import('./calc/co/fallaTierraProyecto').TierraElegida;
   remarks?: string;
   manualSize?: boolean; // MCB / wire / ECC set by hand — don't auto-size on load changes
   starter?: StarterType; // motors: default direct on line
@@ -975,6 +977,8 @@ export interface Project {
   voltageV: number; // phase-phase, e.g. 415
   /** Sistema de la red (src/calc/sistema.ts): ausente = trifásico; '1f3h' = monofásico trifilar 120/240 V. */
   supplySystem?: '1f3h';
+  /** Perfil Colombia: qué regla de 210.8 se aplica a las tomas. Ausente: sale del uso escogido en la demanda, o vivienda. */
+  usoInstalacion?: import('./calc/co/fallaTierra').UsoInstalacion;
   /** Perfil de normas: 'co' = Colombia (NTC 2050, calibres AWG, 60 Hz). Ausente = IEC. Se cambia con cambiarPerfil (src/model/perfil.ts). */
   perfil?: 'co';
   /** Los ajustes que tenía el proyecto en el otro perfil, para devolverlos al volver a él. */
