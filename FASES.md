@@ -10,13 +10,13 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | --- | --- | --- |
 | 0. Cimientos | Casi cerrada | Compilar el APK en GitHub e instalarlo en un celular real |
 | 1. Perfil Colombia | Cerrada | Nada que bloquee; quedan mejoras anotadas |
-| 2. Solar y conductores | En curso | 2.1 a 2.4 hechas; faltan 2.5 a 2.8 |
+| 2. Solar y conductores | En curso | 2.1 a 2.5 hechas; faltan 2.6 a 2.8 |
 | 3. Protección y memorias | Sin empezar | 3.1 a 3.6 |
 | 4. Media tensión | Sin empezar | 4.1 a 4.4 |
 | 5. Copiloto IA y rayos | Sin empezar | 5.1 a 5.6 |
 | 6. Pulido y publicación | Sin empezar | 6.1 a 6.5 |
 
-**Siguiente tarea: 2.5.**
+**Siguiente tarea: 2.6.**
 
 ## Cómo tomar una tarea
 
@@ -90,13 +90,8 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
   editable. 5 kWp en Medellín dan 6.613 kWh al año, igual que pvlib. Queda pendiente dar P50 y P90 con varios años reales.
 - [x] **2.4** Consumo y batería en la página Solar: autoconsumo, consumo cubierto, sobrantes y faltantes hora por hora, y sistemas aislados con días de autonomía. El
   consumo sale de la factura y de una curva del día, medida o escrita por el usuario.
-
-### 2.5 CREG 174 de 2021
-
-- **Qué hacer:** `src/calc/co/creg174.ts`: autoconsumo, excedentes y su valoración para autogeneradores a pequeña escala.
-- **Fuente:** `Resolucion-CREG-174-2021.pdf`, en la carpeta Normas. Es pública. **No suponer reglas:** cada una lleva su artículo, y lo que no esté claro se le pregunta a Julián.
-- **Antes de empezar:** revisar si la modificó una resolución posterior. El borrador CREG 701-160 de 2026 no es norma vigente mientras no se expida.
-- **Tarifas:** las escribe el usuario; no traer valores fijos sin fecha y fuente.
+- [x] **2.5** Excedentes con la CREG 174 de 2021 en la página Solar: crédito de energía, venta de lo que pasa del crédito y ahorro del año, con los cambios de 2025. Las
+  tarifas las escribe el usuario. Revisar si la CREG ya expidió la regla del MCm antes de volver a tocarla (ver `CONTINUAR.md`).
 
 ### 2.6 Cuadro de cargas con factores de demanda
 

@@ -1,10 +1,11 @@
 import { tr } from '../idioma';
 import { sizeUps, type UpsSystem } from '../calc/ups';
+import type { LiquidacionAnio } from '../calc/co/creg174';
 import type { Resultado } from '../calc/resultado';
 import type { AnioFv } from '../calc/fv/anio';
 import { AUTONOMIA_INICIAL_DIAS, type AnioConConsumo } from '../calc/fv/flujos';
 import { PERDIDAS, perdidasEnUso } from '../calc/fv/perdidas';
-import { MONTAJE_INICIAL, NOMBRE_MONTAJE, PLANO_INICIAL } from '../calc/fv/proyecto';
+import { MONTAJE_INICIAL, NOMBRE_MONTAJE, PLANO_INICIAL, tarifaCregDe } from '../calc/fv/proyecto';
 import type { PvResult, PvSystem } from '../calc/solar';
 import { acConnection } from '../calc/solar';
 import { letraFase } from '../calc/co/tablero';
@@ -105,6 +106,20 @@ function consumoYBateria(s: PvSystem, flujos: Resultado<AnioConConsumo | null>):
   <p class="note">${a.aislado ? 'Energía sin servicio de cada mes' : 'Energía de la red en cada mes'}, en kWh. ${flujos.advertencias.map(esc).join(' ')} Supone que todos los días se consume igual y promedia cada hora.</p>`;
 }
 
+/** La factura con y sin paneles, con la tarifa que escribió el usuario. */
+function excedentes(s: PvSystem, v: LiquidacionAnio): string {
+  const t = tarifaCregDe(s), cop = (x: number) => `$ ${co(x)}`, suma = (f: (m: LiquidacionAnio['meses'][number]) => number) => v.meses.reduce((a, m) => a + f(m), 0);
+  const precios = [['CUv', t.cuv_COPkWh], ['Cv', t.cv_COPkWh], ['T', t.t_COPkWh], ['D', t.d_COPkWh], ['PR', t.pr_COPkWh], ['R', t.r_COPkWh], ['bolsa', t.bolsa_COPkWh]] as const;
+  return `${rows([
+    ['Tarifa, en pesos por kWh', `${precios.filter(([, x]) => x !== undefined).map(([k, x]) => `${k} ${co(x!, 2)}`).join(' · ')}${t.mes ? ` (${esc(t.mes)})` : ' (sin mes ni comercializador)'}`],
+    ['Crédito de energía', `${co(v.credito_kWh)} kWh al año, con un costo de ${cop(suma((m) => m.costoCredito_COP))}`],
+    ['Venta de lo que pasa del crédito', `${co(v.venta_kWh)} kWh al año, por ${cop(suma((m) => m.venta_COP))}`],
+    ['Factura de energía al año', `Sin paneles ${cop(v.sinSolar_COP)}; con paneles ${v.conSolar_COP >= 0 ? cop(v.conSolar_COP) : `${cop(-v.conSolar_COP)} a favor`}`],
+    ['Ahorro al año', `<b>${cop(v.ahorro_COP)}</b>`]
+  ])}
+  <p class="note">Resolución CREG 174 de 2021, artículos 25 y 26, con los cambios de las Resoluciones CREG 101 072 y 101 087 de 2025. Misma tarifa todo el año y un solo precio de bolsa. No incluye subsidio, contribución, alumbrado público ni impuestos.</p>`;
+}
+
 /** La energía del año simulado con los datos del sitio, con cada supuesto que la mueve. */
 function energiaDelAnio(project: Project, s: PvSystem, anio: Resultado<AnioFv | null>, ahorro?: number): string {
   const d = project.radiacion, v = anio.valor;
@@ -126,7 +141,7 @@ function energiaDelAnio(project: Project, s: PvSystem, anio: Resultado<AnioFv | 
   <p class="note">Energía de cada mes en kWh. ${anio.advertencias.map((a) => esc(a)).join(' ')} Simulación hora por hora con las ecuaciones de pvlib; ${anio.referencias.map((x) => esc([x.norma, x.edicion].filter(Boolean).join(', '))).join('; ')}. Es una estimación: un año real puede dar más o menos y las sombras del sitio no están en los datos. Los valores del panel y del inversor son los escritos en la página.</p>`;
 }
 
-export function buildPvReportHtml(project: Project, s: PvSystem, r: PvResult, anio?: Resultado<AnioFv | null>, flujos?: Resultado<AnioConConsumo | null>): string {
+export function buildPvReportHtml(project: Project, s: PvSystem, r: PvResult, anio?: Resultado<AnioFv | null>, flujos?: Resultado<AnioConConsumo | null>, liquidacion?: Resultado<LiquidacionAnio | null>): string {
   const board = s.boardId ?? project.boards.find((b) => !b.upstreamId)?.id ?? project.boards[0]?.id;
   const conn = board && r.inverters ? pvConnection(project, s, r, board) : undefined;
   const ok = (b: boolean) => `<span class="${b ? 'ok' : 'bad'}">${statusSpan(b ? STATUS_TEXT.ok : STATUS_TEXT.bad)}</span>`;
@@ -163,6 +178,7 @@ export function buildPvReportHtml(project: Project, s: PvSystem, r: PvResult, an
     ['CO₂ avoided', tr`${n(r.co2Tonnes)} t/year at ${s.gridKgPerKwh} kg/kWh`]
   ])}
   ${flujos ? `<h2>Consumo y batería</h2>${consumoYBateria(s, flujos)}` : ''}
+  ${liquidacion?.valor ? `<h2>Excedentes y ahorro (CREG 174)</h2>${excedentes(s, liquidacion.valor)}` : ''}
   ${r.notes.length ? `<p>${esc(r.notes.join(' · '))}</p>` : ''}
   ${anio || project.perfil === 'co' ? '' : `<p class="note">${tr('Yield = kWp × peak sun hours × performance ratio (first estimate; confirm with a detailed yield simulation for the final design). Panel and inverter values from the datasheets entered.')}</p>`}
   </section>`;

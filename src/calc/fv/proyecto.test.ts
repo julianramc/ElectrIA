@@ -92,6 +92,34 @@ describe('consumo y batería del proyecto', () => {
   });
 });
 
+describe('excedentes del proyecto (CREG 174)', () => {
+  const con = (x: Partial<PvSystem> = {}) => cincoKwp({ almacenamiento: { consumo: { mensual_kWh: 300 } }, tarifaCreg: { cuv_COPkWh: 900, cv_COPkWh: 100, bolsa_COPkWh: 300 }, ...x });
+  it('liquida los doce meses y el ahorro es el de la factura', () => {
+    const { r, flujos, liquidacion } = disenoFv(con()), f = flujos!.valor!, v = liquidacion!.valor!;
+    // Todos los meses entrega más de lo que compra: el crédito es todo lo comprado y el resto se vende.
+    // Ahorro = 3.600 · 900 − comprado · 100 + (entregado − comprado) · 300
+    expect(f.mensualSobra_kWh.every((x, i) => x > f.mensualFalta_kWh[i])).toBe(true);
+    expect(v.credito_kWh).toBeCloseTo(f.falta_kWh, 6);
+    expect(v.ahorro_COP).toBeCloseTo(3600 * 900 - f.falta_kWh * 100 + (f.sobra_kWh - f.falta_kWh) * 300, 3);
+    expect(r.savings).toBe(v.ahorro_COP);
+  });
+  it('la tarifa que ya tenía un proyecto se conserva como CUv, y lo que falta se dice', () => {
+    const { liquidacion } = disenoFv(con({ tariff: 850, tarifaCreg: undefined }));
+    expect(liquidacion!.valor).toBeNull();
+    expect(liquidacion!.advertencias[0]).toContain('Cv');
+    expect(disenoFv(con({ tariff: 850, tarifaCreg: { cv_COPkWh: 100, bolsa_COPkWh: 300 } })).liquidacion!.valor!.sinSolar_COP).toBeCloseTo(3600 * 850, 6);
+  });
+  it('no aplica sin red ni fuera de Colombia', () => {
+    expect(disenoFv(con({ almacenamiento: { consumo: { mensual_kWh: 300 }, aislado: true, bateria: BATERIA_INICIAL } })).liquidacion).toBeUndefined();
+    expect(disenoFv({ ...sampleProject, radiacion: MEDELLIN, pv: con().pv }).liquidacion).toBeUndefined();
+  });
+  it('el reporte trae la liquidación con su tarifa', () => {
+    const p = con({ tarifaCreg: { cuv_COPkWh: 900, cv_COPkWh: 100, bolsa_COPkWh: 300, mes: 'EPM, diciembre de 2026' } }), { pv, r, anio, flujos, liquidacion } = disenoFv(p);
+    const html = buildPvReportHtml(p, pv, r, anio, flujos, liquidacion);
+    for (const t of ['CUv 900,00', 'EPM, diciembre de 2026', 'Resolución CREG 174 de 2021', 'a favor']) expect(html).toContain(t);
+  });
+});
+
 describe('conexión en 120/240 V trifilar', () => {
   it('5 kW entre las dos fases: 5000 / 240 = 20,83 A; × 1,25 = 26,04 A; interruptor de 30 A', () => {
     const { r } = disenoFv(cincoKwp());

@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 23 dic 2026 · Rama: `fase-2-4-baterias` (parte de `fase-2-3-simulacion-anual`) · Base: LV Design Studio v2.559.0
+Actualizado: 23 dic 2026 · Rama: `fase-2-5-creg-174` (parte de `fase-2-4-baterias`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 2.5, CREG 174.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3) y luego el de la 2.4.
+**Siguiente tarea: 2.6, cuadro de cargas.** La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4) y luego el de la 2.5.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -266,3 +266,12 @@ pasando. Cumplido.
   - **Aislado:** la batería sale de consumo · días ÷ (descarga · √rendimiento), y los paneles, del mes de menos sol. La simulación dice cuántas horas quedan sin servicio.
   - **Ahorro:** con el consumo escrito cuenta solo la energía que se deja de comprar. Lo que va a la red lo valora la 2.5.
   - **Pendiente:** la batería no sale en el unifilar ni se dimensiona su protección (NTC 2050, artículos 480 y 706).
+- [x] **2.5** Excedentes. `liquidarMes` y `liquidarAnio` (`src/calc/co/creg174.ts`) aplican los artículos 25 y 26 de la CREG 174 de 2021: crédito hasta igualar la importación del mes,
+  y venta de lo que pasa, hora por hora. Con más de 100 kW el crédito paga también T, D, PR y R; con más de 1.000 kW no aplica. Los precios los escribe el usuario
+  (`Project.pv.tarifaCreg`), con su mes y comercializador; la app no trae ninguno.
+  - **La 174 cambió después de 2021** (revisado el 24 dic 2026 en el gestor normativo de la CREG). El artículo 28 de la Resolución CREG 101 072 de 2025 paga lo que pasa del crédito
+    al MCm (costo promedio de los contratos) y no a la bolsa. La 101 087 de 2025, artículos 1 y 4, lo deja en suspenso: sigue la bolsa hasta que la CREG expida la regla de
+    traslado, y el MCm empieza al tercer mes. No encontramos que ya la haya expedido. Cuando pase, el campo «Precio de bolsa» se llena con el MCm; la cuenta es la misma.
+  - **Sin leer:** la 101 097 de 2026 (topes por precio de escasez, artículos 24 y 25) y la 101 125 de 2026; el sitio de la CREG no respondió. El borrador 701 160 de 2026 no se usó.
+  - **No incluye:** subsidio ni contribución, alumbrado público, impuestos, tope por precio de escasez, ni usuarios con precio pactado. La bolsa va con un promedio.
+  - **Autogeneración remota y comunidades energéticas** (101 099 de 2026 y 101 072 de 2025) quedan fuera.
