@@ -101,7 +101,10 @@ export const NORMA: HerramientaIA[] = [
     descripcion: 'Busca en el RETIE 2026 (reglamento técnico de instalaciones eléctricas) qué exige, permite o prohíbe la norma: alturas, distancias, colores, protecciones, materiales, certificación. Devuelve los párrafos con su numeral.',
     entradas: { consulta: z.string().min(3).describe('Lo que se busca, con las palabras de la pregunta') },
     async usar({ consulta }, s) {
-      const b = await s.buscador(), hallazgos = buscarDoble(b, s.pregunta, consulta);
+      const b = await s.buscador(), leidos = (s.leidos ??= new Set()), ya = (h: Hallazgo) => leidos.has(`${h.articulo.libro} ${h.articulo.numeral}`), otra = leidos.size > 0;
+      const hallazgos = otra ? b.buscar(consulta, 6).filter((h) => !ya(h)).slice(0, 3) : buscarDoble(b, s.pregunta, consulta);
+      for (const h of hallazgos) leidos.add(`${h.articulo.libro} ${h.articulo.numeral}`);
+      if (otra && !hallazgos.length) return { paraModelo: 'No hay más artículos que hablen de eso. Responde con lo que ya encontraste o di que no lo encontraste.' };
       if (!hallazgos.length) return { paraModelo: 'El RETIE no dice nada de eso. Dilo así, sin suponer la respuesta.', muestra: { tipo: 'norma', hallazgos: [] } };
       return { paraModelo: hallazgos.map((h, i) => paraModelo(h, i, s.pregunta ?? consulta, b)).join('\n\n'), muestra: { tipo: 'norma', hallazgos } };
     }

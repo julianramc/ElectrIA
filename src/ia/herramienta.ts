@@ -22,6 +22,8 @@ export type Muestra =
 export interface Hecho {
   paraModelo: string;
   muestra?: Muestra;
+  /** La respuesta ya escrita, cuando no hace falta que el modelo la cuente. */
+  lista?: string;
   /** No sirvió: el modelo puede corregir y volver a intentar. */
   error?: boolean;
   /** Los datos que faltan para poder hacerlo, como se le piden a la persona. */
@@ -35,6 +37,8 @@ export interface Sesion {
   proyecto?: Project;
   borrador?: Project;
   cambios: string[];
+  /** Los artículos que ya se leyeron para esta pregunta: buscar otra vez es para encontrar otros. */
+  leidos?: Set<string>;
   buscador(): Promise<Buscador>;
 }
 export const actual = (s: Sesion): Project | undefined => s.borrador ?? s.proyecto;

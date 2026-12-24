@@ -106,6 +106,18 @@ describe('el ingeniero junior', () => {
     expect(sancion.texto).toMatch(/\(RETIE 4\.[56]\)\.$/);
   });
 
+  it('antes de decir que el RETIE no trae algo, busca otra vez con otras palabras y lee artículos distintos', async () => {
+    const m = motorDe('El RETIE no lo dice ahí.', [{ herramienta: 'buscar_retie', datos: { consulta: 'esquema de puesta a tierra de fuentes de emergencia' } }], 'No lo encontré en el RETIE.');
+    const t = await preguntar('¿Qué dice el RETIE del color de la carcasa de una planta?', sesion(), [], m);
+    expect(m.pedidos[1]).toMatchObject({ tool_choice: 'required' });
+    const [a, b] = t.pasos.map((p) => (p.hecho.muestra?.tipo === 'norma' ? p.hecho.muestra.hallazgos.map((h) => h.articulo.numeral) : []));
+    expect(a.length).toBeGreaterThan(0);
+    expect(b.filter((n) => a.includes(n))).toEqual([]);
+    // Una sola vez: si tampoco aparece, lo dice.
+    expect(m.pedidos).toHaveLength(3);
+    expect(t.texto).toBe('No lo encontré en el RETIE.');
+  });
+
   it('los cambios van a un borrador y el proyecto no se toca', async () => {
     const s = sesion(true), antes = s.proyecto!;
     const ducha = { herramienta: 'agregar_circuito', datos: { tablero: 'TD-1', nombre: 'Ducha', tipo: 'ducha', potencia_W: 5000, longitud_m: 12, conexion: 'dos fases' } };

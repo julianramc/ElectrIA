@@ -22,7 +22,7 @@ export const sigue = (pregunta: string): boolean => /^\W*(?:y|pero|entonces|o)\b
 const DE_GUIA: [RegExp, RegExp][] = [[/fotocelda/, /fotocelda/], [/conmutable|suiche|interruptor/, /suiche|conmutable/], [/ducha/, /ducha/], [/motor|guardamotor/, /motor/], [/\btomas?\b|tomacorriente/, /toma/]];
 function guiaDe(pregunta: string): string | undefined {
   const q = plano(pregunta);
-  if (!/\b(?:conect|instal|mont|cable|alambr)\w+/.test(q)) return undefined;
+  if (!/\b(?:conect\w+|instal(?:o|a|ar|an|e)|mont(?:o|a|ar|an|e)|cable(?:o|a|ar|an|e)|cableado|alambr(?:o|a|ar|an|ado))\b/.test(q)) return undefined;
   const de = DE_GUIA.find(([re]) => re.test(q))?.[1];
   return de && GUIAS.find((g) => de.test(plano(`${g.id} ${g.titulo}`)))?.id;
 }

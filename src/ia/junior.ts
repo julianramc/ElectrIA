@@ -87,6 +87,7 @@ const limpiar = (t: string) => t.replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '
 
 export async function preguntar(pregunta: string, sesion: Sesion, anteriores: readonly Turno[], motor: Motor, o: Opciones = {}): Promise<Turno> {
   sesion.pregunta = pregunta;
+  sesion.leidos = new Set();
   const turno: Turno = { pregunta, texto: '', agentes: [], pasos: [], muestras: [], sinRespaldo: true, quitadas: [], correcciones: 0, tiempos: { leidas: 0, escritas: 0, leer_s: 0, escribir_s: 0, pedidos: 0 } };
   const pedir = async (p: Peticion): Promise<RespuestaModelo> => {
     o.senal?.throwIfAborted();
@@ -172,7 +173,7 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
       { role: 'user', content: `${a.id === 'proyecto' || a.id === 'app' ? `(${contexto})\n` : ''}${previo ? `(Un compañero ya encontró esto:\n${previo})\nAtiende solo lo que falta de tu oficio.\n` : ''}${pregunta}${parte}` }
     ];
     const habia = sesion.cambios.length, cambia = () => sesion.proyecto !== undefined && (pideCambio(pregunta) || turno.pasos.some((p) => a.herramientas.some((h) => h.cambia && h.nombre === p.herramienta)));
-    let corregido = false, insistido = false, reclamado = false, errores = 0, enredos = 0;
+    let corregido = false, insistido = false, rebuscado = false, busca = false, reclamado = false, errores = 0, enredos = 0;
     const usar = async (llamadas: { id: string; nombre: string; argumentos: string }[], texto = '') => {
       mensajes.push({ role: 'assistant', content: texto, tool_calls: llamadas.map((c) => ({ id: c.id, type: 'function', function: { name: c.nombre, arguments: c.argumentos } })) });
       for (const c of llamadas) {
@@ -188,17 +189,21 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
       }
     };
     if (primero) await usar([{ id: 'primero', nombre: primero.nombre, argumentos: JSON.stringify(primero.datos) }]);
+    // Dónde queda una pantalla sale del mapa de la app: contarlo con el modelo tarda más y a veces manda a otra parte.
+    const lista = primero && turno.agentes.length === 1 ? turno.pasos[turno.pasos.length - 1]?.hecho.lista : undefined;
+    if (lista) { turno.muestras = turno.muestras.map((m) => (m.tipo === 'abrir' ? { ...m, otras: undefined } : m)); return lista; }
     for (let paso = primero ? 1 : 0; paso < PASOS_MAXIMOS; paso++) {
       const ultimo = paso === PASOS_MAXIMOS - 1 || errores >= ERRORES_MAXIMOS;
       let r: RespuestaModelo;
       try {
-        r = await pedir({ messages: mensajes, ...(enredos ? { temperature: 0.7 } : {}), ...(herramientas.length ? { tools: herramientas, tool_choice: paso === 0 || (insistido && paso === 1) ? 'required' : ultimo ? 'none' : 'auto' } : {}) });
+        r = await pedir({ messages: mensajes, ...(enredos ? { temperature: 0.7 } : {}), ...(herramientas.length ? { tools: herramientas, tool_choice: paso === 0 || busca || (insistido && paso === 1) ? 'required' : ultimo ? 'none' : 'auto' } : {}) });
       } catch (e) {
         // A veces escribe a medias el pedido de una herramienta y el motor no lo entiende: se le pide otra vez, con más variedad.
         if (!(e instanceof RespuestaMala) || ++enredos > 2) { if (e instanceof RespuestaMala) return ''; throw e; }
         paso--;
         continue;
       }
+      busca = false;
       const nuevas = r.llamadas.filter((c) => !hechas.has(`${c.nombre} ${c.argumentos}`));
       if (nuevas.length && !ultimo) {
         await usar(nuevas, r.texto);
@@ -209,6 +214,12 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
       o.alAvanzar?.({ tipo: 'escribiendo' });
       const texto = frasesDe(limpiar(r.texto)).filter((f) => !DISCULPA.test(f)).join(' ');
       if (!texto) return '';
+      // «El RETIE no lo dice» se lee como «no hay regla». Antes de decirlo se busca otra vez, con las palabras que usaría el reglamento.
+      if (a.id === 'norma' && !rebuscado && !ultimo && NO_DICE.test(texto)) {
+        rebuscado = busca = true;
+        mensajes.push({ role: 'assistant', content: r.texto }, { role: 'user', content: 'Antes de decir que no está, busca otra vez con buscar_retie y con otras palabras: las que usaría el reglamento para nombrar eso.' });
+        continue;
+      }
       if (!texto.includes('?') && cambia()) {
         const t = llano(texto), hecho = sesion.cambios.length > habia, miente = DICE_HECHO.test(t) && (!hecho || errores > 0);
         if ((miente || PROMETE.test(t)) && !reclamado && !ultimo) {
