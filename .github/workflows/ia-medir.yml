@@ -81,6 +81,24 @@ jobs:
           path: resultados
           retention-days: 30
 
+  # El lado del PC, contra un Ollama de verdad.
+  ollama:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'ollama')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      ollama:
+        image: ollama/ollama
+        ports: ['11434:11434']
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node tools/ia/ollama.mjs
+
   informe:
     needs: medir
     if: always() && needs.medir.result != 'skipped'
