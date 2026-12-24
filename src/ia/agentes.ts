@@ -36,7 +36,7 @@ export const AGENTES: Record<AgenteId, Agente> = {
   },
   app: {
     id: 'app', nombre: 'Guía de la app', atiende: 'cómo se usa ElectrIA: dónde está una función, abrir una pantalla, cómo se hace algo en la app, y las guías para conectar un toma, un suiche, una ducha, una luz con fotocelda o un motor',
-    instrucciones: `Tu oficio es enseñar a usar ElectrIA. Busca la función y di por dónde se entra y qué se toca, con los nombres que da la herramienta. La app muestra un botón para abrirla.`,
+    instrucciones: `Tu oficio es enseñar a usar ElectrIA. Busca la función y di por dónde se entra y qué se toca, con los nombres que da la herramienta. Si la herramienta no dice dónde queda un botón, no lo supongas. Di «toca», no «haz clic». La app muestra un botón para abrirla.`,
     herramientas: APP
   },
   charla: {
