@@ -9,7 +9,7 @@ import { autoCheckpoint } from './model/checkpoints';
 import { chooseProjectFile, downloadProjectFile } from './util/webApp';
 import WebBanner from './components/WebBanner';
 import { ask as askUser, askForm, askText, ConfirmHost, tell } from './components/ConfirmDialog';
-import { CircleCheck, Files, Play, TriangleAlert, X } from 'lucide-react';
+import { CircleCheck, Files, HardHat, Play, TriangleAlert, X } from 'lucide-react';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { lazyPage as lazy } from './util/onDemand';
 import { ErrorBoundary, setCrashKeeper } from './components/ErrorBoundary';
@@ -2131,7 +2131,7 @@ export default function App() {
           {status && <span className="saved" title={status}>{status}</span>}
         </div>
         <div className="sp" />
-        {hayIA() && <button className="chip" aria-pressed={juniorAbierto} onClick={abrirJunior} title={tr('Ask in your own words: RETIE, calculations, your project and how to use the app. The model runs on this device')}>{tr('Junior engineer')}</button>}
+        {hayIA() && !home && <button className="chip" aria-pressed={juniorAbierto} onClick={abrirJunior} title={tr('Ask in your own words: RETIE, calculations, your project and how to use the app. The model runs on this device')} aria-label={tr('Junior engineer')}><HardHat className="solo-celular" size={18} /><span className="solo-ancho">{tr('Junior engineer')}</span></button>}
         {home
           ? <button className="chip" onClick={() => setView('help')} title={tr('Help')}>{tr('Help')}</button>
           : <>

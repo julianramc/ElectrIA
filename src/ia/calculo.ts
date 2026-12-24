@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { energiaDeSistema, sistemaParaConsumo } from '../calc/fv/rapido';
 import { numeroEs } from '../calc/numeroEs';
 import type { Resultado } from '../calc/resultado';
-import { camposDe } from '../consulta/campos';
+import { camposDe, nombrarSupuesto } from '../consulta/campos';
 import { HERRAMIENTAS, type Calculo } from '../consulta/herramientas';
 import { sinTildes } from '../consulta/raiz';
 import { CIUDADES, cargarCiudad } from '../data/radiacion';
@@ -35,8 +35,10 @@ const LIBRES = ['fases'];
 
 const DE_LA_CONSULTA: HerramientaIA[] = HERRAMIENTAS.map((h) => {
   const campos = camposDe(h);
-  // «cobre» se entiende solo; «0,9» y «no» necesitan decir de qué.
-  const nombre = (k: string, v: unknown) => { const c = campos.find((x) => x.clave === k), op = c?.opciones?.find(([x]) => x === String(v))?.[1]; return op && /^\p{L}{3}/u.test(op) ? op.replace(/^\p{Lu}(?=\p{Ll})/u, (l) => l.toLowerCase()) : `${(c?.etiqueta ?? k).toLowerCase()} ${op?.toLowerCase() ?? `${typeof v === 'number' ? es(v) : v} ${c?.unidad ?? ''}`}`.trim(); };
+  const nombre = (k: string, v: unknown) => {
+    const c = campos.find((x) => x.clave === k)!, valor = typeof v === 'number' ? es(v) : String(v);
+    return nombrarSupuesto(c, valor, c.opciones?.find(([x]) => x === String(v))?.[1] ?? `${valor} ${c.unidad}`.trim());
+  };
   return { nombre: h.nombre, descripcion: h.descripcion, entradas: h.entradas, libres: LIBRES, usar: (e: Record<string, unknown>, _s, supuestos: string[]) => hechoDe(h.nombre, h.correr(e), Object.fromEntries(Object.entries(e).filter(([k]) => !supuestos.includes(k))), supuestos.map((k) => nombre(k, e[k]))) };
 });
 

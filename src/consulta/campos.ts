@@ -48,6 +48,12 @@ export function camposDe(h: Herramienta): Campo[] {
   });
 }
 
+/** Lo que se supuso, para decirlo en una frase. «cobre» se entiende solo; «90 °C» necesita decir de qué, y un «no» se dice con palabras. */
+const EN_FRASE: Record<string, string> = { 'continua.false': 'uso de menos de tres horas seguidas', 'factor_servicio.false': 'factor de servicio menor de 1,15' };
+export function nombrarSupuesto(c: Campo, valor: string, texto: string): string {
+  return EN_FRASE[`${c.clave}.${valor}`] ?? (c.opciones && /^\p{L}{3}/u.test(texto) ? texto.replace(/^\p{Lu}(?=\p{Ll})/u, (l) => l.toLowerCase()) : `${c.etiqueta.toLowerCase()} ${texto}`);
+}
+
 export type Textos = Record<string, string>;
 /** Lo que se muestra al abrir el formulario: lo leído de la pregunta y, en lo demás, lo que supone la herramienta. */
 export function textosIniciales(campos: Campo[], datos: Record<string, number | string>): Textos {
