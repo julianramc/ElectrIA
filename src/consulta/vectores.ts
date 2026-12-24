@@ -10,3 +10,20 @@ export function rasgos(texto: string): string[] {
   }
   return salida;
 }
+
+/** Lo que se entrenó con tools/ia/entrenar.mjs: una lista de números por palabra, en 8 bits. */
+export interface DatosVectores { dim: number; escala: number; palabras: string; datos: string }
+export interface Vectores { /** El texto como un punto: dos textos de lo mismo quedan cerca. */ de(texto: string): Float32Array; parecido(a: Float32Array, b: Float32Array): number }
+
+export function crearVectores({ dim, escala, palabras, datos }: DatosVectores): Vectores {
+  const id = new Map(palabras.split(' ').map((p, i) => [p, i])), crudo = atob(datos), m = Int8Array.from(crudo, (c) => c.charCodeAt(0));
+  return {
+    de(texto) {
+      const v = new Float32Array(dim);
+      for (const r of new Set(rasgos(texto))) { const i = id.get(r); if (i !== undefined) for (let k = 0; k < dim; k++) v[k] += m[i * dim + k] * escala; }
+      const n = Math.hypot(...v) || 1;
+      return v.map((x) => x / n);
+    },
+    parecido: (a, b) => { let d = 0; for (let k = 0; k < dim; k++) d += a[k] * b[k]; return d; }
+  };
+}

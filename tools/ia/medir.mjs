@@ -15,10 +15,10 @@ const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws
 const filas = [];
 try {
   const cargar = (m) => vite.ssrLoadModule(m);
-  const [{ preguntar }, { cargarRetie }, { crearBuscador }, { usarDiccionario }, { viviendaEjemplo }, { cuerpoDe, leerRespuesta }] = await Promise.all(
-    ['/src/ia/junior.ts', '/src/data/retie/index.ts', '/src/consulta/buscador.ts', '/src/idioma/index.ts', '/src/data/viviendaEjemplo.ts', '/src/ia/motor.ts'].map(cargar));
+  const [{ preguntar }, { armarBuscador }, { usarDiccionario }, { viviendaEjemplo }, { cuerpoDe, leerRespuesta }] = await Promise.all(
+    ['/src/ia/junior.ts', '/src/consulta/cargar.ts', '/src/idioma/index.ts', '/src/data/viviendaEjemplo.ts', '/src/ia/motor.ts'].map(cargar));
   usarDiccionario(JSON.parse(readFileSync('src/idioma/es.json', 'utf8')));
-  const buscador = crearBuscador(await cargarRetie());
+  const buscador = await armarBuscador();
   const motor = {
     async pedir(p, o) {
       const r = await fetch(`${url}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpoDe(p, arg('modelo'))), signal: AbortSignal.any([AbortSignal.timeout(600000), ...(o?.senal ? [o.senal] : [])]) });

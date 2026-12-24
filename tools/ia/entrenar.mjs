@@ -2,20 +2,26 @@
 // Entrena el buscador del RETIE: aprende qué palabras de la calle apuntan a qué párrafo, con las preguntas que escribió un modelo para cada uno (src/data/retie/preguntas.json).
 // Es una red pequeña: cada palabra es una lista de 96 números y un texto es la suma de las suyas; se entrena para que una pregunta quede cerca de su párrafo y lejos de los
 // demás. Corre en un computador normal en minutos y en el celular responde en milésimas.
-//   node tools/ia/entrenar.mjs --preguntas archivo.json --probar archivo.json [--epocas 20] [--dim 96] [--salida src/data/retie/vectores.json]
+//   npm run ia:entrenar                       con las preguntas que ya tiene la app, y guarda el resultado en src/data/retie/aprendido.json
+//   … -- --preguntas crudo.json               con las que escribió «Datos para la IA» (tarea=preguntas): [[pasaje, [preguntas]], …]
+//   … -- --probar a.json,b.json --sin-guardar mide con [{ pregunta, numerales }], sin tocar la app
 import { readFileSync, writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { createServer } from 'vite';
 
 const arg = (n, si) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? si : process.argv[i + 1]; };
-const D = Number(arg('dim', 96)), EPOCAS = Number(arg('epocas', 20)), LOTE = 160, TEMP = 0.06, PASO = Number(arg('paso', 0.004));
+const D = Number(arg('dim', 48)), EPOCAS = Number(arg('epocas', 15)), LOTE = 160, TEMP = 0.06, PASO = Number(arg('paso', 0.004));
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } });
-const [{ cargarRetie }, { partirEnPasajes, crearBuscador, PESOS }, { rasgos }] = await Promise.all(['/src/data/retie/index.ts', '/src/consulta/buscador.ts', '/src/consulta/vectores.ts'].map((m) => vite.ssrLoadModule(m)));
+const [{ cargarRetie }, { partirEnPasajes, crearBuscador, huellaDe, PESOS }, { rasgos, crearVectores }, { cargarAprendido }] = await Promise.all(['/src/data/retie/index.ts', '/src/consulta/buscador.ts', '/src/consulta/vectores.ts', '/src/data/retie/aprendido.ts'].map((m) => vite.ssrLoadModule(m)));
 
 let s = 7; const azar = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const barajar = (x) => { for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(azar() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
 
 const articulos = await cargarRetie(), utiles = articulos.filter((a) => a.texto.length), pasajes = partirEnPasajes(utiles);
-const preguntas = JSON.parse(readFileSync(arg('preguntas'), 'utf8')); // [[pregunta, …] por pasaje]
+const crudo = arg('preguntas') && new Map(JSON.parse(readFileSync(arg('preguntas'), 'utf8')));
+// Las que se salen de tamaño o se repiten en varios párrafos no distinguen nada.
+const cuantas = new Map(); for (const qs of crudo?.values() ?? []) for (const q of new Set(qs)) cuantas.set(q, (cuantas.get(q) ?? 0) + 1);
+const preguntas = crudo ? pasajes.map((_, i) => [...new Set((crudo.get(i) ?? []).map((q) => q.trim()))].filter((q) => q.length > 12 && q.length <= 140 && cuantas.get(q) < 3)) : (await cargarAprendido()).preguntas;
 const pares = barajar(preguntas.flatMap((qs, i) => qs.map((q) => [i, q])));
 
 // Vocabulario: lo que sale dos veces o más, con su rareza.
@@ -37,8 +43,10 @@ const vector = (c, salida = new Float32Array(D)) => {
   return [salida, n];
 };
 let t = 0;
+// Se tapan palabras al azar para que no se aprenda las frases de memoria.
+const tapar = (c, parte) => { const r = c.filter(() => azar() > parte); return r.length ? r : c; };
 function lote(ids) {
-  const B = ids.length, q = ids.map((i) => vector(cq[i])), p = ids.map((i) => vector(cp[pares[i][0]])), S = new Float32Array(B * B), gq = ids.map(() => new Float32Array(D)), gp = ids.map(() => new Float32Array(D));
+  const B = ids.length, tq = ids.map((i) => tapar(cq[i], 0.25)), tp = ids.map((i) => tapar(cp[pares[i][0]], 0.3)), q = tq.map((c) => vector(c)), p = tp.map((c) => vector(c)), S = new Float32Array(B * B), gq = ids.map(() => new Float32Array(D)), gp = ids.map(() => new Float32Array(D));
   let perdida = 0;
   for (let i = 0; i < B; i++) for (let j = 0; j < B; j++) { let d = 0; for (let k = 0; k < D; k++) d += q[i][0][k] * p[j][0][k]; S[i * B + j] = d / TEMP; }
   // Dos preguntas del mismo párrafo no compiten entre sí.
@@ -64,7 +72,7 @@ function lote(ids) {
       dW.set(x, (dW.get(x) ?? 0) + w);
     }
   };
-  ids.forEach((i, n) => { atras(cq[i], q[n], gq[n]); atras(cp[pares[i][0]], p[n], gp[n]); });
+  ids.forEach((_, n) => { atras(tq[n], q[n], gq[n]); atras(tp[n], p[n], gp[n]); });
   t++;
   const c1 = 1 - 0.9 ** t, c2 = 1 - 0.999 ** t;
   for (const [x, e] of dE) {
@@ -83,21 +91,25 @@ function medir(nombre, ordenar) {
 }
 const porArticulo = (puntos) => { const m = new Map(); puntos.forEach((v, i) => { const a = utiles[pasajes[i].de]; if (v > (m.get(a.numeral) ?? -1)) m.set(a.numeral, v); }); return [...m].sort((a, b) => b[1] - a[1]); };
 const solo = (vp) => (q) => { const [v] = vector(codigo(rasgos(q))); return porArticulo(vp.map((p) => { let d = 0; for (let k = 0; k < D; k++) d += p[k] * v[k]; return d; })).slice(0, 10).map(([n]) => n); };
-const buscadorDe = (peso) => { const b = crearBuscador(articulos, { ...PESOS, pregunta: peso }, preguntas); return (q) => b.buscar(q, 10).map((h) => h.articulo.numeral); };
-if (pruebas.length) { medir('hoy', buscadorDe(0)); for (const p of [0.5, 1, 1.5, 2.5]) medir(`con las preguntas, peso ${p}`, buscadorDe(p)); }
+/** El buscador de la app con lo aprendido hasta aquí. */
+const deLaApp = (vectores, p = {}) => { const b = crearBuscador(articulos, { ...PESOS, minimoAprendido: 0, ...p }, { preguntas, vectores }); return (q) => b.buscar(q, 10).map((h) => h.articulo.numeral); };
+if (pruebas.length) { const b = crearBuscador(articulos); medir('solo palabras', (q) => b.buscar(q, 10).map((h) => h.articulo.numeral)); medir('con las preguntas', deLaApp()); }
 
 const orden = pares.map((_, i) => i);
 for (let e = 1; e <= EPOCAS; e++) {
   barajar(orden); let suma = 0, n = 0; const t0 = Date.now();
   for (let i = 0; i + LOTE <= orden.length; i += LOTE) { suma += lote(orden.slice(i, i + LOTE)); n++; }
   console.log(`época ${e}: pérdida ${(suma / Math.max(1, n)).toFixed(3)} · ${((Date.now() - t0) / 1000).toFixed(0)} s`);
-  if (pruebas.length && (e % 5 === 0 || e === EPOCAS)) medir('entrenado solo', solo(cp.map((c) => vector(c)[0])));
+  if (pruebas.length && (e % 5 === 0 || e === EPOCAS)) medir('la red sola', solo(cp.map((c) => vector(c)[0])));
 }
-if (arg('salida')) {
-  let max = 0; for (const x of E) max = Math.max(max, Math.abs(x));
-  // Cada palabra con su peso ya puesto, en números de 8 bits.
-  const M = new Float32Array(V * D); for (let x = 0; x < V; x++) for (let k = 0; k < D; k++) M[x * D + k] = E[x * D + k] * W[x];
-  max = 0; for (const x of M) max = Math.max(max, Math.abs(x));
-  writeFileSync(arg('salida'), JSON.stringify({ dim: D, escala: max / 127, palabras: vocab.join(' '), datos: Buffer.from(Int8Array.from(M, (x) => Math.round((x / max) * 127)).buffer).toString('base64') }));
+// Cada palabra con su peso ya puesto, en números de 8 bits.
+const M = new Float32Array(V * D); for (let x = 0; x < V; x++) for (let k = 0; k < D; k++) M[x * D + k] = E[x * D + k] * W[x];
+let max = 0; for (const x of M) max = Math.max(max, Math.abs(x));
+const vectores = { dim: D, escala: Number((max / 127).toPrecision(5)), palabras: vocab.join(' '), datos: Buffer.from(Int8Array.from(M, (x) => Math.round((x / max) * 127)).buffer).toString('base64') };
+if (pruebas.length) for (const entrenado of [0.5, 1, 1.5]) medir(`las palabras, las preguntas y la red (peso ${entrenado})`, deLaApp(crearVectores(vectores), { entrenado }));
+if (!process.argv.includes('--sin-guardar')) {
+  const datos = gzipSync(JSON.stringify({ preguntas, vectores }), { level: 9 }).toString('base64');
+  writeFileSync('src/data/retie/aprendido.json', `${JSON.stringify({ huella: huellaDe(pasajes), datos })}\n`);
+  console.log(`Guardado: ${(datos.length / 1024).toFixed(0)} KB`);
 }
 await vite.close();

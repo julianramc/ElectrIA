@@ -1,3 +1,4 @@
+import type { Vectores } from './vectores';
 import { raiz, sinTildes } from './raiz';
 import { SINONIMOS } from './sinonimos';
 
@@ -117,10 +118,20 @@ export function partirEnPasajes(utiles: readonly Articulo[]): Pasaje[] {
 }
 
 /** Pesos ajustados con tools/consulta/ajuste.json; el banco de preguntas no se usó para ajustarlos. */
-export const PESOS = { titulo: 0.9, contexto: 0.25, articulo: 0.55, pasaje: 1, sinonimo: 0.75, unidad: 0.12, unidadVista: 0.35, segundo: 0.6, nombreUnidad: 0.35, pareja: 0.5, cobertura: 1.2, junto: 0.5, ensayos: 0.7, anexos: 0.6, minimo: 0.2, seguro: 0.45, pregunta: 0 };
+export const PESOS = { titulo: 0.9, contexto: 0.25, articulo: 0.55, pasaje: 1, sinonimo: 0.75, unidad: 0.12, unidadVista: 0.35, segundo: 0.6, nombreUnidad: 0.35, pareja: 0.5, cobertura: 1.2, junto: 0.5, ensayos: 0.7, anexos: 0.6, minimo: 0.2, seguro: 0.45, pregunta: 1, entrenado: 1, minimoAprendido: 0.8, seguroAprendido: 1.05 };
 
-/** `preguntas`: por cada pasaje, las preguntas que contesta (src/data/retie/preguntas.json). Con ellas se encuentra un párrafo aunque la persona no use las palabras de la norma. */
-export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS, preguntas: readonly (readonly string[])[] = []): Buscador {
+/** Lo que se aprendió de cada pasaje, para encontrarlo aunque la persona no use las palabras de la norma: las preguntas que contesta y la red entrenada con ellas (tools/ia/entrenar.mjs). */
+export interface Aprendido { /** De qué pasajes es; si no son estos, no se usa. */ huella?: string; preguntas: readonly (readonly string[])[]; vectores?: Vectores }
+const NADA: Aprendido = { preguntas: [] };
+
+/** FNV-1a sobre el comienzo de cada pasaje. */
+export function huellaDe(pasajes: readonly Pick<Pasaje, 'texto'>[]): string {
+  let h = 0x811c9dc5;
+  for (const p of pasajes) for (const c of p.texto.slice(0, 40)) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
+  return `${pasajes.length}-${h.toString(16)}`;
+}
+
+export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS, aprendido = NADA): Buscador {
   const porNumeral = new Map<string, Articulo[]>();
   for (const a of articulos) porNumeral.set(a.numeral, [...(porNumeral.get(a.numeral) ?? []), a]);
   // Los que solo agrupan a otros no responden nada por sí mismos: dan contexto a los que tienen debajo.
@@ -130,7 +141,7 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS, pre
     for (let i = n.length - 1; i >= 2; i--) arriba.push(porNumeral.get(n.slice(0, i).join('.'))?.[0]?.titulo ?? '');
     return arriba.join(' ');
   };
-  const pasajes = partirEnPasajes(utiles);
+  const pasajes = partirEnPasajes(utiles), { preguntas, vectores } = aprendido.huella === undefined || aprendido.huella === huellaDe(pasajes) ? aprendido : NADA;
   /** Un párrafo que la hoja partió en dos se muestra completo, aunque se busque por mitades. */
   const completo = (i: number): string => {
     const p = pasajes[i], antes = pasajes[i - 1], sigue = pasajes[i + 1];
@@ -144,6 +155,7 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS, pre
   // Cada pregunta por aparte: parecerse mucho a una dice más que parecerse un poco a todas.
   const sueltas = new Indice(preguntas.flatMap((qs) => qs.map(conParejas)), 0.4), primera: number[] = [0];
   for (const qs of preguntas) primera.push(primera[primera.length - 1] + qs.length);
+  const puntos = vectores && pasajes.map((p) => vectores.de(`${utiles[p.de].titulo}. ${p.texto}`));
   const deArticulo = utiles.map(() => [] as number[]);
   pasajes.forEach((p, i) => deArticulo[p.de].push(i));
 
@@ -195,6 +207,7 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS, pre
       return m;
     };
     const unidades = UNIDADES.filter(([, , p]) => p.split(' ').some((x) => dichas.has(x))).map(([u]) => u);
+    const punto = vectores?.de(pregunta), cerca = (j: number) => (punto && puntos ? pesos.entrenado * vectores!.parecido(punto, puntos[j]) : 0), enUso = preguntas.length > 0 || !!punto;
     const hallazgos: Hallazgo[] = [];
     utiles.forEach((articulo, i) => {
       let entero = 0, titulo = 0, arriba = 0, cubierto = 0;
@@ -204,8 +217,8 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS, pre
         if (e || k) cubierto += c.rareza;
       }
       for (const d of juntas) titulo += pesos.pareja * titulos.peso(d, i);
-      if (!entero && !titulo && !pesos.pregunta) return;
-      let mejor = -1, segundo = -1, suma = 0, vista = 0, vista2 = 0;
+      if (!entero && !titulo && !enUso) return;
+      let mejor = -1, segundo = -1, suma = 0, vista = 0, vista2 = 0, conPregunta = 0, red = -1;
       for (const j of deArticulo[i]) {
         let s = 0, aqui = 0;
         for (const c of cs) { const w = puntuar(partes, j, c); s += w; if (w) aqui += c.rareza; }
@@ -213,21 +226,23 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS, pre
         const conUnidad = unidades.some((u) => pasajes[j].unidades.has(u));
         if (s && conUnidad) s += pesos.unidad * total;
         s *= (aqui / total) ** pesos.junto;
-        if (pesos.pregunta) s += pesos.pregunta * comoPregunta(j);
         suma = Math.max(suma, s);
+        const como = preguntas.length ? pesos.pregunta * comoPregunta(j) : 0, red1 = cerca(j);
+        conPregunta = Math.max(conPregunta, s + como); red = Math.max(red, red1);
         // Para mostrar pesa más la unidad: si preguntan «cada cuánto», se enseña el párrafo o la tabla con los años.
-        const v = s && conUnidad ? s + pesos.unidadVista * total : s;
+        const v = (s && conUnidad ? s + pesos.unidadVista * total : s) + como + Math.max(0, red1) * total;
         if (v > vista) { [segundo, vista2] = [mejor, vista]; vista = v; mejor = j; } else if (v > vista2) { vista2 = v; segundo = j; }
       }
       const p = pasajes[mejor < 0 ? deArticulo[i][0] : mejor];
       const cobertura = cubierto / total;
-      const puntaje = (pesos.titulo * titulo + pesos.contexto * arriba + pesos.articulo * entero + pesos.pasaje * suma) / total * cobertura ** pesos.cobertura * previo(articulo);
-      hallazgos.push({ articulo, pasaje: completo(mejor < 0 ? deArticulo[i][0] : mejor), pagina: p.pagina, puntaje, cobertura, seguro: puntaje >= pesos.seguro,
+      const conPalabras = (x: number) => (pesos.titulo * titulo + pesos.contexto * arriba + pesos.articulo * entero + pesos.pasaje * x) / total * cobertura ** pesos.cobertura * previo(articulo);
+      const puntaje = enUso ? conPalabras(conPregunta) + Math.max(red, 0) : conPalabras(suma);
+      hallazgos.push({ articulo, pasaje: completo(mejor < 0 ? deArticulo[i][0] : mejor), pagina: p.pagina, puntaje, cobertura, seguro: puntaje >= (enUso ? pesos.seguroAprendido : pesos.seguro),
         ...(segundo >= 0 && vista2 >= pesos.segundo * vista ? { ademas: { pasaje: completo(segundo), pagina: pasajes[segundo].pagina } } : {}) });
     });
     hallazgos.sort((a, b) => b.puntaje - a.puntaje);
     // Si ni el mejor habla de lo que se pregunta, es más honesto decir que no está.
-    return hallazgos.length && hallazgos[0].puntaje >= pesos.minimo ? hallazgos.slice(0, limite) : [];
+    return hallazgos.length && hallazgos[0].puntaje >= (enUso ? pesos.minimoAprendido : pesos.minimo) ? hallazgos.slice(0, limite) : [];
   }
 
   function marcar(pregunta: string, texto: string) {
