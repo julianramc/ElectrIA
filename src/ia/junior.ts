@@ -120,7 +120,8 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
   return turno;
 
   async function atender(a: Agente, previo: string): Promise<string> {
-    const herramientas = a.herramientas.map(esquemaDe), hechas = new Set<string>(), parte = sesion.pregunta !== pregunta ? `\nTu parte: ${sesion.pregunta}` : '';
+    // Sin dos cifras no hay nada que sumar, y un modelo pequeño confunde «cuentas de energía» con hacer una cuenta.
+    const herramientas = a.herramientas.filter((h) => h.nombre !== 'cuenta' || dichos.length > 1).map(esquemaDe), hechas = new Set<string>(), parte = sesion.pregunta !== pregunta ? `\nTu parte: ${sesion.pregunta}` : '';
     const mensajes: Mensaje[] = [
       { role: 'system', content: promptDe(a) }, ...antes,
       { role: 'user', content: `${a.id === 'proyecto' || a.id === 'app' ? `(${contexto})\n` : ''}${previo ? `(Un compañero ya encontró esto:\n${previo})\nAtiende solo lo que falta de tu oficio.\n` : ''}${pregunta}${parte}` }

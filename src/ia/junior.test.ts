@@ -117,6 +117,15 @@ describe('el ingeniero junior', () => {
     expect(await preguntar(pregunta, sesion(), [], motorDe(reparto('app'), perdido, '', buscar, 'Es de advertencia (RETIE 1.3.3.3).'))).toMatchObject({ agentes: ['app', 'norma'], texto: 'Es de advertencia (RETIE 1.3.3.3).' });
   });
 
+  it('sin cifras, no ofrece hacer cuentas', async () => {
+    const m = motorDe(reparto('calculo'), [{ herramienta: 'no_existe', datos: {} }], '¿De cuántos vatios es?'), ver = (i: number) => (m.pedidos[i].tools ?? []).map((t) => t.function.name);
+    await preguntar('¿qué calibre lleva una estufa?', sesion(), [], m);
+    expect(ver(1)).not.toContain('cuenta');
+    const n = motorDe(reparto('calculo'), [{ herramienta: 'cuenta', datos: { expresion: '3*180' } }], 'Son 540.');
+    await preguntar('¿cuánto suman 3 tomas de 180 W?', sesion(), [], n);
+    expect((n.pedidos[1].tools ?? []).map((t) => t.function.name)).toContain('cuenta');
+  });
+
   it('de una pregunta doble, a la norma le llega su parte', async () => {
     const m = motorDe(reparto('calculo', 'norma'), [{ herramienta: 'circuito_completo', datos: { potencia_kW: 5, tension_V: 220, longitud_m: 15 } }], 'Va en 10 AWG.', [{ herramienta: 'buscar_retie', datos: { consulta: 'cable para ducha 5 kW y altura máxima breaker' } }], 'La palanca va máximo a 2 m (RETIE 3.17.19).');
     const t = await preguntar('¿Qué cable para una ducha de 5 kW a 220 V a 15 m y a qué altura máxima va el breaker según el RETIE?', sesion(), [], m);
