@@ -159,7 +159,7 @@ export function applyBrief(p: Project, b: ProjectBrief): Project {
 const VIEW_SCOPE: Partial<Record<MainView, ScopeId[]>> = {
   ups: ['ups'], solar: ['solar'], pfc: ['pfc'], earthing: ['earthing', 'studies'], 'earth-schematic': ['earthing'], 'cable-tray': ['containment'], boq: ['boq'],
   'load-schedule': ['loads'], drawings: ['sld', 'earthing'], busbar: ['sld'],
-  selection: ['studies', 'sld'], coordination: ['studies', 'sld'], sizing: ['studies', 'sld'], 'voltage-drop': ['studies', 'sld'], acometida: ['studies', 'sld'], transformador: ['studies', 'sld'], report: ['studies'], engines: ['studies']
+  selection: ['studies', 'sld'], coordination: ['studies', 'sld'], sizing: ['studies', 'sld'], 'voltage-drop': ['studies', 'sld'], acometida: ['studies', 'sld'], transformador: ['studies', 'sld'], 'red-aerea': ['studies', 'sld'], report: ['studies'], engines: ['studies']
 };
 
 /** Whether findings that lead to this screen count for the project's scope (always, without a brief). */

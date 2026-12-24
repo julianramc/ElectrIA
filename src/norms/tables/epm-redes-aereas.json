@@ -1,0 +1,69 @@
+{
+  "norma": "EPM",
+  "disposiciones": [
+    {"id": "delta", "nombre": "Delta, 1,5 m", "estructura": "NC-RA2-111", "dmg_m": 0.99, "nota": "Fases a 1,30, 1,10 y 0,68 m. La altura del aislador se midió a escala en la figura 2."},
+    {"id": "semibandera", "nombre": "Semibandera, 2,4 m", "estructura": "NC-RA2-211", "dmg_m": 1.386, "nota": "Fases cada 1,10 m."},
+    {"id": "bandera", "nombre": "Bandera, 2,4 m", "estructura": "NC-RA2-311", "dmg_m": 0.901, "nota": "Fases a 0,82, 0,62 y 1,44 m."},
+    {"id": "hache", "nombre": "Hache, 4,5 m", "estructura": "NC-RA2-511", "dmg_m": 2.74, "nota": "Fases cada 2,175 m."}
+  ],
+  "monofasica": {
+    "estructura": "NC-RA3-433",
+    "dmg_m": 0.8,
+    "nota": "Fase y neutro en vertical, a 0,80 m."
+  },
+  "climas": {
+    "norma": "EPM GM-09",
+    "edicion": "Versión 1, septiembre de 2019",
+    "tabla": "Tabla 2",
+    "pagina": 18,
+    "filas": [
+      {"id": "calido", "nombre": "Cálido, < 1.000 m", "ambiente_C": 34, "altitud_m": 1000},
+      {"id": "templado", "nombre": "Templado, < 2.000 m", "ambiente_C": 30, "altitud_m": 2000},
+      {"id": "frio", "nombre": "Frío, < 3.000 m", "ambiente_C": 24, "altitud_m": 3000},
+      {"id": "muyFrio", "nombre": "Muy frío, < 4.000 m", "ambiente_C": 16, "altitud_m": 4000}
+    ]
+  },
+  "perdidasMaximas_pct": {
+    "norma": "EPM GM-01",
+    "edicion": "Versión 1, agosto de 2019",
+    "tabla": "Tabla 4",
+    "pagina": 15,
+    "nota": "Nivel de tensión II, de 1 a 30 kV.",
+    "filas": {
+      "EPM": 1.12,
+      "ESSA": 1.36,
+      "CENS": 1.1,
+      "CHEC": 1.81,
+      "EDEQ": 1.54
+    }
+  },
+  "cargaMaxima_pct": {
+    "norma": "EPM GM-09",
+    "numeral": "7.1.1",
+    "edicion": "Versión 1, septiembre de 2019",
+    "pagina": 13,
+    "valor": 80
+  },
+  "caidaMaxima_pct": {
+    "norma": "EPM GM-01",
+    "numeral": "7.2.3",
+    "edicion": "Versión 1, agosto de 2019",
+    "pagina": 38,
+    "valor": 5
+  },
+  "calibreMinimo": {
+    "norma": "EPM NC-RA2-111",
+    "tabla": "Tabla 1",
+    "edicion": "Versión 1, 2023",
+    "pagina": 5,
+    "aluminio_mm2": 33.6,
+    "nota": "2 AWG en ACSR y 77,47 kcmil en AAAC."
+  },
+  "k_aluminioDesnudo": {
+    "norma": "EPM GM-01",
+    "tabla": "Tabla 6",
+    "edicion": "Versión 1, agosto de 2019",
+    "pagina": 17,
+    "valor": 93
+  }
+}
