@@ -1,9 +1,10 @@
 # CONTINUAR: estado de ElectrIA
 
-Actualizado: 23 dic 2026 · Rama: `fase-1-4-pantallas-espanol` · Base: LV Design Studio v2.559.0
+**Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-**Siguiente tarea: 2.1, simulación solar** (portar de pvlib la posición solar y la irradiancia). La Fase 1 está terminada y unida a
-`main`. pvlib y SAM ya están en `..\referencias\`.
+Actualizado: 23 dic 2026 · Rama: `fase-2-2-datos-solares` (incluye la 2.1) · Base: LV Design Studio v2.559.0
+
+**Siguiente tarea: 2.3, simulación de un año.** La Fase 1 está unida a `main`; la 2.1 y la 2.2 van juntas en el PR de esta rama.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -12,8 +13,7 @@ mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cor
 **Tablas de la NTC 2050 revisadas** (23 dic 2026): 9, 310.15(B)(16), 310.15(B)(2)(a), 310.15(B)(3)(a), 240.6(A) y 250.122. Se
 transcribieron otra vez desde la imagen de cada página del PDF de ICONTEC y un programa comparó los 620 datos: sin diferencias.
 
-Subir a GitHub y compilar allá el APK quedó aplazado hasta que la app tenga algo útil que instalar (decisión del 22 dic 2026).
-Antes de subir, resolver "Pendiente de decisión".
+Repositorio: https://github.com/julianramc/ElectrIA (público, desde el 23 dic 2026). Falta compilar allá el APK e instalarlo en un celular.
 
 ## Estado de las pruebas
 
@@ -24,9 +24,12 @@ Windows 11, Node 24.18.0, npm 11.16.0, Python 3.14.6.
 | `npm ci` | Pasa; avisa de 10 vulnerabilidades (6 altas, 4 moderadas), sin revisar | Sin cambios |
 | `npm run typecheck` | Pasa | Pasa |
 | `npm run lint` | Falla | **Pasa** |
-| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **4 fallan (las de Windows), 8.573 pasan, 25 omitidas** |
+| `npm test` | 27 fallan, 8.300 pasan, 25 omitidas | **4 fallan (las de Windows), 8.576 pasan, 25 omitidas** |
 | `npm run test:pdf` y `npm run test:electron` | Pasan (37 y 14) | Pasan (37 y 14) |
 | Empaquetar para Windows | Sin medir | Pasa, medido en la 0.1: `release/win-unpacked/ElectrIA.exe` |
+
+En Linux (Node 22.24, 4 núcleos, 23 dic 2026), sobre la 2.1 y antes de cambiar nada: **0 fallan, 8.627 pasan, 18 omitidas** en 5 minutos. Las 4 de
+Windows pasan allí.
 
 `npm test` se corre en cuatro partes a la vez, con un proceso cada una (`npx vitest run --maxWorkers=1 --shard=1/4` … `4/4`). Con
 más procesos, 16 GB no alcanzan.
@@ -60,8 +63,8 @@ Git en Windows convertía los archivos a CRLF y eso rompía 21 pruebas y el lint
 ### Pendiente de decisión
 
 - **Versión.** Sigue en 2.559.0, la de LV Design Studio. Falta decidir desde qué número arranca ElectrIA.
-- **Página web.** `pages.yml` publica la web en cada cambio a `main`. Sus capturas, video y textos son del proyecto
-  original: revisarlos o desactivar ese workflow antes de subir a GitHub.
+- **Página web.** `pages.yml` ya no publica con cada cambio a `main`: solo a mano o después de una versión beta. Antes de activar GitHub Pages
+  hay que cambiar sus capturas, video y textos, que son del proyecto original.
 - **Versión de Python.** Los motores Python opcionales declaran probado de 3.9 a 3.12 y el PC tiene 3.14.
 
 ## Normas
@@ -99,11 +102,11 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   - Se conservan a propósito: la extensión `.lvds`, el comando `lvds`, los `$id` de `contracts/`, el formato de presets,
     el historial de novedades, los planos de muestra, los manuales en PDF, el video y las licencias.
   - Los Excel exportados con el nombre anterior siguen recuperando sus fórmulas (hay prueba).
-  - Los enlaces ya apuntan a `julianramc/electria`, que no existe hasta el paso 5 del plan.
+  - Los enlaces dicen `julianramc/electria`; el repositorio se llama `ElectrIA`. GitHub abre los dos. Revisar la dirección de la web en la 6.3.
 - [x] **0.2** App Android con Capacitor 9.2 (`android/`, `capacitor.config.json`) y workflow `android-apk.yml`, a mano y
   en cada PR. El APK compila en el PC y se probó en un emulador con Android 14 en modo avión: abre, carga y calcula el
   ejemplo, y conserva un proyecto guardado al cerrar la app.
-  - Falta correr el workflow en GitHub (necesita el repositorio del paso 5) e instalar en un celular real.
+  - Falta correr el workflow en GitHub e instalar en un celular real.
   - Compilar en el PC: `npm run android:sync` y luego, en `android/`, `./gradlew assembleDebug`.
 - [x] **0.2b** Exportar y abrir archivos en Android. Un plugin propio (`ElectriaFilesPlugin.java`, usado por
   `src/util/phone.ts`) abre "Guardar como" y el diálogo de impresión del sistema; `FileChooser.java` deja elegir `.lvds`
@@ -192,7 +195,7 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   - Los plurales con "(s)" se resuelven solos: clave `{0} sheet{1}`, traducción `{0} hoja(s){1}` (`plural()` en `src/idioma/index.ts`).
   - **Colombia en pantalla y planos:** fases A, B y C; conductores con el color del RETIE en el unifilar (rayas sobre el
     alimentador, y en la leyenda); cuadro de cargas propio; polos 1P, 2P y 3P; "1φ 3H" en la hoja de un tablero 120/240 V.
-  - El RETIE no dice qué par de colores va en 120/240 V: se usó negro y rojo, con una nota. Julián lo confirmó el 23 dic 2026.
+  - El RETIE no dice qué par de colores va en 120/240 V: se usó negro y rojo, con una nota. Julián confirmó el par el 23 dic 2026; la nota sigue, porque depende de la red.
   - En 120/240 V ya no sale ningún cortocircuito calculado con fórmulas trifásicas: dice "sin dato".
   - **Cantidades en Colombia:** moneda COP y conductores en tubería, sin cable armado ni prensaestopas. Los precios de muestra heredados
     son dírhams y no se usan: los ítems salen "falta el precio" hasta cargar una lista. No se mide la tubería: va con la 2.7.
@@ -211,3 +214,30 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
 
 **La fase cierra cuando** el ejemplo se arma completo en español, el unifilar muestra los colores del RETIE y las pruebas IEC siguen
 pasando. Cumplido.
+
+## Fase 2: solar y conductores
+
+- [x] **2.1** `src/calc/fv/`, portado de pvlib 0.16.2 (en `..\referencias\pvlib-python`; licencia en `THIRD_PARTY.md`): posición solar SPA, irradiancia en
+  plano inclinado (Perez 1990), reflexión del vidrio, temperatura de celda (Sandia) y potencia DC y AC de PVWatts. `instanteFv` da el resultado
+  con pasos, avisos y referencias. Todavía no lo usa ninguna pantalla.
+  - Con el año típico completo de Medellín y 5 kWp, la energía AC coincide con pvlib en más de 10 cifras, en dos orientaciones. El plan
+    pedía menos de 3 %. Las pruebas del repositorio usan 288 de esas horas; `tools/solar/referencia_pvlib.py` las vuelve a generar.
+  - Coincidir con pvlib prueba el cálculo, no la exactitud frente a una planta real: esa depende de los datos y de las pérdidas supuestas.
+  - **La hora importa:** la NSRDB da valores instantáneos a mitad de hora (:30, en UTC). El sol se calcula en ese minuto.
+  - **Viento:** Sandia lo pide a 10 m y la NSRDB lo da a 2 m (dicho en el archivo). Usarlo sin corregir calienta de más la celda y baja la
+    energía. Corregirlo en la 2.3, con una fuente para el perfil de viento.
+- [x] **2.2** Datos por ubicación. La tarjeta "Radiación del sitio", en la página Solar, guarda un año horario dentro del proyecto (`Project.radiacion`).
+  - **Cómo llegan a la app:** el año típico de las 32 capitales va empaquetado en `src/data/radiacion/` y se carga solo el de la ciudad elegida. Para otro
+    sitio se importa el CSV del NSRDB Viewer o el JSON de `tools/solar/nsrdb.py` (`src/calc/fv/importarSolar.ts`). Nada se baja de internet: la app
+    lo tiene bloqueado.
+  - **Medido:** 105 KB por ciudad en el proyecto. En la app las series van comprimidas y las 32 ciudades suman 1,4 MB; sin comprimir eran 3,4 MB y el instalador de Linux pasaba el límite de 20 MB de `scripts/check-package.mjs`. Abrir un año toma milisegundos.
+  - **Formato** (`src/calc/fv/datosSolares.ts`): dos letras por dato, sin perder ninguna cifra. Con los datos van fuente, versión, celda, coordenadas, altitud, tipo de año,
+    hora UTC y altura de medida.
+  - **Al importar:** un hueco de hasta 3 horas se interpola y queda avisado; uno mayor, o más del 5 % del año, se rechaza. De 0 a −4 W/m² es ruido y pasa a cero.
+    Si la radiación cae con el sol oculto, la zona horaria está mal y el archivo se rechaza. Probado con dos archivos reales de la NSRDB (2017 y 2023, de las pruebas de pvlib).
+  - **La celda importa.** Celdas vecinas difieren varios puntos: en Medellín, la de 6,25° N, 75,54° O (la de la 2.1) da 1.837 y la de al lado, 75,58° O, 1.940. En
+    Barranquilla el centro da 2.109 y la celda del oeste 2.209, la cifra que se había anotado antes.
+  - Probado con la app construida y la red cortada: el proyecto guardado abre, muestra 1.837 kWh/m² y deja cambiar de ciudad.
+  - **Corregido de paso:** un proyecto de Colombia guardado no abría desde la lista con la app recién iniciada ("Sin datos de cable para 26,67 mm²"). Se calculaba
+    con las tablas IEC del proyecto anterior. `loadIntoApp` ya pone el perfil antes de calcular; lo cuida `src/AppAbrirColombia.test.tsx`.
+  - `tools/solar/ciudades.py` vuelve a generar los archivos de las capitales. `tools/solar/nsrdb.py` lee cualquier punto, año típico o real.

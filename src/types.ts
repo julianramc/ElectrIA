@@ -1037,6 +1037,7 @@ export interface Project {
   upsSystems?: import('./calc/ups').UpsSystem[]; // UPS and battery sizing
   feederPresets?: import('./model/presets').FeederPreset[]; // copy of the user's feeder presets, so they travel with the project
   pv?: import('./calc/solar').PvSystem; // solar PV array and inverter sizing
+  radiacion?: import('./calc/fv/datosSolares').DatosSolares; // un año de radiación y clima del sitio, para calcular sin internet
   spec?: import('./model/specDoc').SpecDoc; // the project specification (Specification page)
   sheets?: import('./model/sheets').SheetBook; // the engineer's own sheets (Sheets page)
   /** The schedule format each panel category (DB, SMDB, MDB, MCC) uses in Sheets: a copy of one of My formats, kept with the project. None: the app's own load schedule only. */

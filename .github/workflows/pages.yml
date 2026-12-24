@@ -1,8 +1,7 @@
 name: Deploy web app to GitHub Pages
 
+# Sin publicación automática al cambiar main: la web todavía muestra material del proyecto original.
 on:
-  push:
-    branches: [main]
   workflow_run:
     workflows: [Beta release]
     types: [completed]

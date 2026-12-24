@@ -104,7 +104,7 @@ workflow, checksums, platform warnings, security boundaries and rollback steps.
 
 The browser version is an installable PWA and can be hosted as a static site
 without a backend. The GitHub Pages workflow in `.github/workflows/pages.yml`
-builds and publishes `dist` whenever `main` is updated; it can also be run
+builds and publishes `dist` after a beta release; it can also be run
 manually from the repository's Actions tab. In **Settings → Pages**, set the
 source to **GitHub Actions** before the first deployment.
 

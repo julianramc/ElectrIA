@@ -50,6 +50,7 @@ const LightningStudy = lazy(() => import('./components/studies/LightningStudy'))
 const SheetsPage = lazy(() => import('./components/sheets/SheetsPage'));
 const SpecPage = lazy(() => import('./components/spec/SpecPage'));
 const SolarStudy = lazy(() => import('./components/studies/SolarStudy'));
+const RadiacionSitio = lazy(() => import('./components/RadiacionSitio'));
 const StudyReportsView = lazy(() => import('./components/docs/StudyReportsView'));
 const HerramientasBolsillo = lazy(() => import('./components/HerramientasBolsillo'));
 const QuickCalcs = lazy(() => import('./components/QuickCalcs'));
@@ -1066,6 +1067,9 @@ export default function App() {
       void tell(tr('This file can’t be opened'), msg);
       return;
     }
+    // Las tablas del proyecto que se abre, antes de calcular con él: hasta el siguiente dibujo siguen puestas las del anterior.
+    setPerfil(p.perfil);
+    setProjectCables(p.cableRows);
     // Older files get an id and version here; opening alone never counts as an unsaved change.
     const opened = normalised(p, file);
     history.load(opened);
@@ -2361,6 +2365,7 @@ export default function App() {
               />
             )}
             {!estudioDisponible(project, view) && <EstudioNoDisponible onAjustes={() => setShowSettings(true)} />}
+            {view === 'solar' && !estudioDisponible(project, view) && <RadiacionSitio datos={project.radiacion} onCambio={(radiacion) => setProject({ ...project, radiacion }, { step: true })} onEstado={setStatus} />}
             {view === 'engines' && estudioDisponible(project, view) && (
               <>
                 <section className="stage"><h3>{tr('Load flow — engine comparison')}</h3></section>
