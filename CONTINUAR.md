@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 24 dic 2026 · Rama: `fase-6-1-rendimiento` (parte de `fase-5-4-consulta`) · Base: LV Design Studio v2.559.0
+Actualizado: 24 dic 2026 · Rama: `fase-6-2-accesibilidad` (parte de `fase-6-1-rendimiento`) · Base: LV Design Studio v2.559.0
 
-**Siguiente tarea: 6.2, accesibilidad.** La 5.2 (qué modelo local usar) la decide Julián y la 5.6 espera la NTC 4552. La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1), #18 (4.2), #19 (4.3), #20 (4.4), #21 (5.1 y 5.5), #22 (5.3), #23 (une las guías de instalación: trae el #6, el #8 y el #10), #24 (5.4) y luego el de la 6.1.
+**Siguiente tarea: 6.4, README en español.** La 5.2 (qué modelo local usar) la decide Julián, la 5.6 espera la NTC 4552, y la 6.3 y la 6.5 publican algo: esperan su visto bueno. La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1), #18 (4.2), #19 (4.3), #20 (4.4), #21 (5.1 y 5.5), #22 (5.3), #23 (une las guías de instalación: trae el #6, el #8 y el #10), #24 (5.4), #25 (6.1) y luego el de la 6.2.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -453,3 +453,8 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). Van en para
   - **En pantalla, con el procesador frenado cuatro veces:** F5 con 50 circuitos pasó de 323 a 81 ms, y abrir ese proyecto, de 681 a 506 ms.
   - **Abrir la app:** 1,1 s la primera vez con el procesador frenado cuatro veces y 1,6 s frenado ocho veces. No hizo falta cambiar nada.
   - **Pendiente:** medirlo en un celular real. Frenar el procesador se parece, pero no cuenta el arranque de Android.
+- [x] **6.2** Accesibilidad. Se revisaron 19 pantallas con axe-core 4 (WCAG 2.1 A y AA), en celular y en PC, en oscuro y en claro.
+  - **Contraste:** solo fallaba la cifra de una pestaña elegida en tema claro. Corregido.
+  - **Zonas de toque:** nuestras tarjetas ya cumplían los 44 px. En las pantallas heredadas, los botones, campos y flechas medían de 14 a 32 px; con `pointer: coarse` ahora miden 44 (`src/ui/design/heredado.css`). Con ratón todo sigue igual.
+  - **Lector de pantalla:** las celdas del cuadro de cargas y de las otras tablas editables dicen su columna y su renglón. La lista de estados de un proyecto tiene nombre, y ningún botón queda dentro de otro.
+  - **Pendiente:** usarla con TalkBack en un celular real, y revisar las ventanas que se abren encima: axe pasó por las páginas, no por cada ventana.

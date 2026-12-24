@@ -109,7 +109,7 @@ function Card({ id, tab, title, children, result, formula, aside, onReset, error
         <header>
           <h4>{title}</h4>
           {onReset.modified && <span className="qc-saved" title={tr('Some inputs differ from the defaults (voltage, ambient and voltage-drop limit come from the project settings).')}>{tr('Saved inputs')}</span>}
-          <button type="button" className="qc-reset" aria-label={tr`Reset ${title} inputs to the defaults`} onClick={onReset}>{tr('↺ Reset inputs')}</button>
+          <button type="button" className="qc-reset" title={tr`Reset ${title} inputs to the defaults`} onClick={onReset}>{tr('↺ Reset inputs')}</button>
         </header>
         <InputErrors.Provider value={errors}><div className="qc-inputs">{children}</div></InputErrors.Provider>
         <div className="qc-result" aria-live="polite">{Object.keys(errors).length ? <Warn>{tr('Correct the highlighted inputs to calculate.')}</Warn> : result}</div>

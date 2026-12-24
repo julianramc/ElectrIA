@@ -148,7 +148,7 @@ export default function ProjectsDashboard({ list, recent, currentFile, currentNa
                   {m.conflictOf && <div className="m" style={{ color: 'var(--warn, #e2a03f)' }}>{tr`⚠ Looks like a sync conflict copy of ${m.conflictOf} `}<button className="linkish" onClick={() => onCompare(m.conflictOf!, m.file)}>{tr('Compare')}</button></div>}
                 </td>
                 <td>
-                  <select className={`pstat-sel s-${m.status ?? 'design'}`} value={m.status ?? 'design'} onChange={(e) => onStatus(m.file, e.target.value as ProjectStatus)}>
+                  <select aria-label={tr`Status of ${m.name}`} className={`pstat-sel s-${m.status ?? 'design'}`} value={m.status ?? 'design'} onChange={(e) => onStatus(m.file, e.target.value as ProjectStatus)}>
                     {PROJECT_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                   </select>
                 </td>

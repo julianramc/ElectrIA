@@ -59,6 +59,17 @@ describe('<EquipmentPalette>', () => {
     act(() => root.render(<EquipmentPalette onHint={onHint} onQty={onQty} {...props} />));
     return { onHint, onQty };
   };
+  it('no button holds another: a screen reader reaches the name and the star apart, and Enter on the star does not place the item', () => {
+    render();
+    click(cat('Loads'));
+    expect(document.querySelectorAll('[role="button"] button, button button, [role="button"] [role="button"]')).toHaveLength(0);
+    const r = row('AHU'), press = (el: Element) => act(() => { el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); });
+    press(r.querySelector('button.fav')!);
+    expect(getArmedItem()).toBeNull();
+    press(r.querySelector('.eq-rname')!);
+    expect(getArmedItem()).toEqual({ kind: 'load', preset: 'ahu' });
+    act(() => setArmedItem(null));
+  });
   const type = (input: HTMLInputElement, value: string) => act(() => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);
     input.dispatchEvent(new Event('input', { bubbles: true }));

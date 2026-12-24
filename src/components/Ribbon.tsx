@@ -1752,7 +1752,8 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
 
   return (
     <div className={`ribbon${collapsed ? ' collapsed' : ''}${cadNamed ? ' cad-named' : ''}${smallNamed ? ' small-named' : ''}`} ref={rootRef} data-doc-id="main-ribbon">
-      {!only && <div className="ribbon-tabs" role="tablist" aria-label={tr('Ribbon')}>
+      {!only && <div className="ribbon-tabs">
+        <div className="ribbon-tablist" role="tablist" aria-label={tr('Ribbon')}>
         {tabs.map(({ id, label, icon: I, sep }, ti) => {
           const on = id === 'stages' ? onStage : tabProp === id;
           return (
@@ -1771,6 +1772,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
             </Fragment>
           );
         })}
+        </div>
         <button className="ribbon-pin" onClick={toggleCollapsed} aria-pressed={!collapsed} aria-label={collapsed ? tr('Expand the ribbon') : tr('Collapse the ribbon')}
           title={collapsed ? tr('Keep the ribbon open (Ctrl+F1)') : tr('Collapse the ribbon to its tabs (Ctrl+F1)')}>
           {collapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
