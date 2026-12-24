@@ -18,21 +18,44 @@ export const separarTabla = (t: string): string => t.replace(PAREJAS, (filas, en
 /** Los primeros van con los párrafos del artículo que tocan la pregunta: el que mejor se parece no siempre es el que la contesta. */
 const paraModelo = (h: Hallazgo, i: number, pregunta: string, b: Buscador) => `[${cita(h.articulo)}] ${h.articulo.titulo}, página ${h.pagina}${h.seguro ? '' : ' (parecido, puede que no hable de esto)'}:\n${separarTabla(conPasaje(h, pregunta, b, LARGOS[Math.min(i, LARGOS.length - 1)]))}`;
 
-/** Un artículo largo no cabe en lo que lee el modelo: se dejan los párrafos que tocan la pregunta, en su orden. */
-export function recortarArticulo(a: Articulo, pregunta: string, b: Pick<Buscador, 'marcar'>, largo = LARGO_ARTICULO): string {
-  const parrafos = a.texto.flatMap((t) => t.texto.split('\n').map((texto) => ({ texto, pagina: t.pagina })));
-  if (parrafos.reduce((s, p) => s + p.texto.length + 1, 0) <= largo) return parrafos.map((p) => p.texto).join('\n');
-  const puntos = parrafos.map((p, i) => ({ i, n: p.texto.length, v: new Set(b.marcar(pregunta, p.texto).filter((x) => x.marca).map((x) => x.texto.toLowerCase())).size }));
-  const quedan = new Set<number>([0]);
-  let usado = parrafos[0].texto.length;
-  for (const { i, n } of puntos.filter((x) => x.v).sort((x, y) => y.v - x.v || x.i - y.i)) if (usado + n <= largo && !quedan.has(i)) { quedan.add(i); usado += n; }
-  return `${parrafos.filter((_, i) => quedan.has(i)).map((p) => p.texto).join('\n')}\n(Es un resumen: el artículo completo está en la app.)`;
+/** Los párrafos de un artículo. Una tabla va entera, desde su título hasta su fuente, aunque cambie de página: por renglones sueltos no dice nada. */
+function parrafosDe(a: Articulo): string[] {
+  const salida: string[] = [];
+  let enTabla = false;
+  for (const l of a.texto.flatMap((t) => t.texto.split('\n'))) {
+    if (enTabla && (l.length < 160 || (l.match(/\d+(?:,\d+)?/g)?.length ?? 0) > 9) && !/^(?:Tabla \d|Figura \d|Nota\b|[a-z]\. )/.test(l) && salida[salida.length - 1].length < 1400) salida[salida.length - 1] += `\n${l}`;
+    else { salida.push(l); enTabla = false; }
+    if (/^Tabla \d/.test(l)) enTabla = true;
+    if (/^Fuente\b/.test(l)) enTabla = false;
+  }
+  return salida;
 }
+
+/** Los párrafos que tocan la pregunta, en su orden, hasta llenar el espacio. */
+function losQueTocan(a: Articulo, pregunta: string, b: Pick<Buscador, 'marcar'>, largo: number): { parrafos: string[]; recortado: boolean } {
+  const parrafos = parrafosDe(a);
+  if (parrafos.reduce((s, p) => s + p.length + 1, 0) <= largo) return { parrafos, recortado: false };
+  // El párrafo que trae la misma cifra de la pregunta («13,2 kV») casi siempre es el de la respuesta.
+  const cifras = (pregunta.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => new RegExp(`(?<![\\d,.])${n.replace(/[.,]/, '[.,]')}(?![\\d]|[.,]\\d)`));
+  const puntos = parrafos.map((p, i) => ({ i, n: p.length, v: new Set(b.marcar(pregunta, p).filter((x) => x.marca).map((x) => x.texto.toLowerCase())).size + 3 * cifras.filter((c) => c.test(p)).length }));
+  const quedan = new Set<number>([0]);
+  let usado = parrafos[0].length;
+  for (const { i, n } of puntos.filter((x) => x.v).sort((x, y) => y.v - x.v || x.i - y.i)) if (usado + n <= largo && !quedan.has(i)) { quedan.add(i); usado += n; }
+  return { parrafos: parrafos.filter((_, i) => quedan.has(i)), recortado: true };
+}
+
+/** Un artículo largo no cabe en lo que lee el modelo: se dejan los párrafos que tocan la pregunta. */
+export function recortarArticulo(a: Articulo, pregunta: string, b: Pick<Buscador, 'marcar'>, largo = LARGO_ARTICULO): string {
+  const { parrafos, recortado } = losQueTocan(a, pregunta, b, largo);
+  return `${parrafos.join('\n')}${recortado ? `\n${RESUMEN}` : ''}`;
+}
+const RESUMEN = '(Es un resumen: el artículo completo está en la app.)';
 
 function conPasaje(h: Hallazgo, pregunta: string, b: Buscador, largo: number): string {
   const pasaje = corto(h.pasaje, Math.round(largo * 0.7)), queda = largo - pasaje.length;
   if (queda < 300) return pasaje;
-  return [pasaje, ...recortarArticulo(h.articulo, pregunta, b, queda).split('\n').filter((l) => !h.pasaje.includes(l.trim()))].join('\n');
+  const { parrafos, recortado } = losQueTocan(h.articulo, pregunta, b, queda);
+  return [pasaje, ...parrafos.filter((p) => !h.pasaje.includes(p.split('\n')[0].trim())), ...(recortado ? [RESUMEN] : [])].join('\n');
 }
 
 /** Lo que se encuentra con las palabras de la persona y con las del modelo, sin repetir y empezando por las primeras. */

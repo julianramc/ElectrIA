@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { runCalculations } from '../calc/runs';
+import { crearBuscador } from '../consulta/buscador';
+import { cargarRetie } from '../data/retie';
 import { viviendaEjemplo } from '../data/viviendaEjemplo';
 import { AGENTES } from './agentes';
 import { buscarLugar, pidePantalla } from './app';
@@ -122,5 +124,14 @@ describe('las tablas del RETIE', () => {
       'Distancia horizontal “b” a ventanas. (Figura 3.10.1. a.) 66/57,5 kV → 2,5 m; 44/34,5/33 kV → 2,3 m; 13,8/13,2/11,4/7,6 kV → 2,3 m; <1 kV → 1,7 m. Distancia vertical “c”');
     // Lo que no es una tabla queda igual.
     for (const t of ['Una placa de 10 cm x 20 cm, cada 5 m.', 'calibres menores o iguales a 1/0 en bandejas', 'para tuberías entre 25 y 51 mm; 1,8 m', 'Resolución 40284 23 de junio', 'a 120/240 V', '230/220 3,0 2,4 2,4 2,4 2,5']) expect(separarTabla(t)).toBe(t);
+  });
+
+  it('una tabla llega entera, y va el párrafo que trae la cifra de la pregunta', async () => {
+    const b = crearBuscador(await cargarRetie());
+    const lee = async (consulta: string) => (await correrHerramienta(h('buscar_retie'), JSON.stringify({ consulta }), { pregunta: consulta, cambios: [], buscador: () => Promise.resolve(b) }, [])).hecho.paraModelo;
+    // RETIE, Libro 3, Tabla 3.19.1.a: torres de 110/115 kV, 20 m. La tabla sigue en la página de al lado.
+    expect(await lee('¿Qué ancho tiene la servidumbre de una línea de 110 kV en torres?')).toMatch(/Tabla 3\.19\.1\. a\.[^]*Torres\/postes\n500[^]*Torres\n110\/115 \(2 Ctos\.\) 20/);
+    // RETIE, Libro 3, Tabla 3.15.6.a: 13,2 kV, 0,95 m.
+    expect(await lee('¿Qué tanto se puede acercar un trabajador a una línea viva de 13,2 kV?')).toContain('7,6/11,4/13,2/13,8 kV → 0,95 m');
   });
 });

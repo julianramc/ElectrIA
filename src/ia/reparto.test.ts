@@ -71,6 +71,16 @@ describe('el primer paso', () => {
     expect(['cuántos amperios consume un horno de 4 kW', 'calcula la caída de tensión de un cable 10 a 30 metros', 'cuánto suman 12 bombillos de 9 W, 6 tomas de 180 W y una nevera de 350 W', '¿cuántos paneles necesito?'].map((q) => primerPaso('calculo', q, false))).toEqual([undefined, undefined, undefined, undefined]);
   });
 
+  it('cambia un circuito cuando se nombra uno solo con una sola medida nueva', () => {
+    const p = viviendaEjemplo(), paso = (q: string) => primerPaso('proyecto', q, false, p);
+    const aire = p.feeders.find((f) => /aire/i.test(f.name))!;
+    expect(paso('el aire acondicionado quedó a 28 metros, corrígelo')).toEqual({ nombre: 'cambiar_circuito', datos: { circuito: aire.id, longitud_m: 28 } });
+    expect(paso(`cambia ${aire.id} a 31 m`)).toEqual({ nombre: 'cambiar_circuito', datos: { circuito: aire.id, longitud_m: 31 } });
+    expect(paso('el aire ahora es de 1,8 kW')).toEqual({ nombre: 'cambiar_circuito', datos: { circuito: aire.id, potencia_W: 1800 } });
+    // Relativo, una pregunta, dos medidas, uno nuevo o algo que no está: lo lee el modelo.
+    for (const q of ['súbele 2 metros más al aire', '¿y si el aire quedara a 40 m?', 'el aire quedó a 28 m y es de 1800 W', 'agrega un aire nuevo a 12 m', 'la piscina quedó a 40 metros']) expect(paso(q), q).toBeUndefined();
+  });
+
   it('de una conexión abre su guía', () => {
     const cual = (q: string) => primerPaso('app', q, false)?.datos.cual;
     expect(['¿cómo conecto un toma?', 'enséñame a conectar una luz con fotocelda', '¿cómo se conecta un suiche conmutable?', 'cómo instalo la ducha', '¿dónde está el unifilar?'].map(cual)).toEqual(['toma', 'fotocelda', 'suiche', 'ducha', undefined]);

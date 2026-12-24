@@ -3,9 +3,11 @@ import { leerPedido } from '../consulta/leerPedido';
 import { sinTildes } from '../consulta/raiz';
 import { CIUDADES } from '../data/radiacion';
 import { GUIAS } from '../guias';
+import type { Project } from '../types';
 import type { AgenteId } from './agentes';
 import { CALCULO } from './calculo';
 import { enSuUnidad, fueDicho, medidasDe, numerosDichos } from './numeros';
+import { unCircuito } from './proyecto';
 
 /** El primer paso de un agente cuando se ve en la pregunta: buscar en el RETIE lo que dijo la persona, o hacer la cuenta que trae todos sus datos. Es una vuelta menos
  * del modelo, que en un celular son varios segundos, y un error menos. Si algo no cuadra, lo decide el modelo. */
@@ -43,11 +45,19 @@ function usaTodo(pregunta: string, datos: Record<string, unknown>): boolean {
   return numerosDichos(limpia).every((n) => pares.some(([k, v]) => (typeof v === 'number' ? fueDicho(v, [n], k) || enSuUnidad(n, k, m, []) === v : String(v).split('/')[0] === String(n)) || (k === 'fases' && [1, 3].includes(n))));
 }
 
-export function primerPaso(id: AgenteId, pregunta: string, seguida: boolean): PrimerPaso | undefined {
+/** «El aire quedó a 28 metros»: un circuito que ya está y una sola medida nueva. «Dos metros más» o dos circuitos se los lee el modelo. */
+function cambio(pregunta: string, p: Project): PrimerPaso | undefined {
+  const q = plano(pregunta), m = medidasDe(pregunta), f = unCircuito(p, pregunta);
+  if (!f || m.length !== 1 || numerosDichos(pregunta.split(f.id).join(' ')).length !== 1 || /[?¿]|\b(?:mas|menos|doble|mitad|agrega\w*|anad\w*|nuev[oa]|cre[ae]|copi\w*|si)\b/.test(q) || !/\b(?:qued\w+|cambi\w+|corrig\w+|pas[aoe]\w*|sub[ea]\w*|baj[ae]\w*|pon\w*|ahora|es de|son|actualiz\w+)\b/.test(q)) return undefined;
+  const valor = Number((m[0].valor * m[0].escala).toPrecision(6));
+  return m[0].familia === 'longitud' ? { nombre: 'cambiar_circuito', datos: { circuito: f.id, longitud_m: valor } } : m[0].familia === 'potencia' ? { nombre: 'cambiar_circuito', datos: { circuito: f.id, potencia_W: valor } } : undefined;
+}
+
+export function primerPaso(id: AgenteId, pregunta: string, seguida: boolean, proyecto?: Project): PrimerPaso | undefined {
   if (seguida && sigue(pregunta)) return undefined;
   if (id === 'norma') return pregunta.trim().length > 2 ? { nombre: 'buscar_retie', datos: { consulta: pregunta } } : undefined;
   if (id === 'app') { const cual = guiaDe(pregunta); return cual ? { nombre: 'guia_de_instalacion', datos: { cual } } : { nombre: 'ayuda_de_la_app', datos: { tema: pregunta } }; }
-  if (id === 'proyecto') return /\b(?:que|cuales|todo|algo|cosas)\b.*\b(?:in)?cumpl\w+/.test(plano(pregunta)) ? { nombre: 'revisar_proyecto', datos: {} } : undefined;
+  if (id === 'proyecto') return /\b(?:que|cuales|todo|algo|cosas)\b.*\b(?:in)?cumpl\w+/.test(plano(pregunta)) ? { nombre: 'revisar_proyecto', datos: {} } : proyecto && cambio(pregunta, proyecto);
   if (id !== 'calculo') return undefined;
   const p = energia(pregunta) ?? ((x) => x && { nombre: x.herramienta, datos: x.datos })(leerPedido(pregunta)), h = p && CALCULO.find((x) => x.nombre === p.nombre);
   if (!p || !h || !usaTodo(pregunta, p.datos)) return undefined;

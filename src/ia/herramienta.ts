@@ -100,9 +100,10 @@ export function arreglar(h: HerramientaIA, crudos: Record<string, unknown>): Rec
  * que nadie dijo se cambia por el valor de la herramienta. `dichos` son las cifras que escribió la persona o que ya dieron otras herramientas; `medidas`, las suyas con unidad. */
 export async function correrHerramienta(h: HerramientaIA, argumentos: string, s: Sesion, dichos: readonly number[], medidas: readonly Medida[] = []): Promise<{ hecho: Hecho; datos: Record<string, unknown> }> {
   let crudos: unknown;
+  const { properties = {}, required = [] } = objetoDe(h);
   try { crudos = JSON.parse(argumentos || '{}'); } catch { crudos = undefined; }
-  if (!crudos || typeof crudos !== 'object' || Array.isArray(crudos)) return { hecho: { error: true, paraModelo: 'Error: los datos no son un objeto JSON.' }, datos: {} };
-  const datos = arreglar(h, crudos as Record<string, unknown>), { properties = {}, required = [] } = objetoDe(h);
+  if (!crudos || typeof crudos !== 'object' || Array.isArray(crudos)) return { hecho: { error: true, paraModelo: `Error: los datos no son un objeto JSON. Repite con ${required.length ? `todos estos: ${required.map((k) => `"${k}"`).join(', ')}` : '{}'}.` }, datos: {} };
+  const datos = arreglar(h, crudos as Record<string, unknown>);
   const inventados: string[] = [], supuestos: string[] = [];
   for (const [k, v] of Object.entries(datos)) {
     if (typeof v !== 'number' || h.libres?.includes(k)) continue;

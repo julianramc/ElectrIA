@@ -38,6 +38,9 @@ const CONCEPTO = /^(?:explica\w*|que (?:es|son)|para que sirve|que diferencia|en
 /** La parte de la pregunta que se atiende aparte: «…y dime dónde lo veo», «…y llévame al cuadro». */
 const Y_LA_APP = / y (?:dime (?:donde|como)|llevame|abre\w*|muestrame|ensename)\b/;
 
+/** Si la frase manda a cambiar algo. */
+export const pideCambio = (pregunta: string): boolean => CAMBIA.test(plano(pregunta));
+
 /** Los agentes que deben atender, o undefined si hay que preguntarle al modelo. `enRetie` dice si el RETIE habla con seguridad de lo que se pregunta. */
 export async function repartirPorReglas(pregunta: string, proyecto: Project | undefined, enRetie: () => Promise<boolean>): Promise<AgenteId[] | undefined> {
   const q = plano(pregunta), medidas = medidasDe(pregunta), pedido = leerPedido(pregunta);

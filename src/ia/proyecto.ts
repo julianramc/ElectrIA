@@ -72,9 +72,15 @@ export function nombraAlgoDe(p: Project, pregunta: string): boolean {
 
 const GENERICAS = new Set(['alumbrado', 'toma', 'circuito', 'tablero', 'salida', 'reserva', 'general', 'caja', 'distribucion', 'zona', 'agua', 'bano']);
 /** «El calentador», «la lavadora»: con artículo definido se habla del que ya está en el proyecto; «un calentador» es uno cualquiera. */
-export function nombraConArticulo(p: Project, pregunta: string): boolean {
+const conArticulo = (pregunta: string) => {
   const q = ` ${plano(pregunta).replace(/s\b/g, '')} `;
-  return p.feeders.some((f) => !f.feedsBoardId && plano(f.name).replace(/s\b/g, '').split(' ').some((w) => w.length > 3 && !GENERICAS.has(w) && new RegExp(` (?:el|la|lo|del|al|de la|a la) (?:circuito (?:de la|del|de) )?${w} `).test(q)));
+  return (f: Feeder) => !f.feedsBoardId && plano(f.name).replace(/s\b/g, '').split(' ').some((w) => w.length > 3 && !GENERICAS.has(w) && new RegExp(` (?:el|la|lo|del|al|de la|a la) (?:circuito (?:de la|del|de) )?${w} `).test(q));
+};
+export const nombraConArticulo = (p: Project, pregunta: string): boolean => p.feeders.some(conArticulo(pregunta));
+/** El circuito del que habla la persona, si es uno solo: por su código o por su nombre. */
+export function unCircuito(p: Project, pregunta: string): Feeder | undefined {
+  const q = ` ${plano(pregunta)} `, porCodigo = p.feeders.filter((f) => /\d/.test(f.id) && q.includes(` ${plano(f.id)} `)), son = porCodigo.length ? porCodigo : p.feeders.filter(conArticulo(pregunta));
+  return son.length === 1 && !son[0].feedsBoardId ? son[0] : undefined;
 }
 
 const CIRCUITOS_NOMBRADOS = 30;

@@ -6,7 +6,7 @@ import { medidasDe, numeralesDe, numerosDe, numerosDichos, numerosSinFuente } fr
 import { citaQueFalta } from './norma';
 import { contextoProyecto, nombraAlgoDe } from './proyecto';
 import { primerPaso, sigue, type PrimerPaso } from './directo';
-import { repartirPorReglas, revisarReparto } from './reparto';
+import { pideCambio, repartirPorReglas, revisarReparto } from './reparto';
 
 /** El ingeniero junior: reparte la pregunta entre los agentes, los deja usar sus herramientas y revisa lo que escriben antes de mostrarlo. */
 
@@ -108,7 +108,7 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
   const turnar = async (id: AgenteId) => {
     o.alAvanzar?.({ tipo: 'agente', agente: id });
     const previo = turno.pasos.filter((p) => !p.hecho.error).map((p) => p.hecho.paraModelo).join('\n\n');
-    const texto = await atender(AGENTES[id], previo, o.agentes ? undefined : primerPaso(id, sesion.pregunta ?? pregunta, seguida));
+    const texto = await atender(AGENTES[id], previo, o.agentes ? undefined : primerPaso(id, sesion.pregunta ?? pregunta, seguida, actual(sesion)));
     if (!texto) return;
     // Una respuesta de norma siempre lleva su cita. Si el modelo la olvidó, se pone la del artículo del que salió.
     const hallazgos = turno.pasos.flatMap((p) => (p.agente === id && p.hecho.muestra?.tipo === 'norma' ? p.hecho.muestra.hallazgos : []));
@@ -129,7 +129,7 @@ export async function preguntar(pregunta: string, sesion: Sesion, anteriores: re
     textos.push(...pide);
   }
   // Un reparto equivocado se nota porque ninguna herramienta sirvió. Lo intenta quien sabe de norma, si el RETIE habla de eso, o quien sabe de la app.
-  if (!turno.pasos.some((p) => !p.hecho.error || p.hecho.faltan) && !textos.some((t) => t.includes('?')) && turno.agentes.some((a) => a !== 'charla')) {
+  if (!turno.pasos.some((p) => !p.hecho.error || p.hecho.faltan) && !textos.some((t) => t.includes('?')) && turno.agentes.some((a) => a !== 'charla') && !(sesion.proyecto && pideCambio(pregunta))) {
     const otro = !turno.agentes.includes('norma') && await enRetie().catch(() => false) ? 'norma' : !turno.agentes.includes('app') && hablaDePantalla(pregunta) ? 'app' : undefined;
     if (otro) { textos.length = 0; turno.agentes.push(otro); await turnar(otro); }
   }
