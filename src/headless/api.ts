@@ -5,6 +5,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import { callTool, offeredTools, toolByName, type ToolContext } from './tools';
 import { appDataDir, redactPaths } from './project';
+import { createFile } from './safeFiles';
 
 /** Local HTTP JSON API for other programs on this computer (Excel, Python, scripts):
  *   GET  /api/tools          the tools and their inputs (JSON Schema)
@@ -90,7 +91,7 @@ export function createApi(ctx: ToolContext, version: string, token: string): htt
 export function writeApiToken(token: string, file = apiTokenFile()): string {
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   fs.rmSync(file, { force: true });
-  fs.writeFileSync(file, token + '\n', { mode: 0o600, flag: 'wx' });
+  createFile(file, token + '\n'); // 0600, and never through a link
   return file;
 }
 

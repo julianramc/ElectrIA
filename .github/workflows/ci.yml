@@ -109,7 +109,7 @@ jobs:
   # Windows trata distinto los enlaces y los nombres de archivo: lo que toca el disco se prueba también allá.
   windows:
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -117,11 +117,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Sonda (temporal)
-        run: node tests/sonda-enlaces.mjs
-      - name: Protección contra enlaces plantados
-        run: npx vitest run src/model/safeFs.test.ts src/headless/safeFiles.test.ts
-      - name: Todas las pruebas (temporal)
-        if: always()
-        continue-on-error: true
+      # Con enlaces de verdad: si allá no se pudieran crear, las pruebas de seguridad se omitirían sin avisar.
+      - name: Unit tests
         run: npm test
+        env:
+          LVDS_LINKS: required

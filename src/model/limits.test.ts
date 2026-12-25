@@ -111,7 +111,8 @@ describe('engine runs', () => {
     const { p, child } = run("process.on('SIGTERM',()=>{});setInterval(()=>{},1000)", { timeoutMs: 300, killGraceMs: 200 });
     expect(await p).toEqual({ error: 'Engine timed out after 0.3 s' });
     expect(await gone(child())).toBe(true);
-    expect(child().signalCode).toBe('SIGKILL');
+    // Windows no tiene SIGTERM: el primer aviso ya cierra el programa, sin que pueda ignorarlo.
+    expect(child().signalCode).toBe(process.platform === 'win32' ? 'SIGTERM' : 'SIGKILL');
   });
 
   it('reports a failed run with the end of its error output only', async () => {

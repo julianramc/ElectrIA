@@ -60,7 +60,7 @@ describe('live link', () => {
     expect(info.key).toMatch(/^[0-9a-f]{64}$/);
     if (process.platform !== 'win32') expect(fs.statSync(path.join(dir, LIVE_FILE)).mode & 0o077).toBe(0);
     expect(app.socketPathFor('D:\\ElectrIA\\data', 'win32')).toMatch(/^\\\\\.\\pipe\\lvds-live-[0-9a-f]{16}$/);
-    expect(app.socketPathFor(`/${'x'.repeat(120)}`, 'darwin', '/tmp')).toMatch(/^\/tmp\/lvds-live-[0-9a-f]{16}\.sock$/);
+    expect(app.socketPathFor(`/${'x'.repeat(120)}`, 'darwin', '/tmp')).toMatch(/^[\\/]tmp[\\/]lvds-live-[0-9a-f]{16}\.sock$/); // en Windows, la misma ruta sale con \
   });
 
   it('app_status, run_calculations and go_to are core tools that read only', () => {

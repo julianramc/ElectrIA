@@ -8,6 +8,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const net = require('node:net');
 const path = require('node:path');
+const { replaceFile } = require('./safeFs.cjs');
 
 /** The file `lvds mcp` reads to find the app (src/headless/live.ts LIVE_FILE). */
 const LIVE_FILE = 'live-link.json';
@@ -111,9 +112,7 @@ function createLiveLink({ dir, ask, onClients = () => {}, platform = process.pla
       server.listen(sock, () => { server.off('error', reject); resolve(); });
     }).catch((e) => { server = undefined; throw e; });
     if (platform !== 'win32') { try { fs.chmodSync(sock, 0o600); } catch { /* the key still guards it */ } }
-    const tmp = `${file}.${process.pid}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify({ version: 1, path: sock, key, pid: process.pid }), { mode: 0o600 });
-    fs.renameSync(tmp, file);
+    replaceFile(file, JSON.stringify({ version: 1, path: sock, key, pid: process.pid })); // private, never through a link
     return status();
   }
 

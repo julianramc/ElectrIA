@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { puedeEnlazar } from '../../tests/fixtures/enlaces';
 
 type Created = { root: string; rootMade: boolean; created: number; existed: number; failed: { path: string; reason: string }[] };
 type Status = { root: string; exists: boolean; present: string[]; missing: string[]; looseFiles: string[]; looseCount: number };
@@ -38,8 +39,7 @@ describe('creating a project\'s folders', () => {
     expect(() => disk.create({ root: join(base, 'nowhere', '2417_Villas'), paths: ['A'] })).toThrow(/not a folder on this computer/);
     expect(existsSync(join(base, 'nowhere'))).toBe(false);
   });
-  it('reports a file or a link where a folder should be, and goes on with the rest', () => {
-    if (process.platform === 'win32') return;
+  it.skipIf(!puedeEnlazar)('reports a file or a link where a folder should be, and goes on with the rest', () => {
     mkdirSync(root());
     writeFileSync(join(root(), '01_Admin'), 'a file');
     const outside = mkdtempSync(join(tmpdir(), 'lvds-outside-'));
@@ -54,8 +54,7 @@ describe('creating a project\'s folders', () => {
       expect(readFileSync(join(root(), '01_Admin'), 'utf-8')).toBe('a file');
     } finally { rmSync(outside, { recursive: true, force: true }); }
   });
-  it('refuses a project folder that is itself a link', () => {
-    if (process.platform === 'win32') return;
+  it.skipIf(!puedeEnlazar)('refuses a project folder that is itself a link', () => {
     const outside = mkdtempSync(join(tmpdir(), 'lvds-outside-'));
     try {
       symlinkSync(outside, root(), 'dir');
@@ -119,8 +118,7 @@ describe('where a save dialog starts (spec F2)', () => {
     expect(disk.startDir('relative/dir')).toBeUndefined();
     expect(disk.startDir(42)).toBeUndefined();
   });
-  it('is not a link to a folder', () => {
-    if (process.platform === 'win32') return;
+  it.skipIf(!puedeEnlazar)('is not a link to a folder', () => {
     mkdirSync(join(base, 'real'));
     symlinkSync(join(base, 'real'), join(base, 'link'));
     expect(disk.startDir(join(base, 'link'))).toBeUndefined();
@@ -168,8 +166,7 @@ describe('the copy of the project file in the project folder (decision 1, option
     mkdirSync(join(root(), '03_Project_File', 'villa-p1.lvds'), { recursive: true });
     expect(() => copy()).toThrow(/left as it is/);
   });
-  it('follows no link: not for the folder, the copy or the file copied', () => {
-    if (process.platform === 'win32') return;
+  it.skipIf(!puedeEnlazar)('follows no link: not for the folder, the copy or the file copied', () => {
     mkdirSync(root());
     mkdirSync(join(base, 'outside'));
     symlinkSync(join(base, 'outside'), join(root(), '03_Project_File'));
@@ -197,8 +194,7 @@ describe('counting the files in folders (C6 renamed, C8 left untouched)', () => 
     expect(readdirSync(root(), { recursive: true }).sort()).toEqual(before);
     expect(disk.fileCounts({ root: join(base, 'missing'), paths: ['A'] })).toEqual([-1]);
   });
-  it('does not follow links and refuses paths outside the project folder', () => {
-    if (process.platform === 'win32') return;
+  it.skipIf(!puedeEnlazar)('does not follow links and refuses paths outside the project folder', () => {
     mkdirSync(join(base, 'Elsewhere'), { recursive: true });
     writeFileSync(join(base, 'Elsewhere', 'private.txt'), 'x');
     mkdirSync(join(root(), 'A'), { recursive: true });

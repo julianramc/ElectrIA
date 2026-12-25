@@ -2,10 +2,10 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 25 dic 2026 · Rama: `fase-7-1c-criterio-iec` (parte de `fase-7-6a-respaldo-completo`, la del PR 36) · Base: LV Design Studio v2.559.0
+Actualizado: 25 dic 2026 · Rama: `fase-7-1b-enlaces-windows` (parte de `fase-7-1c-criterio-iec`, la del PR 37) · Base: LV Design Studio v2.559.0
 
-**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, y la 7.1c, criterio IEC.
-Él dice con qué tarea se sigue; se sugiere la 7.1b, enlaces plantados en Windows. Lo que se encontró al planear la fase está abajo, en «Fase 7».
+**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, y la 7.1b, enlaces plantados en Windows.
+Él dice con qué tarea se sigue; se sugiere la 7.4, guías de ducha y motor calculadas. Lo que se encontró al planear la fase está abajo, en «Fase 7».
 
 **De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
@@ -17,6 +17,7 @@ Actualizado: 25 dic 2026 · Rama: `fase-7-1c-criterio-iec` (parte de `fase-7-6a-
 4. **#35** (`fase-7-aislamiento-90`), que va encima del #34.
 5. **#36** (`fase-7-6a-respaldo-completo`): la 7.6a. Va encima del #35.
 6. **#37** (`fase-7-1c-criterio-iec`): la 7.1c. Va encima del #36.
+7. **#38** (`fase-7-1b-enlaces-windows`): la 7.1b. Va encima del #37.
 
 Cada uno parte del anterior: al unir uno, se le cambia la base al siguiente a `main`. Los demás de la Fase 7 salen de `main` cuando estos estén unidos.
 
@@ -50,11 +51,8 @@ más procesos, 16 GB no alcanzan.
 
 ### Fallos conocidos
 
-1. **Diferencias de Windows: 4 pruebas, fallan siempre.** Esperan comportamiento de Linux o macOS:
-   - `src/model/limits.test.ts`: espera `SIGKILL` y recibe `SIGTERM`.
-   - `src/model/safeFs.test.ts`: un enlace plantado no produce `EEXIST`. Es un control de seguridad: revisar.
-   - `src/headless/safeFiles.test.ts`: escribe sobre el nombre de un enlace plantado. También es de seguridad: revisar.
-   - `src/headless/live.test.ts`: espera una ruta `/tmp/...sock`.
+1. **Diferencias de Windows: resueltas en la 7.1b** (25 dic 2026). Eran 4 pruebas que fallaban siempre: dos por una falta de protección real y dos
+   que esperaban una señal y una ruta de Linux. Desde ahí toda la suite corre también en Windows en cada PR (trabajo `windows` de `ci.yml`).
 2. **Límite de 5 s, solo con el equipo cargado.** Cuáles y cuántas varía en cada corrida. Pasan al correr su archivo
    aparte. Vistas hasta ahora: `src/database/catalog.test.ts`, `src/components/SldExportDialog.test.tsx`,
    `src/headless/safeFiles.test.ts` ("a listing reads at most 1000 files"), `src/calc/loadAssessmentProgress.test.ts`,
@@ -564,7 +562,10 @@ Al contrastar el pedido con el código y las normas quedó esto, para no repetir
 - **Regla del 120 % (7.3a):** no es solo comparar con 120 %. Usa 125 % de la salida del inversor y exige el interruptor solar en la punta opuesta al principal. El tablero guarda hoy un solo dato para barraje e interruptor.
 - **Guías (7.4):** `calibre.ts` no mira la distancia; el que encadena todo es `circuitoCompleto.ts`. `circuitoMotor` recibe HP, no kW, y no calcula caída ni tubería.
 - **RETILAP (7.5b):** rige la Resolución 40286 del 23 jun 2026. Es pública, y su indicador de eficiencia es el VEEI (W/m² por cada 100 lux), no W/m² solos. Leída en el PDF del Ministerio; faltan transcribir las tablas.
-- **Enlaces en Windows (7.1b):** es una falta de protección real, no una prueba mal escrita. El mismo patrón está en cinco archivos. El arreglo se debe probar en Windows: hoy CI solo corre en Linux.
+- **Enlaces en Windows (7.1b), hecha el 25 dic 2026:** todo archivo nuevo se crea con `openNewFile` de `electron/safeFs.cjs`, y los registros se abren con `openToAppend`. La línea de comandos y la conexión local (`src/headless`) usan esas mismas funciones; sus tipos están en `electron/safeFs.d.cts`.
+  - **Lo que se midió en Windows:** crear «solo si no existe» sobre un enlace que no lleva a nada no falla: crea el archivo al que apunta. Pasa con enlaces de archivo, de carpeta y con uniones, que cualquier usuario puede crear. Crear carpetas sobre un enlace sí falla, como en Linux.
+  - **Código nuevo que cree archivos** usa esas funciones: una prueba falla si alguien más usa `wx` u `O_CREAT` por su cuenta en `electron/` o `src/headless/`.
+  - **No se comparan los números del archivo** (`dev`, `ino`) para decidir si se guarda: en unidades de red o de la nube pueden cambiar, y guardar no puede depender de eso.
 - **Respaldo (7.6a), hecha el 24 dic 2026:** `src/model/respaldoCompleto.ts` lee, compara y escribe; `src/components/Respaldo.tsx` es la pantalla, en el inicio y en Perfil y preferencias. El `.zip` trae `indice.json` con la suma SHA-256 de cada
   archivo, `proyectos/*.lvds` (los mismos de «Descargar archivo», que se abren sueltos), `puntos/` y `listas/`.
   - **Lleva:** proyectos, puntos de control, listas de precios, las demás bibliotecas (la tabla `LISTAS`) y los datos de la persona. **No lleva:** el modelo de la IA, la papelera, cambios sin guardar, documentos enlazados, plantillas de carpetas ni los pasos marcados en las guías.
@@ -579,6 +580,8 @@ Al contrastar el pedido con el código y las normas quedó esto, para no repetir
   - **Un documento nuevo** con cálculo de otra norma pasa su marca a `printDoc({ marca })`. Los formularios de otros países se quitan en `catalogueOf` (`exportCatalogue.ts`).
   - **Un valor por defecto** que dependa del país se decide por `project.perfil`, o por `enColombia()` donde no llega el proyecto. En `src/calc/co/heredados.test.ts` están los que se corrigieron.
 - **Normas por leer:** arts. 392, 460, 480, 625, 690, 705, 706 y 710 y la Tabla 430.250 de la NTC 2050, con sus páginas en `FASES.md`.
+
+**Estado de las pruebas al cerrar la 7.1b** (Linux, Node 22.24, 25 dic 2026): `npm test`, 10.151 pasan, 17 omitidas y 0 fallan; `typecheck`, `lint`, `check:normas` y `check:privacy` pasan. En Windows (Node 24, en GitHub) corre la misma suite.
 
 **Estado de las pruebas al cerrar la 7.1c** (Linux, Node 22.24, 25 dic 2026): `npm test`, 10.133 pasan, 17 omitidas y 0 fallan; `typecheck`, `lint`, `check:normas` y `check:privacy` pasan.
 
