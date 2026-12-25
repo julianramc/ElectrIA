@@ -39,7 +39,10 @@ async function conectar(puerto) {
     pedir, evaluar, cerrar: () => ws.close(),
     boton: async (t) => { if (!await hasta(`ver el botón «${t}»`, () => evaluar(`(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes(${JSON.stringify(t)}) && !x.disabled); b?.click(); return !!b; })()`), 30)) throw new Error(t); },
     dice: (t, s) => hasta(`leer «${t}»`, () => evaluar(`document.body.innerText.includes(${JSON.stringify(t)})`), s),
-    foto: async (nombre) => { const { result } = await pedir('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(SALIDA, `${nombre}.png`), Buffer.from(result.data, 'base64')); }
+    foto: async (nombre) => { const { result } = await pedir('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(SALIDA, `${nombre}.png`), Buffer.from(result.data, 'base64'));
+      // En GitHub, las de Android también quedan en el registro, para verlas sin bajar el artefacto.
+      if (process.env.CI && /android/.test(nombre)) console.log(`FOTO ${nombre} ${(await pedir('Page.captureScreenshot', { format: 'jpeg', quality: 40 })).result.data}`);
+    }
   };
 }
 
