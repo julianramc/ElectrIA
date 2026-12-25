@@ -4,6 +4,7 @@ import { connectedPhaseKw } from '../calc/panelDemand';
 import { setPerfil } from '../calc/perfilActivo';
 import { nuevoEnColombia } from '../model/perfil';
 import { addCircuit, updateCircuit } from '../model/schedule';
+import { juntarCircuitos } from '../model/tuberias';
 import { newProject, type Project } from '../types';
 import { cuadroCargas } from './cuadroCargas';
 import { buildFormWorkbook } from './formWorkbook';
@@ -78,4 +79,12 @@ it('el desbalance del cuadro es el mismo de la hoja del tablero', () => {
   setPerfil('co');
   const p = viviendaEjemplo();
   expect(loadScheduleRows(p, 'TD-1').imbalance).toBeCloseTo(phaseBalance(p, 'TD-1').unbalancePct, 9);
+});
+
+it('con tubería compartida, la columna dice cuál y la nota da el tubo, los metros y el factor', () => {
+  const j = juntarCircuitos(viviendaEjemplo(), 'TD-1', ['TD-1-Y1', 'TD-1-R3', 'TD-1-R4']), c = cuadroCargas(j, 'TD-1'), k = c.columnas.findIndex((x) => x.titulo === 'Tubería');
+  expect(c.filas.filter((f) => f[k] === 'T1').map((f) => f[0])).toEqual(['3', '5', '6']);
+  // 6 conductores de 12 AWG y una tierra: 7 × 8,581 = 60,07 mm² en 183,9 mm², 33 %.
+  expect(c.notas).toContain('T1: tubería compartida por los circuitos 3, 5 y 6, PVC cédula 40 de 16 mm (1/2"), llena al 33 %, 10 m juntos. 6 conductores con corriente, factor 0,8.');
+  expect(cuadroCargas(j, 'MEDIDOR').notas.join(' ')).not.toContain('T1');
 });

@@ -1,10 +1,13 @@
 import { tr } from '../idioma';
 import { AISLAMIENTOS, nombreTamano, tuberia, TUBERIAS, type Aislamiento, type TipoTuberia } from '../calc/co/tuberia';
+import { circuitosTexto } from '../calc/co/canalizacionProyecto';
+import { grupoDe, tramoPropio_m } from '../calc/co/tuberiaCompartida';
 import { tuberiaCircuito, type TuberiaElegida } from '../calc/co/tuberiaCircuito';
 import type { Feeder, Project } from '../types';
 import { fmtUpTo } from '../util/format';
 
-/** Tubería de un circuito en el formulario heredado: tipo, tamaño, aislamiento y corridas separadas. */
+/** Tubería de un circuito en el formulario heredado: tipo, tamaño, aislamiento y corridas separadas. La que comparte con otros se
+ * cambia en el cuadro de cargas; aquí se ve con cuáles va y se escoge la del trecho que hace solo. */
 export default function CamposTuberia({ project, f, onCambio }: { project: Project; f: Feeder; onCambio: (t: TuberiaElegida | undefined) => void }) {
   const t = tuberiaCircuito(project, f);
   if (!t) return null;
@@ -12,9 +15,11 @@ export default function CamposTuberia({ project, f, onCambio }: { project: Proje
     const nueva = Object.fromEntries(Object.entries({ ...f.tuberia, ...parte }).filter(([, v]) => v !== undefined && v !== false));
     onCambio(Object.keys(nueva).length ? nueva : undefined);
   };
+  const grupo = grupoDe(project, f), propio_m = tramoPropio_m(project, f), otros = grupo?.circuitos.filter((x) => x.id !== f.id) ?? [];
   const v = t.resultado.valor, minima = t.elegida ? tuberiaCircuito(project, { ...f, tuberia: { ...f.tuberia, designacion_mm: undefined } })!.resultado.valor : v;
   return (
     <>
+      {grupo && <p className="m">{propio_m > 0 ? tr`Va en la tubería ${grupo.tuberia.nombre} con ${circuitosTexto(project, { circuitos: otros })}. Lo de abajo es la que sigue solo, ${fmtUpTo(propio_m, 1)} m.` : tr`Va todo el camino en la tubería ${grupo.tuberia.nombre} con ${circuitosTexto(project, { circuitos: otros })}.`}</p>}
       <label>{tr('Tubería')}
         <select value={t.tipo} onChange={(e) => cambiar({ tipo: e.target.value as TipoTuberia, designacion_mm: undefined })}>
           {TUBERIAS.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}
@@ -32,7 +37,7 @@ export default function CamposTuberia({ project, f, onCambio }: { project: Proje
           {AISLAMIENTOS.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}
         </select>
       </label>
-      {(f.parallel ?? 1) > 1 && (
+      {(f.parallel ?? 1) > 1 && !grupo && (
         <label className="row"><input type="checkbox" checked={!!f.tuberia?.separadas} onChange={(e) => cambiar({ separadas: e.target.checked, designacion_mm: undefined })} /> {tr('Cada corrida en su propia tubería')}</label>
       )}
     </>

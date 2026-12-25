@@ -1,5 +1,5 @@
 import { tr } from '../idioma';
-import { iecAmbientFactor, cablesInUse, INSTALL_METHODS, isBuried, methodOf, methodRating, type CableSource, tendidoDe, type InstallMethod } from './cableTable';
+import { iecAmbientFactor, cablesInUse, INSTALL_METHODS, isBuried, methodOf, methodRating, type CableSource, tendidoDe, type CircuitoTendido, type InstallMethod } from './cableTable';
 import { bunchedFactor } from './cableTray';
 import { buriedGroupFactor, GROUND_TEMP_RANGE_C, groundTempFactor, SOIL_RANGE_KMW, soilFactor } from './containment';
 import type { Feeder, Project } from '../types';
@@ -39,11 +39,11 @@ export interface RatingBasis {
 export const methodLabel = (m: InstallMethod) => INSTALL_METHODS.find((x) => x.id === m)!.label;
 
 /** Iz of a cable size laid by `method`, with `runs` in parallel. `trayFactor`: grouping from a tray route (method E). */
-export function ratingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 'soilResistivityKmW'>, csaMm2: number, method: InstallMethod, runs: number, trayFactor?: number, defaultGroup?: (runs: number) => number, family?: CableFamily, tuberia?: Feeder['tuberia']): RatingBasis {
+export function ratingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 'soilResistivityKmW'>, csaMm2: number, method: InstallMethod, runs: number, trayFactor?: number, defaultGroup?: (runs: number) => number, family?: CableFamily, circuito?: Partial<CircuitoTendido>): RatingBasis {
   const rating = methodRating(csaMm2, method, family);
   const calibre = rating?.source === 'norma' ? calibreDe(csaMm2)?.calibre : undefined;
   if (calibre) {
-    const { ambiente_C, portadores } = tendidoDe({ installMethod: method, tuberia }, project, runs);
+    const { ambiente_C, portadores } = tendidoDe({ id: circuito?.id, boardId: circuito?.boardId, tuberia: circuito?.tuberia, installMethod: method }, project, runs);
     const { valor, advertencias } = ampacidadConductor({ calibre, material: family?.conductor === 'al' ? 'aluminio' : 'cobre', ambiente_C, portadores });
     // En una ruta de bandeja vale el menor de los dos agrupamientos.
     const grupo = Math.min(valor.factorAgrupamiento, trayFactor ?? 1), bandeja = grupo < valor.factorAgrupamiento;
@@ -70,9 +70,9 @@ export function ratingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 
 }
 
 /** The circuit's rating basis at its own (or a candidate) size and runs. */
-export function feederRatingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 'soilResistivityKmW'>, f: Pick<Feeder, 'installMethod' | 'tuberia'>, csaMm2: number, runs: number, trayFactor: number | undefined, defaultGroup: (runs: number) => number, family?: CableFamily): RatingBasis {
+export function feederRatingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 'soilResistivityKmW'>, f: Pick<Feeder, 'installMethod'> & Partial<CircuitoTendido>, csaMm2: number, runs: number, trayFactor: number | undefined, defaultGroup: (runs: number) => number, family?: CableFamily): RatingBasis {
   const method = methodOf(f);
-  return ratingBasis(project, csaMm2, method, runs, method === 'E' ? trayFactor : undefined, defaultGroup, family, f.tuberia);
+  return ratingBasis(project, csaMm2, method, runs, method === 'E' ? trayFactor : undefined, defaultGroup, family, f);
 }
 
 /** Text of the factors, e.g. "0.89 · 1.00 · 1.00". */

@@ -1,6 +1,7 @@
 import { tr } from '../idioma';
 import { selectCable } from '../calc/electrical';
 import { applyRecommendation, generatorForBoard, generatorChoiceForBoard, recommend, sizePfc, STANDARD_BREAKER_A } from '../calc/sizing';
+import { sinCompartir } from '../calc/co/tuberiaCompartida';
 import type { LibraryLoad } from '../database/database';
 import { BOARD_KINDS, settingsOf, type Board, type BoardKind, type Feeder, type LoadType, type MvSource, type MvSourceKind, type Project, type StarterType } from '../types';
 import { isMotor, STARTERS } from '../calc/motor';
@@ -708,7 +709,7 @@ export function applyMove(project: Project, m: MoveItem, target: DropTarget): Dr
   const toBoard = before ? before.boardId : (target as { boardId: string }).boardId;
   const changedBus = toBoard !== f.boardId;
   const flagged = changedBus && !!f.feedsBoardId;
-  const moved: Feeder = { ...f, boardId: toBoard, ...(flagged ? { lengthToCheck: true } : {}) };
+  const moved: Feeder = { ...f, boardId: toBoard, ...(changedBus && f.tuberia ? { tuberia: sinCompartir(f.tuberia) } : {}), ...(flagged ? { lengthToCheck: true } : {}) };
   const rest = project.feeders.filter((x) => x.id !== f.id);
   const at = before ? rest.findIndex((x) => x.id === before.id) : rest.length;
   let feeders = [...rest.slice(0, at), moved, ...rest.slice(at)];

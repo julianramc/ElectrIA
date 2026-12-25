@@ -1,6 +1,7 @@
 import { tr } from '../idioma';
 import type { Feeder, Project } from '../types';
 import { isScheduleCircuit } from '../calc/loadSchedule';
+import { sinCompartir } from '../calc/co/tuberiaCompartida';
 import { removeDanglingReferences } from './integrity';
 import { applyDrop } from './sldEdit';
 
@@ -33,7 +34,7 @@ export function duplicateOutgoingFeeder(project: Project, feederId: string): Fee
   if (isScheduleCircuit(src)) return { project, message: tr`${src.id} is a circuit of a DB load schedule — use Duplicate on the DB load schedule` };
   const added = addOutgoingFeeder(project, src.boardId);
   if (!added.id) return { project, message: added.message };
-  const copy: Feeder = { ...src, id: added.id, uid: undefined, trayRoute: undefined, cadVerticalM: undefined, lengthToCheck: undefined, elvLoad: undefined, feedsBoardId: undefined };
+  const copy: Feeder = { ...src, id: added.id, uid: undefined, trayRoute: undefined, tuberia: sinCompartir(src.tuberia), cadVerticalM: undefined, lengthToCheck: undefined, elvLoad: undefined, feedsBoardId: undefined };
   return { project: { ...added.project, feeders: added.project.feeders.map((x) => (x.id === added.id ? copy : x)) }, message: tr`Added ${added.id} as a copy of ${src.id}`, id: added.id };
 }
 
