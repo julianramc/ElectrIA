@@ -1,8 +1,8 @@
 import { Fragment, lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import type { InstalacionFv, NumeroInstalacion } from '../calc/fv/instalacion';
-import { EMERGENCIA, GUIAS, porDefecto, QUIEN, type ContenidoGuia, type Elegido, type Guia, type PasoGuia } from '../guias';
-import { Boton, ChipNorma, Esquema, Selector, type DatosEsquema } from '../ui/design';
+import { EMERGENCIA, GUIAS, porDefecto, QUIEN, type ContenidoGuia, type Elegido, type Guia, type NumeroGuia, type OpcionGuia, type PasoGuia } from '../guias';
+import { Boton, CampoNumero, ChipNorma, Esquema, Selector, TarjetaCalculo, type DatosEsquema } from '../ui/design';
 
 /** three.js solo se carga al abrir una guía. */
 const Visor3D = lazy(() => import('./Visor3D'));
@@ -13,12 +13,18 @@ const Visor3D = lazy(() => import('./Visor3D'));
 interface Avance { elegido: Elegido; hechos: string[] }
 const llave = (id: string) => `electria.guia.${id}`;
 
+/** Todos los números que una guía puede pedir, con cualquier respuesta. */
+const todosLosNumeros = (g: Guia): NumeroGuia[] =>
+  g.numeros ? g.opciones.reduce<Elegido[]>((todas, o) => todas.flatMap((e) => o.valores.map((x) => ({ ...e, [o.id]: x.id }))), [{}]).flatMap(g.numeros) : [];
+
 /** Lo que se dejó marcado en este equipo. Si algo guardado ya no existe en la guía, se ignora. */
 function leerAvance(g: Guia): Avance {
   const nuevo = porDefecto(g);
   try {
     const v = JSON.parse(localStorage.getItem(llave(g.id)) ?? 'null') as Partial<Avance> | null;
     const elegido = Object.fromEntries(g.opciones.map((o) => [o.id, o.valores.some((x) => x.id === v?.elegido?.[o.id]) ? v!.elegido![o.id] : nuevo[o.id]]));
+    // Los números se guardan como se escribieron; cuáles se piden depende de lo elegido.
+    for (const n of todosLosNumeros(g)) if (typeof v?.elegido?.[n.id] === 'string') elegido[n.id] = v.elegido[n.id].slice(0, 12);
     return { elegido, hechos: Array.isArray(v?.hechos) ? v.hechos.filter((x) => typeof x === 'string') : [] };
   } catch {
     return { elegido: nuevo, hechos: [] };
@@ -40,6 +46,16 @@ function Paso({ paso, numero, hecho, onHecho, esquema, onVer3D }: { paso: PasoGu
   );
 }
 
+function Pregunta({ opcion, valor, onCambio }: { opcion: OpcionGuia; valor: string; onCambio: (v: string) => void }) {
+  return (
+    <div className="ed-guia-pregunta">
+      <span className="ed-etiqueta">{opcion.pregunta}</span>
+      <Selector etiqueta={opcion.pregunta} valor={valor} opciones={opcion.valores} onCambio={onCambio} />
+      <p className="ed-nota">{opcion.valores.find((v) => v.id === valor)?.ayuda}</p>
+    </div>
+  );
+}
+
 const pasosDeConexion = (c: ContenidoGuia) => c.etapas.flatMap((e) => e.pasos).flatMap((p) => (p.resalta ? [{ id: p.id, titulo: p.titulo, resalta: p.resalta }] : []));
 
 function VerGuia({ guia, numeros }: { guia: Guia; numeros?: NumeroInstalacion[] }) {
@@ -54,7 +70,11 @@ function VerGuia({ guia, numeros }: { guia: Guia; numeros?: NumeroInstalacion[] 
   const [enVisor, setEnVisor] = useState<string | null>(null);
   const dibujo = useRef<HTMLElement>(null);
   const conexiones = useMemo(() => pasosDeConexion(c), [c]);
+  // El 3D se vuelve a armar solo si cambió lo que se ve, no con cada tecla.
+  const enTresD = JSON.stringify(c.montaje), montaje = useMemo(() => c.montaje, [enTresD]); // eslint-disable-line react-hooks/exhaustive-deps
   let numero = 0;
+  const elegir = (id: string, v: string) => cambiar({ ...avance, elegido: { ...elegido, [id]: v } }), { calculo } = c;
+  const referencias = [...c.referencias, ...(calculo?.referencias ?? [])].filter((r, i, todas) => todas.findIndex((x) => x.norma === r.norma && x.numeral === r.numeral) === i);
   return (
     <>
       <section className="ed-guia-bloque ed-guia-alto">
@@ -76,72 +96,88 @@ function VerGuia({ guia, numeros }: { guia: Guia; numeros?: NumeroInstalacion[] 
 
       <section className="ed-guia-bloque">
         <h3>Lo que tienes</h3>
-        {guia.opciones.map((o) => (
-          <div key={o.id} className="ed-guia-pregunta">
-            <span className="ed-etiqueta">{o.pregunta}</span>
-            <Selector etiqueta={o.pregunta} valor={elegido[o.id]} opciones={o.valores} onCambio={(v) => cambiar({ ...avance, elegido: { ...elegido, [o.id]: v } })} />
-            <p className="ed-nota">{o.valores.find((v) => v.id === elegido[o.id])?.ayuda}</p>
-          </div>
-        ))}
+        {guia.opciones.filter((o) => !o.conNumeros).map((o) => <Pregunta key={o.id} opcion={o} valor={elegido[o.id]} onCambio={(v) => elegir(o.id, v)} />)}
         {c.atajo && <div className="ed-guia-atajo"><h4>{c.atajo.titulo}</h4><p>{c.atajo.texto}</p></div>}
       </section>
 
-      <section className="ed-guia-bloque ed-guia-dibujo" ref={dibujo}>
-        <h3>Esquema</h3>
-        {sin3D ? <p className="ed-nota">Este equipo no puede mostrar el 3D. El esquema plano dice lo mismo.</p>
-          : <Selector etiqueta="Tipo de esquema" valor={vista} opciones={[{ id: '3d', texto: 'En 3D' }, { id: 'plano', texto: 'Plano' }]} onCambio={setVista} />}
-        {!sin3D && vista === '3d' ? (
-          <Suspense fallback={<p className="ed-nota">Cargando el 3D…</p>}>
-            <Visor3D montaje={c.montaje} titulo={c.esquema.titulo} pasos={conexiones} paso={enVisor} onPaso={setEnVisor} onFalla={() => setSin3D(true)} />
-          </Suspense>
-        ) : <Esquema datos={c.esquema} />}
-        <p className="ed-nota">
-          {c.notaEsquema}
-          {!sin3D && vista === '3d' && ' Arrastra hacia los lados para girar y junta o separa dos dedos para acercar. Los cables se dibujan más gruesos de lo que son.'}
-        </p>
-      </section>
-
-      {c.previo && (
-        <section className="ed-guia-bloque">
-          <h3>Antes de comprar</h3>
-          {c.previo.map((x) => <Fragment key={x.titulo}><h4>{x.titulo}</h4><ul>{x.puntos.map((p) => <li key={p}>{p}</li>)}</ul></Fragment>)}
-        </section>
+      {calculo && (
+        <TarjetaCalculo titulo="Calcula tu circuito" principal={calculo.principal} estado={calculo.fuera ? undefined : calculo.limite?.estado} limite={calculo.limite} datos={calculo.partes} resultado={{ ...calculo, referencias: [] }}>
+          {guia.opciones.filter((o) => o.conNumeros).map((o) => <Pregunta key={o.id} opcion={o} valor={elegido[o.id]} onCambio={(v) => elegir(o.id, v)} />)}
+          {guia.numeros!(elegido).map((n) => (
+            <div key={n.id} className="ed-guia-pregunta">
+              <CampoNumero etiqueta={n.opcional ? `${n.pregunta} (si la tienes)` : n.pregunta} unidad={n.unidad} valor={elegido[n.id] ?? n.porDefecto ?? ''} onCambio={(t) => elegir(n.id, t)} />
+              {n.ayuda && <p className="ed-nota">{n.ayuda}</p>}
+            </div>
+          ))}
+        </TarjetaCalculo>
       )}
 
-      <div className="ed-guia-listas">
-        <section className="ed-guia-bloque"><h3>Materiales</h3><ul>{c.materiales.map((x) => <li key={x}>{x}</li>)}</ul></section>
-        <section className="ed-guia-bloque"><h3>Herramientas</h3><ul>{c.herramientas.map((x) => <li key={x}>{x}</li>)}</ul></section>
-      </div>
+      {calculo?.fuera ? (
+        <section className="ed-guia-bloque ed-guia-alto" role="status">
+          <h3>Esto ya no cabe en esta guía</h3>
+          <p>{calculo.fuera}</p>
+          <p><strong>Llama a un electricista para hacerlo.</strong> El esquema y los pasos no se muestran, porque son para un circuito más pequeño.</p>
+        </section>
+      ) : (
+        <>
+          <section className="ed-guia-bloque ed-guia-dibujo" ref={dibujo}>
+            <h3>Esquema</h3>
+            {sin3D ? <p className="ed-nota">Este equipo no puede mostrar el 3D. El esquema plano dice lo mismo.</p>
+              : <Selector etiqueta="Tipo de esquema" valor={vista} opciones={[{ id: '3d', texto: 'En 3D' }, { id: 'plano', texto: 'Plano' }]} onCambio={setVista} />}
+            {!sin3D && vista === '3d' ? (
+              <Suspense fallback={<p className="ed-nota">Cargando el 3D…</p>}>
+                <Visor3D montaje={montaje} titulo={c.esquema.titulo} pasos={conexiones} paso={enVisor} onPaso={setEnVisor} onFalla={() => setSin3D(true)} />
+              </Suspense>
+            ) : <Esquema datos={c.esquema} />}
+            <p className="ed-nota">
+              {c.notaEsquema}
+              {!sin3D && vista === '3d' && ' Arrastra hacia los lados para girar y junta o separa dos dedos para acercar. Los cables se dibujan más gruesos de lo que son.'}
+            </p>
+          </section>
 
-      <section className="ed-guia-bloque ed-guia-abierto">
-        <div className="ed-guia-avance">
-          <h3>Paso a paso</h3>
-          <span className="ed-nota" role="status">{listos} de {pasos.length} hechos</span>
-          {listos > 0 && <Boton onClick={() => cambiar({ elegido, hechos: [] })}>Empezar de nuevo</Boton>}
-        </div>
-        {c.etapas.map((e) => (
-          <div key={e.titulo}>
-            <h4>{e.titulo}</h4>
-            <ol className="ed-guia-pasos">
-              {e.pasos.map((p) => (
-                <Paso key={p.id} paso={p} numero={++numero} esquema={c.esquema}
-                  onVer3D={sin3D ? undefined : () => { setVista('3d'); setEnVisor(p.id); dibujo.current?.scrollIntoView?.({ behavior: 'smooth' }); }} hecho={hechos.includes(p.id)}
-                  onHecho={(si) => cambiar({ elegido, hechos: si ? [...hechos, p.id] : hechos.filter((x) => x !== p.id) })} />
-              ))}
-            </ol>
+          {c.previo && (
+            <section className="ed-guia-bloque">
+              <h3>Antes de comprar</h3>
+              {c.previo.map((x) => <Fragment key={x.titulo}><h4>{x.titulo}</h4><ul>{x.puntos.map((p) => <li key={p}>{p}</li>)}</ul></Fragment>)}
+            </section>
+          )}
+
+          <div className="ed-guia-listas">
+            <section className="ed-guia-bloque"><h3>Materiales</h3><ul>{c.materiales.map((x) => <li key={x}>{x}</li>)}</ul></section>
+            <section className="ed-guia-bloque"><h3>Herramientas</h3><ul>{c.herramientas.map((x) => <li key={x}>{x}</li>)}</ul></section>
           </div>
-        ))}
-      </section>
 
-      <section className="ed-guia-bloque">
-        <h3>Si algo sale mal</h3>
-        <p>Baja el breaker y mide otra vez antes de abrir cualquier cosa.</p>
-        <dl className="ed-guia-fallas">{c.fallas.map((f) => <div key={f.sintoma}><dt>{f.sintoma}</dt><dd>{f.revisar}</dd></div>)}</dl>
-      </section>
+          <section className="ed-guia-bloque ed-guia-abierto">
+            <div className="ed-guia-avance">
+              <h3>Paso a paso</h3>
+              <span className="ed-nota" role="status">{listos} de {pasos.length} hechos</span>
+              {listos > 0 && <Boton onClick={() => cambiar({ elegido, hechos: [] })}>Empezar de nuevo</Boton>}
+            </div>
+            {c.etapas.map((e) => (
+              <div key={e.titulo}>
+                <h4>{e.titulo}</h4>
+                <ol className="ed-guia-pasos">
+                  {e.pasos.map((p) => (
+                    <Paso key={p.id} paso={p} numero={++numero} esquema={c.esquema}
+                      onVer3D={sin3D ? undefined : () => { setVista('3d'); setEnVisor(p.id); dibujo.current?.scrollIntoView?.({ behavior: 'smooth' }); }} hecho={hechos.includes(p.id)}
+                      onHecho={(si) => cambiar({ elegido, hechos: si ? [...hechos, p.id] : hechos.filter((x) => x !== p.id) })} />
+                  ))}
+                </ol>
+              </div>
+            ))}
+          </section>
+
+          <section className="ed-guia-bloque">
+            <h3>Si algo sale mal</h3>
+            <p>Baja el breaker y mide otra vez antes de abrir cualquier cosa.</p>
+            <dl className="ed-guia-fallas">{c.fallas.map((f) => <div key={f.sintoma}><dt>{f.sintoma}</dt><dd>{f.revisar}</dd></div>)}</dl>
+          </section>
+        </>
+      )}
 
       <section className="ed-guia-bloque">
         <h3>De dónde sale</h3>
-        <div className="ed-guia-normas">{c.referencias.map((r) => <ChipNorma key={r.numeral} referencia={r} />)}</div>
+        <div className="ed-guia-normas">{referencias.map((r) => <ChipNorma key={`${r.norma} ${r.numeral}`} referencia={r} />)}</div>
         <p className="ed-nota">Instructivos consultados: {c.fuentes.join('; ')}. El instructivo que trae tu equipo manda sobre esta guía.</p>
         {c.salvedad && <p className="ed-nota">{c.salvedad}</p>}
       </section>

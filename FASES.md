@@ -170,7 +170,7 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 
 ## Fase 7: consolidación v1.0 e ingeniería avanzada para Colombia
 
-Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con qué tarea se sigue. **Hecha:** 7.2a.
+Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con qué tarea se sigue. Las hechas están marcadas en la tabla.
 
 **Reglas de la fase**, además de `AGENTS.md`:
 
@@ -189,7 +189,7 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | 7.3a | Barraje con inyección solar (regla del 120 %) | El art. 705 |
 | 7.3b | Batería en el unifilar y en la memoria | Los arts. 480, 690, 706 y 710 |
 | 7.3c | Análisis financiero solar | Nada |
-| 7.4 | Guías de ducha y motor con el motor de cálculo | Nada; la tabla 430.250 limita los motores trifásicos |
+| 7.4 | Guías de ducha y motor con el motor de cálculo | Hecha; la tabla 430.250 sigue por confirmar |
 | 7.5a | Cargador de vehículo eléctrico | El art. 625 |
 | 7.5b | Alumbrado con RETILAP | Sí de Julián a llevar valores del RETILAP al repo |
 | 7.6a | Respaldo completo en `.zip` | Hecha |
@@ -197,9 +197,9 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | 7.7a | Selector de operador de red | Nada; los datos de otros operadores los pasa Julián |
 | 7.7b | Búsqueda del RETIE: cuidar y mejorar lo que ya hay | Nada |
 
-**Orden sugerido:** 7.4, 7.5b, 7.3c, 7.6b, 7.7a y 7.7b. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
+**Orden sugerido:** 7.5b, 7.3c, 7.6b, 7.7a y 7.7b. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
 
-**Por qué sigue la 7.4:** une las guías con el motor de cálculo que ya existe, y no espera nada.
+El 25 dic 2026 Julián pidió seguir con estas de corrido, una por PR.
 
 ### 7.1 Empaquetado y seguridad v1.0
 
@@ -271,15 +271,11 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
 
 ### 7.4 Guías 3D con el motor de cálculo
 
-**Ya está:** las guías de ducha y motor con su montaje 3D. La ducha escoge entre 30, 40 y 50 A con la Tabla 210.24; la del motor dice que el calibre lo calcula un electricista.
-
-- [ ] **7.4 Ducha y motor calculados.** El usuario escribe potencia (kW en la ducha; HP o kW en el motor), tensión y distancia, y la guía muestra calibre, breaker, tierra, tubo, guardamotor y caída de tensión, y cambia materiales y montaje.
-  - **Ajuste al pedido:** `calibre.ts` no tiene en cuenta la distancia. Para la ducha se usa `src/calc/co/circuitoCompleto.ts`, que ya encadena corriente, calibre, caída, tierra y tubo. Para el motor se crea su equivalente, con 125 % en el conductor y la protección de 430.52.
-  - **Falta:** que una guía acepte números y no solo opciones fijas, que `motor.ts` reciba kW, y que el tablero y los cables 3D muestren el tamaño calculado. En la guía no queda ninguna fórmula.
-  - **Se conserva** el aviso de cuándo llamar a un electricista. Si el resultado se sale de lo que la guía sabe armar, lo dice y no muestra el montaje.
-  - **Archivos:** nuevo `src/calc/co/circuitoMotorCompleto.ts`; `src/calc/co/motor.ts`, `src/guias/tipos.ts`, `ducha.ts`, `motor.ts` y `comun.ts`, `src/components/GuiasInstalacion.tsx`, `src/equipos3d/tablero.ts` y `maquinas.ts`, `src/guias/guias.test.ts`.
-  - **Norma:** la Tabla 430.248 (monofásicos) está verificada. La 430.250 (trifásicos) va con `pendiente: true` desde 3 HP: hasta ver esa página, la guía lo avisa. RETIE L3 3.17.15 (duchas) y 3.17.22 (motores) ya están en la app.
-  - **Cierra cuando** la guía da lo mismo que el cálculo suelto en tres duchas y tres motores, el esquema plano y el 3D coinciden, y cambiar la distancia sube el calibre si la caída lo pide.
+- [x] **7.4 Ducha y motor calculados.** Con la potencia (kW en la ducha; HP o kW en el motor), el voltaje y la distancia, la guía muestra calibre, breaker, tierra, tubo, ajuste del guardamotor y caída de tensión, y cambia los materiales, el esquema plano y el 3D.
+  - **Cálculo:** la ducha usa `src/calc/co/circuitoCompleto.ts`; el motor, el nuevo `circuitoMotorCompleto.ts`, con 125 % en el conductor y la protección de 430.52. `tamanoMotor` (`motor.ts`) pasa kW a HP. En las guías no hay ninguna fórmula.
+  - **Sin la etiqueta de la ducha** se calcula con 30 A, como pide el RETIE L3 3.17.15 b).
+  - **Límites de lo que arma:** ducha, breaker de 50 A y 6 AWG (Tabla 210.24); motor, dial de 32 A y cable de 6 mm² en los bornes (Schneider GV2ME). Si se pasa, lo dice y no muestra el esquema ni los pasos.
+  - **Queda pendiente:** la Tabla 430.250 (trifásicos) desde 3 HP, con `pendiente: true`; la guía lo avisa. La caída durante el arranque no se calcula.
 
 ### 7.5 Cargadores de vehículos eléctricos y alumbrado
 
