@@ -149,6 +149,8 @@ const EQUIPOS = {
 
 // ---- La prueba --------------------------------------------------------------------------------
 
+/** Un equipo recién instalado, con el inicio ya a la vista: antes de eso la página todavía es la vacía del navegador. */
+const estrenar = async (e) => { const p = await e.vacio(); await p.dice('Respaldo de todo', 90); return p; };
 const abrirRespaldo = async (p) => { await p.dice('Respaldo de todo', 90); await espera(1200); await p.boton('Respaldo de todo'); await p.dice('Guardar respaldo'); };
 async function guardarEn(e, p, nombre) {
   await abrirRespaldo(p);
@@ -170,8 +172,7 @@ async function todo() {
   const equipos = cuales.map((c) => EQUIPOS[c]()), hechos = [];
   for (const e of equipos) {
     console.log(`\n== Guardar en ${e.nombre}`);
-    const p = await e.vacio();
-    await p.dice('Ver el ejemplo', 90);
+    const p = await estrenar(e);
     await espera(1500);
     await p.boton('Ver el ejemplo');
     await espera(2500);
@@ -190,7 +191,7 @@ async function todo() {
     for (const e of equipos) {
       if (e === origen && equipos.length > 1 && e.nombre !== 'android') continue; // en Android sí: guardar, desinstalar y traerlo es lo que toca al cambiar de APK
       console.log(`\n== De ${origen.nombre} a ${e.nombre}, recién instalado`);
-      const p = await e.vacio();
+      const p = await estrenar(e);
       exigir(await p.evaluar(CUANTOS) === 0, 'empieza sin proyectos');
       await abrirRespaldo(p);
       // Uno alterado: cambia un dato y sigue siendo un proyecto válido, pero su suma ya no coincide.
