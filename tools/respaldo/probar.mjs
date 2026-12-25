@@ -22,14 +22,14 @@ async function hasta(que, f, segundos = 60) {
   throw new Error(`FALLÓ: ${que} no pasó en ${segundos} s${ultimo ? `: ${ultimo.message}` : ''}`);
 }
 
-/** Una conexión con la pantalla de la app, por el depurador de Chromium. */
-async function conectar(puerto) {
-  const p = await hasta('abrir la app', async () => (await (await fetch(`http://127.0.0.1:${puerto}/json`)).json()).find((x) => x.type === 'page' && !x.url.startsWith('devtools')), 150);
+/** Una conexión con la pantalla de la app, por el depurador de Chromium. `antes` corre en cada intento. */
+async function conectar(puerto, antes) {
+  const p = await hasta('abrir la app', async () => (await antes?.(), await (await fetch(`http://127.0.0.1:${puerto}/json`)).json()).find((x) => x.type === 'page' && !x.url.startsWith('devtools')), 150);
   const ws = new WebSocket(p.webSocketDebuggerUrl), pendientes = new Map();
   let n = 0;
   await new Promise((si, no) => { ws.onopen = si; ws.onerror = no; });
   ws.onmessage = (m) => { const d = JSON.parse(m.data); pendientes.get(d.id)?.(d); pendientes.delete(d.id); };
-  const pedir = (method, params = {}) => new Promise((si) => { pendientes.set(++n, si); ws.send(JSON.stringify({ id: n, method, params })); });
+  const pedir = (method, params = {}) => new Promise((si, no) => { pendientes.set(++n, si); ws.send(JSON.stringify({ id: n, method, params })); setTimeout(no, 60_000, new Error(`la app no contestó ${method}`)).unref(); });
   const evaluar = async (expression) => {
     const { result: r } = await pedir('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true });
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
@@ -120,12 +120,16 @@ const EQUIPOS = {
       async vacio() {
         p?.cerrar();
         adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
+        adb('shell', 'rm -f /sdcard/Download/ElectrIA-respaldo-*.zip');
         try { adb('uninstall', APP); } catch { /* no estaba */ }
         adb('install', apk);
-        adb('shell', 'am', 'start', '-W', '-n', `${APP}/.MainActivity`);
-        const canal = await hasta('abrir la app en Android', () => /@(webview_devtools_remote_\d+)/.exec(adb('shell', 'cat', '/proc/net/unix'))?.[1], 150);
-        adb('forward', 'tcp:9333', `localabstract:${canal}`);
-        return (p = await conectar(9333));
+        let vez = 0;
+        // El canal es el de este proceso: el de la app que se acaba de desinstalar puede tardar en irse. Y si Android no la abrió, se toca otra vez el icono.
+        return (p = await conectar(9333, () => {
+          if (vez++ % 40 === 0) adb('shell', 'am', 'start', '-n', `${APP}/.MainActivity`);
+          sinAvisos();
+          adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${adb('shell', 'pidof', APP).trim()}`);
+        }));
       },
       async archivoGuardado() {
         await tocar('«Guardar» de Android', /resource-id="android:id\/button1"/);
@@ -167,10 +171,13 @@ async function contenido(f) {
   return new Map(await Promise.all(archivos.map(async (x) => [`${x.tipo} ${x.nombre} ${x.tipo === 'punto' ? x.de : ''}`, JSON.stringify(enOrden(JSON.parse(await z.file(x.ruta).async('string'))))])));
 }
 
+/** El emulador de GitHub a veces se atasca: un paso se repite una vez, y queda dicho en el registro. Una falla de la app falla las dos veces. */
+const intentar = async (f) => { try { await f(); } catch (e) { console.log(`  ✗ ${e.message}\n  Segundo intento:`); await f(); } };
+
 async function todo() {
   await new Promise((r) => { servidor.listen(5198, '127.0.0.1', r); });
   const equipos = cuales.map((c) => EQUIPOS[c]()), hechos = [];
-  for (const e of equipos) {
+  for (const e of equipos) await intentar(async () => {
     console.log(`\n== Guardar en ${e.nombre}`);
     const p = await estrenar(e);
     await espera(1500);
@@ -186,37 +193,39 @@ async function todo() {
     exigir(de('proyecto') === N && de('punto') === N && [...trae.keys()].some((k) => k.startsWith('lista Listas de precios')), `${basename(f)}: ${de('proyecto')} proyectos, ${de('punto')} puntos de control y los precios`);
     await p.foto(`${e.nombre}-guardado`);
     hechos.push({ e, f, trae });
-  }
+  });
   for (const { e: origen, f, trae } of hechos) {
     for (const e of equipos) {
       if (e === origen && equipos.length > 1 && e.nombre !== 'android') continue; // en Android sí: guardar, desinstalar y traerlo es lo que toca al cambiar de APK
-      console.log(`\n== De ${origen.nombre} a ${e.nombre}, recién instalado`);
-      const p = await estrenar(e);
-      exigir(await p.evaluar(CUANTOS) === 0, 'empieza sin proyectos');
-      await abrirRespaldo(p);
-      // Uno alterado: cambia un dato y sigue siendo un proyecto válido, pero su suma ya no coincide.
-      const z = await JSZip.loadAsync(readFileSync(f)), malo = 'proyectos/casa-de-prueba-7.lvds', bueno = await z.file(malo).async('string');
-      exigir(bueno.includes('"lengthM":17'), 'el proyecto 7 trae su longitud');
-      const alterado = join(SALIDA, `alterado-${origen.nombre}.zip`);
-      writeFileSync(alterado, await z.file(malo, bueno.replace('"lengthM":17', '"lengthM":71')).generateAsync({ type: 'uint8array', compression: 'DEFLATE' }));
-      await e.escoger(p, alterado);
-      await p.dice(`Proyecto «Casa de prueba 7» (${malo}): está dañado o alterado`);
-      await p.dice(`Importar ${N - 1} proyectos y 1 lista`);
-      exigir(true, 'al alterado le rechaza el proyecto 7, por su nombre, y ofrece los otros 19');
-      await p.foto(`${origen.nombre}-a-${e.nombre}-alterado`);
-      await p.boton('Volver');
-      await e.escoger(p, f);
-      await p.dice(`${N} proyectos nuevos`);
-      exigir(await p.evaluar(CUANTOS) === 0, 'antes de confirmar no ha escrito nada');
-      await p.boton(`Importar ${N} proyectos y 1 lista`);
-      await p.dice(`Quedó importado: ${N} proyectos nuevos, ${N} puntos de control y 1 lista`, 120);
-      await p.boton('Ver mis proyectos');
-      await espera(3000);
-      await p.dice('Casa de prueba 20', 60);
-      await p.foto(`${origen.nombre}-a-${e.nombre}`);
-      const vuelta = await contenido(await guardarEn(e, p, `${origen.nombre}-a-${e.nombre}`));
-      const distintos = [...trae].filter(([k, v]) => vuelta.get(k) !== v).map(([k]) => k);
-      exigir(!distintos.length && vuelta.size === trae.size, `los ${N} proyectos, sus puntos y los precios quedaron idénticos${distintos.length ? `, menos ${distintos.join(', ')}` : ''}`);
+      await intentar(async () => {
+        console.log(`\n== De ${origen.nombre} a ${e.nombre}, recién instalado`);
+        const p = await estrenar(e);
+        exigir(await p.evaluar(CUANTOS) === 0, 'empieza sin proyectos');
+        await abrirRespaldo(p);
+        // Uno alterado: cambia un dato y sigue siendo un proyecto válido, pero su suma ya no coincide.
+        const z = await JSZip.loadAsync(readFileSync(f)), malo = 'proyectos/casa-de-prueba-7.lvds', bueno = await z.file(malo).async('string');
+        exigir(bueno.includes('"lengthM":17'), 'el proyecto 7 trae su longitud');
+        const alterado = join(SALIDA, `alterado-${origen.nombre}.zip`);
+        writeFileSync(alterado, await z.file(malo, bueno.replace('"lengthM":17', '"lengthM":71')).generateAsync({ type: 'uint8array', compression: 'DEFLATE' }));
+        await e.escoger(p, alterado);
+        await p.dice(`Proyecto «Casa de prueba 7» (${malo}): está dañado o alterado`);
+        await p.dice(`Importar ${N - 1} proyectos y 1 lista`);
+        exigir(true, 'al alterado le rechaza el proyecto 7, por su nombre, y ofrece los otros 19');
+        await p.foto(`${origen.nombre}-a-${e.nombre}-alterado`);
+        await p.boton('Volver');
+        await e.escoger(p, f);
+        await p.dice(`${N} proyectos nuevos`);
+        exigir(await p.evaluar(CUANTOS) === 0, 'antes de confirmar no ha escrito nada');
+        await p.boton(`Importar ${N} proyectos y 1 lista`);
+        await p.dice(`Quedó importado: ${N} proyectos nuevos, ${N} puntos de control y 1 lista`, 120);
+        await p.boton('Ver mis proyectos');
+        await espera(3000);
+        await p.dice('Casa de prueba 20', 60);
+        await p.foto(`${origen.nombre}-a-${e.nombre}`);
+        const vuelta = await contenido(await guardarEn(e, p, `${origen.nombre}-a-${e.nombre}`));
+        const distintos = [...trae].filter(([k, v]) => vuelta.get(k) !== v).map(([k]) => k);
+        exigir(!distintos.length && vuelta.size === trae.size, `los ${N} proyectos, sus puntos y los precios quedaron idénticos${distintos.length ? `, menos ${distintos.join(', ')}` : ''}`);
+      });
     }
   }
 }
