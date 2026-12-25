@@ -182,7 +182,7 @@ async function todo() {
     for (const e of equipos) {
       if (e === origen && equipos.length > 1 && e.nombre !== 'android') continue; // en Android sí: guardar, desinstalar y traerlo es lo que toca al cambiar de APK
       console.log(`\n== De ${origen.nombre} a ${e.nombre}, recién instalado`);
-      let p = await e.vacio();
+      const p = await e.vacio();
       exigir(await p.evaluar(CUANTOS) === 0, 'empieza sin proyectos');
       await abrirRespaldo(p);
       // Uno alterado: cambia un dato y sigue siendo un proyecto válido, pero su suma ya no coincide.
@@ -203,7 +203,6 @@ async function todo() {
       await p.dice(`Quedó importado: ${N} proyectos nuevos, ${N} puntos de control y 1 lista`, 120);
       await p.boton('Ver mis proyectos');
       await espera(3000);
-      if (e.nombre !== 'android') { p.cerrar(); p = await conectar(e.nombre === 'web' ? 9331 : 9332); }
       await p.dice('Casa de prueba 20', 60);
       await p.foto(`${origen.nombre}-a-${e.nombre}`);
       const vuelta = await contenido(await guardarEn(e, p, `${origen.nombre}-a-${e.nombre}`));
