@@ -6,7 +6,8 @@ import { cpcOf } from '../cableTable';
 import { feederRating } from '../electrical';
 import { setPerfil } from '../perfilActivo';
 import { conductor } from './conductores';
-import { tuberiaCircuito, tuberiasPorRevisar, vaEnTuberia } from './tuberiaCircuito';
+import { vaEnTuberia } from './aislamientoCircuito';
+import { tuberiaCircuito, tuberiasPorRevisar } from './tuberiaCircuito';
 
 beforeEach(() => setPerfil('co'));
 const mm2 = (c: string) => conductor(c)!.seccion_mm2;
@@ -25,16 +26,16 @@ describe('tubería de un circuito', () => {
     expect(t.resultado.valor!.llenado_pct).toBeCloseTo((3 * 8.581 * 100) / 183.85, 1);
   });
   it('dos corridas en una tubería o cada una en la suya', () => {
-    // 4 × 4/0 y una tierra por corrida, con 400 A. Juntas llevan 368 A: tierra 3 AWG de la tabla, 8 × 208,8 + 2 × 62,77 = 1.796 mm², 78 mm.
+    // 4 × 4/0 y una tierra por corrida, con 400 A. Juntas llevan 416 A y en 3/0 no alcanzan (360 A): tierra 3 AWG de la tabla, 8 × 208,8 + 2 × 62,77 = 1.796 mm², 78 mm.
     // Separadas bastaría 3/0, así que la tierra crece 211,6 ÷ 167,8 y queda en 2 AWG: 4 × 208,8 + 74,71 = 910 mm², 63 mm.
     const base = { cableCsaMm2: mm2('4/0'), breakerRatingA: 400, cores: 4 as const, parallel: 2 }, una = circuito(base), dos = circuito({ ...base, tuberia: { separadas: true } });
     const a = tuberiaCircuito(una.p, una.f)!, b = tuberiaCircuito(dos.p, dos.f)!;
     expect([a.tubos, a.resultado.valor!.tamano.designacion_mm, Math.round(a.resultado.valor!.ocupada_mm2)]).toEqual([1, 78, 1796]);
     expect([b.tubos, b.resultado.valor!.tamano.designacion_mm, Math.round(b.resultado.valor!.ocupada_mm2)]).toEqual([2, 63, 910]);
   });
-  it('separar las corridas quita el agrupamiento: 2 × 230 A × 0,8 pasa a 2 × 230 A', () => {
+  it('separar las corridas quita el agrupamiento: 2 × 260 A × 0,8 pasa a 2 × 230 A, el tope de los terminales', () => {
     const base = { cableCsaMm2: mm2('4/0'), parallel: 2 }, una = circuito(base), dos = circuito({ ...base, tuberia: { separadas: true } });
-    expect(feederRating(una.p, una.f).iz).toBeCloseTo(2 * 230 * 0.8, 6);
+    expect(feederRating(una.p, una.f).iz).toBeCloseTo(2 * 260 * 0.8, 6);
     expect(feederRating(dos.p, dos.f).iz).toBeCloseTo(2 * 230, 6);
   });
   it('avisa si el tamaño escogido no alcanza', () => {
@@ -56,8 +57,11 @@ describe('tierra que crece con las fases', () => {
   it('20 A en 10 AWG por caída de tensión: tierra 10 AWG', () => { expect(tierra({ breakerRatingA: 20, cableCsaMm2: mm2('10') })).toBe(mm2('10')); });
   it('no crece si la fase es la que pide la ampacidad', () => {
     expect(tierra({ breakerRatingA: 20, cableCsaMm2: mm2('12') })).toBe(mm2('12'));
-    // Dos corridas de 4/0 en la misma tubería llevan 368 A. Para 350 A hacen falta: no hay aumento.
-    expect(tierra({ breakerRatingA: 350, cableCsaMm2: mm2('4/0'), parallel: 2 })).toBe(mm2('3'));
+    // Dos corridas en la misma tubería: 4/0 lleva 260 × 0,80 × 2 = 416 A y 3/0, 225 × 0,80 × 2 = 360 A. Para 400 A hace falta 4/0: no hay aumento.
+    expect(tierra({ breakerRatingA: 400, cableCsaMm2: mm2('4/0'), parallel: 2 })).toBe(mm2('3'));
+    // Para 350 A basta 3/0: de 167,8 a 211,6 kcmil la tierra sube de 3 a 2 AWG. Con THW, 200 × 0,80 × 2 = 320 A, y no sube.
+    expect(tierra({ breakerRatingA: 350, cableCsaMm2: mm2('4/0'), parallel: 2 })).toBe(mm2('2'));
+    expect(tierra({ breakerRatingA: 350, cableCsaMm2: mm2('4/0'), parallel: 2, tuberia: { aislamiento: 'THW' } })).toBe(mm2('3'));
   });
   it('respeta la que se escribe a mano', () => { expect(tierra({ breakerRatingA: 20, cableCsaMm2: mm2('10'), cpcMm2: mm2('12') })).toBe(mm2('12')); });
 });

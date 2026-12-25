@@ -17,8 +17,10 @@ const AUMENTO_TIERRA = ref(protecciones, '250.122(B)');
 export type ColumnaTemp = 60 | 75 | 90;
 const columna = (t: ColumnaTemp) => tabla.columnas_C.indexOf(t);
 
-/** Aislamiento con el que se calcula: 75 °C (THWN, THW). Con uno de 90 °C el resultado queda del lado seguro. */
-export const AISLAMIENTO_C: ColumnaTemp = 75;
+/** Temperatura del aislamiento con la que se corrige por ambiente y agrupamiento. */
+export type AislamientoC = 75 | 90;
+/** La que se usa cuando no se sabe el aislamiento. Con uno de 90 °C el resultado queda del lado seguro. */
+export const AISLAMIENTO_C: AislamientoC = 75;
 
 /** Ampacidad de la tabla, sin corregir. undefined: la norma no trae ese valor. */
 export const ampacidadTabla_A = (calibre: string, material: Material, temperatura_C: ColumnaTemp): number | undefined =>
@@ -44,6 +46,8 @@ export interface AmpacidadPedida {
   ambiente_C: number;
   /** Conductores portadores de corriente en la canalización, contando los de todos los circuitos. */
   portadores: number;
+  /** Ausente: 75 °C. */
+  aislamiento_C?: AislamientoC;
 }
 
 export interface Ampacidad {
@@ -58,15 +62,15 @@ export interface Ampacidad {
 
 /** Ampacidad de un conductor: la del aislamiento, corregida por ambiente y agrupamiento, sin pasar de la de los
  * terminales. Hasta 10 AWG el tope de los terminales coincide con la protección máxima de 240.4(D). */
-export function ampacidadConductor({ calibre, material, ambiente_C, portadores }: AmpacidadPedida): Resultado<Ampacidad> {
-  const c = conductor(calibre), fa = factorAmbiente(ambiente_C), fg = factorAgrupamiento(portadores);
-  const aislamiento_A = ampacidadTabla_A(calibre, material, AISLAMIENTO_C);
+export function ampacidadConductor({ calibre, material, ambiente_C, portadores, aislamiento_C = AISLAMIENTO_C }: AmpacidadPedida): Resultado<Ampacidad> {
+  const c = conductor(calibre), fa = factorAmbiente(ambiente_C, aislamiento_C), fg = factorAgrupamiento(portadores);
+  const aislamiento_A = ampacidadTabla_A(calibre, material, aislamiento_C);
   const terminal_C = c && columnaTerminal(c);
   const terminal_A = terminal_C && ampacidadTabla_A(calibre, material, terminal_C);
   const referencias = [AMPACIDAD, AMBIENTE, AGRUPAMIENTO, TERMINALES];
   if (!c || !terminal_C || aislamiento_A === undefined || terminal_A === undefined || !Number.isFinite(fa) || !Number.isFinite(fg)) {
-    const motivo = !c || aislamiento_A === undefined || terminal_A === undefined ? `La NTC 2050 no da la ampacidad de ${calibre} en ${material} a ${AISLAMIENTO_C} °C.`
-      : !Number.isFinite(fa) ? `La temperatura ambiente debe ser un número de hasta 70 °C para conductores de ${AISLAMIENTO_C} °C.`
+    const motivo = !c || aislamiento_A === undefined || terminal_A === undefined ? `La NTC 2050 no da la ampacidad de ${calibre} en ${material} a ${aislamiento_C} °C.`
+      : !Number.isFinite(fa) ? `La temperatura ambiente debe ser un número de hasta ${aislamiento_C - 5} °C para conductores de ${aislamiento_C} °C.`
         : 'El número de conductores debe ser mayor que 0.';
     return { valor: { ampacidad_A: null, porTerminales: false, base_A: null, factorAmbiente: fa, factorAgrupamiento: fg }, pasos: [], advertencias: [motivo], referencias };
   }
@@ -76,7 +80,7 @@ export function ampacidadConductor({ calibre, material, ambiente_C, portadores }
   return {
     valor: { ampacidad_A: Math.min(corregida_A, terminal_A), porTerminales, base_A: porTerminales ? terminal_A : aislamiento_A, factorAmbiente: fa, factorAgrupamiento: fg },
     pasos: [
-      { nombre: `Ampacidad a ${AISLAMIENTO_C} °C`, formula: 'I (tabla)', valor: aislamiento_A, unidad: 'A' },
+      { nombre: `Ampacidad a ${aislamiento_C} °C`, formula: 'I (tabla)', valor: aislamiento_A, unidad: 'A' },
       { nombre: 'Corregida por ambiente y agrupamiento', formula: 'I · Fa · Fg', sustitucion: `${es(aislamiento_A)} · ${es(fa)} · ${es(fg)}`, valor: corregida_A, unidad: 'A' },
       { nombre: `Tope de los terminales a ${terminal_C} °C`, formula: 'I (tabla)', valor: terminal_A, unidad: 'A' }
     ],

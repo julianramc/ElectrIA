@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canalizacionCompartida, type CircuitoCompartido, type PedidoCanalizacion } from './canalizacion';
 
-/** Ampacidades de la Tabla 310.15(B)(16), columnas de 60 y 75 °C en cobre; factores de la Tabla 310.15(B)(3)(a), y áreas del
+/** Ampacidades de la Tabla 310.15(B)(16), columnas de 60, 75 y 90 °C en cobre; factores de la Tabla 310.15(B)(3)(a), y áreas del
  * capítulo 9, Tablas 4 y 5: los valores de src/norms/tables, ya revisados contra la página. Las cuentas están hechas a mano. */
 
 const ramal = (nombre: string, mas: Partial<CircuitoCompartido> = {}): CircuitoCompartido =>
@@ -10,39 +10,48 @@ const pedir = (circuitos: CircuitoCompartido[], mas: Partial<PedidoCanalizacion>
 const ramales = (n: number, mas: Partial<CircuitoCompartido> = {}) => Array.from({ length: n }, (_, i) => ramal(`C${i + 1}`, mas));
 
 describe('ampacidad con varios circuitos en una tubería', () => {
-  it('dos ramales de 120 V: 4 conductores, 25 × 0,80 = 20 A y siguen en 12 AWG', () => {
+  it('dos ramales de 120 V: 4 conductores, 30 × 0,80 = 24 A, con tope de 20 A en los terminales', () => {
     const v = pedir(ramales(2)).valor!;
     expect([v.portadores, v.factor, v.cumple]).toEqual([4, 0.8, true]);
     expect(v.circuitos.map((c) => c.junta_A)).toEqual([20, 20]);
   });
-  it('cuatro ramales: 8 conductores, 25 × 0,70 = 17,5 A', () => {
+  it('cuatro ramales: 8 conductores, 30 × 0,70 = 21 A, y el tope sigue en 20 A', () => {
     const v = pedir(ramales(4)).valor!;
     expect([v.portadores, v.factor]).toEqual([8, 0.7]);
-    expect(v.circuitos[0].junta_A).toBeCloseTo(17.5, 9);
+    expect(v.circuitos[0].junta_A).toBe(20);
     expect(v.cumple).toBe(true);
   });
-  it('cinco ramales: 10 conductores, 25 × 0,50 = 12,5 A, y con 16 A ya no alcanza', () => {
+  it('cinco ramales: 10 conductores, 30 × 0,50 = 15 A, y con 16 A ya no alcanza', () => {
     const r = pedir(ramales(5)), v = r.valor!;
     expect([v.portadores, v.factor, v.cumple]).toEqual([10, 0.5, false]);
-    expect(v.circuitos[0]).toMatchObject({ solo_A: 20, junta_A: 12.5, requerida_A: 16, cumple: false });
-    expect(r.advertencias.some((a) => a.includes('C1') && a.includes('12,5 A'))).toBe(true);
-    // En 10 AWG: 35 × 0,50 = 17,5 A.
+    expect(v.circuitos[0]).toMatchObject({ solo_A: 20, junta_A: 15, requerida_A: 16, cumple: false });
+    expect(r.advertencias.some((a) => a.includes('C1') && a.includes('baja a 15 A'))).toBe(true);
+    // En 10 AWG: 40 × 0,50 = 20 A.
     const diez = pedir(ramales(5, { calibre: '10', tierra: '12' })).valor!;
-    expect([diez.circuitos[0].junta_A, diez.cumple]).toEqual([17.5, true]);
+    expect([diez.circuitos[0].junta_A, diez.cumple]).toEqual([20, true]);
+  });
+  it('con THW se corrige desde 75 °C: 25 × 0,50 = 12,5 A en 12 AWG; con XHHW-2, como con THHN', () => {
+    expect(pedir(ramales(5, { aislamiento: 'THW' })).valor!.circuitos[0].junta_A).toBe(12.5);
+    expect(pedir(ramales(5, { aislamiento: 'XHHW' })).valor!.circuitos[0].junta_A).toBe(15);
+  });
+  it('si van juntos aislamientos de 75 y de 90 °C, manda el de 75 para todos y lo dice', () => {
+    const r = pedir([...ramales(4), ramal('C5', { aislamiento: 'THW' })]), aviso = (x: { advertencias: string[] }) => x.advertencias.some((a) => a.includes('todos se corrigen desde 75 °C'));
+    expect(r.valor!.circuitos.map((c) => c.junta_A)).toEqual([12.5, 12.5, 12.5, 12.5, 12.5]);
+    expect([aviso(r), aviso(pedir(ramales(5)))]).toEqual([true, false]);
   });
   it('el factor va a todos, también al circuito de calibre grande', () => {
-    // 6 AWG a 40 A con dos ramales: 6 conductores. 65 × 0,80 = 52 A, por debajo de los 55 A de los terminales.
-    const v = pedir([...ramales(2), ramal('Ducha', { calibre: '6', requerida_A: 40, tierra: '10' })]).valor!;
-    expect([v.portadores, v.factor]).toEqual([6, 0.8]);
-    expect(v.circuitos[2]).toMatchObject({ solo_A: 55, junta_A: 52, cumple: true });
+    // 6 AWG a 40 A con tres ramales: 8 conductores. 75 × 0,70 = 52,5 A, por debajo de los 55 A de los terminales.
+    const v = pedir([...ramales(3), ramal('Ducha', { calibre: '6', requerida_A: 40, tierra: '10' })]).valor!;
+    expect([v.portadores, v.factor]).toEqual([8, 0.7]);
+    expect(v.circuitos[3]).toMatchObject({ solo_A: 55, junta_A: 52.5, cumple: true });
   });
   it('las corridas en paralelo se cuentan todas y suman su ampacidad', () => {
-    // 2 × (3 × 4/0) y un ramal: 8 conductores. 230 × 0,70 × 2 = 322 A.
+    // 2 × (3 × 4/0) y un ramal: 8 conductores. 260 × 0,70 × 2 = 364 A.
     const v = pedir([ramal('Alimentador', { calibre: '4/0', activos: 6, corridas: 2, requerida_A: 300, tierra: '4' }), ramal('C1')]).valor!;
     expect([v.portadores, v.factor]).toEqual([8, 0.7]);
-    expect(v.circuitos[0].junta_A).toBeCloseTo(322, 9);
-    // Solo: 6 conductores, 230 × 0,80 × 2 = 368 A.
-    expect(v.circuitos[0].solo_A).toBeCloseTo(368, 9);
+    expect(v.circuitos[0].junta_A).toBeCloseTo(364, 9);
+    // Solo: 6 conductores, 260 × 0,80 × 2 = 416 A.
+    expect(v.circuitos[0].solo_A).toBeCloseTo(416, 9);
   });
 });
 

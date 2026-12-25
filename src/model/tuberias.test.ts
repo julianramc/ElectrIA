@@ -25,23 +25,33 @@ const tubos = (p: Project) => p.boards.find((b) => b.id === 'TD-1')!.tuberias ??
 const con = (cambios: Partial<Feeder>, ids = RAMALES, p = viviendaEjemplo()): Project => ({ ...p, feeders: p.feeders.map((x) => (ids.includes(x.id) ? { ...x, ...cambios } : x)) });
 
 describe('juntar circuitos en una tubería', () => {
-  it('cinco ramales de 120 V: 10 conductores, factor 0,50, y el 12 AWG pasa a 17,5 A en 10 AWG con interruptor de 15 A', () => {
+  it('cinco ramales de 120 V: 10 conductores, factor 0,50; con 15 A siguen en 12 AWG y con 20 A suben a 10 AWG', () => {
     const p = juntarCircuitos(viviendaEjemplo(), 'TD-1', RAMALES), r = evaluateFeeder(p, f(p, 'TD-1-Y1'));
     expect(revisarTuberias(p)[0].resultado.valor).toMatchObject({ portadores: 10, factor: 0.5, cumple: true });
-    expect([f(p, 'TD-1-Y1').cableCsaMm2, r.ampacity, r.protectionStatus]).toEqual([mm2('10'), 17.5, 'ok']);
-    // 20 A en 12 AWG daría 12,5 A; en 10 AWG, 17,5 A; en 8 AWG, 50 × 0,50 = 25 A.
-    expect([f(p, 'TD-1-R3').cableCsaMm2, evaluateFeeder(p, f(p, 'TD-1-R3')).ampacity]).toEqual([mm2('8'), 25]);
+    expect([f(p, 'TD-1-Y1').cableCsaMm2, r.ampacity, r.protectionStatus]).toEqual([mm2('12'), 15, 'ok']); // 30 × 0,50
+    // El de 15 A en 14 AWG daría 25 × 0,50 = 12,5 A: sube a 12. Con 20 A, 40 × 0,50 = 20 A en 10 AWG.
+    expect(f(p, 'TD-1-R1').cableCsaMm2).toBe(mm2('12'));
+    expect([f(p, 'TD-1-R3').cableCsaMm2, evaluateFeeder(p, f(p, 'TD-1-R3')).ampacity]).toEqual([mm2('10'), 20]);
     // El interruptor y su capacidad no se tocan.
     for (const id of RAMALES) expect([f(p, id).breakerRatingA, f(p, id).breakerIcuKa]).toEqual([f(viviendaEjemplo(), id).breakerRatingA, f(viviendaEjemplo(), id).breakerIcuKa]);
   });
-  it('dos ramales: factor 0,80, 25 × 0,80 = 20 A, y ningún calibre cambia', () => {
+  it('con THW, de 75 °C, los de 15 A piden 10 AWG (17,5 A) y los de 20 A, 8 AWG (25 A)', () => {
+    const p = juntarCircuitos(con({ tuberia: { aislamiento: 'THW' } }), 'TD-1', RAMALES);
+    expect(['TD-1-Y1', 'TD-1-R3'].map((id) => [f(p, id).cableCsaMm2, evaluateFeeder(p, f(p, id)).ampacity])).toEqual([[mm2('10'), 17.5], [mm2('8'), 25]]);
+  });
+  it('un solo THW entre los demás baja a todos a 75 °C, y la tarjeta y el motor dan lo mismo', () => {
+    const p = juntarCircuitos(con({ tuberia: { aislamiento: 'THW' } }, ['TD-1-R1']), 'TD-1', RAMALES), t = revisarTuberias(p)[0];
+    expect(evaluateFeeder(p, f(p, 'TD-1-R3')).ampacity).toBe(25);
+    t.circuitos.forEach((x, i) => expect(t.resultado.valor!.circuitos[i].junta_A).toBeCloseTo(evaluateFeeder(p, x).ampacity, 9));
+  });
+  it('dos ramales: factor 0,80, 30 × 0,80 = 24 A con tope de 20 A, y ningún calibre cambia', () => {
     const p = juntarCircuitos(viviendaEjemplo(), 'TD-1', ['TD-1-R3', 'TD-1-R4']);
     expect(evaluateFeeder(p, f(p, 'TD-1-R3')).ampacity).toBe(20);
     expect([f(p, 'TD-1-R3').cableCsaMm2, f(p, 'TD-1-R4').cableCsaMm2]).toEqual([mm2('12'), mm2('12')]);
   });
   it('un calibre puesto a mano no se cambia: el circuito queda en rojo', () => {
     const p = juntarCircuitos(con({ manualSize: true }), 'TD-1', RAMALES), r = evaluateFeeder(p, f(p, 'TD-1-R3'));
-    expect([f(p, 'TD-1-R3').cableCsaMm2, r.ampacity, r.protectionStatus]).toEqual([mm2('12'), 12.5, 'bad']);
+    expect([f(p, 'TD-1-R3').cableCsaMm2, r.ampacity, r.protectionStatus]).toEqual([mm2('12'), 15, 'bad']);
     expect(revisarTuberias(p)[0].resultado.valor!.cumple).toBe(false);
   });
   it('la ampacidad de la tarjeta es la misma con la que se revisa cada circuito', () => {
@@ -51,9 +61,9 @@ describe('juntar circuitos en una tubería', () => {
     }
   });
   it('un alimentador con corridas en paralelo cuenta todas, y se queda en una sola tubería', () => {
-    // 2 × (3 × 4/0) y dos ramales: 6 + 4 = 10 conductores. 230 × 0,50 × 2 = 230 A.
+    // 2 × (3 × 4/0) y dos ramales: 6 + 4 = 10 conductores. 260 × 0,50 × 2 = 260 A.
     const base = con({ cableCsaMm2: mm2('4/0'), cores: 3, parallel: 2, manualSize: true, tuberia: { separadas: true } }, ['TD-1-RYB5']), p = juntarCircuitos(base, 'TD-1', ['TD-1-RYB5', 'TD-1-R3', 'TD-1-R4']);
-    expect(evaluateFeeder(p, f(p, 'TD-1-RYB5')).ampacity).toBeCloseTo(230, 9);
+    expect(evaluateFeeder(p, f(p, 'TD-1-RYB5')).ampacity).toBeCloseTo(260, 9);
     expect(f(p, 'TD-1-RYB5').tuberia).toEqual({ compartida: tubos(p)[0].id });
   });
 });

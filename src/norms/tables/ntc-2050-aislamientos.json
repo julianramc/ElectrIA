@@ -1,0 +1,15 @@
+{
+  "norma": "NTC 2050",
+  "edicion": "Segunda actualización, 2020",
+  "tablas": {
+    "aislamientos": {
+      "tabla": "310.104(A)", "confirmado": false,
+      "nota": "Falta leer la tabla en la página. THWN-2 y XHHW-2 a 90 °C en lugar seco o mojado: ficha técnica de Prysmian Colombia para THHN/THWN-2 (UL 83, NTC 1332) y artículo 310 explicado por IAEI, consultados el 24 dic 2026. XHHW-2 a 90 °C lo usa además el ejemplo D3(a) del Anexo D, página 1077."
+    }
+  },
+  "aislamientos": [
+    {"id": "THHN", "seco_C": 90, "mojado_C": 90, "marca": "THWN-2", "pendiente": true},
+    {"id": "THW", "seco_C": 75, "mojado_C": 75, "marca": "THW", "nota": "El THW-2 es de 90 °C. La lista no los separa y se toma el menor.", "pendiente": true},
+    {"id": "XHHW", "seco_C": 90, "mojado_C": 90, "marca": "XHHW-2", "pendiente": true}
+  ]
+}
