@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { STATUS_TEXT } from '../calc/statusText';
 import { fmtUpTo, txt } from '../util/format';
 import { nombreTamano } from '../calc/co/tuberia';
+import { circuitosTexto } from '../calc/co/canalizacionProyecto';
+import { grupoDe, tramoPropio_m } from '../calc/co/tuberiaCompartida';
 import { tuberiaCircuito } from '../calc/co/tuberiaCircuito';
 import type { Project } from '../types';
 
@@ -14,7 +16,8 @@ const TABS: [Tab, string][] = [['general', tr('General')], ['cable', tr('Cable')
 export default function SidePanel({ results, selected, project }: { results: FeederResult[]; selected: string | null; project?: Project }) {
   const [tab, setTab] = useState<Tab>('general');
   const r = results.find((r) => r.feeder.id === selected) ?? results[0];
-  const tubo = project && r ? tuberiaCircuito(project, r.feeder) : undefined, llenado = tubo?.resultado.valor;
+  const grupo = project && r ? grupoDe(project, r.feeder) : undefined;
+  const tubo = project && r && !(grupo && !tramoPropio_m(project, r.feeder)) ? tuberiaCircuito(project, r.feeder) : undefined, llenado = tubo?.resultado.valor;
   const passed = results.filter((r) => r.status === 'ok').length;
   const warned = results.filter((r) => r.status === 'warn').length;
   const failed = results.filter((r) => r.status === 'bad').length;
@@ -57,6 +60,12 @@ export default function SidePanel({ results, selected, project }: { results: Fee
               <dd>{r.feeder.lengthM} m</dd>
               <dt>{tr('Cable rating Iz')}</dt>
               <dd className={r.protectionStatus}>{izText(r.ampacity)} A {r.protectionStatus === 'ok' ? tr('(Ib ≤ In ≤ Iz)') : tr('(Ib ≤ In ≤ Iz fails)')}</dd>
+              {grupo && (
+                <>
+                  <dt>{tr('Tubería compartida')}</dt>
+                  <dd>{tr`${grupo.tuberia.nombre}, con los circuitos ${circuitosTexto(project!, { circuitos: grupo.circuitos.filter((f) => f.id !== r.feeder.id) })}`}</dd>
+                </>
+              )}
               {tubo && (
                 <>
                   <dt>{tr('Tubería')}</dt>

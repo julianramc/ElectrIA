@@ -1,3 +1,4 @@
+import { TUBERIAS } from '../calc/co/tuberia';
 import { INSTALL_METHODS } from '../calc/cableTable';
 import { LOAD_TYPES, CABLE_TYPES, SOURCE_KINDS, type Board, type BusTie, type CircuitLoadItem, type Feeder, type Project, type SpareWay, type StudySettings, type TrayCable, type TrayPlan, type TrayRoute } from '../types';
 
@@ -28,9 +29,9 @@ const KEEP_PROJECT = ['schemaVersion', 'voltageV', 'supplySystem', 'usoInstalaci
 const REBUILT_PROJECT = new Set<string>(['name', 'boards', 'feeders', 'ties', 'vdSelection', 'studySettings', 'calc', 'info', 'trays', 'updatedAt', 'id']);
 
 const BOARD_KEEP = ['voltageV', 'sourceKva', 'sourceImpedancePct', 'sourceXr', 'sourcePkKw', 'sourcePrimaryKv', 'sourceTapPct', 'kind', 'ratedCurrentA', 'busbarMaterial', 'busbarIcwKa', 'sections', 'incomerDevice', 'incomerBreaker', 'instruments', 'upsKva', 'spd', 'mdDemandFactor', 'demanda', 'pointWatts', 'elcbGroupSize', 'elcbKeepApart', 'rcboEveryCircuit', 'elcbs', 'elcbRatingA', 'elcbSensitivityMa', 'rcdType', 'summaryLoad', 'summaryMeters', 'riseLimitPct'] as const;
-const BOARD_REBUILT = new Set<string>(['id', 'name', 'upstreamId', 'vectorGroup', 'ipRating', 'standby', 'protection', 'earthing', 'supply', 'spareWays']);
-const FEEDER_KEEP = ['loadKw', 'demandFactor', 'powerFactor', 'lengthM', 'cableCsaMm2', 'parallel', 'cores', 'breakerRatingA', 'breakerIcuKa', 'generation', 'inverterKva', 'faultMultiple', 'genKind', 'surgeMultiple', 'surgeS', 'gridForming', 'xdPct', 'loadType', 'breakerType', 'breakerImMultiple', 'breakerIcmKa', 'breakerSuggested', 'cableSuggested', 'starterSuggested', 'startMultiple', 'startPf', 'breakerClearingS', 'breakerI2tA2s', 'cpcMm2', 'installMethod', 'tuberia', 'tramo', 'tierra', 'standbyUnit', 'essential', 'phase', 'way', 'points', 'claseDemanda', 'manualSize', 'starter', 'kvar', 'device', 'kwhMeter', 'circuitPurpose', 'rcdMa', 'localIsolator', 'rcbo', 'rcboKind', 'rcdType', 'capSteps', 'detunedPct', 'lengthToCheck', 'sizingPending'] as const;
-const FEEDER_REBUILT = new Set<string>(['id', 'boardId', 'feedsBoardId', 'name', 'cableType', 'loadItems', 'trayRoute', 'noRcd', 'inlineTx']);
+const BOARD_REBUILT = new Set<string>(['id', 'name', 'upstreamId', 'vectorGroup', 'ipRating', 'standby', 'protection', 'earthing', 'supply', 'spareWays', 'tuberias']);
+const FEEDER_KEEP = ['loadKw', 'demandFactor', 'powerFactor', 'lengthM', 'cableCsaMm2', 'parallel', 'cores', 'breakerRatingA', 'breakerIcuKa', 'generation', 'inverterKva', 'faultMultiple', 'genKind', 'surgeMultiple', 'surgeS', 'gridForming', 'xdPct', 'loadType', 'breakerType', 'breakerImMultiple', 'breakerIcmKa', 'breakerSuggested', 'cableSuggested', 'starterSuggested', 'startMultiple', 'startPf', 'breakerClearingS', 'breakerI2tA2s', 'cpcMm2', 'installMethod', 'tramo', 'tierra', 'standbyUnit', 'essential', 'phase', 'way', 'points', 'claseDemanda', 'manualSize', 'starter', 'kvar', 'device', 'kwhMeter', 'circuitPurpose', 'rcdMa', 'localIsolator', 'rcbo', 'rcboKind', 'rcdType', 'capSteps', 'detunedPct', 'lengthToCheck', 'sizingPending'] as const;
+const FEEDER_REBUILT = new Set<string>(['id', 'boardId', 'feedsBoardId', 'name', 'cableType', 'loadItems', 'trayRoute', 'noRcd', 'inlineTx', 'tuberia']);
 
 /** Short technical codes that cannot carry a name: vector group, IP rating, CT ratio, cable codes. */
 const VECTOR_GROUP = /^[DYZdyz]{1,2}[n]?\d{0,2}[dyzn]{0,2}\d{0,2}$/;
@@ -84,6 +85,7 @@ export function anonymizeProject(source: Project): AnonymizeResult {
   const routeNames: Record<string, string> = {};
   (p.trays?.routes ?? []).forEach((r, i) => { routeNames[r.name] = TRAY_NAME.test(r.name) ? r.name : `R${i + 1}`; });
 
+  const tubo = (boardId: string, id?: string) => { const i = boards.find((b) => b.id === boardId)?.tuberias?.findIndex((t) => t.id === id) ?? -1; return i < 0 ? undefined : `T${i + 1}`; };
   const kindLabel = (b: Board) => b.kind ?? 'Panel';
   const outBoards: Board[] = boards.map((b) => {
     for (const k of Object.keys(b)) if (!(BOARD_KEEP as readonly string[]).includes(k) && !BOARD_REBUILT.has(k) && (b as unknown as Record<string, unknown>)[k] !== undefined) note(`panel.${k}`);
@@ -105,7 +107,8 @@ export function anonymizeProject(source: Project): AnonymizeResult {
       protection: b.protection ? prune({ ctRatio: onlyIf(b.protection.ctRatio, CT_RATIO), irSetting: num(b.protection.irSetting), relays: b.protection.relays ? [...b.protection.relays] : undefined, apfc: b.protection.apfc }) : undefined,
       earthing: b.earthing ? prune({ show: b.earthing.show, pits: num(b.earthing.pits), conductorMm2: num(b.earthing.conductorMm2), electrodeM: num(b.earthing.electrodeM), spacingM: num(b.earthing.spacingM) }) : undefined,
       supply: b.supply ? supply ?? {} : undefined,
-      spareWays
+      spareWays,
+      tuberias: b.tuberias?.map((t, i) => prune({ id: `T${i + 1}`, nombre: `T${i + 1}`, tipo: TUBERIAS.find((x) => x.id === t.tipo)?.id, designacion_mm: num(t.designacion_mm), longitud_m: num(t.longitud_m), tierra: t.tierra === 'por-circuito' ? t.tierra : undefined }))
     }) as Board;
   });
 
@@ -128,6 +131,7 @@ export function anonymizeProject(source: Project): AnonymizeResult {
       name: feeds ? `Incomer to ${feeds}` : `${typeLabel(f)} ${id}`,
       cableType: typeof f.cableType === 'string' && CABLE_TYPES.includes(f.cableType) ? f.cableType : undefined,
       loadItems,
+      tuberia: f.tuberia && prune({ ...f.tuberia, compartida: tubo(f.boardId, f.tuberia.compartida) }),
       trayRoute,
       inlineTx: f.inlineTx ? prune({ sourceKva: num(f.inlineTx.sourceKva), sourceImpedancePct: num(f.inlineTx.sourceImpedancePct), sourceXr: num(f.inlineTx.sourceXr), sourcePkKw: num(f.inlineTx.sourcePkKw), vectorGroup: onlyIf(f.inlineTx.vectorGroup, VECTOR_GROUP), sourcePrimaryKv: num(f.inlineTx.sourcePrimaryKv), sourceTapPct: num(f.inlineTx.sourceTapPct) }) : undefined,
       noRcd: f.noRcd ? 'No RCD' : undefined // the reason is free text: kept as the fact only

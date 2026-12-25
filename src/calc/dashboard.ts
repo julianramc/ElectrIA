@@ -26,6 +26,7 @@ import { sizeUps } from './ups';
 import { disenoFv } from './fv/proyecto';
 import { fireRatingIssues } from '../model/cableTypes';
 import { nombreTamano } from './co/tuberia';
+import { revisarTuberias } from './co/canalizacionProyecto';
 import { tuberiasPorRevisar } from './co/tuberiaCircuito';
 import { regulacionPorRevisar } from './co/regulacionProyecto';
 import { tierraExigida } from './co/fallaTierraProyecto';
@@ -216,6 +217,11 @@ export function buildDashboard(project: Project, run?: CalcRun, stale: StudyKey[
   if (full) for (const { f, t } of tuberiasPorRevisar(project)) {
     const v = t.resultado.valor;
     todo.push({ status: 'bad', text: v ? tr`${f.id} (${f.name}): la tubería de ${nombreTamano(v.tamano)} queda llena al ${fmtUpTo(v.llenado_pct, 1)} % y el máximo es ${v.limite_pct} %` : tr`${f.id} (${f.name}): ${t.resultado.advertencias[0]}`, go: { view: 'design', feederId: f.id } });
+  }
+  if (full) for (const t of revisarTuberias(project)) {
+    const v = t.resultado.valor;
+    if (v?.llenado?.cumple) continue; // los calibres cortos ya salen con cada circuito
+    todo.push({ status: 'bad', text: v?.llenado ? tr`${t.tuberia.nombre} de ${t.tablero.id}: la tubería compartida queda llena al ${fmtUpTo(v.llenado.llenado_pct, 1)} % y el máximo es ${v.llenado.limite_pct} %` : tr`${t.tuberia.nombre} de ${t.tablero.id}: los circuitos no caben en una sola tubería`, go: { view: 'load-schedule', boardId: t.tablero.id } });
   }
   const sinTierra = full ? tierraExigida(project).filter((x) => x.resultado.valor.estado === 'no-cumple').map((x) => x.f) : [];
   if (sinTierra.length) todo.push({ status: 'bad', text: tr`Falta GFCI o diferencial en ${sinTierra.length} circuito(s) que lo exigen: ${sinTierra.slice(0, 4).map((f) => f.room || f.name || f.id).join(', ')}${sinTierra.length > 4 ? '…' : ''}`, go: { view: 'coordination' } });

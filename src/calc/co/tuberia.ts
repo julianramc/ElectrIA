@@ -31,7 +31,7 @@ export const areaTuberia_mm2 = (t: Pick<TamanoTuberia, 'diametro_mm'>): number =
 export const ocupacionMaxima_pct = (conductores: number, niple = false): number =>
   niple ? tabla.ocupacion_pct.niple : conductores === 1 ? tabla.ocupacion_pct.uno : conductores === 2 ? tabla.ocupacion_pct.dos : tabla.ocupacion_pct.masDeDos;
 
-export interface GrupoConductores { calibre: string; cantidad: number }
+export interface GrupoConductores { calibre: string; cantidad: number; /** Ausente: el de la tubería. */ aislamiento?: Aislamiento }
 export interface PedidoLlenado {
   tipo: TipoTuberia;
   /** Los de una sola tubería: fases, neutro y tierra. */
@@ -56,8 +56,8 @@ type Medida = { n: number; ocupada_mm2: number; area_mm2?: number };
 function medir({ conductores, aislamiento }: PedidoLlenado): Medida | string {
   const grupos = conductores.filter((c) => c.cantidad !== 0);
   if (!grupos.length || grupos.some((c) => !Number.isInteger(c.cantidad) || c.cantidad < 0)) return 'La cantidad de conductores debe ser un número entero mayor que cero.';
-  const areas = grupos.map((c) => areaConductor_mm2(c.calibre, aislamiento)), falta = areas.indexOf(undefined);
-  if (falta >= 0) return `No está cargada el área del conductor ${grupos[falta].calibre} con aislamiento ${aislamiento}.`;
+  const areas = grupos.map((c) => areaConductor_mm2(c.calibre, c.aislamiento ?? aislamiento)), falta = areas.indexOf(undefined);
+  if (falta >= 0) return `No está cargada el área del conductor ${grupos[falta].calibre} con aislamiento ${grupos[falta].aislamiento ?? aislamiento}.`;
   return {
     n: grupos.reduce((s, c) => s + c.cantidad, 0),
     ocupada_mm2: grupos.reduce((s, c, i) => s + c.cantidad * areas[i]!, 0),
@@ -79,7 +79,7 @@ function resultado(p: PedidoLlenado, m: Medida, tamano: TamanoTuberia): Resultad
     if (relacion >= 2.8 && relacion <= 3.2) advertencias.push(`Tres conductores iguales se pueden trabar al halarlos: el diámetro del tubo es ${es(relacion)} veces el del conductor. Prefiere el tamaño siguiente.`);
   }
   const pasos: Paso[] = [
-    { nombre: 'Área que ocupan los conductores', formula: 'Σ n × a (Tabla 5)', sustitucion: p.conductores.filter((c) => c.cantidad).map((c) => `${c.cantidad} × ${es(areaConductor_mm2(c.calibre, p.aislamiento)!, 3)}`).join(' + '), valor: m.ocupada_mm2, unidad: 'mm²' },
+    { nombre: 'Área que ocupan los conductores', formula: 'Σ n × a (Tabla 5)', sustitucion: p.conductores.filter((c) => c.cantidad).map((c) => `${c.cantidad} × ${es(areaConductor_mm2(c.calibre, c.aislamiento ?? p.aislamiento)!, 3)}`).join(' + '), valor: m.ocupada_mm2, unidad: 'mm²' },
     { nombre: `Área permitida en ${nombreTamano(tamano)}`, formula: `${limite_pct} % × área total (Tablas 1 y 4)`, sustitucion: `${es(limite_pct / 100, 2)} × ${es(total, 0)}`, valor: permitida_mm2, unidad: 'mm²' },
     { nombre: 'Llenado', formula: 'ocupada ÷ total', sustitucion: `${es(m.ocupada_mm2)} ÷ ${es(total, 0)}`, valor: llenado_pct, unidad: '%' }
   ];

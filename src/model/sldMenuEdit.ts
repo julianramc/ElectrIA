@@ -2,6 +2,7 @@ import { tr } from '../idioma';
 import { isScheduleCircuit } from '../calc/loadSchedule';
 import type { FeederResult } from '../calc/electrical';
 import { applyRecommendation, recommend } from '../calc/sizing';
+import { sinCompartir } from '../calc/co/tuberiaCompartida';
 import { loadTypeOf } from '../calc/summary';
 import { cableTypeDef } from './cableTypes';
 import { deleteBoard } from './edit';
@@ -74,7 +75,7 @@ export function copyFeeder(project: Project, id: string): Feeder {
   while (taken.has(`${id}-${n}`)) n++;
   const { uid: _uid, fromRoom: _room, trayRoute: _tray, cadVerticalM: _vertical, lengthToCheck: _check, feedsBoardId: _feeds, ...rest } = structuredClone(f);
   const uid = newUid();
-  return { ...rest, id: `${id}-${n}`, ...(uid ? { uid } : {}) };
+  return { ...rest, ...(rest.tuberia && { tuberia: sinCompartir(rest.tuberia) }), id: `${id}-${n}`, ...(uid ? { uid } : {}) };
 }
 
 /** The copy of a load at the end of a busbar, or before another load. On another busbar it is re-sized as a move is. */

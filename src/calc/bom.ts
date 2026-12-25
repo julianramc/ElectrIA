@@ -3,6 +3,8 @@ import type { DatosPrecio } from './co/preciosReferencia';
 import { cajaMedidor, esCajaMedidor, polosTablero, puestaTierraCantidades, redTablero, salidasTablero, type LineaCantidad } from './co/cantidades';
 import { fasesCircuito } from './co/tablero';
 import { nombreTamano } from './co/tuberia';
+import { circuitosTexto, revisarTuberias } from './co/canalizacionProyecto';
+import { grupoDe, tramoPropio_m } from './co/tuberiaCompartida';
 import { tuberiaCircuito } from './co/tuberiaCircuito';
 import { tr } from '../idioma';
 import type { Board, Feeder, PointType, Project, Rmu } from '../types';
@@ -341,9 +343,11 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
     if (p.perfil === 'co' && !f.cableType && !t.fireRated) {
       // Conductores sueltos en tubería: metros de cada conductor. Sin prensaestopas ni cable armado; la tubería se mide aparte.
       add('E', `wire-conductor:${f.cableCsaMm2}`, tr`Copper conductor ${sizeText(f.cableCsaMm2)}, 75 °C (conductor metres; conduit measured separately)`, 'm', len * f.cores, f.boardId);
-      add('I', `cpc:${cpcOf(f, p)}`, tr`Equipment grounding conductor ${sizeText(cpcOf(f, p))} Cu, green (conductor metres)`, 'm', len, f.boardId);
+      // En una tubería compartida el tubo y la tierra común se cuentan una vez, abajo; aquí, solo lo que el circuito hace aparte.
+      const grupo = grupoDe(p, f), propio_m = tramoPropio_m(p, f);
+      add('I', `cpc:${cpcOf(f, p)}`, tr`Equipment grounding conductor ${sizeText(cpcOf(f, p))} Cu, green (conductor metres)`, 'm', grupo && !grupo.tuberia.tierra ? propio_m * runs : len, f.boardId);
       const t = tuberiaCircuito(p, f), v = t?.resultado.valor;
-      if (t && v) add('H', `conduit:${t.tipo}:${v.tamano.designacion_mm}`, tr`Tubería conduit ${t.nombre}, ${nombreTamano(v.tamano)}`, 'm', f.lengthM * t.tubos, f.boardId, { quantitySource: tr('Longitud del circuito por número de tuberías; curvas, uniones y cajas aparte') });
+      if (t && v) add('H', `conduit:${t.tipo}:${v.tamano.designacion_mm}`, tr`Tubería conduit ${t.nombre}, ${nombreTamano(v.tamano)}`, 'm', propio_m * t.tubos, f.boardId, { quantitySource: tr('Longitud del circuito por número de tuberías; curvas, uniones y cajas aparte') });
       continue;
     }
     if (isFinal(f)) {
@@ -363,6 +367,14 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
     add('F', `gland:${g}:${!t.armoured ? 'A2' : 'CW'}`, tr`Cable gland size ${g}, ${!t.armoured ? tr('A2 (unarmoured)') : tr('CW (armoured)')} with shroud`, 'no', 2 * runs, f.boardId);
     add('F', `lug:${f.cableCsaMm2}`, tr`Crimp lug ${f.cableCsaMm2} mm² Cu`, 'no', 2 * runs * f.cores, f.boardId);
     if (t.armoured) add('F', `lug:${cpc}`, tr`Crimp lug ${cpc} mm² Cu`, 'no', 2 * runs, f.boardId);
+  }
+
+  // Tuberías que comparten varios circuitos: sus metros, y los de la tierra común, una sola vez.
+  if (p.perfil === 'co') for (const t of revisarTuberias(p)) {
+    if (t.circuitos.every((f) => f.existing)) continue;
+    const v = t.resultado.valor, tamano = v?.llenado?.tamano, tierra_mm2 = Math.max(...t.circuitos.map((f) => cpcOf(f, p))), origen = { quantitySource: tr`${t.tuberia.nombre} de ${t.tablero.id}, compartida por los circuitos ${circuitosTexto(p, t)}: los metros se cuentan una vez` };
+    if (tamano) add('H', `conduit:${t.material.id}:${tamano.designacion_mm}`, tr`Tubería conduit ${t.material.nombre}, ${nombreTamano(tamano)}`, 'm', t.longitud_m, t.tablero.id, origen);
+    if (!t.tuberia.tierra) add('I', `cpc:${tierra_mm2}`, tr`Equipment grounding conductor ${sizeText(tierra_mm2)} Cu, green (conductor metres)`, 'm', t.longitud_m, t.tablero.id, origen);
   }
 
   // EV chargers: the charger itself (its breaker, RCD and cable are the circuit's lines above).

@@ -15,7 +15,7 @@ Actualizado: 24 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | 4. Media tensión | Hecha | Ninguna |
 | 5. Copiloto IA y rayos | En curso | Probar la 5.2 en el celular, y 5.6 (falta la norma) |
 | 6. Pulido y publicación | En curso | 6.3 y 6.5 |
-| 7. Consolidación v1.0 e ingeniería avanzada | Planeada | 7.1 a 7.7; Julián dice con cuál se arranca |
+| 7. Consolidación v1.0 e ingeniería avanzada | En curso | Hecha la 7.2a; Julián dice cuál sigue |
 | G. Guías de instalación | En curso | G.1 a G.4, G.6 y G.7 hechas; falta G.5 |
 
 **Lo que sigue depende de Julián:** probar la IA en su celular (5.2), la 6.3 (publicar la página) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
@@ -79,7 +79,7 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 - [ ] **Otros estudios en 120/240 V** (`SIN_ADAPTAR` en `src/calc/sistema.ts`): lazo de tierra, arranque de motores, flujo desbalanceado, plantas, por unidad, factor de potencia, solar y OpenDSS.
 - [x] **Corridas en paralelo:** se puede decir que cada una va en su propio tubo (hecho en la 2.7).
 - [x] **Tierra de equipos:** crece con las fases, 250.122(B) (hecho en la 2.7).
-- [ ] **Varios circuitos en la misma tubería:** falta poder juntarlos para revisar el llenado y bajar la ampacidad. Hoy cada circuito va en su tubo. Es la 7.2a.
+- [x] **Varios circuitos en la misma tubería:** se juntan en el cuadro de cargas (hecho en la 7.2a).
 - [x] **Precios:** la app trae precios de referencia en pesos, publicados o estimados y marcados (3.6). Julián puede poner los suyos encima.
 
 ## Fase 2: solar y conductores
@@ -170,7 +170,7 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 
 ## Fase 7: consolidación v1.0 e ingeniería avanzada para Colombia
 
-Pedida por Julián el 24 dic 2026 después de revisar toda la app. Este es el plan: **no hay código de la fase todavía.** Él lo revisa y dice con qué tarea se arranca.
+Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con qué tarea se sigue. **Hecha:** 7.2a.
 
 **Reglas de la fase**, además de `AGENTS.md`:
 
@@ -184,8 +184,8 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Este es el pl
 | 7.1a | APK de versión, firmado y listo para publicar | `CLAVE_APK`, que guarda Julián |
 | 7.1b | Protección contra enlaces plantados en Windows | Nada |
 | 7.1c | Herramientas IEC y DEWA marcadas en perfil Colombia | Nada |
-| 7.2a | Varios circuitos en una misma tubería | Nada |
-| 7.2b | Varios circuitos en una bandeja | 7.2a y el art. 392 |
+| 7.2a | Varios circuitos en una misma tubería | Hecha |
+| 7.2b | Varios circuitos en una bandeja | El art. 392 |
 | 7.3a | Barraje con inyección solar (regla del 120 %) | El art. 705 |
 | 7.3b | Batería en el unifilar y en la memoria | Los arts. 480, 690, 706 y 710 |
 | 7.3c | Análisis financiero solar | Nada |
@@ -197,10 +197,9 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Este es el pl
 | 7.7a | Selector de operador de red | Nada; los datos de otros operadores los pasa Julián |
 | 7.7b | Búsqueda del RETIE: cuidar y mejorar lo que ya hay | Nada |
 
-**Orden sugerido:** 7.2a, 7.6a, 7.1b y 7.1c, 7.4, 7.5b, 7.3c, 7.6b, 7.7a y 7.7b. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
+**Orden sugerido:** 7.6a, 7.1b y 7.1c, 7.4, 7.5b, 7.3c, 7.6b, 7.7a y 7.7b. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
 
-**Por qué primero la 7.2a:** es el único punto encontrado en la revisión donde la app puede dar hoy un calibre menor del que toca. Calcula cada circuito como si fuera solo en su tubo, y en obra casi siempre van varios juntos.
-Las tablas que usa ya están en la app: ampacidades y factores, revisados contra la página; tuberías, contrastadas con el Anexo C.
+**Por qué sigue la 7.6a:** el primer APK con clave fija obliga a desinstalar una última vez, y sin un respaldo completo se pierden los proyectos guardados.
 
 ### 7.1 Empaquetado y seguridad v1.0
 
@@ -229,20 +228,11 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
 
 ### 7.2 Varios circuitos en una misma canalización
 
-**Ya está:** tubo mínimo y llenado (`src/calc/co/tuberia.ts`), factor de la Tabla 310.15(B)(3)(a) (`src/calc/co/ampacidad.ts`) y tubería por circuito (`src/calc/co/tuberiaCircuito.ts`). Falta juntar circuitos: es la mejora que quedó anotada en la Fase 1.
+**Ya está:** tubo mínimo y llenado (`src/calc/co/tuberia.ts`), factor de la Tabla 310.15(B)(3)(a) (`src/calc/co/ampacidad.ts`) y tubería por circuito (`src/calc/co/tuberiaCircuito.ts`).
 
-- [ ] **7.2a Tubería compartida.**
-  - **Datos:** una lista de canalizaciones en el proyecto (nombre, tipo, aislamiento, tamaño fijo o automático, metros compartidos), y en cada circuito a cuál pertenece. Solo se juntan circuitos del mismo tablero.
-  - **Portadores:** se cuentan los que llevan corriente. La tierra no cuenta, pero sí ocupa espacio. El neutro cuenta o no según 310.15(B)(5) (por leer): mientras tanto cuenta siempre, del lado seguro.
-  - **Ampacidad:** el factor va a todos los circuitos del tubo. Como depende de cuántos conductores hay y no de su calibre, se calcula una vez y no hay vueltas; solo se recuenta si un circuito pasa a conductores en paralelo.
-  - **Llenado:** 53, 31 y 40 % para uno, dos y tres o más conductores, y 60 % en niples de hasta 0,6 m. Calibres y aislamientos mezclados.
-  - **Tierra:** una sola para el tubo, con la protección más grande, 250.122(C) (por leer).
-  - **Cantidades:** los metros compartidos se cuentan una vez. Cada circuito suma solo su tramo propio, y una tierra común no se repite.
-  - **Pantalla:** en el cuadro de cargas se escogen los circuitos y se juntan. Una tarjeta muestra portadores, factor, llenado y los circuitos que subieron de calibre por eso.
-  - **Archivos:** nuevo `src/calc/co/canalizacion.ts`; `src/types.ts`, `src/calc/cableTable.ts` (`tendidoDe`), `src/calc/installation.ts`, `src/calc/runs.ts` (la huella de lo ya calculado debe incluirla), `src/calc/bom.ts`,
-    `src/calc/co/cantidades.ts`, `src/docs/memoria.ts`, `src/docs/cuadroCargas.ts`, `src/components/CamposTuberia.tsx` y la vista del cuadro de cargas.
-  - **Cierra cuando** cinco ramales de 120 V y 16 A en un tubo dan 10 portadores y factor 0,50, el 12 AWG baja a 12,5 A y la app sube el calibre; el mismo proyecto sin juntar da lo de hoy; 20 m compartidos por tres circuitos suman 20 m de tubo y no 60;
-    y recalcular 50 circuitos sigue por debajo de 300 ms.
+- [x] **7.2a Tubería compartida.** En el cuadro de cargas se marcan los circuitos que van juntos y se ve qué calibres suben antes de cambiar nada. La app cuenta los conductores con corriente, baja la ampacidad de todos, escoge el tubo por
+  el llenado conjunto y lleva todo al cuadro, las cantidades y la memoria. Cinco ramales de 120 V dan 10 conductores y factor 0,50; 20 m compartidos por tres circuitos suman 20 m de tubo. Un proyecto sin tuberías compartidas da lo mismo de antes.
+  Falta leer 310.15(B)(5), para saber cuándo no cuenta el neutro, y confirmar 250.122(C), la tierra común (ver `CONTINUAR.md`).
 - [ ] **7.2b Bandeja portacables.** Va aparte porque la regla es otra: el llenado de una bandeja no es el 40 % del capítulo 9 sino el del art. 392 (392.22), y el factor por agrupamiento no se aplica contando todos los
   conductores de la bandeja (392.80). Hoy la app la dimensiona con los factores de la IEC 60364-5-52.
   - **Falta:** leer el art. 392 y pasar la bandeja a ese criterio en perfil Colombia. El RETIE L3 3.17.6.2 permite adoptar el montaje de la IEC: mientras no esté el artículo, queda la IEC con su etiqueta (7.1c).
