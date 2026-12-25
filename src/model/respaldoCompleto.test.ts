@@ -110,6 +110,13 @@ describe('respaldo completo: archivos dañados', () => {
     ]);
   });
 
+  it('una lista que esta versión no conoce no se escribe', async () => {
+    for (const clave of ['lvds.projects', 'toString']) {
+      const r = await leerRespaldo(await alterar(await base(), 'indice.json', (t) => t.replace('"de": "lvds.priceLists"', `"de": "${clave}"`)));
+      expect([r.listas, r.fallos]).toEqual([[], [expect.stringContaining('esta versión de la app no la conoce')]]);
+    }
+  });
+
   it('sin índice, cortado a la mitad o de otra cosa no se abre, y dice por qué', async () => {
     const bien = await base();
     await expect(leerRespaldo(bien.slice(0, bien.length / 2), 'r.zip')).rejects.toThrow('r.zip está incompleto o dañado: no se puede abrir como .zip');

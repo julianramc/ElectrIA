@@ -202,7 +202,7 @@ export async function leerRespaldo(bytes: Uint8Array, nombre = 'El archivo', ava
     if (p) r.proyectos.push(await leido(p, ids, async () => ({ proyecto: comoProyecto(await abrir(x), x.de), puntos: (await Promise.all(suyos.map(abrir))) as Checkpoint[] })));
   }
   for (const x of archivos.filter((y) => y.tipo === 'lista')) {
-    const valor = await revisar(x, LISTAS[x.de] ?? x.nombre, (v) => { if (!(x.de in LISTAS)) throw new Error('esta versión de la app no la conoce'); return v; });
+    const valor = await revisar(x, LISTAS[x.de] ?? x.nombre, (v) => { if (!Object.keys(LISTAS).includes(x.de)) throw new Error('esta versión de la app no la conoce'); return v; });
     if (valor !== undefined) r.listas.push({ clave: x.de, valor });
   }
   const conocidas = new Set([INDICE, ...archivos.map((x) => x.ruta)]);

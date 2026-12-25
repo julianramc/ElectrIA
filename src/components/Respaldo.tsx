@@ -123,7 +123,7 @@ function Revision({ nombre, leido, c, decisiones, onDecidir, ocupado, onImportar
           {chocan.map((p) => (
             <div key={p.i} className="ed-respaldo-choque">
               <strong>{p.de.nombre}</strong>
-              <span className="ed-nota">{p.aqui ? `Aquí, del ${fmtDateTime(p.aqui.fecha)}` : 'Viene dos veces, con contenido distinto'}{p.de.fecha ? `. ${p.aqui ? 'En el respaldo' : 'Esta es'}, del ${fmtDateTime(p.de.fecha)}` : ''}.</span>
+              <span className="ed-nota">{p.aqui ? `Aquí${p.aqui.nombre === p.de.nombre ? '' : ` se llama «${p.aqui.nombre}»`}, del ${fmtDateTime(p.aqui.fecha)}` : 'Viene dos veces, con contenido distinto'}{p.de.fecha ? `. ${p.aqui ? 'En el respaldo' : 'Esta es'}, del ${fmtDateTime(p.de.fecha)}` : ''}.</span>
               <Selector etiqueta={`Qué hacer con ${p.de.nombre}`} opciones={p.aqui ? PROYECTO : PROYECTO.filter((o) => o.id !== 'reemplazar')} valor={que(p.i) === 'reemplazar' && !p.aqui ? 'ambos' : que(p.i)} onCambio={(v) => onDecidir({ [p.i]: v })} />
             </div>
           ))}

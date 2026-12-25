@@ -575,6 +575,6 @@ Al contrastar el pedido con el código y las normas quedó esto, para no repetir
     El APK instalado hoy (PR 30) no trae el respaldo: antes de desinstalarlo se descarga cada proyecto a mano. La lista de precios que usa cada proyecto va dentro de su archivo, y se recupera con «Guardar para otros proyectos».
 - **Normas por leer:** arts. 392, 480, 625, 690, 705, 706 y 710 y la Tabla 430.250 de la NTC 2050, con sus páginas en `FASES.md`.
 
-**Estado de las pruebas al cerrar la 7.6a** (Linux, Node 22.24, 24 dic 2026): `npm test`, 10.084 pasan, 17 omitidas y 0 fallan; `typecheck`, `lint`, `check:normas` y `check:privacy` pasan.
+**Estado de las pruebas al cerrar la 7.6a** (Linux, Node 22.24, 24 dic 2026): `npm test`, 10.085 pasan, 17 omitidas y 0 fallan; `typecheck`, `lint`, `check:normas` y `check:privacy` pasan.
 
 **Estado de las pruebas al cerrar el plan** (Linux, Node 22.24, 24 dic 2026): `npm test`, 10.001 pasan, 17 omitidas y 0 fallan; `typecheck`, `lint` y `check:normas` pasan. El plan no cambia código.
