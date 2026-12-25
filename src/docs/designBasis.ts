@@ -104,6 +104,15 @@ const METHOD_STANDARDS: { standard: string; studies: StudyReportKind[]; used: st
   { standard: 'IEC 61439-6', studies: ['busbar'], used: tr('Busbar trunking ratings') }
 ];
 
+/** Las de un proyecto en perfil Colombia: lo que ya sale de la NTC 2050 lo dice, y lo que sigue la IEC también. */
+const METODOS_COLOMBIA: typeof METHOD_STANDARDS = [
+  { standard: 'NTC 2050, Tabla 310.15(B)(16)', studies: ['lf', 'cable'], used: 'Ampacidad de los conductores, con sus correcciones por temperatura y por agrupamiento' },
+  { standard: 'NTC 2050, 240.4 y 240.6(A)', studies: ['cable'], used: 'Protección de los conductores contra sobrecorriente y valores normalizados' },
+  { standard: 'NTC 2050, 110.9', studies: ['sc', 'cable'], used: 'Capacidad de interrupción de las protecciones' },
+  { standard: 'NTC 2050, Tabla 250.122', studies: ['earth'], used: 'Conductor de puesta a tierra de los equipos' },
+  ...METHOD_STANDARDS.filter((m) => !['IEC 60364-5-52', 'IEC 60364-4-43', 'IEC 60364-5-54'].includes(m.standard)).map((m) => ({ ...m, standard: `${m.standard} (criterio IEC)` }))
+];
+
 /** Builds the report data. `studies` are the studies in this report; `statuses` their results (from the sections). */
 export function buildDesignBasis(project: Project, studies: { key: StudyReportKind; title: string; statuses: Status[] }[]): DesignBasis {
   const sys = systemSummary(project);
@@ -183,7 +192,7 @@ export function buildDesignBasis(project: Project, studies: { key: StudyReportKi
     project: (project.standards ?? []).map((s) => s.trim()).filter(Boolean),
     authority: brief?.authority?.trim() || undefined,
     reference: project.designReference ? `${project.designReference.name} (version ${project.designReference.version}, applied ${fmtDate(project.designReference.appliedAt)})` : undefined,
-    methods: METHOD_STANDARDS.filter((m) => m.studies.some((k) => keys.has(k))).map(({ standard, used }) => ({ standard, used }))
+    methods: (project.perfil === 'co' ? METODOS_COLOMBIA : METHOD_STANDARDS).filter((m) => m.studies.some((k) => keys.has(k))).map(({ standard, used }) => ({ standard, used }))
   };
 
   // Design criteria

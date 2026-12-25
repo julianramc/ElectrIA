@@ -50,5 +50,6 @@ export const COMO: readonly { tema: string; pasos: string }[] = [
   { tema: 'calcular, correr, actualizar resultados', pasos: 'Toca «Calcular», arriba (F5 en el PC). Los calibres se actualizan solos al escribir; los estudios, al calcular.' },
   { tema: 'balancear fases, repartir la carga', pasos: 'En el cuadro de cargas del tablero, toca «Balancear fases». Los circuitos cambian de puesto y de fase.' },
   { tema: 'cambiar entre claro y oscuro, apariencia', pasos: 'En Preferencias, Apariencia, escoge oscuro, claro o AMOLED.' },
+  { tema: 'dewa, dubai, addc, etihad', pasos: 'Los formularios y valores de Dubái y Abu Dabi no aplican en Colombia, así que no se muestran. Vuelven a salir al pasar el proyecto al perfil IEC, en Ajustes del proyecto. Para entregar usa el cuadro de cargas y la memoria de cálculo.' },
   { tema: 'pasar el proyecto del celular al computador', pasos: 'Guarda el archivo .lvds con «Guardar como» en tu nube, por ejemplo Drive, y ábrelo en el PC con «Abrir».' }
 ];

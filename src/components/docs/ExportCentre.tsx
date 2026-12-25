@@ -5,20 +5,21 @@ import type { CalcRun, StudyKey } from '../../calc/runs';
 import { renderPdf, safeFileName, saveBinary } from '../../util/files';
 import { revisionStamp } from '../../model/revisions';
 import { ExportBar, Page } from '../ui';
-import { CATALOGUE, CATEGORIES, unavailable, type ExportContext } from './exportCatalogue';
+import { CATEGORIES, catalogueOf, marcaDocumento, unavailable, type ExportContext } from './exportCatalogue';
 
 /** Export centre: every PDF document in one list, by the seven groups of the PDF plan. Tick the
  * documents and export them as a zip of PDFs or as one PDF with a bookmark per document. Each
  * document is the same as from its own page; those pages keep their own export buttons. */
 export default function ExportCentre({ project, run, stale, onStatus }: { project: Project; run?: CalcRun; stale: StudyKey[]; onStatus: (m: string) => void }) {
   const ctx: ExportContext = useMemo(() => ({ project, run, stale }), [project, run, stale]);
-  const why = useMemo(() => Object.fromEntries(CATALOGUE.map((e) => [e.key, unavailable(e, ctx)])), [ctx]);
+  const lista = useMemo(() => catalogueOf(project), [project.perfil]); // eslint-disable-line react-hooks/exhaustive-deps
+  const why = useMemo(() => Object.fromEntries(lista.map((e) => [e.key, unavailable(e, ctx)])), [ctx, lista]);
   const [picked, setPicked] = useState<Set<string>>(() => new Set());
   const [busy, setBusy] = useState('');
-  const chosen = CATALOGUE.filter((e) => picked.has(e.key) && !why[e.key]);
+  const chosen = lista.filter((e) => picked.has(e.key) && !why[e.key]);
   const desktop = typeof window !== 'undefined' && !!window.lvds?.files?.pdfBytes;
   const toggle = (k: string) => setPicked((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
-  const pickAll = (on: boolean) => setPicked(new Set(on ? CATALOGUE.filter((e) => !why[e.key]).map((e) => e.key) : []));
+  const pickAll = (on: boolean) => setPicked(new Set(on ? lista.filter((e) => !why[e.key]).map((e) => e.key) : []));
 
   async function exportAs(kind: 'zip' | 'merged') {
     setBusy(kind);
@@ -75,19 +76,19 @@ export default function ExportCentre({ project, run, stale, onStatus }: { projec
         <button className="chip" disabled={!desktop || !chosen.length || !!busy} onClick={() => exportAs('zip')} title={desktop ? undefined : tr('PDF export needs the desktop app')}>{busy === 'zip' ? tr('Exporting…') : tr`Zip of PDFs (${chosen.length})`}</button>
         <button className="chip primary" disabled={!desktop || !chosen.length || !!busy} onClick={() => exportAs('merged')} title={desktop ? undefined : tr('PDF export needs the desktop app')}>{busy === 'merged' ? tr('Exporting…') : tr('One PDF')}</button>
       </ExportBar>
-      {CATEGORIES.map((cat, i) => {
-        const entries = CATALOGUE.filter((e) => e.category === cat);
+      {CATEGORIES.filter((cat) => lista.some((e) => e.category === cat)).map((cat, i) => {
+        const entries = lista.filter((e) => e.category === cat);
         return (
           <section key={cat} className="card export-group">
             <h3>{i + 1}. {cat}</h3>
             <table className="schedule"><tbody>
               {entries.map((e) => {
-                const reason = why[e.key];
+                const reason = why[e.key], marca = marcaDocumento(e, project);
                 return (
                   <tr key={e.key} className={reason ? 'm' : undefined}>
                     <td style={{ width: 28 }}><input type="checkbox" aria-label={e.title} disabled={!!reason} checked={!reason && picked.has(e.key)} onChange={() => toggle(e.key)} /></td>
                     <td style={{ width: '30%' }}><b>{e.title}</b></td>
-                    <td style={{ whiteSpace: 'normal' }}>{e.description}{reason && <div className="warn">{reason}</div>}</td>
+                    <td style={{ whiteSpace: 'normal' }}>{e.description}{marca && <> <span className="ed-criterio-marca" title={marca.nota}>{marca.etiqueta}</span></>}{reason && <div className="warn">{reason}</div>}</td>
                   </tr>
                 );
               })}

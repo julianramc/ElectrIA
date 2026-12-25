@@ -1,3 +1,4 @@
+import { sintonia_Hz } from '../calc/sintonia';
 import { tr } from '../idioma';
 import TxKvaPicker from './TxKvaPicker';
 import { txKvaPatch, txSizeOptions } from '../model/transformers';
@@ -174,8 +175,8 @@ export default function FeederForm({
               <select value={f.detunedPct ?? ''} onChange={(e) => set('detunedPct', e.target.value ? +e.target.value : undefined)}>
                 <option value="">{tr('None')}</option>
                 <option value={5.67}>{tr('5.67 % (tuned to 210 Hz)')}</option>
-                <option value={7}>{tr('7 % (tuned to 189 Hz)')}</option>
-                <option value={14}>{tr('14 % (tuned to 134 Hz)')}</option>
+                <option value={7}>{tr`7 % (tuned to ${sintonia_Hz(7)} Hz)`}</option>
+                <option value={14}>{tr`14 % (tuned to ${sintonia_Hz(14)} Hz)`}</option>
               </select>
             </label>
           </>

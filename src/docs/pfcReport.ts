@@ -1,3 +1,4 @@
+import { marcaDe } from '../model/criterio';
 import { tr } from '../idioma';
 import type { Project } from '../types';
 import { calcPfc, pfText, phasorSvg, powerTriangleSvg, type PfcCalcInput, type PfcCalcResult } from '../calc/pfcCalc';
@@ -24,7 +25,7 @@ export function pfcReportHtml(project: Project, input: PfcCalcInput, r: PfcCalcR
     [tr`Current at ${input.voltageV} V (A)`, String(fig.current(r.i1)), String(fig.current(r.i2))],
     ...(r.transformer ? [[tr`Transformer loading (${r.transformer.kva} kVA) (%)`, String(fig.loading(r.transformer.before)), String(fig.loading(r.transformer.after))] as [string, string, string]] : [])
   ];
-  const inputs: [string, string][] = [[tr('Input'), MODE[input.mode]], [tr('System'), `${input.voltageV} V, 3-phase, 50 Hz`], [tr('Target PF'), String(input.targetPf)], [tr('Step size'), `${input.stepKvar} kvar`],
+  const inputs: [string, string][] = [[tr('Input'), MODE[input.mode]], [tr('System'), `${input.voltageV} V, ${project.perfil === 'co' ? 'trifásico, 60 Hz' : '3-phase, 50 Hz'}`], [tr('Target PF'), String(input.targetPf)], [tr('Step size'), `${input.stepKvar} kvar`],
     [tr('Harmonics'), input.thdIPct !== undefined ? tr`Current THD ${input.thdIPct} %` : input.harmonics === 'none' ? tr('No significant non-linear load') : input.harmonics === 'some' ? tr('Some non-linear load (VFDs, UPS, LED)') : tr('High non-linear load')]];
   if (input.mode === 'loads') inputs.push([tr('Loads'), (input.loads ?? []).map((l) => tr`${l.qty} × ${esc(l.name)} ${l.kw} kW PF ${l.pf}`).join('; ')]);
   const body = `<style>
@@ -53,5 +54,5 @@ export function pfcReportHtml(project: Project, input: PfcCalcInput, r: PfcCalcR
   <h2>${tr('Other targets')}</h2><table><thead><tr><th class="n">${tr('Target PF')}</th><th class="n">${tr('Required (kvar)')}</th><th class="n">${tr('Standard bank (kvar)')}</th><th class="n">Switched in · PF achieved with ${r.stepKvar} kvar steps</th></tr></thead><tbody>${r.compare.map((c) => `<tr><td class="n">${fig.ratio(c.pf)}</td><td class="n">${fig.power(c.kvar)}</td><td class="n">${fig.plain(c.bank)}</td><td class="n">${c.activeKvar} kvar · ${fig.pf3(c.achievedPf)}${c.reached ? '' : ' <span class="warn">(not reached)</span>'}</td></tr>`).join('')}</tbody></table>
   ${r.warnings.length ? `<h2>${tr('Notes')}</h2><ul>${r.warnings.map((w) => `<li class="warn">${esc(w)}</li>`).join('')}</ul>` : ''}
   <p class="m">Minimum power factor required: ${rule('pfMinimum').toFixed(2)}. Detuning recommendations are indicative — confirm with a harmonic survey where VFDs, UPS or large LED loads are present.</p>`;
-  return printDoc(project, { title: tr`${project.name} — power factor correction`, headRight: tr('Power factor correction'), footer: docFooter(project), body });
+  return printDoc(project, { title: tr`${project.name} — power factor correction`, headRight: tr('Power factor correction'), footer: docFooter(project), marca: marcaDe(project, 'pfc'), body });
 }

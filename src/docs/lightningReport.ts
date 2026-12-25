@@ -1,3 +1,4 @@
+import { marcaDe } from '../model/criterio';
 import { tr } from '../idioma';
 import { AIR_METHODS, airResultText, lightningProtection, lpsLayout, type LpsInputs, type LpsResult } from '../calc/lightningProtection';
 import { lightningRisk, RISK_COMPONENTS, RISK_DAMAGE_LABEL, RISK_LEVELS, RISK_NOTE, riskLevelLabel, riskOutlineSketch, riskScope, riskStarted, riskText, studyRiskInputs, type RiskInputs, type RiskResult } from '../calc/lightningRisk';
@@ -226,5 +227,5 @@ export function buildLightningReportHtml(project: Project, keys: LpsSectionKey[]
     if (!pairs && !table && !drawing && !notes) return '';
     return `<h2>${esc(b.title)}</h2>${pairs}${table}${drawing}${notes}`;
   }).join('');
-  return printDoc(project, { title: tr`${project.name} — Lightning protection`, headRight: tr('Lightning protection'), footer: docFooter(project), body: `<style>${SHEET_CSS}</style><section class="sheet">${sheetHead(tr('Lightning protection — concept calculation'))}${body}</section>` });
+  return printDoc(project, { title: tr`${project.name} — Lightning protection`, headRight: tr('Lightning protection'), footer: docFooter(project), marca: marcaDe(project, 'lightning'), body: `<style>${SHEET_CSS}</style><section class="sheet">${sheetHead(tr('Lightning protection — concept calculation'))}${body}</section>` });
 }

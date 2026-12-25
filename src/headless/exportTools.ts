@@ -1,3 +1,4 @@
+import { marcaTexto } from '../model/criterio';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -5,7 +6,7 @@ import { z } from 'zod';
 import { buildDashboard } from '../calc/dashboard';
 import { buildBom } from '../calc/bom';
 import { runCalculations } from '../calc/runs';
-import { CATALOGUE, unavailable, type ExportContext } from '../components/docs/exportCatalogue';
+import { CATALOGUE, catalogueOf, marcaDocumento, unavailable, type ExportContext } from '../components/docs/exportCatalogue';
 import { buildBoqWorkbook } from '../docs/boqWorkbook';
 import { buildFormWorkbook, workbookBytes } from '../docs/formWorkbook';
 import { fillLoadScheduleTemplate } from '../docs/xlsxTemplate';
@@ -170,8 +171,8 @@ export const EXPORT_TOOLS: Tool[] = [
       const c = exportContext(p);
       const r = findRenderer();
       return {
-        reports: CATALOGUE.map((e) => ({ report: e.key, title: e.title, group: e.category, ...(unavailable(e, c) ? { unavailable: unavailable(e, c) } : {}) })),
-        workbooks: [{ tool: 'export_forms_xlsx', title: 'DEWA connected load, MD, TCL and DB schedule forms (.xlsx)' }, { tool: 'export_boq_xlsx', title: 'Bill of quantities (.xlsx)' }, { tool: 'export_schedule_template', title: 'DB load schedules in your own Excel template (.xlsx)' }],
+        reports: catalogueOf(p).map((e) => ({ report: e.key, title: e.title, group: e.category, ...(marcaDocumento(e, p) ? { criterio: marcaTexto(marcaDocumento(e, p)) } : {}), ...(unavailable(e, c) ? { unavailable: unavailable(e, c) } : {}) })),
+        workbooks: [{ tool: 'export_forms_xlsx', title: p.perfil === 'co' ? 'Cuadros de cargas de los tableros (.xlsx)' : 'DEWA connected load, MD, TCL and DB schedule forms (.xlsx)' }, { tool: 'export_boq_xlsx', title: 'Bill of quantities (.xlsx)' }, { tool: 'export_schedule_template', title: 'DB load schedules in your own Excel template (.xlsx)' }],
         documents: [{ tool: 'export_spec_docx', title: 'Specification as a Word document (.docx)' }],
         drawings: [
           { tool: 'export_dxf', drawing: 'earthing', title: 'Earthing schematic (.dxf)', ...(earthingLayout(p).items.length ? {} : { unavailable: 'No equipment to earth' }) },
@@ -193,7 +194,8 @@ export const EXPORT_TOOLS: Tool[] = [
     },
     usesProject: true, writes: true,
     run: (a, ctx) => runExport(a, ctx, 'export_report', (p) => {
-      const entry = CATALOGUE.find((e) => e.key === a.report)!;
+      const entry = catalogueOf(p).find((e) => e.key === a.report);
+      if (!entry) throw new Error('Este documento es un formulario de Dubái y no se ofrece en un proyecto con perfil Colombia.');
       const c = exportContext(p);
       const why = unavailable(entry, c);
       if (why) throw new Error(`${entry.title} cannot be made: ${why}.`);

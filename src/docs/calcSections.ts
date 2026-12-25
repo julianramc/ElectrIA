@@ -80,7 +80,7 @@ export function structureSection(s: Section, data: CalcData, scope: Scope): Sect
       s.criteria = [
         [tr('Ambient'), `${p.ambientC} °C`],
         ...(buried ? [[tr('Ground (buried cables)'), tr`${p.groundTempC ?? 20} °C, soil ${p.soilResistivityKmW ?? 2.5} K·m/W`] as [string, string]] : []),
-        [tr('Criteria'), tr`Ib ≤ In ≤ Iz (IEC 60364-4-43), ΔV ≤ ${p.vdLimitPct} %, Icu ≥ Ik″`]
+        [tr('Criteria'), p.perfil === 'co' ? `Ib ≤ In ≤ Iz (NTC 2050, 240.4), ΔV ≤ ${p.vdLimitPct} %, Icu ≥ Ik″` : tr`Ib ≤ In ≤ Iz (IEC 60364-4-43), ΔV ≤ ${p.vdLimitPct} %, Icu ≥ Ik″`]
       ];
       break;
     }

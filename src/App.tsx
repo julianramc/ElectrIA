@@ -2,8 +2,9 @@ import { enEspanol, tr } from './idioma';
 import { setProjectCables } from './calc/cableTable';
 import { setPerfil } from './calc/perfilActivo';
 import { fasesTexto } from './calc/sistema';
+import { marcaDe, marcaParte, ocultaEn } from './model/criterio';
 import { estudioDisponible, inicioColombia, nuevoEnColombia } from './model/perfil';
-import { EstudioNoDisponible } from './components/PerfilNormas';
+import { EstudioNoDisponible, MarcaCriterio, PaginaOculta } from './components/PerfilNormas';
 import { pickProject } from './model/projectStore';
 import { autoCheckpoint } from './model/checkpoints';
 import { chooseProjectFile, downloadProjectFile } from './util/webApp';
@@ -1530,7 +1531,7 @@ export default function App() {
     for (const sh of setOf(project).sheets) {
       out.push({ id: `s:${sh.id}`, group: tr('Drawing sheets'), label: sh.number, hint: sh.title, run: () => { setSheetTab(sh.id); setView('drawings'); } }); // opens it in Design CAD → Sheets
     }
-    for (const [v, label] of PALETTE_PAGES) if (estudioDisponible(project, v) && (!SOLO_COLOMBIA.includes(v) || project.perfil === 'co')) out.push({ id: `p:${v}`, group: tr('Pages'), label, run: () => setView(v) });
+    for (const [v, label] of PALETTE_PAGES) if (estudioDisponible(project, v) && !ocultaEn(project, v) && (!SOLO_COLOMBIA.includes(v) || project.perfil === 'co')) out.push({ id: `p:${v}`, group: tr('Pages'), label, hint: marcaDe(project, v)?.etiqueta, run: () => setView(v) });
     return out;
   }
 
@@ -2390,14 +2391,15 @@ export default function App() {
                 onStatus={setStatus}
               />
             )}
-            {view === 'design-references' && (
+            {view === 'design-references' && !ocultaEn(project, view) && (
               <DesignReferencesView
                 project={project}
                 onApply={(ref) => setProject((p) => p.boards.reduce((q, b) => refreshBoard(q, b.id), applyReference(p, ref)), { step: true })}
                 onStatus={setStatus}
               />
             )}
-            {!estudioDisponible(project, view) && <EstudioNoDisponible onAjustes={() => setShowSettings(true)} />}
+            {ocultaEn(project, view) && <PaginaOculta ficha={ocultaEn(project, view)!} onAjustes={() => setShowSettings(true)} />}
+            {!estudioDisponible(project, view) ? <EstudioNoDisponible onAjustes={() => setShowSettings(true)} /> : <MarcaCriterio marca={marcaDe(project, view)} />}
             {view === 'engines' && estudioDisponible(project, view) && (
               <>
                 <section className="stage"><h3>{tr('Load flow — engine comparison')}</h3></section>
@@ -2410,11 +2412,13 @@ export default function App() {
             {view === 'transformador' && <TransformadorNormas project={project} onChange={(p) => setProject(p, { step: true })} />}
             {view === 'acometida' && <AcometidaNormas project={project} onChange={(p) => setProject(p, { step: true })} />}
             {view === 'earthing' && project.perfil === 'co' && <PuestaTierraNormas project={project} onChange={(p) => setProject(p, { step: true })} />}
+            {view === 'earthing' && <MarcaCriterio marca={marcaParte(project, 'falla-tierra')} />}
             {view === 'earthing' && <EarthingStudy project={calcProject} focus={focus} onClearFocus={() => setFocus(null)} onSelectFeeder={(id) => { setView('design'); selectFeeder(id); }} />}
             {/* Pages that also change the design act on the live project, so
                 they only apply changes while their results are up to date. */}
             {view === 'selection' && <SelectionStudy project={calcProject} focus={focus} onClearFocus={() => setFocus(null)} onChange={staleKeys.length ? blocked : setProject} />}
             {view === 'coordination' && project.perfil === 'co' && <ProteccionesNormas project={project} onChange={(p) => setProject(p, { step: true })} />}
+            {view === 'coordination' && <MarcaCriterio marca={marcaParte(project, 'selectividad')} />}
             {view === 'coordination' && <CoordinationStudy project={calcProject} board={board?.id} onBoard={setActiveBoardId} />}
             {view === 'sizing' && <TransformerGeneratorStudy project={project} onStatus={setStatus} onOpen={(v, kva) => { if (v === 'panels') setEmgKva(kva); setView(v); }} onChange={(p) => setProject(p, { step: true })} />}
             {(view === 'drawings' || view === 'drawing-register') && (
@@ -2492,6 +2496,7 @@ export default function App() {
             )}
             {view === 'study-reports' && <StudyReportsView project={project} me={{ preparedBy: signature(prefs.profile), checkedBy: prefs.profile.checkedBy }} run={run} stale={stale} onRun={runNow} onChange={setProject} onStatus={setStatus} />}
             {view === 'calculators' && project.perfil === 'co' && <HerramientasBolsillo />}
+            {view === 'calculators' && <MarcaCriterio marca={marcaParte(project, 'rapidos')} />}
             {view === 'calculators' && <QuickCalcs project={project} />}
             {view === 'panels' && <PanelsPage key={`${panelsTx ?? 0}-${emgKva ?? ''}`} emergencyKva={emgKva} initialTab={repeatRoot ? 'repeat' : undefined} repeatRoot={repeatRoot} project={project} onChange={(p) => setProject(p, { step: true })} onStatus={setStatus} onBuilding={() => setView('building')}
               onCreated={(next, m, added) => { setProject(next, { step: true }); setCreatedPanelIds(added); setStatus(m); }} />}
@@ -2500,7 +2505,7 @@ export default function App() {
               onCreate={(next, m) => { setProject(next, { step: true }); setStatus(m); }} onSettings={() => setShowSettings(true)} />}
             {view === 'earth-schematic' && <EarthingView project={project} onChange={(p) => setProject(p, { step: true })} onSheets={openEarthSheet} />}
             {view === 'enclosure' && <EnclosureSizing key={board?.id} project={project} boardId={board?.id} onChange={(p) => setProject(p, { step: true })} onStatus={setStatus} />}
-            {view === 'substation-area' && <SubstationAreaView project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} />}
+            {view === 'substation-area' && !ocultaEn(project, view) && <SubstationAreaView project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} />}
             {view === 'ups' && <UpsStudy project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} />}
             {view === 'solar' && <SolarStudy project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} onGuia={(g) => { setGuiaSolar(g); setView('guias'); }} />}
             {view === 'lightning' && <LightningStudy project={project} onChange={(p, step) => setProject(p, step ? { step: true } : undefined)} onStatus={setStatus} />}

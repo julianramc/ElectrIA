@@ -92,7 +92,7 @@ export default function ProjectSettings({ project, onSave, onClose, onKeepCopy }
           </select>
         </label></>}
         <label>{tr('Design ambient (°C)')}<input type="number" min="20" max="70" value={p.ambientC} onChange={(e) => set('ambientC', num(e.target.value, p.ambientC))} /></label>
-        <label title={tr('Buried cables (installation D1 / D2). Blank = IEC reference 20 °C, flagged in To do')}>{tr('Ground temperature, buried cables (°C)')}<input type="number" step="1" min="10" max="50" placeholder={p.perfil === 'co' ? tr`${p.ambientC} (ambiente)` : tr('20 (IEC reference)')} value={p.groundTempC ?? ''} onChange={(e) => set('groundTempC', e.target.value === '' ? undefined : +e.target.value)} /></label>
+        <label title={p.perfil === 'co' ? 'Cables enterrados. En blanco usa la temperatura ambiente del proyecto.' : tr('Buried cables (installation D1 / D2). Blank = IEC reference 20 °C, flagged in To do')}>{tr('Ground temperature, buried cables (°C)')}<input type="number" step="1" min="10" max="50" placeholder={p.perfil === 'co' ? tr`${p.ambientC} (ambiente)` : tr('20 (IEC reference)')} value={p.groundTempC ?? ''} onChange={(e) => set('groundTempC', e.target.value === '' ? undefined : +e.target.value)} /></label>
         {p.perfil !== 'co' && <label title={tr('Buried cables (installation D1 / D2). Blank = IEC reference 2.5 K·m/W, flagged in To do')}>{tr('Soil thermal resistivity (K·m/W)')}<input type="number" step="0.1" min="0.5" max="3" placeholder={tr('2.5 (IEC reference)')} value={p.soilResistivityKmW ?? ''} onChange={(e) => set('soilResistivityKmW', e.target.value === '' ? undefined : +e.target.value)} /></label>}
         <label>{tr('Voltage drop limit, source to load (%)')}<input type="number" step="0.5" min="1" max="10" value={p.vdLimitPct} onChange={(e) => set('vdLimitPct', num(e.target.value, p.vdLimitPct))} /></label>
         <label title={tr('Motor starting study: the largest dip at a motor\'s terminals while it starts. Blank = 15 %')}>{tr('Motor starting dip limit, motor terminals (%)')}<input type="number" step="0.5" min="1" max="30" placeholder="15" value={p.motorStartTerminalLimitPct ?? ''} onChange={(e) => set('motorStartTerminalLimitPct', e.target.value === '' ? undefined : +e.target.value)} /></label>
@@ -206,9 +206,9 @@ export default function ProjectSettings({ project, onSave, onClose, onKeepCopy }
       )}
       </div>
       <p className="m">
-        {tr('Calculations follow IEC 60364 (cable sizing, protection, earthing) and a simplified, preliminary IEC 60909-based fault-level method (c max = 1.05, cable R at 20 °C, infinite MV source — not a full IEC 60909 study). Set the voltage drop limit and ambient to your authority\'s requirements. ')}{p.designReference
+        {p.perfil === 'co' ? 'Los calibres, las protecciones y la caída de tensión siguen la NTC 2050 y el RETIE. El cortocircuito usa un método simplificado de la IEC 60909, que el RETIE acepta. Lo que sigue otra norma lleva su etiqueta en la página y en los informes.' : <>{tr('Calculations follow IEC 60364 (cable sizing, protection, earthing) and a simplified, preliminary IEC 60909-based fault-level method (c max = 1.05, cable R at 20 °C, infinite MV source — not a full IEC 60909 study). Set the voltage drop limit and ambient to your authority\'s requirements. ')}{p.designReference
           ? <>{tr('Design reference: ')}<b>{p.designReference.name}</b>{tr` version ${p.designReference.version} (Standards → Design references).`}</>
-          : <>{tr('Or apply a design reference (DEWA, IEC, BS 7671, ADDC, EtihadWE or your own) from Standards → Design references.')}</>}
+          : <>{tr('Or apply a design reference (DEWA, IEC, BS 7671, ADDC, EtihadWE or your own) from Standards → Design references.')}</>}</>}
       </p>
       <div className="modal-actions">
         <span className="sp" />

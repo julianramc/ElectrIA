@@ -8,8 +8,9 @@ import { breakerTypeOf, cpcOf } from '../calc/earthing';
 import { calculatedLevelCell, runsOf } from '../calc/electrical';
 import { isScheduleCircuit } from '../calc/loadSchedule';
 import { applyRecommendation, breakerRatings, recommend } from '../calc/sizing';
-import { CABLE_TYPES, DEFAULT_CABLE_TYPE, type Board, type Feeder, type MeterType, type Project, type SpareWay, type SwitchDevice } from '../types';
+import { CABLE_TYPES, type Board, type Feeder, type MeterType, type Project, type SpareWay, type SwitchDevice } from '../types';
 import { isDbBoard, spareLabel, spareWaysOf, updateSpareWay, type SparePatch } from '../model/spareWays';
+import { tipoEnCuadro } from '../model/cableTypes';
 import { roleOf } from '../model/emergency';
 import { supplyAuthorityOf } from '../model/designReference';
 import { cellName, parseCount, parsePositive, STYLE, type SheetEdit, type SheetModel } from './sheet';
@@ -158,7 +159,7 @@ export function buildMdSheet(project: Project, boardId: string, opts?: MdSheetOp
     line[at(deviceOf(f))] = f.breakerRatingA;
     line[at('fault')] = f.breakerIcuKa;
     line[at('cores')] = `${f.cores}C`;
-    line[at('type')] = f.cableType ?? DEFAULT_CABLE_TYPE;
+    line[at('type')] = tipoEnCuadro(project, f);
     line[at('size')] = runsOf(f) > 1 ? `${runsOf(f)}x${sizeCell(f.cableCsaMm2)}` : sizeValue(f.cableCsaMm2);
     line[at('ecc')] = sizeValue(cpcOf(f, project));
     line[at('length')] = f.lengthM;
@@ -433,7 +434,7 @@ export function applyMdEdits(project: Project, sheet: MdSheet, edits: SheetEdit[
       const n = Number(v.replace(/c$/i, ''));
       if (![2, 3, 4].includes(n)) { bad(tr('2C, 3C or 4C')); continue; }
       patch.cores = n as 2 | 3 | 4;
-    } else if (k === 'type') patch.cableType = v || undefined;
+    } else if (k === 'type') patch.cableType = v && (project.perfil !== 'co' || v !== tipoEnCuadro(project, { ...f, cableType: undefined })) ? v : undefined;
     else if (k === 'size' || k === 'ecc') {
       if (k === 'ecc' && v === '') { patch.cpcMm2 = undefined; feederPatch.set(f.id, patch); continue; }
       // "2x240" = two 240 mm² cables in parallel

@@ -1,8 +1,9 @@
+import { enColombia } from '../../calc/perfilActivo';
 import { tipoTablero } from '../../idioma/tipoTablero';
 import { tr } from '../../idioma';
 import { useMemo, useState } from 'react';
 import { SPD_TYPES, type Project } from '../../types';
-import { AIR_METHODS, airResultText as resultText, lightningProtection, lpsLayout, type AirMethod, type AirResult, type LpsClass, type LpsInputs } from '../../calc/lightningProtection';
+import { AIR_METHODS, airResultText as resultText, lightningProtection, lpsLayout, metodosDe, type AirMethod, type AirResult, type LpsClass, type LpsInputs } from '../../calc/lightningProtection';
 import { lightningRisk, RISK_COMPONENTS, RISK_DAMAGE_LABEL, RISK_LEVELS, RISK_NOTE, riskLevelLabel, riskOutlineSketch, riskScope, riskStarted, riskText, studyRiskInputs,
   type RiskComponentId, type RiskComponentInput, type RiskInputs, type RiskLevel, type RiskLine, type RiskProbability } from '../../calc/lightningRisk';
 import { areaOf } from '../../model/cadMeasure';
@@ -130,7 +131,7 @@ export default function LightningStudy({ project, onChange, onStatus }: { projec
       title={tr('Lightning protection — concept')}
       intro={
         <>
-          {tr('External protection for one building with a flat, rectangular roof. Enter the protection class and its design values from your own risk assessment and your copy of the standard, and the ESE advance time from the manufacturer\'s test certificate — the app has no values of a standard built in. It compares four air termination methods, then works out the down conductors and earth pits of the one you choose. Method references: IEC 62305-3; NFC 17-102 for early streamer emission (ESE) terminals. A preliminary risk assessment gives the minimum protection class. Not covered: separation distance and detailing.')}
+          {enColombia() ? 'Protección externa de un edificio con cubierta plana y rectangular. Escribe el nivel de protección y sus valores de diseño según tu evaluación de riesgo y tu copia de la norma: la app no trae valores de la norma. Compara los métodos de captación y calcula las bajantes, las varillas, el anillo y las cantidades.' : tr('External protection for one building with a flat, rectangular roof. Enter the protection class and its design values from your own risk assessment and your copy of the standard, and the ESE advance time from the manufacturer\'s test certificate — the app has no values of a standard built in. It compares four air termination methods, then works out the down conductors and earth pits of the one you choose. Method references: IEC 62305-3; NFC 17-102 for early streamer emission (ESE) terminals. A preliminary risk assessment gives the minimum protection class. Not covered: separation distance and detailing.')}
         </>
       }
     >
@@ -399,7 +400,7 @@ export default function LightningStudy({ project, onChange, onStatus }: { projec
           </label>
           <label className="nf"><span>{tr('Air termination method')}</span>
             <select value={i.method} onChange={(e) => set({ method: e.target.value as AirMethod })}>
-              {AIR_METHODS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+              {metodosDe(i.method).map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
             </select>
           </label>
         </div>
@@ -411,9 +412,11 @@ export default function LightningStudy({ project, onChange, onStatus }: { projec
           <NumField label={tr('Protection angle')} unit="°" value={i.angleDeg} min={0} max={89} onSet={(v) => set({ angleDeg: v })} optional />
         </div>
         <div className="dm-head">
-          <NumField label={tr('ESE terminal height')} unit="m" value={i.eseMastM} min={0} onSet={(v) => set({ eseMastM: v })} optional />
-          <NumField label={tr('ESE advance time ΔT')} unit="µs" value={i.eseDeltaTUs} min={0} onSet={(v) => set({ eseDeltaTUs: v })} optional />
-          <NumField label={tr('Down conductors per ESE terminal')} value={i.eseDownPerTerminal} min={0} onSet={(v) => set({ eseDownPerTerminal: v })} optional />
+          {metodosDe(i.method).some((m) => m.id === 'ese') && <>
+            <NumField label={tr('ESE terminal height')} unit="m" value={i.eseMastM} min={0} onSet={(v) => set({ eseMastM: v })} optional />
+            <NumField label={tr('ESE advance time ΔT')} unit="µs" value={i.eseDeltaTUs} min={0} onSet={(v) => set({ eseDeltaTUs: v })} optional />
+            <NumField label={tr('Down conductors per ESE terminal')} value={i.eseDownPerTerminal} min={0} onSet={(v) => set({ eseDownPerTerminal: v })} optional />
+          </>}
           <label><span>{tr('Earth pit at each down conductor')}</span>
             <input type="checkbox" checked={!!i.earthPitPerDown} onChange={(e) => set({ earthPitPerDown: e.target.checked })} />
           </label>

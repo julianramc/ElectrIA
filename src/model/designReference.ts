@@ -479,7 +479,11 @@ export const OPERADOR_DE_RED = tr('OPERADOR DE RED');
  * METER CABINET"): from the set the project applied, or the authority that set builds on. DEWA for a project
  * with none (the app's defaults); AUTHORITY where the set is a standard or a company's own. */
 export function supplyAuthorityOf(p: Pick<Project, 'designReference' | 'perfil'>, list: DesignReference[] = loadReferences()): string {
-  if (p.perfil === 'co' && !p.designReference) return OPERADOR_DE_RED;
+  if (p.perfil === 'co') {
+    // Un proyecto que venía con los valores de DEWA, ADDC o EtihadWE no les pide la conexión en Colombia.
+    const a = projectAuthority(p, list);
+    return a && !BUILT_IN_REFERENCES.some((r) => r.kind === 'authority' && authorityLabel(r) === a) ? a : OPERADOR_DE_RED;
+  }
   if (!p.designReference) return 'DEWA';
   return projectAuthority(p, list) ?? 'AUTHORITY';
 }

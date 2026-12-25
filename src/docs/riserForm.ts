@@ -5,6 +5,7 @@ import { riserIncomerBreakerType, sizeRiser } from '../calc/busbar';
 import { STANDARD_ICU_KA } from '../calc/sizing';
 import { subtree } from '../calc/pfc';
 import { cpcOf } from '../calc/earthing';
+import { tipoEnCuadro } from '../model/cableTypes';
 import type { PhaseKw } from '../calc/loadSchedule';
 import { connectedPhaseKw, deviceOf, panelDf } from './mdSheet';
 
@@ -64,7 +65,7 @@ export function buildRiserForm(project: Project, riserId: string): RiserForm | n
         const df = panelDf(project, b);
         rows.push({
           name: b.id, sptp: polosDeRed(project), acb: inc && deviceOf(inc) === 'ACB' ? inc.breakerRatingA : undefined, mccb: inc && deviceOf(inc) !== 'ACB' ? inc.breakerRatingA : fl.tapOffA,
-          faultKa: inc?.breakerIcuKa, cores: inc ? `${inc.cores}C` : undefined, type: inc?.cableType ?? (inc ? 'XLPE/SWA/PVC' : undefined), size: inc ? String(inc.cableCsaMm2) : undefined, ecc: inc ? cpcOf(inc, project) : undefined,
+          faultKa: inc?.breakerIcuKa, cores: inc ? `${inc.cores}C` : undefined, type: inc && project.perfil === 'co' ? tipoEnCuadro(project, inc) : inc?.cableType ?? (inc ? 'XLPE/SWA/PVC' : undefined), size: inc ? String(inc.cableCsaMm2) : undefined, ecc: inc ? cpcOf(inc, project) : undefined,
           phases, tcl: sum(phases), df, md: sum(phases) * df, meters, remarks: count > 1 ? tr`Typical ×${count}` : undefined
         });
       } else {

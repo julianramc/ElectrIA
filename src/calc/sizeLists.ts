@@ -1,5 +1,7 @@
 import { tr } from '../idioma';
 import { catalog } from '../database/catalog';
+import { NOMBRE_LISTA_EPM, TEXTO_LISTA_EPM, TRANSFORMADORES_EPM_kVA } from './co/tamanosTransformador';
+import { enColombia } from './perfilActivo';
 
 /** The lists transformer and generator sizes are picked from: one definition for Load
  * assessment, Space plan and Tx & Gen sizing, so the same name means the same sizes. */
@@ -22,11 +24,12 @@ export const TX_SIZE_LISTS: { value: TxSizeList; label: string }[] = [
 /** The sizes in the Transformers catalogue, smallest first. */
 export const catalogueTxKva = (): number[] => [...new Set(catalog().transformers.map((t) => t.kva).filter((x) => x > 0))].sort((a, b) => a - b);
 
-/** Every size of a list. The catalogue list is the market standard sizes while the catalogue is empty. */
+/** Every size of a list. The catalogue list is the market standard sizes while the catalogue is empty.
+ * En Colombia, la lista de la empresa de energía ('dewa' en el archivo) es la de EPM, y también la que reemplaza a un catálogo vacío. */
 export function txSizeList(kind: TxSizeList): number[] {
-  if (kind === 'dewa') return DEWA_TX_KVA;
+  if (kind === 'dewa') return enColombia() ? [...TRANSFORMADORES_EPM_kVA] : DEWA_TX_KVA;
   const cat = kind === 'catalogue' ? catalogueTxKva() : [];
-  return cat.length ? cat : MARKET_TX_KVA;
+  return cat.length ? cat : kind === 'catalogue' && enColombia() ? [...TRANSFORMADORES_EPM_kVA] : MARKET_TX_KVA;
 }
 
 /** Sizes where no list is chosen (spreadsheet TXSIZE, the Database template): the Transformers catalogue, else the market standard sizes. */
@@ -45,10 +48,13 @@ export const INTAKE_TX_KVA = [3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000,
 export const typicalImpedancePct = (kva: number): number => catalog().transformers.find((t) => t.kva === kva)?.zPct ?? minImpedancePct(kva);
 
 /** The lists to offer: the catalogue only when it has sizes, or when it is the one in use. */
-export const txSizeChoices = (inUse?: TxSizeList) => TX_SIZE_LISTS.filter((l) => l.value !== 'catalogue' || inUse === 'catalogue' || catalogueTxKva().length > 0);
+export const txSizeChoices = (inUse?: TxSizeList) => TX_SIZE_LISTS.filter((l) => l.value !== 'catalogue' || inUse === 'catalogue' || catalogueTxKva().length > 0).map((l) => ({ ...l, label: txSizeListLabel(l.value) }));
+
+/** A list as the pick lists name it. */
+export const txSizeListLabel = (kind: TxSizeList): string => (kind === 'dewa' && enColombia() ? NOMBRE_LISTA_EPM : TX_SIZE_LISTS.find((l) => l.value === kind)?.label ?? kind);
 
 /** A list as a report names it: "next … size". */
-export const txSizeListText = (kind: TxSizeList): string => (kind === 'dewa' ? tr('DEWA standard size (500 / 1000 / 1500 kVA)') : kind === 'catalogue' ? tr('size of the Transformers catalogue') : tr('market standard size (100 to 3150 kVA)'));
+export const txSizeListText = (kind: TxSizeList): string => (kind === 'dewa' ? enColombia() ? TEXTO_LISTA_EPM : tr('DEWA standard size (500 / 1000 / 1500 kVA)') : kind === 'catalogue' ? tr('size of the Transformers catalogue') : tr('market standard size (100 to 3150 kVA)'));
 
 /** Standard generator set sizes. */
 export const GENERATOR_KVA = [20, 30, 45, 60, 80, 100, 125, 150, 200, 250, 300, 350, 400, 500, 630, 750, 800, 1000, 1250, 1500, 2000, 2500];

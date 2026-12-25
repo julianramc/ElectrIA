@@ -19,7 +19,7 @@ export interface PanelScheduleDoc {
 export function panelScheduleDocs(project: Project, boards: Board[]): PanelScheduleDoc[] {
   return boards.flatMap((board) => {
     const docs: PanelScheduleDoc[] = [];
-    if (hasMdSheet(project, board.id)) {
+    if (project.perfil !== 'co' && hasMdSheet(project, board.id)) { // el formulario de Dubái no va en un paquete para Colombia
       const title = tr`Connected load / MD — ${board.id}`;
       docs.push({ boardId: board.id, kind: 'md', title, html: workbookHtml(project, buildFormWorkbook(project, { boardIds: [board.id], forms: ['md'] }), title) });
     }
