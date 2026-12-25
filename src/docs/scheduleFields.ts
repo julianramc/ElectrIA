@@ -3,7 +3,7 @@ import { letrasFase, nombreCircuito } from '../calc/co/tablero';
 import { breakerTypeOf, cpcOf, rcdOf } from '../calc/earthing';
 import { designCurrentA, runsOf, voltageDropPct } from '../calc/electrical';
 import { pointColumns, wattUnitText } from '../calc/loadSchedule';
-import { cableTypeOf } from '../model/cableTypes';
+import { cableTypeOf, tipoEnCuadro } from '../model/cableTypes';
 import { boardLocation } from '../model/levels';
 import { revisionStamp } from '../model/revisions';
 import { spareLabel } from '../model/spareWays';
@@ -129,7 +129,7 @@ export function templateData(project: Project, boardId: string, at = new Date())
       'row.room': r.f.room || r.f.name, 'row.description': r.f.room || r.f.name, 'row.R': r.ph.R, 'row.Y': r.ph.Y, 'row.B': r.ph.B, 'row.watts': num(r.watts),
       'row.demandFactor': r.f.demandFactor, 'row.demandWatts': num(r.watts * r.f.demandFactor), 'row.powerFactor': r.f.powerFactor,
       'row.designCurrent': Math.round(designCurrentA(r.f, project) * 100) / 100, 'row.breakerType': breakerTypeOf(r.f), 'row.breakerIcu': r.f.breakerIcuKa,
-      'row.cableType': cableTypeOf(project, r.f).value, 'row.cores': r.f.cores, 'row.runs': runsOf(r.f), 'row.installMethod': r.f.installMethod ?? 'E',
+      'row.cableType': project.perfil === 'co' ? tipoEnCuadro(project, r.f) : cableTypeOf(project, r.f).value, 'row.cores': r.f.cores, 'row.runs': runsOf(r.f), 'row.installMethod': r.f.installMethod ?? 'E',
       'row.rcdMa': rcdOf(project, r.f) ?? '', 'row.rcbo': !r.f.rcbo ? '' : r.f.rcboKind === 'afdd' ? 'AFDD + RCBO' : r.f.rcboKind === 'addon' ? tr('MCB + RCD add-on') : 'Yes', 'row.voltageDrop': Math.round(voltageDropPct(r.f, project) * 100) / 100,
       'row.remarks': remarksText(r.f),
       'row.status': r.status === 'bad' ? 'fails check' : r.status === 'warn' ? 'check' : ''

@@ -1,3 +1,4 @@
+import { marcaDe, marcaTexto } from '../model/criterio';
 import { tr } from '../idioma';
 import ExcelJS from 'exceljs';
 import type { Project } from '../types';
@@ -71,7 +72,7 @@ export function buildingSummaryHtml(project: Project, ids: string[]): string {
   table { width: 100%; border-collapse: collapse; margin-bottom: 2mm; } th, td { border: 0.3pt solid #999; padding: 1mm 1.8mm; text-align: left; }
   thead th { background: #f2f2f2; color: #000; } .b td { font-weight: 700; } .kv th { background: #f2f2f2; width: 13%; } .tot { margin-top: 3mm; font-size: 10pt; }
   </style>${sheets.map(page).join('')}`;
-  return printDoc(project, { title: tr`${project.name} — building summary`, headRight: tr('Building summary'), footer: docFooter(project), body });
+  return printDoc(project, { title: tr`${project.name} — building summary`, headRight: tr('Building summary'), footer: docFooter(project), marca: marcaDe(project, 'building'), body });
 }
 
 export function buildingSummaryWorkbook(project: Project, ids: string[]): ExcelJS.Workbook {
@@ -82,6 +83,8 @@ export function buildingSummaryWorkbook(project: Project, ids: string[]): ExcelJ
     const ws = wb.addWorksheet(s.name.slice(0, 31));
     ws.addRow([tr`${s.name} — building load summary`]).font = { bold: true, size: 13 };
     ws.addRow([project.name, revisionStamp(project)]);
+    const marca = marcaTexto(marcaDe(project, 'building'));
+    if (marca) ws.addRow([marca]).font = { italic: true };
     const summary = ws.addRow([tr('Use'), s.use, tr('Floors'), `${s.description} (${s.floors})`, tr('GFA (m²)'), +s.gfaM2.toFixed(2), tr('BUA (m²)'), +s.buaM2.toFixed(2)]);
     summary.getCell(6).numFmt = TWO_DECIMALS; summary.getCell(8).numFmt = TWO_DECIMALS;
     ws.addRow([]);

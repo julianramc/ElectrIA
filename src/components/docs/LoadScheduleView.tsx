@@ -4,6 +4,8 @@ import { Fragment } from 'react';
 import { letraFase, nombreCircuito } from '../../calc/co/tablero';
 import { fasesDe } from '../../calc/sistema';
 import { EtiquetaFase } from '../FaseRed';
+import { MarcaCriterio } from '../PerfilNormas';
+import { marcaParte } from '../../model/criterio';
 import { tr } from '../../idioma';
 import { ask } from '../ConfirmDialog';
 import { panelCategoryOf } from '../../docs/sheetLink';
@@ -465,6 +467,7 @@ export default function LoadScheduleView({
           );
         })()}
       </div>
+      {form !== 'db' && <MarcaCriterio marca={marcaParte(project, 'formularios')} />}
       {form === 'riser' ? (
         <RiserFormView project={project} onOpenRiser={() => onOpenRiser?.()} />
       ) : form === 'tx' ? (

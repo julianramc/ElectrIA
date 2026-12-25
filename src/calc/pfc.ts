@@ -1,3 +1,4 @@
+import { sintonia_Hz } from './sintonia';
 import { tr } from '../idioma';
 import type { Feeder, Project } from '../types';
 import { boardVoltageV } from './boardVoltage';
@@ -222,7 +223,7 @@ export function planPfc(project: Project, plan: PfcPlan = pfcPlanOf(project)): P
     const harmonic = harmonicShare(project, below);
     const detuned = plan.detuning === 'auto' ? (harmonic >= DETUNE_AT ? 7 : 0) : plan.detuning;
     const notes: string[] = [];
-    if (bank && plan.detuning === 'auto' && detuned) notes.push(tr`${Math.round(harmonic * 100)} % non-linear load — detuned bank (7 %, 189 Hz) recommended`);
+    if (bank && plan.detuning === 'auto' && detuned) notes.push(tr`${Math.round(harmonic * 100)} % non-linear load — detuned bank (7 %, ${sintonia_Hz(7)} Hz) recommended`);
     else if (bank && !detuned && harmonic >= 0.1) notes.push(tr`${Math.round(harmonic * 100)} % non-linear load — check harmonics; consider a detuned bank`);
     // Light load: the first step alone mustn't take the board leading.
     const qLight = (q * plan.lightLoadPct) / 100;

@@ -1,3 +1,4 @@
+import { sintonia_Hz } from '../../calc/sintonia';
 import { tipoTablero } from '../../idioma/tipoTablero';
 import { tr } from '../../idioma';
 import { useMemo, useState } from 'react';
@@ -141,8 +142,8 @@ export default function PfcStudy({ project, onChange, onStatus }: { project: Pro
               <select value={String(plan.detuning)} onChange={(e) => setPlan({ detuning: (e.target.value === 'auto' ? 'auto' : +e.target.value) as Detuning })}>
                 <option value="auto">{tr('Automatic (7 % where non-linear load ≥ 25 %)')}</option>
                 <option value="0">{tr('None (standard capacitors)')}</option>
-                <option value="7">{tr('7 % (189 Hz) — VFDs, IT, LED')}</option>
-                <option value="14">{tr('14 % (134 Hz) — high 3rd harmonic')}</option>
+                <option value="7">{tr`7 % (${sintonia_Hz(7)} Hz) — VFDs, IT, LED`}</option>
+                <option value="14">{tr`14 % (${sintonia_Hz(14)} Hz) — high 3rd harmonic`}</option>
               </select>
             </label>
             <label>{tr('Light-load check at')}

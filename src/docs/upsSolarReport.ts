@@ -1,3 +1,4 @@
+import { marcaDe, marcaParte } from '../model/criterio';
 import { tr } from '../idioma';
 import { sizeUps, type UpsSystem } from '../calc/ups';
 import type { LiquidacionAnio } from '../calc/co/creg174';
@@ -13,7 +14,7 @@ import { esTrifilar } from '../calc/sistema';
 import { REPORT_STATUS_TEXT, STATUS_TEXT, type ReportStatus } from '../calc/statusText';
 import { pvConnection } from '../model/pvFeeder';
 import type { Project } from '../types';
-import { docFooter, printDoc } from './printDoc';
+import { cajaMarca, docFooter, printDoc } from './printDoc';
 import { statusSpan } from './printStyles';
 import { esc, fig, statusWordHtml } from './report';
 import { fmtUpTo } from '../util/format';
@@ -81,7 +82,7 @@ export function buildUpsReportHtml(project: Project, systems: UpsSystem[]): stri
       <p class="note">${tr('Generic Ah sizing is a preliminary estimate. Entered constant-power tables apply only to the stated battery model, end voltage and reference temperature; runtime is bounded by the supplied rows. Confirm battery and UPS compatibility, temperature correction and charge limits with the manufacturer.')}</p>
     </section>`;
   }).join('');
-  return printDoc(project, { title: tr`${project.name} — UPS sizing`, headRight: tr('UPS & battery sizing'), footer: docFooter(project), body: `<style>${CSS}</style>${pages}` });
+  return printDoc(project, { title: tr`${project.name} — UPS sizing`, headRight: tr('UPS & battery sizing'), footer: docFooter(project), marca: marcaDe(project, 'ups'), body: `<style>${CSS}</style>${pages}` });
 }
 
 const co = (x: number, dec = 0) => x.toLocaleString('es-CO', { minimumFractionDigits: dec, maximumFractionDigits: dec });
@@ -160,7 +161,7 @@ export function buildPvReportHtml(project: Project, s: PvSystem, r: PvResult, an
     [tr('AC connection'), `${fig.current(r.acCurrentA)} A → ${r.acBreakerNoFit ? tr`<b class="bad">No suitable breaker in the available list — ${fig.current(r.acBreakerRequiredA)} A needed (1.25 × I), largest available ${r.acBreakerMaxA} A</b>` : r.acBreakerA ? tr`${r.acBreakerA} A breaker` : tr('no breaker (no generation)')} (${acConnection(s, project.voltageV, project).text}${s.inverter.phases === 1 ? `${s.acPhase ? tr`, phase ${letraFase(project, s.acPhase)}` : esTrifilar(project) ? '' : tr(', phase not set')}${r.inverters > 1 ? tr`; ${r.inverters} inverters counted together` : ''}` : ''})`],
     ...(conn ? [[tr('SLD connection'), conn.ok ? esc(conn.text) : `<b class="bad">${esc(conn.text)}</b>`] as [string, string]] : []),
   ])}
-  <h2>${tr('String design (IEC 62548)')}</h2>${rows([
+  <h2>${tr('String design (IEC 62548)')}</h2>${cajaMarca(marcaParte(project, 'cadenas'))}${rows([
     [tr('Site temperatures'), tr`min ${s.tMinC} °C, max ${s.tMaxC} °C → max cell ${n(r.tCellMaxC, 0)} °C (NOCT ${s.panel.noctC} °C)`],
     [tr('Temperature coefficients'), tr`Voc ${s.panel.betaVocPct} %/°C (maximum DC voltage) · Vmp ${r.vmpCoeffPct} %/°C (MPPT window)${r.vmpBasis === 'estimated' ? tr(' — <b class="warn">ESTIMATED: no datasheet Vmp coefficient; typical crystalline-silicon value, MPPT checks not verified</b>') : tr(' (datasheet)')} · Pmax ${s.panel.gammaPmaxPct} %/°C (yield). Linear approximation V(T) = V<sub>STC</sub> × (1 + coefficient × (T − 25 °C)).`],
     [tr`String Voc at ${s.tMinC} °C`, `${r.perString} × ${n(r.vocColdV, 2)} = ${fig.volts(r.perString * r.vocColdV)} V ≤ ${s.inverter.maxDcV} V ${ok(r.perString * r.vocColdV <= s.inverter.maxDcV)}`],

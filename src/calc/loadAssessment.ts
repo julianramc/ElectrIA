@@ -2,6 +2,7 @@ import { tr } from '../idioma';
 import type { Project } from '../types';
 import { catalog } from '../database/catalog';
 import { catalogueTxKva, generatorSizes, txSizeList, type TxSizeList } from './sizeLists';
+import { enColombia } from './perfilActivo';
 import type { BuildingInfo, ProjectBuilding } from '../types';
 import type { RoomType } from '../types';
 import { buildingInfoOf, carParkAreaOf, isCarParkType, roomTypesOf, summarizeBuilding, unitRoomLoads } from './building';
@@ -459,7 +460,7 @@ export interface LaResult {
 }
 
 /** The supply's size list in use: the one picked, else the catalogue (the market standard sizes while it is empty). */
-export const laSizeList = (s: LaSupply): TxSizeList => s.sizeList ?? (catalogueTxKva().length ? 'catalogue' : 'market');
+export const laSizeList = (s: LaSupply): TxSizeList => s.sizeList ?? (catalogueTxKva().length ? 'catalogue' : enColombia() ? 'dewa' : 'market');
 const txSizesOf = (s: LaSupply): number[] => {
   const own = s.txSizes?.filter((x) => x > 0);
   return [...new Set(own?.length ? own : txSizeList(laSizeList(s)))].sort((a, b) => a - b);

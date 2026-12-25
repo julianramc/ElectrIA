@@ -1,3 +1,4 @@
+import type { Marca } from '../model/criterio';
 import { tr } from '../idioma';
 import type { Project } from '../types';
 import { currentRevision } from '../model/revisions';
@@ -36,15 +37,19 @@ export function pageFrameCss(o: { company?: string; logo?: string; projectName: 
 }`;
 }
 
+/** La marca de un cálculo que sigue otra norma: un recuadro bajo el primer título del documento. */
+export const cajaMarca = (m: Marca | undefined): string => (m ? `<div class="box" lang="es"><b>${escH(m.etiqueta)}.</b> ${escH(m.nota)}</div>` : '');
+const conMarca = (body: string, m: Marca | undefined): string => (m ? (/<\/h[12]>/.test(body) ? body.replace(/<\/h[12]>/, (x) => x + cajaMarca(m)) : cajaMarca(m) + body) : body);
+
 /** A plain A4 print document: running header with the company logo (or company name) on the left
  * and project · `headRight` on the right, footer with `footer` (or doc no · rev · date) and
  * Page n of N, and the shared typography, table and break-hygiene styles. */
-export function printDoc(project: Project, o: { title: string; headRight: string; footer?: string; docNo?: string; rev?: string; date?: string | Date; body: string; landscape?: boolean; margin?: string; paginas?: [string, string] }): string {
+export function printDoc(project: Project, o: { title: string; headRight: string; footer?: string; docNo?: string; rev?: string; date?: string | Date; body: string; landscape?: boolean; margin?: string; marca?: Marca; paginas?: [string, string] }): string {
   const company = project.drawing?.company?.trim() || project.info?.consultant?.trim() || '';
   const footer = o.footer ?? docFooter(project, o);
-  const { body } = o;
+  const body = conMarca(o.body, o.marca), headRight = o.marca ? `${o.headRight} · ${o.marca.etiqueta}` : o.headRight;
   return `<!doctype html><html><head><meta charset="utf-8"><title>${escH(o.title)}</title><style>
-${pageFrameCss({ company, logo: project.drawing?.logo, projectName: project.name, title: o.headRight, footer, landscape: o.landscape, margin: o.margin, paginas: o.paginas })}
+${pageFrameCss({ company, logo: project.drawing?.logo, projectName: project.name, title: headRight, footer, landscape: o.landscape, margin: o.margin, paginas: o.paginas })}
 @page cover { size: A4${o.landscape ? ' landscape' : ''}; margin: ${o.landscape ? tr('16mm 14mm 14mm') : '16mm'}; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
 * { box-sizing: border-box; }
 body { font: 8.5pt/1.35 ${PRINT.font}; color: ${PRINT.ink}; margin: 0; }

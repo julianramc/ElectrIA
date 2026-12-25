@@ -1,7 +1,8 @@
 import { tr } from '../../idioma';
 import { useMemo } from 'react';
+import type { Status } from '../../calc/electrical';
 import type { Project } from '../../types';
-import { evaluateEarthingAll, evaluateStandbyEarthingAll, breakerTypeOf, C_MIN, disconnectionLabel, K_CPC_XLPE_CU, loopFigures } from '../../calc/earthing';
+import { evaluateEarthingAll, evaluateStandbyEarthingAll, breakerTypeOf, C_MIN, disconnectionLabel, estadoFalla, K_CPC_XLPE_CU, loopFigures } from '../../calc/earthing';
 import { FocusChip, Page, ResultCard, ResultCards, StatusCell, StatusCounts } from '../ui';
 import { subtree } from '../../calc/pfc';
 import { txt } from '../../util/format';
@@ -15,6 +16,7 @@ export default function EarthingStudy({ project, onSelectFeeder, focus, onClearF
   const worst = results.reduce<(typeof results)[number] | undefined>((w, r) => (!w || share(r) > share(w) ? r : w), undefined);
   const missing = results.filter((r) => r.sourceMissing).length;
   const cpcSmall = results.filter((r) => r.adiabatic === 'bad').length;
+  const visto = (r: (typeof results)[number], s: Status) => estadoFalla(project, s, !!r.lengthMissing);
   const row = (r: (typeof results)[number]) => {
     const f = r.feeder;
     const lf = loopFigures(r);
@@ -25,15 +27,15 @@ export default function EarthingStudy({ project, onSelectFeeder, focus, onClearF
         <td>{f.breakerRatingA} A {breakerTypeOf(f)}</td>
         <td>{f.cableCsaMm2} / {r.cpcMm2}</td>
         <td title={r.sourceMissing ?? r.sourceEstimated}>{lf.ze}</td>
-        <td className={r.zsOhm > r.maxZsOhm ? r.disconnection : ''}>{lf.zs}</td>
+        <td className={r.zsOhm > r.maxZsOhm ? visto(r, r.disconnection) : ''}>{lf.zs}</td>
         <td>{r.maxZsOhm.toFixed(4)}</td>
         <td>{lf.fault}</td>
         <td>{txt.current(r.tripA)}</td>
         <td title={r.requiredBasis} className={r.basisSupported ? '' : 'warn'}>{r.requiredS} s</td>
-        <StatusCell status={r.disconnection}>
+        <StatusCell status={visto(r, r.disconnection)}>
           <span title={r.sourceMissing}>{disconnectionLabel(r)}</span>
         </StatusCell>
-        <StatusCell status={r.adiabatic}><span title={r.adiabaticNote}>{r.adiabaticMinMm2.toFixed(1)}{r.runs > 1 ? <span className="m">{tr` (${r.runs} runs, ${txt.current(r.cpcCurrentA)} A each${r.adiabatic === 'warn' ? tr(', assumed sharing') : ''})`}</span> : null}</span></StatusCell>
+        <StatusCell status={visto(r, r.adiabatic)}><span title={r.adiabaticNote}>{r.adiabaticMinMm2.toFixed(1)}{r.runs > 1 ? <span className="m">{tr` (${r.runs} runs, ${txt.current(r.cpcCurrentA)} A each${r.adiabatic === 'warn' ? tr(', assumed sharing') : ''})`}</span> : null}</span></StatusCell>
         <StatusCell status={r.status} />
       </tr>
     );
@@ -50,11 +52,11 @@ export default function EarthingStudy({ project, onSelectFeeder, focus, onClearF
       }
     >
       <ResultCards>
-        <ResultCard label={tr('Worst loop impedance')} value={worst && share(worst) >= 0 ? `${worst.zsOhm.toFixed(4)} Ω` : '—'} status={worst?.disconnection}
+        <ResultCard label={tr('Worst loop impedance')} value={worst && share(worst) >= 0 ? `${worst.zsOhm.toFixed(4)} Ω` : '—'} status={worst && visto(worst, worst.disconnection)}
           sub={worst && share(worst) >= 0 ? tr`${worst.feeder.id} · max Zs ${worst.maxZsOhm.toFixed(4)} Ω` : tr('No circuits')} onClick={worst ? () => onSelectFeeder(worst.feeder.id) : undefined} />
         <ResultCard label={tr('Results')} value={tr`${results.length} circuit${results.length === 1 ? '' : 's'}`} sub={<StatusCounts statuses={results.map((r) => r.status)} />} />
         <ResultCard label={tr('Source data')} value={missing ? tr`${missing} not verified` : tr('Complete')} status={missing ? 'bad' : undefined} sub={missing ? tr('Ze is not assumed — see below the table') : tr('Ze known for every circuit')} />
-        <ResultCard label={tr('Protective conductors')} value={cpcSmall ? `${cpcSmall} too small` : 'Adequate'} status={cpcSmall ? 'bad' : undefined} sub={tr('adiabatic check, S ≥ I·√t / k')} />
+        <ResultCard label={tr('Protective conductors')} value={project.perfil === 'co' ? cpcSmall ? `${cpcSmall} por revisar` : 'Alcanzan' : cpcSmall ? `${cpcSmall} too small` : 'Adequate'} status={cpcSmall ? estadoFalla(project, 'bad') : undefined} sub={tr('adiabatic check, S ≥ I·√t / k')} />
       </ResultCards>
       <table>
         <thead>

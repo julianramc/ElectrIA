@@ -40,11 +40,11 @@ export default function SubstationsCard({ project, onChange, onStatus }: { proje
     // After the other cards, across the whole row: none of them moves, and the table has room.
     <section className="card" style={{ gridColumn: '1 / -1' }}>
       <h4>{tr('Substations')}</h4>
-      <p className="m">{tr('In ring order: the SLD draws them left to right, and the ring runs through their RMUs in this order. The type and location are the Substation area page\'s (DM-D-013).')}</p>
+      <p className="m">{project.perfil === 'co' ? 'En el orden del anillo: el unifilar las dibuja de izquierda a derecha y el anillo pasa por sus celdas en este orden.' : tr('In ring order: the SLD draws them left to right, and the ring runs through their RMUs in this order. The type and location are the Substation area page\'s (DM-D-013).')}</p>
       {rows.length ? (
         <div className="pp-table">
           <table className="bi-table compact">
-            <thead><tr><th></th><th>{tr('Substation')}</th>{loops.length > 0 && <th>{tr('Loop')}</th>}<th>{tr('Type (DM-D-013)')}</th><th>{tr('Location')}</th><th>{tr('RMUs')}</th><th>{tr('Transformers')}</th><th>{tr('Owner')}</th><th>{tr('Checks')}</th></tr></thead>
+            <thead><tr><th></th><th>{tr('Substation')}</th>{loops.length > 0 && <th>{tr('Loop')}</th>}<th>{project.perfil === 'co' ? 'Tipo' : tr('Type (DM-D-013)')}</th><th>{tr('Location')}</th><th>{tr('RMUs')}</th><th>{tr('Transformers')}</th><th>{tr('Owner')}</th><th>{tr('Checks')}</th></tr></thead>
             <tbody>{rows.map((r, i) => {
               const owners = new Set(r.rmus.map((m) => m.owner ?? ''));
               const owner = owners.size === 1 ? [...owners][0] : 'mixed';

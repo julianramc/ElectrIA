@@ -1,7 +1,9 @@
 import { tr } from '../idioma';
 import { useMemo, useState } from 'react';
 import type { Project } from '../types';
-import type { TxSizeList } from '../calc/sizeLists';
+import { numeroEs } from '../calc/numeroEs';
+import { txSizeListLabel, type TxSizeList } from '../calc/sizeLists';
+import { mvDefaultKv } from '../calc/transformerVoltage';
 import { txGenPlanOf, txGenSizeList } from '../calc/txGen';
 import { applyTransformers, mainBoards, mainOf, moveUnder, newTxKva, planTransformers, txSizeOptions, txTag } from '../model/transformers';
 import { toggleIn } from '../util/sets';
@@ -56,7 +58,7 @@ export default function TransformersTab({ project, onChange, onCreate, onStatus,
     <div className="pp-cols tx-cols">
       <section className="card">
         <h4>{tr('Add transformers')}</h4>
-        <p className="m">{tr`${TX_LIST_NAMES[txGenSizeList(txGenPlanOf(project))]} sizes, 11 / 0.415 kV. Each transformer feeds its own MDB.`}</p>
+        <p className="m">{project.perfil === 'co' ? `Tamaños de la lista «${txSizeListLabel(txGenSizeList(txGenPlanOf(project)))}», a ${numeroEs(project.gridSources?.[0]?.kv ?? mvDefaultKv(project), 2)} kV. Cada transformador alimenta su propio tablero principal.` : tr`${TX_LIST_NAMES[txGenSizeList(txGenPlanOf(project))]} sizes, 11 / 0.415 kV. Each transformer feeds its own MDB.`}</p>
         <div className="form-kv">
           <label>{tr('Transformers')}<input className="bi-num" style={{ width: 70 }} inputMode="numeric" value={kvas.length} onChange={(e) => setCount(Number(e.target.value) || 0)} /></label>
           {kvas.map((k, i) => (

@@ -1,3 +1,4 @@
+import { marcaDe, marcaTexto } from '../model/criterio';
 import { tr } from '../idioma';
 import { BorderStyle, Document, HeadingLevel, Packer, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, WidthType } from 'docx';
 import { lightningProtection, type LpsInputs } from '../calc/lightningProtection';
@@ -23,6 +24,8 @@ export function buildLightningDocx(project: Project, keys?: LpsSectionKey[]): Do
     new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun(tr('Lightning protection — concept calculation'))] }),
     new Paragraph({ children: [new TextRun({ text: `${project.name} · ${revisionStamp(project)}`, size: 20 })] })
   ];
+  const marca = marcaTexto(marcaDe(project, 'lightning'));
+  if (marca) children.push(new Paragraph({ children: [new TextRun({ text: marca, size: 18 })] }));
   for (const b of lightningReportBlocks(project, i, keys, lightningProtection(i))) {
     children.push(new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(b.title)] }));
     if (b.pairs) children.push(table(b.pairs.map(([k, v]) => new TableRow({ children: [cell(k, true), cell(v)] }))));

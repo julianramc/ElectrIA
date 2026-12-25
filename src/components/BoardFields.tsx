@@ -3,7 +3,8 @@ import { BOARD_KINDS, INCOMER_DEVICES, PANEL_SECTIONS, RELAY_TYPES, SPD_TYPES, t
 import { othersKva } from '../model/existing';
 import { findFloor, floorList, levelKey } from '../model/levels';
 import { DEFAULT_TRANSFORMER_XR, GENERATOR_XD_SUBTRANSIENT_PCT, GENERATOR_XD_TRANSIENT_DEFAULT_PCT } from '../calc/electrical';
-import { LV_VOLTAGES_V, MV_VOLTAGES_KV, TAP_STEPS_PCT, VECTOR_GROUPS, tapBoostPct } from '../calc/transformerVoltage';
+import { enColombia } from '../calc/perfilActivo';
+import { LV_VOLTAGES_V, mvDefaultKv, mvVoltagesKv, TAP_STEPS_PCT, VECTOR_GROUPS, tapBoostPct } from '../calc/transformerVoltage';
 import { txt } from '../util/format';
 import { earthPitsByDefault } from '../diagram/supplyPoint';
 import { txKvaPatch } from '../model/transformers';
@@ -21,8 +22,9 @@ export default function BoardFields({ board, onChange, section, building, groups
   // A heading over each group when a tab shows more than one (the tab name already says it otherwise).
   const head = (g: BoardFieldGroup) => (!groups || groups.length > 1) && <h4 className="kv-head">{BOARD_FIELD_GROUPS.find(([k]) => k === g)?.[1]}</h4>;
   const floors = floorList(building);
-  const defaultKv = sourceKv && sourceKv > 0 ? sourceKv : 11; // the primary voltage when none is typed
-  const primaryKvs = [...MV_VOLTAGES_KV, ...LV_VOLTAGES_V.map((v) => v / 1000)];
+  const perfil = { perfil: enColombia() ? 'co' as const : undefined }, mvKvs = mvVoltagesKv(perfil);
+  const defaultKv = sourceKv && sourceKv > 0 ? sourceKv : mvDefaultKv(perfil); // the primary voltage when none is typed
+  const primaryKvs = [...mvKvs, ...LV_VOLTAGES_V.map((v) => v / 1000)];
   const isMain = !board.upstreamId;
   const earthDefault = earthPitsByDefault(board);
   function set<K extends keyof Board>(key: K, value: Board[K]) {
@@ -72,7 +74,7 @@ export default function BoardFields({ board, onChange, section, building, groups
         <label>{tr('Primary voltage')}
           <select value={board.sourcePrimaryKv ?? ''} onChange={(e) => set('sourcePrimaryKv', e.target.value === '' ? undefined : +e.target.value)}>
             <option value="">{tr`${defaultKv} kV (source)`}</option>
-            {[...MV_VOLTAGES_KV, ...LV_VOLTAGES_V.map((v) => v / 1000), ...(board.sourcePrimaryKv && !primaryKvs.includes(board.sourcePrimaryKv) ? [board.sourcePrimaryKv] : [])].map((kv) => <option key={kv} value={kv}>{kv >= 3 ? tr`${kv} kV` : `${Math.round(kv * 1000)} V`}</option>)}
+            {[...mvKvs, ...LV_VOLTAGES_V.map((v) => v / 1000), ...(board.sourcePrimaryKv && !primaryKvs.includes(board.sourcePrimaryKv) ? [board.sourcePrimaryKv] : [])].map((kv) => <option key={kv} value={kv}>{kv >= 3 ? tr`${kv} kV` : `${Math.round(kv * 1000)} V`}</option>)}
           </select>
         </label>
         <label>{tr('Tap')}

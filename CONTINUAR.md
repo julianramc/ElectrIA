@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 24 dic 2026 · Rama: `fase-7-6a-respaldo-completo` (parte de `fase-7-aislamiento-90`, la del PR 35) · Base: LV Design Studio v2.559.0
+Actualizado: 25 dic 2026 · Rama: `fase-7-1c-criterio-iec` (parte de `fase-7-6a-respaldo-completo`, la del PR 36) · Base: LV Design Studio v2.559.0
 
-**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, y la 7.6a, respaldo completo.
+**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, y la 7.1c, criterio IEC.
 Él dice con qué tarea se sigue; se sugiere la 7.1b, enlaces plantados en Windows. Lo que se encontró al planear la fase está abajo, en «Fase 7».
 
 **De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
@@ -16,6 +16,7 @@ Actualizado: 24 dic 2026 · Rama: `fase-7-6a-respaldo-completo` (parte de `fase-
 3. **#34** (`fase-7-2a-tuberia-compartida`): la 7.2a. Va encima del #33.
 4. **#35** (`fase-7-aislamiento-90`), que va encima del #34.
 5. **#36** (`fase-7-6a-respaldo-completo`): la 7.6a. Va encima del #35.
+6. **#37** (`fase-7-1c-criterio-iec`): la 7.1c. Va encima del #36.
 
 Cada uno parte del anterior: al unir uno, se le cambia la base al siguiente a `main`. Los demás de la Fase 7 salen de `main` cuando estos estén unidos.
 
@@ -573,8 +574,12 @@ Al contrastar el pedido con el código y las normas quedó esto, para no repetir
   - **Se prueba con la app de verdad** en `tools/respaldo/probar.mjs`: web, PC y Android, unos contra otros. En GitHub la corre `android-respaldo.yml` cuando cambia algo de esto.
   - **Camino con una sola desinstalación:** no instalar APK intermedios. El primero que traiga el respaldo debe salir ya con la clave fija, así que `android/firma/electria.p12.cifrada` tiene que estar en la rama de donde se arme, o ya en `main`.
     El APK instalado hoy (PR 30) no trae el respaldo: antes de desinstalarlo se descarga cada proyecto a mano. La lista de precios que usa cada proyecto va dentro de su archivo, y se recupera con «Guardar para otros proyectos».
-- **Normas por leer:** arts. 392, 480, 625, 690, 705, 706 y 710 y la Tabla 430.250 de la NTC 2050, con sus páginas en `FASES.md`.
+- **Criterio de cada página (7.1c), hecha el 25 dic 2026:** `src/model/criterio.ts` dice si una página ya sigue las normas de Colombia, no depende de una norma, lleva etiqueta o se oculta. De ahí salen la etiqueta (`MarcaCriterio`), la cinta, el buscador, los documentos y el ingeniero junior.
+  - **Una página nueva** no compila hasta que declare su criterio. Al adaptar una a la NTC 2050 se pasa a `co(...)` y la etiqueta desaparece de todas partes.
+  - **Un documento nuevo** con cálculo de otra norma pasa su marca a `printDoc({ marca })`. Los formularios de otros países se quitan en `catalogueOf` (`exportCatalogue.ts`).
+  - **Un valor por defecto** que dependa del país se decide por `project.perfil`, o por `enColombia()` donde no llega el proyecto. En `src/calc/co/heredados.test.ts` están los que se corrigieron.
+- **Normas por leer:** arts. 392, 460, 480, 625, 690, 705, 706 y 710 y la Tabla 430.250 de la NTC 2050, con sus páginas en `FASES.md`.
 
-**Estado de las pruebas al cerrar la 7.6a** (Linux, Node 22.24, 24 dic 2026): `npm test`, 10.085 pasan, 17 omitidas y 0 fallan; `typecheck`, `lint`, `check:normas` y `check:privacy` pasan.
+**Estado de las pruebas al cerrar la 7.1c** (Linux, Node 22.24, 25 dic 2026): `npm test`, 10.130 pasan, 17 omitidas y 0 fallan; `typecheck`, `lint`, `check:normas` y `check:privacy` pasan.
 
 **Estado de las pruebas al cerrar el plan** (Linux, Node 22.24, 24 dic 2026): `npm test`, 10.001 pasan, 17 omitidas y 0 fallan; `typecheck`, `lint` y `check:normas` pasan. El plan no cambia código.

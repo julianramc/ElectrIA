@@ -18,7 +18,7 @@ import { NOTE_CSS, PRINT, statusSpan } from './printStyles';
 import { destMarker } from './outline';
 import { esc, PLAIN_CSS, tally } from './report';
 import { COVER_CSS, coverPageHtml, reportDoc } from './reportFrame';
-import { buildSection, hasSectionContent, scopeOf, sectionBasisHtml, tableHtml, type CalcData, type Scope, type Section } from './studyReport';
+import { buildSection, hasSectionContent, scopeOf, sectionBasisHtml, tableHtml, METODO_NTC, type CalcData, type Scope, type Section } from './studyReport';
 import { mvNetworkText } from '../calc/hvSupply';
 import { projectNumber } from '../model/projectNumber';
 
@@ -185,7 +185,7 @@ ${sectionsHtml}
 <div class="end-note">
 <h2>${destMarker('assumptions', tr`${sections.length + 1}. Assumptions and limitations`)}${sections.length + 1}. Assumptions and limitations</h2><ul>
   <li>${mvNetworkText(project) ? esc(`${mvNetworkText(project)}.`) : tr('Upstream MV network treated as infinite.')} Fault levels follow simplified IEC 60909-0 (c<sub>max</sub> = 1.05 at 20 °C; c<sub>min</sub> = 0.95 at operating temp; K<sub>T</sub> not applied).</li>
-  <li>Cable ratings per IEC 60364-5-52 installation method with ambient/ground and grouping derating; resistance at operating temp = 1.2 × R20${project.vdTempC === undefined ? '' : tr` (VD at ${project.vdTempC} °C = R20 × ${resistanceFactor(project.vdTempC).toFixed(3)})`}.</li>
+  <li>${project.perfil === 'co' ? `${METODO_NTC} Resistencia en servicio = 1,2 × R20` : 'Cable ratings per IEC 60364-5-52 installation method with ambient/ground and grouping derating; resistance at operating temp = 1.2 × R20'}${project.vdTempC === undefined ? '' : tr` (VD at ${project.vdTempC} °C = R20 × ${resistanceFactor(project.vdTempC).toFixed(3)})`}.</li>
   <li>Selectivity is assessed from current thresholds only — confirm with the breaker manufacturer's selectivity tables.</li>
   <li>Busbar voltages are measured from the main board busbar and exclude ${project.feeders.some((f) => f.inlineTx) ? tr('main transformer regulation (in-line transformer regulation is included on in-line transformer feeders and downstream busbars)') : 'transformer regulation'}.</li>
 </ul>

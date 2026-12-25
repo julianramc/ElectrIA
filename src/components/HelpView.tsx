@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { Project } from '../types';
 import type { CalcRun, StudyKey } from '../calc/runs';
 import type { MainView } from '../views';
-import { PHASE_LABEL, QUICK_PATHS, startChecklist, WORKFLOW, type ChecklistItem } from '../help/guide';
+import { PHASE_LABEL, quickPathsOf, startChecklist, workflowOf, type ChecklistItem } from '../help/guide';
 import { Page } from './ui';
 import { SHORTCUTS } from './CommandPalette';
 import { errorLogText, readErrorLog } from '../util/errorLog';
@@ -54,7 +54,7 @@ export default function HelpView({ project, run, stale, saved, onGo, onWhatsNew 
             {phases.map((ph) => (
               <div key={ph} className={`help-phase p-${ph.toLowerCase()}`}>
                 <span className="help-phase-name">{PHASE_LABEL[ph as keyof typeof PHASE_LABEL]}</span>
-                {WORKFLOW.filter((s) => s.phase === ph).map((s) => (
+                {workflowOf(project).filter((s) => s.phase === ph).map((s) => (
                   <button key={s.n} className="help-step" onClick={() => onGo(s.go)}>
                     <span className="help-n">{s.n}</span>
                     <span><b>{s.title}</b><span className="m"> · {s.where}</span><br /><span className="help-what">{s.what}</span></span>
@@ -84,7 +84,7 @@ export default function HelpView({ project, run, stale, saved, onGo, onWhatsNew 
         <table className="help-quick">
           <thead><tr><th>{tr('I only want…')}</th><th>{tr('Go to')}</th><th>{tr('Steps')}</th><th /></tr></thead>
           <tbody>
-            {QUICK_PATHS.map((q) => (
+            {quickPathsOf(project).map((q) => (
               <tr key={q.task}>
                 <td>{q.task}</td><td className="m">{q.where}</td><td>{q.steps}</td>
                 <td><button className="chip" onClick={() => onGo(q.go)}>{tr('Open')}</button></td>

@@ -1,7 +1,7 @@
 import { tr } from '../../idioma';
 import { X } from 'lucide-react';
 import { pushLibrary } from '../../database/librarySync';
-import { DEWA_GENERAL_NOTES } from '../../docs/sldNotes';
+import { notasGenerales } from '../../docs/sldNotes';
 import { useMemo, useState } from 'react';
 import type { Project, ProjectParams } from '../../types';
 import { boardParamNames, fillParams, paramList, type ParamDef } from '../../model/params';
@@ -84,7 +84,7 @@ export default function ParametersView({ project, onChange, onStatus, onTitleBlo
               placeholder={tr('1. All cables Cu/XLPE/SWA/PVC unless noted.\n2. Maximum demand {MaxDemand} on {TransformerKVA} transformer.')}
               onBlur={(e) => setNotes(e.target.value.split('\n').map((l) => l.trimEnd()).filter(Boolean))} />
             <div className="row my">
-              <button className="chip" onClick={() => setNotes([...notes, ...DEWA_GENERAL_NOTES.filter((n) => !notes.includes(n))])}>{tr('+ Standard notes')}</button>
+              <button className="chip" onClick={() => setNotes([...notes, ...notasGenerales(project).filter((n) => !notes.includes(n))])}>{tr('+ Standard notes')}</button>
               <button className="chip" onClick={() => { try { localStorage.setItem('lvds.sldNotes', JSON.stringify(notes)); void pushLibrary(); } catch { /* ignore */ } }} disabled={!notes.length} title={tr('Keep these notes for your next projects')}>{tr('Save as my notes')}</button>
               <button className="chip" onClick={() => { try { const n = JSON.parse(localStorage.getItem('lvds.sldNotes') ?? '[]'); if (Array.isArray(n) && n.length) setNotes(n.map(String)); } catch { /* ignore */ } }} title={tr('Replace with your saved notes')}>{tr('Use my notes')}</button>
               <label className="row"><input type="checkbox" checked={project.drawing?.abbreviations !== false} onChange={(e) => onChange({ ...project, drawing: { ...project.drawing, abbreviations: e.target.checked ? undefined : false } })} />{tr(' Abbreviations table on the sheets')}</label>

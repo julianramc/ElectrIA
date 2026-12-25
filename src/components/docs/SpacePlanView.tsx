@@ -1,3 +1,4 @@
+import { enColombia } from '../../calc/perfilActivo';
 import { tipoTablero } from '../../idioma/tipoTablero';
 import { tr } from '../../idioma';
 import { X } from 'lucide-react';
@@ -99,7 +100,7 @@ export default function SpacePlanView({ project, onChange, onStatus, onCreated, 
     >
       <PlanLinkStrip project={project} plan={plan} onPlan={setPlan} onStatus={onStatus} onOpenAssessment={onOpen && (() => onOpen('load-assessment'))} />
       <div className="plan-settings">
-        <label title={tr('Where the transformer sizes come from: the DEWA sizes, the market standard sizes (100 to 3,150 kVA), or your Transformers catalogue. The same lists as on Load assessment and Tx & Gen sizing')}>{tr('Size list')}
+        <label title={enColombia() ? 'De dónde salen los tamaños: los de EPM en su guía GM-02, los del mercado, de 100 a 3.150 kVA, o los de tu catálogo.' : tr('Where the transformer sizes come from: the DEWA sizes, the market standard sizes (100 to 3,150 kVA), or your Transformers catalogue. The same lists as on Load assessment and Tx & Gen sizing')}>{tr('Size list')}
           <select value={s.sizeList ?? 'dewa'} onChange={(e) => setPlan({ ...plan, settings: withSizeList(s, e.target.value as PlanSizeList) })}>
             {txSizeChoices(s.sizeList).map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
           </select>

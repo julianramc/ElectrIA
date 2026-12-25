@@ -10,6 +10,7 @@ import { BringToFront, Frame, LayoutTemplate, Printer, Crop, Plus, ChevronRight,
 import { PlugZap, ListFilter, PenTool, FileCog, PaintBucket, MessageSquareText, Tag, Navigation, Layers2, PaintRoller, BoxSelect, Paintbrush, Scissors, FlipHorizontal2, Scaling, StretchHorizontal, CornerUpRight, Unlink2, Link2, Paperclip, Ungroup, Grid2x2, Rows2, CirclePlus, Move, Slash, Spline, RectangleHorizontal, Circle, Rainbow, RotateCw, Eraser, MoveHorizontal, Layers, MousePointerClick, PenLine, Type, Ruler, Maximize, Grid3x3, Copy, CircleDashed, ListChecks, Palette, ZoomIn, ZoomOut, Columns2, FileCode, BookImage, ALargeSmall, Plug, Tags, Workflow, Lightbulb, DoorOpen , SquareScissors, SquareArrowOutUpRight } from 'lucide-react';
 import { ClipboardList, Package, Dot, Divide, Target, Pentagon, ArrowRightToLine, TriangleRight, Hexagon, CaseSensitive, LandPlot, ScanSearch, Expand, SlidersHorizontal, DraftingCompass, RefreshCw, Search, StickyNote } from 'lucide-react';
 import { enColombia } from '../calc/perfilActivo';
+import { marcaDe, marcaTexto, ocultaEn } from '../model/criterio';
 import { VP_ARRANGEMENTS, VP_SCALES } from '../model/planViewports';
 import { FileJson, LayoutPanelLeft, Maximize2, Square, AlignStartVertical, Minus, Group, Crosshair, AlignCenterVertical, Sigma } from 'lucide-react';
 import { ArrowDownToLine, ArrowLeftRight, Check, ChevronLeft, ClipboardPaste, CopyPlus, ListPlus, LocateFixed, Scan, SquareDashed } from 'lucide-react';
@@ -64,6 +65,8 @@ interface Tool {
   page?: boolean;
   /** Small second line under the label (e.g. the board it acts on). */
   sub?: string;
+  /** No aplica en el perfil del proyecto (src/model/criterio.ts): no se muestra. */
+  oculta?: boolean;
   /** Split button: the arrow part offers these; `sep` draws a line above an item. `checked`: the item shows a tick
    * while it is on (one of a list of choices); with `keep` it is a switch of its own and the list stays open. */
   menu?: MenuRow[];
@@ -716,7 +719,12 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
 
   const go = (v: MainView) => () => a.onView(v);
   const addTo = tr`to ${a.boardId}`;
-  const view = (v: MainView, label: string, icon: Icon, title: string): Tool => ({ label, icon, title, onClick: go(v), active: a.view === v, page: true });
+  // En perfil Colombia, la página que sigue otra norma lleva su marca bajo el nombre, y la que no aplica no sale.
+  const perfilAqui = { perfil: enColombia() ? 'co' as const : undefined };
+  const view = (v: MainView, label: string, icon: Icon, title: string): Tool => {
+    const m = marcaDe(perfilAqui, v);
+    return { label, icon, title: m ? `${title}. ${marcaTexto(m)}` : title, onClick: go(v), active: a.view === v, page: true, ...(m && { sub: m.corta }), ...(ocultaEn(perfilAqui, v) && { oculta: true }) };
+  };
   const sm = (t: Tool): Tool => ({ ...t, small: true });
   const cadTool = (t: CadTool, label: string, icon: Icon, title: string, cmd = toolAlias(t)): Tool => ({ label, icon, title, cmd, onClick: () => a.cad?.onTool(t), active: a.cad?.tool === t, disabled: !a.cad?.hasDrawing });
   /** A tool that runs a command as if typed on the command line. */
@@ -941,7 +949,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
           { label: tr('Excel: this form'), title: tr('This form as an Excel workbook, laid out like the authority form'), onClick: () => ls?.onExport('excel') },
           { label: tr('PDF: this form'), title: tr('This form as PDF'), onClick: () => ls?.onExport('pdf') },
           { label: 'CSV', title: ls?.grid ? tr('The circuits of this DB as a CSV file') : tr('On the DB load schedule form'), onClick: () => ls?.onExport('csv'), disabled: !ls?.grid },
-          { label: tr('Submission pack (Excel)'), title: tr('Every form of the project in one workbook: load summary, MDB / SMDB / MCC forms, then every DB schedule'), onClick: () => ls?.onExport('pack'), sep: true },
+          { label: tr('Submission pack (Excel)'), title: enColombia() ? 'Los cuadros de cargas de todos los tableros en un solo Excel' : tr('Every form of the project in one workbook: load summary, MDB / SMDB / MCC forms, then every DB schedule'), onClick: () => ls?.onExport('pack'), sep: true },
           { label: tr('My Excel template…'), title: ls?.grid ? tr('Fill your own Excel load schedule format: placeholders such as {{board.id}} and a row of {{row.…}} repeated for every circuit') : tr('On the DB load schedule form'), onClick: () => ls?.onExport('template'), disabled: !ls?.grid },
           { label: tr('Open in my format'), title: !ls || !(ls.grid || lsMd) ? tr('On a board\'s form') : ls.sheetFormat ? tr('This panel as a sheet in your own format, in Sheets') : tr('Choose a format for this panel in Sheets → My formats first'), onClick: () => ls?.onOpenSheet(), disabled: !ls || !(ls.grid || lsMd) || !ls.sheetFormat },
           { label: tr('PDF: my format'), title: !ls || !(ls.grid || lsMd) ? tr('On a board\'s form') : ls.sheetFormat ? tr('This panel as a PDF in your own format') : tr('Choose a format for this panel in Sheets → My formats first'), onClick: () => ls?.onExport('myPdf'), disabled: !ls || !(ls.grid || lsMd) || !ls.sheetFormat },
@@ -1412,7 +1420,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
   // so each caption stays with its group), and the Short circuit tab is the Documents tab with the study and its report.
   const SC_OFF_SLD = [tr('Sheets'), tr('Schedule'), tr('Enclosure'), tr('Add load')];
   const scTools = (g: Tool[]) => (sc ? g.filter((t) => !SC_OFF_SLD.includes(t.label)) : g);
-  const groups: Record<RibbonTab, Tool[][]> = {
+  const conOcultas: Record<RibbonTab, Tool[][]> = {
     ...stageGroups,
     ...(sc ? { reports: [[...(vdStudy ? [view('voltage-drop', tr('Voltage drop'), TrendingDown, tr('Voltage drop calculation: panels and equipment cables, with report'))] : []), ...stageGroups.reports.flat().filter((t) => t.label === tr('Study reports') || t.label === tr('Calc report'))]] } : {}),
     schedule: [lsRun, lsSchedule, lsCircuits, lsRows, lsBalance, lsCopyUndo, lsOutput],
@@ -1438,6 +1446,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
       // A study project: one more group at the end, to leave the study for the full project.
       ...(sc ? [[{ label: tr('Turn into full project'), icon: Network, title: tr('Show the hidden tabs, fields and strip items again; everything drawn stays. A preview says what stays, what comes back and what is left to do'), onClick: () => a.onTurnIntoFull?.(), disabled: !a.onTurnIntoFull }]] : [])]
   };
+  const groups = Object.fromEntries(Object.entries(conOcultas).map(([k, gs]) => [k, gs.map((g) => g.filter((t) => !t.oculta))])) as Record<RibbonTab, Tool[][]>;
   const tabs = sc ? TABS.filter((t) => (vdStudy ? VD_TABS : SC_TABS).includes(t.id)).map((t) => (t.id === 'reports' ? { ...t, label: vdStudy ? tr('Voltage drop') : msStudy ? tr('Motor starting') : tr('Short circuit'), icon: vdStudy ? TrendingDown : msStudy ? Gauge : Zap } : t)) : TABS;
   const onStage = isStageTab(tabProp);
   const now = <span className="stage-now" title={tr`The project is at ${STAGE_INFO[a.stage].label}`}>{tr('Now')}</span>;

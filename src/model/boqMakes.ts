@@ -1,4 +1,5 @@
 import { tr } from '../idioma';
+import { enColombia } from '../calc/perfilActivo';
 import { pushLibrary } from '../database/librarySync';
 
 /** Approved makes, specification references and preambles of a BOQ. The office
@@ -106,8 +107,24 @@ export const DEFAULT_PREAMBLES: Record<string, string> = {
   I: tr('Earthing shall comply with IEC 60364-5-54 / BS 7671. Rates include connections, test links, labels and test results.')
 };
 
+/** Los mismos textos para un proyecto en Colombia: el RETIE y la NTC 2050 en lugar de la IEC y las normas británicas. */
+const PREAMBULOS_COLOMBIA: Record<string, string> = {
+  general: 'Los precios incluyen suministro, transporte a la obra, instalación, pruebas y puesta en servicio, con su mano de obra, equipos y materiales menores, salvo que la línea diga solo suministro o solo instalación.\n'
+    + 'Los equipos son de las marcas aprobadas en cada línea, o de otra equivalente que la interventoría acepte por escrito.\n'
+    + 'La obra cumple la especificación del proyecto, el RETIE, la NTC 2050 y las normas del operador de red. Las cantidades se miden netas en los planos: el contratista prevé el desperdicio.',
+  A: 'Los tableros llevan certificado de conformidad con el RETIE, con el grado de protección y la corriente de cortocircuito del diseño. El precio incluye barrajes, cableado interno, rótulos y los espacios de reserva que se muestran.',
+  B: 'Los interruptores llevan certificado de conformidad con el RETIE, y su corriente nominal y su capacidad de interrupción no son menores que las del diseño.',
+  C: 'Los medidores y los transformadores de medida son de la clase de exactitud indicada, y los acepta el operador de red cuando se usan para facturar.',
+  E: 'Los conductores llevan certificado de conformidad con el RETIE y el aislamiento del diseño, y se miden por la ruta de los planos. El precio incluye fijación, conexiones en los dos extremos y pruebas.',
+  F: 'Los conectores y terminales son para el calibre y el material del conductor. El precio incluye la instalación con la herramienta que pide el fabricante.',
+  H: 'La tubería, las bandejas y sus accesorios son del material indicado en el diseño. El precio incluye soportes, uniones, continuidad a tierra y fijaciones.',
+  I: 'La puesta a tierra cumple el RETIE y la sección 250 de la NTC 2050. El precio incluye conexiones, rótulos y el informe de las mediciones.'
+};
+/** Con qué textos empieza una lista de marcas, según el perfil del proyecto abierto. */
+export const preambulosIniciales = (): Record<string, string> => (enColombia() ? PREAMBULOS_COLOMBIA : DEFAULT_PREAMBLES);
+
 export const newMakeList = (name = tr('Office makes')): BoqMakeList => ({
-  id: `mk-${Date.now().toString(36)}`, name, date: new Date().toISOString().slice(0, 10), orEqual: true, categories: {}, preambles: { ...DEFAULT_PREAMBLES }
+  id: `mk-${Date.now().toString(36)}`, name, date: new Date().toISOString().slice(0, 10), orEqual: true, categories: {}, preambles: { ...preambulosIniciales() }
 });
 
 /** A list read from storage or a file: unknown fields dropped, makes cleaned. */

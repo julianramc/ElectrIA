@@ -1,3 +1,4 @@
+import { mvDefaultKv } from '../calc/transformerVoltage';
 import { letraFase } from '../calc/co/tablero';
 import { fasesDe } from '../calc/sistema';
 import { MarcasConductores } from './FaseRed';
@@ -1586,7 +1587,7 @@ export default function SystemDiagram({
             <path d={`M${utilityX - 5} 22 q2.5 -6 5 0 t5 0`} className="ln" />
             {hvGrid && <title>{gridTitle(hvGrid)}</title>}
             <text className="b" x={utilityX + 18} y="20">{hvGrid ? hvGrid.operator || hvGrid.name : tr('MV source')}</text>
-            <text className="m" x={utilityX + 18} y="34">{hvGrid ? gridLabel(hvGrid) : tr('11 kV')}</text>
+            <text className="m" x={utilityX + 18} y="34">{hvGrid ? gridLabel(hvGrid) : tr`${mvDefaultKv(project)} kV`}</text>
             {mvRoots.length > 1 && (
               <line x1={mvRoots[0].x} y1="50" x2={mvRoots[mvRoots.length - 1].x} y2="50" className="ln mv" />
             )}

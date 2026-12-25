@@ -1,3 +1,4 @@
+import { mvDefaultKv } from '../calc/transformerVoltage';
 import { tr } from '../idioma';
 import type { MvLoop, Project, Rmu } from '../types';
 import { RMU_CONFIGS } from '../types';
@@ -194,7 +195,7 @@ export function buildMvRmuSheet(project: Project, opts: MvRmuSheetOptions = {}):
   };
 
   const form = mvFormOf(project, tr('SCHEDULE OF RING MAIN UNITS'));
-  form.supplyLine = [`${fmtUpTo(project.gridSources?.[0]?.kv ?? loops[0]?.kv ?? 11, 1)} kV`, loops.length ? plural(loops.length, 'loop').toUpperCase() : '', plural(names.length, 'RMU')].filter(Boolean).join(' · ');
+  form.supplyLine = [`${fmtUpTo(project.gridSources?.[0]?.kv ?? loops[0]?.kv ?? mvDefaultKv(project), 1)} kV`, loops.length ? plural(loops.length, 'loop').toUpperCase() : '', plural(names.length, 'RMU')].filter(Boolean).join(' · ');
 
   return {
     cols: titles.map((title, x) => ({ title, width: widths[x], input: true, align: left.has(x) ? 'left' : 'center', source: sources[x] })),

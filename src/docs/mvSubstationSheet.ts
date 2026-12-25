@@ -2,7 +2,7 @@ import { tr } from '../idioma';
 import type { MvLoop, Project } from '../types';
 import { rmuWays } from '../calc/hvSupply';
 import { mvFirmKva, mvSourcesOf } from '../calc/mvSources';
-import { transformerPrimaryKv } from '../calc/transformerVoltage';
+import { mvDefaultKv, transformerPrimaryKv } from '../calc/transformerVoltage';
 import { renameRmu } from '../model/rmuEdit';
 import { createSubstation, ratingText, statusOf, substationGrid, type GridRmu, type GridSubstation, type GridTx } from '../model/substationGrid';
 import { moveSubstationAmong, renameSubstation, rmuConfig } from '../model/substations';
@@ -51,7 +51,7 @@ const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 /** "11 / 0.433": primary kV of the transformer's board over the project's LV voltage. */
 const ratioText = (project: Project, boardId: string): string => {
   const b = project.boards.find((x) => x.id === boardId);
-  const primary = b ? transformerPrimaryKv(project, b) : 11;
+  const primary = b ? transformerPrimaryKv(project, b) : mvDefaultKv(project);
   return `${primary} / ${Number((project.voltageV / 1000).toFixed(3))}`;
 };
 
