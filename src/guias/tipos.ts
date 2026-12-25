@@ -1,6 +1,6 @@
-import type { Ref } from '../calc/resultado';
+import type { Paso, Ref } from '../calc/resultado';
 import type { Montaje } from '../equipos3d/tipos';
-import type { DatosEsquema } from '../ui/design';
+import type { DatosEsquema, Limite } from '../ui/design';
 
 /** Una guía de instalación: para quien nunca lo ha hecho y la lee en el celular, junto al tablero.
  * El contenido depende de lo que la persona tiene en la mano (voltaje, tipo de aparato), así que cada guía lo arma con sus opciones. */
@@ -10,6 +10,35 @@ export interface OpcionGuia {
   pregunta: string;
   /** La primera es la más común. `ayuda` dice cómo reconocerla. */
   valores: { id: string; texto: string; ayuda: string }[];
+  /** Se pregunta junto a los números del cálculo, no arriba con lo que se tiene. */
+  conNumeros?: boolean;
+}
+
+/** Un número que la persona lee en una etiqueta o mide en el sitio. Se guarda como lo escribió. */
+export interface NumeroGuia {
+  id: string;
+  pregunta: string;
+  unidad: string;
+  ayuda?: string;
+  min: number;
+  max: number;
+  /** Lo que trae puesto. Sin esto empieza vacío. */
+  porDefecto?: string;
+  /** El cálculo sale también sin él. */
+  opcional?: boolean;
+}
+
+/** Lo que calculó el motor con esos números. La guía solo escoge qué mostrar. */
+export interface CalculoGuia {
+  /** null: faltan datos. */
+  principal: { etiqueta: string; valor: number | null; unidad: string; texto?: string };
+  partes: { nombre: string; valor: string }[];
+  limite?: Limite;
+  pasos: Paso[];
+  advertencias: string[];
+  referencias: Ref[];
+  /** El resultado pasa de lo que esta guía arma, y por qué. Entonces no se muestran ni el esquema ni los pasos. */
+  fuera?: string;
 }
 
 export interface PasoGuia {
@@ -30,6 +59,7 @@ export interface ContenidoGuia {
   parar: string[];
   /** Lo que se resuelve antes de comprar: tamaños, trámites. */
   previo?: { titulo: string; puntos: string[] }[];
+  calculo?: CalculoGuia;
   /** Una manera más fácil de lograr lo mismo, si la hay. */
   atajo?: { titulo: string; texto: string };
   esquema: DatosEsquema;
@@ -56,6 +86,8 @@ export interface Guia {
   titulo: string;
   resumen: string;
   opciones: OpcionGuia[];
+  /** Los números que se piden según lo elegido. */
+  numeros?: (elegido: Elegido) => NumeroGuia[];
   armar: (elegido: Elegido) => ContenidoGuia;
 }
 

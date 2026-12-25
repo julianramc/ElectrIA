@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import colores from '../norms/tables/retie-3-5-a.json';
 import continua from '../norms/tables/retie-3-5-b.json';
+import { circuitoCompleto } from '../calc/co/circuitoCompleto';
+import { circuitoMotorCompleto, type PedidoMotorCompleto } from '../calc/co/circuitoMotorCompleto';
+import { areaConductor_mm2 } from '../calc/co/tuberia';
 import { montar } from '../equipos3d/montar';
 import { ejemploBombeo } from './solarBombeo';
 import { microsPorRamal } from './solarMicro';
@@ -12,7 +15,9 @@ import { GUIAS } from '.';
  * lo manda a conectar mal. Aquí no hay cálculos; los colores esperados salen de los instructivos que cita cada guía. */
 
 const combinaciones = (g: Guia): Elegido[] => g.opciones.reduce<Elegido[]>((todas, o) => todas.flatMap((e) => o.valores.map((v) => ({ ...e, [o.id]: v.id }))), [{}]);
-const casos = GUIAS.flatMap((g) => combinaciones(g).map((e) => ({ nombre: `${g.id} ${Object.values(e).join(' ')}`, g, e, c: g.armar(e) })));
+/** Con números que cada guía sabe armar: el esquema calculado pasa las mismas pruebas que el general. */
+const CON_NUMEROS: Record<string, Elegido> = { ducha: { potencia: '5,5', distancia: '18' }, motor: { 'potencia-hp': '1', 'potencia-kw': '0,75', distancia: '12', placa: '6,3' } };
+const casos = GUIAS.flatMap((g) => combinaciones(g).flatMap((e) => (CON_NUMEROS[g.id] ? [e, { ...e, ...CON_NUMEROS[g.id] }] : [e])).map((e) => ({ nombre: `${g.id} ${Object.values(e).join(' ')}`, g, e, c: g.armar(e) })));
 
 describe.each(casos)('$nombre', ({ c }) => {
   const pasos = c.etapas.flatMap((e) => e.pasos);
@@ -187,6 +192,80 @@ describe('motor', () => {
     const c = g.armar({ conexion: 'estrella' });
     for (const perilla of ['apagado', 'disparado']) expect(c.montaje.funciona!.ver({ perilla, breaker: 'arriba' })).toMatchObject({ conCorriente: [], encendidas: [] });
     expect(c.aviso).toContain('primera vez');
+  });
+});
+
+describe('ducha y motor calculados', () => {
+  const guia = (id: string) => GUIAS.find((x) => x.id === id)!;
+  const sitio = { material: 'cobre', tramo: 'ramal', tipoTuberia: 'pvc40', ambiente_C: 40 } as const;
+  /** Lo que se lee en la tarjeta, en el plano, en el 3D y en los materiales. */
+  const leer = (id: string, e: Elegido) => {
+    const c = guia(id).armar(e), parte = (n: string) => c.calculo!.partes.find((p) => p.nombre === n)?.valor ?? '';
+    return { c, cable: c.calculo!.principal.texto, breaker: parseInt(parte('Breaker')), tierra: parte('Tierra'), caida: c.calculo!.limite?.valor, plano: c.esquema.rotulos.map((r) => r.texto).join(' | '), materiales: c.materiales.join(' | ') };
+  };
+
+  // Una ducha a 120 V, una a dos fases y una lejos del tablero.
+  it.each([
+    [{ red: 'fn', potencia: '3,5', distancia: '8' }, { tension_V: 120, activa_kW: 3.5, longitud_m: 8 }],
+    [{ red: 'ff', potencia: '5,5', distancia: '15' }, { tension_V: 220, activa_kW: 5.5, longitud_m: 15 }],
+    [{ red: 'ff', potencia: '7,5', 'tension-ff': '240', distancia: '45' }, { tension_V: 240, activa_kW: 7.5, longitud_m: 45 }]
+  ])('la ducha %j da lo mismo que el cálculo suelto, en la tarjeta, el plano, el 3D y los materiales', (e, p) => {
+    const v = circuitoCompleto({ ...sitio, ...p, fases: 1, factorPotencia: 1, continua: false }).valor!, x = leer('ducha', { resistencia: 'desnuda', ...e });
+    expect(x).toMatchObject({ cable: `${v.calibre} AWG`, breaker: v.proteccion_A, tierra: `${v.tierra} AWG`, caida: v.regulacion.total_pct });
+    for (const t of [x.plano, x.materiales]) for (const y of [`${v.calibre} AWG`, `de ${v.proteccion_A} A`]) expect(t).toContain(y);
+    expect(x.c.montaje.piezas.find((y) => y.id === 'tablero')!.rotulo!.texto).toContain(`${v.proteccion_A} A`);
+    expect(Object.fromEntries(x.c.montaje.cables.map((y) => [y.id, y.calibre]))).toEqual({ fase: v.calibre, neutro: v.calibre, tierra: v.tierra });
+  });
+
+  // Una bomba a 120 V, un trifásico con placa en kW y uno a 440 V.
+  it.each<[Elegido, Partial<PedidoMotorCompleto>]>([
+    [{ conexion: 'mono', 'potencia-hp': '1', distancia: '25', placa: '13,4' }, { fases: 1, tension_V: 120, potencia: 1, unidad: 'hp', longitud_m: 25, placa_A: 13.4 }],
+    [{ conexion: 'triangulo', unidad: 'kw', 'potencia-kw': '2,2', distancia: '20' }, { fases: 3, tension_V: 208, potencia: 2.2, unidad: 'kw', longitud_m: 20 }],
+    [{ conexion: 'estrella', 'potencia-hp': '7,5', 'tension-tres': '440', distancia: '60' }, { fases: 3, tension_V: 440, potencia: 7.5, unidad: 'hp', longitud_m: 60 }]
+  ])('el motor %j da lo mismo que el cálculo suelto, en la tarjeta, el plano, el 3D y los materiales', (e, p) => {
+    const v = circuitoMotorCompleto({ ...sitio, dispositivo: 'interruptor', factorServicio: false, ...p } as PedidoMotorCompleto).valor!, x = leer('motor', e), dial = `${v.ajuste_A}`.replace('.', ',');
+    expect(x).toMatchObject({ cable: `${v.calibre} AWG`, breaker: v.proteccion_A, tierra: `${v.tierra} AWG`, caida: v.regulacion.total_pct });
+    for (const t of [x.plano, x.materiales]) for (const y of [`${v.calibre} AWG`, `de ${v.proteccion_A} A`, `${dial} A`]) expect(t).toContain(y);
+    expect(x.c.montaje.piezas.find((y) => y.id === 'guardamotor')!.rotulo!.texto).toBe(`Guardamotor en ${dial} A`);
+    for (const y of x.c.montaje.cables) if (!y.id.startsWith('puente')) expect(y.calibre, y.id).toBe(y.id === 'tierra' ? v.tierra : v.calibre);
+  });
+
+  it('al alejar el tablero el calibre sube, y lo explica', () => {
+    const e = { red: 'fn', resistencia: 'blindada', potencia: '3,5' }, cerca = leer('ducha', { ...e, distancia: '5' }), lejos = leer('ducha', { ...e, distancia: '25' });
+    expect([cerca.cable, lejos.cable, cerca.breaker, lejos.breaker]).toEqual(['10 AWG', '6 AWG', 30, 30]);
+    expect(lejos.c.calculo!.advertencias.join()).toContain('la caída de tensión obliga a subir');
+    const m = { conexion: 'mono', 'potencia-hp': '0,5' };
+    expect([leer('motor', { ...m, distancia: '10' }).cable, leer('motor', { ...m, distancia: '40' }).cable]).toEqual(['14 AWG', '10 AWG']);
+  });
+
+  it('sin la etiqueta de la ducha calcula con 30 A (RETIE 3.17.15 b): breaker de 30 A y 10 AWG', () => {
+    const x = leer('ducha', { red: 'ff', resistencia: 'desnuda', distancia: '10' });
+    expect(x).toMatchObject({ cable: '10 AWG', breaker: 30 });
+    expect(x.c.calculo!.advertencias[0]).toContain('30 A');
+  });
+
+  it('si pasa de lo que sabe armar lo dice, y el plano no lleva esos números', () => {
+    const grande = leer('ducha', { red: 'fn', resistencia: 'desnuda', potencia: '7', distancia: '10' }); // 58 A
+    expect(grande.c.calculo!.fuera).toContain('60 A');
+    expect(grande.plano).not.toContain('60 A');
+    expect(guia('motor').armar({ conexion: 'mono', 'potencia-hp': '1', distancia: '30' }).calculo!.fuera).toContain('8 AWG'); // no entra en los bornes de un GV2ME: hasta 6 mm²
+    expect(guia('motor').armar({ conexion: 'triangulo', 'potencia-hp': '15', 'tension-tres': '440', distancia: '10', placa: '36' }).calculo!.fuera).toContain('32 A');
+    expect(guia('motor').armar({ conexion: 'triangulo', 'potencia-hp': '5', 'tension-tres': '380', distancia: '10' }).calculo!.fuera).toContain('380 V');
+  });
+
+  it('sin números dice qué falta y deja la guía general; uno fuera de rango se explica', () => {
+    for (const id of ['ducha', 'motor']) expect(guia(id).armar({}).calculo).toMatchObject({ principal: { valor: null }, advertencias: [] });
+    expect(guia('ducha').armar({ red: 'ff', potencia: '5500', distancia: '10' }).calculo).toMatchObject({ principal: { valor: null }, advertencias: ['Potencia de la ducha: escribe un número entre 1 y 12 kW.'] });
+  });
+
+  it('el motor trifásico avisa que su tabla está por confirmar desde 3 HP', () => {
+    const avisos = (hp: string) => guia('motor').armar({ conexion: 'triangulo', 'potencia-hp': hp, distancia: '10', placa: '5' }).calculo!.advertencias.join();
+    expect([avisos('2').includes('pendiente'), avisos('3').includes('pendiente')]).toEqual([false, true]);
+  });
+
+  it('en 3D el cable se ve más grueso en la proporción real de su calibre', () => {
+    const radio = (e: Elegido) => montar(guia('ducha').armar({ red: 'fn', resistencia: 'blindada', potencia: '3,5', ...e }).montaje).cables.get('fase')!.malla.geometry.parameters.radius;
+    expect(radio({ distancia: '25' }) / radio({ distancia: '5' })).toBeCloseTo(Math.sqrt(areaConductor_mm2('6', 'THHN')! / areaConductor_mm2('10', 'THHN')!), 9);
   });
 });
 

@@ -32,6 +32,38 @@ it('abre la guía, y lo elegido y lo hecho siguen ahí al volver a abrir la app'
   expect(paso('Comprueba que el probador sirve').checked).toBe(false);
 });
 
+const escribir = (etiqueta: string, texto: string) => {
+  const campo = [...caja.querySelectorAll<HTMLElement>('.ed-campo')].find((c) => c.textContent!.startsWith(etiqueta))!.querySelector('input')!;
+  act(() => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(campo, texto); campo.dispatchEvent(new Event('input', { bubbles: true })); });
+};
+
+it('en la ducha, los números cambian el cable y los materiales, y siguen ahí al volver', () => {
+  act(() => boton('Ducha eléctrica').click());
+  const cable = () => caja.querySelector('.ed-principal')!.textContent!.trim();
+  expect(cable()).toBe('Faltan datos');
+  escribir('Potencia de la ducha', '3,5');
+  escribir('Distancia', '5');
+  expect(cable()).toBe('10 AWG');
+  escribir('Distancia', '25');
+  expect(cable()).toBe('6 AWG');
+  expect(caja.querySelector('.ed-guia-listas')!.textContent).toContain('6 AWG para la fase y el neutro');
+  cerrar(); abrir();
+  act(() => boton('Ducha eléctrica').click());
+  expect(cable()).toBe('6 AWG');
+});
+
+it('si el circuito se sale de la guía, lo dice y no muestra esquema ni pasos', () => {
+  act(() => boton('Motor eléctrico').click());
+  act(() => paso('120 V').click());
+  escribir('Potencia de la placa', '3');
+  escribir('Distancia', '20');
+  expect(caja.textContent).toContain('Esto ya no cabe en esta guía');
+  expect(caja.textContent).toContain('Llama a un electricista');
+  expect([caja.querySelector('.ed-guia-dibujo'), caja.querySelector('.ed-guia-pasos')]).toEqual([null, null]);
+  escribir('Potencia de la placa', '0,5');
+  expect(caja.querySelector('.ed-guia-pasos')).not.toBeNull();
+});
+
 it('el esquema de un paso atenúa lo que no toca', () => {
   act(() => boton('Luz exterior con fotocelda').click());
   const dibujo = [...caja.querySelectorAll('.ed-paso')].find((p) => p.querySelector('label')!.textContent!.includes('el neutro'))!.querySelector('svg')!;

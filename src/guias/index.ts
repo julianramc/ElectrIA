@@ -14,4 +14,4 @@ import { TOMA } from './toma';
 export const GUIAS: Guia[] = [FOTOCELDA, TOMA, SUICHE, DUCHA, MOTOR, SOLAR_RED, SOLAR_AISLADO, SOLAR_HIBRIDO, SOLAR_MICRO, SOLAR_BOMBEO];
 
 export { EMERGENCIA, QUIEN } from './comun';
-export { porDefecto, type ContenidoGuia, type Elegido, type Guia, type PasoGuia } from './tipos';
+export { porDefecto, type CalculoGuia, type ContenidoGuia, type Elegido, type Guia, type NumeroGuia, type OpcionGuia, type PasoGuia } from './tipos';
