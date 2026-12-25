@@ -104,17 +104,22 @@ const EQUIPOS = {
   pc: () => computador('pc', 9332, (datos, carpeta, puerto) => lanzar(join(RAIZ, 'node_modules/.bin/electron'), ['--no-sandbox', '-r', join(import.meta.dirname, 'sin-dialogo.cjs'), '.', `--remote-debugging-port=${puerto}`, `--user-data-dir=${datos}`], { HOME: datos, XDG_CONFIG_HOME: datos, GUARDAR_EN: carpeta, LVDS_DEV_URL: 'http://127.0.0.1:5198' })),
   android() {
     const pantalla = () => { adb('shell', 'uiautomator', 'dump', '/sdcard/v.xml'); return adb('shell', 'cat', '/sdcard/v.xml'); };
+    const nodoDe = (busca) => { const nodo = pantalla().match(/<node [^>]*>/g)?.find((l) => busca.test(l)); return nodo && /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(nodo); };
+    const toque = ([, x1, y1, x2, y2]) => adb('shell', 'input', 'tap', String((+x1 + +x2) >> 1), String((+y1 + +y2) >> 1));
+    // El emulador recién prendido es lento y a veces Android tapa la pantalla con «el inicio no responde»: que no lo muestre, y si alcanza a salir, se toca «Esperar».
+    const sinAvisos = () => { const e = nodoDe(/resource-id="android:id\/aerr_wait"/); if (e) { console.log('  (Android avisó que algo suyo no responde: se toca «Esperar»)'); toque(e); } };
     /** Toca en una pantalla del sistema lo que cumple la expresión. */
     const tocar = async (que, busca, segundos = 40) => {
-      const [, x1, y1, x2, y2] = await hasta(`ver ${que}`, () => { const nodo = pantalla().match(/<node [^>]*>/g)?.find((l) => busca.test(l)); return nodo && /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(nodo); }, segundos)
+      const nodo = await hasta(`ver ${que}`, () => nodoDe(busca) ?? sinAvisos(), segundos)
         .catch((e) => { console.log(pantalla().match(/(?:text|content-desc|resource-id)="[^"]+"/g)?.join(' ')); throw e; });
-      adb('shell', 'input', 'tap', String((+x1 + +x2) >> 1), String((+y1 + +y2) >> 1));
+      toque(nodo);
     };
     let p;
     return {
       nombre: 'android',
       async vacio() {
         p?.cerrar();
+        adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
         try { adb('uninstall', APP); } catch { /* no estaba */ }
         adb('install', apk);
         adb('shell', 'am', 'start', '-W', '-n', `${APP}/.MainActivity`);
