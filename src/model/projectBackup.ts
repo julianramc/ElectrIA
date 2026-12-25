@@ -30,11 +30,11 @@ export interface BackupManifest {
 export interface ReadBackup { manifest: BackupManifest; project: Project; checkpoints: Checkpoint[] }
 
 const enc = new TextEncoder();
-async function sha256(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
+export async function sha256(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
-const safe = (s: string) => s.replace(/[^A-Za-z0-9._-]+/g, '-').slice(0, 80) || 'file';
+export const safe = (s: string) => s.replace(/[^A-Za-z0-9._-]+/g, '-').slice(0, 80) || 'file';
 
 /** The backup zip for a project and its checkpoints. */
 export async function buildBackup(project: Project, checkpoints: Checkpoint[], appVersion: string, now = new Date()): Promise<Uint8Array> {
@@ -57,10 +57,10 @@ export async function buildBackup(project: Project, checkpoints: Checkpoint[], a
   return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+export const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const isManifestBase = (v: unknown): v is BackupManifest => isObj(v) && v.format === BACKUP_FORMAT && Array.isArray(v.files);
-const isProject = (v: unknown): v is Project => isObj(v) && Array.isArray(v.boards) && Array.isArray(v.feeders);
-const isCheckpoint = (c: unknown, projectId: string | undefined): c is Checkpoint =>
+export const isProject = (v: unknown): v is Project => isObj(v) && Array.isArray(v.boards) && Array.isArray(v.feeders);
+export const isCheckpoint = (c: unknown, projectId: string | undefined): c is Checkpoint =>
   isObj(c) && typeof c.id === 'string' && typeof c.at === 'string' && isObj(c.project) && c.projectId === projectId;
 
 interface StreamableZipEntry extends JSZip.JSZipObject {
@@ -72,7 +72,7 @@ const isStreamable = (e: JSZip.JSZipObject): e is StreamableZipEntry =>
 /** How many entries the zip's central directory lists, counted as JSZip will read them, before JSZip reads them: a
  * crafted zip can list millions of tiny entries. Only plain zips as buildBackup writes them (no zip64, nothing
  * before or inside the archive). Throws when there are more than `max`. */
-function checkZipDirectory(bytes: Uint8Array, max: number): void {
+export function checkZipDirectory(bytes: Uint8Array, max: number): void {
   const notZip = () => new Error(tr('This is not an ElectrIA backup (not a zip file).'));
   const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let end = bytes.length - 4; // the last end-of-central-directory record, as JSZip finds it
@@ -91,7 +91,7 @@ function checkZipDirectory(bytes: Uint8Array, max: number): void {
 
 /** An entry's bytes, unpacked piece by piece: undefined as soon as it holds more than `max`, before the rest is
  * unpacked. */
-function unpack(entry: JSZip.JSZipObject, max: number): Promise<Uint8Array<ArrayBuffer> | undefined> {
+export function unpack(entry: JSZip.JSZipObject, max: number): Promise<Uint8Array<ArrayBuffer> | undefined> {
   if (!isStreamable(entry)) return Promise.reject(new Error(tr('Zip entry cannot be streamed.')));
   return new Promise((resolve, reject) => {
     const parts: Uint8Array[] = [];

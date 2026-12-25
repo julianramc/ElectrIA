@@ -206,6 +206,7 @@ import type { FileStamp } from './model/saveSafety';
 import { useUnsaved } from './model/unsaved';
 import { CompareDialog, ConflictDialog, ExternalChangeBar } from './components/SaveDialogs';
 const PreferencesDialog = onDemand(() => import('./components/PreferencesDialog'));
+const Respaldo = onDemand(() => import('./components/Respaldo'));
 import PanelTree from './components/PanelTree';
 import MvTree from './components/MvTree';
 import { moveBoard, moveSummary, reorderBoard } from './model/moveBoard';
@@ -366,6 +367,7 @@ export default function App() {
   useEffect(() => applyTheme(prefs.app.theme), [prefs.app.theme]);
   useEffect(() => applyPalette(prefs.app.palette), [prefs.app.palette]);
   const [showPrefs, setShowPrefs] = useState(false);
+  const [respaldo, setRespaldo] = useState(false);
   const [recent, setRecent] = useState<string[]>(recentFiles);
   // One recovery copy per project; the newest is offered first.
   const [recoveries, setRecoveries] = useState<Recovery[]>([]);
@@ -1174,6 +1176,11 @@ export default function App() {
   function saveAs(initial = `${project.name} (copy)`) {
     setNameAsk({ title: tr('Save as a new project'), note: tr('A new project with its own identity (revision history is kept); the current one stays as it was last saved.'), initial, okLabel: tr('Save'), then: (n) => saveProject(n) });
   }
+
+  /** Respaldo de todo: lee lo guardado, así que primero pregunta por los cambios sin guardar. */
+  const abrirRespaldo = () => guard('hacer o traer un respaldo', () => setRespaldo(true));
+  /** Ya se importó: se vuelve a leer todo. Lo que no quiso guardar antes de abrir el respaldo no detiene la recarga. */
+  const recargar = () => { live.current = { ...live.current, saved: live.current.project }; location.reload(); };
 
   /** Turn into full project → Keep a copy: the study as it is now, saved as its own project beside this one. */
   async function keepStudyCopy(study: Project) {
@@ -2533,6 +2540,7 @@ export default function App() {
                 onStatus={setFileStatus}
                 onChooseFolder={chooseFolder}
                 onPick={pickAndOpen}
+                onRespaldo={abrirRespaldo}
                 onContinue={() => setView('dashboard')}
                 onCompare={compareFiles}
                 onDetails={openDetails}
@@ -2695,9 +2703,11 @@ export default function App() {
           project={project}
           onSave={savePreferences}
           onApplyToProject={(u) => { setProject((p) => applyProfile(p, u, true), { step: true }); setStatus(tr`Your details are in “${project.name}”’s title block and reports`); }}
+          onRespaldo={(p) => { savePreferences(p); abrirRespaldo(); }}
           onClose={() => setShowPrefs(false)}
         />
       )}
+      {respaldo && <Respaldo onCerrar={() => setRespaldo(false)} onImportado={recargar} />}
       {ask && (
         <UnsavedDialog
           name={project.name}

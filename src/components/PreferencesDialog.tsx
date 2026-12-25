@@ -12,12 +12,14 @@ const ELCB_MA = [10, 30, 100, 300];
 
 /** My details (name, designation, company, logo…), what new projects start
  * with, and app preferences (autosave). Stored on this computer. */
-export default function PreferencesDialog({ prefs, project, onSave, onApplyToProject, onClose }: {
+export default function PreferencesDialog({ prefs, project, onSave, onApplyToProject, onRespaldo, onClose }: {
   prefs: Preferences;
   project: Project;
   onSave: (p: Preferences) => void;
   /** Put my details in the open project's title block and reports. */
   onApplyToProject: (u: UserProfile) => void;
+  /** Guarda estos ajustes y abre el respaldo de todo. */
+  onRespaldo: (p: Preferences) => void;
   onClose: () => void;
 }) {
   const [tab, setTab] = useState<Tab>('me');
@@ -184,6 +186,9 @@ export default function PreferencesDialog({ prefs, project, onSave, onApplyToPro
           <p className="m">
             {tr('While a project has unsaved changes, a copy is kept on this computer. If the app or the computer stops before you save, the app offers to restore it the next time it starts. Your project file is only changed when you save (Ctrl+S / ⌘S).')}
           </p>
+          <p className="m" style={{ borderTop: '1px solid var(--line)', paddingTop: 10, fontWeight: 600 }}>Respaldo de todo</p>
+          <p className="m">Un solo archivo con tus proyectos, tus precios y tus plantillas, para pasarlos a otro equipo o tenerlos aparte. Al abrirlo se guardan estos ajustes.</p>
+          <button type="button" className="chip" style={{ alignSelf: 'flex-start' }} onClick={() => onRespaldo(p)}>Guardar o importar un respaldo…</button>
           <p className="m" style={{ borderTop: '1px solid var(--line)', paddingTop: 10, fontWeight: 600 }}>{tr('AI programs (MCP)')}</p>
           <label className="row"><input type="checkbox" disabled={!liveBridge} checked={!!liveBridge && !!p.app.liveLink} onChange={(e) => setP((x) => ({ ...x, app: { ...x.app, liveLink: e.target.checked || undefined } }))} />{tr(' Let an AI program read the project open in this window (live link)')}</label>
           <p className="m">
