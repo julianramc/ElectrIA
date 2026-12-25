@@ -105,3 +105,20 @@ jobs:
       # The CAD engine's worker in a hidden Electron window set up as the app's: only a real Chromium shows it starts.
       - name: Electron tests
         run: xvfb-run --auto-servernum npm run test:electron
+
+  # Windows trata distinto los enlaces y los nombres de archivo: lo que toca el disco se prueba también allá.
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Con enlaces de verdad: si allá no se pudieran crear, las pruebas de seguridad se omitirían sin avisar.
+      - name: Unit tests
+        run: npm test
+        env:
+          LVDS_LINKS: required
