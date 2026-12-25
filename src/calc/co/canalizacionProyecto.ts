@@ -4,11 +4,13 @@ import { feederFamily } from '../cableFamily';
 import { evaluateFeeder } from '../electrical';
 import type { Resultado } from '../resultado';
 import { esTrifilar } from '../sistema';
+import { aislamientoDe } from './aislamiento';
+import { vaEnTuberia } from './aislamientoCircuito';
 import { calibreDe } from './cables';
 import { canalizacionCompartida, type Canalizacion } from './canalizacion';
 import { nombreCircuito } from './tablero';
 import { tuberia, type Tuberia } from './tuberia';
-import { AISLAMIENTO_BASE, TIPO_BASE, vaEnTuberia } from './tuberiaCircuito';
+import { TIPO_BASE } from './tuberiaCircuito';
 import { corridasDe, longitudCompartida_m, tuberiasCompartidas, type GrupoTuberia } from './tuberiaCompartida';
 
 /** Las tuberías que comparten varios circuitos del proyecto, con el cálculo de cada una. La ampacidad que sale aquí es la misma
@@ -35,7 +37,7 @@ export function revisarTuberia(p: Project, g: GrupoTuberia): TuberiaRevisada {
       const corridas = corridasDe(f), r = evaluateFeeder(p, f);
       return {
         nombre: nombreDeCircuito(p, f), calibre: calibre(f.cableCsaMm2), material: feederFamily(p, f).conductor === 'al' ? 'aluminio' as const : 'cobre' as const, activos: f.cores * corridas, corridas,
-        conNeutroComun: f.cores === 4 || (f.cores === 3 && esTrifilar(p)), aislamiento: f.tuberia?.aislamiento ?? AISLAMIENTO_BASE, ambiente_C: tendidoDe(f, p).ambiente_C,
+        conNeutroComun: f.cores === 4 || (f.cores === 3 && esTrifilar(p)), aislamiento: aislamientoDe(f), ambiente_C: tendidoDe(f, p).ambiente_C,
         requerida_A: Math.max(r.ib, f.breakerRatingA / (r.breakerRatio ?? 1)), tierra: calibre(cpcOf(f, p))
       };
     })

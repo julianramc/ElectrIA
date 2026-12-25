@@ -6,6 +6,7 @@ import { demandaTablero, NOMBRE_METODO } from '../calc/co/demandaTablero';
 import { nombreTamano } from '../calc/co/tuberia';
 import { circuitosTexto, revisarTuberias } from '../calc/co/canalizacionProyecto';
 import { grupoDe } from '../calc/co/tuberiaCompartida';
+import { notaAislamientos } from '../calc/co/aislamientoCircuito';
 import { tuberiaCircuito } from '../calc/co/tuberiaCircuito';
 import { cpcOf } from '../calc/earthing';
 import { evaluateFeeder } from '../calc/electrical';
@@ -78,6 +79,7 @@ function armar(project: Project, boardId: string): CuadroCargas {
   const suma = (r: Record<'R' | 'Y' | 'B', number>) => fases.reduce((s, p) => s + r[p], 0);
   const red = coloresRed({ ...project, voltageV: tension_V });
   const demanda = demandaTablero(project, board), dv = demanda?.factor !== undefined ? demanda.resultado.valor : null, metodo = board.demanda && NOMBRE_METODO[board.demanda.metodo];
+  const cable = notaAislamientos(project, entries.flatMap((e) => (e.type === 'circuit' ? [e.row.f] : [])));
   const color = (c: string) => (c === 'cafe' ? 'café' : c);
   return {
     titulo: `Cuadro de cargas, tablero ${board.id}`,
@@ -97,6 +99,7 @@ function armar(project: Project, boardId: string): CuadroCargas {
     notas: [
       ...(dv ? [`Demanda con ${metodo}: ${dv.grupos.map((g) => `${g.nombre.toLowerCase()} ${celda(entero(g.contada_VA))} VA${g.factor === 1 ? '' : ` × ${celda(decimal(g.factor, 2))}`} (${g.numeral})`).join('; ')}. Total ${celda(entero(dv.demanda_VA))} VA, ${celda(decimal(demanda!.corriente_A!, 1))} A con las fases parejas.`] : []),
       ...(entries.some((e) => e.type === 'circuit' && evaluateFeeder(project, e.row.f).icuStatus === 'warn') ? ['Capacidad de interrupción sin verificar: falta la corriente de falla que entrega el operador de red.'] : []),
+      ...(cable ? [cable] : []),
       ...revisarTuberias(project).filter((t) => t.tablero.id === boardId).map((t) => {
         const c = t.resultado.valor, l = c?.llenado;
         return `${t.tuberia.nombre}: tubería compartida por los circuitos ${circuitosTexto(project, t)}${l ? `, ${t.material.nombre} de ${nombreTamano(l.tamano)}, llena al ${entero(l.llenado_pct)} %` : ''}, ${celda(decimal(t.longitud_m, 1))} m juntos${c ? `. ${c.portadores} conductores con corriente, factor ${celda(decimal(c.factor, 2))}` : ''}.${c?.cumple ? '' : ' No cumple: revisar.'}`;

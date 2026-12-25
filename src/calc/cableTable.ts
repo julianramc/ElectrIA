@@ -3,7 +3,8 @@ import { supplyIncomerFeeder, type Feeder, type Project } from '../types';
 import { forgetNetworks } from './network';
 import { enColombia } from './perfilActivo';
 import { cablesCo, calibreDe } from './co/cables';
-import { ampacidadConductor, factorAmbiente, tierraEquipos } from './co/ampacidad';
+import { aislamientoCircuito_C } from './co/aislamientoCircuito';
+import { AISLAMIENTO_C, ampacidadConductor, factorAmbiente, tierraEquipos, type AislamientoC } from './co/ampacidad';
 import { calibreMinimo } from './co/calibre';
 import { portadoresCompartidos } from './co/tuberiaCompartida';
 import type { Material } from './co/conductores';
@@ -442,7 +443,7 @@ export function defaultCpcMm2(phaseMm2: number, breakerA?: number, family?: Cabl
 }
 
 /** Lo que cambia la ampacidad de un circuito además de su calibre. En Colombia decide desde cuándo una fase está engrosada. */
-export interface Tendido { ambiente_C: number; corridas: number; portadores: number; faseAluminio?: boolean }
+export interface Tendido { ambiente_C: number; corridas: number; portadores: number; faseAluminio?: boolean; /** Ausente: 75 °C. */ aislamiento_C?: AislamientoC }
 type ProyectoTendido = Pick<Project, 'ambientC'> & Partial<Pick<Project, 'groundTempC' | 'cableDataByType' | 'perfil' | 'boards' | 'feeders'>>;
 /** Lo que hay que saber del circuito. Sin `id` ni tablero no se sabe con quién va, y se cuenta solo. */
 export type CircuitoTendido = Pick<Feeder, 'installMethod' | 'parallel' | 'tuberia' | 'cableType'> & Partial<Pick<Feeder, 'id' | 'boardId'>>;
@@ -452,16 +453,20 @@ export type CircuitoTendido = Pick<Feeder, 'installMethod' | 'parallel' | 'tuber
 export const tendidoDe = (f: CircuitoTendido, project?: ProyectoTendido, corridas = Math.max(1, Math.round(f.parallel ?? 1))): Tendido => ({
   ambiente_C: (isBuried(methodOf(f)) ? project?.groundTempC : undefined) ?? project?.ambientC ?? 30, corridas,
   portadores: portadoresCompartidos(project, f, corridas) ?? 3 * (f.tuberia?.separadas ? 1 : corridas),
-  ...(project && feederFamily(project, f).conductor === 'al' ? { faseAluminio: true } : {})
+  ...(project && feederFamily(project, f).conductor === 'al' ? { faseAluminio: true } : {}),
+  aislamiento_C: esProyectoCo(project) && esCircuito(f) ? aislamientoCircuito_C(project, f) : AISLAMIENTO_C
 });
+/** Sin el proyecto o el circuito completos no se sabe si va suelto en tubería, y se queda en 75 °C. */
+const esProyectoCo = (p?: ProyectoTendido): p is Project => p?.perfil === 'co' && !!p.boards && !!p.feeders;
+const esCircuito = (f: CircuitoTendido): f is Feeder => !!f.id && !!f.boardId;
 
 const tierras = new Map<string, number>(); // se pide muchas veces por circuito y solo depende de estos datos
 function tierraCo(phaseMm2: number, breakerA: number | undefined, material: Material, t: Tendido = { ambiente_C: 30, corridas: 1, portadores: 3 }): number {
   if (!breakerA) return phaseMm2;
-  const clave = [phaseMm2, breakerA, material, t.ambiente_C, t.corridas, t.portadores, t.faseAluminio].join('|');
+  const clave = [phaseMm2, breakerA, material, t.ambiente_C, t.corridas, t.portadores, t.faseAluminio, t.aislamiento_C].join('|');
   let v = tierras.get(clave);
   if (v === undefined) {
-    const minima = calibreMinimo((c) => (ampacidadConductor({ calibre: c.calibre, material: t.faseAluminio ? 'aluminio' : material, ambiente_C: t.ambiente_C, portadores: t.portadores }).valor.ampacidad_A ?? 0) * t.corridas >= breakerA, t.corridas);
+    const minima = calibreMinimo((c) => (ampacidadConductor({ calibre: c.calibre, material: t.faseAluminio ? 'aluminio' : material, ambiente_C: t.ambiente_C, portadores: t.portadores, aislamiento_C: t.aislamiento_C }).valor.ampacidad_A ?? 0) * t.corridas >= breakerA, t.corridas);
     v = tierraEquipos({ proteccion_A: breakerA, seccionFase_mm2: phaseMm2, material, corridas: t.corridas, seccionMinima_mm2: minima?.seccion_mm2 }).valor.seccion_mm2 || phaseMm2;
     tierras.set(clave, v);
   }

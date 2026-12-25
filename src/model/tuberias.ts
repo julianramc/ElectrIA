@@ -1,5 +1,6 @@
 import { corridasDe, sinCompartir, type TuberiaCompartida } from '../calc/co/tuberiaCompartida';
-import { vaEnTuberia, type TuberiaElegida } from '../calc/co/tuberiaCircuito';
+import { vaEnTuberia } from '../calc/co/aislamientoCircuito';
+import type { TuberiaElegida } from '../calc/co/tuberiaCircuito';
 import { isScheduleCircuit, minWireMm2 } from '../calc/loadSchedule';
 import { recommend } from '../calc/sizing';
 import type { Feeder, Project } from '../types';

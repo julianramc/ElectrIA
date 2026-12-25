@@ -37,6 +37,18 @@ describe('ampacidad de un conductor', () => {
   it('corrige desde la columna del aislamiento: 12 AWG a 40 °C con 6 conductores, 25 · 0,88 · 0,8 = 17,6 A', () => {
     expect(amp('12', 40, 6)).toMatchObject({ ampacidad_A: expect.closeTo(17.6, 6), porTerminales: false, base_A: 25 });
   });
+  it('con aislamiento de 90 °C corrige desde esa columna, y los terminales siguen poniendo el tope', () => {
+    const a90 = (calibre: string, ambiente_C: number, portadores: number) => ampacidadConductor({ calibre, material: 'cobre', ambiente_C, portadores, aislamiento_C: 90 });
+    // NTC 2050, Anexo D, ejemplo D3(a), página 1077: 2/0 AWG XHHW-2 a 35 °C con 8 conductores, 195 × 0,96 × 0,7 = 131 A.
+    expect(a90('2/0', 35, 8).valor).toMatchObject({ ampacidad_A: expect.closeTo(131.04, 6), porTerminales: false, base_A: 195 });
+    // Diez conductores: 12 AWG, 30 × 0,50 = 15 A; 10 AWG, 40 × 0,50 = 20 A.
+    expect([a90('12', 30, 10), a90('10', 30, 10)].map((r) => r.valor.ampacidad_A)).toEqual([15, 20]);
+    // Sin nada que corregir no se gana nada: 110.14(C) deja 20, 30 y 150 A.
+    expect(['12', '10', '1/0'].map((c) => a90(c, 30, 3).valor.ampacidad_A)).toEqual([20, 30, 150]);
+    expect(a90('10', 30, 10).pasos.map((x) => x.nombre)).toEqual(['Ampacidad a 90 °C', 'Corregida por ambiente y agrupamiento', 'Tope de los terminales a 60 °C']);
+    expect([a90('12', 85, 3).valor.ampacidad_A, a90('12', 86, 3).valor.ampacidad_A]).toEqual([expect.closeTo(8.7, 6), null]); // 30 × 0,29
+    expect(a90('12', 86, 3).advertencias[0]).toContain('hasta 85 °C');
+  });
   it('un ambiente fresco no pasa del tope de los terminales', () => { expect(amp('10', 15).ampacidad_A).toBe(30); expect(amp('1/0', 15).ampacidad_A).toBe(150); });
   it('aluminio: 4/0 a 30 °C son 180 A, y 14 AWG no existe', () => { expect(amp('4/0', 30, 3, 'aluminio').ampacidad_A).toBe(180); expect(amp('14', 30, 3, 'aluminio').ampacidad_A).toBeNull(); });
   it('cumple 240.4(D) sin regla aparte: cobre 15, 20 y 30 A; aluminio 15 y 25 A', () => {

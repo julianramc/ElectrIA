@@ -2,7 +2,8 @@ import ampacidad from '../../norms/tables/ntc-2050-ampacidad.json';
 import capitulo9 from '../../norms/tables/ntc-2050-cap9.json';
 import { numeroEs } from '../numeroEs';
 import type { Paso, Ref, Resultado } from '../resultado';
-import { ampacidadConductor, factorAgrupamiento } from './ampacidad';
+import { temperaturaAislamiento } from './aislamiento';
+import { ampacidadConductor, factorAgrupamiento, type AislamientoC } from './ampacidad';
 import { conductor, type Material } from './conductores';
 import { llenadoTuberia, tuberiaMinima, type Aislamiento, type GrupoConductores, type Llenado, type TipoTuberia } from './tuberia';
 
@@ -85,14 +86,16 @@ function agrupar(grupos: GrupoConductores[]): GrupoConductores[] {
 export function canalizacionCompartida(p: PedidoCanalizacion): Resultado<Canalizacion | null> {
   if (!p.circuitos.length || p.circuitos.some((c) => !(c.activos > 0 && c.corridas > 0))) return { valor: null, pasos: [], advertencias: ['Escoge los circuitos que van en la tubería.'], referencias: REFERENCIAS };
   const portadores = p.circuitos.reduce((s, c) => s + c.activos, 0), factor = factorAgrupamiento(portadores);
-  const ampacidad_A = (c: CircuitoCompartido, n: number) => {
-    const x = ampacidadConductor({ calibre: c.calibre, material: c.material, ambiente_C: c.ambiente_C, portadores: n }).valor.ampacidad_A;
+  // Juntos manda el aislamiento más bajo: el calor de un conductor lo reciben todos.
+  const temperaturas = p.circuitos.map((c) => temperaturaAislamiento(c.aislamiento)), juntos_C: AislamientoC = temperaturas.every((t) => t === 90) ? 90 : 75;
+  const ampacidad_A = (c: CircuitoCompartido, n: number, aislamiento_C: AislamientoC) => {
+    const x = ampacidadConductor({ calibre: c.calibre, material: c.material, ambiente_C: c.ambiente_C, portadores: n, aislamiento_C }).valor.ampacidad_A;
     return x === null ? null : x * c.corridas;
   };
   const circuitos = p.circuitos.map((c): CircuitoRevisado => {
-    const junta_A = ampacidad_A(c, portadores);
+    const junta_A = ampacidad_A(c, portadores, juntos_C);
     // Solo, como lo calcula la app: tres conductores activos por corrida.
-    return { nombre: c.nombre, calibre: c.calibre, solo_A: ampacidad_A(c, 3 * c.corridas), junta_A, requerida_A: c.requerida_A, cumple: junta_A !== null && junta_A >= c.requerida_A - 1e-9 };
+    return { nombre: c.nombre, calibre: c.calibre, solo_A: ampacidad_A(c, 3 * c.corridas, temperaturaAislamiento(c.aislamiento)), junta_A, requerida_A: c.requerida_A, cumple: junta_A !== null && junta_A >= c.requerida_A - 1e-9 };
   });
 
   const propias = p.circuitos.map((c) => ({ calibre: c.tierra, cantidad: 1, aislamiento: c.aislamiento }));
@@ -108,13 +111,14 @@ export function canalizacionCompartida(p: PedidoCanalizacion): Resultado<Canaliz
     ...(tubo.valor && !tubo.valor.cumple ? [`El tubo queda lleno al ${es(tubo.valor.llenado_pct, 1)} % y el máximo es ${tubo.valor.limite_pct} %.`] : []),
     ...tubo.advertencias,
     ...(p.circuitos.some((c) => c.ambiente_C !== p.circuitos[0].ambiente_C) ? ['Unos circuitos van enterrados y otros no: cada uno se calcula con su temperatura. Revisa el método de instalación.'] : []),
+    ...(new Set(temperaturas).size > 1 ? ['Van juntos conductores de 75 y de 90 °C: todos se corrigen desde 75 °C.'] : []),
     ...(p.circuitos.some((c) => c.conNeutroComun) ? ['El neutro de los circuitos de dos o tres fases se cuenta como si llevara corriente, del lado seguro. Falta confirmar en 310.15(B)(5) cuándo se puede dejar de contar.'] : []),
     ...(niple ? ['Por ser un niple se llena hasta el 60 %. El factor por agrupamiento se aplica igual, del lado seguro.'] : [])
   ];
   const pasos: Paso[] = [
     { nombre: 'Conductores que llevan corriente', formula: 'Σ fases y neutro de cada circuito', sustitucion: p.circuitos.map((c) => c.activos).join(' + '), valor: portadores, unidad: 'conductores' },
     { nombre: 'Factor por agrupamiento', formula: `Tabla ${ampacidad.tablas.factorAgrupamiento.tabla}`, valor: factor, unidad: '' },
-    ...(peor.junta_A === null ? [] : ampacidadConductor({ calibre: delPeor.calibre, material: delPeor.material, ambiente_C: delPeor.ambiente_C, portadores }).pasos.slice(0, 2).map((x) => ({ ...x, nombre: `${x.nombre}, ${peor.nombre} en ${conUnidad(peor.calibre)}` }))),
+    ...(peor.junta_A === null ? [] : ampacidadConductor({ calibre: delPeor.calibre, material: delPeor.material, ambiente_C: delPeor.ambiente_C, portadores, aislamiento_C: juntos_C }).pasos.map((x) => ({ ...x, nombre: `${x.nombre}, ${peor.nombre} en ${conUnidad(peor.calibre)}` }))),
     { nombre: p.tierra === 'una' ? 'Tierra común, la mayor' : 'Tierras, una por circuito', formula: 'Tabla 250.122', valor: p.tierra === 'una' ? seccion(tierras[0].calibre) : propias.length, unidad: p.tierra === 'una' ? 'mm²' : 'conductores' },
     ...tubo.pasos
   ];
