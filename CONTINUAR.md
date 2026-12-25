@@ -2,9 +2,18 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 24 dic 2026 · Rama: `fase-3-6-precios` (parte de `main`) · Base: LV Design Studio v2.559.0
+Actualizado: 24 dic 2026 · Rama: `fase-7-plan` (parte de `guias-e-ia`, la del PR 32) · Base: LV Design Studio v2.559.0
 
-**No queda tarea de la fase 6 que no dependa de Julián.** De él dependen la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552. La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1), #18 (4.2), #19 (4.3), #20 (4.4), #21 (5.1 y 5.5), #22 (5.3), #23 (une las guías de instalación: trae el #6, el #8 y el #10), #24 (5.4), #25 (6.1) y luego el de la 6.2.
+**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md` y no tiene código. Él revisa el plan y dice con qué tarea se arranca; se sugiere la 7.2a.
+Lo que se encontró al planearla está abajo, en «Fase 7».
+
+**De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
+
+**Orden para unir los PR.** Ya están en `main` del #1 al #27 y el #29. El #28, el #30 y el #31 se cerraron sin unir: los reemplaza el #32.
+
+1. **#32** (`guias-e-ia` a `main`): IA, guías solares, luminaria de calle y firma fija.
+2. **El del plan de la Fase 7** (`fase-7-plan`), que va encima del #32. Al unir el #32 hay que cambiarle la base a `main`.
+3. Los de la Fase 7, uno por rama, cada uno desde `main`.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -518,3 +527,20 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.7 de `FASES.md`). Van en para
   - **Página web (6.3):** «Acerca de» y «Descargas» ya están en español y con nuestras capturas. No se ha publicado: la publica Julián desde Actions, «Deploy web app to GitHub Pages», después de escoger «GitHub Actions» en Settings, Pages.
   - **Textos que seguían en inglés:** unos 140, en tarjetas, planos, hojas y mensajes. Para encontrarlos se recorrieron las 51 páginas de la app con un programa. En la lista para mover un tablero, la nota de «fuente actual» no salía en español; ya sale.
   - **Pendiente:** «Arquitectura», en la página web, sigue en inglés, igual que los manuales y `docs/`.
+
+## Fase 7: consolidación v1.0 e ingeniería avanzada
+
+**Solo está el plan** (`FASES.md`). Al contrastar el pedido con el código y las normas quedó esto, para no repetir el trabajo:
+
+- **Por qué la rama sale de `guias-e-ia` y no de `main`:** el PR 32 ya cambia `FASES.md` y `CONTINUAR.md`, y ya trae parte de la 7.1, la 7.3, la 7.4 y la 7.7. Desde `main` el plan pediría cosas hechas.
+- **Ya estaba hecho:** la Tabla 3.5.b del RETIE, la firma del APK con un secreto de GitHub y la meta de la búsqueda. `npm run normas:medir` da 47 de 50 de primera y 50 entre las tres en esta rama; en `main`, 38 y 47.
+- **Circuitos juntos (7.2a):** `tendidoDe` cuenta 3 portadores por corrida, siempre los de un solo circuito. En obra, con varios en el tubo, la app puede dar un calibre menor del que toca. Es lo más importante de la fase.
+- **Bandejas (7.2b):** no siguen la regla de las tuberías. El 40 % es del capítulo 9, para tubos; el llenado de bandejas está en 392.22 y el agrupamiento en 392.80. Falta leer las dos en la NTC 2050.
+- **Regla del 120 % (7.3a):** no es solo comparar con 120 %. Usa 125 % de la salida del inversor y exige el interruptor solar en la punta opuesta al principal. El tablero guarda hoy un solo dato para barraje e interruptor.
+- **Guías (7.4):** `calibre.ts` no mira la distancia; el que encadena todo es `circuitoCompleto.ts`. `circuitoMotor` recibe HP, no kW, y no calcula caída ni tubería.
+- **RETILAP (7.5b):** rige la Resolución 40286 del 23 jun 2026. Es pública, y su indicador de eficiencia es el VEEI (W/m² por cada 100 lux), no W/m² solos. Leída en el PDF del Ministerio; faltan transcribir las tablas.
+- **Enlaces en Windows (7.1b):** es una falta de protección real, no una prueba mal escrita. El mismo patrón está en cinco archivos. El arreglo se debe probar en Windows: hoy CI solo corre en Linux.
+- **Respaldo (7.6a):** existe por proyecto. El primer APK con clave fija obliga a desinstalar una última vez, así que conviene tener antes el respaldo completo.
+- **Normas por leer:** arts. 392, 480, 625, 690, 705, 706 y 710 y la Tabla 430.250 de la NTC 2050, con sus páginas en `FASES.md`.
+
+**Estado de las pruebas al cerrar el plan** (Linux, Node 22.24, 24 dic 2026): `npm test`, 10.001 pasan, 17 omitidas y 0 fallan; `typecheck`, `lint` y `check:normas` pasan. El plan no cambia código.
