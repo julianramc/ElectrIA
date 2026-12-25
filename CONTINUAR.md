@@ -14,7 +14,7 @@ Actualizado: 24 dic 2026 · Rama: `fase-7-aislamiento-90` (parte de `fase-7-2a-t
 1. **#32** (`guias-e-ia` a `main`): IA, guías solares, luminaria de calle y firma fija.
 2. **#33** (`fase-7-plan`): el plan de la Fase 7. Va encima del #32.
 3. **#34** (`fase-7-2a-tuberia-compartida`): la 7.2a. Va encima del #33.
-4. **El del ajuste a 90 °C** (`fase-7-aislamiento-90`), que va encima del #34.
+4. **#35** (`fase-7-aislamiento-90`), que va encima del #34.
 
 Cada uno parte del anterior: al unir uno, se le cambia la base al siguiente a `main`. Los demás de la Fase 7 salen de `main` cuando estos estén unidos.
 
