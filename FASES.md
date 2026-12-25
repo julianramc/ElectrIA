@@ -192,14 +192,14 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | 7.4 | Guías de ducha y motor con el motor de cálculo | Nada; la tabla 430.250 limita los motores trifásicos |
 | 7.5a | Cargador de vehículo eléctrico | El art. 625 |
 | 7.5b | Alumbrado con RETILAP | Sí de Julián a llevar valores del RETILAP al repo |
-| 7.6a | Respaldo completo en `.zip` | Nada |
+| 7.6a | Respaldo completo en `.zip` | Hecha |
 | 7.6b | Lista de pre-inspección RETIE | Nada; mejora con 7.2a, 7.3a y 7.5a |
 | 7.7a | Selector de operador de red | Nada; los datos de otros operadores los pasa Julián |
 | 7.7b | Búsqueda del RETIE: cuidar y mejorar lo que ya hay | Nada |
 
-**Orden sugerido:** 7.6a, 7.1b y 7.1c, 7.4, 7.5b, 7.3c, 7.6b, 7.7a y 7.7b. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
+**Orden sugerido:** 7.1b y 7.1c, 7.4, 7.5b, 7.3c, 7.6b, 7.7a y 7.7b. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
 
-**Por qué sigue la 7.6a:** el primer APK con clave fija obliga a desinstalar una última vez, y sin un respaldo completo se pierden los proyectos guardados.
+**Por qué sigue la 7.1b:** es una falta de protección real y no espera nada.
 
 ### 7.1 Empaquetado y seguridad v1.0
 
@@ -295,11 +295,9 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
 
 ### 7.6 Pre-inspección y respaldo
 
-- [ ] **7.6a Respaldo completo.** Ya hay un respaldo verificado, pero de un proyecto a la vez (`src/model/projectBackup.ts`). **Conviene antes del primer APK con clave fija:** ese cambio obliga a desinstalar una última vez y borra lo guardado.
-  - **Falta:** un `.zip` con todos los proyectos `.lvds`, sus puntos guardados y las listas de precios propias, con índice y suma SHA-256 de cada archivo. Al importar, se muestra qué trae y qué choca, y se escoge reemplazar, conservar los dos o saltar. Nada se
-    sobrescribe sin preguntar, y un archivo dañado no detiene el resto. El modelo de IA no va en el respaldo.
-  - **Archivos:** nuevo `src/model/respaldoCompleto.ts`; `src/model/projectBackup.ts`, `src/model/webStore.ts`, `src/model/priceList.ts`, `src/util/phone.ts`, `electron/projectFolders.cjs`, y un botón en Inicio y en Ajustes.
-  - **Cierra cuando** un respaldo de 20 proyectos hecho en Android abre completo en la web y en el PC, y al revés, y uno alterado se rechaza diciendo qué archivo falló.
+- [x] **7.6a Respaldo completo** (24 dic 2026). Desde el inicio y desde Perfil y preferencias se guarda en un `.zip` todo lo de la persona: proyectos con sus puntos de control, listas de precios, plantillas y sus datos, con índice y suma SHA-256 de cada archivo.
+  Al importar se ve qué es nuevo, qué está igual y qué choca, y de eso se escoge reemplazar, dejar los dos o saltar; sin escoger, no se toca. De un proyecto reemplazado queda un punto de control. Un archivo dañado se nombra y no detiene el resto.
+  También recibe varios `.lvds` a la vez. La prueba `tools/respaldo/probar.mjs` pasa 20 proyectos entre la web, el PC y un Android, y altera uno. Falta probarlo en el celular de Julián. El detalle está en `CONTINUAR.md`.
 - [ ] **7.6b Lista de pre-inspección RETIE.**
   - **Falta:** ítems propios, redactados por nosotros, cada uno con su numeral del RETIE y el tipo de proyecto (vivienda, comercial, solar, media tensión). Estados: cumple, no cumple, no aplica y sin revisar, con notas. Lo que el motor ya sabe
     (calibres, diferenciales, tierra, regulación, tubería) sale propuesto con su razón; lo que solo se ve en obra lo marca la persona.

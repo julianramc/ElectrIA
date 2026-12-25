@@ -2,10 +2,10 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 24 dic 2026 · Rama: `fase-7-aislamiento-90` (parte de `fase-7-2a-tuberia-compartida`, la del PR 34) · Base: LV Design Studio v2.559.0
+Actualizado: 24 dic 2026 · Rama: `fase-7-6a-respaldo-completo` (parte de `fase-7-aislamiento-90`, la del PR 35) · Base: LV Design Studio v2.559.0
 
-**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md` y la 7.2a, tubería compartida, está hecha, con su ajuste a 90 °C.
-Él dice con qué tarea se sigue; se sugiere la 7.6a, respaldo completo. Lo que se encontró al planear la fase está abajo, en «Fase 7».
+**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, y la 7.6a, respaldo completo.
+Él dice con qué tarea se sigue; se sugiere la 7.1b, enlaces plantados en Windows. Lo que se encontró al planear la fase está abajo, en «Fase 7».
 
 **De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
@@ -15,6 +15,7 @@ Actualizado: 24 dic 2026 · Rama: `fase-7-aislamiento-90` (parte de `fase-7-2a-t
 2. **#33** (`fase-7-plan`): el plan de la Fase 7. Va encima del #32.
 3. **#34** (`fase-7-2a-tuberia-compartida`): la 7.2a. Va encima del #33.
 4. **#35** (`fase-7-aislamiento-90`), que va encima del #34.
+5. **#36** (`fase-7-6a-respaldo-completo`): la 7.6a. Va encima del #35.
 
 Cada uno parte del anterior: al unir uno, se le cambia la base al siguiente a `main`. Los demás de la Fase 7 salen de `main` cuando estos estén unidos.
 
@@ -563,7 +564,17 @@ Al contrastar el pedido con el código y las normas quedó esto, para no repetir
 - **Guías (7.4):** `calibre.ts` no mira la distancia; el que encadena todo es `circuitoCompleto.ts`. `circuitoMotor` recibe HP, no kW, y no calcula caída ni tubería.
 - **RETILAP (7.5b):** rige la Resolución 40286 del 23 jun 2026. Es pública, y su indicador de eficiencia es el VEEI (W/m² por cada 100 lux), no W/m² solos. Leída en el PDF del Ministerio; faltan transcribir las tablas.
 - **Enlaces en Windows (7.1b):** es una falta de protección real, no una prueba mal escrita. El mismo patrón está en cinco archivos. El arreglo se debe probar en Windows: hoy CI solo corre en Linux.
-- **Respaldo (7.6a):** existe por proyecto. El primer APK con clave fija obliga a desinstalar una última vez, así que conviene tener antes el respaldo completo.
+- **Respaldo (7.6a), hecha el 24 dic 2026:** `src/model/respaldoCompleto.ts` lee, compara y escribe; `src/components/Respaldo.tsx` es la pantalla, en el inicio y en Perfil y preferencias. El `.zip` trae `indice.json` con la suma SHA-256 de cada
+  archivo, `proyectos/*.lvds` (los mismos de «Descargar archivo», que se abren sueltos), `puntos/` y `listas/`.
+  - **Lleva:** proyectos, puntos de control, listas de precios, las demás bibliotecas (la tabla `LISTAS`) y los datos de la persona. **No lleva:** el modelo de la IA, la papelera, cambios sin guardar, documentos enlazados, plantillas de carpetas ni los pasos marcados en las guías.
+    Tampoco el permiso para que un programa de IA lea la app: ese se da en cada equipo.
+  - **Una biblioteca nueva** que guarde la persona se agrega a `LISTAS`; una prueba falla si falta una de las que se sincronizan en el PC.
+  - **También recibe** varios `.lvds` a la vez y los `.lvds-backup` de un proyecto: es el camino para lo que se descargó a mano desde un APK viejo.
+  - **Se prueba con la app de verdad** en `tools/respaldo/probar.mjs`: web, PC y Android, unos contra otros. En GitHub la corre `android-respaldo.yml` cuando cambia algo de esto.
+  - **Camino con una sola desinstalación:** no instalar APK intermedios. El primero que traiga el respaldo debe salir ya con la clave fija, así que `android/firma/electria.p12.cifrada` tiene que estar en la rama de donde se arme, o ya en `main`.
+    El APK instalado hoy (PR 30) no trae el respaldo: antes de desinstalarlo se descarga cada proyecto a mano. La lista de precios que usa cada proyecto va dentro de su archivo, y se recupera con «Guardar para otros proyectos».
 - **Normas por leer:** arts. 392, 480, 625, 690, 705, 706 y 710 y la Tabla 430.250 de la NTC 2050, con sus páginas en `FASES.md`.
+
+**Estado de las pruebas al cerrar la 7.6a** (Linux, Node 22.24, 24 dic 2026): `npm test`, 10.085 pasan, 17 omitidas y 0 fallan; `typecheck`, `lint`, `check:normas` y `check:privacy` pasan.
 
 **Estado de las pruebas al cerrar el plan** (Linux, Node 22.24, 24 dic 2026): `npm test`, 10.001 pasan, 17 omitidas y 0 fallan; `typecheck`, `lint` y `check:normas` pasan. El plan no cambia código.
