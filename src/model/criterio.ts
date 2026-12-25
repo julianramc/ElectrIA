@@ -69,13 +69,14 @@ export const CRITERIO_VISTA: Record<MainView, Ficha> = {
 };
 
 /** Tarjetas con otra norma dentro de una página que sí está adaptada. */
-export type Parte = 'falla-tierra' | 'selectividad' | 'cadenas' | 'canalizacion' | 'rapidos' | 'emergencia' | 'formularios';
+export type Parte = 'falla-tierra' | 'selectividad' | 'cadenas' | 'canalizacion' | 'rapidos' | 'iluminacion' | 'emergencia' | 'formularios';
 export const CRITERIO_PARTE: Record<Parte, Referencia> = {
   'falla-tierra': iec('Los tiempos de 0,4 s y 5 s son de la IEC 60364-4-41: el RETIE y la NTC 2050 no los piden. Lo que no llega sale como advertencia, no como incumplimiento.'),
   selectividad: iec('Compara curvas B, C y D genéricas de la IEC 60898. Lo que piden el RETIE y la NTC 2050 está arriba.'),
   cadenas: iec('Las tensiones y corrientes de las cadenas se revisan con la IEC 62548. Falta confirmarlas con la sección 690 de la NTC 2050.'),
   canalizacion: iec('El tamaño y los factores salen del diámetro de los cables y de valores típicos de la IEC 60364-5-52. La tubería de cada circuito se revisa con la NTC 2050 en el circuito.'),
-  rapidos: iec('Son las calculadoras generales de la app. El cortocircuito y la impedancia del transformador siguen un método IEC simplificado.'),
+  rapidos: iec('Son las calculadoras generales de la app. El cortocircuito y la impedancia del transformador siguen un método IEC simplificado, y los lux de cada espacio son los de la EN 12464-1, no los del RETILAP.'),
+  iluminacion: tipicos('Los lux y el límite de W/m² de cada tipo de cuarto son valores de muestra, no los del RETILAP. Escribe los tuyos.'),
   emergencia: britanica('Las distancias entre luminarias siguen la BS 5266-1 y la EN 1838. En Colombia se revisan con el RETILAP y la NSR-10.'),
   formularios: dubai('Este cuadro tiene las columnas del formulario de DEWA y sirve para escribir los alimentadores. Para entregar usa el cuadro de cargas de cada tablero o la memoria de cálculo.')
 };

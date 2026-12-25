@@ -580,6 +580,6 @@ Al contrastar el pedido con el código y las normas quedó esto, para no repetir
   - **Un valor por defecto** que dependa del país se decide por `project.perfil`, o por `enColombia()` donde no llega el proyecto. En `src/calc/co/heredados.test.ts` están los que se corrigieron.
 - **Normas por leer:** arts. 392, 460, 480, 625, 690, 705, 706 y 710 y la Tabla 430.250 de la NTC 2050, con sus páginas en `FASES.md`.
 
-**Estado de las pruebas al cerrar la 7.1c** (Linux, Node 22.24, 25 dic 2026): `npm test`, 10.130 pasan, 17 omitidas y 0 fallan; `typecheck`, `lint`, `check:normas` y `check:privacy` pasan.
+**Estado de las pruebas al cerrar la 7.1c** (Linux, Node 22.24, 25 dic 2026): `npm test`, 10.133 pasan, 17 omitidas y 0 fallan; `typecheck`, `lint`, `check:normas` y `check:privacy` pasan.
 
 **Estado de las pruebas al cerrar el plan** (Linux, Node 22.24, 24 dic 2026): `npm test`, 10.001 pasan, 17 omitidas y 0 fallan; `typecheck`, `lint` y `check:normas` pasan. El plan no cambia código.
