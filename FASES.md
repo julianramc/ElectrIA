@@ -193,11 +193,11 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | 7.5a | Cargador de vehículo eléctrico | El art. 625 |
 | 7.5b | Alumbrado con RETILAP | Hecha |
 | 7.6a | Respaldo completo en `.zip` | Hecha |
-| 7.6b | Lista de pre-inspección RETIE | Nada; mejora con 7.2a, 7.3a y 7.5a |
+| 7.6b | Lista de pre-inspección RETIE | Hecha |
 | 7.7a | Selector de operador de red | Nada; los datos de otros operadores los pasa Julián |
 | 7.7b | Búsqueda del RETIE: cuidar y mejorar lo que ya hay | Nada |
 
-**Orden sugerido:** 7.6b, 7.7a y 7.7b. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
+**Orden sugerido:** 7.7a y 7.7b. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
 
 El 25 dic 2026 Julián pidió seguir con estas de corrido, una por PR.
 
@@ -298,10 +298,9 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
 - [x] **7.6a Respaldo completo** (24 dic 2026). Desde el inicio y desde Perfil y preferencias se guarda en un `.zip` todo lo de la persona: proyectos con sus puntos de control, listas de precios, plantillas y sus datos, con índice y suma SHA-256 de cada archivo.
   Al importar se ve qué es nuevo, qué está igual y qué choca, y de eso se escoge reemplazar, dejar los dos o saltar; sin escoger, no se toca. De un proyecto reemplazado queda un punto de control. Un archivo dañado se nombra y no detiene el resto.
   También recibe varios `.lvds` a la vez. La prueba `tools/respaldo/probar.mjs` pasa 20 proyectos entre la web, el PC y un Android, y altera uno. Falta probarlo en el celular de Julián. El detalle está en `CONTINUAR.md`.
-- [ ] **7.6b Lista de pre-inspección RETIE.**
-  - **Falta:** ítems propios, redactados por nosotros, cada uno con su numeral del RETIE y el tipo de proyecto (vivienda, comercial, solar, media tensión). Estados: cumple, no cumple, no aplica y sin revisar, con notas. Lo que el motor ya sabe
-    (calibres, diferenciales, tierra, regulación, tubería) sale propuesto con su razón; lo que solo se ve en obra lo marca la persona.
-  - **Cuidado:** es una ayuda para llegar preparado. No imita ni reemplaza el dictamen ni la declaración de cumplimiento, y la pantalla y el PDF lo dicen. Los formatos de los Anexos del RETIE están en la app como texto desordenado: los ítems se escriben leyendo el PDF.
+- [x] **7.6b Lista de pre-inspección RETIE** (27 dic 2026). Son 82 puntos propios, redactados por nosotros, cada uno con su numeral del RETIE y el tipo de obra (vivienda, comercio, solar, media tensión). Una casa muestra 52. Estados: cumple, no cumple, no aplica y sin revisar, con notas y PDF.
+  - **Lo que el motor ya sabe** (caída, interruptores, capacidad de corte, coordinación, tubería, diferenciales, ducha, batería, poste) sale propuesto con su razón, y la persona lo acepta. Lo que solo se ve en obra lo marca ella. Nada se marca solo.
+  - **Cuidado:** es una ayuda para llegar preparado. No imita ni reemplaza el dictamen ni la declaración de cumplimiento, y la pantalla y el PDF lo dicen.
   - **Archivos:** nuevo `src/calc/co/preinspeccion.ts`, `src/data/retie/preinspeccion.ts` y `src/docs/preinspeccion.ts`; `src/types.ts`, `src/calc/projectReadiness.ts`, componente nuevo con `src/ui/design/` y chips de norma.
   - **Cierra cuando** cada ítem abre un numeral que existe (lo revisa una prueba), una vivienda no muestra ítems de media tensión, y el PDF sale con estados, notas, fecha y proyecto.
 

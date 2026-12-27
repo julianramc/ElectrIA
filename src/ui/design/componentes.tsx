@@ -190,7 +190,7 @@ export function Boton({ principal, className, ...resto }: ButtonHTMLAttributes<H
 }
 
 /** Elegir una entre pocas opciones. onCambio trae el punto de la pantalla donde está la opción elegida. */
-export function Selector<T extends string>({ etiqueta, opciones, valor, onCambio }: { etiqueta: string; opciones: readonly { id: T; texto: string }[]; valor: T; onCambio: (v: T, x: number, y: number) => void }) {
+export function Selector<T extends string>({ etiqueta, opciones, valor, onCambio }: { etiqueta: string; opciones: readonly { id: T; texto: string }[]; /** Vacío mientras nadie ha escogido. */ valor: T | undefined; onCambio: (v: T, x: number, y: number) => void }) {
   const nombre = useId();
   const i = opciones.findIndex((o) => o.id === valor);
   return (

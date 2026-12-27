@@ -29,6 +29,7 @@ export const CRITERIO_VISTA: Record<MainView, Ficha> = {
   acometida: co('EPM RA8-012, RA8-020 y RA8-030'),
   transformador: co('EPM GM-02 y GM-05'),
   'red-aerea': co('EPM GM-12'),
+  preinspeccion: co('RETIE'),
   'voltage-drop': co('RETIE y NTC 2050'),
   earthing: co('RETIE'),
   selection: co('NTC 2050'),
