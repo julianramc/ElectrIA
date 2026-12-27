@@ -50,3 +50,6 @@ datos/
 
 # El motor de la IA para Android: lo compila scripts/motor-android.sh (o la acción «Android APK»).
 /android/app/src/main/jniLibs/
+
+# Lo que deja tools/respaldo/probar.mjs.
+/salida-respaldo/

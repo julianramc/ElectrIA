@@ -1,6 +1,6 @@
 import { tr } from '../idioma';
 import { useState } from 'react';
-import { FolderOpen, Zap, Copy, Trash2, Plus, Search, ArrowRight, Sparkles, Archive, ArchiveRestore, Wrench, MessageCircleQuestion, Pencil, ChevronUp, ChevronDown, Undo2, ChevronRight, HardHat } from 'lucide-react';
+import { FolderOpen, Zap, Copy, Trash2, Plus, Search, ArrowRight, Sparkles, Archive, ArchiveRestore, Wrench, MessageCircleQuestion, Pencil, ChevronUp, ChevronDown, Undo2, ChevronRight, HardHat, DatabaseBackup } from 'lucide-react';
 import { PROJECT_STATUSES, type ProjectStatus } from '../types';
 import { whenText, type ProjectMeta, type TrashedProject } from '../model/projectStore';
 import { facets, filterProjects, NO_FILTERS, sortProjects, type ArchiveFilter, type ListFilters, type SortBy, type SortKey } from '../model/projectList';
@@ -15,7 +15,7 @@ const statusLabel = (s?: ProjectStatus) => PROJECT_STATUSES.find((x) => x.value 
 /** All saved projects: recent ones first as cards, then a searchable table
  * with where each job is (status), client, plot, revision and who saved it
  * last. Open, duplicate, delete, change status. */
-export default function ProjectsDashboard({ compilacion = __COMPILACION__, list, recent, currentFile, currentName, dirty, folder, desktop, onOpen, onNew, onQuickStudy, onGuias, onConsulta, onJunior, onDuplicate, onDelete, onStatus, onChooseFolder, onPick, onContinue, onSample, onCompare, onDetails, onArchive, trash, onRestore, onEmptyTrash }: {
+export default function ProjectsDashboard({ compilacion = __COMPILACION__, list, recent, currentFile, currentName, dirty, folder, desktop, onOpen, onNew, onQuickStudy, onGuias, onConsulta, onJunior, onDuplicate, onDelete, onStatus, onChooseFolder, onPick, onRespaldo, onContinue, onSample, onCompare, onDetails, onArchive, trash, onRestore, onEmptyTrash }: {
   list: ProjectMeta[];
   recent: string[];
   currentFile?: string;
@@ -41,6 +41,8 @@ export default function ProjectsDashboard({ compilacion = __COMPILACION__, list,
   onChooseFolder: () => void;
   /** Open project… (desktop file picker; browser: jump to the list). */
   onPick: () => void;
+  /** Guardar o importar todo en un archivo. */
+  onRespaldo: () => void;
   /** Back to the project open now (its Overview). */
   onContinue: () => void;
   /** Open the sample villa project to look around. */
@@ -95,6 +97,7 @@ export default function ProjectsDashboard({ compilacion = __COMPILACION__, list,
         <button className="home-act" onClick={onConsulta}><MessageCircleQuestion size={22} /><b>{tr('Ask the RETIE')}</b><span>{tr('In your own words, with the article')}</span></button>
         {onJunior && <button className="home-act" onClick={onJunior}><HardHat size={22} /><b>{tr('Junior engineer')}</b><span>{tr('Asks, calculates and draws up with you')}</span></button>}
         <button className="home-act" onClick={onPick}><FolderOpen size={22} /><b>{tr('Open project…')}</b><span>{desktop ? tr('Choose a project file') : tr('A project file from this computer')}</span></button>
+        <button className="home-act" onClick={onRespaldo}><DatabaseBackup size={22} /><b>Respaldo de todo</b><span>Guarda o importa todos tus proyectos</span></button>
         <button className="home-act" onClick={onSample}><Sparkles size={22} /><b>{tr('Explore sample')}</b><span>{tr('A villa with an MDB, SMDBs and studies')}</span></button>
         <button className="home-act" onClick={continueAct} disabled={!continueAct}>
           <ArrowRight size={22} /><b>{tr`Continue${continueName ? ` ${continueName}` : ''}`}</b>

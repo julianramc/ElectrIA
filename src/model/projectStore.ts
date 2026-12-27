@@ -70,6 +70,8 @@ const readIndex = (): ProjectMeta[] => {
 };
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'untitled';
 
+const newFileFor = (p: Project) => `${slug(p.name)}-${(p.id ?? String(Date.now())).replace(/[^a-z0-9]/gi, '').slice(0, 8)}.json`;
+
 export async function listProjects(): Promise<ProjectMeta[]> {
   const b = bridge();
   const list = b ? await b.projects.list() : readIndex();
@@ -116,10 +118,21 @@ export async function saveProjectFile(file: string | undefined, p: Project, opts
     const r = await b.projects.save(file, packRevisions(rest), opts.expected ?? undefined, opts.force, bytes);
     return r.conflict ? { conflict: true, file: r.file, disk: r.disk } : { file: r.file, stamp: r.stamp };
   }
-  const f = file ?? `${slug(p.name)}-${(p.id ?? String(Date.now())).replace(/[^a-z0-9]/gi, '').slice(0, 8)}.json`;
+  const f = file ?? newFileFor(p);
   await webSet(fileKey(f), JSON.stringify(packRevisions(p))); // throws when the browser cannot store it
   localStorage.setItem(INDEX, JSON.stringify([metaOf(f, p, Date.now()), ...readIndex().filter((m) => m.file !== f)]));
   return { file: f };
+}
+
+/** Guarda un proyecto que viene de un respaldo (model/respaldoCompleto): sobre `file`, o en un archivo nuevo que nunca pisa a otro.
+ * En la web conserva la fecha en que se guardó de verdad; en el PC la pone el disco. */
+export async function saveRestoredProject(file: string | undefined, p: Project): Promise<string> {
+  if (bridge()) return (await saveProjectFile(file, p, { force: true })).file;
+  let f = file ?? newFileFor(p);
+  if (!file) { const taken = new Set(readIndex().map((m) => m.file)), base = f.replace(/\.json$/, ''); for (let n = 2; taken.has(f); n++) f = `${base}-${n}.json`; }
+  await webSet(fileKey(f), JSON.stringify(packRevisions(p)));
+  localStorage.setItem(INDEX, JSON.stringify([metaOf(f, p), ...readIndex().filter((m) => m.file !== f)]));
+  return f;
 }
 
 /** The project as saved to a file, without the drawn work (that stays in name.lvplan): what the live link sends

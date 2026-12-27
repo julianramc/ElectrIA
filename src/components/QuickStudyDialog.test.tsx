@@ -83,7 +83,7 @@ describe('QuickStudyDialog', () => {
 describe('Projects home', () => {
   const home = (list: ProjectMeta[]) => act(() => root.render(
     <ProjectsDashboard list={list} recent={list.map((m) => m.file)} currentName="x" dirty={false} folder="P" desktop onOpen={() => {}} onNew={() => {}} onQuickStudy={() => {}} onConsulta={() => {}} onGuias={() => {}} onDuplicate={() => {}} onDelete={() => {}} onStatus={() => {}}
-      onChooseFolder={() => {}} onPick={() => {}} onContinue={() => {}} onSample={() => {}} onCompare={() => {}} onDetails={() => {}} onArchive={() => {}} trash={[]} onRestore={() => {}} onEmptyTrash={() => {}} />
+      onChooseFolder={() => {}} onPick={() => {}} onRespaldo={() => {}} onContinue={() => {}} onSample={() => {}} onCompare={() => {}} onDetails={() => {}} onArchive={() => {}} trash={[]} onRestore={() => {}} onEmptyTrash={() => {}} />
   ));
 
   it('has the Quick study button, which opens the dialog', () => {
