@@ -30,9 +30,9 @@ export function redTablero(p: Project, b: Board): string {
 export const polosTablero = (p: Project, b: Board): number => salidas(p, b).reduce((n, f) => n + Math.max(1, fasesCircuito(p, f).length), 0);
 
 export function cajaMedidor(p: Project): LineaCantidad[] {
-  const a = acometidaDeProyecto(p).resultado.valor;
+  const { operador, resultado: { valor: a } } = acometidaDeProyecto(p);
   if (!a) return [{ seccion: 'A', clave: 'co-caja-medidor', descripcion: 'Caja para el medidor', unidad: 'no', cantidad: 1 }];
-  const m = a.medida, tc = m.transformadores, origen = 'Acometida de EPM';
+  const m = a.medida, tc = m.transformadores, origen = `Acometida de ${operador.nombre}`;
   return [
     { seccion: 'A', clave: `co-caja-medidor:${m.tipo}`, descripcion: a.alojamiento.forma, unidad: 'no', cantidad: 1, origen },
     { seccion: 'C', clave: `co-medidor:${encodeURIComponent(m.medidor)}`, descripcion: `Medidor ${m.medidor.charAt(0).toLowerCase()}${m.medidor.slice(1)}, clase ${m.claseActiva} en activa${m.claseReactiva ? ` y ${m.claseReactiva} en reactiva` : ''}`, unidad: 'no', cantidad: 1, origen },

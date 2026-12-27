@@ -4,8 +4,8 @@
 
 Actualizado: 27 dic 2026 · Rama: `fase-7-6b-preinspeccion` (parte de `fase-7-3c-financiero`, la del PR 41) · Base: LV Design Studio v2.559.0
 
-**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, la 7.3c, análisis financiero solar, y la 7.6b, lista de pre-inspección RETIE.
-El 25 dic pidió seguir de corrido con 7.7a y 7.7b, cada una en su rama y su PR, sin unir ninguno. Lo que se encontró al planear la fase está abajo, en «Fase 7».
+**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, la 7.3c, análisis financiero solar, la 7.6b, lista de pre-inspección RETIE, y la 7.7a, selector de operador de red.
+El 25 dic pidió seguir de corrido: falta la 7.7b, en su rama y su PR, sin unir ninguno. Lo que se encontró al planear la fase está abajo, en «Fase 7».
 
 **De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
@@ -22,6 +22,7 @@ El 25 dic pidió seguir de corrido con 7.7a y 7.7b, cada una en su rama y su PR,
 9. **#40** (`fase-7-5b-retilap`): la 7.5b. Va encima del #39.
 10. **#41** (`fase-7-3c-financiero`): la 7.3c. Va encima del #40.
 11. **#42** (`fase-7-6b-preinspeccion`): la 7.6b. Va encima del #41.
+12. **#43** (`fase-7-7a-operadores`): la 7.7a. Va encima del #42.
 
 Cada uno parte del anterior: al unir uno, se le cambia la base al siguiente a `main`. Los demás de la Fase 7 salen de `main` cuando estos estén unidos.
 
@@ -346,7 +347,7 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.7 de `FASES.md`). Van en para
   - **Sin leer:** la 101 097 de 2026 (topes por precio de escasez, artículos 24 y 25) y la 101 125 de 2026; el sitio de la CREG no respondió. El borrador 701 160 de 2026 no se usó.
   - **No incluye:** subsidio ni contribución, alumbrado público, impuestos, tope por precio de escasez, ni usuarios con precio pactado. La bolsa va con un promedio.
   - **Autogeneración remota y comunidades energéticas** (101 099 de 2026 y 101 072 de 2025) quedan fuera.
-- [x] **2.6** Demanda del tablero. `demandaGeneral` y `demandaOpcional` (`src/calc/co/demanda.ts`) hacen la sección 220 de la NTC 2050; `demandaEpm` (`demandaEpm.ts`), las curvas de RA8-009.
+- [x] **2.6** Demanda del tablero. `demandaGeneral` y `demandaOpcional` (`src/calc/co/demanda.ts`) hacen la sección 220 de la NTC 2050; `demandaDiversificada` (`demandaDiversificada.ts`), las curvas de RA8-009.
   `demandaTablero.ts` reúne los circuitos del tablero y convierte el resultado en un factor que `boardDiversity` aplica. Así la acometida, el unifilar, el cuadro y las cantidades dicen lo mismo.
   El método se guarda en `Board.demanda` y el tipo de cada circuito en `Feeder.claseDemanda` (si falta, sale de sus puntos). Sin método nada cambia.
   - **Comprobado:** ejemplos D1(a), D2(b), D3 y los tramos de D4(a) del anexo D; ejemplos 1 y 3 de RA8-009; y la vivienda de ejemplo a mano: 10.728 VA con 140 m².
@@ -568,6 +569,11 @@ Al contrastar el pedido con el código y las normas quedó esto, para no repetir
   - **Lo común:** `cerrarCircuito` (`circuitoCompleto.ts`) sube el calibre hasta cumplir la caída y pone tierra y tubería; lo usan el circuito normal y el del motor. Las guías calculan para tubo PVC SCH 40, cobre de 90 °C y 40 °C de ambiente (`SITIO`, en `src/guias/comun.ts`).
   - **Motor:** sin el factor de potencia de la placa se usa el que da la mayor caída (cos φ = R ÷ Z). El breaker puede pasar de lo que aguanta el cable, 430.52, y la guía explica por qué. El dial va con la corriente de la placa.
   - **3D:** un cable con `calibre` se dibuja en su proporción real frente al 12 AWG, y puede llevar `rotulo`.
+- **Operador de red (7.7a), hecha el 27 dic 2026:** `Project.operadorRed` guarda el `id`; ausente es EPM. `operadorDe(project)` da el operador y `tiene(o, tema)` dice si trae ese tema.
+  - **Para agregar uno:** los JSON de sus normas en `src/norms/tables/`, un archivo como `src/norms/operadores/epm.ts` que los junte, y su lugar en `OPERADORES_RED`. Puede traer solo algunos temas. Si falta un dato del contrato, no compila.
+  - **El `id` no se cambia:** es lo que queda en los proyectos. Uno desconocido sale sin datos, nunca como EPM.
+  - **Los numerales van en las tablas,** no en el código (`numerales`). Un requisito sin numeral es que ese operador no lo pide, y no sale.
+  - **Los nombres viejos se quedaron** donde hay archivos guardados: `Project.acometidaEpm` y el método de demanda `epm`, que quiere decir «las curvas del operador».
 - **Pre-inspección RETIE (7.6b), hecha el 27 dic 2026:** los puntos están en `src/data/retie/preinspeccion.ts`, con frases nuestras y el numeral de cada uno; se compararon dos veces con el texto de la resolución. `src/calc/co/preinspeccion.ts` escoge los que tocan y arma las propuestas del diseño (`PROPUESTAS`, una por `id`).
   - **Se guarda** en `project.preinspeccion` lo que marcó la persona. El `id` de un punto no se cambia: es la clave. Si se borra un punto, la marca vieja no estorba.
   - **El tipo de obra** sale del proyecto (`tiposDe`) hasta que la persona lo cambie.

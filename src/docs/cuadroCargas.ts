@@ -2,8 +2,9 @@ import type ExcelJS from 'exceljs';
 import { boardVoltageV } from '../calc/boardVoltage';
 import { coloresRed, fasesCircuito, letraFase, letrasFase, nombreCircuito, REF_COLORES } from '../calc/co/tablero';
 import { sizeText } from '../calc/cableTable';
-import { demandaTablero, NOMBRE_METODO } from '../calc/co/demandaTablero';
+import { demandaTablero, nombreMetodo } from '../calc/co/demandaTablero';
 import { nombreTamano } from '../calc/co/tuberia';
+import { operadorDe } from '../norms/operadores';
 import { circuitosTexto, revisarTuberias } from '../calc/co/canalizacionProyecto';
 import { grupoDe } from '../calc/co/tuberiaCompartida';
 import { notaAislamientos } from '../calc/co/aislamientoCircuito';
@@ -78,7 +79,7 @@ function armar(project: Project, boardId: string): CuadroCargas {
     ['', t, ...puntos.map(() => ''), entero(total), ...fases.map((p) => entero(por(p))), '', '', '', '', '', '', '', '', '', nota];
   const suma = (r: Record<'R' | 'Y' | 'B', number>) => fases.reduce((s, p) => s + r[p], 0);
   const red = coloresRed({ ...project, voltageV: tension_V });
-  const demanda = demandaTablero(project, board), dv = demanda?.factor !== undefined ? demanda.resultado.valor : null, metodo = board.demanda && NOMBRE_METODO[board.demanda.metodo];
+  const demanda = demandaTablero(project, board), dv = demanda?.factor !== undefined ? demanda.resultado.valor : null, metodo = board.demanda && nombreMetodo(board.demanda.metodo, operadorDe(project));
   const cable = notaAislamientos(project, entries.flatMap((e) => (e.type === 'circuit' ? [e.row.f] : [])));
   const color = (c: string) => (c === 'cafe' ? 'café' : c);
   return {

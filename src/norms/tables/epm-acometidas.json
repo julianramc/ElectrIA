@@ -2,6 +2,11 @@
   "acometidas": {
     "norma": "EPM RA8-020",
     "edicion": "Revisión 4, 2020",
+    "numerales": {
+      "todo": "5.1 a 6.3", "cable": "5.1.2 y 5.1.4", "cableVarias": "6.1 y 5.1.4", "caja": "5.1.5", "visor": "5.1.5 d", "interruptor": "5.1.4 c y d", "varilla": "5.1.6",
+      "fachada": "5.1.7", "sinEmpalmes": "5.1.1 c", "sinEmpalmesVarias": "5.1.7 f", "tuberia": "5.3 g", "tuberiaVarias": "6.1 e", "bajante": "5.3 a y b", "porCaja": "5.3 h",
+      "cajaInspeccion": "6.1 f", "aluminio": "5.3 d", "rural": "6.2"
+    },
     "calibreMinimo": {"numeral": "5.1.2 a", "cobre": "8", "aluminio": "6"},
     "concentricoHasta": {"numeral": "5.1.2 c", "calibre": "4"},
     "proteccion": {"numeral": "5.1.4", "factor": 1.25, "minima_A": 40, "ruptura_kA": 6},
@@ -22,6 +27,7 @@
   "tableros": {
     "norma": "EPM RA8-012",
     "edicion": "Revisión 0, 2015",
+    "numerales": {"todo": "3.5 y 4", "alojamiento": "4.1 a 4.4, Tabla 6", "conTransformadores": "4.5 y 5.1", "conTotalizador": "4.3", "sinTotalizador": "4.2 b", "compartimento": "5.1 h", "cablesMedidor": "5.2"},
     "ruptura": {"numeral": "3.5 j", "residencial_kA": 10},
     "totalizador": {"numeral": "4.3", "desde": 7},
     "ubicacion": {"tabla": "6", "pagina": 29, "filas": [{"hasta": 4, "lugar": "En la fachada"}, {"hasta": 6, "lugar": "En la fachada, empotrado"}, {"hasta": 24, "lugar": "En la fachada, empotrado, o dentro del edificio"}, {"hasta": null, "lugar": "En un cuarto técnico"}]},
@@ -30,10 +36,13 @@
   "medida": {
     "norma": "EPM RA8-030",
     "edicion": "Versión 5, 2023",
+    "numerales": {"tipo": "9 d y Tabla 5", "medidor": "Tablas 1, 2 y 6", "indirecta": "Tabla 5, nota 7", "transformadores": "5.1.3 b y Tabla 9"},
     "directaHasta_A": {"numeral": "9 d", "valor": 100},
     "semidirectaHasta_kVA": {"numeral": "Tabla 5", "pagina": 22, "valor": 100},
     "transformadorPropio_kVA": {"numeral": "Tabla 5, nota 7", "pagina": 23, "valor": 15},
     "reactivaDesde_kVA": {"numeral": "4.3", "valor": 15},
+    "reactivaComercial": ["2f3h", "3f4h"],
+    "conTransformadores": ["1f3h", "3f4h"],
     "corto_kA": {"numeral": "3.9.2 d", "valor": 10},
     "maximasDirecta_A": [60, 100],
     "puntos": {"tabla": "1", "pagina": 14, "filas": [{"tipo": 1, "desde_MVA": 30}, {"tipo": 2, "desde_MVA": 1}, {"tipo": 3, "desde_MVA": 0.1}, {"tipo": 4, "desde_MVA": 0.01}, {"tipo": 5, "desde_MVA": 0}]},

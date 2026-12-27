@@ -1,10 +1,11 @@
 import { desnudo } from '../calc/co/conductoresDesnudos';
 import { catalogo, CONFIGURACIONES, estructura, estructurasDeRed, vanoPorDefecto_m, type Apoyo, type CableArriba, type Estructura, type Terreno } from '../calc/co/estructuras';
 import { SISTEMAS, type RedAerea } from '../calc/co/redAerea';
+import type { Con } from '../norms/operadores';
 import { CampoLista, numero, Sello, TarjetaCalculo } from '../ui/design';
 import NumeroDato from './NumeroDato';
 
-/** Las estructuras de EPM para la red: cuáles van, cuántas y qué tan exigidas quedan. El cálculo está en calc/co/estructuras. */
+/** Las estructuras del operador para la red: cuáles van, cuántas y qué tan exigidas quedan. El cálculo está en calc/co/estructuras. */
 
 const CABLES: Record<CableArriba, string> = { neutro: 'Neutro', guarda: 'Cable de guarda', ninguno: 'Ninguno' };
 const TERRENOS: Record<Terreno, string> = { plano: 'Plano', ondulado: 'Con lomas' };
@@ -31,8 +32,8 @@ const grados = (n: number) => numero(n, Math.round(n * 10) % 10 ? 1 : 0);
 const donde = (a: Apoyo) => (a.lugar === 'linea' ? `Tramo ${a.tramo}, ${a.cantidad} en línea` : a.lugar === 'derivacion' ? `Derivación al tramo ${a.tramo}` : `Final del tramo ${a.tramo}${a.angulo_deg ? `, giro de ${grados(a.angulo_deg)}°` : ''}`);
 const cuantos = (n: number, uno: string, varios = `${uno}s`) => `${numero(n, 0)} ${n === 1 ? uno : varios}`;
 
-export default function EstructurasRed({ red, onCambio }: { red: RedAerea; onCambio: (x: Partial<RedAerea>) => void }) {
-  const r = estructurasDeRed(red), v = r.valor, c = desnudo(red.conductor)!, vano = red.vano_m || vanoPorDefecto_m(red, red.sistema, c), lista = catalogo(c, vano, red.terreno).sort((a, b) => Number(b.estructura.disposicion === red.disposicion) - Number(a.estructura.disposicion === red.disposicion)), apoyoDe = (codigo: string, montaje: string) => v!.apoyos.find((a) => a.opcion?.estructura.codigo === codigo && a.opcion.montaje === montaje)!;
+export default function EstructurasRed({ red, o, onCambio }: { red: RedAerea; o: Con<'estructuras'>; onCambio: (x: Partial<RedAerea>) => void }) {
+  const r = estructurasDeRed(red, o), v = r.valor, c = desnudo(red.conductor)!, vano = red.vano_m || vanoPorDefecto_m(red, red.sistema, c, o), lista = catalogo(c, vano, red.terreno ?? 'plano', o).sort((a, b) => Number(b.estructura.disposicion === red.disposicion) - Number(a.estructura.disposicion === red.disposicion)), apoyoDe = (codigo: string, montaje: string) => v!.apoyos.find((a) => a.opcion?.estructura.codigo === codigo && a.opcion.montaje === montaje)!;
   return (
     <section className="ed-pareja ed-seccion" lang="es" aria-label="Estructuras">
       <TarjetaCalculo titulo="Estructuras" resultado={r} estado={v?.estado} principal={{ etiqueta: 'Postes nuevos', valor: v?.postes ?? null, unidad: '', decimales: 0 }}>
@@ -46,7 +47,7 @@ export default function EstructurasRed({ red, onCambio }: { red: RedAerea; onCam
           <>
             <ul className="ed-apoyos">
               {v.resumen.map((x) => {
-                const e = estructura(x.codigo)!, a = apoyoDe(x.codigo, x.montaje);
+                const e = estructura(x.codigo, o)!, a = apoyoDe(x.codigo, x.montaje);
                 return (
                   <li key={x.codigo + x.montaje}>
                     <DibujoEstructura e={e} cable={a.sistema !== 'trifasica' || red.cable !== 'ninguno'} retenida={x.retenidas > 0} />
@@ -58,7 +59,7 @@ export default function EstructurasRed({ red, onCambio }: { red: RedAerea; onCam
             <dl className="ed-datos">
               <div><dt>Retenidas</dt><dd>{v.retenidas ? numero(v.retenidas, 0) : 'Ninguna'}</dd></div>
               {v.auxiliares > 0 && <div><dt>Postes auxiliares</dt><dd>{`${numero(v.auxiliares, 0)} de 8 m, para la retenida`}</dd></div>}
-              {v.tierras > 0 && <div><dt>Puestas a tierra</dt><dd>{`${numero(v.tierras, 0)}, cada 3 apoyos y en los terminales`}</dd></div>}
+              {v.tierras > 0 && <div><dt>Puestas a tierra</dt><dd>{`${numero(v.tierras, 0)}, cada ${o.estructuras.puestaTierra.cadaApoyos} apoyos y en los terminales`}</dd></div>}
             </dl>
             <details className="ed-grupo">
               <summary>Punto por punto</summary>
@@ -69,7 +70,7 @@ export default function EstructurasRed({ red, onCambio }: { red: RedAerea; onCam
           </>
         )}
         <details className="ed-grupo">
-          <summary>Catálogo de EPM</summary>
+          <summary>{`Catálogo de ${o.nombre}`}</summary>
           <ul className="ed-apoyos">
             {lista.map(({ estructura: e, montajes }) => (
               <li key={e.codigo}>
@@ -80,7 +81,7 @@ export default function EstructurasRed({ red, onCambio }: { red: RedAerea; onCam
               </li>
             ))}
           </ul>
-          {!lista.length && <p className="ed-nota">EPM no trae estructuras para ese conductor en estas normas.</p>}
+          {!lista.length && <p className="ed-nota">{`${o.nombre} no trae estructuras para ese conductor en estas normas.`}</p>}
         </details>
       </div>
     </section>

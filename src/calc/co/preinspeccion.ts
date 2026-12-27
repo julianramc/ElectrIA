@@ -15,7 +15,7 @@ import { datosTierra, tierraExigida, usoDe } from './fallaTierraProyecto';
 import { tierraDeProyecto } from './puestaTierraProyecto';
 import { peoresCasos } from './regulacionProyecto';
 import { coloresRed } from './tablero';
-import { datosDelProyecto, pedidoTransformador, transformador, transformadorDelProyecto } from './transformadorProyecto';
+import { transformadorCalculado, transformadorDelProyecto } from './transformadorProyecto';
 import { tuberiasPorRevisar } from './tuberiaCircuito';
 
 /** La lista de pre-inspección de un proyecto: los puntos que le tocan, lo que la persona marcó en la obra y lo que el diseño ya permite proponer.
@@ -41,7 +41,7 @@ const ramales = (p: Project) => cargas(p).filter((f) => !f.feedsBoardId);
 const nombres = (p: Project, fs: readonly Feeder[]) => lista(fs.map((f) => nombreDeCircuito(p, f)));
 const esSolar = (p: Project) => !!p.pv || p.feeders.some((f) => f.loadType === 'pv');
 /** El transformador que se calculó en su página o, si no, el propio del proyecto. El de la red pública no es de esta obra. */
-const calculado = (p: Project) => p.transformadorCo && transformador(pedidoTransformador(p.transformadorCo, datosDelProyecto(p)));
+const calculado = (p: Project) => p.transformadorCo && transformadorCalculado(p);
 const trafo_kVA = (p: Project) => { const t = transformadorDelProyecto(p); return calculado(p)?.capacidad.valor?.placa.potencia_kVA ?? (t?.propio ? t.potencia_kVA : undefined); };
 
 /** Lo que se ve del proyecto. La persona puede cambiarlo. */

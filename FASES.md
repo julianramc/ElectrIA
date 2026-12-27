@@ -194,10 +194,10 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | 7.5b | Alumbrado con RETILAP | Hecha |
 | 7.6a | Respaldo completo en `.zip` | Hecha |
 | 7.6b | Lista de pre-inspección RETIE | Hecha |
-| 7.7a | Selector de operador de red | Nada; los datos de otros operadores los pasa Julián |
+| 7.7a | Selector de operador de red | Hecha; los datos de otros operadores los pasa Julián |
 | 7.7b | Búsqueda del RETIE: cuidar y mejorar lo que ya hay | Nada |
 
-**Orden sugerido:** 7.7a y 7.7b. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
+**Orden sugerido:** 7.7b. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
 
 El 25 dic 2026 Julián pidió seguir con estas de corrido, una por PR.
 
@@ -306,11 +306,12 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
 
 ### 7.7 Operadores de red y búsqueda
 
-- [ ] **7.7a Selector de operador de red.** Acometidas, demanda, estructuras, retenidas y transformadores usan las tablas `epm-*.json` directamente. Las pérdidas de red ya vienen para EPM, ESSA, CENS, CHEC y EDEQ.
-  - **Falta:** un contrato con lo que un operador debe dar en cada tema, EPM como el primero y por defecto, y un selector en el proyecto. **Un operador sin datos dice «sin datos de este operador»: nunca se muestran valores de EPM con otro nombre.**
-  - **Archivos:** nuevo `src/norms/operadores/` (contrato, EPM y los vacíos); `src/calc/co/acometidaEpm.ts`, `demandaEpm.ts`, `estructuras.ts`, `redAerea.ts`, `retenidas.ts` y `transformador.ts`; sus tarjetas, `src/docs/memoria.ts` y `src/types.ts`.
-  - **Norma:** en la carpeta no hay normas de Enel Colombia, Celsia ni Air-e. Quedan en la lista, sin datos.
-  - **Cierra cuando** los resultados con EPM son los mismos de hoy, un proyecto viejo abre como EPM, y una prueba con un operador inventado muestra que agregar uno es solo sumar su archivo.
+- [x] **7.7a Selector de operador de red** (27 dic 2026). El proyecto dice a qué operador se conecta, en Ajustes del proyecto y en las páginas Acometida, Transformador y Red aérea. EPM es el primero y el de siempre: un proyecto viejo abre como EPM y da lo mismo.
+  - **El contrato** está en `src/norms/operadores/contrato.ts`: qué tablas y qué numerales da un operador en seis temas (acometida, demanda, red, estructuras, retenidas y transformador). Cada cálculo recibe el operador y no compila sin las tablas de ese tema.
+  - **Sin tablas no se calcula:** la página, la memoria y la demanda dicen «Sin datos de este operador». Nunca salen valores de EPM con otro nombre.
+  - **En la lista:** EPM completo; Enel Colombia, Celsia, Air-e, ESSA, CENS, CHEC y EDEQ con su nombre y su zona, sin tablas. En la carpeta de normas no hay de ninguno: las pasa Julián.
+  - **Pruebas:** 19.918 casos de acometida, demanda, transformador, red, estructuras y retenidas dan lo mismo con el código de antes y con el de ahora. `src/norms/operadores/operadores.test.tsx` agrega un operador inventado, que cambia todos los resultados sin tocar otro archivo.
+  - **Sigue siendo de EPM, y lo dice:** las herramientas de Cálculos rápidos, la lista de tamaños de transformador, los requisitos de las guías solares y las guías GM-04 y GM-10, que son métodos de cálculo.
 - [ ] **7.7b Búsqueda del RETIE. La meta de 45 ya se pasó.** Con lo entrenado en la 5.8, `npm run normas:medir` da **47 de 50 de primera y 50 de 50 entre las tres**, sin internet y sin cargar el modelo grande.
   - **Falta:** una prueba automática que exija al menos 45 con lo entrenado (la de hoy mide solo el buscador básico y pide 38), y mejorar la norma abierta, donde el examen de la 5.8 dio 93 de 117.
   - **Cómo:** primero un examen nuevo con preguntas reales de obra, que no se hayan usado para entrenar. Un modelo de vectores más grande solo entra si gana en ese examen y se justifica su peso en el APK.

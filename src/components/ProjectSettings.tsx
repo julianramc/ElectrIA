@@ -14,6 +14,7 @@ import { motorsRun } from '../calc/electrical';
 import { LV_VOLTAGES_V } from '../calc/transformerVoltage';
 import { canTurnIntoFull, isStudyProject, SEVERAL_VOLTAGES_NOTE } from '../model/shortCircuitMode';
 import TurnIntoFullDialog from './TurnIntoFullDialog';
+import { SelectorOperador } from './OperadorRed';
 import PerfilNormas from './PerfilNormas';
 import { cablesCo, calibreDe } from '../calc/co/cables';
 
@@ -80,6 +81,7 @@ export default function ProjectSettings({ project, onSave, onClose, onKeepCopy }
       {tab === 'system' && (
         <div className="grid2">
         <div style={{ gridColumn: '1 / -1' }}><PerfilNormas proyecto={p} onCambio={setP} /></div>
+        {p.perfil === 'co' && <div className="ed-operador"><SelectorOperador project={p} onChange={setP} /></div>}
         {p.perfil !== 'co' && <><label>{tr('System voltage (V, phase-phase)')}
           <select value={p.voltageV} onChange={(e) => set('voltageV', +e.target.value)}>
             {[...new Set([380, 400, 415, 440, 480, ...LV_VOLTAGES_V, p.voltageV])].sort((x, y) => x - y).map((v) => <option key={v} value={v}>{v} V</option>)}

@@ -1,5 +1,5 @@
 import { boardVoltageV } from '../calc/boardVoltage';
-import { NOMBRE_MEDIDA, servicio } from '../calc/co/acometidaEpm';
+import { NOMBRE_MEDIDA, servicio } from '../calc/co/acometida';
 import { acometidaDeProyecto, datosDeProyecto, pedidoDe } from '../calc/co/acometidaProyecto';
 import { CONDUCTORES } from '../calc/co/conductores';
 import { paresCoordinados } from '../calc/co/coordinacionProyecto';
@@ -7,15 +7,14 @@ import { alumbradoDeProyecto } from '../calc/co/alumbradoProyecto';
 import { luxEnteros, usoVeei, type EstadoAlumbrado } from '../calc/co/iluminacion';
 import { usoDeCuarto } from '../calc/co/lugarCuarto';
 import { capacidades, cortoTablero } from '../calc/co/cortocircuitoProyecto';
-import { demandaTablero, NOMBRE_METODO } from '../calc/co/demandaTablero';
+import { demandaTablero, nombreMetodo } from '../calc/co/demandaTablero';
 import { tierraExigida, usoDe } from '../calc/co/fallaTierraProyecto';
 import { tierraDeProyecto } from '../calc/co/puestaTierraProyecto';
 import { nombreDesnudo } from '../calc/co/conductoresDesnudos';
-import { CONFIGURACIONES, estructurasDeRed } from '../calc/co/estructuras';
-import { redAerea as calcularRed } from '../calc/co/redAerea';
-import { pedidoRed } from '../calc/co/redAereaProyecto';
-import { retenidasDeRed } from '../calc/co/retenidas';
-import { datosDelProyecto, pedidoTransformador, transformador } from '../calc/co/transformadorProyecto';
+import { CONFIGURACIONES } from '../calc/co/estructuras';
+import { redDeProyecto } from '../calc/co/redAereaProyecto';
+import { operadorDe } from '../norms/operadores';
+import { transformadorCalculado } from '../calc/co/transformadorProyecto';
 import { peoresCasos, regulacionCircuito } from '../calc/co/regulacionProyecto';
 import { nombreTamano } from '../calc/co/tuberia';
 import { circuitosTexto, revisarTuberias } from '../calc/co/canalizacionProyecto';
@@ -69,7 +68,7 @@ function parametros(p: Project): Capitulo {
   const c = vacio('parametros'), raiz = p.boards.find((b) => !b.upstreamId), s = raiz?.supply, corto = raiz && !sourceAssumed(p, raiz.id) ? cortoTablero(p, raiz.id).valor : undefined;
   c.datos = [
     ['Red', esTrifilar(p) ? 'Monofásica trifilar, 120/240 V' : `Trifásica, ${n(raiz ? boardVoltageV(p, raiz.id) : p.voltageV, 0)} V entre fases`], ['Frecuencia', `${p.frequencyHz} Hz`],
-    ['Uso de la instalación', usoDe(p) === 'vivienda' ? 'Vivienda' : 'Comercio, oficina u otro'], ['Temperatura ambiente', `${n(p.ambientC, 1)} °C`],
+    ['Operador de red', operadorDe(p).nombre], ['Uso de la instalación', usoDe(p) === 'vivienda' ? 'Vivienda' : 'Comercio, oficina u otro'], ['Temperatura ambiente', `${n(p.ambientC, 1)} °C`],
     ['Transformador', raiz?.sourceKva ? `Propio, de ${n(raiz.sourceKva, 1)} kVA` : s?.trafoKva ? `De la red, de ${n(s.trafoKva, 1)} kVA${s.trafoZPct ? ` y ${n(s.trafoZPct, 1)} % de impedancia` : ''}` : 'Sin dato'],
     ['Cortocircuito en la entrada', corto ? `${n(corto.mayor_kA)} kA` : 'Sin dato de la red'], ['Límite de caída del proyecto', `${n(p.vdLimitPct, 1)} %`]
   ];
@@ -80,11 +79,11 @@ function cargas(p: Project): Capitulo {
   const c = vacio('cargas');
   c.tablas.push({
     titulo: 'Carga de cada tablero', encabezados: ['Tablero', 'Conectada (kW)', 'Demanda (kVA)', 'Método'],
-    filas: p.boards.map((b) => { const k = connectedPhaseKw(p, b.id); return [b.id, n(k.R + k.Y + k.B), n(boardDemandKva(p, b.id)), b.demanda && demandaTablero(p, b)?.factor ? NOMBRE_METODO[b.demanda.metodo] : 'Factor de cada circuito']; })
+    filas: p.boards.map((b) => { const k = connectedPhaseKw(p, b.id); return [b.id, n(k.R + k.Y + k.B), n(boardDemandKva(p, b.id)), b.demanda && demandaTablero(p, b)?.factor ? nombreMetodo(b.demanda.metodo, operadorDe(p)) : 'Factor de cada circuito']; })
   });
   for (const b of p.boards) {
     const d = demandaTablero(p, b), v = d?.resultado.valor;
-    if (d) c.calculos.push({ titulo: `Demanda de ${b.id}: ${NOMBRE_METODO[b.demanda!.metodo]}`, principal: v ? `${n(v.demanda_VA / 1000)} kVA${d.corriente_A ? `, ${n(d.corriente_A, 1)} A` : ''}` : undefined, resultado: d.resultado });
+    if (d) c.calculos.push({ titulo: `Demanda de ${b.id}: ${nombreMetodo(b.demanda!.metodo, operadorDe(p))}`, principal: v ? `${n(v.demanda_VA / 1000)} kVA${d.corriente_A ? `, ${n(d.corriente_A, 1)} A` : ''}` : undefined, resultado: d.resultado });
   }
   return c;
 }
@@ -206,7 +205,7 @@ function iluminacion(p: Project, todos: boolean): Capitulo {
 }
 
 function mediaTension(p: Project): Capitulo {
-  const c = vacio('transformador'), t = transformador(pedidoTransformador(p.transformadorCo ?? {}, datosDelProyecto(p))), k = t.capacidad.valor, q = t.perdidas?.valor;
+  const c = vacio('transformador'), t = transformadorCalculado(p), k = t.capacidad.valor, q = t.perdidas?.valor;
   c.calculos.push({ titulo: 'Potencia del transformador', principal: k ? `${n(k.placa.potencia_kVA, 1)} kVA` : undefined, estado: k?.estado, resultado: t.capacidad });
   if (t.proteccion) c.calculos.push({ titulo: 'Protección del transformador', resultado: t.proteccion });
   if (t.perdidas) c.calculos.push({ titulo: 'Pérdidas del transformador', principal: q ? `${n(q.perdidas_pct)} %` : undefined, estado: q?.estado, resultado: t.perdidas });
@@ -215,9 +214,9 @@ function mediaTension(p: Project): Capitulo {
 }
 
 function redAerea(p: Project): Capitulo {
-  const c = vacio('redAerea'), red = pedidoRed(p.redAerea), r = calcularRed(red), e = estructurasDeRed(red), t = retenidasDeRed(red), v = r.valor;
+  const c = vacio('redAerea'), { operador, red, calculo: r, estructuras: e, retenidas: t } = redDeProyecto(p), v = r.valor;
   if (v) c.tablas.push({ titulo: 'Tramos', encabezados: ['Tramo', 'Conductor', 'Longitud (m)', 'Corriente (A)', 'Carga (%)', 'Caída desde el arranque (%)', 'Estado'], filas: v.tramos.map((x) => [x.id, nombreDesnudo(x.conductor), n(red.tramos.find((y) => y.id === x.id)!.longitud_m, 0), n(x.corriente_A, 1), n(x.carga_pct, 1), n(x.acumulada_pct), estado(x.estado)]) });
-  if (e.valor) c.tablas.push({ titulo: 'Estructuras', encabezados: ['Norma EPM', 'Montaje', 'Función', 'Cantidad', 'Poste', 'Retenidas'], filas: e.valor.resumen.map((x) => [x.codigo, x.montaje, CONFIGURACIONES[x.configuracion].nombre, n(x.cantidad, 0), x.poste, n(x.retenidas, 0)]) });
+  if (e.valor) c.tablas.push({ titulo: 'Estructuras', encabezados: [`Norma ${operador.nombre}`, 'Montaje', 'Función', 'Cantidad', 'Poste', 'Retenidas'], filas: e.valor.resumen.map((x) => [x.codigo, x.montaje, CONFIGURACIONES[x.configuracion].nombre, n(x.cantidad, 0), x.poste, n(x.retenidas, 0)]) });
   if (t.valor?.retenidas.length) c.tablas.push({ titulo: 'Retenidas', encabezados: ['Dónde', 'Tensión en cada una (kgf)', 'Cable', 'Varilla (m)', 'Del poste al ancla (m)', 'Estado'], filas: t.valor.retenidas.map((x) => [`${x.lugar === 'derivacion' ? 'Derivación al tramo' : 'Final del tramo'} ${x.tramo}`, n(x.tension_kgf, 0), x.cable ? `${x.cable}"` : 'Ninguno alcanza', x.varilla ? n(x.varilla.largo_m, 1) : 'Ninguna alcanza', n(x.geometria.distancia_m, 1), estado(x.estado)]) });
   c.calculos.push({ titulo: 'Caída y pérdidas de la red', principal: v ? `${n(v.peor.caida_pct)} % y ${n(v.energia_kWh, 0)} kWh al año` : undefined, estado: v?.estado, resultado: r }, { titulo: 'Estructuras de la red', principal: e.valor ? `${n(e.valor.postes, 0)} postes` : undefined, estado: e.valor?.estado, resultado: e }, { titulo: 'Retenidas de la red', estado: t.valor?.estado, resultado: t });
   return c;

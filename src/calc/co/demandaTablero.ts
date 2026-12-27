@@ -6,19 +6,21 @@ import { boardDiversity, boardOf, feedersOn, memoized } from '../network';
 import type { Resultado } from '../resultado';
 import { esTrifilar, factorPotencia } from '../sistema';
 import { CLASES, demandaGeneral, demandaOpcional, type CargaDemanda, type ClaseDemanda, type Demanda } from './demanda';
-import { demandaEpm } from './demandaEpm';
+import { operadorDe, sinDatos, tiene, type Operador } from '../../norms/operadores';
+import { demandaDiversificada } from './demandaDiversificada';
 import tabla from '../../norms/tables/ntc-2050-220.json';
 
 /** La demanda de un tablero del proyecto con el método que eligió el usuario. El resultado se vuelve un factor sobre la
  * carga del tablero (`factorDemanda`), que boardDiversity aplica: así la acometida, el unifilar y el cuadro dicen lo mismo. */
 
+/** 'epm' son las curvas del operador del proyecto: el nombre quedó de cuando solo había uno, y es como está en los archivos guardados. */
 export type MetodoDemanda = 'general' | 'opcional' | 'epm';
 export interface DemandaElegida {
   metodo: MetodoDemanda;
   /** NTC 2050. */
   uso?: string;
   area_m2?: number;
-  /** EPM RA8-009. */
+  /** Las curvas del operador de red. En EPM, la RA8-009. */
   curva?: string;
   viviendas?: number;
   locales?: number;
@@ -97,11 +99,16 @@ export function demandaTablero(project: Project, board: Board | undefined): Dema
   return memoized(project, `demanda:${board.id}`, () => calcular(project, board, board.demanda!));
 }
 
+/** La curva escogida, o la primera si este operador no tiene esa. */
+export const curvaDe = (d: DemandaElegida, o: Operador): string => { const curvas = o.demanda?.curvas ?? []; return (curvas.find((c) => c.id === d.curva) ?? curvas[0])?.id ?? ''; };
+
 function calcular(project: Project, board: Board, d: DemandaElegida): DemandaDeTablero {
   const { circuitos, aparte, registrada } = reunir(project, board.id);
   const cargas = [...circuitos.map((c) => ({ clase: c.clase, carga_VA: c.carga_VA, cantidad: c.cantidad })), ...aparte];
   const pedido = { uso: d.uso ?? 'vivienda', area_m2: d.area_m2, cargas };
-  const base = d.metodo === 'epm' ? demandaEpm({ curva: d.curva ?? 'e12', viviendas: d.viviendas ?? 0, locales: d.locales, locales_kVA: d.locales_kVA, comunes_kVA: d.comunes_kVA })
+  const operador = operadorDe(project);
+  const base: Resultado<Demanda | null> = d.metodo === 'epm'
+    ? tiene(operador, 'demanda') ? demandaDiversificada({ curva: curvaDe(d, operador), viviendas: d.viviendas ?? 0, locales: d.locales, locales_kVA: d.locales_kVA, comunes_kVA: d.comunes_kVA }, operador) : { valor: null, pasos: [], advertencias: [`${sinDatos(operador, 'demanda')} El tablero sigue con el factor de cada circuito.`], referencias: [] }
     : d.metodo === 'opcional' ? demandaOpcional(pedido) : demandaGeneral(pedido);
   const v = base.valor;
   if (!v) return { resultado: base, circuitos };
@@ -122,4 +129,4 @@ function calcular(project: Project, board: Board, d: DemandaElegida): DemandaDeT
 
 export const factorDemanda = (project: Project, board: Board | undefined): number | undefined => demandaTablero(project, board)?.factor;
 
-export const NOMBRE_METODO: Record<MetodoDemanda, string> = { general: 'NTC 2050, método general', opcional: 'NTC 2050, método opcional para vivienda', epm: 'EPM RA8-009, demanda diversificada' };
+export const nombreMetodo = (m: MetodoDemanda, o: Operador): string => ({ general: 'NTC 2050, método general', opcional: 'NTC 2050, método opcional para vivienda', epm: `${o.demanda?.norma ?? o.nombre}, demanda diversificada` })[m];

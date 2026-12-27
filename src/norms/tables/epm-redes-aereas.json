@@ -1,5 +1,6 @@
 {
   "norma": "EPM",
+  "metodo": {"norma": "EPM GM-01", "edicion": "Versión 1, agosto de 2019", "numeral": "6.1.2, 6.1.3 y anexo B"},
   "disposiciones": [
     {"id": "delta", "nombre": "Delta, 1,5 m", "estructura": "NC-RA2-111", "dmg_m": 0.99, "nota": "Fases a 1,30, 1,10 y 0,68 m. La altura del aislador se midió a escala en la figura 2."},
     {"id": "semibandera", "nombre": "Semibandera, 2,4 m", "estructura": "NC-RA2-211", "dmg_m": 1.386, "nota": "Fases cada 1,10 m."},
@@ -59,6 +60,7 @@
     "aluminio_mm2": 33.6,
     "nota": "2 AWG en ACSR y 77,47 kcmil en AAAC."
   },
+  "ejemplo": {"factorCarga": 0.636, "nota": "El de la GM-02. Es un punto de partida, no un dato del sitio."},
   "k_aluminioDesnudo": {
     "norma": "EPM GM-01",
     "tabla": "Tabla 6",

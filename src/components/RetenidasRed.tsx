@@ -2,22 +2,24 @@ import { useState } from 'react';
 import { nombreDesnudo } from '../calc/co/conductoresDesnudos';
 import { empotramiento_m, estructura } from '../calc/co/estructuras';
 import type { RedAerea } from '../calc/co/redAerea';
-import { ALTURA_AISLADOR_m, ANGULOS_RETENIDA, DETALLE_SUELO, PIEZAS, RETENIDAS_POR_DEFECTO, retenidasDeRed, SUELOS, type Retenida, type Suelo } from '../calc/co/retenidas';
+import { ANGULOS_RETENIDA, DETALLE_SUELO, piezasRetenida, RETENIDAS_POR_DEFECTO, retenidasDeRed, SUELOS, type Retenida, type Suelo } from '../calc/co/retenidas';
 import { cableDesnudo, tablaTendido } from '../calc/co/tendido';
+import type { Con } from '../norms/operadores';
 import { CampoLista, numero, TarjetaCalculo } from '../ui/design';
 import NumeroDato from './NumeroDato';
 
 /** Las retenidas de la red: con cuánta fuerza jalan los cables, qué retenida la aguanta y dónde va el ancla. El cálculo está en
  * calc/co/retenidas y calc/co/tendido. */
 
+type O = Con<'red' | 'estructuras' | 'retenidas'>;
 const punto = (r: Retenida) => `${r.tramo} ${r.lugar}`;
 const donde = (r: Retenida) => (r.lugar === 'derivacion' ? `Derivación al tramo ${r.tramo}` : r.tipo === 'giro' ? `Giro al final del tramo ${r.tramo}` : `Final del tramo ${r.tramo}`);
 const m = (n: number) => `${numero(n, 1)} m`, kgf = (n: number) => `${numero(n, 0)} kgf`;
 
 /** El poste de lado, a escala, con su retenida, y al lado cómo se ve desde arriba. Dibujo propio. */
-function Esquema({ r, giro_deg, suelo }: { r: Retenida; giro_deg: number; suelo: string }) {
-  const S = 12, piso = 160, x = 230, e = estructura(r.estructura)!, hondo = empotramiento_m(e.alto_m), punta = piso - (e.alto_m - hondo) * S, { alto_m, distancia_m, cable_m } = r.geometria, y = piso - alto_m * S, ax = x - distancia_m * S;
-  const a = (r.retenida_deg * Math.PI) / 180, largo = (r.varilla?.largo_m ?? 2.5) * S, bx = ax - largo * Math.sin(a), by = piso + largo * Math.cos(a), ai = (ALTURA_AISLADOR_m + 0.5) * S, ix = ax + ai * Math.tan(a), iy = piso - ai, mx = (x + ax) / 2, my = (y + piso) / 2;
+function Esquema({ r, giro_deg, suelo, operador }: { r: Retenida; giro_deg: number; suelo: string; operador: O }) {
+  const S = 12, piso = 160, x = 230, e = estructura(r.estructura, operador)!, hondo = empotramiento_m(e.alto_m, operador), punta = piso - (e.alto_m - hondo) * S, { alto_m, distancia_m, cable_m } = r.geometria, y = piso - alto_m * S, ax = x - distancia_m * S;
+  const a = (r.retenida_deg * Math.PI) / 180, largo = (r.varilla?.largo_m ?? 2.5) * S, bx = ax - largo * Math.sin(a), by = piso + largo * Math.cos(a), ai = (operador.retenidas.montaje.alturaAislador_m + 0.5) * S, ix = ax + ai * Math.tan(a), iy = piso - ai, mx = (x + ax) / 2, my = (y + piso) / 2;
   // Desde arriba: la línea entra por la izquierda y sale girada; la retenida va por la mitad de afuera.
   const cx = 52, cy = 54, R = 30, g = (giro_deg * Math.PI) / 180, sale: [number, number] = [cx + R * Math.cos(g), cy + R * Math.sin(g)], fuera: [number, number] = r.tipo === 'giro' ? [cx + R * Math.sin(g / 2), cy - R * Math.cos(g / 2)] : [cx + R, cy];
   return (
@@ -45,8 +47,8 @@ function Esquema({ r, giro_deg, suelo }: { r: Retenida; giro_deg: number; suelo:
   );
 }
 
-export default function RetenidasRed({ red, onCambio }: { red: RedAerea; onCambio: (x: Partial<RedAerea>) => void }) {
-  const r = retenidasDeRed(red), v = r.valor, [visto, setVisto] = useState<string>(), o = { ...RETENIDAS_POR_DEFECTO, ...red.retenidas }, poner = (x: RedAerea['retenidas']) => onCambio({ retenidas: Object.fromEntries(Object.entries({ ...red.retenidas, ...x }).filter(([, y]) => y !== undefined)) });
+export default function RetenidasRed({ red, operador, onCambio }: { red: RedAerea; operador: O; onCambio: (x: Partial<RedAerea>) => void }) {
+  const r = retenidasDeRed(red, operador), v = r.valor, [visto, setVisto] = useState<string>(), o = { ...RETENIDAS_POR_DEFECTO, ...red.retenidas }, poner = (x: RedAerea['retenidas']) => onCambio({ retenidas: Object.fromEntries(Object.entries({ ...red.retenidas, ...x }).filter(([, y]) => y !== undefined)) });
   const peor = v && [...v.retenidas].sort((a, b) => b.tension_kgf - a.tension_kgf)[0], ver = v?.retenidas.find((x) => punto(x) === visto) ?? peor, total = v?.retenidas.length ? v.retenidas : undefined;
   const tendidos = v ? v.tensiones.filter((t, i) => v.tensiones.findIndex((x) => x.conductor === t.conductor && Math.abs(x.vano_m - t.vano_m) < 0.05) === i) : [];
   return (
@@ -62,14 +64,14 @@ export default function RetenidasRed({ red, onCambio }: { red: RedAerea; onCambi
             <NumeroDato etiqueta="De la punta al amarre" unidad="m" valor={o.desdePunta_m} onCambio={(desdePunta_m) => poner({ desdePunta_m })} />
           </div>
         </details>
-        <p className="ed-nota">{`Suelo ${o.suelo}: ${DETALLE_SUELO[o.suelo]}. Con viento de 100 km/h.`}</p>
+        <p className="ed-nota">{`Suelo ${o.suelo}: ${DETALLE_SUELO[o.suelo]}. Con viento de ${numero(operador.retenidas.viento.velocidad_kmh, 0)} km/h.`}</p>
         <p className="ed-nota">Las dos temperaturas son un punto de partida: cámbialas por las del sitio.</p>
       </TarjetaCalculo>
       <div className="ed-columna">
         {v && ver && (
           <>
             {v.retenidas.length > 1 && <CampoLista etiqueta="Ver" valor={punto(ver)} opciones={v.retenidas.map((x): [string, string] => [punto(x), donde(x)])} onCambio={setVisto} />}
-            <Esquema r={ver} giro_deg={red.tramos.find((t) => t.id === ver.tramo)?.angulo_deg ?? 0} suelo={o.suelo} />
+            <Esquema r={ver} giro_deg={red.tramos.find((t) => t.id === ver.tramo)?.angulo_deg ?? 0} suelo={o.suelo} operador={operador} />
             <dl className="ed-datos">
               <div><dt>Los cables jalan</dt><dd>{`${kgf(ver.fuerza_kgf)}${ver.cantidad > 1 ? `, entre ${ver.cantidad} retenidas` : ''}${ver.aparte ? '. El neutro o el de guarda lleva la suya' : ''}`}</dd></div>
               <div><dt>Cada retenida</dt><dd>{`${kgf(ver.tension_kgf)}, por ir inclinada ${ver.retenida_deg}°${ver.uso_pct ? `. Es el ${numero(ver.uso_pct, 0)} % de lo que rompe el cable` : ''}`}</dd></div>
@@ -83,7 +85,7 @@ export default function RetenidasRed({ red, onCambio }: { red: RedAerea; onCambi
             {total && (
               <details className="ed-grupo">
                 <summary>Materiales por retenida</summary>
-                <dl className="ed-datos">{PIEZAS.map(([pieza, n]) => <div key={pieza}><dt>{pieza}</dt><dd>{numero(n, 0)}</dd></div>)}<div><dt>Cable, toda la red</dt><dd>{m(v.cable_m)}</dd></div></dl>
+                <dl className="ed-datos">{piezasRetenida(operador).map(([pieza, n]) => <div key={pieza}><dt>{pieza}</dt><dd>{numero(n, 0)}</dd></div>)}<div><dt>Cable, toda la red</dt><dd>{m(v.cable_m)}</dd></div></dl>
               </details>
             )}
             <details className="ed-grupo">
@@ -93,8 +95,8 @@ export default function RetenidasRed({ red, onCambio }: { red: RedAerea; onCambi
                 {tendidos.map((t) => (
                   <dl className="ed-datos" key={t.id} aria-label={`Tendido del ${nombreDesnudo(t.conductor)} con ${numero(t.vano_m, 0)} m`}>
                     <div><dt>{`Vano de ${numero(t.vano_m, 0)} m`}</dt><dd>{nombreDesnudo(t.conductor)}</dd></div>
-                    {tablaTendido(cableDesnudo(t.conductor), t.vano_m, t.diaria_kgf, o.diaria_C).map((x) => <div key={x.temperatura_C}><dt>{`${x.temperatura_C} °C`}</dt><dd>{`${kgf(x.tension_kgf)}, cuelga ${numero(x.flecha_m, 2)} m`}</dd></div>)}
-                    <div><dt>Con viento</dt><dd>{`${kgf(t.viento_kgf)}, el ${numero(t.viento_pct, 0)} % de su rotura. EPM acepta hasta el 50 %`}</dd></div>
+                    {tablaTendido(cableDesnudo(t.conductor, operador), t.vano_m, t.diaria_kgf, o.diaria_C).map((x) => <div key={x.temperatura_C}><dt>{`${x.temperatura_C} °C`}</dt><dd>{`${kgf(x.tension_kgf)}, cuelga ${numero(x.flecha_m, 2)} m`}</dd></div>)}
+                    <div><dt>Con viento</dt><dd>{`${kgf(t.viento_kgf)}, el ${numero(t.viento_pct, 0)} % de su rotura. ${operador.nombre} acepta hasta el ${numero(operador.retenidas.tensado.viento_pct, 0)} %`}</dd></div>
                   </dl>
                 ))}
               </div>

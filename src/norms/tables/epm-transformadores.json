@@ -1,8 +1,11 @@
 {
+  "primarios_kV": {"monofasico": [7.62, 13.2], "trifasico": [13.2, 33, 44]},
+  "regulacion": {"norma": "EPM GM-01", "edicion": "Versión 1, agosto de 2019", "numeral": "6.1.3"},
   "perdidas": {
     "norma": "EPM GM-02",
     "edicion": "Versión 1, agosto de 2019",
     "columnas": ["kVA", "sinCarga_pct", "nucleo_W", "devanados_W", "impedancia_pct"],
+    "numeral": "6.2 y 7.1.1",
     "nota": "Máximos admisibles a 85 °C de las NTC 818 y 819, como los trae la guía. La guía pide compararlos con la edición vigente de esas normas.",
     "monofasico15kV": {
       "tabla": "Tabla 3",
@@ -135,11 +138,14 @@
   "crecimiento": {
     "norma": "EPM GM-05",
     "numeral": "6.3.2 y 7",
+    "numeralCrece": "6.3.2 y 7.1",
+    "numeralReserva": "7.2",
     "anios": 5,
     "reservaMinima_pct": 20,
     "reservaMaxima_pct": 30,
     "edicion": "Versión 1, septiembre de 2019"
   },
+  "ejemplo": {"tasa_pct": 3.1, "factorCarga": 0.636, "nota": "El crecimiento es el del ejemplo de la GM-05 y el factor de carga el de la GM-02. Son un punto de partida, no un dato del sitio."},
   "fusibleLimitador": {
     "norma": "EPM RA8-002",
     "edicion": "Marzo de 2010",

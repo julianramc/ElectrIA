@@ -1,16 +1,15 @@
 import { sizeText } from '../calc/cableTable';
 import { CLASES, USOS, type ClaseDemanda } from '../calc/co/demanda';
-import { CURVAS_EPM } from '../calc/co/demandaEpm';
-import { demandaTablero, type DemandaElegida, type MetodoDemanda } from '../calc/co/demandaTablero';
+import { curvaDe, demandaTablero, type DemandaElegida, type MetodoDemanda } from '../calc/co/demandaTablero';
 import { nombreCircuito } from '../calc/co/tablero';
 import { evaluateFeeder } from '../calc/electrical';
 import { boardTotals } from '../calc/summary';
+import { operadorDe } from '../norms/operadores';
 import type { Board, Project } from '../types';
 import { CampoLista, CampoRango, numero, TarjetaCalculo } from '../ui/design';
 
 const VACIO = { valor: null, pasos: [], advertencias: [], referencias: [] };
-const LISTA_USOS = Object.fromEntries(USOS.map((u) => [u.id, u.nombre])), LISTA_CURVAS = Object.fromEntries(CURVAS_EPM.map((c) => [c.id, c.nombre]));
-const METODOS = { propios: 'Factor de cada circuito', general: 'NTC 2050, general', opcional: 'NTC 2050, opcional', epm: 'EPM, varias viviendas' };
+const LISTA_USOS = Object.fromEntries(USOS.map((u) => [u.id, u.nombre]));
 const va = (x: number) => `${numero(x, 0)} VA`;
 
 /** La demanda máxima de un tablero con el método que elija el usuario, y el factor que se aplicó a cada tipo de carga.
@@ -18,6 +17,8 @@ const va = (x: number) => `${numero(x, 0)} VA`;
 export default function DemandaTablero({ project, board, onTablero, onClase }: {
   project: Project; board: Board; onTablero: (p: Partial<Board>) => void; onClase: (circuito: string, clase: ClaseDemanda) => void;
 }) {
+  const o = operadorDe(project), curvas = o.demanda?.curvas ?? [];
+  const metodos = { propios: 'Factor de cada circuito', general: 'NTC 2050, general', opcional: 'NTC 2050, opcional', ...(curvas.length || board.demanda?.metodo === 'epm' ? { epm: `${o.nombre}, varias viviendas` } : {}) };
   const d = board.demanda, r = demandaTablero(project, board), v = r?.resultado.valor, t = boardTotals(project, board.id);
   const entrada = project.feeders.find((f) => f.feedsBoardId === board.id && f.boardId === board.upstreamId);
   const cambia = (x: Partial<DemandaElegida>) => d && onTablero({ demanda: { ...d, ...x } });
@@ -26,9 +27,9 @@ export default function DemandaTablero({ project, board, onTablero, onClase }: {
     <section className="ed-pareja ed-seccion" lang="es" aria-label="Demanda del tablero">
       <TarjetaCalculo titulo="Demanda del tablero" resultado={r?.resultado ?? VACIO}
         principal={{ etiqueta: 'Demanda máxima', valor: d ? (v ? v.demanda_VA / 1000 : null) : Math.hypot(t.demandKw, t.demandKvar), unidad: 'kVA', decimales: 2 }}>
-        <CampoLista etiqueta="Cómo se calcula" valor={d?.metodo ?? 'propios'} opciones={METODOS}
+        <CampoLista etiqueta="Cómo se calcula" valor={d?.metodo ?? 'propios'} opciones={metodos}
           onCambio={(m) => onTablero({ demanda: m === 'propios' ? undefined : { ...d, metodo: m as MetodoDemanda } })} />
-        {!d && <p className="ed-nota">Hoy se suma cada circuito con su factor de demanda. Elige la NTC 2050 para una casa o un local, o EPM para el tablero que alimenta varias viviendas.</p>}
+        {!d && <p className="ed-nota">{`Hoy se suma cada circuito con su factor de demanda. Elige la NTC 2050 para una casa o un local${curvas.length ? `, o ${o.nombre} para el tablero que alimenta varias viviendas` : ''}.`}</p>}
         {d?.metodo === 'general' && <CampoLista etiqueta="Uso" valor={d.uso ?? 'vivienda'} opciones={LISTA_USOS} onCambio={(uso) => cambia({ uso })} />}
         {d && d.metodo !== 'epm' && (
           <>
@@ -48,9 +49,9 @@ export default function DemandaTablero({ project, board, onTablero, onClase }: {
             )}
           </>
         )}
-        {d?.metodo === 'epm' && (
+        {d?.metodo === 'epm' && curvas.length > 0 && (
           <>
-            <CampoLista etiqueta="Estrato" valor={d.curva ?? CURVAS_EPM[0].id} opciones={LISTA_CURVAS} onCambio={(curva) => cambia({ curva })} />
+            <CampoLista etiqueta="Estrato" valor={curvaDe(d, o)} opciones={curvas.map((c): [string, string] => [c.id, c.nombre])} onCambio={(curva) => cambia({ curva })} />
             <CampoRango etiqueta="Viviendas" unidad="viviendas" valor={d.viviendas} min={0} max={10000} onValor={entero('viviendas')} />
             <CampoRango etiqueta="Locales u oficinas" unidad="locales" valor={d.locales} min={0} max={10000} onValor={entero('locales')} />
             {(d.locales ?? 0) > 0 && <CampoRango etiqueta="Demanda de los locales, sumada" unidad="kVA" valor={d.locales_kVA} min={0} max={100000} onValor={(locales_kVA) => cambia({ locales_kVA })} />}

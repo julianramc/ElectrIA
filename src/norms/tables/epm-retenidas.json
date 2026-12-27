@@ -8,6 +8,7 @@
   "tensado": {
     "norma": "EPM GM-12",
     "edicion": "Octubre de 2019",
+    "numeral": "8.2 y 8.3",
     "tabla": "Tabla 5",
     "pagina": 27,
     "nota": "Porcentaje de la carga de rotura: en operación diaria (EDS) y máximo con viento.",
@@ -51,6 +52,7 @@
   "anclaje": {
     "norma": "EPM NC-RA6-001",
     "edicion": "Versión 3, marzo de 2024",
+    "numeral": "6.2 y 6.3",
     "tabla": "Tabla 15",
     "pagina": 30,
     "nota": "Tensión máxima del cable, en kgf, según el ángulo con el suelo, la varilla en metros y el suelo. Con bloque de concreto o polimérico de EPM.",

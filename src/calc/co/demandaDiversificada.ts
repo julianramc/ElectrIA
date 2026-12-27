@@ -1,16 +1,15 @@
-import tabla from '../../norms/tables/epm-ra8-009.json';
+import type { Con } from '../../norms/operadores';
 import type { Paso, Ref, Resultado } from '../resultado';
 import type { Demanda, GrupoDemanda } from './demanda';
 import { numeroEs } from '../numeroEs';
 
-/** Demanda diversificada de un grupo de viviendas con las curvas de EPM (RA8-009), más los locales con su factor de
- * coincidencia y las zonas comunes. Sirve para el alimentador o el transformador que atiende a varios usuarios; la
+/** Demanda diversificada de un grupo de viviendas con las curvas del operador de red, más los locales con su factor de
+ * coincidencia y las zonas comunes. En EPM son las de la RA8-009. Sirve para el alimentador o el transformador que atiende a varios usuarios; la
  * demanda de cada vivienda se calcula con la NTC 2050. */
 
-export type CurvaEpm = (typeof tabla.curvas)[number]['id'];
-export const CURVAS_EPM: readonly { id: string; nombre: string }[] = tabla.curvas;
+type O = Con<'demanda'>;
 
-export interface PedidoEpm {
+export interface PedidoDiversificada {
   curva: string;
   viviendas: number;
   /** Locales u oficinas y la suma de sus demandas máximas, cada una ya con sus factores. */
@@ -24,15 +23,15 @@ const es = (n: number, d = 2) => numeroEs(n, d);
 const entero = (n: number) => Number.isInteger(n) && n >= 0;
 
 /** Demanda de n viviendas. Más allá de la última fila se usa su kVA por usuario, como pide la nota de la tabla. */
-export function demandaViviendas_kVA(curva: string, viviendas: number): number | undefined {
-  const c = tabla.curvas.find((x) => x.id === curva), n = c?.total_kVA.length ?? 0;
+export function demandaViviendas_kVA(curva: string, viviendas: number, o: O): number | undefined {
+  const c = o.demanda.curvas.find((x) => x.id === curva), n = c?.total_kVA.length ?? 0;
   if (!c || !entero(viviendas)) return undefined;
   if (viviendas === 0) return 0;
   return viviendas <= n ? c.total_kVA[viviendas - 1] : (viviendas * c.total_kVA[n - 1]) / n;
 }
 
-export function demandaEpm({ curva, viviendas, locales = 0, locales_kVA = 0, comunes_kVA = 0 }: PedidoEpm): Resultado<Demanda | null> {
-  const c = tabla.curvas.find((x) => x.id === curva), k = tabla.coincidenciaComercial, casas = demandaViviendas_kVA(curva, viviendas);
+export function demandaDiversificada({ curva, viviendas, locales = 0, locales_kVA = 0, comunes_kVA = 0 }: PedidoDiversificada, o: O): Resultado<Demanda | null> {
+  const tabla = o.demanda, c = tabla.curvas.find((x) => x.id === curva), k = tabla.coincidenciaComercial, casas = demandaViviendas_kVA(curva, viviendas, o);
   const refs: Ref[] = [
     ...(c && viviendas > 0 ? [{ norma: tabla.norma, numeral: `Tabla ${c.tabla}`, edicion: c.edicion }] : []),
     ...(locales > 0 || comunes_kVA > 0 ? [{ norma: tabla.norma, numeral: `Numeral ${k.numeral}`, edicion: k.edicion }] : [])
@@ -62,7 +61,7 @@ export function demandaEpm({ curva, viviendas, locales = 0, locales_kVA = 0, com
   return {
     valor: { grupos, conectada_VA: grupos.reduce((a, g) => a + g.conectada_VA, 0), demanda_VA },
     pasos,
-    advertencias: viviendas === 1 ? ['EPM usa estas curvas para grupos. La demanda de una sola vivienda se calcula con la NTC 2050.'] : [],
+    advertencias: viviendas === 1 ? [`${o.nombre} usa estas curvas para grupos. La demanda de una sola vivienda se calcula con la NTC 2050.`] : [],
     referencias: refs
   };
 }
