@@ -6,7 +6,7 @@ import type { Project } from '../types';
 import { withUids } from '../model/stableIds';
 import { packPlan, PLAN_VERSION, PlanError } from '../model/planPackage';
 import { planFileOf, planShaOf, PROJECT_FILE, sha256Of, unsavedCopyInApp } from './project';
-import { areRealDirs, MAX_PROJECT_BYTES, openToAppend, readFileLimited, realDirs } from './safeFiles';
+import { areRealDirs, MAX_PROJECT_BYTES, openToAppend, readFileLimited, realDirs, replaceFile, createFile } from './safeFiles';
 
 /** Writing a project file from outside the app (Stage 2), safely:
  * - never while the project has unsaved changes open in the app (its recovery copy exists);
@@ -51,10 +51,7 @@ export interface ChangeEntry {
 export class WriteRefused extends Error {}
 
 function writeAtomic(full: string, data: string | Buffer): void {
-  const tmp = `${full}.tmp-lvds-${process.pid}-${Date.now()}`;
-  const fd = fs.openSync(tmp, 'wx'); // a new file: never through a link planted at that name
-  try { fs.writeFileSync(fd, data); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
-  fs.renameSync(tmp, full);
+  replaceFile(full, data, { mode: 'public' });
   const back = readFileLimited(full, typeof data === 'string' ? Buffer.byteLength(data, 'utf-8') : data.length);
   if (!back || sha(back) !== sha(data)) throw new Error('The file was written but reading it back did not match; it may not have been saved correctly.');
 }
@@ -142,7 +139,7 @@ export function commitText(folder: string, file: string, readText: string, text:
   const log = openToAppend(logFile(folder)); // checked before anything is written
   try {
     const backupFull = backupPath(folder, name, id);
-    fs.writeFileSync(backupFull, readText, { encoding: 'utf-8', flag: 'wx' });
+    createFile(backupFull, readText, 0o666);
     if (drawn?.bytes) writeDrawnWork(file, drawn.bytes);
     writeAtomic(file, text);
     const entry: ChangeEntry = { id, at: at.toISOString(), file: name, tool, summary, beforeHash: sha(readText), afterHash: sha(text), backup: path.relative(folder, backupFull), ...(undoes ? { undoes } : {}), ...(client ? { client } : {}) };

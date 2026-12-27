@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { SKIP_FOLDER, type FolderScan } from './folderLearn';
+import { puedeEnlazar } from '../../tests/fixtures/enlaces';
 
 const req = createRequire(import.meta.url);
 const scan = req('../../electron/folderScan.cjs') as { SKIP: RegExp; scanNames: (root: unknown, limits?: { maxDepth: number; maxFolders: number }) => Promise<FolderScan> };
@@ -37,8 +38,7 @@ describe('Learn from folder: reading folder names (electron/folderScan.cjs)', ()
     expect(readdirSync(job, { recursive: true }).sort()).toEqual(list);
   });
 
-  it('does not follow links, and refuses a chosen folder that is a link', async () => {
-    if (process.platform === 'win32') return;
+  it.skipIf(!puedeEnlazar)('does not follow links, and refuses a chosen folder that is a link', async () => {
     const outside = join(dir, 'Elsewhere');
     mkdirSync(join(outside, 'Private'), { recursive: true });
     symlinkSync(outside, join(job, 'Linked'));

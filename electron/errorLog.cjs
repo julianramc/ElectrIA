@@ -4,7 +4,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { NOFOLLOW, PRIVATE_FILE, assertNotLink, ensureRealDir } = require('./safeFs.cjs');
+const { PRIVATE_FILE, assertNotLink, ensureRealDir, openToAppend } = require('./safeFs.cjs');
 
 /** Then the log moves to errors.old.log, so the two together stay small. */
 const MAX_BYTES = 512 * 1024;
@@ -14,10 +14,9 @@ function appendError(dir, text) {
   try {
     ensureRealDir(dir);
     const file = path.join(dir, 'errors.log');
-    assertNotLink(file); // also covers systems without O_NOFOLLOW
+    assertNotLink(file);
     if (fs.existsSync(file) && fs.statSync(file).size > MAX_BYTES) fs.renameSync(file, path.join(dir, 'errors.old.log'));
-    const { O_WRONLY, O_APPEND, O_CREAT } = fs.constants;
-    const fd = fs.openSync(file, O_WRONLY | O_APPEND | O_CREAT | NOFOLLOW, PRIVATE_FILE);
+    const fd = openToAppend(file, PRIVATE_FILE);
     try { fs.writeSync(fd, `${text}\n\n`); } finally { fs.closeSync(fd); }
     return true;
   } catch {

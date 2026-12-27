@@ -26,7 +26,7 @@ Lo único que un agente puede tomar hoy es la Fase 7, y solo la tarea que él in
 1. Leer `AGENTS.md`, `CONTINUAR.md` y la tarea en este archivo.
 2. Crear una rama por tarea: `fase-7-2a-tuberia-compartida`, por ejemplo. Partir de `main`; si la tarea de la que depende todavía no está unida, partir de
    su rama.
-3. `npm ci` y `npm test`. En Windows fallan siempre 4 pruebas conocidas (ver `CONTINUAR.md`); en Linux no falla ninguna.
+3. `npm ci` y `npm test`. No debe fallar ninguna, ni en Windows ni en Linux. En un Windows sin permiso para crear enlaces, las pruebas de enlaces se omiten.
 4. Escribir primero las pruebas con el valor esperado y su fuente, y después el cálculo.
 5. Correr `npm run typecheck`, `npm run lint`, `npm test` y `npm run check:normas`. Si cambió la interfaz: capturas en 390 y 1440 px, oscuro y claro.
 6. Actualizar `CONTINUAR.md` y marcar la tarea aquí. Abrir un PR; Julián lo revisa y lo une.
@@ -182,7 +182,7 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | Rama | Qué entrega | Espera |
 | --- | --- | --- |
 | 7.1a | APK de versión, firmado y listo para publicar | `CLAVE_APK`, que guarda Julián |
-| 7.1b | Protección contra enlaces plantados en Windows | Nada |
+| 7.1b | Protección contra enlaces plantados en Windows | Hecha |
 | 7.1c | Herramientas IEC y DEWA marcadas en perfil Colombia | Hecha |
 | 7.2a | Varios circuitos en una misma tubería | Hecha |
 | 7.2b | Varios circuitos en una bandeja | El art. 392 |
@@ -197,9 +197,9 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | 7.7a | Selector de operador de red | Nada; los datos de otros operadores los pasa Julián |
 | 7.7b | Búsqueda del RETIE: cuidar y mejorar lo que ya hay | Nada |
 
-**Orden sugerido:** 7.1b, 7.4, 7.5b, 7.3c, 7.6b, 7.7a y 7.7b. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
+**Orden sugerido:** 7.4, 7.5b, 7.3c, 7.6b, 7.7a y 7.7b. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
 
-**Por qué sigue la 7.1b:** es una falta de protección real y no espera nada.
+**Por qué sigue la 7.4:** une las guías con el motor de cálculo que ya existe, y no espera nada.
 
 ### 7.1 Empaquetado y seguridad v1.0
 
@@ -214,12 +214,12 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
   - **Archivos:** `.github/workflows/android-apk.yml`, `android/app/build.gradle`, `android/app/proguard-rules.pro`, `scripts/clave-apk.sh`, `scripts/beta-release.mjs`, `tests/androidApp.test.ts`.
   - **Depende de:** `CLAVE_APK`. Sirve a la 6.5.
   - **Cierra cuando** el APK de versión se instala encima del anterior sin perder proyectos, abre, guarda, exporta un PDF y usa la IA en un Android; y sin el secreto el workflow sigue entregando el APK temporal.
-- [ ] **7.1b Enlaces plantados en Windows.** Las dos pruebas fallan porque falta la protección, no porque la prueba esté mal: el código confía en que crear un archivo sobre un enlace roto dé `EEXIST`, y en Windows no da ese error.
-  - **Falta:** revisar el nombre con `lstat` antes de crear, comprobar después de abrir que el archivo quedó donde debía, y hacerlo en un solo sitio que usen todos. Las pruebas no se tocan.
-  - **Mismo patrón, mismo arreglo:** `electron/safeFs.cjs`, `electron/projectFolders.cjs`, `src/headless/safeFiles.ts`, `src/headless/write.ts` y `src/headless/api.ts`.
-  - **CI:** un trabajo en `windows-latest` en `ci.yml` con esas pruebas. Hoy todo corre en Linux y por eso nadie lo ve.
-  - **Quedan otras dos** que solo fallan en Windows (`src/model/limits.test.ts` y `src/headless/live.test.ts`). No son de seguridad: esperan una señal y una ruta de Linux. Se arreglan aquí si no cuesta.
-  - **Cierra cuando** `src/model/safeFs.test.ts` y `src/headless/safeFiles.test.ts` pasan en Windows y en Linux sin cambiar lo que exigen.
+- [x] **7.1b Enlaces plantados en Windows** (25 dic 2026). La app, la línea de comandos y la conexión local ya no crean ni escriben archivos a través de un enlace en Windows, igual que en Linux.
+  - **La causa:** el código confiaba en que crear un archivo sobre un enlace roto diera `EEXIST`. En Windows no da ese error: crea el archivo al que apunta el enlace. Medido en un Windows de GitHub, también con uniones, que no piden permisos de administrador.
+  - **El arreglo está en un solo sitio,** `electron/safeFs.cjs`: se mira el nombre antes de crear y, después de abrir y antes de escribir, se comprueba que el archivo quedó ahí y en su carpeta. Lo usan la app, `src/headless/`, el registro de errores y las claves de la conexión local.
+  - **De paso:** la clave de la conexión con el proyecto abierto se escribía en un archivo temporal de nombre fácil de adivinar, y eso seguía un enlace en cualquier sistema. Ahora el nombre es al azar.
+  - **Pruebas:** las dos que fallaban pasan sin cambiarlas; `src/model/safeFsNewFile.test.ts` suma 18, con el enlace que aparece justo al abrir. Siete que se omitían en Windows ya corren allá. Las otras dos que solo fallaban en Windows quedaron corregidas.
+  - **CI:** el trabajo `windows` de `ci.yml` corre toda la suite en `windows-latest`.
 - [x] **7.1c Herramientas con criterio IEC o DEWA** (25 dic 2026). En perfil Colombia cada página, tarjeta e informe dice con qué norma trabaja. En perfil IEC nada cambia.
   - **La lista está en un solo sitio,** `src/model/criterio.ts`: 16 páginas ya siguen RETIE, NTC 2050 o EPM; 20 no dependen de una norma; 15 llevan etiqueta y 2 se ocultan. Una página nueva no compila hasta que diga su criterio.
   - **Con etiqueta:** edificio, evaluación de carga y plan de espacios (valores típicos); transformador y planta, media tensión, flujo de carga, blindobarra, factor de potencia, esquema de tierras, rayos, bandejas, gabinetes y reportes de estudios (IEC); UPS (IEEE); corrientes débiles (norma británica).

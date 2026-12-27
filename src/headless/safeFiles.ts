@@ -1,16 +1,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { isLink, openNewFile } from '../../electron/safeFs.cjs';
 
-/** Reading and writing files for the command line, the MCP server and the local API, in one place (the desktop app's
- * rules are in electron/safeFs.cjs):
+export { openToAppend, replaceFile, writeNewFile as createFile } from '../../electron/safeFs.cjs';
+
+/** Reading and writing files for the command line, the MCP server and the local API. New files, logs and files that are
+ * replaced go through the desktop app's own functions (electron/safeFs.cjs), so a link is refused in one place:
  * - MCP and the local API stay inside the projects folder. A file there is opened without following a link at its own
  *   name (O_NOFOLLOW where the OS has it), and the file that was opened must be the one at its real path inside the
  *   projects folder's real path: a linked file or folder, or a file swapped in after the check, cannot lead outside.
  *   The projects folder itself may be a link (e.g. into a cloud-sync folder); that is the user's choice.
  * - The command line may name any path (links followed): the user chose it.
  * - Every read checks the size on the open handle and reads no more than that.
- * - Folders the tools make inside the projects folder must be real folders, and new files are created exclusively,
- *   so a link planted there cannot redirect a write. */
+ * - Folders the tools make inside the projects folder must be real folders, and new files are created exclusively and
+ *   checked where they landed (openNewFile), so a link planted there cannot redirect a write. */
 
 const MB = 1024 * 1024;
 /** The largest project file read: the desktop app's limit (electron/limits.cjs projectBytes). */
@@ -28,7 +31,6 @@ export function isInside(dir: string, p: string): boolean {
   return rel === '' || (rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel));
 }
 
-const isLink = (full: string) => { try { return fs.lstatSync(full).isSymbolicLink(); } catch { return false; } };
 const isLinkError = (e: unknown) => ['ELOOP', 'EMLINK'].includes((e as NodeJS.ErrnoException).code ?? '');
 
 /** The first of `ref` (a path), or of `names` in the projects folder (the command line also tries the current folder),
@@ -74,6 +76,7 @@ function readOnHandle(full: string, scope: Scope, max: number, outside: string, 
   try {
     const st = fs.fstatSync(fd);
     if (!st.isFile()) throw new Error(`${path.basename(full)} is not a file.`);
+    if (!follow && !NOFOLLOW && isLink(full)) throw linkRefused(); // Windows: nor changed into a link since
     if (!scope.anywhere) {
       // No linked folder on the way, and no other file swapped in between the check and the open.
       const real = fs.realpathSync(full);
@@ -128,27 +131,12 @@ export function writeNewFile(dir: string, name: string, data: string | Uint8Arra
   const ext = path.extname(name), base = name.slice(0, name.length - ext.length);
   for (let n = 1; ; n++) {
     const full = path.join(dir, n === 1 ? name : `${base} (${n})${ext}`);
-    try {
-      fs.writeFileSync(full, data, { flag: 'wx' });
-      return full;
-    } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e; }
+    let fd: number;
+    try { fd = openNewFile(full); } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
+      continue;
+    }
+    try { fs.writeFileSync(fd, data); } finally { fs.closeSync(fd); }
+    return full;
   }
-}
-
-/** Opens a log file the tools keep, to add lines at its end (made when missing); never through a link at its name. */
-export function openToAppend(full: string): number {
-  const linkRefused = () => new Error(`${path.basename(full)} is a link, not a file; nothing is written there.`);
-  if (isLink(full)) throw linkRefused();
-  let fd: number;
-  try { fd = fs.openSync(full, fs.constants.O_WRONLY | fs.constants.O_APPEND | fs.constants.O_CREAT | NONBLOCK | NOFOLLOW); } catch (e) {
-    if (isLinkError(e)) throw linkRefused();
-    throw e;
-  }
-  try {
-    if (!fs.fstatSync(fd).isFile()) throw new Error(`${path.basename(full)} is not a file.`);
-  } catch (e) {
-    fs.closeSync(fd);
-    throw e;
-  }
-  return fd;
 }

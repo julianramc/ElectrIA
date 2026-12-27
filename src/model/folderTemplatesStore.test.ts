@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { BUILT_IN_TEMPLATES, builtInTemplate } from './folderTemplateBuiltins';
 import type { FolderTemplate } from './folderTemplates';
+import { puedeEnlazar } from '../../tests/fixtures/enlaces';
 
 type State = { templates: FolderTemplate[]; defaultId: string | null; skipped: number; error?: string; added?: number };
 const req = createRequire(import.meta.url);
@@ -108,8 +109,7 @@ describe('folder-templates.json (electron/folderTemplates.cjs)', () => {
     expect([s.templates.length, s.skipped]).toEqual([1, 1]);
   });
 
-  it('does not follow a link planted at the file name', () => {
-    if (process.platform === 'win32') return;
+  it.skipIf(!puedeEnlazar)('does not follow a link planted at the file name', () => {
     const target = join(dir, 'elsewhere.json');
     writeFileSync(target, 'precious');
     symlinkSync(target, join(dir, store.FILE));

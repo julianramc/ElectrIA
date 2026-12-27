@@ -7,6 +7,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { readFileNoFollow, replaceFile } = require('./safeFs.cjs');
 
 const MAX = Object.freeze({ paths: 2000, depth: 12, nameChars: 120, rootChars: 400, pathChars: 240, looseFiles: 20, countFiles: 5000, countPaths: 200 });
 const ILLEGAL = /[<>:"/\\|?*]/;
@@ -170,20 +171,13 @@ function saveCopy(a, sourceFile) {
     const target = path.join(dir, name);
     const there = kind(target);
     if (there !== 'none' && there !== 'a file') throw new Error(`${rel}/${name} is ${there}; it is left as it is.`);
-    const tmp = path.join(dir, `.${name}.${process.pid}.${Date.now().toString(36)}.tmp`);
-    try {
-      fs.writeFileSync(tmp, data, { flag: 'wx' });
-      fs.renameSync(tmp, target);
-    } catch (e) {
-      try { fs.unlinkSync(tmp); } catch { /* not made */ }
-      throw e;
-    }
+    replaceFile(target, data, { mode: 'public' });
     return target;
   };
-  const data = fs.readFileSync(sourceFile);
+  const data = readFileNoFollow(sourceFile).buffer;
   // The drawn work first, as a save writes them, so the copy never links to drawn work it does not have yet.
   const planSt = planFrom && (() => { try { return fs.lstatSync(planFrom); } catch { return undefined; } })();
-  if (planSt && planSt.isFile()) put(planName, fs.readFileSync(planFrom));
+  if (planSt && planSt.isFile()) put(planName, readFileNoFollow(planFrom).buffer);
   return { file: put(fileName, data) };
 }
 
