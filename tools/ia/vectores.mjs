@@ -10,14 +10,21 @@ const arg = (n, si) => { const i = process.argv.indexOf(`--${n}`); return i < 0 
 const url = arg('url', 'http://127.0.0.1:8080'), m = JSON.parse(readFileSync(new URL('./modelos.json', import.meta.url), 'utf8')).vectores.find((x) => x.id === arg('modelo'));
 if (!m) throw new Error('Falta --modelo, uno de los «vectores» de tools/ia/modelos.json');
 
+async function pedir(textos) {
+  const r = await fetch(`${url}/v1/embeddings`, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(600000), body: JSON.stringify({ input: textos }) });
+  if (r.ok) return (await r.json()).data.sort((a, b) => a.index - b.index).map((x) => x.embedding);
+  const error = await r.text();
+  // Una tabla llena de números gasta más de lo que el modelo recibe: ese texto va recortado.
+  if (!/larger than/.test(error)) throw new Error(`${r.status} ${error.slice(0, 300)}`);
+  if (textos.length === 1) return pedir([textos[0].slice(0, Math.floor(textos[0].length * 0.8))]);
+  const uno = []; for (const t of textos) uno.push(...await pedir([t]));
+  return uno;
+}
 async function convertir(textos) {
   const salida = [];
   for (let i = 0; i < textos.length; i += 16) {
-    const lote = textos.slice(i, i + 16).map((t) => t.slice(0, m.letras));
-    const r = await fetch(`${url}/v1/embeddings`, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(600000), body: JSON.stringify({ input: lote }) });
-    if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 300)}`);
     // Las primeras posiciones guardan casi todo: así entrenaron estos modelos.
-    for (const { embedding } of (await r.json()).data.sort((a, b) => a.index - b.index)) { const v = embedding.slice(0, m.dim), n = Math.hypot(...v) || 1; salida.push(...v.map((x) => Math.max(-127, Math.min(127, Math.round((x / n) * 400))))); }
+    for (const embedding of await pedir(textos.slice(i, i + 16).map((t) => t.slice(0, m.letras)))) { const v = embedding.slice(0, m.dim), n = Math.hypot(...v) || 1; salida.push(...v.map((x) => Math.max(-127, Math.min(127, Math.round((x / n) * 400))))); }
     if (i % 1600 === 0) console.error(`${i}/${textos.length}`);
   }
   return salida;
