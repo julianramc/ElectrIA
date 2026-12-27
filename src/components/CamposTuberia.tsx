@@ -1,5 +1,7 @@
 import { tr } from '../idioma';
 import { AISLAMIENTOS, nombreTamano, tuberia, TUBERIAS, type Aislamiento, type TipoTuberia } from '../calc/co/tuberia';
+import { aislamientoDe, marcaAislamiento, temperaturaAislamiento } from '../calc/co/aislamiento';
+import { aislamientoCircuito_C } from '../calc/co/aislamientoCircuito';
 import { circuitosTexto } from '../calc/co/canalizacionProyecto';
 import { grupoDe, tramoPropio_m } from '../calc/co/tuberiaCompartida';
 import { tuberiaCircuito, type TuberiaElegida } from '../calc/co/tuberiaCircuito';
@@ -16,6 +18,7 @@ export default function CamposTuberia({ project, f, onCambio }: { project: Proje
     onCambio(Object.keys(nueva).length ? nueva : undefined);
   };
   const grupo = grupoDe(project, f), propio_m = tramoPropio_m(project, f), otros = grupo?.circuitos.filter((x) => x.id !== f.id) ?? [];
+  const base_C = aislamientoCircuito_C(project, f), propia_C = temperaturaAislamiento(aislamientoDe(f));
   const v = t.resultado.valor, minima = t.elegida ? tuberiaCircuito(project, { ...f, tuberia: { ...f.tuberia, designacion_mm: undefined } })!.resultado.valor : v;
   return (
     <>
@@ -36,6 +39,9 @@ export default function CamposTuberia({ project, f, onCambio }: { project: Proje
         <select value={t.aislamiento} onChange={(e) => cambiar({ aislamiento: e.target.value as Aislamiento })}>
           {AISLAMIENTOS.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}
         </select>
+        <small>{base_C < propia_C ? tr`La ampacidad se corrige desde ${base_C} °C, por los que van con él.`
+          : base_C === 90 ? tr`La ampacidad se corrige desde 90 °C. En tubería enterrada o a la intemperie, el cable debe decir ${marcaAislamiento(t.aislamiento)}.`
+            : tr('La ampacidad se corrige desde 75 °C.')}</small>
       </label>
       {(f.parallel ?? 1) > 1 && !grupo && (
         <label className="row"><input type="checkbox" checked={!!f.tuberia?.separadas} onChange={(e) => cambiar({ separadas: e.target.checked, designacion_mm: undefined })} /> {tr('Cada corrida en su propia tubería')}</label>

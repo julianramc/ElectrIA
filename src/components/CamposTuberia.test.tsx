@@ -50,3 +50,11 @@ it('si comparte tubería dice con cuáles va, y lo que se escoge aquí es para e
   ver({ ...f('TD-1-R3') }, j);
   expect(caja.querySelector('p')!.textContent).toBe('Va todo el camino en la tubería T1 con 3 y 6.');
 });
+it('dice desde qué temperatura se corrige y qué cable pedir', () => {
+  const nota = () => [...caja.querySelectorAll('small')].map((x) => x.textContent).find((x) => x!.startsWith('La ampacidad'));
+  ver(); expect(nota()).toBe('La ampacidad se corrige desde 90 °C. En tubería enterrada o a la intemperie, el cable debe decir THWN-2.');
+  ver({ tuberia: { aislamiento: 'THW' } }); expect(nota()).toBe('La ampacidad se corrige desde 75 °C.');
+  // Con un THW en la misma tubería, los de 90 °C también se corrigen desde 75.
+  const j = juntarCircuitos({ ...p, feeders: p.feeders.map((f) => (f.id === 'TD-1-R4' ? { ...f, tuberia: { aislamiento: 'THW' as const } } : f)) }, 'TD-1', ['TD-1-Y1', 'TD-1-R4']);
+  ver({ ...j.feeders.find((x) => x.id === 'TD-1-Y1')! }, j); expect(nota()).toBe('La ampacidad se corrige desde 75 °C, por los que van con él.');
+});

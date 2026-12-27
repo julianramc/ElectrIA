@@ -43,8 +43,8 @@ export function ratingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 
   const rating = methodRating(csaMm2, method, family);
   const calibre = rating?.source === 'norma' ? calibreDe(csaMm2)?.calibre : undefined;
   if (calibre) {
-    const { ambiente_C, portadores } = tendidoDe({ id: circuito?.id, boardId: circuito?.boardId, tuberia: circuito?.tuberia, installMethod: method }, project, runs);
-    const { valor, advertencias } = ampacidadConductor({ calibre, material: family?.conductor === 'al' ? 'aluminio' : 'cobre', ambiente_C, portadores });
+    const { ambiente_C, portadores, aislamiento_C } = tendidoDe({ ...circuito, installMethod: method }, project, runs);
+    const { valor, advertencias } = ampacidadConductor({ calibre, material: family?.conductor === 'al' ? 'aluminio' : 'cobre', ambiente_C, portadores, aislamiento_C });
     // En una ruta de bandeja vale el menor de los dos agrupamientos.
     const grupo = Math.min(valor.factorAgrupamiento, trayFactor ?? 1), bandeja = grupo < valor.factorAgrupamiento;
     const factors = valor.porTerminales && !bandeja

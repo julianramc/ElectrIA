@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { sizeText } from '../calc/cableTable';
 import { circuitosTexto, nombreDeCircuito, revisarTuberias } from '../calc/co/canalizacionProyecto';
 import { nombreTamano, tuberia, TUBERIAS, type TipoTuberia } from '../calc/co/tuberia';
+import { notaAislamientos } from '../calc/co/aislamientoCircuito';
 import { TIPO_BASE } from '../calc/co/tuberiaCircuito';
 import { tuberiasDeTablero } from '../calc/co/tuberiaCompartida';
 import { ajustarCalibres, cambiarTuberia, circuitosParaJuntar, juntarCircuitos, separarTuberia } from '../model/tuberias';
@@ -89,6 +90,7 @@ export default function TuberiasCompartidas({ project, board, onChange }: { proj
             })}
           </ul>
         )}
+        {t && <p className="ed-nota">{notaAislamientos(p, t.circuitos)}</p>}
         {t && <p className="ed-nota">{`En las cantidades, los ${corto(t.longitud_m)} m que van juntos cuentan una sola vez${t.tuberia.tierra ? '' : ', con una sola tierra'}. Lo que cada circuito sigue solo va en su propia tubería.`}</p>}
         <div className="ed-acciones">
           {nueva ? (

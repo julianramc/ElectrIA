@@ -2,9 +2,9 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 24 dic 2026 · Rama: `fase-7-2a-tuberia-compartida` (parte de `fase-7-plan`, la del PR 33) · Base: LV Design Studio v2.559.0
+Actualizado: 24 dic 2026 · Rama: `fase-7-aislamiento-90` (parte de `fase-7-2a-tuberia-compartida`, la del PR 34) · Base: LV Design Studio v2.559.0
 
-**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md` y la 7.2a, tubería compartida, está hecha.
+**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md` y la 7.2a, tubería compartida, está hecha, con su ajuste a 90 °C.
 Él dice con qué tarea se sigue; se sugiere la 7.6a, respaldo completo. Lo que se encontró al planear la fase está abajo, en «Fase 7».
 
 **De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
@@ -13,7 +13,8 @@ Actualizado: 24 dic 2026 · Rama: `fase-7-2a-tuberia-compartida` (parte de `fase
 
 1. **#32** (`guias-e-ia` a `main`): IA, guías solares, luminaria de calle y firma fija.
 2. **#33** (`fase-7-plan`): el plan de la Fase 7. Va encima del #32.
-3. **El de la 7.2a** (`fase-7-2a-tuberia-compartida`), que va encima del #33.
+3. **#34** (`fase-7-2a-tuberia-compartida`): la 7.2a. Va encima del #33.
+4. **#35** (`fase-7-aislamiento-90`), que va encima del #34.
 
 Cada uno parte del anterior: al unir uno, se le cambia la base al siguiente a `main`. Los demás de la Fase 7 salen de `main` cuando estos estén unidos.
 
@@ -184,7 +185,7 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   - `src/calc/perfilActivo.ts` es el perfil del proyecto abierto, un estado global como el de `setProjectCables`. Todo código
     que abra un proyecto debe llamar a `setPerfil`.
   - Conductores (`src/calc/co/cables.ts`): 21 calibres, 14 AWG a 1.000 kcmil, con la mayor R y X entre los tres tipos de tubería.
-  - Ampacidad (`src/calc/co/ampacidad.ts`): columna de 75 °C corregida, con tope en los terminales (110.14(C)): 60 °C hasta
+  - Ampacidad (`src/calc/co/ampacidad.ts`): columna del aislamiento corregida (desde la fase 7; antes, siempre la de 75 °C), con tope en los terminales (110.14(C)): 60 °C hasta
     1 AWG y 75 °C desde 1/0. Eso ya cumple 240.4(D). La protección no puede pasar de la ampacidad: no se usa la
     holgura de 240.4(B).
   - Las corridas en paralelo se cuentan en la misma canalización. Si cada una va en su tubo, el calibre sale sobrado:
@@ -541,6 +542,17 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.7 de `FASES.md`). Van en para
   - **Del lado seguro, por falta de leer la página:** el neutro de los circuitos de dos o tres fases cuenta siempre (310.15(B)(5)), y en un niple de hasta 0,6 m se aplica el factor aunque se pueda llenar al 60 %. En los ramales de 120 V y 240 V de dos hilos no hay duda.
   - **Por confirmar:** 250.122(C), una sola tierra con la protección más grande. Se puede escoger una por circuito.
   - **Tiempo:** recalcular 50 circuitos juntos toma lo mismo que separados, unos 3 ms en el computador de la nube.
+- [x] **Ajuste a 90 °C**, pedido por Julián el 24 dic 2026. La ampacidad se corrige por ambiente y agrupamiento desde la columna del aislamiento escogido, y los terminales siguen poniendo el tope.
+    Lo permite 110.14(C), leído en la NTC 2050: un conductor de temperatura mayor que la de los terminales se puede usar para el ajuste, la corrección o los dos.
+  - **Por qué estaba en 75 °C:** en la Fase 1 la app no preguntaba el aislamiento y se tomó lo más exigente. Desde la 2.7 sí lo sabe, pero solo lo usaba para el llenado: el proyecto pedía más cobre que Cálculos rápidos, que ya corregía desde 90 °C.
+  - **Dónde está:** `aislamiento.ts` dice la temperatura y la marca de cada uno; `aislamientoCircuito.ts`, cuál le toca a un circuito del proyecto. El motor lo recibe por `tendidoDe`, y de ahí salen el calibre, la tierra que crece con las fases y la tarjeta de la tubería compartida.
+  - **Temperaturas:** THHN/THWN-2 y XHHW-2, 90 °C en lugar seco o mojado. «THW / THW-2» se queda en 75 °C, porque la lista no los separa y el THW es de 75.
+  - **Lugar mojado:** lo subterráneo y lo que está a la intemperie sin protección, según las definiciones del artículo 100. Un cable que solo dice THHN no sirve ahí, y uno THWN es de 75 °C. Por eso la pantalla, el cuadro y la memoria dicen que el cable debe estar marcado THWN-2 o XHHW-2, y las cantidades piden el aislamiento por su nombre.
+  - **Tubería con aislamientos mezclados:** todos se corrigen desde el más bajo, porque el calor de un conductor lo reciben los demás. Es un criterio del lado seguro, no un valor leído en la norma.
+  - **Siguen en 75 °C:** cables multiconductores, bandejas y circuitos resistentes al fuego. La app no sabe su aislamiento.
+  - **Qué cambia:** nada con tres conductores y 30 °C de ambiente, porque mandan los terminales. Los calibres bajan con varios circuitos juntos, con corridas en paralelo en el mismo tubo y con ambientes calientes. La vivienda de ejemplo da los mismos calibres, también a 35 y 40 °C. Con cinco ramales juntos, los de 15 A quedan en 12 AWG (30 × 0,50 = 15 A) y los de 20 A en 10 AWG (40 × 0,50 = 20 A), en tubo de 3/4".
+  - **Por confirmar:** la Tabla 310.104(A) en la página. En `ntc-2050-aislamientos.json` las tres filas van con `pendiente: true`. Las temperaturas salen de la ficha de Prysmian Colombia para THHN/THWN-2 (NTC 1332) y del ejemplo D3(a) del Anexo D para XHHW-2.
+  - **Sin cambiar:** la tarjeta heredada de selección de cable en Cálculos rápidos no pregunta el aislamiento y sigue multiplicando el factor por la ampacidad de los terminales. Da igual o más grueso.
 
 Al contrastar el pedido con el código y las normas quedó esto, para no repetir el trabajo:
 

@@ -78,11 +78,12 @@ describe('tablas del perfil Colombia en el motor', () => {
     const p = casa();
     expect(voltageDropPct(p.feeders[0], p)).toBeCloseTo(2.75, 3);
   });
-  it('capacidad del circuito: 20 A en 12 AWG, y 25 · 0,82 · 1 = 20,5 A no pasa del terminal a 45 °C', () => {
+  it('capacidad del circuito: 20 A en 12 AWG; a 50 °C, 30 · 0,82 = 24,6 A no pasa del terminal, y con THW baja a 25 · 0,75 = 18,75 A', () => {
     const p = casa();
     expect(feederRating(p, p.feeders[0]).iz).toBe(20);
-    expect(feederRating({ ...p, ambientC: 45 }, p.feeders[0]).iz).toBe(20);
-    expect(feederRating({ ...p, ambientC: 50 }, p.feeders[0]).iz).toBeCloseTo(18.75, 6);
+    expect(feederRating({ ...p, ambientC: 50 }, p.feeders[0]).iz).toBe(20);
+    expect(feederRating({ ...p, ambientC: 65 }, p.feeders[0]).iz).toBeCloseTo(30 * 0.65, 6);
+    expect(feederRating({ ...p, ambientC: 50 }, { ...p.feeders[0], tuberia: { aislamiento: 'THW' } }).iz).toBeCloseTo(18.75, 6);
   });
   it('elige interruptor y calibre: ducha de 5,5 kW a 240 V, 22,9 A → 30 A y 10 AWG', () => {
     const p = casa({ loadKw: 5.5, phase: 'RYB', cores: 3, breakerRatingA: 15, cableCsaMm2: mm2('14'), lengthM: 10 });

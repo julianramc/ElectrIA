@@ -137,7 +137,7 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
     descripcion: 'Corriente que aguanta un conductor de 90 °C en tubería, corregida por la temperatura del ambiente y por cuántos conductores van juntos, sin pasar de lo que aguantan los terminales.',
     entradas: { calibre, material, ambiente_C: z.number().max(70).default(30).describe('Temperatura del ambiente, °C'), portadores: z.number().int().min(1).default(3).describe('Conductores con corriente en la misma tubería') },
     correr: (e) => {
-      const r = ampacidadConductor(e), v = r.valor;
+      const r = ampacidadConductor({ ...e, aislamiento_C: 90 }), v = r.valor;
       return { resultado: r, principal: { etiqueta: `${rotulo(e.calibre)} en ${e.material}`, valor: v.ampacidad_A, unidad: 'A' }, datos: v.ampacidad_A === null ? [] : [{ etiqueta: 'Manda', valor: v.porTerminales ? 'La temperatura de los terminales' : 'El ambiente y los conductores juntos' }] };
     }
   }),

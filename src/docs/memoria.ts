@@ -17,6 +17,7 @@ import { peoresCasos, regulacionCircuito } from '../calc/co/regulacionProyecto';
 import { nombreTamano } from '../calc/co/tuberia';
 import { circuitosTexto, revisarTuberias } from '../calc/co/canalizacionProyecto';
 import { grupoDe, tramoPropio_m } from '../calc/co/tuberiaCompartida';
+import { notaAislamientos } from '../calc/co/aislamientoCircuito';
 import { tuberiaCircuito } from '../calc/co/tuberiaCircuito';
 import { evaluateFeeder, sourceAssumed } from '../calc/electrical';
 import { disenoFv } from '../calc/fv/proyecto';
@@ -137,7 +138,9 @@ function circuitos(p: Project, todos: boolean): Capitulo {
     const v = t!.resultado.valor;
     c.calculos.push({ titulo: `Tubería de ${f.id} ${nombre(f)}`, principal: v ? `${n(v.llenado_pct, 1)} % de ${v.limite_pct} %` : undefined, estado: v ? (v.cumple ? 'cumple' : 'no-cumple') : 'revisar', resultado: t!.resultado });
   }
-  c.notas.push('La corriente y la ampacidad salen del motor de cálculo de la app, con las tablas 310.15(B)(16), (B)(2)(a) y (B)(3)(a) de la NTC 2050. El interruptor debe quedar entre las dos.');
+  c.notas.push('La corriente y la ampacidad salen del motor de cálculo de la app, con las tablas 310.15(B)(16), (B)(2)(a) y (B)(3)(a) de la NTC 2050. Se corrige desde la columna del aislamiento y los terminales ponen el tope, 110.14(C). El interruptor debe quedar entre las dos.');
+  const cable = notaAislamientos(p, lista.map((x) => x.f));
+  if (cable) c.notas.push(cable);
   return c;
 }
 

@@ -15,7 +15,7 @@ Actualizado: 24 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | 4. Media tensión | Hecha | Ninguna |
 | 5. Copiloto IA y rayos | En curso | Probar la 5.2 en el celular, y 5.6 (falta la norma) |
 | 6. Pulido y publicación | En curso | 6.3 y 6.5 |
-| 7. Consolidación v1.0 e ingeniería avanzada | En curso | Hecha la 7.2a; Julián dice cuál sigue |
+| 7. Consolidación v1.0 e ingeniería avanzada | En curso | Hecha la 7.2a, con su ajuste a 90 °C; Julián dice cuál sigue |
 | G. Guías de instalación | En curso | G.1 a G.4, G.6 y G.7 hechas; falta G.5 |
 
 **Lo que sigue depende de Julián:** probar la IA en su celular (5.2), la 6.3 (publicar la página) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
@@ -233,6 +233,7 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
 - [x] **7.2a Tubería compartida.** En el cuadro de cargas se marcan los circuitos que van juntos y se ve qué calibres suben antes de cambiar nada. La app cuenta los conductores con corriente, baja la ampacidad de todos, escoge el tubo por
   el llenado conjunto y lleva todo al cuadro, las cantidades y la memoria. Cinco ramales de 120 V dan 10 conductores y factor 0,50; 20 m compartidos por tres circuitos suman 20 m de tubo. Un proyecto sin tuberías compartidas da lo mismo de antes.
   Falta leer 310.15(B)(5), para saber cuándo no cuenta el neutro, y confirmar 250.122(C), la tierra común (ver `CONTINUAR.md`).
+  - [x] **Ajuste a 90 °C** (24 dic 2026): la ampacidad se corrige desde la temperatura del aislamiento escogido, en todos los circuitos del proyecto, con el tope de los terminales. Falta confirmar la Tabla 310.104(A).
 - [ ] **7.2b Bandeja portacables.** Va aparte porque la regla es otra: el llenado de una bandeja no es el 40 % del capítulo 9 sino el del art. 392 (392.22), y el factor por agrupamiento no se aplica contando todos los
   conductores de la bandeja (392.80). Hoy la app la dimensiona con los factores de la IEC 60364-5-52.
   - **Falta:** leer el art. 392 y pasar la bandeja a ese criterio en perfil Colombia. El RETIE L3 3.17.6.2 permite adoptar el montaje de la IEC: mientras no esté el artículo, queda la IEC con su etiqueta (7.1c).
@@ -326,6 +327,7 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
 | Tema | Dónde empieza | Para |
 | --- | --- | --- |
 | 310.15(B)(5) y 250.122(C) | Junto a la Tabla 310.15(B)(3)(a) (p. 189) y a la 250.122 (p. 154) | 7.2a, para afinarla; no la frena |
+| Tabla 310.104(A), aislamientos | Después de la Tabla 310.15(B)(16) (p. 191) o cerca de ella | Ajuste a 90 °C, solo para confirmar |
 | Capítulo 9, tablas 1, 4 y 5 | p. 953 a 959 | 7.2a, solo para confirmar |
 | Art. 392, bandejas (392.22 y 392.80) | p. 293 | 7.2b |
 | Art. 705, conexión a la red | p. 817 | 7.3a |

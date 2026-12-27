@@ -5,6 +5,7 @@ import { fasesCircuito } from './co/tablero';
 import { nombreTamano } from './co/tuberia';
 import { circuitosTexto, revisarTuberias } from './co/canalizacionProyecto';
 import { grupoDe, tramoPropio_m } from './co/tuberiaCompartida';
+import { AISLAMIENTO_BASE, aislamientoDe, nombreAislamiento } from './co/aislamiento';
 import { tuberiaCircuito } from './co/tuberiaCircuito';
 import { tr } from '../idioma';
 import type { Board, Feeder, PointType, Project, Rmu } from '../types';
@@ -342,7 +343,8 @@ export function buildBom(project: Pick<Project, 'boards' | 'feeders'> & Partial<
     const t = cableTypeOf(p, f);
     if (p.perfil === 'co' && !f.cableType && !t.fireRated) {
       // Conductores sueltos en tubería: metros de cada conductor. Sin prensaestopas ni cable armado; la tubería se mide aparte.
-      add('E', `wire-conductor:${f.cableCsaMm2}`, tr`Copper conductor ${sizeText(f.cableCsaMm2)}, 75 °C (conductor metres; conduit measured separately)`, 'm', len * f.cores, f.boardId);
+      const a = aislamientoDe(f), otro = a === AISLAMIENTO_BASE ? '' : `:${a}`; // el mismo calibre con otro aislamiento es otro renglón
+      add('E', `wire-conductor:${f.cableCsaMm2}${otro}`, tr`Copper conductor ${sizeText(f.cableCsaMm2)}, ${nombreAislamiento(a)} (conductor metres; conduit measured separately)`, 'm', len * f.cores, f.boardId);
       // En una tubería compartida el tubo y la tierra común se cuentan una vez, abajo; aquí, solo lo que el circuito hace aparte.
       const grupo = grupoDe(p, f), propio_m = tramoPropio_m(p, f);
       add('I', `cpc:${cpcOf(f, p)}`, tr`Equipment grounding conductor ${sizeText(cpcOf(f, p))} Cu, green (conductor metres)`, 'm', grupo && !grupo.tuberia.tierra ? propio_m * runs : len, f.boardId);

@@ -45,11 +45,12 @@ it('muestra lo que pasaría antes de cambiar nada, y junta con un botón', async
   // 5 × 2 = 10 conductores: factor 0,50 de la Tabla 310.15(B)(3)(a).
   expect(seccion()!.querySelector('output')!.textContent).toContain('0,50');
   expect(seccion()!.textContent).toContain('Factor por agrupamiento, con 10 conductores');
-  expect(seccion()!.textContent).toContain('Circuito 5, Tomas cocina8 AWG: 25 A en esta tubería, y necesita 20 A. Sube desde 12 AWG');
+  expect(seccion()!.textContent).toContain('Circuito 5, Tomas cocina10 AWG: 20 A en esta tubería, y necesita 20 A. Sube desde 12 AWG');
+  expect(seccion()!.textContent).toContain('el cable debe decir THWN-2');
   expect(visto).toBe(p);
   await pulsa('Juntar 5 circuitos');
   expect(visto.boards.find((b) => b.id === 'TD-1')!.tuberias).toMatchObject([{ nombre: 'T1' }]);
-  expect(circuito('TD-1-R3').cableCsaMm2).toBe(mm2('8'));
+  expect(circuito('TD-1-R3').cableCsaMm2).toBe(mm2('10'));
   expect(seccion()!.textContent).toContain('Tubería T1');
   expect(seccion()!.textContent).toContain('Si fuera solo, bastaría 12 AWG');
 });
@@ -61,8 +62,8 @@ it('cambia tamaño, metros y circuitos, y separar lo deja como estaba', async ()
   await marca(...RAMALES);
   await pulsa('Juntar 5');
   await escribe('Tamaño', '16');
-  // Tres ramales de 15 A en 10 AWG y dos de 20 A en 8 AWG: 6 × 13,61 + 4 × 23,61 + 8,581 = 184,7 mm² en 183,9 mm²: 100 %.
-  expect(seccion()!.querySelector('.ed-medidor')!.textContent).toContain('100 %');
+  // Tres ramales de 15 A en 12 AWG y dos de 20 A en 10 AWG: 6 × 8,581 + 4 × 13,61 + 8,581 = 114,5 mm² en 183,9 mm²: 62 %.
+  expect(seccion()!.querySelector('.ed-medidor')!.textContent).toContain('62 %');
   expect(seccion()!.querySelector('.ed-advertencias')!.textContent).toContain('el máximo es 40 %');
   await escribe('Tamaño', 'auto');
   await escribe('Metros que van juntos', '6');
@@ -82,7 +83,7 @@ it('un calibre puesto a mano queda en rojo y dice dónde cambiarlo', async () =>
   await marca(...RAMALES);
   await pulsa('Juntar 5');
   expect(seccion()!.textContent).toContain('El calibre está puesto a mano');
-  expect(seccion()!.querySelector('.ed-advertencias')!.textContent).toContain('el 12 AWG baja a 12,5 A y necesita 20 A');
+  expect(seccion()!.querySelector('.ed-advertencias')!.textContent).toContain('el 12 AWG baja a 15 A y necesita 20 A');
   expect(boton('Subir los calibres')).toBeUndefined();
 });
 
