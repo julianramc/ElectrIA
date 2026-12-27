@@ -188,7 +188,7 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | 7.2b | Varios circuitos en una bandeja | El art. 392 |
 | 7.3a | Barraje con inyección solar (regla del 120 %) | El art. 705 |
 | 7.3b | Batería en el unifilar y en la memoria | Los arts. 480, 690, 706 y 710 |
-| 7.3c | Análisis financiero solar | Nada |
+| 7.3c | Análisis financiero solar | Hecha |
 | 7.4 | Guías de ducha y motor con el motor de cálculo | Hecha; la tabla 430.250 sigue por confirmar |
 | 7.5a | Cargador de vehículo eléctrico | El art. 625 |
 | 7.5b | Alumbrado con RETILAP | Hecha |
@@ -197,7 +197,7 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | 7.7a | Selector de operador de red | Nada; los datos de otros operadores los pasa Julián |
 | 7.7b | Búsqueda del RETIE: cuidar y mejorar lo que ya hay | Nada |
 
-**Orden sugerido:** 7.3c, 7.6b, 7.7a y 7.7b. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
+**Orden sugerido:** 7.6b, 7.7a y 7.7b. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
 
 El 25 dic 2026 Julián pidió seguir con estas de corrido, una por PR.
 
@@ -260,11 +260,11 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
   - **Norma:** el RETIE L3 3.17.3 ya está en la app (desconexión a la vista, limitador de corriente, umbrales por química). Los arts. 480, 690, 706 y 710 de la NTC 2050 están por leer: sin ellos no se cierra el dimensionamiento.
   - **Archivos:** nuevo `src/calc/fv/proteccionBateria.ts`; `src/types.ts`, `src/model/pvFeeder.ts`, `src/diagram/sourceSymbol.tsx`, `src/components/studies/SolarStudy.tsx`, `src/docs/memoria.ts`.
   - **Cierra cuando** un sistema híbrido de ejemplo sale en el unifilar con batería, protecciones CC y CA y desconexión, y la memoria muestra cada cálculo con su numeral.
-- [ ] **7.3c Análisis financiero en pesos.** Flujo de caja anual, periodo de retorno simple y descontado, VPN y TIR sobre el ahorro de la CREG 174 y el presupuesto del proyecto.
+- [x] **7.3c Análisis financiero en pesos.** Flujo de caja anual, periodo de retorno simple y descontado, VPN y TIR sobre el ahorro de la CREG 174 y el presupuesto del proyecto.
   - **Supuestos, todos editables:** inversión, vida útil, tasa de descuento, alza de la tarifa, degradación de los paneles, operación y mantenimiento, cambio de inversor y de batería, y tarifa de renta. Ninguno queda escondido.
   - **Incentivos, apagados por defecto** (Ley 1715 de 2014, Ley 2099 de 2021 y Decreto 895 de 2022): deducción del 50 % de la inversión en hasta 15 años, con tope del 50 % de la renta líquida de cada año; exclusión de IVA; y depreciación acelerada de hasta
     33,33 % anual. Piden certificado de la UPME y solo sirven a quien declara renta: la pantalla lo dice.
-  - **Por revisar al empezar:** la ley tributaria que el Congreso aprobó el 21 dic 2026, aún sin sanción. Según la prensa, los paneles, inversores y controladores pagarían IVA del 19 % desde 2029. Y las resoluciones CREG 101 097 y 101 125 de 2026.
+  - **La Ley 2646 de 2026** salió el 24 de diciembre. Según la prensa, los paneles, inversores y controladores pagarían IVA del 19 % desde 2029 y los demás incentivos solares siguen. La pantalla lo avisa; falta leer el texto oficial.
   - **Cuidado:** la TIR puede no existir. En ese caso el valor es `null` con su advertencia, nunca un número.
   - **Archivos:** nuevo `src/calc/fv/financiero.ts` y `src/norms/tables/incentivos-fnce.json`; `src/components/studies/SolarStudy.tsx`, `src/types.ts`, `src/docs/memoria.ts`.
   - **Cierra cuando** tres flujos resueltos a mano y uno de libro dan el mismo VPN, TIR y retorno, y apagar un incentivo cambia solo su renglón.

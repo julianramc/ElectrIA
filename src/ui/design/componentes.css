@@ -173,6 +173,26 @@ button.ed-chip:active, .ed-boton:active { scale: .97; }
 .ed-barras-columnas button:focus-visible { outline: 2px solid var(--ed-texto); outline-offset: 1px; }
 .ed-barras-meses { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin-left: 44px; color: var(--ed-texto-suave); font: 400 12px/1.4 var(--ed-letra-texto); text-align: center; }
 
+/* Barras por año, a los dos lados del cero: arriba lo ganado, con el acento; abajo lo que falta, en gris. */
+.ed-barras-anios .ed-barras-area { margin-left: 68px; outline-offset: 4px; touch-action: pan-y; }
+.ed-barras-anios .ed-barras-linea i { white-space: nowrap; }
+.ed-barras-anios .ed-barras-columnas { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.ed-barras-anios .ed-barras-columnas > span { position: relative; }
+.ed-barras-anios .ed-barras-columnas i { position: absolute; right: max(1px, calc(50% - 12px)); left: max(1px, calc(50% - 12px)); min-height: 1px; border-radius: 4px 4px 0 0; background: var(--ed-acento); }
+.ed-barras-anios .ed-barras-columnas i[data-falta] { border-radius: 0 0 4px 4px; background: var(--ed-borde-campo); }
+.ed-barras-anios .ed-barras-area[data-viendo] span:not([data-visto]) > i { opacity: .55; }
+.ed-barras-cero { background: var(--ed-texto-suave); }
+.ed-barras-extremos { display: flex; justify-content: space-between; margin-left: 68px; color: var(--ed-texto-suave); font: 400 12px/1.4 var(--ed-letra-texto); }
+
+/* Una tabla de números que se desliza dentro de su caja; la primera columna se queda quieta. */
+.ed-tabla { overflow-x: auto; border: 1px solid var(--ed-borde); border-radius: 8px; }
+.ed-tabla table { width: 100%; border-collapse: collapse; color: var(--ed-texto); font: 400 13px/1.4 var(--ed-letra-texto); }
+.ed-tabla :is(th, td) { padding: 8px 12px; border: 0; border-bottom: 1px solid var(--ed-borde); background: var(--ed-superficie-1); color: inherit; text-align: right; white-space: nowrap; }
+.ed-tabla td { font-family: var(--ed-letra-numero); font-variant-numeric: tabular-nums; }
+.ed-tabla thead th { min-width: 104px; color: var(--ed-texto-suave); font-weight: 400; vertical-align: bottom; white-space: normal; }
+.ed-tabla :is(th, td):first-child { position: sticky; left: 0; min-width: 0; text-align: left; }
+.ed-tabla tbody tr:last-child > * { border-bottom: 0; }
+
 /* Página Solar: dos tarjetas por fila si caben. */
 .ed-pareja { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; align-items: start; margin-bottom: 16px; }
 .ed-pareja > .ed-radiacion { width: 100%; margin: 0; }

@@ -1,6 +1,7 @@
 import { tr } from '../idioma';
 import type { Project } from '../types';
 import type { TarifaCreg } from './co/creg174';
+import type { SupuestosFinancieros } from './fv/financiero';
 import type { AlmacenamientoFv } from './fv/flujos';
 import type { PerdidasFv } from './fv/perdidas';
 import type { Montaje } from './fv/potencia';
@@ -88,6 +89,8 @@ export interface PvSystem {
   almacenamiento?: AlmacenamientoFv;
   /** Colombia: los precios para liquidar los excedentes (CREG 174). Los escribe el usuario. */
   tarifaCreg?: TarifaProyecto;
+  /** Colombia: los supuestos que el usuario escribió para saber si el sistema se paga (calc/fv/financiero). Los demás son los de partida. */
+  finanzas?: Partial<SupuestosFinancieros>;
 }
 
 /** Lo que sizePv necesita saber de la red y del sitio, aparte de la tensión. */

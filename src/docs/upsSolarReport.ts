@@ -6,7 +6,8 @@ import type { Resultado } from '../calc/resultado';
 import type { AnioFv } from '../calc/fv/anio';
 import { AUTONOMIA_INICIAL_DIAS, type AnioConConsumo } from '../calc/fv/flujos';
 import { PERDIDAS, perdidasEnUso } from '../calc/fv/perdidas';
-import { MONTAJE_INICIAL, NOMBRE_MONTAJE, PLANO_INICIAL, tarifaCregDe } from '../calc/fv/proyecto';
+import { supuestosEnTexto, type Finanzas, type RenglonId } from '../calc/fv/financiero';
+import { MONTAJE_INICIAL, NOMBRE_MONTAJE, PLANO_INICIAL, supuestosDe, tarifaCregDe } from '../calc/fv/proyecto';
 import type { PvResult, PvSystem } from '../calc/solar';
 import { acConnection } from '../calc/solar';
 import { letraFase } from '../calc/co/tablero';
@@ -121,6 +122,22 @@ function excedentes(s: PvSystem, v: LiquidacionAnio): string {
   <p class="note">Resolución CREG 174 de 2021, artículos 25 y 26, con los cambios de las Resoluciones CREG 101 072 y 101 087 de 2025. Misma tarifa todo el año y un solo precio de bolsa. No incluye subsidio, contribución, alumbrado público ni impuestos.</p>`;
 }
 
+/** Si el sistema se paga, con todos los supuestos y el flujo de cada año. */
+function finanzasHtml(s: PvSystem, v: Finanzas, liquidacion?: Resultado<LiquidacionAnio | null>): string {
+  const cop = (x: number) => `${x < 0 ? '−' : ''}$ ${co(Math.abs(x))}`, anios = (x: number | null) => (x === null ? 'No se recupera' : `${co(x, 1)} años`);
+  const suma = (ids: readonly RenglonId[]) => v.flujo_COP.map((_, k) => v.renglones.reduce((t, r) => t + (ids.includes(r.id) ? r.valores_COP[k] : 0), 0));
+  const grupos = ([['Inversión e IVA', ['inversion', 'iva', 'exclusionIva']], ['Ahorro', ['ahorro']], ['Mantenimiento y cambios', ['mantenimiento', 'inversor', 'bateria']], ['Renta e incentivos', ['rentaAhorro', 'depreciacion', 'deduccion', 'depreciacionAcelerada']]] as const)
+    .map(([t, ids]) => [t, suma(ids)] as const).filter(([, g]) => g.some((x) => x !== 0));
+  return `${rows([
+    ...supuestosEnTexto(supuestosDe(s, liquidacion)).map(([k, x]) => [k, esc(x)] as [string, string]),
+    ['La inversión se recupera en', `<b>${anios(v.retorno_anios)}</b>${v.vpn_COP === null ? '' : `; con descuento: ${anios(v.retornoDescontado_anios).toLowerCase()}`}`],
+    ['Valor presente neto', v.vpn_COP === null ? 'Sin tasa de descuento' : `<b>${cop(v.vpn_COP)}</b>`],
+    ['Tasa interna de retorno', v.tir_pct === null ? 'No hay una sola' : `<b>${co(v.tir_pct, 1)} % al año</b>`]
+  ])}
+  <table><thead><tr>${['Año', ...grupos.map(([t]) => t), 'Flujo', 'Acumulado'].map((t) => `<th class="n" style="width:auto">${t}</th>`).join('')}</tr></thead><tbody>${v.flujo_COP.map((f, k) => `<tr>${[String(k), ...grupos.map(([, g]) => cop(g[k])), cop(f), cop(v.acumulado_COP[k])].map((x) => `<td class="n">${x}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <p class="note">No incluye crédito del banco ni lo que valga el sistema al final. Los incentivos de la Ley 1715 de 2014 piden el certificado de la UPME. Es una estimación: revísala con un contador.</p>`;
+}
+
 /** La energía del año simulado con los datos del sitio, con cada supuesto que la mueve. */
 function energiaDelAnio(project: Project, s: PvSystem, anio: Resultado<AnioFv | null>, ahorro?: number): string {
   const d = project.radiacion, v = anio.valor;
@@ -142,7 +159,7 @@ function energiaDelAnio(project: Project, s: PvSystem, anio: Resultado<AnioFv | 
   <p class="note">Energía de cada mes en kWh. ${anio.advertencias.map((a) => esc(a)).join(' ')} Simulación hora por hora con las ecuaciones de pvlib; ${anio.referencias.map((x) => esc([x.norma, x.edicion].filter(Boolean).join(', '))).join('; ')}. Es una estimación: un año real puede dar más o menos y las sombras del sitio no están en los datos. Los valores del panel y del inversor son los escritos en la página.</p>`;
 }
 
-export function buildPvReportHtml(project: Project, s: PvSystem, r: PvResult, anio?: Resultado<AnioFv | null>, flujos?: Resultado<AnioConConsumo | null>, liquidacion?: Resultado<LiquidacionAnio | null>): string {
+export function buildPvReportHtml(project: Project, s: PvSystem, r: PvResult, anio?: Resultado<AnioFv | null>, flujos?: Resultado<AnioConConsumo | null>, liquidacion?: Resultado<LiquidacionAnio | null>, finanzas?: Resultado<Finanzas | null>): string {
   const board = s.boardId ?? project.boards.find((b) => !b.upstreamId)?.id ?? project.boards[0]?.id;
   const conn = board && r.inverters ? pvConnection(project, s, r, board) : undefined;
   const ok = (b: boolean) => `<span class="${b ? 'ok' : 'bad'}">${statusSpan(b ? STATUS_TEXT.ok : STATUS_TEXT.bad)}</span>`;
@@ -180,6 +197,7 @@ export function buildPvReportHtml(project: Project, s: PvSystem, r: PvResult, an
   ])}
   ${flujos ? `<h2>Consumo y batería</h2>${consumoYBateria(s, flujos)}` : ''}
   ${liquidacion?.valor ? `<h2>Excedentes y ahorro (CREG 174)</h2>${excedentes(s, liquidacion.valor)}` : ''}
+  ${finanzas?.valor ? `<h2>¿Se paga?</h2>${finanzasHtml(s, finanzas.valor, liquidacion)}` : ''}
   ${r.notes.length ? `<p>${esc(r.notes.join(' · '))}</p>` : ''}
   ${anio || project.perfil === 'co' ? '' : `<p class="note">${tr('Yield = kWp × peak sun hours × performance ratio (first estimate; confirm with a detailed yield simulation for the final design). Panel and inverter values from the datasheets entered.')}</p>`}
   </section>`;
