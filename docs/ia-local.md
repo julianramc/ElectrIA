@@ -134,6 +134,31 @@ minutos en un computador normal, sin tarjeta de video y sin costo. El resultado 
 - El puntaje mínimo (`minimoAprendido`) sale de esos mismos bancos: con 0,82 no se pierde ninguna de las 326 preguntas de norma que encuentra bien. Si se vuelve a entrenar, hay que revisarlo.
 - **Si cambia el texto del RETIE**, hay que volver a correrlo. Una prueba lo avisa.
 
+### Con preguntas de obra que nunca vio (27 dic 2026)
+
+`tools/consulta/examen.json` trae 97 preguntas que contesta el RETIE y 13 que no. Se escribieron como se habla en la obra antes de abrir la norma; después se buscó la respuesta leyendo el texto, no con el buscador. Se mide con
+`npm run normas:medir -- --examen`. Ninguna entra a `entrenar.mjs` ni sirve para escoger pesos: si eso cambia, hace falta otro examen.
+
+- **La búsqueda de la app:** 53 de 97 de primera y 72 entre las tres. Con las palabras solas, 44 y 67. Es menos que el 47 de 50 del banco porque el banco también sirvió para entrenar.
+- **De las 13 que el RETIE no contesta,** en 10 avisa o no responde.
+- **A 9 no les mostraba nada,** y en 5 sí tenía el artículo entre los tres primeros, con puntaje bajo. Ahora la pantalla dice que no lo encontró y deja debajo los tres artículos más cercanos: quedan a la vista 77 de 97. El ingeniero junior no los
+  recibe, para que no invente con ellos.
+
+**¿Vale la pena un modelo más grande?** No. Se probaron cuatro con esas preguntas, en lugar de la red pequeña o junto a ella, en la mezcla que mejor dio con otras 157. Todos sin puntaje mínimo, para comparar parejo:
+
+| Con qué se busca | Pesa | De primera | Entre las tres |
+| --- | --- | --- | --- |
+| La red de la app | 1,1 MB | 56 | 77 |
+| Granite Embedding 107M | 121 MB | 55 | 75 |
+| Multilingual E5 small | 132 MB | 62 | 77 |
+| EmbeddingGemma 300M | 329 MB | 62 | 77 |
+| Qwen3 Embedding 0.6B | 639 MB | 63 | 83 |
+
+El mejor gana 7 de 97 por 639 MB, y además necesita el motor de la IA, que en la web no está. Con 97 preguntas, una diferencia de 6 o 7 puede ser suerte.
+
+- **También se probó que la red pequeña aprendiera de E5 y Granite.** Subió en las preguntas de ensayo (de 106 a 112 entre las tres, de 117), pero en el examen no: 53 de primera y 78 entre las tres. No se cambió.
+- **Para repetirlo:** la acción «Datos para la IA» con `tarea=vectores` pasa los párrafos y las preguntas por los modelos de `tools/ia/modelos.json`. El registro de cada trabajo se guarda en una carpeta y se compara con `node tools/ia/comparar.mjs carpeta/`.
+
 ### El que escoge la pantalla, ya entrenado
 
 `npm run ia:pantallas` hace lo mismo con las preguntas de la app: aprende de los bancos a qué pantalla lleva cada forma de preguntar. Tarda segundos. Entrenado sin el tercer examen, acertó 55 de sus 57 preguntas; con las palabras solas eran 50.

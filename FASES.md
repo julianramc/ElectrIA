@@ -195,11 +195,11 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | 7.6a | Respaldo completo en `.zip` | Hecha |
 | 7.6b | Lista de pre-inspección RETIE | Hecha |
 | 7.7a | Selector de operador de red | Hecha; los datos de otros operadores los pasa Julián |
-| 7.7b | Búsqueda del RETIE: cuidar y mejorar lo que ya hay | Nada |
+| 7.7b | Búsqueda del RETIE: cuidar y mejorar lo que ya hay | Hecha |
 
-**Orden sugerido:** 7.7b. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
+**Orden sugerido:** todo lo que no esperaba nada ya está. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
 
-El 25 dic 2026 Julián pidió seguir con estas de corrido, una por PR.
+El 25 dic 2026 Julián pidió seguir con estas de corrido, una por PR. Las seis están hechas, del #39 al #44.
 
 ### 7.1 Empaquetado y seguridad v1.0
 
@@ -312,11 +312,11 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
   - **En la lista:** EPM completo; Enel Colombia, Celsia, Air-e, ESSA, CENS, CHEC y EDEQ con su nombre y su zona, sin tablas. En la carpeta de normas no hay de ninguno: las pasa Julián.
   - **Pruebas:** 19.918 casos de acometida, demanda, transformador, red, estructuras y retenidas dan lo mismo con el código de antes y con el de ahora. `src/norms/operadores/operadores.test.tsx` agrega un operador inventado, que cambia todos los resultados sin tocar otro archivo.
   - **Sigue siendo de EPM, y lo dice:** las herramientas de Cálculos rápidos, la lista de tamaños de transformador, los requisitos de las guías solares y las guías GM-04 y GM-10, que son métodos de cálculo.
-- [ ] **7.7b Búsqueda del RETIE. La meta de 45 ya se pasó.** Con lo entrenado en la 5.8, `npm run normas:medir` da **47 de 50 de primera y 50 de 50 entre las tres**, sin internet y sin cargar el modelo grande.
-  - **Falta:** una prueba automática que exija al menos 45 con lo entrenado (la de hoy mide solo el buscador básico y pide 38), y mejorar la norma abierta, donde el examen de la 5.8 dio 93 de 117.
-  - **Cómo:** primero un examen nuevo con preguntas reales de obra, que no se hayan usado para entrenar. Un modelo de vectores más grande solo entra si gana en ese examen y se justifica su peso en el APK.
-  - **Archivos:** `src/consulta/vectores.ts`, `clasificador.ts` y `buscador.test.ts`, `tools/consulta/`, `tools/ia/entrenar.mjs`.
-  - **Cierra cuando** la prueba de 45 corre en CI y hay una medida nueva, con preguntas no vistas, que diga si vale la pena algo más grande.
+- [x] **7.7b Búsqueda del RETIE** (27 dic 2026). La meta era 45 de 50 de primera sin cargar el modelo grande: da **47, y 50 entre las tres**. Una prueba automática no deja bajar de 45.
+  - **Examen nuevo:** 97 preguntas de obra que nunca vio, en `tools/consulta/examen.json`. Ahí acierta 53 de primera y 72 entre las tres. Se mide con `npm run normas:medir -- --examen`, y otra prueba no deja que baje.
+  - **Un modelo más grande no entra:** se probaron cuatro, de 121 a 639 MB. El mejor sube de 56 a 63 en las mismas condiciones. La red de la app pesa 1,1 MB. Los números están en `docs/ia-local.md`.
+  - **Mejora:** cuando no encuentra la respuesta, la pantalla deja a la mano los tres artículos más cercanos, sin decir que contestan. Con eso el artículo correcto queda a la vista en 77 de las 97.
+  - **Lo que más ayudaría ahora** son preguntas de verdad: las que la app no supo contestar en la obra.
 
 ### Lo que hace falta de Julián para esta fase
 

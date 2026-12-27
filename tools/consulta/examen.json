@@ -1,0 +1,899 @@
+{
+  "que_es": "Examen de preguntas de obra para medir la búsqueda en el RETIE. Las preguntas se escribieron antes de abrir la norma, y la respuesta de cada una se buscó leyendo el texto, no con el buscador. No se usaron para entrenar ni para ajustar. Si algún día se usan para eso, dejan de servir para medir y hay que escribir otras.",
+  "edicion": "Resolución 40284 del 23 de junio de 2026",
+  "fecha": "2026-12-27",
+  "preguntas": [
+    {
+      "pregunta": "¿Puedo dejar un empalme encintado detrás del drywall, sin caja?",
+      "numerales": [
+        "3.17.13",
+        "3.17.16"
+      ],
+      "respuesta": "No. Los empalmes solo van donde se puedan alcanzar, como cajas de empalme, conexión o inspección.",
+      "comprobar": "Los empalmes o uniones sólo se permiten en partes accesibles"
+    },
+    {
+      "pregunta": "el tablero de distribución puede quedar dentro del baño?",
+      "numerales": [
+        "3.17.19"
+      ],
+      "respuesta": "No donde está la ducha o la bañera, salvo que haga parte de un conjunto apto para ese espacio.",
+      "comprobar": "No se deben instalar interruptores automáticos dentro de espacios para bañeras o duchas"
+    },
+    {
+      "pregunta": "cuanto espacio libre dejo al frente del tablero para poder trabajar",
+      "numerales": [
+        "3.4"
+      ],
+      "respuesta": "0,9 m de fondo frente al equipo, 0,76 m de ancho y 2 m de alto, hasta 150 V a tierra.",
+      "comprobar": "0,9 m de profundidad"
+    },
+    {
+      "pregunta": "¿Sirve el cable dúplex blanco, ese de lámpara, para alambrar una casa?",
+      "numerales": [
+        "3.17.13"
+      ],
+      "respuesta": "No. Los cordones flexibles solo sirven para los usos que se listan, no como alambrado fijo.",
+      "comprobar": "usos permitidos para cordones y cables flexibles"
+    },
+    {
+      "pregunta": "¿puedo usar la tubería del agua como puesta a tierra?",
+      "numerales": [
+        "3.12.1",
+        "3.12.2.1"
+      ],
+      "respuesta": "No. Los elementos metálicos que no son de la instalación eléctrica no hacen parte de la puesta a tierra.",
+      "comprobar": "no podrán ser incluidos como parte de los conductores del sistema de puesta a tierra"
+    },
+    {
+      "pregunta": "de cuánto tiene que ser la varilla de tierra, largo y diámetro",
+      "numerales": [
+        "2.3.15.1.1"
+      ],
+      "respuesta": "2,4 m de largo como mínimo; en cobre, 12,7 mm de diámetro.",
+      "comprobar": "mínimo 2,4 m de longitud"
+    },
+    {
+      "pregunta": "¿Cuál es el voltaje máximo que puede botar el impulsor de una cerca eléctrica?",
+      "numerales": [
+        "2.3.6.1"
+      ],
+      "respuesta": "No se limita la tensión del pulso sino su energía: 5 J como máximo con la resistencia estándar de 500 Ω.",
+      "comprobar": "no debe exceder de 5 J"
+    },
+    {
+      "pregunta": "la cerca eléctrica al lado de un camino lleva avisos? cada cuánto",
+      "numerales": [
+        "3.17.9"
+      ],
+      "respuesta": "Sí: una placa de 10 × 20 cm, y en tramos rectos de más de 10 m, una cada 5 m.",
+      "comprobar": "una placa cada 5 m"
+    },
+    {
+      "pregunta": "¿Las lámparas dentro de una piscina a qué voltaje van?",
+      "numerales": [
+        "3.28.4.6"
+      ],
+      "respuesta": "Hasta 12 V con transformador de aislamiento, o hasta 150 V con interruptor diferencial.",
+      "comprobar": "tensión superior a 12 V"
+    },
+    {
+      "pregunta": "a qué distancia de la piscina puede ir una toma corriente",
+      "numerales": [
+        "3.28.4.6"
+      ],
+      "respuesta": "Los tomas a 6 m o menos de la piscina llevan protección de falla a tierra; en bañeras y jacuzzis, 3 m.",
+      "comprobar": "distancia máxima de 6 m"
+    },
+    {
+      "pregunta": "¿Cuáles son las reglas de oro para trabajar sin tensión?",
+      "numerales": [
+        "3.15.5"
+      ],
+      "respuesta": "Corte visible, bloqueo, verificar ausencia de tensión, puesta a tierra y señalizar la zona.",
+      "comprobar": "Reglas de Oro"
+    },
+    {
+      "pregunta": "¿A cuántos metros se puede acercar un ayudante que no es electricista a una línea de 13,2 kV viva?",
+      "numerales": [
+        "3.15.8"
+      ],
+      "respuesta": "A 3 m o más.",
+      "comprobar": "Mayor o igual a 1 kV y menor a 57,5 kV 3"
+    },
+    {
+      "pregunta": "¿Quién firma la declaración de cumplimiento de la obra?",
+      "numerales": [
+        "3.2.1",
+        "4.3.6.2",
+        "4.3.6",
+        "3.1.1.1",
+        "4.3.8.2"
+      ],
+      "respuesta": "La persona competente que construyó o dirigió la instalación, con su matrícula profesional.",
+      "comprobar": "eclaración de"
+    },
+    {
+      "pregunta": "un técnico electricista puede hacer el diseño de una casa o tiene que ser ingeniero",
+      "numerales": [
+        "3.3.2",
+        "3.3.1.2",
+        "3.2.1",
+        "3.3"
+      ],
+      "respuesta": "El diseño es de un profesional de la ingeniería. Hasta 4 cuentas, 15 kVA y 240 V no hace falta: basta un esquema constructivo, que sí puede firmar un técnico.",
+      "comprobar": "esquema constructivo"
+    },
+    {
+      "pregunta": "¿Cuándo es obligatorio el diseño detallado y cuándo basta el simplificado?",
+      "numerales": [
+        "3.3.1",
+        "3.3.1.1",
+        "3.3.1.2",
+        "3.3.2"
+      ],
+      "respuesta": "Depende del tipo de instalación: el básico es para 5 cuentas y hasta 15 kVA, o ramales rurales de hasta 50 kVA; lo demás que pide diseño, detallado.",
+      "comprobar": "iseño"
+    },
+    {
+      "pregunta": "¿Por cuánto tiempo sirve el dictamen de inspección de un apartamento?",
+      "numerales": [
+        "4.3.4"
+      ],
+      "respuesta": "Las unidades residenciales no tienen revisión periódica. Las demás de uso final, cada 10 años.",
+      "comprobar": "con excepción de las unidades residenciales"
+    },
+    {
+      "pregunta": "si solo cambio el tablero viejo de una casa, tengo que sacar certificado RETIE?",
+      "numerales": [
+        "4.3.2.2",
+        "4.3.5",
+        "3.1.1.1"
+      ],
+      "respuesta": "Solo la declaración de cumplimiento, si lo que se remodela no pasa de los topes: más del 50 % y más de 10 kVA.",
+      "comprobar": "más del 50% de los dispositivos"
+    },
+    {
+      "pregunta": "¿Desde qué tamaño una remodelación tiene que cumplir el RETIE?",
+      "numerales": [
+        "4.3.2.2",
+        "4.3.2.3",
+        "4.3.1",
+        "3.1.1"
+      ],
+      "respuesta": "Toda remodelación debe cumplir. La certificación plena se pide desde ciertos topes, y si pasa del 80 % se acondiciona toda la instalación.",
+      "comprobar": "10 kVA"
+    },
+    {
+      "pregunta": "una casa construida en 1990 está obligada a cumplir con el reglamento?",
+      "numerales": [
+        "3.1.1"
+      ],
+      "respuesta": "No en todo, pero su dueño debe garantizar que no sea de alto riesgo para la vida.",
+      "comprobar": "anteriores al 1° de mayo de 2005"
+    },
+    {
+      "pregunta": "¿El transformador en aceite se puede meter dentro del edificio?",
+      "numerales": [
+        "3.17.28",
+        "3.17.4"
+      ],
+      "respuesta": "Solo en una bóveda resistente al fuego y con puertas cortafuego.",
+      "comprobar": "óveda"
+    },
+    {
+      "pregunta": "la puerta del cuarto de la subestación hacia dónde abre",
+      "numerales": [
+        "3.23.2.1",
+        "3.4"
+      ],
+      "respuesta": "Hacia afuera, y con cerradura antipánico.",
+      "comprobar": "hacia afuera"
+    },
+    {
+      "pregunta": "¿Puede pasar un tubo del acueducto por el cuarto del transformador?",
+      "numerales": [
+        "3.22",
+        "3.23.2.1"
+      ],
+      "respuesta": "No. En la subestación no pueden cruzar tuberías de agua, gas ni combustibles, salvo las contra incendio y las de refrigeración.",
+      "comprobar": "está prohibido que crucen canalizaciones de agua"
+    },
+    {
+      "pregunta": "¿Con cuánta corriente se puede parar el corazón de una persona?",
+      "numerales": [
+        "1.5.1.2"
+      ],
+      "respuesta": "Desde unos 25 mA ya hay riesgo de rigidez muscular o fibrilación.",
+      "comprobar": "25 mA"
+    },
+    {
+      "pregunta": "qué tensión de contacto aguanta una persona si la falla dura medio segundo",
+      "numerales": [
+        "3.12.1"
+      ],
+      "respuesta": "80 V para el público en general.",
+      "comprobar": "500 ms 80 voltios"
+    },
+    {
+      "pregunta": "¿Todavía se permiten los pararrayos radiactivos?",
+      "numerales": [
+        "3.1.2.1",
+        "3.13.1.3.2"
+      ],
+      "respuesta": "No. Está prohibido instalarlos, fabricarlos e importarlos.",
+      "comprobar": "radiactivo"
+    },
+    {
+      "pregunta": "¿Cuándo toca ponerle pararrayos a un edificio?",
+      "numerales": [
+        "3.13.1.1",
+        "3.13.1.2"
+      ],
+      "respuesta": "Cuando la evaluación del nivel de riesgo frente a rayos lo pida.",
+      "comprobar": "riesgo"
+    },
+    {
+      "pregunta": "cada cuántos metros va un bajante del pararrayos",
+      "numerales": [
+        "3.13.1.3.2"
+      ],
+      "respuesta": "Cada 10 a 20 m, según el nivel de protección.",
+      "comprobar": "I 10 II 10 III 15 IV 20"
+    },
+    {
+      "pregunta": "¿La tierra del pararrayos se une con la del edificio o va aparte?",
+      "numerales": [
+        "3.12.1",
+        "3.13.1.3.2",
+        "3.13.1.3.3"
+      ],
+      "respuesta": "Se unen: todas las puestas a tierra de un edificio van interconectadas.",
+      "comprobar": "ntercone"
+    },
+    {
+      "pregunta": "¿Los paneles solares deben tener certificado de producto?",
+      "numerales": [
+        "2.1.2.1",
+        "2.3.25",
+        "2.3.25.1",
+        "3.17.23"
+      ],
+      "respuesta": "Sí. Los paneles están en la lista de productos que deben demostrar conformidad.",
+      "comprobar": "olar"
+    },
+    {
+      "pregunta": "¿Quién está autorizado para montar un sistema solar en un techo?",
+      "numerales": [
+        "3.2.1",
+        "3.3.2"
+      ],
+      "respuesta": "Una persona competente con matrícula; un técnico, con la clase TE-6 en autogeneración a pequeña escala.",
+      "comprobar": "ompeten"
+    },
+    {
+      "pregunta": "hay que aterrizar los marcos de los paneles?",
+      "numerales": [
+        "3.17.23"
+      ],
+      "respuesta": "Sí. La puesta a tierra del arreglo se hace según el Título 12 del Libro 3.",
+      "comprobar": "La puesta a tierra debe instalarse de acuerdo"
+    },
+    {
+      "pregunta": "si se va la luz, el inversor conectado a la red tiene que apagarse solo?",
+      "numerales": [
+        "3.17.21"
+      ],
+      "respuesta": "Sí, en 2 segundos o menos.",
+      "comprobar": "2,0 s"
+    },
+    {
+      "pregunta": "¿Se pueden instalar las baterías de litio en una habitación?",
+      "numerales": [
+        "3.17.3"
+      ],
+      "respuesta": "El reglamento no nombra la habitación. Con más de 20 kWh en litio pide cumplir el código de incendios IFC.",
+      "comprobar": "Litio, todos los tipos 20 kWh"
+    },
+    {
+      "pregunta": "ventilación del cuarto donde están las baterías de plomo",
+      "numerales": [
+        "3.17.3"
+      ],
+      "respuesta": "La ventilación hace parte de lo que se revisa en el plan de mantenimiento de las baterías.",
+      "comprobar": "Temperatura ambiente y ventilación"
+    },
+    {
+      "pregunta": "¿Qué protección lleva el cargador de un carro eléctrico?",
+      "numerales": [
+        "3.17.7"
+      ],
+      "respuesta": "Un diferencial de 30 mA para cada punto, y su protección de sobrecorriente.",
+      "comprobar": "no exceda de 30 mA"
+    },
+    {
+      "pregunta": "¿Puedo cargar el carro eléctrico en un toma común de la casa?",
+      "numerales": [
+        "3.17.7"
+      ],
+      "respuesta": "Sí, en los modos 1 y 2, con un circuito aparte de mínimo 20 A.",
+      "comprobar": "mínimo 20 A exclusivo"
+    },
+    {
+      "pregunta": "Tengo una planta eléctrica, ¿la puedo conectar directo al tablero sin transferencia?",
+      "numerales": [
+        "3.17.27",
+        "3.28.4.8",
+        "3.18.3"
+      ],
+      "respuesta": "No. Hace falta una transferencia o un medio que desconecte la red.",
+      "comprobar": "fuente"
+    },
+    {
+      "pregunta": "¿Cuánto se entierra un poste de 12 metros?",
+      "numerales": [
+        "3.20.4",
+        "2.3.26.1.1"
+      ],
+      "respuesta": "1,80 m: 60 cm más el 10 % de su largo.",
+      "comprobar": "60 cm más el 10%"
+    },
+    {
+      "pregunta": "¿Pueden pasar las cuerdas de la luz por encima del techo de una casa?",
+      "numerales": [
+        "3.10.1",
+        "3.20.5.1"
+      ],
+      "respuesta": "No en redes de uso público. Tampoco se puede construir debajo.",
+      "comprobar": "por encima de"
+    },
+    {
+      "pregunta": "ancho de servidumbre para una línea de 115 kV",
+      "numerales": [
+        "3.19.1"
+      ],
+      "respuesta": "20 m en torre y 15 m en poste.",
+      "comprobar": "110/115 (1 Cto.) 20"
+    },
+    {
+      "pregunta": "¿Dejan sembrar árboles debajo de una línea de alta tensión?",
+      "numerales": [
+        "3.19.1"
+      ],
+      "respuesta": "No los que con el tiempo alcancen la distancia de seguridad.",
+      "comprobar": "siembra o crecimiento natural de árboles"
+    },
+    {
+      "pregunta": "Vivo al lado de una torre, ¿cuál es el límite de campo magnético para la gente?",
+      "numerales": [
+        "3.11.1"
+      ],
+      "respuesta": "El de la tabla de exposición del público en general, en campo eléctrico y en densidad de flujo magnético.",
+      "comprobar": "Exposición del público en general"
+    },
+    {
+      "pregunta": "¿El cable de internet puede ir en el mismo tubo de la luz?",
+      "numerales": [
+        "3.17.6.1"
+      ],
+      "respuesta": "Solo con una separación física entre ellos.",
+      "comprobar": "debe existir una separación física entre ellos"
+    },
+    {
+      "pregunta": "¿Qué colores van en una red trifásica 120/208?",
+      "numerales": [
+        "3.5"
+      ],
+      "respuesta": "Amarillo, azul y rojo en las fases, blanco en el neutro y verde en la tierra.",
+      "comprobar": "neutro debe ser de color blanco"
+    },
+    {
+      "pregunta": "se puede marcar un cable negro con cinta para usarlo como neutro?",
+      "numerales": [
+        "3.5"
+      ],
+      "respuesta": "Sí: blanco, o marcado con blanco en todas las partes visibles.",
+      "comprobar": "marcado con blanco"
+    },
+    {
+      "pregunta": "hasta dónde se puede llenar una bandeja portacables",
+      "numerales": [
+        "3.17.6.2"
+      ],
+      "respuesta": "Hasta el área de las tablas de ocupación, según el ancho de la bandeja y el tipo de cable.",
+      "comprobar": "Área de ocupación permisible"
+    },
+    {
+      "pregunta": "¿Qué grado IP necesita un tablero que queda a la intemperie?",
+      "numerales": [
+        "2.3.31.1",
+        "2.3.31"
+      ],
+      "respuesta": "El que corresponda al lugar, y nunca menos de IP 2XC.",
+      "comprobar": "en ningún caso el IP debe ser menor a 2XC"
+    },
+    {
+      "pregunta": "¿Los circuitos del tablero hay que marcarlos?",
+      "numerales": [
+        "3.17.8"
+      ],
+      "respuesta": "Sí, en el cuerpo del tablero y de forma visible.",
+      "comprobar": "Se deben identificar los circuitos"
+    },
+    {
+      "pregunta": "¿qué datos debe traer la placa de un tablero?",
+      "numerales": [
+        "2.3.31.2.4",
+        "3.17.8"
+      ],
+      "respuesta": "Modelo, tensión, corriente nominal y cortocircuito, entre otros, a la vista y de forma permanente.",
+      "comprobar": "permanente"
+    },
+    {
+      "pregunta": "puedo armar un breaker de dos polos con dos sencillos pegados?",
+      "numerales": [
+        "2.3.17.2.1"
+      ],
+      "respuesta": "No. Todos los polos deben abrir y cerrar juntos, acoplados mecánicamente.",
+      "comprobar": "deben estar acoplados mecánicamente"
+    },
+    {
+      "pregunta": "¿A cuántos miliamperios tiene que disparar un diferencial para proteger a la gente?",
+      "numerales": [
+        "2.3.17.2.1",
+        "1.5.1.2"
+      ],
+      "respuesta": "A 30 mA o menos.",
+      "comprobar": "30 mA"
+    },
+    {
+      "pregunta": "¿Se puede poner un fusible o un breaker en el neutro?",
+      "numerales": [
+        "3.17.19",
+        "3.17.20"
+      ],
+      "respuesta": "No. Las protecciones no deben desconectar el conductor puesto a tierra.",
+      "comprobar": "conductor puesto a tierra"
+    },
+    {
+      "pregunta": "¿Qué tomas lleva una habitación de hospital?",
+      "numerales": [
+        "3.28.3.2"
+      ],
+      "respuesta": "Mínimo ocho por cama de paciente general, grado hospitalario y con polo a tierra.",
+      "comprobar": "un mínimo de ocho tomacorrientes"
+    },
+    {
+      "pregunta": "el quirófano necesita transformador de aislamiento?",
+      "numerales": [
+        "3.28.3.2"
+      ],
+      "respuesta": "Sí: las áreas de cuidados críticos van con un sistema de potencia aislado.",
+      "comprobar": "quirófanos"
+    },
+    {
+      "pregunta": "¿Qué equipos eléctricos van cerca de los surtidores en una bomba de gasolina?",
+      "numerales": [
+        "3.28.3.1"
+      ],
+      "respuesta": "Equipos certificados para el área clasificada. La estación debe tener los planos de clasificación.",
+      "comprobar": "estaciones de servicio que suministran gasolina"
+    },
+    {
+      "pregunta": "en una construcción, la instalación provisional necesita protección contra contacto?",
+      "numerales": [
+        "3.28.2"
+      ],
+      "respuesta": "Sí: tablero con protección de sobrecorriente y de falla a tierra.",
+      "comprobar": "protección de falla a tierra"
+    },
+    {
+      "pregunta": "¿A quién le reporto un accidente eléctrico y en cuánto tiempo?",
+      "numerales": [
+        "1.5.1.4.4"
+      ],
+      "respuesta": "La empresa de energía reporta los accidentes cada tres meses al SUI.",
+      "comprobar": "cada tres meses"
+    },
+    {
+      "pregunta": "¿Qué sanción le ponen a alguien que vende cable sin certificar?",
+      "numerales": [
+        "4.6",
+        "4.5"
+      ],
+      "respuesta": "Las de la Ley 1480 de 2011, que aplica la Superintendencia de Industria y Comercio.",
+      "comprobar": "Ley 1480 de 2011"
+    },
+    {
+      "pregunta": "qué debe decir el cable marcado en el forro",
+      "numerales": [
+        "2.3.10.1"
+      ],
+      "respuesta": "Calibre, material, tipo de aislamiento, tensión, productor y país, entre otros.",
+      "comprobar": "productor y país de origen"
+    },
+    {
+      "pregunta": "¿Se puede usar alambre de aluminio en las instalaciones de una casa?",
+      "numerales": [
+        "3.17.13",
+        "2.3.10.1"
+      ],
+      "respuesta": "No en los ramales de una vivienda. Sí en acometidas y alimentadores, con aleación serie 8000.",
+      "comprobar": "luminio"
+    },
+    {
+      "pregunta": "¿Cómo se une un cable de cobre con uno de aluminio?",
+      "numerales": [
+        "3.17.16",
+        "3.17.13"
+      ],
+      "respuesta": "Con un conector certificado para unir los dos, nunca directo.",
+      "comprobar": "par galvánico"
+    },
+    {
+      "pregunta": "¿Qué elementos de protección personal necesito para maniobrar en media tensión?",
+      "numerales": [
+        "3.10.5",
+        "3.15.3",
+        "3.15.5",
+        "3.15.1",
+        "3.15.2",
+        "3.16.2"
+      ],
+      "respuesta": "Los que indique la etiqueta del equipo según el nivel de riesgo."
+    },
+    {
+      "pregunta": "se puede trabajar en línea viva cuando está lloviendo?",
+      "numerales": [
+        "3.16.3"
+      ],
+      "respuesta": "No: con tormenta, lluvia o niebla no se empieza, y si ya empezó se interrumpe.",
+      "comprobar": "lluvia o niebla"
+    },
+    {
+      "pregunta": "¿Una sola persona puede hacer un trabajo en tensión?",
+      "numerales": [
+        "3.16.2"
+      ],
+      "respuesta": "No por encima de 450 V: van al menos dos personas, y por encima de 1.000 V también un jefe.",
+      "comprobar": "al menos dos personas"
+    },
+    {
+      "pregunta": "¿Cómo me protejo del arco eléctrico al abrir una celda?",
+      "numerales": [
+        "3.10.5",
+        "1.5.1.3",
+        "3.17.8",
+        "3.23.2.1"
+      ],
+      "respuesta": "Con la etiqueta del equipo, los elementos de protección para ese nivel de riesgo y las distancias de arco.",
+      "comprobar": "rco"
+    },
+    {
+      "pregunta": "¿Se puede volver a instalar un transformador reparado?",
+      "numerales": [
+        "2.3.32.1",
+        "4.2.1"
+      ],
+      "respuesta": "Sí, con las pruebas del producto y una placa de quien lo reparó."
+    },
+    {
+      "pregunta": "¿Cuántos ohmios puede tener la tierra de una subestación de media tensión?",
+      "numerales": [
+        "3.12.3"
+      ],
+      "respuesta": "10 Ω como referencia.",
+      "comprobar": "Subestaciones de media tensión. 10 Ω"
+    },
+    {
+      "pregunta": "para los computadores, hago una tierra separada de la del tablero?",
+      "numerales": [
+        "3.12.1"
+      ],
+      "respuesta": "No. Todas las puestas a tierra de un edificio van interconectadas.",
+      "comprobar": "todas ellas deben estar interconectadas"
+    },
+    {
+      "pregunta": "¿Cuál es el porcentaje de caída de tensión que se acepta?",
+      "numerales": [
+        "3.26"
+      ],
+      "respuesta": "3 % en la acometida, y 5 % en alimentadores y ramales.",
+      "comprobar": "no supere el 3%"
+    },
+    {
+      "pregunta": "¿En un edificio pueden ir los medidores debajo de las escaleras?",
+      "numerales": [
+        "3.17.8"
+      ],
+      "respuesta": "Un tablero sí puede ir bajo la escalera si queda el espacio de trabajo. No en la pared de los peldaños.",
+      "comprobar": "bajo escaleras"
+    },
+    {
+      "pregunta": "voy a construir un segundo piso y la línea pasa cerca, cuánto me tengo que separar",
+      "numerales": [
+        "3.10.1"
+      ],
+      "respuesta": "La distancia de la tabla para construcciones, según la tensión de la línea: 2,3 m en horizontal con 13,2 kV.",
+      "comprobar": "13,8/13,2/11,4/7,6 2,3"
+    },
+    {
+      "pregunta": "¿Se permiten tomas de dos huecos, sin polo a tierra?",
+      "numerales": [
+        "2.3.8.1"
+      ],
+      "respuesta": "No. Los tomacorrientes monofásicos deben ser polarizados y con polo a tierra.",
+      "comprobar": "deben ser polarizados y con polo a tierra"
+    },
+    {
+      "pregunta": "la multitoma o extensión necesita certificado?",
+      "numerales": [
+        "2.1.2.1",
+        "2.3.20",
+        "2.3.20.1"
+      ],
+      "respuesta": "Sí. Las extensiones y multitomas para menos de 600 V están en la lista de productos.",
+      "comprobar": "ultitomas"
+    },
+    {
+      "pregunta": "¿Qué productos eléctricos deben tener certificado RETIE para venderlos?",
+      "numerales": [
+        "2.1.2.1",
+        "4.2"
+      ],
+      "respuesta": "Los de la lista de productos objeto del reglamento."
+    },
+    {
+      "pregunta": "¿Un carro, un barco o un avión tienen que cumplir con RETIE?",
+      "numerales": [
+        "3.1.1.3"
+      ],
+      "respuesta": "No, salvo que estén destinados a vivienda, comercio o recreo.",
+      "comprobar": "vehículos (automotores, trenes, barcos"
+    },
+    {
+      "pregunta": "¿Una instalación de 12 voltios tiene que cumplir el reglamento?",
+      "numerales": [
+        "3.1.1.3"
+      ],
+      "respuesta": "No, por debajo de 25 V en alterna o 50 V en continua, si no alimenta una edificación ni causa alto riesgo.",
+      "comprobar": "menos de 25 voltios"
+    },
+    {
+      "pregunta": "¿El que diseñó la obra puede ser el mismo que la inspecciona?",
+      "numerales": [
+        "4.3.3",
+        "4.3.1",
+        "4.4.3"
+      ],
+      "respuesta": "No. El organismo de inspección debe ser independiente.",
+      "comprobar": "ndependencia"
+    },
+    {
+      "pregunta": "¿La empresa de energía me puede negar el servicio si no tengo el certificado?",
+      "numerales": [
+        "3.1.1.1",
+        "4.3.1"
+      ],
+      "respuesta": "Sí. El operador no debe energizar sin los documentos que demuestran la conformidad.",
+      "comprobar": "no debe energizar la instalación"
+    },
+    {
+      "pregunta": "¿Qué cálculos tiene que traer la memoria del diseño?",
+      "numerales": [
+        "3.3.1.1",
+        "3.3.1.2"
+      ],
+      "respuesta": "Los de la lista del diseño detallado: cargas, cortocircuito, tierra, protecciones, regulación, canalizaciones y demás que apliquen.",
+      "comprobar": "egulación de tensión"
+    },
+    {
+      "pregunta": "¿Qué extintor o sistema contra incendio va en un cuarto de transformadores?",
+      "numerales": [
+        "3.17.4",
+        "3.23.2.1",
+        "3.22"
+      ],
+      "respuesta": "Se controla con bóveda, sellos y puertas cortafuego, para que el fuego no pase al resto del edificio.",
+      "comprobar": "fuego"
+    },
+    {
+      "pregunta": "el sardinel o foso para el aceite del transformador es obligatorio?",
+      "numerales": [
+        "3.22",
+        "3.17.28"
+      ],
+      "respuesta": "Sí, para que el aceite mineral derramado no propague un incendio.",
+      "comprobar": "foso o sumidero"
+    },
+    {
+      "pregunta": "¿Cada cuánto se le hace mantenimiento a una subestación?",
+      "numerales": [
+        "3.23.6"
+      ],
+      "respuesta": "La periodicidad depende del tipo de subestación y sus condiciones; se deja registro.",
+      "comprobar": "antenimientos"
+    },
+    {
+      "pregunta": "qué señal de riesgo eléctrico va en la puerta y de qué tamaño",
+      "numerales": [
+        "1.3.3.2",
+        "1.3.3.3",
+        "3.22"
+      ],
+      "respuesta": "El triángulo con el rayo, en las proporciones de la tabla según la distancia de lectura.",
+      "comprobar": "iesgo eléctrico"
+    },
+    {
+      "pregunta": "¿Las bombas contra incendio pueden tener protección de sobrecarga que las apague?",
+      "numerales": [
+        "3.28.4.7",
+        "3.17.22"
+      ],
+      "respuesta": "No: solo protección contra cortocircuito, para que no la apague una sobrecarga.",
+      "comprobar": "solo se debe instalar la protección contra cortocircuito"
+    },
+    {
+      "pregunta": "¿Un ascensor viejo está cubierto por el reglamento?",
+      "numerales": [
+        "3.1.1",
+        "3.28.4.2"
+      ],
+      "respuesta": "Lo construido antes de mayo de 2005 debe garantizar que no sea de alto riesgo."
+    },
+    {
+      "pregunta": "¿De qué material puede ser la caja donde va un interruptor?",
+      "numerales": [
+        "2.3.4.1.1",
+        "3.17.5"
+      ],
+      "respuesta": "Metálica o no metálica, con los requisitos de espesor y de fuego de cada una.",
+      "comprobar": "no metálicas"
+    },
+    {
+      "pregunta": "¿Qué cables se usan en un teatro para que no boten humo tóxico?",
+      "numerales": [
+        "3.28.3.3.2",
+        "3.28.3.3.1",
+        "2.3.10.2",
+        "3.17.13"
+      ],
+      "respuesta": "Con aislamiento libre de halógenos y baja emisión de humo."
+    },
+    {
+      "pregunta": "el conductor de tierra puede ser más delgado que el de la fase?",
+      "numerales": [
+        "3.12.2.3"
+      ],
+      "respuesta": "Sí, según la Tabla 250-122 de la NTC 2050.",
+      "comprobar": "Tabla 250-122"
+    },
+    {
+      "pregunta": "¿A cuántos metros del piso debe pasar una línea de 34,5 kV en un potrero?",
+      "numerales": [
+        "3.10.2"
+      ],
+      "respuesta": "5,6 m como mínimo.",
+      "comprobar": "44/34,5/33 5,6"
+    },
+    {
+      "pregunta": "¿Las tapas de las cámaras subterráneas tienen que aguantar peso?",
+      "numerales": [
+        "3.20.6.3"
+      ],
+      "respuesta": "Deben quedar aseguradas a la cámara para evitar accidentes de peatones y vehículos, y los ductos cumplen la carga estructural.",
+      "comprobar": "Las tapas deben tener mecanismos de sujeción"
+    },
+    {
+      "pregunta": "a qué profundidad entierro un cable de baja tensión en el jardín",
+      "numerales": [
+        "3.20.6.3"
+      ],
+      "respuesta": "La de la Tabla 300.5 de la NTC 2050 si es dentro de la propiedad.",
+      "comprobar": "Tabla 300.5"
+    },
+    {
+      "pregunta": "¿Quién puede dirigir la construcción de una línea de media tensión?",
+      "numerales": [
+        "3.2.1",
+        "3.2.2"
+      ],
+      "respuesta": "Una persona competente con la matrícula profesional que la ley pide para esa actividad.",
+      "comprobar": "ompeten"
+    },
+    {
+      "pregunta": "¿Qué matrícula necesita la persona que hace la instalación eléctrica?",
+      "numerales": [
+        "3.2.1"
+      ],
+      "respuesta": "La de ingeniero, tecnólogo o técnico electricista, según el alcance de cada una.",
+      "comprobar": "écnicos electricistas"
+    },
+    {
+      "pregunta": "¿Qué pasa si el inspector encuentra que la instalación no cumple?",
+      "numerales": [
+        "4.3.1"
+      ],
+      "respuesta": "Entrega por escrito las no conformidades y se programa otra visita.",
+      "comprobar": "no conformidades"
+    },
+    {
+      "pregunta": "¿Cuántos circuitos mínimos debe tener un apartamento?",
+      "numerales": [
+        "3.28.1"
+      ],
+      "respuesta": "Los de la lista para viviendas de menos de 50 m² y hasta 7 kVA; las demás, según la NTC 2050.",
+      "comprobar": "mínimo con los siguientes circuitos"
+    },
+    {
+      "pregunta": "los tomas de la cocina y el baño tienen que ser GFCI?",
+      "numerales": [
+        "3.28.1"
+      ],
+      "respuesta": "Sí, en los sitios que dice la sección 210.8 de la NTC 2050. También sirve un diferencial en el tablero.",
+      "comprobar": "interruptor de circuito por falla a tierra"
+    },
+    {
+      "pregunta": "¿Qué cuidado hay con la electricidad estática en un sitio con gases?",
+      "numerales": [
+        "3.28.3.1",
+        "1.5.1.3"
+      ],
+      "respuesta": "Se trata como fuente de ignición en el área clasificada: se evita la carga y se descarga a tierra.",
+      "comprobar": "lectricidad estática"
+    }
+  ],
+  "fuera": [
+    "¿a qué altura se pone el medidor?",
+    "¿Cuál es el calibre mínimo para el cable de los tomas?",
+    "¿Se puede poner una lámpara encima de la ducha?",
+    "¿Cuánto cobra un inspector por hacer la visita del RETIE?",
+    "¿Cuántos lux necesita una oficina?",
+    "¿Cuánto me pagan por la energía que le vendo a la red?",
+    "¿Qué factor de demanda uso para una lavadora?",
+    "¿Cómo programo el variador de velocidad de una bomba?",
+    "¿Cuántos conductores 12 AWG caben en un tubo de media pulgada?",
+    "¿Qué ampacidad tiene un cable 4/0 de aluminio a 75 grados?",
+    "¿Cómo reinicio el medidor inteligente?",
+    "¿Qué torque lleva el tornillo de un breaker de 100 A de tal marca?",
+    "¿Cuánto vale una acometida con EPM?"
+  ],
+  "descartadas": [
+    {
+      "pregunta": "¿Se puede poner el tablero dentro de un clóset?",
+      "por": "el RETIE solo pide que el tablero sea accesible; el clóset lo trata la NTC 2050"
+    },
+    {
+      "pregunta": "la planta de emergencia puede quedar en el sótano?",
+      "por": "el RETIE no dice dónde va la planta, solo el drenaje del sótano"
+    },
+    {
+      "pregunta": "¿Se puede tirar el cable suelto por encima del cielo raso, sin tubería?",
+      "por": "el RETIE habla de tuberías en el cielo raso, no de cable suelto"
+    },
+    {
+      "pregunta": "qué hago con un transformador que tiene PCB en el aceite",
+      "por": "el RETIE solo pide que el transformador esté libre de PCB, no dice qué hacer con el aceite"
+    },
+    {
+      "pregunta": "¿Los ductos de la escalera de emergencia pueden llevar cables?",
+      "por": "el RETIE no lo trata"
+    },
+    {
+      "pregunta": "¿Puedo usar un breaker para prender y apagar las luces de una bodega todos los días?",
+      "por": "el RETIE solo lo prohíbe en hospitales"
+    },
+    {
+      "pregunta": "¿Cuánto tiempo puede durar una instalación provisional de obra?",
+      "por": "casi igual a una con que se entrenó el buscador"
+    },
+    {
+      "pregunta": "¿Cómo se mide la resistencia de la puesta a tierra?",
+      "por": "casi igual a una con que se entrenó el buscador"
+    },
+    {
+      "pregunta": "¿Sirve un certificado de producto de otro país?",
+      "por": "casi igual a una con que se entrenó el buscador"
+    }
+  ]
+}

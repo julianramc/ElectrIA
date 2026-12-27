@@ -26,7 +26,8 @@ export interface Hallazgo {
   seguro: boolean;
 }
 export interface Buscador {
-  buscar(pregunta: string, limite?: number): Hallazgo[];
+  /** Lo que contesta la pregunta, del mejor al peor. Nada si ni el mejor alcanza el puntaje mínimo; con `aunqueDude`, lo más parecido que comparta alguna palabra con ella. */
+  buscar(pregunta: string, limite?: number, aunqueDude?: boolean): Hallazgo[];
   articulo(numeral: string, libro?: number): Articulo | undefined;
   /** Parte un texto en trozos y marca las palabras que responden a la pregunta. */
   marcar(pregunta: string, texto: string): { texto: string; marca: boolean }[];
@@ -186,7 +187,7 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS, apr
   /** Los ensayos de laboratorio de un producto y los formatos de inspección repiten las palabras de medio reglamento, y casi nunca son la respuesta. */
   const previo = (a: Articulo) => (a.tipo === 'anexo' ? pesos.anexos : /^Ensayos? m[ií]nimos?/i.test(a.titulo) ? pesos.ensayos : 1);
 
-  function buscar(pregunta: string, limite = 5): Hallazgo[] {
+  function buscar(pregunta: string, limite = 5, aunqueDude = false): Hallazgo[] {
     const numeral = /^\s*(?:art[íi]culo\s+|numeral\s+)?(\d+(?:\.\d+)+)\.?\s*$/i.exec(pregunta)?.[1];
     if (numeral && porNumeral.has(numeral)) {
       return porNumeral.get(numeral)!.slice(0, limite).map((articulo) => ({ articulo, pasaje: articulo.texto[0]?.texto ?? '', pagina: articulo.texto[0]?.pagina ?? articulo.pagina, orden: [], puntaje: 1, cobertura: 1, seguro: true }));
@@ -248,7 +249,8 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS, apr
     hallazgos.sort((a, b) => b.puntaje - a.puntaje);
     // Si ni el mejor habla de lo que se pregunta, es más honesto decir que no está. Una pregunta larga cuenta el caso además de preguntar, y esas palabras bajan el puntaje de todos: se le pide menos.
     const largo = pregunta.split(/\s+/).length, minimo = enUso ? pesos.minimoAprendido * Math.min(1, Math.max(0.7, 16 / largo)) : pesos.minimo;
-    return hallazgos.length && hallazgos[0].puntaje >= minimo ? hallazgos.slice(0, limite).map((h) => ({ ...h, orden: vistas.get(h)!.filter(([v]) => v > 0).sort((a, b) => b[0] - a[0]).slice(0, 12).map(([, j]) => ({ pasaje: completo(j), puesto: j })) })) : [];
+    const van = aunqueDude ? hallazgos.filter((h) => h.cobertura > 0) : hallazgos.length && hallazgos[0].puntaje >= minimo ? hallazgos : [];
+    return van.slice(0, limite).map((h) => ({ ...h, orden: vistas.get(h)!.filter(([v]) => v > 0).sort((a, b) => b[0] - a[0]).slice(0, 12).map(([, j]) => ({ pasaje: completo(j), puesto: j })) }));
   }
 
   function marcar(pregunta: string, texto: string) {
