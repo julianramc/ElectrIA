@@ -2,10 +2,10 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 27 dic 2026 · Rama: `fase-7-3c-financiero` (parte de `fase-7-5b-retilap`, la del PR 40) · Base: LV Design Studio v2.559.0
+Actualizado: 27 dic 2026 · Rama: `fase-7-6b-preinspeccion` (parte de `fase-7-3c-financiero`, la del PR 41) · Base: LV Design Studio v2.559.0
 
-**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, y la 7.3c, análisis financiero solar.
-El 25 dic pidió seguir de corrido con 7.6b, 7.7a y 7.7b, cada una en su rama y su PR, sin unir ninguno. Lo que se encontró al planear la fase está abajo, en «Fase 7».
+**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, la 7.3c, análisis financiero solar, y la 7.6b, lista de pre-inspección RETIE.
+El 25 dic pidió seguir de corrido con 7.7a y 7.7b, cada una en su rama y su PR, sin unir ninguno. Lo que se encontró al planear la fase está abajo, en «Fase 7».
 
 **De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
@@ -21,6 +21,7 @@ El 25 dic pidió seguir de corrido con 7.6b, 7.7a y 7.7b, cada una en su rama y 
 8. **#39** (`fase-7-4-guias-calculadas`): la 7.4. Va encima del #38.
 9. **#40** (`fase-7-5b-retilap`): la 7.5b. Va encima del #39.
 10. **#41** (`fase-7-3c-financiero`): la 7.3c. Va encima del #40.
+11. **#42** (`fase-7-6b-preinspeccion`): la 7.6b. Va encima del #41.
 
 Cada uno parte del anterior: al unir uno, se le cambia la base al siguiente a `main`. Los demás de la Fase 7 salen de `main` cuando estos estén unidos.
 
@@ -567,6 +568,12 @@ Al contrastar el pedido con el código y las normas quedó esto, para no repetir
   - **Lo común:** `cerrarCircuito` (`circuitoCompleto.ts`) sube el calibre hasta cumplir la caída y pone tierra y tubería; lo usan el circuito normal y el del motor. Las guías calculan para tubo PVC SCH 40, cobre de 90 °C y 40 °C de ambiente (`SITIO`, en `src/guias/comun.ts`).
   - **Motor:** sin el factor de potencia de la placa se usa el que da la mayor caída (cos φ = R ÷ Z). El breaker puede pasar de lo que aguanta el cable, 430.52, y la guía explica por qué. El dial va con la corriente de la placa.
   - **3D:** un cable con `calibre` se dibuja en su proporción real frente al 12 AWG, y puede llevar `rotulo`.
+- **Pre-inspección RETIE (7.6b), hecha el 27 dic 2026:** los puntos están en `src/data/retie/preinspeccion.ts`, con frases nuestras y el numeral de cada uno; se compararon dos veces con el texto de la resolución. `src/calc/co/preinspeccion.ts` escoge los que tocan y arma las propuestas del diseño (`PROPUESTAS`, una por `id`).
+  - **Se guarda** en `project.preinspeccion` lo que marcó la persona. El `id` de un punto no se cambia: es la clave. Si se borra un punto, la marca vieja no estorba.
+  - **El tipo de obra** sale del proyecto (`tiposDe`) hasta que la persona lo cambie.
+  - **Una propuesta con `estado`** se puede aceptar; sin `estado` es solo un dato. Lo que exige probar algo en el sitio, como que dispare el GFCI, nunca se propone como «Cumple».
+  - **Si se marca «Cumple» y el diseño dice que no,** la pantalla y el PDF lo muestran.
+  - **El umbral de batería** es el del RETIE (L3, Tabla 3.17.3.a): 20 kWh en litio, 70 en plomo y 10 en lo que no está en la tabla. La app no sabe la tecnología, así que solo descarta por debajo de 10.
 - **Análisis financiero solar (7.3c), hecha el 27 dic 2026:** `src/calc/fv/financiero.ts` arma un renglón por concepto y por año, y de la suma saca VPN, TIR y retorno. La tarjeta es `FinanzasSolar.tsx`; el informe solar y la memoria usan el mismo resultado (`disenoFv(p).finanzas`).
   - **El ahorro** es el de la liquidación CREG 174, o el que se escriba a mano (`pv.finanzas.ahorro_COP`), que sirve también para un sistema sin red. El costo se puede traer del presupuesto: suma las líneas `pv-` con su AIU.
   - **Con las alzas en cero** todo queda en pesos de hoy, y la tasa de descuento va sin inflación.

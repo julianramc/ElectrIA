@@ -7,6 +7,7 @@ import type { MainView } from '../views';
 import { changedSinceRevision } from '../model/revisions';
 import { inScope, viewInScope, type ScopeId } from '../model/brief';
 import type { TodoItem } from './dashboard';
+import { preinspeccionLista } from './co/preinspeccion';
 import { openTenderQueries, reviewSummary } from '../model/reviewComments';
 import { gateOf, ifcIssued, splitByStage, STAGE_INFO, stageIndex, stagesOf, viewStage, type DesignStage, type StageGate } from '../model/designStage';
 export interface ReadinessStage { id: string; label: string; done: boolean; detail: string; go: MainView | 'settings'; /** false when the project's scope leaves this stage out (it stays reachable, but is not counted). */ applicable: boolean }
@@ -85,6 +86,7 @@ export function stageChecklist(p: Project, d: Dashboard, run?: CalcRun, stale: S
     ifc: [
       { label: tr('Review comments closed'), done: rv.open === 0 && rv.reReview === 0, go: 'review' },
       { label: tr('Checks re-run and pass'), done: r('resolve').done, go: 'dashboard' },
+      ...(p.perfil === 'co' ? [{ label: tr('Pre-inspección RETIE sin pendientes'), done: !!p.preinspeccion && preinspeccionLista(p), go: 'preinspeccion' as const }] : []),
       { label: tr('IFC issued'), done: ifcIssued(p), go: 'revisions' },
       { label: tr('No change since IFC'), done: ifcIssued(p) && !changedSinceRevision(p), go: 'modifications' }
     ]

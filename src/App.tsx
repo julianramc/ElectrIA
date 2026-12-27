@@ -43,6 +43,7 @@ const SelectionStudy = lazy(() => import('./components/studies/SelectionStudy'))
 const AcometidaNormas = lazy(() => import('./components/AcometidaNormas'));
 const TransformadorNormas = lazy(() => import('./components/TransformadorNormas'));
 const RedAereaNormas = lazy(() => import('./components/RedAereaNormas'));
+const PreinspeccionNormas = lazy(() => import('./components/PreinspeccionNormas'));
 const MemoriaNormas = lazy(() => import('./components/MemoriaNormas'));
 const PuestaTierraNormas = lazy(() => import('./components/PuestaTierraNormas'));
 const ProteccionesNormas = lazy(() => import('./components/ProteccionesNormas'));
@@ -267,11 +268,11 @@ const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator
 
 /** Pages the ⌘K palette can open, named as on the ribbon. */
 /** Páginas que solo tienen sentido con las normas de Colombia. */
-const SOLO_COLOMBIA: readonly MainView[] = ['acometida', 'transformador', 'red-aerea'];
+const SOLO_COLOMBIA: readonly MainView[] = ['acometida', 'transformador', 'red-aerea', 'preinspeccion'];
 const PALETTE_PAGES: [MainView, string][] = [
   ['design', tr('Design (SLD)')], ['cad', tr('Design CAD')], ['dashboard', tr('Overview')], ['building', tr('Building')], ['load-assessment', tr('Load assessment')], ['load-schedule', tr('Load schedule')], ['sheets', tr('Sheets')], ['specification', tr('Specification')], ['panels', tr('Panels')], ['mv-side', tr('MV side')],
   ['space-planning', tr('Space plan')], ['substation-area', tr('Substation area')], ['enclosure', tr('Enclosure sizing')], ['earth-schematic', tr('Earth pits')],
-  ['busbar', tr('Busbar riser')], ['calculators', tr('Quick calcs')], ['acometida', tr('Acometida')], ['transformador', tr('Transformador')], ['red-aerea', tr('Red aérea')], ['voltage-drop', tr('Voltage drop')], ['engines', tr('Load flow')], ['earthing', tr('Earthing')],
+  ['busbar', tr('Busbar riser')], ['calculators', tr('Quick calcs')], ['acometida', tr('Acometida')], ['transformador', tr('Transformador')], ['red-aerea', tr('Red aérea')], ['preinspeccion', tr('Pre-inspección RETIE')], ['voltage-drop', tr('Voltage drop')], ['engines', tr('Load flow')], ['earthing', tr('Earthing')],
   ['coordination', tr('Protection coordination')], ['selection', tr('Breaker & cable selection')], ['sizing', tr('Transformer & generator sizing')], ['pfc', tr('Power factor')],
   ['ups', tr('UPS & battery')], ['solar', tr('Solar PV')], ['lightning', tr('Lightning protection')], ['drawings', tr('Drawings')], ['drawing-register', tr('Drawing register')],
   ['cable-schedule', tr('Cable schedule')], ['cable-tray', tr('Cable trays')], ['equipment', tr('Equipment schedule')], ['boq', tr('Bill of quantities (BOQ)')],
@@ -2409,6 +2410,7 @@ export default function App() {
             {STUDY_VIEWS.includes(view) && <StaleBanner stale={stale} onRun={runNow} what="the results on this page" />}
             {view === 'voltage-drop' && <VoltageDropStudy project={project} calcProject={calcProject} stale={staleKeys.length > 0} onChange={setProject} onStatus={setStatus} />}
             {view === 'red-aerea' && <RedAereaNormas project={project} onChange={(p) => setProject(p, { step: true })} />}
+            {view === 'preinspeccion' && <PreinspeccionNormas project={project} onChange={(p) => setProject(p, { step: true })} onStatus={setStatus} />}
             {view === 'transformador' && <TransformadorNormas project={project} onChange={(p) => setProject(p, { step: true })} />}
             {view === 'acometida' && <AcometidaNormas project={project} onChange={(p) => setProject(p, { step: true })} />}
             {view === 'earthing' && project.perfil === 'co' && <PuestaTierraNormas project={project} onChange={(p) => setProject(p, { step: true })} />}
