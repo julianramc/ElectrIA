@@ -23,7 +23,8 @@ import { grupoDe, tramoPropio_m } from '../calc/co/tuberiaCompartida';
 import { notaAislamientos } from '../calc/co/aislamientoCircuito';
 import { tuberiaCircuito } from '../calc/co/tuberiaCircuito';
 import { evaluateFeeder, sourceAssumed } from '../calc/electrical';
-import { disenoFv } from '../calc/fv/proyecto';
+import { supuestosEnTexto } from '../calc/fv/financiero';
+import { disenoFv, supuestosDe } from '../calc/fv/proyecto';
 import { connectedPhaseKw } from '../calc/panelDemand';
 import type { Estado, Ref, Resultado } from '../calc/resultado';
 import { boardDemandKva } from '../calc/sizing';
@@ -228,6 +229,10 @@ function solar(p: Project): Capitulo {
   if (d.anio) c.calculos.push({ titulo: 'Energía del año', principal: v ? `${n(v.ac_kWh, 0)} kWh` : undefined, resultado: d.anio });
   if (d.flujos) c.calculos.push({ titulo: 'Consumo que cubre el sol', principal: f ? `${n(f.cubierto_pct, 1)} %` : undefined, resultado: d.flujos });
   if (d.liquidacion) c.calculos.push({ titulo: 'Excedentes, CREG 174', principal: l ? `${pesos(l.ahorro_COP)} al año` : undefined, resultado: d.liquidacion });
+  const z = d.finanzas?.valor, signo = (x: number) => `${x < 0 ? '−' : ''}${pesos(Math.abs(x))}`;
+  if (d.finanzas) c.calculos.push({ titulo: 'Análisis financiero', principal: z ? (z.retorno_anios === null ? 'La inversión no se recupera' : `Se recupera en ${n(z.retorno_anios, 1)} años`) : undefined, resultado: d.finanzas });
+  if (z) c.tablas.push({ titulo: 'Supuestos financieros', encabezados: ['Supuesto', 'Valor'], filas: supuestosEnTexto(supuestosDe(d.pv, d.liquidacion)) },
+    { titulo: 'Flujo de caja', encabezados: ['Año', 'Entra o sale (COP)', 'Acumulado (COP)'], filas: z.flujo_COP.map((x, k) => [String(k), signo(x), signo(z.acumulado_COP[k])]) });
   return c;
 }
 

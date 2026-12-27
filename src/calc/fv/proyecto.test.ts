@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cargarCiudad } from '../../data/radiacion';
 import { sampleProject } from '../../data/sampleProject';
 import { viviendaEjemplo } from '../../data/viviendaEjemplo';
+import { memoria } from '../../docs/memoria';
 import { buildPvReportHtml } from '../../docs/upsSolarReport';
 import { pvToSld } from '../../model/pvFeeder';
 import type { Project } from '../../types';
@@ -12,6 +13,7 @@ import { acConnection, PV_DEFAULTS, sizePv, type PvSystem } from '../solar';
 import referencia from './medellin.anual.json';
 import { BATERIA_INICIAL } from './bateria';
 import type { AlmacenamientoFv } from './flujos';
+import { costoSolarDelPresupuesto } from './costoPresupuesto';
 import { disenoFv } from './proyecto';
 
 const MEDELLIN = await cargarCiudad('medellin');
@@ -117,6 +119,41 @@ describe('excedentes del proyecto (CREG 174)', () => {
     const p = con({ tarifaCreg: { cuv_COPkWh: 900, cv_COPkWh: 100, bolsa_COPkWh: 300, mes: 'EPM, diciembre de 2026' } }), { pv, r, anio, flujos, liquidacion } = disenoFv(p);
     const html = buildPvReportHtml(p, pv, r, anio, flujos, liquidacion);
     for (const t of ['CUv 900,00', 'EPM, diciembre de 2026', 'Resolución CREG 174 de 2021', 'a favor']) expect(html).toContain(t);
+  });
+});
+
+describe('si el sistema del proyecto se paga', () => {
+  const con = (finanzas?: PvSystem['finanzas'], x: Partial<PvSystem> = {}) => cincoKwp({ almacenamiento: { consumo: { mensual_kWh: 300 } }, tarifaCreg: { cuv_COPkWh: 900, cv_COPkWh: 100, bolsa_COPkWh: 300 }, finanzas, ...x });
+  it('toma el ahorro de la liquidación CREG 174, sin desgaste ni alzas en el primer año', () => {
+    const { liquidacion, finanzas } = disenoFv(con({ inversion_COP: 20e6 }));
+    expect(finanzas!.valor!.flujo_COP.slice(0, 2)).toEqual([-20e6, liquidacion!.valor!.ahorro_COP]);
+    expect(finanzas!.valor!.flujo_COP).toHaveLength(26);
+  });
+  it('un ahorro escrito a mano manda, también en un sistema sin red', () => {
+    expect(disenoFv(con({ inversion_COP: 20e6, ahorro_COP: 3e6 })).finanzas!.valor!.flujo_COP[1]).toBe(3e6);
+    expect(disenoFv(con({ inversion_COP: 20e6, ahorro_COP: 3e6 }, { almacenamiento: { consumo: { mensual_kWh: 300 }, aislado: true, bateria: BATERIA_INICIAL } })).finanzas!.valor!.flujo_COP[1]).toBe(3e6);
+  });
+  it('sin costo escrito, o fuera de Colombia, no hay análisis', () => {
+    expect(disenoFv(con()).finanzas).toBeUndefined();
+    expect(disenoFv({ ...sampleProject, radiacion: MEDELLIN, pv: con({ inversion_COP: 20e6 }).pv }).finanzas).toBeUndefined();
+  });
+  it('trae del presupuesto solo los equipos solares, con su AIU, y cuenta los que no tienen precio', () => {
+    const p = con(), clave = buildBom(p).find((x) => x.key.startsWith('pv-module'))!.key;
+    expect(costoSolarDelPresupuesto(p)).toBeNull();
+    // 10 paneles × 600.000 = 6 millones; con 10 % de administración, 6,6; y el 19 % de IVA, 1.254.000.
+    const q: Project = { ...p, priceList: { id: 'x', name: 'x', rates: { [clave]: { rate: 600000, labour: 0 }, 'mcb:20': { rate: 1e6 } } } as unknown as Project['priceList'], boq: { aiu: { administracion_pct: 10, iva: 'total' } } as Project['boq'] };
+    const c = costoSolarDelPresupuesto(q)!;
+    expect([c.inversion_COP, c.iva_COP]).toEqual([6600000, 1254000]);
+    expect(c.faltan).toBeGreaterThan(3);
+  });
+  it('el reporte y la memoria dicen lo mismo, con sus supuestos', () => {
+    const p = con({ inversion_COP: 20e6, descuento_pct: 7, inversor_COP: 4e6, inversor_anios: 12, contribuyente: 'negocio', renta_pct: 35, incentivos: ['deduccion'], rentaLiquida_COP: 50e6 });
+    const { pv, r, anio, flujos, liquidacion, finanzas } = disenoFv(p), anios = finanzas!.valor!.retorno_anios!.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const html = buildPvReportHtml(p, pv, r, anio, flujos, liquidacion, finanzas);
+    for (const t of ['¿Se paga?', '$ 20.000.000 sin IVA', '$ 4.000.000 cada 12 años', 'Negocio con contabilidad, con renta del 35 %', 'Deducción de renta', 'Renta e incentivos', `<b>${anios} años</b>`]) expect(html).toContain(t);
+    const c = memoria(p, { capitulos: ['solar'] }).capitulos[0];
+    expect(c.calculos.find((x) => x.titulo === 'Análisis financiero')!.principal).toBe(`Se recupera en ${anios} años`);
+    expect(c.tablas.find((x) => x.titulo === 'Flujo de caja')!.filas).toHaveLength(26);
   });
 });
 

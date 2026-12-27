@@ -2,9 +2,8 @@ import { useId, useState } from 'react';
 import { MESES } from '../../util/meses';
 import { numero } from './componentes';
 
-
 /** Paso redondo (1, 2 o 5 por una potencia de 10) para que la escala tenga dos o tres líneas. */
-function escalaDe(max: number): number[] {
+export function escalaDe(max: number): number[] {
   if (!(max > 0)) return [0];
   const bruto = max / 2, base = 10 ** Math.floor(Math.log10(bruto));
   const paso = Math.max(...[1, 2, 5].map((k) => k * base).filter((k) => k <= bruto));

@@ -2,10 +2,10 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 27 dic 2026 · Rama: `fase-7-5b-retilap` (parte de `fase-7-4-guias-calculadas`, la del PR 39) · Base: LV Design Studio v2.559.0
+Actualizado: 27 dic 2026 · Rama: `fase-7-3c-financiero` (parte de `fase-7-5b-retilap`, la del PR 40) · Base: LV Design Studio v2.559.0
 
-**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, y la 7.5b, alumbrado con RETILAP.
-El 25 dic pidió seguir de corrido con 7.3c, 7.6b, 7.7a y 7.7b, cada una en su rama y su PR, sin unir ninguno. Lo que se encontró al planear la fase está abajo, en «Fase 7».
+**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, y la 7.3c, análisis financiero solar.
+El 25 dic pidió seguir de corrido con 7.6b, 7.7a y 7.7b, cada una en su rama y su PR, sin unir ninguno. Lo que se encontró al planear la fase está abajo, en «Fase 7».
 
 **De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
@@ -20,6 +20,7 @@ El 25 dic pidió seguir de corrido con 7.3c, 7.6b, 7.7a y 7.7b, cada una en su r
 7. **#38** (`fase-7-1b-enlaces-windows`): la 7.1b. Va encima del #37.
 8. **#39** (`fase-7-4-guias-calculadas`): la 7.4. Va encima del #38.
 9. **#40** (`fase-7-5b-retilap`): la 7.5b. Va encima del #39.
+10. **#41** (`fase-7-3c-financiero`): la 7.3c. Va encima del #40.
 
 Cada uno parte del anterior: al unir uno, se le cambia la base al siguiente a `main`. Los demás de la Fase 7 salen de `main` cuando estos estén unidos.
 
@@ -566,7 +567,13 @@ Al contrastar el pedido con el código y las normas quedó esto, para no repetir
   - **Lo común:** `cerrarCircuito` (`circuitoCompleto.ts`) sube el calibre hasta cumplir la caída y pone tierra y tubería; lo usan el circuito normal y el del motor. Las guías calculan para tubo PVC SCH 40, cobre de 90 °C y 40 °C de ambiente (`SITIO`, en `src/guias/comun.ts`).
   - **Motor:** sin el factor de potencia de la placa se usa el que da la mayor caída (cos φ = R ÷ Z). El breaker puede pasar de lo que aguanta el cable, 430.52, y la guía explica por qué. El dial va con la corriente de la placa.
   - **3D:** un cable con `calibre` se dibuja en su proporción real frente al 12 AWG, y puede llevar `rotulo`.
-- **RETILAP (7.5b), hecha el 25 dic 2026:** rige la Resolución 40286 del 23 jun 2026, que es pública. `iluminacion.ts` compara un recinto con los lux y el VEEI; `alumbradoRecinto.ts` cuenta las luminarias de uno rectangular; `lugarCuarto.ts` dice qué fila le toca a cada tipo de cuarto y `alumbradoProyecto.ts` revisa los del plano.
+- **Análisis financiero solar (7.3c), hecha el 27 dic 2026:** `src/calc/fv/financiero.ts` arma un renglón por concepto y por año, y de la suma saca VPN, TIR y retorno. La tarjeta es `FinanzasSolar.tsx`; el informe solar y la memoria usan el mismo resultado (`disenoFv(p).finanzas`).
+  - **El ahorro** es el de la liquidación CREG 174, o el que se escriba a mano (`pv.finanzas.ahorro_COP`), que sirve también para un sistema sin red. El costo se puede traer del presupuesto: suma las líneas `pv-` con su AIU.
+  - **Con las alzas en cero** todo queda en pesos de hoy, y la tasa de descuento va sin inflación.
+  - **Negocio con contabilidad:** lo que deja de gastar en energía ya no le baja la renta, así que el ahorro paga impuesto. Sin eso, el resultado sale mejor de lo que es.
+  - **La TIR** es `null` si no hay una sola. Se busca entre −95 % y 1.000 %.
+  - **Por leer:** la Ley 2646 de 2026 en su texto oficial. Lo que dice la pantalla del IVA desde 2029 sale de la prensa.
+- **RETILAP (7.5b), hecha el 27 dic 2026:** rige la Resolución 40286 del 23 jun 2026, que es pública. `iluminacion.ts` compara un recinto con los lux y el VEEI; `alumbradoRecinto.ts` cuenta las luminarias de uno rectangular; `lugarCuarto.ts` dice qué fila le toca a cada tipo de cuarto y `alumbradoProyecto.ts` revisa los del plano.
   - **Se guarda en el cuarto** (`BuildingRoom.alumbrado`) lo que se usó al ponerle las luces. La memoria recalcula con las que haya puestas, así que borrar una se nota. Las que no tienen lúmenes ni vatios no se revisan, y lo dice.
   - **La vivienda** no tiene exigencia en sus áreas privadas: sale «Sin exigencia» y no «Cumple». Los corredores de un edificio con viviendas usan el VEEI de zonas comunes residenciales.
   - **Valores verticales** (tableros, estanterías): el método no los calcula y queda en «Revisar».

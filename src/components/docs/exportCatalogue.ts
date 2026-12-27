@@ -65,7 +65,7 @@ export interface ExportContext {
 }
 
 /** El reporte solar con el mismo diseño y la misma energía que muestra la página. */
-const informeFv = ({ project }: ExportContext) => { const { pv, r, anio, flujos, liquidacion } = disenoFv(project); return buildPvReportHtml(project, pv, r, anio, flujos, liquidacion); };
+const informeFv = ({ project }: ExportContext) => { const { pv, r, anio, flujos, liquidacion, finanzas } = disenoFv(project); return buildPvReportHtml(project, pv, r, anio, flujos, liquidacion, finanzas); };
 
 /** One PDF of a document (a document can be several, e.g. one load schedule per board). */
 export interface ExportPart { title: string; file: string; html: string; page: PdfPage }

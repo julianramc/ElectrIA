@@ -1,7 +1,7 @@
 import { marcaParte } from '../../model/criterio';
 import { MarcaCriterio } from '../PerfilNormas';
 import { tr } from '../../idioma';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { Project } from '../../types';
 import { INVERTER_KW, VMP_COEFF_ESTIMATE_PCT, acConnection, type PvInverter, type PvMode, type PvPanel, type PvSystem } from '../../calc/solar';
 import { pvConnection, pvToSld } from '../../model/pvFeeder';
@@ -14,11 +14,13 @@ import { letraFase } from '../../calc/co/tablero';
 import { sizeText } from '../../calc/cableTable';
 import { esTrifilar, fasesDe } from '../../calc/sistema';
 import { instalacionFv, type InstalacionFv } from '../../calc/fv/instalacion';
+import { costoSolarDelPresupuesto } from '../../calc/fv/costoPresupuesto';
 import { disenoFv, tarifaCregDe } from '../../calc/fv/proyecto';
 import { resumenRadiacion, type DatosSolares } from '../../calc/fv/datosSolares';
 import ConsumoBateria from '../ConsumoBateria';
 import EnergiaAnual from '../EnergiaAnual';
 import ExcedentesCreg from '../ExcedentesCreg';
+import FinanzasSolar from '../FinanzasSolar';
 import RadiacionSitio from '../RadiacionSitio';
 
 const f1 = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 1 });
@@ -36,7 +38,7 @@ export default function SolarStudy({ project, onChange, onStatus, onGuia }: {
   /** Colombia: abre la guía de instalación de este sistema, con sus números. */
   onGuia?: (g: InstalacionFv) => void;
 }) {
-  const { pv: s, r, anio, flujos, liquidacion, hayEnergia } = disenoFv(project);
+  const { pv: s, r, anio, flujos, liquidacion, finanzas, hayEnergia } = disenoFv(project);
   const trifilar = esTrifilar(project), co = project.perfil === 'co', conSitio = co || !!project.radiacion;
   const set = (p: Partial<PvSystem>, step = false) => onChange({ ...project, pv: { ...s, ...p } }, step);
   const setPanel = (p: Partial<PvPanel>) => set({ panel: { ...s.panel, ...p } });
@@ -52,6 +54,7 @@ export default function SolarStudy({ project, onChange, onStatus, onGuia }: {
   const existing = project.feeders.find((f) => f.id === pvId);
   const acKw = r.inverters * s.inverter.acKw;
   const [busy, setBusy] = useState(false);
+  const presupuesto = useMemo(() => (co && project.pv ? costoSolarDelPresupuesto(project) : null), [co, project]);
   const conn = r.inverters ? pvConnection(project, s, r, target) : undefined;
   const guia = co && onGuia ? instalacionFv(project, conn?.ok ? conn.text : undefined) : undefined;
 
@@ -69,7 +72,7 @@ export default function SolarStudy({ project, onChange, onStatus, onGuia }: {
   async function exportPdf() {
     setBusy(true);
     try {
-      const m = await savePdf(tr`${safeFileName(project.name)} - Solar PV sizing.pdf`, buildPvReportHtml(project, s, r, anio, flujos, liquidacion), { pageSize: 'A4', landscape: false, cssPages: true }, { output: 'pvReport', project });
+      const m = await savePdf(tr`${safeFileName(project.name)} - Solar PV sizing.pdf`, buildPvReportHtml(project, s, r, anio, flujos, liquidacion, finanzas), { pageSize: 'A4', landscape: false, cssPages: true }, { output: 'pvReport', project });
       if (m) onStatus(m);
     } finally {
       setBusy(false);
@@ -100,6 +103,7 @@ export default function SolarStudy({ project, onChange, onStatus, onGuia }: {
       </div>
       {anio?.valor && <ConsumoBateria pv={s} flujos={flujos} onCambio={(almacenamiento) => set({ almacenamiento }, true)} />}
       {liquidacion && flujos?.valor && <ExcedentesCreg tarifa={tarifaCregDe(s)} capacidadAC_kW={acKw} flujos={flujos.valor} liquidacion={liquidacion} onCambio={(tarifaCreg) => set({ tarifaCreg, tariff: undefined }, true)} />}
+      {co && anio?.valor && <FinanzasSolar pv={s} finanzas={finanzas} presupuesto={presupuesto} liquidacion={liquidacion} onCambio={(x) => set({ finanzas: x }, true)} />}
       <div className="sr-grid">
         <section className="sr-box">
           <h4>{tr('Array')}</h4>

@@ -5,6 +5,7 @@ import { DEFAULT_INVERTER, PV_DEFAULTS, sizePv, type PvResult, type PvSystem, ty
 import { esTrifilar } from '../sistema';
 import { simularAnio, type AnioFv, type SistemaFv } from './anio';
 import { abrirDatosSolares, resumenRadiacion, type DatosSolares } from './datosSolares';
+import { analisisFinanciero, FINANZAS_INICIAL, type Finanzas, type SupuestosFinancieros } from './financiero';
 import { simularConsumo, type AnioConConsumo } from './flujos';
 import type { Montaje } from './potencia';
 
@@ -53,12 +54,19 @@ export interface DisenoFv {
   flujos?: Resultado<AnioConConsumo | null>;
   /** Colombia, conectado a la red y con el consumo escrito: la factura con y sin paneles (CREG 174). */
   liquidacion?: Resultado<LiquidacionAnio | null>;
+  /** Colombia, con el costo del sistema escrito: si se paga. */
+  finanzas?: Resultado<Finanzas | null>;
   /** Si `r` trae energía que se pueda mostrar: calculada con el sitio o, fuera de Colombia, estimada con las horas de sol pico escritas. */
   hayEnergia: boolean;
 }
 
 /** La tarifa para la CREG 174. Un proyecto que ya tenía su tarifa por kWh la conserva como CUv. */
 export const tarifaCregDe = (pv: PvSystem): TarifaProyecto => ({ ...pv.tarifaCreg, cuv_COPkWh: pv.tarifaCreg?.cuv_COPkWh ?? pv.tariff });
+
+/** Lo que el usuario escribió, lo de partida en lo demás y el ahorro de la liquidación si no escribió otro. */
+export const supuestosDe = (pv: PvSystem, liquidacion?: Resultado<LiquidacionAnio | null>): SupuestosFinancieros => ({
+  inversion_COP: 0, ...FINANZAS_INICIAL, ...pv.finanzas, ahorro_COP: pv.finanzas?.ahorro_COP ?? liquidacion?.valor?.ahorro_COP
+});
 
 function liquidar(d: DatosSolares, pv: PvSystem, f: AnioConConsumo, capacidadAC_kW: number): Resultado<LiquidacionAnio | null> {
   const t = tarifaCregDe(pv), malo = tarifaIncompleta(t, capacidadAC_kW), { serie } = abrirDatosSolares(d);
@@ -92,8 +100,9 @@ function calcular(p: Project): DisenoFv {
   // Con el consumo escrito, el ahorro es solo lo que se deja de comprar: lo que va a la red se paga con otras reglas. Sin red no hay qué comprar.
   const evitado_kWh = a?.aislado ? undefined : flujos?.valor ? flujos.valor.consumo_kWh - flujos.valor.falta_kWh : v.ac_kWh;
   const liquidacion = p.perfil === 'co' && a && !a.aislado && flujos?.valor ? liquidar(radiacion, pv, flujos.valor, r.inverters * pv.inverter.acKw) : undefined;
+  const finanzas = p.perfil === 'co' && pv.finanzas?.inversion_COP ? analisisFinanciero(supuestosDe(pv, liquidacion)) : undefined;
   return {
-    pv, anio, flujos, liquidacion, hayEnergia: true,
+    pv, anio, flujos, liquidacion, finanzas, hayEnergia: true,
     r: {
       ...r, dailyKwh: v.diario_kWh, annualKwh: v.ac_kWh, specificYield: v.especifico_kWhkWp, prPct: v.pr_pct,
       savings: liquidacion?.valor?.ahorro_COP ?? (pv.tariff === undefined || evitado_kWh === undefined ? undefined : evitado_kWh * pv.tariff), co2Tonnes: (v.ac_kWh * pv.gridKgPerKwh) / 1000
