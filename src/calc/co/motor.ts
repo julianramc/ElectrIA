@@ -17,6 +17,25 @@ export const DISPOSITIVOS = tabla.proteccion as readonly { id: DispositivoMotor;
 interface Fila { nombre: string; potencia_hp: number; corriente_A: Partial<Record<string, number>>; pendiente?: boolean }
 export const potencias = (fases: 1 | 3): readonly Fila[] => (fases === 3 ? tabla.trifasicos : tabla.monofasicos) as readonly Fila[];
 
+/** Un HP eléctrico son 746 W exactos (NIST, SP 811, apéndice B.8). */
+export const KW_POR_HP = 0.746;
+
+/** La fila de la tabla que le toca a la potencia de una placa. Los motores hechos en kW no caen justo en un tamaño en HP (1,5 kW son 2,01 HP): hasta 1 % por
+ * encima o 2 % por debajo es el mismo tamaño, y entre dos se toma el mayor, que deja el circuito holgado. */
+export function tamanoMotor({ fases, potencia, unidad }: { fases: 1 | 3; potencia: number; unidad: 'hp' | 'kw' }): Resultado<{ nombre: string; potencia_hp: number } | null> {
+  const referencias = [ref(fases === 3 ? 'Tabla 430.250' : 'Tabla 430.248')], es = (n: number) => numeroEs(n, 2);
+  if (!Number.isFinite(potencia) || potencia <= 0) return { valor: null, pasos: [], advertencias: ['Escribe la potencia del motor, mayor que cero.'], referencias };
+  const potencia_hp = unidad === 'kw' ? potencia / KW_POR_HP : potencia, filas = potencias(fases), fila = filas.find((f) => f.potencia_hp >= potencia_hp * 0.99);
+  if (!fila) return { valor: null, pasos: [], advertencias: [`La tabla llega hasta ${filas[filas.length - 1].nombre} HP en motores ${fases === 3 ? 'trifásicos' : 'monofásicos'}.`], referencias };
+  const justa = fila.potencia_hp / potencia_hp <= 1.02;
+  return {
+    valor: { nombre: fila.nombre, potencia_hp: fila.potencia_hp },
+    pasos: unidad === 'kw' ? [{ nombre: 'Potencia en HP', formula: 'kW ÷ 0,746', sustitucion: `${es(potencia)} ÷ 0,746`, valor: potencia_hp, unidad: 'HP' }] : [],
+    advertencias: justa ? [] : [`La tabla no trae ${es(potencia_hp)} HP. Se calcula con el tamaño que sigue, ${fila.nombre} HP.`],
+    referencias
+  };
+}
+
 export interface PedidoMotor {
   fases: 1 | 3;
   tension_V: number;

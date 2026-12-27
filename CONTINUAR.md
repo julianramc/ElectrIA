@@ -2,10 +2,10 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 25 dic 2026 · Rama: `fase-7-1b-enlaces-windows` (parte de `fase-7-1c-criterio-iec`, la del PR 37) · Base: LV Design Studio v2.559.0
+Actualizado: 25 dic 2026 · Rama: `fase-7-4-guias-calculadas` (parte de `fase-7-1b-enlaces-windows`, la del PR 38) · Base: LV Design Studio v2.559.0
 
-**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, y la 7.1b, enlaces plantados en Windows.
-Él dice con qué tarea se sigue; se sugiere la 7.4, guías de ducha y motor calculadas. Lo que se encontró al planear la fase está abajo, en «Fase 7».
+**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, y la 7.4, guías de ducha y motor calculadas.
+El 25 dic pidió seguir de corrido con 7.5b, 7.3c, 7.6b, 7.7a y 7.7b, cada una en su rama y su PR, sin unir ninguno. Lo que se encontró al planear la fase está abajo, en «Fase 7».
 
 **De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
@@ -18,6 +18,7 @@ Actualizado: 25 dic 2026 · Rama: `fase-7-1b-enlaces-windows` (parte de `fase-7-
 5. **#36** (`fase-7-6a-respaldo-completo`): la 7.6a. Va encima del #35.
 6. **#37** (`fase-7-1c-criterio-iec`): la 7.1c. Va encima del #36.
 7. **#38** (`fase-7-1b-enlaces-windows`): la 7.1b. Va encima del #37.
+8. **#39** (`fase-7-4-guias-calculadas`): la 7.4. Va encima del #38.
 
 Cada uno parte del anterior: al unir uno, se le cambia la base al siguiente a `main`. Los demás de la Fase 7 salen de `main` cuando estos estén unidos.
 
@@ -560,7 +561,10 @@ Al contrastar el pedido con el código y las normas quedó esto, para no repetir
 - **Ya estaba hecho:** la Tabla 3.5.b del RETIE, la firma del APK con un secreto de GitHub y la meta de la búsqueda. `npm run normas:medir` da 47 de 50 de primera y 50 entre las tres en esta rama; en `main`, 38 y 47.
 - **Bandejas (7.2b):** no siguen la regla de las tuberías. El 40 % es del capítulo 9, para tubos; el llenado de bandejas está en 392.22 y el agrupamiento en 392.80. Falta leer las dos en la NTC 2050.
 - **Regla del 120 % (7.3a):** no es solo comparar con 120 %. Usa 125 % de la salida del inversor y exige el interruptor solar en la punta opuesta al principal. El tablero guarda hoy un solo dato para barraje e interruptor.
-- **Guías (7.4):** `calibre.ts` no mira la distancia; el que encadena todo es `circuitoCompleto.ts`. `circuitoMotor` recibe HP, no kW, y no calcula caída ni tubería.
+- **Guías calculadas (7.4), hecha el 25 dic 2026:** una guía puede pedir números (`Guia.numeros`) y devolver un `CalculoGuia`, que `GuiasInstalacion.tsx` muestra en una `TarjetaCalculo`. Con `calculo.fuera` no se muestran el esquema, los materiales ni los pasos.
+  - **Lo común:** `cerrarCircuito` (`circuitoCompleto.ts`) sube el calibre hasta cumplir la caída y pone tierra y tubería; lo usan el circuito normal y el del motor. Las guías calculan para tubo PVC SCH 40, cobre de 90 °C y 40 °C de ambiente (`SITIO`, en `src/guias/comun.ts`).
+  - **Motor:** sin el factor de potencia de la placa se usa el que da la mayor caída (cos φ = R ÷ Z). El breaker puede pasar de lo que aguanta el cable, 430.52, y la guía explica por qué. El dial va con la corriente de la placa.
+  - **3D:** un cable con `calibre` se dibuja en su proporción real frente al 12 AWG, y puede llevar `rotulo`.
 - **RETILAP (7.5b):** rige la Resolución 40286 del 23 jun 2026. Es pública, y su indicador de eficiencia es el VEEI (W/m² por cada 100 lux), no W/m² solos. Leída en el PDF del Ministerio; faltan transcribir las tablas.
 - **Enlaces en Windows (7.1b), hecha el 25 dic 2026:** todo archivo nuevo se crea con `openNewFile` de `electron/safeFs.cjs`, y los registros se abren con `openToAppend`. La línea de comandos y la conexión local (`src/headless`) usan esas mismas funciones; sus tipos están en `electron/safeFs.d.cts`.
   - **Lo que se midió en Windows:** crear «solo si no existe» sobre un enlace que no lleva a nada no falla: crea el archivo al que apunta. Pasa con enlaces de archivo, de carpeta y con uniones, que cualquier usuario puede crear. Crear carpetas sobre un enlace sí falla, como en Linux.
@@ -580,6 +584,8 @@ Al contrastar el pedido con el código y las normas quedó esto, para no repetir
   - **Un documento nuevo** con cálculo de otra norma pasa su marca a `printDoc({ marca })`. Los formularios de otros países se quitan en `catalogueOf` (`exportCatalogue.ts`).
   - **Un valor por defecto** que dependa del país se decide por `project.perfil`, o por `enColombia()` donde no llega el proyecto. En `src/calc/co/heredados.test.ts` están los que se corrigieron.
 - **Normas por leer:** arts. 392, 460, 480, 625, 690, 705, 706 y 710 y la Tabla 430.250 de la NTC 2050, con sus páginas en `FASES.md`.
+
+**Estado de las pruebas al cerrar la 7.4** (Linux, Node 22.24, 25 dic 2026): `npm test`, 10.311 pasan, 17 omitidas y 0 fallan; `typecheck`, `lint`, `check:normas` y `check:privacy` pasan.
 
 **Estado de las pruebas al cerrar la 7.1b** (Linux, Node 22.24, 25 dic 2026): `npm test`, 10.151 pasan, 17 omitidas y 0 fallan; `typecheck`, `lint`, `check:normas` y `check:privacy` pasan. En Windows (Node 24, en GitHub) corre la misma suite.
 

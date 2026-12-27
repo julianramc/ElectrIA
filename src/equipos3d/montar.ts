@@ -1,4 +1,5 @@
 import { CatmullRomCurve3, Euler, Group, MathUtils, Mesh, MeshStandardMaterial, TubeGeometry, Vector3 } from 'three';
+import { areaConductor_mm2 } from '../calc/co/tuberia';
 import { COLOR } from '../ui/design/coloresConductor';
 import { PIEZAS } from '.';
 import type { Modelo, Montaje, Punto } from './tipos';
@@ -7,7 +8,9 @@ export interface CableArmado { curva: CatmullRomCurve3; malla: Mesh<TubeGeometry
 export interface Armado { grupo: Group; modelos: Map<string, Modelo>; cables: Map<string, CableArmado> }
 
 /** Más grueso que uno real (12 AWG con aislamiento: unos 0,4 cm) para que el color se vea en un celular. */
-const RADIO_CABLE = 0.62;
+const RADIO_CABLE = 0.62, REFERENCIA_mm2 = areaConductor_mm2('12', 'THHN')!;
+/** El de un calibre guarda la proporción real frente al 12 AWG, con el aislamiento. */
+const radioCable = (calibre?: string) => RADIO_CABLE * Math.sqrt(((calibre && areaConductor_mm2(calibre, 'THHN')) || REFERENCIA_mm2) / REFERENCIA_mm2);
 const v = (p: Punto) => new Vector3(...p);
 
 /** Pone las piezas en su sitio y tiende los cables entre los bornes. Falla con el nombre de lo que no exista. */
@@ -38,7 +41,7 @@ export function montar(m: Montaje): Armado {
   for (const c of m.cables) {
     const a = punta(c.de), b = punta(c.a);
     const curva = new CatmullRomCurve3([a.en, a.sale, ...(c.via ?? []).map(v), b.sale, b.en], false, 'centripetal');
-    const malla = new Mesh(new TubeGeometry(curva, 64, RADIO_CABLE, 12), new MeshStandardMaterial({ color: COLOR[c.color], roughness: 0.45 }));
+    const malla = new Mesh(new TubeGeometry(curva, 64, radioCable(c.calibre), 12), new MeshStandardMaterial({ color: COLOR[c.color], roughness: 0.45 }));
     malla.castShadow = true;
     cables.set(c.id, { curva, malla });
     grupo.add(malla);

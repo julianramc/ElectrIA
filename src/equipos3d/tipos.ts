@@ -51,6 +51,10 @@ export interface CableMontado {
   de: string;
   a: string;
   via?: Punto[];
+  /** Con él se dibuja tan grueso, frente a los demás, como es. */
+  calibre?: string;
+  /** Lo que se lee sobre el cable y a qué altura, de 0 en `de` a 1 en `a`. */
+  rotulo?: { texto: string; a: number };
 }
 
 export interface EstadoMontaje {

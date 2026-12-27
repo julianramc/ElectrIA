@@ -1,18 +1,12 @@
 import { createContext, useContext, useEffect, useId, useRef, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
-import { numeroEs } from '../../calc/numeroEs';
+import { leerNumero, numeroEs } from '../../calc/numeroEs';
 import type { Estado, Ref, Resultado } from '../../calc/resultado';
 import { useCambios } from './movimiento';
 
 /** Número como se escribe en Colombia: 1.234,5. */
 export const numero = (n: number, decimales = 2) => numeroEs(n, decimales, true);
 
-/** Lee lo que se escribe en un campo: 12,5 o 12.5. NaN si no se entiende. "1.234" también da NaN:
- * puede ser mil doscientos treinta y cuatro o uno coma dos, y aquí no se adivina. */
-export function leerNumero(texto: string): number {
-  const t = texto.trim();
-  if (!/^-?\d+([.,]\d+)?$/.test(t) || /^-?[1-9]\d{0,2}\.\d{3}$/.test(t)) return NaN;
-  return Number(t.replace(',', '.'));
-}
+export { leerNumero };
 
 function Cifra({ c }: { c: string }) {
   const cambios = useCambios(c);
@@ -118,12 +112,14 @@ export interface TarjetaCalculoProps {
   /** Sin estado no se muestra sello: hay cálculos que no se comparan con una norma. */
   estado?: Estado;
   limite?: Limite;
+  /** Lo demás que salió del cálculo, bajo el principal. */
+  datos?: readonly { nombre: string; valor: string }[];
   resultado: Pick<Resultado<unknown>, 'pasos' | 'advertencias' | 'referencias'>;
   onAbrirNorma?: (r: Ref) => void;
 }
 
 /** Entradas a la izquierda, resultado a la derecha y al pie de dónde sale. Solo muestra: el cálculo llega hecho. */
-export function TarjetaCalculo({ titulo, children, principal, estado, limite, resultado, onAbrirNorma }: TarjetaCalculoProps) {
+export function TarjetaCalculo({ titulo, children, principal, estado, limite, datos = [], resultado, onAbrirNorma }: TarjetaCalculoProps) {
   const id = useId();
   const { valor, unidad, decimales, texto } = principal;
   const hay = valor !== null && Number.isFinite(valor);
@@ -143,6 +139,7 @@ export function TarjetaCalculo({ titulo, children, principal, estado, limite, re
               : <span className="ed-sin-dato">Faltan datos</span>}
           </output>
           {hay && limite && <MedidorLimite {...limite} />}
+          {hay && datos.length > 0 && <dl className="ed-datos">{datos.map((x) => <div key={x.nombre}><dt>{x.nombre}</dt><dd>{x.valor}</dd></div>)}</dl>}
         </div>
       </div>
       {resultado.advertencias.length > 0 && (

@@ -94,6 +94,7 @@ export function crearVisor(canvas: HTMLCanvasElement, m: Montaje, alPerder: () =
     if (p.rotulo) { const s = letrero(p.rotulo.texto, false); s.position.set(...p.rotulo.en).applyMatrix4(donde.matrixWorld); letreros.add(s); todo.expandByPoint(s.position.clone().add(new Vector3(0, 3, 0))); }
     if (p.numero) { const s = letrero(String(p.numero), true); s.position.copy(donde.position).add(new Vector3(0, 0, 3)); letreros.add(s); numeros.set(p.id, s); }
   }
+  for (const c of m.cables) if (c.rotulo) { const s = letrero(c.rotulo.texto, false); s.position.copy(armado.cables.get(c.id)!.curva.getPointAt(c.rotulo.a)).add(new Vector3(0, 0, 3)); letreros.add(s); }
   escena.add(letreros);
 
   // La corriente: puntos que recorren los cables. Son del color de la luz para no confundirlos con un conductor.

@@ -153,6 +153,7 @@ button.ed-chip:active, .ed-boton:active { scale: .97; }
 .ed-nota { margin: 0; color: var(--ed-texto-suave); font: 400 13px/1.45 var(--ed-letra-texto); }
 .ed-datos { display: grid; gap: 1px; margin: 0; overflow: hidden; border: 1px solid var(--ed-borde); border-radius: 8px; background: var(--ed-borde); }
 .ed-datos > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 4px 16px; padding: 10px 20px; background: var(--ed-superficie-1); color: var(--ed-texto); font: 400 14px/1.45 var(--ed-letra-texto); }
+.ed-tarjeta-resultado .ed-datos { margin-top: 12px; }
 .ed-datos dt { color: var(--ed-texto-suave); }
 .ed-datos dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 480px) { .ed-datos > div { grid-template-columns: 112px minmax(0, 1fr); padding: 10px 16px; } }
@@ -267,6 +268,7 @@ button.ed-chip:active, .ed-boton:active { scale: .97; }
 /* Guías de instalación. Una columna que se lee de arriba abajo, con el celular en la mano. */
 .ed-guias { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; width: min(100%, 820px); margin: 0 auto; padding: 16px 16px calc(40px + env(safe-area-inset-bottom)); color: var(--ed-texto); font: 400 16px/1.55 var(--ed-letra-texto); }
 .ed-guias :is(h2, h3, h4, p, ul, ol, dl) { margin: 0; }
+.ed-guias .ed-advertencias { margin: 0 20px 16px; }
 .ed-guias h2 { font: 600 26px/1.25 var(--ed-letra-titulo); scroll-margin-top: 80px; }
 .ed-guias h2:is(:focus, :focus-visible) { outline: 0; box-shadow: none; }
 .ed-guias h3 { font: 600 19px/1.3 var(--ed-letra-titulo); }

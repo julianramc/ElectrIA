@@ -1,17 +1,59 @@
+import { circuitoCompleto, type CircuitoCompleto } from '../calc/co/circuitoCompleto';
+import { conductor } from '../calc/co/conductores';
+import { potencia } from '../calc/co/herramientas';
+import { nombreTamano } from '../calc/co/tuberia';
+import { numeroEs } from '../calc/numeroEs';
 import type { DatosEsquema } from '../ui/design';
 import type { Montaje } from '../equipos3d/tipos';
-import { cableDeCobre, dejarSinCorriente, NTC_RAMALES, retie } from './comun';
-import type { Guia } from './tipos';
+import { awg, CABLE, cableDeCobre, dejarSinCorriente, DISTANCIA, leerNumeros, limiteDeCaida, NTC_RAMALES, retie, sinCalcular, SITIO, TUBO } from './comun';
+import type { CalculoGuia, Elegido, Guia, NumeroGuia } from './tipos';
 
 /** Ducha eléctrica: un circuito solo para ella (RETIE, Libro 3, 3.17.15). Con breaker diferencial de un polo, el neutro de la ducha sale
  * del breaker y no del barraje: si va al barraje, dispara apenas se prende (instructivo Square D HOM115GFI). */
 
-function esquema(ff: boolean, diferencial: boolean): DatosEsquema {
+/** Hasta aquí llegan los materiales y los pasos de esta guía: los ramales de la Tabla 210.24. */
+const HASTA = { proteccion_A: 50, calibre: '6' };
+/** RETIE 3.17.15 b): con lo que se calcula el circuito si todavía no hay ducha. */
+const SIN_DUCHA_A = 30;
+
+function numeros({ red }: Elegido): NumeroGuia[] {
+  return [
+    { id: 'potencia', pregunta: 'Potencia de la ducha', unidad: 'kW', ayuda: `Está en la etiqueta: 5500 W son 5,5 kW. Si aún no tienes la ducha, déjala vacía y se calcula con ${SIN_DUCHA_A} A, como pide el RETIE.`, min: 1, max: 12, opcional: true },
+    red === 'ff' ? { id: 'tension-ff', pregunta: 'Voltaje de la ducha', unidad: 'V', ayuda: 'El que está junto a esa potencia en la etiqueta.', min: 200, max: 250, porDefecto: '220' }
+      : { id: 'tension-fn', pregunta: 'Voltaje de la ducha', unidad: 'V', ayuda: 'El que está junto a esa potencia en la etiqueta.', min: 105, max: 130, porDefecto: '120' },
+    DISTANCIA
+  ];
+}
+
+function calcular(elegido: Elegido): { v: CircuitoCompleto | null; calculo: CalculoGuia } {
+  const { valores, falta } = leerNumeros(numeros(elegido), elegido);
+  if (falta.length) return { v: null, calculo: sinCalcular('Cable', falta) };
+  const tension_V = (valores['tension-ff'] ?? valores['tension-fn'])!, sinDucha = valores.potencia === undefined;
+  const activa_kW = valores.potencia ?? potencia({ fases: 1, tension_V, corriente_A: SIN_DUCHA_A, factorPotencia: 1 }).valor!.activa_kW;
+  // Una resistencia: factor de potencia 1. Nadie se baña tres horas: no es carga continua.
+  const r = circuitoCompleto({ ...SITIO, fases: 1, tension_V, activa_kW, factorPotencia: 1, longitud_m: valores.distancia!, continua: false }), v = r.valor;
+  const comun = { pasos: r.pasos, referencias: [retie('3.17.15'), ...r.referencias], advertencias: [...(sinDucha ? [`Calculado con ${SIN_DUCHA_A} A, sin la etiqueta. Cuando compres la ducha, escribe su potencia.`] : []), ...r.advertencias] };
+  if (!v) return { v, calculo: { ...comun, principal: { etiqueta: 'Cable', valor: null, unidad: '' }, partes: [], fuera: 'Con esa potencia y esa distancia no hay un cable que sirva.' } };
+  const seccion_mm2 = conductor(v.calibre)!.seccion_mm2, cabe = v.proteccion_A <= HASTA.proteccion_A && seccion_mm2 <= conductor(HASTA.calibre)!.seccion_mm2;
+  return {
+    v: cabe ? v : null,
+    calculo: {
+      ...comun, principal: { etiqueta: 'Cable de cobre', valor: seccion_mm2, unidad: '', texto: awg(v.calibre) }, limite: limiteDeCaida(v.regulacion),
+      partes: [
+        { nombre: 'Corriente', valor: `${numeroEs(v.corriente_A, 1)} A` }, { nombre: 'Breaker', valor: `${v.proteccion_A} A, de ${elegido.red === 'ff' ? 'dos polos' : 'un polo'}` },
+        { nombre: 'Tierra', valor: awg(v.tierra!) }, ...(v.tuberia ? [{ nombre: 'Tubo', valor: `${TUBO} de ${nombreTamano(v.tuberia.tamano)}` }] : [])
+      ],
+      ...(!cabe && { fuera: `Tu ducha pide un breaker de ${v.proteccion_A} A y cable ${awg(v.calibre)}. Esta guía llega hasta ${HASTA.proteccion_A} A y ${awg(HASTA.calibre)}: de ahí en adelante cambian el tablero, el breaker y los conectores.` })
+    }
+  };
+}
+
+function esquema(ff: boolean, diferencial: boolean, v: CircuitoCompleto | null): DatosEsquema {
   const juntos = ff || diferencial, segundo = ff ? 'azul' as const : 'blanco' as const;
   return {
     titulo: `Ducha eléctrica, ${ff ? 'dos fases' : 'fase y neutro'}${diferencial ? ', con breaker diferencial' : ''}`, ancho: 360, alto: 372,
     descripcion: `Tres cables van del tablero a la ducha, sin alimentar nada más: la fase, ${ff ? 'la segunda fase' : 'el neutro'} y la tierra. `
-      + `${ff ? 'Las dos fases salen del breaker' : diferencial ? 'La fase y el neutro salen del breaker diferencial' : 'La fase sale del breaker y el neutro del barraje'}. Se unen a los cables de la ducha con conectores a prueba de agua.`,
+      + `${ff ? 'Las dos fases salen del breaker' : diferencial ? 'La fase y el neutro salen del breaker diferencial' : 'La fase sale del breaker y el neutro del barraje'}. Se unen a los cables de la ducha con conectores a prueba de agua.${v ? ` El breaker es de ${v.proteccion_A} A, el cable ${awg(v.calibre)} y la tierra ${awg(v.tierra!)}.` : ''}`,
     aparatos: [
       { id: 'tablero', x: 10, y: 10, ancho: 340, alto: 116 }, { id: 'breaker', x: 22, y: 50, ancho: juntos ? 210 : 104, alto: 76 },
       { id: 'ducha', x: 10, y: 272, ancho: 340, alto: 90 }
@@ -22,27 +64,29 @@ function esquema(ff: boolean, diferencial: boolean): DatosEsquema {
     empalmes: [{ id: 'n-tierra', numero: 1, x: 300, y: 236 }, { id: 'n-neutro', numero: 2, x: 180, y: 236 }, { id: 'n-fase', numero: 3, x: 74, y: 236 }],
     rotulos: [
       { x: 180, y: 34, texto: 'Tablero, fuera del baño', fuerte: true },
-      { x: juntos ? 127 : 74, y: 74, texto: diferencial ? 'Breaker diferencial' : 'Breaker', fuerte: true }, { x: juntos ? 127 : 74, y: 92, texto: `${ff ? '2 polos' : '1 polo'}, abajo` },
+      { x: juntos ? 127 : 74, y: 74, texto: diferencial ? 'Breaker diferencial' : 'Breaker', fuerte: true }, { x: juntos ? 127 : 74, y: 92, texto: `${ff ? '2 polos' : '1 polo'}${v ? ` de ${v.proteccion_A} A` : ''}, abajo` },
       { x: 74, y: 117, texto: ff ? 'Fase 1' : 'Fase' }, { x: 180, y: 117, texto: ff ? 'Fase 2' : 'Neutro' }, { x: 300, y: 117, texto: 'Tierra' },
       { x: 84, y: 176, texto: 'negro', ancla: 'start' }, { x: 190, y: 176, texto: segundo, ancla: 'start' }, { x: 290, y: 176, texto: 'verde', ancla: 'end' },
+      ...(v ? [{ x: 84, y: 194, texto: awg(v.calibre), ancla: 'start' as const }, { x: 190, y: 194, texto: awg(v.calibre), ancla: 'start' as const }, { x: 290, y: 194, texto: awg(v.tierra!), ancla: 'end' as const }] : []),
       { x: 180, y: 300, texto: 'Conector a prueba de agua' }, { x: 180, y: 328, texto: 'Ducha', fuerte: true }, { x: 180, y: 347, texto: 'único aparato de este circuito' }
     ]
   };
 }
 
-function montaje(ff: boolean, diferencial: boolean): Montaje {
+function montaje(ff: boolean, diferencial: boolean, v: CircuitoCompleto | null): Montaje {
+  const grueso = v && { calibre: v.calibre };
   return {
     piezas: [
-      { id: 'tablero', tipo: 'tablero', en: [-30, -20, 0], opciones: { ancho: 46, orden: ff ? 'fase,tierra' : 'fase,neutro,tierra', polos: ff ? 2 : 1, diferencial }, rotulo: { texto: 'Tablero, fuera del baño', en: [0, -8, 9] } },
+      { id: 'tablero', tipo: 'tablero', en: [-30, -20, 0], opciones: { ancho: 46, orden: ff ? 'fase,tierra' : 'fase,neutro,tierra', polos: ff ? 2 : 1, diferencial }, rotulo: { texto: v ? `Breaker de ${v.proteccion_A} A, afuera` : 'Tablero, fuera del baño', en: [0, -8, 9] } },
       { id: 'muro', tipo: 'muro', en: [-3, 0, 0], opciones: { alto: 78, fondo: 26 } },
       { id: 'ducha', tipo: 'ducha', en: [35, 24, 0], rotulo: { texto: 'Ducha', en: [0, 7, 10] } },
       { id: 'n-tierra', tipo: 'marca', en: [20, 18, 3], numero: 1 }, { id: 'n-neutro', tipo: 'marca', en: [12.5, 21, 3], numero: 2 }, { id: 'n-fase', tipo: 'marca', en: [5, 24, 3], numero: 3 }
     ],
     cables: [
-      { id: 'tierra', color: 'verde', de: 'tablero.tierra', a: 'ducha.tierra', via: [[-15, 12, 3.4], [-9, 18, 3]] },
-      { id: 'fase', color: 'negro', de: 'tablero.fase', a: 'ducha.fase', via: [[-45, 17, 6], [-38, 24, 3]] },
-      ff ? { id: 'neutro', color: 'azul', de: 'tablero.fase2', a: 'ducha.neutro', via: [[-41.5, 14, 6], [-35, 21, 3]] }
-        : { id: 'neutro', color: 'blanco', de: 'ducha.neutro', a: 'tablero.neutro', via: diferencial ? [[-35, 21, 3], [-41.5, 14, 6]] : [[-24, 21, 3], [-30, 14, 3.4]] }
+      { id: 'tierra', color: 'verde', de: 'tablero.tierra', a: 'ducha.tierra', via: [[-15, 12, 3.4], [-9, 18, 3]], ...(v && { calibre: v.tierra!, ...(v.tierra !== v.calibre && { rotulo: { texto: `Tierra ${awg(v.tierra!)}`, a: 0.3 } }) }) },
+      { id: 'fase', color: 'negro', de: 'tablero.fase', a: 'ducha.fase', via: [[-45, 17, 6], [-38, 24, 3]], ...grueso, ...(v && { rotulo: { texto: awg(v.calibre), a: 0.5 } }) },
+      ff ? { id: 'neutro', color: 'azul', de: 'tablero.fase2', a: 'ducha.neutro', via: [[-41.5, 14, 6], [-35, 21, 3]], ...grueso }
+        : { id: 'neutro', color: 'blanco', de: 'ducha.neutro', a: 'tablero.neutro', via: diferencial ? [[-35, 21, 3], [-41.5, 14, 6]] : [[-24, 21, 3], [-30, 14, 3.4]], ...grueso }
     ],
     funciona: {
       controles: [
@@ -83,7 +127,9 @@ export const DUCHA: Guia = {
       ]
     }
   ],
-  armar: ({ red, resistencia }) => {
+  numeros,
+  armar: (elegido) => {
+    const { red, resistencia } = elegido, { v, calculo } = calcular(elegido);
     const ff = red === 'ff', diferencial = resistencia !== 'blindada', voltaje = ff ? '208, 220 o 240 V, el de tu casa' : '120 V';
     return {
       parar: [
@@ -91,17 +137,19 @@ export const DUCHA: Guia = {
         'De ese circuito salen tomas, luces u otra cosa. La ducha necesita uno solo para ella, desde el tablero.',
         'Toca pasar cable nuevo o cambiar el breaker del tablero.',
         'El breaker se alcanza con la mano desde la ducha.',
-        `El cable es más delgado de lo que pide el breaker: ${cableDeCobre(30)}, ${cableDeCobre(40)} o ${cableDeCobre(50)}.`,
+        v ? `El cable que ya está puesto es más delgado que ${awg(v.calibre)}.` : `El cable es más delgado de lo que pide el breaker: ${cableDeCobre(30)}, ${cableDeCobre(40)} o ${cableDeCobre(50)}.`,
         'Hay cables de aluminio, quemados o resecos.'
       ],
-      esquema: esquema(ff, diferencial),
-      montaje: montaje(ff, diferencial),
+      calculo,
+      esquema: esquema(ff, diferencial, v),
+      montaje: montaje(ff, diferencial, v),
       notaEsquema: 'Los números son las uniones con los cables de la ducha, en el orden en que se hacen. Cada una lleva su conector a prueba de agua.',
       materiales: [
         `Ducha de ${voltaje}, con certificado RETIE. La etiqueta debe decir la corriente en amperios y si la resistencia es blindada.`,
-        `Breaker ${diferencial ? 'diferencial ' : ''}de ${ff ? 'dos polos' : 'un polo'}, solo para la ducha: de 30 A o, si la etiqueta dice más, el que sigue (40 o 50 A).`,
-        `Cable de cobre: ${cableDeCobre(30)}, ${cableDeCobre(40)} o ${cableDeCobre(50)}. Si el tablero está a 30 metros o más, uno más grueso.`,
-        'Tres conectores a prueba de agua, del calibre del cable.',
+        `Breaker ${diferencial ? 'diferencial ' : ''}de ${ff ? 'dos polos' : 'un polo'}, solo para la ducha: ${v ? `de ${v.proteccion_A} A` : 'de 30 A o, si la etiqueta dice más, el que sigue (40 o 50 A)'}.`,
+        ...(v ? [`${CABLE}: ${awg(v.calibre)} para ${ff ? 'las dos fases' : 'la fase y el neutro'}, y ${awg(v.tierra!)} para la tierra.`, ...(v.tuberia ? [`Tubo ${TUBO} de ${nombreTamano(v.tuberia.tamano)}, si hay que ponerlo.`] : [])]
+          : [`Cable de cobre: ${cableDeCobre(30)}, ${cableDeCobre(40)} o ${cableDeCobre(50)}. Escribe arriba la distancia: si el tablero está lejos, va uno más grueso.`]),
+        `Tres conectores a prueba de agua, ${v ? `para cable ${awg(v.calibre)}` : 'del calibre del cable'}.`,
         'Cinta de teflón para la rosca.'
       ],
       herramientas: ['Multímetro o probador de tensión.', 'Destornilladores con mango aislado.', 'Pelacables y alicate.', 'Candado o aviso para el breaker.', 'Escalera firme que no sea de metal, y zapatos secos de suela de caucho.'],
