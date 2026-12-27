@@ -367,7 +367,7 @@ export function evaluateEarthing(project: Project, f: Feeder, standby?: ReturnTy
 
   const phaseAdiabatic = standby ? undefined : phaseAdiabaticOf(project, f);
   const parts = [disconnection, adiabatic, phaseAdiabatic?.status ?? 'ok'];
-  const status: Status = parts.includes('bad') ? 'bad' : parts.includes('warn') ? 'warn' : 'ok';
+  const status = estadoFalla(project, parts.includes('bad') ? 'bad' : parts.includes('warn') ? 'warn' : 'ok', noLength);
   return {
     feeder: f,
     cpcMm2,
@@ -400,6 +400,10 @@ export function evaluateEarthing(project: Project, f: Feeder, standby?: ReturnTy
     status
   };
 }
+
+/** En Colombia los tiempos de la IEC 60364-4-41 y su sección mínima son una referencia: ni el RETIE ni la NTC 2050 los piden, así que avisan y
+ * no reprueban el circuito. Lo que falta por escribir, como la longitud, sí sigue en rojo. */
+export const estadoFalla = (project: Pick<Project, 'perfil'>, s: Status, sinLongitud = false): Status => (project.perfil === 'co' && s === 'bad' && !sinLongitud ? 'warn' : s);
 
 /** The disconnection result in words — the same on the page and in the reports. */
 export function disconnectionLabel(r: EarthingResult): string {

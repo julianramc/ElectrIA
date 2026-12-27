@@ -48,6 +48,16 @@ export function Sello({ estado }: { estado: Estado }) {
   );
 }
 
+/** Dice que lo que sigue usa otra norma que la del proyecto, y para qué sirve aquí. */
+export function EtiquetaCriterio({ etiqueta, nota }: { etiqueta: string; nota: string }) {
+  return (
+    <div className="ed-criterio" role="note" lang="es">
+      <span className="ed-criterio-marca">{etiqueta}</span>
+      <p>{nota}</p>
+    </div>
+  );
+}
+
 /** Lo pone la app: dada una cita, devuelve cómo abrir su texto, o undefined si la app no lo trae. */
 export const AbrirNorma = createContext<(r: Ref) => (() => void) | undefined>(() => undefined);
 

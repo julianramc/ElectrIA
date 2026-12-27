@@ -1,5 +1,6 @@
 import { tr } from '../idioma';
 import { buildDashboard } from '../calc/dashboard';
+import { estadoFalla, type EarthingResult } from '../calc/earthing';
 import { supplySourceLevel, type Status } from '../calc/electrical';
 import type { CalcRun } from '../calc/runs';
 import { boardRatedA, boardSummary, boardsInSupplyOrder, systemSummary } from '../calc/summary';
@@ -199,9 +200,11 @@ export function circuitIssues(run: CalcRun, status: string): CircuitIssue[] {
     by.set(f.id, e);
   };
   for (const x of run.results) if (x.status !== 'ok') for (const i of circuitRow(x).issues ?? [tr`check (${x.status})`]) add(x.feeder, x.status, i);
+  // En Colombia estos tiempos y esta sección son de la IEC: avisan, no reprueban (ver earthing.ts).
+  const iec = run.project.perfil === 'co' ? 'criterio IEC, ' : '', falla = (x: EarthingResult, s: Status) => estadoFalla(run.project, s, !!x.lengthMissing);
   for (const x of run.earthing) {
-    if (x.disconnection !== 'ok') add(x.feeder, x.disconnection, tr`earth fault: Zs ${r(x.zsOhm, 3)} Ω vs max ${r(x.maxZsOhm, 3)} Ω (${x.requiredS} s required)`);
-    if (x.adiabatic !== 'ok') add(x.feeder, x.adiabatic, tr`CPC ${x.cpcMm2} mm² vs ${r(x.adiabaticMinMm2, 1)} mm² needed for the fault energy`);
+    if (x.disconnection !== 'ok') add(x.feeder, falla(x, x.disconnection), iec + tr`earth fault: Zs ${r(x.zsOhm, 3)} Ω vs max ${r(x.maxZsOhm, 3)} Ω (${x.requiredS} s required)`);
+    if (x.adiabatic !== 'ok') add(x.feeder, falla(x, x.adiabatic), iec + tr`CPC ${x.cpcMm2} mm² vs ${r(x.adiabaticMinMm2, 1)} mm² needed for the fault energy`);
   }
   for (const x of run.selectivity) if (x.status !== 'ok') add(x.downstream, x.status, tr`selectivity with ${x.upstream.id}: ${x.shortCircuit}${x.ratioOk ? '' : tr`, In ratio ${r(x.ratio, 2)} < 1.6`}`);
   return [...by.values()].sort((a, b) => (a.status === b.status ? 0 : a.status === 'bad' ? -1 : 1));

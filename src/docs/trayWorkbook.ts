@@ -1,3 +1,4 @@
+import { marcaDe, marcaTexto } from '../model/criterio';
 import { tr } from '../idioma';
 import { STATUS_TEXT } from '../calc/statusText';
 import ExcelJS from 'exceljs';
@@ -91,5 +92,11 @@ export function buildTrayWorkbook(project: Project, plan: TrayPlan, results: Tra
   const note = sum.addRow(['', tr`Basis: default spare ${s.sparePct} %, ${s.method === 'spacing' ? tr`single layer, spacing ${SPACING_LABEL[s.spacing]}` : `fill ${s.fillPct} %`}, depth ${s.depthMm} mm, max width ${s.maxWidthMm} mm${s.includeEcc ? tr(', separate 1C ECC with each feeder') : ''}. Cable diameters: ${odsSource(plan)}.`]);
   note.getCell(2).font = { name: FONT, size: 8, italic: true };
   sum.mergeCells(note.number, 2, note.number, 12);
+  const marca = marcaTexto(marcaDe(project, 'cable-tray'));
+  if (marca) {
+    const m = sum.addRow(['', marca]);
+    m.getCell(2).font = { name: FONT, size: 8, italic: true };
+    sum.mergeCells(m.number, 2, m.number, 12);
+  }
   return wb;
 }

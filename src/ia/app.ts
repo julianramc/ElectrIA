@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { GUIAS } from '../guias';
+import { marcaDe, marcaTexto } from '../model/criterio';
+import type { Project } from '../types';
 import { crearClasificador } from '../consulta/clasificador';
 import { llano, raiz } from '../consulta/raiz';
 import { actual, herramientaIA, type HerramientaIA, type Muestra } from './herramienta';
@@ -64,27 +66,30 @@ function explicar(l: Lugar, otra?: Lugar): string {
   return `Eso está en «${l.nombre}» (${ruta}). Sirve para ${l.paraQue.charAt(0).toLowerCase()}${l.paraQue.slice(1)}${l.como ? ` ${l.como}` : ''}${otra ? ` Si no es eso, mira «${otra.nombre}» (${otra.donde}).` : ''}`;
 }
 
+/** Lo que la persona debe saber antes de usar una pantalla que sigue otra norma: el mismo texto de su etiqueta. Sin proyecto abierto se habla de Colombia. */
+const aviso = (l: Lugar, p?: Pick<Project, 'perfil'>): string => (l.vista === 'settings' ? '' : marcaTexto(marcaDe(p ?? { perfil: 'co' }, l.vista)));
+
 export const APP: HerramientaIA[] = [
   herramientaIA({
     nombre: 'ayuda_de_la_app', descripcion: 'Explica cómo se hace algo en ElectrIA o dónde está una función: en qué pantalla, por dónde se entra y qué se toca.', entradas: { tema: z.string().min(2).describe('Lo que se quiere hacer, con sus palabras') },
     usar({ tema }, s) {
-      const pedido = `${tema} ${s.pregunta ?? ''}`, orden = ordenar(pedido), lugares = orden.slice(0, 3).map((x) => x.l), como = comoSeHace(pedido, Math.max(0, ...orden.map((x) => x.n)));
+      const pedido = `${tema} ${s.pregunta ?? ''}`, orden = ordenar(pedido), lugares = orden.slice(0, 3).map((x) => x.l), como = comoSeHace(pedido, Math.max(0, ...orden.map((x) => x.n))), p = actual(s);
       if (!lugares.length && !como) return { paraModelo: 'La app no tiene una función para eso, o no la encontré. Dilo así.' };
       const [l] = lugares;
       return {
-        paraModelo: [como && `Cómo se hace: ${como.pasos}`, ...lugares.map((x) => `${x.nombre}. Está en: ${x.donde}. Sirve para: ${x.paraQue}${x.como ? ` Cómo: ${x.como}` : ''}`), !actual(s) && 'Ojo: no hay un proyecto abierto.'].filter(Boolean).join('\n'),
+        paraModelo: [como && `Cómo se hace: ${como.pasos}`, ...lugares.map((x) => `${x.nombre}. Está en: ${x.donde}. Sirve para: ${x.paraQue}${x.como ? ` Cómo: ${x.como}` : ''}${aviso(x, p) && ` Ojo: ${aviso(x, p)}`}`), !p && 'Ojo: no hay un proyecto abierto.'].filter(Boolean).join('\n'),
         // Con menos de dos puntos apenas comparten una palabra suelta: que lo mire el modelo.
-        lista: como?.pasos ?? (orden[0].claro ? explicar(l, orden[1]?.v > 0.75 * orden[0].v ? lugares[1] : undefined) : undefined),
+        lista: como?.pasos ?? (orden[0].claro ? explicar(l, orden[1]?.v > 0.75 * orden[0].v ? lugares[1] : undefined) + (aviso(l, p) && ` ${aviso(l, p)}`) : undefined),
         ...(l && !como ? { muestra: { tipo: 'abrir' as const, vista: l.vista, nombre: l.nombre, paraQue: l.paraQue, otras: lugares.slice(1).map(({ vista, nombre, paraQue }) => ({ vista, nombre, paraQue })) } } : {})
       };
     }
   }),
   herramientaIA({
     nombre: 'abrir_pantalla', descripcion: 'Abre una pantalla de ElectrIA cuando la persona pide verla o que la lleven.', entradas: { pantalla: z.string().describe(`Una de: ${LUGARES.map((l) => l.nombre).join(', ')}`) },
-    usar({ pantalla }) {
+    usar({ pantalla }, s) {
       const exacto = LUGARES.find((l) => igual(l.nombre, pantalla)), l = exacto ?? buscarLugar(pantalla, 1)[0];
       if (!l) return { error: true, paraModelo: `No hay una pantalla «${pantalla}».` };
-      return { paraModelo: `Listo el botón para abrir ${l.nombre}. Sirve para: ${l.paraQue}`, muestra: { tipo: 'abrir', vista: l.vista, nombre: l.nombre, paraQue: l.paraQue } };
+      return { paraModelo: `Listo el botón para abrir ${l.nombre}. Sirve para: ${l.paraQue}${aviso(l, actual(s)) && ` Dile: ${aviso(l, actual(s))}`}`, muestra: { tipo: 'abrir', vista: l.vista, nombre: l.nombre, paraQue: l.paraQue } };
     }
   }),
   herramientaIA({

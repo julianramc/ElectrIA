@@ -9,6 +9,7 @@ import type { Project } from '../types';
 import { buildDbSheet } from './dbSheet';
 import { buildMdSheet, hasMdSheet, MD_TITLE_METERING } from './mdSheet';
 import { revisionStamp } from '../model/revisions';
+import { marcaParte, marcaTexto } from '../model/criterio';
 import { fmtFixed } from '../util/format';
 import { acbText, buildTxSummary, rowCtText } from './txSummary';
 import { buildRiserForm, type RiserFormRow } from './riserForm';
@@ -502,7 +503,8 @@ export function buildFormWorkbook(project: Project, scope: WorkbookScope = {}): 
   const wb = new ExcelJS.Workbook();
   wb.creator = 'ElectrIA';
   wb.created = new Date();
-  const forms = scope.forms ?? ['tx', 'riser', 'md', 'db'];
+  // En Colombia el paquete lleva los cuadros de cargas; los formularios de Dubái salen solo si se piden, con su marca.
+  const forms = scope.forms ?? (project.perfil === 'co' ? ['db' as const] : ['tx', 'riser', 'md', 'db'] as const);
   if (forms.includes('tx') && !scope.boardIds && project.boards.some((b) => !b.upstreamId)) addTxSheet(wb, project);
   const groups = scheduleGroups(project);
   const inScope = (b: { id: string }) => !scope.boardIds || scope.boardIds.includes(b.id);
@@ -517,7 +519,9 @@ export function buildFormWorkbook(project: Project, scope: WorkbookScope = {}): 
     // Busbar risers follow the main LV panels.
     if (key === 'mdb' && forms.includes('riser') && !scope.boardIds) for (const r of project.busRisers ?? []) addRiserSheet(wb, project, r.id);
   }
-  if (!wb.worksheets.length) wb.addWorksheet('Empty').getCell(1, 1).value = 'No forms to export.';
+  const marca = marcaTexto(marcaParte(project, 'formularios'));
+  if (marca) for (const ws of wb.worksheets) if (!ws.name.startsWith('Cuadro ')) put(ws, ws.rowCount + 2, 1, marca, { align: 'left' });
+  if (!wb.worksheets.length) wb.addWorksheet('Empty').getCell(1, 1).value = project.perfil === 'co' ? 'Ningún tablero tiene cuadro de cargas.' : 'No forms to export.';
   return wb;
 }
 

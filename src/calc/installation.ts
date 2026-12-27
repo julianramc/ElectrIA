@@ -49,7 +49,7 @@ export function ratingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 
     const grupo = Math.min(valor.factorAgrupamiento, trayFactor ?? 1), bandeja = grupo < valor.factorAgrupamiento;
     const factors = valor.porTerminales && !bandeja
       ? [{ label: tr('terminales del equipo'), value: 1 }]
-      : [{ label: tr`ambiente ${ambiente_C} °C`, value: valor.factorAmbiente }, { label: bandeja ? tr('agrupamiento en la bandeja') : tr`agrupamiento, ${portadores} conductores`, value: grupo }];
+      : [{ label: tr`ambiente ${ambiente_C} °C`, value: valor.factorAmbiente }, { label: bandeja ? 'agrupamiento en la bandeja (IEC)' : tr`agrupamiento, ${portadores} conductores`, value: grupo }];
     if (valor.ampacidad_A === null) return { method, factors, runs, iz: NaN, missing: advertencias[0] };
     return { method, baseA: valor.base_A!, source: 'norma', factors, runs, iz: valor.base_A! * factors.reduce((p, f) => p * f.value, 1) * runs };
   }

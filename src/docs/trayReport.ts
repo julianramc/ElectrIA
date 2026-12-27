@@ -1,3 +1,4 @@
+import { marcaDe } from '../model/criterio';
 import { tr } from '../idioma';
 import { STATUS_TEXT } from '../calc/statusText';
 import { odsSource, routeSettings, SPACING_LABEL, trayQuantities, type TrayResult } from '../calc/cableTray';
@@ -65,5 +66,5 @@ ${results.length ? `<section class="route"><h2>${tr('Summary')}</h2>
 <table><thead><tr><th>${tr('Route')}</th>${sumFrom ? '<th>From</th>' : ''}${sumTo ? '<th>To</th>' : ''}${sumPanels ? '<th>Panels</th>' : ''}<th class="n">${tr('Cables')}</th><th class="n">${tr('Required (mm)')}</th><th>${tr('Tray W × D (mm)')}</th><th class="n">${tr('Spare (%)')}</th><th class="n">${tr('Grouping')}</th><th class="n">${tr('kg/m')}</th><th class="n">${tr('Length (m)')}</th><th>${tr('Status')}</th></tr></thead><tbody>${summary}</tbody></table></section>` : ''}
 ${q.length ? `<section class="route"><h2>${tr('Tray BOQ')}</h2><table><thead><tr><th>${tr('Size W × D (mm)')}</th><th class="n">${tr('Tray (m)')}</th><th class="n">${tr('Bends')}</th><th class="n">${tr('Tees')}</th><th class="n">${tr('Reducers')}</th><th class="n">${tr('Risers')}</th><th class="n">${tr('Supports')}</th><th class="n">${tr('Coupler sets')}</th>${s.covers ? '<th class="n">Cover (m)</th>' : ''}<th class="n">${tr('Bend radius ≥ (mm)')}</th><th>${tr('Routes')}</th></tr></thead><tbody>${boq}</tbody></table></section>` : ''}
 <p class="basis">Tiers counted in the BOQ. Grouping factors: IEC 60364-5-52 Table B.52.20 (trays) / B.52.17 (bunched), typical values. Cable diameters: ${esc(odsSource(plan))}.</p>`;
-  return printDoc(project, { title: tr`${project.name} — cable tray schedule`, headRight: tr('Cable tray schedule'), footer: docFooter(project), body, landscape: true });
+  return printDoc(project, { title: tr`${project.name} — cable tray schedule`, headRight: tr('Cable tray schedule'), footer: docFooter(project), marca: marcaDe(project, 'cable-tray'), body, landscape: true });
 }

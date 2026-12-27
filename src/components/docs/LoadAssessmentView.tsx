@@ -1,3 +1,4 @@
+import { enColombia } from '../../calc/perfilActivo';
 import { tr } from '../../idioma';
 import { X } from 'lucide-react';
 import { ask } from '../ConfirmDialog';
@@ -447,7 +448,7 @@ export default function LoadAssessmentView({ project, onChange, onStatus, onOpen
                 <label title={tr('Generator kVA = essential demand ÷ pf × margin')}>{tr('Generator margin')}<Num value={a.supply.genMargin} onSet={(v) => setSup({ genMargin: v })} step={0.05} /></label>
               </div>
               <div className="bi-grid" style={{ marginTop: 8 }}>
-                <label title={tr('Where the transformer sizes come from: the DEWA sizes, the market standard sizes, your Transformers catalogue, or a list you type. The same lists as on Space plan and Tx & Gen sizing')}>{tr('Transformer sizes')}
+                <label title={enColombia() ? 'De dónde salen los tamaños: los de EPM en su guía GM-02, los del mercado, de 100 a 3.150 kVA, los de tu catálogo o una lista tuya.' : tr('Where the transformer sizes come from: the DEWA sizes, the market standard sizes, your Transformers catalogue, or a list you type. The same lists as on Space plan and Tx & Gen sizing')}>{tr('Transformer sizes')}
                   <select className="bi-sel" value={a.supply.txSizes?.length ? 'typed' : laSizeList(a.supply)} onChange={(e) => setSup(e.target.value === 'typed' ? { txSizes: [...r.txSizes] } : { txSizes: undefined, sizeList: e.target.value as TxSizeList })}>
                     {txSizeChoices(laSizeList(a.supply)).map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
                     <option value="typed">{tr('A list I type')}</option>

@@ -198,7 +198,7 @@ export function buildDashboard(project: Project, run?: CalcRun, stale: StudyKey[
     const fw = run.results.filter((r) => r.status === 'warn' && patchStatus(r) !== 'ok'); // not a circuit that is only 'not verified' on an assumed fault level
     if (fw.length) todo.push({ status: 'warn', text: tr`${fw.length} circuit${fw.length > 1 ? 's' : ''} to check — close to a cable, breaker or voltage-drop limit`, go: { view: 'selection' } });
     const ew = run.earthing.filter((r) => r.status === 'warn');
-    if (ew.length) todo.push({ status: 'warn', text: tr`${ew.length} earth fault loop${ew.length > 1 ? 's' : ''} to check`, go: { view: 'earthing' } });
+    if (ew.length) todo.push({ status: 'warn', text: `${tr`${ew.length} earth fault loop${ew.length > 1 ? 's' : ''} to check`}${project.perfil === 'co' ? ' (criterio IEC, no lo pide el RETIE ni la NTC 2050)' : ''}`, go: { view: 'earthing' } });
     const sw = run.selectivity.filter((r) => r.status === 'warn');
     if (sw.length) todo.push({ status: 'warn', text: tr`${sw.length} breaker pair${sw.length > 1 ? 's' : ''} only partly selective`, go: { view: 'coordination' } });
     // Values given from upstream for a board on an LV supply: its incoming cable and its device (the load it can give is below).

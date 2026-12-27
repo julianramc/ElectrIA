@@ -5,7 +5,8 @@ import { dmSubstationAreas, substationsFromProject } from '../calc/dmSubstation'
 import { revisionStamp } from '../model/revisions';
 import { STAGE_INFO } from '../model/designStage';
 import { laBandText, laGenText, laTxText, loadAssessmentBasis, type LoadAssessmentBasis } from './designBasis';
-import { pageFrameCss } from './printDoc';
+import { cajaMarca, pageFrameCss } from './printDoc';
+import { marcaDe } from '../model/criterio';
 import { PRINT_BASE_CSS } from './printStyles';
 import { esc, fig } from './report';
 import { fmtDate } from '../util/format';
@@ -23,6 +24,8 @@ export interface ConceptReport {
   rooms: ConceptRoom[];
   roomSource: 'project' | 'space plan' | 'SLD' | 'none';
   confirm: string[];
+  /** En Colombia los cuartos salen sin las áreas del formulario de Dubái. */
+  perfil?: 'co';
 }
 
 const n = (v: number, d = 0) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -34,6 +37,7 @@ export function conceptReport(p: Project, o: { preparedBy?: string; date?: strin
   const fromPlan = p.substations?.length ? undefined : substationsFromProject(p);
   const subs = p.substations?.length ? p.substations : fromPlan!.rooms;
   const rooms = subs.map((s): ConceptRoom => {
+    if (p.perfil === 'co') return { name: s.name, transformers: s.transformers, kva: s.kva };
     const r = dmSubstationAreas(s.type, s.transformers);
     const area = (k: string) => r.rooms.find((x) => x.key === k)?.areaM2;
     return { name: s.name, transformers: s.transformers, kva: s.kva, substationM2: area('substation') ?? area('transformer'), lvM2: area('lv'), totalM2: r.error ? undefined : r.totalAreaM2, error: r.error };
@@ -48,12 +52,13 @@ export function conceptReport(p: Project, o: { preparedBy?: string; date?: strin
     if (la.generator || la.generatorKvaRequired > 0) confirm.push(tr('Generator room size depends on the selected set.'));
   }
   if (!rooms.length) confirm.push(tr('No substation defined: room areas to confirm.'));
+  else if (p.perfil === 'co') confirm.push('El área de los cuartos eléctricos: la define el diseño con los espacios del RETIE (Libro 3, Título 4) y las normas del operador de red.');
   else if (!p.substations?.length) confirm.push(tr`Substation rooms taken from the ${fromPlan!.source}; confirm the substation type.`);
   const info = p.info ?? {};
   return {
     project: { name: p.name, plot: info.plotNo, owner: info.owner, consultant: info.consultant, company: p.drawing?.company?.trim() || info.consultant?.trim() || undefined, logo: p.drawing?.logo, stamp: revisionStamp(p), date: o.date ?? new Date().toISOString().slice(0, 10), preparedBy: o.preparedBy?.trim() || undefined },
     la, designed: sys && { connectedKw: sys.connectedKw, demandKw: sys.demandKw, demandKva: sys.demandKva, pf: sys.powerFactor },
-    rooms, roomSource: p.substations?.length ? 'project' : fromPlan!.source, confirm
+    rooms, roomSource: p.substations?.length ? 'project' : fromPlan!.source, confirm, ...(p.perfil === 'co' ? { perfil: 'co' as const } : {})
   };
 }
 
@@ -68,7 +73,7 @@ function sldTransformers(r: ConceptReport): string | undefined {
   const groups = new Map<number, number>();
   for (const x of tx) groups.set(x.kva!, (groups.get(x.kva!) ?? 0) + x.transformers);
   const text = [...groups].map(([kva, count]) => `${count} × ${fig.plain(kva)} kVA`).join(' + ');
-  const src = r.roomSource === 'project' ? tr('Substation area') : r.roomSource;
+  const src = r.roomSource === 'project' ? r.perfil === 'co' ? 'las subestaciones del proyecto' : tr('Substation area') : r.roomSource;
   const loading = r.designed && r.designed.demandKva > 0 ? tr`, loaded to ${fig.loading((r.designed.demandKva / totalKva) * 100)} % at ${fig.power(r.designed.demandKva)} kVA maximum demand` : '';
   return kv([[tr('Transformers'), tr`${esc(text)} (from ${esc(src)})${loading}`], [tr('Standby generator'), `<span class="missing">${TO_CONFIRM}</span>`]]);
 }
@@ -94,7 +99,9 @@ export function conceptReportHtml(r: ConceptReport): string {
     ...(la.tx ? [[tr('LV incomer per transformer'), `${fig.current(la.tx.incomerA)} A`] as [string, string]] : []),
     [tr('Standby generator'), `${esc(laGenText(la))}${la.generatorKvaRequired > 0 ? tr` (${fig.power(la.generatorKvaRequired)} kVA required)` : ''}`]
   ]) : sldTransformers(r) ?? `<p class="missing">Transformers and generator ${TO_CONFIRM} — size them from the load assessment.</p>`;
-  const rooms = r.rooms.length ? `<table class="rooms"><colgroup><col style="width:28%"><col style="width:18%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup><thead><tr><th>${tr('Substation')}</th><th class="n">${tr('Transformers')}</th><th class="n">${tr('Substation / transformer room (m²)')}</th><th class="n">${tr('LV room (m²)')}</th><th class="n">${tr('Total (m²)')}</th></tr></thead><tbody>${r.rooms.map((x) =>
+  const rooms = r.perfil === 'co' && r.rooms.length ? `<table><thead><tr><th>${tr('Substation')}</th><th class="n">${tr('Transformers')}</th></tr></thead><tbody>${r.rooms.map((x) => `<tr><td>${esc(x.name)}</td><td class="n">${x.transformers}${x.kva ? ` × ${fig.plain(x.kva)} kVA` : ''}</td></tr>`).join('')}</tbody></table>
+    <p class="missing">Área de los cuartos: por definir con el RETIE (Libro 3, Título 4) y el operador de red.</p>`
+    : r.rooms.length ? `<table class="rooms"><colgroup><col style="width:28%"><col style="width:18%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup><thead><tr><th>${tr('Substation')}</th><th class="n">${tr('Transformers')}</th><th class="n">${tr('Substation / transformer room (m²)')}</th><th class="n">${tr('LV room (m²)')}</th><th class="n">${tr('Total (m²)')}</th></tr></thead><tbody>${r.rooms.map((x) =>
     `<tr><td>${esc(x.name)}</td><td class="n">${x.transformers}${x.kva ? ` × ${fig.plain(x.kva)} kVA` : ''}</td>${x.error ? `<td colspan="3">${esc(x.error)}</td>` : `<td class="n">${x.substationM2 === undefined ? '—' : `min. ${fig.size(x.substationM2)}`}</td><td class="n">${x.lvM2 === undefined ? '—' : `min. ${fig.size(x.lvM2)}`}</td><td class="n">${x.totalM2 === undefined ? '—' : fig.size(x.totalM2)}</td>`}</tr>`).join('')}</tbody></table>
     <p class="note">Minimum areas to Dubai Municipality DM-D-013. Generator room and electrical risers: ${TO_CONFIRM}.</p>`
     : `<p class="missing">Substation and LV room areas ${TO_CONFIRM}.</p>`;
@@ -113,7 +120,7 @@ table.rooms { table-layout: fixed; }
 <div class="hd"><div><h1>${tr('Concept design report — electrical')}</h1><div>${esc(pj.name)}${pj.plot ? `, plot ${esc(pj.plot)}` : ''}${pj.owner ? tr` · Owner: ${esc(pj.owner)}` : ''}${pj.consultant ? tr` · Consultant: ${esc(pj.consultant)}` : ''}</div></div>
 <div class="rt"><b>${esc(STAGE_INFO.concept.sheetStatus)}</b><br>${esc(pj.stamp)}<br>Printed ${esc(fmtDate(pj.date))}${pj.preparedBy ? tr`<br>Prepared by: ${esc(pj.preparedBy)}` : ''}</div></div>
 <h2>${tr('1. Building')}</h2>${building}
-<h2>2. ${la?.groups ? tr('Load groups') : tr('Area schedule and load densities')}</h2>${areas}
+<h2>2. ${la?.groups ? tr('Load groups') : tr('Area schedule and load densities')}</h2>${la ? cajaMarca(marcaDe(r, 'load-assessment')) : ''}${areas}
 <h2>${tr('3. Maximum demand')}</h2>${demand}
 <h2>${tr('4. Supply')}</h2>${supply}
 <h2>${tr('5. Space requirements')}</h2>${rooms}

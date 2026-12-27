@@ -1,5 +1,5 @@
 import { runCalculations } from '../calc/runs';
-import { CATALOGUE } from '../components/docs/exportCatalogue';
+import { catalogueOf } from '../components/docs/exportCatalogue';
 import { dxfFiles } from '../components/docs/sheetRender';
 import { setOf } from '../model/drawingSet';
 import { renderPdf } from '../util/files';
@@ -21,7 +21,7 @@ export async function runJob(job: ExportJob): Promise<{ files: JobFile[] }> {
     const files = await dxfFiles(job.project, set, run, job.only);
     return { files: files.map((f) => ({ name: f.name, data: f.data, about: `DXF${f.continuation ? ', continuation sheet' : ''}${f.warnings.length ? ` — ${f.warnings.join('; ')}` : ''}` })) };
   }
-  const entry = CATALOGUE.find((e) => e.key === job.report);
+  const entry = catalogueOf(job.project).find((e) => e.key === job.report);
   if (!entry) throw new Error(`No report ${job.report}.`);
   // The PDF's author, as the app takes it from the user's profile (this window has its own, empty profile).
   if (job.author) localStorage.setItem('lvds.preferences', JSON.stringify({ profile: { name: job.author } }));

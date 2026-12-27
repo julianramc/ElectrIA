@@ -6,6 +6,8 @@ import { m, m2 } from '../../model/cadMeasure';
 import { pointMax } from '../../model/circuitRoom';
 import { ROOM_SCOPE_MAX, type RoomLightPlan, type RoomScope } from '../../model/roomScope';
 import type { BuildingRoom, Feeder, Project } from '../../types';
+import { marcaParte } from '../../model/criterio';
+import { MarcaCriterio } from '../PerfilNormas';
 import RoomScopeButtons from './RoomScopeButtons';
 
 /** Light room (LUX) settings: the luminaire and the room's values the engineer changed (blank = the room's default). */
@@ -55,6 +57,7 @@ export default function RoomLightingPanel({ project, room, lit, settings, onSett
   return (
     <>
       <h4>{tr('Light room ')}<span className="m">{tr`${room.name} · ${m2(r.areaM2)} · perimeter ${m(r.perimeterM)}`}</span></h4>
+      <MarcaCriterio marca={marcaParte(project, 'iluminacion')} />
       <div className="cad-devform">
         <label>{tr`Target lux (room type: ${roomLightingDefaults(project, room).targetLux})`}<input aria-label={tr('Target lux')} type="number" value={settings.lux ?? String(input.targetLux)} onChange={set('lux')} /></label>
         <label>{tr('Ceiling (m)')}<input aria-label={tr('Ceiling height')} type="number" step="0.1" value={settings.ceil ?? String(input.ceilingM)} onChange={set('ceil')} /></label>

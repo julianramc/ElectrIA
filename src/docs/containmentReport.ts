@@ -1,3 +1,4 @@
+import { marcaParte } from '../model/criterio';
 import { tr } from '../idioma';
 import type { Project } from '../types';
 import { CONTAINMENT_LABEL, containmentSvg, type ContainmentInput, type ContainmentResult } from '../calc/containment';
@@ -28,5 +29,5 @@ export function containmentReportHtml(project: Project, i: ContainmentInput, r: 
   ${r.groupFactor !== undefined ? `<p>Grouping factor for the cables on the tray: <b>${r.groupFactor.toFixed(2)}</b> (IEC 60364-5-52 Table B.52.20).</p>` : ''}
   ${r.notes.length ? `<h2>${tr('Notes')}</h2><ul>${r.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
   <p class="m">Factors are typical IEC 60364-5-52 values; confirm with the cable manufacturer's data. * diameter from the next size in the cable data.</p>`;
-  return printDoc(project, { title: `${project.name} — ${CONTAINMENT_LABEL[r.type]}${i.title ? ` — ${i.title}` : ''}`, headRight: CONTAINMENT_LABEL[r.type], footer: docFooter(project), body });
+  return printDoc(project, { title: `${project.name} — ${CONTAINMENT_LABEL[r.type]}${i.title ? ` — ${i.title}` : ''}`, headRight: CONTAINMENT_LABEL[r.type], footer: docFooter(project), marca: marcaParte(project, 'canalizacion'), body });
 }

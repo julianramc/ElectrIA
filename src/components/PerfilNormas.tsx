@@ -5,9 +5,12 @@ import { SISTEMAS_BT, sistemaBt } from '../calc/co/perfil';
 import { SIN_ADAPTAR, esTrifilar } from '../calc/sistema';
 import { cambiarPerfil, cambiarSistema, PERFILES, perfilDe, sistemaDe } from '../model/perfil';
 import type { Project } from '../types';
-import { Boton, Conductores, Selector } from '../ui/design';
+import { CRITERIO_VISTA, type Oculta, type Referencia } from '../model/criterio';
+import { Boton, Conductores, EtiquetaCriterio, Selector } from '../ui/design';
 
 const SISTEMAS = SISTEMAS_BT.map((s) => ({ id: s.id, texto: `${s.tensionFaseNeutro_V}/${s.tensionFaseFase_V}` }));
+
+const OCULTAS = Object.entries(CRITERIO_VISTA).filter((x): x is [string, Oculta] => x[1].criterio === 'oculta');
 
 /** Perfil de normas del proyecto y, en Colombia, su sistema de baja tensión con los colores del RETIE. */
 export default function PerfilNormas({ proyecto: p, onCambio }: { proyecto: Project; onCambio: (cambiar: (p: Project) => Project) => void }) {
@@ -30,6 +33,13 @@ export default function PerfilNormas({ proyecto: p, onCambio }: { proyecto: Proj
           {!ampacidad.tablas.ampacidad.confirmado && <p className="ed-perfil-aviso">{tr('Las tablas de ampacidad están pendientes de confirmar contra la norma impresa. Revisa los calibres antes de usarlos en obra.')}</p>}
         </div>
       </div>
+      {co && (
+        <details className="ed-grupo">
+          <summary>Páginas que no se muestran en Colombia</summary>
+          <ul>{OCULTAS.map(([vista, f]) => <li key={vista}><b>{f.nombre}</b>. {f.porque} {f.enCambio}</li>)}</ul>
+          <p>Vuelven a salir al pasar el proyecto al perfil IEC, con lo que tuvieran escrito. Los formularios de Dubái del cuadro de cargas también salen allá en Documentos, Centro de exportación.</p>
+        </details>
+      )}
       {g && <p>{tr`${tr`Al volver a ${co ? tr('IEC') : tr('Colombia')} recuperas ${g.voltageV} V, ${g.frequencyHz} Hz y ${g.ambientC} °C de ambiente. `}Los tamaños fijados a mano no cambian; los automáticos se recalculan al guardar.`}</p>}
     </section>
   );
@@ -42,6 +52,23 @@ export function EstudioNoDisponible({ onAjustes }: { onAjustes: () => void }) {
       <h2>{tr('Este estudio no está listo para redes 120/240 V')}</h2>
       <p>{tr('Supone una red trifásica y daría resultados equivocados en una monofásica trifilar. Los tableros, los calibres, la caída de tensión y el balance de fases sí se calculan.')}</p>
       <Boton onClick={onAjustes}>{tr('Cambiar el sistema del proyecto')}</Boton>
+    </section>
+  );
+}
+
+/** La marca de una página o de una tarjeta que sigue otra norma. En perfil IEC no sale nada. */
+export function MarcaCriterio({ marca }: { marca: Referencia | undefined }) {
+  return marca ? <EtiquetaCriterio etiqueta={marca.etiqueta} nota={marca.nota} /> : null;
+}
+
+/** En lugar de una página que no aplica en Colombia. Se llega aquí por un enlace o al cambiar de perfil con ella abierta. */
+export function PaginaOculta({ ficha, onAjustes }: { ficha: Oculta; onAjustes: () => void }) {
+  return (
+    <section className="ed-perfil ed-perfil-pagina" lang="es">
+      <h2>Esta página no aplica en Colombia</h2>
+      <p>{ficha.porque} {ficha.enCambio}</p>
+      <p>Lo que hayas escrito en ella sigue guardado en el proyecto y vuelve a salir en el perfil IEC.</p>
+      <Boton onClick={onAjustes}>Cambiar el perfil del proyecto</Boton>
     </section>
   );
 }

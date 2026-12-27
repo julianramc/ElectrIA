@@ -1,3 +1,5 @@
+import { marcaParte } from '../../model/criterio';
+import { MarcaCriterio } from '../PerfilNormas';
 import { tr } from '../../idioma';
 import { useState } from 'react';
 import type { Project } from '../../types';
@@ -188,6 +190,7 @@ export default function SolarStudy({ project, onChange, onStatus, onGuia }: {
       </div>
 
       <h3 className="section-title">{tr('String design check')}</h3>
+      <MarcaCriterio marca={marcaParte(project, 'cadenas')} />
       <table className="schedule pv-check">
         <thead><tr><th className="l">{tr('Check')}</th><th>{tr('Value')}</th><th>{tr('Limit')}</th><th>{tr('Result')}</th></tr></thead>
         <tbody>

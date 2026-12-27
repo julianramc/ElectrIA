@@ -78,6 +78,7 @@ export function buildStudyDocx(project: Project, scope: Scope, sections: Section
     }
     const strip = [...(x.inputs ?? []), ...(x.criteria ?? [])].map(([k, v]) => `${k}: ${v}`).join(' · ');
     if (strip) out.push(P(strip, { size: 16 }));
+    if (x.marca) out.push(P(x.marca, { size: 16 }));
     if (x.method.length) out.push(P(x.method.join(' '), { size: 16, color: '5B6B82' }));
     for (const t of x.tables.filter((y) => !y.appendix)) tbl(t.title, t.headers, t.rows);
     if (x.verification) tbl(tr`Verification — ${x.verification.title}`, x.verification.headers, x.verification.rows);
@@ -164,6 +165,7 @@ export function buildStudyDocx(project: Project, scope: Scope, sections: Section
     }
     const strip = [...(x.inputs ?? []), ...(x.criteria ?? [])].map(([k, v]) => `${k}: ${v}`).join(' · ');
     if (strip) out.push(P(strip, { size: 16 }));
+    if (x.marca) out.push(P(x.marca, { size: 16 }));
     if (x.method.length) out.push(P(x.method.join(' '), { size: 16, color: '5B6B82' }));
     const mainTables = x.tables.filter((y) => !y.appendix && !(x.key === 'dist' && hasCableOrLf && y.title === tr('Major feeders')));
     for (const t of mainTables) tbl(t.title, t.headers, t.rows);

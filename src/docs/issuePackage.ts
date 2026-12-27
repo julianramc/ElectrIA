@@ -150,7 +150,7 @@ export function groupUnresolved(items: Unresolved[]): GroupedUnresolved {
 /** The calculation basis of each study, as the reports state it (no repeats). */
 export function assumptions(sections: Section[]): { study: string; lines: string[] }[] {
   const seen = new Set<string>();
-  return sections.map((s) => ({ study: s.title, lines: s.method.filter((l) => !seen.has(l) && seen.add(l)) })).filter((a) => a.lines.length);
+  return sections.map((s) => ({ study: s.title, lines: [...(s.marca ? [s.marca] : []), ...s.method].filter((l) => !seen.has(l) && seen.add(l)) })).filter((a) => a.lines.length);
 }
 
 export interface PackagePart { title: string; pages: number }

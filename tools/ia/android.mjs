@@ -20,10 +20,12 @@ async function pantalla() {
   for (let i = 0; i < 150; i++) {
     // El emulador recién prendido a veces se queda sin abrirla: se toca otra vez el icono, como haría cualquiera.
     if (i && i % 25 === 0) { console.log(`La app no ha abierto en ${i} s; proceso: ${corre(APP) || 'ninguno'}. Se abre otra vez.`); abrir(); }
-    const canal = /@(webview_devtools_remote_\d+)/.exec(adb('shell', 'cat', '/proc/net/unix'))?.[1];
+    // El canal es el del proceso de la app: el emulador trae otras con WebView, y a una que Android tenga congelada se le pregunta sin que conteste.
+    const canales = [...new Set(adb('shell', 'cat', '/proc/net/unix').match(/webview_devtools_remote_\d+/g) ?? [])], canal = canales.find((c) => c === `webview_devtools_remote_${corre(APP)}`);
+    if (!i || i % 25 === 0) console.log(`Pantallas abiertas en Android: ${canales.join(', ') || 'ninguna'}`);
     if (canal) {
       adb('forward', 'tcp:9222', `localabstract:${canal}`);
-      const p = await fetch('http://127.0.0.1:9222/json').then((r) => r.json()).then((l) => l.find((x) => x.type === 'page')).catch(() => undefined);
+      const p = await fetch('http://127.0.0.1:9222/json', { signal: AbortSignal.timeout(5000) }).then((r) => r.json()).then((l) => l.find((x) => x.type === 'page')).catch(() => undefined);
       if (p) {
         const ws = new WebSocket(p.webSocketDebuggerUrl), pendientes = new Map();
         await new Promise((si, no) => { ws.onopen = si; ws.onerror = no; });

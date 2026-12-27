@@ -1,3 +1,5 @@
+import { marcaParte } from '../../model/criterio';
+import { MarcaCriterio } from '../PerfilNormas';
 import { tr } from '../../idioma';
 import { durationH, EMPHASIS_LABEL, signViewingM, TYPICAL_FITTING, type EmergencyFittingData, type EmergencyLayout, type EmphasisKind } from '../../calc/emergencyLighting';
 import { circuitLabel } from '../../model/cadDevices';
@@ -50,6 +52,7 @@ export default function EmergencyPanel({ project, settings, onSettings, layout, 
   return (
     <>
       <h4>{tr('Emergency lighting ')}<span className="m">{tr('BS 5266-1 / EN 1838')}</span></h4>
+      <MarcaCriterio marca={marcaParte(project, 'emergencia')} />
       <div className="cad-pal" role="group" aria-label={tr('What to add')}>
         {(['route', 'open', 'point'] as const).map((md) => (
           <button key={md} aria-pressed={settings.mode === md} onClick={() => onSettings({ ...settings, mode: md })}>{{ route: tr('Escape route'), open: tr('Open area'), point: tr('Point of emphasis') }[md]}</button>

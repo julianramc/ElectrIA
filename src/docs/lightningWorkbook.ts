@@ -1,3 +1,5 @@
+import { enColombia } from '../calc/perfilActivo';
+import { marcaDe, marcaTexto } from '../model/criterio';
 import { tr } from '../idioma';
 import ExcelJS from 'exceljs';
 import { AIR_METHODS, lightningProtection, type LpsInputs } from '../calc/lightningProtection';
@@ -17,6 +19,9 @@ const r2 = (v: number) => Math.round(v * 100) / 100;
 const guard = (f: string) => `IFERROR(${f},"DATA REQUIRED")`;
 /** A blank input counts as missing (Excel would read it as 0). */
 const need = (keys: (keyof typeof IN)[], f: string) => `IF(OR(${keys.map((k) => `${b(k)}=""`).join(',')}),"DATA REQUIRED",${guard(f)})`;
+
+/** Datos que solo usa el pararrayos con cebado. */
+const SOLO_ESE = [tr('ESE terminal height above the roof'), tr('ESE advance time ΔT'), tr('Down conductors for each ESE terminal')];
 
 export function buildLightningWorkbook(project: Project): ExcelJS.Workbook {
   const i: LpsInputs = project.lightning ?? { lengthM: 0, widthM: 0, heightM: 0, method: 'mesh' };
@@ -41,8 +46,10 @@ export function buildLightningWorkbook(project: Project): ExcelJS.Workbook {
     [tr('Down conductors for each ESE terminal'), num(i.eseDownPerTerminal), ''], [tr('Earth pit at each down conductor'), i.earthPitPerDown ? 'Yes' : 'No', '']
   ];
   for (const row of rows) inp.addRow(row);
+  if (!r.methods.some((x) => x.method === 'ese') && enColombia()) inp.eachRow((x) => { if (SOLO_ESE.includes(String(x.getCell(1).value))) x.hidden = true; });
   inp.addRow([]);
-  for (const t of LPS_NOTES) inp.addRow([t]).getCell(1).alignment = { wrapText: true, vertical: 'top' };
+  const marca = marcaTexto(marcaDe(project, 'lightning'));
+  for (const t of [...(marca ? [marca] : []), ...LPS_NOTES]) inp.addRow([t]).getCell(1).alignment = { wrapText: true, vertical: 'top' };
 
   const calc = wb.addWorksheet(tr('Calculation'));
   calc.columns = [{ width: 44 }, { width: 18 }, { width: 8 }, { width: 70 }];
@@ -81,17 +88,22 @@ export function buildLightningWorkbook(project: Project): ExcelJS.Workbook {
   const dia = line(tr('Largest bay diagonal'), need(['sphere', 'rod'], `2*SQRT(2*${b('sphere')}*${b('rod')}-${b('rod')}^2)`), ok('sphere') ? r2(2 * Math.sqrt(2 * i.sphereRadiusM! * i.rodHeightM! - i.rodHeightM! ** 2)) : dr, 'm', tr('2 × √(2 × sphere radius × rod height − rod height²)'));
   line(tr('Rods'), need(['length', 'width'], `(ROUNDUP(${b('length')}/(${dia}/SQRT(2)),0)+1)*(ROUNDUP(${b('width')}/(${dia}/SQRT(2)),0)+1)`), ok('sphere') ? sph!.terminals : dr, 'no.', tr('a rod at every node of a grid no larger than diagonal ÷ √2'));
 
-  head(tr('ESE air terminal (NFC 17-102 method)'));
+  // En Colombia no está el pararrayos con cebado, a menos que el proyecto ya lo tuviera: sin él, su tabla y su fórmula no salen.
   const es = m('ese');
-  const at5 = `SQRT(2*${b('sphere')}*5-25+${b('eseDt')}*(2*${b('sphere')}+${b('eseDt')}))`;
-  const rp = line(tr('Protection radius Rp'), need(['sphere', 'eseH', 'eseDt'], `IF(${b('eseH')}<2,NA(),IF(${b('eseH')}>=5,SQRT(2*${b('sphere')}*${b('eseH')}-${b('eseH')}^2+${b('eseDt')}*(2*${b('sphere')}+${b('eseDt')})),${b('eseH')}*${at5}/5))`),
-    ok('ese') ? es!.radiusM! : dr, 'm', tr('√(2rh − h² + ΔL(2r + ΔL)), ΔL = ΔT × 1 m/µs; in proportion to h below 5 m; not below 2 m'));
-  const eseN = line(tr('Terminals'), guard(`IF(${rp}>=${half},1,ROUNDUP(${b('length')}/(${rp}*SQRT(2)),0)*ROUNDUP(${b('width')}/(${rp}*SQRT(2)),0))`), ok('ese') ? es!.terminals : dr, 'no.', tr('one if Rp reaches the far corner, else one per bay no larger than Rp × √2'));
+  let eseN = '';
+  if (es) {
+    head(tr('ESE air terminal (NFC 17-102 method)'));
+    const at5 = `SQRT(2*${b('sphere')}*5-25+${b('eseDt')}*(2*${b('sphere')}+${b('eseDt')}))`;
+    const rp = line(tr('Protection radius Rp'), need(['sphere', 'eseH', 'eseDt'], `IF(${b('eseH')}<2,NA(),IF(${b('eseH')}>=5,SQRT(2*${b('sphere')}*${b('eseH')}-${b('eseH')}^2+${b('eseDt')}*(2*${b('sphere')}+${b('eseDt')})),${b('eseH')}*${at5}/5))`),
+      ok('ese') ? es!.radiusM! : dr, 'm', tr('√(2rh − h² + ΔL(2r + ΔL)), ΔL = ΔT × 1 m/µs; in proportion to h below 5 m; not below 2 m'));
+    eseN = line(tr('Terminals'), guard(`IF(${rp}>=${half},1,ROUNDUP(${b('length')}/(${rp}*SQRT(2)),0)*ROUNDUP(${b('width')}/(${rp}*SQRT(2)),0))`), ok('ese') ? es!.terminals : dr, 'no.', tr('one if Rp reaches the far corner, else one per bay no larger than Rp × √2'));
+  }
 
   head(tr('Down conductors and earth pits (selected method)'));
   const isEse = `${b('method')}="${AIR_METHODS.find((x) => x.id === 'ese')!.label}"`;
-  const downs = line(tr('Down conductors'), `IF(${isEse},${need(['eseDown'], `${eseN}*ROUNDUP(${b('eseDown')},0)`)},${need(['spacing'], `MAX(2,ROUNDUP(${per}/${b('spacing')},0))`)})`, r.downConductors || dr, 'no.',
-    tr('perimeter ÷ spacing, rounded up, at least 2; ESE: terminals × down conductors for each'));
+  const porSeparacion = need(['spacing'], `MAX(2,ROUNDUP(${per}/${b('spacing')},0))`);
+  const downs = line(tr('Down conductors'), es ? `IF(${isEse},${need(['eseDown'], enColombia() ? `MAX(2,${eseN}*ROUNDUP(${b('eseDown')},0))` : `${eseN}*ROUNDUP(${b('eseDown')},0)`)},${porSeparacion})` : porSeparacion, r.downConductors || dr, 'no.',
+    es ? tr('perimeter ÷ spacing, rounded up, at least 2; ESE: terminals × down conductors for each') : 'perímetro ÷ separación, redondeado hacia arriba, mínimo 2');
   line(tr('Down conductor length'), need(['height'], `${downs}*${b('height')}`), r.downConductors ? r.downConductorM : dr, 'm', tr('down conductors × building height'));
   line(tr('Test joints'), guard(`${downs}+0`), r.downConductors || dr, 'no.', 'one in each down conductor');
   line(tr('Earth pits'), guard(`IF(${b('pit')}="Yes",${downs}+0,0)`), r.downConductors ? r.earthPits : dr, 'no.', 'one at each down conductor when chosen');

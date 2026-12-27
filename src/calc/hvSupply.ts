@@ -1,7 +1,7 @@
 import { tr } from '../idioma';
 import type { Board, GridSource, Project, Rmu } from '../types';
 import { boardVoltageV } from './boardVoltage';
-import { transformerPrimaryKv } from './transformerVoltage';
+import { mvDefaultKv, transformerPrimaryKv } from './transformerVoltage';
 import { C_MV, C_MV_MIN, gridFaultMva, gridFaultMvaMin, gridSourceOf, gridXr, intakeTxOf, type Status } from './electrical';
 
 /** MV supply and RMUs: the grid source's fault level and the RMU ratings checked against it. */
@@ -111,7 +111,7 @@ export function gridLabel(g: GridSource): string {
 export function rmuLabel(project: Project, name: string): string {
   const r = rmuRecord(project, name);
   const kv = rmuSource(project, name)?.kv;
-  return [name, r?.config, kv ? tr`${num(kv)} kV` : tr('11 kV')].filter(Boolean).join(' · ');
+  return [name, r?.config, kv ? tr`${num(kv)} kV` : tr`${num(mvDefaultKv(project))} kV`].filter(Boolean).join(' · ');
 }
 
 /** MV voltage of a main board's transformer primary as the labels write it (11, 22, 6.6): the typed primary voltage,
@@ -123,7 +123,7 @@ export function txKv(project: Project, board: Board): string {
 /** MV voltage of the grid source feeding a main board (what its RMU is rated on), as the labels write it. */
 export function gridKv(project: Project, board: Board): string {
   const kv = gridSourceOf(project, board)?.kv;
-  return num(kv && kv > 0 ? kv : 11);
+  return num(kv && kv > 0 ? kv : mvDefaultKv(project));
 }
 
 /** A transformer's voltage ratio as the SLD and its schedule write it, e.g. "22 / 0.415 kV" (the BOQ's "22/0.415 kV"

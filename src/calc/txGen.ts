@@ -7,7 +7,7 @@ import { boardsInSupplyOrder, boardTotals } from './summary';
 import { DEFAULT_TRANSFORMER_XR, faultCurrentKA, gridImpedance, gridSourceOf, parallelGroup, parallelZ, transformerImpedance, transformerZ, type Impedance } from './electrical';
 import { switchedOnBoard } from './capSwitching';
 import { STANDARD_BREAKER_A, chooseGenerator, isEssential, standbyBoards, type GeneratorChoice } from './sizing';
-import { catalogueTxKva, DEWA_TX_KVA, TX_SIZE_LISTS, txSizeList, typicalImpedancePct, type TxSizeList } from './sizeLists';
+import { catalogueTxKva, DEWA_TX_KVA, txSizeList, txSizeListLabel, typicalImpedancePct, type TxSizeList } from './sizeLists';
 import { assess, laSizeList } from './loadAssessment';
 import { GENERATOR_XD_TRANSIENT_PCT, isMotor, MOTOR_START_DIP_LIMIT_PCT, motorStartDipPct, runningKva, startingKva } from './motor';
 import { planPfc, subtree } from './pfc';
@@ -292,7 +292,7 @@ export function sizeGeneratorByBoards(project: Project, plan: TxGenPlan = txGenP
 export interface TxGenLinkRow { key: 'growth' | 'loading' | 'sizes' | 'generator'; assessment: string; plan: string; study: string; differs: boolean }
 export interface TxGenLink { rows: TxGenLinkRow[]; differs: boolean; notice: boolean }
 
-const listLabel = (k: TxSizeList) => TX_SIZE_LISTS.find((l) => l.value === k)?.label ?? k;
+const listLabel = txSizeListLabel;
 
 /** The growth, loading, size list and generator margin of the load assessment and the space plan beside this study's. Undefined when the project has neither. */
 export function txGenLink(project: Project): TxGenLink | undefined {

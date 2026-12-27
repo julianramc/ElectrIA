@@ -70,3 +70,18 @@ export const DEWA_GENERAL_NOTES = [
   tr('Contractor to verify loads and cable lengths on site before ordering equipment.'),
   tr('Do not scale from this drawing.')
 ];
+
+/** Las notas generales de un plano en perfil Colombia. */
+export const NOTAS_COLOMBIA = [
+  'La instalación cumple el RETIE y la NTC 2050, segunda actualización.',
+  'Sistema: {Voltage}, 60 Hz.',
+  'Los conductores son de cobre y van en tubería, con el aislamiento del cuadro de cargas, salvo que se indique otra cosa.',
+  'Los calibres tienen en cuenta la temperatura ambiente, los conductores que comparten tubería y la temperatura de los terminales.',
+  'La caída de tensión se revisa hasta el último punto de cada circuito, con los límites de la memoria de cálculo.',
+  'La capacidad de interrupción de cada protección no es menor que el cortocircuito calculado en su punto.',
+  'La protección contra falla a tierra (GFCI) va en los circuitos marcados en el cuadro de cargas.',
+  'Los productos que pide el RETIE llevan su certificado de conformidad.',
+  'El contratista verifica las cargas y las longitudes en obra antes de pedir los materiales.',
+  'No tomar medidas de este plano.'
+];
+export const notasGenerales = (p: { perfil?: 'co' }): string[] => (p.perfil === 'co' ? NOTAS_COLOMBIA : DEWA_GENERAL_NOTES);

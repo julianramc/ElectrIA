@@ -63,7 +63,7 @@ export function stageChecklist(p: Project, d: Dashboard, run?: CalcRun, stale: S
       { label: tr('Building and GFA'), done: !!p.building?.buildings.length || (p.loadAssessment?.gfaM2 ?? 0) > 0, go: 'building' },
       { label: tr('Load assessment'), done: !!p.loadAssessment, go: 'load-assessment' },
       { label: tr('Transformers and generator'), done: !!p.txGen, go: 'sizing' },
-      { label: tr('Substation and room areas'), done: !!p.substations?.length, go: 'substation-area' }
+      ...(p.perfil === 'co' ? [] : [{ label: tr('Substation and room areas'), done: !!p.substations?.length, go: 'substation-area' as const }])
     ],
     schematic: [
       { label: tr('Main boards entered'), done: (p.boards.filter((b) => MAIN_KINDS.has(b.kind ?? '')).length > 0 && p.boards.length > 1) || startsBelowMain(p), go: 'panels' },

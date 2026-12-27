@@ -1,3 +1,4 @@
+import { ocultaEn } from '../model/criterio';
 import { tr } from '../idioma';
 import type { Project } from '../types';
 import { staleStudies } from '../calc/runs';
@@ -24,13 +25,14 @@ export const WORKFLOW: GuideStep[] = [
   { n: 8, phase: 'Deliver', title: tr('Tender and IFC'), where: tr('Stages → 4 Tender and IFC → Issue for tender / Issue IFC, Submissions'), what: tr('Close comments and tender queries, re-run, freeze and issue the IFC package.'), go: 'revisions' }
 ];
 
+const FORMULARIOS = tr('DEWA forms (MD, TCL summary, bus riser)');
 export interface QuickPath { task: string; where: string; steps: string; go: MainView }
 export const QUICK_PATHS: QuickPath[] = [
   { task: tr('A quick number (amps, kW ↔ kVA, cable, voltage drop, lux)'), where: tr('SLD → More → Quick calcs'), steps: tr('Type values — instant; nothing changes in the project.'), go: 'calculators' },
   { task: tr('How to wire something on site'), where: tr('Projects → Installation guides'), steps: tr('Choose the job → what you have → diagram, materials and steps to tick.'), go: 'guias' },
   { task: tr('What the RETIE says about something'), where: tr('Projects → Ask the RETIE'), steps: tr('Ask in your own words → the article that answers it, with its page, or the calculation.'), go: 'consulta' },
   { task: tr('One DB load schedule'), where: tr('Documents → Load schedule'), steps: tr('Click the DB in the tree → enter circuits → Load schedule → Check → Export → PDF: this form or Excel: this form.'), go: 'load-schedule' },
-  { task: tr('DEWA forms (MD, TCL summary, bus riser)'), where: tr('Documents → Load schedule → tabs'), steps: tr('Check the details → Load schedule → Export → Submission pack (Excel).'), go: 'load-schedule' },
+  { task: FORMULARIOS, where: tr('Documents → Load schedule → tabs'), steps: tr('Check the details → Load schedule → Export → Submission pack (Excel).'), go: 'load-schedule' },
   { task: tr('Short circuit (or any study) for chosen MDBs'), where: tr('Documents → Study reports'), steps: tr('Tick boards → tick studies → Export PDF.'), go: 'study-reports' },
   { task: tr('Transformer / generator size'), where: tr('Stages → 1 Concept → Tx & Gen sizing'), steps: tr('Tick MDBs and the generator boards → Apply to SLD.'), go: 'sizing' },
   { task: tr('Power factor correction'), where: tr('Stages → 2 Schematic → Power factor'), steps: tr('Central / Group / Individual → Add to SLD → PDF sheet.'), go: 'pfc' },
@@ -41,6 +43,13 @@ export const QUICK_PATHS: QuickPath[] = [
   { task: tr('Voltage drop / earthing check'), where: tr('Stages → 3 Detailed design → the study'), steps: tr('Run (F5) → click a board in the tree to filter.'), go: 'earthing' },
   { task: tr('Project at a glance / client summary'), where: tr('Project → Overview'), steps: tr('Numbers, charts, to-do → 1-page PDF.'), go: 'dashboard' }
 ];
+
+/** Los pasos y las tareas rápidas de este proyecto: en Colombia, sin los formularios de Dubái y con sus propias normas. */
+export const workflowOf = (p: Pick<Project, 'perfil'>): GuideStep[] => (p.perfil !== 'co' ? WORKFLOW : WORKFLOW.map((s) =>
+  s.n === 1 ? { ...s, what: 'Un proyecto nuevo empieza en la etapa de concepto. Escoge el perfil Colombia y la tensión en el primer paso; después el propietario, el lote, los edificios, los niveles, los cuartos y el área construida.' }
+    : s.n === 2 ? { ...s, where: 'Etapas → 1 Concepto → Evaluación de carga; Media tensión → Transformador', what: 'La carga total según el área y el tipo de edificio, y luego el transformador con las guías de EPM.' } : s));
+export const quickPathsOf = (p: Pick<Project, 'perfil'>): QuickPath[] => (p.perfil !== 'co' ? QUICK_PATHS : QUICK_PATHS.filter((q) => !ocultaEn(p, q.go)).map((q) =>
+  q.task === FORMULARIOS ? { ...q, task: 'Cuadros de cargas de todos los tableros', steps: 'Cuadro de cargas → Exportar → Paquete de entrega (Excel).' } : q));
 
 export interface ChecklistItem { id: string; label: string; done: boolean; go: MainView | 'settings' }
 

@@ -10,6 +10,7 @@
  * the method that needs it — nothing is assumed. Flat roof, plan geometry, metres. Not covered: separation
  * distance and detailing. The preliminary risk assessment is in lightningRisk.ts. */
 
+import { enColombia } from './perfilActivo';
 import { tr } from '../idioma';
 import type { RiskInputs } from './lightningRisk';
 
@@ -182,6 +183,11 @@ function ese(i: LpsInputs, halfDiagonalM: number): AirResult {
   };
 }
 
+/** Por qué un pararrayos con cebado no sirve con su propio radio en Colombia. */
+export const ESE_EN_COLOMBIA = 'Pararrayos con cebado (ESE): el RETIE lo cuenta como uno tipo Franklin (Libro 3, 3.13.1.3.2), así que su radio de protección no vale en Colombia. Escoge la esfera rodante, la malla o el ángulo.';
+/** Los métodos que se pueden escoger. En Colombia, sin el de cebado, a menos que el proyecto ya lo tenga. */
+export const metodosDe = (enUso?: AirMethod) => AIR_METHODS.filter((m) => m.id !== 'ese' || enUso === 'ese' || !enColombia());
+
 export function lightningProtection(i: LpsInputs): LpsResult {
   const empty: AirResult = need(i.method, ['building size']);
   if (![i.lengthM, i.widthM, i.heightM].every(pos)) {
@@ -190,7 +196,8 @@ export function lightningProtection(i: LpsInputs): LpsResult {
   }
   const perimeterM = 2 * (i.lengthM + i.widthM);
   const halfDiagonalM = Math.hypot(i.lengthM, i.widthM) / 2;
-  const methods = [mesh(i, perimeterM), angle(i), sphere(i), ese(i, halfDiagonalM)];
+  // En Colombia un terminal con cebado no gana radio: el RETIE lo cuenta como uno tipo Franklin (Libro 3, 3.13.1.3.2). Solo sale si ya estaba escogido.
+  const co = enColombia(), methods = [mesh(i, perimeterM), angle(i), sphere(i), ...(co && i.method !== 'ese' ? [] : [ese(i, halfDiagonalM)])];
   const selected = methods.find((m) => m.method === i.method)!;
 
   const checks: LpsResult['checks'] = [];
@@ -199,10 +206,12 @@ export function lightningProtection(i: LpsInputs): LpsResult {
   checks.push(selected.status === 'data' ? { status: 'bad', text: tr`Air termination: DATA REQUIRED — ${selected.missing.join(', ')}` }
     : { status: selected.note ? 'warn' : 'ok', text: selected.note ?? tr('Air termination covers the whole roof') });
 
+  if (co && i.method === 'ese') checks.push({ status: 'bad', text: ESE_EN_COLOMBIA });
+
   let downConductors = 0;
   if (selected.status !== 'data') {
     if (i.method === 'ese') {
-      if (pos(i.eseDownPerTerminal)) downConductors = selected.terminals * Math.ceil(i.eseDownPerTerminal);
+      if (pos(i.eseDownPerTerminal)) downConductors = Math.max(co ? 2 : 0, selected.terminals * Math.ceil(i.eseDownPerTerminal));
       else checks.push({ status: 'bad', text: tr('Down conductors: DATA REQUIRED — down conductors for each ESE terminal') });
     } else if (pos(i.downSpacingM)) downConductors = Math.max(2, steps(perimeterM, i.downSpacingM));
     else checks.push({ status: 'bad', text: tr('Down conductors: DATA REQUIRED — down conductor spacing') });

@@ -1,5 +1,6 @@
 import { tr } from '../idioma';
 import type { Board, BusTie, Project, Rmu } from '../types';
+import { inicialEPM_kVA } from '../calc/co/tamanosTransformador';
 import { DEWA_TRANSFORMER_KVA, projectTxSizes, typicalImpedancePct } from '../calc/txGen';
 import { STANDARD_BREAKER_A } from '../calc/sizing';
 import { sequence } from './hierarchyBuilder';
@@ -71,9 +72,10 @@ export function txKvaPatch(t: { sourceKva?: number; sourceImpedancePct?: number 
   return { sourceKva: kva, sourceImpedancePct: kva && typical ? typicalImpedancePct(kva) : z };
 }
 
-/** The size a new transformer starts at: 1,500 kVA when the list has it, else the largest size of the list. */
+/** The size a new transformer starts at: 1,500 kVA when the list has it, else the largest size of the list. En Colombia, inicialEPM_kVA. */
 export function newTxKva(project: Project): number {
   const sizes = projectTxSizes(project);
+  if (project.perfil === 'co') return inicialEPM_kVA(sizes);
   return sizes.includes(1500) ? 1500 : sizes[sizes.length - 1];
 }
 

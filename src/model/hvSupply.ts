@@ -1,6 +1,7 @@
 import { tr } from '../idioma';
 import type { GridIntakeTx, GridSource, MvSource, MvSourceKind, Project, Rmu } from '../types';
 import { gridSourceOf } from '../calc/electrical';
+import { mvDefaultKv } from '../calc/transformerVoltage';
 import { INTAKE_TX_KVA, typicalImpedancePct } from '../calc/sizeLists';
 
 /** Edits of the MV supply (grid sources) and the RMU records. */
@@ -35,14 +36,16 @@ export function nextGridId(project: Project): string {
   return id;
 }
 
-/** Add a grid source: 11 kV, fault level to be entered; no operator unless one is given. */
+/** Add a grid source: 11 kV (13,2 kV en Colombia), fault level to be entered; no operator unless one is given. */
 export function addGridSource(project: Project, operator?: string): Project {
   const id = nextGridId(project);
-  return { ...project, gridSources: [...(project.gridSources ?? []), { id, name: id, ...(operator ? { operator } : {}), kv: 11 }] };
+  return { ...project, gridSources: [...(project.gridSources ?? []), { id, name: id, ...(operator ? { operator } : {}), kv: mvDefaultKv(project) }] };
 }
 
 /** HV side voltage a new intake transformer starts at: 132 kV for HV/MV, 33 kV for MV/MV. */
 export const INTAKE_HV_KV: Record<GridIntakeTx['role'], number> = { 'hv-mv': 132, 'mv-mv': 33 };
+/** En Colombia: 110 y 44 kV, las tensiones con las que EPM alimenta sus subestaciones. Se cambia en la tarjeta. */
+export const ENTRADA_COLOMBIA_KV: Record<GridIntakeTx['role'], number> = { 'hv-mv': 110, 'mv-mv': 44 };
 
 /** A new intake transformer for a grid source: the next intake rating at or above the total kVA of the transformers it
  * feeds (at least the smallest rating), the typical impedance for that size, one unit. */
@@ -50,7 +53,7 @@ export function newIntakeTx(project: Project, gridId: string, role: GridIntakeTx
   const g = (project.gridSources ?? []).find((s) => s.id === gridId);
   const fed = g ? project.boards.filter((b) => !b.upstreamId && b.sourceKva && b.sourceKva > 0 && gridSourceOf(project, b)?.id === g.id).reduce((t, b) => t + b.sourceKva!, 0) : 0;
   const kva = INTAKE_TX_KVA.find((k) => k >= fed - 1e-9) ?? INTAKE_TX_KVA[INTAKE_TX_KVA.length - 1];
-  return { role, hvKv: INTAKE_HV_KV[role], kva, zPct: typicalImpedancePct(kva) };
+  return { role, hvKv: (project.perfil === 'co' ? ENTRADA_COLOMBIA_KV : INTAKE_HV_KV)[role], kva, zPct: typicalImpedancePct(kva) };
 }
 
 /** Change a grid source; blank optional values are dropped. */

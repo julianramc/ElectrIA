@@ -183,7 +183,7 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | --- | --- | --- |
 | 7.1a | APK de versión, firmado y listo para publicar | `CLAVE_APK`, que guarda Julián |
 | 7.1b | Protección contra enlaces plantados en Windows | Nada |
-| 7.1c | Herramientas IEC y DEWA marcadas en perfil Colombia | Nada |
+| 7.1c | Herramientas IEC y DEWA marcadas en perfil Colombia | Hecha |
 | 7.2a | Varios circuitos en una misma tubería | Hecha |
 | 7.2b | Varios circuitos en una bandeja | El art. 392 |
 | 7.3a | Barraje con inyección solar (regla del 120 %) | El art. 705 |
@@ -197,7 +197,7 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | 7.7a | Selector de operador de red | Nada; los datos de otros operadores los pasa Julián |
 | 7.7b | Búsqueda del RETIE: cuidar y mejorar lo que ya hay | Nada |
 
-**Orden sugerido:** 7.1b y 7.1c, 7.4, 7.5b, 7.3c, 7.6b, 7.7a y 7.7b. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
+**Orden sugerido:** 7.1b, 7.4, 7.5b, 7.3c, 7.6b, 7.7a y 7.7b. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
 
 **Por qué sigue la 7.1b:** es una falta de protección real y no espera nada.
 
@@ -220,11 +220,16 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
   - **CI:** un trabajo en `windows-latest` en `ci.yml` con esas pruebas. Hoy todo corre en Linux y por eso nadie lo ve.
   - **Quedan otras dos** que solo fallan en Windows (`src/model/limits.test.ts` y `src/headless/live.test.ts`). No son de seguridad: esperan una señal y una ruta de Linux. Se arreglan aquí si no cuesta.
   - **Cierra cuando** `src/model/safeFs.test.ts` y `src/headless/safeFiles.test.ts` pasan en Windows y en Linux sin cambiar lo que exigen.
-- [ ] **7.1c Herramientas con criterio IEC o DEWA.** En perfil Colombia se ven páginas del proyecto original que no siguen RETIE ni NTC 2050.
-  - **Falta:** la lista de páginas y tarjetas con su criterio. Lo que no aplica en Colombia (formularios de DEWA) se oculta; lo que sirve como referencia (barrajes, UPS, bandejas, espacios) lleva una etiqueta «Criterio IEC» con una línea que lo explica.
-    La marca sale también en los PDF y en el buscador de páginas.
-  - **Archivos:** `src/model/perfil.ts` (`estudioDisponible`), `src/App.tsx`, `src/components/Ribbon.tsx`, `src/ia/mapa.ts`, `src/idioma/es.json` (56 textos nombran una norma extranjera), una etiqueta en `src/ui/design/`.
-  - **Cierra cuando** una prueba recorre todas las páginas en perfil Colombia y cada una está adaptada, etiquetada u oculta; en perfil IEC nada cambia.
+- [x] **7.1c Herramientas con criterio IEC o DEWA** (25 dic 2026). En perfil Colombia cada página, tarjeta e informe dice con qué norma trabaja. En perfil IEC nada cambia.
+  - **La lista está en un solo sitio,** `src/model/criterio.ts`: 16 páginas ya siguen RETIE, NTC 2050 o EPM; 20 no dependen de una norma; 15 llevan etiqueta y 2 se ocultan. Una página nueva no compila hasta que diga su criterio.
+  - **Con etiqueta:** edificio, evaluación de carga y plan de espacios (valores típicos); transformador y planta, media tensión, flujo de carga, blindobarra, factor de potencia, esquema de tierras, rayos, bandejas, gabinetes y reportes de estudios (IEC); UPS (IEEE); corrientes débiles (norma británica).
+    También seis tarjetas dentro de páginas adaptadas: lazo de falla a tierra, selectividad con curvas genéricas, cadenas solares, cálculos rápidos, iluminación de un cuarto y luz de emergencia; y los cuadros con formato de Dubái.
+  - **Ocultas:** Área de subestación (formulario DM-D-013 de Dubái) y Referencias de diseño (DEWA, ADDC, EtihadWE, IEC, BS 7671). No se borró nada: Ajustes del proyecto dice cuáles son y vuelven a salir en perfil IEC.
+  - **La marca sale también** en la cinta, el buscador, el centro de exportación, los PDF, Word y Excel, y en lo que responde el ingeniero junior.
+  - **Valores heredados que se usaban como si fueran de Colombia, corregidos:** red de media en 11 kV (13,2); tamaños de transformador de DEWA (Tabla 5 de la GM-02 de EPM); «no cumple» por los 0,4 s de la IEC 60364-4-41 (advertencia); radio del pararrayos con cebado (el RETIE lo cuenta como Franklin);
+    sintonía del banco a 50 Hz (227 Hz, no 189); cable armado en los cuadros (THHN/THWN-2); notas del plano, preámbulos del presupuesto y métodos de los informes que citaban IEC, BS o DEWA; áreas de Dubái en el informe de concepto; 139 V a neutro en una red 120/240 (120).
+  - **Queda con etiqueta hasta leer la norma:** bandejas (art. 392), condensadores (art. 460), cadenas solares (art. 690) y rayos (NTC 4552).
+  - **Pruebas:** `src/AppCriterio.test.tsx` recorre todas las páginas de la app en los dos perfiles; `src/model/criterio.test.ts`, `src/docs/criterioInformes.test.ts` y `src/calc/co/heredados.test.ts`.
 
 ### 7.2 Varios circuitos en una misma canalización
 

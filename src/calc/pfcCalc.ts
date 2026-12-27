@@ -1,3 +1,4 @@
+import { sintonia_Hz } from './sintonia';
 import { tr } from '../idioma';
 import { capVoltage } from './pfc';
 import { rule } from '../database/catalog';
@@ -137,10 +138,10 @@ export function calcPfc(i: PfcCalcInput): PfcCalcResult {
   const thd = Number.isFinite(i.thdIPct) ? i.thdIPct : undefined;
   const detunedPct: 0 | 7 | 14 = (thd !== undefined ? thd > 40 : i.harmonics === 'high') ? 14 : (thd !== undefined ? thd > 10 : i.harmonics !== 'none') ? 7 : 0;
   const detuneReason = thd !== undefined
-    ? tr`Measured current THD ${thd} %: ${detunedPct ? tr`${detunedPct} % detuned reactors (tuned to ${detunedPct === 7 ? 189 : 134} Hz)` : tr('plain capacitors')}`
+    ? tr`Measured current THD ${thd} %: ${detunedPct ? tr`${detunedPct} % detuned reactors (tuned to ${sintonia_Hz(detunedPct)} Hz)` : tr('plain capacitors')}`
     : i.harmonics === 'none' ? tr('No significant non-linear load: plain capacitors')
-      : i.harmonics === 'some' ? tr('Some non-linear load (VFDs, UPS, LED): 7 % detuned reactors (189 Hz) to avoid resonance')
-        : tr('High non-linear load: 14 % detuned reactors (134 Hz) — confirm with a harmonic survey');
+      : i.harmonics === 'some' ? tr`Some non-linear load (VFDs, UPS, LED): 7 % detuned reactors (${sintonia_Hz(7)} Hz) to avoid resonance`
+        : tr`High non-linear load: 14 % detuned reactors (${sintonia_Hz(14)} Hz) — confirm with a harmonic survey`;
   const capV = capVoltage(v, detunedPct);
   const bankCurrentA = (bankKvar * 1000) / (SQRT3 * v);
   const breakerA = bankKvar ? breakerRatings().find((r) => r >= bankCurrentA * 1.43) : undefined;

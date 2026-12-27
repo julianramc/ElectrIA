@@ -83,6 +83,13 @@ export function autoCableTypeOf(project: Project, f: Feeder): CableTypeDef {
   return cableTypeOf(project, { ...f, cableType: undefined });
 }
 
+/** El tipo de cable como se escribe en los cuadros. En Colombia, un circuito sin cable escogido dice su conductor, «THHN/THWN-2», y no
+ * el cable armado del formulario de Dubái. */
+export function tipoEnCuadro(project: Project, f: Feeder): string {
+  if (f.cableType || project.perfil !== 'co') return f.cableType ?? DEFAULT_CABLE_TYPE;
+  return needsFireRated(project, f) ? FIRE_RATED_DEFAULT : nombreAislamiento(aislamientoDe(f));
+}
+
 /** Life safety circuits on a cable that isn't fire-rated (chosen by hand). */
 export function fireRatingIssues(project: Project): Feeder[] {
   return project.feeders.filter((f) => needsFireRated(project, f) && !cableTypeOf(project, f).fireRated);

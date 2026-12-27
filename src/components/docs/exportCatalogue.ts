@@ -39,6 +39,9 @@ import { buildVariationHtml } from '../../docs/variationReport';
 import { buildSubmissionRegisterHtml } from '../../docs/submissionReport';
 import { buildDashboardHtml } from '../../docs/dashboardPdf';
 import { buildingSummaryHtml } from '../../docs/buildingSummary';
+import { memoria } from '../../docs/memoria';
+import { memoriaHtml } from '../../docs/memoriaHtml';
+import { marcaDe, marcaParte, type Referencia } from '../../model/criterio';
 import { projectNumber } from '../../model/projectNumber';
 
 /** The export centre's catalogue: every PDF document the app makes from the saved project and the
@@ -208,6 +211,28 @@ export const CATALOGUE: CatalogueEntry[] = [
     missing: (c) => ((c.project.submissions?.length || c.project.drawingSet?.issues?.length) ? undefined : tr('Nothing submitted yet')),
     build: (c) => one(tr('Submission register'), name(c, tr('Submission register')), buildSubmissionRegisterHtml(c.project), A4(false, SELF)) }
 ];
+
+/** Los formularios de Dubái: en perfil Colombia no se ofrecen. */
+const DE_DUBAI: readonly string[] = ['md-forms', 'dm-form'];
+/** Lo que cambia de cada documento en un proyecto de Colombia. */
+const EN_COLOMBIA: Record<string, Partial<CatalogueEntry>> = {
+  'calc-report': {
+    title: 'Memoria de cálculo', description: 'Los cálculos del proyecto con sus pasos y sus normas, igual que en Documentos, Memoria de cálculo.', needsRun: undefined,
+    build: (c) => one('Memoria de cálculo', name(c, 'memoria de calculo'), memoriaHtml(c.project, memoria(c.project, {}), c.project.calcReportDocNo), A4(false, SELF))
+  },
+  lightning: { description: 'La página de protección contra rayos: datos, métodos de captación, planta de la cubierta, bajantes, cantidades y revisiones.' },
+  'load-schedules': { title: 'Cuadros de cargas', description: 'El cuadro de cargas de cada tablero con circuitos, un PDF por tablero.' }
+};
+/** Con qué otra norma trabaja un documento en perfil Colombia; undefined si ninguna. */
+const MARCAS: Record<string, (p: Project) => Referencia | undefined> = {
+  'study-report': (p) => marcaDe(p, 'study-reports'), 'pfc-calc': (p) => marcaDe(p, 'pfc'), ups: (p) => marcaDe(p, 'ups'), lightning: (p) => marcaDe(p, 'lightning'),
+  solar: (p) => marcaParte(p, 'cadenas'), containment: (p) => marcaParte(p, 'canalizacion'), 'tray-schedule': (p) => marcaDe(p, 'cable-tray'), 'building-summary': (p) => marcaDe(p, 'building')
+};
+export const marcaDocumento = (e: Pick<CatalogueEntry, 'key'>, p: Project): Referencia | undefined => MARCAS[e.key]?.(p);
+
+/** Los documentos que se ofrecen en este proyecto: en perfil IEC, todos y como siempre. */
+export const catalogueOf = (p: Pick<Project, 'perfil'>): CatalogueEntry[] =>
+  p.perfil === 'co' ? CATALOGUE.filter((e) => !DE_DUBAI.includes(e.key)).map((e) => ({ ...e, ...EN_COLOMBIA[e.key] })) : CATALOGUE;
 
 /** Why an entry cannot be exported now, or undefined when it can. */
 export function unavailable(e: CatalogueEntry, c: ExportContext): string | undefined {

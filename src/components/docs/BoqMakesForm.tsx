@@ -1,6 +1,6 @@
 import { tr } from '../../idioma';
 import { useState } from 'react';
-import { cleanMakes, DEFAULT_PREAMBLES, loadMakeLists, MAKE_CATEGORIES, MAX_MAKES, newMakeList, saveMakeLists, type BoqMakeList, type MakeEntry } from '../../model/boqMakes';
+import { cleanMakes, loadMakeLists, MAKE_CATEGORIES, MAX_MAKES, newMakeList, preambulosIniciales, saveMakeLists, type BoqMakeList, type MakeEntry } from '../../model/boqMakes';
 
 /** Approved makes (up to three per category) with a specification reference, and the
  * section preambles, of this project's BOQ. Starts from an office list and can be
@@ -29,7 +29,7 @@ export default function BoqMakesForm({ value, used, titles, onSave, onClose, onS
   };
   const cats = MAKE_CATEGORIES.filter((c) => !onlyUsed || used[c.id]);
   const sections = ['general', ...Object.keys(titles)];
-  const officeText = (s: string) => office.find((l) => l.id === list.id)?.preambles[s] ?? DEFAULT_PREAMBLES[s] ?? '';
+  const officeText = (s: string) => office.find((l) => l.id === list.id)?.preambles[s] ?? preambulosIniciales()[s] ?? '';
 
   /** Empty makes and spec references dropped, so the saved list holds what was typed. */
   const cleaned = (): BoqMakeList => ({

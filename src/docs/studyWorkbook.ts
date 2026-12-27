@@ -56,6 +56,7 @@ export function buildStudyWorkbook(project: Project, scope: Scope, sections: Sec
     const name = studyInfo(s.key).label.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31);
     const ws = wb.addWorksheet(name);
     ws.addRow([s.title]).font = { bold: true, size: 13 };
+    if (s.marca) ws.addRow([s.marca]).font = { italic: true };
     ws.addRow([tr`Scope: ${scopeText(project, scope)}`]);
     for (const k of s.summary) {
       const r = ws.addRow([k.label, k.value]);

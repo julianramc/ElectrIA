@@ -1,3 +1,5 @@
+import { marcaEstudio, marcaTexto } from '../model/criterio';
+import { sintonia_Hz } from '../calc/sintonia';
 import { tr } from '../idioma';
 import { fasesTexto } from '../calc/sistema';
 import { pageTitleBlock } from './sldSheet';
@@ -14,7 +16,7 @@ import { signedPct, vdCases } from '../calc/voltageRise';
 import type { EarthingResult } from '../calc/earthing';
 import { phaseBalance, PHASE_UNBALANCE_CHECK_PCT } from '../calc/phaseBalance';
 import { unbalancedFlow, VOLTAGE_UNBALANCE_LIMIT_PCT } from '../calc/unbalancedFlow';
-import { breakerTypeOf, cpcOf, disconnectionLabel, evaluateStandbyEarthingAll } from '../calc/earthing';
+import { breakerTypeOf, cpcOf, disconnectionLabel, estadoFalla, evaluateStandbyEarthingAll } from '../calc/earthing';
 import type { SelectivityResult } from '../calc/protection';
 import { isScheduleCircuit } from '../calc/loadSchedule';
 import { boardRatedA, boardSummary, boardsInSupplyOrder } from '../calc/summary';
@@ -165,10 +167,15 @@ export type Cell = string | number | Figure | { v: string | number; s: ReportSta
 /** `appendix`: a full per-circuit / detail table printed in the study's appendix, not in the main body.
  * `summaryOnly`: a board-level rollup summary whose underlying rows are checked in another table (skipped by unresolvedChecks). */
 export interface Table { title?: string; headers: string[]; rows: Cell[][]; appendix?: boolean | import('./appendices').AppendixKind; summaryOnly?: boolean }
+/** Cómo se escogen los cables en perfil Colombia, para los informes. */
+export const METODO_NTC = 'Conductores de cobre en tubería, con la ampacidad de la Tabla 310.15(B)(16) de la NTC 2050 corregida por temperatura ambiente y por conductores en la tubería, sin pasar de la temperatura de los terminales. Se revisa que la corriente de diseño no pase la del interruptor, ni esta la del conductor, además de la caída de tensión y la capacidad de interrupción.';
+
 export interface Section {
   key: StudyReportKind;
   title: string;
   method: string[];
+  /** En perfil Colombia, la marca de un estudio que sigue otra norma, en una línea. */
+  marca?: string;
   summary: { label: string; value: string; status?: Status }[];
   tables: Table[];
   statuses: Status[];
@@ -396,6 +403,11 @@ function mvProtectionTable(chains: MvGradingChain[]): Table | undefined {
 }
 
 export function buildSection(key: StudyReportKind, data: CalcData, scope: Scope): Section {
+  const s = seccion(key, data, scope), marca = marcaTexto(marcaEstudio(data.project, key));
+  return marca ? { ...s, marca } : s;
+}
+
+function seccion(key: StudyReportKind, data: CalcData, scope: Scope): Section {
   if (key === 'load') return loadSection(data, scope, studyInfo(key).title);
   if (key === 'dist') return distributionSection(data, scope, studyInfo(key).title);
   return structureSection(baseSection(key, data, scope), data, scope);
@@ -586,7 +598,7 @@ function baseSection(key: StudyReportKind, data: CalcData, scope: Scope): Sectio
     return {
       key, title: info.title, statuses,
       method: [
-        tr('Cu/XLPE multicore cables rated per IEC 60364-5-52 installation method with ambient/ground and grouping derating (tray route for method E, else parallel runs); checked for Ib ≤ In ≤ Iz (IEC 60364-4-43), total ΔV and breaker Icu.')
+        p.perfil === 'co' ? METODO_NTC : tr('Cu/XLPE multicore cables rated per IEC 60364-5-52 installation method with ambient/ground and grouping derating (tray route for method E, else parallel runs); checked for Ib ≤ In ≤ Iz (IEC 60364-4-43), total ΔV and breaker Icu.')
       ],
       summary: [
         { label: tr('Circuits checked'), value: tally(statuses), status: worst(statuses) },
@@ -626,11 +638,11 @@ function baseSection(key: StudyReportKind, data: CalcData, scope: Scope): Sectio
       if (commonK === undefined) notes.push(`k = ${e.adiabaticK}`);
       if (e.adiabaticByI2t) notes.push(tr`passes on let-through I²t ${e.feeder.breakerI2tA2s} A²s`);
       if (e.runs > 1) notes.push(tr`${e.runs} runs, ${fig.current(e.cpcCurrentA)} A each${e.adiabatic === 'warn' ? tr(', assumed sharing') : ''}`);
-      return { v: `${fig.plain(e.adiabaticMinMm2, 1)}${notes.length ? ` (${notes.join(', ')})` : ''}`, s: e.adiabatic };
+      return { v: `${fig.plain(e.adiabaticMinMm2, 1)}${notes.length ? ` (${notes.join(', ')})` : ''}`, s: estadoFalla(data.project, e.adiabatic, !!e.lengthMissing) };
     };
     const earthHeaders = [tr('Circuit'), tr('Board'), tr('Breaker'), tr('CPC (mm²)'), tr('Zs (Ω)'), tr('Max Zs (Ω)'), tr('If (A)'), tr('Ia (A)'), tr('Required (s)'), tr('Disconnection'), tr('CPC min, each (mm²)'), tr('Result')];
     const earthRow = (e: EarthingResult): Cell[] => [tag(e.feeder), e.feeder.boardId, `${e.feeder.breakerRatingA} A ${breakerTypeOf(e.feeder)}`, e.cpcMm2, e.sourceMissing ? (e.lengthMissing ? '—' : `≥ ${fig.ohm(e.zsOhm)}`) : fig.ohm(e.zsOhm), fig.maxZs(e.maxZsOhm, !!e.rcdMa), e.sourceMissing ? (Number.isFinite(e.faultA) ? `≤ ${fig.current(e.faultA)}` : '—') : fig.current(e.faultA), fig.current(e.tripA), `${e.requiredS}${e.requiredBasis.startsWith('Project rule') ? tr(' (project rule)') : ''}${e.basisSupported ? '' : tr(' (not verified)')}`,
-          { v: disconnectionLabel(e), s: e.disconnection }, cpcMin(e), S(e.status)];
+          { v: disconnectionLabel(e), s: estadoFalla(data.project, e.disconnection, !!e.lengthMissing) }, cpcMin(e), S(e.status)];
     const standbyEs = evaluateStandbyEarthingAll(p).filter((e) => want.has(e.feeder.id));
     const phaseEs = es.filter((e) => e.phaseAdiabatic);
     const hasParallel = es.some((e) => e.runs > 1);
@@ -818,7 +830,7 @@ function baseSection(key: StudyReportKind, data: CalcData, scope: Scope): Sectio
     const statuses = [...tx.map(txStatus), ...par.map((g) => g.status), ...ex.map((c) => c.status), ...mvChk.statuses, ...(genStatus ? [genStatus] : [])];
     const pfcTaken = tx.some((r) => r.pfcKvar > 0);
     const sizeListKind = txGenSizeList(plan);
-    const sizeListDesc = sizeListKind === 'dewa' ? tr('standard size (500 / 1000 / 1500 kVA)') : txSizeListText(sizeListKind);
+    const sizeListDesc = sizeListKind === 'dewa' && p.perfil !== 'co' ? tr('standard size (500 / 1000 / 1500 kVA)') : txSizeListText(sizeListKind);
     return {
       key, title: info.title, statuses,
       method: [
@@ -908,7 +920,7 @@ export function pfcSection(p: Project, scope: Scope): Section {
     criteria: [[tr('Strategy'), STRATEGY_LABEL[plan.strategy]], [tr('Target PF'), String(r.pfTarget)], [tr('Steps'), `${plan.stepKvar} kvar`], [tr('Breaker'), tr('≥ 1.43 × In (IEC 60831)')]],
     method: [
       tr(`Qc = P × (tan φ1 − tan φ2) bottom-up on demand (existing capacitors included); board banks APFC rounded up, individual fixed rounded down.`),
-      tr`Detuned (7 %, 189 Hz) when non-linear load ≥ 25 %${plan.detuning === 'auto' ? '' : tr` (set to ${plan.detuning ? `${plan.detuning} %` : tr('none')})`}; light-load check at ${plan.lightLoadPct} %.`
+      tr`Detuned (7 %, ${sintonia_Hz(7)} Hz) when non-linear load ≥ 25 %${plan.detuning === 'auto' ? '' : tr` (set to ${plan.detuning ? `${plan.detuning} %` : tr('none')})`}; light-load check at ${plan.lightLoadPct} %.`
     ],
     summary: [
       { label: tr('Target PF'), value: String(r.pfTarget) },
@@ -980,8 +992,9 @@ export function sectionBasisHtml(s: Section): string {
     !/^(Circuits|Boards|Pairs|Items|Breakers|Risers) checked$/i.test(k.label) &&
     !/\d+ pass · \d+ (?:check|warning) · \d+ fail/.test(k.value)
   );
+  const marca = s.marca ? `<p class="alert-line" lang="es"><b>${esc(s.marca)}</b></p>` : '';
   const alertHtml = alerts.map((a) => `<p class="alert-line">${a.status ? `<span class="${a.status}">${statusSpan(esc(LABEL[a.status]))}</span> — ` : ''}<b>${esc(a.label)}:</b> ${esc(a.value)}</p>`).join('');
-  return `${strip ? `<p class="basis-line">${strip}</p>` : ''}${method}${alertHtml}`;
+  return `${marca}${strip ? `<p class="basis-line">${strip}</p>` : ''}${method}${alertHtml}`;
 }
 
 /** One SLD page of the report: a framed drawing sheet with the same title block as the drawing set (the project's own template
