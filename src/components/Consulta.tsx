@@ -106,6 +106,13 @@ export default function Consulta({ onVolver }: { onVolver?: () => void }) {
   };
   const ver = (h: Hallazgo) => { setViendo(h); setAbierto(true); };
   const [primero, ...otros] = hallazgos;
+  // Sin nada que alcance, no se da una respuesta, pero sí los artículos más cercanos: a veces el que sirve está ahí.
+  const cercanos = useMemo(() => (buscador && pregunta && !pedido && !hallazgos.length ? buscador.buscar(pregunta, 3, true) : []), [buscador, pregunta, pedido, hallazgos]);
+  const lista = (hs: Hallazgo[]) => (
+    <ul className="ed-consulta-otros">
+      {hs.map((h) => <li key={cita(h.articulo)}><button type="button" onClick={() => ver(h)}><strong>{h.articulo.titulo}</strong><span>{cita(h.articulo)}, página {h.pagina}</span></button></li>)}
+    </ul>
+  );
   // En una cuenta, la norma acompaña solo si de verdad habla de eso.
   const conNorma = primero && (!pedido || primero.seguro);
 
@@ -138,14 +145,13 @@ export default function Consulta({ onVolver }: { onVolver?: () => void }) {
               {!pedido && otros.length > 0 && (
                 <>
                   <h3>También puede ser</h3>
-                  <ul className="ed-consulta-otros">
-                    {otros.map((h) => <li key={cita(h.articulo)}><button type="button" onClick={() => ver(h)}><strong>{h.articulo.titulo}</strong><span>{cita(h.articulo)}, página {h.pagina}</span></button></li>)}
-                  </ul>
+                  {lista(otros)}
                 </>
               )}
             </>
           )}
           {buscador && !primero && !pedido && <p className="ed-aviso">No encontré eso en el RETIE. Prueba con otras palabras. {FUERA}</p>}
+          {cercanos.length > 0 && <><h3>Lo más cercano</h3><p>Puede que ninguno hable de lo que preguntas.</p>{lista(cercanos)}</>}
           {buscador && primero && !primero.seguro && !pedido && <p className="ed-nota">{FUERA}</p>}
         </section>
       )}

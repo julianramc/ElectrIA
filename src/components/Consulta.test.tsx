@@ -85,6 +85,20 @@ describe('Preguntar al RETIE', () => {
     await act(async () => { root.render(null); });
     await preguntar('xyzzy plugh');
     expect(div.textContent).toContain('No encontré eso en el RETIE');
+    expect(div.textContent).not.toContain('Lo más cercano');
+  });
+
+  it('si no encuentra la respuesta, deja a la mano los artículos más cercanos sin decir que contestan', async () => {
+    await preguntar('¿Sirve el cable dúplex blanco, ese de lámpara, para alambrar una casa?');
+    expect(div.textContent).toContain('No encontré eso en el RETIE');
+    expect(div.textContent).toContain('Puede que ninguno hable de lo que preguntas.');
+    expect(div.querySelector('.ed-respuesta')).toBeNull();
+    const cercanos = [...div.querySelectorAll<HTMLButtonElement>('.ed-consulta-otros button')];
+    expect(cercanos).toHaveLength(3);
+    // El 3.17.13 es el de conductores: dice para qué se permiten los cordones flexibles.
+    expect(cercanos[0].textContent).toContain('RETIE L3 · 3.17.13');
+    await act(async () => { cercanos[0].click(); });
+    expect(document.querySelector('dialog')!.textContent).toContain('3.17.13');
   });
 });
 

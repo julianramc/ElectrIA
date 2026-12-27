@@ -2,12 +2,16 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { cargarRetie } from '../data/retie';
 import ajuste from '../../tools/consulta/ajuste.json';
 import banco from '../../tools/consulta/banco.json';
+import examen from '../../tools/consulta/examen.json';
 import { calificar, revisarBanco } from '../../tools/consulta/calificar.mjs';
 import { cita, crearBuscador, palabras, PESOS, type Articulo, type Buscador } from './buscador';
+import { armarBuscador } from './cargar';
+import { cargarAprendido } from '../data/retie/aprendido';
 
 let retie: Buscador;
 beforeAll(async () => { retie = crearBuscador(await cargarRetie()); });
-const citar = (pregunta: string) => { const h = retie.buscar(pregunta, 10); return { numerales: h.map((x) => x.articulo.numeral), seguro: h[0]?.seguro ?? false, pasaje: h[0] && `${h[0].pasaje}\n${h[0].ademas?.pasaje ?? ''}` }; };
+const citarCon = (b: Buscador) => (pregunta: string) => { const h = b.buscar(pregunta, 10); return { numerales: h.map((x) => x.articulo.numeral), seguro: h[0]?.seguro ?? false, pasaje: h[0] && `${h[0].pasaje}\n${h[0].ademas?.pasaje ?? ''}` }; };
+const citar = (pregunta: string) => citarCon(retie)(pregunta);
 
 describe('El RETIE dentro de la app', () => {
   it('trae los cuatro libros y los anexos de la edición vigente, y ninguna otra norma', () => {
@@ -54,6 +58,41 @@ describe('El RETIE dentro de la app', () => {
   });
 });
 
+// Lo de arriba mide las palabras solas. Esto mide lo que lleva la app: las palabras, las preguntas y la red pequeña, sin internet y sin el modelo grande.
+describe('El buscador que lleva la app', () => {
+  let app: Buscador;
+  beforeAll(async () => { app = await armarBuscador(); });
+
+  it('acierta de primera al menos 45 de las 50 preguntas del banco', () => {
+    const nota = calificar(banco, citarCon(app));
+    expect(nota.primero).toBeGreaterThanOrEqual(45);
+    expect(nota.tres).toBe(50);
+    expect(nota.bienFuera).toBe(10);
+  });
+
+  // El banco también sirvió para entrenar. Estas preguntas no: se escribieron como se habla en la obra, antes de abrir la norma. No van a entrenar.mjs ni sirven para escoger pesos; si eso cambia, hace falta otro examen.
+  it('mantiene lo medido con las preguntas de obra que nunca vio', () => {
+    const nota = calificar(examen, citarCon(app));
+    expect(nota.total).toBe(97);
+    expect(nota.primero).toBeGreaterThanOrEqual(53);
+    expect(nota.tres).toBeGreaterThanOrEqual(72);
+    expect(nota.bienFuera).toBeGreaterThanOrEqual(10);
+    // Cuando no alcanza el puntaje mínimo, la pantalla muestra los tres más cercanos sin darlos por respuesta. Así, el artículo queda a la vista en 5 más.
+    const vista = calificar(examen, (q: string) => { const h = app.buscar(q, 3); return { numerales: (h.length ? h : app.buscar(q, 3, true)).map((x) => x.articulo.numeral), seguro: h[0]?.seguro ?? false }; });
+    expect(vista.tres).toBeGreaterThanOrEqual(77);
+    expect(vista.bienFuera).toBe(nota.bienFuera);
+  });
+
+  it('el examen cita numerales que existen, con respuestas que están en su artículo, y no repite preguntas del entrenamiento', async () => {
+    const texto = (n: string) => app.articulos.filter((a) => a.numeral === n).flatMap((a) => a.texto.map((t) => t.texto)).join('\n') || null;
+    expect(revisarBanco(examen, texto)).toEqual([]);
+    const llana = (q: string) => palabras(q).join(' ');
+    const vistas = new Set([...(await cargarAprendido()).preguntas.flat(), ...banco.preguntas.map((p) => p.pregunta), ...ajuste.preguntas.map((p) => p.pregunta)].map(llana));
+    expect(examen.preguntas.filter((p) => vistas.has(llana(p.pregunta)))).toEqual([]);
+    expect(new Set(examen.preguntas.map((p) => llana(p.pregunta))).size).toBe(97);
+  });
+});
+
 describe('Buscar', () => {
   const art = (numeral: string, titulo: string, texto: string): Articulo => ({ norma: 'N', edicion: '1', libro: 1, tipo: 'articulo', numeral, titulo, pagina: 1, texto: texto ? [{ pagina: 1, texto }] : [] });
 
@@ -65,6 +104,7 @@ describe('Buscar', () => {
     const b = crearBuscador([art('1.1', 'Postes', 'Los postes de madera.'), art('1.2', 'Cables', 'Los cables de cobre.')]);
     expect(b.buscar('¿y el de la?')).toEqual([]);
     expect(b.buscar('receta de torta')).toEqual([]);
+    expect(b.buscar('receta de torta', 3, true)).toEqual([]);
     expect(b.buscar('')).toEqual([]);
   });
 

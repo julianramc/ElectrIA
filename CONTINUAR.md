@@ -2,10 +2,10 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 27 dic 2026 · Rama: `fase-7-6b-preinspeccion` (parte de `fase-7-3c-financiero`, la del PR 41) · Base: LV Design Studio v2.559.0
+Actualizado: 27 dic 2026 · Rama: `fase-7-7b-busqueda` (parte de `fase-7-7a-operadores`, la del PR 43) · Base: LV Design Studio v2.559.0
 
-**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, la 7.3c, análisis financiero solar, la 7.6b, lista de pre-inspección RETIE, y la 7.7a, selector de operador de red.
-El 25 dic pidió seguir de corrido: falta la 7.7b, en su rama y su PR, sin unir ninguno. Lo que se encontró al planear la fase está abajo, en «Fase 7».
+**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, la 7.3c, análisis financiero solar, la 7.6b, lista de pre-inspección RETIE, la 7.7a, selector de operador de red, y la 7.7b, búsqueda del RETIE.
+El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está, sin unir ningún PR. Faltan la 7.1a (clave del APK) y la 7.2b, la 7.3a, la 7.3b y la 7.5a (páginas de la NTC 2050). Lo que se encontró al planear la fase está abajo, en «Fase 7».
 
 **De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
@@ -23,6 +23,7 @@ El 25 dic pidió seguir de corrido: falta la 7.7b, en su rama y su PR, sin unir 
 10. **#41** (`fase-7-3c-financiero`): la 7.3c. Va encima del #40.
 11. **#42** (`fase-7-6b-preinspeccion`): la 7.6b. Va encima del #41.
 12. **#43** (`fase-7-7a-operadores`): la 7.7a. Va encima del #42.
+13. **#44** (`fase-7-7b-busqueda`): la 7.7b. Va encima del #43.
 
 Cada uno parte del anterior: al unir uno, se le cambia la base al siguiente a `main`. Los demás de la Fase 7 salen de `main` cuando estos estén unidos.
 
@@ -569,6 +570,9 @@ Al contrastar el pedido con el código y las normas quedó esto, para no repetir
   - **Lo común:** `cerrarCircuito` (`circuitoCompleto.ts`) sube el calibre hasta cumplir la caída y pone tierra y tubería; lo usan el circuito normal y el del motor. Las guías calculan para tubo PVC SCH 40, cobre de 90 °C y 40 °C de ambiente (`SITIO`, en `src/guias/comun.ts`).
   - **Motor:** sin el factor de potencia de la placa se usa el que da la mayor caída (cos φ = R ÷ Z). El breaker puede pasar de lo que aguanta el cable, 430.52, y la guía explica por qué. El dial va con la corriente de la placa.
   - **3D:** un cable con `calibre` se dibuja en su proporción real frente al 12 AWG, y puede llevar `rotulo`.
+- **Búsqueda del RETIE (7.7b), hecha el 27 dic 2026:** la app busca con las palabras, 12.408 preguntas escritas para cada párrafo y una red de 1,1 MB. Un modelo más grande se midió y no entra; los números están en `docs/ia-local.md`.
+  - **Hay dos pruebas:** el banco de 50 (al menos 45 de primera) y el examen de 97 preguntas de obra que nunca vio (al menos 53). Si un cambio las baja, se revisa el cambio. El examen no se usa para entrenar ni para escoger pesos.
+  - **`buscar(pregunta, 3, true)`** trae lo más cercano aunque no alcance el puntaje mínimo. Solo lo usa la pantalla de preguntar, y no lo da por respuesta. La IA no lo recibe.
 - **Operador de red (7.7a), hecha el 27 dic 2026:** `Project.operadorRed` guarda el `id`; ausente es EPM. `operadorDe(project)` da el operador y `tiene(o, tema)` dice si trae ese tema.
   - **Para agregar uno:** los JSON de sus normas en `src/norms/tables/`, un archivo como `src/norms/operadores/epm.ts` que los junte, y su lugar en `OPERADORES_RED`. Puede traer solo algunos temas. Si falta un dato del contrato, no compila.
   - **El `id` no se cambia:** es lo que queda en los proyectos. Uno desconocido sale sin datos, nunca como EPM.
