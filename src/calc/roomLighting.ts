@@ -1,5 +1,7 @@
 import { tr } from '../idioma';
 import { buildingInfoOf, roomTypesOf } from './building';
+import { planoTrabajo_m } from './co/iluminacion';
+import { lugarDeCuarto } from './co/lugarCuarto';
 import { estimateUf } from './lighting';
 import { catalog, type CatalogLuminaire } from '../database/catalog';
 import { polygonArea } from '../model/cadBoundary';
@@ -110,12 +112,18 @@ export function roomLighting(outline: Pt[], x: RoomLightingInput): RoomLightingR
 }
 
 /** Starting values for a room, for the engineer to change: target lux and LPD limit from its room type, ceiling
- * 0.6 m below the floor-to-floor height (2.4–3.5 m), 0.85 m working plane (0 for circulation, stores and car parks). */
+ * 0.6 m below the floor-to-floor height (2.4–3.5 m), 0.85 m working plane (0 for circulation, stores and car parks).
+ * En perfil Colombia los lux y el plano de trabajo salen del RETILAP, con las reflectancias que pide suponer cuando no se conocen (3.2.1.1). */
 export function roomLightingDefaults(p: Project, room: BuildingRoom): Pick<RoomLightingInput, 'ceilingM' | 'workPlaneM' | 'suspensionM' | 'targetLux' | 'mf' | 'reflectance' | 'lpdMax'> {
   const info = buildingInfoOf(p);
   const type = roomTypesOf(info).find((t) => t.id === room.type);
   const level = info.buildings.find((b) => b.id === room.buildingId)?.levels.find((l) => l.id === room.levelId);
   const ceilingM = level ? Math.min(3.5, Math.max(2.4, r2(level.heightM - 0.6))) : 2.8;
+  const lpd = type?.lpdMax ? { lpdMax: type.lpdMax } : {};
+  if (p.perfil === 'co') {
+    const x = lugarDeCuarto(room);
+    return { ceilingM, workPlaneM: planoTrabajo_m(x), suspensionM: 0, targetLux: x.minima_lux ?? room.alumbrado?.propia_lux ?? type?.lux ?? 300, mf: 0.8, reflectance: '753', ...lpd };
+  }
   const floorTask = /^(lobby|parking|store|plant)$/.test(room.type);
-  return { ceilingM, workPlaneM: floorTask ? 0 : 0.85, suspensionM: 0, targetLux: type?.lux ?? 300, mf: 0.8, reflectance: '533', ...(type?.lpdMax ? { lpdMax: type.lpdMax } : {}) };
+  return { ceilingM, workPlaneM: floorTask ? 0 : 0.85, suspensionM: 0, targetLux: type?.lux ?? 300, mf: 0.8, reflectance: '533', ...lpd };
 }

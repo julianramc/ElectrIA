@@ -21,7 +21,7 @@ Corre como web instalable, Android (Capacitor) y escritorio (Electron), sin inte
   `pendiente: true` y avísame.
 
 ## Normas y derechos de autor
-- RETIE y resoluciones CREG: públicas, se pueden indexar e incluir.
+- RETIE, RETILAP y resoluciones CREG: públicas, se pueden indexar e incluir.
 - NTC 2050 (ICONTEC) y normas EPM: nunca copies su texto ni figuras al repositorio.
   Solo valores numéricos de tablas en `src/norms/tables/` con norma, edición,
   tabla y página.

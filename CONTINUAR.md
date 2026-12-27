@@ -2,10 +2,10 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 25 dic 2026 · Rama: `fase-7-4-guias-calculadas` (parte de `fase-7-1b-enlaces-windows`, la del PR 38) · Base: LV Design Studio v2.559.0
+Actualizado: 27 dic 2026 · Rama: `fase-7-5b-retilap` (parte de `fase-7-4-guias-calculadas`, la del PR 39) · Base: LV Design Studio v2.559.0
 
-**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, y la 7.4, guías de ducha y motor calculadas.
-El 25 dic pidió seguir de corrido con 7.5b, 7.3c, 7.6b, 7.7a y 7.7b, cada una en su rama y su PR, sin unir ninguno. Lo que se encontró al planear la fase está abajo, en «Fase 7».
+**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, y la 7.5b, alumbrado con RETILAP.
+El 25 dic pidió seguir de corrido con 7.3c, 7.6b, 7.7a y 7.7b, cada una en su rama y su PR, sin unir ninguno. Lo que se encontró al planear la fase está abajo, en «Fase 7».
 
 **De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
@@ -19,6 +19,7 @@ El 25 dic pidió seguir de corrido con 7.5b, 7.3c, 7.6b, 7.7a y 7.7b, cada una e
 6. **#37** (`fase-7-1c-criterio-iec`): la 7.1c. Va encima del #36.
 7. **#38** (`fase-7-1b-enlaces-windows`): la 7.1b. Va encima del #37.
 8. **#39** (`fase-7-4-guias-calculadas`): la 7.4. Va encima del #38.
+9. **#40** (`fase-7-5b-retilap`): la 7.5b. Va encima del #39.
 
 Cada uno parte del anterior: al unir uno, se le cambia la base al siguiente a `main`. Los demás de la Fase 7 salen de `main` cuando estos estén unidos.
 
@@ -565,7 +566,11 @@ Al contrastar el pedido con el código y las normas quedó esto, para no repetir
   - **Lo común:** `cerrarCircuito` (`circuitoCompleto.ts`) sube el calibre hasta cumplir la caída y pone tierra y tubería; lo usan el circuito normal y el del motor. Las guías calculan para tubo PVC SCH 40, cobre de 90 °C y 40 °C de ambiente (`SITIO`, en `src/guias/comun.ts`).
   - **Motor:** sin el factor de potencia de la placa se usa el que da la mayor caída (cos φ = R ÷ Z). El breaker puede pasar de lo que aguanta el cable, 430.52, y la guía explica por qué. El dial va con la corriente de la placa.
   - **3D:** un cable con `calibre` se dibuja en su proporción real frente al 12 AWG, y puede llevar `rotulo`.
-- **RETILAP (7.5b):** rige la Resolución 40286 del 23 jun 2026. Es pública, y su indicador de eficiencia es el VEEI (W/m² por cada 100 lux), no W/m² solos. Leída en el PDF del Ministerio; faltan transcribir las tablas.
+- **RETILAP (7.5b), hecha el 25 dic 2026:** rige la Resolución 40286 del 23 jun 2026, que es pública. `iluminacion.ts` compara un recinto con los lux y el VEEI; `alumbradoRecinto.ts` cuenta las luminarias de uno rectangular; `lugarCuarto.ts` dice qué fila le toca a cada tipo de cuarto y `alumbradoProyecto.ts` revisa los del plano.
+  - **Se guarda en el cuarto** (`BuildingRoom.alumbrado`) lo que se usó al ponerle las luces. La memoria recalcula con las que haya puestas, así que borrar una se nota. Las que no tienen lúmenes ni vatios no se revisan, y lo dice.
+  - **La vivienda** no tiene exigencia en sus áreas privadas: sale «Sin exigencia» y no «Cumple». Los corredores de un edificio con viviendas usan el VEEI de zonas comunes residenciales.
+  - **Valores verticales** (tableros, estanterías): el método no los calcula y queda en «Revisar».
+  - **El PDF** no está en la carpeta Normas. Si se pone allá con «RETILAP» y «Libro 3» en el nombre, una prueba compara las 178 filas; sin él se omite, y nunca ha corrido: desde el computador de la nube el Ministerio solo abre en el navegador.
 - **Enlaces en Windows (7.1b), hecha el 25 dic 2026:** todo archivo nuevo se crea con `openNewFile` de `electron/safeFs.cjs`, y los registros se abren con `openToAppend`. La línea de comandos y la conexión local (`src/headless`) usan esas mismas funciones; sus tipos están en `electron/safeFs.d.cts`.
   - **Lo que se midió en Windows:** crear «solo si no existe» sobre un enlace que no lleva a nada no falla: crea el archivo al que apunta. Pasa con enlaces de archivo, de carpeta y con uniones, que cualquier usuario puede crear. Crear carpetas sobre un enlace sí falla, como en Linux.
   - **Código nuevo que cree archivos** usa esas funciones: una prueba falla si alguien más usa `wx` u `O_CREAT` por su cuenta en `electron/` o `src/headless/`.

@@ -1269,6 +1269,25 @@ export interface BuildingRoom {
   boardId?: string; // the DB that serves it
   source?: RoomSource; // absent: entered by hand or from a table
   outline?: [number, number][]; // metres on the level's floor plan, from the CAD outline (arcs as short chords)
+  /** Perfil Colombia: con qué se iluminó el cuarto, para revisarlo con el RETILAP en la memoria (src/calc/co/alumbradoProyecto.ts). */
+  alumbrado?: AlumbradoCuarto;
+}
+
+export interface AlumbradoCuarto {
+  /** La fila de la Tabla 3.2.2.6 a del RETILAP; sin ella, la que le toca al tipo de cuarto. */
+  lugar?: string;
+  /** Otra fila de la tabla de VEEI que la propuesta. */
+  uso?: string;
+  /** Los lux de quien diseña, donde la tabla no los fija. */
+  propia_lux?: number;
+  /** De la luminaria al piso. */
+  altura_m?: number;
+  plano_m?: number;
+  /** Clave de REFLECTANCES, techo, pared y piso. */
+  reflectancias?: string;
+  mantenimiento?: number;
+  /** El del fabricante; sin él se estima. */
+  utilizacion?: number;
 }
 
 export interface BuildingInfo {

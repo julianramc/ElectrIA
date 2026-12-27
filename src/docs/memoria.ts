@@ -3,6 +3,9 @@ import { NOMBRE_MEDIDA, servicio } from '../calc/co/acometidaEpm';
 import { acometidaDeProyecto, datosDeProyecto, pedidoDe } from '../calc/co/acometidaProyecto';
 import { CONDUCTORES } from '../calc/co/conductores';
 import { paresCoordinados } from '../calc/co/coordinacionProyecto';
+import { alumbradoDeProyecto } from '../calc/co/alumbradoProyecto';
+import { luxEnteros, usoVeei, type EstadoAlumbrado } from '../calc/co/iluminacion';
+import { usoDeCuarto } from '../calc/co/lugarCuarto';
 import { capacidades, cortoTablero } from '../calc/co/cortocircuitoProyecto';
 import { demandaTablero, NOMBRE_METODO } from '../calc/co/demandaTablero';
 import { tierraExigida, usoDe } from '../calc/co/fallaTierraProyecto';
@@ -34,7 +37,7 @@ import { numeroEs } from '../calc/numeroEs';
 export type Celda = string | { texto: string; estado: Estado };
 export interface Tabla { titulo?: string; encabezados: string[]; filas: Celda[][] }
 export interface Calculo { titulo: string; principal?: string; estado?: Estado; resultado: Resultado<unknown> }
-export type CapituloId = 'parametros' | 'cargas' | 'acometida' | 'cortocircuito' | 'circuitos' | 'regulacion' | 'protecciones' | 'tierra' | 'transformador' | 'redAerea' | 'solar';
+export type CapituloId = 'parametros' | 'cargas' | 'acometida' | 'cortocircuito' | 'circuitos' | 'regulacion' | 'protecciones' | 'tierra' | 'alumbrado' | 'transformador' | 'redAerea' | 'solar';
 export interface Capitulo { id: CapituloId; titulo: string; datos?: [string, string][]; tablas: Tabla[]; calculos: Calculo[]; notas: string[] }
 export interface Pendiente { donde: string; texto: string }
 export interface Memoria {
@@ -47,7 +50,7 @@ export interface Memoria {
 
 export const TITULO_CAPITULO: Record<CapituloId, string> = {
   parametros: 'Parámetros de diseño', cargas: 'Cargas y demanda', acometida: 'Acometida y medida', cortocircuito: 'Cortocircuito', circuitos: 'Conductores, interruptores y tubería',
-  regulacion: 'Regulación de tensión', protecciones: 'Protecciones', tierra: 'Puesta a tierra', transformador: 'Transformador', redAerea: 'Red aérea de media tensión', solar: 'Sistema solar'
+  regulacion: 'Regulación de tensión', protecciones: 'Protecciones', tierra: 'Puesta a tierra', alumbrado: 'Alumbrado interior', transformador: 'Transformador', redAerea: 'Red aérea de media tensión', solar: 'Sistema solar'
 };
 export const CAPITULOS = Object.keys(TITULO_CAPITULO) as CapituloId[];
 export const AVISO = 'Esta memoria es un prediseño hecho con ElectrIA. No reemplaza el diseño ni la firma de un ingeniero electricista con matrícula profesional, que debe revisar los datos, los cálculos y la obra.';
@@ -180,6 +183,27 @@ function tierra(p: Project): Capitulo {
   return c;
 }
 
+function iluminacion(p: Project, todos: boolean): Capitulo {
+  const c = vacio('alumbrado'), { cuartos, sinFicha } = alumbradoDeProyecto(p);
+  const sello = (e: EstadoAlumbrado): Celda => (e === 'sin-exigencia' ? 'Sin exigencia' : estado(e));
+  if (cuartos.length) c.tablas.push({
+    titulo: 'Recintos frente al RETILAP', encabezados: ['Recinto', 'Lugar y uso', 'Luminarias', 'Lux', 'Mínimo', 'VEEI', 'Máximo', 'Estado'],
+    filas: cuartos.map(({ cuarto, lugar: x, luminarias, area_m2, resultado: { valor: v } }) => [
+      `${cuarto.name}, ${n(area_m2, 1)} m²`, [x.nombre, usoVeei(usoDeCuarto(p, cuarto) ?? '')?.nombre].filter((t, i, l) => t && l.indexOf(t) === i).join('. Uso: '), n(luminarias, 0), v ? n(luxEnteros(v.iluminancia_lux), 0) : 'Sin dato', v?.minima_lux ? n(v.minima_lux, 0) : 'Sin valor',
+      v ? n(v.veei) : 'Sin dato', v?.veeiMaximo ? n(v.veeiMaximo, 1) : 'Sin valor', v ? sello(v.estado) : 'Sin dato'])
+  });
+  // El más alejado de lo que pide la norma: por lux o por VEEI, lo que quede peor.
+  const holgura = (x: (typeof cuartos)[number]) => { const v = x.resultado.valor; return v ? Math.min(v.minima_lux ? v.iluminancia_lux / v.minima_lux : 9, v.veeiMaximo ? v.veeiMaximo / v.veei : 9) : 9; };
+  for (const x of todos ? cuartos : [...cuartos].sort((a, b) => holgura(a) - holgura(b)).slice(0, 1)) {
+    const v = x.resultado.valor;
+    c.calculos.push({ titulo: `Alumbrado de ${x.cuarto.name}`, principal: v ? `${n(luxEnteros(v.iluminancia_lux), 0)} lux y VEEI de ${n(v.veei)}` : undefined, estado: v && v.estado !== 'sin-exigencia' ? v.estado : undefined, resultado: x.resultado });
+  }
+  c.notas.push('Es el promedio por el método de los lúmenes, con las luminarias que hay puestas en el plano. No reemplaza el diseño que pide el RETILAP, que se hace con un programa de iluminación y demuestra además la uniformidad y el deslumbramiento.');
+  if (cuartos.some((x) => x.utilizacionEstimada)) c.notas.push('Donde no se escribió el factor de utilización del fabricante, se estimó para una luminaria LED directa.');
+  if (sinFicha.length) c.notas.push(`No se revisaron, porque tienen luces sin lúmenes ni vatios: ${sinFicha.map((r) => r.name).join(', ')}. Se ponen con la herramienta de iluminar un cuarto, en el plano.`);
+  return c;
+}
+
 function mediaTension(p: Project): Capitulo {
   const c = vacio('transformador'), t = transformador(pedidoTransformador(p.transformadorCo ?? {}, datosDelProyecto(p))), k = t.capacidad.valor, q = t.perdidas?.valor;
   c.calculos.push({ titulo: 'Potencia del transformador', principal: k ? `${n(k.placa.potencia_kVA, 1)} kVA` : undefined, estado: k?.estado, resultado: t.capacidad });
@@ -207,10 +231,11 @@ function solar(p: Project): Capitulo {
   return c;
 }
 
+const hayAlumbrado = (p: Project) => { const a = alumbradoDeProyecto(p); return a.cuartos.length > 0 || a.sinFicha.length > 0; };
 /** Los capítulos que tienen algo que decir en este proyecto. */
-export const capitulosCon = (p: Project): CapituloId[] => CAPITULOS.filter((id) => (id === 'solar' ? !!p.pv || !!p.radiacion : id === 'transformador' ? !!p.transformadorCo : id === 'redAerea' ? !!p.redAerea?.tramos.length : id === 'circuitos' || id === 'regulacion' || id === 'protecciones' || id === 'acometida' ? p.feeders.length > 0 : true));
+export const capitulosCon = (p: Project): CapituloId[] => CAPITULOS.filter((id) => (id === 'solar' ? !!p.pv || !!p.radiacion : id === 'transformador' ? !!p.transformadorCo : id === 'redAerea' ? !!p.redAerea?.tramos.length : id === 'alumbrado' ? hayAlumbrado(p) : id === 'circuitos' || id === 'regulacion' || id === 'protecciones' || id === 'acometida' ? p.feeders.length > 0 : true));
 
-const HACER: Record<CapituloId, (p: Project, todos: boolean) => Capitulo> = { parametros, cargas, acometida, cortocircuito, circuitos, regulacion, protecciones, tierra, transformador: mediaTension, redAerea, solar };
+const HACER: Record<CapituloId, (p: Project, todos: boolean) => Capitulo> = { parametros, cargas, acometida, cortocircuito, circuitos, regulacion, protecciones, tierra, alumbrado: iluminacion, transformador: mediaTension, redAerea, solar };
 
 const deCeldas = (c: Capitulo): Pendiente[] => c.tablas.flatMap((t) => t.filas.flatMap((fila) => {
   const mal = fila.find((x) => typeof x === 'object' && x.estado === 'no-cumple');
