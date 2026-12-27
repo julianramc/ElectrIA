@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { tr } from '../idioma';
-import { factorK, MAXIMA_PERDIDA_PCT, placas, type FasesTransformador } from '../calc/co/transformador';
-import { datosDelProyecto, EJEMPLO_EPM, pedidoTransformador, ponerTransformador, PRIMARIOS_KV, transformador, transformadorDelProyecto, type PedidoTransformador, type Transformador, type TransformadorElegido } from '../calc/co/transformadorProyecto';
+import { factorK, placas, type FasesTransformador } from '../calc/co/transformador';
+import { datosDelProyecto, pedidoTransformador, ponerTransformador, primariosDe, transformador, transformadorDelProyecto, type PedidoTransformador, type Transformador, type TransformadorElegido } from '../calc/co/transformadorProyecto';
 import type { Estado } from '../calc/resultado';
+import { EPM, operadorDe, type Con } from '../norms/operadores';
 import type { Project } from '../types';
 import { Boton, CampoLista, CampoNumero, leerNumero, MedidorLimite, numero, TarjetaCalculo } from '../ui/design';
+import { ConOperador, SelectorOperador } from './OperadorRed';
 import { Page } from './ui';
 
 /** Transformador de distribución: potencia, protección en los dos lados, pérdidas y caída. Solo pregunta y muestra: el cálculo
@@ -34,13 +36,13 @@ function Esquema({ p, t }: { p: PedidoTransformador; t: Transformador }) {
   );
 }
 
-function Resultados({ p, t, project }: { p: PedidoTransformador; t: Transformador; project?: Project }) {
-  const c = t.capacidad.valor!, x = t.proteccion?.valor, q = t.perdidas?.valor, k = p.thd_pct === undefined ? undefined : factorK(p.thd_pct), hay = project && transformadorDelProyecto(project);
+function Resultados({ p, t, o, project }: { p: PedidoTransformador; t: Transformador; o: Con<'transformador'>; project?: Project }) {
+  const c = t.capacidad.valor!, x = t.proteccion?.valor, q = t.perdidas?.valor, k = p.thd_pct === undefined ? undefined : factorK(p.thd_pct, o), hay = project && transformadorDelProyecto(project);
   return (
     <>
       <div className="ed-grafica ed-columna">
         <MedidorLimite etiqueta={p.futuro === 'crece' ? `Carga en ${p.anios} ${p.anios === 1 ? 'año' : 'años'}` : 'Carga con la reserva'} valor={c.cargaFutura_pct} limite={100} unidad="%" estado={c.estado} />
-        {q && <MedidorLimite etiqueta="Pérdidas de energía" valor={q.perdidas_pct} limite={MAXIMA_PERDIDA_PCT} unidad="%" estado={q.estado} />}
+        {q && <MedidorLimite etiqueta="Pérdidas de energía" valor={q.perdidas_pct} limite={o.transformador.maximaPerdida_pct.valor} unidad="%" estado={q.estado} />}
       </div>
       <dl className="ed-datos">
         <div><dt>Carga hoy</dt><dd>{`${numero(c.carga_pct, 0)} % de ${kVA(c.real_kVA ?? c.placa.potencia_kVA)}`}</dd></div>
@@ -57,32 +59,32 @@ function Resultados({ p, t, project }: { p: PedidoTransformador; t: Transformado
   );
 }
 
-function useTransformador(v: TransformadorElegido, datos: TransformadorElegido, onCambio: (v: TransformadorElegido) => void) {
-  const [textos, setTextos] = useState<Partial<Record<Numerico, string>>>({}), p = pedidoTransformador(v, datos), t = transformador(p), c = t.capacidad.valor;
+function useTransformador(v: TransformadorElegido, datos: TransformadorElegido, onCambio: (v: TransformadorElegido) => void, o: Con<'transformador'>) {
+  const [textos, setTextos] = useState<Partial<Record<Numerico, string>>>({}), p = pedidoTransformador(v, datos, o), t = transformador(p, o), c = t.capacidad.valor;
   const pon = (x: TransformadorElegido) => onCambio({ ...v, ...x });
   const campo = (k: Numerico, etiqueta: string, unidad: string, cero = false) => (
     <CampoNumero etiqueta={etiqueta} unidad={unidad} valor={textos[k] ?? (p[k] || (cero && p[k] === 0) ? String(p[k]).replace('.', ',') : '')}
       onCambio={(x) => { setTextos((a) => ({ ...a, [k]: x })); const n = leerNumero(x); pon({ [k]: x.trim() && (n > 0 || (cero && n === 0)) ? n : undefined }); }} />
   );
-  const partes = [t.capacidad, t.proteccion, t.perdidas, t.regulacion].filter((x) => x !== undefined), deEjemplo = [p.futuro === 'crece' && v.tasa_pct === undefined && `el crecimiento (${numero(EJEMPLO_EPM.tasa_pct, 1)} %)`, v.factorCarga === undefined && `el factor de carga (${numero(EJEMPLO_EPM.factorCarga, 3)})`].filter(Boolean);
+  const partes = [t.capacidad, t.proteccion, t.perdidas, t.regulacion].filter((x) => x !== undefined), deEjemplo = [p.futuro === 'crece' && v.tasa_pct === undefined && `el crecimiento (${numero(o.transformador.ejemplo.tasa_pct, 1)} %)`, v.factorCarga === undefined && `el factor de carga (${numero(o.transformador.ejemplo.factorCarga, 3)})`].filter(Boolean);
   const todo = {
     valor: c, pasos: partes.flatMap((x) => x.pasos), referencias: partes.flatMap((x) => x.referencias).filter((r, i, a) => a.findIndex((y) => y.norma === r.norma && y.numeral === r.numeral) === i),
-    advertencias: [...partes.flatMap((x) => x.advertencias), ...(c && deEjemplo.length ? [`${deEjemplo.join(' y ').replace(/^e/, 'E')} ${deEjemplo.length > 1 ? 'son los' : 'es el'} de los ejemplos de EPM. Cámbialo${deEjemplo.length > 1 ? 's' : ''} si conoces ${deEjemplo.length > 1 ? 'los tuyos' : 'el tuyo'}.`] : [])]
+    advertencias: [...partes.flatMap((x) => x.advertencias), ...(c && deEjemplo.length ? [`${deEjemplo.join(' y ').replace(/^e/, 'E')} ${deEjemplo.length > 1 ? 'son los' : 'es el'} de los ejemplos de ${o.nombre}. Cámbialo${deEjemplo.length > 1 ? 's' : ''} si conoces ${deEjemplo.length > 1 ? 'los tuyos' : 'el tuyo'}.`] : [])]
   };
-  const calculada = transformador({ ...p, potencia_kVA: undefined }).capacidad.valor?.placa.potencia_kVA;
+  const calculada = transformador({ ...p, potencia_kVA: undefined }, o).capacidad.valor?.placa.potencia_kVA;
   const tarjeta = (
     <TarjetaCalculo titulo="Transformador" resultado={todo} estado={c ? peor(c.estado, t.perdidas?.valor?.estado) : undefined} principal={{ etiqueta: 'Potencia', valor: c?.placa.potencia_kVA ?? null, unidad: 'kVA', decimales: c && c.placa.potencia_kVA % 1 ? 1 : 0 }}>
       {campo('demanda_kVA', 'Demanda', 'kVA')}
       <CampoLista etiqueta="Tipo" valor={String(p.fases)} opciones={{ 1: 'Monofásico', 3: 'Trifásico' }} onCambio={(x) => { const { primario_kV: _p, secundario_V: _s, potencia_kVA: _k, ...resto } = v; onCambio({ ...resto, fases: Number(x) as FasesTransformador }); setTextos({}); }} />
-      <CampoLista etiqueta="Media tensión" valor={String(p.primario_kV)} opciones={PRIMARIOS_KV[p.fases].map((x): [string, string] => [String(x), `${numero(x, 2)} kV`])} onCambio={(x) => pon({ primario_kV: Number(x) })} />
+      <CampoLista etiqueta="Media tensión" valor={String(p.primario_kV)} opciones={primariosDe(o, p.fases).map((x): [string, string] => [String(x), `${numero(x, 2)} kV`])} onCambio={(x) => pon({ primario_kV: Number(x) })} />
       {campo('secundario_V', 'Baja tensión', 'V')}
       <CampoLista etiqueta="Carga a futuro" valor={p.futuro} opciones={{ crece: 'Crece cada año', reserva: 'Reserva fija' }} onCambio={(x) => pon({ futuro: x as 'crece' | 'reserva' })} />
       {p.futuro === 'crece' ? <>{campo('tasa_pct', 'Crecimiento al año', '%', true)}{campo('anios', 'Años', '')}</> : campo('reserva_pct', 'Reserva', '%', true)}
-      <CampoLista etiqueta="Potencia" valor={p.potencia_kVA ? String(p.potencia_kVA) : ''} opciones={[['', calculada ? `La que alcanza, ${kVA(calculada)}` : 'La que alcanza'], ...placas(p.fases, p.primario_kV).map((x): [string, string] => [String(x.potencia_kVA), kVA(x.potencia_kVA)])]} onCambio={(x) => pon({ potencia_kVA: x ? Number(x) : undefined })} />
+      <CampoLista etiqueta="Potencia" valor={p.potencia_kVA ? String(p.potencia_kVA) : ''} opciones={[['', calculada ? `La que alcanza, ${kVA(calculada)}` : 'La que alcanza'], ...placas(p.fases, p.primario_kV, o).map((x): [string, string] => [String(x.potencia_kVA), kVA(x.potencia_kVA)])]} onCambio={(x) => pon({ potencia_kVA: x ? Number(x) : undefined })} />
       <details className="ed-grupo">
         <summary>Más datos</summary>
         <div>
-          <CampoLista etiqueta="Clase" valor={p.bajasPerdidas ? 'si' : 'no'} opciones={{ no: 'Corriente', si: 'Bajas pérdidas de EPM' }} onCambio={(x) => pon({ bajasPerdidas: x === 'si' })} />
+          <CampoLista etiqueta="Clase" valor={p.bajasPerdidas ? 'si' : 'no'} opciones={{ no: 'Corriente', si: `Bajas pérdidas de ${o.nombre}` }} onCambio={(x) => pon({ bajasPerdidas: x === 'si' })} />
           <CampoLista etiqueta="Lugar" valor={p.supervisado ? 'si' : 'no'} opciones={{ no: 'Cualquiera', si: 'Con supervisión' }} onCambio={(x) => pon({ supervisado: x === 'si' })} />
           {campo('factorPotencia', 'Factor de potencia', '')}
           {campo('factorCarga', 'Factor de carga', '')}
@@ -94,30 +96,37 @@ function useTransformador(v: TransformadorElegido, datos: TransformadorElegido, 
   return { p, t, tarjeta };
 }
 
-export default function TransformadorNormas({ project, onChange }: { project: Project; onChange: (p: Project) => void }) {
-  const datos = datosDelProyecto(project), { p, t, tarjeta } = useTransformador(project.transformadorCo ?? {}, datos, (transformadorCo) => onChange({ ...project, transformadorCo }));
+function Tarjeta({ project, onChange, o }: { project: Project; onChange: (p: Project) => void; o: Con<'transformador'> }) {
+  const datos = datosDelProyecto(project), { p, t, tarjeta } = useTransformador(project.transformadorCo ?? {}, datos, (transformadorCo) => onChange({ ...project, transformadorCo }), o);
   const placa = t.capacidad.valor?.placa, hay = transformadorDelProyecto(project), igual = !!placa && hay?.potencia_kVA === placa.potencia_kVA && hay.impedancia_pct === placa.impedancia_pct;
   return (
+    <section className="ed-pareja ed-seccion" lang="es" aria-label="Transformador">
+      {tarjeta}
+      <div className="ed-columna">
+        {placa ? (
+          <>
+            <Esquema p={p} t={t} /><Resultados p={p} t={t} o={o} project={project} />
+            {igual ? <p className="ed-nota">Tu proyecto ya trabaja con este transformador.</p> : (
+              <div className="ed-acciones"><Boton principal onClick={() => onChange(ponerTransformador(project, placa, p.primario_kV))}>{`Usar ${kVA(placa.potencia_kVA)} en el proyecto`}</Boton></div>
+            )}
+          </>
+        ) : <p className="ed-nota">Escribe la demanda para ver la potencia, las protecciones y las pérdidas.</p>}
+      </div>
+    </section>
+  );
+}
+
+export default function TransformadorNormas({ project, onChange }: { project: Project; onChange: (p: Project) => void }) {
+  return (
     <Page title={tr('Transformador')} intro={tr('La potencia que pide tu proyecto, el fusible y el interruptor, y cuánta energía pierde el transformador.')}>
-      <section className="ed-pareja ed-seccion" lang="es" aria-label="Transformador">
-        {tarjeta}
-        <div className="ed-columna">
-          {placa ? (
-            <>
-              <Esquema p={p} t={t} /><Resultados p={p} t={t} project={project} />
-              {igual ? <p className="ed-nota">Tu proyecto ya trabaja con este transformador.</p> : (
-                <div className="ed-acciones"><Boton principal onClick={() => onChange(ponerTransformador(project, placa, p.primario_kV))}>{`Usar ${kVA(placa.potencia_kVA)} en el proyecto`}</Boton></div>
-              )}
-            </>
-          ) : <p className="ed-nota">Escribe la demanda para ver la potencia, las protecciones y las pérdidas.</p>}
-        </div>
-      </section>
+      <div className="ed-operador ed-seccion" lang="es"><SelectorOperador project={project} onChange={onChange} /></div>
+      <ConOperador o={operadorDe(project)} temas={['transformador']}>{(o) => <Tarjeta key={o.id} project={project} onChange={onChange} o={o} />}</ConOperador>
     </Page>
   );
 }
 
-/** Herramienta de bolsillo: la misma tarjeta sin proyecto. */
+/** Herramienta de bolsillo: la misma tarjeta sin proyecto, con las normas de EPM. */
 export function TarjetaTransformador() {
-  const [v, setV] = useState<TransformadorElegido>({ demanda_kVA: 40, fases: 3 }), { p, t, tarjeta } = useTransformador(v, {}, setV);
-  return <div className="ed-columna">{tarjeta}{t.capacidad.valor && <Resultados p={p} t={t} />}</div>;
+  const [v, setV] = useState<TransformadorElegido>({ demanda_kVA: 40, fases: 3 }), { p, t, tarjeta } = useTransformador(v, {}, setV, EPM);
+  return <div className="ed-columna">{tarjeta}{t.capacidad.valor && <Resultados p={p} t={t} o={EPM} />}</div>;
 }

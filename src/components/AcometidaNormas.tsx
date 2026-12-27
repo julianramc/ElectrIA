@@ -1,20 +1,22 @@
 import { useState } from 'react';
 import { tr } from '../idioma';
-import { acometidaEpm, NOMBRE_MEDIDA, servicio, SERVICIOS, type Acometida, type ServicioId } from '../calc/co/acometidaEpm';
+import { acometida, NOMBRE_MEDIDA, servicio, SERVICIOS, type Acometida, type ServicioId } from '../calc/co/acometida';
 import { acometidaDeProyecto, datosDeProyecto, pedidoDe, type AcometidaDeProyecto, type AcometidaElegida } from '../calc/co/acometidaProyecto';
 import { CALIBRES } from '../calc/co/herramientas';
 import { nombreTamano } from '../calc/co/tuberia';
 import type { Resultado } from '../calc/resultado';
+import { EPM, type Operador } from '../norms/operadores';
 import type { Project } from '../types';
 import { CampoLista, CampoNumero, leerNumero, MedidorLimite, numero, Sello, TarjetaCalculo } from '../ui/design';
+import { ConOperador, SelectorOperador } from './OperadorRed';
 import { Page } from './ui';
 
-/** Acometida de EPM: medida, cable, interruptor y lo que se revisa en el sitio. Solo pregunta y muestra: el cálculo está en
- * calc/co/acometidaEpm. */
+/** Acometida con las normas del operador de red: medida, cable, interruptor y lo que se revisa en el sitio. Solo pregunta y muestra: el cálculo
+ * está en calc/co/acometida. */
 
 type Numerico = 'instalada_kVA' | 'demanda_kVA' | 'longitud_m' | 'medidores' | 'alturaVia_m' | 'transformadorPropio_kVA' | 'factorPotencia';
 const calibreTexto = (c: string) => CALIBRES.find((x) => x.calibre === c)?.texto ?? c;
-const MANDA = { corriente: 'por la corriente', minimo: 'el mínimo de EPM', caida: 'por la caída de tensión' } as const;
+const manda = (m: Acometida['cable']['manda'], o: Operador) => ({ corriente: 'por la corriente', minimo: `el mínimo de ${o.nombre}`, caida: 'por la caída de tensión' })[m];
 
 /** De la red al tablero, en un renglón. Es un dibujo propio, sin escala. */
 function Esquema({ a, longitud_m, subterranea }: { a: Acometida; longitud_m: number; subterranea: boolean }) {
@@ -38,7 +40,7 @@ function Esquema({ a, longitud_m, subterranea }: { a: Acometida; longitud_m: num
   );
 }
 
-function Resultados({ a, proyecto }: { a: Acometida; proyecto?: AcometidaDeProyecto['cable'] }) {
+function Resultados({ a, o, proyecto }: { a: Acometida; o: Operador; proyecto?: AcometidaDeProyecto['cable'] }) {
   const m = a.medida, c = a.cable, tc = m.transformadores;
   return (
     <>
@@ -48,10 +50,10 @@ function Resultados({ a, proyecto }: { a: Acometida; proyecto?: AcometidaDeProye
         <div><dt>Medidor</dt><dd>{`${m.medidor}, clase ${m.claseActiva} en activa${m.claseReactiva ? ` y ${m.claseReactiva} en reactiva` : ''}`}</dd></div>
         {tc && <div><dt>Transformadores</dt><dd>{`${tc.cantidad} de ${tc.primaria_A}/5 A, clase ${tc.clase}${tc.opciones_A.length > 1 ? `. También sirven de ${tc.opciones_A.filter((x) => x !== tc.primaria_A).join(' o ')} A` : ''}`}</dd></div>}
         <div><dt>Interruptor</dt><dd>{`${c.proteccion_A} A, ${a.polos} ${a.polos === 1 ? 'polo' : 'polos'}, desde ${numero(a.ruptura_kA, 0)} kA`}</dd></div>
-        <div><dt>Cable</dt><dd>{`${calibreTexto(c.calibre)} ${c.concentrico ? 'con neutro concéntrico' : 'de varios conductores'}, ${MANDA[c.manda]}`}</dd></div>
+        <div><dt>Cable</dt><dd>{`${calibreTexto(c.calibre)} ${c.concentrico ? 'con neutro concéntrico' : 'de varios conductores'}, ${manda(c.manda, o)}`}</dd></div>
         {a.tuberia && <div><dt>Tubería</dt><dd>{`PVC tipo 40 de ${nombreTamano(a.tuberia)}`}</dd></div>}
         <div><dt>A la varilla</dt><dd>{`${calibreTexto(a.tierra)} en cobre`}</dd></div>
-        {proyecto && <div><dt>En tu proyecto</dt><dd>{`${calibreTexto(proyecto.calibre)} en ${proyecto.material}. ${proyecto.estado === 'cumple' ? 'Alcanza.' : `EPM pide ${calibreTexto(c.calibre)} o más.`}`}</dd></div>}
+        {proyecto && <div><dt>En tu proyecto</dt><dd>{`${calibreTexto(proyecto.calibre)} en ${proyecto.material}. ${proyecto.estado === 'cumple' ? 'Alcanza.' : `${o.nombre} pide ${calibreTexto(c.calibre)} o más.`}`}</dd></div>}
       </dl>
     </>
   );
@@ -63,7 +65,7 @@ const Requisitos = ({ a }: { a: Acometida }) => (
   </ul>
 );
 
-function useAcometida(v: AcometidaElegida, datos: AcometidaElegida, onCambio: (v: AcometidaElegida) => void, resultado: Resultado<Acometida | null>) {
+function useAcometida(v: AcometidaElegida, datos: AcometidaElegida, onCambio: (v: AcometidaElegida) => void, resultado: Resultado<Acometida | null>, o: Operador) {
   const [textos, setTextos] = useState<Partial<Record<Numerico, string>>>({}), p = pedidoDe(v, datos), a = resultado.valor;
   const pon = (x: AcometidaElegida) => onCambio({ ...v, ...x });
   const campo = (k: Numerico, etiqueta: string, unidad: string) => (
@@ -72,7 +74,7 @@ function useAcometida(v: AcometidaElegida, datos: AcometidaElegida, onCambio: (v
   );
   const varias = p.medidores > 1;
   return (
-    <TarjetaCalculo titulo="Acometida de EPM" resultado={resultado} estado={a?.estado} principal={{ etiqueta: 'Cable', valor: a ? a.cable.seccion_mm2 : null, texto: a?.cable.calibre, unidad: a ? calibreTexto(a.cable.calibre).split(' ')[1] : '' }}>
+    <TarjetaCalculo titulo={`Acometida de ${o.nombre}`} resultado={resultado} estado={a?.estado} principal={{ etiqueta: 'Cable', valor: a ? a.cable.seccion_mm2 : null, texto: a?.cable.calibre, unidad: a ? calibreTexto(a.cable.calibre).split(' ')[1] : '' }}>
       <CampoLista etiqueta="Servicio" valor={p.servicio} opciones={SERVICIOS.map((s): [string, string] => [s.id, s.nombre])} onCambio={(x) => pon({ servicio: x as ServicioId })} />
       <CampoLista etiqueta="Uso" valor={p.uso} opciones={{ residencial: 'Vivienda', comercial: 'Comercio o industria' }} onCambio={(x) => pon({ uso: x as 'residencial' | 'comercial' })} />
       {campo('medidores', 'Medidores en esta acometida', '')}
@@ -96,25 +98,32 @@ function useAcometida(v: AcometidaElegida, datos: AcometidaElegida, onCambio: (v
 }
 
 export default function AcometidaNormas({ project, onChange }: { project: Project; onChange: (p: Project) => void }) {
-  const v = project.acometidaEpm ?? {}, datos = datosDeProyecto(project), { resultado, cable, otraTension_V } = acometidaDeProyecto(project), a = resultado.valor, p = pedidoDe(v, datos);
-  const tarjeta = useAcometida(v, datos, (acometidaEpm) => onChange({ ...project, acometidaEpm }), resultado);
+  const v = project.acometidaEpm ?? {}, datos = datosDeProyecto(project), { operador, resultado, cable, otraTension_V } = acometidaDeProyecto(project), a = resultado.valor, p = pedidoDe(v, datos);
+  const tarjeta = useAcometida(v, datos, (acometidaEpm) => onChange({ ...project, acometidaEpm }), resultado, operador);
   return (
-    <Page title={tr('Acometida')} intro={tr('El tipo de medida, el medidor, el cable, el interruptor y la caja que pide EPM para conectar tu proyecto a la red de baja tensión.')}>
-      {otraTension_V && <p className="ed-nota">{`Tu proyecto trabaja a ${numero(otraTension_V, 0)} V. EPM entrega en baja tensión a 120/240 o 120/208 V, así que aquí se calcula con ${servicio(p.servicio).nombre.toLowerCase()}.`}</p>}
-      <section className="ed-pareja ed-seccion" lang="es" aria-label="Acometida de EPM">
-        {tarjeta}
-        <div className="ed-columna">
-          {a ? <><Esquema a={a} longitud_m={p.longitud_m} subterranea={p.tendido === 'subterranea'} /><Resultados a={a} proyecto={cable} /></> : <p className="ed-nota">Escribe la carga y la longitud para ver el cable, el medidor y la caja.</p>}
-        </div>
-      </section>
-      {a && <section className="ed-seccion ed-columna" lang="es"><h3 className="ed-etiqueta">Para revisar en el sitio</h3><Requisitos a={a} /></section>}
+    <Page title={tr('Acometida')} intro={tr('El tipo de medida, el medidor, el cable, el interruptor y la caja que pide el operador de red para conectar tu proyecto a la baja tensión.')}>
+      <div className="ed-operador ed-seccion" lang="es"><SelectorOperador project={project} onChange={onChange} /></div>
+      <ConOperador o={operador} temas={['acometida']}>
+        {(o) => (
+          <>
+          {otraTension_V && <p className="ed-nota">{`Tu proyecto trabaja a ${numero(otraTension_V, 0)} V. ${o.nombre} entrega en baja tensión a 120/240 o 120/208 V, así que aquí se calcula con ${servicio(p.servicio).nombre.toLowerCase()}.`}</p>}
+          <section className="ed-pareja ed-seccion" lang="es" aria-label={`Acometida de ${o.nombre}`}>
+            {tarjeta}
+            <div className="ed-columna">
+              {a ? <><Esquema a={a} longitud_m={p.longitud_m} subterranea={p.tendido === 'subterranea'} /><Resultados a={a} o={o} proyecto={cable} /></> : <p className="ed-nota">Escribe la carga y la longitud para ver el cable, el medidor y la caja.</p>}
+            </div>
+          </section>
+          {a && <section className="ed-seccion ed-columna" lang="es"><h3 className="ed-etiqueta">Para revisar en el sitio</h3><Requisitos a={a} /></section>}
+          </>
+        )}
+      </ConOperador>
     </Page>
   );
 }
 
-/** Herramienta de bolsillo: la misma tarjeta sin proyecto. */
+/** Herramienta de bolsillo: la misma tarjeta sin proyecto, con las normas de EPM. */
 export function TarjetaAcometida() {
-  const [v, setV] = useState<AcometidaElegida>({ instalada_kVA: 12, demanda_kVA: 8, longitud_m: 20 }), resultado = acometidaEpm(pedidoDe(v)), a = resultado.valor;
-  const tarjeta = useAcometida(v, {}, setV, resultado);
-  return <div className="ed-columna">{tarjeta}{a && <Resultados a={a} />}</div>;
+  const [v, setV] = useState<AcometidaElegida>({ instalada_kVA: 12, demanda_kVA: 8, longitud_m: 20 }), resultado = acometida(pedidoDe(v), EPM), a = resultado.valor;
+  const tarjeta = useAcometida(v, {}, setV, resultado, EPM);
+  return <div className="ed-columna">{tarjeta}{a && <Resultados a={a} o={EPM} />}</div>;
 }

@@ -1,5 +1,6 @@
 import { lvSupplied, type Board, type Project } from '../../types';
 import { boardVoltageV } from '../boardVoltage';
+import { operadorDe, sinDatos, tiene, type Operador } from '../../norms/operadores';
 import type { Resultado } from '../resultado';
 import { esTrifilar } from '../sistema';
 import { boardDemandKva } from '../sizing';
@@ -25,12 +26,10 @@ export interface TransformadorElegido {
 }
 export type PedidoTransformador = Required<Omit<TransformadorElegido, 'potencia_kVA' | 'thd_pct'>> & Pick<TransformadorElegido, 'potencia_kVA' | 'thd_pct'>;
 
-/** Tensiones de la red de EPM entre los dos bornes del primario. */
-export const PRIMARIOS_KV: Record<FasesTransformador, readonly number[]> = { 1: [7.62, 13.2], 3: [13.2, 33, 44] };
-/** El crecimiento es el del ejemplo de la GM-05 y el factor de carga el de la GM-02: son un punto de partida, no un dato del sitio. */
-export const EJEMPLO_EPM = { tasa_pct: 3.1, factorCarga: 0.636 } as const;
-const porDefecto = (fases: FasesTransformador): Omit<PedidoTransformador, 'demanda_kVA' | 'potencia_kVA' | 'thd_pct'> => ({
-  fases, primario_kV: PRIMARIOS_KV[fases][0], secundario_V: fases === 1 ? 240 : 208, futuro: 'crece', tasa_pct: EJEMPLO_EPM.tasa_pct, anios: 5, reserva_pct: 25, bajasPerdidas: false, factorPotencia: 0.95, factorCarga: EJEMPLO_EPM.factorCarga, supervisado: false
+/** Tensiones de la red del operador entre los dos bornes del primario. */
+export const primariosDe = (o: Operador, fases: FasesTransformador): readonly number[] => o.transformador?.primarios_kV[fases === 1 ? 'monofasico' : 'trifasico'] ?? [];
+const porDefecto = (fases: FasesTransformador, o: Operador): Omit<PedidoTransformador, 'demanda_kVA' | 'potencia_kVA' | 'thd_pct'> => ({
+  fases, primario_kV: primariosDe(o, fases)[0] ?? NaN, secundario_V: fases === 1 ? 240 : 208, futuro: 'crece', tasa_pct: o.transformador?.ejemplo.tasa_pct ?? NaN, anios: 5, reserva_pct: 25, bajasPerdidas: false, factorPotencia: 0.95, factorCarga: o.transformador?.ejemplo.factorCarga ?? NaN, supervisado: false
 });
 
 const raizDe = (project: Project): Board | undefined => project.boards.find((b) => !b.upstreamId);
@@ -43,11 +42,11 @@ export function datosDelProyecto(project: Project): TransformadorElegido {
 }
 
 const definidos = (e: TransformadorElegido) => Object.fromEntries(Object.entries(e).filter(([, v]) => v !== undefined)) as TransformadorElegido;
-export function pedidoTransformador(e: TransformadorElegido, datos: TransformadorElegido = {}): PedidoTransformador {
+export function pedidoTransformador(e: TransformadorElegido, datos: TransformadorElegido, o: Operador): PedidoTransformador {
   const fases = e.fases ?? datos.fases ?? 3;
   // Al cambiar de monofásico a trifásico, la tensión del proyecto ya no dice nada.
   const { secundario_V, ...resto } = datos;
-  return { demanda_kVA: NaN, ...porDefecto(fases), ...resto, ...(secundario_V && fases === datos.fases ? { secundario_V } : {}), ...definidos(e), fases };
+  return { demanda_kVA: NaN, ...porDefecto(fases, o), ...resto, ...(secundario_V && fases === datos.fases ? { secundario_V } : {}), ...definidos(e), fases };
 }
 
 export interface Transformador {
@@ -56,15 +55,19 @@ export interface Transformador {
   perdidas?: Resultado<Perdidas | null>;
   regulacion?: Resultado<{ caida_pct: number } | null>;
 }
-export function transformador(p: PedidoTransformador): Transformador {
+export function transformador(p: PedidoTransformador, o: Operador): Transformador {
+  if (!tiene(o, 'transformador')) return { capacidad: { valor: null, pasos: [], advertencias: [sinDatos(o, 'transformador')], referencias: [] } };
   const futuro: PedidoCapacidad['futuro'] = p.futuro === 'crece' ? { modo: 'crece', tasa_pct: p.tasa_pct, anios: p.anios } : { modo: 'reserva', reserva_pct: p.reserva_pct };
-  const capacidad = capacidadTransformador({ demanda_kVA: p.demanda_kVA, fases: p.fases, primario_kV: p.primario_kV, futuro, bajasPerdidas: p.bajasPerdidas, potencia_kVA: p.potencia_kVA }), placa = capacidad.valor?.placa;
+  const capacidad = capacidadTransformador({ demanda_kVA: p.demanda_kVA, fases: p.fases, primario_kV: p.primario_kV, futuro, bajasPerdidas: p.bajasPerdidas, potencia_kVA: p.potencia_kVA }, o), placa = capacidad.valor?.placa;
   if (!placa) return { capacidad };
   return {
-    capacidad, proteccion: proteccionTransformador({ placa, fases: p.fases, primario_kV: p.primario_kV, secundario_V: p.secundario_V, supervisado: p.supervisado }),
-    perdidas: perdidasTransformador({ placa, demanda_kVA: p.demanda_kVA, factorPotencia: p.factorPotencia, factorCarga: p.factorCarga }), regulacion: regulacionTransformador(placa, p.demanda_kVA, p.factorPotencia)
+    capacidad, proteccion: proteccionTransformador({ placa, fases: p.fases, primario_kV: p.primario_kV, secundario_V: p.secundario_V, supervisado: p.supervisado }, o),
+    perdidas: perdidasTransformador({ placa, demanda_kVA: p.demanda_kVA, factorPotencia: p.factorPotencia, factorCarga: p.factorCarga }, o), regulacion: regulacionTransformador(placa, p.demanda_kVA, p.factorPotencia, o)
   };
 }
+
+/** El que se escogió en la página de un proyecto, con el operador del proyecto. */
+export const transformadorCalculado = (project: Project): Transformador => { const o = operadorDe(project); return transformador(pedidoTransformador(project.transformadorCo ?? {}, datosDelProyecto(project), o), o); };
 
 /** El transformador que ya trae el proyecto: propio, o el de la red que alimenta la entrega. */
 export function transformadorDelProyecto(project: Project): { potencia_kVA: number; impedancia_pct?: number; propio: boolean } | undefined {

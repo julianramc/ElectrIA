@@ -6,7 +6,8 @@ import type { Estado, Resultado } from '../resultado';
 import { boardDemandKva } from '../sizing';
 import { boardPhasePQ } from '../loadSchedule';
 import { esTrifilar, faseNeutro_V } from '../sistema';
-import { acometidaEpm, type Acometida, type PedidoAcometida, type ServicioId } from './acometidaEpm';
+import { operadorDe, sinDatos, tiene, type Operador } from '../../norms/operadores';
+import { acometida, type Acometida, type PedidoAcometida, type ServicioId } from './acometida';
 import { CONDUCTORES } from './conductores';
 import { cortoTablero } from './cortocircuitoProyecto';
 import { tipoTramo } from './regulacionProyecto';
@@ -50,17 +51,19 @@ export const pedidoDe = (e: AcometidaElegida, { faseMayor_A, ...datos }: Acometi
   ({ instalada_kVA: NaN, demanda_kVA: NaN, longitud_m: NaN, ...POR_DEFECTO, ...(e.demanda_kVA === undefined && e.servicio === undefined ? { faseMayor_A } : {}), ...datos, ...Object.fromEntries(Object.entries(e).filter(([, v]) => v !== undefined)) });
 
 export interface AcometidaDeProyecto {
+  operador: Operador;
   resultado: Resultado<Acometida | null>;
-  /** El cable del proyecto frente al que pide EPM. */
+  /** El cable del proyecto frente al que pide el operador. */
   cable?: CableProyecto & { estado: Estado };
-  /** El proyecto trabaja con una tensión que EPM no entrega en baja tensión. */
+  /** El proyecto trabaja con una tensión que no se entrega en baja tensión. */
   otraTension_V?: number;
 }
 export function acometidaDeProyecto(project: Project): AcometidaDeProyecto {
-  const p = pedidoDe(project.acometidaEpm ?? {}, datosDeProyecto(project)), resultado = acometidaEpm(p), cable = cableDeAcometida(project), raiz = raizDe(project), v = resultado.valor;
+  const operador = operadorDe(project), p = pedidoDe(project.acometidaEpm ?? {}, datosDeProyecto(project));
+  const resultado: Resultado<Acometida | null> = tiene(operador, 'acometida') ? acometida(p, operador) : { valor: null, pasos: [], advertencias: [sinDatos(operador, 'acometida')], referencias: [] }, cable = cableDeAcometida(project), raiz = raizDe(project), v = resultado.valor;
   const tension_V = raiz ? boardVoltageV(project, raiz.id) : project.voltageV;
   return {
-    resultado,
+    operador, resultado,
     ...(cable && v && p.medidores <= 1 ? { cable: { ...cable, estado: cable.material === p.material && cable.seccion_mm2 >= v.cable.seccion_mm2 - 0.1 ? 'cumple' : 'revisar' } } : {}),
     ...(!esTrifilar(project) && Math.abs(tension_V - 208) > 12 ? { otraTension_V: tension_V } : {})
   };

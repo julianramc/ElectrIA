@@ -10,7 +10,8 @@ import { varillas } from '../calc/co/puestaTierra';
 import { POR_DEFECTO as TIERRA } from '../calc/co/puestaTierraProyecto';
 import { CONEXIONES, regulacionSuelta } from '../calc/co/regulacion';
 import { capacidadTransformador } from '../calc/co/transformador';
-import { EJEMPLO_EPM, PRIMARIOS_KV } from '../calc/co/transformadorProyecto';
+import { primariosDe } from '../calc/co/transformadorProyecto';
+import { EPM } from '../norms/operadores';
 import { nombreTamano, tuberiaMinima, type TipoTuberia } from '../calc/co/tuberia';
 import type { Estado, Resultado } from '../calc/resultado';
 import { numeroEs } from '../calc/numeroEs';
@@ -228,9 +229,9 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
   herramienta({
     nombre: 'capacidad_de_transformador', titulo: 'Capacidad de un transformador',
     descripcion: 'El transformador de distribución que cubre una demanda, con el crecimiento que usa EPM.',
-    entradas: { demanda_kVA: positivo('Demanda máxima de hoy, kVA'), fases: fases.default(3), crecimiento_pct: z.number().min(0).default(EJEMPLO_EPM.tasa_pct).describe('Crecimiento de cada año, %'), anios: z.number().int().min(0).default(5).describe('Años que debe alcanzar') },
+    entradas: { demanda_kVA: positivo('Demanda máxima de hoy, kVA'), fases: fases.default(3), crecimiento_pct: z.number().min(0).default(EPM.transformador.ejemplo.tasa_pct).describe('Crecimiento de cada año, %'), anios: z.number().int().min(0).default(5).describe('Años que debe alcanzar') },
     correr: (e) => {
-      const r = capacidadTransformador({ demanda_kVA: e.demanda_kVA, fases: e.fases, primario_kV: PRIMARIOS_KV[e.fases][0], futuro: { modo: 'crece', tasa_pct: e.crecimiento_pct, anios: e.anios } }), v = r.valor;
+      const r = capacidadTransformador({ demanda_kVA: e.demanda_kVA, fases: e.fases, primario_kV: primariosDe(EPM, e.fases)[0], futuro: { modo: 'crece', tasa_pct: e.crecimiento_pct, anios: e.anios } }, EPM), v = r.valor;
       return { resultado: r, principal: { etiqueta: 'Transformador', valor: v?.placa.potencia_kVA ?? null, unidad: 'kVA', decimales: 1 }, ...(v ? { estado: v.estado } : {}), datos: v ? [{ etiqueta: 'Demanda futura', valor: `${es(v.futura_kVA, 1)} kVA` }, { etiqueta: 'Carga de hoy', valor: `${es(v.carga_pct, 0)} %` }] : [] };
     }
   })

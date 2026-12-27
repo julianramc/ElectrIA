@@ -14,6 +14,7 @@ import type { Project } from '../types';
 import { AVISO, capitulosCon, memoria, valorPaso, type Memoria } from './memoria';
 import { memoriaHtml, secciones } from './memoriaHtml';
 import { memoriaDocx } from './memoriaWord';
+import { EPM } from '../norms/operadores';
 
 let p: Project;
 beforeEach(() => { p = { ...viviendaEjemplo(), puestaTierra: { resistividad_ohm_m: 100 } }; });
@@ -66,7 +67,7 @@ describe('memoria de cálculo', () => {
     const conMt: Project = { ...p, redAerea: RAMAL_EJEMPLO, transformadorCo: {} }, m = memoria(conMt), red = cap(m, 'redAerea');
     expect(capitulosCon(conMt)).toEqual(expect.arrayContaining(['transformador', 'redAerea']));
     expect(red.tablas.map((t) => [t.titulo, t.filas.length])).toEqual([['Tramos', 4], ['Estructuras', 6], ['Retenidas', 4]]);
-    expect(red.calculos[1].resultado).toEqual(estructurasDeRed(pedidoRed(RAMAL_EJEMPLO)));
+    expect(red.calculos[1].resultado).toEqual(estructurasDeRed(pedidoRed(RAMAL_EJEMPLO, EPM), EPM));
     expect(cap(m, 'transformador').calculos.length).toBeGreaterThan(1);
     expect(memoriaHtml(conMt, m)).not.toMatch(/undefined|NaN|\[object/);
   });

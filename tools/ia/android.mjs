@@ -65,7 +65,7 @@ adb('install', '-r', apk);
 console.log(abrir());
 const p = await pantalla(), IA = 'Capacitor.Plugins.ElectriaIA', texto = (sel) => p.evaluar(`document.querySelector(${JSON.stringify(sel)})?.innerText ?? ''`);
 const boton = (nombre) => p.evaluar(`(() => { const b = [...document.querySelectorAll('button')].find((x) => (x.innerText.trim() || x.ariaLabel) === ${JSON.stringify(nombre)} || x.innerText.includes(${JSON.stringify(nombre)})); b?.click(); return !!b; })()`);
-await hasta('ver el inicio', () => p.evaluar('document.body.innerText.includes("Ingeniero junior")'), 60);
+await hasta('ver el inicio', () => p.evaluar('document.body?.innerText.includes("Ingeniero junior")'), 60);
 await p.foto('inicio');
 
 paso('Sin modelo');
@@ -93,7 +93,7 @@ adb('push', modelo, `${carpeta}/${archivo}`);
 await boton('Cerrar');
 await p.evaluar('location.reload()').catch(() => {});
 await espera(4000);
-await hasta('ver el inicio otra vez', () => p.evaluar('document.body.innerText.includes("Ingeniero junior")'), 60);
+await hasta('ver el inicio otra vez', () => p.evaluar('document.body?.innerText.includes("Ingeniero junior")'), 60);
 await boton('Ingeniero junior');
 await hasta('la conversación', () => p.evaluar('!!document.querySelector(".ed-junior form textarea")'), 30);
 await hasta('encender el motor', async () => { const e = await p.evaluar(`${IA}.estado()`); return e.encendido === archivo; }, 180).catch(async (x) => { console.log(await texto('.ed-junior'), (await p.evaluar(`${IA}.registro()`)).texto.slice(-4000)); throw x; });

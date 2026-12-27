@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { acometidaEpm, alojamiento, cableAcometida, caidaDosFases_V, calibreMinimoEpm, lugarTablero, primariasPara, sistemaMedida, type PedidoAcometida, type PedidoCable, type PedidoMedida } from './acometidaEpm';
+import { acometida, alojamiento, cableAcometida, caidaDosFases_V, calibreMinimo, lugarTablero, primariasPara, sistemaMedida, type PedidoAcometida, type PedidoCable, type PedidoMedida } from './acometida';
+import { EPM } from '../../norms/operadores';
 
 /** Valores de EPM RA8-012 (2015), RA8-020 (2020) y RA8-030 (2023), y cálculos hechos a mano donde se dice. */
 
@@ -9,11 +10,11 @@ describe('transformadores de corriente: la Tabla 9 de la RA8-030, fila por fila'
     [360, 400, [400]], [400, 480, [400, 500]], [480, 600, [500, 600]], [600, 640, [600]], [640, 720, [600, 800]], [720, 800, [800]], [800, 960, [800, 1000]],
     [960, 1200, [1000, 1200]], [1200, 1440, [1200, 1500]], [1440, 1600, [1500]], [1600, 1800, [1500, 2000]], [1800, 2400, [2000]], [2400, 3200, [3000]], [3200, 3600, [3000, 4000]]
   ];
-  it.each(filas)('de %i a %i A', (desde, hasta, esperadas) => expect(primariasPara((desde + hasta) / 2)).toEqual(esperadas));
+  it.each(filas)('de %i a %i A', (desde, hasta, esperadas) => expect(primariasPara((desde + hasta) / 2, EPM)).toEqual(esperadas));
 });
 
 describe('sistema de medida', () => {
-  const pedir = (x: Partial<PedidoMedida>) => sistemaMedida({ servicio: '3f4h', instalada_kVA: 45, plenaCarga_A: 111, uso: 'comercial', ...x });
+  const pedir = (x: Partial<PedidoMedida>) => sistemaMedida({ servicio: '3f4h', instalada_kVA: 45, plenaCarga_A: 111, uso: 'comercial', ...x }, EPM);
   it('una casa de 12 kVA a 120/240 V: 50 A, directa, punto de medición 4 y sin reactiva', () => {
     const v = pedir({ servicio: '1f3h', instalada_kVA: 12, plenaCarga_A: 33, uso: 'residencial' }).valor!;
     expect(v).toEqual({ tipo: 'directa', instalada_A: 50, punto: 4, claseActiva: '1', claseReactiva: null, medidor: 'Electrónico monofásico trifilar, 240 V, 10(60) A' });
@@ -54,7 +55,7 @@ describe('sistema de medida', () => {
 });
 
 describe('cable e interruptor', () => {
-  const cable = (x: Partial<PedidoCable>) => cableAcometida({ servicio: '1f3h', demanda_A: 8000 / 240, factorPotencia: 0.95, material: 'cobre', longitud_m: 20, terminales_C: 60, general: false, ...x }).valor!;
+  const cable = (x: Partial<PedidoCable>) => cableAcometida({ servicio: '1f3h', demanda_A: 8000 / 240, factorPotencia: 0.95, material: 'cobre', longitud_m: 20, terminales_C: 60, general: false, ...x }, EPM).valor!;
   it('8 kVA a 240 V y 20 m: 41,7 A de diseño, 45 A, 6 AWG y 0,88 % de caída', () => {
     // 6 AWG en PVC: R 1,61 y X 0,167 Ω/km. Z = 1,61·0,95 + 0,167·0,3122 = 1,5817. ΔV = 2 · 33,33 · 1,5817 · 0,02 = 2,109 V.
     const c = cable({});
@@ -77,12 +78,12 @@ describe('cable e interruptor', () => {
     expect(c.caida_pct).toBeCloseTo(2.899, 2);
   });
   it('avisa cuando ningún calibre baja del 3 %', () => {
-    const r = cableAcometida({ servicio: '1f2h', demanda_A: 60, factorPotencia: 0.95, material: 'cobre', longitud_m: 3000, terminales_C: 60, general: false });
+    const r = cableAcometida({ servicio: '1f2h', demanda_A: 60, factorPotencia: 0.95, material: 'cobre', longitud_m: 3000, terminales_C: 60, general: false }, EPM);
     expect(r.valor!.caida_pct).toBeGreaterThan(3);
     expect(r.advertencias[0]).toContain('Acerca el medidor');
   });
   it('el tablero de varias cuentas: 4 AWG en cobre como mínimo y dos calibres más en aluminio', () => {
-    expect([calibreMinimoEpm('cobre', true), calibreMinimoEpm('aluminio', true), calibreMinimoEpm('aluminio', true, '1')]).toEqual(['4', '2', '2/0']);
+    expect([calibreMinimo('cobre', true, EPM), calibreMinimo('aluminio', true, EPM), calibreMinimo('aluminio', true, EPM, '1')]).toEqual(['4', '2', '2/0']);
     // 30 kVA trifásicos: 83,3 A, 104,1 de diseño. Cobre 1 AWG (110 A a 60 °C); en aluminio bastaría 1/0, pero son dos más que 1.
     const demanda_A = 30000 / (Math.sqrt(3) * 208);
     expect(cable({ servicio: '3f4h', demanda_A, general: true })).toMatchObject({ calibre: '1', proteccion_A: 110 });
@@ -110,36 +111,36 @@ describe('cable e interruptor', () => {
 });
 
 it('dónde van los medidores según cuántos son (RA8-012, Tabla 6)', () => {
-  expect([1, 4, 5, 6, 7, 24, 25].map(lugarTablero)).toEqual(['En la fachada', 'En la fachada', 'En la fachada, empotrado', 'En la fachada, empotrado', 'En la fachada, empotrado, o dentro del edificio', 'En la fachada, empotrado, o dentro del edificio', 'En un cuarto técnico']);
-  const forma = (seccion_mm2: number, servicio: '1f3h' | '3f4h' = '1f3h') => alojamiento({ medidores: 1, medida: 'directa', servicio, seccion_mm2 }).forma;
+  expect([1, 4, 5, 6, 7, 24, 25].map((n) => lugarTablero(n, EPM))).toEqual(['En la fachada', 'En la fachada', 'En la fachada, empotrado', 'En la fachada, empotrado', 'En la fachada, empotrado, o dentro del edificio', 'En la fachada, empotrado, o dentro del edificio', 'En un cuarto técnico']);
+  const forma = (seccion_mm2: number, servicio: '1f3h' | '3f4h' = '1f3h') => alojamiento({ medidores: 1, medida: 'directa', servicio, seccion_mm2 }, EPM).forma;
   expect([forma(21.15), forma(33.62), forma(53.49), forma(8.37, '3f4h')]).toEqual(['Caja hermética para medidor monofásico', 'Caja para medidor trifásico, o un tablero', 'Tablero para el medidor', 'Caja para medidor trifásico, o un tablero']);
 });
 
 describe('acometida completa', () => {
   const casa: PedidoAcometida = { servicio: '1f3h', instalada_kVA: 12, demanda_kVA: 8, uso: 'residencial', factorPotencia: 0.95, material: 'cobre', longitud_m: 20, terminales_C: 60, tendido: 'aerea', medidores: 1, zona: 'urbana' };
   it('una casa urbana aérea cumple, con interruptor de dos polos y 6 kA', () => {
-    const r = acometidaEpm(casa), v = r.valor!;
+    const r = acometida(casa, EPM), v = r.valor!;
     expect(v).toMatchObject({ estado: 'cumple', polos: 2, ruptura_kA: 6, tierra: '8', alojamiento: { forma: 'Caja hermética para medidor monofásico' } });
     expect(v.tuberia).toBeUndefined();
     expect(r.advertencias).toEqual([]);
     expect(r.referencias.map((x) => x.norma)).toEqual(expect.arrayContaining(['EPM RA8-020', 'EPM RA8-030', 'EPM RA8-012', 'RETIE L3', 'NTC 2050']));
   });
   it('sobre una vía exige 5,5 m', () => {
-    const altura = (alturaVia_m: number) => acometidaEpm({ ...casa, alturaVia_m }).valor!;
+    const altura = (alturaVia_m: number) => acometida({ ...casa, alturaVia_m }, EPM).valor!;
     expect([altura(5).estado, altura(5.5).estado]).toEqual(['no-cumple', 'cumple']);
     expect(altura(5).requisitos.find((x) => x.estado === 'no-cumple')!.ref.numeral).toBe('Título 26, a');
   });
   it('subterránea lleva tubería de 1 pulgada, o de 1½ si es la de varias cuentas', () => {
-    expect(acometidaEpm({ ...casa, tendido: 'subterranea' }).valor!.tuberia!.designacion_mm).toBe(27);
-    const edificio = acometidaEpm({ ...casa, servicio: '3f4h', tendido: 'subterranea', medidores: 8, demanda_kVA: 30 }).valor!;
+    expect(acometida({ ...casa, tendido: 'subterranea' }, EPM).valor!.tuberia!.designacion_mm).toBe(27);
+    const edificio = acometida({ ...casa, servicio: '3f4h', tendido: 'subterranea', medidores: 8, demanda_kVA: 30 }, EPM).valor!;
     expect(edificio.tuberia!.designacion_mm).toBe(41);
     expect(edificio).toMatchObject({ polos: 3, ruptura_kA: 10, alojamiento: { totalizador: true } });
-    expect(acometidaEpm({ ...casa, medidores: 6, demanda_kVA: 30 }).valor!.alojamiento.totalizador).toBe(false);
+    expect(acometida({ ...casa, medidores: 6, demanda_kVA: 30 }, EPM).valor!.alojamiento.totalizador).toBe(false);
   });
-  it('el cortocircuito del sitio sube la capacidad del interruptor', () => expect(acometidaEpm({ ...casa, corto_kA: 13.4 }).valor!.ruptura_kA).toBe(13.4));
+  it('el cortocircuito del sitio sube la capacidad del interruptor', () => expect(acometida({ ...casa, corto_kA: 13.4 }, EPM).valor!.ruptura_kA).toBe(13.4));
   it('la bajante a tierra sale de la Tabla 250.66, y nunca es menor que 8 AWG', () => {
-    const tierra = (demanda_kVA: number) => acometidaEpm({ ...casa, instalada_kVA: 60, demanda_kVA }).valor!.tierra;
+    const tierra = (demanda_kVA: number) => acometida({ ...casa, instalada_kVA: 60, demanda_kVA }, EPM).valor!.tierra;
     expect([tierra(3), tierra(23), tierra(40)]).toEqual(['8', '6', '6']);
   });
-  it('sin la demanda no calcula nada', () => expect(acometidaEpm({ ...casa, demanda_kVA: NaN }).valor).toBeNull());
+  it('sin la demanda no calcula nada', () => expect(acometida({ ...casa, demanda_kVA: NaN }, EPM).valor).toBeNull());
 });

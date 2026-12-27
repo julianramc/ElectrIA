@@ -26,9 +26,9 @@ export const CRITERIO_VISTA: Record<MainView, Ficha> = {
   // Lo que ya sigue las normas de Colombia
   design: co('NTC 2050'),
   'load-schedule': co('NTC 2050, RETIE y EPM'),
-  acometida: co('EPM RA8-012, RA8-020 y RA8-030'),
-  transformador: co('EPM GM-02 y GM-05'),
-  'red-aerea': co('EPM GM-12'),
+  acometida: co('Las del operador de red; en EPM, RA8-012, RA8-020 y RA8-030'),
+  transformador: co('Las del operador de red; en EPM, GM-02 y GM-05'),
+  'red-aerea': co('Las del operador de red; en EPM, GM-01 y GM-12'),
   preinspeccion: co('RETIE'),
   'voltage-drop': co('RETIE y NTC 2050'),
   earthing: co('RETIE'),

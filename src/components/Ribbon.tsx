@@ -1060,7 +1060,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
     detailed: [
       run,
       [
-        ...(enColombia() ? [view('acometida', tr('Acometida'), UtilityPole, tr('Acometida de EPM: medida, medidor, cable, interruptor y caja'))] : []),
+        ...(enColombia() ? [view('acometida', tr('Acometida'), UtilityPole, tr('Acometida con las normas del operador de red: medida, medidor, cable, interruptor y caja'))] : []),
         view('selection', tr('Selection'), ListTree, tr('Breaker and cable selection')),
         view('voltage-drop', tr('Voltage drop'), TrendingDown, tr('Voltage drop calculation: panels and equipment cables, with report')),
         view('earthing', tr('Earthing'), Gauge, tr('Fault loop impedance and disconnection time')),
