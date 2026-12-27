@@ -18,6 +18,7 @@ const projectFolders = require('./projectFolders.cjs');
 const folderScan = require('./folderScan.cjs');
 const betaUpdate = require('./betaUpdate.cjs');
 const liveLink = require('./liveLink.cjs');
+const ia = require('./ia.cjs').crearIA();
 
 // `lvds` (the command line) exports drawings and PDFs through this app with --lvds-headless-export:
 // no window and none of the app's start-up, only the export (headlessExport.cjs).
@@ -207,6 +208,14 @@ app.on('window-all-closed', () => {
 });
 
 // ---- Live link (MCP plan step 5): `lvds mcp` reads the open project while the Preferences switch is on ----
+// La IA en el PC: Ollama, solo en este computador (electron/ia.cjs).
+handle('ia:estado', () => ia.estado());
+handle('ia:descargar', (_evt, nombre) => ia.descargar(nombre));
+handle('ia:cancelar', (_evt, nombre) => ia.cancelar(nombre));
+handle('ia:borrar', (_evt, nombre) => ia.borrar(nombre));
+handle('ia:pedir', (_evt, cuerpo, id) => ia.pedir(cuerpo, id));
+handle('ia:parar', (_evt, id) => ia.parar(id));
+
 // A request goes to the app's window, which answers from what it shows (src/model/liveLink.ts). Read only.
 const liveAsks = new Map();
 let liveSeq = 0;

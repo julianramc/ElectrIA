@@ -28,6 +28,8 @@ export interface ContenidoGuia {
   aviso?: string;
   /** Cuándo no seguir y llamar a un electricista. */
   parar: string[];
+  /** Lo que se resuelve antes de comprar: tamaños, trámites. */
+  previo?: { titulo: string; puntos: string[] }[];
   /** Una manera más fácil de lograr lo mismo, si la hay. */
   atajo?: { titulo: string; texto: string };
   esquema: DatosEsquema;
@@ -42,6 +44,8 @@ export interface ContenidoGuia {
   referencias: Ref[];
   /** Instructivos de fabricantes que se leyeron. */
   fuentes: string[];
+  /** Lo que se citó sin poder confirmarlo en la norma misma. */
+  salvedad?: string;
 }
 
 export type Elegido = Record<string, string>;

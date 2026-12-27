@@ -19,6 +19,21 @@ Lo que ElectrIA copió o portó, con su origen. El código heredado de LV Design
 - **Qué se tomó:** los pasos y las listas de terminaciones, escritos en TypeScript en `src/consulta/raiz.ts`. Se aplica sin tildes, así que se
   quitaron unas pocas terminaciones que sin ellas se confunden con otras palabras.
 
+## llama.cpp (MIT)
+
+- **Origen:** https://github.com/ggml-org/llama.cpp, versión `b13689`. Licencia completa en `public/licencia-llamacpp.txt`, que va en cada compilación.
+- **Qué se incluye:** el programa `llama-server`, sin cambios, dentro del APK. Lo compila `scripts/motor-android.sh`. Usa la GPU Adreno con los encabezados de OpenCL de Khronos (Apache 2.0).
+- **Qué no se incluye:** los núcleos binarios de Qualcomm que llama.cpp ofrece para Adreno. Su licencia no es libre.
+
+## PocketPal AI (MIT)
+
+- **Origen:** https://github.com/a-ghorbani/pocketpal-ai. Fue la referencia de cómo correr un modelo en el celular: mismo motor, bajar o importar el modelo, y medir la velocidad en cada equipo.
+- **Qué se copió:** nada de su código. Está hecha en React Native y ElectrIA en Capacitor, así que la conexión con el motor se escribió desde cero.
+
+## Modelos de IA
+
+- **Gemma 4 E2B y E4B**, de Google, con licencia Apache 2.0, en la versión de https://huggingface.co/ggml-org. No van en la app ni en el repositorio: cada persona los baja, y la app revisa su huella.
+
 ## RETIE
 
 - **Origen:** Ministerio de Minas y Energía, Resolución 40284 del 23 de junio de 2026, libros 1 a 4 y anexos. Es una norma pública.

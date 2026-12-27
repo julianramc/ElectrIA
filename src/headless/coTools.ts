@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { cita, crearBuscador, type Articulo, type Buscador } from '../consulta/buscador';
+import { cita, type Articulo, type Buscador } from '../consulta/buscador';
+import { armarBuscador } from '../consulta/cargar';
 import { HERRAMIENTAS, type Calculo } from '../consulta/herramientas';
-import { cargarRetie } from '../data/retie';
 import type { Tool } from './tools';
 
 /** Los cálculos con normas de Colombia y la consulta del RETIE para el servidor MCP, la línea de comandos y la API local. Son las mismas
@@ -22,7 +22,7 @@ export function respuesta(c: Calculo) {
 }
 
 let listo: Promise<Buscador> | undefined;
-const buscador = () => (listo ??= cargarRetie().then((a) => crearBuscador(a)));
+const buscador = () => (listo ??= armarBuscador());
 const texto = (a: Articulo) => a.texto.map((t) => t.texto).join('\n');
 
 const CONSULTA: Tool[] = [

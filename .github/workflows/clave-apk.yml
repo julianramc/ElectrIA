@@ -1,0 +1,32 @@
+name: Clave del APK
+
+# Crea, una sola vez, la clave con que se firman los APK (scripts/clave-apk.sh). La contraseña es el secreto CLAVE_APK.
+# Deja la clave cifrada para guardarla en android/firma/. Si ya hay una, no hace nada: con otra clave los celulares no podrían actualizar.
+on:
+  workflow_dispatch:
+  push:
+    branches: [clave-apk]
+
+permissions:
+  contents: read
+
+jobs:
+  crear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Crear la clave
+        env:
+          CLAVE_APK: ${{ secrets.CLAVE_APK }}
+        run: scripts/clave-apk.sh crear
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clave-cifrada
+          path: android/firma
+          if-no-files-found: error
+          retention-days: 7

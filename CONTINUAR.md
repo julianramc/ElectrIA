@@ -4,7 +4,7 @@
 
 Actualizado: 24 dic 2026 · Rama: `fase-3-6-precios` (parte de `main`) · Base: LV Design Studio v2.559.0
 
-**No queda tarea de la fase 6 que no dependa de Julián.** Él decide la 5.2 (qué modelo local usar), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552. La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1), #18 (4.2), #19 (4.3), #20 (4.4), #21 (5.1 y 5.5), #22 (5.3), #23 (une las guías de instalación: trae el #6, el #8 y el #10), #24 (5.4), #25 (6.1) y luego el de la 6.2.
+**No queda tarea de la fase 6 que no dependa de Julián.** De él dependen la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552. La Fase 1 está unida a `main`. Los PR se unen en orden: #1 (2.1 y 2.2), #2 (2.3), #3 (2.4), #4 (2.5), #5 (2.6), #7 (2.7), #9 (2.8), #11 (3.1), #12 (3.2), #13 (3.3), #14 (3.4), #15 (3.5), #16 (3.6), #17 (4.1), #18 (4.2), #19 (4.3), #20 (4.4), #21 (5.1 y 5.5), #22 (5.3), #23 (une las guías de instalación: trae el #6, el #8 y el #10), #24 (5.4), #25 (6.1) y luego el de la 6.2.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -55,8 +55,9 @@ Git en Windows convertía los archivos a CRLF y eso rompía 21 pruebas y el lint
 
 ### Pendientes de Android
 
-- **Firma.** Cada APK de Actions trae una clave de depuración distinta: para instalar uno nuevo hay que desinstalar el
-  anterior, y con él se borran los proyectos. Hace falta una clave fija antes de usarlo en serio.
+- **Firma.** Los APK de Actions se firman con una clave fija, para que uno nuevo se instale encima del anterior y conserve los proyectos (la pidió Julián el 24 dic 2026). La contraseña es el secreto `CLAVE_APK`, que
+  puso él y solo él guarda; en `android/firma/` queda la clave cifrada y su huella. La hace una sola vez la acción «Clave del APK» (`scripts/clave-apk.sh crear`), que se niega a reemplazarla: **con otra clave, los
+  celulares no podrían actualizar.** Un APK que dice `clave-temporal` en el nombre salió sin ella. Quien tenga una versión de antes de la clave desinstala una última vez.
 - **Barras del sistema.** Salen blancas sobre la app oscura; ajustarlas a la paleta `electria` (1.4).
 - **Copia de seguridad.** `allowBackup` está activo: Android puede guardar los proyectos en la cuenta de Google.
 
@@ -116,7 +117,7 @@ Las reglas originales de LV Design Studio se leen con `git show upstream/main:AG
   `TarjetaCalculo`, `ChipNorma`, `MedidorLimite`, `Sello` y `CampoNumero`. `src/calc/resultado.ts` define `Resultado<T>`.
   - Las pantallas heredadas siguen con `src/theme/tokens.css`, desde la 1.4 con los colores de ElectrIA (paleta `electria`).
   - `src/norms/tables/retie-3-5-a.json` trae los colores de conductores c.a.; una prueba la compara con el PDF si existe
-    `NORMAS_DIR`. Falta la 3.5.b (c.c.), para el módulo solar.
+    `NORMAS_DIR`. La 3.5.b (c.c.) está en `retie-3-5-b.json`, leída del texto de la resolución; falta compararla con el PDF en una prueba.
   - `PanelLateral` ya abre desde un chip; falta mostrar el artículo, que necesita la base de la 0.5.
 - [x] **0.4** Página de estilo: `npm run dev` y abrir `http://localhost:5173/estilo` (en la web publicada, `?estilo`). Muestra
   todos los componentes en oscuro, claro y AMOLED, revisados a 390 px y 1440 px.
@@ -216,12 +217,17 @@ pasando. Cumplido.
 
 ## Guías de instalación
 
-Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). Van en paralelo y no bloquean las fases. No son de un proyecto: la pantalla (`src/components/GuiasInstalacion.tsx`) se abre desde el inicio.
+Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.7 de `FASES.md`). Van en paralelo y no bloquean las fases. No son de un proyecto: la pantalla (`src/components/GuiasInstalacion.tsx`) se abre desde el inicio.
 
 - [x] **G.1** Luz exterior con fotocelda.
   - **Contenido:** `src/guias/`, una guía por archivo. `armar(elegido)` devuelve materiales, pasos y esquema según lo que la persona tiene. Se escribe directo en español, sin `tr()`.
   - **Esquema:** datos (aparatos, hilos y empalmes numerados) que dibuja `Esquema`, en `src/ui/design/`. Cada paso resalta sus hilos.
   - **Colores:** negro a la fase, blanco al neutro y rojo a la lámpara (instructivos Truper 47228 y 47229, e Intermatic K121). Con dos fases el blanco va a la segunda, y la guía lo advierte.
+  - **Sensor integrado** (24 dic 2026, por la luminaria de calle de la finca de Julián): café a la fase y azul al neutro, según los instructivos Truper 45862 y 29937, y Macroled Lumax. La Enerlux de la foto no
+    tiene ficha publicada, así que la guía manda a la etiqueta.
+  - **Luminaria en 3D:** en los tres casos es de alumbrado público (`luminariaVial`), con brazo, carcasa que se angosta y placa de LED, sin marca. Julián vio un reflector en su celular y no se parecía a
+    la suya. Se mira un poco desde abajo (`desde`, en el montaje) para que se vea la placa. El reflector (`luminaria`) queda en la biblioteca.
+  - **Clase del plano:** `ed-cableado`. Se llamaba `ed-esquema`, igual que el esquema de puesta a tierra de la 3.3, y sus reglas le adelgazaban los cables.
   - **Avance:** lo marcado y lo elegido se guardan en el equipo (`electria.guia.<id>`), no en el proyecto.
   - **Límite:** es para la luz de una casa o finca. No sirve para redes de alumbrado público (RETIE, Libro 3, 3.14.3), que además piden el RETILAP; no se pudo abrir el Libro 3 de 2026.
   - **Pendiente:** probarla en un trabajo real.
@@ -244,6 +250,25 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). Van en para
   - **Lo que no calcula:** el breaker y el calibre del motor. La guía pide que los calcule un electricista con la corriente de la placa. Más adelante los puede dar el motor de cálculo.
   - **`aviso`:** texto que sale antes que todo en una guía que no es para una primera vez.
   - **Piezas nuevas** (`src/equipos3d/maquinas.ts`): `ducha`, `guardamotor` y `motor`; y `muro` en `pared.ts`. El breaker ya puede ser diferencial.
+- [x] **G.6** Sistemas solares (`src/guias/solarRed.ts`, `solarAislado.ts`, `solarHibrido.ts`).
+  - **Orden de conexión:** tierras, continua sin voltaje, alterna, batería y, de últimos, los paneles: son la fuente que no se puede apagar (Growatt MIN TL-X; Victron SmartSolar). La prueba que pedía
+    la fase de última ahora deja después de ella solo la batería y los paneles.
+  - **Conectado a la red:** el inversor va entre las dos fases, sin neutro. El ejemplo de 5 kW usa `calibreCircuito`: 20,8 A, 30 A y 10 AWG a 240 V.
+  - **Aislado:** neutro y tierra se unen una vez, en el tablero, porque la salida del inversor no tiene referencia (Victron Phoenix). El botón TEST de un GFCI no comprueba ese puente; un probador externo sí.
+  - **Híbrido:** dos clases, el que entrega a la red (Deye SG05LP2, 120/240 V) y el que solo la usa (Growatt SPF). La red y la casa van en bornes distintos y en tableros distintos.
+  - **Lo común** está en `solarComun.ts` (riesgo de continua, techo, conectores, rótulos) y `solar3d.ts` (techo con la cadena de paneles).
+  - **Con el proyecto:** `src/calc/fv/instalacion.ts` arma la lista de números desde `disenoFv`, sin calcular nada; el botón «Cómo se instala» de la página Solar abre la guía que corresponde.
+  - **Colores:** rojo el positivo y negro el negativo (RETIE, Tabla 3.5.b, inversor sin transformador). En el 3D el puente entre paneles es negro, como los cables de fábrica.
+  - **Permiso (`PERMISO_RED`):** CREG 174 y lo que pide el instructivo de EPM para autogeneradores, leído el 24 dic 2026. Cambia seguido: revisarlo antes de cada versión.
+  - **Por confirmar en el PDF de la NTC 2050:** 690.8, 690.12, 690.13 y 705.12 se tomaron de artículos públicos sobre el NEC; cada guía lo dice (`salvedad`).
+  - **Piezas nuevas** (`src/equipos3d/solar.ts`): `panel`, `techo`, `seccionador`, `cajaContinua`, `cajaBateria`, `corteBateria`, `inversor`, `regulador`, `bateria`, `medidor` y `varilla`.
+    El inversor y el regulador reciben sus bornes en una lista. `EstadoMontaje.alReves` marca los cables por los que ahora la corriente va al contrario, como una batería que se carga.
+- [x] **G.7** Microinversores y bombeo solar (`src/guias/solarMicro.ts`, `solarBombeo.ts`).
+  - **Microinversores:** cable troncal con la corriente cortada y los paneles de últimos (Enphase IQ8; Hoymiles HMS). `microsPorRamal` da los que caben con el 125 % y coincide con los máximos de Enphase.
+    El troncal se dibuja naranja para distinguirlo; la guía aclara que el de verdad suele ser negro.
+  - **Bombeo:** directo, sin baterías (Lorentz PS2). Nada corta entre el controlador y la bomba; la sonda del pozo no se reemplaza por su puente. `ejemploBombeo` usa 45 % del panel al agua y 75 % del
+    sistema solar: son supuestos del ejemplo, y la guía manda a la curva del fabricante.
+  - **Piezas nuevas:** `microinversor`, `cajaTroncal`, `pozo`, `tanque` y `tubo`, que sirve también para canalizar cables.
 
 ## Fase 2: solar y conductores
 
@@ -451,6 +476,28 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.5 de `FASES.md`). Van en para
   - **Las citas del RETIE de toda la app** ya son botones que abren su artículo (`ProveedorNorma`). Una prueba revisa que cada numeral que se cita en los cálculos y en las guías exista. Las de la NTC 2050 y EPM solo se leen: su texto no puede ir en la app.
   - **Medido:** en 30 de las 38 preguntas bien citadas de primera, lo que se muestra ya trae el dato; en las otras está al abrir el artículo. Cuánto se parece el segundo párrafo se escogió mirando ese mismo banco.
   - **Pendiente:** probarla en un celular real, y las preguntas que mezclan varias cosas.
+- [ ] **5.2 y 5.7** (hechas, falta probarlas en el celular) El ingeniero junior: una IA que corre en el celular o en el PC, sin internet (`src/ia/`, `src/components/junior/`). Cómo está hecha, cómo se mide y qué falta para entrenarla: `docs/ia-local.md`.
+  - **Motor:** `llama-server` de llama.cpp (b13689), el mismo motor de PocketPal AI, compilado para arm64 y metido en el APK (12 MB más). Corre como un programa aparte del que la app es dueña: si se cae, vuelve a
+    encender. De PocketPal AI (MIT) no se copió código: es una app de React Native y esta no. En el PC usa Ollama, si está instalado.
+  - **Modelo:** Gemma 4 E4B (4,6 GB) para celulares de 12 GB y Gemma 4 E2B (2,8 GB) para los de 8 GB, en Q4_0. No vienen en la app: se bajan una vez, por decisión de la persona. Son los que mejor respondieron de los siete que se probaron.
+  - **Agentes:** norma, cálculo, proyecto, guía de la app y conversación. Cada uno ve solo sus herramientas: 19 cálculos, 2 del RETIE, 13 del proyecto y 3 de la app. Quién atiende y el primer paso los decide la app con
+    reglas cuando la pregunta es clara (`reparto.ts`, `directo.ts`): subió el acierto y bajó la espera un tercio.
+  - **Controles que no dependen del modelo:** un dato que nadie dijo no entra a una cuenta; «3500 W» puesto como 3500 kW se convierte; una cifra o un numeral que no salió de una herramienta se quita; una respuesta de
+    norma siempre lleva su cita; no puede decir que hizo un cambio que no hizo; los cambios quedan en un borrador que la persona aplica.
+  - **Medido:** en 75 preguntas nuevas, que no se usaron para ajustar, E4B acertó 64 (85 %) y E2B, 62 (83 %). En las 133 de desarrollo, 128 y 120. Fallan sobre todo en la norma, cuando la búsqueda no llega al artículo. No ajustes nada con `tools/ia/examen.json`: para eso están `banco.json` y `ajuste.json`.
+  - **Probado en Android:** en el emulador de GitHub («IA en Android») la app baja y revisa el modelo, responde y se recupera si el motor se cae. **Falta en un celular real:** la velocidad, la memoria y la GPU. La app trae
+    «Medir la velocidad» y «Copiar el informe» para eso.
+  - **Si el celular tiene menos de 7 GB de memoria**, la app lo dice y manda a «Preguntar al RETIE», que no necesita modelo.
+  - **Nuevo en el motor:** circuito de punta a punta (`circuitoCompleto.ts`), energía de un sistema solar y paneles para un consumo (`fv/rapido.ts`) y energía del mes. También los usa «Preguntar al RETIE».
+  - **Pendiente:** preguntas reales de Julián para el banco.
+- [x] **5.8** Precisión: que lo que es un dato no dependa del modelo. Todo está en `docs/ia-local.md`.
+  - **Tablas en el código:** `src/data/retie/tablas.ts` tiene 38 tablas del RETIE como datos y `tablas.test.ts` compara cada valor con el texto oficial. `src/consulta/leerTablas.ts` lleva la pregunta a su fila. Para agregar una
+    tabla: los datos, su lector en `LECTORES` y unas preguntas en `leerTablas.test.ts`. La app también contesta sin el modelo las definiciones (`definir.ts`) y en qué pantalla se hace cada cosa (`src/ia/app.ts`).
+  - **Buscador entrenado:** `npm run ia:entrenar` (dos minutos, sin tarjeta de video) escribe `src/data/retie/aprendido.json`. **Si cambia el texto del RETIE o la manera de partirlo, hay que volver a correrlo:** `aprendido.test.ts` falla y, mientras
+    tanto, el buscador sigue solo con palabras.
+  - **Medido:** tercer examen, 627 preguntas nuevas: E4B 554 (88 %) y E2B 546 (87 %); la versión anterior, con las mismas, 311 (50 %). Cálculos 83 de 86, tablas 276 de 306, norma 93 de 117. Cuarto examen, 423 nuevas de tablas, cálculos y app, ya corregido: E4B 401 (95 %) y E2B 399 (94 %).
+  - **Los cuatro exámenes ya se gastaron:** se corrigió con lo que mostraron. Para una nota nueva hace falta un examen nuevo: se hace con la acción «Datos para la IA» y otra semilla.
+  - **Afinar el modelo:** los datos (`tools/ia/datosAfinar.mjs`) y el programa (`tools/ia/afinar.py`) están listos; falta decidir dónde correrlo. Las opciones, con su costo, están en `docs/ia-local.md`. Lo que más falla en la norma es la búsqueda, y eso no lo arregla: subiría cerca de 1 punto del total.
 
 
 ## Fase 6: pulido y publicación

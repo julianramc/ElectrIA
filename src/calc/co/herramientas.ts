@@ -103,3 +103,18 @@ export function seccionDeCalibre(calibre: string): Resultado<{ seccion_mm2: numb
     advertencias: [], referencias: [TABLA_8]
   };
 }
+
+/** Energía que gasta un equipo en un mes y, si se escribe la tarifa, lo que cuesta. */
+export function energiaDelMes({ potencia_W, horasDia, diasMes, tarifa_COPkWh }: { potencia_W: number; horasDia: number; diasMes: number; tarifa_COPkWh?: number }): Resultado<{ energia_kWh: number; costo_COP?: number } | null> {
+  if (!positivo(potencia_W) || !positivo(horasDia)) return falta('Escribe una potencia y unas horas al día mayores que cero.');
+  if (horasDia > 24 || !positivo(diasMes) || diasMes > 31) return falta('El día tiene 24 horas y el mes, 31 días como mucho.');
+  const energia_kWh = (potencia_W * horasDia * diasMes) / 1000, conTarifa = positivo(tarifa_COPkWh ?? 0), costo_COP = conTarifa ? energia_kWh * tarifa_COPkWh! : undefined;
+  return {
+    valor: { energia_kWh, ...(costo_COP === undefined ? {} : { costo_COP }) },
+    pasos: [
+      { nombre: 'Energía del mes', formula: 'E = P × horas × días ÷ 1000', sustitucion: `${n(potencia_W)} × ${n(horasDia)} × ${n(diasMes)} ÷ 1000`, valor: energia_kWh, unidad: 'kWh' },
+      ...(costo_COP === undefined ? [] : [{ nombre: 'Costo', formula: 'E × tarifa', sustitucion: `${n(energia_kWh)} × ${n(tarifa_COPkWh!)}`, valor: costo_COP, unidad: '$' }])
+    ],
+    advertencias: ['Supone que el equipo trabaja todo ese tiempo a su potencia de placa. Una nevera o un aire prenden y apagan: gastan menos.'], referencias: []
+  };
+}

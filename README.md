@@ -67,6 +67,8 @@ El proyecto es la casa de ejemplo que trae la app, con ocho circuitos a 120/240 
 
 - Preguntas al RETIE con tus palabras: responde con el artículo, su página y, cuando aplica, la cuenta hecha.
 - Guías de instalación con esquema en 3D, materiales y pasos.
+- **Ingeniero junior:** una IA que corre en tu celular o en tu PC. Conversa, busca en el RETIE, hace las cuentas con el motor de la app, prepara cambios en el proyecto para que tú los
+  apruebes y te lleva a la pantalla que necesitas. El modelo se baja una vez; después funciona sin internet y nada sale del equipo. Cómo está hecha: [docs/ia-local.md](docs/ia-local.md).
 
 **Documentos**
 

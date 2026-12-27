@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { cita, type Articulo, type Buscador, type Hallazgo } from '../consulta/buscador';
-import { camposDe, correrConTextos, textosIniciales, type Campo, type Textos } from '../consulta/campos';
+import { camposDe, correrConTextos, nombrarSupuesto, textosIniciales, type Campo, type Textos } from '../consulta/campos';
 import { cargarBuscador } from '../consulta/cargar';
 import { herramientaPorNombre } from '../consulta/herramientas';
 import { leerPedido, type Pedido } from '../consulta/leerPedido';
@@ -24,7 +24,8 @@ function Entrada({ campo, valor, onCambio }: { campo: Campo; valor: string; onCa
   return <CampoNumero etiqueta={campo.etiqueta} unidad={campo.unidad} valor={valor} onCambio={onCambio} />;
 }
 
-function Cuenta({ pedido }: { pedido: Pedido }) {
+/** Una cuenta con sus datos a la vista, que se pueden cambiar. También la usa el ingeniero junior. */
+export function Cuenta({ pedido }: { pedido: Pedido }) {
   const h = herramientaPorNombre(pedido.herramienta)!;
   const campos = useMemo(() => camposDe(h), [h]);
   const [textos, setTextos] = useState<Textos>(() => textosIniciales(campos, pedido.datos));
@@ -32,8 +33,7 @@ function Cuenta({ pedido }: { pedido: Pedido }) {
   // Lo que la persona dijo o falta va a la vista; lo que se supuso, junto y con nombre.
   const dichos = campos.filter((c) => c.clave in pedido.datos || c.supuesto === undefined), supuestos = campos.filter((c) => !dichos.includes(c));
   const texto = (c: Campo) => c.opciones?.find(([v]) => v === textos[c.clave])?.[1] ?? `${textos[c.clave]} ${c.unidad}`.trim();
-  // «cobre» se entiende solo; «90 °C» y «sí» necesitan decir de qué.
-  const supuesto = (c: Campo) => (c.opciones && /^\p{L}{3}/u.test(texto(c)) ? texto(c).replace(/^\p{Lu}(?=\p{Ll})/u, (l) => l.toLowerCase()) : `${c.etiqueta.toLowerCase()} ${texto(c)}`);
+  const supuesto = (c: Campo) => nombrarSupuesto(c, textos[c.clave], texto(c));
   const poner = (c: Campo) => <Entrada key={c.clave} campo={c} valor={textos[c.clave]} onCambio={(v) => setTextos((t) => ({ ...t, [c.clave]: v }))} />;
   return (
     <>
@@ -68,7 +68,7 @@ function Pasaje({ articulo, pasaje, pagina, pregunta, buscador, otraPagina = tru
   );
 }
 
-function Respuesta({ hallazgo, pregunta, buscador, onVer }: { hallazgo: Hallazgo; pregunta: string; buscador: Buscador; onVer: () => void }) {
+export function Respuesta({ hallazgo, pregunta, buscador, onVer }: { hallazgo: Hallazgo; pregunta: string; buscador: Buscador; onVer: () => void }) {
   const { articulo, pagina, pasaje, ademas } = hallazgo, id = useId(), comun = { articulo, pregunta, buscador };
   return (
     <article className="ed-respuesta" aria-labelledby={id}>

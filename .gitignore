@@ -47,3 +47,6 @@ datos/
 [nN][tT][cC][-_ ]*.[pP][dD][fF]
 *[rR][eE][tT][iI][eE]*.[pP][dD][fF]
 *[rR]esolucion*.[pP][dD][fF]
+
+# El motor de la IA para Android: lo compila scripts/motor-android.sh (o la acción «Android APK»).
+/android/app/src/main/jniLibs/

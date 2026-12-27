@@ -32,21 +32,21 @@ export function Esquema({ datos, resalta }: { datos: DatosEsquema; resalta?: rea
   // Lo resaltado se dibuja de último, para que un hilo atenuado no le pase por encima.
   const hilos = [...datos.hilos].sort((a, b) => Number(!apagado(a.id)) - Number(!apagado(b.id)));
   return (
-    <svg className="ed-esquema" viewBox={`0 0 ${datos.ancho} ${datos.alto}`} role="img" aria-labelledby={`${id}t ${id}d`}>
+    <svg className="ed-cableado" viewBox={`0 0 ${datos.ancho} ${datos.alto}`} role="img" aria-labelledby={`${id}t ${id}d`}>
       <title id={`${id}t`}>{datos.titulo}</title>
       <desc id={`${id}d`}>{datos.descripcion}</desc>
       {hilos.map((h) => (
         <g key={h.id} data-hilo={h.id} data-apagado={apagado(h.id)}>
-          <path className="ed-esquema-contorno" d={trazo(h.puntos)} />
-          <path className="ed-esquema-hilo" d={trazo(h.puntos)} style={{ stroke: `var(--ed-conductor-${h.color})` }} />
+          <path className="ed-cableado-contorno" d={trazo(h.puntos)} />
+          <path className="ed-cableado-hilo" d={trazo(h.puntos)} style={{ stroke: `var(--ed-conductor-${h.color})` }} />
         </g>
       ))}
-      {datos.aparatos.map((a) => <rect key={a.id} className="ed-esquema-aparato" x={a.x} y={a.y} width={a.ancho} height={a.alto} rx={6} />)}
-      {datos.rotulos.map((r) => <text key={`${r.x} ${r.y}`} className={r.fuerte ? 'ed-esquema-nombre' : undefined} x={r.x} y={r.y} textAnchor={r.ancla ?? 'middle'}>{r.texto}</text>)}
+      {datos.aparatos.map((a) => <rect key={a.id} className="ed-cableado-aparato" x={a.x} y={a.y} width={a.ancho} height={a.alto} rx={6} />)}
+      {datos.rotulos.map((r) => <text key={`${r.x} ${r.y}`} className={r.fuerte ? 'ed-cableado-nombre' : undefined} x={r.x} y={r.y} textAnchor={r.ancla ?? 'middle'}>{r.texto}</text>)}
       {datos.empalmes.map((e) => (
         <g key={e.id} data-empalme={e.id} data-apagado={apagado(e.id)}>
-          <circle className="ed-esquema-empalme" cx={e.x} cy={e.y} r={11} />
-          <text className="ed-esquema-numero" x={e.x} y={e.y + 4.5} textAnchor="middle">{e.numero}</text>
+          <circle className="ed-cableado-empalme" cx={e.x} cy={e.y} r={11} />
+          <text className="ed-cableado-numero" x={e.x} y={e.y + 4.5} textAnchor="middle">{e.numero}</text>
         </g>
       ))}
     </svg>

@@ -16,7 +16,7 @@ android {
         versionCode 1
         // Shown by Android in the app's details: the version in package.json.
         versionName new groovy.json.JsonSlurper().parse(file('../../package.json')).version
-        // Phones only. The app has no native code yet; this applies when it does (llama.cpp, phase 5).
+        // Phones only.
         ndk { abiFilters 'arm64-v8a' }
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -25,6 +25,8 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // The AI engine is a program (scripts/motor-android.sh), and Android only runs one that sits in a real file, not inside the APK.
+    packaging { jniLibs { useLegacyPackaging = true } }
     buildTypes {
         release {
             minifyEnabled true
@@ -32,6 +34,9 @@ android {
         }
     }
 }
+
+// The emulator that tests the AI is a PC (.github/workflows/android-ia.yml): -Pabi=x86_64. Never in a build for people.
+if (project.hasProperty('abi')) android.defaultConfig.ndk.abiFilters = [project.property('abi')] as Set
 
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')

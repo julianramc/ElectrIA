@@ -8,9 +8,9 @@ import { calificar, resumen, revisarBanco } from './calificar.mjs';
 const banco = JSON.parse(readFileSync(new URL(process.argv.includes('--ajuste') ? './ajuste.json' : './banco.json', import.meta.url), 'utf8'));
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } });
 try {
-  const { cargarRetie } = await vite.ssrLoadModule('/src/data/retie/index.ts');
-  const { crearBuscador } = await vite.ssrLoadModule('/src/consulta/buscador.ts');
-  const buscador = crearBuscador(await cargarRetie());
+  // El mismo que usa la app, con lo que aprendió (tools/ia/entrenar.mjs).
+  const { armarBuscador } = await vite.ssrLoadModule('/src/consulta/cargar.ts');
+  const buscador = await armarBuscador();
   const texto = (n) => buscador.articulos.filter((a) => a.numeral === n).flatMap((a) => a.texto.map((t) => t.texto)).join('\n') || null;
   const problemas = revisarBanco(banco, texto);
   if (problemas.length) throw new Error(`El banco no coincide con la norma cargada:\n${problemas.join('\n')}`);

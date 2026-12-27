@@ -28,11 +28,17 @@
   :root[data-palette="electria"] :is(.modal-backdrop, .modal-backdrop > .modal, .feeder-tab-body > *) { animation: none; }
 }
 
+/* Un botón de arriba con texto en el computador y solo su dibujo en el teléfono. */
+.solo-celular { display: none; }
+
 /* En el teléfono: las barras se deslizan sin mostrar su control y nada empuja la página hacia un lado. */
 @media (max-width: 600px) {
   :root[data-palette="electria"] :is(.ribbon-tabs, .ribbon-tools, .ribbon-subtabs) { scrollbar-width: none; }
   :root[data-palette="electria"] :is(.rd-tabs, .ribbon-subtabs) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   :root[data-palette="electria"] :is(.rd-tabs, .ribbon-subtabs) > * { flex: none; white-space: nowrap; }
+
+  .solo-celular { display: block; }
+  .solo-ancho { display: none; }
 
   /* Una sola fila arriba: el nombre se va, las acciones se deslizan. */
   :root[data-palette="electria"] .top { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-height: 52px; padding-block: 6px; }

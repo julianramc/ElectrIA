@@ -1,3 +1,4 @@
+import type { Vectores } from './vectores';
 import { raiz, sinTildes } from './raiz';
 import { SINONIMOS } from './sinonimos';
 
@@ -16,6 +17,8 @@ export interface Hallazgo {
   pasaje: string; pagina: number;
   /** Otro párrafo del mismo artículo que responde casi igual de bien: puede ser el que trae el dato. */
   ademas?: { pasaje: string; pagina: number };
+  /** Los párrafos del artículo que más se parecen a la pregunta, empezando por el mejor, y el puesto de cada uno en el artículo. */
+  orden: { pasaje: string; puesto: number }[];
   puntaje: number;
   /** Qué parte de la pregunta aparece en el artículo, de 0 a 1. */
   cobertura: number;
@@ -35,7 +38,7 @@ export const cita = (a: Articulo) => `${a.norma}${a.libro ? ` L${a.libro}` : ''}
 
 const VACIAS = new Set(('a al algo algun alguna ahi ante antes aqui asi aun cada como con contra cual cuales cuando cuanto cuanta cuantos cuantas de debe deben deberia del desde donde e el ella en entre era es esa ese eso esta este esto estan'
   + ' etc fue ha hace hacen hacer hago hasta hay haya la las le les lo los mas me mi mis ni no nos o otra otro para pero por porque puede pueden puedo pues que quien quienes se sea ser si sin sobre solo son su sus tal tan tanto te tener tenga'
-  + ' tiene tienen toca tocan todo todos tu un una unas uno unos va van ver ya y yo necesita necesitan necesito pone poner ponen pongo queda quedar quedan lleva llevan llevar usa usar uso permite permiten permitida permitido acepta aceptan dejar dejo deja mismo misma'
+  + ' pide piden dan obliga obligan obligado obligada ponerle ponerles ponerlo ponerla hacerle hacerlo llevarlo tenerlo tiene tienen toca tocan todo todos tu un una unas uno unos va van ver ya y yo necesita necesitan necesito pone poner ponen pongo queda quedar quedan lleva llevan llevar usa usar uso permite permiten permitida permitido acepta aceptan dejar dejo deja mismo misma'
   + ' minimo minima minimos minimas maximo maxima maximos maximas tipo dice cosa cosas segun aplica existe quiero saber exige normal favor sirve sirven retie reglamento norma normas meter meto mete traer trae traen traigo aguantar aguanta aguantan sacar saco saque mucho mucha muchos muchas poco poca pocos pocas sitio ya todavia bien mal cualquier vez veces parte partes considera consideran habla llama dentro').split(' '));
 
 /** Unidades: cómo se escriben después de un número y cómo se preguntan. */
@@ -96,23 +99,12 @@ class Indice {
   }
 }
 
-/** Pesos ajustados con tools/consulta/ajuste.json; el banco de preguntas no se usó para ajustarlos. */
-export const PESOS = { titulo: 0.9, contexto: 0.25, articulo: 0.55, pasaje: 1, sinonimo: 0.75, unidad: 0.12, unidadVista: 0.35, segundo: 0.6, nombreUnidad: 0.35, pareja: 0.5, cobertura: 1.2, junto: 0.5, ensayos: 0.7, anexos: 0.6, minimo: 0.2, seguro: 0.45 };
-
-export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS): Buscador {
-  const porNumeral = new Map<string, Articulo[]>();
-  for (const a of articulos) porNumeral.set(a.numeral, [...(porNumeral.get(a.numeral) ?? []), a]);
-  // Los que solo agrupan a otros no responden nada por sí mismos: dan contexto a los que tienen debajo.
-  const utiles = articulos.filter((a) => a.texto.length);
-  const contexto = (a: Articulo) => {
-    const n = a.numeral.split('.'), arriba: string[] = [];
-    for (let i = n.length - 1; i >= 2; i--) arriba.push(porNumeral.get(n.slice(0, i).join('.'))?.[0]?.titulo ?? '');
-    return arriba.join(' ');
-  };
-  const pasajes: { de: number; pagina: number; texto: string; unidades: Set<string> }[] = [];
+export interface Pasaje { de: number; pagina: number; texto: string; unidades: Set<string> }
+/** Los trozos en que se busca. Un literal corto no dice de qué habla: los renglones se juntan hasta tener con qué comparar. Una tabla va entera. */
+export function partirEnPasajes(utiles: readonly Articulo[]): Pasaje[] {
+  const pasajes: Pasaje[] = [];
   utiles.forEach((a, de) => {
     for (const { pagina, texto } of a.texto) {
-      // Un literal corto no dice de qué habla: los renglones se juntan hasta tener con qué comparar. Una tabla va entera.
       let junto = '', tabla = false;
       const cerrar = () => { if (junto) pasajes.push({ de, pagina, texto: junto, unidades: new Set(UNIDADES.filter(([, re]) => re.test(junto)).map(([u]) => u)) }); junto = ''; };
       for (const r of texto.split('\n')) {
@@ -124,6 +116,34 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS): Bu
       cerrar();
     }
   });
+  return pasajes;
+}
+
+/** Pesos ajustados con tools/consulta/ajuste.json; el banco de preguntas no se usó para ajustarlos. */
+export const PESOS = { titulo: 0.9, contexto: 0.25, articulo: 0.55, pasaje: 1, sinonimo: 0.75, unidad: 0.12, unidadVista: 0.35, segundo: 0.6, nombreUnidad: 0.35, pareja: 0.5, cobertura: 1.2, junto: 0.5, ensayos: 0.7, anexos: 0.6, minimo: 0.2, seguro: 0.45, pregunta: 1, entrenado: 1, coberturaAprendido: 0.8, minimoAprendido: 0.82, seguroAprendido: 1.1 };
+
+/** Lo que se aprendió de cada pasaje, para encontrarlo aunque la persona no use las palabras de la norma: las preguntas que contesta y la red entrenada con ellas (tools/ia/entrenar.mjs). */
+export interface Aprendido { /** De qué pasajes es; si no son estos, no se usa. */ huella?: string; preguntas: readonly (readonly string[])[]; vectores?: Vectores }
+const NADA: Aprendido = { preguntas: [] };
+
+/** FNV-1a sobre el comienzo de cada pasaje. */
+export function huellaDe(pasajes: readonly Pick<Pasaje, 'texto'>[]): string {
+  let h = 0x811c9dc5;
+  for (const p of pasajes) for (const c of p.texto.slice(0, 40)) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
+  return `${pasajes.length}-${h.toString(16)}`;
+}
+
+export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS, aprendido = NADA): Buscador {
+  const porNumeral = new Map<string, Articulo[]>();
+  for (const a of articulos) porNumeral.set(a.numeral, [...(porNumeral.get(a.numeral) ?? []), a]);
+  // Los que solo agrupan a otros no responden nada por sí mismos: dan contexto a los que tienen debajo.
+  const utiles = articulos.filter((a) => a.texto.length);
+  const contexto = (a: Articulo) => {
+    const n = a.numeral.split('.'), arriba: string[] = [];
+    for (let i = n.length - 1; i >= 2; i--) arriba.push(porNumeral.get(n.slice(0, i).join('.'))?.[0]?.titulo ?? '');
+    return arriba.join(' ');
+  };
+  const pasajes = partirEnPasajes(utiles), { preguntas, vectores } = aprendido.huella === undefined || aprendido.huella === huellaDe(pasajes) ? aprendido : NADA;
   /** Un párrafo que la hoja partió en dos se muestra completo, aunque se busque por mitades. */
   const completo = (i: number): string => {
     const p = pasajes[i], antes = pasajes[i - 1], sigue = pasajes[i + 1];
@@ -134,6 +154,10 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS): Bu
   const contextos = new Indice(utiles.map((a) => conParejas(contexto(a))), 0.3);
   const enteros = new Indice(utiles.map((a) => conParejas(`${a.titulo} ${a.texto.map((t) => t.texto).join(' ')}`)), 0.6);
   const partes = new Indice(pasajes.map((p) => conParejas(p.texto)), 0.5);
+  // Cada pregunta por aparte: parecerse mucho a una dice más que parecerse un poco a todas.
+  const sueltas = new Indice(preguntas.flatMap((qs) => qs.map(conParejas)), 0.4), primera: number[] = [0];
+  for (const qs of preguntas) primera.push(primera[primera.length - 1] + qs.length);
+  const puntos = vectores && pasajes.map((p) => vectores.de(`${utiles[p.de].titulo}. ${p.texto}`));
   const deArticulo = utiles.map(() => [] as number[]);
   pasajes.forEach((p, i) => deArticulo[p.de].push(i));
 
@@ -165,15 +189,28 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS): Bu
   function buscar(pregunta: string, limite = 5): Hallazgo[] {
     const numeral = /^\s*(?:art[íi]culo\s+|numeral\s+)?(\d+(?:\.\d+)+)\.?\s*$/i.exec(pregunta)?.[1];
     if (numeral && porNumeral.has(numeral)) {
-      return porNumeral.get(numeral)!.slice(0, limite).map((articulo) => ({ articulo, pasaje: articulo.texto[0]?.texto ?? '', pagina: articulo.texto[0]?.pagina ?? articulo.pagina, puntaje: 1, cobertura: 1, seguro: true }));
+      return porNumeral.get(numeral)!.slice(0, limite).map((articulo) => ({ articulo, pasaje: articulo.texto[0]?.texto ?? '', pagina: articulo.texto[0]?.pagina ?? articulo.pagina, orden: [], puntaje: 1, cobertura: 1, seguro: true }));
     }
     const dicho = expandir(pregunta);
     const cs = conceptos(dicho), juntas = parejas(raices(dicho));
     const total = cs.reduce((s, c) => s + c.rareza, 0);
     if (!total) return [];
     const dichas = new Set(palabras(pregunta));
+    /** Cuánto se parece la pregunta a la más parecida de las que contesta el pasaje. */
+    const comoPregunta = (j: number): number => {
+      let m = 0;
+      for (let k = primera[j] ?? 0; k < (primera[j + 1] ?? 0); k++) {
+        let s = 0, aqui = 0;
+        for (const c of cs) { const w = puntuar(sueltas, k, c); s += w; if (w) aqui += c.rareza; }
+        if (!s) continue;
+        for (const d of juntas) s += pesos.pareja * sueltas.peso(d, k);
+        m = Math.max(m, s * (aqui / total) ** pesos.junto);
+      }
+      return m;
+    };
     const unidades = UNIDADES.filter(([, , p]) => p.split(' ').some((x) => dichas.has(x))).map(([u]) => u);
-    const hallazgos: Hallazgo[] = [];
+    const punto = vectores?.de(pregunta), cerca = (j: number) => (punto && puntos ? pesos.entrenado * vectores!.parecido(punto, puntos[j]) : 0), enUso = preguntas.length > 0 || !!punto;
+    const hallazgos: Hallazgo[] = [], vistas = new Map<Hallazgo, [number, number][]>();
     utiles.forEach((articulo, i) => {
       let entero = 0, titulo = 0, arriba = 0, cubierto = 0;
       for (const c of cs) {
@@ -182,8 +219,9 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS): Bu
         if (e || k) cubierto += c.rareza;
       }
       for (const d of juntas) titulo += pesos.pareja * titulos.peso(d, i);
-      if (!entero && !titulo) return;
-      let mejor = -1, segundo = -1, suma = 0, vista = 0, vista2 = 0;
+      if (!entero && !titulo && !enUso) return;
+      let mejor = -1, segundo = -1, suma = 0, vista = 0, vista2 = 0, conPregunta = 0, red = -1;
+      const cadaUno: [number, number][] = [];
       for (const j of deArticulo[i]) {
         let s = 0, aqui = 0;
         for (const c of cs) { const w = puntuar(partes, j, c); s += w; if (w) aqui += c.rareza; }
@@ -192,19 +230,25 @@ export function crearBuscador(articulos: readonly Articulo[], pesos = PESOS): Bu
         if (s && conUnidad) s += pesos.unidad * total;
         s *= (aqui / total) ** pesos.junto;
         suma = Math.max(suma, s);
+        const como = preguntas.length ? pesos.pregunta * comoPregunta(j) : 0, red1 = cerca(j);
+        conPregunta = Math.max(conPregunta, s + como); red = Math.max(red, red1);
         // Para mostrar pesa más la unidad: si preguntan «cada cuánto», se enseña el párrafo o la tabla con los años.
-        const v = s && conUnidad ? s + pesos.unidadVista * total : s;
+        const v = (s && conUnidad ? s + pesos.unidadVista * total : s) + como + Math.max(0, red1) * total;
+        cadaUno.push([v, j]);
         if (v > vista) { [segundo, vista2] = [mejor, vista]; vista = v; mejor = j; } else if (v > vista2) { vista2 = v; segundo = j; }
       }
       const p = pasajes[mejor < 0 ? deArticulo[i][0] : mejor];
       const cobertura = cubierto / total;
-      const puntaje = (pesos.titulo * titulo + pesos.contexto * arriba + pesos.articulo * entero + pesos.pasaje * suma) / total * cobertura ** pesos.cobertura * previo(articulo);
-      hallazgos.push({ articulo, pasaje: completo(mejor < 0 ? deArticulo[i][0] : mejor), pagina: p.pagina, puntaje, cobertura, seguro: puntaje >= pesos.seguro,
-        ...(segundo >= 0 && vista2 >= pesos.segundo * vista ? { ademas: { pasaje: completo(segundo), pagina: pasajes[segundo].pagina } } : {}) });
+      const conPalabras = (x: number) => (pesos.titulo * titulo + pesos.contexto * arriba + pesos.articulo * entero + pesos.pasaje * x) / total * cobertura ** (enUso ? pesos.coberturaAprendido : pesos.cobertura) * previo(articulo);
+      const puntaje = enUso ? conPalabras(conPregunta) + Math.max(red, 0) : conPalabras(suma);
+      const h: Hallazgo = { articulo, orden: [], pasaje: completo(mejor < 0 ? deArticulo[i][0] : mejor), pagina: p.pagina, puntaje, cobertura, seguro: puntaje >= (enUso ? pesos.seguroAprendido : pesos.seguro),
+        ...(segundo >= 0 && vista2 >= pesos.segundo * vista ? { ademas: { pasaje: completo(segundo), pagina: pasajes[segundo].pagina } } : {}) };
+      hallazgos.push(h); vistas.set(h, cadaUno);
     });
     hallazgos.sort((a, b) => b.puntaje - a.puntaje);
-    // Si ni el mejor habla de lo que se pregunta, es más honesto decir que no está.
-    return hallazgos.length && hallazgos[0].puntaje >= pesos.minimo ? hallazgos.slice(0, limite) : [];
+    // Si ni el mejor habla de lo que se pregunta, es más honesto decir que no está. Una pregunta larga cuenta el caso además de preguntar, y esas palabras bajan el puntaje de todos: se le pide menos.
+    const largo = pregunta.split(/\s+/).length, minimo = enUso ? pesos.minimoAprendido * Math.min(1, Math.max(0.7, 16 / largo)) : pesos.minimo;
+    return hallazgos.length && hallazgos[0].puntaje >= minimo ? hallazgos.slice(0, limite).map((h) => ({ ...h, orden: vistas.get(h)!.filter(([v]) => v > 0).sort((a, b) => b[0] - a[0]).slice(0, 12).map(([, j]) => ({ pasaje: completo(j), puesto: j })) })) : [];
   }
 
   function marcar(pregunta: string, texto: string) {

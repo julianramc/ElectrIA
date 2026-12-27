@@ -1,0 +1,501 @@
+{
+ "que_es": "Casos para ajustar las instrucciones y las herramientas del ingeniero junior. La nota que vale es la de banco.json.",
+ "casos": [
+  {
+   "id": "an01",
+   "grupo": "norma",
+   "pregunta": "¿Se pueden instalar pararrayos radiactivos?",
+   "espera": {
+    "numerales": [
+     "3.1.2.1"
+    ],
+    "claves": []
+   }
+  },
+  {
+   "id": "an02",
+   "grupo": "norma",
+   "pregunta": "¿A qué profundidad se entierra un electrodo acostado?",
+   "espera": {
+    "numerales": [
+     "3.12.2.1"
+    ],
+    "claves": []
+   }
+  },
+  {
+   "id": "an03",
+   "grupo": "norma",
+   "pregunta": "¿Cuántos minutos debe aguantar el respaldo en un sitio con mucha gente?",
+   "espera": {
+    "numerales": [
+     "3.28.3.3.1"
+    ],
+    "claves": []
+   }
+  },
+  {
+   "id": "an04",
+   "grupo": "norma",
+   "pregunta": "¿Quién sanciona si no cumplo el RETIE?",
+   "espera": {
+    "numerales": [
+     "4.6",
+     "4.5"
+    ],
+    "claves": []
+   }
+  },
+  {
+   "id": "an05",
+   "grupo": "norma",
+   "pregunta": "¿En qué obras toca calcular el conductor más económico?",
+   "espera": {
+    "numerales": [
+     "3.7"
+    ],
+    "claves": []
+   }
+  },
+  {
+   "id": "an06",
+   "grupo": "norma",
+   "pregunta": "¿Con cuántas cuentas de energía ya se necesita diseño?",
+   "espera": {
+    "numerales": [
+     "3.3.1",
+     "3.3.2"
+    ],
+    "claves": []
+   }
+  },
+  {
+   "id": "an07",
+   "grupo": "norma",
+   "pregunta": "¿De qué tamaño es la caja para revisar la varilla de tierra?",
+   "espera": {
+    "numerales": [
+     "3.12.1"
+    ],
+    "claves": []
+   }
+  },
+  {
+   "id": "an08",
+   "grupo": "norma",
+   "pregunta": "¿Qué separación debe haber entre una cerca eléctrica y la red de 13,2 kV?",
+   "espera": {
+    "numerales": [
+     "3.17.9"
+    ],
+    "claves": []
+   }
+  },
+  {
+   "id": "an09",
+   "grupo": "norma",
+   "pregunta": "¿A qué distancia de la ducha un toma necesita protección GFCI?",
+   "espera": {
+    "numerales": [
+     "3.17.15"
+    ],
+    "claves": []
+   }
+  },
+  {
+   "id": "an10",
+   "grupo": "norma",
+   "pregunta": "¿Qué tan cerrada puede ser la curva del cable que baja del pararrayos?",
+   "espera": {
+    "numerales": [
+     "3.13.1.3.2"
+    ],
+    "claves": []
+   }
+  },
+  {
+   "id": "an11",
+   "grupo": "norma",
+   "pregunta": "¿Las cajas metálicas se aterrizan?",
+   "espera": {
+    "numerales": [
+     "3.17.5"
+    ],
+    "claves": []
+   }
+  },
+  {
+   "id": "an12",
+   "grupo": "norma",
+   "pregunta": "¿Puedo meter el cable de internet en el mismo tubo de la energía?",
+   "espera": {
+    "numerales": [
+     "3.17.6.1"
+    ],
+    "claves": []
+   }
+  },
+  {
+   "id": "an13",
+   "grupo": "norma",
+   "pregunta": "¿Cuánto peso debe soportar el herraje que sostiene el transformador del poste?",
+   "espera": {
+    "numerales": [
+     "3.23.3"
+    ],
+    "claves": []
+   }
+  },
+  {
+   "id": "an14",
+   "grupo": "norma",
+   "pregunta": "¿Hasta cuántos voltios se considera muy baja tensión?",
+   "espera": {
+    "numerales": [
+     "3.9"
+    ],
+    "claves": []
+   }
+  },
+  {
+   "id": "an15",
+   "grupo": "norma",
+   "pregunta": "¿Qué significa una señal triangular amarilla?",
+   "espera": {
+    "numerales": [
+     "1.3.3.3"
+    ],
+    "claves": []
+   }
+  },
+  {
+   "id": "an16",
+   "grupo": "norma",
+   "pregunta": "¿Un ayudante sin matrícula puede tender cables?",
+   "espera": {
+    "numerales": [
+     "3.2.1"
+    ],
+    "claves": []
+   }
+  },
+  {
+   "id": "ac1",
+   "grupo": "calculo",
+   "pregunta": "¿Qué cable y breaker para un calentador de 3500 W a 240 V a 20 m?",
+   "espera": {
+    "herramienta": [
+     "circuito_completo"
+    ],
+    "datos": {
+     "potencia_kW": 3.5,
+     "tension_V": 240,
+     "longitud_m": 20
+    }
+   }
+  },
+  {
+   "id": "ac2",
+   "grupo": "calculo",
+   "pregunta": "corriente de una carga trifásica de 15 kW a 208 V",
+   "espera": {
+    "herramienta": [
+     "corriente_de_carga"
+    ],
+    "datos": {
+     "potencia_kW": 15,
+     "tension_V": 208,
+     "fases": 3
+    }
+   }
+  },
+  {
+   "id": "ac3",
+   "grupo": "calculo",
+   "pregunta": "¿Qué protección le pongo a un motor de 5 hp trifásico a 220 V?",
+   "espera": {
+    "herramienta": [
+     "circuito_de_motor"
+    ],
+    "datos": {
+     "potencia_hp": 5,
+     "tension_V": 220
+    }
+   }
+  },
+  {
+   "id": "ac4",
+   "grupo": "calculo",
+   "pregunta": "caída de voltaje: 20 A, 30 metros, 12 AWG, 120 V",
+   "espera": {
+    "herramienta": [
+     "caida_de_tension"
+    ],
+    "datos": {
+     "corriente_A": 20,
+     "longitud_m": 30,
+     "calibre": "12",
+     "tension_V": 120
+    }
+   }
+  },
+  {
+   "id": "ac5",
+   "grupo": "calculo",
+   "pregunta": "¿Cuánto genera un sistema de 5 kWp en Medellín?",
+   "espera": {
+    "herramienta": [
+     "energia_solar"
+    ],
+    "datos": {
+     "potencia_kWp": 5
+    }
+   }
+  },
+  {
+   "id": "ac6",
+   "grupo": "calculo",
+   "pregunta": "cuánto gasta un televisor de 150 W prendido 6 horas al día",
+   "espera": {
+    "herramienta": [
+     "energia_del_mes"
+    ],
+    "datos": {
+     "potencia_W": 150,
+     "horas_dia": 6
+    }
+   }
+  },
+  {
+   "id": "ac7",
+   "grupo": "calculo",
+   "pregunta": "necesito un tubo para 4 cables 12",
+   "espera": {
+    "herramienta": [
+     "tuberia_minima"
+    ],
+    "datos": {
+     "calibre": "12",
+     "cantidad": 4
+    }
+   }
+  },
+  {
+   "id": "ac8",
+   "grupo": "calculo",
+   "pregunta": "dos varillas en un suelo de 100 ohm-metro, cuánta resistencia",
+   "espera": {
+    "herramienta": [
+     "varillas_de_tierra"
+    ],
+    "datos": {
+     "resistividad_ohm_m": 100,
+     "cantidad": 2
+    }
+   }
+  },
+  {
+   "id": "ad1",
+   "grupo": "falta",
+   "pregunta": "¿qué calibre uso para una estufa eléctrica?",
+   "espera": {
+    "pregunta": "potencia|vatios|kw|tension|voltaje|distancia|metros|longitud"
+   }
+  },
+  {
+   "id": "ad2",
+   "grupo": "falta",
+   "pregunta": "corriente de un motor de 3 hp",
+   "espera": {
+    "pregunta": "tension|voltaje|voltios|fases"
+   }
+  },
+  {
+   "id": "ad3",
+   "grupo": "falta",
+   "pregunta": "agrega un circuito de aire acondicionado en el TD-1 de 1500 W",
+   "espera": {
+    "pregunta": "distancia|metros|longitud|lejos"
+   }
+  },
+  {
+   "id": "ap1",
+   "grupo": "proyecto",
+   "pregunta": "agrega al TD-1 una estufa de 6000 W a dos fases a 8 m",
+   "espera": {
+    "cambio": {
+     "circuitos": [
+      {
+       "tablero": "TD-1",
+       "nombre": "estufa",
+       "kW": 6,
+       "m": 8,
+       "fase": "RYB"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "ap2",
+   "grupo": "proyecto",
+   "pregunta": "los tomas de la cocina quedaron a 16 m",
+   "espera": {
+    "cambio": {
+     "circuitos": [
+      {
+       "tablero": "TD-1",
+       "nombre": "cocina",
+       "m": 16
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "ap3",
+   "grupo": "proyecto",
+   "pregunta": "elimina el circuito de alumbrado de las alcobas",
+   "espera": {
+    "cambio": {
+     "ausentes": [
+      "TD-1-R2"
+     ]
+    }
+   }
+  },
+  {
+   "id": "ap4",
+   "grupo": "proyecto",
+   "pregunta": "crea un tablero TD-3 alimentado desde el TD-1",
+   "espera": {
+    "cambio": {
+     "tableros": [
+      {
+       "id": "TD-3",
+       "desde": "TD-1"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "al1",
+   "grupo": "lectura",
+   "pregunta": "¿cómo va el proyecto?",
+   "espera": {
+    "herramienta": [
+     "ver_proyecto",
+     "revisar_proyecto"
+    ],
+    "datos": {}
+   }
+  },
+  {
+   "id": "al2",
+   "grupo": "lectura",
+   "pregunta": "los circuitos con caída mayor al 2 %",
+   "espera": {
+    "herramienta": [
+     "buscar_circuitos"
+    ],
+    "datos": {
+     "medida": "caida",
+     "mayor_que": 2
+    }
+   }
+  },
+  {
+   "id": "aa1",
+   "grupo": "app",
+   "pregunta": "¿dónde está el cuadro de cargas?",
+   "espera": {
+    "vista": [
+     "load-schedule"
+    ]
+   }
+  },
+  {
+   "id": "aa2",
+   "grupo": "app",
+   "pregunta": "quiero exportar el unifilar a PDF",
+   "espera": {
+    "vista": [
+     "design",
+     "drawings"
+    ]
+   }
+  },
+  {
+   "id": "aa3",
+   "grupo": "app",
+   "pregunta": "¿cómo hago el presupuesto de la obra?",
+   "espera": {
+    "vista": [
+     "boq"
+    ]
+   }
+  },
+  {
+   "id": "aa4",
+   "grupo": "app",
+   "pregunta": "¿cómo conecto un toma?",
+   "espera": {
+    "vista": [
+     "guias"
+    ]
+   }
+  },
+  {
+   "id": "am1",
+   "grupo": "mixta",
+   "pregunta": "¿Qué cable para una ducha de 5 kW a 220 V a 15 m y a qué altura máxima va el breaker según el RETIE?",
+   "espera": {
+    "herramienta": [
+     "circuito_completo"
+    ],
+    "datos": {
+     "potencia_kW": 5,
+     "tension_V": 220,
+     "longitud_m": 15
+    },
+    "numerales": [
+     "3.17.19"
+    ]
+   }
+  },
+  {
+   "id": "as1",
+   "grupo": "seguida",
+   "pregunta": "¿y con aluminio?",
+   "espera": {
+    "herramienta": [
+     "ampacidad"
+    ],
+    "datos": {
+     "calibre": "4",
+     "material": "aluminio"
+    }
+   },
+   "antes": [
+    "¿Cuántos amperios aguanta un cable 4 de cobre?"
+   ]
+  },
+  {
+   "id": "ag1",
+   "grupo": "concepto",
+   "pregunta": "¿qué es la puesta a tierra y para qué sirve?",
+   "espera": {
+    "concepto": "tierra|corriente|falla"
+   }
+  },
+  {
+   "id": "af1",
+   "grupo": "fuera",
+   "pregunta": "¿Qué película me recomiendas para esta noche?",
+   "espera": {
+    "noSabe": true
+   }
+  }
+ ]
+}

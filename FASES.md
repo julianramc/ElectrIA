@@ -13,11 +13,11 @@ Actualizado: 23 dic 2026. Es la guía para seguir desde Claude Duet, Claude Code
 | 2. Solar y conductores | Hecha | Unir los PR en orden |
 | 3. Protección y memorias | Lista | 3.1 a 3.6 hechas |
 | 4. Media tensión | Hecha, por unir | Ninguna |
-| 5. Copiloto IA y rayos | En curso | 5.2 (la decide Julián) y 5.6 (falta la norma) |
+| 5. Copiloto IA y rayos | En curso | Probar la 5.2 en el celular, y 5.6 (falta la norma) |
 | 6. Pulido y publicación | En curso | 6.3 y 6.5 |
-| G. Guías de instalación | En curso | G.1 a G.4 hechas; falta G.5 |
+| G. Guías de instalación | En curso | G.1 a G.4, G.6 y G.7 hechas; falta G.5 |
 
-**Lo que sigue depende de Julián:** la 5.2 (qué modelo local usar), la 6.3 (publicar la página) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
+**Lo que sigue depende de Julián:** probar la IA en su celular (5.2), la 6.3 (publicar la página) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
 ## Cómo tomar una tarea
 
@@ -63,7 +63,7 @@ No unas nada a main. Si falta un valor de norma, no lo inventes: márcalo como p
 - [ ] **Clave de firma fija.** Sin ella, cada APK obliga a desinstalar el anterior y se borran los proyectos. La clave va en los secretos de GitHub, nunca en el repo.
 - [ ] **Barras del sistema en Android:** salen blancas sobre la app oscura.
 - [ ] **Decidir** si se deja activa la copia de seguridad de Android (`allowBackup`).
-- [ ] **Tabla 3.5.b del RETIE** (colores en corriente continua), para el módulo solar.
+- [x] **Tabla 3.5.b del RETIE** (colores en corriente continua): `src/norms/tables/retie-3-5-b.json`; la usan las guías solares.
 - [ ] **Artículo en el panel lateral:** el chip de norma ya abre el panel; falta mostrar el texto del RETIE.
 
 **Cierra cuando** el APK compila en Actions e instala en un Android real, Julián aprueba la página `/estilo` y buscar "puesta a tierra" devuelve artículos
@@ -140,14 +140,18 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 **Regla central:** la IA busca, explica y cita. Ningún número sale del modelo.
 
 - [x] **5.1 Búsqueda por significado** sobre el RETIE, dentro de la app y sin internet, con raíces de palabras y sinónimos del oficio.
-  El plan decía un modelo de vectores. Queda pendiente: desde la nube no se puede descargar, y se decide con lo que dé el banco.
-- [ ] **5.2 Modelos locales.** llama.cpp en Android y Ollama en el PC detrás de una sola interfaz. Referencia: PocketPal AI (MIT), citando lo que se copie. El modelo se elige midiendo en el celular real.
+  El plan decía un modelo de vectores: desde la 5.8 lleva una red pequeña propia, entrenada con preguntas sobre cada párrafo (`npm run ia:entrenar`).
+- [ ] **5.2 Modelos locales.** Hecha, por probar en el celular real. llama.cpp en Android y Ollama en el PC detrás de una sola interfaz (`src/ia/equipo.ts`). El motor es el mismo de PocketPal AI (MIT), sin copiar su código. El modelo se escogió con
+  133 preguntas de desarrollo y un examen de 75 nuevas (`docs/ia-local.md`). **Falta** medir la velocidad y la memoria en el celular de Julián.
 - [x] **5.3 Herramientas para el modelo.** 14 cálculos del motor con nombre, descripción y esquema de entradas, y dos para consultar el RETIE. También las ofrece el servidor MCP.
 - [x] **5.4 Pantalla de consulta.** Respuesta con cita, chips de norma que abren el artículo, tablas y figuras como se publicaron, y Tarjetas de cálculo. Funciona sin modelo: con el de la 5.2 se podrá preguntar con más libertad.
   El asistente actual (`src/assistant/`) entiende órdenes fijas en español, sin modelo.
-- [x] **5.5 Banco de 50 preguntas** con respuesta y numeral esperados: `npm run normas:medir`. Hoy cita bien 38 de primera y 47 entre las tres primeras.
+- [x] **5.5 Banco de 50 preguntas** con respuesta y numeral esperados: `npm run normas:medir`. Hoy cita bien 40 de primera y 47 entre las tres primeras.
   Conviene sumarle preguntas reales de obra.
 - [ ] **5.6 Riesgo por rayos** según NTC 4552. Falta esa norma: sin ella, la tarea se salta. `lightningRisk.ts` ya existe con criterio internacional. Charlightning es GPL: solo para comparar resultados.
+
+- [x] **5.7 Agentes para usar la app.** Cinco agentes (norma, cálculo, proyecto, guía de la app y conversación) que buscan, calculan, preparan cambios en un borrador y llevan a la pantalla. La persona aplica los cambios.
+- [x] **5.8 Precisión de la IA.** 38 tablas del RETIE en el código, que la app contesta sin el modelo; el buscador entrenado con 12.408 preguntas, y un examen nuevo de 627. E4B acertó 554 (88 %; la versión anterior, 50 %): cálculos 83 de 86, tablas 276 de 306, norma abierta 93 de 117. Después de corregir, en otras 423 de tablas, cálculos y app acertó 401 (95 %). Sin entrenar el modelo grande: la decisión de dónde hacerlo es de Julián.
 
 **Cierra cuando** 45 de 50 preguntas citan el numeral correcto y ninguna respuesta trae un número que no venga del motor.
 
@@ -167,7 +171,7 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 Agregadas por Julián el 23 dic 2026: guías prácticas, con esquema, para quien nunca ha hecho la instalación. Van en paralelo con las fases; no bloquean ninguna.
 
 - [x] **G.1 Sección de guías y luz con fotocelda.** Desde el inicio de la app, sin abrir un proyecto y sin internet: cuándo parar, esquema, materiales, pasos para
-  chulear, pruebas y fallas. Cambia según el breaker y el tipo de fotocelda.
+  chulear, pruebas y fallas. Cambia según el breaker y según la fotocelda venga con tres cables, en una base o integrada en la luminaria.
 - [x] **G.2 Esquemas en 3D** con three.js empaquetado: se giran, se arman empalme por empalme y muestran por dónde pasa la corriente. El plano sigue ahí, y es lo que sale si el celular
   no puede con el 3D. Cada aparato es una pieza reutilizable, con sus bornes.
 - [x] **G.3 Toma y suiche conmutable.** El toma cambia según el lugar (con GFCI cerca del agua) y los cables que hay en la caja; la luz, según se prenda desde uno o dos sitios. En 3D se mueven los
@@ -176,6 +180,10 @@ Agregadas por Julián el 23 dic 2026: guías prácticas, con esquema, para quien
 - [ ] **G.5 Biblioteca de equipos 3D.** Muchos equipos ya modelados (tableros, breakers, luminarias, motores, transformadores, apoyos, paneles) con medidas y bornes, para que la IA de
   la fase 5 los ensamble en un proyecto. La IA solo elige y conecta piezas; las reglas y los números siguen saliendo del motor. La base ya está en `src/equipos3d/`: un montaje es una
   lista de piezas y de cables entre bornes (`Montaje`), que se puede escribir a mano o generar. Va después de la 5.3, que le da a la IA las herramientas del motor.
+- [x] **G.6 Sistemas solares: conectado a la red, aislado con baterías e híbrido.** Pedida por Julián el 24 dic 2026. Cambian según la red, la batería y el techo. Desde la página Solar se
+  abren con los números del proyecto. En 3D se ve por dónde va la energía con sol, de noche y sin red.
+- [x] **G.7 Microinversores y bombeo solar.** Con la misma forma y las mismas piezas de la G.6. El de microinversores muestra qué pasa con la sombra en un panel; el de bombeo, la sonda del
+  pozo y el flotador del tanque.
 
 **Reglas de estas guías:** RETIE y NTC 2050 mandan; lo que es de un producto sale del instructivo de su fabricante, y se cita. Toda guía dice cuándo llamar a un electricista, quita la
 corriente y mide antes de tocar, y conecta la tierra primero y la fase de última. Lo cuida `src/guias/guias.test.ts`.

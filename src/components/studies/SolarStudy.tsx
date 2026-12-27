@@ -11,6 +11,7 @@ import { txt } from '../../util/format';
 import { letraFase } from '../../calc/co/tablero';
 import { sizeText } from '../../calc/cableTable';
 import { esTrifilar, fasesDe } from '../../calc/sistema';
+import { instalacionFv, type InstalacionFv } from '../../calc/fv/instalacion';
 import { disenoFv, tarifaCregDe } from '../../calc/fv/proyecto';
 import { resumenRadiacion, type DatosSolares } from '../../calc/fv/datosSolares';
 import ConsumoBateria from '../ConsumoBateria';
@@ -26,10 +27,12 @@ const f2 = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 2 }
  * design against the inverter's voltage and current limits at the site's
  * temperature extremes, inverters, yield and savings — and the PV feeder
  * on the SLD. */
-export default function SolarStudy({ project, onChange, onStatus }: {
+export default function SolarStudy({ project, onChange, onStatus, onGuia }: {
   project: Project;
   onChange: (p: Project, step?: boolean) => void;
   onStatus: (m: string) => void;
+  /** Colombia: abre la guía de instalación de este sistema, con sus números. */
+  onGuia?: (g: InstalacionFv) => void;
 }) {
   const { pv: s, r, anio, flujos, liquidacion, hayEnergia } = disenoFv(project);
   const trifilar = esTrifilar(project), co = project.perfil === 'co', conSitio = co || !!project.radiacion;
@@ -48,6 +51,7 @@ export default function SolarStudy({ project, onChange, onStatus }: {
   const acKw = r.inverters * s.inverter.acKw;
   const [busy, setBusy] = useState(false);
   const conn = r.inverters ? pvConnection(project, s, r, target) : undefined;
+  const guia = co && onGuia ? instalacionFv(project, conn?.ok ? conn.text : undefined) : undefined;
 
   function addToSld() {
     const res = pvToSld(project, s, r, target);
@@ -83,7 +87,10 @@ export default function SolarStudy({ project, onChange, onStatus }: {
       intro={conSitio
         ? tr('Size the array by kWp, by roof area or by daily energy; the string length comes from the panel voltages at the site\'s coldest and hottest cell temperatures against the inverter\'s DC and MPPT limits (IEC 62548). The energy of the year is simulated hour by hour with the radiation data of the site. Enter the chosen panel\'s and inverter\'s datasheet values — the defaults are generic.')
         : tr('Size the array by kWp, by roof area or by daily energy; the string length comes from the panel voltages at the site\'s coldest and hottest cell temperatures against the inverter\'s DC and MPPT limits (IEC 62548). Yield = kWp × peak sun hours × performance ratio. Enter the chosen panel\'s and inverter\'s datasheet values — the defaults are generic.')}
-      actions={<button className="chip primary" disabled={busy || !r.panels} onClick={exportPdf}>{busy ? tr('Exporting…') : tr('Export PDF')}</button>}
+      actions={<>
+        {guia && <button className="chip" onClick={() => onGuia!(guia)}>Cómo se instala</button>}
+        <button className="chip primary" disabled={busy || !r.panels} onClick={exportPdf}>{busy ? tr('Exporting…') : tr('Export PDF')}</button>
+      </>}
     >
       <div className="ed-pareja">
         <RadiacionSitio datos={project.radiacion} onCambio={setSitio} onEstado={onStatus} />

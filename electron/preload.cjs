@@ -35,6 +35,14 @@ contextBridge.exposeInMainWorld('lvds', {
   log: {
     error: (text) => ipcRenderer.invoke('log:error', text)
   },
+  ia: {
+    estado: () => ipcRenderer.invoke('ia:estado'),
+    descargar: (nombre) => ipcRenderer.invoke('ia:descargar', nombre),
+    cancelar: (nombre) => ipcRenderer.invoke('ia:cancelar', nombre),
+    borrar: (nombre) => ipcRenderer.invoke('ia:borrar', nombre),
+    pedir: (cuerpo, id) => ipcRenderer.invoke('ia:pedir', cuerpo, id),
+    parar: (id) => ipcRenderer.invoke('ia:parar', id)
+  },
   liveLink: {
     set: (on) => ipcRenderer.invoke('live:set', on),
     status: () => ipcRenderer.invoke('live:status'),

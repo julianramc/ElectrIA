@@ -3,7 +3,8 @@ import { ampacidadConductor, tierraEquipos } from '../calc/co/ampacidad';
 import { calibreCircuito } from '../calc/co/calibre';
 import { CONDUCTORES, conductor } from '../calc/co/conductores';
 import { cortoSuelto } from '../calc/co/cortocircuito';
-import { corregirFactorPotencia, corrienteDeCarga, leyOhm, potencia, seccionDeCalibre } from '../calc/co/herramientas';
+import { circuitoCompleto } from '../calc/co/circuitoCompleto';
+import { corregirFactorPotencia, corrienteDeCarga, energiaDelMes, leyOhm, potencia, seccionDeCalibre } from '../calc/co/herramientas';
 import { circuitoMotor } from '../calc/co/motor';
 import { varillas } from '../calc/co/puestaTierra';
 import { POR_DEFECTO as TIERRA } from '../calc/co/puestaTierraProyecto';
@@ -44,17 +45,40 @@ function herramienta<E extends z.ZodRawShape>(h: { nombre: string; titulo: strin
 }
 
 const CALIBRES = CONDUCTORES.map((c) => c.calibre) as [string, ...string[]];
-const TENSIONES = [...new Set(CONEXIONES.map((c) => c.tension_V))];
+/** Las tensiones nominales de la red y las que se dicen en la obra por costumbre, que son las de placa de muchos equipos. */
+const DE_PLACA: Record<1 | 3, readonly number[]> = { 1: [110, 127, 220, 440], 3: [220, 440] };
+const TENSIONES = [...new Set([...CONEXIONES.map((c) => c.tension_V), ...DE_PLACA[1], ...DE_PLACA[3]])].sort((a, b) => a - b);
+const existe = (fases: 1 | 3, tension_V: number) => DE_PLACA[fases].includes(tension_V) || CONEXIONES.some((c) => c.fases === fases && c.tension_V === tension_V);
 const positivo = (que: string) => z.number().positive().describe(que);
 const fases = z.union([z.literal(1), z.literal(3)]).describe('1 = monofásico o entre dos fases, 3 = trifásico');
 const tension = positivo('Tensión, V: a neutro o entre fases si es monofásico; entre fases si es trifásico');
 const factorPotencia = z.number().gt(0).max(1).default(0.9).describe('Factor de potencia');
 const material = z.enum(['cobre', 'aluminio']).default('cobre').describe('Material del conductor');
 const calibre = z.enum(CALIBRES).describe('Calibre: AWG de 18 a 1 y de 1/0 a 4/0, o kcmil desde 250');
+const tramo = z.enum(['acometida', 'alimentador', 'ramal']).default('ramal').describe('Qué parte de la instalación es');
 const tuberia = z.enum(['pvc', 'aluminio', 'acero']).default('pvc').describe('Material de la tubería');
 export const TUBOS = { pvc40: 'PVC pesada (SCH 40)', pvc80: 'PVC SCH 80', pvcA: 'PVC liviana (tipo A)', emt: 'EMT', imc: 'IMC', rmc: 'RMC' } as const;
 
 export const HERRAMIENTAS: readonly Herramienta[] = [
+  herramienta({
+    nombre: 'circuito_completo', titulo: 'Circuito de punta a punta',
+    descripcion: 'Diseña el circuito de una carga conociendo su potencia y su distancia: corriente, interruptor, calibre que cumple por corriente y por caída de tensión, tierra y tubería. Es la que sirve para «¿qué cable y qué breaker le pongo a…?».',
+    entradas: {
+      potencia_kW: positivo('Potencia activa de la carga, kW'), tension_V: tension, longitud_m: positivo('Distancia del tablero a la carga, m'), fases: fases.default(1), factor_potencia: factorPotencia,
+      continua: z.boolean().default(false).describe('Si trabaja tres horas seguidas o más'), material, tramo,
+      tuberia: z.enum(Object.keys(TUBOS) as [TipoTuberia, ...TipoTuberia[]]).default('pvc40').describe(Object.entries(TUBOS).map(([k, t]) => `${k} = ${t}`).join(', ')), ambiente_C: z.number().max(70).default(30).describe('Temperatura del ambiente, °C')
+    },
+    correr: (e) => {
+      const r = circuitoCompleto({ fases: e.fases, tension_V: e.tension_V, activa_kW: e.potencia_kW, factorPotencia: e.factor_potencia, longitud_m: e.longitud_m, continua: e.continua, material: e.material, tramo: e.tramo, tipoTuberia: e.tuberia, ambiente_C: e.ambiente_C }), v = r.valor;
+      return {
+        resultado: r, principal: { etiqueta: 'Conductor', valor: v ? conductor(v.calibre)!.seccion_mm2 : null, unidad: e.material, ...(v ? { texto: rotulo(v.calibre) } : {}) }, ...(v ? { estado: v.regulacion.estado } : {}),
+        datos: v ? [
+          { etiqueta: 'Corriente', valor: `${es(v.corriente_A, 1)} A` }, { etiqueta: 'Interruptor', valor: `${es(v.proteccion_A)} A` }, { etiqueta: 'Caída de tensión', valor: `${es(v.regulacion.total_pct)} %` }, { etiqueta: 'Tierra', valor: v.tierra ? rotulo(v.tierra) : 'sin dato en la tabla' },
+          ...(v.tuberia ? [{ etiqueta: 'Tubería', valor: `${TUBOS[e.tuberia]} de ${nombreTamano(v.tuberia.tamano)}, con ${v.conductores} conductores` }] : [])
+        ] : []
+      };
+    }
+  }),
   herramienta({
     nombre: 'ley_de_ohm', titulo: 'Ley de Ohm',
     descripcion: 'Con dos datos cualesquiera entre tensión, corriente, resistencia y potencia, da los otros dos. Para corriente continua o una resistencia; no usa factor de potencia.',
@@ -82,6 +106,15 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
     correr: (e) => {
       const r = potencia({ fases: e.fases, tension_V: e.tension_V, corriente_A: e.corriente_A, factorPotencia: e.factor_potencia }), v = r.valor;
       return { resultado: r, principal: { etiqueta: 'Potencia activa', valor: v?.activa_kW ?? null, unidad: 'kW' }, datos: v ? [{ etiqueta: 'Aparente', valor: `${es(v.aparente_kVA)} kVA` }, { etiqueta: 'Reactiva', valor: `${es(v.reactiva_kvar)} kvar` }] : [] };
+    }
+  }),
+  herramienta({
+    nombre: 'energia_del_mes', titulo: 'Energía de un equipo en el mes',
+    descripcion: 'Energía en kWh que gasta un equipo en un mes según su potencia y las horas que trabaja al día, y lo que cuesta si se da la tarifa.',
+    entradas: { potencia_W: positivo('Potencia, W'), horas_dia: positivo('Horas de uso al día').max(24), dias_mes: positivo('Días de uso al mes').max(31).default(30), tarifa_COPkWh: positivo('Tarifa, pesos por kWh').optional() },
+    correr: (e) => {
+      const r = energiaDelMes({ potencia_W: e.potencia_W, horasDia: e.horas_dia, diasMes: e.dias_mes, tarifa_COPkWh: e.tarifa_COPkWh }), v = r.valor;
+      return { resultado: r, principal: { etiqueta: 'Energía del mes', valor: v?.energia_kWh ?? null, unidad: 'kWh' }, datos: v?.costo_COP === undefined ? [] : [{ etiqueta: 'Costo del mes', valor: `$ ${es(v.costo_COP, 0)}` }] };
     }
   }),
   herramienta({
@@ -140,12 +173,11 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
     descripcion: 'Caída de tensión de un tramo de cable en tubería, en voltios y en porcentaje, con el límite del RETIE.',
     entradas: {
       corriente_A: positivo('Corriente, A'), longitud_m: positivo('Longitud de ida, m'), calibre, tension_V: z.union(TENSIONES.map((v) => z.literal(v)) as [z.ZodLiteral<number>, z.ZodLiteral<number>]).describe('Tensión, V: a neutro o entre fases si es monofásico; entre fases si es trifásico'),
-      fases: fases.default(1), material, tuberia, factor_potencia: factorPotencia, tramo: z.enum(['acometida', 'alimentador', 'ramal']).default('ramal').describe('Qué parte de la instalación es')
+      fases: fases.default(1), material, tuberia, factor_potencia: factorPotencia, tramo
     },
     correr: (e) => {
-      const conexion = CONEXIONES.find((c) => c.tension_V === e.tension_V && c.fases === e.fases);
-      const r: ReturnType<typeof regulacionSuelta> = conexion
-        ? regulacionSuelta({ material: e.material, tuberia: e.tuberia, factorPotencia: e.factor_potencia, tramos: [{ tipo: e.tramo, conexion: conexion.id, corriente_A: e.corriente_A, longitud_m: e.longitud_m, calibre: e.calibre }] })
+      const r: ReturnType<typeof regulacionSuelta> = existe(e.fases, e.tension_V)
+        ? regulacionSuelta({ material: e.material, tuberia: e.tuberia, factorPotencia: e.factor_potencia, tramos: [{ tipo: e.tramo, conexion: { fases: e.fases, tension_V: e.tension_V }, corriente_A: e.corriente_A, longitud_m: e.longitud_m, calibre: e.calibre }] })
         : { valor: null, pasos: [], advertencias: [`${e.tension_V} V no es una tensión ${e.fases === 3 ? 'trifásica' : 'monofásica'} de las redes de baja tensión en Colombia.`], referencias: [] };
       const v = r.valor;
       return { resultado: r, principal: { etiqueta: `${es(e.longitud_m)} m en ${rotulo(e.calibre)}`, valor: v?.total_pct ?? null, unidad: '%' }, ...(v ? { estado: v.estado } : {}), datos: v ? [{ etiqueta: 'En voltios', valor: `${es((v.total_pct * e.tension_V) / 100)} V` }] : [] };

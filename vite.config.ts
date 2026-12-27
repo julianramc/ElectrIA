@@ -80,7 +80,8 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 
 export default defineConfig({
   // App version shown in the title and header: v1.2 (major.minor of package.json).
-  define: { __APP_VERSION__: JSON.stringify(displayVersion(pkg.version)) },
+  // ELECTRIA_COMPILACION: cuándo y de qué commit se armó este APK (android-apk.yml). Todos dicen la misma versión: esto los distingue.
+  define: { __APP_VERSION__: JSON.stringify(displayVersion(pkg.version)), __COMPILACION__: JSON.stringify(process.env.ELECTRIA_COMPILACION ?? '') },
   plugins: [react(), csp(), pwa()],
   // The built-in DWG / DXF reader (src/engines/cad) is WebAssembly, inlined where it is imported.
   assetsInclude: ['**/*.wasm'],

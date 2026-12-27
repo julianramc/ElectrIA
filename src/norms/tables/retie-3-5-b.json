@@ -1,0 +1,17 @@
+{
+  "norma": "RETIE",
+  "edicion": "Resolución 40284 del 23 de junio de 2026",
+  "libro": 3,
+  "tabla": "3.5.b",
+  "pagina": 27,
+  "titulo": "Código de colores para conductores c.c.",
+  "leyenda": "Una lista vacía significa \"No aplica\" en la tabla.",
+  "sistemas": [
+    {"id": "medio-tn-s", "conductorMedio": true, "sistema": "TN-S", "positivo": ["rojo"], "negativo": ["azul", "negro"], "medio": ["blanco"], "tierraProteccion": ["verde", "verde/amarillo"]},
+    {"id": "medio-tn-c-tt", "conductorMedio": true, "sistema": "TN-C y T-T", "positivo": ["rojo"], "negativo": ["azul", "negro"], "medio": ["blanco"], "tierraProteccion": []},
+    {"id": "tn-s", "conductorMedio": false, "sistema": "TN-S", "positivo": ["rojo"], "negativo": ["negro", "blanco"], "medio": [], "tierraProteccion": ["verde", "verde/amarillo"], "nota": "En sistemas fotovoltaicos depende de si el inversor tiene transformador de aislamiento interno o no."},
+    {"id": "tn-c-tt", "conductorMedio": false, "sistema": "TN-C y T-T", "positivo": ["rojo"], "negativo": ["blanco"], "medio": [], "tierraProteccion": []},
+    {"id": "it", "conductorMedio": false, "sistema": "IT", "positivo": ["rojo"], "negativo": ["blanco"], "medio": [], "tierraProteccion": []}
+  ],
+  "leyendaTension_V": 380
+}
