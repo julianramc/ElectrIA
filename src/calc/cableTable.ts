@@ -5,6 +5,7 @@ import { enColombia } from './perfilActivo';
 import { cablesCo, calibreDe } from './co/cables';
 import { ampacidadConductor, factorAmbiente, tierraEquipos } from './co/ampacidad';
 import { calibreMinimo } from './co/calibre';
+import { portadoresCompartidos } from './co/tuberiaCompartida';
 import type { Material } from './co/conductores';
 import { AL_R20_OHM_PER_KM, familyRatingA, DEFAULT_FAMILY, familyKey, familyLabel, feederFamily, familyOfType, isDefaultFamily, maxTempOf, singleCoreXOhmPerKm, type CableFamily } from './cableFamily';
 
@@ -442,12 +443,15 @@ export function defaultCpcMm2(phaseMm2: number, breakerA?: number, family?: Cabl
 
 /** Lo que cambia la ampacidad de un circuito además de su calibre. En Colombia decide desde cuándo una fase está engrosada. */
 export interface Tendido { ambiente_C: number; corridas: number; portadores: number; faseAluminio?: boolean }
-type ProyectoTendido = Pick<Project, 'ambientC'> & Partial<Pick<Project, 'groundTempC' | 'cableDataByType'>>;
+type ProyectoTendido = Pick<Project, 'ambientC'> & Partial<Pick<Project, 'groundTempC' | 'cableDataByType' | 'perfil' | 'boards' | 'feeders'>>;
+/** Lo que hay que saber del circuito. Sin `id` ni tablero no se sabe con quién va, y se cuenta solo. */
+export type CircuitoTendido = Pick<Feeder, 'installMethod' | 'parallel' | 'tuberia' | 'cableType'> & Partial<Pick<Feeder, 'id' | 'boardId'>>;
 
 /** NTC 2050: una sola tabla para canalización, cable y tierra. Las corridas en paralelo se cuentan en la misma tubería, salvo
- * que cada una vaya en la suya. */
-export const tendidoDe = (f: Pick<Feeder, 'installMethod' | 'parallel' | 'tuberia' | 'cableType'>, project?: ProyectoTendido, corridas = Math.max(1, Math.round(f.parallel ?? 1))): Tendido => ({
-  ambiente_C: (isBuried(methodOf(f)) ? project?.groundTempC : undefined) ?? project?.ambientC ?? 30, corridas, portadores: 3 * (f.tuberia?.separadas ? 1 : corridas),
+ * que cada una vaya en la suya. Si el circuito comparte la tubería, cuentan los de todos. */
+export const tendidoDe = (f: CircuitoTendido, project?: ProyectoTendido, corridas = Math.max(1, Math.round(f.parallel ?? 1))): Tendido => ({
+  ambiente_C: (isBuried(methodOf(f)) ? project?.groundTempC : undefined) ?? project?.ambientC ?? 30, corridas,
+  portadores: portadoresCompartidos(project, f, corridas) ?? 3 * (f.tuberia?.separadas ? 1 : corridas),
   ...(project && feederFamily(project, f).conductor === 'al' ? { faseAluminio: true } : {})
 });
 

@@ -4,6 +4,8 @@ import { coloresRed, fasesCircuito, letraFase, letrasFase, nombreCircuito, REF_C
 import { sizeText } from '../calc/cableTable';
 import { demandaTablero, NOMBRE_METODO } from '../calc/co/demandaTablero';
 import { nombreTamano } from '../calc/co/tuberia';
+import { circuitosTexto, revisarTuberias } from '../calc/co/canalizacionProyecto';
+import { grupoDe } from '../calc/co/tuberiaCompartida';
 import { tuberiaCircuito } from '../calc/co/tuberiaCircuito';
 import { cpcOf } from '../calc/earthing';
 import { evaluateFeeder } from '../calc/electrical';
@@ -33,8 +35,11 @@ export interface CuadroCargas {
 /** El único aviso del circuito es que no se conoce la corriente de falla de la red. Se dice una vez, en las notas. */
 const soloFaltaFalla = (r: ReturnType<typeof evaluateFeeder>) => r.icuStatus === 'warn' && [r.vdStatus, r.ampacityStatus, r.protectionStatus, r.limits?.status ?? 'ok'].every((s) => s === 'ok') && r.loadingPct <= 85;
 
-/** '21 mm (3/4")', o '2 × 53 mm (2")' con las corridas separadas. Vacío si no va en tubería o no hay una que sirva. */
+/** '21 mm (3/4")', o '2 × 53 mm (2")' con las corridas separadas. 'T1' si comparte tubería: la medida va en las notas. Vacío si no
+ * va en tubería o no hay una que sirva. */
 const tuberiaTexto = (project: Project, f: Feeder): string => {
+  const compartida = grupoDe(project, f)?.tuberia.nombre;
+  if (compartida) return compartida;
   const t = tuberiaCircuito(project, f), v = t?.resultado.valor;
   return t && v ? `${t.tubos > 1 ? `${t.tubos} × ` : ''}${nombreTamano(v.tamano)}` : '';
 };
@@ -92,6 +97,10 @@ function armar(project: Project, boardId: string): CuadroCargas {
     notas: [
       ...(dv ? [`Demanda con ${metodo}: ${dv.grupos.map((g) => `${g.nombre.toLowerCase()} ${celda(entero(g.contada_VA))} VA${g.factor === 1 ? '' : ` × ${celda(decimal(g.factor, 2))}`} (${g.numeral})`).join('; ')}. Total ${celda(entero(dv.demanda_VA))} VA, ${celda(decimal(demanda!.corriente_A!, 1))} A con las fases parejas.`] : []),
       ...(entries.some((e) => e.type === 'circuit' && evaluateFeeder(project, e.row.f).icuStatus === 'warn') ? ['Capacidad de interrupción sin verificar: falta la corriente de falla que entrega el operador de red.'] : []),
+      ...revisarTuberias(project).filter((t) => t.tablero.id === boardId).map((t) => {
+        const c = t.resultado.valor, l = c?.llenado;
+        return `${t.tuberia.nombre}: tubería compartida por los circuitos ${circuitosTexto(project, t)}${l ? `, ${t.material.nombre} de ${nombreTamano(l.tamano)}, llena al ${entero(l.llenado_pct)} %` : ''}, ${celda(decimal(t.longitud_m, 1))} m juntos${c ? `. ${c.portadores} conductores con corriente, factor ${celda(decimal(c.factor, 2))}` : ''}.${c?.cumple ? '' : ' No cumple: revisar.'}`;
+      }),
       ...(puntos.length ? [`Vatios por punto: ${puntos.map((c) => `${c.label} ${wattUnitText(project, board, c.value)}`).join(', ')}.`] : []),
       ...(red ? [`Colores de conductores (${REF_COLORES.norma}, ${REF_COLORES.numeral}): ${fases.map((p) => `fase ${letraFase(project, p)} ${color(red.fases[p]!)}`).join(', ')}, neutro ${red.neutro}, tierra ${red.tierra} o desnuda.${red.nota ? ` ${red.nota}` : ''}`] : []),
       `Los números de circuito son las posiciones del tablero: impares a la izquierda, pares a la derecha. Fases ${letrasFase(project, 'RYB').split('').join(', ')}.`

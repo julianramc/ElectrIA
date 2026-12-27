@@ -1,4 +1,5 @@
 import { tr } from '../idioma';
+import { sinCompartir } from '../calc/co/tuberiaCompartida';
 import type { Board, Feeder, Project } from '../types';
 import { boardAndDescendants } from './edit';
 
@@ -102,6 +103,7 @@ export function pasteBoard(project: Project, sourceId: string, targetBusId: stri
         boardId: isIncomer ? targetBusId : plan.boards.get(f.boardId)!,
         name: nameOf(f.name) ?? f.name
       };
+      if (isIncomer && f.tuberia) copy.tuberia = sinCompartir(copy.tuberia); // el alimentador de la copia no entra solo a la tubería del original
       if (f.feedsBoardId) copy.feedsBoardId = plan.boards.get(f.feedsBoardId) ?? f.feedsBoardId;
       return copy;
     });

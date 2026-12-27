@@ -15,6 +15,8 @@ import { retenidasDeRed } from '../calc/co/retenidas';
 import { datosDelProyecto, pedidoTransformador, transformador } from '../calc/co/transformadorProyecto';
 import { peoresCasos, regulacionCircuito } from '../calc/co/regulacionProyecto';
 import { nombreTamano } from '../calc/co/tuberia';
+import { circuitosTexto, revisarTuberias } from '../calc/co/canalizacionProyecto';
+import { grupoDe, tramoPropio_m } from '../calc/co/tuberiaCompartida';
 import { tuberiaCircuito } from '../calc/co/tuberiaCircuito';
 import { evaluateFeeder, sourceAssumed } from '../calc/electrical';
 import { disenoFv } from '../calc/fv/proyecto';
@@ -112,15 +114,24 @@ function cortocircuito(p: Project): Capitulo {
 
 /** Con `todos`, los pasos de cada circuito; si no, solo los del más exigido. */
 function circuitos(p: Project, todos: boolean): Capitulo {
-  const c = vacio('circuitos'), lista = p.feeders.filter((f) => !f.generation).map((f) => ({ f, r: evaluateFeeder(p, f), t: tuberiaCircuito(p, f) }));
+  const c = vacio('circuitos'), lista = p.feeders.filter((f) => !f.generation).map((f) => { const g = grupoDe(p, f); return { f, g, r: evaluateFeeder(p, f), t: g && !tramoPropio_m(p, f) ? undefined : tuberiaCircuito(p, f) }; });
   c.tablas.push({
     encabezados: ['Circuito', 'Corriente (A)', 'Interruptor (A)', 'Ampacidad (A)', 'Conductores', 'Tubería', 'Estado'],
-    filas: lista.map(({ f, r, t }) => {
+    filas: lista.map(({ f, g, r, t }) => {
       const v = t?.resultado.valor, mal = r.ampacityStatus === 'bad' || r.protectionStatus === 'bad' || (v && !v.cumple);
       return [`${f.id} ${nombre(f)}`, n(r.ib, 1), n(f.breakerRatingA, 0), n(r.ampacity, 1), t ? t.conductores.map((x) => `${x.cantidad} × ${x.calibre}`).join(' + ') : `${f.cores} × ${calibre(f.cableCsaMm2)}`,
-        v ? `${t!.nombre} de ${nombreTamano(v.tamano)}, ${n(v.llenado_pct, 0)} %` : 'Fuera de tubería', estado(mal ? 'no-cumple' : 'cumple')];
+        [g?.tuberia.nombre, v && `${t!.nombre} de ${nombreTamano(v.tamano)}, ${n(v.llenado_pct, 0)} %`].filter(Boolean).join(' y luego ') || 'Fuera de tubería', estado(mal ? 'no-cumple' : 'cumple')];
     })
   });
+  const compartidas = revisarTuberias(p);
+  if (compartidas.length) c.tablas.push({
+    titulo: 'Tuberías compartidas', encabezados: ['Tubería', 'Circuitos', 'Conductores con corriente', 'Factor', 'Tamaño y llenado', 'Estado'],
+    filas: compartidas.map((t) => {
+      const v = t.resultado.valor, l = v?.llenado;
+      return [`${t.tuberia.nombre} de ${t.tablero.id}, ${n(t.longitud_m, 1)} m`, circuitosTexto(p, t), v ? String(v.portadores) : 'Sin dato', v ? n(v.factor) : 'Sin dato', l ? `${t.material.nombre} de ${nombreTamano(l.tamano)}, ${n(l.llenado_pct, 0)} % de ${l.limite_pct} %` : 'Ninguna alcanza', estado(v?.cumple ? 'cumple' : 'no-cumple')];
+    })
+  });
+  for (const t of compartidas) c.calculos.push({ titulo: `Tubería ${t.tuberia.nombre} de ${t.tablero.id}`, principal: t.resultado.valor ? `Factor ${n(t.resultado.valor.factor)}` : undefined, estado: t.resultado.valor?.cumple ? 'cumple' : 'no-cumple', resultado: t.resultado });
   const conTubo = lista.filter((x) => x.t?.resultado.valor).sort((a, b) => b.t!.resultado.valor!.llenado_pct / b.t!.resultado.valor!.limite_pct - a.t!.resultado.valor!.llenado_pct / a.t!.resultado.valor!.limite_pct);
   for (const { f, t } of todos ? lista.filter((x) => x.t) : conTubo.slice(0, 1)) {
     const v = t!.resultado.valor;

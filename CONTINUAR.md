@@ -2,18 +2,20 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 24 dic 2026 · Rama: `fase-7-plan` (parte de `guias-e-ia`, la del PR 32) · Base: LV Design Studio v2.559.0
+Actualizado: 24 dic 2026 · Rama: `fase-7-2a-tuberia-compartida` (parte de `fase-7-plan`, la del PR 33) · Base: LV Design Studio v2.559.0
 
-**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md` y no tiene código. Él revisa el plan y dice con qué tarea se arranca; se sugiere la 7.2a.
-Lo que se encontró al planearla está abajo, en «Fase 7».
+**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md` y la 7.2a, tubería compartida, está hecha.
+Él dice con qué tarea se sigue; se sugiere la 7.6a, respaldo completo. Lo que se encontró al planear la fase está abajo, en «Fase 7».
 
 **De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
 **Orden para unir los PR.** Ya están en `main` del #1 al #27 y el #29. El #28, el #30 y el #31 se cerraron sin unir: los reemplaza el #32.
 
 1. **#32** (`guias-e-ia` a `main`): IA, guías solares, luminaria de calle y firma fija.
-2. **El del plan de la Fase 7** (`fase-7-plan`), que va encima del #32. Al unir el #32 hay que cambiarle la base a `main`.
-3. Los de la Fase 7, uno por rama, cada uno desde `main`.
+2. **#33** (`fase-7-plan`): el plan de la Fase 7. Va encima del #32.
+3. **El de la 7.2a** (`fase-7-2a-tuberia-compartida`), que va encima del #33.
+
+Cada uno parte del anterior: al unir uno, se le cambia la base al siguiente a `main`. Los demás de la Fase 7 salen de `main` cuando estos estén unidos.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -530,11 +532,20 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.7 de `FASES.md`). Van en para
 
 ## Fase 7: consolidación v1.0 e ingeniería avanzada
 
-**Solo está el plan** (`FASES.md`). Al contrastar el pedido con el código y las normas quedó esto, para no repetir el trabajo:
+- [x] **7.2a** Tubería compartida. `canalizacionCompartida` (`src/calc/co/canalizacion.ts`) recibe los circuitos y devuelve conductores con corriente, factor, tierra, llenado y la ampacidad de cada uno.
+  - **Datos:** la tubería vive en su tablero (`Board.tuberias`) y cada circuito dice en cuál va (`Feeder.tuberia.compartida`). `tuberiaCompartida.ts` arma los grupos y es lo único que lee el motor: `tendidoDe` cuenta con él los conductores.
+    Con un solo circuito, o si falta alguno de los dos datos, el circuito se calcula solo, como antes.
+  - **Cambios al proyecto:** `src/model/tuberias.ts`. Al juntar, los calibres automáticos solo suben; al separar, vuelven al más pequeño que sirve. El interruptor no se toca. Un calibre puesto a mano se queda y el circuito sale en rojo.
+  - **Metros:** si no se dice cuánto van juntos, hasta la carga más cercana. Lo que cada circuito sigue solo va en su propia tubería. En las cantidades, el tubo compartido y la tierra común van una vez.
+  - **Copias:** un circuito copiado, o uno que pasa a otro tablero, empieza en su propia tubería. Copiar un tablero sí copia sus tuberías.
+  - **Del lado seguro, por falta de leer la página:** el neutro de los circuitos de dos o tres fases cuenta siempre (310.15(B)(5)), y en un niple de hasta 0,6 m se aplica el factor aunque se pueda llenar al 60 %. En los ramales de 120 V y 240 V de dos hilos no hay duda.
+  - **Por confirmar:** 250.122(C), una sola tierra con la protección más grande. Se puede escoger una por circuito.
+  - **Tiempo:** recalcular 50 circuitos juntos toma lo mismo que separados, unos 3 ms en el computador de la nube.
+
+Al contrastar el pedido con el código y las normas quedó esto, para no repetir el trabajo:
 
 - **Por qué la rama sale de `guias-e-ia` y no de `main`:** el PR 32 ya cambia `FASES.md` y `CONTINUAR.md`, y ya trae parte de la 7.1, la 7.3, la 7.4 y la 7.7. Desde `main` el plan pediría cosas hechas.
 - **Ya estaba hecho:** la Tabla 3.5.b del RETIE, la firma del APK con un secreto de GitHub y la meta de la búsqueda. `npm run normas:medir` da 47 de 50 de primera y 50 entre las tres en esta rama; en `main`, 38 y 47.
-- **Circuitos juntos (7.2a):** `tendidoDe` cuenta 3 portadores por corrida, siempre los de un solo circuito. En obra, con varios en el tubo, la app puede dar un calibre menor del que toca. Es lo más importante de la fase.
 - **Bandejas (7.2b):** no siguen la regla de las tuberías. El 40 % es del capítulo 9, para tubos; el llenado de bandejas está en 392.22 y el agrupamiento en 392.80. Falta leer las dos en la NTC 2050.
 - **Regla del 120 % (7.3a):** no es solo comparar con 120 %. Usa 125 % de la salida del inversor y exige el interruptor solar en la punta opuesta al principal. El tablero guarda hoy un solo dato para barraje e interruptor.
 - **Guías (7.4):** `calibre.ts` no mira la distancia; el que encadena todo es `circuitoCompleto.ts`. `circuitoMotor` recibe HP, no kW, y no calcula caída ni tubería.

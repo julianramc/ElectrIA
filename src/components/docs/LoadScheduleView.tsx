@@ -43,6 +43,7 @@ import CircuitEditDialog from './CircuitEditDialog';
 import ElcbDialog, { type ElcbTarget, type ElcbValues } from './ElcbDialog';
 import { addBoardElcb, editElcbAt, ELCB_SIZES, newElcbsChoice, regroupElcbs, setNewRcbos, removeElcbAt, resizeElcb, setNewElcbSize, setNoRcd, setRcbo, type ElcbSize } from '../../model/elcbs';
 import DemandaTablero from '../DemandaTablero';
+import TuberiasCompartidas from '../TuberiasCompartidas';
 import ElcbCellMenu, { ElcbSizes, elcbWaysText } from './ElcbCellMenu';
 import RegroupDialog from './RegroupDialog';
 import TemplateExportDialog from './TemplateExportDialog';
@@ -777,6 +778,7 @@ export default function LoadScheduleView({
         <DemandaTablero key={board.id} project={project} board={board} onTablero={(p) => setBoard(p)}
           onClase={(id, claseDemanda) => onChange({ ...project, feeders: project.feeders.map((f) => (f.id === id ? { ...f, claseDemanda } : f)) })} />
       )}
+      {co && (form === 'db' || form === 'md') && <TuberiasCompartidas key={`${board.id} tuberias`} project={project} board={board} onChange={onChange} />}
     </Page>
   );
 }

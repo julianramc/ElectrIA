@@ -751,6 +751,8 @@ export interface Board {
   mdDemandFactor?: number;
   /** Perfil Colombia: con qué norma se calcula la demanda de este tablero (src/calc/co/demandaTablero.ts). Ausente: los factores de cada circuito. */
   demanda?: import('./calc/co/demandaTablero').DemandaElegida;
+  /** Perfil Colombia: tuberías que comparten varios circuitos de este tablero. Cada circuito dice la suya en `tuberia.compartida`. */
+  tuberias?: import('./calc/co/tuberiaCompartida').TuberiaCompartida[];
   /** Transformer reference on the summary form, e.g. "SS1-LV-MDB-01" (else the board id). */
   txRef?: string;
   /** Typed on the summary form while nothing is drawn below this board. */

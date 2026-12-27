@@ -77,6 +77,7 @@ button.ed-chip:active, .ed-boton:active { scale: .97; }
 
 .ed-boton { min-height: 44px; padding: 0 16px; border: 1px solid var(--ed-borde-campo); border-radius: 6px; background: none; color: var(--ed-texto); font: 500 15px/1.2 var(--ed-letra-texto); cursor: pointer; transition: border-color var(--ed-corto), background-color var(--ed-corto), scale var(--ed-corto) var(--ed-frena); }
 .ed-acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.ed-boton:disabled { opacity: .45; cursor: default; }
 .ed-boton:hover { border-color: var(--ed-texto-suave); background: var(--ed-superficie-2); }
 .ed-boton-principal, .ed-boton-principal:hover { border-color: var(--ed-acento); background: var(--ed-acento); color: var(--ed-sobre-acento); }
 .ed-boton-principal:hover { background: color-mix(in srgb, var(--ed-acento) 88%, var(--ed-texto)); }

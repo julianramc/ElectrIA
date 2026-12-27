@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { viviendaEjemplo } from '../data/viviendaEjemplo';
 import { conductor } from '../calc/co/conductores';
+import { juntarCircuitos } from '../model/tuberias';
 import type { Feeder, Project } from '../types';
 import CamposTuberia from './CamposTuberia';
 
@@ -38,4 +39,14 @@ it('las corridas separadas solo aparecen con conductores en paralelo, y nada fue
   act(() => caja.querySelector('input')!.click());
   expect(c).toHaveBeenLastCalledWith({ separadas: true });
   ver({}, { ...p, perfil: undefined }); expect(caja.innerHTML).toBe('');
+});
+it('si comparte tubería dice con cuáles va, y lo que se escoge aquí es para el trecho que sigue solo', () => {
+  const j = juntarCircuitos(p, 'TD-1', ['TD-1-Y1', 'TD-1-R3', 'TD-1-R4']), f = (id: string) => j.feeders.find((x) => x.id === id)!;
+  // Van juntos 10 m, hasta la carga más cercana: al de 20 m le quedan 10 y al de 10 m, ninguno.
+  const c = ver({ ...f('TD-1-Y1') }, j);
+  expect(caja.querySelector('p')!.textContent).toBe('Va en la tubería T1 con 5 y 6. Lo de abajo es la que sigue solo, 10 m.');
+  elegir(0, 'emt');
+  expect(c).toHaveBeenLastCalledWith({ compartida: f('TD-1-Y1').tuberia!.compartida, tipo: 'emt' });
+  ver({ ...f('TD-1-R3') }, j);
+  expect(caja.querySelector('p')!.textContent).toBe('Va todo el camino en la tubería T1 con 3 y 6.');
 });

@@ -3,11 +3,13 @@ import JSZip from 'jszip';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cortoTablero } from '../calc/co/cortocircuitoProyecto';
 import { acometidaDeProyecto } from '../calc/co/acometidaProyecto';
+import { revisarTuberias } from '../calc/co/canalizacionProyecto';
 import { estructurasDeRed } from '../calc/co/estructuras';
 import { pedidoRed, RAMAL_EJEMPLO } from '../calc/co/redAereaProyecto';
 import { regulacionCircuito } from '../calc/co/regulacionProyecto';
 import { setPerfil } from '../calc/perfilActivo';
 import { viviendaEjemplo } from '../data/viviendaEjemplo';
+import { juntarCircuitos } from '../model/tuberias';
 import type { Project } from '../types';
 import { AVISO, capitulosCon, memoria, valorPaso, type Memoria } from './memoria';
 import { memoriaHtml, secciones } from './memoriaHtml';
@@ -36,6 +38,14 @@ describe('memoria de cálculo', () => {
     expect(c.tablas[0].filas).toHaveLength(p.feeders.length);
     expect([c.calculos.length, t.calculos.length]).toEqual([1, p.feeders.length]);
     expect(cap(memoria(p, { todos: true }), 'regulacion').calculos).toHaveLength(p.feeders.length - 1); // todos menos la acometida
+  });
+  it('una tubería compartida sale en su tabla y con sus pasos, y el circuito dice en cuál va', () => {
+    const j = juntarCircuitos(p, 'TD-1', ['TD-1-Y1', 'TD-1-R3', 'TD-1-R4']), c = cap(memoria(j), 'circuitos');
+    // 20, 10 y 12 m: van juntos 10. 3 × 2 = 6 conductores, factor 0,80.
+    expect(c.tablas[1]).toMatchObject({ titulo: 'Tuberías compartidas', filas: [['T1 de TD-1, 10 m', '3, 5 y 6', '6', '0,8', expect.stringContaining('PVC cédula 40 de 16 mm (1/2")'), expect.anything()]] });
+    const tubo = (id: string) => c.tablas[0].filas.find((f) => String(f[0]).startsWith(id))![5];
+    expect([tubo('TD-1-R3 '), tubo('TD-1-Y1 ')]).toEqual(['T1', expect.stringMatching(/^T1 y luego PVC cédula 40 de 16 mm/)]);
+    expect(c.calculos.find((x) => x.titulo === 'Tubería T1 de TD-1')).toMatchObject({ estado: 'cumple', resultado: revisarTuberias(j)[0].resultado });
   });
   it('junta las normas sin repetir numerales', () => {
     const { normas } = memoria(p), nombres = normas.map((x) => x.norma);
