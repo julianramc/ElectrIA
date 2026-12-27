@@ -3,16 +3,17 @@ name: Datos para la IA
 # Lo que un modelo abierto escribe una sola vez y queda en el repositorio:
 #   tarea=preguntas   las preguntas que contesta cada párrafo del RETIE, para el buscador (tools/ia/preguntas.mjs)
 #   tarea=afinar      revisa que el programa que afina el modelo corra, con uno en miniatura (tools/ia/afinar.py): entrenar de verdad pide una tarjeta de video
+#   tarea=vectores    los párrafos y las preguntas pasados por modelos de búsqueda más grandes, para compararlos con la red de la app (tools/ia/vectores.mjs)
 #   tarea=redactar    un banco nuevo de preguntas para medir (tools/ia/redactar.mjs); semilla=N cambia las preguntas
-# A mano desde Actions, o con un commit en la rama ia-datos: «datos: tarea=redactar modelo=ministral-3-14b semilla=2 partes=4».
+# A mano desde Actions, o con un commit en las ramas ia-datos o ia-vectores: «datos: tarea=redactar modelo=ministral-3-14b semilla=2 partes=4».
 on:
   workflow_dispatch:
     inputs:
       que:
-        description: 'tarea=preguntas|redactar modelo=id partes=N semilla=N'
+        description: 'tarea=preguntas|redactar|vectores modelo=id partes=N semilla=N'
         default: 'tarea=preguntas modelo=gemma-4-e4b partes=16'
   push:
-    branches: [ia-datos]
+    branches: [ia-datos, ia-vectores]
 
 permissions:
   contents: read
@@ -32,7 +33,7 @@ jobs:
 
   datos:
     needs: plan
-    if: needs.plan.outputs.plan != '' && fromJson(needs.plan.outputs.plan).tarea != 'afinar'
+    if: needs.plan.outputs.plan != '' && !contains(fromJson('["afinar","vectores"]'), fromJson(needs.plan.outputs.plan).tarea)
     strategy:
       fail-fast: false
       matrix:
@@ -68,6 +69,46 @@ jobs:
           tail -50 "$RUNNER_TEMP/servidor.log"; exit 1
       - name: Escribir
         run: node "tools/ia/$(node -p 'JSON.parse(process.env.PLAN).tarea').mjs" --parte "${{ matrix.parte }}" $(node -p 'JSON.parse(process.env.PLAN).extra')
+
+  vectores:
+    needs: plan
+    if: needs.plan.outputs.plan != '' && fromJson(needs.plan.outputs.plan).tarea == 'vectores'
+    strategy:
+      fail-fast: false
+      matrix:
+        modelo: ${{ fromJson(needs.plan.outputs.plan).partes }}
+    name: vectores ${{ matrix.modelo.id }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    env:
+      MODELO: ${{ toJson(matrix.modelo) }}
+      MOTOR: ${{ fromJson(needs.plan.outputs.plan).motor }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Motor, modelo y dependencias
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/motor"
+          npm ci --ignore-scripts --no-audit --no-fund > "$RUNNER_TEMP/npm.log" 2>&1 || { cat "$RUNNER_TEMP/npm.log"; exit 1; }
+          gh release download "$MOTOR" -R ggml-org/llama.cpp -p "llama-$MOTOR-bin-ubuntu-arm64.tar.gz" -O - | tar -xz -C "$RUNNER_TEMP/motor"
+          repo=$(node -p 'JSON.parse(process.env.MODELO).repo')
+          curl -fsSL --retry 4 -o "$RUNNER_TEMP/repo.json" "https://huggingface.co/api/models/$repo"
+          read -r archivo version < <(node -p 'const m=JSON.parse(process.env.MODELO),r=JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP+"/repo.json","utf8")),f=r.siblings.map(x=>x.rfilename).filter(x=>x.endsWith(".gguf"));console.error(f.join("\n"));[f.find(x=>x.toLowerCase().includes(m.cual)),r.sha].join(" ")')
+          curl -fsSL --retry 4 -o "$RUNNER_TEMP/modelo.gguf" "https://huggingface.co/$repo/resolve/$version/$archivo"
+          echo "$repo $version $archivo"; ls -l "$RUNNER_TEMP/modelo.gguf"; sha256sum "$RUNNER_TEMP/modelo.gguf"
+      - name: Encender el modelo
+        run: |
+          servidor=$(find "$RUNNER_TEMP/motor" -name llama-server -type f | head -1)
+          nohup "$servidor" -m "$RUNNER_TEMP/modelo.gguf" --embedding --host 127.0.0.1 --port 8080 -c 8192 -b 2048 -ub 2048 -np 4 -t 4 > "$RUNNER_TEMP/servidor.log" 2>&1 &
+          for i in $(seq 1 180); do curl -fs http://127.0.0.1:8080/health > /dev/null && exit 0; sleep 1; done
+          tail -50 "$RUNNER_TEMP/servidor.log"; exit 1
+      - name: Convertir
+        run: node tools/ia/vectores.mjs --modelo "$(node -p 'JSON.parse(process.env.MODELO).id')" || { tail -40 "$RUNNER_TEMP/servidor.log"; exit 1; }
 
   afinar:
     needs: plan

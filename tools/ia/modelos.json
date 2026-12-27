@@ -11,5 +11,11 @@
   ],
   "redactores": [
     { "id": "ministral-3-14b", "nombre": "Ministral 3 14B", "repo": "mistralai/Ministral-3-14B-Instruct-2512-GGUF", "revision": "main", "archivo": "Ministral-3-14B-Instruct-2512-Q4_K_M.gguf", "sha256": "824e0f3373e69b84f2cae46fdcb9bd1ebc6ab3bfc7acc125d818b7b8178cc613", "licencia": "Apache-2.0" }
+  ],
+  "vectores": [
+    { "id": "e5-small", "nombre": "Multilingual E5 small", "repo": "TwinSunsLLC/multilingual-e5-small-gguf", "cual": "q8_0", "dim": 384, "letras": 1400, "pregunta": "query: {x}", "parrafo": "passage: {t}. {x}", "licencia": "MIT" },
+    { "id": "granite-107m", "nombre": "Granite Embedding 107M", "repo": "lmstudio-community/granite-embedding-107m-multilingual-GGUF", "cual": "q8_0", "dim": 384, "letras": 1400, "pregunta": "{x}", "parrafo": "{t}. {x}", "licencia": "Apache-2.0" },
+    { "id": "gemma-300m", "nombre": "EmbeddingGemma 300M", "repo": "unsloth/embeddinggemma-300m-GGUF", "cual": "q8_0", "dim": 256, "letras": 5000, "pregunta": "task: search result | query: {x}", "parrafo": "title: {t} | text: {x}", "licencia": "Gemma" },
+    { "id": "qwen3-0.6b", "nombre": "Qwen3 Embedding 0.6B", "repo": "Qwen/Qwen3-Embedding-0.6B-GGUF", "cual": "q8_0", "dim": 512, "letras": 5000, "pregunta": "Instruct: Given a question in Spanish about electrical installations, retrieve the paragraph of the regulation that answers it\nQuery:{x}", "parrafo": "{t}. {x}", "licencia": "Apache-2.0" }
   ]
 }
