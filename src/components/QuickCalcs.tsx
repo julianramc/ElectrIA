@@ -121,6 +121,8 @@ function Card({ id, tab, title, children, result, formula, aside, onReset, error
 }
 
 const TABS: [string, string][] = [['power', tr('Power & current')], ['cable', tr('Cable & breaker')], ['vd', tr('Voltage drop')], ['tx', tr('Transformer')], ['motor', tr('Motor')], ['pfc', tr('PF correction')], ['fault', tr('Fault level')], ['lux', tr('Lighting lux')], ['ohm', tr('Ohm\'s law')], ['energy', tr('Energy & cost')], ['units', tr('Units')]];
+/** En perfil Colombia el alumbrado va arriba, en las herramientas de bolsillo, con el RETILAP: aquí los lux son los de la EN 12464-1. */
+const pestanas = () => (enColombia() ? TABS.filter(([k]) => k !== 'lux') : TABS);
 const TAB_KEY = 'lvds.quick.tab';
 function useTab(): [string, (t: string) => void] {
   const [tab, setTab] = useState(() => {
@@ -157,7 +159,7 @@ export default function QuickCalcs({ project }: { project: Project }) {
   const V3 = String(project.voltageV);
   const amb = String(project.ambientC);
   const sizes = cableSizes();
-  const [tab, setTab] = useTab();
+  const [elegida, setTab] = useTab(), tabs = pestanas(), tab = tabs.some(([k]) => k === elegida) ? elegida : tabs[0][0];
   const [pm, setPm] = useInputs('powerMode', { m: 'amps' });
   const powerMode = POWER_MODES.some(([k]) => k === pm.m) ? pm.m : 'amps';
   const modePick = <Pick label={tr('Start from')} value={powerMode} options={POWER_MODES} onChange={(x) => setPm('m', x)} />;
@@ -419,11 +421,11 @@ export default function QuickCalcs({ project }: { project: Project }) {
 
   // Arrow keys, Home and End move between tabs (one tab stop for the whole row).
   const onTabKey = (ev: KeyboardEvent<HTMLButtonElement>) => {
-    const i = TABS.findIndex(([k]) => k === tab);
-    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[ev.key];
+    const i = tabs.findIndex(([k]) => k === tab);
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[ev.key];
     if (to === undefined) return;
     ev.preventDefault();
-    const [k] = TABS[(to + TABS.length) % TABS.length];
+    const [k] = tabs[(to + tabs.length) % tabs.length];
     setTab(k);
     document.getElementById(`qc-tab-${k}`)?.focus();
   };
@@ -434,7 +436,7 @@ export default function QuickCalcs({ project }: { project: Project }) {
       intro={tr('Everyday electrical sums with the same formulas and cable data as the studies — nothing here changes your design. Voltage, ambient and voltage-drop limit start from the project settings; other inputs are remembered on this computer.')}
     >
       <div ref={tabsRef} className="tabs qc-tabs" role="tablist" aria-label={tr('Calculators')}>
-        {TABS.map(([k, label]) => <button key={k} type="button" role="tab" id={`qc-tab-${k}`} aria-controls={`qc-panel-${k}`} aria-selected={tab === k} tabIndex={tab === k ? 0 : -1} className={tab === k ? 'on' : ''} onClick={() => setTab(k)} onKeyDown={onTabKey}>{label}</button>)}
+        {tabs.map(([k, label]) => <button key={k} type="button" role="tab" id={`qc-tab-${k}`} aria-controls={`qc-panel-${k}`} aria-selected={tab === k} tabIndex={tab === k ? 0 : -1} className={tab === k ? 'on' : ''} onClick={() => setTab(k)} onKeyDown={onTabKey}>{label}</button>)}
       </div>
       <ActiveCard.Provider value={tab}>
       <div className="qc-grid">

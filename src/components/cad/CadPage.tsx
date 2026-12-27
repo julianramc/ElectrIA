@@ -83,7 +83,7 @@ import CadLayerTable from '../CadLayerTable';
 import CadTabs from './CadTabs';
 import LevelCheckPanel from './LevelCheckPanel';
 import { checkLevel, type LevelFinding } from '../../model/levelCheck';
-import RoomLightingPanel, { lightingOf, LUX_START, type LuxSettings } from './RoomLightingPanel';
+import RoomLightingPanel, { alumbradoGuardado, lightingOf, LUX_OTHER_ROOM, LUX_START, type LuxSettings } from './RoomLightingPanel';
 import SocketRoomPanel, { SOCK_START, socketItemOf, type SockSettings } from './SocketRoomPanel';
 import { placeRoomLights } from '../../model/roomLights';
 import RoomDeviceTemplatePanel from './RoomDeviceTemplatePanel';
@@ -137,7 +137,7 @@ import { circuitsWithoutRoomSockets, placeRoomSockets, shareSockets, socketLayou
 import { planRoomLights, planRoomSets, ROOM_SCOPE_MAX, roomsInScope, scopeCounts, type RoomScope } from '../../model/roomScope';
 import RoomScopeButtons from './RoomScopeButtons';
 import CircuitPicker from './CircuitPicker';
-import type { CadLayerMap, CadLayerRole, Project } from '../../types';
+import type { BuildingRoom, CadLayerMap, CadLayerRole, Project } from '../../types';
 import { fmtFixed, fmtUpTo } from '../../util/format';
 import DeviceToolbar from './DeviceToolbar';
 import { AnnoPanel, type HatchOpts } from './AnnotatePanel';
@@ -1257,9 +1257,11 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   const luxHover = tool === 'lux' && !luxRoom && cursor.at && floor ? roomAtPointOf(project, floor, cursor.at, units.factor)?.id : undefined;
   const luxOf = tool === 'lux' ? buildingInfoOf(project).rooms.find((r) => r.id === (luxRoom ?? luxHover)) : undefined;
   const lit = useMemo(() => (luxOf ? lightingOf(project, luxOf, luxSet) : undefined), [project, luxOf?.id, luxSet]); // eslint-disable-line react-hooks/exhaustive-deps -- follows the room, not every pointer move
+  /** The settings for another room of the run: its own heights and, for another room type, its own place. */
+  const luxFor = (room: BuildingRoom): LuxSettings => (room.id === luxOf?.id ? luxSet : { ...luxSet, ...LUX_OTHER_ROOM, ...(room.type === luxOf?.type ? { lugar: luxSet.lugar, uso: luxSet.uso } : {}) });
   // All rooms like this for Light room: each room worked out for its own outline, its lights on one circuit.
   const luxPlan = useMemo(() => (luxOf && roomScope !== 'room' ? planRoomLights(circuits, cad.feederId, roomsInScope(project, luxOf, roomScope).rooms, (room) => {
-    const r = lightingOf(project, room, room.id === luxOf.id ? luxSet : { ...luxSet, lux: undefined, ceil: undefined, wp: undefined });
+    const r = lightingOf(project, room, luxFor(room));
     return r.result.invalid || !r.result.count ? undefined : { points: r.result.points, lux: r.result.achievedLux };
   }) : undefined), [project, luxOf?.id, luxSet, roomScope, circuits, cad.feederId]); // eslint-disable-line react-hooks/exhaustive-deps -- follows the room, not every pointer move
   // Socket room: the room kept, else the one under the pointer, with its sockets along the walls and the circuits they use.
@@ -1301,7 +1303,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
     const rooms = buildingInfoOf(project).rooms.filter((r) => r.buildingId === floor.ref.building && r.levelId === floor.ref.level && (r.outline?.length ?? 0) >= 3);
     return checkLevel(project, floor.ref, {
       rooms, placed,
-      lightNeed: (room) => { const r = lightingOf(project, room, luxSet); return r.result.invalid ? undefined : { needed: r.result.count, lux: r.input.targetLux }; },
+      lightNeed: (room) => { const r = lightingOf(project, room, { ...luxSet, lugar: undefined, uso: undefined }); return r.result.invalid ? undefined : { needed: r.result.count, lux: r.input.targetLux }; },
       coverage: coverageGaps(project, { building: floor.ref.building, level: floor.ref.level }).map((g) => ({ system: g.system, label: g.label, roomsNotCovered: g.roomsNotCovered }))
     });
   }, [tool, project, floor, placed, luxSet, checkRun]); // eslint-disable-line react-hooks/exhaustive-deps -- the list is rebuilt when asked
@@ -2400,6 +2402,9 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
   // A ribbon command given while another page was shown runs now that the page is here.
   useEffect(() => { const fn = cad.pending.current; if (fn) { cad.pending.current = null; fn(cad.actions.current); } });
 
+  /** Perfil Colombia: el cuarto queda con lo que se escogió, para revisarlo con el RETILAP en la memoria. */
+  const conAlumbrado = (p: Project, room: BuildingRoom): Project => (p.perfil !== 'co' || !p.building ? p
+    : { ...p, building: { ...p.building, rooms: p.building.rooms.map((r) => (r.id === room.id ? { ...r, alumbrado: alumbradoGuardado(project, room, luxFor(room)) } : r)) } });
   /** Light room: places the kept room's lights on the circuit chosen. */
   function placeLux() {
     if (!floor || !luxOf || !lit) return;
@@ -2408,7 +2413,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
         const got = luxPlan.rows.filter((r) => r.feederId);
         if (!got.length) { cad.say(tr`LUX  No room could be lit: ${luxPlan.rows[0]?.why ?? tr('no room')}`); return; }
         let next = project;
-        for (const row of got) next = placeRoomLights(next, floor.ref, row.room.id, row.feederId!, row.points, luxSet.replace, lit.luminaire).project;
+        for (const row of got) next = conAlumbrado(placeRoomLights(next, floor.ref, row.room.id, row.feederId!, row.points, luxSet.replace, lit.luminaire).project, row.room);
         const out = luxPlan.rows.length - got.length;
         change(next, tr`${luxPlan.lights} light${luxPlan.lights === 1 ? '' : 's'} placed in ${got.length} room${got.length === 1 ? '' : 's'} on ${luxPlan.circuits.length} circuit${luxPlan.circuits.length === 1 ? '' : 's'}${out ? tr` — ${out} room${out === 1 ? '' : 's'} left out` : ''} · ⌘Z to undo`);
         setLuxRoom(null);
@@ -2416,7 +2421,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       }
       const r = placeRoomLights(project, floor.ref, luxOf.id, cad.feederId, lit.result.points, luxSet.replace, lit.luminaire);
       const f = project.feeders.find((x) => x.id === cad.feederId)!;
-      change(r.project, tr`${r.ids.length} light${r.ids.length === 1 ? '' : 's'} placed in ${luxOf.name} on ${circuitLabel(project, f).split(' · ')[0]} — ${Math.round(lit.result.achievedLux)} lx${r.removed ? tr` (${r.removed} taken off first)` : ''} · ⌘Z to undo`);
+      change(conAlumbrado(r.project, luxOf), tr`${r.ids.length} light${r.ids.length === 1 ? '' : 's'} placed in ${luxOf.name} on ${circuitLabel(project, f).split(' · ')[0]} — ${Math.round(lit.result.achievedLux)} lx${r.removed ? tr` (${r.removed} taken off first)` : ''} · ⌘Z to undo`);
       setLuxRoom(null);
     } catch (e) { cad.say(tr`LUX  ${e instanceof Error ? e.message : String(e)}`); }
   }
@@ -3069,7 +3074,7 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       case 'sock': sockNext.current = room.id; if (tool === 'sockroom') { setSockRoom(room.id); setSockSkip([]); setSockOff([]); } else cad.setTool('sockroom'); setTimeout(() => cad.say(tr`SOCK  ${name}: set the socket, spacing and circuit, then Place.`)); return;
       case 'lux': luxNext.current = room.id; if (tool === 'lux') setLuxRoom(room.id); else cad.setTool('lux'); setTimeout(() => cad.say(tr`LUX  ${name}: set the luminaire and circuit, then Place.`)); return;
       case 'luxcheck': {
-        const need = lightingOf(project, room, luxSet), lights = devicesInRoom(shownPlaced.filter((d) => d.what === 'lv' && typeOf(project, d) === 'ltg'), room).length;
+        const need = lightingOf(project, room, { ...luxSet, lugar: undefined, uso: undefined }), lights = devicesInRoom(shownPlaced.filter((d) => d.what === 'lv' && typeOf(project, d) === 'ltg'), room).length;
         cad.say(need.result.invalid ? tr`LUX CHECK  ${name}: ${need.result.invalid}` : luxCheckLine(name, lights, need.result.count, need.input.targetLux)); return;
       }
       case 'em': setEm((e) => ({ ...e, rooms: e.rooms.includes(room.id) ? e.rooms : [...e.rooms, room.id] })); setEmSet((s) => ({ ...s, mode: 'open' })); cad.setTool('em'); setTimeout(() => cad.say(tr`EM  ${name} (${m2(room.areaM2)}): open area. Click more rooms or draw the escape routes, then Place.`)); return;
@@ -4619,8 +4624,8 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       if (!floor) { cad.say(tr('LUX  Add the building and its levels in Building information first.')); return; }
       const room = roomAtPointOf(project, floor, at, units.factor);
       if (!room) { cad.say(tr('LUX  No room with an outline there: add it first (Room area, Trace or Rooms).')); return; }
-      const r = lightingOf(project, room, { ...luxSet, lux: undefined, ceil: undefined, wp: undefined });
-      setLuxRoom(room.id); setLuxSet((s) => ({ ...s, lux: undefined, ceil: undefined, wp: undefined }));
+      const r = lightingOf(project, room, { ...luxSet, ...LUX_OTHER_ROOM });
+      setLuxRoom(room.id); setLuxSet((s) => ({ ...s, ...LUX_OTHER_ROOM }));
       cad.say(r.result.invalid ? tr`LUX  ${room.name}: ${r.result.invalid}` : tr`LUX  ${room.name}: ${r.result.count} light${r.result.count === 1 ? '' : 's'} for ${r.input.targetLux} lx — set the luminaire and circuit, then Place.`);
     } else if (tool === 'sockroom') {
       if (!floor) { cad.say(tr('SOCK  Add the building and its levels in Building information first.')); return; }

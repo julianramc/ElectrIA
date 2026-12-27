@@ -1,0 +1,33 @@
+{
+  "norma": "RETILAP L3",
+  "edicion": "Resolución 40286 de 2026",
+  "tabla": "3.2.5 a",
+  "pagina": 63,
+  "nota": "Valor de eficiencia energética de la instalación, VEEI, en W/m² por cada 100 lux. Cuenta las bombillas con sus equipos auxiliares y la iluminación general y dirigida, sin las vitrinas ni las zonas de exposición.",
+  "masDe600lux": {"iluminancia_lux": 600, "maximo": 2.5},
+  "disenoDetallado": {"numeral": "3.1.4.3", "pagina": 11, "area_m2": 100, "personas": 50},
+  "planoTrabajo": {"numeral": "3.2.3", "pagina": 50, "circulacion_m": 0, "sentado_m": 0.75, "dePie_m": 0.85},
+  "usos": [
+    {"id": "administrativa", "nombre": "Administrativa en general", "maximo": 3},
+    {"id": "andenes", "nombre": "Andenes de estaciones de transporte", "maximo": 3},
+    {"id": "diagnostico", "nombre": "Salas de diagnóstico", "maximo": 3.5},
+    {"id": "ferias", "nombre": "Pabellones de exposición o ferias", "maximo": 3},
+    {"id": "aulas", "nombre": "Aulas y laboratorios", "maximo": 3.5},
+    {"id": "hospital", "nombre": "Habitaciones de hospital", "maximo": 4},
+    {"id": "otros", "nombre": "Recintos interiores que no están en la lista", "maximo": 4},
+    {"id": "comunes", "nombre": "Zonas comunes: vestíbulos, pasillos, escaleras y baños públicos", "maximo": 4},
+    {"id": "almacenes", "nombre": "Bodegas, archivos, cuartos técnicos y cocinas", "maximo": 4},
+    {"id": "parqueaderos", "nombre": "Parqueaderos", "maximo": 4},
+    {"id": "deportivos", "nombre": "Espacios deportivos", "maximo": 4},
+    {"id": "estaciones", "nombre": "Estaciones de transporte", "maximo": 5},
+    {"id": "supermercados", "nombre": "Supermercados, hipermercados y grandes almacenes", "maximo": 5},
+    {"id": "bibliotecas", "nombre": "Bibliotecas, museos y galerías de arte", "maximo": 5},
+    {"id": "comunesResidencial", "nombre": "Zonas comunes de edificios residenciales", "maximo": 6},
+    {"id": "centrosComerciales", "nombre": "Centros comerciales, sin las tiendas", "maximo": 6},
+    {"id": "hosteleria", "nombre": "Hoteles y restaurantes, zonas de servicio", "maximo": 8},
+    {"id": "culto", "nombre": "Centros de culto religioso", "maximo": 8},
+    {"id": "salones", "nombre": "Salones de actos, auditorios y salas de reuniones", "maximo": 8},
+    {"id": "tiendas", "nombre": "Tiendas y pequeño comercio", "maximo": 8},
+    {"id": "hotelHabitacion", "nombre": "Habitaciones de hotel", "maximo": 10}
+  ]
+}

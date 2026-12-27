@@ -191,13 +191,13 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | 7.3c | Análisis financiero solar | Nada |
 | 7.4 | Guías de ducha y motor con el motor de cálculo | Hecha; la tabla 430.250 sigue por confirmar |
 | 7.5a | Cargador de vehículo eléctrico | El art. 625 |
-| 7.5b | Alumbrado con RETILAP | Sí de Julián a llevar valores del RETILAP al repo |
+| 7.5b | Alumbrado con RETILAP | Hecha |
 | 7.6a | Respaldo completo en `.zip` | Hecha |
 | 7.6b | Lista de pre-inspección RETIE | Nada; mejora con 7.2a, 7.3a y 7.5a |
 | 7.7a | Selector de operador de red | Nada; los datos de otros operadores los pasa Julián |
 | 7.7b | Búsqueda del RETIE: cuidar y mejorar lo que ya hay | Nada |
 
-**Orden sugerido:** 7.5b, 7.3c, 7.6b, 7.7a y 7.7b. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
+**Orden sugerido:** 7.3c, 7.6b, 7.7a y 7.7b. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
 
 El 25 dic 2026 Julián pidió seguir con estas de corrido, una por PR.
 
@@ -286,13 +286,12 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
   - **Norma:** el RETIE L3 3.17.7 ya está en la app. El art. 625 de la NTC 2050 está por leer (125 % y gestión de carga).
   - **Archivos:** nuevo `src/calc/co/cargadorVehiculo.ts`; `src/calc/co/fallaTierra.ts`, `src/calc/co/demandaTablero.ts`, `src/components/QuickCalcs.tsx`, `src/docs/memoria.ts`, `src/types.ts`.
   - **Cierra cuando** un cargador de 32 A pide circuito de 40 A, uno de 48 A pide 60 A, y tres con gestión de carga dan la corriente limitada, cada caso con su numeral.
-- [ ] **7.5b Alumbrado con RETILAP.** Hoy la app usa la EN 12464-1, también en perfil Colombia.
-  - **Norma:** rige la Resolución 40286 del 23 jun 2026 del Ministerio de Minas y Energía. No está en la carpeta Normas, pero es pública: los valores se transcriben de la resolución y no tienen que quedar pendientes.
-  - **Ajuste al pedido:** lo que limita el RETILAP no son W/m² solos sino el VEEI, W/m² por cada 100 lux: `P × 100 / (S × Eprom)`, con topes por tipo de espacio (Libro 3, 3.2.5). Las iluminancias salen de la Tabla 3.2.2.6 a.
-  - **Falta:** esas dos tablas como datos, el cálculo del VEEI, la verificación de iluminancia y VEEI por recinto y su salida en la memoria. Decir cuándo no basta un diseño básico.
-  - **Archivos:** nuevo `src/calc/co/iluminacion.ts` y `src/norms/tables/retilap-*.json`; `src/calc/lighting.ts` y `src/calc/roomLighting.ts` (el perfil IEC no cambia), `src/components/QuickCalcs.tsx`, `src/components/cad/RoomLightingPanel.tsx`.
-  - **Depende de:** que Julián confirme sumar el RETILAP a las normas públicas de `AGENTS.md`, que hoy solo nombra RETIE y CREG.
-  - **Cierra cuando** una oficina, un aula y un corredor dan la iluminancia y el VEEI esperados, una prueba revisa las filas contra el PDF, y uno que no cumple dice por cuánto.
+- [x] **7.5b Alumbrado con RETILAP.** En perfil Colombia, los lux y el tope de consumo del alumbrado salen de la Resolución 40286 del 23 jun 2026 (RETILAP, Libro 3) y no de la EN 12464-1. El perfil IEC no cambia.
+  - **Lo que limita el RETILAP** no son W/m² solos sino el VEEI, W/m² por cada 100 lux: `P × 100 / (S × Eprom)` (3.2.5). Los lux mínimos salen de la Tabla 3.2.2.6 a. Un recinto se compara con los dos y dice por cuánto no cumple.
+  - **Datos:** `retilap-iluminancia.json`, 178 lugares con su número de fila y su página, y `retilap-veei.json`, 21 usos. Se leyeron dos veces en el PDF del Ministerio. Quedaron por fuera los procesos industriales que no se usan en edificaciones.
+  - **Dónde sale:** la tarjeta «Alumbrado de un recinto» en Cálculos rápidos, el panel de iluminar un cuarto en Planos CAD y el capítulo «Alumbrado interior» de la memoria, que cuenta las luminarias puestas en el plano.
+  - **No es el diseño que pide el RETILAP:** el método de los lúmenes solo da el promedio. Cada recinto dice si pide diseño básico o detallado (3.1.4) y qué falta demostrar con un programa de iluminación: uniformidad, UGR y reproducción cromática.
+  - **Por revisar:** qué fila de VEEI le toca a cada lugar, que la resolución no dice y se puede cambiar en la pantalla; y el tope de 2,5 por encima de 600 lux, que se aplica al promedio calculado.
 
 ### 7.6 Pre-inspección y respaldo
 
@@ -336,7 +335,6 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
 
 - **La contraseña `CLAVE_APK`** en los secretos de GitHub, cuando tenga su computador (7.1a). Nunca en el chat.
 - **Verificación de desarrolladores de Android.** Google la está extendiendo en 2027 a las aplicaciones que se instalan por fuera de su tienda. Hay una cuenta gratuita para estudiantes y aficionados, con hasta 50 equipos. Abrirla es decisión suya.
-- **Decir si el RETILAP entra** a las normas públicas del repo (7.5b).
 
 **La fase cierra cuando** las casillas están marcadas, ninguna página en perfil Colombia da un resultado con otro criterio sin decirlo, y la versión 1.0 (6.5) sale con estos cambios.
 

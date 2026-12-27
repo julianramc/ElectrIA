@@ -111,7 +111,7 @@ export interface TarjetaCalculoProps {
   principal: { etiqueta: string; valor: number | null; unidad: string; decimales?: number; /** En vez del número, cuando el resultado es un nombre: un calibre, una tubería. */ texto?: string };
   /** Sin estado no se muestra sello: hay cálculos que no se comparan con una norma. */
   estado?: Estado;
-  limite?: Limite;
+  limite?: Limite | readonly Limite[];
   /** Lo demás que salió del cálculo, bajo el principal. */
   datos?: readonly { nombre: string; valor: string }[];
   resultado: Pick<Resultado<unknown>, 'pasos' | 'advertencias' | 'referencias'>;
@@ -138,7 +138,7 @@ export function TarjetaCalculo({ titulo, children, principal, estado, limite, da
               ? <>{texto ?? <Cifras valor={valor} decimales={decimales} />} <small>{unidad}</small></>
               : <span className="ed-sin-dato">Faltan datos</span>}
           </output>
-          {hay && limite && <MedidorLimite {...limite} />}
+          {hay && limite && (Array.isArray(limite) ? limite as readonly Limite[] : [limite as Limite]).map((x) => <MedidorLimite key={x.etiqueta} {...x} />)}
           {hay && datos.length > 0 && <dl className="ed-datos">{datos.map((x) => <div key={x.nombre}><dt>{x.nombre}</dt><dd>{x.valor}</dd></div>)}</dl>}
         </div>
       </div>

@@ -375,3 +375,11 @@ button.ed-chip:active, .ed-boton:active { scale: .97; }
 .ed-respaldo-choque { display: grid; gap: 6px; width: 100%; padding-top: 12px; border-top: 1px solid var(--ed-borde); }
 .ed-respaldo-lista { margin: 0; padding-left: 18px; overflow-wrap: anywhere; }
 @media (pointer: coarse) { .ed-respaldo .ed-selector label { min-height: 44px; } }
+
+/* El RETILAP en el panel angosto de iluminar un cuarto. */
+.cad-devform .ed-campo-caja { min-height: 34px; }
+.cad-devform .ed-campo select { height: 32px; padding: 0 8px; font-size: 14px; text-overflow: ellipsis; }
+@media (pointer: coarse) { .cad-devform .ed-campo-caja { min-height: 44px; } .cad-devform .ed-campo select { height: 42px; font-size: 16px; } }
+.ed-panel-alumbrado { display: grid; gap: 12px; justify-items: start; padding: 8px 0; }
+.ed-panel-alumbrado > .ed-medidor { width: 100%; }
+.ed-panel-alumbrado .ed-medidor-textos { flex-wrap: wrap; gap: 0 12px; }

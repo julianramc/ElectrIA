@@ -9,5 +9,5 @@ export { Esquema, type ColorHilo, type DatosEsquema, type HiloEsquema } from './
 export { Conductores } from './Conductores';
 export { BarrasMes } from './BarrasMes';
 export { CampoRango } from './CampoRango';
-export { CampoLista } from './CampoLista';
+export { CampoLista, type GrupoOpciones } from './CampoLista';
 export { CampoVarios } from './CampoVarios';
