@@ -2,10 +2,10 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 27 dic 2026 · Rama: `fase-7-3b-bateria` (parte de `fase-7-5a-cargador-vehiculo`, la del PR 48) · Base: LV Design Studio v2.559.0
+Actualizado: 27 dic 2026 · Rama: `fase-7-2b-bandeja` (parte de `fase-7-3b-bateria`, la del PR 49) · Base: LV Design Studio v2.559.0
 
-**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, la 7.3c, análisis financiero solar, la 7.6b, lista de pre-inspección RETIE, la 7.7a, selector de operador de red, la 7.7b, búsqueda del RETIE, la 7.3a, barraje con inyección solar, la 7.5a, cargador de vehículo eléctrico, y la 7.3b, batería en el unifilar y en la memoria.
-El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está en `main`. Faltan la 7.1a (clave del APK) y la 7.2b, que ya tiene sus páginas de la NTC 2050. Lo que se encontró al planear la fase está abajo, en «Fase 7».
+**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, la 7.3c, análisis financiero solar, la 7.6b, lista de pre-inspección RETIE, la 7.7a, selector de operador de red, la 7.7b, búsqueda del RETIE, la 7.3a, barraje con inyección solar, la 7.5a, cargador de vehículo eléctrico, la 7.3b, batería en el unifilar y en la memoria, y la 7.2b, bandeja portacables.
+El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está en `main`. Falta la 7.1a (clave del APK). Lo que se encontró al planear la fase está abajo, en «Fase 7».
 
 **De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
@@ -17,6 +17,7 @@ El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está 
 2. **#47** (`fase-7-3a-barraje-solar`): la 7.3a.
 3. **#48** (`fase-7-5a-cargador-vehiculo`): la 7.5a.
 4. **#49** (`fase-7-3b-bateria`): la 7.3b.
+5. **#50** (`fase-7-2b-bandeja`): la 7.2b.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -555,7 +556,11 @@ Al contrastar el pedido con el código y las normas quedó esto, para no repetir
 
 - **Por qué la rama sale de `guias-e-ia` y no de `main`:** el PR 32 ya cambia `FASES.md` y `CONTINUAR.md`, y ya trae parte de la 7.1, la 7.3, la 7.4 y la 7.7. Desde `main` el plan pediría cosas hechas.
 - **Ya estaba hecho:** la Tabla 3.5.b del RETIE, la firma del APK con un secreto de GitHub y la meta de la búsqueda. `npm run normas:medir` da 47 de 50 de primera y 50 entre las tres en esta rama; en `main`, 38 y 47.
-- **Bandejas (7.2b):** no siguen la regla de las tuberías. El 40 % es del capítulo 9, para tubos; el llenado de bandejas está en 392.22 y el agrupamiento en 392.80. Falta leer las dos en la NTC 2050.
+- **Bandejas (7.2b), hechas el 27 dic 2026:** no siguen la regla de las tuberías. `src/calc/co/bandeja.ts` hace la cuenta de 392.22 y `sizeRoute` (`cableTray.ts`) la usa cuando `trayPlanOf` pone `norma: 'ntc'`, que sale del perfil y no se guarda como decisión del usuario. En IEC nada cambia.
+  - **La corriente:** un multiconductor lleva la de la Tabla 310.15(B)(16), sin contar los demás de la bandeja; con tapa, el 95 %. Sigue desde 75 °C: la app no sabe el aislamiento del cable.
+  - **Un circuito sin cable escogido** son conductores sueltos THHN/THWN-2: cuentan uno a uno, con el diámetro de la Tabla 5. Su corriente en bandeja necesita la Tabla 310.15(B)(17), que falta: queda el agrupamiento de la IEC, con aviso y en «Revisar».
+  - **Los factores de los de un solo conductor** ya están en `ntc-2050-392.json` con `pendiente: true`: al llegar la tabla solo falta aplicarlos en `corrienteEnBandeja` y en `sizeRoute`.
+  - **«Cálculo propio»** de la misma página (canaletas, zanjas) sigue en la IEC y lleva su etiqueta.
 - **Regla del 120 % (7.3a), hecha el 27 dic 2026:** `barrajeSolar.ts` revisa los literales (a) a (d) de 705.12(B)(2)(3) y basta con uno. `src/model/barrajeSolar.ts` junta los datos: suma las fuentes por fase y sube tablero por tablero.
   - **El principal** es el menor entre `ratedCurrentA` y el interruptor que alimenta el tablero. El barraje va en `Board.barraje.corriente_A` y no se supone nunca: `ratedCurrentA` dejó de ser las dos cosas solo para esta cuenta.
   - **Una caja con una sola salida,** como la del medidor, no se revisa, salvo que se escriba su barraje: el numeral habla de equipos que alimentan varios circuitos.

@@ -45,7 +45,7 @@ export default function ContainmentSegmentPanel({ result, selectedId, onSelect, 
             <dt>{tr('Assigned LV cables')}</dt><dd>{selected.cableCount ?? '—'}</dd>
             <dt>{tr('Usable fill')}</dt><dd>{pct(selected.fillPct)}</dd>
             <dt>{tr('Design limit')}</dt><dd>{selected.fillLimitPct === undefined ? '—' : `${selected.fillLimitPct}%`}</dd>
-            <dt>{tr('Sizing basis')}</dt><dd>{selected.method === 'fill' ? tr('Fill area') : selected.method === 'spacing' ? tr`Cable spacing + ${selected.sparePct}% spare` : '—'}</dd>
+            <dt>{tr('Sizing basis')}</dt><dd>{selected.method === 'ntc' ? `NTC 2050, 392.22, con ${selected.sparePct} % de reserva` : selected.method === 'fill' ? tr('Fill area') : selected.method === 'spacing' ? tr`Cable spacing + ${selected.sparePct}% spare` : '—'}</dd>
             <dt>{tr('Recommendation')}</dt><dd>{selected.recommendedWidthMm ? tr`${selected.recommendedTiers && selected.recommendedTiers > 1 ? tr`${selected.recommendedTiers} tiers × ` : ''}${selected.recommendedWidthMm} mm` : selected.routeName ? tr('Complete the cable assignments and sizes first') : tr('Assign a valid route first')}</dd>
           </dl>
           {selected.notes.length > 0 && <div className="cad-devform">{selected.notes.map((note) => <span className="m" key={note}>{note}</span>)}</div>}

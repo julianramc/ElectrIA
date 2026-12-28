@@ -1492,7 +1492,9 @@ export interface TraySettings {
   includeEcc: boolean; // separate 1C earth cable with each feeder
   trayType: string; // e.g. "Perforated tray", "Cable ladder"
   /** Construction, for the grouping factors (IEC 60364-5-52 Table B.52.20). */
-  kind?: 'perforated' | 'ladder';
+  kind?: 'perforated' | 'ladder' | 'solid';
+  /** Perfil Colombia: ocupación y corriente por la NTC 2050, sección 392. La pone `trayPlanOf` según el perfil. */
+  norma?: 'ntc';
   /** Derate the cables on each route for grouping (default on). */
   applyGrouping?: boolean;
   supportSpacingM?: number; // tray supports, default 1.5 m

@@ -1,5 +1,5 @@
 import { tr } from '../idioma';
-import { onRoute, pickTray, routeSettings, sizeRoute, trayPlanOf } from '../calc/cableTray';
+import { llenadoDe, onRoute, pickTray, routeSettings, sizeRoute, trayPlanOf } from '../calc/cableTray';
 import type { Project, SketchItem, TrayRoute } from '../types';
 
 /** The inspector is deliberately bounded: it is an on-demand CAD check, not a persistent route model. */
@@ -21,7 +21,7 @@ export interface ContainmentSegmentCheck {
   cableCount?: number;
   fillPct?: number;
   fillLimitPct?: number;
-  method?: 'spacing' | 'fill';
+  method?: 'spacing' | 'fill' | 'ntc';
   sparePct?: number;
   recommendedWidthMm?: number;
   recommendedTiers?: number;
@@ -41,7 +41,7 @@ interface RouteCheck {
   cableCount: number;
   fillPct: (widthMm: number) => number;
   fillLimitPct: number;
-  method: 'spacing' | 'fill';
+  method: 'spacing' | 'fill' | 'ntc';
   sparePct: number;
   occupiedMm: number;
   requiredMm: number;
@@ -77,16 +77,16 @@ function checkedRoute(project: Project, route: TrayRoute): RouteCheck | undefine
   // Ignore a schedule width override here: every CAD segment is checked against its own installed width.
   const result = sizeRoute(project, plan, { ...route, widthMm: undefined, tiers: undefined });
   const settings = routeSettings(plan, route);
-  const fillNeedMm = settings.depthMm > 0 && settings.fillPct > 0
+  const fillNeedMm = !result.ntc && settings.depthMm > 0 && settings.fillPct > 0
     ? result.cableAreaMm2 / (settings.depthMm * settings.fillPct / 100)
     : 0;
   const recommended = pickTray(Math.max(result.requiredMm, fillNeedMm), plan.settings.widths, plan.settings.maxWidthMm);
   return {
     depthMm: settings.depthMm,
     cableCount: result.cableCount,
-    fillPct: (widthMm) => widthMm > 0 && settings.depthMm > 0 ? (result.cableAreaMm2 / (widthMm * settings.depthMm)) * 100 : 0,
-    fillLimitPct: settings.fillPct,
-    method: settings.method,
+    fillPct: (widthMm) => llenadoDe(result, widthMm, settings.fillPct).pct,
+    fillLimitPct: llenadoDe(result, 0, settings.fillPct).limite_pct,
+    method: result.ntc ? 'ntc' : settings.method,
     sparePct: settings.sparePct,
     occupiedMm: result.occupiedMm,
     requiredMm: result.requiredMm,
@@ -139,7 +139,7 @@ export function checkLvContainment(project: Project, items: readonly SketchItem[
 
     const fillPct = checked.fillPct(tray.widthMm);
     const tooNarrow = tray.widthMm + 1e-6 < checked.occupiedMm;
-    const overFill = fillPct > checked.fillLimitPct + 1e-6;
+    const overFill = checked.method !== 'ntc' && fillPct > checked.fillLimitPct + 1e-6;
     const lowSpare = tray.widthMm + 1e-6 < checked.requiredMm;
     const notes = [...checked.notes];
     if (checked.cableCount === 0) notes.unshift(tr('No LV cables are assigned to this route'));

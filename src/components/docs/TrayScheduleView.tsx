@@ -5,9 +5,13 @@ import { STATUS_TEXT } from '../../calc/statusText';
 import { useMemo, useRef, useState } from 'react';
 import type { Feeder, Project, TrayCable, TrayMethod, TrayPlan, TrayRoute, TraySettings, TraySpacing } from '../../types';
 import {
-  addFeedersToRoute, deleteRoute, newTrayId, nextRouteName, odsOf, onRoute as isOnRoute, panelCables, removeFeederFromRoute,
-  renameRoute, routeSettings, sizeAll, SPACING_LABEL, TRAY_DEPTHS, trayFeeders, trayPlanOf, trayQuantities, unroutedFeeders, type TrayResult
+  addFeedersToRoute, CONSTRUCCION, deleteRoute, newTrayId, nextRouteName, odsOf, onRoute as isOnRoute, panelCables, removeFeederFromRoute,
+  renameRoute, routeSettings, sizeAll, SPACING_LABEL, textoAncho, textoCorriente, TRAY_DEFAULTS, TRAY_DEPTHS, trayFeeders, trayPlanOf, trayQuantities, unroutedFeeders, type TrayResult
 } from '../../calc/cableTray';
+import { calibreDe } from '../../calc/co/cables';
+import { CONDUCTORES } from '../../calc/co/conductores';
+import { sizeText } from '../../calc/cableTable';
+import { marcaParte } from '../../model/criterio';
 import { boardsInSupplyOrder } from '../../calc/summary';
 import { brandOf, CABLE_BRANDS, DEFAULT_CABLE_BRAND } from '../../data/cableBrands';
 import { applyOdEdits, applyRoutingEdits, buildOdSheet, buildRoutingSheet } from '../../docs/traySheet';
@@ -17,6 +21,8 @@ import { buildTrayReportHtml } from '../../docs/trayReport';
 import { workbookBytes } from '../../docs/formWorkbook';
 import { saveBinary, savePdf, safeFileName } from '../../util/files';
 import ClassicGrid from '../grid/ClassicGrid';
+import { RequisitosBandeja } from '../BandejaPortacables';
+import { MarcaCriterio } from '../PerfilNormas';
 import { Page } from '../ui';
 import ContainmentCalculator from './ContainmentCalculator';
 import { sanitizeSvg } from '../../util/sanitize';
@@ -25,6 +31,10 @@ import { txt } from '../../util/format';
 const f0 = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 0 });
 const f1 = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 1 });
 const SPACINGS = Object.keys(SPACING_LABEL) as TraySpacing[];
+/** Colombia: cómo se llama en la lista de materiales la bandeja de cada fondo, mientras no se escriba otro nombre. */
+type Fondo = keyof typeof CONSTRUCCION;
+const TEXTO_FONDO: Record<Fondo, string> = { perforated: 'Bandeja de fondo ventilado, galvanizada', ladder: 'Bandeja tipo escalera, galvanizada', solid: 'Bandeja de fondo sólido, galvanizada' };
+const textosFondo = [TRAY_DEFAULTS.trayType, ...Object.values(TEXTO_FONDO)];
 const ARRANGEMENT = { touching: 'touching', spaced: 'spaced ≥ 1 D', bunched: 'bunched' };
 
 /** Number box that commits on Enter / leaving; blank = undefined (default). */
@@ -63,6 +73,7 @@ export default function TrayScheduleView(props: { project: Project; onChange: (p
   if (mode === 'calc') {
     return (
       <Page title={tr('Cable containment')} intro={tr('A custom calculation, no design needed: list the cables (size and cores, or the diameter) and choose the containment — tray, ladder, basket, trunking, conduit, or buried in a trench or duct bank.')} actions={modeSwitch}>
+        <MarcaCriterio marca={marcaParte(props.project, 'canalizacion')} />
         <ContainmentCalculator project={props.project} onChange={(p) => props.onChange(p, true)} onStatus={props.onStatus} />
       </Page>
     );
@@ -77,7 +88,7 @@ function TrayDesignView({ project, onChange, onStatus, modeSwitch }: {
   modeSwitch: React.ReactNode;
 }) {
   const plan = useMemo(() => trayPlanOf(project), [project]);
-  const s = plan.settings;
+  const s = plan.settings, ntc = s.norma === 'ntc';
   const setPlan = (next: TrayPlan, step = false) => onChange({ ...project, trays: next }, step);
   const setSettings = (patch: Partial<TraySettings>) => setPlan({ ...plan, settings: { ...s, ...patch } });
   const setRoute = (id: string, patch: Partial<TrayRoute>, step = false) =>
@@ -132,7 +143,7 @@ function TrayDesignView({ project, onChange, onStatus, modeSwitch }: {
   return (
     <Page
       title={tr('Cable tray schedule')}
-      intro={tr('Give each cable its tray route path once (e.g. A-B-C) in the routing table — type, paste or fill down (⌘D) like Excel — and it appears on every route along the way. New route names create the route. Each route is sized from the cable diameters, the spacing and the spare, drawn in cross-section, and its grouping factor derates the cables on it.')}
+      intro={ntc ? 'Escribe una vez por qué rutas pasa cada cable, por ejemplo A-B-C, y aparece en todas. Una ruta nueva se crea al escribirla. El ancho de cada bandeja sale de la ocupación de la NTC 2050, sección 392, como pide el RETIE.' : tr('Give each cable its tray route path once (e.g. A-B-C) in the routing table — type, paste or fill down (⌘D) like Excel — and it appears on every route along the way. New route names create the route. Each route is sized from the cable diameters, the spacing and the spare, drawn in cross-section, and its grouping factor derates the cables on it.')}
       actions={
         <>
           {modeSwitch}
@@ -143,21 +154,21 @@ function TrayDesignView({ project, onChange, onStatus, modeSwitch }: {
       }
     >
       <div className="plan-settings">
-        <label>{tr('Method')}
+        {!ntc && <label>{tr('Method')}
           <select value={s.method} onChange={(e) => setSettings({ method: e.target.value as TrayMethod })}>
             <option value="spacing">{tr('Single layer, spaced')}</option>
             <option value="fill">{tr('Fill % (bunched)')}</option>
           </select>
-        </label>
-        {s.method === 'spacing' && (
+        </label>}
+        {!ntc && s.method === 'spacing' && (
           <label>{tr('Spacing between cables')}
             <select value={s.spacing} onChange={(e) => setSettings({ spacing: e.target.value as TraySpacing })}>
               {SPACINGS.map((k) => <option key={k} value={k}>{SPACING_LABEL[k]}</option>)}
             </select>
           </label>
         )}
-        {s.method === 'spacing' && s.spacing === 'mm' && <label>{tr('Spacing (mm)')}<Num value={s.spacingMm} onSet={(v) => setSettings({ spacingMm: v ?? 0 })} /></label>}
-        {s.method === 'fill' && <label>{tr('Max fill %')}<Num value={s.fillPct} onSet={(v) => v && setSettings({ fillPct: Math.min(100, v) })} /></label>}
+        {!ntc && s.method === 'spacing' && s.spacing === 'mm' && <label>{tr('Spacing (mm)')}<Num value={s.spacingMm} onSet={(v) => setSettings({ spacingMm: v ?? 0 })} /></label>}
+        {!ntc && s.method === 'fill' && <label>{tr('Max fill %')}<Num value={s.fillPct} onSet={(v) => v && setSettings({ fillPct: Math.min(100, v) })} /></label>}
         <label>{tr('Spare %')}<Num value={s.sparePct} onSet={(v) => setSettings({ sparePct: v ?? 0 })} /></label>
         <label>{tr('Tray depth')}
           <select value={s.depthMm} onChange={(e) => setSettings({ depthMm: +e.target.value })}>
@@ -170,18 +181,24 @@ function TrayDesignView({ project, onChange, onStatus, modeSwitch }: {
           </select>
         </label>
         <label>{tr('Construction')}
-          <select value={s.kind} onChange={(e) => setSettings({ kind: e.target.value as 'perforated' | 'ladder' })}>
-            <option value="perforated">{tr('Perforated tray')}</option>
-            <option value="ladder">{tr('Cable ladder')}</option>
-          </select>
+          {ntc ? (
+            <select value={s.kind} onChange={(e) => { const kind = e.target.value as Fondo; setSettings({ kind, ...(textosFondo.includes(s.trayType) ? { trayType: TEXTO_FONDO[kind] } : {}) }); }}>
+              {(Object.keys(CONSTRUCCION) as Fondo[]).map((k) => <option key={k} value={k}>{CONSTRUCCION[k]}</option>)}
+            </select>
+          ) : (
+            <select value={s.kind} onChange={(e) => setSettings({ kind: e.target.value as 'perforated' | 'ladder' })}>
+              <option value="perforated">{tr('Perforated tray')}</option>
+              <option value="ladder">{tr('Cable ladder')}</option>
+            </select>
+          )}
         </label>
         <label>{tr('Tray type (text)')}<input key={s.trayType} defaultValue={s.trayType} style={{ width: 170 }} onBlur={(e) => e.target.value !== s.trayType && setSettings({ trayType: e.target.value })} /></label>
         <label>{tr('Supports every (m)')}<Num value={s.supportSpacingM} onSet={(v) => v && setSettings({ supportSpacingM: v })} /></label>
         <label>{tr('Tray length (m)')}<Num value={s.lengthM} onSet={(v) => v && setSettings({ lengthM: v })} title={tr('Standard length: one coupler set per joint')} /></label>
         <label className="tray-check"><input type="checkbox" checked={s.includeEcc} onChange={(e) => setSettings({ includeEcc: e.target.checked })} />{tr(' Separate 1C ECC with each feeder')}</label>
-        <label className="tray-check"><input type="checkbox" checked={s.covers} onChange={(e) => setSettings({ covers: e.target.checked })} />{tr(' Tray covers')}</label>
-        <label className="tray-check" title={tr('Derate the cables on each route for grouping (IEC 60364-5-52 Table B.52.20); the cable checks use it after the next Run (F5)')}>
-          <input type="checkbox" checked={s.applyGrouping} onChange={(e) => setSettings({ applyGrouping: e.target.checked })} />{tr(' Apply grouping to cable ratings')}
+        <label className="tray-check"><input type="checkbox" checked={s.covers} onChange={(e) => setSettings({ covers: e.target.checked })} />{ntc ? ' Con tapa en más de 1,8 m seguidos' : tr(' Tray covers')}</label>
+        <label className="tray-check" title={ntc ? 'La tapa baja la corriente de los multiconductores al 95 %, NTC 2050, 392.80(A)(1)(b). Los circuitos lo usan en el próximo cálculo (F5).' : tr('Derate the cables on each route for grouping (IEC 60364-5-52 Table B.52.20); the cable checks use it after the next Run (F5)')}>
+          <input type="checkbox" checked={s.applyGrouping} onChange={(e) => setSettings({ applyGrouping: e.target.checked })} />{ntc ? ' Usarlo en la corriente de los circuitos' : tr(' Apply grouping to cable ratings')}
         </label>
         <label>{tr('Cable data (brand)')}
           <select
@@ -276,6 +293,8 @@ function TrayDesignView({ project, onChange, onStatus, modeSwitch }: {
         </div>
       )}
 
+      {ntc && <details className="ed-grupo ed-perfil"><summary>Dónde se permite y qué más pide el RETIE</summary><div><RequisitosBandeja /></div></details>}
+
       {plan.routes.length > 0 && (
         <>
           <h3 className="section-title">{tr('3 · Summary')}</h3>
@@ -339,7 +358,7 @@ function RouteCard({ project, plan, res, boards, onProject, onRoute, onRemove, o
   onStatus: (m: string) => void;
 }) {
   const r = res.route;
-  const s = plan.settings;
+  const s = plan.settings, ntc = res.ntc;
   const eff = routeSettings(plan, r);
   const [panel, setPanel] = useState(boards[0] ?? '');
   const [withFinal, setWithFinal] = useState(false);
@@ -422,7 +441,7 @@ function RouteCard({ project, plan, res, boards, onProject, onRoute, onRemove, o
           {boards.map((b) => (
             <optgroup key={b} label={tr`From ${b}`}>
               {project.feeders.filter((f) => f.boardId === b && !isOnRoute(r, f)).map((f) => (
-                <option key={f.id} value={f.id}>{f.id} → {f.feedsBoardId ?? f.name} ({f.parallel && f.parallel > 1 ? `${f.parallel} × ` : ''}{f.cores}C × {f.cableCsaMm2})</option>
+                <option key={f.id} value={f.id}>{f.id} → {f.feedsBoardId ?? f.name} ({f.parallel && f.parallel > 1 ? `${f.parallel} × ` : ''}{ntc ? `${f.cores} × ${sizeText(f.cableCsaMm2)}` : `${f.cores}C × ${f.cableCsaMm2}`})</option>
               ))}
             </optgroup>
           ))}
@@ -456,11 +475,17 @@ function RouteCard({ project, plan, res, boards, onProject, onRoute, onRemove, o
                     {manual && c && !l.ecc ? (
                       <span className="tray-size">
                         <select value={c.cores ?? 4} onChange={(e) => setCable(c.id, undefined, { cores: +e.target.value })}>
-                          {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}C</option>)}
+                          {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{ntc ? n : `${n}C`}</option>)}
                         </select>
                         ×
+                        {ntc ? (
+                          <select value={calibreDe(c.csaMm2 ?? 0)?.seccion_mm2 ?? ''} aria-label="Calibre" onChange={(e) => setCable(c.id, undefined, { csaMm2: e.target.value ? +e.target.value : undefined })}>
+                            <option value="">Calibre…</option>
+                            {CONDUCTORES.map((k) => <option key={k.calibre} value={k.seccion_mm2}>{k.calibre} {k.unidad}</option>)}
+                          </select>
+                        ) : <>
                         <Num value={c.csaMm2} placeholder={tr('mm²')} width={56} onSet={(v) => setCable(c.id, undefined, { csaMm2: v })} />
-                        {tr('mm²')}
+                        {tr('mm²')}</>}
                       </span>
                     ) : (
                       <>{l.description}{l.feederId && !l.ecc && <span className="m"> · {l.feederId}</span>}{l.missing && ` — ${l.missing}`}</>
@@ -499,14 +524,14 @@ function RouteCard({ project, plan, res, boards, onProject, onRoute, onRemove, o
 
       <div className="tray-calc">
         <div className="tray-opts">
-          <label>{tr('Method')}
+          {!ntc && <label>{tr('Method')}
             <select value={r.method ?? ''} onChange={(e) => onRoute({ method: (e.target.value || undefined) as TrayMethod | undefined })}>
               <option value="">{tr`Default (${s.method === 'spacing' ? tr('spaced') : tr('fill %')})`}</option>
               <option value="spacing">{tr('Single layer, spaced')}</option>
               <option value="fill">{tr('Fill % (bunched)')}</option>
             </select>
-          </label>
-          {eff.method === 'spacing' ? (
+          </label>}
+          {ntc ? null : eff.method === 'spacing' ? (
             <label>{tr('Spacing')}
               <select value={r.spacing ?? ''} onChange={(e) => onRoute({ spacing: (e.target.value || undefined) as TraySpacing | undefined })}>
                 <option value="">{tr`Default (${SPACING_LABEL[s.spacing]}${s.spacing === 'mm' ? ` ${s.spacingMm}` : ''})`}</option>
@@ -527,12 +552,12 @@ function RouteCard({ project, plan, res, boards, onProject, onRoute, onRemove, o
           {svg && <button className="chip" onClick={() => setShowSection(!showSection)}>{tr`${showSection ? tr('Hide') : tr('Show')} cross-section`}</button>}
         </div>
         <div className="tray-result">
-          <span className="m">
+          {ntc ? <span className="m">{textoAncho(res, eff.sparePct)}</span> : <span className="m">
             {eff.method === 'spacing'
               ? <>{tr`Σ D ${f0(res.sumOdMm)} + spacing ${f0(res.clearanceMm)} = `}<b>{tr`${f0(res.occupiedMm)} mm`}</b></>
               : <>{tr`Cable area ${f0(res.cableAreaMm2)} mm² ÷ (${eff.fillPct} % × ${eff.depthMm} mm) = `}<b>{tr`${f0(res.occupiedMm)} mm`}</b></>}
             {tr` + ${eff.sparePct} % spare → required `}<b>{tr`${f0(res.requiredMm)} mm`}</b>
-          </span>
+          </span>}
           <span className="tray-pick">
             {tr('Tray')}
             <select
@@ -555,8 +580,8 @@ function RouteCard({ project, plan, res, boards, onProject, onRoute, onRemove, o
         </div>
         {res.cableCount > 0 && (
           <div className="m">
-            {tr('Grouping ')}<b>× {res.groupFactor.toFixed(2)}</b>{tr` — ${res.loadedPerTier} loaded cable${res.loadedPerTier === 1 ? '' : 's'} per tier, ${ARRANGEMENT[res.arrangement]}, ${res.tiers} tier${res.tiers === 1 ? '' : 's'}, ${s.kind === 'ladder' ? tr('cable ladder') : tr('perforated tray')} (IEC 60364-5-52 ${res.arrangement === 'bunched' ? 'B.52.17' : 'B.52.20'})${s.applyGrouping ? tr(' — applied to the cable ratings (Run / F5)') : tr(' — not applied (switched off)')}`}
-            {res.bendMm > 0 && <>{tr(' · Bends and tees: inside radius ≥ ')}<b>{tr`${res.bendMm} mm`}</b>{res.bendEstimated ? tr(' (8 × D, estimated)') : ''}</>}
+{ntc ? textoCorriente(res, s.covers, s.applyGrouping) : <>{tr('Grouping ')}<b>× {res.groupFactor.toFixed(2)}</b>{tr` — ${res.loadedPerTier} loaded cable${res.loadedPerTier === 1 ? '' : 's'} per tier, ${ARRANGEMENT[res.arrangement]}, ${res.tiers} tier${res.tiers === 1 ? '' : 's'}, ${s.kind === 'ladder' ? tr('cable ladder') : tr('perforated tray')} (IEC 60364-5-52 ${res.arrangement === 'bunched' ? 'B.52.17' : 'B.52.20'})${s.applyGrouping ? tr(' — applied to the cable ratings (Run / F5)') : tr(' — not applied (switched off)')}`}</>}
+            {res.bendMm > 0 && <>{ntc ? ' Curvas y tes: radio interior ≥ ' : tr(' · Bends and tees: inside radius ≥ ')}<b>{tr`${res.bendMm} mm`}</b>{res.bendEstimated ? tr(' (8 × D, estimated)') : ''}</>}
           </div>
         )}
       </div>
