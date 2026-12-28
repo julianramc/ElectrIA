@@ -3,7 +3,7 @@ import type { Montaje, Punto } from '../equipos3d/tipos';
 import type { DatosEsquema } from '../ui/design';
 import { retie } from './comun';
 import { cadena, idsPaneles, idsSerie, techoSolar } from './solar3d';
-import { AVISO_SOLAR, CABLE_SOLAR, CANALIZACION, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_POR_CONFIRMAR, PARAR_SOLAR, pasosPaneles, pasosTecho, RAYOS, ROTULO_PANELES, TECHO } from './solarComun';
+import { AVISO_SOLAR, CABLE_SOLAR, CANALIZACION, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_LEIDA, PARAR_SOLAR, pasosPaneles, pasosTecho, RAYOS, ROTULO_PANELES, TECHO } from './solarComun';
 import type { Guia } from './tipos';
 
 /** Bombeo solar directo, sin baterías: el agua en el tanque es la reserva. Paneles, controlador, bomba sumergible trifásica, sonda de nivel en el pozo y
@@ -168,7 +168,7 @@ export const SOLAR_BOMBEO: Guia = {
       ],
       referencias: [retie('3.17.23'), retie('3.17.22'), retie('Tabla 3.5.b'), ntc('690')],
       fuentes: ['Lorentz PS2, bombas sumergibles con controlador', 'Stäubli, conectores MC4', 'LONGi, instalación de paneles', ...(enPiso(techo) ? [] : ['Enstall ClickFit EVO, estructura'])],
-      salvedad: NTC_POR_CONFIRMAR
+      salvedad: NTC_LEIDA
     };
   }
 };

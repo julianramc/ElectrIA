@@ -2,14 +2,19 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 27 dic 2026 · Rama: `fase-7-motores-trifasicos` (parte de `main`) · Base: LV Design Studio v2.559.0
+Actualizado: 27 dic 2026 · Rama: `fase-7-3a-barraje-solar` (parte de `fase-7-motores-trifasicos`, la del PR 45) · Base: LV Design Studio v2.559.0
 
-**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, la 7.3c, análisis financiero solar, la 7.6b, lista de pre-inspección RETIE, la 7.7a, selector de operador de red, y la 7.7b, búsqueda del RETIE.
-El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está en `main`. Faltan la 7.1a (clave del APK) y la 7.2b, la 7.3a, la 7.3b y la 7.5a, que ya tienen sus páginas de la NTC 2050. Lo que se encontró al planear la fase está abajo, en «Fase 7».
+**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, la 7.3c, análisis financiero solar, la 7.6b, lista de pre-inspección RETIE, la 7.7a, selector de operador de red, la 7.7b, búsqueda del RETIE, y la 7.3a, barraje con inyección solar.
+El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está en `main`. Faltan la 7.1a (clave del APK) y la 7.2b, la 7.3b y la 7.5a, que ya tienen sus páginas de la NTC 2050. Lo que se encontró al planear la fase está abajo, en «Fase 7».
 
 **De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
 **Todo está en `main`,** hasta el #44 (27 dic 2026). Lo que sigue de la Fase 7 sale de ahí, una rama y un PR por tarea.
+
+**PR abiertos, en el orden en que se unen** (cada uno parte del anterior; al unir uno, se le cambia la base al siguiente a `main`):
+
+1. **#45** (`fase-7-motores-trifasicos`): la Tabla 430.250, confirmada.
+2. **#47** (`fase-7-3a-barraje-solar`): la 7.3a.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -308,7 +313,7 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.7 de `FASES.md`). Van en para
   - **Colombia sin valores inventados:** no hay tarifa ni factor de emisión de partida. Las temperaturas salen de los datos del sitio. Sin ciudad elegida no se dimensiona por energía.
   - **120/240 V:** el inversor monofásico va entre las dos fases, a 240 V: 5 kW son 20,8 A e interruptor de 30 A. Uno trifásico se rechaza. Se puede elegir una sola fase (120 V).
   - **Interruptor del inversor:** el unifilar usaba la regla general, I ÷ 0,85, y ponía 25 A. En Colombia usa el 125 % de la NTC 2050, 705.60(B): 30 A y 10 AWG para 5 kW.
-  - **Pendiente:** comprobar el barraje del tablero donde entra el inversor, 705.12(B)(2)(3).
+  - **El barraje del tablero** donde entra el inversor, 705.12(B)(2)(3): hecho en la 7.3a.
   - **Pendiente:** un inversor monofásico conectado entre dos fases de una red 208Y/120 V. La app lo calcula entre fase y neutro y lo avisa.
   - **Pendiente:** P50 y P90. El año típico no los da; hacen falta varios años reales del mismo sitio.
   - **Pendiente:** los proyectos sin datos del sitio y sin perfil Colombia siguen con las horas de sol pico y las pérdidas de siempre. Es a propósito: los resultados IEC no cambian.
@@ -549,7 +554,10 @@ Al contrastar el pedido con el código y las normas quedó esto, para no repetir
 - **Por qué la rama sale de `guias-e-ia` y no de `main`:** el PR 32 ya cambia `FASES.md` y `CONTINUAR.md`, y ya trae parte de la 7.1, la 7.3, la 7.4 y la 7.7. Desde `main` el plan pediría cosas hechas.
 - **Ya estaba hecho:** la Tabla 3.5.b del RETIE, la firma del APK con un secreto de GitHub y la meta de la búsqueda. `npm run normas:medir` da 47 de 50 de primera y 50 entre las tres en esta rama; en `main`, 38 y 47.
 - **Bandejas (7.2b):** no siguen la regla de las tuberías. El 40 % es del capítulo 9, para tubos; el llenado de bandejas está en 392.22 y el agrupamiento en 392.80. Falta leer las dos en la NTC 2050.
-- **Regla del 120 % (7.3a):** no es solo comparar con 120 %. Usa 125 % de la salida del inversor y exige el interruptor solar en la punta opuesta al principal. El tablero guarda hoy un solo dato para barraje e interruptor.
+- **Regla del 120 % (7.3a), hecha el 27 dic 2026:** `barrajeSolar.ts` revisa los literales (a) a (d) de 705.12(B)(2)(3) y basta con uno. `src/model/barrajeSolar.ts` junta los datos: suma las fuentes por fase y sube tablero por tablero.
+  - **El principal** es el menor entre `ratedCurrentA` y el interruptor que alimenta el tablero. El barraje va en `Board.barraje.corriente_A` y no se supone nunca: `ratedCurrentA` dejó de ser las dos cosas solo para esta cuenta.
+  - **Una caja con una sola salida,** como la del medidor, no se revisa, salvo que se escriba su barraje: el numeral habla de equipos que alimentan varios circuitos.
+  - **El literal (c)** suma cada interruptor una vez, sin separar por fase, como está escrito. Es lo más exigente en un tablero con muchos monopolares.
 - **Guías calculadas (7.4), hecha el 25 dic 2026:** una guía puede pedir números (`Guia.numeros`) y devolver un `CalculoGuia`, que `GuiasInstalacion.tsx` muestra en una `TarjetaCalculo`. Con `calculo.fuera` no se muestran el esquema, los materiales ni los pasos.
   - **Lo común:** `cerrarCircuito` (`circuitoCompleto.ts`) sube el calibre hasta cumplir la caída y pone tierra y tubería; lo usan el circuito normal y el del motor. Las guías calculan para tubo PVC SCH 40, cobre de 90 °C y 40 °C de ambiente (`SITIO`, en `src/guias/comun.ts`).
   - **Motor:** sin el factor de potencia de la placa se usa el que da la mayor caída (cos φ = R ÷ Z). El breaker puede pasar de lo que aguanta el cable, 430.52, y la guía explica por qué. El dial va con la corriente de la placa.

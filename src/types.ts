@@ -642,6 +642,8 @@ export interface Board {
   // Descriptive / equipment data (all optional, shown in the properties panel)
   kind?: BoardKind;
   ratedCurrentA?: number; // busbar / main device rating, used for board loading
+  /** Colombia: el barraje, aparte del interruptor principal (`ratedCurrentA`), para revisar que aguante una fuente propia (NTC 2050, 705.12). */
+  barraje?: { corriente_A?: number; lugarFuente?: import('./calc/co/barrajeSolar').LugarFuente };
   busbarMaterial?: 'copper' | 'aluminium';
   /** Busbar rated short-time withstand current Icw for 1 s (kA, IEC 61439-1), from the panel builder. Checked against the board's fault level. */
   busbarIcwKa?: number;

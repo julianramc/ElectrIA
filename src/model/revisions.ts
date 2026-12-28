@@ -135,7 +135,7 @@ export const FEEDER_FIELDS: Fields<Feeder> = [
 ];
 
 export const BOARD_FIELDS: Fields<Board> = [
-  ['name', tr('Name')], ['kind', tr('Type')], ['upstreamId', tr('Fed from')], ['ratedCurrentA', tr('Rating (A)')], ['sourceKva', tr('Transformer (kVA)')],
+  ['name', tr('Name')], ['kind', tr('Type')], ['upstreamId', tr('Fed from')], ['ratedCurrentA', tr('Rating (A)')], ['barraje', tr('Barraje')], ['sourceKva', tr('Transformer (kVA)')],
   ['sourceImpedancePct', tr('Transformer Z (%)')], ['location', tr('Location')], ['planPoint', tr('Position on the floor plan')], ['pointWatts', tr('WATT / UNIT')], ['elcbGroupSize', tr('New ELCBs (circuits each)')], ['elcbKeepApart', tr('New ELCBs keep lighting and power apart')], ['rcboEveryCircuit', tr('RCBO on every circuit')],
   ['elcbSensitivityMa', tr('ELCB sensitivity')], ['rcdType', tr('RCD type')], ['supply', tr('Incoming supply')], ['riseLimitPct', tr('Voltage rise limit (%)')], ['standby', tr('Standby generator')], ['level', tr('Level')], ['earthRiser', tr('Earth riser')],
   ['voltageV', tr('Board voltage (V)')], ['sourceXr', tr('Transformer X/R')], ['sourcePkKw', tr('Transformer load loss Pk (kW)')], ['vectorGroup', tr('Vector group')], ['sourcePrimaryKv', tr('Transformer primary voltage (kV)')], ['sourceTapPct', tr('Transformer tap (%)')], ['protection', tr('Incomer protection')], ['upsKva', tr('UPS (kVA)')],

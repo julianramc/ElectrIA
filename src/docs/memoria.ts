@@ -24,6 +24,7 @@ import { tuberiaCircuito } from '../calc/co/tuberiaCircuito';
 import { evaluateFeeder, sourceAssumed } from '../calc/electrical';
 import { supuestosEnTexto } from '../calc/fv/financiero';
 import { disenoFv, supuestosDe } from '../calc/fv/proyecto';
+import { barrajesConFuente } from '../model/barrajeSolar';
 import { connectedPhaseKw } from '../calc/panelDemand';
 import type { Estado, Ref, Resultado } from '../calc/resultado';
 import { boardDemandKva } from '../calc/sizing';
@@ -227,6 +228,12 @@ function solar(p: Project): Capitulo {
   c.datos = [['Paneles', `${d.r.panels}, ${n(d.r.kwp)} kWp`], ['Inversores', `${d.r.inverters} de ${n(d.pv.inverter.acKw, 1)} kW`], ...(p.radiacion ? [['Datos de radiación', `${p.radiacion.sitio}, ${p.radiacion.conjunto}`] as [string, string]] : [])];
   if (d.anio) c.calculos.push({ titulo: 'Energía del año', principal: v ? `${n(v.ac_kWh, 0)} kWh` : undefined, resultado: d.anio });
   if (d.flujos) c.calculos.push({ titulo: 'Consumo que cubre el sol', principal: f ? `${n(f.cubierto_pct, 1)} %` : undefined, resultado: d.flujos });
+  for (const { board, resultado } of barrajesConFuente(p).filter((x) => !x.soloPaso)) {
+    const b = resultado.valor, camino = b?.camino;
+    c.calculos.push({ titulo: `Barraje de ${board.id} con la fuente solar`, principal: b ? (camino ? `${n(camino.suma_A, 1)} A de ${n(camino.limite_A, 1)} A` : `${n(b.caminos[0].suma_A, 1)} A en un barraje de ${n(b.caminos[0].limite_A, 1)} A`) : undefined, estado: b?.estado, resultado });
+    if (b?.cambios.length) c.notas.push(`Para que el barraje de ${board.id} cumpla basta con uno de estos cambios: ${b.cambios.map((x, i) => `${i + 1}) ${x}`).join(' ')}`);
+    if (b) c.notas.push(`Avisos permanentes en ${board.id}, NTC 2050, 705.12(B) y 110.21(B). ${b.rotulos.join(' ')}`);
+  }
   if (d.liquidacion) c.calculos.push({ titulo: 'Excedentes, CREG 174', principal: l ? `${pesos(l.ahorro_COP)} al año` : undefined, resultado: d.liquidacion });
   const z = d.finanzas?.valor, signo = (x: number) => `${x < 0 ? '−' : ''}${pesos(Math.abs(x))}`;
   if (d.finanzas) c.calculos.push({ titulo: 'Análisis financiero', principal: z ? (z.retorno_anios === null ? 'La inversión no se recupera' : `Se recupera en ${n(z.retorno_anios, 1)} años`) : undefined, resultado: d.finanzas });

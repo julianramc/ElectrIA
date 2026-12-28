@@ -11,6 +11,9 @@ export const CREG_174: Ref = { norma: 'CREG', numeral: '174', edicion: 'Resoluci
 /** Lo que se citó de la NTC sin poder abrir su PDF. */
 export const NTC_POR_CONFIRMAR = 'Lo citado de la NTC 2050 en este tema sale de resúmenes públicos del NEC, la norma en la que se basa. Confírmalo en tu ejemplar antes de firmar.';
 
+/** Los temas que solo citan los artículos 690 y 705, leídos en el extracto de la norma el 27 dic 2026. */
+export const NTC_LEIDA = 'Lo citado de la NTC 2050 en este tema, artículos 690 y 705, se leyó en la norma, segunda actualización.';
+
 export const AVISO_SOLAR = 'Un panel con luz siempre tiene voltaje, y ningún breaker lo apaga. En serie los voltajes se suman: con diez paneles pasan de 400 V de continua. '
   + 'Si abres un conector con corriente se forma un arco que no se apaga solo, porque la continua no pasa por cero.';
 export const AVISO_BATERIA = 'Una batería tampoco se apaga: en corto da miles de amperios, funde una llave y quema.';
@@ -76,6 +79,7 @@ export const ROTULO_PANELES = 'Rotula los tubos y las cajas de continua: "ADVERT
 export const CABLE_SOLAR = 'Cable solar certificado para fotovoltaica, rojo y negro: su ampacidad debe ser de por lo menos 1,56 veces la Isc del panel (1,25 × 1,25)';
 export const CANALIZACION = 'Tubería solo para la continua: metálica desde que entra a la casa hasta el seccionador. Nunca en el mismo tubo que la alterna';
 export const APAGADO_RAPIDO = 'Apagado rápido: en el techo de un edificio, la NTC 2050 (690.12) pide poder bajar en 30 segundos el voltaje de los cables de los paneles, para los bomberos. Lo hacen unos módulos junto a cada panel, o los microinversores.';
+export const BARRAJE_SOLAR = 'Barraje del tablero: 1,25 veces la corriente del sistema más el breaker principal no puede pasar del 120 % del barraje, y eso solo con el breaker solar en la punta opuesta al principal. La página Solar de tu proyecto lo revisa.';
 export const RAYOS = 'Rayos: el RETIE pide evaluar el riesgo (3.17.23 p). El DPS protege de lo que llega por los cables, no de un rayo directo.';
 export const HERRAMIENTAS_SOLAR = [
   'Multímetro de 600 V o más en continua, categoría III', 'Pinza amperimétrica que mida continua', 'Ponchadora y llaves para MC4', 'Destornillador dinamométrico',

@@ -1,3 +1,4 @@
+import { barrajeSolar } from '../calc/co/barrajeSolar';
 import { calibreCircuito } from '../calc/co/calibre';
 import { numeroEs } from '../calc/numeroEs';
 import type { Montaje, Punto } from '../equipos3d/tipos';
@@ -5,7 +6,7 @@ import type { DatosEsquema } from '../ui/design';
 import { retie } from './comun';
 import { cadena, idsPaneles, idsSerie, techoSolar } from './solar3d';
 import {
-  APAGADO_RAPIDO, AVISO_SOLAR, CABLE_SOLAR, CANALIZACION, CREG_174, FUENTE_EPM, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_POR_CONFIRMAR, PARAR_SOLAR, PASO_ISLA, pasosPaneles, pasosTablero, pasosTecho, PERMISO_RED, RAYOS, ROTULO_PANELES, TECHO
+  APAGADO_RAPIDO, AVISO_SOLAR, CABLE_SOLAR, CANALIZACION, CREG_174, FUENTE_EPM, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_LEIDA, PARAR_SOLAR, PASO_ISLA, pasosPaneles, pasosTablero, pasosTecho, PERMISO_RED, RAYOS, ROTULO_PANELES, TECHO
 } from './solarComun';
 import type { Guia } from './tipos';
 
@@ -15,6 +16,12 @@ import type { Guia } from './tipos';
 const PANELES = 3;
 /** Dos de las tres fases de 208 V, o las dos de un trifilar de 240 V (RETIE, Tabla 3.5.a). */
 const fases = (red: string) => (red === '208' ? ['amarillo', 'azul'] as const : ['negro', 'azul'] as const);
+
+/** Barraje y principal de 100 A, lo corriente en una casa: lo que queda para la fuente y lo que pide el inversor del ejemplo (NTC 2050, 705.12(B)(2)(3)(b)). */
+export function barrajeEjemplo(volts: number) {
+  const r = barrajeSolar({ barraje_A: 100, principal_A: 100, salida_A: 5000 / volts, lugar: 'opuesta' }).valor!, tope = r.caminos.find((c) => c.literal === 'b')!;
+  return { pide_A: r.fuente_A, quedan_A: tope.limite_A - 100, cumple: r.estado === 'cumple' };
+}
 
 /** El ejemplo de la guía: un inversor de 5 kW, con las cuentas de la app. La carga es continua, 125 % (NTC 2050, 705.60(B)). */
 export function ejemplo5kW(volts: number) {
@@ -104,7 +111,7 @@ export const SOLAR_RED: Guia = {
     TECHO
   ],
   armar({ red, techo }) {
-    const v = red === '208' ? 208 : 240, x = ejemplo5kW(v);
+    const v = red === '208' ? 208 : 240, x = ejemplo5kW(v), b = barrajeEjemplo(v);
     return {
       aviso: AVISO_SOLAR,
       parar: [...PARAR_SOLAR, 'El operador de red todavía no aprueba la conexión: puedes instalarlo, pero no encenderlo.'],
@@ -113,7 +120,7 @@ export const SOLAR_RED: Guia = {
           titulo: 'Los tamaños', puntos: [
             'Paneles en serie: la suma de sus Voc en la madrugada más fría debe quedar por debajo del voltaje máximo del inversor. Con el techo caliente, la suma de sus Vmp debe quedar por encima del mínimo del MPPT. La página Solar de tu proyecto hace las dos cuentas.',
             `Breaker del inversor: 1,25 veces su corriente. Uno de 5 kW a ${v} V da ${x.corriente} A, y lleva breaker de ${x.breaker} A y cable de cobre ${x.calibre} AWG.`,
-            'Barraje del tablero: 1,25 veces la corriente del inversor más el breaker principal no puede pasar del 120 % del barraje. Con barraje y principal de 100 A quedan 20 A, y uno de 5 kW no cabe: toca cambiar el tablero o conectarse antes del principal.',
+            `Barraje del tablero: 1,25 veces la corriente del inversor más el breaker principal no puede pasar del 120 % del barraje, y eso solo con el breaker solar en la punta opuesta al principal. En otro puesto el límite es el 100 %. Con barraje y principal de 100 A quedan ${numeroEs(b.quedan_A, 0)} A, y uno de 5 kW pide ${numeroEs(b.pide_A, 0)}: ${b.cumple ? 'cabe' : 'no cabe, y toca cambiar el tablero o conectarse antes del principal'}. La página Solar de tu proyecto revisa el tuyo.`,
             'Caída de tensión: 3 % o menos entre el inversor y el punto de conexión.', APAGADO_RAPIDO, RAYOS
           ]
         },
@@ -170,7 +177,7 @@ export const SOLAR_RED: Guia = {
       ],
       referencias: [retie('3.17.23'), retie('3.17.21'), retie('3.18.3'), retie('3.17.14'), retie('Tabla 3.5.b'), ntc('690'), ntc('705.12'), CREG_174],
       fuentes: ['Growatt MIN 2500-6000TL-X y MIN 3-11.4kTL-XH-US', 'Stäubli, conectores MC4', 'LONGi, instalación de paneles', 'Enstall ClickFit EVO, estructura', 'Enel Colombia, guía de autogeneración 2026', FUENTE_EPM],
-      salvedad: NTC_POR_CONFIRMAR
+      salvedad: NTC_LEIDA
     };
   }
 };
