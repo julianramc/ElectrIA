@@ -88,3 +88,23 @@ it('«Cómo se instala» abre la guía de su sistema, con el breaker y el cable 
   expect(guia!.guia).toBe('solar-red');
   expect(guia!.numeros.find((x) => x.nombre === 'Conexión al tablero')!.valor).toMatch(/interruptor de 30 A.*10 AWG/);
 });
+
+it('revisa el barraje del tablero con los datos de la placa, y dice qué cambiar si no alcanza (NTC 2050, 705.12)', async () => {
+  const seccion = () => caja.querySelector('[aria-label="Barraje con la energía solar"]')!.textContent!;
+  const tablero = [...caja.querySelectorAll('select')].find((e) => e.querySelector('option[value="TD-1"]'))!;
+  await act(async () => { tablero.value = 'TD-1'; tablero.dispatchEvent(new Event('change', { bubbles: true })); });
+  expect(seccion()).toContain('Está en la placa del tablero');
+  expect(seccion()).toContain('No se revisa MEDIDOR');
+  await escribe('Corriente nominal del barraje', '125');
+  expect(visto.boards.find((b) => b.id === 'TD-1')!.barraje).toEqual({ corriente_A: 125 });
+  expect(seccion()).toContain('Cumple');
+  // 26 A de la fuente y 80 A del principal: 106 A, entre el 100 % y el 120 % de 90 A.
+  await escribe('Corriente nominal del barraje', '90');
+  expect(seccion()).toContain('Di dónde queda');
+  await escribe('Por dónde entra la fuente', 'otro');
+  expect(seccion()).toContain('No cumple');
+  expect(seccion()).toContain('Pasar el interruptor de la fuente a la punta');
+  await escribe('Por dónde entra la fuente', 'opuesta');
+  expect(seccion()).toContain('no se puede cambiar de puesto');
+  expect(seccion()).not.toContain('No cumple');
+});

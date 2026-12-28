@@ -186,7 +186,7 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | 7.1c | Herramientas IEC y DEWA marcadas en perfil Colombia | Hecha |
 | 7.2a | Varios circuitos en una misma tubería | Hecha |
 | 7.2b | Varios circuitos en una bandeja | El art. 392 |
-| 7.3a | Barraje con inyección solar (regla del 120 %) | El art. 705 |
+| 7.3a | Barraje con inyección solar (regla del 120 %) | Hecha |
 | 7.3b | Batería en el unifilar y en la memoria | Los arts. 480, 690, 706 y 710 |
 | 7.3c | Análisis financiero solar | Hecha |
 | 7.4 | Guías de ducha y motor con el motor de cálculo | Hecha |
@@ -197,7 +197,7 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | 7.7a | Selector de operador de red | Hecha; los datos de otros operadores los pasa Julián |
 | 7.7b | Búsqueda del RETIE: cuidar y mejorar lo que ya hay | Hecha |
 
-**Orden sugerido:** todo lo que no esperaba nada ya está. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
+**Orden sugerido:** todo lo que no esperaba nada ya está. La 7.1a va apenas esté la clave. La 7.2b, la 7.3b y la 7.5a ya tienen sus páginas de la NTC 2050.
 
 El 25 dic 2026 Julián pidió seguir con estas de corrido, una por PR. Las seis están hechas, del #39 al #44.
 
@@ -249,12 +249,12 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
 
 **Ya está:** simulación anual, batería por balance de energía (`src/calc/fv/bateria.ts`), liquidación CREG 174 (`src/calc/co/creg174.ts`), precios y presupuesto. La regla del 120 % solo aparece como texto en las guías solares; ningún cálculo la revisa.
 
-- [ ] **7.3a Barraje con inyección solar.** Verificación de 705.12(B)(2)(3) en el tablero donde entra el inversor.
-  - **Falta:** separar en el tablero la corriente del barraje y la del interruptor principal (hoy es un solo dato, `ratedCurrentA`). La cuenta usa 125 % de la salida del inversor, y el 120 % solo vale con el interruptor solar en la punta opuesta al principal:
-    la app lo pregunta y lo deja en la memoria con el aviso que debe llevar el tablero. También las otras opciones del numeral, como la suma de interruptores.
-  - **Archivos:** nuevo `src/calc/co/barrajeSolar.ts`; `src/types.ts`, `src/model/pvFeeder.ts`, `src/components/studies/SolarStudy.tsx`, `src/docs/memoria.ts`, `src/guias/solarRed.ts` y `solarMicro.ts` (toman el número del cálculo).
-  - **Norma:** art. 705 por leer. Los ejemplos se arman cuando se confirme el texto.
-  - **Cierra cuando** un tablero que cumple, uno que no y uno que solo cumple con el interruptor en la punta opuesta dan lo esperado, y el que no cumple dice qué cambiar.
+- [x] **7.3a Barraje con inyección solar** (27 dic 2026). La página Solar y la memoria revisan 705.12(B)(2)(3) en cada tablero por donde pasa la energía, desde donde entra el inversor hasta el primero.
+  - **Los cuatro caminos del numeral, basta con uno:** (a) la suma cabe en el barraje, en cualquier puesto; (b) hasta el 120 % con el interruptor solar en la punta opuesta al principal; (c) la suma de los demás interruptores cabe en el barraje; (d) hasta el 120 % en una punta, en viviendas con el principal en el centro. El (e), con supervisión de ingeniería, no se calcula.
+  - **El tablero guarda el barraje aparte del principal** (`Board.barraje`). Sin el dato de la placa no se calcula: queda pendiente en la memoria.
+  - **Lo que no cumple dice qué cambiar:** el puesto, el barraje mínimo, un principal menor si la demanda cabe, un inversor más pequeño o conectarse antes del principal, 705.12(A).
+  - **Las guías solares** toman el número del cálculo. Lo que citan de los arts. 690 y 705 ya se leyó en la norma; la de sistemas aislados sigue con su aviso hasta la 7.3b.
+  - **Archivos:** `src/calc/co/barrajeSolar.ts` (la cuenta), `src/model/barrajeSolar.ts` (los datos del proyecto), `src/components/BarrajeFuente.tsx`.
 - [ ] **7.3b Batería en el unifilar y en la memoria.** El unifilar ya sabe dibujar una batería, pero el sistema solar no la crea y la memoria no la nombra.
   - **Falta:** datos eléctricos de la batería (tensión CC, corriente máxima, química, cortocircuito del fabricante), protección y desconexión en CC y en CA, conductores con la Tabla 3.5.b del RETIE, y crear todo en el unifilar desde la página Solar.
   - **Norma:** el RETIE L3 3.17.3 ya está en la app (desconexión a la vista, limitador de corriente, umbrales por química). Los arts. 480, 690, 706 y 710 de la NTC 2050 están por leer: sin ellos no se cierra el dimensionamiento.

@@ -118,13 +118,19 @@ export function supplyAllowedA(project: Project, board: Board): number | undefin
   return nivel.basis === 'calculated' && !nivel.trafo ? (board.supply!.ratedKva! * 1000) / (factorPotencia(project) * boardVoltageV(project, board.id)) : undefined;
 }
 
+/** The board's demand current, A. */
+export function boardDemandA(project: Project, boardId: string, demandKva?: number): number {
+  const boardV = boardVoltageV(project, boardId);
+  // Trifilar: la fase más cargada, que en una casa puede llevar mucho más que el promedio.
+  if (esTrifilar(project)) { const pq = boardPhasePQ(project, boardId, new Set(), false, true); return (Math.max(Math.hypot(pq.R.p, pq.R.q), Math.hypot(pq.Y.p, pq.Y.q)) * 1000) / faseNeutro_V(project, boardV); }
+  const t = demandKva === undefined ? boardTotals(project, boardId) : undefined;
+  return ((t ? Math.hypot(t.demandKw, t.demandKvar) : demandKva!) * 1000) / (factorPotencia(project) * boardV);
+}
+
 export function boardSummary(project: Project, board: Board): BoardSummary {
   const totals = boardTotals(project, board.id);
   const demandKva = Math.hypot(totals.demandKw, totals.demandKvar);
-  const boardV = boardVoltageV(project, board.id);
-  // Trifilar: la fase más cargada, que en una casa puede llevar mucho más que el promedio.
-  const pq = esTrifilar(project) ? boardPhasePQ(project, board.id, new Set(), false, true) : undefined;
-  const currentA = pq ? (Math.max(Math.hypot(pq.R.p, pq.R.q), Math.hypot(pq.Y.p, pq.Y.q)) * 1000) / faseNeutro_V(project, boardV) : (demandKva * 1000) / (factorPotencia(project) * boardV);
+  const boardV = boardVoltageV(project, board.id), currentA = boardDemandA(project, board.id, demandKva);
   const ratedA = boardRatedA(board);
   const loadingPct = ratedA ? (currentA / ratedA) * 100 : undefined;
   const voltagePct = 100 - upstreamVoltageDropPct(project, board.id);

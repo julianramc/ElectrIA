@@ -3,7 +3,7 @@ import type { DatosEsquema, HiloEsquema } from '../ui/design';
 import { retie } from './comun';
 import { cadena, idsPaneles, idsSerie, techoSolar } from './solar3d';
 import {
-  APAGADO_RAPIDO, AVISO_BATERIA, AVISO_SOLAR, CABLE_SOLAR, CANALIZACION, CREG_174, FUENTE_EPM, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_POR_CONFIRMAR, PARAR_SOLAR, pasosPaneles, pasosTecho, PERMISO_RED, RAYOS, ROTULO_PANELES, TECHO
+  APAGADO_RAPIDO, AVISO_BATERIA, AVISO_SOLAR, BARRAJE_SOLAR, CABLE_SOLAR, CANALIZACION, CREG_174, FUENTE_EPM, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_LEIDA, PARAR_SOLAR, pasosPaneles, pasosTecho, PERMISO_RED, RAYOS, ROTULO_PANELES, TECHO
 } from './solarComun';
 import { ejemplo5kW } from './solarRed';
 import type { Guia } from './tipos';
@@ -133,6 +133,7 @@ export const SOLAR_HIBRIDO: Guia = {
             'Paneles en serie: la suma de los Voc en la madrugada más fría, por debajo del máximo del inversor. En los híbridos suele ser de 450 a 500 V.',
             entrega ? `Alterna: uno de 5 kW a 240 V da ${x.corriente} A y lleva ${x.breaker} A y ${x.calibre} AWG. Pero la entrada de red también alimenta el respaldo, así que manda la corriente de paso que diga la ficha.`
               : 'Alterna: la entrada lleva la corriente de la casa más la del cargador. Usa el breaker que pide la ficha, no el de la potencia nominal.',
+            ...(entrega ? [BARRAJE_SOLAR] : []),
             'Breaker de la batería: el de la ficha del inversor. Uno de 5 kW a 48 V toma más de 100 A. Debe ser de continua, y cortar la corriente de cortocircuito de la batería.', APAGADO_RAPIDO, RAYOS
           ]
         },
@@ -199,7 +200,7 @@ export const SOLAR_HIBRIDO: Guia = {
       ],
       referencias: [retie('3.17.23'), retie('3.17.21'), retie('3.17.3'), retie('3.17.27'), retie('3.18.3'), retie('Tabla 3.5.b'), ntc('690'), ntc('705.12'), ...(entrega ? [CREG_174] : [])],
       fuentes: [entrega ? 'Deye SUN-5/6/8/10/12K-SG05LP2, inversor híbrido' : 'Growatt SPF 3500 y 5000 ES, inversor cargador', 'Pylontech US5000, batería de litio', 'Stäubli, conectores MC4', 'LONGi, instalación de paneles', 'Enstall ClickFit EVO, estructura', ...(entrega ? [FUENTE_EPM] : [])],
-      salvedad: NTC_POR_CONFIRMAR
+      salvedad: NTC_LEIDA
     };
   }
 };

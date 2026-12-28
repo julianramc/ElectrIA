@@ -7,7 +7,7 @@ import { areaConductor_mm2 } from '../calc/co/tuberia';
 import { montar } from '../equipos3d/montar';
 import { ejemploBombeo } from './solarBombeo';
 import { microsPorRamal } from './solarMicro';
-import { ejemplo5kW } from './solarRed';
+import { barrajeEjemplo, ejemplo5kW } from './solarRed';
 import type { Elegido, Guia } from './tipos';
 import { GUIAS } from '.';
 
@@ -349,6 +349,10 @@ describe('sistemas solares', () => {
     expect([c.fase.a, c['fase-2'].a, c.neutro]).toEqual(['tablero.fase', 'tablero.fase2', undefined]);
     expect(ejemplo5kW(240)).toEqual({ corriente: '20,8', breaker: 30, calibre: '10' });
     expect(ejemplo5kW(208)).toMatchObject({ corriente: '24', breaker: 35 });
+    // Barraje y principal de 100 A dejan 20 A; 5 kW piden 1,25 × 20,8 = 26 A (NTC 2050, 705.12(B)(2)(3)(b)).
+    expect(barrajeEjemplo(240)).toMatchObject({ quedan_A: 20, cumple: false });
+    expect(barrajeEjemplo(240).pide_A).toBeCloseTo(26.04, 2);
+    expect(JSON.stringify(guia('solar-red').armar({ red: '240', techo: 'teja' }).previo)).toContain('quedan 20 A, y uno de 5 kW pide 26: no cabe');
     const y208 = colores.sistemas.find((s) => s.id === '3fy-208-120')!.fases!, d = cables('solar-red', { red: '208', techo: 'teja' });
     for (const id of ['fase', 'fase-2']) expect(y208).toContain(d[id].color);
   });

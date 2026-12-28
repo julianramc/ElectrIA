@@ -17,6 +17,7 @@ import { instalacionFv, type InstalacionFv } from '../../calc/fv/instalacion';
 import { costoSolarDelPresupuesto } from '../../calc/fv/costoPresupuesto';
 import { disenoFv, tarifaCregDe } from '../../calc/fv/proyecto';
 import { resumenRadiacion, type DatosSolares } from '../../calc/fv/datosSolares';
+import BarrajeFuente from '../BarrajeFuente';
 import ConsumoBateria from '../ConsumoBateria';
 import EnergiaAnual from '../EnergiaAnual';
 import ExcedentesCreg from '../ExcedentesCreg';
@@ -217,6 +218,7 @@ export default function SolarStudy({ project, onChange, onStatus, onGuia }: {
         <button className="chip primary" disabled={!r.inverters} onClick={addToSld}>{existing ? tr`Update ${pvId}` : tr`Add ${pvId} to the SLD`}</button>
         <span className="m">{tr`A generation feeder of ${txt.plain(acKw, 1)} kW with its breaker and cable sized — it then appears in the studies and schedules.`}</span>
       </div>
+      {co && conn?.ok && <BarrajeFuente project={project.pv ? project : { ...project, pv: s }} onChange={onChange} />}
     </Page>
   );
 }
