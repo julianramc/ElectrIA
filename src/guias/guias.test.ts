@@ -258,9 +258,9 @@ describe('ducha y motor calculados', () => {
     expect(guia('ducha').armar({ red: 'ff', potencia: '5500', distancia: '10' }).calculo).toMatchObject({ principal: { valor: null }, advertencias: ['Potencia de la ducha: escribe un número entre 1 y 12 kW.'] });
   });
 
-  it('el motor trifásico avisa que su tabla está por confirmar desde 3 HP', () => {
+  it('el motor trifásico ya no avisa que su tabla está por confirmar', () => {
     const avisos = (hp: string) => guia('motor').armar({ conexion: 'triangulo', 'potencia-hp': hp, distancia: '10', placa: '5' }).calculo!.advertencias.join();
-    expect([avisos('2').includes('pendiente'), avisos('3').includes('pendiente')]).toEqual([false, true]);
+    expect([avisos('2').includes('pendiente'), avisos('3').includes('pendiente')]).toEqual([false, false]);
   });
 
   it('en 3D el cable se ve más grueso en la proporción real de su calibre', () => {

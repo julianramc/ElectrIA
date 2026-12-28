@@ -39,7 +39,7 @@ describe('circuito de un motor', () => {
     expect(r({ tension_V: 380 }).advertencias[0]).toContain('380 V');
     expect(r({ tension_V: 120 }).valor).toBeNull(); // 25 hp no viene a 115 V
     expect(r({ placa_A: 0 }).valor).toBeNull();
-    expect(r({}).advertencias.some((a) => a.includes('página 424'))).toBe(true);
+    expect(r({}).advertencias).toEqual([]);
   });
   it('la tabla es coherente: 208 V es 1,1 veces 230 V, y 460 V la mitad', () => {
     for (const f of potencias(3)) {

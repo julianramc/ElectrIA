@@ -2,30 +2,14 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 27 dic 2026 · Rama: `fase-7-7b-busqueda` (parte de `fase-7-7a-operadores`, la del PR 43) · Base: LV Design Studio v2.559.0
+Actualizado: 27 dic 2026 · Rama: `fase-7-motores-trifasicos` (parte de `main`) · Base: LV Design Studio v2.559.0
 
 **Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, la 7.3c, análisis financiero solar, la 7.6b, lista de pre-inspección RETIE, la 7.7a, selector de operador de red, y la 7.7b, búsqueda del RETIE.
-El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está, sin unir ningún PR. Faltan la 7.1a (clave del APK) y la 7.2b, la 7.3a, la 7.3b y la 7.5a (páginas de la NTC 2050). Lo que se encontró al planear la fase está abajo, en «Fase 7».
+El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está en `main`. Faltan la 7.1a (clave del APK) y la 7.2b, la 7.3a, la 7.3b y la 7.5a, que ya tienen sus páginas de la NTC 2050. Lo que se encontró al planear la fase está abajo, en «Fase 7».
 
 **De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
-**Orden para unir los PR.** Ya están en `main` del #1 al #27 y el #29. El #28, el #30 y el #31 se cerraron sin unir: los reemplaza el #32.
-
-1. **#32** (`guias-e-ia` a `main`): IA, guías solares, luminaria de calle y firma fija.
-2. **#33** (`fase-7-plan`): el plan de la Fase 7. Va encima del #32.
-3. **#34** (`fase-7-2a-tuberia-compartida`): la 7.2a. Va encima del #33.
-4. **#35** (`fase-7-aislamiento-90`), que va encima del #34.
-5. **#36** (`fase-7-6a-respaldo-completo`): la 7.6a. Va encima del #35.
-6. **#37** (`fase-7-1c-criterio-iec`): la 7.1c. Va encima del #36.
-7. **#38** (`fase-7-1b-enlaces-windows`): la 7.1b. Va encima del #37.
-8. **#39** (`fase-7-4-guias-calculadas`): la 7.4. Va encima del #38.
-9. **#40** (`fase-7-5b-retilap`): la 7.5b. Va encima del #39.
-10. **#41** (`fase-7-3c-financiero`): la 7.3c. Va encima del #40.
-11. **#42** (`fase-7-6b-preinspeccion`): la 7.6b. Va encima del #41.
-12. **#43** (`fase-7-7a-operadores`): la 7.7a. Va encima del #42.
-13. **#44** (`fase-7-7b-busqueda`): la 7.7b. Va encima del #43.
-
-Cada uno parte del anterior: al unir uno, se le cambia la base al siguiente a `main`. Los demás de la Fase 7 salen de `main` cuando estos estén unidos.
+**Todo está en `main`,** hasta el #44 (27 dic 2026). Lo que sigue de la Fase 7 sale de ahí, una rama y un PR por tarea.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -388,7 +372,7 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.7 de `FASES.md`). Van en para
   - **No incluye:** piscinas, clínicas, obras ni las excepciones de 210.8 (deshielo, alarmas, industria con personal calificado).
   - **Coordinación (`coordinacion.ts`):** por corriente, razón de 1,6 o más en sobrecarga. Es condición de los fabricantes (guía de Schneider), no de una norma: menos de 1,6 sale "Revisar". En cortocircuito dice hasta qué corriente dispara solo el de abajo.
     GM-14 de EPM trata fusibles y reconectadores de media tensión: va con la 4.1.
-  - **Motores (`motor.ts`):** sección 430. **Pendiente de confirmar:** la copia digital corta la tabla 430.250 después de 2 hp. De 3 a 200 hp los valores son los del NEC publicado y el resultado lo avisa. La norma confirma cuatro en sus ejemplos. Página 425 del PDF.
+  - **Motores (`motor.ts`):** sección 430. La tabla 430.250 se confirmó el 27 dic 2026 en la página 424: los 48 valores de 3 a 200 hp a 208, 230 y 460 V son los que ya usaba la app.
   - **Comprobado:** ejemplo D8 de la NTC 2050 completo (tres protecciones y sus topes), uno de EC&M y uno de Bussmann.
 - [x] **3.2** Cortocircuito en baja tensión. Sección nueva en la página Protección y tarjeta en Cálculos rápidos.
   - **Cálculo (`cortocircuito.ts`):** IEC 60909, que es la que pide GM-10 de EPM: c = 1,05 para la máxima y 0,95 para la mínima. En 120/240 V saca la falla entre fases con el devanado completo y la de fase a neutro con medio devanado, y manda la mayor.
@@ -612,7 +596,7 @@ Al contrastar el pedido con el código y las normas quedó esto, para no repetir
   - **Una página nueva** no compila hasta que declare su criterio. Al adaptar una a la NTC 2050 se pasa a `co(...)` y la etiqueta desaparece de todas partes.
   - **Un documento nuevo** con cálculo de otra norma pasa su marca a `printDoc({ marca })`. Los formularios de otros países se quitan en `catalogueOf` (`exportCatalogue.ts`).
   - **Un valor por defecto** que dependa del país se decide por `project.perfil`, o por `enColombia()` donde no llega el proyecto. En `src/calc/co/heredados.test.ts` están los que se corrigieron.
-- **Normas por leer:** arts. 392, 460, 480, 625, 690, 705, 706 y 710 y la Tabla 430.250 de la NTC 2050, con sus páginas en `FASES.md`.
+- **Normas por leer:** arts. 392, 480, 625, 690, 705, 706 y 710 de la NTC 2050. Julián dejó un extracto en su Drive el 27 dic 2026, completo salvo el final del 710 (p. 838). El 460 sigue sin copia.
 
 **Estado de las pruebas al cerrar la 7.4** (Linux, Node 22.24, 25 dic 2026): `npm test`, 10.311 pasan, 17 omitidas y 0 fallan; `typecheck`, `lint`, `check:normas` y `check:privacy` pasan.
 

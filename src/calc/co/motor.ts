@@ -14,7 +14,7 @@ export const FUSIBLES_A: readonly number[] = [1, 3, 6, 10, ...INTERRUPTORES_A, 6
 export type DispositivoMotor = 'interruptor' | 'fusible-retardo' | 'fusible-rapido';
 export const DISPOSITIVOS = tabla.proteccion as readonly { id: DispositivoMotor; nombre: string; nominal_pct: number; tope_pct: number; topeMas100A_pct?: number }[];
 
-interface Fila { nombre: string; potencia_hp: number; corriente_A: Partial<Record<string, number>>; pendiente?: boolean }
+interface Fila { nombre: string; potencia_hp: number; corriente_A: Partial<Record<string, number>> }
 export const potencias = (fases: 1 | 3): readonly Fila[] => (fases === 3 ? tabla.trifasicos : tabla.monofasicos) as readonly Fila[];
 
 /** Un HP eléctrico son 746 W exactos (NIST, SP 811, apéndice B.8). */
@@ -90,6 +90,5 @@ export function circuitoMotor(p: PedidoMotor): Resultado<CircuitoMotor | null> {
   ];
   const advertencias: string[] = [];
   if (p.placa_A === undefined) advertencias.push('El relé se ajusta con la corriente de la placa. Aquí se usó la de la tabla: escribe la de tu motor.');
-  if (fila.pendiente) advertencias.push('Corriente de tabla pendiente de confirmar contra la página 424 de la norma.');
   return { valor: { corriente_A, conductor_A, calibre: c.calibre, seccion_mm2: c.seccion_mm2, proteccion_A, maximo_A, rele_A, releMaximo_A }, pasos, advertencias, referencias };
 }
