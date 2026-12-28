@@ -109,3 +109,18 @@ it('la cinta sigue completa en un proyecto IEC y para quien la escoge en Ajustes
   await espera('la lista de siempre', () => !!boton('Casa guardada') || texto().includes('Casa guardada'));
   expect(document.querySelector('.or-barra')).toBeNull();
 });
+
+it('después de una casa se abre un proyecto IEC, y al revés', async () => {
+  await saveProjectFile(undefined, migrateProject({ ...structuredClone(sampleProject), id: 'torre', name: 'Torre IEC' }));
+  await saveProjectFile(undefined, migrateProject({ ...viviendaEjemplo(), id: 'casa-guardada', name: 'Casa guardada' }));
+  setPerfil(undefined);
+  await abrir();
+  await toca('Casa guardada');
+  await espera('los circuitos', () => document.querySelectorAll('.or-tabla tbody tr').length === 8);
+  await act(async () => document.querySelector<HTMLElement>('.or-barra button')!.click());
+  await toca('Torre IEC');
+  await espera('la cinta', () => !!document.querySelector('.ribbon-tabs'));
+  await toca('Proyectos');
+  await toca('Casa guardada');
+  await espera('la casa otra vez', () => !!document.querySelector('.or-pasos'));
+});
