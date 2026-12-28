@@ -267,7 +267,8 @@
   .or-marca { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 4px; }
   .or-marca > svg { color: var(--ed-acento); }
   .or-marca b { font: 600 18px/1.3 var(--ed-letra-titulo); }
-  .or-inicio-titulo .or-accion { padding: 0 8px; font-size: 14px; }
+  .or-inicio-titulo { column-gap: 2px; }
+  .or-inicio-titulo .or-accion { padding: 0 6px; font-size: 14px; }
   .or-que { grid-template-columns: minmax(0, 1fr); margin-top: 14px; }
   .or-que button { grid-template-columns: 26px minmax(0, 1fr) 18px; gap: 14px; padding: 15px 16px; }
   .or-que b { font-size: 17px; }
