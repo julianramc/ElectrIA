@@ -3,6 +3,7 @@ import { torreColombia } from '../../tests/fixtures/torreColombia';
 import { setPerfil } from '../calc/perfilActivo';
 import { runCalculations } from '../calc/runs';
 import { viviendaEjemplo } from '../data/viviendaEjemplo';
+import { loadScheduleRows } from '../docs/loadScheduleDoc';
 import { usarDiccionario } from '../idioma';
 import es from '../idioma/es.json';
 import { nuevoEnColombia } from '../model/perfil';
@@ -22,11 +23,15 @@ describe('la tabla de circuitos', () => {
   it('dice cada circuito como en la obra, con los números del motor', () => {
     const filas = filasDe(viviendaEjemplo(), 'TD-1');
     expect(filas.map((f) => [f.numero, f.nombre, f.salidas, f.carga_W, f.breaker_A, f.polos, f.cable, f.largo_m, +f.caida_pct.toFixed(2), f.estado])).toEqual([
-      [1, 'Alumbrado zona social', '8 luces', 800, 15, 1, '14 AWG', 18, 2.7, 'cumple'], [2, 'Tomas sala y comedor', '8 tomas', 1440, 15, 1, '12 AWG', 20, 3.29, 'cumple'],
-      [3, 'Alumbrado alcobas', '7 luces', 700, 15, 1, '14 AWG', 22, 2.85, 'cumple'], [4, 'Tomas alcobas', '8 tomas', 1440, 15, 1, '12 AWG', 24, 3.83, 'cumple'],
-      [5, 'Tomas cocina', '3 tomas', 1500, 20, 1, '12 AWG', 10, 2.02, 'cumple'], [6, 'Lavadora y plancha', '1 toma', 1500, 20, 1, '12 AWG', 12, 2.29, 'cumple'],
-      [7, 'Calentador de agua', '1 equipo, 240 V', 3500, 20, 2, '12 AWG', 14, 1.75, 'cumple'], [8, 'Aire acondicionado', '1 equipo, 240 V', 1400, 15, 2, '12 AWG', 16, 1.15, 'cumple']
+      ['1', 'Alumbrado zona social', '8 luces', 800, 15, 1, '14 AWG', 18, 2.7, 'cumple'], ['2', 'Alumbrado alcobas', '7 luces', 700, 15, 1, '14 AWG', 22, 2.85, 'cumple'],
+      ['3', 'Tomas sala y comedor', '8 tomas', 1440, 15, 1, '12 AWG', 20, 3.29, 'cumple'], ['4', 'Tomas alcobas', '8 tomas', 1440, 15, 1, '12 AWG', 24, 3.83, 'cumple'],
+      ['5', 'Tomas cocina', '3 tomas', 1500, 20, 1, '12 AWG', 10, 2.02, 'cumple'], ['6', 'Lavadora y plancha', '1 toma', 1500, 20, 1, '12 AWG', 12, 2.29, 'cumple'],
+      ['9-11', 'Calentador de agua', '1 equipo, 240 V', 3500, 20, 2, '12 AWG', 14, 1.75, 'cumple'], ['10-12', 'Aire acondicionado', '1 equipo, 240 V', 1400, 15, 2, '12 AWG', 16, 1.15, 'cumple']
     ]);
+  });
+  it('numera y ordena igual que el cuadro de cargas', () => {
+    const p = viviendaEjemplo(), cuadro = loadScheduleRows(p, 'TD-1')!.entries.flatMap((e) => (e.type === 'circuit' ? [e.row.ref] : []));
+    expect(filasDe(p, 'TD-1').map((f) => f.numero)).toEqual(cuadro);
   });
   it('el tablero de circuitos sale antes que el medidor, y el medidor muestra su alimentador', () => {
     const p = viviendaEjemplo();
@@ -60,7 +65,7 @@ describe('agregar y cambiar circuitos', () => {
   it('el circuito nuevo entra en la fase con menos carga y no repite el nombre', () => {
     let p = nuevo('casa');
     for (const tipo of ['tomas', 'tomas', 'alumbrado', 'tomas'] as const) p = agregarCircuito(p, 'TD-1', { tipo }).project;
-    expect(filasDe(p, 'TD-1').map((f) => [f.nombre, f.fase])).toEqual([['Tomas', 'A'], ['Tomas 2', 'B'], ['Alumbrado', 'A'], ['Tomas 3', 'B']]);
+    expect(filasDe(p, 'TD-1').map((f) => [f.numero, f.nombre, f.fase])).toEqual([['1', 'Tomas', 'A'], ['2', 'Alumbrado', 'A'], ['3', 'Tomas 2', 'B'], ['4', 'Tomas 3', 'B']]);
   });
   it('al cambiar el largo, la app vuelve a escoger el cable; si se fija a mano, lo respeta', () => {
     const p = viviendaEjemplo(), id = de(p, 'Tomas alcobas').id, largo = editarCircuito(p, id, { largo_m: 60 });
