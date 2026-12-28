@@ -29,6 +29,7 @@ import SidePanel from './components/SidePanel';
 import InspectorPanel from './components/InspectorPanel';
 import FeederForm from './components/FeederForm';
 import BoardForm from './components/BoardForm';
+const LeccionCurso = lazy(() => import('./components/aprender/Leccion'));
 const BomView = lazy(() => import('./components/docs/BomView'));
 import { exportDss } from './engines/opendss/exportDss';
 const EngineCompare = lazy(() => import('./components/EngineCompare'));
@@ -128,6 +129,7 @@ import { tablerosDe } from './orden/circuitos';
 import { armar, clase } from './orden/crear';
 import { avance, revisar } from './orden/pendientes';
 import { guardarRecuerdo, leerRecuerdo } from './orden/recuerdo';
+import { contenido, leccion, proyectoDe, queSigue, type Leccion } from './aprender/curso';
 import { avanzar, type Practica } from './aprender/practica';
 import { PRIMERA_CASA } from './aprender/primeraCasa';
 import { anotar, leerProgreso } from './aprender/progreso';
@@ -381,8 +383,11 @@ export default function App() {
   const [detailsFor, setDetailsFor] = useState<{ file: string; project: Project } | null>(null);
   // Unsaved changes: the project differs from the one last saved or opened.
   const [saved, setSaved] = useState<Project | null>(project);
+  // La práctica que se está haciendo y con qué proyecto empezó. La de una lección trae el suyo, y guarda lo que estaba abierto para volver a ponerlo.
+  const [practica, setPractica] = useState<{ de: Practica; hechas: number; antes: Project; leccion?: string; previo?: { project: Project; file?: string; stamp?: FileStamp | null } }>();
+  const enPractica = !!practica?.previo && project.id === practica.antes.id && !currentFile; // de práctica y sin guardar: no se pregunta por él
   // "Unsaved" means the content differs from what was saved — undoing back to the saved state is clean again.
-  const dirty = useUnsaved(project, saved);
+  const dirty = useUnsaved(project, saved) && !enPractica;
   /** What the open file was when read or last saved (desktop): a different file on disk is a conflict. */
   const fileStamp = useRef<FileStamp | null | undefined>(undefined);
   const [saveState, setSaveState] = useState<{ kind: 'idle' | 'saving' | 'failed'; msg?: string }>({ kind: 'idle' });
@@ -407,7 +412,7 @@ export default function App() {
   const [nameAsk, setNameAsk] = useState<{ title: string; note?: string; initial: string; okLabel: string; then: (name: string) => void } | null>(null);
   // For timers and window events, which outlive a render.
   const live = useRef({ project, saved, currentFile, recoveries });
-  live.current = { project, saved, currentFile, recoveries };
+  live.current = { project: enPractica && saved ? saved : project, saved, currentFile, recoveries };
   // Changes the app makes by itself (the database syncing) don't count as
   // the user's unsaved changes when there were none.
   const adoptNext = useRef(false);
@@ -422,8 +427,7 @@ export default function App() {
   const [subOffer, setSubOffer] = useState<SubmissionOffer | null>(null);
   const [subDraft, setSubDraft] = useState<Submission | undefined>();
   useEffect(() => onSubmissionOffer(setSubOffer), []);
-  const [practica, setPractica] = useState<{ de: Practica; hechas: number; antes: Project }>(); // la que se está haciendo, y con qué proyecto se empezó
-  const [progreso, setProgreso] = useState(leerProgreso), [ayudaCinta, setAyudaCinta] = useState(false);
+  const [progreso, setProgreso] = useState(leerProgreso), [ayudaCinta, setAyudaCinta] = useState(false), [leccionId, setLeccionId] = useState<string>(), [porPracticar, setPorPracticar] = useState<Leccion>(); // la lección abierta en Aprender, y la que se va a practicar
   const [creando, setCreando] = useState(false); // la pantalla de proyecto nuevo de los cinco pasos
   const [circuitoPedido, setCircuitoPedido] = useState<string>(); // el circuito que se abre al llegar a Cargas desde Revisar
   const [herramientas, setHerramientas] = useState(false); // la cinta de una pantalla que la guarda, abierta
@@ -1890,21 +1894,41 @@ export default function App() {
   const enBlancoCo = useMemo(() => nuevoEnColombia(newProject('Cuentas sueltas'), '1f3h-120-240'), []), paraCuentas = conOrden && !enPasos ? enBlancoCo : project;
   const guardado: Guardado = saveState.kind === 'saving' ? 'guardando' : saveState.kind === 'failed' ? 'fallo' : dirty || !currentFile ? 'sin-guardar' : 'guardado';
   const pasoAqui = pasoDe(view), hayAbierto = !!currentFile || dirty;
-  useEffect(() => { if (enPasos && pasos && pasoAqui && project.id) guardarRecuerdo(project.id, { vista: view, pasos }); }, [enPasos, pasos, pasoAqui, project.id, view]);
+  useEffect(() => { if (enPasos && pasos && pasoAqui && project.id && !enPractica) guardarRecuerdo(project.id, { vista: view, pasos }); }, [enPasos, enPractica, pasos, pasoAqui, project.id, view]);
 
   // Una práctica avanza sola: mira el proyecto cuando la escritura da un respiro, y pasa a la tarea siguiente.
   useEffect(() => {
     if (!practica) return;
+    if (practica.previo && project.id !== practica.antes.id) { setPractica(undefined); return; } // se abrió otro proyecto: la práctica se deja
     const hechas = avanzar(practica.de, practica.hechas, { project: paraRevisar, vista: view, guardado: guardado === 'guardado', antes: practica.antes });
     if (hechas === practica.hechas) return;
     setPractica({ ...practica, hechas });
     if (hechas === practica.de.tareas.length) setProgreso(anotar(practica.de.id, { practica: true }));
-  }, [practica, paraRevisar, view, guardado]);
+  }, [practica, project.id, paraRevisar, view, guardado]);
   useEffect(() => { if (view !== 'help') setAyudaCinta(false); }, [view]);
-  const empezarPrimeraCasa = () => { setPractica({ de: PRIMERA_CASA, hechas: 0, antes: project }); setView(PRIMERA_CASA.abre); };
+  const leccionAbierta = leccion(leccionId), practicando = practica && practica.hechas < practica.de.tareas.length ? practica.hechas : undefined;
+  const abrirLeccion = (id: string | undefined) => { setLeccionId(id); setView('help'); };
+  /** La práctica de una lección, en su propio proyecto. Lo que está abierto se vuelve a poner al salir, como quedó guardado. */
+  const practicar = (l: Leccion) => guard('empezar la práctica', () => setPorPracticar(l));
+  useEffect(() => {
+    if (!porPracticar) return;
+    const de = contenido(porPracticar).practica!, antes = proyectoDe(de), previo = practica?.previo ?? { project: saved ?? project, file: currentFile, stamp: fileStamp.current };
+    setPorPracticar(undefined);
+    loadIntoApp(antes, undefined, '');
+    setPractica({ de, hechas: 0, antes, leccion: porPracticar.id, previo });
+    setView(de.abre);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al pedirla: lo demás se toma como está en ese momento
+  }, [porPracticar]);
+  const reponer = () => { if (practica?.previo && project.id === practica.antes.id) loadIntoApp(practica.previo.project, practica.previo.file, '', practica.previo.stamp); };
+  const empezarPrimeraCasa = () => { reponer(); setPractica({ de: PRIMERA_CASA, hechas: 0, antes: practica?.previo?.project ?? project }); setView(PRIMERA_CASA.abre); };
+  const salirDePractica = (terminada: boolean) => guard('salir de la práctica', () => {
+    reponer();
+    setPractica(undefined);
+    if (practica?.leccion || terminada) abrirLeccion(practica?.leccion);
+  });
   /** Desde Aprender: un paso de un proyecto necesita un proyecto abierto. */
   const irAAprendido = (v: MainView) => {
-    if (lugarDe(v) || (enPasos && hayAbierto)) setView(v);
+    if (lugarDe(v) || (enPasos && (hayAbierto || enPractica))) setView(v);
     else { setView('projects'); setStatus('Primero abre o crea un proyecto. Después, la misma ayuda sale en cada paso.'); }
   };
 
@@ -2208,7 +2232,7 @@ export default function App() {
   const marco = conOrden && (home || enPasos), alAbrir: MainView = enPasos ? leerRecuerdo(project.id)?.vista ?? 'cargas' : 'dashboard';
   return (
     <div className={`app-root${home ? ' home' : ''}${marco ? ' orden' : ''}${creando ? ' creando' : ''}`} data-doc-id="app-shell">
-      {marco && <BarraLugares activo={lugarDe(view)?.id ?? 'proyectos'} onIr={(v) => { setGuiaInicial(undefined); setCreando(false); setView(v); }} onAjustes={() => setShowPrefs(true)} />}
+      {marco && <BarraLugares activo={lugarDe(view)?.id ?? 'proyectos'} onIr={(v) => { setGuiaInicial(undefined); setCreando(false); if (v === 'help' && view === 'help') setLeccionId(undefined); setView(v); }} onAjustes={() => setShowPrefs(true)} />}
       {marco && home && view !== 'projects' && hayAbierto && (
         <div className="or-volver" lang="es"><button type="button" className="or-accion" onClick={() => setView(antesDeConsulta.current === 'projects' ? alAbrir : antesDeConsulta.current)}><ArrowLeft size={18} aria-hidden="true" />Volver a {project.name}</button></div>
       )}
@@ -2233,7 +2257,7 @@ export default function App() {
         </>
       )}
       {marco && practica && (view !== 'help' || practica.hechas === practica.de.tareas.length) && (
-        <Tira practica={practica.de} hechas={practica.hechas} vista={creando ? 'projects' : view} botonFin="Volver a Aprender" onIr={setView} onSalir={() => setPractica(undefined)} onFin={() => { setPractica(undefined); setView('help'); }} />
+        <Tira practica={practica.de} hechas={practica.hechas} vista={creando ? 'projects' : view} botonFin={practica.leccion ? 'Volver a la lección' : 'Volver a Aprender'} onIr={setView} onSalir={() => salirDePractica(false)} onFin={() => salirDePractica(true)} />
       )}
       {marco && <Aviso texto={status} />}
       {!marco && <div className="top">
@@ -2548,8 +2572,11 @@ export default function App() {
               }} />}
             {view === 'guias' && <GuiasInstalacion key={guiaSolar?.guia ?? guiaInicial} inicial={guiaInicial} delProyecto={guiaSolar} onVolver={conOrden && !guiaSolar && !guiaInicial ? undefined : () => { setGuiaInicial(undefined); setView(guiaSolar ? 'solar' : conOrden ? antesDeConsulta.current : 'projects'); }} />}
             {view === 'consulta' && <Consulta onVolver={conOrden ? undefined : () => setView(antesDeConsulta.current)} />}
-            {view === 'help' && conOrden && !ayudaCinta && <Aprender progreso={progreso} enCurso={practica && practica.hechas < practica.de.tareas.length ? practica.hechas : undefined} onIr={irAAprendido} onNovedades={showLatestRelease} onAyudaCompleta={() => setAyudaCinta(true)}
-              onEmpezar={() => (practica && practica.hechas < practica.de.tareas.length ? setView(practica.de.tareas[practica.hechas].en) : empezarPrimeraCasa())} />}
+            {view === 'help' && conOrden && !ayudaCinta && !leccionAbierta && <Aprender progreso={progreso} enCurso={practica?.leccion ? undefined : practicando} onLeccion={abrirLeccion} onIr={irAAprendido} onNovedades={showLatestRelease} onAyudaCompleta={() => setAyudaCinta(true)}
+              onEmpezar={() => (practicando !== undefined && !practica!.leccion ? setView(practica!.de.tareas[practicando].en) : empezarPrimeraCasa())} />}
+            {view === 'help' && conOrden && !ayudaCinta && leccionAbierta && <LeccionCurso key={leccionAbierta.id} leccion={leccionAbierta} hecho={progreso[leccionAbierta.id]} enCurso={practica?.leccion === leccionAbierta.id ? practicando : undefined}
+              onPracticar={() => (practicando !== undefined && practica!.leccion === leccionAbierta.id ? setView(practica!.de.tareas[practicando].en) : practicar(leccionAbierta))} onEjercicio={() => setProgreso(anotar(leccionAbierta.id, { practica: true }))}
+              onMarca={(marca) => setProgreso(anotar(leccionAbierta.id, { marca }))} onAbrir={abrirLeccion} onLista={() => setLeccionId(undefined)} onGuia={(id) => { setGuiaInicial(id); setView('guias'); }} />}
             {view === 'help' && (!conOrden || ayudaCinta) && <HelpView project={project} run={run} stale={staleKeys} saved={!!currentFile && !dirty} onGo={(v) => (v === 'settings' ? setShowSettings(true) : setView(v))} onWhatsNew={showLatestRelease} />}
             {view === 'dashboard' && (
               <ProjectDashboard
@@ -2675,7 +2702,7 @@ export default function App() {
               );
               if (!conOrden) return lista;
               if (creando) return <NuevoProyecto usados={projectList.map((m) => m.name)} onCrear={crearPorPasos} onVolver={() => setCreando(false)} onCompleto={() => guard(tr('starting a new project'), () => setWizard(true))} />;
-              return <Inicio lista={projectList} recientes={recent} administrar={lista} onNuevo={startNewProject} onIr={setView} onSeguir={setView} onAbrir={openProject} onAbrirArchivo={pickAndOpen} onEjemplo={abrirEjemplo} onAjustes={() => setShowPrefs(true)} onJunior={hayIA() ? abrirJunior : undefined} lateral={!progreso[PRIMERA_CASA.id] && !practica ? <TarjetaAprender onEmpezar={empezarPrimeraCasa} /> : undefined}
+              return <Inicio lista={projectList} recientes={recent} administrar={lista} onNuevo={startNewProject} onIr={setView} onSeguir={setView} onAbrir={openProject} onAbrirArchivo={pickAndOpen} onEjemplo={abrirEjemplo} onAjustes={() => setShowPrefs(true)} onJunior={hayIA() ? abrirJunior : undefined} lateral={practica ? undefined : <TarjetaAprender primera={!progreso[PRIMERA_CASA.id]} sigue={queSigue(progreso)} onEmpezar={empezarPrimeraCasa} onLeccion={abrirLeccion} />}
                 abierto={hayAbierto ? { nombre: project.name, guardado: !dirty && !!currentFile, vista: alAbrir, pasos } : undefined} />;
             })()}
             {enPasos && view === 'datos' && <Datos project={project} onChange={(p, paso) => setProject(p, paso ? { step: true } : undefined)} onAjustes={() => setShowSettings(true)} onSeguir={() => setView('cargas')} />}
