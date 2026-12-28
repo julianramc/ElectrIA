@@ -14,7 +14,7 @@ El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está 
 **PR abiertos, en el orden en que se unen** (cada uno parte del anterior; al unir uno, se le cambia la base al siguiente a `main`):
 
 1. **#45** (`fase-7-motores-trifasicos`): la Tabla 430.250, confirmada.
-2. **#46** (`fase-7-3a-barraje-solar`): la 7.3a.
+2. **#47** (`fase-7-3a-barraje-solar`): la 7.3a.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
