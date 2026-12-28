@@ -2,6 +2,7 @@ import { tr } from '../idioma';
 import { useState } from 'react';
 import { CALIBRES, corregirFactorPotencia, leyOhm, potencia, seccionDeCalibre, type Magnitud } from '../calc/co/herramientas';
 import { TarjetaAlumbrado } from './AlumbradoNormas';
+import { TarjetaCargador } from './CargadorVehiculo';
 import { TarjetaCalibreCircuito, TarjetaTuberia } from './CalibreTuberia';
 import { TarjetaCortocircuito } from './CortocircuitoNormas';
 import { TarjetaAcometida } from './AcometidaNormas';
@@ -88,7 +89,7 @@ function TarjetaCalibre() {
 export default function HerramientasBolsillo() {
   return (
     <section className="ed-bolsillo" aria-label={tr('Herramientas de bolsillo')}>
-      <TarjetaOhm /><TarjetaPotencia /><TarjetaFactorPotencia /><TarjetaCalibre /><TarjetaCalibreCircuito /><TarjetaTuberia /><TarjetaRegulacion /><TarjetaMotor /><TarjetaCortocircuito /><TarjetaPuestaTierra /><TarjetaAcometida /><TarjetaTransformador /><TarjetaAlumbrado />
+      <TarjetaOhm /><TarjetaPotencia /><TarjetaFactorPotencia /><TarjetaCalibre /><TarjetaCalibreCircuito /><TarjetaTuberia /><TarjetaRegulacion /><TarjetaMotor /><TarjetaCargador /><TarjetaCortocircuito /><TarjetaPuestaTierra /><TarjetaAcometida /><TarjetaTransformador /><TarjetaAlumbrado />
     </section>
   );
 }

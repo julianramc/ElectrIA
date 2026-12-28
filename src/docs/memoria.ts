@@ -1,13 +1,13 @@
 import { boardVoltageV } from '../calc/boardVoltage';
 import { NOMBRE_MEDIDA, servicio } from '../calc/co/acometida';
 import { acometidaDeProyecto, datosDeProyecto, pedidoDe } from '../calc/co/acometidaProyecto';
-import { CONDUCTORES } from '../calc/co/conductores';
+import { conductor, CONDUCTORES } from '../calc/co/conductores';
 import { paresCoordinados } from '../calc/co/coordinacionProyecto';
 import { alumbradoDeProyecto } from '../calc/co/alumbradoProyecto';
 import { luxEnteros, usoVeei, type EstadoAlumbrado } from '../calc/co/iluminacion';
 import { usoDeCuarto } from '../calc/co/lugarCuarto';
 import { capacidades, cortoTablero } from '../calc/co/cortocircuitoProyecto';
-import { demandaTablero, nombreMetodo } from '../calc/co/demandaTablero';
+import { demandaTablero, nombreMetodo, vehiculosDe } from '../calc/co/demandaTablero';
 import { tierraExigida, usoDe } from '../calc/co/fallaTierraProyecto';
 import { tierraDeProyecto } from '../calc/co/puestaTierraProyecto';
 import { nombreDesnudo } from '../calc/co/conductoresDesnudos';
@@ -24,6 +24,7 @@ import { tuberiaCircuito } from '../calc/co/tuberiaCircuito';
 import { evaluateFeeder, sourceAssumed } from '../calc/electrical';
 import { supuestosEnTexto } from '../calc/fv/financiero';
 import { disenoFv, supuestosDe } from '../calc/fv/proyecto';
+import { cargadoresDeProyecto } from '../calc/co/cargadorProyecto';
 import { barrajesConFuente } from '../model/barrajeSolar';
 import { connectedPhaseKw } from '../calc/panelDemand';
 import type { Estado, Ref, Resultado } from '../calc/resultado';
@@ -85,6 +86,8 @@ function cargas(p: Project): Capitulo {
   for (const b of p.boards) {
     const d = demandaTablero(p, b), v = d?.resultado.valor;
     if (d) c.calculos.push({ titulo: `Demanda de ${b.id}: ${nombreMetodo(b.demanda!.metodo, operadorDe(p))}`, principal: v ? `${n(v.demanda_VA / 1000)} kVA${d.corriente_A ? `, ${n(d.corriente_A, 1)} A` : ''}` : undefined, resultado: d.resultado });
+    const limite_A = b.gestionVehiculos_A, pedida_A = limite_A ? vehiculosDe(p, b.id).corriente_A : 0;
+    if (limite_A && pedida_A > limite_A) c.notas.push(`Los cargadores de vehículos de ${b.id} piden ${n(pedida_A, 1)} A al tiempo. Cuentan por los ${n(limite_A, 0)} A a los que los limita su sistema automático de gestión de carga (NTC 2050, 625.42). Ese límite debe quedar fijo en el sistema.`);
   }
   return c;
 }
@@ -169,6 +172,13 @@ function protecciones(p: Project): Capitulo {
     titulo: 'Coordinación entre interruptores en serie', encabezados: ['Arriba', 'Abajo', 'Relación', 'Coordinan hasta', 'Estado'],
     filas: pares.map(({ arriba, abajo, resultado: r }) => [`${arriba.id}, ${n(arriba.breakerRatingA, 0)} A`, `${abajo.id}, ${n(abajo.breakerRatingA, 0)} A`, r.valor ? n(r.valor.razon) : 'Sin dato', r.valor?.limite_A ? `${n(r.valor.limite_A, 0)} A` : r.valor?.cortocircuito === 'total' ? 'Toda la falla' : 'Sin dato', r.valor ? estado(r.valor.estado) : 'Sin dato'])
   });
+  const cargadores = cargadoresDeProyecto(p);
+  if (cargadores.length) c.tablas.push({
+    titulo: 'Cargadores de vehículos eléctricos', encabezados: ['Circuito', 'Corriente (A)', 'Interruptor', 'Pide', 'Conductor', 'Pide', 'Desconexión con bloqueo', 'Estado'],
+    filas: cargadores.map(({ f, corriente_A, resultado: r, estado: e }) => [`${f.id} ${nombre(f)}`, n(corriente_A, 1), `${n(f.breakerRatingA, 0)} A`, r.valor ? `${n(r.valor.proteccion_A, 0)} A` : 'Sin dato', calibre(f.cableCsaMm2), r.valor ? `${r.valor.calibrePorCorriente} ${conductor(r.valor.calibrePorCorriente)!.unidad}` : 'Sin dato', r.valor ? (r.valor.desconexion ? 'Sí' : 'No la exige') : 'Sin dato', estado(e)])
+  });
+  for (const { f, resultado, estado: e, faltas } of cargadores.slice(0, 1)) c.calculos.push({ titulo: `Cargador ${f.id} ${nombre(f)}`, principal: resultado.valor ? `${n(resultado.valor.proteccion_A, 0)} A` : undefined, estado: e, resultado: { ...resultado, advertencias: [...faltas, ...resultado.advertencias] } });
+  if (cargadores.length) c.notas.push(`Los cargadores de vehículos necesitan dictamen de inspección con cualquier potencia (RETIE L4, 4.3.2.1, literal f). Cada uno va en su propio circuito, con un diferencial de 30 mA que corte también el neutro (RETIE L3, 3.17.7, literal l).`);
   for (const { f, resultado } of exigidos.slice(0, 1)) c.calculos.push({ titulo: `Falla a tierra en ${f.id} ${nombre(f)}`, estado: resultado.valor.estado, resultado });
   for (const { arriba, abajo, resultado } of pares.slice(0, 1)) c.calculos.push({ titulo: `Coordinación de ${arriba.id} con ${abajo.id}`, estado: resultado.valor?.estado, resultado });
   return c;

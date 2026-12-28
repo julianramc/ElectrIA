@@ -1,5 +1,5 @@
 import type { Board, Feeder, Project } from '../../types';
-import { factorDemanda } from '../co/demandaTablero';
+import { factorDemanda, factorGestion } from '../co/demandaTablero';
 
 /** Network index and memo, shared by the calculations, screens and reports.
  *
@@ -149,6 +149,6 @@ export function feedersOn(project: Project, boardId: string): readonly Feeder[] 
 export function boardDiversity(project: Project, board: Board | undefined): number {
   const norma = factorDemanda(project, board);
   if (norma !== undefined) return norma;
-  const df = board?.mdDemandFactor;
-  return project.panelDiversityInIb && df !== undefined && Number.isFinite(df) && df > 0 ? df : 1;
+  const df = board?.mdDemandFactor, gestion = factorGestion(project, board);
+  return gestion * (project.panelDiversityInIb && df !== undefined && Number.isFinite(df) && df > 0 ? df : 1);
 }

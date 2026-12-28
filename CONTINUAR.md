@@ -2,10 +2,10 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 27 dic 2026 · Rama: `fase-7-3a-barraje-solar` (parte de `fase-7-motores-trifasicos`, la del PR 45) · Base: LV Design Studio v2.559.0
+Actualizado: 27 dic 2026 · Rama: `fase-7-5a-cargador-vehiculo` (parte de `fase-7-3a-barraje-solar`, la del PR 47) · Base: LV Design Studio v2.559.0
 
-**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, la 7.3c, análisis financiero solar, la 7.6b, lista de pre-inspección RETIE, la 7.7a, selector de operador de red, la 7.7b, búsqueda del RETIE, y la 7.3a, barraje con inyección solar.
-El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está en `main`. Faltan la 7.1a (clave del APK) y la 7.2b, la 7.3b y la 7.5a, que ya tienen sus páginas de la NTC 2050. Lo que se encontró al planear la fase está abajo, en «Fase 7».
+**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, la 7.3c, análisis financiero solar, la 7.6b, lista de pre-inspección RETIE, la 7.7a, selector de operador de red, la 7.7b, búsqueda del RETIE, la 7.3a, barraje con inyección solar, y la 7.5a, cargador de vehículo eléctrico.
+El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está en `main`. Faltan la 7.1a (clave del APK) y la 7.2b y la 7.3b, que ya tienen sus páginas de la NTC 2050. Lo que se encontró al planear la fase está abajo, en «Fase 7».
 
 **De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
@@ -15,6 +15,7 @@ El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está 
 
 1. **#45** (`fase-7-motores-trifasicos`): la Tabla 430.250, confirmada.
 2. **#47** (`fase-7-3a-barraje-solar`): la 7.3a.
+3. **#48** (`fase-7-5a-cargador-vehiculo`): la 7.5a.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -582,6 +583,11 @@ Al contrastar el pedido con el código y las normas quedó esto, para no repetir
   - **Negocio con contabilidad:** lo que deja de gastar en energía ya no le baja la renta, así que el ahorro paga impuesto. Sin eso, el resultado sale mejor de lo que es.
   - **La TIR** es `null` si no hay una sola. Se busca entre −95 % y 1.000 %.
   - **Por leer:** la Ley 2646 de 2026 en su texto oficial. Lo que dice la pantalla del IVA desde 2029 sale de la prensa.
+- **Cargador de vehículo (7.5a), hecha el 27 dic 2026:** `cargadorVehiculo.ts` da el circuito y el alimentador; `cargadorProyecto.ts` lo compara con cada circuito del proyecto.
+  - **Qué es un cargador:** `esVehiculo` (`demandaTablero.ts`) mira el tipo de carga `ev`, lo marcado en la protección contra falla a tierra o la clase de demanda.
+  - **Conductor a 60 °C:** los terminales van por la columna de 60 °C y, además, la corriente real no pasa de esa columna corregida por ambiente. Por eso 48 A piden 4 AWG y no 6.
+  - **Gestión de carga:** `factorGestion` baja la carga del tablero en `boardDiversity`, así que la acometida, el unifilar y el cuadro dicen lo mismo. Con un método de demanda escogido, el límite entra como carga del grupo de vehículos.
+  - **El interruptor recomendado** usa 1,25 en los cargadores y en el alimentador de un tablero que solo tiene cargadores.
 - **RETILAP (7.5b), hecha el 27 dic 2026:** rige la Resolución 40286 del 23 jun 2026, que es pública. `iluminacion.ts` compara un recinto con los lux y el VEEI; `alumbradoRecinto.ts` cuenta las luminarias de uno rectangular; `lugarCuarto.ts` dice qué fila le toca a cada tipo de cuarto y `alumbradoProyecto.ts` revisa los del plano.
   - **Se guarda en el cuarto** (`BuildingRoom.alumbrado`) lo que se usó al ponerle las luces. La memoria recalcula con las que haya puestas, así que borrar una se nota. Las que no tienen lúmenes ni vatios no se revisan, y lo dice.
   - **La vivienda** no tiene exigencia en sus áreas privadas: sale «Sin exigencia» y no «Cumple». Los corredores de un edificio con viviendas usan el VEEI de zonas comunes residenciales.

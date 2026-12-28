@@ -5,10 +5,10 @@ import { numeroEs } from '../numeroEs';
 /** Demanda máxima de un tablero con los factores de la NTC 2050, sección 220: el método general de la parte III y el
  * opcional para una vivienda, 220.82. Todo va en VA; la corriente sale con las fases parejas, como en los ejemplos del anexo D. */
 
-export type ClaseDemanda = 'alumbrado' | 'tomas' | 'cocina' | 'lavanderia' | 'fijo' | 'estufa' | 'secadora' | 'aire' | 'motor' | 'otro';
+export type ClaseDemanda = 'alumbrado' | 'tomas' | 'cocina' | 'lavanderia' | 'fijo' | 'estufa' | 'secadora' | 'aire' | 'motor' | 'vehiculo' | 'otro';
 export const CLASES: Record<ClaseDemanda, string> = {
   alumbrado: 'Alumbrado', tomas: 'Tomas de uso general', cocina: 'Tomas de cocina', lavanderia: 'Tomas de lavandería', fijo: 'Artefacto fijo', estufa: 'Estufa u horno',
-  secadora: 'Secadora', aire: 'Aire acondicionado', motor: 'Motor o bomba', otro: 'Otra carga'
+  secadora: 'Secadora', aire: 'Aire acondicionado', motor: 'Motor o bomba', vehiculo: 'Cargador de vehículo eléctrico', otro: 'Otra carga'
 };
 
 export type UsoDemanda = (typeof tabla.alumbrado.usos)[number]['id'];
@@ -31,6 +31,9 @@ export interface PedidoDemanda {
 /** Una fila del cuadro de demanda: lo que la norma manda contar, el factor que deja aplicar y de dónde sale. */
 export interface GrupoDemanda { nombre: string; conectada_VA: number; contada_VA: number; factor: number; demanda_VA: number; numeral: string }
 export interface Demanda { grupos: GrupoDemanda[]; conectada_VA: number; demanda_VA: number }
+
+/** Un vehículo carga por horas, así que ningún factor lo baja: solo un sistema automático de gestión de carga. */
+const VEHICULOS = '625.42';
 
 const ref = (numeral: string): Ref => ({ norma: tabla.norma, numeral, edicion: tabla.edicion });
 const nada = (advertencias: string[], referencias: Ref[]): Resultado<Demanda | null> => ({ valor: null, pasos: [], advertencias, referencias });
@@ -141,6 +144,7 @@ export function demandaGeneral({ uso, area_m2, cargas }: PedidoDemanda): Resulta
   if (u.pendiente) advertencias.push(PENDIENTE(`${tabla.alumbrado.tabla}${u.tramos === 'demas' ? '' : ' y la Tabla 220.42'}`));
   alCien('Aire acondicionado', de('aire'), '220.50');
   alCien('Motores', de('motor'), '220.50');
+  alCien('Cargadores de vehículos', de('vehiculo'), VEHICULOS);
   alCien('Otras cargas', de('otro'), '220.14');
   const motores = de('aire', 'motor'), mayor = Math.max(0, ...motores.map(una)), extra = mayor * (tabla.motorMayor.factor_pct / 100 - 1);
   if (extra > 0) {
@@ -155,17 +159,19 @@ export function demandaOpcional({ area_m2, cargas }: Omit<PedidoDemanda, 'uso'>)
   const o = tabla.opcionalVivienda;
   if (!(area_m2! > 0) || !Number.isFinite(area_m2)) return nada(['Escribe el área construida: la norma pide contar el alumbrado por metro cuadrado.'], [ref(o.numeral)]);
   if (cargas.some(mala)) return nada(['Hay un circuito con una carga que no es un número de 0 en adelante.'], [ref(o.numeral)]);
-  const de = (...k: ClaseDemanda[]) => cargas.filter((c) => k.includes(c.clase)), g = generalVivienda(area_m2!, de), placa = de('fijo', 'estufa', 'secadora', 'motor', 'otro'), aire = suma(de('aire'));
+  const de = (...k: ClaseDemanda[]) => cargas.filter((c) => k.includes(c.clase)), g = generalVivienda(area_m2!, de), placa = de('fijo', 'estufa', 'secadora', 'motor', 'otro'), aire = suma(de('aire')), vehiculos = suma(de('vehiculo'));
   const total = g.total_VA + suma(placa), t = porTramos(total, [{ hasta_VA: o.primeros_VA, factor_pct: 100 }, { hasta_VA: null, factor_pct: o.resto_pct }]);
   const grupos: GrupoDemanda[] = [
     { nombre: 'Cargas generales', conectada_VA: g.conectada_VA + suma(placa), contada_VA: total, factor: t.demanda_VA / total, demanda_VA: t.demanda_VA, numeral: '220.82(B)' },
-    ...(aire > 0 ? [{ nombre: 'Aire acondicionado', conectada_VA: aire, contada_VA: aire, factor: 1, demanda_VA: aire, numeral: '220.82(C)' }] : [])
+    ...(aire > 0 ? [{ nombre: 'Aire acondicionado', conectada_VA: aire, contada_VA: aire, factor: 1, demanda_VA: aire, numeral: '220.82(C)' }] : []),
+    ...(vehiculos > 0 ? [{ nombre: 'Cargadores de vehículos', conectada_VA: vehiculos, contada_VA: vehiculos, factor: 1, demanda_VA: vehiculos, numeral: VEHICULOS }] : [])
   ];
   const pasos: Paso[] = [
     ...g.pasos,
     { nombre: 'Aparatos fijos, estufas, secadoras y motores', formula: 'La placa de cada uno, 220.82(B)(3) y (4)', valor: suma(placa), unidad: 'VA' },
     { nombre: 'Demanda: cargas generales', formula: 'Primeros 10.000 VA al 100 % y el resto al 40 %', sustitucion: t.texto, valor: t.demanda_VA, unidad: 'VA' },
-    ...(aire > 0 ? [{ nombre: 'Demanda: aire acondicionado', formula: '100 % (220.82(C)(1))', valor: aire, unidad: 'VA' }] : [])
+    ...(aire > 0 ? [{ nombre: 'Demanda: aire acondicionado', formula: '100 % (220.82(C)(1))', valor: aire, unidad: 'VA' }] : []),
+    ...(vehiculos > 0 ? [{ nombre: 'Demanda: cargadores de vehículos', formula: `100 %, es carga continua (${VEHICULOS})`, valor: vehiculos, unidad: 'VA' }] : [])
   ];
   return cerrar(grupos, pasos, g.advertencias, cargas, [ref(o.numeral)]);
 }

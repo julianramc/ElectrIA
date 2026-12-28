@@ -642,6 +642,8 @@ export interface Board {
   // Descriptive / equipment data (all optional, shown in the properties panel)
   kind?: BoardKind;
   ratedCurrentA?: number; // busbar / main device rating, used for board loading
+  /** Colombia: lo más que deja pasar a los cargadores de vehículos de este tablero su sistema automático de gestión de carga (NTC 2050, 625.42). */
+  gestionVehiculos_A?: number;
   /** Colombia: el barraje, aparte del interruptor principal (`ratedCurrentA`), para revisar que aguante una fuente propia (NTC 2050, 705.12). */
   barraje?: { corriente_A?: number; lugarFuente?: import('./calc/co/barrajeSolar').LugarFuente };
   busbarMaterial?: 'copper' | 'aluminium';

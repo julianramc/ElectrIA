@@ -10,6 +10,7 @@ import { settingsOf, type Board, type BreakerType, type Feeder, type Project } f
 import { forgetNetworks } from './network';
 import { enColombia } from './perfilActivo';
 import { INTERRUPTORES_A } from './co/ampacidad';
+import { esVehiculo, soloVehiculos } from './co/demandaTablero';
 import { combinationAllowed, isLimitRemark, limitsApply, minBreakerA, projectLimitsOf, sizedUpRemark, sizingLimitsOf } from './authorityLimits';
 
 const SQRT3 = Math.sqrt(3);
@@ -252,7 +253,9 @@ export function recommend(project: Project, f: Feeder, mode: SelectionMode = 'fi
   // harmonics × 1.1 capacitance tolerance); otherwise keep loading < 85 %.
   const limits = limitsApply(f) ? sizingLimitsOf(project) : undefined;
   // En Colombia, la salida de un inversor solar lleva al menos 125 % de su corriente (NTC 2050, 705.60(B)): I ÷ 0,85 es solo 118 %.
-  const margen = f.loadType === 'pv' && enColombia() ? 1.25 : 1 / 0.85;
+  // Un cargador de vehículo, o el alimentador de un tablero que solo tiene cargadores, es carga continua (625.41).
+  const continua = f.loadType === 'pv' || esVehiculo(f) || (!!f.feedsBoardId && soloVehiculos(project, f.feedsBoardId));
+  const margen = continua && enColombia() ? 1.25 : 1 / 0.85;
   const minIn = nextStandard(breakerRatings(), Math.max(f.kvar ? ib * 1.43 : ibBreaker * margen, minBreakerA(limits, f)));
   const breakerRatingA = mode === 'fix' && minIn !== undefined && f.breakerRatingA >= minIn ? f.breakerRatingA : minIn;
   const faultKA = faultWithUnits(project, f.boardId, feederStartZ(project, f)).ikKa; // a tap-off MCCB: the fault at its tap-off
