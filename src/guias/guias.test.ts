@@ -339,6 +339,26 @@ describe('sistemas solares', () => {
     expect(c.salvedad).toContain('NTC 2050');
   });
 
+  // Leído en la NTC 2050 de Julián el 27 dic 2026. Con microinversores la continua no sale de cada panel.
+  it.each(solares)('$nombre: arco, falla a tierra, tierra junto a sus cables y apagado rápido (NTC 2050, 690.11, 690.12, 690.41(B) y 690.43(C))', ({ nombre, c }) => {
+    const compra = c.materiales.join(' '), todo = [...c.previo!.flatMap((x) => x.puntos), ...c.materiales].join(' '), tierra = c.etapas.flatMap((x) => x.pasos).find((p) => p.id === 'tierra')!.detalle;
+    const micro = nombre.startsWith('solar-micro'), enPiso = nombre === 'solar-bombeo placa';
+    if (!micro) expect(compra).toMatch(/arco.*falla a tierra/);
+    expect(tierra).toMatch(micro ? /por el mismo camino/ : /por el mismo tubo/);
+    // En el piso los cables no entran a ninguna edificación.
+    expect(/apagado rápido/i.test(todo)).toBe(!enPiso);
+    expect(c.referencias.map((r) => r.numeral)).toEqual(expect.arrayContaining(['690.12', '690.43']));
+  });
+
+  it('el que entrega a la red da las dos reglas del barraje: 120 % en extremos contrarios y 100 % si no (NTC 2050, 705.12(B)(2)(3))', () => {
+    for (const [id, e] of [['solar-red', { red: '240', techo: 'teja' }], ['solar-micro', { red: '208', techo: 'teja' }], ['solar-hibrido', { entrega: 'si', techo: 'teja' }]] as [string, Elegido][]) {
+      expect(guia(id).armar(e).previo![0].puntos.find((p) => p.startsWith('Barraje')), id).toMatch(/120 %.*extremos contrarios.*100 %/);
+    }
+    expect(guia('solar-hibrido').armar({ entrega: 'no', techo: 'teja' }).previo![0].puntos.some((p) => p.startsWith('Barraje'))).toBe(false);
+    // El ejemplo: barraje y principal de 100 A dejan 20 A, y 5 kW a 240 V piden 26 A.
+    expect(1.25 * 5000 / 240).toBeGreaterThan(1.2 * 100 - 100);
+  });
+
   it.each(solares)('$nombre: ni el + ni el − de continua van a tierra, y la cadena suma sus voltajes', ({ c }) => {
     for (const x of c.montaje.cables) if (x.id.startsWith('tierra')) expect(`${x.de} ${x.a}`, x.id).not.toMatch(/mas|menos/i);
     for (const x of c.montaje.cables.filter((y) => /^serie/.test(y.id))) expect([x.de.split('.')[1], x.a.split('.')[1]], x.id).toEqual(['mas', 'menos']);

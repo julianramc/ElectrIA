@@ -4,7 +4,7 @@ import type { DatosEsquema, HiloEsquema } from '../ui/design';
 import { retie } from './comun';
 import { enTecho, GIRO_TECHO, idsPaneles, techoSolar, xPanel } from './solar3d';
 import {
-  CREG_174, FUENTE_EPM, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_POR_CONFIRMAR, PARAR_SOLAR, PASO_ISLA, pasosTablero, pasosTecho, PERMISO_RED, RAYOS, TECHO
+  BARRAJE, CREG_174, DESEQUILIBRIO, FUENTE_EPM, HERRAMIENTAS_SOLAR, materialesTecho, ntc, ntcRevisada, PARAR_SOLAR, PASO_ISLA, pasosTablero, pasosTecho, PERMISO_RED, RAYOS, ROTULO_BREAKER, TECHO
 } from './solarComun';
 import type { Guia } from './tipos';
 
@@ -104,7 +104,8 @@ export const SOLAR_MICRO: Guia = {
           titulo: 'Los tamaños', puntos: [
             `Cuántos por ramal: 1,25 veces la corriente de todos no puede pasar del breaker. Con uno de ${RAMAL_A} A y microinversores de ${VA} VA a ${v} V caben ${caben}: cada uno da ${numeroEs(VA / v, 2)} A. La ficha trae el máximo de tu modelo, y ese manda.`,
             'El panel y el microinversor deben ser compatibles: compara el Voc en frío y la Isc del panel con el máximo de la entrada. Los fabricantes tienen una lista.',
-            'Barraje del tablero: 1,25 veces la corriente del sistema más el breaker principal no puede pasar del 120 % del barraje.',
+            `Barraje del tablero: ${BARRAJE}. Cuenta la corriente de todos los ramales.`, ...(red === '208' ? [DESEQUILIBRIO] : []),
+            'Apagado rápido, para los bomberos: ya viene con el sistema, porque al cortar la alterna solo queda el voltaje de cada panel, menos de 80 V (690.12). Los cables de cada panel no deben salir a más de 30 cm de ellos. En una casa se debe poder activar desde afuera.',
             'Caída de tensión: 3 % o menos hasta el punto de conexión. El troncal es delgado: si el ramal es largo, llega a él por la mitad y no por una punta.', RAYOS
           ]
         },
@@ -130,7 +131,7 @@ export const SOLAR_MICRO: Guia = {
         { titulo: '2. Quitar la corriente', pasos: pasosTablero() },
         {
           titulo: '3. Conectar', pasos: [
-            { id: 'tierra', titulo: 'Conexión 1: la tierra de los marcos', resalta: ['tierra', 'n-tierra'], detalle: 'Une rieles y marcos, y baja un cable verde hasta el barraje de tierra del tablero. El microinversor puede venir con doble aislamiento, sin borne de tierra, o traer la tierra dentro del troncal: mira cuál es el tuyo.' },
+            { id: 'tierra', titulo: 'Conexión 1: la tierra de los marcos', resalta: ['tierra', 'n-tierra'], detalle: 'Une rieles y marcos, y baja un cable verde hasta el barraje de tierra del tablero, por el mismo camino que la alterna. El microinversor puede venir con doble aislamiento, sin borne de tierra, o traer la tierra dentro del troncal: mira cuál es el tuyo.' },
             { id: 'troncal', titulo: 'Conexión 2: el cable troncal', resalta: ['troncal', 'troncal-1', 'troncal-2', 'n-troncal'], detalle: 'Tiéndelo por el riel y enchufa cada microinversor hasta que suene. En la última punta va el tapón, y en cada conector que sobre, su tapa. Baja la otra punta a la caja de conexiones. Amárralo: no debe tocar el techo.', cuidado: 'Un conector sin tapa se llena de agua y dispara el breaker. El tapón se usa una sola vez.' },
             { id: 'fase', titulo: 'Conexión 3: de la caja al tablero', resalta: ['fase', 'fase-2', 'n-alterna'], detalle: `En la caja, une los dos hilos del troncal con el cable que baja: ${fases(red).join(' y ')}. En el tablero van a un breaker nuevo de dos polos, abajo, en el extremo contrario al principal. No lleva neutro, salvo que tu marca lo pida.`, cuidado: 'Usa un breaker del mismo tablero que sirva para alimentarse al revés: los que dicen "Line" y "Load" no sirven aquí.' }
           ]
@@ -143,7 +144,7 @@ export const SOLAR_MICRO: Guia = {
         },
         {
           titulo: '5. Rotular y encender', pasos: [
-            { id: 'rotulos', titulo: 'Pon los rótulos', detalle: 'En el breaker: "Alimentado por el sistema solar. No mover de lugar". Junto al corte principal, la placa del sistema: voltaje, corriente y potencia máximos en alterna. Avisa que hay microinversores en el techo. Si algún tramo de continua va por tubo o caja, márcalo "ADVERTENCIA: FUENTE DE ALIMENTACIÓN FOTOVOLTAICA".' },
+            { id: 'rotulos', titulo: 'Pon los rótulos', detalle: `${ROTULO_BREAKER} Junto al corte principal, la placa del sistema: voltaje, corriente y potencia máximos en alterna, dónde está cada corte y cómo se activa el apagado rápido. Avisa que hay microinversores en el techo. Si algún tramo de continua va por tubo o caja, márcalo "ADVERTENCIA: FUENTE DE ALIMENTACIÓN FOTOVOLTAICA".` },
             { id: 'encender', titulo: 'Enciende', detalle: `Con la conexión aprobada, sube el breaker del ramal y después el principal. Mide entre L1 y L2: cerca de ${v} V. Los microinversores revisan la red unos minutos, y la luz de cada uno cambia al empezar a producir.` },
             PASO_ISLA,
             { id: 'apagar', titulo: 'Aprende a apagarlo', detalle: 'Baja siempre primero el breaker del ramal. Solo después se suelta un conector del troncal o de un panel.', cuidado: 'Nunca sueltes un conector con el sistema produciendo.' }
@@ -156,9 +157,9 @@ export const SOLAR_MICRO: Guia = {
         { sintoma: 'El breaker salta cuando llueve', revisar: 'Entró agua a un conector: el tapón de la punta o una tapa mal puesta.' },
         { sintoma: 'Los últimos del ramal se apagan a mediodía', revisar: 'El voltaje sube al final del troncal. Hay demasiados en el ramal o el cable es largo: divídelo en dos.' }
       ],
-      referencias: [retie('3.17.23'), retie('3.17.21'), retie('3.18.3'), ntc('690'), ntc('705.12'), CREG_174],
+      referencias: [retie('3.17.23'), retie('3.17.21'), retie('3.18.3'), ntc('690.12'), ntc('690.43'), ntc('705.12'), ntc('705.60(B)'), CREG_174],
       fuentes: ['Enphase IQ8, microinversores', 'Hoymiles HMS-1000-2T y HMS-2000-4T', 'LONGi, instalación de paneles', 'Enstall ClickFit EVO, estructura', 'Enel Colombia, guía de autogeneración 2026', FUENTE_EPM],
-      salvedad: NTC_POR_CONFIRMAR
+      salvedad: ntcRevisada('artículos 690 y 705')
     };
   }
 };

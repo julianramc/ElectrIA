@@ -5,7 +5,7 @@ import type { DatosEsquema } from '../ui/design';
 import { retie } from './comun';
 import { cadena, idsPaneles, idsSerie, techoSolar } from './solar3d';
 import {
-  APAGADO_RAPIDO, AVISO_BATERIA, AVISO_SOLAR, CABLE_SOLAR, CANALIZACION, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_POR_CONFIRMAR, PANEL_W, PARAR_SOLAR, pasosPaneles, pasosTecho, RAYOS, ROTULO_PANELES, TECHO, vocDe
+  APAGADO_RAPIDO, ARCO_Y_FUGA, AVISO_BATERIA, AVISO_SOLAR, CABLE_SOLAR, CADENAS_PARALELO, CANALIZACION, EQUIPO_APAGADO, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_PANELES, ntcRevisada, PANEL_W, PARAR_SOLAR, pasosPaneles, pasosTecho, RAYOS, ROTULO_PANELES, SIN_BANO, TECHO, TIERRA_JUNTO, vocDe
 } from './solarComun';
 import type { Guia } from './tipos';
 
@@ -144,7 +144,9 @@ export const SOLAR_AISLADO: Guia = {
             'Batería y paneles: la página Solar de tu proyecto da los kWh para los días sin sol y los kWp para el mes de menos sol. Marca allí que el sistema trabaja sin red.',
             `Voltaje de la batería: mientras más alto, menos corriente y cable más delgado. Un inversor de 2 kW toma unos ${amperios(12)} A a 12 V, ${amperios(24)} A a 24 V y ${amperios(48)} A a 48 V.`,
             `Regulador: la suma de los Voc en la madrugada más fría debe quedar por debajo de su máximo. Dos paneles de ${PANEL_W} W en serie dan ${vocDe(2)}, y más con frío: uno de 100 V se daña, hace falta uno de 150 V. Su corriente es la potencia de los paneles entre el voltaje de la batería: ${numeroEs(2 * DEFAULT_PANEL.pmaxW, 0)} W a 24 V son ${numeroEs(2 * DEFAULT_PANEL.pmaxW / 24, 0)} A.`,
-            'Inversor: de onda senoidal pura, para el aparato que más pida al arrancar y con corte por batería baja. Una nevera o una bomba pide varias veces su potencia.', APAGADO_RAPIDO, RAYOS
+            'Inversor: de onda senoidal pura, para el aparato que más pida al arrancar y con corte por batería baja. Una nevera o una bomba pide varias veces su potencia.',
+            'Tablero: si es de 120/240 V y lo alimentas con este inversor de 120 V, no puede tener circuitos de 240 V ni dos circuitos que compartan un neutro, porque ese neutro se recarga (710.15(C)).',
+            CADENAS_PARALELO, APAGADO_RAPIDO, RAYOS
           ]
         },
         {
@@ -163,7 +165,7 @@ export const SOLAR_AISLADO: Guia = {
       montaje: montaje(litio, techo),
       materiales: [
         'Paneles iguales: misma marca, modelo y potencia', ...materialesTecho(techo), 'Caja de continua: seccionador de dos polos para el Voc de la cadena y DPS para fotovoltaica',
-        `Regulador MPPT para batería de ${voltios} y para el Voc de tu cadena`,
+        `Regulador MPPT para batería de ${voltios} y para el Voc de tu cadena`, ARCO_Y_FUGA, EQUIPO_APAGADO,
         litio ? 'Batería LiFePO4 de 24 o 48 V, con BMS. Su corriente máxima debe cubrir la del inversor' : 'Dos baterías de 12 V de ciclo profundo, iguales, nuevas y de la misma fecha',
         'Si es para el RETIE, la ficha de la batería debe mostrar ciclo profundo con descarga de más del 80 %',
         'Inversor de onda senoidal pura, 120 V y 60 Hz, del voltaje de la batería', 'Breaker de continua para la salida del regulador, y fusible de continua para el inversor, ' + (litio ? 'clase T, porque una batería de litio en corto da mucha corriente' : 'ANL o clase T') + '. Los de alterna no apagan un arco de continua',
@@ -175,7 +177,7 @@ export const SOLAR_AISLADO: Guia = {
         {
           titulo: '1. Techo y pared', pasos: [
             ...pasosTecho(techo),
-            { id: 'colgar', titulo: 'Cuelga los equipos', detalle: 'En una pared que no se queme, a la sombra y con 10 cm libres arriba y abajo del regulador y del inversor. Pon la batería en su sitio, sin conectarla y con los bornes tapados.' }
+            { id: 'colgar', titulo: 'Cuelga los equipos', detalle: 'En una pared que no se queme, a la sombra y con 10 cm libres arriba y abajo del regulador y del inversor. Pon la batería en su sitio, sin conectarla y con los bornes tapados. ' + SIN_BANO }
           ]
         },
         {
@@ -187,7 +189,7 @@ export const SOLAR_AISLADO: Guia = {
         },
         {
           titulo: '3. Conectar', pasos: [
-            { id: 'tierra', titulo: 'Conexión 1: las tierras y el puente de neutro', resalta: ['tierra', 'tierra-paneles', 'tierra-caja', 'tierra-inversor', ...(litio ? ['tierra-bateria'] : []), 'tierra-neutro', 'n-tierra'], detalle: `Clava la varilla y llévala al barraje de tierra del tablero. Ahí llegan también los marcos de los paneles, la caja de continua, el inversor${litio ? ', la carcasa de la batería' : ''} y el regulador si trae borne de tierra. Une el barraje de neutro con el de tierra una sola vez, aquí.`, cuidado: 'Sin ese puente una fuga no dispara ningún breaker. Pero si el inversor ya une su neutro a tierra por dentro, no lo pongas: mide continuidad entre N y tierra con el inversor apagado.' },
+            { id: 'tierra', titulo: 'Conexión 1: las tierras y el puente de neutro', resalta: ['tierra', 'tierra-paneles', 'tierra-caja', 'tierra-inversor', ...(litio ? ['tierra-bateria'] : []), 'tierra-neutro', 'n-tierra'], detalle: `Clava la varilla y llévala al barraje de tierra del tablero. Ahí llegan también los marcos de los paneles, la caja de continua, el inversor${litio ? ', la carcasa de la batería' : ''} y el regulador si trae borne de tierra. ${TIERRA_JUNTO} Une el barraje de neutro con el de tierra una sola vez, aquí.`, cuidado: 'Sin ese puente una fuga no dispara ningún breaker. Pero si el inversor ya une su neutro a tierra por dentro, no lo pongas: mide continuidad entre N y tierra con el inversor apagado.' },
             { id: 'continua', titulo: 'Conexión 2: la continua, sin voltaje todavía', resalta: ['mas-regulador', 'menos-regulador', 'mas-carga', 'menos-carga', 'mas-inversor', 'menos-inversor', 'n-continua'], detalle: 'De la caja de continua a la entrada de paneles del regulador. De su salida de batería, el + al breaker de continua y el − al barraje negativo. Del fusible al + del inversor, y del barraje negativo a su −. Aprieta cada borne al torque del instructivo.', cuidado: 'El regulador tiene dos pares de bornes parecidos: paneles y batería. Cruzarlos lo daña.' },
             { id: 'fase', titulo: 'Conexión 3: el inversor al tablero', resalta: ['fase', 'neutro', 'n-alterna'], detalle: 'Negro de L al breaker principal de la casa, y blanco de N al barraje de neutro. Todo sigue apagado.', cuidado: 'La salida del inversor nunca se une con la red ni con una planta. Si hay otra fuente, van a una transferencia.' },
             {
@@ -202,7 +204,7 @@ export const SOLAR_AISLADO: Guia = {
         { titulo: '4. Paneles', pasos: pasosPaneles(5, PANELES, [...idsSerie(PANELES), 'mas', 'menos', 'n-paneles']) },
         {
           titulo: '5. Rotular y encender', pasos: [
-            { id: 'rotulos', titulo: 'Pon los rótulos', detalle: `${ROTULO_PANELES} En la batería escribe su voltaje y su corriente de cortocircuito.` },
+            { id: 'rotulos', titulo: 'Pon los rótulos', detalle: `${ROTULO_PANELES} En la batería escribe su voltaje, su corriente de cortocircuito y la fecha de ese cálculo. Afuera de la casa, donde se vea, pon una placa que diga que hay un sistema autónomo y dónde se corta (690.56(A)).` },
             { id: 'cargar', titulo: 'Cierra el seccionador de los paneles', detalle: 'Con sol, el regulador debe mostrar que está cargando. Con la pinza en el rojo de la batería debe marcar corriente hacia ella.' },
             { id: 'encender', titulo: 'Pon el fusible y enciende el inversor', detalle: 'Sin nada conectado, mide su salida: cerca de 120 V entre fase y neutro, y casi cero entre neutro y tierra. Sube el principal y después los breakers uno por uno.', cuidado: 'Al meter el fusible puede saltar una chispa, porque los condensadores del inversor se cargan de golpe. Hazlo rápido y con gafas.' },
             { id: 'gfci', titulo: 'Comprueba el puente de neutro y tierra', detalle: 'Enchufa en un toma GFCI un probador con botón y presiónalo: manda una fuga pequeña a tierra y el toma debe disparar. El botón TEST del propio toma no sirve para esto, porque funciona aunque no haya tierra.', cuidado: 'Si no dispara, falta el puente o la tierra no llega al toma. No uses la instalación hasta corregirlo.' },
@@ -218,9 +220,9 @@ export const SOLAR_AISLADO: Guia = {
           : [{ sintoma: 'Una batería se calienta o huele a huevo podrido', revisar: 'Se está sobrecargando o tiene una celda en corto. Baja el breaker, ventila, no prendas nada y cámbiala.' }]),
         { sintoma: 'Un cable o un borne se calienta', revisar: 'Está flojo o es delgado para esa corriente. Apaga antes de tocarlo.' }
       ],
-      referencias: [retie('3.17.23'), retie('3.17.30'), retie('3.17.3'), retie('3.17.21'), retie('3.17.27'), retie('Tabla 3.5.b'), ntc('690'), ntc('480')],
+      referencias: [retie('3.17.23'), retie('3.17.30'), retie('3.17.3'), retie('3.17.21'), retie('3.17.27'), retie('Tabla 3.5.b'), ...NTC_PANELES, ntc('690.56'), ntc('480.7'), ntc('480.10'), ntc('710.15')],
       fuentes: ['Victron SmartSolar MPPT 100/30 y 100/50', 'Victron, inversores Phoenix de 120 V', ...(litio ? ['Pylontech US5000, batería de litio'] : []), 'Stäubli, conectores MC4', 'LONGi, instalación de paneles', 'Enstall ClickFit EVO, estructura'],
-      salvedad: NTC_POR_CONFIRMAR
+      salvedad: ntcRevisada('artículos 480, 690 y 710')
     };
   }
 };

@@ -8,8 +8,9 @@ import type { ContenidoGuia, OpcionGuia, PasoGuia } from './tipos';
 const NTC = 'Segunda actualización, 2020';
 export const ntc = (numeral: string): Ref => ({ norma: 'NTC 2050', numeral, edicion: NTC });
 export const CREG_174: Ref = { norma: 'CREG', numeral: '174', edicion: 'Resolución 174 de 2021' };
-/** Lo que se citó de la NTC sin poder abrir su PDF. */
-export const NTC_POR_CONFIRMAR = 'Lo citado de la NTC 2050 en este tema sale de resúmenes públicos del NEC, la norma en la que se basa. Confírmalo en tu ejemplar antes de firmar.';
+/** De la parte de paneles, lo que citan todas las guías solares. Leído en el ejemplar de Julián, no en resúmenes del NEC. */
+export const NTC_PANELES: Ref[] = ['690.7', '690.8', '690.9', '690.11', '690.12', '690.13', '690.31', '690.41', '690.43'].map(ntc);
+export const ntcRevisada = (articulos: string) => `Comparada con la NTC 2050, segunda actualización: ${articulos}. No reemplaza el diseño firmado.`;
 
 export const AVISO_SOLAR = 'Un panel con luz siempre tiene voltaje, y ningún breaker lo apaga. En serie los voltajes se suman: con diez paneles pasan de 400 V de continua. '
   + 'Si abres un conector con corriente se forma un arco que no se apaga solo, porque la continua no pasa por cero.';
@@ -72,10 +73,23 @@ export function pasosPaneles(numero: number, paneles: number, resalta: string[])
   ];
 }
 
-export const ROTULO_PANELES = 'Rotula los tubos y las cajas de continua: "ADVERTENCIA: FUENTE DE ALIMENTACIÓN FOTOVOLTAICA". Junto al corte principal pon la placa del sistema: voltaje, corriente y potencia máximos en alterna, y voltaje y corriente máximos en continua.';
-export const CABLE_SOLAR = 'Cable solar certificado para fotovoltaica, rojo y negro: su ampacidad debe ser de por lo menos 1,56 veces la Isc del panel (1,25 × 1,25)';
+const ROTULO_CONTINUA = 'Rotula los tubos y las cajas de continua: "ADVERTENCIA: FUENTE DE ALIMENTACIÓN FOTOVOLTAICA". Letras blancas de 1 cm sobre rojo reflectivo, cada 3 m o menos y a cada lado de un muro. '
+  + 'En el seccionador escribe "Desconector del sistema FV", el voltaje y la corriente máximos, y avisa que sus bornes pueden tener voltaje aunque esté abierto.';
+export const ROTULO_PANELES = `${ROTULO_CONTINUA} Junto al corte principal pon la placa del sistema: voltaje, corriente y potencia máximos en alterna, voltaje y corriente máximos en continua, dónde está cada corte y cómo se activa el apagado rápido.`;
+/** Sin salida de alterna para la casa, como en el bombeo. */
+export const ROTULO_SOLO_CONTINUA = `${ROTULO_CONTINUA} Junto al corte principal pon la placa del sistema: voltaje y corriente máximos en continua.`;
+export const CABLE_SOLAR = 'Cable solar certificado para fotovoltaica, rojo y negro: su ampacidad debe ser de por lo menos 1,56 veces la Isc del panel (1,25 × 1,25), y de por lo menos 1,25 veces después de corregirla por el calor del techo';
 export const CANALIZACION = 'Tubería solo para la continua: metálica desde que entra a la casa hasta el seccionador. Nunca en el mismo tubo que la alterna';
-export const APAGADO_RAPIDO = 'Apagado rápido: en el techo de un edificio, la NTC 2050 (690.12) pide poder bajar en 30 segundos el voltaje de los cables de los paneles, para los bomberos. Lo hacen unos módulos junto a cada panel, o los microinversores.';
+export const APAGADO_RAPIDO = 'Apagado rápido, para los bomberos: si los paneles van sobre una casa o un edificio, en 30 segundos sus cables deben bajar a 30 V o menos a más de 30 cm de los paneles, y a 80 V o menos entre ellos (690.12). Lo hacen unos módulos junto a cada panel. En una casa se debe poder activar desde afuera.';
+export const EQUIPO_APAGADO = 'Apagado rápido certificado: un módulo por panel y su interruptor, a la mano y por fuera de la casa';
+export const ARCO_Y_FUGA = 'Protección contra arco y contra falla a tierra en la continua: la de arco es obligatoria desde 80 V (690.11), y la de falla a tierra también con menos (690.41(B)). Búscalas en la ficha del equipo; si no las trae, van aparte.';
+export const TOPE_CADENA = 'Tope de la cadena: 600 V en una casa y 1.000 V en otros edificios, aunque el inversor aguante más (690.7).';
+export const CADENAS_PARALELO = 'Cadenas en paralelo: cada una lleva fusible cuando la suma de sus corrientes de cortocircuito pasa del fusible máximo que dice la etiqueta del panel, o de lo que aguanta el cable (690.9). Con una sola cadena no hace falta.';
+export const BARRAJE = '1,25 veces la corriente del inversor más el breaker principal no puede pasar del 120 % del barraje, con los dos en extremos contrarios. Si no se puede, el tope baja al 100 % (705.12(B))';
+export const DESEQUILIBRIO = 'Red trifásica: el sistema va entre dos fases y no puede desequilibrar los voltajes más de 3 % (705.100(A)). Si es grande, usa equipos trifásicos.';
+export const ROTULO_BREAKER = 'Junto al breaker del sistema escribe: "ADVERTENCIA: salida del sistema solar. No cambiar de lugar este breaker", y avisa que el tablero tiene dos fuentes.';
+export const TIERRA_JUNTO = 'El verde baja por el mismo tubo que el + y el −.';
+export const SIN_BANO = 'Nada de esto va en un baño, ni los cortes.';
 export const RAYOS = 'Rayos: el RETIE pide evaluar el riesgo (3.17.23 p). El DPS protege de lo que llega por los cables, no de un rayo directo.';
 export const HERRAMIENTAS_SOLAR = [
   'Multímetro de 600 V o más en continua, categoría III', 'Pinza amperimétrica que mida continua', 'Ponchadora y llaves para MC4', 'Destornillador dinamométrico',

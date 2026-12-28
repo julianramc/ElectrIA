@@ -3,7 +3,8 @@ import type { DatosEsquema, HiloEsquema } from '../ui/design';
 import { retie } from './comun';
 import { cadena, idsPaneles, idsSerie, techoSolar } from './solar3d';
 import {
-  APAGADO_RAPIDO, AVISO_BATERIA, AVISO_SOLAR, CABLE_SOLAR, CANALIZACION, CREG_174, FUENTE_EPM, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_POR_CONFIRMAR, PARAR_SOLAR, pasosPaneles, pasosTecho, PERMISO_RED, RAYOS, ROTULO_PANELES, TECHO
+  APAGADO_RAPIDO, ARCO_Y_FUGA, AVISO_BATERIA, AVISO_SOLAR, BARRAJE, CABLE_SOLAR, CADENAS_PARALELO, CANALIZACION, CREG_174, EQUIPO_APAGADO, FUENTE_EPM, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_PANELES, ntcRevisada, PARAR_SOLAR, pasosPaneles, pasosTecho, PERMISO_RED, RAYOS,
+  ROTULO_BREAKER, ROTULO_PANELES, SIN_BANO, TECHO, TIERRA_JUNTO, TOPE_CADENA
 } from './solarComun';
 import { ejemplo5kW } from './solarRed';
 import type { Guia } from './tipos';
@@ -130,9 +131,10 @@ export const SOLAR_HIBRIDO: Guia = {
           titulo: 'Los tamaños', puntos: [
             'Primero escoge qué debe seguir prendido sin red: nevera, luces, internet, bomba. Suma sus vatios con el arranque: eso debe caber en la salida de respaldo del inversor. Duchas y estufas se quedan en el principal.',
             'Batería y paneles: la página Solar de tu proyecto simula el año con tu consumo y tu batería.',
-            'Paneles en serie: la suma de los Voc en la madrugada más fría, por debajo del máximo del inversor. En los híbridos suele ser de 450 a 500 V.',
+            'Paneles en serie: la suma de los Voc en la madrugada más fría, por debajo del máximo del inversor. En los híbridos suele ser de 450 a 500 V.', TOPE_CADENA, CADENAS_PARALELO,
             entrega ? `Alterna: uno de 5 kW a 240 V da ${x.corriente} A y lleva ${x.breaker} A y ${x.calibre} AWG. Pero la entrada de red también alimenta el respaldo, así que manda la corriente de paso que diga la ficha.`
               : 'Alterna: la entrada lleva la corriente de la casa más la del cargador. Usa el breaker que pide la ficha, no el de la potencia nominal.',
+            ...(entrega ? [`Barraje del principal: ${BARRAJE}.`] : []),
             'Breaker de la batería: el de la ficha del inversor. Uno de 5 kW a 48 V toma más de 100 A. Debe ser de continua, y cortar la corriente de cortocircuito de la batería.', APAGADO_RAPIDO, RAYOS
           ]
         },
@@ -147,7 +149,7 @@ export const SOLAR_HIBRIDO: Guia = {
       montaje: montaje(entrega, techo),
       materiales: [
         'Paneles iguales: misma marca, modelo y potencia', ...materialesTecho(techo),
-        entrega ? 'Inversor híbrido de fase partida 120/240 V y 60 Hz, con certificado de conexión a red, anti-isla y sus sensores de corriente (CT)' : 'Inversor cargador de 120 V y 60 Hz, onda senoidal pura, con regulador MPPT y transferencia adentro',
+        entrega ? 'Inversor híbrido de fase partida 120/240 V y 60 Hz, con certificado de conexión a red, anti-isla y sus sensores de corriente (CT)' : 'Inversor cargador de 120 V y 60 Hz, onda senoidal pura, con regulador MPPT y transferencia adentro', ARCO_Y_FUGA, EQUIPO_APAGADO,
         'Batería LiFePO4 de 48 V con BMS, de la lista de compatibles del inversor, y su cable de comunicación', 'Breaker de continua de dos polos para la batería, en su caja y a la vista de ella',
         'Caja de continua: seccionador de dos polos para el Voc de la cadena y DPS para fotovoltaica. Si el inversor ya los trae adentro, la caja sobra', CABLE_SOLAR, 'Conectores MC4 de la misma marca que los del panel, con sus tapas',
         `Tablero de respaldo con barraje de neutro y de tierra separados, y breaker de ${entrega ? 'dos polos' : 'un polo'} para la entrada y la salida del inversor`,
@@ -158,7 +160,7 @@ export const SOLAR_HIBRIDO: Guia = {
         {
           titulo: '1. Techo y pared', pasos: [
             ...pasosTecho(techo),
-            { id: 'colgar', titulo: 'Cuelga los equipos', detalle: 'Inversor vertical, en una pared que no se queme, a la sombra, con 50 cm libres a los lados, arriba y abajo. La batería a menos de 3 m de cable, en un sitio seco, y lejos de la salida de aire caliente del inversor.' },
+            { id: 'colgar', titulo: 'Cuelga los equipos', detalle: 'Inversor vertical, en una pared que no se queme, a la sombra, con 50 cm libres a los lados, arriba y abajo. La batería a menos de 3 m de cable, en un sitio seco, y lejos de la salida de aire caliente del inversor. ' + SIN_BANO },
             { id: 'separar', titulo: 'Arma el tablero de respaldo', detalle: 'Pasa a él los circuitos que deben seguir prendidos, cada uno con su fase y también con su neutro. En este tablero el neutro y la tierra van separados: solo se unen en el principal. Algunos inversores los unen solos por dentro al quedarse sin red, así que revisa el instructivo.', cuidado: 'Un neutro que se queda en el tablero viejo hace disparar los GFCI y deja aparatos sin retorno cuando se va la luz.' }
           ]
         },
@@ -171,7 +173,7 @@ export const SOLAR_HIBRIDO: Guia = {
         },
         {
           titulo: '3. Conectar', pasos: [
-            { id: 'tierra', titulo: 'Conexión 1: todas las tierras', resalta: ['tierra', 'tierra-paneles', 'tierra-caja', 'tierra-respaldo', 'tierra-bateria', 'n-tierra'], detalle: 'Los marcos bajan a la caja de continua. La caja, el inversor, la carcasa de la batería y el tablero de respaldo llegan al barraje de tierra del principal, que ya va a la varilla.', cuidado: 'El + y el − de los paneles y de la batería no van a tierra.' },
+            { id: 'tierra', titulo: 'Conexión 1: todas las tierras', resalta: ['tierra', 'tierra-paneles', 'tierra-caja', 'tierra-respaldo', 'tierra-bateria', 'n-tierra'], detalle: 'Los marcos bajan a la caja de continua. ' + TIERRA_JUNTO + ' La caja, el inversor, la carcasa de la batería y el tablero de respaldo llegan al barraje de tierra del principal, que ya va a la varilla.', cuidado: 'El + y el − de los paneles y de la batería no van a tierra.' },
             { id: 'continua', titulo: 'Conexión 2: la continua, sin voltaje todavía', resalta: ['mas-inversor', 'menos-inversor', 'mas-carga', 'menos-carga', 'n-continua'], detalle: 'De la caja de continua a los bornes PV del inversor. Del breaker de la batería a los bornes BAT. Los de la batería van al torque de la ficha: por ahí pasan más de 100 A.', cuidado: 'PV y BAT no se pueden cruzar: los paneles traen cientos de voltios y la batería 48.' },
             { id: 'respaldo', titulo: 'Conexión 3: la salida a la casa', resalta: [...(entrega ? ['fase-casa', 'fase-2-casa'] : ['fase-casa']), 'neutro-casa', 'n-respaldo'], detalle: `Del borne ${entrega ? 'LOAD' : 'AC OUT'} del inversor al tablero de respaldo: ${fases}.`, cuidado: `Si cambias ${entrega ? 'LOAD con GRID' : 'AC OUT con AC IN'}, el inversor se quema apenas llegue la red.` },
             { id: 'fase', titulo: 'Conexión 4: la entrada de red', resalta: [...(entrega ? ['fase', 'fase-2'] : ['fase']), 'neutro', 'n-red'], detalle: `De un breaker nuevo del tablero principal, abajo, al borne ${entrega ? 'GRID' : 'AC IN'}: ${fases}. ${entrega ? 'Pon los sensores CT en las dos fases que vienen del medidor, con la flecha hacia el inversor y cada uno en su fase.' : 'Los circuitos que pasaste al respaldo ya no deben tener breaker en el principal.'}`, ...(entrega ? { cuidado: 'Como va a alimentar el barraje, el breaker va en el extremo contrario al principal, y se revisa la regla del 120 % del barraje.' } : {}) },
@@ -181,7 +183,7 @@ export const SOLAR_HIBRIDO: Guia = {
         { titulo: '4. Paneles', pasos: pasosPaneles(6, PANELES, [...idsSerie(PANELES), 'mas', 'menos', 'n-paneles']) },
         {
           titulo: '5. Rotular y encender', pasos: [
-            { id: 'rotulos', titulo: 'Pon los rótulos', detalle: `${ROTULO_PANELES} En el breaker de la batería escribe su voltaje y su corriente de cortocircuito. En los dos tableros avisa que hay varias fuentes y dónde se corta cada una.` },
+            { id: 'rotulos', titulo: 'Pon los rótulos', detalle: `${ROTULO_PANELES} En el breaker de la batería escribe su voltaje, su corriente de cortocircuito y la fecha de ese cálculo. En los dos tableros avisa que hay varias fuentes y dónde se corta cada una.${entrega ? ` ${ROTULO_BREAKER}` : ''}` },
             { id: 'encender', titulo: 'Enciende primero la batería', detalle: 'Enciende los módulos, sube su breaker y prende el inversor. En la pantalla escoge el tipo de batería, la corriente máxima de carga de su ficha y la red de tu casa a 60 Hz. Mide la salida de respaldo antes de subir sus breakers.' },
             { id: 'red-si', titulo: 'Después la red, y de último los paneles', detalle: `Sube el principal y el breaker de entrada del inversor. Cuando reconozca la red, cierra el seccionador de los paneles. El orden exacto es el del instructivo.${entrega ? ' Revisa en la pantalla que la potencia de la red cambie de signo cuando entrega: si no, un CT está al revés.' : ''}` },
             { id: 'apagon', titulo: 'Simula un apagón', detalle: 'Baja el breaker principal. El tablero de respaldo debe seguir prendido, y en el principal no debe haber voltaje: mídelo.', cuidado: 'Si en el principal queda voltaje sin red, el inversor está mal conectado y puede matar a un liniero. Apágalo.' },
@@ -197,9 +199,9 @@ export const SOLAR_HIBRIDO: Guia = {
         ...(entrega ? [{ sintoma: 'Compra energía aunque sobre sol', revisar: 'Un sensor CT al revés o en la fase equivocada.' }] : []),
         { sintoma: 'Marca falla de aislamiento o de arco', revisar: 'Abre el seccionador de los paneles y revisa conectores y cables contra el riel. No la reinicies hasta encontrarla.' }
       ],
-      referencias: [retie('3.17.23'), retie('3.17.21'), retie('3.17.3'), retie('3.17.27'), retie('3.18.3'), retie('Tabla 3.5.b'), ntc('690'), ntc('705.12'), ...(entrega ? [CREG_174] : [])],
+      referencias: [retie('3.17.23'), retie('3.17.21'), retie('3.17.3'), retie('3.17.27'), retie('3.18.3'), retie('Tabla 3.5.b'), ...NTC_PANELES, ntc('480.7'), ...(entrega ? [ntc('705.12'), ntc('705.60(B)'), CREG_174] : [])],
       fuentes: [entrega ? 'Deye SUN-5/6/8/10/12K-SG05LP2, inversor híbrido' : 'Growatt SPF 3500 y 5000 ES, inversor cargador', 'Pylontech US5000, batería de litio', 'Stäubli, conectores MC4', 'LONGi, instalación de paneles', 'Enstall ClickFit EVO, estructura', ...(entrega ? [FUENTE_EPM] : [])],
-      salvedad: NTC_POR_CONFIRMAR
+      salvedad: ntcRevisada(entrega ? 'artículos 480, 690 y 705' : 'artículos 480 y 690')
     };
   }
 };

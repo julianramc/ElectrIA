@@ -278,7 +278,10 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.7 de `FASES.md`). Van en para
   - **Con el proyecto:** `src/calc/fv/instalacion.ts` arma la lista de números desde `disenoFv`, sin calcular nada; el botón «Cómo se instala» de la página Solar abre la guía que corresponde.
   - **Colores:** rojo el positivo y negro el negativo (RETIE, Tabla 3.5.b, inversor sin transformador). En el 3D el puente entre paneles es negro, como los cables de fábrica.
   - **Permiso (`PERMISO_RED`):** CREG 174 y lo que pide el instructivo de EPM para autogeneradores, leído el 24 dic 2026. Cambia seguido: revisarlo antes de cada versión.
-  - **Por confirmar en el PDF de la NTC 2050:** 690.8, 690.12, 690.13 y 705.12 se tomaron de artículos públicos sobre el NEC; cada guía lo dice (`salvedad`).
+  - **Comparadas con la NTC 2050** (27 dic 2026, extracto que Julián dejó en su Drive: 480, 690, 705, 706 y 710). Los números ya estaban bien. Se agregó lo que los resúmenes no traían:
+    apagado rápido con sus voltajes y su interruptor afuera (690.12), arco desde 80 V y falla a tierra (690.11, 690.41(B)), tope de 600 V en casas (690.7), fusibles de cadena (690.9), tierra por el
+    mismo tubo (690.43(C)), rótulos (690.13(B), 690.31(G), 690.56), 100 % del barraje cuando los breakers no van en extremos contrarios (705.12(B)) y el tablero 120/240 V alimentado con 120 V (710.15(C)).
+    El 706 no aplica a estas guías: empieza en 60 V de continua y las baterías son de 24 y 48 V. El extracto no trae los artículos 200, 240 y 250.
   - **Piezas nuevas** (`src/equipos3d/solar.ts`): `panel`, `techo`, `seccionador`, `cajaContinua`, `cajaBateria`, `corteBateria`, `inversor`, `regulador`, `bateria`, `medidor` y `varilla`.
     El inversor y el regulador reciben sus bornes en una lista. `EstadoMontaje.alReves` marca los cables por los que ahora la corriente va al contrario, como una batería que se carga.
 - [x] **G.7** Microinversores y bombeo solar (`src/guias/solarMicro.ts`, `solarBombeo.ts`).
