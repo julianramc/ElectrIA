@@ -24,6 +24,12 @@ jobs:
         env:
           CLAVE_APK: ${{ secrets.CLAVE_APK }}
         run: scripts/clave-apk.sh crear
+      # Solo en esta rama temporal: la clave ya cifrada y su huella, lo mismo que va en android/firma/.
+      - name: Mostrar la clave cifrada
+        run: |
+          echo "CIFRADA:$(base64 -w0 android/firma/electria.p12.cifrada)"
+          echo "SUMA:$(sha256sum < android/firma/electria.p12.cifrada | cut -d' ' -f1)"
+          echo "HUELLA:$(cat android/firma/huella.txt)"
       - uses: actions/upload-artifact@v4
         with:
           name: clave-cifrada
