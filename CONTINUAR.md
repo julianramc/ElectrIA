@@ -2,22 +2,14 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 27 dic 2026 · Rama: `fase-7-2b-bandeja` (parte de `fase-7-3b-bateria`, la del PR 49) · Base: LV Design Studio v2.559.0
+Actualizado: 28 dic 2026 · Rama: `clave-fija` (parte de `main`, con los PR 45 al 50) · Base: LV Design Studio v2.559.0
 
 **Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, la 7.3c, análisis financiero solar, la 7.6b, lista de pre-inspección RETIE, la 7.7a, selector de operador de red, la 7.7b, búsqueda del RETIE, la 7.3a, barraje con inyección solar, la 7.5a, cargador de vehículo eléctrico, la 7.3b, batería en el unifilar y en la memoria, y la 7.2b, bandeja portacables.
-El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está en `main`. Falta la 7.1a (clave del APK). Lo que se encontró al planear la fase está abajo, en «Fase 7».
+El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está en `main`. Falta la 7.1a (APK de versión; la clave ya está). Lo que se encontró al planear la fase está abajo, en «Fase 7».
 
 **De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
-**Todo está en `main`,** hasta el #44 (27 dic 2026). Lo que sigue de la Fase 7 sale de ahí, una rama y un PR por tarea.
-
-**PR abiertos, en el orden en que se unen** (cada uno parte del anterior; al unir uno, se le cambia la base al siguiente a `main`):
-
-1. **#45** (`fase-7-motores-trifasicos`): la Tabla 430.250, confirmada.
-2. **#47** (`fase-7-3a-barraje-solar`): la 7.3a.
-3. **#48** (`fase-7-5a-cargador-vehiculo`): la 7.5a.
-4. **#49** (`fase-7-3b-bateria`): la 7.3b.
-5. **#50** (`fase-7-2b-bandeja`): la 7.2b.
+**Todo está en `main`,** hasta el #50 (28 dic 2026), con la clave fija del APK (#46). Lo que sigue sale de ahí, una rama y un PR por tarea.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -67,7 +59,7 @@ Git en Windows convertía los archivos a CRLF y eso rompía 21 pruebas y el lint
 
 - **Firma.** Los APK de Actions se firman con una clave fija, para que uno nuevo se instale encima del anterior y conserve los proyectos (la pidió Julián el 24 dic 2026). La contraseña es el secreto `CLAVE_APK`, que
   puso él y solo él guarda; en `android/firma/` queda la clave cifrada y su huella. La hace una sola vez la acción «Clave del APK» (`scripts/clave-apk.sh crear`), que se niega a reemplazarla: **con otra clave, los
-  celulares no podrían actualizar.** Un APK que dice `clave-temporal` en el nombre salió sin ella. Quien tenga una versión de antes de la clave desinstala una última vez.
+  celulares no podrían actualizar.** Quedó hecha el 27 dic 2026. Un APK que dice `clave-temporal` en el nombre salió sin ella. Quien tenga una versión de antes de la clave desinstala una última vez.
 - **Barras del sistema.** Salen blancas sobre la app oscura; ajustarlas a la paleta `electria` (1.4).
 - **Copia de seguridad.** `allowBackup` está activo: Android puede guardar los proyectos en la cuenta de Google.
 
