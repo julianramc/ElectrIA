@@ -59,3 +59,18 @@ it('motor: protección, conductor y cambio a monofásico', () => {
   act(() => tarjeta().querySelectorAll<HTMLInputElement>('input[type=radio]')[0].click());
   expect(tarjeta().querySelector('output')!.textContent).toBe('70 A'); // 28 A a 230 V
 });
+it('cargador de vehículo: 32 A piden 40 A, 48 A piden 60 A y la gestión de carga limita el alimentador de tres', () => {
+  const i = [...caja.querySelectorAll('.ed-tarjeta')].findIndex((t) => t.textContent!.includes('Cargador de vehículo eléctrico')), tarjeta = () => caja.querySelectorAll<HTMLElement>('.ed-tarjeta')[i];
+  const salidaDe = () => tarjeta().querySelector('output')!.textContent;
+  expect(salidaDe()).toBe('40 A');
+  escribir(i, 0, '48');
+  expect(salidaDe()).toBe('60 A');
+  escribir(i, 0, '32');
+  escribir(i, 1, '3');
+  expect(tarjeta().textContent).toContain('125 A con 1/0');
+  act(() => [...tarjeta().querySelectorAll<HTMLInputElement>('[aria-label="Gestión automática de carga"] input, fieldset input')].find((e) => e.closest('label')?.textContent === 'Sí')!.click());
+  escribir(i, 2, '40');
+  expect(tarjeta().textContent).toContain('la gestión deja pasar 40 A');
+  expect(tarjeta().textContent).toContain('50 A con 6 AWG');
+  expect(tarjeta().textContent).toContain('dictamen de inspección');
+});

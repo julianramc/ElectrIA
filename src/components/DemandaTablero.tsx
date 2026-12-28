@@ -1,6 +1,6 @@
 import { sizeText } from '../calc/cableTable';
 import { CLASES, USOS, type ClaseDemanda } from '../calc/co/demanda';
-import { curvaDe, demandaTablero, type DemandaElegida, type MetodoDemanda } from '../calc/co/demandaTablero';
+import { curvaDe, demandaTablero, vehiculosDe, type DemandaElegida, type MetodoDemanda } from '../calc/co/demandaTablero';
 import { nombreCircuito } from '../calc/co/tablero';
 import { evaluateFeeder } from '../calc/electrical';
 import { boardTotals } from '../calc/summary';
@@ -20,6 +20,7 @@ export default function DemandaTablero({ project, board, onTablero, onClase }: {
   const o = operadorDe(project), curvas = o.demanda?.curvas ?? [];
   const metodos = { propios: 'Factor de cada circuito', general: 'NTC 2050, general', opcional: 'NTC 2050, opcional', ...(curvas.length || board.demanda?.metodo === 'epm' ? { epm: `${o.nombre}, varias viviendas` } : {}) };
   const d = board.demanda, r = demandaTablero(project, board), v = r?.resultado.valor, t = boardTotals(project, board.id);
+  const v625 = vehiculosDe(project, board.id), gestion = board.gestionVehiculos_A;
   const entrada = project.feeders.find((f) => f.feedsBoardId === board.id && f.boardId === board.upstreamId);
   const cambia = (x: Partial<DemandaElegida>) => d && onTablero({ demanda: { ...d, ...x } });
   const entero = (k: 'viviendas' | 'locales') => (x: number) => cambia({ [k]: Math.round(x) });
@@ -47,6 +48,14 @@ export default function DemandaTablero({ project, board, onTablero, onClase }: {
                 </div>
               </details>
             )}
+          </>
+        )}
+        {v625.circuitos.length > 0 && (
+          <>
+            <CampoLista etiqueta="Gestión de carga de los vehículos" valor={gestion ? 'si' : 'no'} opciones={{ no: 'No hay', si: 'Automática, con un límite' }}
+              onCambio={(x) => onTablero({ gestionVehiculos_A: x === 'si' ? Math.max(1, Math.round(v625.corriente_A)) : undefined })} />
+            {gestion && <CampoRango etiqueta="Límite para todos los cargadores" unidad="A" valor={gestion} min={1} max={6000} onValor={(gestionVehiculos_A) => onTablero({ gestionVehiculos_A })} />}
+            <p className="ed-nota">{`${v625.circuitos.length === 1 ? 'El cargador pide' : `Los ${v625.circuitos.length} cargadores al tiempo piden`} ${numero(v625.corriente_A, 1)} A. Cuentan completos, porque es carga continua, o por el límite que tenga fijo el sistema automático (NTC 2050, 625.42).`}</p>
           </>
         )}
         {d?.metodo === 'epm' && curvas.length > 0 && (

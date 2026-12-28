@@ -190,14 +190,14 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | 7.3b | Batería en el unifilar y en la memoria | Los arts. 480, 690, 706 y 710 |
 | 7.3c | Análisis financiero solar | Hecha |
 | 7.4 | Guías de ducha y motor con el motor de cálculo | Hecha |
-| 7.5a | Cargador de vehículo eléctrico | El art. 625 |
+| 7.5a | Cargador de vehículo eléctrico | Hecha |
 | 7.5b | Alumbrado con RETILAP | Hecha |
 | 7.6a | Respaldo completo en `.zip` | Hecha |
 | 7.6b | Lista de pre-inspección RETIE | Hecha |
 | 7.7a | Selector de operador de red | Hecha; los datos de otros operadores los pasa Julián |
 | 7.7b | Búsqueda del RETIE: cuidar y mejorar lo que ya hay | Hecha |
 
-**Orden sugerido:** todo lo que no esperaba nada ya está. La 7.1a va apenas esté la clave. La 7.2b, la 7.3b y la 7.5a ya tienen sus páginas de la NTC 2050.
+**Orden sugerido:** todo lo que no esperaba nada ya está. La 7.1a va apenas esté la clave. La 7.2b y la 7.3b ya tienen sus páginas de la NTC 2050.
 
 El 25 dic 2026 Julián pidió seguir con estas de corrido, una por PR. Las seis están hechas, del #39 al #44.
 
@@ -279,13 +279,13 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
 
 ### 7.5 Cargadores de vehículos eléctricos y alumbrado
 
-- [ ] **7.5a Cargador de vehículo eléctrico.** El tipo de carga existe y ya se le exige diferencial; falta su cálculo.
-  - **Falta:** corriente del cargador × 125 %, calibre por la columna de 60 °C, circuito exclusivo de mínimo 20 A en vivienda, caída de tensión, diferencial de 30 mA por conector que corte también el neutro, desconexión con bloqueo por encima de 60 A o de
-    150 V a tierra, altura y ventilación. Con gestión de carga, varios cargadores cuentan por la corriente que el sistema limita y no por la suma.
-  - **También:** avisar que un cargador pide dictamen de inspección con cualquier potencia (RETIE L4 4.3.2.1), y llevarlo a la demanda del tablero.
-  - **Norma:** el RETIE L3 3.17.7 ya está en la app. El art. 625 de la NTC 2050 está por leer (125 % y gestión de carga).
-  - **Archivos:** nuevo `src/calc/co/cargadorVehiculo.ts`; `src/calc/co/fallaTierra.ts`, `src/calc/co/demandaTablero.ts`, `src/components/QuickCalcs.tsx`, `src/docs/memoria.ts`, `src/types.ts`.
-  - **Cierra cuando** un cargador de 32 A pide circuito de 40 A, uno de 48 A pide 60 A, y tres con gestión de carga dan la corriente limitada, cada caso con su numeral.
+- [x] **7.5a Cargador de vehículo eléctrico** (27 dic 2026). En Cálculos rápidos y en los proyectos en perfil Colombia.
+  - **El circuito:** 125 % de la corriente del cargador (NTC 2050, 625.41), mínimo 20 A en vivienda (RETIE L3 3.17.7 b) y conductor a 60 °C o menos (3.17.7 a), con la corrección por ambiente en esa misma columna. Un cargador de 32 A pide 40 A y 8 AWG; uno de 48 A, 60 A y 4 AWG.
+  - **Varios cargadores:** el alimentador cuenta la suma, o el límite del sistema automático de gestión de carga si lo hay (625.42). El límite se guarda en el tablero (`Board.gestionVehiculos_A`) y baja la demanda de ahí hacia arriba.
+  - **La demanda:** los cargadores son un tipo de carga propio y cuentan al 100 %, también en el método opcional de vivienda. Ningún factor los baja, salvo la gestión.
+  - **Lo que no sale de una cuenta** va como lista: diferencial de 30 mA que corte el neutro, desconexión con bloqueo por encima de 60 A o de 150 V a tierra, altura, IP al aire libre, ventilación, cable de 7,5 m y el dictamen con cualquier potencia (RETIE L4 4.3.2.1 f).
+  - **Falta, si se necesita:** la ventilación mecánica de 625.52(B), solo para baterías que la exijan.
+  - **Archivos:** `src/calc/co/cargadorVehiculo.ts` (la cuenta), `src/calc/co/cargadorProyecto.ts`, `src/components/CargadorVehiculo.tsx`; la gestión está en `demandaTablero.ts` y `network/index.ts`.
 - [x] **7.5b Alumbrado con RETILAP.** En perfil Colombia, los lux y el tope de consumo del alumbrado salen de la Resolución 40286 del 23 jun 2026 (RETILAP, Libro 3) y no de la EN 12464-1. El perfil IEC no cambia.
   - **Lo que limita el RETILAP** no son W/m² solos sino el VEEI, W/m² por cada 100 lux: `P × 100 / (S × Eprom)` (3.2.5). Los lux mínimos salen de la Tabla 3.2.2.6 a. Un recinto se compara con los dos y dice por cuánto no cumple.
   - **Datos:** `retilap-iluminancia.json`, 178 lugares con su número de fila y su página, y `retilap-veei.json`, 21 usos. Se leyeron dos veces en el PDF del Ministerio. Quedaron por fuera los procesos industriales que no se usan en edificaciones.
