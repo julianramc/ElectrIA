@@ -3,7 +3,9 @@ import type { Montaje, Punto } from '../equipos3d/tipos';
 import type { DatosEsquema } from '../ui/design';
 import { retie } from './comun';
 import { cadena, idsPaneles, idsSerie, techoSolar } from './solar3d';
-import { AVISO_SOLAR, CABLE_SOLAR, CANALIZACION, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_LEIDA, PARAR_SOLAR, pasosPaneles, pasosTecho, RAYOS, ROTULO_PANELES, TECHO } from './solarComun';
+import {
+  APAGADO_RAPIDO, ARCO_Y_FUGA, AVISO_SOLAR, CABLE_SOLAR, CANALIZACION, EQUIPO_APAGADO, HERRAMIENTAS_SOLAR, materialesTecho, NTC_PANELES, ntcRevisada, PARAR_SOLAR, pasosPaneles, pasosTecho, RAYOS, ROTULO_SOLO_CONTINUA, TECHO, TIERRA_JUNTO
+} from './solarComun';
 import type { Guia } from './tipos';
 
 /** Bombeo solar directo, sin baterías: el agua en el tanque es la reserva. Paneles, controlador, bomba sumergible trifásica, sonda de nivel en el pozo y
@@ -105,7 +107,7 @@ export const SOLAR_BOMBEO: Guia = {
             `Energía: cada m³ que sube un metro pide 2,725 Wh. Subir 5 m³ al día a 40 m son ${numeroEs(ej.hidraulica_Wh, 0)} Wh en el agua. Con una bomba que aproveche el 45 % y 4,5 horas de sol pico, hacen falta cerca de ${numeroEs(Math.round(ej.paneles_W / 10) * 10, 0)} W de paneles.`,
             'Bomba: escógela en la curva del fabricante con ese caudal y esa altura. La bomba no puede sacar más de lo que da el pozo.',
             'Paneles en serie: la suma de los Voc en la madrugada más fría, por debajo del máximo del controlador. Cada modelo tiene el suyo, desde 50 hasta 375 V.',
-            'Tanque: agua para dos o tres días sin sol.', RAYOS
+            'Tanque: agua para dos o tres días sin sol.', ...(enPiso(techo) ? [] : [APAGADO_RAPIDO]), RAYOS
           ]
         },
         { titulo: 'El permiso del agua', puntos: ['Pregunta a la corporación ambiental de tu zona si el pozo necesita permiso o concesión de aguas subterráneas.'] }
@@ -115,7 +117,7 @@ export const SOLAR_BOMBEO: Guia = {
       montaje: montaje(techo),
       materiales: [
         'Bomba sumergible para solar y su controlador, de la misma marca y modelo compatible', 'Paneles iguales: misma marca, modelo y potencia', ...materialesTecho(techo),
-        'Caja de continua: seccionador de dos polos para el Voc de la cadena y DPS para fotovoltaica', CABLE_SOLAR, 'Conectores MC4 de la misma marca que los del panel, con sus tapas',
+        'Caja de continua: seccionador de dos polos para el Voc de la cadena y DPS para fotovoltaica', ARCO_Y_FUGA, ...(enPiso(techo) ? [] : [EQUIPO_APAGADO]), CABLE_SOLAR, 'Conectores MC4 de la misma marca que los del panel, con sus tapas',
         'Cable sumergible de cuatro hilos para la bomba, del calibre que da la tabla del fabricante para ese largo', 'Kit de empalme sumergible: resina o termoencogible con pegante', 'Sonda de nivel para el pozo y flotador para el tanque, con cable de dos hilos para exterior',
         'Lazo de seguridad de acero inoxidable o polipropileno', 'Tubería de presión, cheque, tapa sanitaria para el pozo y amarres plásticos', 'Varilla de tierra de cobre con su grapa y cable de cobre verde', CANALIZACION, 'Rótulos y placa del sistema'
       ],
@@ -143,7 +145,7 @@ export const SOLAR_BOMBEO: Guia = {
         },
         {
           titulo: '4. Conectar', pasos: [
-            { id: 'tierra', titulo: 'Conexión 1: las tierras', resalta: ['tierra', 'tierra-paneles', 'tierra-controlador', 'n-tierra'], detalle: 'Clava la varilla cerca del controlador. Llegan a ella los marcos de los paneles, la caja de continua y el controlador.' },
+            { id: 'tierra', titulo: 'Conexión 1: las tierras', resalta: ['tierra', 'tierra-paneles', 'tierra-controlador', 'n-tierra'], detalle: 'Clava la varilla cerca del controlador. Llegan a ella los marcos de los paneles, la caja de continua y el controlador. ' + TIERRA_JUNTO },
             { id: 'continua', titulo: 'Conexión 2: la continua, sin voltaje todavía', resalta: ['mas-controlador', 'menos-controlador', 'n-continua'], detalle: 'De la caja de continua al controlador: rojo al +, negro al −.', cuidado: 'Al revés puedes dañar el controlador.' },
             { id: 'sensores', titulo: 'Conexión 3: la sonda y el flotador', resalta: ['sonda', 'flotador', 'n-sensores'], detalle: 'Cada uno a su par de bornes. De fábrica suelen traer un puente: quítalo solo donde conectes el sensor. El flotador debe abrir cuando el tanque se llena.', cuidado: 'No dejes el puente en lugar de la sonda. Sin ella la bomba puede trabajar en seco, y se quema.' },
             { id: 'fase', titulo: 'Conexión 4: la bomba', resalta: ['tierra-motor', 'fase', 'fase-2', 'fase-3', 'n-motor'], detalle: 'Primero la tierra, y después los tres hilos de la bomba a L1, L2 y L3. Guíate por los nombres, porque los colores cambian con la marca.', cuidado: 'Entre el controlador y la bomba no va breaker, contactor ni suiche: abrirlo en marcha daña el controlador. El corte es el seccionador de los paneles.' }
@@ -152,7 +154,7 @@ export const SOLAR_BOMBEO: Guia = {
         { titulo: '5. Paneles', pasos: pasosPaneles(5, PANELES, [...idsSerie(PANELES), 'mas', 'menos', 'n-paneles']) },
         {
           titulo: '6. Rotular y encender', pasos: [
-            { id: 'rotulos', titulo: 'Pon los rótulos', detalle: ROTULO_PANELES.replace('voltaje, corriente y potencia máximos en alterna, y voltaje', 'voltaje') },
+            { id: 'rotulos', titulo: 'Pon los rótulos', detalle: ROTULO_SOLO_CONTINUA + (enPiso(techo) ? '' : ' Di también cómo se activa el apagado rápido.') },
             { id: 'encender', titulo: 'Enciende con sol', detalle: 'Cierra el seccionador y prende el controlador. Debe salir agua en pocos minutos. Mide el caudal con un balde y un reloj, y compáralo con la curva para esa altura.' },
             { id: 'giro', titulo: 'Revisa el sentido de giro', detalle: 'Si sale poca agua aunque haya sol, la bomba puede estar girando al revés. Apaga, abre el seccionador, espera el tiempo que dice el controlador e intercambia dos de las tres fases.' },
             { id: 'probar-sensores', titulo: 'Prueba la sonda y el flotador', detalle: 'Levanta el flotador con la mano: la bomba debe parar, y volver al soltarlo. Suelta un hilo de la sonda: también debe parar, con aviso de pozo seco.', cuidado: 'Si no para con la sonda suelta, no la dejes trabajando sola.' }
@@ -166,9 +168,9 @@ export const SOLAR_BOMBEO: Guia = {
         { sintoma: 'Sale agua con arena', revisar: 'La bomba está muy cerca del fondo o saca demasiado. Para, porque la arena la desgasta.' },
         { sintoma: 'Marca falla de tierra o sobrecorriente', revisar: 'Entró agua al empalme. Con el controlador desconectado mide el aislamiento: si es bajo, hay que sacar la bomba.' }
       ],
-      referencias: [retie('3.17.23'), retie('3.17.22'), retie('Tabla 3.5.b'), ntc('690')],
+      referencias: [retie('3.17.23'), retie('3.17.22'), retie('Tabla 3.5.b'), ...NTC_PANELES],
       fuentes: ['Lorentz PS2, bombas sumergibles con controlador', 'Stäubli, conectores MC4', 'LONGi, instalación de paneles', ...(enPiso(techo) ? [] : ['Enstall ClickFit EVO, estructura'])],
-      salvedad: NTC_LEIDA
+      salvedad: ntcRevisada('artículo 690')
     };
   }
 };

@@ -2,14 +2,14 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 28 dic 2026 · Rama: `clave-fija` (parte de `main`, con los PR 45 al 50) · Base: LV Design Studio v2.559.0
+Actualizado: 28 dic 2026 · Rama: `guias-solares-690-705` (parte de `main`, con los PR 45 al 50) · Base: LV Design Studio v2.559.0
 
 **Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, la 7.3c, análisis financiero solar, la 7.6b, lista de pre-inspección RETIE, la 7.7a, selector de operador de red, la 7.7b, búsqueda del RETIE, la 7.3a, barraje con inyección solar, la 7.5a, cargador de vehículo eléctrico, la 7.3b, batería en el unifilar y en la memoria, y la 7.2b, bandeja portacables.
 El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está en `main`. Falta la 7.1a (APK de versión; la clave ya está). Lo que se encontró al planear la fase está abajo, en «Fase 7».
 
 **De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
-**Todo está en `main`,** hasta el #50 (28 dic 2026), con la clave fija del APK (#46). Lo que sigue sale de ahí, una rama y un PR por tarea.
+**Todo está en `main`,** hasta el #50 (28 dic 2026), con la clave fija del APK (#46) y las guías solares comparadas con la norma. Lo que sigue sale de ahí, una rama y un PR por tarea.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -262,7 +262,10 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.7 de `FASES.md`). Van en para
   - **Con el proyecto:** `src/calc/fv/instalacion.ts` arma la lista de números desde `disenoFv`, sin calcular nada; el botón «Cómo se instala» de la página Solar abre la guía que corresponde.
   - **Colores:** rojo el positivo y negro el negativo (RETIE, Tabla 3.5.b, inversor sin transformador). En el 3D el puente entre paneles es negro, como los cables de fábrica.
   - **Permiso (`PERMISO_RED`):** CREG 174 y lo que pide el instructivo de EPM para autogeneradores, leído el 24 dic 2026. Cambia seguido: revisarlo antes de cada versión.
-  - **Por confirmar en el PDF de la NTC 2050:** 690.8, 690.12, 690.13 y 705.12 se tomaron de artículos públicos sobre el NEC; cada guía lo dice (`salvedad`).
+  - **Comparadas con la NTC 2050** (27 dic 2026, extracto que Julián dejó en su Drive: 480, 690, 705, 706 y 710, este último sin su final). Los números ya estaban bien. Se agregó lo que los resúmenes no traían:
+    apagado rápido con sus voltajes y su interruptor afuera (690.12), arco desde 80 V y falla a tierra (690.11, 690.41(B)), tope de 600 V en casas (690.7), fusibles de cadena (690.9), tierra por el
+    mismo tubo (690.43(C)), rótulos (690.13(B), 690.31(G), 690.56), 100 % del barraje cuando los breakers no van en extremos contrarios (705.12(B)) y el tablero 120/240 V alimentado con 120 V (710.15(C)).
+    El 706 no aplica a estas guías: empieza en 60 V de continua y las baterías son de 24 y 48 V. El extracto no trae los artículos 200, 240 y 250.
   - **Piezas nuevas** (`src/equipos3d/solar.ts`): `panel`, `techo`, `seccionador`, `cajaContinua`, `cajaBateria`, `corteBateria`, `inversor`, `regulador`, `bateria`, `medidor` y `varilla`.
     El inversor y el regulador reciben sus bornes en una lista. `EstadoMontaje.alReves` marca los cables por los que ahora la corriente va al contrario, como una batería que se carga.
 - [x] **G.7** Microinversores y bombeo solar (`src/guias/solarMicro.ts`, `solarBombeo.ts`).
