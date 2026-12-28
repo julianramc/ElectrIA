@@ -1,0 +1,76 @@
+name: Probar la actualización del APK
+# Rama temporal. Hace en un Android simulado lo que le toca a Julián: la app que tiene hoy, la nueva firmada con la clave fija, y otra más nueva encima.
+on:
+  push:
+    branches: [revisar-apk]
+permissions:
+  contents: read
+jobs:
+  armar:
+    strategy:
+      matrix:
+        include:
+          - { nombre: vieja, ref: 62b60b436a0d344d528019860f5f9035ee7d4dcb }
+          - { nombre: nueva-a, ref: main }
+          - { nombre: nueva-b, ref: main }
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: "${{ matrix.ref }}" }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: |
+          npm ci
+          ELECTRIA_COMPILACION="prueba ${{ matrix.nombre }}" npm run build
+          npx cap sync android
+          cd android && ./gradlew assembleDebug -Pabi=x86_64 --no-daemon -q
+      - uses: actions/upload-artifact@v4
+        with: { name: "sin-${{ matrix.nombre }}", path: android/app/build/outputs/apk/debug/app-debug.apk, retention-days: 1 }
+  # El mismo guion que firma el APK de verdad. Mientras no exista la clave en android/firma, con una de prueba que se bota al terminar.
+  firmar:
+    needs: armar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main }
+      - uses: actions/download-artifact@v4
+        with: { path: entrada }
+      - run: |
+          export CLAVE_APK="$(openssl rand -hex 24)"
+          scripts/clave-apk.sh crear
+          mkdir listos
+          cp entrada/sin-vieja/app-debug.apk listos/vieja.apk
+          for n in nueva-a nueva-b; do scripts/clave-apk.sh firmar entrada/sin-$n/app-debug.apk listos/$n.apk; done
+          ls -l listos
+      - uses: actions/upload-artifact@v4
+        with: { name: listos, path: listos, retention-days: 1 }
+  android:
+    needs: firmar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v4
+        with: { name: listos, path: listos }
+      - name: Permitir la aceleración del emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          disk-size: 6G
+          cores: 4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: node actualizar.mjs
