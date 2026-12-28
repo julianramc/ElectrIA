@@ -14,7 +14,7 @@ export default function Revisar({ project: p, revision: r, onIr, onArreglar, onP
   project: Project; revision: Revision; onIr: (ir: NonNullable<Pendiente['ir']>) => void; onArreglar: (q: Project, mensaje: string) => void; onPaso: (v: MainView) => void; onEntregar: () => void;
 }) {
   const { pendientes, notas } = r, malos = pendientes.filter((x) => x.estado === 'no-cumple').length, faltan = pendientes.length - malos;
-  const cuenta = [malos && `${malos} ${malos === 1 ? 'no cumple' : 'no cumplen'}`, faltan && `${faltan} por completar`].filter(Boolean).join(' y ');
+  const cuenta = [malos && (malos === 1 ? 'Una cosa no cumple' : `${malos} cosas no cumplen`), faltan && (malos ? `${faltan} por completar` : faltan === 1 ? 'Una cosa por completar' : `${faltan} cosas por completar`)].filter(Boolean).join(' y ');
   return (
     <div className="or-pagina or-pagina-larga" lang="es">
       {!r.circuitos ? (

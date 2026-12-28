@@ -1,4 +1,4 @@
-import { tr } from '../idioma';
+import { enEspanol, tr } from '../idioma';
 import { useEffect, useRef, useState } from 'react';
 import { POINT_TEMPLATES, STUDY_DEFAULTS, type Project, type StudySettings } from '../types';
 import { defaultsFromProject, readLogo, signature, type DesignDefaults, type Preferences, type UserProfile } from '../model/profile';
@@ -160,6 +160,14 @@ export default function PreferencesDialog({ prefs, project, onSave, onApplyToPro
 
       {tab === 'app' && (
         <>
+          {enEspanol() && (
+            <label>Orden de la app
+              <select value={p.app.navegacion ?? 'pasos'} onChange={(e) => setP((x) => ({ ...x, app: { ...x.app, navegacion: e.target.value === 'cinta' ? 'cinta' : undefined } }))}>
+                <option value="pasos">Cinco pasos: Datos, Cargas, Unifilar, Revisar y Entregar</option>
+                <option value="cinta">Cinta completa, con todas las herramientas a la vista</option>
+              </select>
+            </label>
+          )}
           <label>{tr('Colour theme')}
             <select value={p.app.theme ?? 'dark'} onChange={(e) => setP((x) => ({ ...x, app: { ...x.app, theme: e.target.value as ThemePref } }))}>
               {(Object.keys(THEME_LABEL) as ThemePref[]).map((t) => <option key={t} value={t}>{THEME_LABEL[t]}</option>)}

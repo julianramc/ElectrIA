@@ -5,7 +5,7 @@ import type { Project } from '../types';
 import { crearClasificador } from '../consulta/clasificador';
 import { llano, raiz } from '../consulta/raiz';
 import { actual, herramientaIA, type HerramientaIA, type Muestra } from './herramienta';
-import { COMO, LUGARES, type Lugar } from './mapa';
+import { COMO, LUGARES, pasosDe, segunOrden, type Lugar } from './mapa';
 import PANTALLAS from './pantallas.json';
 
 /** Las herramientas para usar la app: encontrar una función, abrir su pantalla y abrir una guía de instalación. */
@@ -62,7 +62,7 @@ export function laQueNombra(m: Muestra, texto: string): Muestra {
 
 /** La respuesta a «¿dónde se hace esto?», sin el modelo: sale del mapa de la app. Si otra pantalla se parece casi lo mismo, también la nombra. */
 function explicar(l: Lugar, otra?: Lugar): string {
-  const ruta = l.donde === l.nombre ? 'en la cinta de arriba' : l.donde;
+  const ruta = l.donde === l.nombre ? 'en la cinta de arriba' : l.donde.replace(/^Paso/, 'paso');
   return `Eso está en «${l.nombre}» (${ruta}). Sirve para ${l.paraQue.charAt(0).toLowerCase()}${l.paraQue.slice(1)}${l.como ? ` ${l.como}` : ''}${otra ? ` Si no es eso, mira «${otra.nombre}» (${otra.donde}).` : ''}`;
 }
 
@@ -73,7 +73,7 @@ export const APP: HerramientaIA[] = [
   herramientaIA({
     nombre: 'ayuda_de_la_app', descripcion: 'Explica cómo se hace algo en ElectrIA o dónde está una función: en qué pantalla, por dónde se entra y qué se toca.', entradas: { tema: z.string().min(2).describe('Lo que se quiere hacer, con sus palabras') },
     usar({ tema }, s) {
-      const pedido = `${tema} ${s.pregunta ?? ''}`, orden = ordenar(pedido), lugares = orden.slice(0, 3).map((x) => x.l), como = comoSeHace(pedido, Math.max(0, ...orden.map((x) => x.n))), p = actual(s);
+      const pedido = `${tema} ${s.pregunta ?? ''}`, p = actual(s), orden = ordenar(pedido), lugares = orden.slice(0, 3).map((x) => segunOrden(x.l, p)), aparte = comoSeHace(pedido, Math.max(0, ...orden.map((x) => x.n))), como = aparte && { pasos: pasosDe(aparte, p) };
       if (!lugares.length && !como) return { paraModelo: 'La app no tiene una función para eso, o no la encontré. Dilo así.' };
       const [l] = lugares;
       return {
@@ -87,7 +87,7 @@ export const APP: HerramientaIA[] = [
   herramientaIA({
     nombre: 'abrir_pantalla', descripcion: 'Abre una pantalla de ElectrIA cuando la persona pide verla o que la lleven.', entradas: { pantalla: z.string().describe(`Una de: ${LUGARES.map((l) => l.nombre).join(', ')}`) },
     usar({ pantalla }, s) {
-      const exacto = LUGARES.find((l) => igual(l.nombre, pantalla)), l = exacto ?? buscarLugar(pantalla, 1)[0];
+      const hay = LUGARES.find((l) => igual(l.nombre, pantalla)) ?? buscarLugar(pantalla, 1)[0], l = hay && segunOrden(hay, actual(s));
       if (!l) return { error: true, paraModelo: `No hay una pantalla «${pantalla}».` };
       return { paraModelo: `Listo el botón para abrir ${l.nombre}. Sirve para: ${l.paraQue}${aviso(l, actual(s)) && ` Dile: ${aviso(l, actual(s))}`}`, muestra: { tipo: 'abrir', vista: l.vista, nombre: l.nombre, paraQue: l.paraQue } };
     }

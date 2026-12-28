@@ -64,12 +64,12 @@
 
 /* Pestañas del paso y de los tableros */
 .or-pestanas { display: flex; flex: none; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid var(--ed-borde); background: var(--ed-superficie-1); }
-.or-pestanas nav { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.or-pestanas nav { display: flex; min-width: 0; overflow-x: auto; }
 .or-pestanas nav button { flex: none; min-height: 44px; padding: 0 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ed-texto-suave); font: 500 15px/1.2 var(--ed-letra-texto); white-space: nowrap; cursor: pointer; }
 .or-pestanas nav button:hover { color: var(--ed-texto); }
 .or-pestanas nav button[aria-current] { border-color: var(--ed-acento); color: var(--ed-texto); }
 .or-tableros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
-.or-tableros nav { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.or-tableros nav { display: flex; gap: 4px; min-width: 0; overflow-x: auto; }
 .or-tableros nav button { flex: none; min-height: 40px; padding: 0 14px; border: 0; border-radius: 8px; background: none; color: var(--ed-texto-suave); font: 500 15px/1.2 var(--ed-letra-texto); white-space: nowrap; cursor: pointer; }
 .or-tableros nav button:hover { color: var(--ed-texto); }
 .or-tableros nav button[aria-current] { background: var(--ed-superficie-2); color: var(--ed-texto); font-weight: 600; }
@@ -185,7 +185,11 @@
 .or-totales dt { color: var(--ed-texto-suave); font-size: 12px; line-height: 1.4; }
 .or-totales dd { margin: 0; font: 500 16px/1.4 var(--ed-letra-numero); white-space: nowrap; }
 .or-totales dd[data-alto] { color: var(--ed-revisar); }
+.or-resumen { margin: 0 0 10px; color: var(--ed-texto-suave); }
+.or-resumen b { color: var(--ed-texto); font: 500 15px/1.4 var(--ed-letra-numero); }
+.or-resumen b[data-alto] { color: var(--ed-revisar); }
 .or-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.or-pie > .ed-boton { flex: none; white-space: nowrap; }
 .or-cargas > .or-pie { flex: none; flex-wrap: nowrap; gap: 20px; min-height: 68px; padding: 0 28px; border-top: 1px solid var(--ed-borde); background: var(--ed-superficie-1); }
 .or-detalle { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .or-datos { display: grid; gap: 8px; margin: 4px 0; }
@@ -208,6 +212,9 @@
 
 /* Donde no cabe el detalle al lado, se abre encima. */
 @media (max-width: 1100px) { .or-der { display: none; } }
+@media (min-width: 761px) and (max-width: 1040px) {
+  .or-cabecera .or-accion > span, .or-c-salidas, .or-totales .or-pc { display: none; }
+}
 
 .or-sigue { color: var(--ed-acento); }
 .or-dibujo[aria-expanded="true"] { color: var(--ed-acento); }
@@ -216,7 +223,15 @@
 .or-calcular h1 { margin: 0; font: 600 32px/1.2 var(--ed-letra-titulo); letter-spacing: -.01em; }
 
 .app-root.orden > .app { min-height: 0; }
-.app-root.orden > .app > span:empty { display: none; }
+.app-root.orden .web-banner { flex-wrap: nowrap; padding: 8px 24px; }
+.app-root.orden .web-banner > span:first-child { flex: 1; min-width: 0; }
+.app-root.orden .web-banner > .sp { display: none; }
+.app-root.orden .stage-head { min-width: 0; }
+.app-root.orden .sld-tabs { min-width: 0; max-width: 100%; }
+.app-root.orden .sld-tabs .seg { min-width: 0; overflow-x: auto; }
+.app-root.orden :is(.or-pestanas nav, .or-tableros nav, .sld-tabs .seg) { scrollbar-width: none; }
+.app-root.orden .sld-tabs button { flex: none; white-space: nowrap; }
+.app-root.orden.home > .app > span:empty { display: none; }
 .app-root.orden.home > .app > .mid { grid-column: 1 / -1; }
 
 @media (max-width: 760px) {
@@ -225,14 +240,19 @@
   .app-root.orden .or-pc { display: none; }
   .app-root.orden .or-cel { display: revert; }
   .app-root.orden .ed-boton.or-cel { display: inline-flex; }
+  .app-root.orden .or-resumen.or-cel { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
+  .or-resumen .or-accion { margin-left: auto; min-height: 40px; padding: 0 4px; color: var(--ed-info); font-size: 14px; }
   .or-barra { inset: auto 0 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; width: auto; height: auto; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ed-borde); border-right: 0; font-size: 12px; }
   .or-barra :is(.or-logo, .or-hueco, .or-ajustes) { display: none; }
   .or-lugar { width: auto; height: 60px; }
   .app-root.orden:not(.home) .or-barra { display: none; }
 
   .or-cabecera { gap: 4px; padding: 6px 8px; }
+  /* El nombre y el paso son un solo botón: el nombre va encima, para que se pueda tocar en los dos renglones. */
   .or-titulo { display: grid; flex: 1; gap: 0; }
-  .or-donde { display: inline-flex; min-height: 24px; }
+  .or-titulo > * { grid-area: 1 / 1; }
+  .or-titulo > b { align-self: start; pointer-events: none; }
+  .or-cabecera .or-donde { display: inline-flex; align-items: flex-end; min-height: 44px; white-space: nowrap; }
   .or-cabecera > .or-hueco, .or-accion > span, .or-guardar[data-guardado="guardado"] { display: none; }
   .or-guardar { min-height: 40px; }
   .or-pasos { padding: 0 16px 10px; border: 0; background: var(--ed-fondo); }
@@ -282,9 +302,10 @@
   .or-tabla td { height: auto; padding: 0; border: 0; }
   .or-tabla tr[data-elegida] { background: none; }
   .or-c-n { grid-row: 1 / 3; align-self: start; font-size: 14px; line-height: 1.7; }
-  .or-c-nombre { grid-column: 2 / 5; width: auto; max-width: none; }
+  .or-c-nombre { grid-column: 2 / 4; width: auto; max-width: none; }
   .or-c-nombre button { min-height: 24px; font-weight: 600; font-size: 16px; }
-  .or-c-estado { grid-row: 1; grid-column: 5; }
+  .or-c-estado { grid-row: 1; grid-column: 4 / 6; justify-self: end; }
+  .or-c-estado .or-veredicto[data-estado="cumple"] { gap: 0; }
   .or-c-estado .or-veredicto > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .or-c-estado .or-veredicto[data-estado="no-cumple"] > span, .or-c-estado .or-veredicto[data-estado="revisar"] > span { position: static; width: auto; height: auto; clip-path: none; }
   .or-c-salidas { grid-row: 2; grid-column: 2; font-size: 14px; }

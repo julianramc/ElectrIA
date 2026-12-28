@@ -281,7 +281,7 @@ export function buildDashboard(project: Project, run?: CalcRun, stale: StudyKey[
     const { r } = disenoFv(project);
     if (r.status !== 'ok') todo.push({ status: r.status, text: tr`Solar PV: ${r.notes.join(' · ') || tr('solar design needs review')}`, go: { view: 'solar' } });
   }
-  if (full && project.drawingSet) for (const c of sheetChecks(project, project.drawingSet)) todo.push({ status: c.level, text: tr`Drawings: ${c.text}`, go: { view: 'drawings' } });
+  if (full && project.drawingSet) for (const c of sheetChecks(project, project.drawingSet)) todo.push({ status: c.level, text: tr`Drawings: ${c.text}`, go: { view: 'drawings' }, clase: c.rotulo && 'formularios' });
   const missing = [[tr('owner'), info.owner], [tr('plot no.'), info.plotNo], [tr('consultant'), info.consultant], [tr('area'), info.area]].filter(([, v]) => !v).map(([k]) => k);
   if (full && missing.length) todo.push({ status: 'warn', text: tr`Submission forms: ${missing.join(', ')} not filled in (Project settings)`, clase: 'formularios' });
 

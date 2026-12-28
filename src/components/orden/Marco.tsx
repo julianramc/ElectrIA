@@ -67,7 +67,7 @@ export function CabeceraProyecto({ nombre, guardado, pasos, activo, titulo, onVo
       <button type="button" className="or-icono" onClick={onVolver} aria-label="Volver a mis proyectos"><ArrowLeft size={20} aria-hidden="true" /></button>
       <div className="or-titulo">
         <b>{nombre}</b>
-        <button type="button" className="or-donde" onClick={() => setAbierto('pasos')}>{p ? `Paso ${p.numero} de 5: ${p.nombre}` : titulo ?? 'Ver los pasos'}<ChevronDown size={14} aria-hidden="true" /></button>
+        <button type="button" className="or-donde" onClick={() => setAbierto('pasos')}>{p ? `Paso ${p.numero}: ${p.nombre}` : titulo ?? 'Ver los pasos'}<ChevronDown size={14} aria-hidden="true" /></button>
       </div>
       <button type="button" className="or-guardar" data-guardado={guardado} disabled={guardado === 'guardado' || guardado === 'guardando'} onClick={onGuardar} title={guardado === 'guardado' ? undefined : 'Guardar el proyecto (Ctrl+S)'}>
         {guardado === 'guardado' ? <Check size={16} aria-hidden="true" /> : <Save size={16} aria-hidden="true" />}<span>{guardado === 'sin-guardar' ? 'Guardar' : GUARDADO[guardado]}</span>

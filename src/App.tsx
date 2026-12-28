@@ -285,8 +285,9 @@ const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator
 const SOLO_COLOMBIA: readonly MainView[] = ['acometida', 'transformador', 'red-aerea', 'preinspeccion'];
 /** Las de los cinco pasos: en la cinta no existen. */
 const SOLO_PASOS: readonly MainView[] = ['datos', 'cargas', 'revisar', 'entregar', 'mas'];
-/** Las que se dibujan con las herramientas de una pestaña de la cinta, también en los cinco pasos. */
-const CON_HERRAMIENTAS: Partial<Record<MainView, RibbonTab>> = { 'load-schedule': 'schedule', cad: 'cad', drawings: 'cad', 'drawing-register': 'cad', 'mv-side': 'mv', boq: 'cost', sheets: 'sheets' };
+/** Las que se dibujan con las herramientas de una pestaña de la cinta, también en los cinco pasos. Unas las muestran siempre; otras, al pedirlas. */
+const CON_HERRAMIENTAS: Partial<Record<MainView, RibbonTab>> = { design: 'sld', 'load-schedule': 'schedule', boq: 'cost', cad: 'cad', 'mv-side': 'mv', sheets: 'sheets' };
+const HERRAMIENTAS_GUARDADAS: readonly MainView[] = ['design', 'load-schedule', 'boq'];
 const PALETTE_PAGES: [MainView, string][] = [
   ['design', tr('Design (SLD)')], ['cad', tr('Design CAD')], ['dashboard', tr('Overview')], ['building', tr('Building')], ['load-assessment', tr('Load assessment')], ['load-schedule', tr('Load schedule')], ['sheets', tr('Sheets')], ['specification', tr('Specification')], ['panels', tr('Panels')], ['mv-side', tr('MV side')],
   ['space-planning', tr('Space plan')], ['substation-area', tr('Substation area')], ['enclosure', tr('Enclosure sizing')], ['earth-schematic', tr('Earth pits')],
@@ -417,7 +418,7 @@ export default function App() {
   useEffect(() => onSubmissionOffer(setSubOffer), []);
   const [creando, setCreando] = useState(false); // la pantalla de proyecto nuevo de los cinco pasos
   const [circuitoPedido, setCircuitoPedido] = useState<string>(); // el circuito que se abre al llegar a Cargas desde Revisar
-  const [herramientasSld, setHerramientasSld] = useState(() => { try { return localStorage.getItem('electria.herramientasSld') === '1'; } catch { return false; } });
+  const [herramientas, setHerramientas] = useState(false); // la cinta de una pantalla que la guarda, abierta
   const [view, setViewState] = useState<MainView>(() => MANUAL_CAPTURE?.view ?? 'projects'); // the app starts on the projects list
   // The generator handed over by Tx & Gen sizing is for that one visit to Panels.
   useEffect(() => { if (view !== 'panels') setEmgKva(undefined); }, [view]);
@@ -632,7 +633,8 @@ export default function App() {
     if (v === 'cad' && cadWinRef.current) { cadWinRef.current.focus(); return; } // Design CAD is in its own window
     if (project.purpose && !studyViewOk(project.purpose, v)) v = SC_FALLBACK_VIEW; // a study has no page for it
     setViewState(v);
-    setRibbonTab((t) => tabForView(v, t));
+    // Con los pasos, los planos de un proyecto son los del unifilar; los de planta se abren desde el dibujo.
+    setRibbonTab((t) => (enPasos && (v === 'drawings' || v === 'drawing-register') ? (view === 'cad' ? 'cad' : 'sld') : tabForView(v, t)));
   };
   setViewRef.current = setView;
   const vistaAnterior = useRef(view);
@@ -1917,7 +1919,7 @@ export default function App() {
   );
   // Design CAD has its properties palette there instead: the Panels list is for SLD, the load schedule and the rest.
   // Con los cinco pasos, solo donde se escoge un tablero para trabajar en él: el unifilar y la media tensión, y las tablas de un proyecto con muchos.
-  const showTree = enPasos ? ['design', 'mv-side'].includes(view) || (project.boards.length > 4 && ['load-schedule', 'selection', 'cable-schedule', 'coordination'].includes(view))
+  const showTree = enPasos ? view === 'mv-side' || (project.boards.length > 2 && view === 'design') || (project.boards.length > 4 && ['load-schedule', 'selection', 'cable-schedule', 'coordination'].includes(view))
     : !['projects', 'guias', 'consulta', 'dashboard', 'help', 'parameters', 'titleblock', 'database', 'design-references', 'calculators', 'cad', ...SOLO_PASOS].includes(view);
 
   // What the ribbon acts on, for the page it shows: `view` is the page (Design CAD's own window passes 'cad').
@@ -2177,6 +2179,8 @@ export default function App() {
   );
 
   // Dentro de un proyecto IEC no hay marco: sigue la cabecera con la cinta.
+  const herramientasDe: RibbonTab | undefined = view === 'drawings' || view === 'drawing-register' ? (openSheet ? (sheetsScope === 'plans' ? 'cad' : 'sld') : undefined)
+    : (view === 'cad' && cadWin) || (HERRAMIENTAS_GUARDADAS.includes(view) && !herramientas) ? undefined : CON_HERRAMIENTAS[view];
   const marco = conOrden && (home || enPasos), alAbrir: MainView = enPasos ? leerRecuerdo(project.id)?.vista ?? 'cargas' : 'dashboard';
   return (
     <div className={`app-root${home ? ' home' : ''}${marco ? ' orden' : ''}${creando ? ' creando' : ''}`} data-doc-id="app-shell">
@@ -2196,9 +2200,13 @@ export default function App() {
             ]} />
           <div className="or-pasos"><Camino pasos={pasos} activo={pasoAqui?.id} onIr={(p) => setView(p.pestanas[0].vista)} /><CaminoCorto pasos={pasos} activo={pasoAqui?.id} /></div>
           {pasoAqui ? (
-            <Pestanas paso={pasoAqui} vista={view} onIr={setView} derecha={pasoAqui.id === 'unifilar' && <><span className="or-hueco" />{view === 'design' && <button type="button" className="or-accion or-dibujo" aria-label="Herramientas de dibujo" aria-expanded={herramientasSld} onClick={() => { const si = !herramientasSld; setHerramientasSld(si); try { localStorage.setItem('electria.herramientasSld', si ? '1' : '0'); } catch { /* no se guarda */ } }}><PencilRuler size={18} aria-hidden="true" /><span>Herramientas de dibujo</span></button>}<button type="button" className="or-accion or-sigue or-pc" onClick={() => setView('revisar')}>Seguir con la revisión<ArrowRight size={18} aria-hidden="true" /></button></>} />
+            <Pestanas paso={pasoAqui} vista={view} onIr={setView} derecha={<>
+              <span className="or-hueco" />
+              {HERRAMIENTAS_GUARDADAS.includes(view) && <button type="button" className="or-accion or-dibujo" aria-label="Herramientas" aria-expanded={herramientas} onClick={() => setHerramientas(!herramientas)}><PencilRuler size={18} aria-hidden="true" /><span>Herramientas</span></button>}
+              {pasoAqui.id === 'unifilar' && <button type="button" className="or-accion or-sigue or-pc" onClick={() => setView('revisar')}>Seguir con la revisión<ArrowRight size={18} aria-hidden="true" /></button>}
+            </>} />
           ) : view !== 'mas' && <div className="or-pestanas" lang="es"><button type="button" className="or-accion" onClick={() => setView('mas')}><ArrowLeft size={18} aria-hidden="true" />Más herramientas</button><b>{nombreDe(view)}</b></div>}
-          {(view === 'design' ? herramientasSld : CON_HERRAMIENTAS[view] && !(view === 'cad' && cadWin)) && <Ribbon sinPestanas tab={view === 'design' ? 'sld' : CON_HERRAMIENTAS[view]!} onTab={() => {}} a={ribbonA(view)} />}
+          {herramientasDe && <Ribbon sinPestanas tab={herramientasDe} onTab={() => {}} a={ribbonA(view)} />}
         </>
       )}
       {marco && <Aviso texto={status} />}
@@ -2512,8 +2520,8 @@ export default function App() {
                 void openDrawing(r.file, new TextEncoder().encode(r.dxf)).then((v) => { cadS.open(v); setView('cad'); setStatus(tr`${r.template.name} open in Design CAD: draw on it, then TBSAVE (or Save as template on the Properties palette)`); })
                   .catch((e: unknown) => setStatus(e instanceof Error ? e.message : String(e)));
               }} />}
-            {view === 'guias' && <GuiasInstalacion key={guiaSolar?.guia ?? guiaInicial} inicial={guiaInicial} delProyecto={guiaSolar} onVolver={() => { setGuiaInicial(undefined); setView(guiaSolar ? 'solar' : conOrden ? antesDeConsulta.current : 'projects'); }} />}
-            {view === 'consulta' && <Consulta onVolver={() => setView(antesDeConsulta.current)} />}
+            {view === 'guias' && <GuiasInstalacion key={guiaSolar?.guia ?? guiaInicial} inicial={guiaInicial} delProyecto={guiaSolar} onVolver={conOrden && !guiaSolar && !guiaInicial ? undefined : () => { setGuiaInicial(undefined); setView(guiaSolar ? 'solar' : conOrden ? antesDeConsulta.current : 'projects'); }} />}
+            {view === 'consulta' && <Consulta onVolver={conOrden ? undefined : () => setView(antesDeConsulta.current)} />}
             {view === 'help' && <HelpView project={project} run={run} stale={staleKeys} saved={!!currentFile && !dirty} onGo={(v) => (v === 'settings' ? setShowSettings(true) : setView(v))} onWhatsNew={showLatestRelease} />}
             {view === 'dashboard' && (
               <ProjectDashboard

@@ -9,7 +9,8 @@ import { boardVoltageV } from '../calc/boardVoltage';
 import { cables, cpcOf, sizeText } from '../calc/cableTable';
 import { feederFamily } from '../calc/cableFamily';
 import { evaluateFeeder, runsOf, type FeederResult } from '../calc/electrical';
-import { boardPhaseKw, imbalancePct, isScheduleCircuit, minWireMm2, scheduleCircuits } from '../calc/loadSchedule';
+import { phaseBalance } from '../calc/phaseBalance';
+import { boardPhaseKw, isScheduleCircuit, minWireMm2, scheduleCircuits } from '../calc/loadSchedule';
 import { numeroEs } from '../calc/numeroEs';
 import { connectedPhaseKw } from '../calc/panelDemand';
 import { quickFixes } from '../calc/quickFix';
@@ -121,7 +122,7 @@ export const cuantosCircuitos = (p: Project): number => p.feeders.filter((f) => 
 export interface TotalTablero { conectada_kW: number; demanda_kVA: number; fases: { nombre: string; carga_W: number }[]; desbalance_pct: number }
 export function totalDe(p: Project, boardId: string): TotalTablero {
   const c = connectedPhaseKw(p, boardId);
-  return { conectada_kW: suma(c), demanda_kVA: boardDemandKva(p, boardId), fases: fasesDe(p).map((f) => ({ nombre: `Fase ${LETRA[f]}`, carga_W: Math.round(c[f] * 1000) })), desbalance_pct: imbalancePct(c, p) };
+  return { conectada_kW: suma(c), demanda_kVA: boardDemandKva(p, boardId), fases: fasesDe(p).map((f) => ({ nombre: `Fase ${LETRA[f]}`, carga_W: Math.round(c[f] * 1000) })), desbalance_pct: phaseBalance(p, boardId).unbalancePct };
 }
 
 // ---- Agregar un circuito ----

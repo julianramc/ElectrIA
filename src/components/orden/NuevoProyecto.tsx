@@ -9,6 +9,8 @@ import { Boton, CampoLista, Selector } from '../../ui/design';
 
 const ICONO: Record<ClaseProyecto, LucideIcon> = { casa: House, local: Building2, mt: UtilityPole, blanco: FilePlus2 };
 const TENSION: Record<SistemaBtId, string> = { '1f3h-120-240': '120/240 V', '3f4h-120-208': '120/208 V', '3f4h-277-480': '277/480 V' };
+/** En el celular el teclado taparía la pantalla apenas abre. */
+const conTeclado = () => typeof matchMedia !== 'function' || matchMedia('(hover: hover)').matches;
 export interface PedidoNuevo { nombre: string; que: ClaseProyecto; sistema: SistemaBtId; operador: string }
 
 export default function NuevoProyecto({ usados, onCrear, onVolver, onCompleto }: { /** Los nombres que ya existen. */ usados: readonly string[]; onCrear: (p: PedidoNuevo) => void; onVolver: () => void; /** El asistente largo, con partes, entregables, carpetas y normas IEC. */ onCompleto: () => void }) {
@@ -20,7 +22,7 @@ export default function NuevoProyecto({ usados, onCrear, onVolver, onCompleto }:
   return (
     <form className="or-nuevo" lang="es" onSubmit={(e) => { e.preventDefault(); onCrear({ nombre: final, que, sistema, operador }); }}>
       <div className="or-inicio-titulo"><button type="button" className="or-icono" onClick={onVolver} aria-label="Volver al inicio"><ArrowLeft size={20} aria-hidden="true" /></button><h1>Proyecto nuevo</h1></div>
-      <label className="ed-campo"><span className="ed-etiqueta">Nombre</span><span className="ed-campo-caja"><input autoFocus value={nombre} maxLength={120} placeholder={libre(c.corto)} onChange={(e) => setNombre(e.target.value)} /></span></label>
+      <label className="ed-campo"><span className="ed-etiqueta">Nombre</span><span className="ed-campo-caja"><input autoFocus={conTeclado()} value={nombre} maxLength={120} placeholder={libre(c.corto)} onChange={(e) => setNombre(e.target.value)} /></span></label>
       <fieldset className="or-opciones">
         <legend className="ed-etiqueta">¿Qué es?</legend>
         {CLASES_PROYECTO.map((x) => {

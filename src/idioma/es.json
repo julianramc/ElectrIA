@@ -17969,5 +17969,9 @@
 "new route": "ruta nueva",
 "TO": "HASTA",
 "To: {0}": "Hasta: {0}",
-"Cable diameters:": "Diámetros de los cables:"
+"Cable diameters:": "Diámetros de los cables:",
+"company / consultant": "empresa",
+"owner / client": "propietario",
+"drawn by": "quién dibujó",
+"checked by": "quién revisó"
 }

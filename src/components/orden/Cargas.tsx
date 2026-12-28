@@ -2,25 +2,20 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BookText, ChevronRight, CircleCheck, CircleHelp, CircleX, Copy, Plus, Trash2, TriangleAlert, Wrench } from 'lucide-react';
 import { INTERRUPTORES_A } from '../../calc/co/ampacidad';
 import { cables, sizeText } from '../../calc/cableTable';
+import { PHASE_UNBALANCE_CHECK_PCT } from '../../calc/phaseBalance';
 import type { Estado } from '../../calc/resultado';
 import { balancePhases, deleteCircuit, duplicateCircuit } from '../../model/schedule';
 import { agregarCircuito, editarCircuito, filasDe, plantilla, porQueEsteCable, tablerosDe, tipoDe, TIPOS, totalDe, type Fila, type TipoCircuito } from '../../orden/circuitos';
 import { agregarConjunto, agregarTablero, ajustarAlimentadores } from '../../orden/crear';
 import type { Project } from '../../types';
 import { Boton, CampoLista, CampoNumero, ChipNorma, leerNumero, MedidorLimite, numero, PanelLateral, Sello } from '../../ui/design';
+import { Dato } from './Dato';
 import { PieAcciones, Vacio } from './Marco';
 
 /** Paso 2: los circuitos de cada tablero, una fila por circuito. Se escribe qué es, cuántas salidas, los vatios y el largo; la app pone el resto. */
 
 const ICONO = { cumple: CircleCheck, revisar: TriangleAlert, 'no-cumple': CircleX } as const, TEXTO: Record<Estado, string> = { cumple: 'Cumple', revisar: 'Revisar', 'no-cumple': 'No cumple' };
 export const Veredicto = ({ estado, corto }: { estado: Estado; corto?: boolean }) => { const I = ICONO[estado]; return <span className="or-veredicto" data-estado={estado}><I size={corto ? 18 : 16} aria-hidden="true" /><span className={corto ? 'or-oculto' : undefined}>{TEXTO[estado]}</span></span>; };
-
-/** Un número que se escribe con calma: se aplica al salir del campo o con Enter, no con cada tecla. */
-function Dato({ etiqueta, unidad, valor, minimo = 0, onCambio }: { etiqueta: string; unidad: string; valor: number; minimo?: number; onCambio: (v: number) => void }) {
-  const [texto, setTexto] = useState<string>();
-  const poner = () => { const v = leerNumero(texto ?? ''); if (texto !== undefined && Number.isFinite(v) && v >= minimo && v !== valor) onCambio(v); setTexto(undefined); };
-  return <div onBlur={poner} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); poner(); } }}><CampoNumero etiqueta={etiqueta} unidad={unidad} valor={texto ?? numero(valor, 2).replace(/\./g, '')} onCambio={setTexto} /></div>;
-}
 
 function Nombre({ valor, onCambio }: { valor: string; onCambio: (v: string) => void }) {
   const [texto, setTexto] = useState<string>();
@@ -125,6 +120,7 @@ export default function Cargas({ project: p, tablero, circuito, onTablero, onCha
   const abrir = (x: string) => { setElegida(x); setCelular(true); };
   const detalle = fila && <Detalle key={fila.id} p={p} fila={fila} cambiar={cambiar} onGuia={onGuia} onRetie={onRetie} onTablaCompleta={onTablaCompleta} onAbrirTablero={(t) => { onTablero(t); setElegida(undefined); setCelular(false); }} onQuitar={() => void quitar()} onDuplicar={duplicar} />;
   const desbalance = total && total.fases.length > 1 && total.conectada_kW > 0 ? total.desbalance_pct : undefined;
+  const puedeBalancear = desbalance !== undefined && !!aqui?.deCircuitos && filas.length > 1, balancear = () => { cambiar(balancePhases(p, id!), 'Circuitos repartidos entre las fases.'); setElegida(undefined); };
   return (
     <div className="or-cargas" lang="es">
       <div className="or-trabajo">
@@ -136,6 +132,10 @@ export default function Cargas({ project: p, tablero, circuito, onTablero, onCha
             <button type="button" className="or-accion" onClick={() => setPanel('ayuda')}><CircleHelp size={18} aria-hidden="true" />Cómo se llena</button>
             {aqui?.deCircuitos && <Boton className="or-pc" onClick={() => setPanel('agregar')}><Plus size={18} aria-hidden="true" />Agregar circuito</Boton>}
           </div>
+          {total && filas.length > 0 && (
+            <p className="or-cel or-resumen"><b>{numero(total.conectada_kW, 2)} kW</b> conectados{desbalance !== undefined && <>, desbalance <b data-alto={desbalance > PHASE_UNBALANCE_CHECK_PCT || undefined}>{numero(desbalance, 1)} %</b></>}
+              {puedeBalancear && <button type="button" className="or-accion" onClick={balancear}>Balancear</button>}</p>
+          )}
           {!conCircuitos ? (
             <Vacio titulo="Falta un tablero de circuitos"><p>Este proyecto tiene tablero general, pero ninguno con circuitos de luces, tomas o equipos.</p><Boton principal onClick={agregarOtroTablero}>Agregar el tablero TD-1</Boton></Vacio>
           ) : vacio ? (
@@ -167,10 +167,10 @@ export default function Cargas({ project: p, tablero, circuito, onTablero, onCha
           <dl className="or-totales">
             <div><dt>Carga conectada</dt><dd>{numero(total.conectada_kW, 2)} kW</dd></div><div className="or-pc"><dt>Demanda</dt><dd>{numero(total.demanda_kVA, 2)} kVA</dd></div>
             {total.fases.length > 1 && total.fases.map((x) => <div key={x.nombre} className="or-pc"><dt>{x.nombre}</dt><dd>{numero(x.carga_W, 0)} W</dd></div>)}
-            {desbalance !== undefined && <div><dt>Desbalance</dt><dd data-alto={desbalance > 10 || undefined}>{numero(desbalance, 1)} %</dd></div>}
+            {desbalance !== undefined && <div><dt>Desbalance</dt><dd data-alto={desbalance > PHASE_UNBALANCE_CHECK_PCT || undefined}>{numero(desbalance, 1)} %</dd></div>}
           </dl>
         )}
-        {desbalance !== undefined && aqui?.deCircuitos && filas.length > 1 && <button type="button" className="or-accion" onClick={() => { cambiar(balancePhases(p, id!), 'Circuitos repartidos entre las fases.'); setElegida(undefined); }}>Balancear</button>}
+        {puedeBalancear && <button type="button" className="or-accion" onClick={balancear}>Balancear</button>}
         <span className="or-hueco" />
         {aqui?.deCircuitos && <Boton className="or-cel" onClick={() => setPanel('agregar')}><Plus size={18} aria-hidden="true" />Circuito</Boton>}
         <Boton principal={!vacio} onClick={onSeguir}><span className="or-pc">Seguir con el unifilar</span><span className="or-cel">Unifilar</span><ArrowRight size={18} aria-hidden="true" /></Boton>
