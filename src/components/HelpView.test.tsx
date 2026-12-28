@@ -5,6 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import HelpView from './HelpView';
 import { sampleProject } from '../data/sampleProject';
 import { logError } from '../util/errorLog';
+import { usarDiccionario } from '../idioma';
+import es from '../idioma/es.json';
+import { workflowOf } from '../help/guide';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -23,6 +26,17 @@ afterEach(() => {
   act(() => root.unmount());
   host.remove();
   Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+});
+
+describe('el recorrido del proyecto', () => {
+  afterEach(() => usarDiccionario(null));
+
+  it.each([['en inglés', null], ['en español', es]] as const)('muestra todos sus pasos %s', async (_, diccionario) => {
+    usarDiccionario(diccionario);
+    await render();
+    expect(host.querySelectorAll('.help-step')).toHaveLength(workflowOf(sampleProject).length);
+    expect([...host.querySelectorAll('.help-phase-name')].filter((x) => !x.textContent)).toHaveLength(0);
+  });
 });
 
 describe('the error log in Help', () => {
