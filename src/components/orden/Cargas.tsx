@@ -53,7 +53,7 @@ function Detalle({ p, fila, cambiar, onGuia, onRetie, onTablaCompleta, onAbrirTa
         <div><dt>Aguanta</dt><dd>{numero(fila.aguanta_A, 1)} A</dd></div>
         <div><dt>Tierra</dt><dd>{fila.tierra}</dd></div>
         <div><dt>Fase</dt><dd>{fila.fase}</dd></div>
-        <div><dt>En el unifilar</dt><dd>{id}</dd></div>
+        {fila.numero && <div><dt>En el tablero</dt><dd>{fila.numero.includes('-') ? 'posiciones' : 'posición'} {fila.numero}</dd></div>}
       </dl>
       <MedidorLimite etiqueta="Caída de tensión" valor={fila.caida_pct} limite={fila.limite_pct} unidad="%" estado={fila.caida_pct > fila.limite_pct ? 'no-cumple' : 'cumple'} />
       {circuito && (
@@ -160,7 +160,7 @@ export default function Cargas({ project: p, tablero, circuito, onTablero, onCha
             </table>
           )}
         </section>
-        {fila && <aside className="or-der" aria-label={`Detalle de ${fila.nombre}`}><p className="or-suave">{fila.alimenta ? 'Alimentador' : `Circuito ${fila.numero}`}</p><div className="or-der-titulo"><h2>{fila.nombre}</h2><Sello estado={fila.estado} /></div>{detalle}</aside>}
+        {fila && <aside className="or-der" aria-label={`Detalle de ${fila.nombre}`}><p className="or-suave">{fila.alimenta ? 'Alimentador' : fila.numero ? `Circuito ${fila.numero}` : 'Carga directa'}</p><div className="or-der-titulo"><h2>{fila.nombre}</h2><Sello estado={fila.estado} /></div>{detalle}</aside>}
       </div>
       <PieAcciones>
         {total && filas.length > 0 && (
