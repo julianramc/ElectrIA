@@ -1883,7 +1883,8 @@ export default function App() {
   // Una pantalla de los pasos no existe en la cinta: al pasar a IEC, o al volver a la cinta en Ajustes, se va al resumen.
   useEffect(() => { if (!enPasos && SOLO_PASOS.includes(view)) setViewState('dashboard'); }, [enPasos, view]);
   // Cómo va el proyecto: una sola lista para el camino, el inicio, Revisar y Entregar. Se cuenta cuando la escritura da un respiro.
-  const paraRevisar = useDeferredValue(project), revision = useMemo(() => (conOrden && conPasos(paraRevisar) ? revisar(paraRevisar, run?.project === paraRevisar ? run : undefined) : undefined), [conOrden, paraRevisar, run]);
+  const diferido = useDeferredValue(project), paraRevisar = diferido.id === project.id && diferido.perfil === project.perfil ? diferido : project; // al abrir otro, el anterior ya no se calcula: sus tablas se cambiaron
+  const revision = useMemo(() => (conOrden && conPasos(paraRevisar) ? revisar(paraRevisar, run?.project === paraRevisar ? run : undefined) : undefined), [conOrden, paraRevisar, run]);
   const sistemaAqui = sistemaDe(project), redTexto = `${sistemaAqui ? sistemaAqui.split('-').slice(1).join('/') : project.voltageV} V, ${operadorDe(project).nombre}`;
   const pasos = useMemo(() => (revision ? avance(paraRevisar, revision, redTexto) : undefined), [paraRevisar, revision, redTexto]);
   // Las cuentas sueltas no son del proyecto abierto si es IEC o si no hay ninguno: parten de uno de Colombia en blanco.
