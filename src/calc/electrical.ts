@@ -216,7 +216,8 @@ export function deratedAmpacityA(csaMm2: number, ambientC: number, runs = 1, tra
  * there is no rating for the method (DATA REQUIRED). */
 export function feederRating(project: Project, feeder: Feeder, csaMm2 = feeder.cableCsaMm2, runs = runsOf(feeder)): RatingBasis {
   if (feeder.busduct) return { method: methodOf(feeder), factors: [], runs: 1, iz: feeder.busduct.ratingA ?? NaN, ...(feeder.busduct.ratingA ? {} : { missing: tr('no busduct rating') }) }; // the busduct's own rating, no cable derating
-  return feederRatingBasis(project, feeder, csaMm2, runs, trayFactorOf(project, feeder)?.factor, groupFactor, feederFamily(project, feeder));
+  const tray = trayFactorOf(project, feeder);
+  return feederRatingBasis(project, feeder, csaMm2, runs, tray?.factor, groupFactor, feederFamily(project, feeder), tray?.multi);
 }
 
 /** The Iz evaluator for cable selection: every candidate size and runs on the circuit's own installation method. */

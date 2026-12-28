@@ -2,6 +2,7 @@ import { ITEMS_INSPECCION, type ItemInspeccion, type TipoObra } from '../../data
 import { lvSupplied, type Feeder, type Project } from '../../types';
 import { feederFamily } from '../cableFamily';
 import { evaluateFeeder, voltageDropPct } from '../electrical';
+import { QUIMICAS } from '../fv/proteccionBateria';
 import { disenoFv } from '../fv/proyecto';
 import { numeroEs } from '../numeroEs';
 import type { Paso, Ref, Resultado } from '../resultado';
@@ -115,8 +116,9 @@ const PROPUESTAS: Record<string, (p: Project) => Propuesta | undefined> = {
   },
   aprobada: (p) => { const { r, pv } = disenoFv(p); return p.pv && r.inverters ? { razon: `El diseño tiene ${n(r.inverters * pv.inverter.acKw)} kW en inversores y ${n(r.kwp)} kWp en paneles.` } : undefined; },
   bateriaGrande: (p) => {
-    const k = p.pv?.almacenamiento?.bateria?.capacidad_kWh;
+    const a = p.pv?.almacenamiento, k = a?.bateria?.capacidad_kWh, q = a?.conexion && QUIMICAS[a.conexion.quimica];
     if (!k) return undefined;
+    if (q) return k <= q.umbral_kWh ? { estado: 'no-aplica', razon: `La batería del diseño es de ${n(k)} kWh, y el umbral de su química es de ${q.umbral_kWh}.` } : { razon: `La batería del diseño es de ${n(k)} kWh y pasa del umbral de su química, ${q.umbral_kWh} kWh.` };
     return k <= 10 ? { estado: 'no-aplica', razon: `La batería del diseño es de ${n(k)} kWh, y el umbral más bajo es de 10.` } : { razon: `La batería del diseño es de ${n(k)} kWh. El umbral es de 20 kWh en litio y de 70 en plomo ácido.` };
   },
   cargaPoste: (p) => {

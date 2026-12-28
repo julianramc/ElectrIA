@@ -2,30 +2,14 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 27 dic 2026 · Rama: `fase-7-7b-busqueda` (parte de `fase-7-7a-operadores`, la del PR 43) · Base: LV Design Studio v2.559.0
+Actualizado: 28 dic 2026 · Rama: `clave-fija` (parte de `main`, con los PR 45 al 50) · Base: LV Design Studio v2.559.0
 
-**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, la 7.3c, análisis financiero solar, la 7.6b, lista de pre-inspección RETIE, la 7.7a, selector de operador de red, y la 7.7b, búsqueda del RETIE.
-El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está, sin unir ningún PR. Faltan la 7.1a (APK de versión; la clave ya está) y la 7.2b, la 7.3a, la 7.3b y la 7.5a (páginas de la NTC 2050). Lo que se encontró al planear la fase está abajo, en «Fase 7».
+**Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, la 7.3c, análisis financiero solar, la 7.6b, lista de pre-inspección RETIE, la 7.7a, selector de operador de red, la 7.7b, búsqueda del RETIE, la 7.3a, barraje con inyección solar, la 7.5a, cargador de vehículo eléctrico, la 7.3b, batería en el unifilar y en la memoria, y la 7.2b, bandeja portacables.
+El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está en `main`. Falta la 7.1a (APK de versión; la clave ya está). Lo que se encontró al planear la fase está abajo, en «Fase 7».
 
 **De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
-**Orden para unir los PR.** Ya están en `main` del #1 al #27 y el #29. El #28, el #30 y el #31 se cerraron sin unir: los reemplaza el #32.
-
-1. **#32** (`guias-e-ia` a `main`): IA, guías solares, luminaria de calle y firma fija.
-2. **#33** (`fase-7-plan`): el plan de la Fase 7. Va encima del #32.
-3. **#34** (`fase-7-2a-tuberia-compartida`): la 7.2a. Va encima del #33.
-4. **#35** (`fase-7-aislamiento-90`), que va encima del #34.
-5. **#36** (`fase-7-6a-respaldo-completo`): la 7.6a. Va encima del #35.
-6. **#37** (`fase-7-1c-criterio-iec`): la 7.1c. Va encima del #36.
-7. **#38** (`fase-7-1b-enlaces-windows`): la 7.1b. Va encima del #37.
-8. **#39** (`fase-7-4-guias-calculadas`): la 7.4. Va encima del #38.
-9. **#40** (`fase-7-5b-retilap`): la 7.5b. Va encima del #39.
-10. **#41** (`fase-7-3c-financiero`): la 7.3c. Va encima del #40.
-11. **#42** (`fase-7-6b-preinspeccion`): la 7.6b. Va encima del #41.
-12. **#43** (`fase-7-7a-operadores`): la 7.7a. Va encima del #42.
-13. **#44** (`fase-7-7b-busqueda`): la 7.7b. Va encima del #43.
-
-Cada uno parte del anterior: al unir uno, se le cambia la base al siguiente a `main`. Los demás de la Fase 7 salen de `main` cuando estos estén unidos.
+**Todo está en `main`,** hasta el #50 (28 dic 2026), con la clave fija del APK (#46). Lo que sigue sale de ahí, una rama y un PR por tarea.
 
 **Datos solares (decisión del 23 dic 2026):** NSRDB GOES 4.0.0, del National Laboratory of the Rockies, en vez de PVGIS (seguía en
 mantenimiento) y de NASA POWER (celdas de más de 50 km, muy gruesas para la cordillera). Celdas de unos 4 km, una hora por dato, año típico
@@ -324,7 +308,7 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.7 de `FASES.md`). Van en para
   - **Colombia sin valores inventados:** no hay tarifa ni factor de emisión de partida. Las temperaturas salen de los datos del sitio. Sin ciudad elegida no se dimensiona por energía.
   - **120/240 V:** el inversor monofásico va entre las dos fases, a 240 V: 5 kW son 20,8 A e interruptor de 30 A. Uno trifásico se rechaza. Se puede elegir una sola fase (120 V).
   - **Interruptor del inversor:** el unifilar usaba la regla general, I ÷ 0,85, y ponía 25 A. En Colombia usa el 125 % de la NTC 2050, 705.60(B): 30 A y 10 AWG para 5 kW.
-  - **Pendiente:** comprobar el barraje del tablero donde entra el inversor, 705.12(B)(2)(3).
+  - **El barraje del tablero** donde entra el inversor, 705.12(B)(2)(3): hecho en la 7.3a.
   - **Pendiente:** un inversor monofásico conectado entre dos fases de una red 208Y/120 V. La app lo calcula entre fase y neutro y lo avisa.
   - **Pendiente:** P50 y P90. El año típico no los da; hacen falta varios años reales del mismo sitio.
   - **Pendiente:** los proyectos sin datos del sitio y sin perfil Colombia siguen con las horas de sol pico y las pérdidas de siempre. Es a propósito: los resultados IEC no cambian.
@@ -338,7 +322,7 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.7 de `FASES.md`). Van en para
   - **Supuestos:** todos los días consumen igual y cada hora se promedia, así que el autoconsumo real es algo menor.
   - **Aislado:** la batería sale de consumo · días ÷ (descarga · √rendimiento), y los paneles, del mes de menos sol. La simulación dice cuántas horas quedan sin servicio.
   - **Ahorro:** con el consumo escrito cuenta solo la energía que se deja de comprar. Lo que va a la red lo valora la 2.5.
-  - **Pendiente:** la batería no sale en el unifilar ni se dimensiona su protección (NTC 2050, artículos 480 y 706).
+  - **Su protección y el unifilar** quedaron en la 7.3b.
 - [x] **2.5** Excedentes. `liquidarMes` y `liquidarAnio` (`src/calc/co/creg174.ts`) aplican los artículos 25 y 26 de la CREG 174 de 2021: crédito hasta igualar la importación del mes,
   y venta de lo que pasa, hora por hora. Con más de 100 kW el crédito paga también T, D, PR y R; con más de 1.000 kW no aplica. Los precios los escribe el usuario
   (`Project.pv.tarifaCreg`), con su mes y comercializador; la app no trae ninguno.
@@ -388,7 +372,7 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.7 de `FASES.md`). Van en para
   - **No incluye:** piscinas, clínicas, obras ni las excepciones de 210.8 (deshielo, alarmas, industria con personal calificado).
   - **Coordinación (`coordinacion.ts`):** por corriente, razón de 1,6 o más en sobrecarga. Es condición de los fabricantes (guía de Schneider), no de una norma: menos de 1,6 sale "Revisar". En cortocircuito dice hasta qué corriente dispara solo el de abajo.
     GM-14 de EPM trata fusibles y reconectadores de media tensión: va con la 4.1.
-  - **Motores (`motor.ts`):** sección 430. **Pendiente de confirmar:** la copia digital corta la tabla 430.250 después de 2 hp. De 3 a 200 hp los valores son los del NEC publicado y el resultado lo avisa. La norma confirma cuatro en sus ejemplos. Página 425 del PDF.
+  - **Motores (`motor.ts`):** sección 430. La tabla 430.250 se confirmó el 27 dic 2026 en la página 424: los 48 valores de 3 a 200 hp a 208, 230 y 460 V son los que ya usaba la app.
   - **Comprobado:** ejemplo D8 de la NTC 2050 completo (tres protecciones y sus topes), uno de EC&M y uno de Bussmann.
 - [x] **3.2** Cortocircuito en baja tensión. Sección nueva en la página Protección y tarjeta en Cálculos rápidos.
   - **Cálculo (`cortocircuito.ts`):** IEC 60909, que es la que pide GM-10 de EPM: c = 1,05 para la máxima y 0,95 para la mínima. En 120/240 V saca la falla entre fases con el devanado completo y la de fase a neutro con medio devanado, y manda la mayor.
@@ -564,8 +548,15 @@ Al contrastar el pedido con el código y las normas quedó esto, para no repetir
 
 - **Por qué la rama sale de `guias-e-ia` y no de `main`:** el PR 32 ya cambia `FASES.md` y `CONTINUAR.md`, y ya trae parte de la 7.1, la 7.3, la 7.4 y la 7.7. Desde `main` el plan pediría cosas hechas.
 - **Ya estaba hecho:** la Tabla 3.5.b del RETIE, la firma del APK con un secreto de GitHub y la meta de la búsqueda. `npm run normas:medir` da 47 de 50 de primera y 50 entre las tres en esta rama; en `main`, 38 y 47.
-- **Bandejas (7.2b):** no siguen la regla de las tuberías. El 40 % es del capítulo 9, para tubos; el llenado de bandejas está en 392.22 y el agrupamiento en 392.80. Falta leer las dos en la NTC 2050.
-- **Regla del 120 % (7.3a):** no es solo comparar con 120 %. Usa 125 % de la salida del inversor y exige el interruptor solar en la punta opuesta al principal. El tablero guarda hoy un solo dato para barraje e interruptor.
+- **Bandejas (7.2b), hechas el 27 dic 2026:** no siguen la regla de las tuberías. `src/calc/co/bandeja.ts` hace la cuenta de 392.22 y `sizeRoute` (`cableTray.ts`) la usa cuando `trayPlanOf` pone `norma: 'ntc'`, que sale del perfil y no se guarda como decisión del usuario. En IEC nada cambia.
+  - **La corriente:** un multiconductor lleva la de la Tabla 310.15(B)(16), sin contar los demás de la bandeja; con tapa, el 95 %. Sigue desde 75 °C: la app no sabe el aislamiento del cable.
+  - **Un circuito sin cable escogido** son conductores sueltos THHN/THWN-2: cuentan uno a uno, con el diámetro de la Tabla 5. Su corriente en bandeja necesita la Tabla 310.15(B)(17), que falta: queda el agrupamiento de la IEC, con aviso y en «Revisar».
+  - **Los factores de los de un solo conductor** ya están en `ntc-2050-392.json` con `pendiente: true`: al llegar la tabla solo falta aplicarlos en `corrienteEnBandeja` y en `sizeRoute`.
+  - **«Cálculo propio»** de la misma página (canaletas, zanjas) sigue en la IEC y lleva su etiqueta.
+- **Regla del 120 % (7.3a), hecha el 27 dic 2026:** `barrajeSolar.ts` revisa los literales (a) a (d) de 705.12(B)(2)(3) y basta con uno. `src/model/barrajeSolar.ts` junta los datos: suma las fuentes por fase y sube tablero por tablero.
+  - **El principal** es el menor entre `ratedCurrentA` y el interruptor que alimenta el tablero. El barraje va en `Board.barraje.corriente_A` y no se supone nunca: `ratedCurrentA` dejó de ser las dos cosas solo para esta cuenta.
+  - **Una caja con una sola salida,** como la del medidor, no se revisa, salvo que se escriba su barraje: el numeral habla de equipos que alimentan varios circuitos.
+  - **El literal (c)** suma cada interruptor una vez, sin separar por fase, como está escrito. Es lo más exigente en un tablero con muchos monopolares.
 - **Guías calculadas (7.4), hecha el 25 dic 2026:** una guía puede pedir números (`Guia.numeros`) y devolver un `CalculoGuia`, que `GuiasInstalacion.tsx` muestra en una `TarjetaCalculo`. Con `calculo.fuera` no se muestran el esquema, los materiales ni los pasos.
   - **Lo común:** `cerrarCircuito` (`circuitoCompleto.ts`) sube el calibre hasta cumplir la caída y pone tierra y tubería; lo usan el circuito normal y el del motor. Las guías calculan para tubo PVC SCH 40, cobre de 90 °C y 40 °C de ambiente (`SITIO`, en `src/guias/comun.ts`).
   - **Motor:** sin el factor de potencia de la placa se usa el que da la mayor caída (cos φ = R ÷ Z). El breaker puede pasar de lo que aguanta el cable, 430.52, y la guía explica por qué. El dial va con la corriente de la placa.
@@ -583,13 +574,23 @@ Al contrastar el pedido con el código y las normas quedó esto, para no repetir
   - **El tipo de obra** sale del proyecto (`tiposDe`) hasta que la persona lo cambie.
   - **Una propuesta con `estado`** se puede aceptar; sin `estado` es solo un dato. Lo que exige probar algo en el sitio, como que dispare el GFCI, nunca se propone como «Cumple».
   - **Si se marca «Cumple» y el diseño dice que no,** la pantalla y el PDF lo muestran.
-  - **El umbral de batería** es el del RETIE (L3, Tabla 3.17.3.a): 20 kWh en litio, 70 en plomo y 10 en lo que no está en la tabla. La app no sabe la tecnología, así que solo descarta por debajo de 10.
+  - **El umbral de batería** es el del RETIE (L3, Tabla 3.17.3.a): 20 kWh en litio, 70 en plomo y 10 en lo que no está en la tabla. Sin la química, que se escribe en la conexión de la batería (7.3b), solo descarta por debajo de 10.
 - **Análisis financiero solar (7.3c), hecha el 27 dic 2026:** `src/calc/fv/financiero.ts` arma un renglón por concepto y por año, y de la suma saca VPN, TIR y retorno. La tarjeta es `FinanzasSolar.tsx`; el informe solar y la memoria usan el mismo resultado (`disenoFv(p).finanzas`).
   - **El ahorro** es el de la liquidación CREG 174, o el que se escriba a mano (`pv.finanzas.ahorro_COP`), que sirve también para un sistema sin red. El costo se puede traer del presupuesto: suma las líneas `pv-` con su AIU.
   - **Con las alzas en cero** todo queda en pesos de hoy, y la tasa de descuento va sin inflación.
   - **Negocio con contabilidad:** lo que deja de gastar en energía ya no le baja la renta, así que el ahorro paga impuesto. Sin eso, el resultado sale mejor de lo que es.
   - **La TIR** es `null` si no hay una sola. Se busca entre −95 % y 1.000 %.
   - **Por leer:** la Ley 2646 de 2026 en su texto oficial. Lo que dice la pantalla del IVA desde 2029 sale de la prensa.
+- **Batería (7.3b), hecha el 27 dic 2026:** `proteccionBateria.ts` hace la cuenta; `bateriaProyecto.ts` la saca del proyecto (`bateriaDe`) y dice de qué circuito cuelga (`circuitoBateria`). La pantalla, el unifilar, la memoria y las guías leen de ahí.
+  - **La conexión se guarda** en `Project.pv.almacenamiento.conexion`. Sin ella, la memoria dice que falta y el unifilar no dibuja nada.
+  - **La corriente** usa la raíz del rendimiento de ida y vuelta, como el año simulado, y la tensión mínima. Si la placa da más, manda la placa.
+  - **El artículo 706 empieza en 60 V de continua o 50 V de alterna.** Una batería de 48 V puede quedar por fuera de su lado de continua: se usa como criterio, y la pantalla lo dice.
+  - **En el unifilar,** `BateriaSym` (`src/diagram/bateria.tsx`) dibuja debajo del inversor y los textos del circuito bajan `altoBateria`. En las pestañas de estudios no se dibuja. `genKind: 'battery'` ya no sale con el símbolo de paneles.
+- **Cargador de vehículo (7.5a), hecha el 27 dic 2026:** `cargadorVehiculo.ts` da el circuito y el alimentador; `cargadorProyecto.ts` lo compara con cada circuito del proyecto.
+  - **Qué es un cargador:** `esVehiculo` (`demandaTablero.ts`) mira el tipo de carga `ev`, lo marcado en la protección contra falla a tierra o la clase de demanda.
+  - **Conductor a 60 °C:** los terminales van por la columna de 60 °C y, además, la corriente real no pasa de esa columna corregida por ambiente. Por eso 48 A piden 4 AWG y no 6.
+  - **Gestión de carga:** `factorGestion` baja la carga del tablero en `boardDiversity`, así que la acometida, el unifilar y el cuadro dicen lo mismo. Con un método de demanda escogido, el límite entra como carga del grupo de vehículos.
+  - **El interruptor recomendado** usa 1,25 en los cargadores y en el alimentador de un tablero que solo tiene cargadores.
 - **RETILAP (7.5b), hecha el 27 dic 2026:** rige la Resolución 40286 del 23 jun 2026, que es pública. `iluminacion.ts` compara un recinto con los lux y el VEEI; `alumbradoRecinto.ts` cuenta las luminarias de uno rectangular; `lugarCuarto.ts` dice qué fila le toca a cada tipo de cuarto y `alumbradoProyecto.ts` revisa los del plano.
   - **Se guarda en el cuarto** (`BuildingRoom.alumbrado`) lo que se usó al ponerle las luces. La memoria recalcula con las que haya puestas, así que borrar una se nota. Las que no tienen lúmenes ni vatios no se revisan, y lo dice.
   - **La vivienda** no tiene exigencia en sus áreas privadas: sale «Sin exigencia» y no «Cumple». Los corredores de un edificio con viviendas usan el VEEI de zonas comunes residenciales.
@@ -612,7 +613,7 @@ Al contrastar el pedido con el código y las normas quedó esto, para no repetir
   - **Una página nueva** no compila hasta que declare su criterio. Al adaptar una a la NTC 2050 se pasa a `co(...)` y la etiqueta desaparece de todas partes.
   - **Un documento nuevo** con cálculo de otra norma pasa su marca a `printDoc({ marca })`. Los formularios de otros países se quitan en `catalogueOf` (`exportCatalogue.ts`).
   - **Un valor por defecto** que dependa del país se decide por `project.perfil`, o por `enColombia()` donde no llega el proyecto. En `src/calc/co/heredados.test.ts` están los que se corrigieron.
-- **Normas por leer:** arts. 392, 460, 480, 625, 690, 705, 706 y 710 y la Tabla 430.250 de la NTC 2050, con sus páginas en `FASES.md`.
+- **Normas por leer:** arts. 392, 480, 625, 690, 705, 706 y 710 de la NTC 2050. Julián dejó un extracto en su Drive el 27 dic 2026, completo salvo el final del 710 (p. 838). El 460 sigue sin copia.
 
 **Estado de las pruebas al cerrar la 7.4** (Linux, Node 22.24, 25 dic 2026): `npm test`, 10.311 pasan, 17 omitidas y 0 fallan; `typecheck`, `lint`, `check:normas` y `check:privacy` pasan.
 

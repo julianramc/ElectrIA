@@ -1,0 +1,65 @@
+{
+  "norma": "NTC 2050",
+  "edicion": "Segunda actualización, 2020",
+  "tablas": {
+    "multiconductor": {"tabla": "392.22(A)", "pagina": 297, "confirmado": true, "nota": "Leída en la página el 27 dic 2026. La tabla publicada dice mm² pero trae miles de mm²; su propia nota a), con 4.500 para la bandeja de 150 mm, lo confirma. Son los mismos valores de la Tabla 3.17.6.2.a del RETIE."},
+    "unSoloConductor": {"tabla": "392.22(B)(1)", "pagina": 298, "confirmado": true, "nota": "Leída en la página el 27 dic 2026. Son los mismos valores de la Tabla 3.17.6.2.b del RETIE, salvo la columna 1 de 900 mm, que allá dice 25."},
+    "canalVentilado": {"tabla": "392.22(A)(5)", "pagina": 297, "confirmado": true},
+    "canalSolido": {"tabla": "392.22(A)(6)", "pagina": 298, "confirmado": true}
+  },
+  "multiconductor": {
+    "restaPorDiametro_mm": {"ventilado": 30, "solido": 25},
+    "filas": [
+      {"ancho_mm": 50, "ventilado_mm2": 1500, "solido_mm2": 1200},
+      {"ancho_mm": 100, "ventilado_mm2": 3000, "solido_mm2": 2300},
+      {"ancho_mm": 150, "ventilado_mm2": 4500, "solido_mm2": 3500},
+      {"ancho_mm": 200, "ventilado_mm2": 6000, "solido_mm2": 4500},
+      {"ancho_mm": 225, "ventilado_mm2": 6800, "solido_mm2": 5100},
+      {"ancho_mm": 300, "ventilado_mm2": 9000, "solido_mm2": 7100},
+      {"ancho_mm": 400, "ventilado_mm2": 12000, "solido_mm2": 9400},
+      {"ancho_mm": 450, "ventilado_mm2": 13500, "solido_mm2": 10600},
+      {"ancho_mm": 500, "ventilado_mm2": 15000, "solido_mm2": 11800},
+      {"ancho_mm": 600, "ventilado_mm2": 18000, "solido_mm2": 14200},
+      {"ancho_mm": 750, "ventilado_mm2": 22500, "solido_mm2": 17700},
+      {"ancho_mm": 900, "ventilado_mm2": 27000, "solido_mm2": 21300}
+    ]
+  },
+  "unSoloConductor": {
+    "restaPorDiametro_mm": 28,
+    "filas": [
+      {"ancho_mm": 50, "ventilado_mm2": 1400},
+      {"ancho_mm": 100, "ventilado_mm2": 2800},
+      {"ancho_mm": 150, "ventilado_mm2": 4200},
+      {"ancho_mm": 200, "ventilado_mm2": 5600},
+      {"ancho_mm": 225, "ventilado_mm2": 6100},
+      {"ancho_mm": 300, "ventilado_mm2": 8400},
+      {"ancho_mm": 400, "ventilado_mm2": 11200},
+      {"ancho_mm": 450, "ventilado_mm2": 12600},
+      {"ancho_mm": 500, "ventilado_mm2": 14000},
+      {"ancho_mm": 600, "ventilado_mm2": 16800},
+      {"ancho_mm": 750, "ventilado_mm2": 21000},
+      {"ancho_mm": 900, "ventilado_mm2": 25200}
+    ]
+  },
+  "canalVentilado": [
+    {"ancho_mm": 75, "uno_mm2": 1500, "varios_mm2": 850},
+    {"ancho_mm": 100, "uno_mm2": 2900, "varios_mm2": 1600},
+    {"ancho_mm": 150, "uno_mm2": 4500, "varios_mm2": 2450}
+  ],
+  "canalSolido": [
+    {"ancho_mm": 50, "uno_mm2": 850, "varios_mm2": 500},
+    {"ancho_mm": 75, "uno_mm2": 1300, "varios_mm2": 700},
+    {"ancho_mm": 100, "uno_mm2": 2400, "varios_mm2": 1400},
+    {"ancho_mm": 150, "uno_mm2": 3600, "varios_mm2": 2100}
+  ],
+  "ampacidad": {
+    "numeral": "392.80(A)",
+    "multiconductorConTapa": 0.95,
+    "unSoloConductor": {
+      "pendiente": true,
+      "nota": "Los porcentajes se aplican a las Tablas 310.15(B)(17) y (19), que faltan por leer. Sin ellas no se da la corriente.",
+      "de1_0a500kcmil": {"sinTapa": 0.65, "conTapa": 0.6},
+      "desde600kcmil": {"sinTapa": 0.75, "conTapa": 0.7}
+    }
+  }
+}

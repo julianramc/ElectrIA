@@ -4,7 +4,7 @@ import type { DatosEsquema, HiloEsquema } from '../ui/design';
 import { retie } from './comun';
 import { enTecho, GIRO_TECHO, idsPaneles, techoSolar, xPanel } from './solar3d';
 import {
-  CREG_174, FUENTE_EPM, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_POR_CONFIRMAR, PARAR_SOLAR, PASO_ISLA, pasosTablero, pasosTecho, PERMISO_RED, RAYOS, TECHO
+  BARRAJE_SOLAR, CREG_174, FUENTE_EPM, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_LEIDA, PARAR_SOLAR, PASO_ISLA, pasosTablero, pasosTecho, PERMISO_RED, RAYOS, TECHO
 } from './solarComun';
 import type { Guia } from './tipos';
 
@@ -104,7 +104,7 @@ export const SOLAR_MICRO: Guia = {
           titulo: 'Los tamaños', puntos: [
             `Cuántos por ramal: 1,25 veces la corriente de todos no puede pasar del breaker. Con uno de ${RAMAL_A} A y microinversores de ${VA} VA a ${v} V caben ${caben}: cada uno da ${numeroEs(VA / v, 2)} A. La ficha trae el máximo de tu modelo, y ese manda.`,
             'El panel y el microinversor deben ser compatibles: compara el Voc en frío y la Isc del panel con el máximo de la entrada. Los fabricantes tienen una lista.',
-            'Barraje del tablero: 1,25 veces la corriente del sistema más el breaker principal no puede pasar del 120 % del barraje.',
+            BARRAJE_SOLAR,
             'Caída de tensión: 3 % o menos hasta el punto de conexión. El troncal es delgado: si el ramal es largo, llega a él por la mitad y no por una punta.', RAYOS
           ]
         },
@@ -158,7 +158,7 @@ export const SOLAR_MICRO: Guia = {
       ],
       referencias: [retie('3.17.23'), retie('3.17.21'), retie('3.18.3'), ntc('690'), ntc('705.12'), CREG_174],
       fuentes: ['Enphase IQ8, microinversores', 'Hoymiles HMS-1000-2T y HMS-2000-4T', 'LONGi, instalación de paneles', 'Enstall ClickFit EVO, estructura', 'Enel Colombia, guía de autogeneración 2026', FUENTE_EPM],
-      salvedad: NTC_POR_CONFIRMAR
+      salvedad: NTC_LEIDA
     };
   }
 };

@@ -99,7 +99,13 @@ export default function BoardFields({ board, onChange, section, building, groups
               ))}
             </select>
           </label>
-          {!shortCircuit && <label>{tr('Rated current (A)')}{num('ratedCurrentA', 1, tr('e.g. 400'))}</label>}
+          {!shortCircuit && <label>{perfil.perfil ? 'Interruptor principal (A)' : tr('Rated current (A)')}{num('ratedCurrentA', 1, tr('e.g. 400'))}</label>}
+          {!shortCircuit && perfil.perfil && (
+            <label title="Está en la placa del tablero. Se usa para revisar que aguante una fuente solar (NTC 2050, 705.12).">Barraje (A)
+              <input type="number" min="0" step={1} value={board.barraje?.corriente_A ?? ''} placeholder="de la placa"
+                onChange={(e) => { const corriente_A = +e.target.value || undefined, lugarFuente = board.barraje?.lugarFuente; set('barraje', corriente_A || lugarFuente ? { ...(corriente_A && { corriente_A }), ...(lugarFuente && { lugarFuente }) } : undefined); }} />
+            </label>
+          )}
           {!shortCircuit && <fieldset className="relays">
             <legend>{tr('Existing installation')}</legend>
             <label className="row" title={tr('Already installed (an extension / retrofit): drawn dashed and tagged EXISTING, left out of the BOQ, checked against its recorded demand plus the new load')}>

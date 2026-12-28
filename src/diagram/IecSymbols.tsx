@@ -2,6 +2,8 @@ import { MarcasConductores, textoColores } from '../components/FaseRed';
 import { tr } from '../idioma';
 import type { Feeder, LoadType, Project, StarterType } from '../types';
 import { isMotor } from '../calc/motor';
+import { loadTypeOf } from '../calc/summary';
+import { bateriaEn } from '../model/bateriaProyecto';
 import { isScheduleCircuit } from '../calc/loadSchedule';
 import { cableTypeDef, cableTypeOf, labelCode } from '../model/cableTypes';
 import { DEFAULT_CABLE_TYPE, incomerDeviceOf } from '../types';
@@ -44,6 +46,9 @@ const EQUIP_SYM: Partial<Record<LoadType, SymbolId>> = { lighting: 'lighting', s
 export const loadSymbolOf = (type: LoadType, motor?: boolean, fireFighting?: boolean): SymbolId =>
   motor || type === 'motor' || type === 'fire-pump' ? (fireFighting ? 'motor-fp' : 'motor') : EQUIP_SYM[type] ?? 'eq-l';
 
+/** Library symbol for a circuit's load or source: a battery's inverter is not drawn as solar panels. */
+export const circuitSymbolOf = (f: Feeder): SymbolId => (f.generation && f.genKind === 'battery' ? 'bess' : loadSymbolOf(loadTypeOf(f), isMotor(f), loadTypeOf(f) === 'fire-pump'));
+
 /** Load symbol centred on (x, y), 28 units tall. */
 export function LoadSym({ x, y, type, motor, fireFighting, s = SYM_SCALE.load }: { x: number; y: number; type: LoadType; motor?: boolean; fireFighting?: boolean; s?: number }) {
   return <Sym id={loadSymbolOf(type, motor, fireFighting)} x={x} y={y} s={s} />;
@@ -63,7 +68,7 @@ export function legendEntries(project: Project): LegendEntry[] {
   const shown = project.boards.filter((b) => !hidden.has(b.id));
   const symbolIds = symbolBoardIds(project);
   const loads = drawn.filter((f) => !f.feedsBoardId);
-  const types = new Set<string>(loads.map((f) => (isMotor(f) ? 'motor' : f.loadType ?? (f.generation ? 'pv' : 'general'))));
+  const types = new Set<string>(loads.map((f) => (isMotor(f) ? 'motor' : f.generation && f.genKind === 'battery' ? 'bess' : f.loadType ?? (f.generation ? 'pv' : 'general'))));
   const has = (k: SwitchKind) => drawn.some((f) => switchKindOf(f) === k);
   const out: LegendEntry[] = [];
   const add = (key: string, label: string, draw: LegendEntry['draw']) => out.push({ key, label, draw });
@@ -137,6 +142,11 @@ export function legendEntries(project: Project): LegendEntry[] {
   if (types.has('sockets')) add('so', tr('Socket outlets'), (x, y) => <LoadSym x={x} y={y} type="sockets" s={SYM_SCALE.legend} />);
   if (types.has('capacitor')) add('cap', tr('Capacitor bank'), (x, y) => <LoadSym x={x} y={y} type="capacitor" s={SYM_SCALE.legend} />);
   if (types.has('pv')) add('pv', tr('Solar PV / generation'), (x, y) => <LoadSym x={x} y={y} type="pv" s={SYM_SCALE.legend} />);
+  if (types.has('bess')) add('bess', SYMBOLS.bess.label, (x, y) => <Sym id="bess" x={x} y={y} s={SYM_SCALE.legend} />);
+  if (loads.some((f) => bateriaEn(project, f))) {
+    add('battery', SYMBOLS.battery.label, (x, y) => <Sym id="battery" x={x} y={y} s={SYM_SCALE.legend} />);
+    if (loads.some((f) => bateriaEn(project, f)?.resultado.valor?.cc)) add('fusecc', 'Fusible y desconexión en corriente continua', (x, y) => <Sym id="fusesw" x={x} y={y} s={SYM_SCALE.legend} />);
+  }
   const EQUIP: [LoadType, string][] = [['hvac', tr('HVAC equipment (AC)')], ['ev', tr('EV charger (EV)')], ['it', tr('IT / data (IT)')], ['general', tr('Other load (L)')]];
   for (const [t, label] of EQUIP) if (types.has(t)) add(`eq-${t}`, label, (x, y) => <LoadSym x={x} y={y} type={t} s={SYM_SCALE.legend} />);
   return out;

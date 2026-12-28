@@ -59,7 +59,7 @@ import { CIRCUIT_ATTRIBUTES } from '../../model/cadLoads';
 import PlanSymbolIcon from './PlanSymbolIcon';
 import { cableLabel, cablesOf, circuitLabel, circuitTag, circuitWay, finalCircuits, LV_PALETTE, PALETTE_GROUPS, moveItem, placedOn, placeItem, placeAccessory, placeLvPoint, removeItem, rotateAccessories, rotateLvPoints, type PaletteItem, type PlacedItem } from '../../model/cadDevices';
 import { addSketch, withSketchItems, pointStyleOut, blockDefsOut, arcStartCentreEnd, arcThrough, circle2P, circleThrough, dimLabel, dimMeasure, dimOf, linearDir, nextDim, ellipseOf, polygonPts, itemAt, moved, rectangle, removeSketch, rotated, segmentsOf, shapesOut, sketchOf, snapPoints, trayLength, TRAY_LAYER, TRAY_SERVICES, TRAY_WIDTHS, typedPoint, updateSketch, withText } from '../../model/cadSketch';
-import { routeSettings, sizeRoute, trayPlanOf } from '../../calc/cableTray';
+import { llenadoDe, routeSettings, sizeRoute, trayPlanOf } from '../../calc/cableTray';
 import { fittingCounts, trayFittings, type TrayFitting } from '../../model/cadTrayFittings';
 import type { DtagShow, SketchItem } from '../../types';
 import { ELV_PALETTE, elvPlacedOn, elvSystemOf, isElvType, moveElv, placeElv, removeElv } from '../../components/elv/elvCadDevices';
@@ -3373,8 +3373,8 @@ export default function CadPage({ cad, project, onChange: onChangeProp, onStatus
       change(updateSketch(project, fileOf(), { ...it, tray: { ...tray, widthMm: auto.autoWidthMm } }), tr`TRAY  Route ${route.name}: ${auto.cableCount} cables need ${auto.autoWidthMm} mm${auto.autoTiers > 1 ? tr` in ${auto.autoTiers} tiers` : ''} (was ${tray.widthMm} mm) · ⌘Z to undo`);
       return;
     }
-    const drawn = sizeRoute(project, plan, { ...route, widthMm: tray.widthMm });
-    cad.say(trayCheckLine(tray.widthMm, drawn.fillPctActual, routeSettings(plan, route).fillPct, auto.autoWidthMm));
+    const lleno = llenadoDe(auto, tray.widthMm, routeSettings(plan, route).fillPct);
+    cad.say(trayCheckLine(tray.widthMm, lleno.pct, lleno.limite_pct, auto.autoWidthMm));
   }
   /** A block drawn here, from its right-click menu: replaced by another block (the attribute values it shares kept),
    * its attributes back to the definition's, exploded, or its inserts counted. */
