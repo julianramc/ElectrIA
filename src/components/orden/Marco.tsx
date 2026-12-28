@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowLeft, BookText, Calculator, Check, ChevronDown, Ellipsis, Folder, GraduationCap, LayoutGrid, MessageCircleQuestion, Redo2, Save, Search, Settings2, TriangleAlert, Undo2, Wrench, Zap, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, BookText, Calculator, Check, ChevronDown, CircleHelp, Ellipsis, Folder, GraduationCap, LayoutGrid, MessageCircleQuestion, Redo2, Save, Search, Settings2, TriangleAlert, Undo2, Wrench, Zap, type LucideIcon } from 'lucide-react';
 import { LUGARES, PASOS, type LugarId, type Paso, type PasoId } from '../../orden/mapa';
 import type { EstadoPaso } from '../../orden/pendientes';
 import type { MainView } from '../../views';
@@ -96,14 +96,18 @@ export function CabeceraProyecto({ nombre, guardado, pasos, activo, titulo, onVo
 }
 
 /** Las pantallas del paso. Con una sola no hace falta escoger. */
-export function Pestanas({ paso, vista, onIr, derecha }: { paso: Paso; vista: MainView; onIr: (v: MainView) => void; derecha?: ReactNode }) {
+export function Pestanas({ paso, vista, onIr, ayuda, derecha }: { paso: Paso; vista: MainView; onIr: (v: MainView) => void; /** Cómo se usa este paso. */ ayuda: ReactNode; derecha?: ReactNode }) {
+  const [abierta, setAbierta] = useState(false);
   if (paso.pestanas.length < 2) return null;
   return (
     <div className="or-pestanas" lang="es">
       <nav aria-label={`Pantallas de ${paso.nombre}`}>
         {paso.pestanas.map((t) => <button key={t.vista} type="button" aria-current={t.vista === vista ? 'page' : undefined} onClick={() => onIr(t.vista)}>{t.nombre}</button>)}
       </nav>
+      <span className="or-hueco" />
+      <button type="button" className="or-accion or-ayudar" onClick={() => setAbierta(true)} aria-label={`Ayuda de ${paso.nombre}`}><CircleHelp size={18} aria-hidden="true" /><span>Ayuda</span></button>
       {derecha}
+      <PanelLateral titulo={`Ayuda de ${paso.nombre}`} abierto={abierta} onCerrar={() => setAbierta(false)}>{abierta && ayuda}</PanelLateral>
     </div>
   );
 }

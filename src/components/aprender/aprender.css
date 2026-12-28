@@ -1,0 +1,57 @@
+/* Aprender: la guía de uso, la tira que acompaña una práctica y el curso. Usa el marco de orden.css. */
+
+.ap-pagina, .ap-tira, .ap-paso { color: var(--ed-texto); font: 400 15px/1.5 var(--ed-letra-texto); }
+.ap-pagina h1 { margin: 0 0 20px; }
+.ap-pagina h2 { margin: 0; font: 600 21px/1.3 var(--ed-letra-titulo); }
+.ap-pagina h3 { margin: 0 0 4px; color: var(--ed-texto-suave); font: 500 14px/1.4 var(--ed-letra-texto); }
+.ap-pagina > section + section { margin-top: 40px; }
+
+.ap-primera { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px 32px; padding: 24px; border: 1px solid var(--ed-borde); border-radius: 12px; background: var(--ed-superficie-1); }
+.ap-primera p { max-width: 60ch; margin: 6px 0 0; color: var(--ed-texto-suave); }
+.ap-primera .ap-hecha { display: flex; align-items: center; gap: 6px; color: var(--ed-cumple); }
+.ap-ruta { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 20px 0 0; border-top: 1px solid var(--ed-borde); list-style: none; }
+.ap-ruta li { display: grid; align-content: start; gap: 2px; }
+.ap-ruta i { display: grid; place-items: center; width: 26px; height: 26px; margin-bottom: 6px; border: 1.5px solid var(--ed-borde-campo); border-radius: 50%; font: 600 13px/1 var(--ed-letra-numero); font-style: normal; }
+.ap-ruta span { color: var(--ed-texto-suave); font-size: 14px; line-height: 1.4; }
+
+.ap-grupos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; margin-top: 18px; }
+.ap-ayudas { display: grid; }
+.ap-ayudas .ed-grupo { margin: 0; }
+.ap-ayudas summary { font-weight: 500; }
+.ap-ayudas ol { display: grid; gap: 8px; margin: 0; padding: 0 0 14px 38px; color: var(--ed-texto-suave); }
+.ap-ayudas .ed-boton { margin: 0 0 16px 20px; }
+.ap-paso { display: grid; gap: 20px; }
+.ap-pie { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 36px 0 0; }
+
+/* La tira de una práctica */
+.ap-tira { display: flex; flex: none; align-items: flex-start; gap: 14px; padding: 12px 28px; border-bottom: 1px solid var(--ed-borde); background: color-mix(in srgb, var(--ed-info) 12%, var(--ed-fondo)); }
+.ap-tira > svg { flex: none; margin-top: 2px; color: var(--ed-info); }
+.ap-tira-texto { flex: 1; min-width: 0; }
+.ap-tira p { margin: 0; }
+.ap-tira-cuenta { color: var(--ed-texto-suave); font-size: 13px; line-height: 1.4; }
+.ap-tira-cuenta b { font-weight: 600; }
+.ap-tira-bien { display: flex; gap: 8px; margin-top: 2px !important; color: var(--ed-texto-suave); font-size: 14px; }
+.ap-tira-bien svg { flex: none; margin-top: 3px; color: var(--ed-cumple); }
+.ap-tira-haz { margin-top: 2px !important; font-weight: 600; font-size: 16px; line-height: 1.45; }
+.ap-tira-botones { display: flex; flex: none; align-items: center; gap: 4px; }
+
+/* Lo que hay que tocar */
+[data-ap-toca] { outline: 2px solid var(--ed-info) !important; outline-offset: 3px; border-radius: 8px; animation: ap-toca 1.6s ease-in-out infinite; }
+.ed-campo[data-ap-toca] { outline-offset: 5px; }
+.or-que button[data-ap-toca] { outline-offset: -3px; border-radius: 12px; }
+@keyframes ap-toca { 50% { outline-color: color-mix(in srgb, var(--ed-info) 35%, transparent); } }
+@media (prefers-reduced-motion: reduce) { [data-ap-toca] { animation: none; } }
+
+@media (max-width: 760px) {
+  .ap-pagina h1 { font-size: 27px; }
+  .ap-primera { grid-template-columns: minmax(0, 1fr); padding: 18px; }
+  .ap-ruta { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .ap-ruta li { grid-template-columns: 26px minmax(0, 1fr); column-gap: 12px; }
+  .ap-ruta i { grid-row: 1 / 3; margin: 0; }
+  .ap-ruta span { grid-column: 2; }
+  .ap-grupos { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .ap-tira { position: sticky; z-index: 29; top: 56px; gap: 8px; padding: 10px 8px 10px 16px; }
+  .home > .ap-tira { top: 0; }
+  .ap-tira-haz { font-size: 15px; }
+  .ap-tira-botones { flex-direction: column-reverse; align-items: flex-end; }
+}

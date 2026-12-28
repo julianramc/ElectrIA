@@ -373,7 +373,8 @@ Ese día escogió el orden de cinco pasos entre dos propuestas. Un PR por parte,
 - [x] **O.1 Cinco pasos.** Cinco lugares fijos (Proyectos, Instalar, Calcular, RETIE, Aprender) y, dentro de un proyecto de Colombia, un camino: Datos, Cargas, Unifilar, Revisar y
   Entregar. Un proyecto nuevo se crea en una pantalla y abre en sus circuitos. Los resultados se actualizan solos. Lo que no se usa en un proyecto corriente está en «Más herramientas».
   Un proyecto IEC, o quien lo escoja en Ajustes, Apariencia, sigue con la cinta completa. Dónde queda cada pantalla está en `src/orden/mapa.ts`, y una prueba revisa que ninguna se pierda.
-- [ ] **O.2 Guía de uso** en Aprender, con una casa de práctica: qué se hace en cada paso, y un botón que lleva a hacerlo.
+- [x] **O.2 Guía de uso** en Aprender. «Haz tu primera casa» son 12 tareas en la app de verdad, de crear el proyecto a guardarlo: dice qué hacer, señala qué tocar, mira el proyecto y pasa sola
+  a la siguiente. «Cómo se hace» responde lo demás en dos o tres toques, y sale también en el botón Ayuda de cada paso. La ayuda de antes sigue para la cinta y los proyectos IEC.
 - [ ] **O.3 Curso de 16 lecciones:** entender una casa, diseñarla y calcularla, instalarla, y proyectos más grandes. Cada lección, una idea, una práctica que la app revisa y una pregunta.
 - [ ] **O.4 APK** con todo lo anterior, firmado con la clave fija.
 
