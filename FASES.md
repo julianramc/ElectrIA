@@ -187,7 +187,7 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | 7.2a | Varios circuitos en una misma tubería | Hecha |
 | 7.2b | Varios circuitos en una bandeja | El art. 392 |
 | 7.3a | Barraje con inyección solar (regla del 120 %) | Hecha |
-| 7.3b | Batería en el unifilar y en la memoria | Los arts. 480, 690, 706 y 710 |
+| 7.3b | Batería en el unifilar y en la memoria | Hecha |
 | 7.3c | Análisis financiero solar | Hecha |
 | 7.4 | Guías de ducha y motor con el motor de cálculo | Hecha |
 | 7.5a | Cargador de vehículo eléctrico | Hecha |
@@ -197,7 +197,7 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | 7.7a | Selector de operador de red | Hecha; los datos de otros operadores los pasa Julián |
 | 7.7b | Búsqueda del RETIE: cuidar y mejorar lo que ya hay | Hecha |
 
-**Orden sugerido:** todo lo que no esperaba nada ya está. La 7.1a va apenas esté la clave. La 7.2b y la 7.3b ya tienen sus páginas de la NTC 2050.
+**Orden sugerido:** todo lo que no esperaba nada ya está. La 7.1a va apenas esté la clave. La 7.2b ya tiene sus páginas de la NTC 2050.
 
 El 25 dic 2026 Julián pidió seguir con estas de corrido, una por PR. Las seis están hechas, del #39 al #44.
 
@@ -253,13 +253,17 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
   - **Los cuatro caminos del numeral, basta con uno:** (a) la suma cabe en el barraje, en cualquier puesto; (b) hasta el 120 % con el interruptor solar en la punta opuesta al principal; (c) la suma de los demás interruptores cabe en el barraje; (d) hasta el 120 % en una punta, en viviendas con el principal en el centro. El (e), con supervisión de ingeniería, no se calcula.
   - **El tablero guarda el barraje aparte del principal** (`Board.barraje`). Sin el dato de la placa no se calcula: queda pendiente en la memoria.
   - **Lo que no cumple dice qué cambiar:** el puesto, el barraje mínimo, un principal menor si la demanda cabe, un inversor más pequeño o conectarse antes del principal, 705.12(A).
-  - **Las guías solares** toman el número del cálculo. Lo que citan de los arts. 690 y 705 ya se leyó en la norma; la de sistemas aislados sigue con su aviso hasta la 7.3b.
+  - **Las guías solares** toman el número del cálculo. Lo que citan de los arts. 690 y 705 ya se leyó en la norma; la de sistemas aislados, en la 7.3b.
   - **Archivos:** `src/calc/co/barrajeSolar.ts` (la cuenta), `src/model/barrajeSolar.ts` (los datos del proyecto), `src/components/BarrajeFuente.tsx`.
-- [ ] **7.3b Batería en el unifilar y en la memoria.** El unifilar ya sabe dibujar una batería, pero el sistema solar no la crea y la memoria no la nombra.
-  - **Falta:** datos eléctricos de la batería (tensión CC, corriente máxima, química, cortocircuito del fabricante), protección y desconexión en CC y en CA, conductores con la Tabla 3.5.b del RETIE, y crear todo en el unifilar desde la página Solar.
-  - **Norma:** el RETIE L3 3.17.3 ya está en la app (desconexión a la vista, limitador de corriente, umbrales por química). Los arts. 480, 690, 706 y 710 de la NTC 2050 están por leer: sin ellos no se cierra el dimensionamiento.
-  - **Archivos:** nuevo `src/calc/fv/proteccionBateria.ts`; `src/types.ts`, `src/model/pvFeeder.ts`, `src/diagram/sourceSymbol.tsx`, `src/components/studies/SolarStudy.tsx`, `src/docs/memoria.ts`.
-  - **Cierra cuando** un sistema híbrido de ejemplo sale en el unifilar con batería, protecciones CC y CA y desconexión, y la memoria muestra cada cálculo con su numeral.
+- [x] **7.3b Batería en el unifilar y en la memoria** (27 dic 2026). En la página Solar, «Conexión de la batería» pide lo que dice la ficha técnica y da el circuito en corriente continua.
+  - **Tres conexiones:** al inversor híbrido de los paneles, a su propio inversor o integrada en un solo equipo. La híbrida cuelga del circuito `PV-`; las otras dos tienen el suyo, `BAT-`, calculado como el de cualquier inversor.
+  - **La cuenta** (NTC 2050, 706.20 y 706.21): la mayor entre la corriente de la placa y la que pide el inversor a la tensión mínima; 125 % y protección normalizada; un conductor que lleve completa esa protección, sin el valor siguiente de 240.4(B); tierra y caída con la resistencia en continua de la Tabla 8.
+  - **Ejemplo:** 5 kW a 44,8 V son 121 A, protección de 175 A y 2/0 AWG.
+  - **No se supone ningún dato de la batería:** sin la tensión no hay resultado, y sin la tensión mínima o el cortocircuito queda el aviso, también en la memoria y en el rótulo.
+  - **Lo que no sale de una cuenta** va como lista con su numeral: desconexión a la vista, dos si hay una pared, limitador de corriente, reglas de más de 100 y 240 V, umbral contra incendio de cada química (RETIE, Tabla 3.17.3.a), colores y mantenimiento.
+  - **Las guías:** la de solar aislado ya cita la norma leída y suma la regla de 710.15(C) sobre el tablero de 120 V. Con un proyecto abierto, las guías muestran la protección y el cable de su batería.
+  - **Falta:** el final del 710 (p. 838); el fusible y el cable de continua en el presupuesto; y la batería en las hojas impresas de cada tablero, que por ahora solo muestran su circuito de alterna.
+  - **Archivos:** `src/calc/fv/proteccionBateria.ts` (la cuenta), `src/model/bateriaProyecto.ts` (los datos del proyecto), `src/model/pvFeeder.ts`, `src/components/BateriaConexion.tsx`, `src/diagram/bateria.tsx`.
 - [x] **7.3c Análisis financiero en pesos.** Flujo de caja anual, periodo de retorno simple y descontado, VPN y TIR sobre el ahorro de la CREG 174 y el presupuesto del proyecto.
   - **Supuestos, todos editables:** inversión, vida útil, tasa de descuento, alza de la tarifa, degradación de los paneles, operación y mantenimiento, cambio de inversor y de batería, y tarifa de renta. Ninguno queda escondido.
   - **Incentivos, apagados por defecto** (Ley 1715 de 2014, Ley 2099 de 2021 y Decreto 895 de 2022): deducción del 50 % de la inversión en hasta 15 años, con tope del 50 % de la renta líquida de cada año; exclusión de IVA; y depreciación acelerada de hasta
@@ -329,7 +333,7 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
 | Capítulo 9, tablas 1, 4 y 5 | p. 953 a 959 | 7.2a, solo para confirmar |
 | Art. 392, bandejas (392.22 y 392.80) | p. 293 | 7.2b |
 | Tablas 310.15(B)(17) y 310.15(B)(20), al aire libre | Después de la p. 191 | 7.2b, solo para monoconductores en bandeja (392.80(A)(2)) |
-| Resto del art. 710 | p. 838 | 7.3b, sistemas aislados |
+| Resto del art. 710 | p. 838 | 7.3b, sistemas aislados: solo para completarla |
 | Art. 705, conexión a la red | p. 817 | 7.3a |
 | Arts. 480, 690, 706 y 710 | p. 450, 770, 823 y 837 | 7.3b |
 | Art. 625, vehículos eléctricos | p. 700 | 7.5a |

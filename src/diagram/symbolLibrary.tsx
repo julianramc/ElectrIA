@@ -109,6 +109,8 @@ export const SYMBOLS = {
   incomer: { label: tr('Authority supply'), iec: '—', prims: [p('M16 40H44M30 40V56'), p('M18 36L30 24L42 36Z', 'open')] },
   rmu: { label: tr('Ring main unit (RMU): 2 × ring switch + T-off fuse switch'), iec: '07-13-08 + 07-21-07', prims: RMU },
   pv: { label: tr('Solar PV with inverter'), iec: '04-26 + 06-14', prims: [r(16, 24, 28, 32), p('M16 56L44 24'), t(23, 33, '='), t(37, 49, '~'), p('M6 12L13 19M10 19H13V16M12 6L19 13M16 13H19V10', 'ln', true)] },
+  bess: { label: tr('Battery with inverter'), iec: '06-15 + 06-14', prims: [r(16, 24, 28, 32), p('M16 56L44 24'), t(23, 33, '='), t(37, 49, '~'), p('M10 34V46M6 37V43M10 40H16', 'ln', true)] },
+  battery: { label: tr('Battery'), iec: '06-15-01', prims: [p('M30 24V33M20 33H40M20 42H40'), p('M25 37.5H35M25 47H35', 'thick')] },
   // Metering, monitoring & interfaces
   ct: { label: tr('Current transformer'), iec: '06-09-11', prims: [p('M30 24V56M36 40H44'), c(30, 40, 6, 'open'), side('CT')] },
   vt: { label: tr('Voltage transformer'), iec: '06-09-01', prims: [c(30, 33, 9, 'open'), c(30, 47, 9, 'open'), side('VT')] },

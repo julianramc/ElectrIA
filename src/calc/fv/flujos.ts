@@ -3,12 +3,15 @@ import { bateriaMala, capacidadAislado, repartirEnergia, type BateriaFv, type Fl
 import { consumoHorario_W, consumoMalo, type ConsumoFv } from './consumo';
 import { abrirDatosSolares, type DatosSolares } from './datosSolares';
 import { numeroEs } from '../numeroEs';
+import type { ConexionBateria } from './proteccionBateria';
 
 /** El año del sistema solar con el consumo del sitio y, si tiene, su batería: cuánto se usa, cuánto sobra y cuánto falta. */
 
 export interface AlmacenamientoFv {
   consumo: ConsumoFv;
   bateria?: BateriaFv;
+  /** Cómo se conecta la batería y lo que dice su ficha técnica. */
+  conexion?: ConexionBateria;
   /** Sistema aislado: lo que falta queda sin servicio y lo que sobra se pierde. */
   aislado?: boolean;
   /** Días sin sol que debe cubrir la batería de un sistema aislado. */
