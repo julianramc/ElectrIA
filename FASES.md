@@ -181,7 +181,7 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 
 | Rama | Qué entrega | Espera |
 | --- | --- | --- |
-| 7.1a | APK de versión, firmado y listo para publicar | `CLAVE_APK`, que guarda Julián |
+| 7.1a | APK de versión, firmado y listo para publicar | Nada: la clave quedó hecha el 27 dic 2026 |
 | 7.1b | Protección contra enlaces plantados en Windows | Hecha |
 | 7.1c | Herramientas IEC y DEWA marcadas en perfil Colombia | Hecha |
 | 7.2a | Varios circuitos en una misma tubería | Hecha |
@@ -197,7 +197,7 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | 7.7a | Selector de operador de red | Hecha; los datos de otros operadores los pasa Julián |
 | 7.7b | Búsqueda del RETIE: cuidar y mejorar lo que ya hay | Hecha |
 
-**Orden sugerido:** todo lo que no esperaba nada ya está. La 7.1a va apenas esté la clave.
+**Orden sugerido:** todo lo que no esperaba nada ya está. La 7.1a ya puede empezar: la clave está hecha.
 
 El 25 dic 2026 Julián pidió seguir con estas de corrido, una por PR. Las seis están hechas, del #39 al #44.
 
@@ -212,7 +212,7 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
   - **Una sola clave:** se usa la cifrada de `scripts/clave-apk.sh`, que Julián ya aprobó. Con una segunda, los celulares no podrían actualizar.
   - **Publicar no es automático:** una versión de GitHub es pública. El workflow deja el borrador y Julián lo publica.
   - **Archivos:** `.github/workflows/android-apk.yml`, `android/app/build.gradle`, `android/app/proguard-rules.pro`, `scripts/clave-apk.sh`, `scripts/beta-release.mjs`, `tests/androidApp.test.ts`.
-  - **Depende de:** `CLAVE_APK`. Sirve a la 6.5.
+  - **Depende de:** nada. La clave está en `android/firma/` desde el 27 dic 2026. Sirve a la 6.5.
   - **Cierra cuando** el APK de versión se instala encima del anterior sin perder proyectos, abre, guarda, exporta un PDF y usa la IA en un Android; y sin el secreto el workflow sigue entregando el APK temporal.
 - [x] **7.1b Enlaces plantados en Windows** (25 dic 2026). La app, la línea de comandos y la conexión local ya no crean ni escriben archivos a través de un enlace en Windows, igual que en Linux.
   - **La causa:** el código confiaba en que crear un archivo sobre un enlace roto diera `EEXIST`. En Windows no da ese error: crea el archivo al que apunta el enlace. Medido en un Windows de GitHub, también con uniones, que no piden permisos de administrador.
@@ -327,7 +327,7 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
 
 ### Lo que hace falta de Julián para esta fase
 
-- **Páginas de la NTC 2050.** El 27 dic 2026 Julián dejó en su Drive un extracto con los arts. 392, 480, 625, 690, 705 y 706, la Tabla 430.250 y la primera página del 710. Con eso arrancan la 7.2b, la 7.3a, la 7.3b y la 7.5a. Falta la p. 838, el final del 710, y lo que sirve para confirmar. El número es el impreso; en el PDF es uno más.
+- **Páginas de la NTC 2050.** El 27 dic 2026 Julián dejó en su Drive un extracto con los arts. 392, 480, 625, 690, 705 y 706, la Tabla 430.250 y la primera página del 710. Con eso salieron la 7.2b, la 7.3a, la 7.3b y la 7.5a. Falta la p. 838, el final del 710, y lo que sirve para confirmar. El número es el impreso; en el PDF es uno más.
 
 | Tema | Dónde empieza | Para |
 | --- | --- | --- |
@@ -336,11 +336,7 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
 | Capítulo 9, tablas 1, 4 y 5 | p. 953 a 959 | 7.2a, solo para confirmar |
 | Tablas 310.15(B)(17) y 310.15(B)(20), al aire libre | Después de la p. 191 | 7.2b, para la corriente de los monoconductores en bandeja (392.80(A)(2)): ya está lo demás |
 | Resto del art. 710 | p. 838 | 7.3b, sistemas aislados: solo para completarla |
-| Art. 705, conexión a la red | p. 817 | 7.3a |
-| Arts. 480, 690, 706 y 710 | p. 450, 770, 823 y 837 | 7.3b |
-| Art. 625, vehículos eléctricos | p. 700 | 7.5a |
 
-- **La contraseña `CLAVE_APK`** en los secretos de GitHub, cuando tenga su computador (7.1a). Nunca en el chat.
 - **Verificación de desarrolladores de Android.** Google la está extendiendo en 2027 a las aplicaciones que se instalan por fuera de su tienda. Hay una cuenta gratuita para estudiantes y aficionados, con hasta 50 equipos. Abrirla es decisión suya.
 
 **La fase cierra cuando** las casillas están marcadas, ninguna página en perfil Colombia da un resultado con otro criterio sin decirlo, y la versión 1.0 (6.5) sale con estos cambios.
