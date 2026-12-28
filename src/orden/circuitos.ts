@@ -3,6 +3,7 @@ import type { ClaseDemanda } from '../calc/co/demanda';
 import { PERSONAS_mA } from '../calc/co/fallaTierra';
 import { datosTierra, tierraCircuito } from '../calc/co/fallaTierraProyecto';
 import { regulacionCircuito } from '../calc/co/regulacionProyecto';
+import { nombreCircuito as posicionTexto, posiciones } from '../calc/co/tablero';
 import { tuberiaCircuito } from '../calc/co/tuberiaCircuito';
 import { nombreTamano } from '../calc/co/tuberia';
 import { boardVoltageV } from '../calc/boardVoltage';
@@ -98,14 +99,14 @@ export const polosDe = (p: Project, f: Feeder): 1 | 2 | 3 => (esTrifilar(p) ? (e
 const faseTexto = (p: Project, f: Feeder): string => (f.phase && f.phase !== 'RYB' ? LETRA[f.phase] : f.cores === 2 && !esTrifilar(p) ? 'A' : fasesDe(p).map((x) => LETRA[x]).join(', ').replace(/, (\w)$/, ' y $1'));
 
 export interface Fila {
-  id: string; numero: number; nombre: string; salidas: string; carga_W: number; corriente_A: number; breaker_A: number; polos: 1 | 2 | 3; fase: string; cable: string;
+  id: string; /** La posición en el tablero («3», «9-11»), la misma del cuadro de cargas y el unifilar. */ numero: string; nombre: string; salidas: string; carga_W: number; corriente_A: number; breaker_A: number; polos: 1 | 2 | 3; fase: string; cable: string;
   /** «2 × 12 AWG en cobre», para el detalle. */ conductores: string; tierra: string; aguanta_A: number; largo_m: number; caida_pct: number; limite_pct: number; estado: Estado; problemas: Problema[]; feeder: Feeder; /** El tablero que alimenta, si es un alimentador. */ alimenta?: string;
 }
 
-const hacerFila = (p: Project) => (f: Feeder, i: number): Fila => {
+const hacerFila = (p: Project) => (f: Feeder): Fila => {
   const r = evaluateFeeder(p, f), xs = problemas(p, f, r), corridas = runsOf(f), material = feederFamily(p, f).conductor === 'al' ? 'aluminio' : 'cobre', alimenta = f.feedsBoardId;
   return {
-    id: f.id, numero: i + 1, nombre: alimenta ? `Alimentador de ${alimenta}` : nombreCircuito(f), salidas: alimenta ? 'Tablero' : isScheduleCircuit(f) ? textoSalidas(p, f) : 'Carga directa',
+    id: f.id, numero: posicionTexto(p, f.phase, f.way) ?? '', nombre: alimenta ? `Alimentador de ${alimenta}` : nombreCircuito(f), salidas: alimenta ? 'Tablero' : isScheduleCircuit(f) ? textoSalidas(p, f) : 'Carga directa',
     carga_W: Math.round(alimenta ? suma(connectedPhaseKw(p, alimenta)) * 1000 : f.loadKw * 1000), corriente_A: r.ib, breaker_A: f.breakerRatingA, polos: polosDe(p, f), fase: faseTexto(p, f),
     cable: `${corridas > 1 ? `${corridas} por fase, ` : ''}${sizeText(f.cableCsaMm2)}`, conductores: `${f.cores * corridas} × ${sizeText(f.cableCsaMm2)} en ${material}`, tierra: sizeText(cpcOf(f, p)), aguanta_A: r.ampacity,
     largo_m: f.lengthM, caida_pct: r.vdTotalPct, limite_pct: p.vdLimitPct, estado: peorEstado(xs), problemas: xs, feeder: f, ...(alimenta && { alimenta })
@@ -113,8 +114,10 @@ const hacerFila = (p: Project) => (f: Feeder, i: number): Fila => {
 };
 const suma = (x: { R: number; Y: number; B: number }) => x.R + x.Y + x.B;
 
-/** Lo que sale de un tablero, en el orden del tablero: primero los alimentadores, después los circuitos. */
-export const filasDe = (p: Project, boardId: string): Fila[] => [...p.feeders.filter((f) => f.boardId === boardId && !isScheduleCircuit(f) && !f.generation), ...scheduleCircuits(p, boardId)].map(hacerFila(p));
+const primera = (p: Project, f: Feeder): number => (p.perfil === 'co' ? posiciones(p, f.phase, f.way)[0] ?? 0 : 0);
+/** Lo que sale de un tablero, en el orden del cuadro de cargas: primero los alimentadores, después los circuitos por su posición. */
+export const filasDe = (p: Project, boardId: string): Fila[] => [...p.feeders.filter((f) => f.boardId === boardId && !isScheduleCircuit(f) && !f.generation),
+  ...scheduleCircuits(p, boardId).sort((a, b) => primera(p, a) - primera(p, b))].map(hacerFila(p));
 
 export interface TableroOrden { id: string; nombre: string; /** Con circuitos propios: ahí se escribe. */ deCircuitos: boolean; filas: number }
 /** Los tableros, primero los que llevan circuitos. */
