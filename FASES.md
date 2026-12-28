@@ -109,7 +109,7 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 **Necesita de Julián:** nada para seguir. Si tiene su lista de precios en pesos, reemplaza a la de referencia (3.6).
 
 - [x] **3.1** Protecciones: qué circuitos exigen GFCI o diferencial y si lo tienen, coordinación por corriente entre interruptores en serie, y el circuito de un motor con interruptor o fusible. Pasa el ejemplo D8 de la NTC 2050.
-  Falta confirmar la tabla 430.250 de 3 hp en adelante (ver `CONTINUAR.md`).
+  La tabla 430.250 está confirmada en la página de la norma.
 - [x] **3.2** Cortocircuito en baja tensión con el transformador que alimenta, incluido el de devanado partido en 120/240 V, y la capacidad de cada interruptor. Coincide con los ejemplos de Bussmann y con el modelo de tres devanados de Kersting.
   Falta compararlo con pandapower (el caso trifásico; pandapower no modela el devanado partido).
 - [x] **3.3** Puesta a tierra: varillas y malla, resistencia, tensiones de paso y contacto y conductores, con los valores del RETIE Libro 3 y el método de la IEEE 80. Pasa el ejemplo de la guía GM-04 de EPM y el ejercicio B.1 de la IEEE 80.
@@ -189,7 +189,7 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | 7.3a | Barraje con inyección solar (regla del 120 %) | El art. 705 |
 | 7.3b | Batería en el unifilar y en la memoria | Los arts. 480, 690, 706 y 710 |
 | 7.3c | Análisis financiero solar | Hecha |
-| 7.4 | Guías de ducha y motor con el motor de cálculo | Hecha; la tabla 430.250 sigue por confirmar |
+| 7.4 | Guías de ducha y motor con el motor de cálculo | Hecha |
 | 7.5a | Cargador de vehículo eléctrico | El art. 625 |
 | 7.5b | Alumbrado con RETILAP | Hecha |
 | 7.6a | Respaldo completo en `.zip` | Hecha |
@@ -275,7 +275,7 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
   - **Cálculo:** la ducha usa `src/calc/co/circuitoCompleto.ts`; el motor, el nuevo `circuitoMotorCompleto.ts`, con 125 % en el conductor y la protección de 430.52. `tamanoMotor` (`motor.ts`) pasa kW a HP. En las guías no hay ninguna fórmula.
   - **Sin la etiqueta de la ducha** se calcula con 30 A, como pide el RETIE L3 3.17.15 b).
   - **Límites de lo que arma:** ducha, breaker de 50 A y 6 AWG (Tabla 210.24); motor, dial de 32 A y cable de 6 mm² en los bornes (Schneider GV2ME). Si se pasa, lo dice y no muestra el esquema ni los pasos.
-  - **Queda pendiente:** la Tabla 430.250 (trifásicos) desde 3 HP, con `pendiente: true`; la guía lo avisa. La caída durante el arranque no se calcula.
+  - **Tabla 430.250** (trifásicos): confirmada en su página el 27 dic 2026. La caída durante el arranque no se calcula.
 
 ### 7.5 Cargadores de vehículos eléctricos y alumbrado
 
@@ -320,7 +320,7 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
 
 ### Lo que hace falta de Julián para esta fase
 
-- **Páginas de la NTC 2050.** El PDF de Drive pesa 25 MB y desde la nube solo se leen las primeras 80 páginas. Sirve partido en archivos de menos de 10 MB, o fotos de estas páginas. El número es el impreso; en el PDF es uno más.
+- **Páginas de la NTC 2050.** El 27 dic 2026 Julián dejó en su Drive un extracto con los arts. 392, 480, 625, 690, 705 y 706, la Tabla 430.250 y la primera página del 710. Con eso arrancan la 7.2b, la 7.3a, la 7.3b y la 7.5a. Falta la p. 838, el final del 710, y lo que sirve para confirmar. El número es el impreso; en el PDF es uno más.
 
 | Tema | Dónde empieza | Para |
 | --- | --- | --- |
@@ -328,9 +328,10 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
 | Tabla 310.104(A), aislamientos | Después de la Tabla 310.15(B)(16) (p. 191) o cerca de ella | Ajuste a 90 °C, solo para confirmar |
 | Capítulo 9, tablas 1, 4 y 5 | p. 953 a 959 | 7.2a, solo para confirmar |
 | Art. 392, bandejas (392.22 y 392.80) | p. 293 | 7.2b |
+| Tablas 310.15(B)(17) y 310.15(B)(20), al aire libre | Después de la p. 191 | 7.2b, solo para monoconductores en bandeja (392.80(A)(2)) |
+| Resto del art. 710 | p. 838 | 7.3b, sistemas aislados |
 | Art. 705, conexión a la red | p. 817 | 7.3a |
 | Arts. 480, 690, 706 y 710 | p. 450, 770, 823 y 837 | 7.3b |
-| Tabla 430.250 | p. 424 | 7.4 |
 | Art. 625, vehículos eléctricos | p. 700 | 7.5a |
 
 - **La contraseña `CLAVE_APK`** en los secretos de GitHub, cuando tenga su computador (7.1a). Nunca en el chat.
