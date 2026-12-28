@@ -3,6 +3,7 @@ import { tr } from './idioma';
 export type MainView =
   | 'projects' | 'guias' | 'consulta' | 'help' | 'parameters' | 'titleblock' | 'dashboard' | 'building' | 'load-assessment' | 'design' | 'cad' | 'space-planning' | 'substation-area' | 'enclosure' | 'earth-schematic' | 'panels' | 'mv-side' | 'load-schedule'
   | 'calculators' | 'acometida' | 'transformador' | 'red-aerea' | 'preinspeccion' | 'voltage-drop' | 'earthing' | 'selection' | 'coordination' | 'sizing' | 'pfc' | 'busbar' | 'ups' | 'solar' | 'lightning' | 'sheets' | 'specification' | 'engines'
+  | 'datos' | 'cargas' | 'revisar' | 'entregar' | 'mas'
   | 'drawings' | 'drawing-register' | 'cable-schedule' | 'cable-tray' | 'equipment' | 'study-reports' | 'boq' | 'report' | 'export-centre' | 'revisions' | 'modifications' | 'review' | 'received-docs' | 'submissions' | 'database' | 'design-references' | 'elv' | 'inbox';
 
 export const STUDIES: [MainView, string][] = [

@@ -42,9 +42,14 @@ export const CRITERIO_VISTA: Record<MainView, Ficha> = {
   report: co('RETIE, NTC 2050 y EPM'),
   consulta: co('RETIE'),
   guias: co('RETIE y NTC 2050'),
+  // Los cinco pasos (src/orden/mapa.ts): solo salen en un proyecto de Colombia
+  datos: co('NTC 2050 y las del operador de red'),
+  cargas: co('NTC 2050 y RETIE'),
+  revisar: co('RETIE y NTC 2050'),
+  entregar: co('RETIE, NTC 2050 y EPM'),
 
   // Lo que no depende de una norma: archivos, dibujo, tablas y seguimiento
-  projects: general, help: general, parameters: general, titleblock: general, dashboard: general, cad: general, panels: general, sheets: general, specification: general,
+  projects: general, help: general, mas: general, parameters: general, titleblock: general, dashboard: general, cad: general, panels: general, sheets: general, specification: general,
   drawings: general, 'drawing-register': general, equipment: general, 'export-centre': general, revisions: general, modifications: general, review: general,
   'received-docs': general, submissions: general, database: general, inbox: general,
 

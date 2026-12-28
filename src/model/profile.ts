@@ -54,6 +54,8 @@ export interface AppPrefs {
   cadKeys?: unknown;
   /** Live link (MCP plan step 5): `lvds mcp` may read the project open in the desktop app; absent = off. */
   liveLink?: boolean;
+  /** Cómo se recorre la app en español: ausente, los cinco pasos (src/orden/mapa.ts); 'cinta', la cinta completa de siempre. */
+  navegacion?: 'cinta';
 }
 
 export interface Preferences {
@@ -74,6 +76,7 @@ export function loadPrefs(): Preferences {
     if (app.theme !== undefined && !THEMES.includes(app.theme)) delete app.theme;
     if (app.palette !== undefined && !PALETTES.includes(app.palette)) delete app.palette;
     if (app.liveLink !== true) delete app.liveLink;
+    if (app.navegacion !== 'cinta') delete app.navegacion;
     if (!Array.isArray(app.cadRibbonOrder)) delete app.cadRibbonOrder;
     else app.cadRibbonOrder = app.cadRibbonOrder.filter((id): id is string => typeof id === 'string');
     return { profile: v.profile ?? {}, defaults: v.defaults ?? {}, app };

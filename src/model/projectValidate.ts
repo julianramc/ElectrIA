@@ -38,7 +38,7 @@ export function checkProjectShape(raw: unknown, name = tr('The file')): Project 
   return raw as unknown as Project;
 }
 
-export interface InputIssue { status: 'bad' | 'warn'; text: string; go?: { view: MainView; boardId?: string; feederId?: string } }
+export interface InputIssue { status: 'bad' | 'warn'; text: string; go?: { view: MainView; boardId?: string; feederId?: string }; clase?: 'red' }
 
 const fin = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const show = (v: unknown) => (v === undefined ? 'missing' : v === null ? 'blank' : String(v));
@@ -53,7 +53,7 @@ export function projectInputIssues(p: Project): InputIssue[] {
   if (p.vdTempC !== undefined && !fin(p.vdTempC)) proj.push(tr`conductor temperature ${show(p.vdTempC)} °C (not a number)`);
   if (proj.length) out.push({ status: 'bad', text: tr`Project settings: ${proj.join('; ')}` });
   if (esTrifilar(p)) {
-    out.push({ status: 'warn', text: tr`Red 120/240 V trifilar: se calculan corrientes, conductores, caída de tensión, cortocircuito, lazo de tierra y balance de fases. Aún no están adaptados: ${SIN_ADAPTAR}.` });
+    out.push({ status: 'warn', text: tr`Red 120/240 V trifilar: se calculan corrientes, conductores, caída de tensión, cortocircuito, lazo de tierra y balance de fases. Aún no están adaptados: ${SIN_ADAPTAR}.`, clase: 'red' });
     const enB = p.feeders.filter((f) => f.phase === 'B').map((f) => f.id);
     if (enB.length) out.push({ status: 'bad', text: tr`La red 120/240 V trifilar solo tiene las fases R e Y. Cambia la fase de: ${enB.join(', ')}` });
   }
