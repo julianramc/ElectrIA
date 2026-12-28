@@ -10,7 +10,7 @@ export const ntc = (numeral: string): Ref => ({ norma: 'NTC 2050', numeral, edic
 export const CREG_174: Ref = { norma: 'CREG', numeral: '174', edicion: 'Resolución 174 de 2021' };
 /** De la parte de paneles, lo que citan todas las guías solares. Leído en el ejemplar de Julián, no en resúmenes del NEC. */
 export const NTC_PANELES: Ref[] = ['690.7', '690.8', '690.9', '690.11', '690.12', '690.13', '690.31', '690.41', '690.43'].map(ntc);
-export const ntcRevisada = (articulos: string) => `Comparada con la NTC 2050, segunda actualización: ${articulos}. No reemplaza el diseño firmado.`;
+export const ntcRevisada = (articulos: string, falta = '') => `Comparada con la NTC 2050, segunda actualización: ${articulos}.${falta} No reemplaza el diseño firmado.`;
 
 export const AVISO_SOLAR = 'Un panel con luz siempre tiene voltaje, y ningún breaker lo apaga. En serie los voltajes se suman: con diez paneles pasan de 400 V de continua. '
   + 'Si abres un conector con corriente se forma un arco que no se apaga solo, porque la continua no pasa por cero.';

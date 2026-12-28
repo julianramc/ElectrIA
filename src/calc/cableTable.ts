@@ -446,13 +446,14 @@ export function defaultCpcMm2(phaseMm2: number, breakerA?: number, family?: Cabl
 export interface Tendido { ambiente_C: number; corridas: number; portadores: number; faseAluminio?: boolean; /** Ausente: 75 °C. */ aislamiento_C?: AislamientoC }
 type ProyectoTendido = Pick<Project, 'ambientC'> & Partial<Pick<Project, 'groundTempC' | 'cableDataByType' | 'perfil' | 'boards' | 'feeders'>>;
 /** Lo que hay que saber del circuito. Sin `id` ni tablero no se sabe con quién va, y se cuenta solo. */
-export type CircuitoTendido = Pick<Feeder, 'installMethod' | 'parallel' | 'tuberia' | 'cableType'> & Partial<Pick<Feeder, 'id' | 'boardId'>>;
+export type CircuitoTendido = Pick<Feeder, 'installMethod' | 'parallel' | 'tuberia' | 'cableType'> & Partial<Pick<Feeder, 'id' | 'boardId'>> & { /** En una ruta de bandeja del proyecto. */ enBandeja?: boolean };
 
 /** NTC 2050: una sola tabla para canalización, cable y tierra. Las corridas en paralelo se cuentan en la misma tubería, salvo
  * que cada una vaya en la suya. Si el circuito comparte la tubería, cuentan los de todos. */
 export const tendidoDe = (f: CircuitoTendido, project?: ProyectoTendido, corridas = Math.max(1, Math.round(f.parallel ?? 1))): Tendido => ({
   ambiente_C: (isBuried(methodOf(f)) ? project?.groundTempC : undefined) ?? project?.ambientC ?? 30, corridas,
-  portadores: portadoresCompartidos(project, f, corridas) ?? 3 * (f.tuberia?.separadas ? 1 : corridas),
+  // En una bandeja no se juntan: cada corrida es otro cable, y 392.80(A) no cuenta los demás.
+  portadores: portadoresCompartidos(project, f, corridas) ?? 3 * (f.tuberia?.separadas || f.enBandeja ? 1 : corridas),
   ...(project && feederFamily(project, f).conductor === 'al' ? { faseAluminio: true } : {}),
   aislamiento_C: esProyectoCo(project) && esCircuito(f) ? aislamientoCircuito_C(project, f) : AISLAMIENTO_C
 });

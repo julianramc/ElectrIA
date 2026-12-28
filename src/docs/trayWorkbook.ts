@@ -2,7 +2,7 @@ import { marcaDe, marcaTexto } from '../model/criterio';
 import { tr } from '../idioma';
 import { STATUS_TEXT } from '../calc/statusText';
 import ExcelJS from 'exceljs';
-import { routeSettings, SPACING_LABEL, trayQuantities, type TrayResult, odsSource } from '../calc/cableTray';
+import { BASE_NTC, CONSTRUCCION, routeSettings, SPACING_LABEL, textoAncho, textoCorriente, trayQuantities, type TrayResult, odsSource } from '../calc/cableTray';
 import { revisionStamp } from '../model/revisions';
 import type { Project, TrayPlan } from '../types';
 import { fig, Figure } from '../util/format';
@@ -45,6 +45,9 @@ function title(ws: ExcelJS.Worksheet, project: Project, text: string, cols: numb
   ws.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
 }
 
+/** Excel no ajusta solo el alto de una celda combinada. */
+const altoDe = (texto: unknown, letrasPorRenglon: number) => 13 * Math.ceil(String(texto).length / letrasPorRenglon) + 2;
+
 const trayText = (r: TrayResult) => `${r.tiers > 1 ? `${r.tiers} × ` : ''}${r.widthMm} × ${r.depthMm}`;
 
 export function buildTrayWorkbook(project: Project, plan: TrayPlan, results: TrayResult[]): ExcelJS.Workbook {
@@ -59,20 +62,22 @@ export function buildTrayWorkbook(project: Project, plan: TrayPlan, results: Tra
   for (const r of results) {
     const e = routeSettings(plan, r.route);
     ws.addRow([]);
-    const h = row(ws, [`ROUTE ${r.route.name}`, tr`From: ${r.route.from ?? '—'}`, `To: ${r.route.to ?? '—'}`, tr`Length: ${r.route.lengthM ?? '—'} m`, '', '', '', '', ''], { bold: true, fill: GREY });
+    const h = row(ws, [tr`ROUTE ${r.route.name}`, tr`From: ${r.route.from ?? '—'}`, tr`To: ${r.route.to ?? '—'}`, tr`Length: ${r.route.lengthM ?? '—'} m`, '', '', '', '', ''], { bold: true, fill: GREY });
     ws.mergeCells(h.number, 4, h.number, 9);
-    row(ws, ['No.', tr('From (panel)'), 'To', tr('Cable'), tr('Path'), tr('No. of cables'), 'OD (mm)', 'kg/m', 'Σ D (mm)'], { bold: true, fill: GREY });
+    row(ws, [tr('No.'), tr('From (panel)'), tr('To'), tr('Cable'), tr('Path'), tr('No. of cables'), 'OD (mm)', 'kg/m', 'Σ D (mm)'], { bold: true, fill: GREY });
     const nums = lineNumbers(r.lines);
     for (const l of r.lines) {
-      row(ws, [nums.get(l.id) ?? '', l.from, l.to, `${l.description}${l.feederId && !l.ecc ? ` (${l.feederId})` : ''}${l.missing ? ` — ${l.missing}` : ''}`, l.ecc ? '' : l.path ?? `${r.route.name} only`, l.qty, r1(l.odMm), fig.weight(l.kgPerM), r1(l.qty * l.odMm)]);
+      row(ws, [nums.get(l.id) ?? '', l.from, l.to, `${l.description}${l.feederId && !l.ecc ? ` (${l.feederId})` : ''}${l.missing ? ` — ${l.missing}` : ''}`, l.ecc ? '' : l.path ?? tr`${r.route.name} only`, l.qty, r1(l.odMm), fig.weight(l.kgPerM), r1(l.qty * l.odMm)]);
     }
-    const basis = e.method === 'spacing'
+    const basis = r.ntc ? textoAncho(r, e.sparePct) : e.method === 'spacing'
       ? tr`Single layer, spacing ${SPACING_LABEL[e.spacing]}${e.spacing === 'mm' ? ` ${e.spacingMm} mm` : ''}: Σ D ${r1(r.sumOdMm)} + spacing ${r1(r.clearanceMm)} = ${r1(r.occupiedMm)} mm`
       : tr`Fill ${e.fillPct} % of ${e.depthMm} mm depth: cable area ${Math.round(r.cableAreaMm2)} mm² → ${r1(r.occupiedMm)} mm`;
-    const b = row(ws, ['', tr`${basis}; + ${e.sparePct} % spare → required ${r1(r.requiredMm)} mm`, '', '', '', '', '', '', ''], { border: false });
+    const b = row(ws, ['', r.ntc ? `${basis} ${textoCorriente(r, !!s.covers, !!s.applyGrouping)}` : tr`${basis}; + ${e.sparePct} % spare → required ${r1(r.requiredMm)} mm`, '', '', '', '', '', '', ''], { border: false });
     ws.mergeCells(b.number, 2, b.number, 9);
-    const t = row(ws, ['', tr`SELECTED TRAY: ${trayText(r)} mm${r.manual ? ' (chosen)' : ''} — spare ${Math.round(r.sparePctActual)} %, cable weight ${fig.weight(r.kgPerM)} kg/m, grouping factor ${r.groupFactor.toFixed(2)}, bend radius ≥ ${r.bendMm} mm${r.notes.length ? ` — ${r.notes.join('; ')}` : ''}`, '', '', '', '', '', '', ''], { bold: true, border: false });
+    if (r.ntc) b.height = altoDe(b.getCell(2).value, 120);
+    const t = row(ws, ['', r.ntc ? `BANDEJA: ${trayText(r)} mm${r.manual ? ' (elegida)' : ''}; reserva de ${Math.round(r.sparePctActual)} %, ${fig.weight(r.kgPerM)} kg/m de cable, radio de curvatura de ${r.bendMm} mm o más${r.notes.length ? `. ${r.notes.join(' ')}` : ''}` : tr`SELECTED TRAY: ${trayText(r)} mm${r.manual ? ' (chosen)' : ''} — spare ${Math.round(r.sparePctActual)} %, cable weight ${fig.weight(r.kgPerM)} kg/m, grouping factor ${r.groupFactor.toFixed(2)}, bend radius ≥ ${r.bendMm} mm${r.notes.length ? ` — ${r.notes.join('; ')}` : ''}`, '', '', '', '', '', '', ''], { bold: true, border: false });
     ws.mergeCells(t.number, 2, t.number, 9);
+    if (r.ntc) t.height = altoDe(t.getCell(2).value, 110);
   }
 
   // Summary and quantities.
@@ -80,7 +85,7 @@ export function buildTrayWorkbook(project: Project, plan: TrayPlan, results: Tra
   sum.columns = [{ width: 8 }, { width: 20 }, { width: 20 }, { width: 22 }, { width: 8 }, { width: 12 }, { width: 16 }, { width: 9 }, { width: 10 }, { width: 10 }, { width: 10 }, { width: 10 }];
   title(sum, project, tr('Cable tray summary'), 12);
   sum.addRow([]);
-  row(sum, [tr('Route'), tr('From'), 'To', tr('Panels (cables from)'), tr('Cables'), tr('Required width (mm)'), tr('Tray W × D (mm)'), tr('Spare %'), tr('Grouping'), tr('Weight (kg/m)'), tr('Length (m)'), tr('Status')], { bold: true, fill: GREY });
+  row(sum, [tr('Route'), tr('From'), tr('To'), tr('Panels (cables from)'), tr('Cables'), tr('Required width (mm)'), tr('Tray W × D (mm)'), tr('Spare %'), tr('Grouping'), tr('Weight (kg/m)'), tr('Length (m)'), tr('Status')], { bold: true, fill: GREY });
   for (const r of results) {
     row(sum, [r.route.name, r.route.from ?? '', r.route.to ?? '', r.panels.join(', '), r.cableCount, Math.round(r.requiredMm), r.cableCount ? trayText(r) : '—', Math.round(r.sparePctActual), fig.ratio(r.groupFactor), fig.weight(r.kgPerM), r.route.lengthM ?? null, STATUS_TEXT[r.status]]);
   }
@@ -89,9 +94,10 @@ export function buildTrayWorkbook(project: Project, plan: TrayPlan, results: Tra
   row(sum, ['', tr('Size W × D (mm)'), tr('Tray (m, all tiers)'), tr('Bends'), tr('Tees'), tr('Reducers'), tr('Risers'), tr('Supports'), tr('Coupler sets'), ...(s.covers ? [tr('Cover (m)')] : []), tr('Bend radius ≥ (mm)'), tr('Routes')], { bold: true, fill: GREY });
   for (const q of trayQuantities(results, s)) row(sum, ['', q.size, Math.round(q.lengthM), q.bends, q.tees, q.reducers, q.risers, q.supports, q.couplers, ...(s.covers ? [Math.round(q.coverM)] : []), q.bendRadiusMm || '—', q.routes.join(', ')]);
   sum.addRow([]);
-  const note = sum.addRow(['', tr`Basis: default spare ${s.sparePct} %, ${s.method === 'spacing' ? tr`single layer, spacing ${SPACING_LABEL[s.spacing]}` : `fill ${s.fillPct} %`}, depth ${s.depthMm} mm, max width ${s.maxWidthMm} mm${s.includeEcc ? tr(', separate 1C ECC with each feeder') : ''}. Cable diameters: ${odsSource(plan)}.`]);
+  const note = sum.addRow(['', s.norma === 'ntc' ? `${CONSTRUCCION[s.kind ?? 'perforated']}, reserva de ${s.sparePct} %, ancho de hasta ${s.maxWidthMm} mm y alto de ${s.depthMm} mm. ${BASE_NTC} ${tr('Cable diameters:')} ${odsSource(plan)}.` : tr`Basis: default spare ${s.sparePct} %, ${s.method === 'spacing' ? tr`single layer, spacing ${SPACING_LABEL[s.spacing]}` : `fill ${s.fillPct} %`}, depth ${s.depthMm} mm, max width ${s.maxWidthMm} mm${s.includeEcc ? tr(', separate 1C ECC with each feeder') : ''}. Cable diameters: ${odsSource(plan)}.`]);
   note.getCell(2).font = { name: FONT, size: 8, italic: true };
   sum.mergeCells(note.number, 2, note.number, 12);
+  if (s.norma === 'ntc') { note.height = altoDe(note.getCell(2).value, 170); note.getCell(2).alignment = { wrapText: true, vertical: 'middle' }; }
   const marca = marcaTexto(marcaDe(project, 'cable-tray'));
   if (marca) {
     const m = sum.addRow(['', marca]);

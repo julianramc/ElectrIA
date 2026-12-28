@@ -25,6 +25,12 @@ export const nombreTamano = (t: Pick<TamanoTuberia, 'designacion_mm' | 'pulgadas
 export const areaConductor_mm2 = (calibre: string, aislamiento: Aislamiento): number | undefined =>
   tabla.conductores_mm2.find((c) => c.calibre === calibre)?.[aislamiento] ?? undefined;
 
+/** Diámetro exterior de un conductor con su aislamiento, del área de la misma tabla. */
+export const diametroConductor_mm = (calibre: string, aislamiento: Aislamiento): number | undefined => {
+  const a = areaConductor_mm2(calibre, aislamiento);
+  return a === undefined ? undefined : 2 * Math.sqrt(a / Math.PI);
+};
+
 export const areaTuberia_mm2 = (t: Pick<TamanoTuberia, 'diametro_mm'>): number => (Math.PI / 4) * t.diametro_mm ** 2;
 
 /** Porcentaje de la sección que pueden ocupar n conductores. Un niple de hasta 0,6 m llega a 60 % (nota 4). */

@@ -4,7 +4,7 @@ import { tr } from '../../idioma';
 import { useMemo, useState } from 'react';
 import type { Project } from '../../types';
 import { INVERTER_KW, VMP_COEFF_ESTIMATE_PCT, acConnection, type PvInverter, type PvMode, type PvPanel, type PvSystem } from '../../calc/solar';
-import { pvConnection, pvToSld } from '../../model/pvFeeder';
+import { bateriaToSld, pvConnection, pvToSld } from '../../model/pvFeeder';
 import { boardsInSupplyOrder } from '../../calc/summary';
 import { buildPvReportHtml } from '../../docs/upsSolarReport';
 import { safeFileName, savePdf } from '../../util/files';
@@ -17,6 +17,8 @@ import { instalacionFv, type InstalacionFv } from '../../calc/fv/instalacion';
 import { costoSolarDelPresupuesto } from '../../calc/fv/costoPresupuesto';
 import { disenoFv, tarifaCregDe } from '../../calc/fv/proyecto';
 import { resumenRadiacion, type DatosSolares } from '../../calc/fv/datosSolares';
+import BarrajeFuente from '../BarrajeFuente';
+import BateriaConexion from '../BateriaConexion';
 import ConsumoBateria from '../ConsumoBateria';
 import EnergiaAnual from '../EnergiaAnual';
 import ExcedentesCreg from '../ExcedentesCreg';
@@ -68,6 +70,13 @@ export default function SolarStudy({ project, onChange, onStatus, onGuia }: {
     const sized = res.feeder;
     onChange(res.project, true);
     onStatus(tr`${res.existing ? tr('Updated') : tr('Added')} ${pvId} on ${target}: ${txt.plain(acKw, 1)} kW ${s.inverter.phases === 3 ? tr('three-phase') : sized.phase === 'RYB' ? tr('on both phases, 240 V') : tr`one-phase${sized.phase ? tr` on ${sized.phase}` : tr(' (phase not set)')}`}, ${sized.breakerRatingA} A, ${sized.cores}C × ${sizeText(sized.cableCsaMm2)} — press Run (F5)`);
+  }
+  function bateriaAlUnifilar() {
+    const res = bateriaToSld(project, s, target);
+    if (!res) return;
+    if (res.unresolved) { onStatus(`La batería no se puso en ${target}: ${res.unresolved}.`); return; }
+    onChange(res.project, true);
+    onStatus(`${res.existing ? 'Se actualizó' : 'Se agregó'} ${res.feeder.id} en ${target}: interruptor de ${res.feeder.breakerRatingA} A y ${sizeText(res.feeder.cableCsaMm2)}.`);
   }
   async function exportPdf() {
     setBusy(true);
@@ -217,6 +226,9 @@ export default function SolarStudy({ project, onChange, onStatus, onGuia }: {
         <button className="chip primary" disabled={!r.inverters} onClick={addToSld}>{existing ? tr`Update ${pvId}` : tr`Add ${pvId} to the SLD`}</button>
         <span className="m">{tr`A generation feeder of ${txt.plain(acKw, 1)} kW with its breaker and cable sized — it then appears in the studies and schedules.`}</span>
       </div>
+      {co && s.almacenamiento?.bateria && <BateriaConexion project={project} pv={s} tablero={target} onUnifilar={bateriaAlUnifilar}
+        onCambio={(conexion) => set({ boardId: target, almacenamiento: { ...s.almacenamiento!, conexion } }, true)} />}
+      {co && conn?.ok && <BarrajeFuente project={project.pv ? project : { ...project, pv: s }} onChange={onChange} />}
     </Page>
   );
 }

@@ -7,7 +7,7 @@ import { buildDashboard } from '../../calc/dashboard';
 import { calcPfc } from '../../calc/pfcCalc';
 import { calcContainment } from '../../calc/containment';
 import { disenoFv } from '../../calc/fv/proyecto';
-import { sizeAll } from '../../calc/cableTray';
+import { sizeAll, trayPlanOf } from '../../calc/cableTray';
 import { buildBom } from '../../calc/bom';
 import { buildingInfoOf } from '../../calc/building';
 import { riserVd } from '../../calc/busbar';
@@ -159,7 +159,7 @@ export const CATALOGUE: CatalogueEntry[] = [
   { key: 'tray-schedule', category: tr('Electrical schedules'), title: tr('Cable tray schedule'),
     description: tr('Every tray route with its cables, cross-section, summary and tray BOQ.'),
     missing: (c) => (c.project.trays?.routes.length ? undefined : tr('No tray routes entered')),
-    build: (c) => one(tr('Cable tray schedule'), name(c, tr('cable tray schedule')), buildTrayReportHtml(c.project, c.project.trays!, sizeAll(c.project, c.project.trays!)), A4(true, SELF)) },
+    build: (c) => one(tr('Cable tray schedule'), name(c, tr('cable tray schedule')), buildTrayReportHtml(c.project, trayPlanOf(c.project), sizeAll(c.project, trayPlanOf(c.project))), A4(true, SELF)) },
 
   // 4. Authority submission forms
   { key: 'md-forms', category: tr('Authority submission forms'), title: tr('Connected load, maximum demand and TCL forms'),

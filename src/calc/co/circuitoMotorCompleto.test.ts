@@ -23,11 +23,11 @@ describe('el circuito de un motor de punta a punta', () => {
   });
 
   // 5 HP a 208 V: 16,7 A (Tabla 430.250). Conductor de 20,9 A: 10 AWG. Interruptor de 41,75 → 45 A, y su tierra es 10 AWG. √3 × 16,7 × 3,903 × 20 ÷ 1000 = 2,26 V, 1,09 %.
-  it('trifásico de 5 HP: tres fases y tierra, sin neutro, y avisa que su tabla está por confirmar', () => {
+  it('trifásico de 5 HP: tres fases y tierra, sin neutro, y sin avisos sobre la tabla', () => {
     const r = circuitoMotorCompleto({ ...base, fases: 3, tension_V: 208, potencia: 5, longitud_m: 20 });
     expect(r.valor).toMatchObject({ corriente_A: 16.7, proteccion_A: 45, calibre: '10', tierra: '10', conductores: 4 });
     expect(r.valor!.regulacion.total_pct).toBeCloseTo(1.09, 2);
-    expect(r.advertencias.join()).toContain('pendiente de confirmar');
+    expect(r.advertencias.join()).not.toContain('confirmar');
   });
 
   it('ejemplo de EC&M, "Low-Voltage Motors, Voltage Drop, and the NEC": 100 HP a 460 V son 155 A y 2/0 AWG por corriente', () => {

@@ -1,7 +1,7 @@
 import { recordedPQ } from '../../model/existing';
 import { type Board, type Feeder, type LoadType, type PointType, type Project } from '../../types';
 import { boardVoltageV } from '../boardVoltage';
-import { circuitWattsByType } from '../loadSchedule';
+import { boardPhasePQ, circuitWattsByType } from '../loadSchedule';
 import { boardDiversity, boardOf, feedersOn, memoized } from '../network';
 import type { Resultado } from '../resultado';
 import { esTrifilar, factorPotencia } from '../sistema';
@@ -31,7 +31,7 @@ export interface DemandaElegida {
 const DE_PUNTO: Partial<Record<PointType, ClaseDemanda>> = {
   ltg: 'alumbrado', cfan: 'alumbrado', exfan: 'alumbrado', shaver: 'tomas', s13: 'tomas', s13t: 'tomas', s15: 'tomas', spur: 'tomas', wh: 'fijo', hd: 'fijo', cooker: 'estufa', wac: 'aire', sac: 'aire', fcu: 'aire', pump: 'motor'
 };
-const DE_TIPO: Partial<Record<LoadType, ClaseDemanda>> = { lighting: 'alumbrado', sockets: 'tomas', hvac: 'aire', motor: 'motor', 'fire-pump': 'motor' };
+const DE_TIPO: Partial<Record<LoadType, ClaseDemanda>> = { lighting: 'alumbrado', sockets: 'tomas', hvac: 'aire', motor: 'motor', 'fire-pump': 'motor', ev: 'vehiculo' };
 
 /** El punto que más vatios pone en el circuito. */
 function puntoMayor(f: Feeder, board: Board | undefined): PointType | undefined {
@@ -42,7 +42,46 @@ function puntoMayor(f: Feeder, board: Board | undefined): PointType | undefined 
 /** El tipo de carga de un circuito: el que puso el usuario o el que sale de sus puntos. */
 export function claseDe(f: Feeder, board: Board | undefined): ClaseDemanda {
   const punto = puntoMayor(f, board);
-  return (f.claseDemanda && f.claseDemanda in CLASES ? f.claseDemanda : undefined) ?? (punto && DE_PUNTO[punto]) ?? (f.loadType && DE_TIPO[f.loadType]) ?? 'otro';
+  return (f.claseDemanda && f.claseDemanda in CLASES ? f.claseDemanda : undefined) ?? (f.tierra?.carga === 'vehiculo' ? 'vehiculo' : undefined) ?? (punto && DE_PUNTO[punto]) ?? (f.loadType && DE_TIPO[f.loadType]) ?? 'otro';
+}
+
+/** Un circuito que alimenta un cargador de vehículo eléctrico, según lo que dijo el usuario o su tipo de carga. */
+export const esVehiculo = (f: Pick<Feeder, 'loadType' | 'tierra' | 'claseDemanda' | 'feedsBoardId'>): boolean =>
+  !f.feedsBoardId && (f.claseDemanda ? f.claseDemanda === 'vehiculo' : f.tierra?.carga ? f.tierra.carga === 'vehiculo' : f.loadType === 'ev');
+
+/** Un tablero que solo tiene cargadores: su alimentador lleva carga continua. */
+export const soloVehiculos = (project: Project, boardId: string): boolean => {
+  const cargas = feedersOn(project, boardId).filter((f) => !f.generation && !f.kvar);
+  return cargas.length > 0 && cargas.every(esVehiculo);
+};
+
+const cosFi = (f: Feeder) => Math.min(Math.max(f.powerFactor, 0.01), 1);
+/** Los cargadores conectados a este tablero, en VA y en la corriente que piden al tiempo con las fases parejas. */
+export function vehiculosDe(project: Project, boardId: string): { circuitos: Feeder[]; carga_VA: number; corriente_A: number } {
+  const circuitos = feedersOn(project, boardId).filter(esVehiculo), carga_VA = circuitos.reduce((s, f) => s + (f.loadKw * 1000) / cosFi(f), 0);
+  return { circuitos, carga_VA, corriente_A: carga_VA / (factorPotencia(project) * boardVoltageV(project, boardId)) };
+}
+
+/** La parte de la carga de los vehículos que deja pasar la gestión automática del tablero (NTC 2050, 625.42): 1 si no hay o no limita. */
+function parteGestionada(project: Project, board: Board | undefined): number {
+  const limite_A = project.perfil === 'co' ? board?.gestionVehiculos_A : undefined;
+  if (!board || !limite_A || !(limite_A > 0)) return 1;
+  const { corriente_A } = vehiculosDe(project, board.id);
+  return corriente_A > limite_A ? limite_A / corriente_A : 1;
+}
+
+/** Lo que baja la carga total del tablero la gestión de sus cargadores, cuando no se escogió un método de demanda. Es un solo factor para
+ * todas las fases, así que manda la que menos baja: ninguna queda por debajo de lo que de verdad lleva. */
+export function factorGestion(project: Project, board: Board | undefined): number {
+  const parte = parteGestionada(project, board);
+  if (!board || parte === 1) return 1;
+  return memoized(project, `gestion:${board.id}`, () => {
+    // La carga de cada fase sin los factores de este tablero, con los cargadores completos y con los que deja pasar la gestión.
+    const { gestionVehiculos_A: _g, demanda: _d, mdDemandFactor: _m, ...suelto } = board, boards = project.boards.map((b) => (b.id === board.id ? suelto : b));
+    const fases = (feeders: Feeder[]) => { const x = boardPhasePQ({ ...project, boards, feeders }, board.id, new Set(), false, true); return [x.R, x.Y, x.B].map((f) => Math.hypot(f.p, f.q)); };
+    const antes = fases(project.feeders), despues = fases(project.feeders.map((f) => (f.boardId === board.id && esVehiculo(f) ? { ...f, loadKw: f.loadKw * parte } : f)));
+    return Math.max(...antes.map((x, i) => (x > 0 ? despues[i] / x : 0)));
+  });
 }
 
 export interface CircuitoDemanda { feeder: Feeder; clase: ClaseDemanda; carga_VA: number; cantidad: number }
@@ -53,6 +92,7 @@ function reunir(project: Project, boardId: string, vistos = new Set<string>()): 
   let registrada = !!board && !!recordedPQ(project, board);
   if (vistos.has(boardId)) return { circuitos, aparte, registrada };
   vistos.add(boardId);
+  const parte = parteGestionada(project, board);
   for (const f of feedersOn(project, boardId)) {
     if (f.feedsBoardId) {
       const sub = boardOf(project, f.feedsBoardId);
@@ -61,7 +101,7 @@ function reunir(project: Project, boardId: string, vistos = new Set<string>()): 
       circuitos.push(...r.circuitos); aparte.push(...r.aparte); registrada ||= r.registrada;
     } else if (!f.generation && !f.kvar) {
       const punto = puntoMayor(f, board), n = punto ? f.points?.[punto] : undefined;
-      circuitos.push({ feeder: f, clase: claseDe(f, board), carga_VA: (f.loadKw * 1000) / Math.min(Math.max(f.powerFactor, 0.01), 1), cantidad: Number.isInteger(n) && n! > 0 ? n! : 1 });
+      circuitos.push({ feeder: f, clase: claseDe(f, board), carga_VA: ((f.loadKw * 1000) / cosFi(f)) * (esVehiculo(f) ? parte : 1), cantidad: Number.isInteger(n) && n! > 0 ? n! : 1 });
     }
   }
   return { circuitos, aparte, registrada };

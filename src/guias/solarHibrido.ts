@@ -134,7 +134,7 @@ export const SOLAR_HIBRIDO: Guia = {
             'Paneles en serie: la suma de los Voc en la madrugada más fría, por debajo del máximo del inversor. En los híbridos suele ser de 450 a 500 V.', TOPE_CADENA, CADENAS_PARALELO,
             entrega ? `Alterna: uno de 5 kW a 240 V da ${x.corriente} A y lleva ${x.breaker} A y ${x.calibre} AWG. Pero la entrada de red también alimenta el respaldo, así que manda la corriente de paso que diga la ficha.`
               : 'Alterna: la entrada lleva la corriente de la casa más la del cargador. Usa el breaker que pide la ficha, no el de la potencia nominal.',
-            ...(entrega ? [`Barraje del principal: ${BARRAJE}.`] : []),
+            ...(entrega ? [`Barraje del principal: ${BARRAJE}. La página Solar de tu proyecto lo revisa.`] : []),
             'Breaker de la batería: el de la ficha del inversor. Uno de 5 kW a 48 V toma más de 100 A. Debe ser de continua, y cortar la corriente de cortocircuito de la batería.', APAGADO_RAPIDO, RAYOS
           ]
         },

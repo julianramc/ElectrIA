@@ -3,7 +3,7 @@ import { iecAmbientFactor, cablesInUse, INSTALL_METHODS, isBuried, methodOf, met
 import { bunchedFactor } from './cableTray';
 import { buriedGroupFactor, GROUND_TEMP_RANGE_C, groundTempFactor, SOIL_RANGE_KMW, soilFactor } from './containment';
 import type { Feeder, Project } from '../types';
-import { ampacidadConductor } from './co/ampacidad';
+import { AISLAMIENTO_C, ampacidadConductor, ampacidadTabla_A } from './co/ampacidad';
 import { calibreDe } from './co/cables';
 import { familyLabel, isDefaultFamily, type CableFamily } from './cableFamily';
 
@@ -38,13 +38,20 @@ export interface RatingBasis {
 
 export const methodLabel = (m: InstallMethod) => INSTALL_METHODS.find((x) => x.id === m)!.label;
 
-/** Iz of a cable size laid by `method`, with `runs` in parallel. `trayFactor`: grouping from a tray route (method E). */
-export function ratingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 'soilResistivityKmW'>, csaMm2: number, method: InstallMethod, runs: number, trayFactor?: number, defaultGroup?: (runs: number) => number, family?: CableFamily, circuito?: Partial<CircuitoTendido>): RatingBasis {
+/** Iz of a cable size laid by `method`, with `runs` in parallel. `trayFactor`: grouping from a tray route (method E).
+ * `multiEnBandeja`: Colombia, un cable multiconductor en una ruta de bandeja, con la NTC 2050, 392.80(A)(1). */
+export function ratingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 'soilResistivityKmW'>, csaMm2: number, method: InstallMethod, runs: number, trayFactor?: number, defaultGroup?: (runs: number) => number, family?: CableFamily, circuito?: Partial<CircuitoTendido>, multiEnBandeja = false): RatingBasis {
   const rating = methodRating(csaMm2, method, family);
   const calibre = rating?.source === 'norma' ? calibreDe(csaMm2)?.calibre : undefined;
   if (calibre) {
-    const { ambiente_C, portadores, aislamiento_C } = tendidoDe({ ...circuito, installMethod: method }, project, runs);
+    const { ambiente_C, portadores, aislamiento_C } = tendidoDe({ ...circuito, installMethod: method, enBandeja: trayFactor !== undefined }, project, runs);
     const { valor, advertencias } = ampacidadConductor({ calibre, material: family?.conductor === 'al' ? 'aluminio' : 'cobre', ambiente_C, portadores, aislamiento_C });
+    // Con tapa, un multiconductor lleva el 95 % de lo que da su aislamiento, 392.80(A)(1)(b). El tope de los terminales va aparte.
+    if (multiEnBandeja && trayFactor! < 1 && valor.ampacidad_A !== null) {
+      const deTabla_A = ampacidadTabla_A(calibre, family?.conductor === 'al' ? 'aluminio' : 'cobre', aislamiento_C ?? AISLAMIENTO_C)!, conTapa_A = deTabla_A * valor.factorAmbiente * valor.factorAgrupamiento * trayFactor!;
+      if (conTapa_A < valor.ampacidad_A) return { method, baseA: deTabla_A, source: 'norma', factors: [{ label: tr`ambiente ${ambiente_C} °C`, value: valor.factorAmbiente }, { label: 'bandeja con tapa', value: valor.factorAgrupamiento * trayFactor! }], runs, iz: conTapa_A * runs };
+      trayFactor = 1;
+    }
     // En una ruta de bandeja vale el menor de los dos agrupamientos.
     const grupo = Math.min(valor.factorAgrupamiento, trayFactor ?? 1), bandeja = grupo < valor.factorAgrupamiento;
     const factors = valor.porTerminales && !bandeja
@@ -70,9 +77,9 @@ export function ratingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 
 }
 
 /** The circuit's rating basis at its own (or a candidate) size and runs. */
-export function feederRatingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 'soilResistivityKmW'>, f: Pick<Feeder, 'installMethod'> & Partial<CircuitoTendido>, csaMm2: number, runs: number, trayFactor: number | undefined, defaultGroup: (runs: number) => number, family?: CableFamily): RatingBasis {
+export function feederRatingBasis(project: Pick<Project, 'ambientC' | 'groundTempC' | 'soilResistivityKmW'>, f: Pick<Feeder, 'installMethod'> & Partial<CircuitoTendido>, csaMm2: number, runs: number, trayFactor: number | undefined, defaultGroup: (runs: number) => number, family?: CableFamily, multiEnBandeja = false): RatingBasis {
   const method = methodOf(f);
-  return ratingBasis(project, csaMm2, method, runs, method === 'E' ? trayFactor : undefined, defaultGroup, family, f);
+  return ratingBasis(project, csaMm2, method, runs, method === 'E' ? trayFactor : undefined, defaultGroup, family, f, multiEnBandeja && method === 'E' && trayFactor !== undefined);
 }
 
 /** Text of the factors, e.g. "0.89 · 1.00 · 1.00". */

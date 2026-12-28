@@ -222,7 +222,7 @@ export const SOLAR_AISLADO: Guia = {
       ],
       referencias: [retie('3.17.23'), retie('3.17.30'), retie('3.17.3'), retie('3.17.21'), retie('3.17.27'), retie('Tabla 3.5.b'), ...NTC_PANELES, ntc('690.56'), ntc('480.7'), ntc('480.10'), ntc('710.15')],
       fuentes: ['Victron SmartSolar MPPT 100/30 y 100/50', 'Victron, inversores Phoenix de 120 V', ...(litio ? ['Pylontech US5000, batería de litio'] : []), 'Stäubli, conectores MC4', 'LONGi, instalación de paneles', 'Enstall ClickFit EVO, estructura'],
-      salvedad: ntcRevisada('artículos 480, 690 y 710')
+      salvedad: ntcRevisada('artículos 480, 690 y 710', ' Del 710 falta leer el final.')
     };
   }
 };

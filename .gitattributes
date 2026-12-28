@@ -5,3 +5,5 @@
 /electron/samples/*.dxf -text
 /tests/fixtures/cad/*.dxf -text
 LICENSE-APACHE -text
+# La clave cifrada del APK: si Git le cambia un byte, ya no abre.
+/android/firma/electria.p12.cifrada binary

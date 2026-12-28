@@ -89,6 +89,10 @@ describe('lo que propone el diseño', () => {
   it.each([[8, 'no-aplica'], [10, 'no-aplica'], [12, undefined], [25, undefined]])('una batería de %d kWh', (capacidad_kWh, estado) => {
     expect(con(solar({ almacenamiento: { bateria: { capacidad_kWh } } } as Partial<PvSystem>), 'bateriaGrande').propuesta!.estado).toBe(estado);
   });
+  // La misma tabla, cuando se sabe la química.
+  it.each([['litio', 12, 'no-aplica'], ['litio', 25, undefined], ['plomo', 60, 'no-aplica'], ['otra', 12, undefined]])('una batería de %s de %d kWh', (quimica, capacidad_kWh, estado) => {
+    expect(con(solar({ almacenamiento: { bateria: { capacidad_kWh }, conexion: { quimica } } } as Partial<PvSystem>), 'bateriaGrande').propuesta!.estado).toBe(estado);
+  });
   // L3, Tabla 3.23.3.a.
   it.each([[75, '510 kgf'], [112.5, '510 kgf'], [150, '750 kgf'], [225, '1.050 kgf'], [400, 'llega a 250 kVA']])('el poste de un transformador de %d kVA', (potencia_kVA, texto) => {
     expect(con(casa({ transformadorCo: { fases: 3, potencia_kVA } }), 'cargaPoste').propuesta!.razon).toContain(texto);

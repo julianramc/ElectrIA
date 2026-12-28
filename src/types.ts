@@ -642,6 +642,10 @@ export interface Board {
   // Descriptive / equipment data (all optional, shown in the properties panel)
   kind?: BoardKind;
   ratedCurrentA?: number; // busbar / main device rating, used for board loading
+  /** Colombia: lo más que deja pasar a los cargadores de vehículos de este tablero su sistema automático de gestión de carga (NTC 2050, 625.42). */
+  gestionVehiculos_A?: number;
+  /** Colombia: el barraje, aparte del interruptor principal (`ratedCurrentA`), para revisar que aguante una fuente propia (NTC 2050, 705.12). */
+  barraje?: { corriente_A?: number; lugarFuente?: import('./calc/co/barrajeSolar').LugarFuente };
   busbarMaterial?: 'copper' | 'aluminium';
   /** Busbar rated short-time withstand current Icw for 1 s (kA, IEC 61439-1), from the panel builder. Checked against the board's fault level. */
   busbarIcwKa?: number;
@@ -1488,7 +1492,9 @@ export interface TraySettings {
   includeEcc: boolean; // separate 1C earth cable with each feeder
   trayType: string; // e.g. "Perforated tray", "Cable ladder"
   /** Construction, for the grouping factors (IEC 60364-5-52 Table B.52.20). */
-  kind?: 'perforated' | 'ladder';
+  kind?: 'perforated' | 'ladder' | 'solid';
+  /** Perfil Colombia: ocupación y corriente por la NTC 2050, sección 392. La pone `trayPlanOf` según el perfil. */
+  norma?: 'ntc';
   /** Derate the cables on each route for grouping (default on). */
   applyGrouping?: boolean;
   supportSpacingM?: number; // tray supports, default 1.5 m

@@ -104,7 +104,7 @@ export const SOLAR_MICRO: Guia = {
           titulo: 'Los tamaños', puntos: [
             `Cuántos por ramal: 1,25 veces la corriente de todos no puede pasar del breaker. Con uno de ${RAMAL_A} A y microinversores de ${VA} VA a ${v} V caben ${caben}: cada uno da ${numeroEs(VA / v, 2)} A. La ficha trae el máximo de tu modelo, y ese manda.`,
             'El panel y el microinversor deben ser compatibles: compara el Voc en frío y la Isc del panel con el máximo de la entrada. Los fabricantes tienen una lista.',
-            `Barraje del tablero: ${BARRAJE}. Cuenta la corriente de todos los ramales.`, ...(red === '208' ? [DESEQUILIBRIO] : []),
+            `Barraje del tablero: ${BARRAJE}. Cuenta la corriente de todos los ramales. La página Solar de tu proyecto lo revisa.`, ...(red === '208' ? [DESEQUILIBRIO] : []),
             'Apagado rápido, para los bomberos: ya viene con el sistema, porque al cortar la alterna solo queda el voltaje de cada panel, menos de 80 V (690.12). Los cables de cada panel no deben salir a más de 30 cm de ellos. En una casa se debe poder activar desde afuera.',
             'Caída de tensión: 3 % o menos hasta el punto de conexión. El troncal es delgado: si el ramal es largo, llega a él por la mitad y no por una punta.', RAYOS
           ]

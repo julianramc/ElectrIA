@@ -109,7 +109,7 @@ Mejoras que quedaron anotadas; ninguna bloquea la Fase 2:
 **Necesita de Julián:** nada para seguir. Si tiene su lista de precios en pesos, reemplaza a la de referencia (3.6).
 
 - [x] **3.1** Protecciones: qué circuitos exigen GFCI o diferencial y si lo tienen, coordinación por corriente entre interruptores en serie, y el circuito de un motor con interruptor o fusible. Pasa el ejemplo D8 de la NTC 2050.
-  Falta confirmar la tabla 430.250 de 3 hp en adelante (ver `CONTINUAR.md`).
+  La tabla 430.250 está confirmada en la página de la norma.
 - [x] **3.2** Cortocircuito en baja tensión con el transformador que alimenta, incluido el de devanado partido en 120/240 V, y la capacidad de cada interruptor. Coincide con los ejemplos de Bussmann y con el modelo de tres devanados de Kersting.
   Falta compararlo con pandapower (el caso trifásico; pandapower no modela el devanado partido).
 - [x] **3.3** Puesta a tierra: varillas y malla, resistencia, tensiones de paso y contacto y conductores, con los valores del RETIE Libro 3 y el método de la IEEE 80. Pasa el ejemplo de la guía GM-04 de EPM y el ejercicio B.1 de la IEEE 80.
@@ -181,23 +181,23 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 
 | Rama | Qué entrega | Espera |
 | --- | --- | --- |
-| 7.1a | APK de versión, firmado y listo para publicar | `CLAVE_APK`, que guarda Julián |
+| 7.1a | APK de versión, firmado y listo para publicar | Nada: la clave quedó hecha el 27 dic 2026 |
 | 7.1b | Protección contra enlaces plantados en Windows | Hecha |
 | 7.1c | Herramientas IEC y DEWA marcadas en perfil Colombia | Hecha |
 | 7.2a | Varios circuitos en una misma tubería | Hecha |
-| 7.2b | Varios circuitos en una bandeja | El art. 392 |
-| 7.3a | Barraje con inyección solar (regla del 120 %) | El art. 705 |
-| 7.3b | Batería en el unifilar y en la memoria | Los arts. 480, 690, 706 y 710 |
+| 7.2b | Varios circuitos en una bandeja | Hecha; la corriente de los monoconductores espera la Tabla 310.15(B)(17) |
+| 7.3a | Barraje con inyección solar (regla del 120 %) | Hecha |
+| 7.3b | Batería en el unifilar y en la memoria | Hecha |
 | 7.3c | Análisis financiero solar | Hecha |
-| 7.4 | Guías de ducha y motor con el motor de cálculo | Hecha; la tabla 430.250 sigue por confirmar |
-| 7.5a | Cargador de vehículo eléctrico | El art. 625 |
+| 7.4 | Guías de ducha y motor con el motor de cálculo | Hecha |
+| 7.5a | Cargador de vehículo eléctrico | Hecha |
 | 7.5b | Alumbrado con RETILAP | Hecha |
 | 7.6a | Respaldo completo en `.zip` | Hecha |
 | 7.6b | Lista de pre-inspección RETIE | Hecha |
 | 7.7a | Selector de operador de red | Hecha; los datos de otros operadores los pasa Julián |
 | 7.7b | Búsqueda del RETIE: cuidar y mejorar lo que ya hay | Hecha |
 
-**Orden sugerido:** todo lo que no esperaba nada ya está. La 7.1a va apenas esté la clave. La 7.2b, la 7.3a, la 7.3b y la 7.5a, cuando lleguen las páginas de la NTC 2050.
+**Orden sugerido:** todo lo que no esperaba nada ya está. La 7.1a ya puede empezar: la clave está hecha.
 
 El 25 dic 2026 Julián pidió seguir con estas de corrido, una por PR. Las seis están hechas, del #39 al #44.
 
@@ -212,7 +212,7 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
   - **Una sola clave:** se usa la cifrada de `scripts/clave-apk.sh`, que Julián ya aprobó. Con una segunda, los celulares no podrían actualizar.
   - **Publicar no es automático:** una versión de GitHub es pública. El workflow deja el borrador y Julián lo publica.
   - **Archivos:** `.github/workflows/android-apk.yml`, `android/app/build.gradle`, `android/app/proguard-rules.pro`, `scripts/clave-apk.sh`, `scripts/beta-release.mjs`, `tests/androidApp.test.ts`.
-  - **Depende de:** `CLAVE_APK`. Sirve a la 6.5.
+  - **Depende de:** nada. La clave está en `android/firma/` desde el 27 dic 2026. Sirve a la 6.5.
   - **Cierra cuando** el APK de versión se instala encima del anterior sin perder proyectos, abre, guarda, exporta un PDF y usa la IA en un Android; y sin el secreto el workflow sigue entregando el APK temporal.
 - [x] **7.1b Enlaces plantados en Windows** (25 dic 2026). La app, la línea de comandos y la conexión local ya no crean ni escriben archivos a través de un enlace en Windows, igual que en Linux.
   - **La causa:** el código confiaba en que crear un archivo sobre un enlace roto diera `EEXIST`. En Windows no da ese error: crea el archivo al que apunta el enlace. Medido en un Windows de GitHub, también con uniones, que no piden permisos de administrador.
@@ -239,27 +239,34 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
   el llenado conjunto y lleva todo al cuadro, las cantidades y la memoria. Cinco ramales de 120 V dan 10 conductores y factor 0,50; 20 m compartidos por tres circuitos suman 20 m de tubo. Un proyecto sin tuberías compartidas da lo mismo de antes.
   Falta leer 310.15(B)(5), para saber cuándo no cuenta el neutro, y confirmar 250.122(C), la tierra común (ver `CONTINUAR.md`).
   - [x] **Ajuste a 90 °C** (24 dic 2026): la ampacidad se corrige desde la temperatura del aislamiento escogido, en todos los circuitos del proyecto, con el tope de los terminales. Falta confirmar la Tabla 310.104(A).
-- [ ] **7.2b Bandeja portacables.** Va aparte porque la regla es otra: el llenado de una bandeja no es el 40 % del capítulo 9 sino el del art. 392 (392.22), y el factor por agrupamiento no se aplica contando todos los
-  conductores de la bandeja (392.80). Hoy la app la dimensiona con los factores de la IEC 60364-5-52.
-  - **Falta:** leer el art. 392 y pasar la bandeja a ese criterio en perfil Colombia. El RETIE L3 3.17.6.2 permite adoptar el montaje de la IEC: mientras no esté el artículo, queda la IEC con su etiqueta (7.1c).
-  - **Archivos:** `src/calc/cableTray.ts`, nueva tabla `ntc-2050-392.json`, y los de la 7.2a.
-  - **Cierra cuando** un ejemplo publicado de bandeja con cable multiconductor y otro con monoconductores dan el ancho y la ampacidad esperados.
+- [x] **7.2b Bandeja portacables** (27 dic 2026). En perfil Colombia, la página Bandejas saca el ancho de la ocupación de la NTC 2050, 392.22, que el RETIE manda usar (L3, 3.17.6.2 n). En perfil IEC todo sigue igual.
+  - **La regla la decide el calibre,** no el usuario: de 4/0 AWG en adelante, en una sola capa y por diámetros; los menores, por sección; juntos, los grandes en una capa y los demás al lado. Hay fondo ventilado, escalera y fondo sólido. El corte se dibuja así.
+  - **La corriente** (392.80(A)(1)): cada multiconductor lleva la de su tabla, sin contar los demás de la bandeja; con tapa en más de 1,8 m, el 95 %. Dos cables en paralelo tampoco se agrupan entre sí.
+  - **Conductores sueltos:** se cuentan uno a uno, con el diámetro de la Tabla 5 del capítulo 9. Avisa que la NTC 2050 los admite solo en la industria, de 1/0 AWG en adelante, y el RETIE hasta 1/0 AWG fuera de ella. Su corriente queda con el agrupamiento de la IEC y en «Revisar»: falta la Tabla 310.15(B)(17).
+  - **Los diámetros de los cables** los da la ficha técnica. Si la marca no trae el calibre, toma el siguiente y lo dice.
+  - **Dónde sale:** la página, su PDF y su Excel, la memoria (una tabla con todas las rutas y los pasos de la más llena), la revisión de bandejas del plano CAD y la tarjeta «Bandeja portacables» de Cálculos rápidos, que además hace canales.
+  - **Comprobado con ejemplos publicados** del manual de bandejas de Cooper B-Line, que usa las mismas reglas del NEC: 29,82 pulgadas de diámetros; la mezcla que pide 22,07 pulgadas y queda en 24; y cuántos monoconductores caben en 24 pulgadas, en ocho calibres.
+  - **Archivos:** `src/calc/co/bandeja.ts` (la cuenta), `src/norms/tables/ntc-2050-392.json`, `src/calc/cableTray.ts` (las rutas del proyecto), `src/components/BandejaPortacables.tsx`.
 
 ### 7.3 Solar avanzado
 
 **Ya está:** simulación anual, batería por balance de energía (`src/calc/fv/bateria.ts`), liquidación CREG 174 (`src/calc/co/creg174.ts`), precios y presupuesto. La regla del 120 % solo aparece como texto en las guías solares; ningún cálculo la revisa.
 
-- [ ] **7.3a Barraje con inyección solar.** Verificación de 705.12(B)(2)(3) en el tablero donde entra el inversor.
-  - **Falta:** separar en el tablero la corriente del barraje y la del interruptor principal (hoy es un solo dato, `ratedCurrentA`). La cuenta usa 125 % de la salida del inversor, y el 120 % solo vale con el interruptor solar en la punta opuesta al principal:
-    la app lo pregunta y lo deja en la memoria con el aviso que debe llevar el tablero. También las otras opciones del numeral, como la suma de interruptores.
-  - **Archivos:** nuevo `src/calc/co/barrajeSolar.ts`; `src/types.ts`, `src/model/pvFeeder.ts`, `src/components/studies/SolarStudy.tsx`, `src/docs/memoria.ts`, `src/guias/solarRed.ts` y `solarMicro.ts` (toman el número del cálculo).
-  - **Norma:** art. 705 por leer. Los ejemplos se arman cuando se confirme el texto.
-  - **Cierra cuando** un tablero que cumple, uno que no y uno que solo cumple con el interruptor en la punta opuesta dan lo esperado, y el que no cumple dice qué cambiar.
-- [ ] **7.3b Batería en el unifilar y en la memoria.** El unifilar ya sabe dibujar una batería, pero el sistema solar no la crea y la memoria no la nombra.
-  - **Falta:** datos eléctricos de la batería (tensión CC, corriente máxima, química, cortocircuito del fabricante), protección y desconexión en CC y en CA, conductores con la Tabla 3.5.b del RETIE, y crear todo en el unifilar desde la página Solar.
-  - **Norma:** el RETIE L3 3.17.3 ya está en la app (desconexión a la vista, limitador de corriente, umbrales por química). Los arts. 480, 690, 706 y 710 de la NTC 2050 están por leer: sin ellos no se cierra el dimensionamiento.
-  - **Archivos:** nuevo `src/calc/fv/proteccionBateria.ts`; `src/types.ts`, `src/model/pvFeeder.ts`, `src/diagram/sourceSymbol.tsx`, `src/components/studies/SolarStudy.tsx`, `src/docs/memoria.ts`.
-  - **Cierra cuando** un sistema híbrido de ejemplo sale en el unifilar con batería, protecciones CC y CA y desconexión, y la memoria muestra cada cálculo con su numeral.
+- [x] **7.3a Barraje con inyección solar** (27 dic 2026). La página Solar y la memoria revisan 705.12(B)(2)(3) en cada tablero por donde pasa la energía, desde donde entra el inversor hasta el primero.
+  - **Los cuatro caminos del numeral, basta con uno:** (a) la suma cabe en el barraje, en cualquier puesto; (b) hasta el 120 % con el interruptor solar en la punta opuesta al principal; (c) la suma de los demás interruptores cabe en el barraje; (d) hasta el 120 % en una punta, en viviendas con el principal en el centro. El (e), con supervisión de ingeniería, no se calcula.
+  - **El tablero guarda el barraje aparte del principal** (`Board.barraje`). Sin el dato de la placa no se calcula: queda pendiente en la memoria.
+  - **Lo que no cumple dice qué cambiar:** el puesto, el barraje mínimo, un principal menor si la demanda cabe, un inversor más pequeño o conectarse antes del principal, 705.12(A).
+  - **Las guías solares** toman el número del cálculo. Lo que citan de los arts. 690 y 705 ya se leyó en la norma; la de sistemas aislados, en la 7.3b.
+  - **Archivos:** `src/calc/co/barrajeSolar.ts` (la cuenta), `src/model/barrajeSolar.ts` (los datos del proyecto), `src/components/BarrajeFuente.tsx`.
+- [x] **7.3b Batería en el unifilar y en la memoria** (27 dic 2026). En la página Solar, «Conexión de la batería» pide lo que dice la ficha técnica y da el circuito en corriente continua.
+  - **Tres conexiones:** al inversor híbrido de los paneles, a su propio inversor o integrada en un solo equipo. La híbrida cuelga del circuito `PV-`; las otras dos tienen el suyo, `BAT-`, calculado como el de cualquier inversor.
+  - **La cuenta** (NTC 2050, 706.20 y 706.21): la mayor entre la corriente de la placa y la que pide el inversor a la tensión mínima; 125 % y protección normalizada; un conductor que lleve completa esa protección, sin el valor siguiente de 240.4(B); tierra y caída con la resistencia en continua de la Tabla 8.
+  - **Ejemplo:** 5 kW a 44,8 V son 121 A, protección de 175 A y 2/0 AWG.
+  - **No se supone ningún dato de la batería:** sin la tensión no hay resultado, y sin la tensión mínima o el cortocircuito queda el aviso, también en la memoria y en el rótulo.
+  - **Lo que no sale de una cuenta** va como lista con su numeral: desconexión a la vista, dos si hay una pared, limitador de corriente, reglas de más de 100 y 240 V, umbral contra incendio de cada química (RETIE, Tabla 3.17.3.a), colores y mantenimiento.
+  - **Las guías:** la de solar aislado ya cita la norma leída y suma la regla de 710.15(C) sobre el tablero de 120 V. Con un proyecto abierto, las guías muestran la protección y el cable de su batería.
+  - **Falta:** el final del 710 (p. 838); el fusible y el cable de continua en el presupuesto; y la batería en las hojas impresas de cada tablero, que por ahora solo muestran su circuito de alterna.
+  - **Archivos:** `src/calc/fv/proteccionBateria.ts` (la cuenta), `src/model/bateriaProyecto.ts` (los datos del proyecto), `src/model/pvFeeder.ts`, `src/components/BateriaConexion.tsx`, `src/diagram/bateria.tsx`.
 - [x] **7.3c Análisis financiero en pesos.** Flujo de caja anual, periodo de retorno simple y descontado, VPN y TIR sobre el ahorro de la CREG 174 y el presupuesto del proyecto.
   - **Supuestos, todos editables:** inversión, vida útil, tasa de descuento, alza de la tarifa, degradación de los paneles, operación y mantenimiento, cambio de inversor y de batería, y tarifa de renta. Ninguno queda escondido.
   - **Incentivos, apagados por defecto** (Ley 1715 de 2014, Ley 2099 de 2021 y Decreto 895 de 2022): deducción del 50 % de la inversión en hasta 15 años, con tope del 50 % de la renta líquida de cada año; exclusión de IVA; y depreciación acelerada de hasta
@@ -275,17 +282,17 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
   - **Cálculo:** la ducha usa `src/calc/co/circuitoCompleto.ts`; el motor, el nuevo `circuitoMotorCompleto.ts`, con 125 % en el conductor y la protección de 430.52. `tamanoMotor` (`motor.ts`) pasa kW a HP. En las guías no hay ninguna fórmula.
   - **Sin la etiqueta de la ducha** se calcula con 30 A, como pide el RETIE L3 3.17.15 b).
   - **Límites de lo que arma:** ducha, breaker de 50 A y 6 AWG (Tabla 210.24); motor, dial de 32 A y cable de 6 mm² en los bornes (Schneider GV2ME). Si se pasa, lo dice y no muestra el esquema ni los pasos.
-  - **Queda pendiente:** la Tabla 430.250 (trifásicos) desde 3 HP, con `pendiente: true`; la guía lo avisa. La caída durante el arranque no se calcula.
+  - **Tabla 430.250** (trifásicos): confirmada en su página el 27 dic 2026. La caída durante el arranque no se calcula.
 
 ### 7.5 Cargadores de vehículos eléctricos y alumbrado
 
-- [ ] **7.5a Cargador de vehículo eléctrico.** El tipo de carga existe y ya se le exige diferencial; falta su cálculo.
-  - **Falta:** corriente del cargador × 125 %, calibre por la columna de 60 °C, circuito exclusivo de mínimo 20 A en vivienda, caída de tensión, diferencial de 30 mA por conector que corte también el neutro, desconexión con bloqueo por encima de 60 A o de
-    150 V a tierra, altura y ventilación. Con gestión de carga, varios cargadores cuentan por la corriente que el sistema limita y no por la suma.
-  - **También:** avisar que un cargador pide dictamen de inspección con cualquier potencia (RETIE L4 4.3.2.1), y llevarlo a la demanda del tablero.
-  - **Norma:** el RETIE L3 3.17.7 ya está en la app. El art. 625 de la NTC 2050 está por leer (125 % y gestión de carga).
-  - **Archivos:** nuevo `src/calc/co/cargadorVehiculo.ts`; `src/calc/co/fallaTierra.ts`, `src/calc/co/demandaTablero.ts`, `src/components/QuickCalcs.tsx`, `src/docs/memoria.ts`, `src/types.ts`.
-  - **Cierra cuando** un cargador de 32 A pide circuito de 40 A, uno de 48 A pide 60 A, y tres con gestión de carga dan la corriente limitada, cada caso con su numeral.
+- [x] **7.5a Cargador de vehículo eléctrico** (27 dic 2026). En Cálculos rápidos y en los proyectos en perfil Colombia.
+  - **El circuito:** 125 % de la corriente del cargador (NTC 2050, 625.41), mínimo 20 A en vivienda (RETIE L3 3.17.7 b) y conductor a 60 °C o menos (3.17.7 a), con la corrección por ambiente en esa misma columna. Un cargador de 32 A pide 40 A y 8 AWG; uno de 48 A, 60 A y 4 AWG.
+  - **Varios cargadores:** el alimentador cuenta la suma, o el límite del sistema automático de gestión de carga si lo hay (625.42). El límite se guarda en el tablero (`Board.gestionVehiculos_A`) y baja la demanda de ahí hacia arriba.
+  - **La demanda:** los cargadores son un tipo de carga propio y cuentan al 100 %, también en el método opcional de vivienda. Ningún factor los baja, salvo la gestión.
+  - **Lo que no sale de una cuenta** va como lista: diferencial de 30 mA que corte el neutro, desconexión con bloqueo por encima de 60 A o de 150 V a tierra, altura, IP al aire libre, ventilación, cable de 7,5 m y el dictamen con cualquier potencia (RETIE L4 4.3.2.1 f).
+  - **Falta, si se necesita:** la ventilación mecánica de 625.52(B), solo para baterías que la exijan.
+  - **Archivos:** `src/calc/co/cargadorVehiculo.ts` (la cuenta), `src/calc/co/cargadorProyecto.ts`, `src/components/CargadorVehiculo.tsx`; la gestión está en `demandaTablero.ts` y `network/index.ts`.
 - [x] **7.5b Alumbrado con RETILAP.** En perfil Colombia, los lux y el tope de consumo del alumbrado salen de la Resolución 40286 del 23 jun 2026 (RETILAP, Libro 3) y no de la EN 12464-1. El perfil IEC no cambia.
   - **Lo que limita el RETILAP** no son W/m² solos sino el VEEI, W/m² por cada 100 lux: `P × 100 / (S × Eprom)` (3.2.5). Los lux mínimos salen de la Tabla 3.2.2.6 a. Un recinto se compara con los dos y dice por cuánto no cumple.
   - **Datos:** `retilap-iluminancia.json`, 178 lugares con su número de fila y su página, y `retilap-veei.json`, 21 usos. Se leyeron dos veces en el PDF del Ministerio. Quedaron por fuera los procesos industriales que no se usan en edificaciones.
@@ -320,20 +327,16 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
 
 ### Lo que hace falta de Julián para esta fase
 
-- **Páginas de la NTC 2050.** El PDF de Drive pesa 25 MB y desde la nube solo se leen las primeras 80 páginas. Sirve partido en archivos de menos de 10 MB, o fotos de estas páginas. El número es el impreso; en el PDF es uno más.
+- **Páginas de la NTC 2050.** El 27 dic 2026 Julián dejó en su Drive un extracto con los arts. 392, 480, 625, 690, 705 y 706, la Tabla 430.250 y la primera página del 710. Con eso salieron la 7.2b, la 7.3a, la 7.3b y la 7.5a. Falta la p. 838, el final del 710, y lo que sirve para confirmar. El número es el impreso; en el PDF es uno más.
 
 | Tema | Dónde empieza | Para |
 | --- | --- | --- |
 | 310.15(B)(5) y 250.122(C) | Junto a la Tabla 310.15(B)(3)(a) (p. 189) y a la 250.122 (p. 154) | 7.2a, para afinarla; no la frena |
 | Tabla 310.104(A), aislamientos | Después de la Tabla 310.15(B)(16) (p. 191) o cerca de ella | Ajuste a 90 °C, solo para confirmar |
 | Capítulo 9, tablas 1, 4 y 5 | p. 953 a 959 | 7.2a, solo para confirmar |
-| Art. 392, bandejas (392.22 y 392.80) | p. 293 | 7.2b |
-| Art. 705, conexión a la red | p. 817 | 7.3a |
-| Arts. 480, 690, 706 y 710 | p. 450, 770, 823 y 837 | 7.3b |
-| Tabla 430.250 | p. 424 | 7.4 |
-| Art. 625, vehículos eléctricos | p. 700 | 7.5a |
+| Tablas 310.15(B)(17) y 310.15(B)(20), al aire libre | Después de la p. 191 | 7.2b, para la corriente de los monoconductores en bandeja (392.80(A)(2)): ya está lo demás |
+| Resto del art. 710 | p. 838 | 7.3b, sistemas aislados: solo para completarla |
 
-- **La contraseña `CLAVE_APK`** en los secretos de GitHub, cuando tenga su computador (7.1a). Nunca en el chat.
 - **Verificación de desarrolladores de Android.** Google la está extendiendo en 2027 a las aplicaciones que se instalan por fuera de su tienda. Hay una cuenta gratuita para estudiantes y aficionados, con hasta 50 equipos. Abrirla es decisión suya.
 
 **La fase cierra cuando** las casillas están marcadas, ninguna página en perfil Colombia da un resultado con otro criterio sin decirlo, y la versión 1.0 (6.5) sale con estos cambios.

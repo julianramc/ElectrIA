@@ -135,5 +135,5 @@ describe('Excel workbooks (desktop side)', () => {
     database.writeLibrary(dir, { 'lvds.sldNotes': ['a'] });
     expect(database.readLibrary(dir)['lvds.sldNotes']).toEqual(['a']);
     fs.rmSync(dir, { recursive: true, force: true });
-  });
+  }, 30000); // Escribe seis libros de Excel: en un Windows ocupado pasa de 5 s.
 });

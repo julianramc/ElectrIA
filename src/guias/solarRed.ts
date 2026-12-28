@@ -1,3 +1,4 @@
+import { barrajeSolar } from '../calc/co/barrajeSolar';
 import { calibreCircuito } from '../calc/co/calibre';
 import { numeroEs } from '../calc/numeroEs';
 import type { Montaje, Punto } from '../equipos3d/tipos';
@@ -16,6 +17,12 @@ import type { Guia } from './tipos';
 const PANELES = 3;
 /** Dos de las tres fases de 208 V, o las dos de un trifilar de 240 V (RETIE, Tabla 3.5.a). */
 const fases = (red: string) => (red === '208' ? ['amarillo', 'azul'] as const : ['negro', 'azul'] as const);
+
+/** Barraje y principal de 100 A, lo corriente en una casa: lo que queda para la fuente y lo que pide el inversor del ejemplo (NTC 2050, 705.12(B)(2)(3)(b)). */
+export function barrajeEjemplo(volts: number) {
+  const r = barrajeSolar({ barraje_A: 100, principal_A: 100, salida_A: 5000 / volts, lugar: 'opuesta' }).valor!, tope = r.caminos.find((c) => c.literal === 'b')!;
+  return { pide_A: r.fuente_A, quedan_A: tope.limite_A - 100, cumple: r.estado === 'cumple' };
+}
 
 /** El ejemplo de la guía: un inversor de 5 kW, con las cuentas de la app. La carga es continua, 125 % (NTC 2050, 705.60(B)). */
 export function ejemplo5kW(volts: number) {
@@ -105,7 +112,7 @@ export const SOLAR_RED: Guia = {
     TECHO
   ],
   armar({ red, techo }) {
-    const v = red === '208' ? 208 : 240, x = ejemplo5kW(v);
+    const v = red === '208' ? 208 : 240, x = ejemplo5kW(v), b = barrajeEjemplo(v);
     return {
       aviso: AVISO_SOLAR,
       parar: [...PARAR_SOLAR, 'El operador de red todavía no aprueba la conexión: puedes instalarlo, pero no encenderlo.'],
@@ -115,7 +122,7 @@ export const SOLAR_RED: Guia = {
             'Paneles en serie: la suma de sus Voc en la madrugada más fría debe quedar por debajo del voltaje máximo del inversor. Con el techo caliente, la suma de sus Vmp debe quedar por encima del mínimo del MPPT. La página Solar de tu proyecto hace las dos cuentas.',
             TOPE_CADENA, CADENAS_PARALELO,
             `Breaker del inversor: 1,25 veces su corriente. Uno de 5 kW a ${v} V da ${x.corriente} A, y lleva breaker de ${x.breaker} A y cable de cobre ${x.calibre} AWG.`,
-            `Barraje del tablero: ${BARRAJE}. Con barraje y principal de 100 A quedan 20 A, y uno de 5 kW no cabe: toca bajar el principal si la carga lo permite, cambiar el tablero o conectarse antes del principal, con su protección a 3 m o menos.`,
+            `Barraje del tablero: ${BARRAJE}. Con barraje y principal de 100 A quedan ${numeroEs(b.quedan_A, 0)} A, y uno de 5 kW pide ${numeroEs(b.pide_A, 0)}: ${b.cumple ? 'cabe' : 'no cabe, y toca bajar el principal si la carga lo permite, cambiar el tablero o conectarse antes del principal, con su protección a 3 m o menos'}. La página Solar de tu proyecto revisa el tuyo.`,
             ...(red === '208' ? [DESEQUILIBRIO] : []),
             'Caída de tensión: 3 % o menos entre el inversor y el punto de conexión.', APAGADO_RAPIDO, RAYOS
           ]

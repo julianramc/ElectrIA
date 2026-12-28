@@ -28,7 +28,7 @@ export interface DatosTierra { carga: CargaTierra; lugares: LugarTomas[]; /** Sa
 
 export function datosTierra(project: Project, f: Feeder): DatosTierra {
   const t = texto(f), clase = claseDe(f, boardOf(project, f.boardId)), e = f.tierra ?? {};
-  const carga = e.carga ?? APARATOS.find(([id, r]) => r.test(t) && (id !== 'ducha' || clase === 'fijo' || clase === 'otro'))?.[0] ?? (f.loadType === 'ev' ? 'vehiculo'
+  const carga = e.carga ?? APARATOS.find(([id, r]) => r.test(t) && (id !== 'ducha' || clase === 'fijo' || clase === 'otro'))?.[0] ?? (f.loadType === 'ev' || clase === 'vehiculo' ? 'vehiculo'
     : clase === 'tomas' || clase === 'cocina' || clase === 'lavanderia' ? 'tomas' : clase === 'alumbrado' ? 'alumbrado' : 'otra');
   const lugares = e.lugares ?? PALABRAS.filter(([id, r]) => r.test(t) || (id === 'cocina' && clase === 'cocina') || (id === 'lavanderia' && clase === 'lavanderia')).map(([id]) => id);
   return { carga, lugares, sugerido: !e.carga && !e.lugares };
