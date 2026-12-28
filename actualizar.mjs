@@ -1,7 +1,7 @@
 // En un Android simulado: la app que Julián tiene hoy (PR 30) con dos proyectos, los descarga, la desinstala, instala la nueva firmada con la clave fija,
 // los trae juntos con «Respaldo de todo», y encima instala otra más nueva con la misma clave: los proyectos y el modelo tienen que seguir ahí.
 import { execFileSync } from 'node:child_process';
-const APP = 'co.electria.app', espera = (ms) => new Promise((r) => { setTimeout(r, ms); });
+const [vieja, nueva, siguiente, marca, marcaSiguiente] = process.argv.slice(2), APP = 'co.electria.app', espera = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1 << 26 });
 const intenta = (...a) => { try { return adb(...a); } catch (e) { return `${e.stdout ?? ''}${e.stderr ?? ''}`; } };
 const exigir = (si, t) => { if (!si) throw new Error(`FALLÓ: ${t}`); console.log(`  ✓ ${t}`); };
@@ -57,7 +57,7 @@ const firma = () => /signatures:\s*\[([^\]]*)\]|Signatures?[^\n]*/i.exec(adb('sh
 async function prueba() {
   adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
   console.log('\n== La app que tiene hoy (PR 30)');
-  adb('install', 'listos/vieja.apk');
+  adb('install', vieja);
   let p = await abrir();
   await p.boton('Ver el ejemplo'); await espera(3000);
   await p.ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true }))`);
@@ -72,14 +72,14 @@ async function prueba() {
     await hasta('que Android lo escriba', () => bajados().length === i + 1);
   }
   const archivos = bajados(); console.log('  descargados:', archivos.join(', '));
-  const r = intenta('install', '-r', 'listos/nueva-a.apk'); console.log('  instalar encima la nueva:', r.trim().split('\n').at(-1).slice(0, 160));
+  const r = intenta('install', '-r', nueva); console.log('  instalar encima la nueva:', r.trim().split('\n').at(-1).slice(0, 160));
   exigir(/INSTALL_FAILED_UPDATE_INCOMPATIBLE/.test(r), 'sobre la de hoy no se puede: hay que desinstalar esta única vez');
 
   console.log('\n== Desinstalar e instalar la nueva, con la clave fija');
-  adb('uninstall', APP); adb('install', 'listos/nueva-a.apk');
+  adb('uninstall', APP); adb('install', nueva);
   exigir(bajados().join() === archivos.join(), 'los archivos descargados siguen en el celular');
   p = await abrir();
-  exigir(await p.ev(`document.body.innerText.includes('prueba nueva-a')`), 'es la versión nueva'); await p.foto('nueva-vacia');
+  exigir(await p.ev(`document.body.innerText.includes(${JSON.stringify(marca)})`), 'es la versión nueva'); await p.foto('nueva-vacia');
   exigir(await p.ev(LEER.replace("r.onsuccess = () => si(r.result); r.onerror", "r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => si(r.result); r.onerror")) === '{}', 'empieza sin proyectos');
   await p.boton('Respaldo de todo'); await p.dice('Guardar respaldo');
   adb('shell', 'content', 'call', '--uri', 'content://media', '--method', 'scan_volume', '--arg', 'external_primary');
@@ -97,11 +97,11 @@ async function prueba() {
   adb('shell', `mkdir -p ${modelo.replace(/\/[^/]*$/, '')} && head -c 50000000 /dev/urandom > ${modelo}`); const suma = adb('shell', 'sha256sum', modelo).split(' ')[0];
 
   console.log('\n== Otra más nueva encima, con la misma clave');
-  const f1 = firma(), r2 = intenta('install', '-r', 'listos/nueva-b.apk'); console.log('  instalar encima:', r2.trim().split('\n').at(-1).slice(0, 160));
+  const f1 = firma(), r2 = intenta('install', '-r', siguiente); console.log('  instalar encima:', r2.trim().split('\n').at(-1).slice(0, 160));
   exigir(/Success/.test(r2), 'se instala encima, sin desinstalar');
-  exigir(!!f1 && firma() === f1, 'la firma es la misma');
+  exigir(!!f1 && firma() === f1, `la firma es la misma: ${f1}`);
   p = await abrir();
-  exigir(await p.ev(`document.body.innerText.includes('prueba nueva-b')`), 'el inicio muestra la versión más nueva');
+  exigir(await p.ev(`document.body.innerText.includes(${JSON.stringify(marcaSiguiente)})`), 'el inicio muestra la versión más nueva');
   exigir(await p.ev(LEER) === antes, 'los dos proyectos siguen iguales');
   await p.dice('Casa uno'); await p.dice('Casa dos'); await p.foto('actualizada');
   exigir(adb('shell', 'sha256sum', modelo).split(' ')[0] === suma, 'el archivo del modelo sigue igual');
