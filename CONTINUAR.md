@@ -5,7 +5,7 @@
 Actualizado: 27 dic 2026 · Rama: `fase-7-7b-busqueda` (parte de `fase-7-7a-operadores`, la del PR 43) · Base: LV Design Studio v2.559.0
 
 **Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, la 7.3c, análisis financiero solar, la 7.6b, lista de pre-inspección RETIE, la 7.7a, selector de operador de red, y la 7.7b, búsqueda del RETIE.
-El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está, sin unir ningún PR. Faltan la 7.1a (clave del APK) y la 7.2b, la 7.3a, la 7.3b y la 7.5a (páginas de la NTC 2050). Lo que se encontró al planear la fase está abajo, en «Fase 7».
+El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está, sin unir ningún PR. Faltan la 7.1a (APK de versión; la clave ya está) y la 7.2b, la 7.3a, la 7.3b y la 7.5a (páginas de la NTC 2050). Lo que se encontró al planear la fase está abajo, en «Fase 7».
 
 **De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 
@@ -75,7 +75,7 @@ Git en Windows convertía los archivos a CRLF y eso rompía 21 pruebas y el lint
 
 - **Firma.** Los APK de Actions se firman con una clave fija, para que uno nuevo se instale encima del anterior y conserve los proyectos (la pidió Julián el 24 dic 2026). La contraseña es el secreto `CLAVE_APK`, que
   puso él y solo él guarda; en `android/firma/` queda la clave cifrada y su huella. La hace una sola vez la acción «Clave del APK» (`scripts/clave-apk.sh crear`), que se niega a reemplazarla: **con otra clave, los
-  celulares no podrían actualizar.** Un APK que dice `clave-temporal` en el nombre salió sin ella. Quien tenga una versión de antes de la clave desinstala una última vez.
+  celulares no podrían actualizar.** Quedó hecha el 27 dic 2026. Un APK que dice `clave-temporal` en el nombre salió sin ella. Quien tenga una versión de antes de la clave desinstala una última vez.
 - **Barras del sistema.** Salen blancas sobre la app oscura; ajustarlas a la paleta `electria` (1.4).
 - **Copia de seguridad.** `allowBackup` está activo: Android puede guardar los proyectos en la cuenta de Google.
 

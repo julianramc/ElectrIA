@@ -46,7 +46,10 @@ describe('Android APK workflow', () => {
     expect(guion).toContain('no se reemplaza');
     expect(guion).toContain('-aes-256-cbc -pbkdf2');
     expect(readFileSync('.github/workflows/clave-apk.yml', 'utf8')).toMatch(/\npermissions:\n {2}contents: read\n/);
-    expect(existsSync('android/firma') ? readdirSync('android/firma').sort() : ['electria.p12.cifrada', 'huella.txt']).toEqual(['electria.p12.cifrada', 'huella.txt']);
+    expect(readdirSync('android/firma').sort()).toEqual(['electria.p12.cifrada', 'huella.txt']);
+    expect(readFileSync('android/firma/electria.p12.cifrada').subarray(0, 8).toString('latin1')).toBe('Salted__'); // lo que escribe openssl al cifrar
+    // La huella no cambia nunca: con otra clave, ningún celular podría actualizar.
+    expect(readFileSync('android/firma/huella.txt', 'utf8').trim()).toBe('ace6b526c4dd27854981de04eda3614ef768883200c5a3812f3aa7c78afd5372');
   });
 
   it('builds the web app before copying it into the APK, and uploads the debug APK', () => {
