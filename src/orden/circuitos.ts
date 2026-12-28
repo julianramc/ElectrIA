@@ -33,7 +33,7 @@ export interface Problema { estado: Exclude<Estado, 'cumple'>; texto: string; ar
 
 const cambia = (id: string, patch: Partial<Feeder>) => (p: Project): Project => updateCircuit(p, id, patch);
 
-/** En unas tomas, el GFCI va en el tomacorriente; en un equipo fijo, el diferencial va en el breaker. */
+/** En los tomas, el GFCI va en el tomacorriente; en un equipo fijo, el diferencial va en el breaker. */
 const ponerProteccionTierra = (p: Project, f: Feeder): Problema['arreglo'] => (datosTierra(p, f).carga === 'tomas'
   ? { nombre: 'Poner GFCI en el toma', aplicar: (q) => ({ ...q, feeders: q.feeders.map((x) => (x.id === f.id ? { ...x, tierra: { ...x.tierra, enToma: true } } : x)) }) }
   : { nombre: `Usar breaker con diferencial de ${PERSONAS_mA} mA`, aplicar: (q) => setRcbo(q, f.id, true, PERSONAS_mA) });

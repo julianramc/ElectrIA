@@ -50,7 +50,7 @@ export const AYUDAS: readonly Ayuda[] = [
 
 /** Qué es cada cosa de la tabla de Cargas. */
 export const CAMPOS_CARGAS: readonly [string, string][] = [
-  ['Un circuito por fila', 'Es lo que protege un solo breaker: las luces de una zona, unas tomas o un equipo grande.'], ['Salidas y vatios', 'Cuántas luces, tomas o equipos tiene y cuántos vatios gasta cada uno. Los de un equipo están en su placa.'],
+  ['Un circuito por fila', 'Es lo que protege un solo breaker: las luces de una zona, unos tomas o un equipo grande.'], ['Salidas y vatios', 'Cuántas luces, tomas o equipos tiene y cuántos vatios gasta cada uno. Los de un equipo están en su placa.'],
   ['El largo', 'Los metros de cable desde el tablero hasta la última salida, por donde va el tubo y no en línea recta.'], ['Lo que pone la app', 'El breaker, el cable, la tierra y la caída. Si cambias un vatio o un metro, los vuelve a escoger.'],
   ['El estado', 'Cumple: no hay nada que hacer. Revisar: falta un dato. No cumple: abre la fila, dice qué pasa y casi siempre trae el arreglo.'], ['Desbalance', 'Qué tan distinta es la carga de una fase y otra. Con «Balancear» se emparejan.']
 ];

@@ -2,7 +2,7 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 28 dic 2026 · Rama: `guia-de-uso` (parte de `orden-cinco-pasos`, PR 52) · Base: LV Design Studio v2.559.0
+Actualizado: 28 dic 2026 · Rama: `curso` (parte de `guia-de-uso`, PR 53, que parte de `orden-cinco-pasos`, PR 52) · Base: LV Design Studio v2.559.0
 
 **Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, la 7.3c, análisis financiero solar, la 7.6b, lista de pre-inspección RETIE, la 7.7a, selector de operador de red, la 7.7b, búsqueda del RETIE, la 7.3a, barraje con inyección solar, la 7.5a, cargador de vehículo eléctrico, la 7.3b, batería en el unifilar y en la memoria, y la 7.2b, bandeja portacables.
 El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está en `main`. Falta la 7.1a (APK de versión; la clave ya está). Lo que se encontró al planear la fase está abajo, en «Fase 7».
@@ -287,6 +287,9 @@ Pedido por Julián el 28 dic 2026 (`FASES.md`, sección O). En español y con un
 - La cinta sigue entera: en los proyectos IEC, en Ajustes, Apariencia, y por partes dentro de los pasos (Planos CAD, media tensión, y el botón «Herramientas» del unifilar).
 - `src/aprender/`: la guía de uso. `practica.ts` es el motor de una práctica (tareas con una función que mira el proyecto y dice si ya está hecha), `primeraCasa.ts` la guía y `comoSeHace.ts` las
   ayudas cortas. `src/components/aprender/Tira.tsx` la muestra y señala qué tocar por el nombre del botón: **si cambia el nombre de un botón, cambia la guía**; lo cuida `src/AppPrimeraCasa.test.tsx`.
+- `src/aprender/curso/`: las lecciones. `modulo1.ts` y `modulo2.ts` traen los textos y las prácticas, y piden sus números al motor; `casa.ts` arma los proyectos de práctica.
+  `src/components/aprender/Leccion.tsx` las muestra y `Figuras.tsx` las dibuja. En `App.tsx`, `practica.previo` es lo que estaba abierto y se vuelve a poner al salir, y un proyecto de práctica no
+  pregunta si guardarlo. `src/AppCurso.test.tsx` termina todas las prácticas en la app real: una lección nueva necesita ahí la suya.
 - Las pruebas viejas corren en inglés, donde siempre está la cinta. Las del orden nuevo empiezan por `import './idioma/activar'`: ver `src/AppPasos.test.tsx`.
 
 ## Fase 2: solar y conductores

@@ -8,13 +8,16 @@ import { botones, escribe, espera, marca, prepararNavegador, texto, tira, toca, 
 import { contenido, LECCIONES } from './aprender/curso';
 import { leerProgreso } from './aprender/progreso';
 import { setPerfil } from './calc/perfilActivo';
+import { viviendaEjemplo } from './data/viviendaEjemplo';
+import { migrateProject } from './model/projectMigrate';
+import { saveProjectFile } from './model/projectStore';
 
 /** Cada práctica del curso se puede terminar en la app real, haciendo lo que dice cada tarea con lo que señala. */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 vi.setConfig({ testTimeout: 60000 });
 
-let host: HTMLDivElement, root: Root;
+let host: HTMLDivElement, root: Root | undefined;
 const agrega = async (tipo: string) => { await toca('Agregar circuito'); await escribe('Qué alimenta', tipo); await toca('Agregar'); };
 const cambia = (circuito: string, campo: string, v: string) => async () => { if (!botones(circuito).some((b) => b.getAttribute('aria-expanded') === 'true')) await toca(circuito); await escribe(campo, v); };
 const deUna = async (t: string) => { await espera(`«${t}»`, () => botones(t).length > 0); while (botones(t).length) await toca(t); };
@@ -58,7 +61,7 @@ async function losDe120(): Promise<string[]> {
 }
 
 beforeEach(() => { prepararNavegador(); host = document.body.appendChild(document.createElement('div')); });
-afterEach(() => { act(() => root.unmount()); host.remove(); document.body.innerHTML = ''; vi.unstubAllGlobals(); setPerfil(undefined); });
+afterEach(() => { act(() => root?.unmount()); host.remove(); document.body.innerHTML = ''; vi.unstubAllGlobals(); setPerfil(undefined); });
 
 async function abrirAprender() {
   await act(async () => { root = createRoot(host); root.render(<App />); });
@@ -88,3 +91,45 @@ it.each(LECCIONES.filter((l) => HACER[l.id]))('la práctica de «$titulo» se te
   expect(document.querySelector('dialog[open], [role=dialog]')).toBeNull();
 });
 it('hay una forma de hacer cada práctica del curso', () => expect(LECCIONES.filter((l) => contenido(l).practica).map((l) => l.id)).toEqual(LECCIONES.filter((l) => HACER[l.id]).map((l) => l.id)));
+
+it('una lección de obra se resuelve ahí mismo, se marca y queda para repasar', async () => {
+  await abrirAprender();
+  await abrirLeccion('Sin tensión y el primer toma');
+  await espera('la lección', () => texto().includes('Vas a cambiar un toma'));
+  const [orden, parejas] = contenido(LECCIONES.find((l) => l.id === 'c-sin-tension')!).ejercicios!;
+  if (orden.es !== 'orden' || parejas.es !== 'parejas') throw new Error('cambió el ejercicio');
+  await toca(orden.pasos[2]);
+  expect(texto()).toContain('antes va otro paso');
+  for (const x of orden.pasos) await toca(x);
+  expect(texto()).toContain(orden.bien);
+  await escribe(parejas.pares[0][0], parejas.pares[1][1]);
+  for (const [a, b] of parejas.pares.slice(1)) await escribe(a, b);
+  expect(texto()).toContain('Hay uno que no va ahí');
+  expect(leerProgreso()['c-sin-tension']).toBeUndefined();
+  await escribe(...parejas.pares[0] as [string, string]);
+  expect(leerProgreso()['c-sin-tension']).toMatchObject({ practica: true });
+  await act(async () => [...document.querySelectorAll<HTMLInputElement>('.cu-final input')][1].click());
+  await toca('Todas las lecciones');
+  await toca('Para repasar (1)');
+  expect([...document.querySelectorAll('.cu-lecciones b')].map((b) => b.textContent)).toEqual(['Sin tensión y el primer toma']);
+});
+
+it('al salir de una práctica vuelve el proyecto que estaba abierto', async () => {
+  await saveProjectFile(undefined, migrateProject({ ...viviendaEjemplo(), id: 'mia', name: 'La casa de mi cliente' }));
+  setPerfil(undefined);
+  await act(async () => { root = createRoot(host); root.render(<App />); });
+  await toca('La casa de mi cliente');
+  await espera('la casa', () => document.querySelectorAll('.or-tabla tbody tr').length === 8);
+  await act(async () => [...document.querySelectorAll<HTMLElement>('.or-barra button')].find((b) => b.textContent === 'Aprender')!.click());
+  await espera('Aprender', () => texto().includes('Curso de instalaciones'));
+  await abrirLeccion('Caída de tensión');
+  await toca('Practicar');
+  await espera('la tira', () => tira().includes('1 de 3'));
+  expect(document.querySelector('.or-titulo b')?.textContent).toBe('Casa de práctica');
+  await cambia('Tomas', 'Largo del cable', '45')();
+  await espera('la segunda', () => tira().includes('2 de 3'));
+  await tocaEnLaTira('Salir de «Caída de tensión»');
+  await espera('la lección otra vez', () => texto().includes('Practicar') && !tira());
+  await toca('Volver a La casa de mi cliente');
+  await espera('la casa otra vez', () => document.querySelector('.or-titulo b')?.textContent === 'La casa de mi cliente' && document.querySelectorAll('.or-tabla tbody tr').length === 8);
+});

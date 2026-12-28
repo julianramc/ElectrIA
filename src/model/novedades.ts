@@ -7,6 +7,7 @@ export const NOVEDADES: Release[] = [
     items: [
       { title: 'Cinco pasos', text: 'Un proyecto va en orden: Datos, Cargas, Unifilar, Revisar y Entregar. Crearlo toma una pantalla, los resultados se actualizan solos y Revisar dice qué falta, con el botón que lo arregla. Lo demás está en «Más herramientas», y la cinta completa sigue en Ajustes, Apariencia.' },
       { title: 'Haz tu primera casa', text: 'En Aprender, la app te lleva de la mano por un proyecto completo: te dice qué tocar, lo señala en la pantalla y revisa que quede bien. Para lo demás está «Cómo se hace», que también sale en el botón Ayuda de cada paso.' },
+      { title: 'Curso de instalaciones', text: 'En Aprender hay 16 lecciones, de los circuitos de una casa a un transformador y un sistema solar. Cada una explica una idea, la practicas en un proyecto aparte y termina con dos preguntas. Tus proyectos no se tocan.' },
       { title: 'Perfil Colombia', text: 'Los proyectos nuevos usan NTC 2050 y RETIE: calibres en AWG y kcmil, colores de conductores, circuitos ramales y límites de caída de tensión.' },
       { title: 'Red residencial 120/240 V', text: 'El motor calcula la red monofásica trifilar: circuitos a 120 V, equipos a 240 V, neutro y balance entre fases.' },
       { title: 'Herramientas de bolsillo', text: 'Ley de Ohm, potencia, factor de potencia, conversión de calibres y sección mínima, con los pasos y la referencia de cada resultado.' },

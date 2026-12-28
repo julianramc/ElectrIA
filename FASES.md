@@ -375,7 +375,9 @@ Ese día escogió el orden de cinco pasos entre dos propuestas. Un PR por parte,
   Un proyecto IEC, o quien lo escoja en Ajustes, Apariencia, sigue con la cinta completa. Dónde queda cada pantalla está en `src/orden/mapa.ts`, y una prueba revisa que ninguna se pierda.
 - [x] **O.2 Guía de uso** en Aprender. «Haz tu primera casa» son 12 tareas en la app de verdad, de crear el proyecto a guardarlo: dice qué hacer, señala qué tocar, mira el proyecto y pasa sola
   a la siguiente. «Cómo se hace» responde lo demás en dos o tres toques, y sale también en el botón Ayuda de cada paso. La ayuda de antes sigue para la cinta y los proyectos IEC.
-- [ ] **O.3 Curso de 16 lecciones:** entender una casa, diseñarla y calcularla, instalarla, y proyectos más grandes. Cada lección, una idea, una práctica que la app revisa y una pregunta.
+- [x] **O.3 Curso de 16 lecciones** en Aprender: empezar, diseñar una casa, en la obra y proyectos más grandes. Cada lección explica una idea con un dibujo y una cuenta, dice el error más común,
+  se practica y termina con dos preguntas. Las prácticas se hacen en la app, en un proyecto aparte que la app revisa, y al salir vuelve a lo que estaba abierto; las de obra también son ejercicios.
+  Los números salen del motor de cálculo al abrir la lección. Cada una se marca «La sé», «Dudosa» o «No la sé», y hay una lista para repasar. Falta que Julián revise los textos de obra.
 - [ ] **O.4 APK** con todo lo anterior, firmado con la clave fija.
 
 **Cierra cuando** Julián hace un proyecto suyo de principio a fin sin preguntar dónde queda nada.

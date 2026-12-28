@@ -39,8 +39,11 @@
 [data-ap-toca] { outline: 2px solid var(--ed-info) !important; outline-offset: 3px; border-radius: 8px; animation: ap-toca 1.6s ease-in-out infinite; }
 .ed-campo[data-ap-toca] { outline-offset: 5px; }
 .or-que button[data-ap-toca] { outline-offset: -3px; border-radius: 12px; }
+/* Un circuito se señala con su fila completa: el nombre solo queda cortado en el celular. */
+.or-tabla button[data-ap-toca] { outline: none !important; animation: none; }
+.or-tabla tr:has([data-ap-toca]) { outline: 2px solid var(--ed-info); outline-offset: -2px; border-radius: 8px; animation: ap-toca 1.6s ease-in-out infinite; }
 @keyframes ap-toca { 50% { outline-color: color-mix(in srgb, var(--ed-info) 35%, transparent); } }
-@media (prefers-reduced-motion: reduce) { [data-ap-toca] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { [data-ap-toca], .or-tabla tr:has([data-ap-toca]) { animation: none; } }
 
 @media (max-width: 760px) {
   .ap-pagina h1 { font-size: 27px; }
@@ -149,6 +152,7 @@
 
 @media (max-width: 760px) {
   .cu-modulos { columns: 1; }
+  #cu-curso ~ .ed-boton { width: 100%; margin: 4px 0 10px; }
   .cu-lista > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .cu-figura { padding: 14px 8px; }
   .cu-final .ed-boton { justify-self: stretch; }
