@@ -115,7 +115,7 @@ export function buildRoutingSheet(project: Project, feeders: Feeder[]): RoutingS
     return [
       f.id, f.boardId, f.feedsBoardId ?? f.name, cableSizeText(f), f.lengthM,
       f.trayRoute ?? (legacy.length ? joinPath(legacy) : ''),
-      all.length ? (all.every((n) => known.has(n.toUpperCase())) ? `${all.length} route${all.length === 1 ? '' : 's'}` : 'new route') : tr('not on a tray')
+      all.length ? (all.every((n) => known.has(n.toUpperCase())) ? tr`${all.length} route${all.length === 1 ? '' : 's'}` : tr('new route')) : tr('not on a tray')
     ];
   });
   const styles: Record<string, string> = {};
@@ -134,7 +134,7 @@ export function buildRoutingSheet(project: Project, feeders: Feeder[]): RoutingS
     cols: [
       { title: tr('CABLE TAG'), width: 110, input: false, align: 'left' },
       { title: tr('FROM (PANEL)'), width: 100, input: false, align: 'left' },
-      { title: 'TO', width: 170, input: false, align: 'left' },
+      { title: tr('TO'), width: 170, input: false, align: 'left' },
       { title: 'CABLE', width: 130, input: false, align: 'left' },
       { title: tr('LENGTH (m)'), width: 70, input: false },
       { title: tr('TRAY ROUTE PATH (e.g. A-B-C)'), width: 170, input: true, align: 'left' },

@@ -1,4 +1,6 @@
 import { boardVoltageV } from '../calc/boardVoltage';
+import { CONSTRUCCION, onRoute, sizeAll, textoCorriente, trayPlanOf } from '../calc/cableTray';
+import { REQUISITOS_BANDEJA } from '../calc/co/bandeja';
 import { NOMBRE_MEDIDA, servicio } from '../calc/co/acometida';
 import { acometidaDeProyecto, datosDeProyecto, pedidoDe } from '../calc/co/acometidaProyecto';
 import { conductor, CONDUCTORES } from '../calc/co/conductores';
@@ -124,13 +126,14 @@ function cortocircuito(p: Project): Capitulo {
 
 /** Con `todos`, los pasos de cada circuito; si no, solo los del más exigido. */
 function circuitos(p: Project, todos: boolean): Capitulo {
+  const plan = trayPlanOf(p), rutasDe = (f: Feeder) => plan.routes.filter((r) => onRoute(r, f)).map((r) => r.name).join(', ');
   const c = vacio('circuitos'), lista = p.feeders.filter((f) => !f.generation).map((f) => { const g = grupoDe(p, f); return { f, g, r: evaluateFeeder(p, f), t: g && !tramoPropio_m(p, f) ? undefined : tuberiaCircuito(p, f) }; });
   c.tablas.push({
     encabezados: ['Circuito', 'Corriente (A)', 'Interruptor (A)', 'Ampacidad (A)', 'Conductores', 'Tubería', 'Estado'],
     filas: lista.map(({ f, g, r, t }) => {
       const v = t?.resultado.valor, mal = r.ampacityStatus === 'bad' || r.protectionStatus === 'bad' || (v && !v.cumple);
       return [`${f.id} ${nombre(f)}`, n(r.ib, 1), n(f.breakerRatingA, 0), n(r.ampacity, 1), t ? t.conductores.map((x) => `${x.cantidad} × ${x.calibre}`).join(' + ') : `${f.cores} × ${calibre(f.cableCsaMm2)}`,
-        [g?.tuberia.nombre, v && `${t!.nombre} de ${nombreTamano(v.tamano)}, ${n(v.llenado_pct, 0)} %`].filter(Boolean).join(' y luego ') || 'Fuera de tubería', estado(mal ? 'no-cumple' : 'cumple')];
+        [g?.tuberia.nombre, v && `${t!.nombre} de ${nombreTamano(v.tamano)}, ${n(v.llenado_pct, 0)} %`].filter(Boolean).join(' y luego ') || (rutasDe(f) ? `Bandeja ${rutasDe(f)}` : 'Fuera de tubería'), estado(mal ? 'no-cumple' : 'cumple')];
     })
   });
   const compartidas = revisarTuberias(p);
@@ -147,6 +150,13 @@ function circuitos(p: Project, todos: boolean): Capitulo {
     const v = t!.resultado.valor;
     c.calculos.push({ titulo: `Tubería de ${f.id} ${nombre(f)}`, principal: v ? `${n(v.llenado_pct, 1)} % de ${v.limite_pct} %` : undefined, estado: v ? (v.cumple ? 'cumple' : 'no-cumple') : 'revisar', resultado: t!.resultado });
   }
+  const bandejas = p.perfil === 'co' ? sizeAll(p, plan).filter((r) => r.cableCount && r.ntc) : [], estadoRuta = (r: (typeof bandejas)[number]): Estado => (r.status === 'bad' ? 'no-cumple' : r.status === 'warn' ? 'revisar' : 'cumple');
+  if (bandejas.length) c.tablas.push({
+    titulo: 'Bandejas portacables', encabezados: ['Ruta', 'Bandeja (mm)', 'Cables', 'Ocupan (mm)', 'Con reserva (mm)', 'Numeral', 'Estado'],
+    filas: bandejas.map((r) => [`${r.route.name}${r.route.lengthM ? `, ${n(r.route.lengthM, 1)} m` : ''}`, `${CONSTRUCCION[plan.settings.kind]}, ${r.tiers > 1 ? `${r.tiers} × ` : ''}${r.widthMm} × ${r.depthMm}`, String(r.cableCount), n(r.occupiedMm, 0), n(r.requiredMm, 0), r.ntc!.grupos.map((g) => g.numeral).join(' y ') || 'Sin dato', estado(estadoRuta(r))])
+  });
+  for (const r of todos ? bandejas : [...bandejas].sort((a, b) => b.requiredMm / (b.widthMm * b.tiers) - a.requiredMm / (a.widthMm * a.tiers)).slice(0, 1)) c.calculos.push({ titulo: `Bandeja ${r.route.name}`, principal: r.ntc!.grupos.length ? `${r.tiers > 1 ? `${r.tiers} de ` : ''}${n(r.widthMm, 0)} mm` : undefined, estado: estadoRuta(r), resultado: { valor: null, pasos: r.ntc!.resultado?.pasos ?? [], advertencias: r.notes, referencias: r.ntc!.resultado?.referencias ?? [] } });
+  if (bandejas.length) c.notas.push(`Bandejas portacables. ${[...new Set(bandejas.map((r) => textoCorriente(r, plan.settings.covers, plan.settings.applyGrouping)))].join(' ')} ${REQUISITOS_BANDEJA.map((x) => `${x.texto.replace(/\.$/, '')} (${x.ref.norma}, ${x.ref.numeral}).`).join(' ')}`);
   c.notas.push('La corriente y la ampacidad salen del motor de cálculo de la app, con las tablas 310.15(B)(16), (B)(2)(a) y (B)(3)(a) de la NTC 2050. Se corrige desde la columna del aislamiento y los terminales ponen el tope, 110.14(C). El interruptor debe quedar entre las dos.');
   const cable = notaAislamientos(p, lista.map((x) => x.f));
   if (cable) c.notas.push(cable);

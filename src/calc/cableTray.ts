@@ -1,7 +1,15 @@
 import { tr } from '../idioma';
-import { cpcOf } from './cableTable';
+import { cpcOf, sizeText } from './cableTable';
 import { cableTypeOf } from '../model/cableTypes';
 import { brandOf, DEFAULT_CABLE_BRAND, typicalKgPerM } from '../data/cableBrands';
+import { familyOfType } from './cableFamily';
+import { calibreDe } from './co/cables';
+import { CONDUCTORES } from './co/conductores';
+import { numeroEs } from './numeroEs';
+import type { Resultado } from './resultado';
+import { aislamientoDe } from './co/aislamiento';
+import { ANCHOS_mm, bandeja, enUnaCapa, FACTOR_TAPA, textoGrupo, type Bandeja, type GrupoEnBandeja } from './co/bandeja';
+import { diametroConductor_mm } from './co/tuberia';
 import type { CableOd, Feeder, Project, TrayCable, TrayPlan, TrayRoute, TraySettings, TraySpacing } from '../types';
 
 /** Cable tray sizing, route by route.
@@ -27,7 +35,8 @@ import type { CableOd, Feeder, Project, TrayCable, TrayPlan, TrayRoute, TraySett
 export const TRAY_WIDTHS = [50, 75, 100, 150, 200, 300, 400, 450, 500, 600, 750, 900];
 export const TRAY_DEPTHS = [25, 50, 75, 100, 150];
 
-export const TRAY_DEFAULTS: Required<TraySettings> = {
+type TrayOptions = Required<Omit<TraySettings, 'norma'>> & Pick<TraySettings, 'norma'>;
+export const TRAY_DEFAULTS: TrayOptions = {
   method: 'spacing',
   spacing: 'one',
   spacingMm: 25,
@@ -67,10 +76,17 @@ export const odsSource = (plan: TrayPlan) => (plan.ods ? tr`project cable data (
 
 /** The project's tray plan with every setting filled in (older projects
  * miss the newer settings). */
-export function trayPlanOf(project: Project): TrayPlan & { settings: Required<TraySettings> } {
-  const p = project.trays ?? emptyTrayPlan();
-  return { ...p, settings: { ...TRAY_DEFAULTS, ...p.settings } };
+export function trayPlanOf(project: Project): TrayPlan & { settings: TrayOptions } {
+  const p = project.trays ?? emptyTrayPlan(), { norma: _norma, ...settings } = { ...TRAY_DEFAULTS, ...p.settings };
+  if (project.perfil !== 'co') return { ...p, settings: { ...settings, kind: settings.kind === 'solid' ? 'perforated' : settings.kind } };
+  // Colombia: los anchos son los de la Tabla 392.22(A).
+  return { ...p, settings: { ...settings, widths: ANCHOS_mm, norma: 'ntc' } };
 }
+
+/** Colombia: si el circuito va en conductores sueltos. Sin cable escogido son los de cobre THHN/THWN-2, menos en los de seguridad
+ * de la vida, que llevan un cable resistente al fuego. */
+const sinCable = (project: Project, f: Feeder) => !f.cableType && !cableTypeOf(project, f).fireRated;
+export const esMonoconductor = (project: Project, f: Feeder): boolean => sinCable(project, f) || familyOfType(f.cableType).form !== 'multi';
 
 /** Minimum bending radius when the cable data doesn't give one: 8 × D
  * (armoured XLPE, typical — DUCAB's own figures are ≈ 8 × D). */
@@ -208,6 +224,8 @@ export interface TrayLine {
   unknownSize?: boolean; // diameter from the next size up
 }
 
+/** El calibre de una sección. Una escrita a mano que no está en la tabla cuenta como la siguiente que sí está. */
+const calibreCercano = (seccion_mm2: number) => (calibreDe(seccion_mm2) ?? CONDUCTORES.find((c) => c.seccion_mm2 >= seccion_mm2 - 0.1))?.calibre ?? '';
 const runsOf = (f: Feeder) => Math.max(1, f.parallel ?? 1);
 
 /** A route's cables: SLD feeders on it (in design order), then its manual
@@ -216,16 +234,20 @@ export function trayLines(project: Project, plan: TrayPlan, route: TrayRoute): T
   const ods = odsOf(plan);
   const out: TrayLine[] = [];
   const line = (c: TrayCable | undefined, f: Feeder | undefined) => {
-    const cores = f ? f.cores : c?.cores ?? 4;
+    // Colombia: un circuito en cables de un solo conductor son varios cables en la bandeja, y así los cuenta la norma.
+    const ntc = plan.settings.norma === 'ntc', sueltos = !!f && ntc && esMonoconductor(project, f);
+    const cores = f ? (sueltos ? 1 : f.cores) : c?.cores ?? 4;
     const csa = f ? f.cableCsaMm2 : c?.csaMm2 ?? 0;
-    const qty = c?.qty ?? (f ? runsOf(f) : 1);
+    const qty = c?.qty ?? (f ? runsOf(f) * (sueltos ? f.cores : 1) : 1);
     const from = c?.from ?? f?.boardId ?? '';
     const to = c?.to ?? (f ? f.feedsBoardId ?? f.name : '');
-    const d = lookupOd(ods, cores, csa);
+    // Un conductor suelto mide lo que dice la norma para su aislamiento; un cable, lo que diga su ficha técnica.
+    const suelto_mm = f && sueltos && sinCable(project, f) ? diametroConductor_mm(calibreDe(csa)?.calibre ?? '', aislamientoDe(f)) : undefined;
+    const deMarca = lookupOd(ods, cores, csa), d = suelto_mm ? { ...deMarca, odMm: suelto_mm, bendMm: Math.round(suelto_mm * BEND_FACTOR), bendEstimated: true, found: true } : deMarca;
     const id = c?.id ?? `f:${f!.id}`;
     out.push({
       id, cableId: c?.id, feederId: f?.id, from, to,
-      description: tr`${cores}C × ${csa} mm²${f ? ` ${cableTypeOf(project, f).code}` : ''}`,
+      description: ntc ? `${cores} × ${sizeText(csa)}${f ? ` ${cableTypeOf(project, f).code}` : ''}` : tr`${cores}C × ${csa} mm²${f ? ` ${cableTypeOf(project, f).code}` : ''}`,
       fireRated: f ? !!cableTypeOf(project, f).fireRated : undefined,
       cores, csaMm2: csa, qty,
       odMm: c?.odMm ?? d.odMm,
@@ -240,7 +262,7 @@ export function trayLines(project: Project, plan: TrayPlan, route: TrayRoute): T
     if (f && plan.settings.includeEcc) {
       const e = cpcOf(f, project);
       const de = lookupOd(ods, 1, e);
-      out.push({ id: `${id}:ecc`, cableId: c?.id, feederId: f.id, from, to, description: tr`1C × ${e} mm² ECC`, cores: 1, csaMm2: e, qty, odMm: de.odMm, kgPerM: de.kgPerM, bendMm: de.bendMm, bendEstimated: de.bendEstimated, ecc: true, unknownSize: !de.found });
+      out.push({ id: `${id}:ecc`, cableId: c?.id, feederId: f.id, from, to, description: ntc ? `1 × ${sizeText(e)}, tierra` : tr`1C × ${e} mm² ECC`, cores: 1, csaMm2: e, qty: sueltos ? runsOf(f) : qty, odMm: de.odMm, kgPerM: de.kgPerM, bendMm: de.bendMm, bendEstimated: de.bendEstimated, ecc: true, unknownSize: !de.found });
     }
   };
   for (const f of project.feeders) if (onRoute(route, f)) line(route.cables.find((c) => c.feederId === f.id), f);
@@ -256,6 +278,8 @@ export function trayLines(project: Project, plan: TrayPlan, route: TrayRoute): T
 /** A route's settings: its own, else the plan defaults. */
 export function routeSettings(plan: TrayPlan, r: TrayRoute) {
   const s = plan.settings;
+  // La NTC 2050 no escoge entre capa y llenado: lo dice el calibre de los cables.
+  if (s.norma === 'ntc') return { method: 'fill' as const, spacing: 'touching' as const, spacingMm: 0, sparePct: r.sparePct ?? s.sparePct, fillPct: s.fillPct, depthMm: r.depthMm ?? s.depthMm };
   return {
     method: r.method ?? s.method,
     spacing: r.spacing ?? s.spacing,
@@ -295,13 +319,13 @@ export type GroupArrangement = 'touching' | 'spaced' | 'bunched';
 /** Grouping factor for n loaded cables per tier. Between table columns the
  * next larger number is used (the lower factor); beyond the table, its
  * last value. */
-export function groupingFactor(kind: 'perforated' | 'ladder', arrangement: GroupArrangement, perTier: number, tiers: number): number {
+export function groupingFactor(kind: 'perforated' | 'ladder' | 'solid', arrangement: GroupArrangement, perTier: number, tiers: number): number {
   if (perTier <= 1 && tiers <= 1) return 1;
   if (arrangement === 'bunched') {
     const n = perTier * Math.max(1, tiers);
     return (BUNCHED.find(([k]) => k >= n) ?? BUNCHED[BUNCHED.length - 1])[1];
   }
-  const row = GROUP_TABLE[kind][arrangement][Math.min(3, Math.max(1, tiers)) - 1];
+  const row = GROUP_TABLE[kind === 'ladder' ? 'ladder' : 'perforated'][arrangement][Math.min(3, Math.max(1, tiers)) - 1];
   const i = GROUP_N.findIndex((k) => k >= perTier);
   return row[i < 0 ? row.length - 1 : i];
 }
@@ -337,7 +361,10 @@ export interface TrayResult {
   arrangement: GroupArrangement;
   groupFactor: number;
   /** Every cable, largest first — the laying order of the cross-section. */
-  laid: { lineId: string; odMm: number; n: number }[];
+  laid: { lineId: string; odMm: number; n: number; /** Colombia: va en una sola capa, sin otros encima. */ capa?: boolean }[];
+  /** Colombia: la regla de la NTC 2050, 392.22, que decidió el ancho, por clase de cable. `faltaCorriente`: hay cables de un solo
+   * conductor, y la norma da su corriente con una tabla que falta por leer. */
+  ntc?: { grupos: GrupoEnBandeja[]; faltaCorriente: boolean; /** Con sus pasos y numerales, para la memoria. */ resultado?: Resultado<Bandeja | null> };
   status: 'ok' | 'warn' | 'bad';
   notes: string[];
 }
@@ -353,6 +380,41 @@ export function pickTray(needMm: number, widths: number[], maxWidthMm: number): 
     if (w) return { widthMm: w, tiers };
   }
   return { widthMm: list[list.length - 1], tiers: Math.ceil(needMm / list[list.length - 1]) };
+}
+
+const coresOf = (project: Project, feederId: string) => project.feeders.find((f) => f.id === feederId)?.cores ?? 3;
+
+/** El ancho que piden los cables con la NTC 2050, 392.22, y lo que hay que decir de ellos. */
+function segunNtc(plan: TrayPlan & { settings: TrayOptions }, lineas: TrayLine[], reserva_pct: number): { ocupado_mm: number; grupos: GrupoEnBandeja[]; notas: string[]; faltaCorriente: boolean; sinResultado: boolean; resultado?: Resultado<Bandeja | null> } {
+  const faltaCorriente = lineas.some((l) => l.cores === 1 && !l.ecc);
+  if (!lineas.length) return { ocupado_mm: 0, grupos: [], notas: [], faltaCorriente, sinResultado: false };
+  const r = bandeja({
+    tipo: plan.settings.kind === 'solid' ? 'solido' : 'escalera', reserva_pct, anchoMaximo_mm: plan.settings.maxWidthMm,
+    cables: lineas.map((l) => ({ calibre: calibreCercano(l.csaMm2), conductores: l.cores, diametro_mm: l.odMm, cantidad: l.qty, tierra: l.ecc }))
+  });
+  const notas = [...r.advertencias, ...(lineas.some((l) => l.unknownSize) ? ['Hay diámetros tomados del calibre siguiente en los datos de la marca. Escribe el de la ficha técnica.'] : []), ...(faltaCorriente ? ['La corriente de los cables de un solo conductor queda por confirmar: falta la Tabla 310.15(B)(17) de la NTC 2050. Mientras tanto se usa el agrupamiento de la IEC.'] : [])];
+  return { ocupado_mm: r.valor?.ocupado_mm ?? 0, grupos: r.valor?.grupos ?? [], notas, faltaCorriente, sinResultado: !r.valor, resultado: r };
+}
+
+/** Lo que llena una bandeja de ese ancho, y hasta dónde puede: en Colombia, del ancho; en IEC, de la sección. */
+export const llenadoDe = (r: TrayResult, ancho_mm: number, limite_pct: number): { pct: number; limite_pct: number } =>
+  r.ntc ? { pct: ancho_mm > 0 ? (r.occupiedMm / ancho_mm) * 100 : 0, limite_pct: 100 } : { pct: ancho_mm > 0 && r.depthMm > 0 ? (r.cableAreaMm2 / (ancho_mm * r.depthMm)) * 100 : 0, limite_pct };
+
+/** Colombia: el fondo de la bandeja, que decide la columna de la Tabla 392.22(A). */
+export const CONSTRUCCION: Record<NonNullable<TraySettings['kind']>, string> = { perforated: 'Fondo ventilado o malla', ladder: 'Escalera', solid: 'Fondo sólido' };
+/** Colombia: de dónde salen los números, al pie de los informes. */
+export const BASE_NTC = 'El ancho sale de la NTC 2050, 392.22, como pide el RETIE (Libro 3, 3.17.6.2, literal n), y la corriente de los multiconductores, de 392.80(A)(1). Las cantidades cuentan todos los niveles.';
+/** Colombia: de dónde sale el ancho, para la pantalla y los informes. */
+export const textoAncho = (r: TrayResult, reserva_pct: number): string => !r.ntc?.grupos.length ? '' :
+  `${r.ntc.grupos.map(textoGrupo).join('. ')}. Ocupan ${numeroEs(r.occupiedMm, 0)} mm de ancho; con ${numeroEs(reserva_pct, 0)} % de reserva, ${numeroEs(r.requiredMm, 0)} mm.`;
+/** Colombia: qué corriente llevan los cables de la ruta. */
+export function textoCorriente(r: TrayResult, tapa: boolean, aplicada: boolean): string {
+  const multi = r.ntc?.grupos.some((g) => g.clase === 'multiconductor' && r.lines.some((l) => l.cores > 1));
+  return [
+    ...(multi ? [tapa ? 'Los multiconductores llevan el 95 % de su corriente de tabla, por la tapa: NTC 2050, 392.80(A)(1)(b).' : 'Los multiconductores llevan su corriente de tabla, sin contar los demás de la bandeja: NTC 2050, 392.80(A)(1).'] : []),
+    ...(r.ntc?.faltaCorriente ? [`Los de un solo conductor llevan un agrupamiento de ${numeroEs(r.groupFactor, 2)}, de la IEC.`] : []),
+    ...(aplicada ? [] : ['Los circuitos no lo usan: está desactivado.'])
+  ].join(' ');
 }
 
 export function sizeRoute(project: Project, planIn: TrayPlan, route: TrayRoute): TrayResult {
@@ -372,7 +434,8 @@ export function sizeRoute(project: Project, planIn: TrayPlan, route: TrayRoute):
     ? Math.max(0, ds.length - 1) * s.spacingMm
     : ds.slice(0, -1).reduce((a, d) => a + d * SPACING_FACTOR[sp], 0);
   const area = ds.reduce((a, d) => a + (Math.PI * d * d) / 4, 0);
-  const occupied = s.method === 'fill' ? (s.depthMm > 0 && s.fillPct > 0 ? area / ((s.fillPct / 100) * s.depthMm) : 0) : sumOd + clearance;
+  const ntc = plan.settings.norma === 'ntc' ? segunNtc(plan, ok, s.sparePct) : undefined;
+  const occupied = ntc ? ntc.ocupado_mm : s.method === 'fill' ? (s.depthMm > 0 && s.fillPct > 0 ? area / ((s.fillPct / 100) * s.depthMm) : 0) : sumOd + clearance;
   const required = occupied * (1 + s.sparePct / 100);
   const auto = pickTray(required, plan.settings.widths, plan.settings.maxWidthMm);
   const manual = route.widthMm !== undefined || route.tiers !== undefined;
@@ -390,11 +453,22 @@ export function sizeRoute(project: Project, planIn: TrayPlan, route: TrayRoute):
   const arrangement: GroupArrangement = s.method === 'fill'
     ? 'bunched'
     : (sp === 'mm' ? s.spacingMm >= maxOd : SPACING_FACTOR[sp] >= 1) ? 'spaced' : 'touching';
-  const groupFactor = groupingFactor(plan.settings.kind, arrangement, loadedPerTier, tiers);
+  // Colombia: 392.80(A)(1) no cuenta los demás cables de la bandeja. Para los de un solo conductor falta la Tabla 310.15(B)(17) y se
+  // sigue con el agrupamiento de la IEC, contando circuitos y no cables.
+  const circuitosSolos = ntc ? ok.filter((l) => l.cores === 1 && !l.ecc).reduce((a, l) => a + (l.feederId ? l.qty / Math.max(1, coresOf(project, l.feederId)) : l.qty / 3), 0) : 0;
+  const groupFactor = ntc
+    ? Math.min(plan.settings.covers ? FACTOR_TAPA : 1, ntc.faltaCorriente ? groupingFactor(plan.settings.kind, 'touching', Math.ceil(circuitosSolos / Math.max(1, tiers)), tiers) : 1)
+    : groupingFactor(plan.settings.kind, arrangement, loadedPerTier, tiers);
+
+  if (ntc) for (const c of laid as TrayResult['laid']) {
+    const l = ok.find((x) => x.id === c.lineId)!;
+    c.capa = enUnaCapa({ calibre: calibreCercano(l.csaMm2), conductores: l.cores, tierra: l.ecc }, ntc.grupos);
+  }
 
   let status: TrayResult['status'] = 'ok';
   if (total < occupied - 1e-6) { status = 'bad'; notes.push(tr('The cables do not fit the selected tray')); }
   else if (total < required - 1e-6) { status = 'warn'; notes.push(tr`Spare ${spareActual.toFixed(0)} % — less than ${s.sparePct} %`); }
+  if (ntc) { notes.push(...ntc.notas); if (ntc.sinResultado) status = 'bad'; else if (ntc.faltaCorriente && status === 'ok') status = 'warn'; }
   if (s.method === 'spacing' && fillActual > 50) notes.push(tr`Fill ${fillActual.toFixed(0)} % of the tray depth`);
   const missing = lines.filter((l) => l.missing);
   if (missing.length) { notes.push(tr`${missing.length} cable${missing.length === 1 ? '' : 's'} without a size`); if (status === 'ok') status = 'warn'; }
@@ -404,7 +478,7 @@ export function sizeRoute(project: Project, planIn: TrayPlan, route: TrayRoute):
     notes.push(tr('Fire-rated and other cables share this route — segregate them (separate tray or a divider)'));
     if (status === 'ok') status = 'warn';
   }
-  if (tiers > 3 && arrangement !== 'bunched') notes.push(tr('Grouping for more than 3 tiers taken as 3 tiers'));
+  if (!ntc && tiers > 3 && arrangement !== 'bunched') notes.push(tr('Grouping for more than 3 tiers taken as 3 tiers'));
 
   return {
     route, lines,
@@ -415,7 +489,7 @@ export function sizeRoute(project: Project, planIn: TrayPlan, route: TrayRoute):
     autoWidthMm: auto.widthMm, autoTiers: auto.tiers,
     widthMm, tiers, depthMm: s.depthMm, manual,
     sparePctActual: spareActual, fillPctActual: fillActual,
-    kgPerM: kg, bendMm: bendLine?.bendMm ?? 0, bendEstimated: bendLine?.bendEstimated ?? false, loadedPerTier, arrangement, groupFactor, laid, status, notes
+    kgPerM: kg, bendMm: bendLine?.bendMm ?? 0, bendEstimated: bendLine?.bendEstimated ?? false, loadedPerTier, arrangement, groupFactor, laid, status, notes, ...(ntc ? { ntc: { grupos: ntc.grupos, faltaCorriente: ntc.faltaCorriente, resultado: ntc.resultado } } : {})
   };
 }
 
@@ -443,7 +517,7 @@ export function sizeAll(project: Project, plan: TrayPlan): TrayResult[] {
 /** Worst grouping factor of each SLD cable over the routes it runs on.
  * Cached per project object (the calculations call it per feeder). */
 const groupingCache = new WeakMap<Project, Map<string, { factor: number; route: string }>>();
-export function trayGrouping(project: Project): Map<string, { factor: number; route: string }> {
+export function trayGrouping(project: Project): Map<string, { factor: number; route: string; /** Colombia: un cable multiconductor. */ multi?: boolean }> {
   const hit = groupingCache.get(project);
   if (hit) return hit;
   const out = new Map<string, { factor: number; route: string }>();
@@ -453,7 +527,8 @@ export function trayGrouping(project: Project): Map<string, { factor: number; ro
       for (const l of r.lines) {
         if (!l.feederId || l.ecc || l.missing) continue;
         const cur = out.get(l.feederId);
-        if (!cur || r.groupFactor < cur.factor) out.set(l.feederId, { factor: r.groupFactor, route: r.route.name });
+        const multi = plan.settings.norma === 'ntc' && l.cores > 1, factor = multi ? (plan.settings.covers ? FACTOR_TAPA : 1) : r.groupFactor;
+        if (!cur || factor < cur.factor) out.set(l.feederId, { factor, route: r.route.name, ...(multi ? { multi } : {}) });
       }
     }
   }

@@ -33,17 +33,19 @@ export function traySectionSvg(res: TrayResult, plan: TrayPlan, maxPx = 560, mon
   const W = res.widthMm;
   const D = res.depthMm;
   const tiers = Math.max(1, res.tiers);
-  const cables = res.laid.map((c) => ({ d: c.odMm, label: nums.get(c.lineId) ?? '' }));
+  // Colombia: los que van en una sola capa primero, y los demás al lado, nunca encima.
+  const cables = [...res.laid].sort((a, b) => Number(!!b.capa) - Number(!!a.capa)).map((c) => ({ d: c.odMm, label: nums.get(c.lineId) ?? '', capa: !!c.capa }));
 
   // Share the cables between the tiers, largest first.
-  const perTier: { d: number; label: string }[][] = Array.from({ length: tiers }, () => []);
+  const perTier: { d: number; label: string; capa: boolean }[][] = Array.from({ length: tiers }, () => []);
   if (s.method === 'fill') {
-    const total = cables.reduce((a, c) => a + c.d * c.d, 0);
+    // Lo que cada uno pesa en el reparto: su área, o en una sola capa el ancho que toma, con unos 30 mm² de cable por milímetro.
+    const peso = (c: { d: number; capa: boolean }) => (c.capa ? 38 * c.d : c.d * c.d), total = cables.reduce((a, c) => a + peso(c), 0);
     let t = 0, acc = 0;
     for (const c of cables) {
       if (t < tiers - 1 && acc >= (total / tiers) * (t + 1)) t++;
       perTier[t].push(c);
-      acc += c.d * c.d;
+      acc += peso(c);
     }
   } else {
     const gapOf = (prev: number) => (s.spacing === 'mm' ? s.spacingMm : prev * ({ touching: 0, quarter: 0.25, half: 0.5, one: 1, two: 2 } as const)[s.spacing]);
@@ -62,15 +64,16 @@ export function traySectionSvg(res: TrayResult, plan: TrayPlan, maxPx = 560, mon
   const placedTiers: { cables: Placed[]; used: number; height: number }[] = perTier.map((list) => {
     const out: Placed[] = [];
     if (s.method === 'fill') {
-      let x = 0, base = 0, rowH = 0;
+      let x = 0, desde = 0, base = 0, rowH = 0;
       for (const c of list) {
-        if (x > 0 && x + c.d > W) { base += rowH; x = 0; rowH = 0; }
+        if (!c.capa && x > desde && x + c.d > W) { base += rowH; x = desde; rowH = 0; }
         out.push({ x: x + c.d / 2, y: base + c.d / 2, d: c.d, label: c.label });
         x += c.d;
-        rowH = Math.max(rowH, c.d);
+        if (c.capa) desde = x;
+        else rowH = Math.max(rowH, c.d);
       }
       const used = out.reduce((a, p) => Math.max(a, p.x + p.d / 2), 0);
-      return { cables: out, used, height: base + rowH };
+      return { cables: out, used, height: Math.max(base + rowH, ...out.map((p) => p.y + p.d / 2), 0) };
     }
     let x = 0, prev = 0;
     for (const c of list) {

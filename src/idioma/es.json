@@ -13280,7 +13280,7 @@
 "Default ({0}{1})": "Predeterminado ({0}{1})",
 "Fill %": "Llenado %",
 "Depth": "Altura",
-"{0} cross-section": "Corte de {0}",
+"{0} cross-section": "{0} el corte",
 "Σ D {0} + spacing {1} =": "Σ D {0} + separación {1} =",
 "Cable area {0} mm² ÷ ({1} % × {2} mm) =": "Área de cables {0} mm² ÷ ({1} % × {2} mm) =",
 "+ {0} % spare → required": "+ {0} % de reserva → necesario",
@@ -17961,5 +17961,13 @@
 "{0}: a spare way takes only its device, rating, fault duty and remarks.": "{0}: una posición de reserva solo recibe su dispositivo, capacidad, corriente de falla y observaciones.",
 "{0}: the load comes from the points columns.": "{0}: la carga sale de las columnas de puntos.",
 "· logo area {0} × {1} mm": "· área del logo {0} × {1} mm",
-"· whole border of {0}, drawing area {1} × {2} mm": "· marco completo de {0}, área de dibujo {1} × {2} mm"
+"· whole border of {0}, drawing area {1} × {2} mm": "· marco completo de {0}, área de dibujo {1} × {2} mm",
+"Cross-section to scale — hatched = spare": "Corte a escala; lo rayado es la reserva",
+"; + {0} % spare → required {1} mm.": "; + {0} % de reserva → se necesitan {1} mm.",
+"ROUTE {0}": "RUTA {0}",
+"{0} route{1}": "{0} ruta(s){1}",
+"new route": "ruta nueva",
+"TO": "HASTA",
+"To: {0}": "Hasta: {0}",
+"Cable diameters:": "Diámetros de los cables:"
 }

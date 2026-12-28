@@ -31,7 +31,7 @@ describe('el centro de exportación', () => {
       const m = marcaDocumento(e, torreColombia());
       if (m && e.key !== 'study-report') expect(t, e.key).toContain(m.nota);
     }
-    expect(docs.filter(({ e }) => marcaDocumento(e, torreColombia())).map(({ e }) => e.key).sort()).toEqual(['building-summary', 'containment', 'lightning', 'pfc-calc', 'solar', 'study-report', 'tray-schedule', 'ups']);
+    expect(docs.filter(({ e }) => marcaDocumento(e, torreColombia())).map(({ e }) => e.key).sort()).toEqual(['building-summary', 'containment', 'lightning', 'pfc-calc', 'solar', 'study-report', 'ups']);
   });
   it('en Colombia la memoria es la de siempre en español, con RETIE y NTC 2050, y faltan los dos formularios', () => {
     const c = contexto(torreColombia()), lista = catalogueOf(c.project), memoria = lista.find((e) => e.key === 'calc-report')!;

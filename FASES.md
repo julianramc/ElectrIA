@@ -185,7 +185,7 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | 7.1b | Protección contra enlaces plantados en Windows | Hecha |
 | 7.1c | Herramientas IEC y DEWA marcadas en perfil Colombia | Hecha |
 | 7.2a | Varios circuitos en una misma tubería | Hecha |
-| 7.2b | Varios circuitos en una bandeja | El art. 392 |
+| 7.2b | Varios circuitos en una bandeja | Hecha; la corriente de los monoconductores espera la Tabla 310.15(B)(17) |
 | 7.3a | Barraje con inyección solar (regla del 120 %) | Hecha |
 | 7.3b | Batería en el unifilar y en la memoria | Hecha |
 | 7.3c | Análisis financiero solar | Hecha |
@@ -197,7 +197,7 @@ Pedida por Julián el 24 dic 2026 después de revisar toda la app. Él dice con 
 | 7.7a | Selector de operador de red | Hecha; los datos de otros operadores los pasa Julián |
 | 7.7b | Búsqueda del RETIE: cuidar y mejorar lo que ya hay | Hecha |
 
-**Orden sugerido:** todo lo que no esperaba nada ya está. La 7.1a va apenas esté la clave. La 7.2b ya tiene sus páginas de la NTC 2050.
+**Orden sugerido:** todo lo que no esperaba nada ya está. La 7.1a va apenas esté la clave.
 
 El 25 dic 2026 Julián pidió seguir con estas de corrido, una por PR. Las seis están hechas, del #39 al #44.
 
@@ -239,11 +239,14 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
   el llenado conjunto y lleva todo al cuadro, las cantidades y la memoria. Cinco ramales de 120 V dan 10 conductores y factor 0,50; 20 m compartidos por tres circuitos suman 20 m de tubo. Un proyecto sin tuberías compartidas da lo mismo de antes.
   Falta leer 310.15(B)(5), para saber cuándo no cuenta el neutro, y confirmar 250.122(C), la tierra común (ver `CONTINUAR.md`).
   - [x] **Ajuste a 90 °C** (24 dic 2026): la ampacidad se corrige desde la temperatura del aislamiento escogido, en todos los circuitos del proyecto, con el tope de los terminales. Falta confirmar la Tabla 310.104(A).
-- [ ] **7.2b Bandeja portacables.** Va aparte porque la regla es otra: el llenado de una bandeja no es el 40 % del capítulo 9 sino el del art. 392 (392.22), y el factor por agrupamiento no se aplica contando todos los
-  conductores de la bandeja (392.80). Hoy la app la dimensiona con los factores de la IEC 60364-5-52.
-  - **Falta:** leer el art. 392 y pasar la bandeja a ese criterio en perfil Colombia. El RETIE L3 3.17.6.2 permite adoptar el montaje de la IEC: mientras no esté el artículo, queda la IEC con su etiqueta (7.1c).
-  - **Archivos:** `src/calc/cableTray.ts`, nueva tabla `ntc-2050-392.json`, y los de la 7.2a.
-  - **Cierra cuando** un ejemplo publicado de bandeja con cable multiconductor y otro con monoconductores dan el ancho y la ampacidad esperados.
+- [x] **7.2b Bandeja portacables** (27 dic 2026). En perfil Colombia, la página Bandejas saca el ancho de la ocupación de la NTC 2050, 392.22, que el RETIE manda usar (L3, 3.17.6.2 n). En perfil IEC todo sigue igual.
+  - **La regla la decide el calibre,** no el usuario: de 4/0 AWG en adelante, en una sola capa y por diámetros; los menores, por sección; juntos, los grandes en una capa y los demás al lado. Hay fondo ventilado, escalera y fondo sólido. El corte se dibuja así.
+  - **La corriente** (392.80(A)(1)): cada multiconductor lleva la de su tabla, sin contar los demás de la bandeja; con tapa en más de 1,8 m, el 95 %. Dos cables en paralelo tampoco se agrupan entre sí.
+  - **Conductores sueltos:** se cuentan uno a uno, con el diámetro de la Tabla 5 del capítulo 9. Avisa que la NTC 2050 los admite solo en la industria, de 1/0 AWG en adelante, y el RETIE hasta 1/0 AWG fuera de ella. Su corriente queda con el agrupamiento de la IEC y en «Revisar»: falta la Tabla 310.15(B)(17).
+  - **Los diámetros de los cables** los da la ficha técnica. Si la marca no trae el calibre, toma el siguiente y lo dice.
+  - **Dónde sale:** la página, su PDF y su Excel, la memoria (una tabla con todas las rutas y los pasos de la más llena), la revisión de bandejas del plano CAD y la tarjeta «Bandeja portacables» de Cálculos rápidos, que además hace canales.
+  - **Comprobado con ejemplos publicados** del manual de bandejas de Cooper B-Line, que usa las mismas reglas del NEC: 29,82 pulgadas de diámetros; la mezcla que pide 22,07 pulgadas y queda en 24; y cuántos monoconductores caben en 24 pulgadas, en ocho calibres.
+  - **Archivos:** `src/calc/co/bandeja.ts` (la cuenta), `src/norms/tables/ntc-2050-392.json`, `src/calc/cableTray.ts` (las rutas del proyecto), `src/components/BandejaPortacables.tsx`.
 
 ### 7.3 Solar avanzado
 
@@ -331,8 +334,7 @@ RETIE está en `src/norms/tables/retie-3-5-b.json`, leída de la resolución, y 
 | 310.15(B)(5) y 250.122(C) | Junto a la Tabla 310.15(B)(3)(a) (p. 189) y a la 250.122 (p. 154) | 7.2a, para afinarla; no la frena |
 | Tabla 310.104(A), aislamientos | Después de la Tabla 310.15(B)(16) (p. 191) o cerca de ella | Ajuste a 90 °C, solo para confirmar |
 | Capítulo 9, tablas 1, 4 y 5 | p. 953 a 959 | 7.2a, solo para confirmar |
-| Art. 392, bandejas (392.22 y 392.80) | p. 293 | 7.2b |
-| Tablas 310.15(B)(17) y 310.15(B)(20), al aire libre | Después de la p. 191 | 7.2b, solo para monoconductores en bandeja (392.80(A)(2)) |
+| Tablas 310.15(B)(17) y 310.15(B)(20), al aire libre | Después de la p. 191 | 7.2b, para la corriente de los monoconductores en bandeja (392.80(A)(2)): ya está lo demás |
 | Resto del art. 710 | p. 838 | 7.3b, sistemas aislados: solo para completarla |
 | Art. 705, conexión a la red | p. 817 | 7.3a |
 | Arts. 480, 690, 706 y 710 | p. 450, 770, 823 y 837 | 7.3b |
