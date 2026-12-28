@@ -5,7 +5,7 @@ import type { DatosEsquema } from '../ui/design';
 import { retie } from './comun';
 import { cadena, idsPaneles, idsSerie, techoSolar } from './solar3d';
 import {
-  APAGADO_RAPIDO, AVISO_BATERIA, AVISO_SOLAR, CABLE_SOLAR, CANALIZACION, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_POR_CONFIRMAR, PANEL_W, PARAR_SOLAR, pasosPaneles, pasosTecho, RAYOS, ROTULO_PANELES, TECHO, vocDe
+  APAGADO_RAPIDO, AVISO_BATERIA, AVISO_SOLAR, CABLE_SOLAR, CANALIZACION, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_LEIDA_BATERIA, PANEL_W, PARAR_SOLAR, pasosPaneles, pasosTecho, RAYOS, ROTULO_PANELES, TECHO, vocDe
 } from './solarComun';
 import type { Guia } from './tipos';
 
@@ -144,7 +144,8 @@ export const SOLAR_AISLADO: Guia = {
             'Batería y paneles: la página Solar de tu proyecto da los kWh para los días sin sol y los kWp para el mes de menos sol. Marca allí que el sistema trabaja sin red.',
             `Voltaje de la batería: mientras más alto, menos corriente y cable más delgado. Un inversor de 2 kW toma unos ${amperios(12)} A a 12 V, ${amperios(24)} A a 24 V y ${amperios(48)} A a 48 V.`,
             `Regulador: la suma de los Voc en la madrugada más fría debe quedar por debajo de su máximo. Dos paneles de ${PANEL_W} W en serie dan ${vocDe(2)}, y más con frío: uno de 100 V se daña, hace falta uno de 150 V. Su corriente es la potencia de los paneles entre el voltaje de la batería: ${numeroEs(2 * DEFAULT_PANEL.pmaxW, 0)} W a 24 V son ${numeroEs(2 * DEFAULT_PANEL.pmaxW / 24, 0)} A.`,
-            'Inversor: de onda senoidal pura, para el aparato que más pida al arrancar y con corte por batería baja. Una nevera o una bomba pide varias veces su potencia.', APAGADO_RAPIDO, RAYOS
+            'Inversor: de onda senoidal pura, para el aparato que más pida al arrancar y con corte por batería baja. Una nevera o una bomba pide varias veces su potencia.',
+            'El tablero: con un solo inversor de 120 V no lleva tomas de 240 V ni circuitos que compartan el neutro entre dos fases. El neutro compartido se recarga.', APAGADO_RAPIDO, RAYOS
           ]
         },
         {
@@ -218,9 +219,9 @@ export const SOLAR_AISLADO: Guia = {
           : [{ sintoma: 'Una batería se calienta o huele a huevo podrido', revisar: 'Se está sobrecargando o tiene una celda en corto. Baja el breaker, ventila, no prendas nada y cámbiala.' }]),
         { sintoma: 'Un cable o un borne se calienta', revisar: 'Está flojo o es delgado para esa corriente. Apaga antes de tocarlo.' }
       ],
-      referencias: [retie('3.17.23'), retie('3.17.30'), retie('3.17.3'), retie('3.17.21'), retie('3.17.27'), retie('Tabla 3.5.b'), ntc('690'), ntc('480')],
+      referencias: [retie('3.17.23'), retie('3.17.30'), retie('3.17.3'), retie('3.17.21'), retie('3.17.27'), retie('Tabla 3.5.b'), ntc('690'), ntc('480'), ntc('706'), ntc('710.15')],
       fuentes: ['Victron SmartSolar MPPT 100/30 y 100/50', 'Victron, inversores Phoenix de 120 V', ...(litio ? ['Pylontech US5000, batería de litio'] : []), 'Stäubli, conectores MC4', 'LONGi, instalación de paneles', 'Enstall ClickFit EVO, estructura'],
-      salvedad: NTC_POR_CONFIRMAR
+      salvedad: NTC_LEIDA_BATERIA
     };
   }
 };

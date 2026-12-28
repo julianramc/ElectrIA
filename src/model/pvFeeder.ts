@@ -5,31 +5,35 @@ import { enColombia } from '../calc/perfilActivo';
 import { esTrifilar } from '../calc/sistema';
 import { applyRecommendation, recommend } from '../calc/sizing';
 import type { PvResult, PvSystem } from '../calc/solar';
+import { txt } from '../util/format';
 
-/** Solar PV → "Add / Update on the SLD": one generation feeder (PV-<board>) whose phase
- * system follows the inverter — 2 cores (phase + neutral) for one-phase inverters, 4 cores
- * for three-phase — set before the breaker and cable are sized, on creation and on update. En una red 120/240 V trifilar va
- * entre las dos fases (2 conductores, fase RYB), salvo que se elija una fase. */
-export function pvToSld(project: Project, pv: PvSystem, r: Pick<PvResult, 'inverters' | 'kwp'>, boardId: string): { project: Project; feeder: Feeder; existing: boolean; unresolved?: string } | null {
-  if (!boardId || !r.inverters) return null;
-  const id = `PV-${boardId}`;
+interface Fuente {
+  id: string;
+  boardId: string;
+  name: string;
+  acKw: number;
+  onePhase: boolean;
+  /** Which phase a one-phase inverter uses, when chosen. */
+  acPhase?: PvSystem['acPhase'];
+  genKind?: Feeder['genKind'];
+}
+interface EnUnifilar { project: Project; feeder: Feeder; existing: boolean; unresolved?: string }
+
+/** One generation feeder on the SLD, whose phase system follows its inverter — 2 cores (phase + neutral) for one-phase
+ * inverters, 4 cores for three-phase — set before the breaker and cable are sized, on creation and on update. En una red
+ * 120/240 V trifilar va entre las dos fases (2 conductores, fase RYB), salvo que se elija una fase. */
+function fuenteAlUnifilar(project: Project, { id, boardId, name, acKw, onePhase, acPhase, genKind }: Fuente): EnUnifilar {
   const existing = project.feeders.find((f) => f.id === id);
-  const acKw = r.inverters * pv.inverter.acKw;
-  const onePhase = pv.inverter.phases === 1;
   const base: Feeder = existing ?? {
-    id, boardId, name: tr('Solar PV inverters'), loadKw: 0, demandFactor: 1, powerFactor: 1,
+    id, boardId, name, loadKw: 0, demandFactor: 1, powerFactor: 1,
     lengthM: 30, cableCsaMm2: 16, cores: 4, breakerRatingA: 100, breakerIcuKa: 25, loadType: 'pv', generation: true
   };
   // One-phase: the chosen R / Y / B, else the feeder's own explicit phase, else unspecified.
   // Three-phase: a leftover R / Y / B label no longer applies.
   const keptPhase = base.phase && base.phase !== 'RYB' ? base.phase : undefined;
   const trifilar = esTrifilar(project);
-  const phase = onePhase ? pv.acPhase ?? (trifilar ? 'RYB' as const : keptPhase) : undefined;
-  const f: Feeder = {
-    ...base, loadKw: acKw, demandFactor: 1, powerFactor: 1, generation: true, loadType: 'pv',
-    cores: onePhase ? 2 : 4, phase,
-    name: `Solar PV ${r.inverters} × ${pv.inverter.acKw} kW (${r.kwp.toFixed(1)} kWp)`
-  };
+  const phase = onePhase ? acPhase ?? (trifilar ? 'RYB' as const : keptPhase) : undefined;
+  const f: Feeder = { ...base, loadKw: acKw, demandFactor: 1, powerFactor: 1, generation: true, loadType: 'pv', cores: onePhase ? 2 : 4, phase, name, ...(genKind ? { genKind } : {}) };
   if (!phase) delete f.phase;
   if (trifilar && !onePhase) return { project, feeder: f, existing: !!existing, unresolved: 'el inversor es trifásico y la red es monofásica trifilar' };
   const p0 = { ...project, feeders: existing ? project.feeders.map((x) => (x.id === id ? f : x)) : [...project.feeders, f] };
@@ -41,7 +45,28 @@ export function pvToSld(project: Project, pv: PvSystem, r: Pick<PvResult, 'inver
     return { project, feeder: f, existing: !!existing, unresolved: rec.note ?? tr('No breaker or cable fits this connection') };
   }
   const sized = applyRecommendation(f, rec);
-  return { project: { ...p0, pv: { ...pv, boardId }, feeders: p0.feeders.map((x) => (x.id === id ? sized : x)) }, feeder: sized, existing: !!existing };
+  return { project: { ...p0, feeders: p0.feeders.map((x) => (x.id === id ? sized : x)) }, feeder: sized, existing: !!existing };
+}
+
+/** Solar PV → "Add / Update on the SLD": the generation feeder PV-<board>, with all the inverters. */
+export function pvToSld(project: Project, pv: PvSystem, r: Pick<PvResult, 'inverters' | 'kwp'>, boardId: string): EnUnifilar | null {
+  if (!boardId || !r.inverters) return null;
+  const res = fuenteAlUnifilar(project, {
+    id: `PV-${boardId}`, boardId, acKw: r.inverters * pv.inverter.acKw, onePhase: pv.inverter.phases === 1, acPhase: pv.acPhase,
+    name: `Solar PV ${r.inverters} × ${pv.inverter.acKw} kW (${r.kwp.toFixed(1)} kWp)`
+  });
+  return res.unresolved ? res : { ...res, project: { ...res.project, pv: { ...pv, boardId } } };
+}
+
+/** La batería con inversor propio, o integrada, en el unifilar: el circuito BAT-<tablero>, como el de cualquier otro inversor. */
+export function bateriaToSld(project: Project, pv: PvSystem, boardId: string): EnUnifilar | null {
+  const b = pv.almacenamiento?.bateria, c = pv.almacenamiento?.conexion;
+  if (!boardId || !b || !c || c.acople === 'hibrido' || !(b.potencia_kW > 0)) return null;
+  const res = fuenteAlUnifilar(project, {
+    id: `BAT-${boardId}`, boardId, acKw: b.potencia_kW, onePhase: (c.fases ?? pv.inverter.phases) === 1, acPhase: pv.acPhase, genKind: 'battery',
+    name: `Batería ${txt.plain(b.potencia_kW, 1)} kW (${txt.plain(b.capacidad_kWh, 1)} kWh)`
+  });
+  return res.unresolved ? res : { ...res, project: { ...res.project, pv: { ...pv, boardId } } };
 }
 
 /** What the SLD connection would be, without changing the project: the breaker and cable the general

@@ -26,6 +26,8 @@ import { supuestosEnTexto } from '../calc/fv/financiero';
 import { disenoFv, supuestosDe } from '../calc/fv/proyecto';
 import { cargadoresDeProyecto } from '../calc/co/cargadorProyecto';
 import { barrajesConFuente } from '../model/barrajeSolar';
+import { bateriaDe, circuitoBateria } from '../model/bateriaProyecto';
+import { COLORES_CC, QUIMICAS } from '../calc/fv/proteccionBateria';
 import { connectedPhaseKw } from '../calc/panelDemand';
 import type { Estado, Ref, Resultado } from '../calc/resultado';
 import { boardDemandKva } from '../calc/sizing';
@@ -233,6 +235,28 @@ function redAerea(p: Project): Capitulo {
   return c;
 }
 
+/** La batería con su circuito de continua, su desconexión y lo que piden las normas. Sin los datos de su ficha técnica, dice qué falta. */
+function bateria(p: Project, c: Capitulo): void {
+  const b = bateriaDe(p), hay = p.perfil === 'co' && p.pv?.almacenamiento?.bateria;
+  if (!b) { if (hay) c.notas.push('Falta la conexión de la batería: su tensión, su protección y su desconexión se escriben en la página Solar.'); return; }
+  const { conexion: x, resultado } = b, v = resultado.valor, cc = v?.cc, circuito = circuitoBateria(p), f = p.feeders.find((y) => y.id === circuito);
+  (c.datos ??= []).push(['Batería', `${QUIMICAS[x.quimica].nombre}, ${n(b.bateria.capacidad_kWh, 1)} kWh y ${n(b.bateria.potencia_kW, 1)} kW; ${{ hibrido: 'al inversor de los paneles', propio: 'con inversor propio', integrado: 'con inversor integrado' }[x.acople]}`]);
+  if (x.acople !== 'integrado') c.calculos.push({ titulo: 'Circuito de la batería, en corriente continua', principal: cc ? `${n(cc.proteccion_A, 0)} A, 2 × ${cc.calibre} ${conductor(cc.calibre)!.unidad} en cobre` : undefined, resultado });
+  if (!v) return;
+  const alterna = f ? `${n(f.breakerRatingA, 0)} A en ${f.id}, ${calibre(f.cableCsaMm2)}` : 'Falta ponerla en el unifilar';
+  c.tablas.push({
+    titulo: 'Batería: protecciones y desconexión', encabezados: ['Qué', 'Valor', 'Numeral'],
+    filas: [
+      ...(cc ? [['Protección en continua', `${n(cc.proteccion_A, 0)} A, a ${n(cc.tension_V, 1)} V o más`, 'NTC 2050, 706.21'], ['Conductor en continua', `2 × ${cc.calibre} ${conductor(cc.calibre)!.unidad} en cobre, ${n(x.distancia_m, 1)} m`, 'NTC 2050, 706.20(B)'],
+        ['Tierra', cc.tierra ? `${cc.tierra} ${conductor(cc.tierra)!.unidad}` : 'Sin dato', 'NTC 2050, 250.122'], ['Colores', COLORES_CC, 'RETIE L3, Tabla 3.5.b']] : []),
+      ['Desconexión', v.desconexiones === 2 ? 'Dos: junto a la batería y junto al inversor' : 'Una, a la vista de la batería', 'RETIE L3, 3.17.3 c)'],
+      ['Protección en alterna', alterna, 'NTC 2050, 706.21(B)'],
+      ...v.rotulo.map((r) => [`Rótulo: ${r.nombre.toLowerCase()}`, r.valor ?? 'Pendiente', 'NTC 2050, 706.7(D)'])
+    ]
+  });
+  c.notas.push(`Batería. ${v.requisitos.map((r) => `${r.texto.replace(/\.$/, '')} (${r.ref.norma}, ${r.ref.numeral}).`).join(' ')}`, ...v.notas);
+}
+
 function solar(p: Project): Capitulo {
   const c = vacio('solar'), d = disenoFv(p), v = d.anio?.valor, f = d.flujos?.valor, l = d.liquidacion?.valor, pesos = (x: number) => `$ ${n(x, 0)}`;
   c.datos = [['Paneles', `${d.r.panels}, ${n(d.r.kwp)} kWp`], ['Inversores', `${d.r.inverters} de ${n(d.pv.inverter.acKw, 1)} kW`], ...(p.radiacion ? [['Datos de radiación', `${p.radiacion.sitio}, ${p.radiacion.conjunto}`] as [string, string]] : [])];
@@ -244,6 +268,7 @@ function solar(p: Project): Capitulo {
     if (b?.cambios.length) c.notas.push(`Para que el barraje de ${board.id} cumpla basta con uno de estos cambios: ${b.cambios.map((x, i) => `${i + 1}) ${x}`).join(' ')}`);
     if (b) c.notas.push(`Avisos permanentes en ${board.id}, NTC 2050, 705.12(B) y 110.21(B). ${b.rotulos.join(' ')}`);
   }
+  bateria(p, c);
   if (d.liquidacion) c.calculos.push({ titulo: 'Excedentes, CREG 174', principal: l ? `${pesos(l.ahorro_COP)} al año` : undefined, resultado: d.liquidacion });
   const z = d.finanzas?.valor, signo = (x: number) => `${x < 0 ? '−' : ''}${pesos(Math.abs(x))}`;
   if (d.finanzas) c.calculos.push({ titulo: 'Análisis financiero', principal: z ? (z.retorno_anios === null ? 'La inversión no se recupera' : `Se recupera en ${n(z.retorno_anios, 1)} años`) : undefined, resultado: d.finanzas });

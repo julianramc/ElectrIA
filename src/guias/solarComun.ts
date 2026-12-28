@@ -8,11 +8,10 @@ import type { ContenidoGuia, OpcionGuia, PasoGuia } from './tipos';
 const NTC = 'Segunda actualización, 2020';
 export const ntc = (numeral: string): Ref => ({ norma: 'NTC 2050', numeral, edicion: NTC });
 export const CREG_174: Ref = { norma: 'CREG', numeral: '174', edicion: 'Resolución 174 de 2021' };
-/** Lo que se citó de la NTC sin poder abrir su PDF. */
-export const NTC_POR_CONFIRMAR = 'Lo citado de la NTC 2050 en este tema sale de resúmenes públicos del NEC, la norma en la que se basa. Confírmalo en tu ejemplar antes de firmar.';
-
 /** Los temas que solo citan los artículos 690 y 705, leídos en el extracto de la norma el 27 dic 2026. */
 export const NTC_LEIDA = 'Lo citado de la NTC 2050 en este tema, artículos 690 y 705, se leyó en la norma, segunda actualización.';
+/** Los temas con batería. Del 710 se leyó la primera página, hasta el comienzo de 710.15(C). */
+export const NTC_LEIDA_BATERIA = 'Lo citado de la NTC 2050 en este tema, artículos 480, 690, 705, 706 y 710, se leyó en la norma, segunda actualización. Del 710, sistemas autónomos, falta leer el final.';
 
 export const AVISO_SOLAR = 'Un panel con luz siempre tiene voltaje, y ningún breaker lo apaga. En serie los voltajes se suman: con diez paneles pasan de 400 V de continua. '
   + 'Si abres un conector con corriente se forma un arco que no se apaga solo, porque la continua no pasa por cero.';

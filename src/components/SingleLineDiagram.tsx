@@ -8,13 +8,11 @@ import { useOwnerWindow } from './detached/ownerWindow';
 import type { CtxItem } from './cad/cadContextMenu';
 import { sldAction, type sldMenu, type SldTarget } from '../model/sldMenu';
 import { incomerDeviceOf, type Board, type Project } from '../types';
-import { loadSymbolOf, SwitchSym, switchKindOf, type SwitchKind } from '../diagram/IecSymbols';
+import { circuitSymbolOf, SwitchSym, switchKindOf, type SwitchKind } from '../diagram/IecSymbols';
 import { boardSymbolOf } from '../diagram/panelBox';
 import { Sym, SYM_SCALE } from '../diagram/symbolLibrary';
-import { isMotor } from '../calc/motor';
 import { boardVoltageV } from '../calc/boardVoltage';
 import { panelSummary } from '../docs/mdSheet';
-import { loadTypeOf } from '../calc/summary';
 import type { FeederResult } from '../calc/electrical';
 import { circuitRef } from '../calc/loadSchedule';
 import { runsOf } from '../calc/electrical';
@@ -338,7 +336,7 @@ export default function SingleLineDiagram({
             <SwitchSym x={x} y={152} kind={switchKindOf(f)} />
             {/* The way ends in its symbol, below the cable text: the board's symbol for a way feeding a board, else its load. */}
             {(() => {
-              const id = fed ? (project ? boardSymbolOf(project, fed) : undefined) : loadSymbolOf(loadTypeOf(f), isMotor(f), loadTypeOf(f) === 'fire-pump');
+              const id = fed ? (project ? boardSymbolOf(project, fed) : undefined) : circuitSymbolOf(f);
               return id ? (
                 <>
                   <line x1={x} y1="168" x2={x} y2={SYM_Y - 14} className="ln" />

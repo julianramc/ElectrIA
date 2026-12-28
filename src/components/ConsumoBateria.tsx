@@ -45,7 +45,7 @@ export default function ConsumoBateria({ pv, flujos, onCambio }: { pv: PvSystem;
             <CampoRango etiqueta="Potencia" unidad="kW" valor={b.potencia_kW} min={0} max={100000} onValor={(x) => cambia({ bateria: { ...b, potencia_kW: x } })} />
             <CampoRango etiqueta="Profundidad de descarga" unidad="%" valor={b.descarga_pct} min={0} max={100} onValor={(x) => cambia({ bateria: { ...b, descarga_pct: x } })} />
             <CampoRango etiqueta="Rendimiento de ida y vuelta" unidad="%" valor={b.rendimiento_pct} min={1} max={100} onValor={(x) => cambia({ bateria: { ...b, rendimiento_pct: x } })} />
-            <p className="ed-nota">Los valores de partida son de una batería residencial de referencia (NREL). Usa los de la ficha técnica.</p>
+            <p className="ed-nota">Los valores de partida son de una batería residencial de referencia (NREL). Usa los de la ficha técnica. Su protección y su cable están más abajo, en «Conexión de la batería».</p>
           </>
         )}
       </TarjetaCalculo>

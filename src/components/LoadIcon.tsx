@@ -2,12 +2,18 @@ import type { LoadType } from '../types';
 
 /** Small line-art glyph for a load type, drawn centred on (0,0) inside a
  * ~34 px circle. Uses currentColor so the caller controls the colour. */
-export default function LoadIcon({ type }: { type: LoadType }) {
+export default function LoadIcon({ type, battery }: { type: LoadType; battery?: boolean }) {
   const s = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   const text = (t: string, size = 11) => (
     <text x="0" y={size * 0.36} textAnchor="middle" style={{ fill: 'currentColor', font: `600 ${size}px system-ui, sans-serif` }}>
       {t}
     </text>
+  );
+  // A battery's inverter: its cells, not solar panels.
+  if (battery) return (
+    <g {...s}>
+      <line x1="0" y1="-10" x2="0" y2="-4" /><line x1="-8" y1="-4" x2="8" y2="-4" /><line x1="-4" y1="0" x2="4" y2="0" /><line x1="-8" y1="4" x2="8" y2="4" /><line x1="0" y1="4" x2="0" y2="10" />
+    </g>
   );
   switch (type) {
     case 'lighting':

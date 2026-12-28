@@ -15,9 +15,11 @@ import type { DrawingInfo, GridSource, Project } from '../types';
 import { autoCableTypeOf, cableTypeOf, CABLE_TYPE_DEFS, labelCode } from '../model/cableTypes';
 import { cableRefOf } from '../model/cableRefs';
 import { dbSpares, isDbBoard, spareBreaker } from '../model/spareWays';
-import { besideScaleOf, FeederSwitchSym, LEGEND_ROW, LEGEND_SYM_X, LEGEND_TEXT_X, elcbUnitOf, legendEntries, legendWidth, LoadSym, polesText, rcdInSwitch, starterSymbolOf, SwitchSym, switchKindOf } from '../diagram/IecSymbols';
+import { besideScaleOf, circuitSymbolOf, FeederSwitchSym, LEGEND_ROW, LEGEND_SYM_X, LEGEND_TEXT_X, elcbUnitOf, legendEntries, legendWidth, polesText, rcdInSwitch, starterSymbolOf, SwitchSym, switchKindOf } from '../diagram/IecSymbols';
 import { legendLineY, legendPxFor, legendRows } from '../diagram/legendLayout';
 import { Sym, SYM_BOX, SYM_SCALE, type SymbolId } from '../diagram/symbolLibrary';
+import { altoBateria, BateriaSym } from '../diagram/bateria';
+import { bateriaEn, circuitoBateria } from '../model/bateriaProyecto';
 import { boardSymbolOf, panelSymbolOf } from '../diagram/panelBox';
 import { izText, type FeederResult, type Status } from '../calc/electrical';
 import { boardSummary, loadTypeOf } from '../calc/summary';
@@ -820,7 +822,8 @@ export default function SystemDiagram({
   const legendW = legendWidth(legend);
   const W = layout.width + (legend.length ? legendW + 30 : 0);
   // With the Level and room line drawn, the lowest DBs' tags sit one line further down.
-  const H = Math.max(layout.height + (showPlace && project.boards.some((x) => placeOf(x)) ? 13 : 0), legend.length ? 80 + legend.length * LEGEND_ROW : 0);
+  const conBateria = study ? undefined : layout.feeders.find((n) => n.feeder.id === circuitoBateria(project)), bateriaDibujada = conBateria && bateriaEn(project, conBateria.feeder);
+  const H = Math.max(layout.height + (bateriaDibujada ? altoBateria(bateriaDibujada) : 0) + (showPlace && project.boards.some((x) => placeOf(x)) ? 13 : 0), legend.length ? 80 + legend.length * LEGEND_ROW : 0);
   const full: ViewBox = { x: 0, y: 0, w: W, h: H };
   // The view is not state: a zoom or pan step (moveVb) moves the viewBox without drawing everything again.
   const view = useRef<ViewBox>(full);
@@ -2115,6 +2118,8 @@ export default function SystemDiagram({
                 // TCL and MDL on one line when it fits the slot, else one per line (a neighbouring end board's text must not run into it).
                 const dem = panel && !scTab ? (() => { const p = panelSummary(project, panel); return demandLines(fmtFixed(p.tclKw, 2), fmtFixed(p.mdlKw, 2), LEAF_W - 6); })() : undefined;
                 const demX = dem && dem.length > 1 ? 13 : 0;
+                // The battery of a solar system hangs from its inverter, and the circuit's texts go below it.
+                const bat = !panel && !study ? bateriaEn(project, f) : undefined, el = ex + (bat ? altoBateria(bat) : 0);
                 // Fault points on the end board (F4A…) and on its final circuits (F5…), which are not drawn: marks beside the symbol, clear of the labels.
                 const endMarks = panel ? (faultPoints ?? []).filter((p) => (!p.feederId && p.boardId === panel.id) || (p.feederId && project.feeders.find((c) => c.id === p.feederId)?.boardId === panel.id)) : [];
                 return (
@@ -2130,38 +2135,39 @@ export default function SystemDiagram({
                   ) : iec ? (
                     <>
                       <line x1={n.x} y1={y + 76 + ex} x2={n.x} y2={y + 84 + ex} className="ln" />
-                      <LoadSym x={n.x} y={y + 94 + ex} type={loadTypeOf(f)} motor={isMotor(f)} fireFighting={loadTypeOf(f) === 'fire-pump'} />
+                      <Sym id={circuitSymbolOf(f)} x={n.x} y={y + 94 + ex} s={SYM_SCALE.load} />
                     </>
                   ) : (
                     <>
                       <circle cx={n.x} cy={y + 94 + ex} r="18" className={`load ${status}`} />
                       <g transform={`translate(${n.x} ${y + 94 + ex})`} className={`icon ${status}`}>
-                        <LoadIcon type={loadTypeOf(f)} />
+                        <LoadIcon type={loadTypeOf(f)} battery={f.generation && f.genKind === 'battery'} />
                       </g>
                     </>
                   )}
-                  <text className="b lod-name" x={n.x} y={y + 132 + ex} textAnchor="middle" data-fit-width={cadSlot - 6}>{trunc(panel?.id ?? f.id, 16)}</text>
-                  <text className="m" x={n.x} y={y + 146 + ex} textAnchor="middle">{trunc(panel ? panel.name : f.name, 19)}</text>
-                  {(!scTab || (!panel && (isMotor(f) || f.generation))) && <text x={n.x} y={y + 160 + ex} textAnchor="middle" data-fit-width={cadSlot - 6}>
+                  {bat && <BateriaSym x={n.x} y={y + (iec ? 108 : 112) + ex} b={bat} />}
+                  <text className="b lod-name" x={n.x} y={y + 132 + el} textAnchor="middle" data-fit-width={cadSlot - 6}>{trunc(panel?.id ?? f.id, 16)}</text>
+                  <text className="m" x={n.x} y={y + 146 + el} textAnchor="middle">{trunc(panel ? panel.name : f.name, 19)}</text>
+                  {(!scTab || (!panel && (isMotor(f) || f.generation))) && <text x={n.x} y={y + 160 + el} textAnchor="middle" data-fit-width={cadSlot - 6}>
                     {panel ? dem![0] : f.componentId && project.components?.some((c) => c.id === f.componentId) ? trunc(componentLabel(project, project.components!.find((c) => c.id === f.componentId)!, f), 30) : f.kvar ? tr`${f.capSteps && f.capSteps > 1 ? `${f.capSteps} × ${+(f.kvar / f.capSteps).toFixed(1)}` : f.kvar} kvar${f.detunedPct ? tr` · ${f.detunedPct}% det.` : ''}` : tr`${dewa && !scTab && !f.generation ? tr`TCL : ${fmtFixed(f.loadKw, 2)}` : fmtFixed(scTab ? f.loadKw : f.loadKw * f.demandFactor, 0)} kW${f.generation ? tr(' gen') : ''}${isMotor(f) ? ` · ${starterInfo(starterOf(f)).short}` : ''}`}
                     {!layers?.current && !panel && !scTab && ` · ${r ? fmtFixed(r.ib, 0) : '–'} A`}
                   </text>}
-                  {dem && dem.length > 1 && <text x={n.x} y={y + 173 + ex} textAnchor="middle" data-fit-width={cadSlot - 6}>{dem[1]}</text>}
-                  {panelPlace && <text className="m" x={n.x} y={y + 173 + demX + ex} textAnchor="middle" data-fit-width={cadSlot - 6}>{panelPlace}</text>}
+                  {dem && dem.length > 1 && <text x={n.x} y={y + 173 + el} textAnchor="middle" data-fit-width={cadSlot - 6}>{dem[1]}</text>}
+                  {panelPlace && <text className="m" x={n.x} y={y + 173 + demX + el} textAnchor="middle" data-fit-width={cadSlot - 6}>{panelPlace}</text>}
                   {feederTags(f.id).map((t, i) => (
-                    <text key={t.text} x={n.x} y={y + 177 + demX + ex + (panelPlace ? 13 : 0) + i * 13} textAnchor="middle" className={`res ${t.cls}`}>{t.text}</text>
+                    <text key={t.text} x={n.x} y={y + 177 + demX + el + (panelPlace ? 13 : 0) + i * 13} textAnchor="middle" className={`res ${t.cls}`}>{t.text}</text>
                   ))}
-                  {!panel && vdView && f.generation && <text className="m" x={n.x} y={y + 177 + demX + ex + feederTags(f.id).length * 13} textAnchor="middle" data-fit-width={cadSlot - 6}>{tr`${f.genKind === 'wind' ? tr('turbine') : tr('inverter')} · rise case`}</text>}
-                  {!panel && msMotorLines(f).map((t, i) => <text key={t.text} x={n.x} y={y + 177 + ex + (feederTags(f.id).length + i) * 13} textAnchor="middle" className={`res ${t.cls}`}>{t.text}</text>)}
-                  {screenMarks && f.lengthToCheck && lenMark(n.x, y + 177 + demX + ex + (panelPlace ? 13 : 0) + feederTags(f.id).length * 13, true)}
+                  {!panel && vdView && f.generation && <text className="m" x={n.x} y={y + 177 + demX + el + feederTags(f.id).length * 13} textAnchor="middle" data-fit-width={cadSlot - 6}>{tr`${f.genKind === 'wind' ? tr('turbine') : tr('inverter')} · rise case`}</text>}
+                  {!panel && msMotorLines(f).map((t, i) => <text key={t.text} x={n.x} y={y + 177 + el + (feederTags(f.id).length + i) * 13} textAnchor="middle" className={`res ${t.cls}`}>{t.text}</text>)}
+                  {screenMarks && f.lengthToCheck && lenMark(n.x, y + 177 + demX + el + (panelPlace ? 13 : 0) + feederTags(f.id).length * 13, true)}
                   {panel && msView && (() => {
                     // The board's dip while the largest motor on it starts.
-                    const by = y + 177 + demX + ex + (panelPlace ? 13 : 0) + feederTags(f.id).length * 13;
+                    const by = y + 177 + demX + el + (panelPlace ? 13 : 0) + feederTags(f.id).length * 13;
                     return msBoardLines(panel.id).map((t, i) => <text key={t.text} x={n.x} y={by + i * 13} textAnchor="middle" className={`res ${t.cls}`}>{t.text}</text>);
                   })()}
                   {panel && vdView && (() => {
                     // The board's drop from the transformer, then its worst final circuit as a dashed stub with its total against the limit.
-                    const by = y + 177 + demX + ex + (panelPlace ? 13 : 0) + feederTags(f.id).length * 13;
+                    const by = y + 177 + demX + el + (panelPlace ? 13 : 0) + feederTags(f.id).length * 13;
                     const lines = vdBoardLines(panel.id), du = vdView.du && lines.length > 0 ? 1 : 0;
                     return (
                       <g className="vd-board">
