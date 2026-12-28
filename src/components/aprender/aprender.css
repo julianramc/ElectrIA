@@ -151,6 +151,7 @@
 .cu-final .ed-boton { justify-self: start; }
 
 @media (max-width: 760px) {
+  .or-tabla tr:has([data-ap-toca]) { outline-offset: 4px; }
   .cu-modulos { columns: 1; }
   #cu-curso ~ .ed-boton { width: 100%; margin: 4px 0 10px; }
   .cu-lista > div { grid-template-columns: minmax(0, 1fr); gap: 0; }

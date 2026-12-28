@@ -2260,7 +2260,7 @@ export default function App() {
       {marco && practica && (view !== 'help' || practica.hechas === practica.de.tareas.length) && (
         <Tira practica={practica.de} hechas={practica.hechas} vista={creando ? 'projects' : view} botonFin={practica.leccion ? 'Volver a la lección' : 'Volver a Aprender'} onIr={setView} onSalir={() => salirDePractica(false)} onFin={() => salirDePractica(true)} />
       )}
-      {marco && <Aviso texto={status} />}
+      {marco && <Aviso texto={enPasos ? status.replace(/\s*Presiona Calcular \(F5\)\.?$/, '') : status} /> /* en los pasos los resultados se actualizan solos */}
       {!marco && <div className="top">
         <div className="brand">
           <img className="brand-mark" src="icon.svg" alt="" />
