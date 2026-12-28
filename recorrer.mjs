@@ -11,4 +11,6 @@ for (const g of lista) {
   console.log('GUIA', JSON.stringify(await ev(`(() => { const c = document.querySelector('canvas'), h = document.querySelector('h2'); let gl = null; try { gl = !!c && c.width > 0; } catch {} return { titulo: h?.innerText, en3d: gl, pasos: document.querySelectorAll('input[type=checkbox]').length, letras: document.body.innerText.length, creg: /CREG 174/.test(document.body.innerText) } })()`)));
   await toca('Todas las guías'); await dormir(900);
 }
+await ev('location.reload()'); await dormir(4000);
+for (const b of ['Respaldo de todo', 'Ingeniero junior']) { console.log('TOCA', await toca(b)); await dormir(2000); console.log('GUIA', JSON.stringify(await ev(`(document.querySelector('[role=dialog], .ed-panel, .ed-junior') ?? document.body).innerText.slice(0, 200)`))); await ev('location.reload()'); await dormir(4000); }
 process.exit(0);
