@@ -6,7 +6,8 @@ import type { DatosEsquema } from '../ui/design';
 import { retie } from './comun';
 import { cadena, idsPaneles, idsSerie, techoSolar } from './solar3d';
 import {
-  APAGADO_RAPIDO, AVISO_SOLAR, CABLE_SOLAR, CANALIZACION, CREG_174, FUENTE_EPM, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_LEIDA, PARAR_SOLAR, PASO_ISLA, pasosPaneles, pasosTablero, pasosTecho, PERMISO_RED, RAYOS, ROTULO_PANELES, TECHO
+  APAGADO_RAPIDO, AVISO_SOLAR, BARRAJE, CABLE_SOLAR, CADENAS_PARALELO, CANALIZACION, CREG_174, DESEQUILIBRIO, EQUIPO_APAGADO, FUENTE_EPM, HERRAMIENTAS_SOLAR, materialesTecho, ntc, NTC_PANELES, ntcRevisada, PARAR_SOLAR, PASO_ISLA, pasosPaneles, pasosTablero, pasosTecho, PERMISO_RED, RAYOS,
+  ROTULO_BREAKER, ROTULO_PANELES, SIN_BANO, TECHO, TIERRA_JUNTO, TOPE_CADENA
 } from './solarComun';
 import type { Guia } from './tipos';
 
@@ -119,8 +120,10 @@ export const SOLAR_RED: Guia = {
         {
           titulo: 'Los tamaños', puntos: [
             'Paneles en serie: la suma de sus Voc en la madrugada más fría debe quedar por debajo del voltaje máximo del inversor. Con el techo caliente, la suma de sus Vmp debe quedar por encima del mínimo del MPPT. La página Solar de tu proyecto hace las dos cuentas.',
+            TOPE_CADENA, CADENAS_PARALELO,
             `Breaker del inversor: 1,25 veces su corriente. Uno de 5 kW a ${v} V da ${x.corriente} A, y lleva breaker de ${x.breaker} A y cable de cobre ${x.calibre} AWG.`,
-            `Barraje del tablero: 1,25 veces la corriente del inversor más el breaker principal no puede pasar del 120 % del barraje, y eso solo con el breaker solar en la punta opuesta al principal. En otro puesto el límite es el 100 %. Con barraje y principal de 100 A quedan ${numeroEs(b.quedan_A, 0)} A, y uno de 5 kW pide ${numeroEs(b.pide_A, 0)}: ${b.cumple ? 'cabe' : 'no cabe, y toca cambiar el tablero o conectarse antes del principal'}. La página Solar de tu proyecto revisa el tuyo.`,
+            `Barraje del tablero: ${BARRAJE}. Con barraje y principal de 100 A quedan ${numeroEs(b.quedan_A, 0)} A, y uno de 5 kW pide ${numeroEs(b.pide_A, 0)}: ${b.cumple ? 'cabe' : 'no cabe, y toca bajar el principal si la carga lo permite, cambiar el tablero o conectarse antes del principal, con su protección a 3 m o menos'}. La página Solar de tu proyecto revisa el tuyo.`,
+            ...(red === '208' ? [DESEQUILIBRIO] : []),
             'Caída de tensión: 3 % o menos entre el inversor y el punto de conexión.', APAGADO_RAPIDO, RAYOS
           ]
         },
@@ -131,7 +134,7 @@ export const SOLAR_RED: Guia = {
       montaje: montaje(red, techo),
       materiales: [
         'Paneles iguales: misma marca, modelo y potencia', ...materialesTecho(techo),
-        `Inversor de conexión a red para ${v} V y 60 Hz, con certificado de producto, protección anti-isla y de arco eléctrico (AFCI)`,
+        `Inversor de conexión a red para ${v} V y 60 Hz, con certificado de producto, protección anti-isla, de arco eléctrico (AFCI) y de falla a tierra`, EQUIPO_APAGADO,
         'Caja de continua: seccionador de dos polos para el Voc de la cadena y DPS para fotovoltaica. Si el inversor ya los trae adentro, la caja sobra',
         CABLE_SOLAR, 'Conectores MC4 de la misma marca que los del panel, con sus tapas',
         `Breaker de dos polos del mismo tablero y cable de cobre: ${x.breaker} A y ${x.calibre} AWG para 5 kW`,
@@ -142,7 +145,7 @@ export const SOLAR_RED: Guia = {
         {
           titulo: '1. Techo y pared', pasos: [
             ...pasosTecho(techo),
-            { id: 'colgar', titulo: 'Cuelga el inversor y la caja', detalle: 'En una pared firme que no se queme, a la sombra y a la vista del tablero. El inversor va vertical, con 30 a 50 cm libres a los lados, arriba y abajo. Mientras más cerca del tablero, menos caída de tensión.' }
+            { id: 'colgar', titulo: 'Cuelga el inversor y la caja', detalle: 'En una pared firme que no se queme, a la sombra y a la vista del tablero. El inversor va vertical, con 30 a 50 cm libres a los lados, arriba y abajo. Mientras más cerca del tablero, menos caída de tensión. ' + SIN_BANO }
           ]
         },
         {
@@ -152,7 +155,7 @@ export const SOLAR_RED: Guia = {
         },
         {
           titulo: '3. Conectar', pasos: [
-            { id: 'tierra', titulo: 'Conexión 1: la tierra de todo', resalta: ['tierra', 'tierra-caja', 'tierra-paneles', 'n-tierra'], detalle: 'Une los rieles y los marcos con un solo cable verde y bájalo a la caja de continua. La caja y el inversor siguen hasta el barraje de tierra del tablero. Va de primera y completa.', cuidado: 'A tierra van los marcos y las cajas. El + y el − de los paneles nunca, salvo que el instructivo del inversor lo pida.' },
+            { id: 'tierra', titulo: 'Conexión 1: la tierra de todo', resalta: ['tierra', 'tierra-caja', 'tierra-paneles', 'n-tierra'], detalle: 'Une los rieles y los marcos con un solo cable verde y bájalo a la caja de continua. ' + TIERRA_JUNTO + ' La caja y el inversor siguen hasta el barraje de tierra del tablero. Va de primera y completa.', cuidado: 'A tierra van los marcos y las cajas. El + y el − de los paneles nunca, salvo que el instructivo del inversor lo pida.' },
             { id: 'continua', titulo: 'Conexión 2: la continua, de la caja al inversor', resalta: ['mas-inversor', 'menos-inversor', 'n-continua'], detalle: 'Rojo del + de la caja al + del inversor, y negro del − al −. El seccionador sigue abierto y los paneles sin conectar, así que no hay voltaje.', cuidado: 'Revisa la polaridad dos veces. Al revés puedes dañar el inversor.' },
             { id: 'fase', titulo: 'Conexión 3: las dos fases, al tablero', resalta: ['fase', 'fase-2', 'n-alterna'], detalle: `L1 y L2 del inversor van a un breaker nuevo de dos polos, abajo. Ponlo en el extremo del barraje contrario al principal. Colores: ${fases(red).join(' y ')}. Si tu inversor marca L y N, van igual a las dos fases; si pide un neutro aparte, llévalo al barraje de neutro.`, cuidado: 'Usa un breaker del mismo tablero que sirva para alimentarse al revés: los que dicen "Line" y "Load" no sirven aquí.' }
           ]
@@ -160,7 +163,7 @@ export const SOLAR_RED: Guia = {
         { titulo: '4. Paneles', pasos: pasosPaneles(4, PANELES, [...idsSerie(PANELES), 'mas', 'menos', 'n-paneles']) },
         {
           titulo: '5. Rotular y encender', pasos: [
-            { id: 'rotulos', titulo: 'Pon los rótulos', detalle: `${ROTULO_PANELES} En el breaker escribe: "Alimentado por el sistema solar. No mover de lugar".` },
+            { id: 'rotulos', titulo: 'Pon los rótulos', detalle: `${ROTULO_PANELES} ${ROTULO_BREAKER}` },
             { id: 'encender', titulo: 'Enciende: primero la alterna', detalle: `Con la conexión aprobada, sube el principal y luego el breaker del inversor. Después cierra el seccionador de continua. En la pantalla escoge la red de ${v} V y 60 Hz. Se demora unos minutos en sincronizarse.` },
             PASO_ISLA,
             { id: 'apagar', titulo: 'Aprende a apagarlo', detalle: 'Primero el breaker de alterna, que le quita la carga, y después el seccionador de continua. Antes de abrir el inversor espera el tiempo que dice su etiqueta, porque adentro queda carga.', cuidado: 'Jamás sueltes un MC4 con el inversor trabajando.' }
@@ -175,9 +178,9 @@ export const SOLAR_RED: Guia = {
         { sintoma: 'Marca falla de arco', revisar: 'Un conector flojo o mal prensado. Hasta encontrarlo no lo reinicies: es lo que inicia un incendio.' },
         { sintoma: 'Produce menos de lo calculado', revisar: 'Sombra, polvo o un panel dañado. Mide la corriente de cada cadena con la pinza y compara.' }
       ],
-      referencias: [retie('3.17.23'), retie('3.17.21'), retie('3.18.3'), retie('3.17.14'), retie('Tabla 3.5.b'), ntc('690'), ntc('705.12'), CREG_174],
+      referencias: [retie('3.17.23'), retie('3.17.21'), retie('3.18.3'), retie('3.17.14'), retie('Tabla 3.5.b'), ...NTC_PANELES, ntc('705.12'), ntc('705.60(B)'), CREG_174],
       fuentes: ['Growatt MIN 2500-6000TL-X y MIN 3-11.4kTL-XH-US', 'Stäubli, conectores MC4', 'LONGi, instalación de paneles', 'Enstall ClickFit EVO, estructura', 'Enel Colombia, guía de autogeneración 2026', FUENTE_EPM],
-      salvedad: NTC_LEIDA
+      salvedad: ntcRevisada('artículos 690 y 705')
     };
   }
 };
