@@ -13,7 +13,7 @@ on:
         description: 'tarea=preguntas|redactar|vectores modelo=id partes=N semilla=N'
         default: 'tarea=preguntas modelo=gemma-4-e4b partes=16'
   push:
-    branches: [ia-datos, ia-vectores]
+    branches: [ia-datos, ia-vectores, pruebas/comparar-modelos]
 
 permissions:
   contents: read

@@ -9,7 +9,7 @@ on:
         description: 'banco=examen|banco|ajuste modelos=id,id partes=N grupo=norma,calculo'
         default: 'banco=examen modelos=todos partes=3'
   push:
-    branches: [medir-ia]
+    branches: [medir-ia, pruebas/comparar-modelos]
 
 permissions:
   contents: read
