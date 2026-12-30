@@ -25,6 +25,18 @@ describe('Android app', () => {
   });
 });
 
+describe('the folder with the AI models that all apps share', () => {
+  const manifest = read('android/app/src/main/AndroidManifest.xml'), java = read('android/app/src/main/java/co/electria/app/CarpetaModelos.java'), guia = read('docs/modelo-compartido.md');
+  it('says the same in the code, the manifest and the guide for other apps', () => {
+    const [accion, carpeta] = [/LIBERAR = "([\w.]+)"/, /NOMBRE = "(\w+)"/].map((r) => r.exec(java)![1]);
+    expect(manifest.split(`<action android:name="${accion}" />`)).toHaveLength(3); // la recibe y la busca
+    for (const x of [accion, carpeta, 'MANAGE_EXTERNAL_STORAGE']) expect(guia).toContain(x);
+  });
+  it('asks for no other permission', () => {
+    expect([...manifest.matchAll(/uses-permission android:name="android\.permission\.(\w+)"/g)].map((m) => m[1])).toEqual(['INTERNET', 'MANAGE_EXTERNAL_STORAGE']);
+  });
+});
+
 describe('Android APK workflow', () => {
   it('runs by hand and on every pull request, with read-only access', () => {
     expect(workflow).toMatch(/\non:\n {2}workflow_dispatch:\n {2}pull_request:\n/);

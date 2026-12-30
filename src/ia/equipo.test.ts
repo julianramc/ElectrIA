@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { encender, MotorApagado, sinGpu, type Equipo } from './equipo';
+import { encender, MotorApagado, MotorOcupado, sinGpu, type Equipo } from './equipo';
 import { MODELOS, direccionDe, recomendado } from './modelos';
 import type { Peticion } from './motor';
 import { cuerpoOllama, equipoPC, leerOllama, nombreOllama, type PuenteIA } from './pc';
@@ -58,6 +58,13 @@ describe('encender el modelo', () => {
     await expect(m.pedir(pedido)).rejects.toThrow(/sin memoria/);
     expect(sinGpu('b1/x.gguf')).toBe(false);
   });
+
+  it('si otra app está usando la IA lo dice, sin culpar al chip gráfico', async () => {
+    const e = equipoDe([], () => { throw new MotorOcupado('Otra app está usando la IA'); });
+    await expect(encender(e, 'x.gguf', 'b1')).rejects.toThrow(/Otra app/);
+    expect(e.encendidos).toEqual([true]);
+    expect(sinGpu('b1/x.gguf')).toBe(false);
+  });
 });
 
 describe('los modelos que se ofrecen', () => {
@@ -75,6 +82,15 @@ describe('los modelos que se ofrecen', () => {
 });
 
 describe('el celular', () => {
+  it('separa lo que se usa, lo que sobra y lo que quedó a medias', async () => {
+    const [grande, chico] = MODELOS, compartida = { existe: true, permiso: true, carpeta: 'ModelosIA' };
+    const estado = () => Promise.resolve({ motor: true, ram: 12e9, ramLibre: 5e9, espacio: 9e9, celular: 'x', procesador: 'y', descargas: [], compartida, modelos: [
+      { archivo: grande.archivo, bytes: grande.bytes, compartido: true }, { archivo: grande.archivo, bytes: grande.bytes, compartido: false, repetido: true },
+      { archivo: chico.archivo, bytes: 1e9, compartido: true }, { archivo: 'mio.gguf', bytes: 5, compartido: false }] });
+    expect(await equipoTelefono({ estado } as never).estado()).toMatchObject({
+      modelos: [{ archivo: grande.archivo, compartido: true }, { archivo: 'mio.gguf' }], sobran: [{ archivo: grande.archivo, bytes: grande.bytes }], incompletos: [chico.archivo], compartida });
+  });
+
   it('le habla al motor y traduce lo que falla', async () => {
     const pedir = vi.fn(({ cuerpo }: { cuerpo: string }) => Promise.resolve({ estado: 200, cuerpo: JSON.stringify({ choices: [{ message: { content: `<think>x</think>${JSON.parse(cuerpo).messages[0].content}!` } }] }) })), cancelar = vi.fn(() => Promise.resolve());
     const e = equipoTelefono({ pedir, cancelar } as never);
