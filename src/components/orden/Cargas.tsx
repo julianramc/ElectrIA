@@ -64,7 +64,7 @@ function Detalle({ p, fila, cambiar, onGuia, onRetie, onTablaCompleta, onAbrirTa
               <CampoLista etiqueta="Breaker" valor={String(f.breakerRatingA)} opciones={[...new Set([...INTERRUPTORES_A.filter((a) => a <= 400), f.breakerRatingA])].sort((a, b) => a - b).map((a): [string, string] => [String(a), `${a} A`])} onCambio={(v) => edita({ breaker_A: +v })} />
               <CampoLista etiqueta="Cable" valor={String(f.cableCsaMm2)} opciones={cables().map((c): [string, string] => [String(c.csaMm2), sizeText(c.csaMm2)])} onCambio={(v) => edita({ cable_mm2: +v })} />
             </div>
-            {f.manualSize && <Boton onClick={() => edita({ automatico: true })}>Que los escoja la app</Boton>}
+            {f.manualSize && <Boton onClick={() => edita({ automatico: true })}>Que lo escoja la app</Boton>}
           </div>
         </details>
       )}

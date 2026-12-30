@@ -9,10 +9,11 @@ import './aprender.css';
 
 const nombre = (e: Element) => (e.querySelector(e.matches('label') ? '.ed-etiqueta' : 'b') ?? e).textContent?.trim();
 const aLaVista = (e: Element) => (typeof e.checkVisibility === 'function' ? e.checkVisibility() : true);
+const enPantalla = (e: Element) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; };
 /** Lo que hay que tocar: el último de los nombres que esté en la pantalla. */
 export function buscarToque(nombres: readonly string[], en: ParentNode = document): Element | undefined {
   const hay = [...en.querySelectorAll('button, summary, label.ed-campo')].filter((e) => !e.closest('.ap-tira, .or-barra'));
-  for (const n of [...nombres].reverse()) { const e = hay.find((x) => nombre(x) === n && aLaVista(x)); if (e) return e; }
+  for (const n of [...nombres].reverse()) { const van = hay.filter((x) => nombre(x) === n && aLaVista(x)); if (van.length) return van.find((x) => x.closest('.or-pestanas')) ?? van.find(enPantalla) ?? van[0]; } // la pestaña antes que el paso del mismo nombre
   return undefined;
 }
 const MARCA = 'data-ap-toca';
@@ -21,7 +22,13 @@ function useSenal(nombres: readonly string[] | undefined) {
   useEffect(() => {
     if (!llave) return undefined;
     const quitar = (salvo?: Element) => document.querySelectorAll(`[${MARCA}]`).forEach((e) => { if (e !== salvo) e.removeAttribute(MARCA); });
-    const poner = () => { const e = buscarToque(llave.split('|')); quitar(e); e?.setAttribute(MARCA, ''); };
+    let antes: Element | undefined;
+    const poner = () => {
+      const e = buscarToque(llave.split('|'));
+      quitar(e); e?.setAttribute(MARCA, '');
+      if (e && e !== antes && !enPantalla(e)) e.scrollIntoView?.({ block: 'center', behavior: 'smooth' }); // una sola vez por cada cosa: después manda quien usa la app
+      antes = e;
+    };
     poner();
     const t = setInterval(poner, 400); // la pantalla cambia sola: menús, paneles, filas nuevas
     return () => { clearInterval(t); quitar(); };

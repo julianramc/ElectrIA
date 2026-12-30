@@ -1,21 +1,23 @@
 import { useState } from 'react';
 import { ArrowRight, Check, Search } from 'lucide-react';
 import { AYUDAS, buscarAyuda, NOMBRE_GRUPO, type GrupoAyuda } from '../../aprender/comoSeHace';
+import { LECCIONES, type Leccion } from '../../aprender/curso';
 import { PRIMERA_CASA } from '../../aprender/primeraCasa';
 import type { Hecho } from '../../aprender/progreso';
 import { PASOS } from '../../orden/mapa';
 import type { MainView } from '../../views';
 import { Boton } from '../../ui/design';
 import { ListaAyudas } from './Ayudas';
+import Curso from './Curso';
 import './aprender.css';
 
-/** Aprender: la guía para usar la app. */
+/** Aprender: la guía para usar la app, el curso y las ayudas. */
 
 const GRUPOS = Object.keys(NOMBRE_GRUPO) as GrupoAyuda[];
 
-export default function Aprender({ progreso, enCurso, onEmpezar, onIr, onNovedades, onAyudaCompleta }: {
+export default function Aprender({ progreso, enCurso, onLeccion, onEmpezar, onIr, onNovedades, onAyudaCompleta }: {
   progreso: Record<string, Hecho>; /** En qué tarea va la primera casa, si está empezada. */ enCurso?: number;
-  onEmpezar: () => void; onIr: (v: MainView) => void; onNovedades: () => void; /** La ayuda de la cinta: el recorrido por etapas y los atajos. */ onAyudaCompleta: () => void;
+  onLeccion: (id: string) => void; onEmpezar: () => void; onIr: (v: MainView) => void; onNovedades: () => void; /** La ayuda de la cinta: el recorrido por etapas y los atajos. */ onAyudaCompleta: () => void;
 }) {
   const [texto, setTexto] = useState(''), hallados = texto.trim() ? buscarAyuda(texto) : undefined, hecha = !!progreso[PRIMERA_CASA.id]?.practica, n = PRIMERA_CASA.tareas.length;
   return (
@@ -30,6 +32,7 @@ export default function Aprender({ progreso, enCurso, onEmpezar, onIr, onNovedad
         <Boton principal={!hecha || enCurso !== undefined} onClick={onEmpezar}>{enCurso !== undefined ? `Seguir en la ${enCurso + 1} de ${n}` : hecha ? 'Hacerla otra vez' : 'Empezar'}<ArrowRight size={18} aria-hidden="true" /></Boton>
         <ol className="ap-ruta" aria-label="Los cinco pasos">{PASOS.map((p) => <li key={p.id}><i aria-hidden="true">{p.numero}</i><b>{p.nombre}</b><span>{p.paraQue}</span></li>)}</ol>
       </section>
+      <Curso progreso={progreso} onAbrir={onLeccion} />
       <section>
         <div className="or-inicio-titulo">
           <h2>Cómo se hace</h2><span className="or-hueco" />
@@ -43,12 +46,19 @@ export default function Aprender({ progreso, enCurso, onEmpezar, onIr, onNovedad
   );
 }
 
-/** En el inicio, para quien no la ha hecho. */
-export function TarjetaAprender({ onEmpezar }: { onEmpezar: () => void }) {
-  return (
+/** En el inicio: primero la guía, y después la lección que sigue. Con todo hecho, no sale. */
+export function TarjetaAprender({ primera, sigue, onEmpezar, onLeccion }: { primera: boolean; sigue?: Leccion; onEmpezar: () => void; onLeccion: (id: string) => void }) {
+  if (primera) return (
     <>
       <h2>Aprende a usarla</h2>
       <div className="or-seguir"><div className="or-seguir-fila"><div><b>Haz tu primera casa</b><p>La app te dice qué tocar, paso a paso, y revisa que quede bien.</p></div><Boton onClick={onEmpezar}>Empezar</Boton></div></div>
+    </>
+  );
+  if (!sigue) return null;
+  return (
+    <>
+      <h2>Sigue el curso</h2>
+      <div className="or-seguir"><div className="or-seguir-fila"><div><b>{sigue.titulo}</b><p>Lección {LECCIONES.indexOf(sigue) + 1} de {LECCIONES.length}. {sigue.aprendes}</p></div><Boton onClick={() => onLeccion(sigue.id)}>Abrir</Boton></div></div>
     </>
   );
 }

@@ -17,7 +17,7 @@ import { connectedPhaseKw } from '../calc/panelDemand';
 import { quickFixes } from '../calc/quickFix';
 import type { Estado, Ref } from '../calc/resultado';
 import { entreFases, esTrifilar, faseNeutro_V, fasesDe } from '../calc/sistema';
-import { boardDemandKva, recommend } from '../calc/sizing';
+import { boardDemandKva, icuSteps, recommend } from '../calc/sizing';
 import { setRcbo } from '../model/elcbs';
 import { addCircuit, updateCircuit } from '../model/schedule';
 import type { Feeder, Phase, PointType, Project } from '../types';
@@ -34,10 +34,16 @@ export interface Problema { estado: Exclude<Estado, 'cumple'>; texto: string; ar
 
 const cambia = (id: string, patch: Partial<Feeder>) => (p: Project): Project => updateCircuit(p, id, patch);
 
-/** En unas tomas, el GFCI va en el tomacorriente; en un equipo fijo, el diferencial va en el breaker. */
+/** En los tomas, el GFCI va en el tomacorriente; en un equipo fijo, el diferencial va en el breaker. */
 const ponerProteccionTierra = (p: Project, f: Feeder): Problema['arreglo'] => (datosTierra(p, f).carga === 'tomas'
   ? { nombre: 'Poner GFCI en el toma', aplicar: (q) => ({ ...q, feeders: q.feeders.map((x) => (x.id === f.id ? { ...x, tierra: { ...x.tierra, enToma: true } } : x)) }) }
   : { nombre: `Usar breaker con diferencial de ${PERSONAS_mA} mA`, aplicar: (q) => setRcbo(q, f.id, true, PERSONAS_mA) });
+
+/** Breakers que corten el cortocircuito del tablero: se cambian todos los que no alcanzan, porque el corto es el mismo para los que salen de ahí. */
+const masCorte = (boardId: string, corto_kA: number | undefined): Problema['arreglo'] => {
+  const kA = icuSteps().find((k) => k >= (corto_kA ?? Infinity));
+  return kA === undefined ? undefined : { nombre: `Usar breakers de ${n(kA, 0)} kA en ${boardId}`, aplicar: (q) => ({ ...q, feeders: q.feeders.map((x) => (x.boardId === boardId && x.breakerIcuKa < kA ? { ...x, breakerIcuKa: kA } : x)) }) };
+};
 
 /** Lo que no cumple o le falta a un circuito, según el motor, el RETIE y la NTC 2050. Vacío: cumple. */
 export function problemas(p: Project, f: Feeder, r: FeederResult = evaluateFeeder(p, f)): Problema[] {
@@ -64,7 +70,7 @@ export function problemas(p: Project, f: Feeder, r: FeederResult = evaluateFeede
   const retie = f.generation ? undefined : regulacionCircuito(p, f).valor?.limites.find((l) => l.obligatorio && l.estado === 'no-cumple');
   if (retie) no(`La tensión cae ${n(retie.caida_pct)} % en ${retie.id === 'acometida' ? 'la acometida' : 'los alimentadores y el ramal'}, y el RETIE permite ${n(retie.limite_pct, 1)} %.`, bueno('cable'));
   else if (r.vdStatus === 'bad') no(`La tensión cae ${n(r.vdTotalPct)} % desde la red, y el límite del proyecto es ${n(p.vdLimitPct, 1)} %.`, bueno('cable'));
-  if (r.icuStatus === 'bad') no(`El breaker corta hasta ${n(f.breakerIcuKa, 1)} kA y en ese tablero el cortocircuito es de ${n(r.breakerFaultKA, 1)} kA.`);
+  if (r.icuStatus === 'bad') no(`El breaker corta hasta ${n(f.breakerIcuKa, 1)} kA y en ese tablero el cortocircuito es de ${n(r.breakerFaultKA, 1)} kA.`, masCorte(f.boardId, r.breakerFaultKA));
   const t = tierraCircuito(p, f)?.resultado.valor;
   if (t?.estado === 'no-cumple') no(`Le falta protección de falla a tierra (GFCI o diferencial). ${t.motivos[0]?.texto ?? ''}`.trim(), propio ? ponerProteccionTierra(p, f) : undefined);
   const tubo = f.existing ? undefined : tuberiaCircuito(p, f);

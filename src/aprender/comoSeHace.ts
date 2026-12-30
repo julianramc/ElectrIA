@@ -20,7 +20,7 @@ export const AYUDAS: readonly Ayuda[] = [
 
   { id: 'circuito', grupo: 'cargas', titulo: 'Agregar un circuito', vista: 'cargas', tambien: 'tomas luces ducha equipo', pasos: ['En Cargas, toca «Agregar circuito» y escoge qué alimenta.', 'Escribe cuántas salidas tiene, los vatios de cada una y los metros de cable.', 'La app pone el breaker, el cable, la tierra y la caída.'] },
   { id: 'por-que', grupo: 'cargas', titulo: 'Saber por qué lleva ese cable', vista: 'cargas', tambien: 'calibre explicación norma', pasos: ['Toca el circuito en la tabla.', 'Abre «Por qué este cable»: sale la cuenta, el calibre anterior y por qué no sirve.'] },
-  { id: 'a-mano', grupo: 'cargas', titulo: 'Poner el breaker o el cable a mano', vista: 'cargas', tambien: 'fijar calibre manual automático', pasos: ['Toca el circuito y abre «Escoger breaker y cable a mano».', 'Si no cumple, sale en rojo.', 'Con «Que los escoja la app» vuelve a ser automático.'] },
+  { id: 'a-mano', grupo: 'cargas', titulo: 'Poner el breaker o el cable a mano', vista: 'cargas', tambien: 'fijar calibre manual automático', pasos: ['Toca el circuito y abre «Escoger breaker y cable a mano».', 'Si no cumple, sale en rojo.', 'Con «Que lo escoja la app» vuelve a ser automático.'] },
   { id: 'balancear', grupo: 'cargas', titulo: 'Emparejar las fases', vista: 'cargas', tambien: 'balance desbalance repartir', pasos: ['El desbalance está abajo de la tabla; en el celular, arriba.', 'Toca «Balancear»: los circuitos cambian de puesto y de fase.'] },
   { id: 'tablero', grupo: 'cargas', titulo: 'Agregar otro tablero', vista: 'cargas', tambien: 'subtablero segundo piso', pasos: ['En Cargas, toca «+ Tablero».', 'Queda alimentado desde el primero. Los metros de su cable se escriben en el alimentador.'] },
   { id: 'tubo', grupo: 'cargas', titulo: 'Llevar varios circuitos por un tubo', vista: 'load-schedule', tambien: 'tubería compartida canalización agrupar conduit', pasos: ['En Cargas, abre «Tabla completa».', 'Baja hasta «Juntar circuitos en una tubería» y marca los que van juntos.', 'La app cuenta los conductores, sube los calibres que ya no alcanzan y escoge el tubo.'] },
@@ -50,7 +50,7 @@ export const AYUDAS: readonly Ayuda[] = [
 
 /** Qué es cada cosa de la tabla de Cargas. */
 export const CAMPOS_CARGAS: readonly [string, string][] = [
-  ['Un circuito por fila', 'Es lo que protege un solo breaker: las luces de una zona, unas tomas o un equipo grande.'], ['Salidas y vatios', 'Cuántas luces, tomas o equipos tiene y cuántos vatios gasta cada uno. Los de un equipo están en su placa.'],
+  ['Un circuito por fila', 'Es lo que protege un solo breaker: las luces de una zona, unos tomas o un equipo grande.'], ['Salidas y vatios', 'Cuántas luces, tomas o equipos tiene y cuántos vatios gasta cada uno. Los de un equipo están en su placa.'],
   ['El largo', 'Los metros de cable desde el tablero hasta la última salida, por donde va el tubo y no en línea recta.'], ['Lo que pone la app', 'El breaker, el cable, la tierra y la caída. Si cambias un vatio o un metro, los vuelve a escoger.'],
   ['El estado', 'Cumple: no hay nada que hacer. Revisar: falta un dato. No cumple: abre la fila, dice qué pasa y casi siempre trae el arreglo.'], ['Desbalance', 'Qué tan distinta es la carga de una fase y otra. Con «Balancear» se emparejan.']
 ];

@@ -47,6 +47,8 @@ function calcular(p: Project, run?: CalcRun): Revision {
     });
     for (const [i, t] of buildDashboard(p, run).todo.entries()) {
       if (t.clase === 'circuito' || t.clase === 'viejo' || t.clase === 'formularios') continue;
+      // Un banco de condensadores se recomienda; que no esté no hace que la instalación incumpla.
+      if (t.go?.view === 'pfc') { notas.push({ donde: 'Factor de potencia', texto: t.text }); continue; }
       if (t.clase === 'iec' || t.clase === 'red') { notas.push({ donde: t.clase === 'iec' ? 'Criterio IEC' : 'Cálculo de la red', texto: t.text }); continue; }
       if (t.status !== 'ok') pendientes.push({ id: `p-${i}`, estado: t.status === 'bad' ? 'no-cumple' : 'revisar', donde: t.go?.boardId ?? (t.go ? nombreDe(t.go.view) : 'Proyecto'), texto: t.text, ir: t.go ?? { view: 'datos' } });
     }
