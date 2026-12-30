@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, BookText, Calculator, ChevronRight, Copy, FolderOpen, HardHat, PencilRuler, Search, Settings2, Wrench, Zap, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookText, Calculator, ChevronRight, Copy, DatabaseBackup, FolderOpen, HardHat, PencilRuler, Search, Settings2, Wrench, Zap, type LucideIcon } from 'lucide-react';
 import { whenText, type ProjectMeta } from '../../model/projectStore';
 import { nombreDe, pasoDe, type Paso } from '../../orden/mapa';
 import { leerRecuerdo } from '../../orden/recuerdo';
@@ -13,15 +13,15 @@ const cuando = (t: number) => { const s = whenText(t); return s ? `Guardado ${s.
 
 export interface Abierto { nombre: string; vista: MainView; /** Ausente en un proyecto IEC, que no va por pasos. */ pasos?: Pasos; guardado: boolean }
 
-export default function Inicio({ compilacion = __COMPILACION__, lista, recientes, abierto, onNuevo, onIr, onSeguir, onAbrir, onAbrirArchivo, onEjemplo, onAjustes, onJunior, lateral, administrar }: {
+export default function Inicio({ compilacion = __COMPILACION__, lista, recientes, abierto, onNuevo, onIr, onSeguir, onAbrir, onAbrirArchivo, onEjemplo, onRespaldo, onAjustes, onJunior, lateral, administrar }: {
   /** Cuándo y de qué commit se armó esta copia. Solo la trae el APK. */ compilacion?: string;
   lista: ProjectMeta[]; recientes: string[]; /** El proyecto que está abierto ahora. */ abierto?: Abierto;
   onNuevo: () => void; onIr: (v: MainView) => void; /** Vuelve al proyecto abierto, a la pantalla que se pide. */ onSeguir: (v: MainView) => void;
-  onAbrir: (archivo: string) => void; onAbrirArchivo: () => void; onEjemplo: () => void; onAjustes: () => void; onJunior?: () => void;
+  onAbrir: (archivo: string) => void; onAbrirArchivo: () => void; onEjemplo: () => void; /** Guardar o traer todos los proyectos: con la app recién instalada es lo primero que se busca. */ onRespaldo: () => void; onAjustes: () => void; onJunior?: () => void;
   /** Lo que va junto a «Sigue donde ibas»: la guía de uso o el curso. */ lateral?: ReactNode;
   /** La lista completa, con filtros, estados, archivados y papelera. */ administrar: ReactNode;
 }) {
-  const [todo, setTodo] = useState(false), [buscar, setBuscar] = useState('');
+  const [todo, setTodo] = useState(false), [buscar, setBuscar] = useState(''), [completa, setCompleta] = useState(false);
   if (todo) return (
     <div className="or-inicio" lang="es">
       <div className="or-inicio-titulo"><button type="button" className="or-icono" onClick={() => setTodo(false)} aria-label="Volver al inicio"><ArrowLeft size={20} aria-hidden="true" /></button><h1>Administrar proyectos</h1></div>
@@ -29,7 +29,7 @@ export default function Inicio({ compilacion = __COMPILACION__, lista, recientes
     </div>
   );
   const activos = lista.filter((m) => !m.archivedAt), orden = [...recientes.map((f) => activos.find((m) => m.file === f)).filter((m): m is ProjectMeta => !!m), ...[...activos].sort((a, b) => b.updatedAt - a.updatedAt)].filter((m, i, a) => a.indexOf(m) === i);
-  const texto = buscar.trim().toLowerCase(), visibles = (texto ? orden.filter((m) => [m.name, m.owner, m.plotNo, ...(m.tags ?? [])].some((x) => x?.toLowerCase().includes(texto))) : orden).slice(0, texto ? 40 : 8);
+  const texto = buscar.trim().toLowerCase(), visibles = (texto ? orden.filter((m) => [m.name, m.owner, m.plotNo, ...(m.tags ?? [])].some((x) => x?.toLowerCase().includes(texto))) : orden).slice(0, texto ? 40 : completa ? undefined : 8);
   const ultimo = abierto ? undefined : orden[0], deUltimo = leerRecuerdo(ultimo?.id);
   const QUE: [LucideIcon, string, string, () => void][] = [
     [PencilRuler, 'Diseñar una instalación', 'Casa, local, transformador o solar, hasta la memoria y el presupuesto', onNuevo],
@@ -71,9 +71,10 @@ export default function Inicio({ compilacion = __COMPILACION__, lista, recientes
           <h2>Mis proyectos</h2><span className="or-hueco" />
           {activos.length > 8 && <label className="or-buscar"><Search size={16} aria-hidden="true" /><input type="search" placeholder="Buscar por nombre o propietario" value={buscar} onChange={(e) => setBuscar(e.target.value)} aria-label="Buscar un proyecto" /></label>}
           {(abierto || ultimo) && <button type="button" className="or-accion" onClick={onEjemplo}><Copy size={16} aria-hidden="true" />Casa de ejemplo</button>}
+          <button type="button" className="or-accion" onClick={onRespaldo}><DatabaseBackup size={16} aria-hidden="true" />Respaldo de todo</button>
           <button type="button" className="or-accion" onClick={() => setTodo(true)}>Administrar</button>
         </div>
-        {visibles.length === 0 ? <p className="or-suave">{texto ? 'Ningún proyecto tiene ese nombre.' : 'Todavía no has guardado ninguno. El que hagas queda aquí al guardarlo.'}</p> : (
+        {visibles.length === 0 ? <p className="or-suave">{texto ? 'Ningún proyecto tiene ese nombre.' : 'Todavía no has guardado ninguno. El que hagas queda aquí al guardarlo. Si cambiaste de equipo o reinstalaste la app, tráelos con «Respaldo de todo».'}</p> : (
           <ul>
             {visibles.map((m) => {
               const r = leerRecuerdo(m.id);
@@ -81,6 +82,7 @@ export default function Inicio({ compilacion = __COMPILACION__, lista, recientes
             })}
           </ul>
         )}
+        {!texto && visibles.length < orden.length && <button type="button" className="or-accion or-ver-todos" onClick={() => setCompleta(true)}>Ver los {orden.length} proyectos</button>}
       </section>
       {compilacion && <p className="or-suave or-version">Versión {__APP_VERSION__}, armada el {compilacion}</p>}
     </div>

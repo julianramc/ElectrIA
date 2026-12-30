@@ -107,6 +107,7 @@
 .or-proyectos li b { overflow: hidden; color: var(--ed-texto); font: 600 15px/1.4 var(--ed-letra-texto); text-overflow: ellipsis; white-space: nowrap; }
 .or-proyectos li button:hover b { color: var(--ed-acento); }
 .or-proyectos li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.or-ver-todos { width: 100%; justify-content: center; border-top: 1px solid var(--ed-borde); border-radius: 0; color: var(--ed-info); }
 .or-buscar { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 1px solid var(--ed-borde-campo); border-radius: 8px; background: var(--ed-superficie-2); color: var(--ed-texto-suave); }
 .or-buscar input { width: 230px; min-width: 0; min-height: 38px; padding: 0; border: 0; background: none; color: var(--ed-texto); font: 400 15px/1.2 var(--ed-letra-texto); }
 .or-buscar input:focus { outline: 0; }
