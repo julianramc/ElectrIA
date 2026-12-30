@@ -105,5 +105,9 @@ export default defineConfig({
     strictPort: true
   },
   // Claude Code worktrees are other branches' checkouts inside this folder; their tests are not this branch's.
-  test: { exclude: [...configDefaults.exclude, '.claude/**'] }
+  test: {
+    exclude: [...configDefaults.exclude, '.claude/**'],
+    // Las máquinas Windows de GitHub son más lentas con el disco: el límite de 5 s cortaba pruebas pesadas que pasan solas. Lo que comprueban no cambia.
+    ...(process.platform === 'win32' && { testTimeout: 20_000 })
+  }
 });
