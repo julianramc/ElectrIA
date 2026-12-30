@@ -98,19 +98,13 @@ function Agregar({ p, tablero, onAgregar }: { p: Project; tablero: string; onAgr
   );
 }
 
-const AYUDA: readonly [string, string][] = [
-  ['Un circuito por fila', 'Es lo que protege un solo breaker: las luces de una zona, unas tomas o un equipo grande.'], ['Salidas y vatios', 'Cuántas luces, tomas o equipos tiene y cuántos vatios gasta cada uno. Los de un equipo están en su placa.'],
-  ['El largo', 'Los metros de cable desde el tablero hasta la última salida, por donde va el tubo y no en línea recta.'], ['Lo que pone la app', 'El breaker, el cable, la tierra y la caída. Si cambias un vatio o un metro, los vuelve a escoger.'],
-  ['El estado', 'Cumple: no hay nada que hacer. Revisar: falta un dato. No cumple: abre la fila, dice qué pasa y casi siempre trae el arreglo.'], ['Balancear', 'Reparte los circuitos entre las fases para que queden parejas. Cambia su puesto en el tablero.']
-];
-
 export default function Cargas({ project: p, tablero, circuito, onTablero, onChange, onStatus, onGuia, onRetie, onTablaCompleta, onSeguir, pedir }: {
   project: Project; /** El tablero que se está viendo. */ tablero?: string; /** Se abre en este circuito. */ circuito?: string; onTablero: (id: string) => void; onChange: (p: Project) => void; onStatus: (m: string) => void;
   onGuia: (id: string) => void; onRetie: () => void; onTablaCompleta: () => void; onSeguir: () => void; /** Pregunta antes de quitar. */ pedir: (titulo: string, boton: string) => Promise<boolean>;
 }) {
   const tableros = useMemo(() => tablerosDe(p), [p]), id = tableros.find((t) => t.id === tablero)?.id ?? tableros[0]?.id, aqui = tableros.find((t) => t.id === id);
   const filas = useMemo(() => (id ? filasDe(p, id) : []), [p, id]), total = useMemo(() => (id ? totalDe(p, id) : undefined), [p, id]);
-  const [elegida, setElegida] = useState<string | undefined>(circuito), [panel, setPanel] = useState<'agregar' | 'ayuda'>(), [celular, setCelular] = useState(false), fila = filas.find((f) => f.id === elegida);
+  const [elegida, setElegida] = useState<string | undefined>(circuito), [panel, setPanel] = useState<'agregar'>(), [celular, setCelular] = useState(false), fila = filas.find((f) => f.id === elegida);
   useEffect(() => { if (circuito) { setElegida(circuito); setCelular(true); } }, [circuito]);
   const cambiar = (q: Project, mensaje?: string) => { onChange(ajustarAlimentadores(q)); if (mensaje) onStatus(mensaje); };
   const vacio = !!aqui?.deCircuitos && filas.length === 0, conCircuitos = tableros.some((t) => t.deCircuitos);
@@ -129,7 +123,6 @@ export default function Cargas({ project: p, tablero, circuito, onTablero, onCha
             <nav aria-label="Tableros">{tableros.map((t) => <button key={t.id} type="button" aria-current={t.id === id ? 'page' : undefined} onClick={() => { onTablero(t.id); setElegida(undefined); }} title={t.nombre}>{t.deCircuitos ? `Tablero ${t.id}` : t.id === 'MEDIDOR' ? 'Medidor' : t.id}</button>)}
               <button type="button" className="or-mas" onClick={agregarOtroTablero} title="Otro tablero de circuitos, con su alimentador"><Plus size={16} aria-hidden="true" />Tablero</button></nav>
             <span className="or-hueco" />
-            <button type="button" className="or-accion" onClick={() => setPanel('ayuda')}><CircleHelp size={18} aria-hidden="true" />Cómo se llena</button>
             {aqui?.deCircuitos && <Boton className="or-pc" onClick={() => setPanel('agregar')}><Plus size={18} aria-hidden="true" />Agregar circuito</Boton>}
           </div>
           {total && filas.length > 0 && (
@@ -179,7 +172,6 @@ export default function Cargas({ project: p, tablero, circuito, onTablero, onCha
       <PanelLateral titulo="Circuito nuevo" abierto={panel === 'agregar' && !!id} onCerrar={() => setPanel(undefined)}>
         {panel === 'agregar' && id && <Agregar p={p} tablero={id} onAgregar={(q, nuevo, otro) => { onChange(q); setElegida(nuevo); onStatus(`Se agregó «${q.feeders.find((f) => f.id === nuevo)?.room}».`); if (!otro) setPanel(undefined); }} />}
       </PanelLateral>
-      <PanelLateral titulo="Cómo se llena" abierto={panel === 'ayuda'} onCerrar={() => setPanel(undefined)}><dl className="or-ayuda">{AYUDA.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl></PanelLateral>
     </div>
   );
 }

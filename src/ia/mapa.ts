@@ -63,6 +63,7 @@ const EN_PASOS: Partial<Record<Lugar['vista'], Partial<Lugar>>> = {
   dashboard: { vista: 'revisar', paraQue: 'Ver lo que no cumple y lo que falta por completar.', como: 'Cada cosa trae el botón que la arregla o que abre el sitio donde se arregla.' },
   'load-schedule': { vista: 'cargas', como: 'Escoge el tablero, toca «Agregar circuito», di qué alimenta, sus vatios y sus metros. En «Tabla completa» está el cuadro con todas sus columnas.' },
   settings: { vista: 'datos', paraQue: 'Cambiar la tensión, el operador de red, el transformador, la temperatura y la caída máxima.', como: 'La norma (Colombia o IEC) y lo demás está en «Ver todos los ajustes del proyecto».' },
+  help: { paraQue: 'Hacer tu primera casa con la app diciéndote qué tocar, y buscar cómo se hace cada cosa.', como: 'Toca «Empezar» en «Haz tu primera casa».' },
   design: { como: 'Toca un tablero para ver sus datos o «+ Agregar» para poner otro. Se saca en PDF o DXF en el paso 5, Entregar, en Planos.' },
   drawings: { como: 'Escoge cómo repartir el unifilar en hojas, toca «Crear hojas» y después «Exportar el juego».' }
 };

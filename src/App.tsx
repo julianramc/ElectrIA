@@ -128,6 +128,12 @@ import { tablerosDe } from './orden/circuitos';
 import { armar, clase } from './orden/crear';
 import { avance, revisar } from './orden/pendientes';
 import { guardarRecuerdo, leerRecuerdo } from './orden/recuerdo';
+import { avanzar, type Practica } from './aprender/practica';
+import { PRIMERA_CASA } from './aprender/primeraCasa';
+import { anotar, leerProgreso } from './aprender/progreso';
+import Aprender, { TarjetaAprender } from './components/aprender/Aprender';
+import { AyudaPaso } from './components/aprender/Ayudas';
+import Tira from './components/aprender/Tira';
 import { EPM, operadorDe } from './norms/operadores';
 import Ribbon, { type BomCommand, tabForStage, tabForView, viewForTab, type DiagramTool, type RibbonActions, type RibbonTab } from './components/Ribbon';
 import { advanceStage, ifcIssued, nextStage, prevStage, setTenderRoute, STAGE_INFO, stageOf, stepBackStage, tenderRoute } from './model/designStage';
@@ -416,6 +422,8 @@ export default function App() {
   const [subOffer, setSubOffer] = useState<SubmissionOffer | null>(null);
   const [subDraft, setSubDraft] = useState<Submission | undefined>();
   useEffect(() => onSubmissionOffer(setSubOffer), []);
+  const [practica, setPractica] = useState<{ de: Practica; hechas: number; antes: Project }>(); // la que se está haciendo, y con qué proyecto se empezó
+  const [progreso, setProgreso] = useState(leerProgreso), [ayudaCinta, setAyudaCinta] = useState(false);
   const [creando, setCreando] = useState(false); // la pantalla de proyecto nuevo de los cinco pasos
   const [circuitoPedido, setCircuitoPedido] = useState<string>(); // el circuito que se abre al llegar a Cargas desde Revisar
   const [herramientas, setHerramientas] = useState(false); // la cinta de una pantalla que la guarda, abierta
@@ -1885,6 +1893,22 @@ export default function App() {
   const pasoAqui = pasoDe(view), hayAbierto = !!currentFile || dirty;
   useEffect(() => { if (enPasos && pasos && pasoAqui && project.id) guardarRecuerdo(project.id, { vista: view, pasos }); }, [enPasos, pasos, pasoAqui, project.id, view]);
 
+  // Una práctica avanza sola: mira el proyecto cuando la escritura da un respiro, y pasa a la tarea siguiente.
+  useEffect(() => {
+    if (!practica) return;
+    const hechas = avanzar(practica.de, practica.hechas, { project: paraRevisar, vista: view, guardado: guardado === 'guardado', antes: practica.antes });
+    if (hechas === practica.hechas) return;
+    setPractica({ ...practica, hechas });
+    if (hechas === practica.de.tareas.length) setProgreso(anotar(practica.de.id, { practica: true }));
+  }, [practica, paraRevisar, view, guardado]);
+  useEffect(() => { if (view !== 'help') setAyudaCinta(false); }, [view]);
+  const empezarPrimeraCasa = () => { setPractica({ de: PRIMERA_CASA, hechas: 0, antes: project }); setView(PRIMERA_CASA.abre); };
+  /** Desde Aprender: un paso de un proyecto necesita un proyecto abierto. */
+  const irAAprendido = (v: MainView) => {
+    if (lugarDe(v) || (enPasos && hayAbierto)) setView(v);
+    else { setView('projects'); setStatus('Primero abre o crea un proyecto. Después, la misma ayuda sale en cada paso.'); }
+  };
+
   // Live link (MCP plan step 5): while Preferences → Appearance & saving has it on, `lvds mcp` can read the open
   // project, run the calculations and open a view (src/model/liveLink.ts). Desktop only; read only.
   const liveLinkCtx = useRef<{ state: LiveState; act: LiveActions }>();
@@ -2201,14 +2225,16 @@ export default function App() {
             ]} />
           <div className="or-pasos"><Camino pasos={pasos} activo={pasoAqui?.id} onIr={(p) => setView(p.pestanas[0].vista)} /><CaminoCorto pasos={pasos} activo={pasoAqui?.id} /></div>
           {pasoAqui ? (
-            <Pestanas paso={pasoAqui} vista={view} onIr={setView} derecha={<>
-              <span className="or-hueco" />
+            <Pestanas paso={pasoAqui} vista={view} onIr={setView} ayuda={<AyudaPaso paso={pasoAqui.id} vista={view} onIr={setView} />} derecha={<>
               {HERRAMIENTAS_GUARDADAS.includes(view) && <button type="button" className="or-accion or-dibujo" aria-label="Herramientas" aria-expanded={herramientas} onClick={() => setHerramientas(!herramientas)}><PencilRuler size={18} aria-hidden="true" /><span>Herramientas</span></button>}
               {pasoAqui.id === 'unifilar' && <button type="button" className="or-accion or-sigue or-pc" onClick={() => setView('revisar')}>Seguir con la revisión<ArrowRight size={18} aria-hidden="true" /></button>}
             </>} />
           ) : view !== 'mas' && <div className="or-pestanas" lang="es"><button type="button" className="or-accion" onClick={() => setView('mas')}><ArrowLeft size={18} aria-hidden="true" />Más herramientas</button><b>{nombreDe(view)}</b></div>}
           {herramientasDe && <Ribbon sinPestanas tab={herramientasDe} onTab={() => {}} a={ribbonA(view)} />}
         </>
+      )}
+      {marco && practica && (view !== 'help' || practica.hechas === practica.de.tareas.length) && (
+        <Tira practica={practica.de} hechas={practica.hechas} vista={creando ? 'projects' : view} botonFin="Volver a Aprender" onIr={setView} onSalir={() => setPractica(undefined)} onFin={() => { setPractica(undefined); setView('help'); }} />
       )}
       {marco && <Aviso texto={status} />}
       {!marco && <div className="top">
@@ -2523,7 +2549,9 @@ export default function App() {
               }} />}
             {view === 'guias' && <GuiasInstalacion key={guiaSolar?.guia ?? guiaInicial} inicial={guiaInicial} delProyecto={guiaSolar} onVolver={conOrden && !guiaSolar && !guiaInicial ? undefined : () => { setGuiaInicial(undefined); setView(guiaSolar ? 'solar' : conOrden ? antesDeConsulta.current : 'projects'); }} />}
             {view === 'consulta' && <Consulta onVolver={conOrden ? undefined : () => setView(antesDeConsulta.current)} />}
-            {view === 'help' && <HelpView project={project} run={run} stale={staleKeys} saved={!!currentFile && !dirty} onGo={(v) => (v === 'settings' ? setShowSettings(true) : setView(v))} onWhatsNew={showLatestRelease} />}
+            {view === 'help' && conOrden && !ayudaCinta && <Aprender progreso={progreso} enCurso={practica && practica.hechas < practica.de.tareas.length ? practica.hechas : undefined} onIr={irAAprendido} onNovedades={showLatestRelease} onAyudaCompleta={() => setAyudaCinta(true)}
+              onEmpezar={() => (practica && practica.hechas < practica.de.tareas.length ? setView(practica.de.tareas[practica.hechas].en) : empezarPrimeraCasa())} />}
+            {view === 'help' && (!conOrden || ayudaCinta) && <HelpView project={project} run={run} stale={staleKeys} saved={!!currentFile && !dirty} onGo={(v) => (v === 'settings' ? setShowSettings(true) : setView(v))} onWhatsNew={showLatestRelease} />}
             {view === 'dashboard' && (
               <ProjectDashboard
                 project={project}
@@ -2648,7 +2676,7 @@ export default function App() {
               );
               if (!conOrden) return lista;
               if (creando) return <NuevoProyecto usados={projectList.map((m) => m.name)} onCrear={crearPorPasos} onVolver={() => setCreando(false)} onCompleto={() => guard(tr('starting a new project'), () => setWizard(true))} />;
-              return <Inicio lista={projectList} recientes={recent} administrar={lista} onNuevo={startNewProject} onIr={setView} onSeguir={setView} onAbrir={openProject} onAbrirArchivo={pickAndOpen} onEjemplo={abrirEjemplo} onRespaldo={abrirRespaldo} onAjustes={() => setShowPrefs(true)} onJunior={hayIA() ? abrirJunior : undefined}
+              return <Inicio lista={projectList} recientes={recent} administrar={lista} onNuevo={startNewProject} onIr={setView} onSeguir={setView} onAbrir={openProject} onAbrirArchivo={pickAndOpen} onEjemplo={abrirEjemplo} onRespaldo={abrirRespaldo} onAjustes={() => setShowPrefs(true)} onJunior={hayIA() ? abrirJunior : undefined} lateral={!progreso[PRIMERA_CASA.id] && !practica ? <TarjetaAprender onEmpezar={empezarPrimeraCasa} /> : undefined}
                 abierto={hayAbierto ? { nombre: project.name, guardado: !dirty && !!currentFile, vista: alAbrir, pasos } : undefined} />;
             })()}
             {enPasos && view === 'datos' && <Datos project={project} onChange={(p, paso) => setProject(p, paso ? { step: true } : undefined)} onAjustes={() => setShowSettings(true)} onSeguir={() => setView('cargas')} />}
