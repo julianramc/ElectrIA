@@ -1,6 +1,6 @@
 # Un solo modelo de IA para todas las apps del celular
 
-El modelo se guarda una vez en **`ModelosIA`**, una carpeta a la vista en el almacenamiento interno, y cada app lo lee desde ahí. La cumplen ElectrIA y Androffice; esta guía es para que la siguiente app también.
+El modelo se guarda una vez en **`ModelosIA`**, una carpeta a la vista en el almacenamiento interno, y cada app lo lee desde ahí. La cumplen ElectrIA y Androffice; esta guía es para que la siguiente app también. Es la misma de `docs/modelo-compartido.md` de Androffice: si cambia una regla, cambia en los dos repositorios.
 
 ## Las reglas
 

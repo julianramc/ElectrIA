@@ -3,6 +3,7 @@ package co.electria.app;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
@@ -31,6 +32,13 @@ public class CarpetaModelosTest {
         assertTrue(CarpetaModelos.esNombre("gemma-4-E4B-it-Q4_0.gguf"));
         for (String n : new String[] { "../x.gguf", ".x.gguf.co.electria.app.parte", ".x.gguf", "x.gguf.part", "a/b.gguf", "x.task", "" }) assertFalse(n, CarpetaModelos.esNombre(n));
         assertEquals("Mi-modelo--1-.gguf", CarpetaModelos.nombreLimpio("Mi modelo (1).GGUF"));
+    }
+
+    @Test public void encuentraElArchivoDesdeDondeLoVeaCadaProceso() {
+        assertEquals("Download/a b.gguf", CarpetaModelos.enAlmacenamiento("/storage/emulated/0/Download/a b.gguf"));
+        assertEquals("Download/a.gguf", CarpetaModelos.enAlmacenamiento("/mnt/user/0/emulated/0/Download/a.gguf"));
+        assertNull(CarpetaModelos.enAlmacenamiento("/storage/1A2B-3C4D/a.gguf"));
+        assertNull(CarpetaModelos.enAlmacenamiento("/storage/emulated/0/Android/data/otra.app/files/a.gguf"));
     }
 
     @Test public void guardaSoloLoQueLlegaCompleto() throws Exception {

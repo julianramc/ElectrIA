@@ -13,8 +13,6 @@ import android.net.LocalSocketAddress;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
-import android.provider.DocumentsContract;
 import android.provider.OpenableColumns;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSArray;
@@ -295,15 +293,6 @@ public class ElectriaIAPlugin extends Plugin {
         };
     }
 
-    /** El archivo de verdad detrás de lo que se escogió, si está en el almacenamiento del celular. */
-    private static File ruta(Uri uri) {
-        if (!"com.android.externalstorage.documents".equals(uri.getAuthority())) return null;
-        String id = DocumentsContract.getDocumentId(uri);
-        if (!id.startsWith("primary:")) return null;
-        File f = new File(Environment.getExternalStorageDirectory(), id.substring(8));
-        return f.isFile() ? f : null;
-    }
-
     /** Un modelo que la persona ya tiene en el celular o en una memoria. */
     @PluginMethod
     public void importar(PluginCall call) {
@@ -335,7 +324,7 @@ public class ElectriaIAPlugin extends Plugin {
                 }
                 nombre = CarpetaModelos.nombreLimpio(nombre);
                 if (!CarpetaModelos.esNombre(nombre)) throw new IOException("el archivo tiene que terminar en .gguf");
-                File compartida = CarpetaModelos.carpeta(), casa = compartida == null ? carpeta() : compartida, destino = new File(casa, nombre), de = compartida == null ? null : ruta(uri);
+                File compartida = CarpetaModelos.carpeta(), casa = compartida == null ? carpeta() : compartida, destino = new File(casa, nombre), de = compartida == null ? null : CarpetaModelos.archivoDe(getContext(), uri);
                 JSObject r = new JSObject();
                 r.put("archivo", nombre);
                 if (de != null && de.equals(destino)) {

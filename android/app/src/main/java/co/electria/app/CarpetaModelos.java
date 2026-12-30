@@ -11,7 +11,10 @@ import android.os.Build;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.HandlerThread;
+import android.os.ParcelFileDescriptor;
 import android.provider.Settings;
+import android.system.ErrnoException;
+import android.system.Os;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -25,6 +28,8 @@ import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** La carpeta «ModelosIA» del almacenamiento del celular: un modelo guardado una sola vez, que leen todas las apps de IA. Las reglas que cumple cada app están en
  * docs/modelo-compartido.md. No depende de nada más de ElectrIA, para poder copiarla a otra app cambiándole el paquete. */
@@ -80,6 +85,26 @@ public final class CarpetaModelos {
         } catch (IOException e) {
             return false;
         }
+    }
+
+    /** El archivo de verdad detrás de lo que la persona escogió, si está en el almacenamiento del celular. Lo muestre la app que lo muestre, abierto dice dónde está. */
+    public static File archivoDe(Context c, Uri uri) {
+        if (!permitida()) return null;
+        try (ParcelFileDescriptor abierto = c.getContentResolver().openFileDescriptor(uri, "r")) {
+            String sitio = abierto == null ? null : enAlmacenamiento(Os.readlink("/proc/self/fd/" + abierto.getFd()));
+            File f = sitio == null ? null : new File(Environment.getExternalStorageDirectory(), sitio);
+            return f != null && f.isFile() && f.length() == abierto.getStatSize() ? f : null;
+        } catch (IOException | ErrnoException | SecurityException e) {
+            return null;
+        }
+    }
+
+    private static final Pattern EN_ALMACENAMIENTO = Pattern.compile("^/(?:storage/emulated|data/media|mnt/[a-z_]+/\\d+/emulated)/\\d+/(.+)$");
+
+    /** Android le muestra el mismo archivo a cada proceso en un sitio distinto. null si no está en el almacenamiento. */
+    static String enAlmacenamiento(String ruta) {
+        Matcher m = EN_ALMACENAMIENTO.matcher(ruta);
+        return m.find() && !m.group(1).startsWith("Android/data/") ? m.group(1) : null;
     }
 
     public static boolean cabe(File carpeta, long bytes) { return carpeta.getUsableSpace() > bytes + HOLGURA; }
