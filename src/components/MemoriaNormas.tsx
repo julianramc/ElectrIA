@@ -24,7 +24,7 @@ export default function MemoriaNormas({ project, docNo, onDocNo, onStatus, infor
   const elegidos = hay.filter((id) => !quitados.includes(id));
   const m = useMemo(() => memoria(project, { capitulos: elegidos, todos }), [project, elegidos.join(), todos]); // eslint-disable-line react-hooks/exhaustive-deps
   const html = useMemo(() => memoriaHtml(project, m, docNo), [project, m, docNo]);
-  const nombre = safeFileName(`${project.name} memoria de calculo`), malos = m.pendientes.length;
+  const nombre = safeFileName(`${project.name} memoria de calculo`), notas = m.pendientes.length;
   const exportar = async (tipo: 'pdf' | 'word') => {
     setOcupado(tipo);
     try {
@@ -43,7 +43,7 @@ export default function MemoriaNormas({ project, docNo, onDocNo, onStatus, infor
           <CampoLista etiqueta="Pasos de los circuitos" valor={todos ? 'todos' : 'peores'} opciones={{ peores: 'Solo los más exigidos', todos: 'Todos los circuitos' }} onCambio={(x) => setTodos(x === 'todos')} />
           <label className="ed-campo"><span className="ed-etiqueta">Número de documento</span><span className="ed-campo-caja"><input value={docNo ?? ''} onChange={(e) => onDocNo(e.target.value)} /></span></label>
         </div>
-        <p className="ed-nota">{malos === 0 ? 'Ningún cálculo dejó advertencias.' : `Hay ${malos} ${malos === 1 ? 'cosa' : 'cosas'} por revisar. Quedan escritas al final de la memoria.`}</p>
+        <p className="ed-nota">{notas === 0 ? 'Ningún cálculo dejó advertencias.' : `${notas === 1 ? 'Una nota del cálculo queda escrita' : `${notas} notas del cálculo quedan escritas`} al final de la memoria, en «Por revisar».`}</p>
         <div className="ed-acciones">
           <Boton principal disabled={!!ocupado} onClick={() => void exportar('pdf')}>{ocupado === 'pdf' ? 'Haciendo el PDF…' : 'Guardar en PDF'}</Boton>
           <Boton disabled={!!ocupado} onClick={() => void exportar('word')}>{ocupado === 'word' ? 'Haciendo el Word…' : 'Guardar en Word'}</Boton>

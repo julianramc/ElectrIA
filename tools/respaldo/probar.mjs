@@ -181,7 +181,7 @@ async function todo() {
     console.log(`\n== Guardar en ${e.nombre}`);
     const p = await estrenar(e);
     await espera(1500);
-    await p.boton('Ver el ejemplo');
+    await p.boton('Abrir la casa de ejemplo');
     await espera(2500);
     await p.evaluar(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true }))`);
     await hasta('guardar el ejemplo', () => p.evaluar(`${CUANTOS}.then((n) => n === 1)`), 30);
@@ -220,7 +220,8 @@ async function todo() {
         await p.dice(`Quedó importado: ${N} proyectos nuevos, ${N} puntos de control y 1 lista`, 120);
         await p.boton('Ver mis proyectos');
         await espera(3000);
-        await p.dice('Casa de prueba 20', 60);
+        await p.boton(`Ver los ${N} proyectos`); // el inicio muestra los ocho más recientes
+        for (let i = 1; i <= N; i++) await p.dice(`Casa de prueba ${i}\n`, 60);
         await p.foto(`${origen.nombre}-a-${e.nombre}`);
         const vuelta = await contenido(await guardarEn(e, p, `${origen.nombre}-a-${e.nombre}`));
         const distintos = [...trae].filter(([k, v]) => vuelta.get(k) !== v).map(([k]) => k);

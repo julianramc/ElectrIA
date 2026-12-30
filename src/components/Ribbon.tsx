@@ -552,7 +552,9 @@ export function tabForView(v: MainView, current?: RibbonTab): RibbonTab {
   return HOME_TAB[v] ?? (Object.keys(TAB_VIEWS) as RibbonTab[]).find((t) => TAB_VIEWS[t].includes(v)) ?? 'reports';
 }
 
-export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTab; onTab: (t: RibbonTab) => void; a: RibbonActions; only?: 'cad' }) {
+/** `only`: la cinta de una ventana aparte de Planos CAD. `sinPestanas`: solo las herramientas de la pestaña que se pide, para el orden de cinco pasos, donde las
+ * pantallas se escogen en otra parte. */
+export default function Ribbon({ tab: tabProp, onTab, a, only, sinPestanas }: { tab: RibbonTab; onTab: (t: RibbonTab) => void; a: RibbonActions; only?: 'cad'; sinPestanas?: boolean }) {
   const ow = useOwnerWindow();
   // The sheets page opened on the SLD or Schematic tab keeps that tab; its row shows the sheet tools (the Design CAD
   // panels of the sheets pages, after Canvas) in place of the tab's own, so everything below reads `tab` as 'cad'.
@@ -672,7 +674,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
   const [splitAt, setSplitAt] = useState({ x: 0, y: 0 });
   // Collapsed: only the tabs show; a tab click drops its tools over the page until a tool is used or you click elsewhere.
   const [collapsedSaved, setCollapsed] = useState(() => { try { return localStorage.getItem('lvds.ribbonCollapsed') === '1'; } catch { return false; } });
-  const collapsed = !only && collapsedSaved;
+  const collapsed = !only && !sinPestanas && collapsedSaved;
   const [peek, setPeek] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const toggleCollapsed = () => setCollapsed((c) => { try { localStorage.setItem('lvds.ribbonCollapsed', c ? '0' : '1'); } catch { /* ignore */ } setPeek(false); return !c; });
@@ -1761,7 +1763,7 @@ export default function Ribbon({ tab: tabProp, onTab, a, only }: { tab: RibbonTa
 
   return (
     <div className={`ribbon${collapsed ? ' collapsed' : ''}${cadNamed ? ' cad-named' : ''}${smallNamed ? ' small-named' : ''}`} ref={rootRef} data-doc-id="main-ribbon">
-      {!only && <div className="ribbon-tabs">
+      {!only && !sinPestanas && <div className="ribbon-tabs">
         <div className="ribbon-tablist" role="tablist" aria-label={tr('Ribbon')}>
         {tabs.map(({ id, label, icon: I, sep }, ti) => {
           const on = id === 'stages' ? onStage : tabProp === id;

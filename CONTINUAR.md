@@ -2,7 +2,7 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 28 dic 2026 · Rama: `guias-solares-690-705` (parte de `main`, con los PR 45 al 50) · Base: LV Design Studio v2.559.0
+Actualizado: 28 dic 2026 · Rama: `orden-cinco-pasos` (parte de `main`, con los PR 45 al 51) · Base: LV Design Studio v2.559.0
 
 **Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, la 7.3c, análisis financiero solar, la 7.6b, lista de pre-inspección RETIE, la 7.7a, selector de operador de red, la 7.7b, búsqueda del RETIE, la 7.3a, barraje con inyección solar, la 7.5a, cargador de vehículo eléctrico, la 7.3b, batería en el unifilar y en la memoria, y la 7.2b, bandeja portacables.
 El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está en `main`. Falta la 7.1a (APK de versión; la clave ya está). Lo que se encontró al planear la fase está abajo, en «Fase 7».
@@ -274,6 +274,18 @@ Pedidas por Julián el 23 dic 2026 (tareas G.1 a G.7 de `FASES.md`). Van en para
   - **Bombeo:** directo, sin baterías (Lorentz PS2). Nada corta entre el controlador y la bomba; la sonda del pozo no se reemplaza por su puente. `ejemploBombeo` usa 45 % del panel al agua y 75 % del
     sistema solar: son supuestos del ejemplo, y la guía manda a la curva del fabricante.
   - **Piezas nuevas:** `microinversor`, `cajaTroncal`, `pozo`, `tanque` y `tubo`, que sirve también para canalizar cables.
+
+## Orden de cinco pasos
+
+Pedido por Julián el 28 dic 2026 (`FASES.md`, sección O). En español y con un proyecto de Colombia la app ya no muestra la cinta: hay cinco lugares y un camino de cinco pasos.
+
+- `src/orden/mapa.ts` dice dónde queda cada pantalla, y de ahí salen la barra, el camino, las pestañas, «Más herramientas» y las rutas que dice la IA. **Una pantalla nueva se agrega ahí**, o
+  falla `mapa.test.ts`.
+- `src/orden/`: `circuitos.ts` (la tabla de Cargas y agregar un circuito), `crear.ts` (proyecto nuevo), `pendientes.ts` (una sola lista de lo que falta, para el camino, Revisar y Entregar) y
+  `recuerdo.ts` (en qué paso iba cada proyecto). Las cuentas siguen en `src/calc/`.
+- `src/components/orden/`: las pantallas. En `App.tsx`, `conOrden` es que la app está en el orden nuevo y `enPasos` que además el proyecto abierto es de Colombia.
+- La cinta sigue entera: en los proyectos IEC, en Ajustes, Apariencia, y por partes dentro de los pasos (Planos CAD, media tensión, y el botón «Herramientas» del unifilar).
+- Las pruebas viejas corren en inglés, donde siempre está la cinta. Las del orden nuevo empiezan por `import './idioma/activar'`: ver `src/AppPasos.test.tsx`.
 
 ## Fase 2: solar y conductores
 

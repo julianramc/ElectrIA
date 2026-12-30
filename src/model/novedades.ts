@@ -5,6 +5,7 @@ export const NOVEDADES: Release[] = [
   {
     version: 'ElectrIA', date: '2026-12-23',
     items: [
+      { title: 'Cinco pasos', text: 'Un proyecto va en orden: Datos, Cargas, Unifilar, Revisar y Entregar. Crearlo toma una pantalla, los resultados se actualizan solos y Revisar dice qué falta, con el botón que lo arregla. Lo demás está en «Más herramientas», y la cinta completa sigue en Ajustes, Apariencia.' },
       { title: 'Perfil Colombia', text: 'Los proyectos nuevos usan NTC 2050 y RETIE: calibres en AWG y kcmil, colores de conductores, circuitos ramales y límites de caída de tensión.' },
       { title: 'Red residencial 120/240 V', text: 'El motor calcula la red monofásica trifilar: circuitos a 120 V, equipos a 240 V, neutro y balance entre fases.' },
       { title: 'Herramientas de bolsillo', text: 'Ley de Ohm, potencia, factor de potencia, conversión de calibres y sección mínima, con los pasos y la referencia de cada resultado.' },

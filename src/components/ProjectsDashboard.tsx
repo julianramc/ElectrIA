@@ -15,7 +15,7 @@ const statusLabel = (s?: ProjectStatus) => PROJECT_STATUSES.find((x) => x.value 
 /** All saved projects: recent ones first as cards, then a searchable table
  * with where each job is (status), client, plot, revision and who saved it
  * last. Open, duplicate, delete, change status. */
-export default function ProjectsDashboard({ compilacion = __COMPILACION__, list, recent, currentFile, currentName, dirty, folder, desktop, onOpen, onNew, onQuickStudy, onGuias, onConsulta, onJunior, onDuplicate, onDelete, onStatus, onChooseFolder, onPick, onRespaldo, onContinue, onSample, onCompare, onDetails, onArchive, trash, onRestore, onEmptyTrash }: {
+export default function ProjectsDashboard({ compilacion = __COMPILACION__, list, recent, currentFile, currentName, dirty, folder, desktop, onOpen, onNew, onQuickStudy, onGuias, onConsulta, onJunior, onDuplicate, onDelete, onStatus, onChooseFolder, onPick, onRespaldo, onContinue, onSample, onCompare, onDetails, onArchive, trash, onRestore, onEmptyTrash, soloLista }: {
   list: ProjectMeta[];
   recent: string[];
   currentFile?: string;
@@ -57,6 +57,8 @@ export default function ProjectsDashboard({ compilacion = __COMPILACION__, list,
   trash: TrashedProject[];
   onRestore: (trashFile: string) => void;
   onEmptyTrash: () => void;
+  /** Solo los proyectos, sin los botones de arriba ni los recientes: en los cinco pasos ya están en el inicio. */
+  soloLista?: boolean;
 }) {
   const [f, setF] = useState<ListFilters>(NO_FILTERS);
   const [sort, setSort] = useState<SortBy>({ key: 'updatedAt', dir: 'desc' });
@@ -90,7 +92,7 @@ export default function ProjectsDashboard({ compilacion = __COMPILACION__, list,
           : tr('Web version: projects are saved in this browser. Use the desktop app to save them as files in a folder.')}
       </>}
     >
-      <div className="home-actions">
+      {soloLista ? <div className="ed-acciones"><button className="chip" onClick={() => setQuick(true)}>{tr('Quick study')}</button><button className="chip" onClick={onRespaldo}>Respaldo de todo</button></div> : <div className="home-actions">
         <button className="home-act primary" onClick={onNew}><Plus size={22} /><b>{tr('New project')}</b><span>{tr('Start from your profile\'s defaults')}</span></button>
         <button className="home-act" onClick={() => setQuick(true)}><Zap size={22} /><b>{tr('Quick study')}</b><span>{tr('One study, no project setup — draw')}</span></button>
         <button className="home-act" onClick={onGuias}><Wrench size={22} /><b>{tr('Installation guides')}</b><span>{tr('Diagram, materials and steps')}</span></button>
@@ -103,10 +105,10 @@ export default function ProjectsDashboard({ compilacion = __COMPILACION__, list,
           <ArrowRight size={22} /><b>{tr`Continue${continueName ? ` ${continueName}` : ''}`}</b>
           <span>{!continueAct ? tr('No recent project yet') : currentFile || dirty ? tr`Open now${dirty ? tr(' · unsaved changes') : ''}${!currentFile ? tr(' · not saved yet') : ''}` : tr`Last opened ${whenText(last!.updatedAt)}`}</span>
         </button>
-      </div>
-      {compilacion && <p className="m">Versión {__APP_VERSION__}, armada el {compilacion}</p>}
+      </div>}
+      {compilacion && !soloLista && <p className="m">Versión {__APP_VERSION__}, armada el {compilacion}</p>}
 
-      {recentCards.length > 0 && (
+      {recentCards.length > 0 && !soloLista && (
         <>
           <h4 className="projects-h">{tr('Recent')}</h4>
           <div className="project-cards">

@@ -44,7 +44,7 @@ function ErrorLogNote() {
 
 /** Help: the workflow from start to finish, quick paths for one job, and the checklist. */
 export default function HelpView({ project, run, stale, saved, onGo, onWhatsNew }: { project: Project; run?: CalcRun; stale: StudyKey[]; saved: boolean; onGo: Go; onWhatsNew?: () => void }) {
-  const phases = [tr('Setup'), tr('Design'), tr('Check'), tr('Deliver')] as const;
+  const phases = ['Setup', 'Design', 'Check', 'Deliver'] as const; // son claves, no textos: traducidas no coinciden con s.phase y el recorrido sale vacío
   return (
     <Page title={tr('Help — how to use ElectrIA')} actions={onWhatsNew && <button className="chip" onClick={onWhatsNew}>{tr('What\'s new')}</button>} intro={tr('The whole job from start to finish, or just the one calculation you need. Click any step or task to open it.')}>
       <div className="help-grid">
@@ -53,7 +53,7 @@ export default function HelpView({ project, run, stale, saved, onGo, onWhatsNew 
           <div className="help-flow">
             {phases.map((ph) => (
               <div key={ph} className={`help-phase p-${ph.toLowerCase()}`}>
-                <span className="help-phase-name">{PHASE_LABEL[ph as keyof typeof PHASE_LABEL]}</span>
+                <span className="help-phase-name">{PHASE_LABEL[ph]}</span>
                 {workflowOf(project).filter((s) => s.phase === ph).map((s) => (
                   <button key={s.n} className="help-step" onClick={() => onGo(s.go)}>
                     <span className="help-n">{s.n}</span>

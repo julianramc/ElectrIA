@@ -365,6 +365,20 @@ corriente y mide antes de tocar, y conecta la tierra primero y la fase de últim
 
 **Cierra cuando** Julián sigue cada guía en un trabajo real y dice qué faltó.
 
+## Orden, guía de uso y curso (O)
+
+Pedida por Julián el 28 dic 2026: siente la app «muy dispersa y desordenada», y quiere una guía para usarla y un curso que enseñe la app y, de paso, proyectos e instalaciones.
+Ese día escogió el orden de cinco pasos entre dos propuestas. Un PR por parte, y ninguna pantalla heredada se borra.
+
+- [x] **O.1 Cinco pasos.** Cinco lugares fijos (Proyectos, Instalar, Calcular, RETIE, Aprender) y, dentro de un proyecto de Colombia, un camino: Datos, Cargas, Unifilar, Revisar y
+  Entregar. Un proyecto nuevo se crea en una pantalla y abre en sus circuitos. Los resultados se actualizan solos. Lo que no se usa en un proyecto corriente está en «Más herramientas».
+  Un proyecto IEC, o quien lo escoja en Ajustes, Apariencia, sigue con la cinta completa. Dónde queda cada pantalla está en `src/orden/mapa.ts`, y una prueba revisa que ninguna se pierda.
+- [ ] **O.2 Guía de uso** en Aprender, con una casa de práctica: qué se hace en cada paso, y un botón que lleva a hacerlo.
+- [ ] **O.3 Curso de 16 lecciones:** entender una casa, diseñarla y calcularla, instalarla, y proyectos más grandes. Cada lección, una idea, una práctica que la app revisa y una pregunta.
+- [ ] **O.4 APK** con todo lo anterior, firmado con la clave fija.
+
+**Cierra cuando** Julián hace un proyecto suyo de principio a fin sin preguntar dónde queda nada.
+
 ## Decisiones que le tocan a Julián
 
 - Desde qué número arranca la versión de ElectrIA (sigue en 2.559.0, la del proyecto original).

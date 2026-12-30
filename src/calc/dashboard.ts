@@ -46,6 +46,9 @@ export interface TodoItem {
   status: Status; // bad = must fix, warn = check
   text: string;
   go?: { view: MainView; boardId?: string; feederId?: string };
+  /** De qué se trata, para quien junta los pendientes (src/orden/pendientes.ts): un circuito, algo que solo pide la IEC, el cálculo viejo, los datos de los
+   * formularios o cómo se calcula esta red. Ausente: lo demás. */
+  clase?: 'circuito' | 'iec' | 'viejo' | 'formularios' | 'red';
 }
 
 export interface Dashboard {
@@ -180,10 +183,10 @@ export function buildDashboard(project: Project, run?: CalcRun, stale: StudyKey[
     const bare = sg.length ? boardsWithoutLoads(project).length : 0;
     if (bare) todo.push({ status: 'warn', text: tr`${bare} board${bare > 1 ? tr('s have') : tr(' has')} no load schedule`, go: { view: 'load-schedule' } });
   }
-  if (stale.length) todo.push({ status: 'warn', text: tr`Results out of date (${stale.map((k) => STUDY_LABEL[k]).join(', ')}) — press Run (F5)` });
+  if (stale.length) todo.push({ status: 'warn', text: tr`Results out of date (${stale.map((k) => STUDY_LABEL[k]).join(', ')}) — press Run (F5)`, clase: 'viejo' });
   if (run && full) {
     const fails = run.results.filter((r) => r.status === 'bad');
-    if (fails.length) todo.push({ status: 'bad', text: tr`${fails.length} circuit${fails.length > 1 ? 's' : ''} fail cable / breaker / voltage drop (${fails.slice(0, 3).map((r) => r.feeder.id).join(', ')}${fails.length > 3 ? '…' : ''})`, go: { view: 'selection' } });
+    if (fails.length) todo.push({ status: 'bad', text: tr`${fails.length} circuit${fails.length > 1 ? 's' : ''} fail cable / breaker / voltage drop (${fails.slice(0, 3).map((r) => r.feeder.id).join(', ')}${fails.length > 3 ? '…' : ''})`, go: { view: 'selection' }, clase: 'circuito' });
     const ef = run.earthing.filter((r) => r.status === 'bad');
     if (ef.length) todo.push({ status: 'bad', text: tr`${ef.length} circuit${ef.length > 1 ? 's' : ''} fail earth fault disconnection`, go: { view: 'earthing' } });
     const riserBuildings = (project.building?.buildings ?? []).filter((b) => b.levels.length > 0);
@@ -194,19 +197,19 @@ export function buildDashboard(project: Project, run?: CalcRun, stale: StudyKey[
       if (riserBad) todo.push({ status: 'bad', text: tr`Earth riser cable too small (${riserBad})`, go: { view: 'earth-schematic' } });
     }
     const sf = run.selectivity.filter((r) => r.status === 'bad');
-    if (sf.length) todo.push({ status: 'warn', text: tr`${sf.length} breaker pair${sf.length > 1 ? tr('s are') : tr(' is')} not selective`, go: { view: 'coordination' } });
+    if (sf.length) todo.push({ status: 'warn', text: tr`${sf.length} breaker pair${sf.length > 1 ? tr('s are') : tr(' is')} not selective`, go: { view: 'coordination' }, clase: 'iec' });
     const fw = run.results.filter((r) => r.status === 'warn' && patchStatus(r) !== 'ok'); // not a circuit that is only 'not verified' on an assumed fault level
-    if (fw.length) todo.push({ status: 'warn', text: tr`${fw.length} circuit${fw.length > 1 ? 's' : ''} to check — close to a cable, breaker or voltage-drop limit`, go: { view: 'selection' } });
+    if (fw.length) todo.push({ status: 'warn', text: tr`${fw.length} circuit${fw.length > 1 ? 's' : ''} to check — close to a cable, breaker or voltage-drop limit`, go: { view: 'selection' }, clase: 'circuito' });
     const ew = run.earthing.filter((r) => r.status === 'warn');
-    if (ew.length) todo.push({ status: 'warn', text: `${tr`${ew.length} earth fault loop${ew.length > 1 ? 's' : ''} to check`}${project.perfil === 'co' ? ' (criterio IEC, no lo pide el RETIE ni la NTC 2050)' : ''}`, go: { view: 'earthing' } });
+    if (ew.length) todo.push({ status: 'warn', text: `${tr`${ew.length} earth fault loop${ew.length > 1 ? 's' : ''} to check`}${project.perfil === 'co' ? ' (criterio IEC, no lo pide el RETIE ni la NTC 2050)' : ''}`, go: { view: 'earthing' }, clase: 'iec' });
     const sw = run.selectivity.filter((r) => r.status === 'warn');
-    if (sw.length) todo.push({ status: 'warn', text: tr`${sw.length} breaker pair${sw.length > 1 ? 's' : ''} only partly selective`, go: { view: 'coordination' } });
+    if (sw.length) todo.push({ status: 'warn', text: tr`${sw.length} breaker pair${sw.length > 1 ? 's' : ''} only partly selective`, go: { view: 'coordination' }, clase: 'iec' });
     // Values given from upstream for a board on an LV supply: its incoming cable and its device (the load it can give is below).
     for (const c of run.supplyIncomers ?? []) if (c.status !== 'ok') todo.push({ status: c.status, text: tr`${c.board.id}: incoming cable — ${c.reasons.join('; ')}`, go: { view: 'design', boardId: c.board.id } });
     for (const b of project.boards) {
       const pairs = (run.supplySelectivity ?? []).filter((x) => x.board.id === b.id);
       const failed = pairs.filter((x) => x.status === 'bad').length, ways = (n: number) => `${n} way${n > 1 ? 's' : ''}`;
-      if (pairs.length) todo.push({ status: 'warn', text: tr`${b.id}: ${failed ? tr`${ways(failed)} not selective with the supply device, ` : ''}discrimination with the supply device (${pairs[0].upstream.ratingA} A) not verified for ${ways(pairs.length)}`, go: { view: 'coordination' } });
+      if (pairs.length) todo.push({ status: 'warn', text: tr`${b.id}: ${failed ? tr`${ways(failed)} not selective with the supply device, ` : ''}discrimination with the supply device (${pairs[0].upstream.ratingA} A) not verified for ${ways(pairs.length)}`, go: { view: 'coordination' }, clase: 'iec' });
     }
   }
   if (full) for (const b of project.boards) {
@@ -216,7 +219,7 @@ export function buildDashboard(project: Project, run?: CalcRun, stale: StudyKey[
   if (full) for (const f of fireRatingIssues(project)) todo.push({ status: 'bad', text: tr`${f.id} (${f.name}) is life safety but not on fire-rated cable`, go: { view: 'design', feederId: f.id } });
   if (full) for (const { f, t } of tuberiasPorRevisar(project)) {
     const v = t.resultado.valor;
-    todo.push({ status: 'bad', text: v ? tr`${f.id} (${f.name}): la tubería de ${nombreTamano(v.tamano)} queda llena al ${fmtUpTo(v.llenado_pct, 1)} % y el máximo es ${v.limite_pct} %` : tr`${f.id} (${f.name}): ${t.resultado.advertencias[0]}`, go: { view: 'design', feederId: f.id } });
+    todo.push({ status: 'bad', text: v ? tr`${f.id} (${f.name}): la tubería de ${nombreTamano(v.tamano)} queda llena al ${fmtUpTo(v.llenado_pct, 1)} % y el máximo es ${v.limite_pct} %` : tr`${f.id} (${f.name}): ${t.resultado.advertencias[0]}`, go: { view: 'design', feederId: f.id }, clase: 'circuito' });
   }
   if (full) for (const t of revisarTuberias(project)) {
     const v = t.resultado.valor;
@@ -224,14 +227,14 @@ export function buildDashboard(project: Project, run?: CalcRun, stale: StudyKey[
     todo.push({ status: 'bad', text: v?.llenado ? tr`${t.tuberia.nombre} de ${t.tablero.id}: la tubería compartida queda llena al ${fmtUpTo(v.llenado.llenado_pct, 1)} % y el máximo es ${v.llenado.limite_pct} %` : tr`${t.tuberia.nombre} de ${t.tablero.id}: los circuitos no caben en una sola tubería`, go: { view: 'load-schedule', boardId: t.tablero.id } });
   }
   const sinTierra = full ? tierraExigida(project).filter((x) => x.resultado.valor.estado === 'no-cumple').map((x) => x.f) : [];
-  if (sinTierra.length) todo.push({ status: 'bad', text: tr`Falta GFCI o diferencial en ${sinTierra.length} circuito(s) que lo exigen: ${sinTierra.slice(0, 4).map((f) => f.room || f.name || f.id).join(', ')}${sinTierra.length > 4 ? '…' : ''}`, go: { view: 'coordination' } });
+  if (sinTierra.length) todo.push({ status: 'bad', text: tr`Falta GFCI o diferencial en ${sinTierra.length} circuito(s) que lo exigen: ${sinTierra.slice(0, 4).map((f) => f.room || f.name || f.id).join(', ')}${sinTierra.length > 4 ? '…' : ''}`, go: { view: 'coordination' }, clase: 'circuito' });
   const tierra = full && project.perfil === 'co' ? tierraDeProyecto(project) : undefined, electrodo = (tierra?.malla ?? tierra?.varillas)?.valor;
   if (electrodo && electrodo.estado !== 'cumple') {
     const malla = electrodo.estado === 'no-cumple';
     todo.push({ status: malla ? 'bad' : 'warn', text: malla ? tr('La malla de puesta a tierra pasa de la tensión de paso o de contacto que permite el RETIE') : tr`La puesta a tierra da ${fmtUpTo(electrodo.resistencia_ohm, 1)} Ω y el valor de referencia es ${electrodo.maximo_ohm} Ω`, go: { view: 'earthing' } });
   }
   if (full) for (const c of regulacionPorRevisar(project)) {
-    todo.push({ status: 'bad', text: tr`${c.f.id} (${c.f.name}): ${c.id === 'acometida' ? tr('la acometida cae') : tr('los alimentadores y el ramal caen')} ${fmtUpTo(c.caida_pct, 2)} % y el RETIE permite ${c.limite_pct} %`, go: { view: 'voltage-drop' } });
+    todo.push({ status: 'bad', text: tr`${c.f.id} (${c.f.name}): ${c.id === 'acometida' ? tr('la acometida cae') : tr('los alimentadores y el ramal caen')} ${fmtUpTo(c.caida_pct, 2)} % y el RETIE permite ${c.limite_pct} %`, go: { view: 'voltage-drop' }, clase: 'circuito' });
   }
   if (full) for (const t of transformers) if (t.status !== 'ok') todo.push({ status: t.status, text: tr`${t.boardId} transformer ${fig.loading(t.loadingPct)} % loaded (limit ${t.limitPct} %)`, go: { view: 'sizing' } });
   if (full) for (const r of sizeTransformers(project)) if (r.checks?.icuOk === false) todo.push({ status: 'bad', text: tr`${r.board.id}: a breaker's Icu (${r.checks.minIcuKa} kA) is below the ${fig.fault(r.checks.faultKa)} kA fault level`, go: { view: 'sizing' } });
@@ -278,9 +281,9 @@ export function buildDashboard(project: Project, run?: CalcRun, stale: StudyKey[
     const { r } = disenoFv(project);
     if (r.status !== 'ok') todo.push({ status: r.status, text: tr`Solar PV: ${r.notes.join(' · ') || tr('solar design needs review')}`, go: { view: 'solar' } });
   }
-  if (full && project.drawingSet) for (const c of sheetChecks(project, project.drawingSet)) todo.push({ status: c.level, text: tr`Drawings: ${c.text}`, go: { view: 'drawings' } });
+  if (full && project.drawingSet) for (const c of sheetChecks(project, project.drawingSet)) todo.push({ status: c.level, text: tr`Drawings: ${c.text}`, go: { view: 'drawings' }, clase: c.rotulo && 'formularios' });
   const missing = [[tr('owner'), info.owner], [tr('plot no.'), info.plotNo], [tr('consultant'), info.consultant], [tr('area'), info.area]].filter(([, v]) => !v).map(([k]) => k);
-  if (full && missing.length) todo.push({ status: 'warn', text: tr`Submission forms: ${missing.join(', ')} not filled in (Project settings)` });
+  if (full && missing.length) todo.push({ status: 'warn', text: tr`Submission forms: ${missing.join(', ')} not filled in (Project settings)`, clase: 'formularios' });
 
   return {
     info: {

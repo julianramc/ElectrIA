@@ -701,7 +701,7 @@ export function sheetHash(p: Project, set: DrawingSet, s: DrawingSheet): string 
   return (h >>> 0).toString(36);
 }
 
-export interface SheetCheck { level: 'bad' | 'warn'; text: string; sheetId?: string; boardId?: string }
+export interface SheetCheck { level: 'bad' | 'warn'; text: string; sheetId?: string; boardId?: string; /** Solo faltan datos del rótulo. */ rotulo?: true }
 
 /** Before publishing: panels on no sheet, empty sheets, missing title
  * block details, sheets changed since their last issue, failing circuits.
@@ -717,12 +717,12 @@ export function sheetChecks(p: Project, set: DrawingSet, failing: { feederId: st
   for (const s of set.sheets) if (!drawable(s)) out.push({ level: 'bad', text: tr`${s.number}: no panels on the sheet`, sheetId: s.id });
   const d = p.drawing ?? {}, info = p.info ?? {}, pp = p.params ?? {};
   const missing = [
-    !(d.company || info.consultant) && 'company / consultant',
-    !info.owner && 'owner / client',
-    !(pp.drawnBy || d.drawnBy || set.sheets.every((s) => s.drawnBy)) && 'drawn by',
-    !(pp.checkedBy || d.checkedBy || set.sheets.every((s) => s.checkedBy)) && 'checked by'
+    !(d.company || info.consultant) && tr('company / consultant'),
+    !info.owner && tr('owner / client'),
+    !(pp.drawnBy || d.drawnBy || set.sheets.every((s) => s.drawnBy)) && tr('drawn by'),
+    !(pp.checkedBy || d.checkedBy || set.sheets.every((s) => s.checkedBy)) && tr('checked by')
   ].filter(Boolean);
-  if (missing.length) out.push({ level: 'warn', text: tr`Title block: ${missing.join(', ')} not filled in` });
+  if (missing.length) out.push({ level: 'warn', text: tr`Title block: ${missing.join(', ')} not filled in`, rotulo: true });
   for (const s of set.sheets) if (s.issuedHash && s.issuedHash !== sheetHash(p, set, s)) out.push({ level: 'warn', text: tr`${s.number} changed since it was issued (Rev ${s.rev ?? '—'}) — issue a new revision`, sheetId: s.id });
   // Cross-sheet references that point nowhere. (A panel on an overview and its own sheet is normal;
   // references go to the first sheet that draws it.)

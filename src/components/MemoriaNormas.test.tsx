@@ -16,7 +16,7 @@ const boton = (t: string) => [...caja.querySelectorAll('button')].find((b) => b.
 it('exporta en PDF y en Word lo mismo que se ve, y deja quitar capítulos', async () => {
   const pdf = vi.spyOn(archivos, 'savePdf').mockResolvedValue('listo'), word = vi.spyOn(archivos, 'saveBinary').mockResolvedValue('listo'), estado = vi.fn(), p = viviendaEjemplo();
   act(() => root.render(<MemoriaNormas project={p} onDocNo={() => {}} onStatus={estado} informe={<p>informe viejo</p>} />));
-  expect(caja.textContent).toMatch(/Hay \d+ cosas por revisar|Ningún cálculo dejó/);
+  expect(caja.textContent).toMatch(/\d+ notas del cálculo quedan escritas|Ningún cálculo dejó/);
   expect(caja.textContent).not.toContain('informe viejo');
   await act(async () => { boton('Guardar en PDF').click(); });
   expect(pdf.mock.calls[0][0]).toBe('Vivienda-de-ejemplo-memoria-de-calculo.pdf');

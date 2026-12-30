@@ -3,15 +3,15 @@ import { setProjectCables } from './calc/cableTable';
 import { setPerfil } from './calc/perfilActivo';
 import { fasesTexto } from './calc/sistema';
 import { marcaDe, marcaParte, ocultaEn } from './model/criterio';
-import { estudioDisponible, inicioColombia, nuevoEnColombia } from './model/perfil';
+import { estudioDisponible, inicioColombia, nuevoEnColombia, sistemaDe } from './model/perfil';
 import { EstudioNoDisponible, MarcaCriterio, PaginaOculta } from './components/PerfilNormas';
 import { pickProject } from './model/projectStore';
 import { autoCheckpoint } from './model/checkpoints';
 import { chooseProjectFile, downloadProjectFile } from './util/webApp';
 import WebBanner from './components/WebBanner';
 import { ask as askUser, askForm, askText, ConfirmHost, tell } from './components/ConfirmDialog';
-import { CircleCheck, Files, HardHat, Play, TriangleAlert, X } from 'lucide-react';
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, CircleCheck, Files, HardHat, PencilRuler, Play, TriangleAlert, X } from 'lucide-react';
+import { Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { lazyPage as lazy } from './util/onDemand';
 import { ErrorBoundary, setCrashKeeper } from './components/ErrorBoundary';
 import { Feeder, Board, Project, Rmu, newProject } from './types';
@@ -115,6 +115,20 @@ import type { Equipo } from './ia/equipo';
 import { liveAnswer, type LiveActions, type LiveState } from './model/liveLink';
 import type { GotoView } from './assistant/terms';
 import SldSheetsMenu from './components/sld/SldSheetsMenu';
+import { Aviso, BarraLugares, CabeceraProyecto, Camino, CaminoCorto, Pestanas, type Guardado } from './components/orden/Marco';
+import Inicio from './components/orden/Inicio';
+import NuevoProyecto, { type PedidoNuevo } from './components/orden/NuevoProyecto';
+import Cargas from './components/orden/Cargas';
+import Datos from './components/orden/Datos';
+import Revisar from './components/orden/Revisar';
+import Entregar from './components/orden/Entregar';
+import MasHerramientas from './components/orden/MasHerramientas';
+import { conPasos, lugarDe, nombreDe, pasoDe, usarNavegacion } from './orden/mapa';
+import { tablerosDe } from './orden/circuitos';
+import { armar, clase } from './orden/crear';
+import { avance, revisar } from './orden/pendientes';
+import { guardarRecuerdo, leerRecuerdo } from './orden/recuerdo';
+import { EPM, operadorDe } from './norms/operadores';
 import Ribbon, { type BomCommand, tabForStage, tabForView, viewForTab, type DiagramTool, type RibbonActions, type RibbonTab } from './components/Ribbon';
 import { advanceStage, ifcIssued, nextStage, prevStage, setTenderRoute, STAGE_INFO, stageOf, stepBackStage, tenderRoute } from './model/designStage';
 const ProjectSettings = onDemand(() => import('./components/ProjectSettings'));
@@ -269,6 +283,11 @@ const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator
 /** Pages the ⌘K palette can open, named as on the ribbon. */
 /** Páginas que solo tienen sentido con las normas de Colombia. */
 const SOLO_COLOMBIA: readonly MainView[] = ['acometida', 'transformador', 'red-aerea', 'preinspeccion'];
+/** Las de los cinco pasos: en la cinta no existen. */
+const SOLO_PASOS: readonly MainView[] = ['datos', 'cargas', 'revisar', 'entregar', 'mas'];
+/** Las que se dibujan con las herramientas de una pestaña de la cinta, también en los cinco pasos. Unas las muestran siempre; otras, al pedirlas. */
+const CON_HERRAMIENTAS: Partial<Record<MainView, RibbonTab>> = { design: 'sld', 'load-schedule': 'schedule', boq: 'cost', cad: 'cad', 'mv-side': 'mv', sheets: 'sheets' };
+const HERRAMIENTAS_GUARDADAS: readonly MainView[] = ['design', 'load-schedule', 'boq'];
 const PALETTE_PAGES: [MainView, string][] = [
   ['design', tr('Design (SLD)')], ['cad', tr('Design CAD')], ['dashboard', tr('Overview')], ['building', tr('Building')], ['load-assessment', tr('Load assessment')], ['load-schedule', tr('Load schedule')], ['sheets', tr('Sheets')], ['specification', tr('Specification')], ['panels', tr('Panels')], ['mv-side', tr('MV side')],
   ['space-planning', tr('Space plan')], ['substation-area', tr('Substation area')], ['enclosure', tr('Enclosure sizing')], ['earth-schematic', tr('Earth pits')],
@@ -279,7 +298,7 @@ const PALETTE_PAGES: [MainView, string][] = [
   ['study-reports', tr('Study reports')], ['report', tr('Calculation report')], ['revisions', tr('Revisions')], ['modifications', tr('Changes')], ['review', tr('Review')],
   ['elv', tr('ELV systems')], ['inbox', tr('Inbox')],
   ['received-docs', tr('Received documents')], ['submissions', tr('Submissions')], ['parameters', tr('Parameters')], ['titleblock', tr('Title block')], ['database', tr('Database')],
-  ['design-references', tr('Design references')], ['guias', tr('Installation guides')], ['consulta', tr('Ask the RETIE')], ['help', tr('Help')]
+  ['design-references', tr('Design references')], ['datos', 'Datos'], ['cargas', 'Circuitos'], ['revisar', 'Por revisar'], ['entregar', 'Entregar'], ['mas', 'Más herramientas'], ['guias', tr('Installation guides')], ['consulta', tr('Ask the RETIE')], ['help', tr('Help')]
 ];
 
 export default function App() {
@@ -366,6 +385,9 @@ export default function App() {
   const [readOnly, setReadOnly] = useState<string | null>(null);
   const [compare, setCompare] = useState<{ aName: string; bName: string; a: Project; b: Project } | null>(null);
   const [prefs, setPrefs] = useState<Preferences>(loadPrefs);
+  // El orden de cinco pasos: en español, mientras no se escoja la cinta en Ajustes, y dentro de un proyecto solo si es de Colombia.
+  const conOrden = enEspanol() && prefs.app.navegacion !== 'cinta', enPasos = conOrden && conPasos(project);
+  usarNavegacion(conOrden ? 'pasos' : 'cinta');
   useEffect(() => applyTheme(prefs.app.theme), [prefs.app.theme]);
   useEffect(() => applyPalette(prefs.app.palette), [prefs.app.palette]);
   const [showPrefs, setShowPrefs] = useState(false);
@@ -394,6 +416,9 @@ export default function App() {
   const [subOffer, setSubOffer] = useState<SubmissionOffer | null>(null);
   const [subDraft, setSubDraft] = useState<Submission | undefined>();
   useEffect(() => onSubmissionOffer(setSubOffer), []);
+  const [creando, setCreando] = useState(false); // la pantalla de proyecto nuevo de los cinco pasos
+  const [circuitoPedido, setCircuitoPedido] = useState<string>(); // el circuito que se abre al llegar a Cargas desde Revisar
+  const [herramientas, setHerramientas] = useState(false); // la cinta de una pantalla que la guarda, abierta
   const [view, setViewState] = useState<MainView>(() => MANUAL_CAPTURE?.view ?? 'projects'); // the app starts on the projects list
   // The generator handed over by Tx & Gen sizing is for that one visit to Panels.
   useEffect(() => { if (view !== 'panels') setEmgKva(undefined); }, [view]);
@@ -608,7 +633,8 @@ export default function App() {
     if (v === 'cad' && cadWinRef.current) { cadWinRef.current.focus(); return; } // Design CAD is in its own window
     if (project.purpose && !studyViewOk(project.purpose, v)) v = SC_FALLBACK_VIEW; // a study has no page for it
     setViewState(v);
-    setRibbonTab((t) => tabForView(v, t));
+    // Con los pasos, los planos de un proyecto son los del unifilar; los de planta se abren desde el dibujo.
+    setRibbonTab((t) => (enPasos && (v === 'drawings' || v === 'drawing-register') ? (view === 'cad' ? 'cad' : 'sld') : tabForView(v, t)));
   };
   setViewRef.current = setView;
   const vistaAnterior = useRef(view);
@@ -706,14 +732,14 @@ export default function App() {
   const [sheetsMenu, setSheetsMenu] = useState(false); // the Sheets menu after the diagram tabs (⌘5)
   const [panel, setPanel] = useState<'feeder' | 'board'>('board');
   /** The right-hand panel on the SLD: the selection's properties, or the equipment library when nothing is picked. */
-  const [inspTab, setInspTab] = useState<'properties' | 'equipment'>('equipment');
+  const [inspTab, setInspTab] = useState<'properties' | 'equipment'>(conOrden ? 'properties' : 'equipment'); // con los pasos, primero los datos de lo que se toca
   const [inspHidden, setInspHidden] = useState(false);
 
   // Network studies run on demand (Run calculations / F5): results come from
   // the last run, and a study shows as out of date once one of its own
   // inputs changes. Auto-run (project setting) runs them on every change.
   const [run, setRun] = useState<CalcRun | undefined>(() => runCalculations(project));
-  const autoRun = !!project.calc?.autoRun;
+  const autoRun = !!project.calc?.autoRun || enPasos; // con los pasos nada queda desactualizado: no hay que acordarse de calcular
   useEffect(() => {
     if (!autoRun || run?.project === project) return;
     // At once after a quick run; after a slow one (a very large network) wait for a pause, so typing is one run.
@@ -1110,14 +1136,16 @@ export default function App() {
       if (m.added) { setUserPresets(m.list); saveUserPresets(m.list); }
     }
     setCurrentFile(file);
-    setActiveBoardId(p.boards[0]?.id ?? '');
+    setActiveBoardId((conOrden && conPasos(p) ? tablerosDe(p)[0]?.id : p.boards[0]?.id) ?? '');
     setCreatedPanelIds([]);
     setAssistantOpen(false);
     setAssistantInitial(undefined);
     setAssistantGhost(undefined);
     setSelected(null);
     setStatus(isFutureSchema(p) ? tr`${message} — read-only (saved by a newer version)` : drawnWorkMissing ? tr`${message} — read-only (drawn work missing)` : message);
-    setView('dashboard'); // a project opens on its dashboard
+    // Con los pasos se abre donde uno iba; en la cinta, en el resumen.
+    setCreando(false);
+    setView(conOrden && conPasos(p) ? leerRecuerdo(p.id)?.vista ?? 'cargas' : 'dashboard');
   }
 
   /** Open project…: the desktop file picker; in the browser, the list below. */
@@ -1162,7 +1190,7 @@ export default function App() {
   }
 
   function openProject(file: string) {
-    if (file === currentFile && !dirty) { setView('dashboard'); return; } // the project's Overview, like any opened project
+    if (file === currentFile && !dirty) { setView(enPasos ? leerRecuerdo(project.id)?.vista ?? 'cargas' : 'dashboard'); return; } // the project's Overview, like any opened project
     guard(tr('opening another project'), async () => {
       try {
         const { project: p, stamp } = await loadProjectStamped(file);
@@ -1297,7 +1325,17 @@ export default function App() {
 
   /** New project: the wizard (role, parties, scope, deliverables) or Quick create from the name alone. */
   function startNewProject() {
+    if (conOrden) { setCreando(true); return; } // la pantalla no toca el proyecto abierto; pregunta al crear
     guard(tr('starting a new project'), () => setWizard(true));
+  }
+  /** Proyecto nuevo de los cinco pasos: los tableros armados según lo que es, y abierto donde se empieza a escribir. */
+  function crearPorPasos({ nombre, que, sistema, operador }: PedidoNuevo) {
+    guard(tr('starting a new project'), () => {
+      setPerfil('co');
+      const base = nuevoEnColombia(applyDefaults(applyParameters(newProject(nombre), db), prefs), sistema);
+      loadIntoApp(armar(operador === EPM.id ? base : { ...base, operadorRed: operador }, que), undefined, 'Proyecto creado. Todavía no está guardado.');
+      setView(clase(que).abre);
+    });
   }
 
   /** The Load schedule tab's Open in my format: the panel as a sheet in the project's format for its category, in Sheets. */
@@ -1532,7 +1570,7 @@ export default function App() {
     for (const sh of setOf(project).sheets) {
       out.push({ id: `s:${sh.id}`, group: tr('Drawing sheets'), label: sh.number, hint: sh.title, run: () => { setSheetTab(sh.id); setView('drawings'); } }); // opens it in Design CAD → Sheets
     }
-    for (const [v, label] of PALETTE_PAGES) if (estudioDisponible(project, v) && !ocultaEn(project, v) && (!SOLO_COLOMBIA.includes(v) || project.perfil === 'co')) out.push({ id: `p:${v}`, group: tr('Pages'), label, hint: marcaDe(project, v)?.etiqueta, run: () => setView(v) });
+    for (const [v, label] of PALETTE_PAGES) if (estudioDisponible(project, v) && !ocultaEn(project, v) && (!SOLO_COLOMBIA.includes(v) || project.perfil === 'co') && (!SOLO_PASOS.includes(v) || enPasos)) out.push({ id: `p:${v}`, group: tr('Pages'), label: enPasos ? nombreDe(v) || label : label, hint: marcaDe(project, v)?.etiqueta, run: () => setView(v) });
     return out;
   }
 
@@ -1825,13 +1863,27 @@ export default function App() {
     .filter((m, i, a) => a.indexOf(m) === i).slice(0, 5);
 
   // Las guías de instalación y la consulta no son de un proyecto: se ven como el inicio, sin la cinta.
-  const home = view === 'projects' || view === 'guias' || view === 'consulta';
+  // Con los cinco pasos tampoco lo son las cuentas sueltas ni la ayuda: son los cinco lugares de la barra.
+  const home = view === 'projects' || view === 'guias' || view === 'consulta' || (conOrden && !!lugarDe(view));
   // De la consulta se vuelve a donde uno estaba, que puede ser la mitad de un cálculo.
   const antesDeConsulta = useRef<MainView>('projects');
   /** La guía que se pidió desde la página Solar, con los números del proyecto. Desde el inicio se abre la lista. */
   const [guiaSolar, setGuiaSolar] = useState<InstalacionFv>();
   useEffect(() => { if (view !== 'guias') setGuiaSolar(undefined); }, [view]);
-  useEffect(() => { if (view !== 'consulta') antesDeConsulta.current = view; }, [view]);
+  useEffect(() => { if (conOrden ? !lugarDe(view) || view === 'projects' : view !== 'consulta') antesDeConsulta.current = view; }, [view, conOrden]);
+  useEffect(() => { if (view !== 'projects') setCreando(false); if (view !== 'cargas') setCircuitoPedido(undefined); }, [view]);
+  // Una pantalla de los pasos no existe en la cinta: al pasar a IEC, o al volver a la cinta en Ajustes, se va al resumen.
+  useEffect(() => { if (!enPasos && SOLO_PASOS.includes(view)) setViewState('dashboard'); }, [enPasos, view]);
+  // Cómo va el proyecto: una sola lista para el camino, el inicio, Revisar y Entregar. Se cuenta cuando la escritura da un respiro.
+  const diferido = useDeferredValue(project), paraRevisar = diferido.id === project.id && diferido.perfil === project.perfil ? diferido : project; // al abrir otro, el anterior ya no se calcula: sus tablas se cambiaron
+  const revision = useMemo(() => (conOrden && conPasos(paraRevisar) ? revisar(paraRevisar, run?.project === paraRevisar ? run : undefined) : undefined), [conOrden, paraRevisar, run]);
+  const sistemaAqui = sistemaDe(project), redTexto = `${sistemaAqui ? sistemaAqui.split('-').slice(1).join('/') : project.voltageV} V, ${operadorDe(project).nombre}`;
+  const pasos = useMemo(() => (revision ? avance(paraRevisar, revision, redTexto) : undefined), [paraRevisar, revision, redTexto]);
+  // Las cuentas sueltas no son del proyecto abierto si es IEC o si no hay ninguno: parten de uno de Colombia en blanco.
+  const enBlancoCo = useMemo(() => nuevoEnColombia(newProject('Cuentas sueltas'), '1f3h-120-240'), []), paraCuentas = conOrden && !enPasos ? enBlancoCo : project;
+  const guardado: Guardado = saveState.kind === 'saving' ? 'guardando' : saveState.kind === 'failed' ? 'fallo' : dirty || !currentFile ? 'sin-guardar' : 'guardado';
+  const pasoAqui = pasoDe(view), hayAbierto = !!currentFile || dirty;
+  useEffect(() => { if (enPasos && pasos && pasoAqui && project.id) guardarRecuerdo(project.id, { vista: view, pasos }); }, [enPasos, pasos, pasoAqui, project.id, view]);
 
   // Live link (MCP plan step 5): while Preferences → Appearance & saving has it on, `lvds mcp` can read the open
   // project, run the calculations and open a view (src/model/liveLink.ts). Desktop only; read only.
@@ -1867,7 +1919,9 @@ export default function App() {
                     onDeleteComponent={(id) => setProject((p) => ({ ...p, components: (p.components ?? []).filter((c) => c.id !== id), feeders: p.feeders.map((f) => (f.componentId === id ? { ...f, componentId: undefined, componentValues: undefined } : f)) }), { step: true })} />
   );
   // Design CAD has its properties palette there instead: the Panels list is for SLD, the load schedule and the rest.
-  const showTree = !['projects', 'guias', 'consulta', 'dashboard', 'help', 'parameters', 'titleblock', 'database', 'design-references', 'calculators', 'cad'].includes(view);
+  // Con los cinco pasos, solo donde se escoge un tablero para trabajar en él: el unifilar y la media tensión, y las tablas de un proyecto con muchos.
+  const showTree = enPasos ? view === 'mv-side' || (project.boards.length > 2 && view === 'design') || (project.boards.length > 4 && ['load-schedule', 'selection', 'cable-schedule', 'coordination'].includes(view))
+    : !['projects', 'guias', 'consulta', 'dashboard', 'help', 'parameters', 'titleblock', 'database', 'design-references', 'calculators', 'cad', ...SOLO_PASOS].includes(view);
 
   // What the ribbon acts on, for the page it shows: `view` is the page (Design CAD's own window passes 'cad').
   const ribbonA = (view: MainView, cs = cadS): RibbonActions => ({
@@ -2125,9 +2179,39 @@ export default function App() {
     ) : null
   );
 
+  // Dentro de un proyecto IEC no hay marco: sigue la cabecera con la cinta.
+  const herramientasDe: RibbonTab | undefined = view === 'drawings' || view === 'drawing-register' ? (openSheet ? (sheetsScope === 'plans' ? 'cad' : 'sld') : undefined)
+    : (view === 'cad' && cadWin) || (HERRAMIENTAS_GUARDADAS.includes(view) && !herramientas) ? undefined : CON_HERRAMIENTAS[view];
+  const marco = conOrden && (home || enPasos), alAbrir: MainView = enPasos ? leerRecuerdo(project.id)?.vista ?? 'cargas' : 'dashboard';
   return (
-    <div className={`app-root${home ? ' home' : ''}`} data-doc-id="app-shell">
-      <div className="top">
+    <div className={`app-root${home ? ' home' : ''}${marco ? ' orden' : ''}${creando ? ' creando' : ''}`} data-doc-id="app-shell">
+      {marco && <BarraLugares activo={lugarDe(view)?.id ?? 'proyectos'} onIr={(v) => { setGuiaInicial(undefined); setCreando(false); setView(v); }} onAjustes={() => setShowPrefs(true)} />}
+      {marco && home && view !== 'projects' && hayAbierto && (
+        <div className="or-volver" lang="es"><button type="button" className="or-accion" onClick={() => setView(antesDeConsulta.current === 'projects' ? alAbrir : antesDeConsulta.current)}><ArrowLeft size={18} aria-hidden="true" />Volver a {project.name}</button></div>
+      )}
+      {!home && enPasos && pasos && (
+        <>
+          <CabeceraProyecto nombre={project.name} guardado={guardado} pasos={pasos} activo={pasoAqui?.id} titulo={pasoAqui ? undefined : nombreDe(view)}
+            onVolver={() => setView('projects')} onPaso={(p) => setView(p.pestanas[0].vista)} onGuardar={() => void saveProject()} onBuscar={() => setPaletteOpen(true)}
+            onPreguntar={hayIA() ? abrirJunior : () => setView('consulta')} onMas={() => setView('mas')} onDeshacer={history.canUndo ? history.undo : undefined} onRehacer={history.canRedo ? history.redo : undefined}
+            menu={[
+              { nombre: 'Guardar como…', onClick: () => saveAs() },
+              ...(hasBridge ? [] : [{ nombre: 'Descargar una copia', onClick: () => void downloadProjectFile(project).then((m) => { if (m !== null) setStatus(m); }, (e) => setStatus(tr`Not saved: ${(e as Error).message}`)) }]),
+              { nombre: 'Ajustes del proyecto', onClick: () => setShowSettings(true) }, { nombre: 'Respaldo de todo', onClick: abrirRespaldo }, { nombre: 'Proyecto nuevo', onClick: () => { setView('projects'); startNewProject(); } }
+            ]} />
+          <div className="or-pasos"><Camino pasos={pasos} activo={pasoAqui?.id} onIr={(p) => setView(p.pestanas[0].vista)} /><CaminoCorto pasos={pasos} activo={pasoAqui?.id} /></div>
+          {pasoAqui ? (
+            <Pestanas paso={pasoAqui} vista={view} onIr={setView} derecha={<>
+              <span className="or-hueco" />
+              {HERRAMIENTAS_GUARDADAS.includes(view) && <button type="button" className="or-accion or-dibujo" aria-label="Herramientas" aria-expanded={herramientas} onClick={() => setHerramientas(!herramientas)}><PencilRuler size={18} aria-hidden="true" /><span>Herramientas</span></button>}
+              {pasoAqui.id === 'unifilar' && <button type="button" className="or-accion or-sigue or-pc" onClick={() => setView('revisar')}>Seguir con la revisión<ArrowRight size={18} aria-hidden="true" /></button>}
+            </>} />
+          ) : view !== 'mas' && <div className="or-pestanas" lang="es"><button type="button" className="or-accion" onClick={() => setView('mas')}><ArrowLeft size={18} aria-hidden="true" />Más herramientas</button><b>{nombreDe(view)}</b></div>}
+          {herramientasDe && <Ribbon sinPestanas tab={herramientasDe} onTab={() => {}} a={ribbonA(view)} />}
+        </>
+      )}
+      {marco && <Aviso texto={status} />}
+      {!marco && <div className="top">
         <div className="brand">
           <img className="brand-mark" src="icon.svg" alt="" />
           <div>
@@ -2157,8 +2241,8 @@ export default function App() {
         <button className="chip user-chip" onClick={() => setShowPrefs(true)} title={prefs.profile.name ? tr`${signature(prefs.profile)} — profile & preferences` : tr('Set up your profile: name, designation, company, logo and design defaults')}>
           <span className="av">{initialsOf(prefs.profile.name)}</span>{prefs.profile.name ? prefs.profile.name.split(/\s+/)[0] : tr('Profile')}
         </button>
-      </div>
-      {!hasBridge && <WebBanner />}
+      </div>}
+      {!hasBridge && (!enPasos || home) && <WebBanner />}
       {recovery && (
         <div className="recover-bar" role="alert">
           <span>{tr('Unsaved work on ')}<b>{recovery.project.name}</b>{tr` from ${whenText(recovery.at)} was kept${recoveries.length > 1 ? tr` (${recoveries.length} projects have recovered work)` : tr(' when the app closed')}.${recovery.fileChangedSince ? tr(' The project file was saved again after that, so restoring will ask before it overwrites anything.') : ''}`}</span>
@@ -2178,7 +2262,7 @@ export default function App() {
       {!home && external && <ExternalChangeBar kind={external} dirty={dirty} onReload={() => currentFile && reloadFromDisk(currentFile)} onReview={reviewDiskChanges} onDismiss={() => setExternal(null)} />}
       {!home && readOnly && <div className="recover-bar" role="alert"><span>{tr`${readOnly} Use Save as to keep your own copy.`}</span></div>}
 
-      {!home && <Ribbon
+      {!home && !enPasos && <Ribbon
         tab={ribbonTab}
         onTab={(t) => {
           setRibbonTab(t);
@@ -2437,8 +2521,8 @@ export default function App() {
                 void openDrawing(r.file, new TextEncoder().encode(r.dxf)).then((v) => { cadS.open(v); setView('cad'); setStatus(tr`${r.template.name} open in Design CAD: draw on it, then TBSAVE (or Save as template on the Properties palette)`); })
                   .catch((e: unknown) => setStatus(e instanceof Error ? e.message : String(e)));
               }} />}
-            {view === 'guias' && <GuiasInstalacion key={guiaSolar?.guia ?? guiaInicial} inicial={guiaInicial} delProyecto={guiaSolar} onVolver={() => { setGuiaInicial(undefined); setView(guiaSolar ? 'solar' : 'projects'); }} />}
-            {view === 'consulta' && <Consulta onVolver={() => setView(antesDeConsulta.current)} />}
+            {view === 'guias' && <GuiasInstalacion key={guiaSolar?.guia ?? guiaInicial} inicial={guiaInicial} delProyecto={guiaSolar} onVolver={conOrden && !guiaSolar && !guiaInicial ? undefined : () => { setGuiaInicial(undefined); setView(guiaSolar ? 'solar' : conOrden ? antesDeConsulta.current : 'projects'); }} />}
+            {view === 'consulta' && <Consulta onVolver={conOrden ? undefined : () => setView(antesDeConsulta.current)} />}
             {view === 'help' && <HelpView project={project} run={run} stale={staleKeys} saved={!!currentFile && !dirty} onGo={(v) => (v === 'settings' ? setShowSettings(true) : setView(v))} onWhatsNew={showLatestRelease} />}
             {view === 'dashboard' && (
               <ProjectDashboard
@@ -2497,9 +2581,10 @@ export default function App() {
               />
             )}
             {view === 'study-reports' && <StudyReportsView project={project} me={{ preparedBy: signature(prefs.profile), checkedBy: prefs.profile.checkedBy }} run={run} stale={stale} onRun={runNow} onChange={setProject} onStatus={setStatus} />}
-            {view === 'calculators' && project.perfil === 'co' && <HerramientasBolsillo />}
-            {view === 'calculators' && <MarcaCriterio marca={marcaParte(project, 'rapidos')} />}
-            {view === 'calculators' && <QuickCalcs project={project} />}
+            {view === 'calculators' && conOrden && <div className="or-calcular" lang="es"><h1>Calcular</h1><p className="or-suave">Cuentas sueltas, sin abrir un proyecto.</p></div>}
+            {view === 'calculators' && (conOrden || project.perfil === 'co') && <HerramientasBolsillo />}
+            {view === 'calculators' && <MarcaCriterio marca={marcaParte(paraCuentas, 'rapidos')} />}
+            {view === 'calculators' && <QuickCalcs project={paraCuentas} />}
             {view === 'panels' && <PanelsPage key={`${panelsTx ?? 0}-${emgKva ?? ''}`} emergencyKva={emgKva} initialTab={repeatRoot ? 'repeat' : undefined} repeatRoot={repeatRoot} project={project} onChange={(p) => setProject(p, { step: true })} onStatus={setStatus} onBuilding={() => setView('building')}
               onCreated={(next, m, added) => { setProject(next, { step: true }); setCreatedPanelIds(added); setStatus(m); }} />}
             {view === 'mv-side' && <MvSidePage onRibbon={setMvRibbon} project={project} onChange={(p) => setProject(p, { step: true })} onStatus={setStatus} rmu={mvRmu} onRmu={setMvRmu} focus={mvFocus} onFocus={setMvFocus}
@@ -2527,37 +2612,53 @@ export default function App() {
             {view === 'review' && <ReviewView project={project} me={prefs.profile.name} run={run} stale={staleKeys} onChange={(p) => setProject(p)} onStatus={setStatus} onGo={(v) => setView(v)} />}
             {view === 'modifications' && <ChangesView project={project} me={prefs.profile.name} run={run} onChange={(p) => setProject(p)} onApply={(p) => setProject(p, { step: true })} onStatus={setStatus} onGo={(v) => setView(v)} />}
             {view === 'revisions' && <><RevisionsView project={project} me={prefs.profile.name ? initialsOf(prefs.profile.name) : ''} onChange={setProject} onStatus={setStatus} /><div style={{ padding: '0 16px 16px' }}><CheckpointsPanel project={project} onRestore={(p) => setProject(p, { step: true })} onOpenCopy={(p, m) => guard(tr('opening another project'), () => loadIntoApp(p, undefined, m))} onStatus={setStatus} /></div></>}
-            {view === 'projects' && (
-              <ProjectsDashboard
-                list={projectList}
-                recent={recent}
-                currentFile={currentFile}
-                currentName={project.name}
-                dirty={dirty}
-                folder={projectsFolder}
-                desktop={inDesktop()}
-                onOpen={openProject}
-                onNew={startNewProject}
-                onQuickStudy={createQuickStudy}
-                onGuias={() => { setGuiaInicial(undefined); setView('guias'); }}
-                onConsulta={() => setView('consulta')}
-                onJunior={hayIA() ? abrirJunior : undefined}
-                onDuplicate={duplicateFile}
-                onDelete={deleteFile}
-                onStatus={setFileStatus}
-                onChooseFolder={chooseFolder}
-                onPick={pickAndOpen}
-                onRespaldo={abrirRespaldo}
-                onContinue={() => setView('dashboard')}
-                onCompare={compareFiles}
-                onDetails={openDetails}
-                onArchive={archiveFile}
-                trash={trashList}
-                onRestore={restoreFromTrash}
-                onEmptyTrash={emptyTheTrash}
-                onSample={() => guard(tr('opening the sample'), () => loadIntoApp(enEspanol() ? viviendaEjemplo() : JSON.parse(JSON.stringify(sampleProject)), undefined, tr('Sample project — explore freely; Save keeps your own copy')))}
-              />
-            )}
+            {view === 'projects' && (() => {
+              const abrirEjemplo = () => guard(tr('opening the sample'), () => loadIntoApp(enEspanol() ? viviendaEjemplo() : JSON.parse(JSON.stringify(sampleProject)), undefined, tr('Sample project — explore freely; Save keeps your own copy')));
+              const lista = (
+                <ProjectsDashboard
+                  soloLista={conOrden}
+                  list={projectList}
+                  recent={recent}
+                  currentFile={currentFile}
+                  currentName={project.name}
+                  dirty={dirty}
+                  folder={projectsFolder}
+                  desktop={inDesktop()}
+                  onOpen={openProject}
+                  onNew={startNewProject}
+                  onQuickStudy={createQuickStudy}
+                  onGuias={() => { setGuiaInicial(undefined); setView('guias'); }}
+                  onConsulta={() => setView('consulta')}
+                  onJunior={hayIA() ? abrirJunior : undefined}
+                  onDuplicate={duplicateFile}
+                  onDelete={deleteFile}
+                  onStatus={setFileStatus}
+                  onChooseFolder={chooseFolder}
+                  onPick={pickAndOpen}
+                  onRespaldo={abrirRespaldo}
+                  onContinue={() => setView('dashboard')}
+                  onCompare={compareFiles}
+                  onDetails={openDetails}
+                  onArchive={archiveFile}
+                  trash={trashList}
+                  onRestore={restoreFromTrash}
+                  onEmptyTrash={emptyTheTrash}
+                  onSample={abrirEjemplo}
+                />
+              );
+              if (!conOrden) return lista;
+              if (creando) return <NuevoProyecto usados={projectList.map((m) => m.name)} onCrear={crearPorPasos} onVolver={() => setCreando(false)} onCompleto={() => guard(tr('starting a new project'), () => setWizard(true))} />;
+              return <Inicio lista={projectList} recientes={recent} administrar={lista} onNuevo={startNewProject} onIr={setView} onSeguir={setView} onAbrir={openProject} onAbrirArchivo={pickAndOpen} onEjemplo={abrirEjemplo} onRespaldo={abrirRespaldo} onAjustes={() => setShowPrefs(true)} onJunior={hayIA() ? abrirJunior : undefined}
+                abierto={hayAbierto ? { nombre: project.name, guardado: !dirty && !!currentFile, vista: alAbrir, pasos } : undefined} />;
+            })()}
+            {enPasos && view === 'datos' && <Datos project={project} onChange={(p, paso) => setProject(p, paso ? { step: true } : undefined)} onAjustes={() => setShowSettings(true)} onSeguir={() => setView('cargas')} />}
+            {enPasos && view === 'cargas' && <Cargas project={project} tablero={activeBoardId} circuito={circuitoPedido} onTablero={setActiveBoardId} onChange={(p) => setProject(p, { step: true })} onStatus={setStatus}
+              onGuia={(id) => { setGuiaInicial(id); setView('guias'); }} onRetie={() => setView('consulta')} onTablaCompleta={() => setView('load-schedule')} onSeguir={() => setView('design')}
+              pedir={(title, confirmLabel) => askUser({ title, confirmLabel, danger: true })} />}
+            {enPasos && view === 'revisar' && revision && <Revisar project={project} revision={revision} onPaso={setView} onEntregar={() => setView('entregar')} onArreglar={(p, m) => { setProject(p, { step: true }); setStatus(m); }}
+              onIr={({ view: v, boardId, feederId }) => { if (boardId) setActiveBoardId(boardId); if (feederId && v === 'design') { setView('design'); selectFeeder(feederId); return; } if (feederId && v === 'cargas') setCircuitoPedido(feederId); setView(v); }} />}
+            {enPasos && view === 'entregar' && revision && <Entregar revision={revision} onIr={setView} />}
+            {enPasos && view === 'mas' && <MasHerramientas project={project} onIr={setView} onCinta={() => { savePreferences({ ...prefs, app: { ...prefs.app, navegacion: 'cinta' } }); setView('dashboard'); }} />}
             {view === 'boq' && (
               <>
                 <section className="stage"><h3>{tr('Bill of quantities — whole project')}</h3></section>
@@ -2570,7 +2671,7 @@ export default function App() {
         )}
       </div>
 
-      {!home && <div className="foot">
+      {!home && !enPasos && <div className="foot">
         <span>{tr`Base: ${project.voltageV} V, ${fasesTexto(project, tr('3-phase'))}, ${project.frequencyHz} Hz`}</span>
         <span>{tr`Ambient: ${project.ambientC} °C`}</span>
         <span>{tr`Vd limit: ${project.vdLimitPct}%`}</span>

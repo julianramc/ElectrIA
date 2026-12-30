@@ -1,3 +1,5 @@
+import { conPasos, navegacion, nombreDe, rutaDe } from '../orden/mapa';
+import type { Project } from '../types';
 import type { MainView } from '../views';
 
 /** El mapa de la app para el agente que ayuda a usarla: qué hace cada pantalla, dónde queda y cómo se dice en la obra. Se escribe a mano; una prueba revisa
@@ -54,3 +56,28 @@ export const COMO: readonly { tema: string; pasos: string }[] = [
   { tema: 'dewa, dubai, addc, etihad', pasos: 'Los formularios y valores de Dubái y Abu Dabi no aplican en Colombia, así que no se muestran. Vuelven a salir al pasar el proyecto al perfil IEC, en Ajustes del proyecto. Para entregar usa el cuadro de cargas y la memoria de cálculo.' },
   { tema: 'pasar el proyecto del celular al computador', pasos: 'Guarda el archivo .lvds con «Guardar como» en tu nube, por ejemplo Drive, y ábrelo en el PC con «Abrir».' }
 ];
+
+/** Con los cinco pasos cambia por dónde se entra. La ruta y el nombre salen del orden de la app (orden/mapa); aquí va lo que además se toca distinto. */
+const EN_PASOS: Partial<Record<Lugar['vista'], Partial<Lugar>>> = {
+  projects: { como: 'Toca «Diseñar una instalación», escoge qué vas a diseñar, el operador de red y la tensión.' },
+  dashboard: { vista: 'revisar', paraQue: 'Ver lo que no cumple y lo que falta por completar.', como: 'Cada cosa trae el botón que la arregla o que abre el sitio donde se arregla.' },
+  'load-schedule': { vista: 'cargas', como: 'Escoge el tablero, toca «Agregar circuito», di qué alimenta, sus vatios y sus metros. En «Tabla completa» está el cuadro con todas sus columnas.' },
+  settings: { vista: 'datos', paraQue: 'Cambiar la tensión, el operador de red, el transformador, la temperatura y la caída máxima.', como: 'La norma (Colombia o IEC) y lo demás está en «Ver todos los ajustes del proyecto».' },
+  design: { como: 'Toca un tablero para ver sus datos o «+ Agregar» para poner otro. Se saca en PDF o DXF en el paso 5, Entregar, en Planos.' },
+  drawings: { como: 'Escoge cómo repartir el unifilar en hojas, toca «Crear hojas» y después «Exportar el juego».' }
+};
+const COMO_EN_PASOS: Readonly<Record<string, string>> = {
+  'guardar el proyecto, exportar copia': 'Toca «Guardar», al lado del nombre del proyecto. En el menú ⋯ de arriba, «Guardar como…» deja el archivo .lvds donde escojas: hazlo antes de instalar una versión nueva.',
+  'calcular, correr, actualizar resultados': 'No hay que hacer nada: los resultados se actualizan solos mientras escribes. En el paso 4, Revisar, sale lo que no cumple.',
+  'balancear fases, repartir la carga': 'En el paso 2, Cargas, toca «Balancear». Los circuitos cambian de puesto y de fase.',
+  'cambiar entre claro y oscuro, apariencia': 'En Ajustes, Apariencia, escoge oscuro, claro o AMOLED.',
+  'pasar el proyecto del celular al computador': 'En el menú ⋯ de arriba, «Guardar como…» deja el archivo .lvds en tu nube, por ejemplo Drive. En el PC ábrelo con «Abrir archivo», en Proyectos.'
+};
+/** Si a este proyecto se le habla de los cinco pasos o de la cinta. Sin proyecto abierto, de lo que escogió la persona. */
+const hablaDePasos = (p?: Pick<Project, 'perfil' | 'purpose'>) => navegacion() === 'pasos' && (!p || conPasos(p));
+export function segunOrden(l: Lugar, p?: Pick<Project, 'perfil' | 'purpose'>): Lugar {
+  if (!hablaDePasos(p)) return l;
+  const x = { ...l, ...EN_PASOS[l.vista] };
+  return x.vista === 'settings' ? x : { ...x, nombre: nombreDe(x.vista) || x.nombre, donde: rutaDe(x.vista) ?? x.donde };
+}
+export const pasosDe = (c: (typeof COMO)[number], p?: Pick<Project, 'perfil' | 'purpose'>): string => (hablaDePasos(p) && COMO_EN_PASOS[c.tema]) || c.pasos;

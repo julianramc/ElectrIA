@@ -186,7 +186,7 @@ function VerGuia({ guia, numeros }: { guia: Guia; numeros?: NumeroInstalacion[] 
 }
 
 /** `inicial`: la guía con que se abre; sin ella, la lista. `delProyecto`: la que se abre de una vez, con los números del sistema solar del proyecto. */
-export default function GuiasInstalacion({ onVolver, inicial, delProyecto }: { onVolver: () => void; inicial?: string; delProyecto?: InstalacionFv }) {
+export default function GuiasInstalacion({ onVolver, inicial, delProyecto }: { onVolver?: () => void; inicial?: string; delProyecto?: InstalacionFv }) {
   const [abierta, setAbierta] = useState<string | null>(delProyecto?.guia ?? inicial ?? null);
   const guia = GUIAS.find((g) => g.id === abierta);
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -195,7 +195,7 @@ export default function GuiasInstalacion({ onVolver, inicial, delProyecto }: { o
   useEffect(() => { titulo.current?.focus({ preventScroll: true }); titulo.current?.scrollIntoView?.({ block: 'end' }); }, [abierta]);
   return (
     <article className="ed-guias" lang="es" aria-labelledby={id}>
-      <Boton className="ed-guias-volver" onClick={() => (guia && !delProyecto ? setAbierta(null) : onVolver())}><ArrowLeft size={18} aria-hidden />{delProyecto ? 'Volver al proyecto' : guia ? 'Todas las guías' : 'Volver'}</Boton>
+      {(guia || onVolver) && <Boton className="ed-guias-volver" onClick={() => (guia && !delProyecto ? setAbierta(null) : onVolver?.())}><ArrowLeft size={18} aria-hidden />{delProyecto ? 'Volver al proyecto' : guia ? 'Todas las guías' : 'Volver'}</Boton>}
       <h2 id={id} ref={titulo} tabIndex={-1}>{guia ? guia.titulo : 'Guías de instalación'}</h2>
       <p>{guia ? guia.resumen : 'Qué comprar, cómo se conecta y en qué orden, para quien lo va a hacer por primera vez. Funcionan sin internet.'}</p>
       {guia ? <VerGuia key={guia.id} guia={guia} numeros={delProyecto?.numeros} /> : (
