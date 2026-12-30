@@ -12,7 +12,14 @@ export interface EstadoEquipo {
   ram_GB?: number;
   espacio_GB?: number;
   nombre?: string;
-  modelos: { archivo: string; bytes: number }[];
+  /** Los que se pueden usar. `compartido`: está en la carpeta que ven todas las apps de IA. */
+  modelos: { archivo: string; bytes: number; compartido?: boolean }[];
+  /** Copias propias de un modelo que ya está en la carpeta compartida: solo ocupan espacio. */
+  sobran?: { archivo: string; bytes: number }[];
+  /** Modelos conocidos que no están completos. */
+  incompletos?: string[];
+  /** La carpeta del celular donde un modelo sirve para todas las apps (docs/modelo-compartido.md). */
+  compartida?: { existe: boolean; permiso: boolean; carpeta: string };
   descargas: Descarga[];
 }
 export interface Encendido { /** El chip gráfico que lo corre; null si es el procesador. */ gpu: string | null; segundos: number }
@@ -26,7 +33,11 @@ export interface Equipo {
   terminarDescarga(m: ModeloIA, alRevisar?: (parte: number) => void): Promise<void>;
   /** Trae un modelo que la persona ya tiene. undefined si se devolvió. */
   importar?(alRevisar?: (parte: number) => void): Promise<string | undefined>;
-  borrar(archivo: string): Promise<void>;
+  borrar(archivo: string, o?: { soloPropio?: boolean }): Promise<void>;
+  /** Lleva a la persona a dar el permiso para la carpeta compartida. */
+  pedirPermiso?(): Promise<boolean>;
+  /** Pasa a la carpeta compartida un modelo que solo tenía ElectrIA. */
+  compartir?(archivo: string, alRevisar?: (parte: number) => void): Promise<void>;
   encender(archivo: string, o: { gpu: boolean }): Promise<Encendido>;
   apagar(): Promise<void>;
   pedir(p: Peticion, archivo: string, senal?: AbortSignal): Promise<RespuestaModelo>;
@@ -38,6 +49,9 @@ export interface Equipo {
 export class MotorApagado extends Error {
   constructor(readonly sinMemoria: boolean) { super(sinMemoria ? 'El celular se quedó sin memoria para el modelo. Cierra otras aplicaciones o escoge un modelo más liviano.' : 'El motor de la IA se cerró.'); }
 }
+
+/** Otra app del celular está respondiendo con su modelo, y los dos no caben en la memoria. */
+export class MotorOcupado extends Error {}
 
 const SALUDO: Peticion = { messages: [{ role: 'user', content: 'Responde solo con esta palabra: listo' }], max_tokens: 12, temperature: 0 };
 const CLAVE = 'electria-ia-sin-gpu';
@@ -61,7 +75,8 @@ export async function encender(e: Equipo, archivo: string, version: string): Pro
   const arrancar = async (): Promise<Encendido> => {
     if (sinGpu(llave)) return probar(false);
     try { return await probar(true); } catch (x) {
-      if (x instanceof MotorApagado && x.sinMemoria) throw x;
+      // Ninguna de las dos es culpa del chip gráfico.
+      if (x instanceof MotorOcupado || (x instanceof MotorApagado && x.sinMemoria)) throw x;
       const r = await probar(false);
       marcarSinGpu(llave);
       return r;

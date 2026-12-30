@@ -74,6 +74,35 @@ describe('la conversación con el ingeniero junior', () => {
     } finally { vi.useRealTimers(); }
   });
 
+  it('con el permiso, deja una sola copia del modelo para todas las apps', async () => {
+    const { equipo, espia, poner } = equipoDe({ compartida: { existe: true, permiso: false, carpeta: 'ModelosIA' } }), e = equipo as unknown as Record<string, unknown>;
+    const pedirPermiso = e.pedirPermiso = vi.fn(() => { poner({ compartida: { existe: true, permiso: true, carpeta: 'ModelosIA' } }); return Promise.resolve(true); });
+    const compartir = e.compartir = vi.fn(() => { poner({ modelos: [{ archivo: m.archivo, bytes: m.bytes, compartido: true }] }); return Promise.resolve(); });
+    await montar(equipo);
+    await toca('Modelo de IA');
+    expect(texto()).toContain('Un solo modelo para todas tus apps');
+    await toca('Dar el permiso');
+    expect(pedirPermiso).toHaveBeenCalled();
+    expect(texto()).toContain('Solo lo ve ElectrIA');
+    await toca('Pasarlo a ModelosIA');
+    expect(compartir).toHaveBeenCalledWith(m.archivo, expect.anything());
+    expect(texto()).toContain('lo usan todas tus apps de IA');
+    // Borrar uno compartido avisa antes.
+    await toca('Borrar');
+    expect(espia.borrar).not.toHaveBeenCalled();
+    expect(texto()).toContain('también se quedan sin él');
+    await toca('Borrarlo de todas');
+    expect(espia.borrar).toHaveBeenCalledWith(m.archivo, undefined);
+  });
+
+  it('ofrece borrar la copia que sobra, sin tocar la compartida', async () => {
+    const { equipo, espia } = equipoDe({ compartida: { existe: true, permiso: true, carpeta: 'ModelosIA' }, modelos: [{ archivo: m.archivo, bytes: m.bytes, compartido: true }], sobran: [{ archivo: m.archivo, bytes: m.bytes }] });
+    await montar(equipo);
+    await toca('Modelo de IA');
+    await toca('Borrar la copia que sobra');
+    expect(espia.borrar).toHaveBeenCalledWith(m.archivo, { soloPropio: true });
+  });
+
   it('en un celular con poca memoria lo dice y no recomienda ninguno', async () => {
     await montar(equipoDe({ modelos: [], ram_GB: 3.7 }).equipo);
     expect(texto()).toContain('Este equipo tiene 4 GB de memoria');

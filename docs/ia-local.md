@@ -30,7 +30,7 @@ Un modelo pequeño que corre en el celular o en el PC, sin internet y sin mandar
 - **PC:** Ollama, instalado aparte. Solo se le habla en `127.0.0.1` (`electron/ia.cjs`).
 - **Web:** no. Queda «Preguntar al RETIE», que no necesita modelo.
 
-El modelo no viene en la app. Se baja una vez, por decisión de la persona, de una versión fija de Hugging Face, y se revisa con su SHA-256. También se puede traer desde un archivo.
+El modelo no viene en la app. Se baja una vez, por decisión de la persona, de una versión fija de Hugging Face, y se revisa con su SHA-256. También se puede traer desde un archivo. En el celular puede quedar en `ModelosIA`, una carpeta que comparten todas las apps de IA para no repetirlo: [modelo-compartido.md](modelo-compartido.md).
 
 ## Medir
 

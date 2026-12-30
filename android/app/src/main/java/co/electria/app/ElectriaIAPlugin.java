@@ -13,6 +13,8 @@ import android.net.LocalSocketAddress;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.DocumentsContract;
 import android.provider.OpenableColumns;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSArray;
@@ -25,13 +27,10 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -44,7 +43,8 @@ import java.util.regex.Pattern;
 
 /** La IA dentro del celular (src/ia/telefono.ts). El motor es llama-server, de llama.cpp, y corre como un programa aparte: si se cae, o si Android le quita
  * la memoria, la app y el proyecto siguen abiertos. Escucha en un archivo de la app, no en un puerto. El modelo se baja una vez, con el gestor de descargas
- * de Android, que sigue aunque la app se cierre, y se revisa con su huella SHA-256. */
+ * de Android, que sigue aunque la app se cierre, y se revisa con su huella SHA-256. Con el permiso de la persona queda en «ModelosIA», una carpeta a la
+ * vista que comparten todas las apps de IA (CarpetaModelos); sin él, en la carpeta propia de ElectrIA. */
 @CapacitorPlugin(name = "ElectriaIA")
 public class ElectriaIAPlugin extends Plugin {
 
@@ -54,11 +54,21 @@ public class ElectriaIAPlugin extends Plugin {
     /** Lo que tarda en cargar un modelo grande, con holgura. */
     private static final long ESPERA_ENCENDER_MS = 180_000;
 
+    private static final long ESPERA_OTRA_MS = 60_000;
+    /** Sin uso, el motor suelta el modelo a los 300 s y lo vuelve a cargar solo: antes de eso hay que preguntarles a las otras apps. */
+    private static final long QUIETO_MS = 240_000;
+
     private final ExecutorService aparte = Executors.newCachedThreadPool();
     private Process motor;
     private String encendido;
     private volatile LocalSocket pidiendo;
+    private long ultimoUso;
+    private static volatile ElectriaIAPlugin actual;
 
+    @Override
+    public void load() { actual = this; }
+
+    /** La carpeta propia, que ninguna otra app ve. */
     private File carpeta() {
         File base = getContext().getExternalFilesDir(null);
         File c = new File(base == null ? getContext().getFilesDir() : base, CARPETA);
@@ -75,11 +85,33 @@ public class ElectriaIAPlugin extends Plugin {
     /** El nombre de un modelo: solo letras, números, punto, guion, y termina en .gguf. Nunca una ruta. */
     private File modelo(PluginCall call) {
         String archivo = call.getString("archivo", "");
-        if (!archivo.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,120}\\.gguf")) {
+        if (!CarpetaModelos.esNombre(archivo)) {
             call.reject("Ese nombre de modelo no sirve");
             return null;
         }
         return new File(carpeta(), archivo);
+    }
+
+    /** Dónde está ese modelo: en la carpeta compartida, si ya está ahí, o en la propia. */
+    private File donde(File propio) {
+        File c = CarpetaModelos.carpeta(), f = c == null ? null : new File(c, propio.getName());
+        return f != null && f.isFile() && (CarpetaModelos.esModelo(f) || !propio.isFile()) ? f : propio;
+    }
+
+    private void anotar(JSArray lista, File carpeta, boolean compartido, File otra) {
+        File[] hay = carpeta == null ? null : carpeta.listFiles((d, n) -> CarpetaModelos.esNombre(n));
+        if (hay != null) for (File f : hay) {
+            // Uno propio que también está en la compartida: se usa el compartido y sobra este.
+            File igual = otra == null ? null : new File(otra, f.getName());
+            boolean repetido = igual != null && CarpetaModelos.esModelo(igual) && igual.length() == f.length();
+            if (compartido && !CarpetaModelos.esModelo(f)) continue;
+            JSObject o = new JSObject();
+            o.put("archivo", f.getName());
+            o.put("bytes", f.length());
+            o.put("compartido", compartido);
+            if (repetido) o.put("repetido", true);
+            lista.put(o);
+        }
     }
 
     @PluginMethod
@@ -95,16 +127,58 @@ public class ElectriaIAPlugin extends Plugin {
         r.put("procesador", Build.VERSION.SDK_INT >= 31 ? Build.SOC_MANUFACTURER + " " + Build.SOC_MODEL : Build.HARDWARE);
         r.put("encendido", vivo() ? encendido : null);
         JSArray modelos = new JSArray();
-        File[] hay = carpeta().listFiles((d, n) -> n.endsWith(".gguf"));
-        if (hay != null) for (File f : hay) {
-            JSObject o = new JSObject();
-            o.put("archivo", f.getName());
-            o.put("bytes", f.length());
-            modelos.put(o);
-        }
+        File compartida = CarpetaModelos.carpeta();
+        anotar(modelos, compartida, true, null);
+        anotar(modelos, carpeta(), false, compartida);
         r.put("modelos", modelos);
+        JSObject c = new JSObject();
+        c.put("existe", CarpetaModelos.existe());
+        c.put("permiso", CarpetaModelos.permitida());
+        c.put("carpeta", CarpetaModelos.NOMBRE);
+        r.put("compartida", c);
         r.put("descargas", enCurso());
         call.resolve(r);
+    }
+
+    /** Abre la pantalla de Android donde se da el acceso a todos los archivos, y dice si quedó dado. */
+    @PluginMethod
+    public void pedirPermiso(PluginCall call) {
+        if (!CarpetaModelos.existe()) {
+            call.reject("La carpeta compartida necesita Android 11 o más nuevo");
+            return;
+        }
+        try {
+            startActivityForResult(call, CarpetaModelos.pedirPermiso(getContext()), "permisoVisto");
+        } catch (ActivityNotFoundException e) {
+            startActivityForResult(call, CarpetaModelos.pedirPermisoEnLista(), "permisoVisto");
+        }
+    }
+
+    @ActivityCallback
+    private void permisoVisto(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        JSObject r = new JSObject();
+        r.put("permiso", CarpetaModelos.permitida());
+        call.resolve(r);
+    }
+
+    /** Pasa a la carpeta compartida un modelo que ElectrIA tenía aparte, o borra el propio si allá ya hay uno igual. */
+    @PluginMethod
+    public void compartir(PluginCall call) {
+        File f = modelo(call);
+        if (f == null) return;
+        aparte.execute(() -> {
+            try {
+                File c = CarpetaModelos.carpeta();
+                if (c == null) throw new IOException("falta el permiso para usar la carpeta " + CarpetaModelos.NOMBRE);
+                if (!f.isFile()) throw new IOException("ese modelo ya no está en ElectrIA");
+                synchronized (ElectriaIAPlugin.this) { if (f.getName().equals(encendido)) apagarMotor(); }
+                CarpetaModelos.pasar(f, new File(c, f.getName()), getContext().getPackageName(), avance(f.length()));
+                call.resolve();
+            } catch (Exception e) {
+                call.reject("No se pudo pasar el modelo: " + e.getMessage(), e);
+            }
+        });
     }
 
     private JSArray enCurso() {
@@ -187,39 +261,47 @@ public class ElectriaIAPlugin extends Plugin {
             File parte = new File(carpeta(), f.getName() + A_MEDIAS);
             try {
                 if (!parte.exists()) throw new IOException("no está el archivo que se bajó");
-                boolean igual = huella(new FileInputStream(parte), null, parte.length()).equals(sha256.toLowerCase(Locale.ROOT));
-                if (igual && !parte.renameTo(f)) throw new IOException("no se pudo guardar");
+                File c = CarpetaModelos.carpeta(), compartido = c == null ? null : new File(c, f.getName());
+                // Otra app pudo dejarlo ahí mientras tanto: con uno basta.
+                if (compartido == null || !compartido.isFile()) {
+                    if (compartido != null && CarpetaModelos.cabe(c, parte.length())) {
+                        CarpetaModelos.guardar(new FileInputStream(parte), compartido, getContext().getPackageName(), sha256, avance(parte.length()));
+                    } else {
+                        if (!CarpetaModelos.huella(new FileInputStream(parte), null, avance(parte.length())).equalsIgnoreCase(sha256)) throw new CarpetaModelos.Danado();
+                        if (!parte.renameTo(f)) throw new IOException("no se pudo guardar");
+                    }
+                }
                 quitarDescarga(f.getName());
-                if (igual) call.resolve();
-                else call.reject("El modelo llegó dañado. Bájalo otra vez.");
+                call.resolve();
+            } catch (CarpetaModelos.Danado e) {
+                quitarDescarga(f.getName());
+                call.reject("El modelo llegó dañado. Bájalo otra vez.");
             } catch (Exception e) {
                 call.reject("No se pudo revisar el modelo: " + e.getMessage(), e);
             }
         });
     }
 
-    /** Lee todo, lo copia si hay dónde y devuelve su SHA-256. Avisa cómo va. */
-    private String huella(InputStream de, OutputStream a, long total) throws Exception {
-        MessageDigest sha = MessageDigest.getInstance("SHA-256");
-        long van = 0, dicho = 0;
-        try (InputStream in = de) {
-            byte[] b = new byte[1 << 20];
-            for (int n = in.read(b); n >= 0; n = in.read(b)) {
-                sha.update(b, 0, n);
-                if (a != null) a.write(b, 0, n);
-                van += n;
-                if (van - dicho > (64L << 20)) {
-                    dicho = van;
-                    JSObject o = new JSObject();
-                    o.put("leidos", van);
-                    o.put("total", total);
-                    notifyListeners("revisando", o);
-                }
-            }
-        }
-        StringBuilder s = new StringBuilder();
-        for (byte x : sha.digest()) s.append(String.format(Locale.ROOT, "%02x", x));
-        return s.toString();
+    /** Avisa a la pantalla cómo va una copia o una revisión. */
+    private CarpetaModelos.Avance avance(long total) {
+        long[] dicho = { 0 };
+        return (van) -> {
+            if (van - dicho[0] <= (64L << 20)) return;
+            dicho[0] = van;
+            JSObject o = new JSObject();
+            o.put("leidos", van);
+            o.put("total", total);
+            notifyListeners("revisando", o);
+        };
+    }
+
+    /** El archivo de verdad detrás de lo que se escogió, si está en el almacenamiento del celular. */
+    private static File ruta(Uri uri) {
+        if (!"com.android.externalstorage.documents".equals(uri.getAuthority())) return null;
+        String id = DocumentsContract.getDocumentId(uri);
+        if (!id.startsWith("primary:")) return null;
+        File f = new File(Environment.getExternalStorageDirectory(), id.substring(8));
+        return f.isFile() ? f : null;
     }
 
     /** Un modelo que la persona ya tiene en el celular o en una memoria. */
@@ -242,7 +324,6 @@ public class ElectriaIAPlugin extends Plugin {
             return;
         }
         aparte.execute(() -> {
-            File parte = new File(carpeta(), "importado" + A_MEDIAS);
             try {
                 String nombre = "modelo.gguf";
                 long total = 0;
@@ -252,26 +333,28 @@ public class ElectriaIAPlugin extends Plugin {
                         total = c.getLong(1);
                     }
                 }
-                nombre = nombre.replaceAll("[^A-Za-z0-9._-]", "-").replaceAll("^[^A-Za-z0-9]+", "");
-                if (!nombre.endsWith(".gguf")) throw new IOException("el archivo tiene que terminar en .gguf");
-                if (total > carpeta().getUsableSpace()) throw new IOException("no hay espacio");
-                InputStream in = getContext().getContentResolver().openInputStream(uri);
-                if (in == null) throw new IOException("no se pudo abrir");
-                String sha;
-                try (OutputStream out = new FileOutputStream(parte)) {
-                    sha = huella(in, out, total);
-                }
-                byte[] marca = new byte[4];
-                try (InputStream p = new FileInputStream(parte)) {
-                    if (p.read(marca) != 4 || !"GGUF".equals(new String(marca, StandardCharsets.US_ASCII))) throw new IOException("no es un modelo GGUF");
-                }
-                if (!parte.renameTo(new File(carpeta(), nombre))) throw new IOException("no se pudo guardar");
+                nombre = CarpetaModelos.nombreLimpio(nombre);
+                if (!CarpetaModelos.esNombre(nombre)) throw new IOException("el archivo tiene que terminar en .gguf");
+                File compartida = CarpetaModelos.carpeta(), casa = compartida == null ? carpeta() : compartida, destino = new File(casa, nombre), de = compartida == null ? null : ruta(uri);
                 JSObject r = new JSObject();
                 r.put("archivo", nombre);
-                r.put("sha256", sha);
+                if (de != null && de.equals(destino)) {
+                    call.resolve(r); // ya estaba en la carpeta
+                    return;
+                }
+                if (destino.isFile() && destino.length() != total) throw new IOException("ya hay otro modelo con ese nombre");
+                if (!destino.isFile()) {
+                    // Del mismo almacenamiento se cambia de carpeta en un instante, sin ocupar más espacio.
+                    boolean movido = de != null && CarpetaModelos.esModelo(de) && de.renameTo(destino);
+                    if (!movido) {
+                        if (!CarpetaModelos.cabe(casa, total)) throw new IOException("no hay espacio");
+                        InputStream in = getContext().getContentResolver().openInputStream(uri);
+                        if (in == null) throw new IOException("no se pudo abrir");
+                        CarpetaModelos.guardar(in, destino, getContext().getPackageName(), null, avance(total));
+                    }
+                }
                 call.resolve(r);
             } catch (Exception e) {
-                parte.delete();
                 call.reject("No se pudo traer el modelo: " + e.getMessage(), e);
             }
         });
@@ -283,22 +366,34 @@ public class ElectriaIAPlugin extends Plugin {
         if (f == null) return;
         if (f.getName().equals(encendido)) apagarMotor();
         quitarDescarga(f.getName());
-        if (f.exists() && !f.delete()) call.reject("No se pudo borrar");
+        boolean quedo = f.exists() && !f.delete();
+        // El propio y el compartido son el mismo modelo para la persona; con `soloPropio` se quita la copia que sobra.
+        if (!Boolean.TRUE.equals(call.getBoolean("soloPropio", false))) {
+            File c = donde(f);
+            quedo |= c.exists() && !c.delete();
+        }
+        if (quedo) call.reject("No se pudo borrar");
         else call.resolve();
     }
 
     /** Arranca el motor con un modelo. Con `gpu` prueba el chip gráfico; sin ella usa solo el procesador. */
     @PluginMethod
     public void encender(PluginCall call) {
-        File f = modelo(call);
-        if (f == null) return;
+        File propio = modelo(call);
+        if (propio == null) return;
         boolean gpu = Boolean.TRUE.equals(call.getBoolean("gpu", true));
         int contexto = Math.max(2048, Math.min(32768, call.getInt("contexto", 8192)));
         aparte.execute(() -> {
             synchronized (ElectriaIAPlugin.this) {
                 try {
                     apagarMotor();
-                    if (!f.exists()) throw new IOException("el modelo no está en el celular");
+                    File f = donde(propio);
+                    if (!f.exists()) throw new IOException("el modelo ya no está en el celular");
+                    if (!CarpetaModelos.esModelo(f)) throw new IOException("el archivo del modelo está incompleto o dañado");
+                    if (!otrasSoltaron()) {
+                        call.reject("Otra app está usando la IA en este momento. Espera a que termine y vuelve a preguntar.", "OCUPADA");
+                        return;
+                    }
                     long t0 = System.currentTimeMillis();
                     arrancar(f, gpu, contexto);
                     while (!sano()) {
@@ -307,6 +402,7 @@ public class ElectriaIAPlugin extends Plugin {
                         Thread.sleep(200);
                     }
                     encendido = f.getName();
+                    ultimoUso = System.currentTimeMillis();
                     JSObject r = new JSObject();
                     String chip = gpu ? chipGrafico() : null;
                     r.put("gpu", chip);
@@ -319,6 +415,23 @@ public class ElectriaIAPlugin extends Plugin {
                 }
             }
         });
+    }
+
+    /** Espera un rato a la app que esté respondiendo. false si no soltó la memoria. */
+    private boolean otrasSoltaron() throws InterruptedException {
+        for (long t0 = System.currentTimeMillis(); ; Thread.sleep(2000)) {
+            if (CarpetaModelos.liberarOtras(getContext()) != CarpetaModelos.OCUPADO) return true;
+            if (System.currentTimeMillis() - t0 > ESPERA_OTRA_MS) return false;
+        }
+    }
+
+    /** Otra app pide la memoria. Mientras el motor responde o arranca, no se suelta. */
+    static int soltar() {
+        ElectriaIAPlugin p = actual;
+        if (p == null || !p.vivo()) return CarpetaModelos.NADIE;
+        if (p.pidiendo != null || p.encendido == null) return CarpetaModelos.OCUPADO;
+        p.apagarMotor();
+        return CarpetaModelos.SOLTADO;
     }
 
     private void arrancar(File modelo, boolean gpu, int contexto) throws IOException {
@@ -405,11 +518,16 @@ public class ElectriaIAPlugin extends Plugin {
         aparte.execute(() -> {
             try {
                 if (!vivo()) throw new IOException("apagado");
+                if (System.currentTimeMillis() - ultimoUso > QUIETO_MS) otrasSoltaron();
                 HttpLocal.Respuesta r = hablar("POST", "/v1/chat/completions", cuerpo, 600_000);
+                ultimoUso = System.currentTimeMillis();
                 JSObject o = new JSObject();
                 o.put("estado", r.estado);
                 o.put("cuerpo", r.cuerpo);
                 call.resolve(o);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                call.reject("Se canceló");
             } catch (IOException e) {
                 // Android avisa que cierra un programa cortando el canal un instante antes de que se note en el proceso.
                 try { if (motor != null) motor.waitFor(500, TimeUnit.MILLISECONDS); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
@@ -463,6 +581,7 @@ public class ElectriaIAPlugin extends Plugin {
 
     @Override
     protected void handleOnDestroy() {
+        if (actual == this) actual = null;
         apagarMotor();
         aparte.shutdownNow();
         super.handleOnDestroy();

@@ -116,6 +116,38 @@ paso('Preguntar');
 exigir(/16,2/.test(await preguntar('corriente de una carga de 3500 W a 240 V monofásica')), 'responde con la corriente correcta');
 await p.foto('respuesta');
 
+paso('El modelo pasa a la carpeta que comparten las apps');
+const sinPermiso = (await p.evaluar(`${IA}.estado()`)).compartida;
+exigir(sinPermiso.existe && !sinPermiso.permiso, 'sin el permiso no usa la carpeta compartida');
+adb('shell', 'appops', 'set', '--uid', APP, 'MANAGE_EXTERNAL_STORAGE', 'allow');
+await espera(1500);
+const abrirModelos = async () => { if (!(await p.evaluar('!!document.querySelector(".ed-ia-modelos")'))) await boton('Modelo de IA'); await hasta('la lista de modelos', () => p.evaluar('!!document.querySelector(".ed-ia-modelos")'), 20); };
+await p.evaluar('document.dispatchEvent(new Event("visibilitychange"))');
+await abrirModelos();
+await hasta('ofrecer la carpeta', async () => (await texto('.ed-ia-modelos')).includes('Pasarlo a ModelosIA'), 20);
+await p.foto('pasar-a-modelosia');
+await boton('Pasarlo a ModelosIA');
+await hasta('pasar el modelo', async () => (await texto('.ed-ia-modelos')).includes('lo usan todas tus apps de IA'), 180);
+await p.foto('compartido');
+const ver = (c) => { try { return adb('shell', 'ls', '-A', c).trim().split(/\s+/).filter(Boolean); } catch { return []; } };
+exigir(ver('/sdcard/ModelosIA').join() === archivo && !ver(carpeta).includes(archivo), 'queda una sola copia, en ModelosIA, y nada a medias');
+await boton('Modelo de IA');
+exigir(/13,8|13,9/.test(await preguntar('corriente de una carga de 1500 W a 120 V')), 'responde con el modelo de la carpeta compartida');
+const motorPid = () => adb('shell', 'run-as', APP, 'sh', '-c', '"ps -A -o PID,ARGS | grep libllama-server | grep -v grep"').trim().split(/\s+/)[0];
+exigir(adb('shell', 'run-as', APP, 'cat', `/proc/${motorPid()}/maps`).includes(`/ModelosIA/${archivo}`), 'el motor lo lee donde está, sin copiarlo');
+
+paso('Otra app pide la memoria');
+const pedirMemoria = () => Number(/result=(\d)/.exec(adb('shell', 'am', 'broadcast', '-a', 'modelosia.accion.LIBERAR_MOTOR', '-n', `${APP}/.LiberarMotor`))?.[1]);
+exigir(pedirMemoria() === 1, 'el motor que no está respondiendo se apaga y lo dice');
+await espera(1500);
+exigir(!(await p.evaluar(`${IA}.estado()`)).encendido && pedirMemoria() === 0, 'y ya no ocupa memoria');
+exigir(/16,2/.test(await preguntar('corriente de una carga de 3500 W a 240 V monofásica')), 'con la próxima pregunta vuelve a encender');
+
+paso('Un archivo que no sirve en la carpeta');
+adb('shell', 'echo no-es-un-modelo > /sdcard/ModelosIA/falso.gguf; echo GGUF > /sdcard/ModelosIA/.x.gguf.otra.app.parte');
+exigir((await p.evaluar(`${IA}.estado()`)).modelos.map((x) => x.archivo).join() === archivo, 'no se ofrece lo que no es un modelo o está a medias');
+adb('shell', 'rm /sdcard/ModelosIA/falso.gguf /sdcard/ModelosIA/.x.gguf.otra.app.parte');
+
 paso('El motor se cae y vuelve');
 const pid = adb('shell', 'run-as', APP, 'sh', '-c', '"ps -A -o PID,ARGS | grep libllama-server | grep -v grep"').trim().split(/\s+/)[0];
 console.log('motor', pid);

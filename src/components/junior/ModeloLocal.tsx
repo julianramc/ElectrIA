@@ -17,6 +17,37 @@ function Barra({ parte, etiqueta }: { parte: number; etiqueta: string }) {
   );
 }
 
+/** Borrar uno compartido también se lo quita a las otras apps: se pregunta. */
+function Borrar({ archivo, compartido, uso }: { archivo: string; compartido?: boolean; uso: UsoModelo }) {
+  const [seguro, setSeguro] = useState(false);
+  if (!seguro) return <Boton onClick={() => (compartido ? setSeguro(true) : uso.borrar(archivo))}>Borrar</Boton>;
+  return <><p className="ed-aviso" role="status">Está en la carpeta compartida: las otras apps de IA también se quedan sin él.</p><Boton onClick={() => { setSeguro(false); uso.borrar(archivo); }}>Borrarlo de todas</Boton><Boton onClick={() => setSeguro(false)}>Dejarlo</Boton></>;
+}
+
+/** Dónde está un modelo, y cómo dejar una sola copia. */
+function Sitio({ archivo, uso }: { archivo: string; uso: UsoModelo }) {
+  const { estado, revisando } = uso, c = estado?.compartida, m = estado?.modelos.find((x) => x.archivo === archivo), sobra = estado?.sobran?.find((x) => x.archivo === archivo);
+  if (!c?.permiso || !m) return null;
+  if (sobra) return <><p className="ed-nota">Ya está en {c.carpeta}. La copia de ElectrIA sobra y ocupa {tamano(sobra.bytes)}.</p><Boton onClick={() => uso.borrar(archivo, { soloPropio: true })}>Borrar la copia que sobra</Boton></>;
+  if (m.compartido) return <p className="ed-nota">Está en {c.carpeta}: lo usan todas tus apps de IA.</p>;
+  if (!uso.compartir) return null;
+  return revisando === undefined ? <><p className="ed-nota">Solo lo ve ElectrIA.</p><Boton principal onClick={() => uso.compartir!(archivo)}>Pasarlo a {c.carpeta}</Boton></> : null;
+}
+
+/** El permiso para la carpeta que comparten las apps de IA. */
+function Compartida({ uso }: { uso: UsoModelo }) {
+  const c = uso.estado?.compartida;
+  if (!c?.existe || c.permiso || !uso.pedirPermiso) return null;
+  return (
+    <section className="ed-ia-modelo" aria-label="Un solo modelo para todas tus apps">
+      <h3>Un solo modelo para todas tus apps</h3>
+      <p>El modelo puede quedar en la carpeta {c.carpeta} del celular. Así lo usan ElectrIA, Androffice y las demás apps de IA, sin repetirlo.</p>
+      <p className="ed-nota">Android lo llama «acceso a todos los archivos». ElectrIA lo usa solo para los modelos.</p>
+      <Boton principal onClick={uso.pedirPermiso}>Dar el permiso</Boton>
+    </section>
+  );
+}
+
 function Modelo({ m, uso, conDatos, sugerido }: { m: Oferta; uso: UsoModelo; conDatos: boolean; sugerido: boolean }) {
   const { estado, elegido, revisando } = uso, hay = estado?.modelos.some((x) => x.archivo === m.archivo), baja = estado?.descargas.find((d) => d.archivo === m.archivo);
   const cabe = estado?.espacio_GB === undefined || estado.espacio_GB > (m.bytes / 1e9) * 1.05, corto = estado?.ram_GB !== undefined && estado.ram_GB < m.ram_GB;
@@ -24,6 +55,7 @@ function Modelo({ m, uso, conDatos, sugerido }: { m: Oferta; uso: UsoModelo; con
     <li className="ed-ia-modelo" data-usado={hay && elegido === m.archivo ? 'true' : undefined}>
       <div className="ed-ia-modelo-nombre"><h4>{m.nombre}</h4><span className="ed-numero">{tamano(m.bytes)}</span></div>
       <p>{m.paraQue}</p>
+      {estado?.incompletos?.includes(m.archivo) && <><p className="ed-aviso">El archivo que hay está incompleto. Bórralo para bajarlo otra vez.</p><Borrar archivo={m.archivo} compartido={estado.compartida?.permiso} uso={uso} /></>}
       {sugerido && !hay && <p className="ed-ia-sugerido">Es el indicado para este equipo.</p>}
       {corto && !hay && <p className="ed-nota">Este equipo tiene {numero(estado!.ram_GB!, 0)} GB de memoria: puede cerrarse o ir muy lento.</p>}
       {baja && baja.estado !== 'bajado' && (
@@ -34,10 +66,11 @@ function Modelo({ m, uso, conDatos, sugerido }: { m: Oferta; uso: UsoModelo; con
         </>
       )}
       {baja?.estado === 'bajado' && <Barra parte={revisando ?? 0} etiqueta="Revisando que haya llegado completo" />}
-      {!baja && !hay && (cabe
+      {!baja && !hay && !estado?.incompletos?.includes(m.archivo) && (cabe
         ? <Boton principal={sugerido} onClick={() => uso.descargar(m, conDatos)}>Descargar {m.nombre}</Boton>
         : <p className="ed-aviso">No cabe: hay {numero(estado!.espacio_GB!, 1)} GB libres.</p>)}
-      {hay && <div className="ed-ia-botones">{elegido === m.archivo ? <span className="ed-ia-usado">En uso</span> : <Boton onClick={() => uso.usar(m.archivo)}>Usar este</Boton>}<Boton onClick={() => uso.borrar(m.archivo)}>Borrar</Boton></div>}
+      {hay && <Sitio archivo={m.archivo} uso={uso} />}
+      {hay && <div className="ed-ia-botones">{elegido === m.archivo ? <span className="ed-ia-usado">En uso</span> : <Boton onClick={() => uso.usar(m.archivo)}>Usar este</Boton>}<Borrar archivo={m.archivo} compartido={estado?.modelos.some((x) => x.archivo === m.archivo && x.compartido)} uso={uso} /></div>}
     </li>
   );
 }
@@ -92,18 +125,20 @@ export function ModeloLocal({ equipo, uso }: { equipo: Equipo; uso: UsoModelo })
   return (
     <div className="ed-ia-modelos">
       {!estado.modelos.length && <><h3>Primero, baja el modelo</h3><p>{AVANCE}</p></>}
+      <Compartida uso={uso} />
       {!mejor && <p className="ed-aviso">Este equipo tiene {numero(estado.ram_GB!, 0)} GB de memoria y los modelos piden desde {MODELOS[MODELOS.length - 1].ram_GB}. Las preguntas al RETIE y las cuentas funcionan sin modelo, en «Preguntar al RETIE».</p>}
       <ul className="ed-ia-lista">{MODELOS.map((m) => <Modelo key={m.id} m={m} uso={uso} conDatos={conDatos} sugerido={m === mejor} />)}
         {propios.map((x) => (
           <li key={x.archivo} className="ed-ia-modelo" data-usado={elegido === x.archivo ? 'true' : undefined}>
             <div className="ed-ia-modelo-nombre"><h4>{x.archivo}</h4><span className="ed-numero">{tamano(x.bytes)}</span></div>
             <p>Lo trajiste tú. No está medido con las preguntas de ElectrIA.</p>
-            <div className="ed-ia-botones">{elegido === x.archivo ? <span className="ed-ia-usado">En uso</span> : <Boton onClick={() => uso.usar(x.archivo)}>Usar este</Boton>}<Boton onClick={() => uso.borrar(x.archivo)}>Borrar</Boton></div>
+            <Sitio archivo={x.archivo} uso={uso} />
+            <div className="ed-ia-botones">{elegido === x.archivo ? <span className="ed-ia-usado">En uso</span> : <Boton onClick={() => uso.usar(x.archivo)}>Usar este</Boton>}<Borrar archivo={x.archivo} compartido={x.compartido} uso={uso} /></div>
           </li>
         ))}
       </ul>
       {equipo.tipo === 'celular' && <label className="ed-ia-datos"><input type="checkbox" checked={conDatos} onChange={(e) => setConDatos(e.target.checked)} /> Bajar también con datos móviles</label>}
-      {uso.importar && (revisando !== undefined && !estado.descargas.length ? <Barra parte={revisando} etiqueta="Copiando el modelo" /> : <Boton onClick={uso.importar}>Ya tengo un modelo en el celular</Boton>)}
+      {uso.importar && (revisando !== undefined && !estado.descargas.length ? <Barra parte={revisando} etiqueta={estado.compartida?.permiso ? `Guardando el modelo en ${estado.compartida.carpeta}` : 'Copiando el modelo'} /> : <Boton onClick={uso.importar}>Ya tengo un modelo en el celular</Boton>)}
       {uso.error && <p role="alert" className="ed-aviso">{uso.error}</p>}
       {estado.modelos.length > 0 && <Velocidad equipo={equipo} uso={uso} />}
     </div>

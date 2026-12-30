@@ -20,7 +20,9 @@ export interface UsoModelo {
   prender(): Promise<MotorListo | undefined>;
   descargar(m: Oferta, conDatos: boolean): void;
   cancelar(m: Oferta): void;
-  borrar(archivo: string): void;
+  borrar(archivo: string, o?: { soloPropio?: boolean }): void;
+  pedirPermiso?: () => void;
+  compartir?: (archivo: string) => void;
   importar?: () => void;
 }
 
@@ -36,6 +38,12 @@ export function useModelo(equipo: Equipo): UsoModelo {
 
   const mirar = useCallback(() => equipo.estado().then((e) => { setEstado(e); return e; }, (e) => { setError(mensaje(e)); return undefined; }), [equipo]);
   useEffect(() => { void mirar(); }, [mirar]);
+  // Al volver de los ajustes, o de otra app que bajó o borró un modelo de la carpeta compartida.
+  useEffect(() => {
+    const volver = () => { if (document.visibilityState === 'visible' && !ocupado.current) void mirar(); };
+    document.addEventListener('visibilitychange', volver);
+    return () => document.removeEventListener('visibilitychange', volver);
+  }, [mirar]);
 
   const elegido = estado?.modelos.find((m) => m.archivo === preferido)?.archivo ?? estado?.modelos[0]?.archivo;
   const usar = useCallback((archivo: string) => { guardar(archivo); setPreferido(archivo); setMotor(undefined); setError(undefined); enCurso.current = undefined; }, []);
@@ -70,7 +78,9 @@ export function useModelo(equipo: Equipo): UsoModelo {
     estado, elegido, motor: motor?.archivo === elegido ? motor : undefined, encendiendo, revisando, error, usar, prender,
     descargar: (m, conDatos) => void hacer(() => equipo.descargar(m, { conDatos })),
     cancelar: (m) => void hacer(() => equipo.cancelarDescarga(m)),
-    borrar: (archivo) => void hacer(async () => { if (motor?.archivo === archivo) setMotor(undefined); await equipo.borrar(archivo); }),
+    borrar: (archivo, o) => void hacer(async () => { if (!o?.soloPropio && motor?.archivo === archivo) setMotor(undefined); await equipo.borrar(archivo, o); }),
+    ...(equipo.pedirPermiso ? { pedirPermiso: () => void hacer(() => equipo.pedirPermiso!()) } : {}),
+    ...(equipo.compartir ? { compartir: (archivo) => { setRevisando(0); void hacer(async () => { setMotor(undefined); await equipo.compartir!(archivo, setRevisando); }).finally(() => setRevisando(undefined)); } } : {}),
     ...(equipo.importar ? { importar: () => { setRevisando(0); void hacer(async () => { const a = await equipo.importar!(setRevisando); if (a) usar(a); }).finally(() => setRevisando(undefined)); } } : {})
   };
 }
