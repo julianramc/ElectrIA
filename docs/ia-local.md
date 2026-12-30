@@ -121,6 +121,10 @@ El examen de 75 preguntas nuevas, una sola vez por modelo:
 - **Por qué E4B para 12 GB:** acierta más en la norma (46 de 50 en desarrollo, contra 40) y suele decir mejor lo que no sabe. Cuesta casi el doble de espera y de espacio. Si en el celular resulta lento, E2B es la alternativa.
 - **Falta:** la velocidad en un celular real. La máquina de GitHub no tiene GPU.
 
+### ¿Y para compartir con Androffice?
+
+Se compararon con diez encargos del asistente de Androffice (corregir, resumir, preguntar, traducir, fórmulas, sacar datos y diapositivas), en una máquina ARM de GitHub sin GPU (30 dic 2026). Los dos salieron parejos; E2B tardó 54 s en total y E4B 110 s, con 4,4 y 7,7 GB de memoria. Con un documento abierto, en 12 GB conviene más E2B. Es una muestra pequeña: dice cuál pesa y tarda menos, no cuál sabe más.
+
 ## Entrenar
 
 ### El buscador, ya entrenado
