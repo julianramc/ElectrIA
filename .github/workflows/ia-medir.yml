@@ -70,10 +70,15 @@ jobs:
       - name: Preguntas
         env:
           EXTRA: ${{ needs.plan.outputs.extra }}
-        run: node tools/ia/medir.mjs --nombre "${{ matrix.id }}" --parte "${{ matrix.parte }}" --salida resultados $EXTRA
+        run: node tools/ia/medir.mjs --nombre "${{ matrix.id }}" --parte "${{ matrix.parte }}" --salida resultados $EXTRA ${{ matrix.modo }}
       - name: Lo que dijo el motor
         if: always()
         run: grep -vE "slot |srv  (log|update)" "$RUNNER_TEMP/servidor.log" | tail -40
+      # El artefacto no se puede bajar desde todas partes: queda también en el registro.
+      - if: always()
+        run: |
+          grep -E "VmHWM|RssAnon" /proc/$(pgrep -n llama-server)/status || true
+          gzip -c resultados/*.json | base64 -w 4000 | sed 's/^/@@/'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

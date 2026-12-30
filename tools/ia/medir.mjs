@@ -19,9 +19,11 @@ try {
     ['/src/ia/junior.ts', '/src/consulta/cargar.ts', '/src/idioma/index.ts', '/src/data/viviendaEjemplo.ts', '/src/ia/motor.ts'].map(cargar));
   usarDiccionario(JSON.parse(readFileSync('src/idioma/es.json', 'utf8')));
   const buscador = await armarBuscador();
+  // Con --pensar el modelo razona antes de contestar: algunos solo así usan las herramientas. La app no lo hace, por la espera.
+  const cuerpo = (p) => { const c = cuerpoDe(p, arg('modelo')); return arg('pensar') ? { ...c, reasoning_effort: undefined, chat_template_kwargs: { enable_thinking: true }, max_tokens: c.max_tokens + 3000 } : c; };
   const motor = {
     async pedir(p, o) {
-      const r = await fetch(`${url}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpoDe(p, arg('modelo'))), signal: AbortSignal.any([AbortSignal.timeout(600000), ...(o?.senal ? [o.senal] : [])]) });
+      const r = await fetch(`${url}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo(p)), signal: AbortSignal.any([AbortSignal.timeout(600000), ...(o?.senal ? [o.senal] : [])]) });
       return leerRespuesta(await r.json());
     }
   };
