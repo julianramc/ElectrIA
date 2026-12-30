@@ -135,6 +135,7 @@ it('recién instalada, el inicio ofrece traer el respaldo sin abrir nada antes',
 it('el inicio dice cuántos proyectos hay y los muestra todos', async () => {
   const p = viviendaEjemplo();
   for (let i = 1; i <= 11; i++) await saveProjectFile(undefined, migrateProject({ ...p, id: `casa-${i}`, name: `Casa número ${i}` }));
+  setPerfil(undefined); // como recién arrancada la app
   await abrir();
   const cuantos = () => document.querySelectorAll('.or-proyectos li').length;
   await espera('los más recientes', () => cuantos() === 8);
