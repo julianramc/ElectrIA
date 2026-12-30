@@ -1,6 +1,6 @@
 # Ensayo: averigua archivo, versión, huella, licencia y plantilla de cada candidato, y si el motor de las apps lo abre y lo entiende.
 import json,os,subprocess,sys,time,urllib.request
-repo,quiere,servidor=sys.argv[1:4]
+repo,quiere,servidor=sys.argv[1:4]; modo=(sys.argv+['']*2)[4]
 def get(u): return json.load(urllib.request.urlopen(u,timeout=60))
 info=get(f'https://huggingface.co/api/models/{repo}?blobs=true')
 g=[s for s in info['siblings'] if s['rfilename'].endswith('.gguf') and not any(x in s['rfilename'].lower() for x in('mmproj','mtp','draft','dflash'))]
@@ -18,7 +18,8 @@ for _ in range(180):
         if p.poll() is not None: print('NO ABRE'); print(open('log').read()[-3000:]); sys.exit(1)
         time.sleep(1)
 def pedir(**b):
-    b={'temperature':0.1,'max_tokens':400,'reasoning_effort':'none','chat_template_kwargs':{'enable_thinking':False},**b}
+    b={'temperature':0.1,'max_tokens':400,**({'reasoning_effort':'none','chat_template_kwargs':{'enable_thinking':False}} if modo!='pensar' else {'chat_template_kwargs':{'enable_thinking':True}}),**b}
+    if modo=='pensar': b['max_tokens']=2000
     t=time.time()
     try:
         r=json.load(urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8080/v1/chat/completions',json.dumps(b).encode(),{'Content-Type':'application/json'}),timeout=600))
@@ -35,5 +36,5 @@ if r[0]!='ERROR' and r[2].get('tool_calls'):
 print('ESQUEMA',pedir(messages=[S,{'role':'user','content':'Reparte: ¿a qué altura va una línea de 13,2 kV?'}],max_tokens=30,temperature=0,response_format={'type':'json_schema','json_schema':{'name':'r','strict':True,'schema':{'type':'object','properties':{'agente':{'type':'string','enum':['norma','calculo','charla']}},'required':['agente'],'additionalProperties':False}}}))
 print('MEMORIA',[l.split(':')[0]+l.split(':')[1].strip() for l in open(f'/proc/{p.pid}/status') if l.startswith(('VmHWM','RssAnon','RssFile'))])
 pl=json.load(urllib.request.urlopen('http://127.0.0.1:8080/props'))
-print('PLANTILLA',json.dumps(pl.get('chat_template','')[:9000],ensure_ascii=False))
+0 and print('PLANTILLA',json.dumps(pl.get('chat_template','')[:9000],ensure_ascii=False))
 p.kill()

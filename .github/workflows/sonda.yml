@@ -14,19 +14,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { repo: 'ggml-org/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF', q: 'q4_0,q4_k_m' }
-          - { repo: 'IFM/K2-Horizon-3.7B-GGUF', q: 'q4_0,q4_k_m' }
-          - { repo: 'openbmb/MiniCPM5-2B-GGUF', q: 'q4_0,q4_k_m' }
-          - { repo: 'unsloth/Qwen3.5-4B-GGUF', q: 'q4_0,q4_k_m' }
-          - { repo: 'LiquidAI/LFM3-1.7B-GGUF', q: 'qad-q4_0,q4_0' }
-          - { repo: 'ibm-granite/granite-4.2-3b-GGUF', q: 'q4_0,q4_k_m' }
-          - { repo: 'mistralai/Ministral-3-3B-Instruct-2512-GGUF', q: 'q4_0,q4_k_m' }
-          - { repo: 'ggml-org/gemma-4-E2B-it-GGUF', q: 'q4_0' }
-          - { repo: 'ggml-org/gemma-4-E4B-it-GGUF', q: 'q4_0' }
+          - { repo: 'unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF', q: 'q4_0,q4_k_m', modo: '' }
+          - { repo: 'bartowski/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF', q: 'q4_0,q4_k_m', modo: '' }
+          - { repo: 'LiquidAI/LFM3-1.7B-GGUF', q: 'qad-q4_0', modo: 'pensar' }
+          - { repo: 'ibm-granite/granite-4.2-3b-GGUF', q: 'q4_0', modo: 'pensar' }
     steps:
       - uses: actions/checkout@v5
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           mkdir motor
           gh release download b13689 -R ggml-org/llama.cpp -p "llama-b13689-bin-ubuntu-arm64.tar.gz" -O - | tar -xz -C motor
-          python3 pruebas-ia/sonda.py "${{ matrix.repo }}" "${{ matrix.q }}" "$(find "$PWD/motor" -name llama-server -type f | head -1)"
+          python3 pruebas-ia/sonda.py "${{ matrix.repo }}" "${{ matrix.q }}" "$(find "$PWD/motor" -name llama-server -type f | head -1)" "${{ matrix.modo }}"
