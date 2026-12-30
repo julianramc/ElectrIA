@@ -2676,7 +2676,7 @@ export default function App() {
               );
               if (!conOrden) return lista;
               if (creando) return <NuevoProyecto usados={projectList.map((m) => m.name)} onCrear={crearPorPasos} onVolver={() => setCreando(false)} onCompleto={() => guard(tr('starting a new project'), () => setWizard(true))} />;
-              return <Inicio lista={projectList} recientes={recent} administrar={lista} onNuevo={startNewProject} onIr={setView} onSeguir={setView} onAbrir={openProject} onAbrirArchivo={pickAndOpen} onEjemplo={abrirEjemplo} onAjustes={() => setShowPrefs(true)} onJunior={hayIA() ? abrirJunior : undefined} lateral={!progreso[PRIMERA_CASA.id] && !practica ? <TarjetaAprender onEmpezar={empezarPrimeraCasa} /> : undefined}
+              return <Inicio lista={projectList} recientes={recent} administrar={lista} onNuevo={startNewProject} onIr={setView} onSeguir={setView} onAbrir={openProject} onAbrirArchivo={pickAndOpen} onEjemplo={abrirEjemplo} onRespaldo={abrirRespaldo} onAjustes={() => setShowPrefs(true)} onJunior={hayIA() ? abrirJunior : undefined} lateral={!progreso[PRIMERA_CASA.id] && !practica ? <TarjetaAprender onEmpezar={empezarPrimeraCasa} /> : undefined}
                 abierto={hayAbierto ? { nombre: project.name, guardado: !dirty && !!currentFile, vista: alAbrir, pasos } : undefined} />;
             })()}
             {enPasos && view === 'datos' && <Datos project={project} onChange={(p, paso) => setProject(p, paso ? { step: true } : undefined)} onAjustes={() => setShowSettings(true)} onSeguir={() => setView('cargas')} />}

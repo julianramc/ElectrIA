@@ -124,3 +124,21 @@ it('después de una casa se abre un proyecto IEC, y al revés', async () => {
   await toca('Casa guardada');
   await espera('la casa otra vez', () => !!document.querySelector('.or-pasos'));
 });
+
+it('recién instalada, el inicio ofrece traer el respaldo sin abrir nada antes', async () => {
+  await abrir();
+  expect(document.querySelector('.or-proyectos')!.textContent).toContain('Todavía no has guardado ninguno');
+  await toca('Respaldo de todo', document.querySelector('.or-proyectos')!);
+  await espera('el respaldo', () => !!document.querySelector('.ed-respaldo') && !!boton('Guardar respaldo') && !!boton('Escoger archivos'));
+});
+
+it('el inicio dice cuántos proyectos hay y los muestra todos', async () => {
+  const p = viviendaEjemplo();
+  for (let i = 1; i <= 11; i++) await saveProjectFile(undefined, migrateProject({ ...p, id: `casa-${i}`, name: `Casa número ${i}` }));
+  await abrir();
+  const cuantos = () => document.querySelectorAll('.or-proyectos li').length;
+  await espera('los más recientes', () => cuantos() === 8);
+  await toca('Ver los 11 proyectos');
+  expect(cuantos()).toBe(11);
+  expect(boton('Ver los')).toBeUndefined();
+});
