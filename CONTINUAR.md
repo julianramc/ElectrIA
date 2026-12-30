@@ -2,12 +2,14 @@
 
 **Lo que falta de cada fase, tarea por tarea, está en `FASES.md`.**
 
-Actualizado: 30 dic 2026 · Rama: `modelo-compartido` (parte de `curso`, PR 54, que parte de `guia-de-uso`, PR 53, que parte de `orden-cinco-pasos`, PR 52) · Base: LV Design Studio v2.559.0
+Actualizado: 30 dic 2026 · Rama: `comparar-modelos` (parte de `modelo-compartido`, PR 55, que parte de `curso`, PR 54, que parte de `guia-de-uso`, PR 53, que parte de `orden-cinco-pasos`, PR 52) · Base: LV Design Studio v2.559.0
 
 **Lo siguiente es la Fase 7** (consolidación v1.0 e ingeniería avanzada para Colombia), pedida por Julián el 24 dic 2026. Está planeada en `FASES.md`. Van hechas la 7.2a, tubería compartida, con su ajuste a 90 °C, la 7.6a, respaldo completo, la 7.1c, criterio IEC, la 7.1b, enlaces plantados en Windows, la 7.4, guías de ducha y motor calculadas, la 7.5b, alumbrado con RETILAP, la 7.3c, análisis financiero solar, la 7.6b, lista de pre-inspección RETIE, la 7.7a, selector de operador de red, la 7.7b, búsqueda del RETIE, la 7.3a, barraje con inyección solar, la 7.5a, cargador de vehículo eléctrico, la 7.3b, batería en el unifilar y en la memoria, y la 7.2b, bandeja portacables.
 El 25 dic pidió seguir de corrido con lo que no esperaba nada de él: ya está en `main`. Falta la 7.1a (APK de versión; la clave ya está). Lo que se encontró al planear la fase está abajo, en «Fase 7».
 
 **Un solo modelo para todas las apps** (30 dic 2026, rama `modelo-compartido`): lo pidió Julián para no bajar el mismo modelo en ElectrIA y en Androffice. Con el permiso, el modelo queda en la carpeta `ModelosIA` del celular y el motor lo lee ahí, sin copiarlo; los que ya estaban se pasan con un botón. Antes de encender, ElectrIA les pide a las otras apps que suelten la memoria. Reglas y cómo sumar otra app: `docs/modelo-compartido.md`. Probado en el emulador («IA en Android»). Falta que lo pruebe en su celular.
+
+**Qué modelo bajar** (30 dic 2026, rama `comparar-modelos`): Julián pidió medir varios en ElectrIA y en Androffice. Gana Gemma 4 E2B: acierta lo mismo que E4B dentro del error de la medición, con casi la mitad de la espera y 3 GB menos de memoria. ElectrIA lo sugiere ahora para 12 GB. Tabla y límites: `docs/ia-local.md`, «Quinto examen». Falta medir la velocidad en su celular.
 
 **De Julián dependen, además:** la 5.2 (probar la IA en su celular), la 6.3 (publicar la página web, que ya está lista) y la 6.5 (sacar la versión 1.0). La 5.6 espera la NTC 4552.
 

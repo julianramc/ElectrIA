@@ -10,10 +10,10 @@ export const MOTOR_IA = catalogo.motor;
 const TODOS = catalogo.modelos as ModeloIA[];
 const de = (id: string, ram_GB: number, paraQue: string): Oferta => ({ ...TODOS.find((m) => m.id === id)!, ram_GB, paraQue });
 
-/** Del más capaz al más liviano. */
+/** Del más pesado al más liviano. En 12 GB se sugiere E2B: acierta lo mismo dentro del error de la medición (docs/ia-local.md, quinto examen). */
 export const MODELOS: readonly Oferta[] = [
-  de('gemma-4-e4b', 11, 'El que mejor responde. Para celulares de 12 GB de memoria.'),
-  de('gemma-4-e2b', 7, 'Más rápido y ocupa menos. Para celulares de 8 GB.')
+  de('gemma-4-e4b', 15, 'Tarda casi el doble y ocupa más, para acertar casi lo mismo. Para celulares de 16 GB de memoria.'),
+  de('gemma-4-e2b', 7, 'El que mejor rinde: rápido y liviano. Para celulares de 8 y 12 GB.')
 ];
 
 export const direccionDe = (m: ModeloIA) => `https://huggingface.co/${m.repo}/resolve/${m.revision}/${m.archivo}`;

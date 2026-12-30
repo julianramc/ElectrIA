@@ -77,7 +77,7 @@ describe('los modelos que se ofrecen', () => {
     }
   });
   it('según la memoria del equipo', () => {
-    expect([11.4, 7.6, 3.7].map((g) => recomendado(g)?.ram_GB)).toEqual([MODELOS[0].ram_GB, MODELOS[MODELOS.length - 1].ram_GB, undefined]);
+    expect([15.3, 11.4, 7.6, 3.7].map((g) => recomendado(g)?.id)).toEqual(['gemma-4-e4b', 'gemma-4-e2b', 'gemma-4-e2b', undefined]);
   });
 });
 

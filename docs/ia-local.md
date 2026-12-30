@@ -49,9 +49,34 @@ npm run ia:medir -- --url http://127.0.0.1:8080 --nombre mi-modelo
 - **Otra práctica (`practica4.json`, 705):** preguntas nuevas con las que se corrigió lo que mostró el tercero, antes de volver a medir.
 - **El cuarto (`examen4.json`, 423):** solo tablas, cálculos y pantallas de la app, que es donde se corrigió. Es la misma tanda de la práctica, con otras preguntas: se apartaron antes de corregir. Se revisaron las 440 con el
   programa congelado y 17 se descartaron por mal hechas. Se corrió una vez por modelo y también se gastó: la próxima nota necesita un examen nuevo.
+- **El quinto (`examen5.json`, 201), para escoger modelo:** 80 de norma abierta y 31 cálculos nuevos, y pocas tablas y pantallas, porque esas las contesta la app sola y no distinguen un modelo de otro. Es más difícil a propósito: su nota no se
+  compara con la de los exámenes 3 y 4. Lo escribió otra IA y se descartaron 2 preguntas mal hechas.
 - **Hacer un banco nuevo:** la acción «Datos para la IA» con `tarea=redactar semilla=N`, y `tools/ia/armar.mjs`. La respuesta correcta sale del dato con que se armó la pregunta (la casilla de la tabla, las cifras del cálculo,
   el artículo del párrafo), no de quien la redacta.
 - **En GitHub:** la acción «Medir la IA» los corre en máquinas ARM. «IA en Android» instala la app en un emulador, enciende el motor, pregunta, lo cierra a la fuerza y revisa que se recupere.
+
+### Quinto examen: qué modelo bajar (30 dic 2026)
+
+**Gemma 4 E2B.** Las mismas 201 preguntas para todos, con el motor b13689. La espera es la del medio en las preguntas donde trabaja el modelo; la memoria es la más alta que tomó el motor con el asistente de Androffice:
+
+| Modelo | ElectrIA, de 201 | Espera | Androffice, de 78 (dos pasadas) | Espera | Memoria | Archivo | Licencia |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Gemma 4 E2B** | **151 (75 %)** | **26 s** | **71 y 69** | **4,6 s** | **4,6 GB** | 2,84 GB | Apache 2.0 |
+| Gemma 4 E4B | 153 (76 %) | 45 s | 70 y 69 | 10,1 s | 7,9 GB | 4,59 GB | Apache 2.0 |
+| Nemotron 3.5 Bolt E4B | 153 (76 %) | 49 s | 70 y 69 | 10,7 s | 8,4 GB | 5,22 GB | OpenMDW 1.1 |
+| Qwen3.5 4B | 152 (76 %) | 49 s | 64 y 64 | 9,8 s | 5,7 GB | 2,58 GB | Apache 2.0 |
+| LFM3 1.7B | 145 (72 %) | 20 s | 47 | 9,6 s | 2,3 GB | 1,05 GB | LFM Open License |
+| Granite 4.2 3B | 135 (67 %) | 94 s | 48 | 5,8 s | 4,3 GB | 2,13 GB | Apache 2.0 |
+
+- **De los cuatro primeros, ninguno le gana a otro en ElectrIA.** Pregunta por pregunta contra E2B, E4B gana 8 y pierde 6, Nemotron gana 10 y pierde 8, y Qwen gana 11 y pierde 10: eso sale por azar. Granite sí es peor (gana 9, pierde 25).
+- **Lo que decide es la espera y la memoria:** E4B y Nemotron tardan casi el doble y toman 3 GB más. Por eso la app sugiere E2B hasta en 12 GB y deja E4B para 16.
+- **Sin terminar en ElectrIA,** por lentos (se pararon; van las preguntas que alcanzaron): K2 Horizon 3.7B 79 de 100, 92 s; Ministral 3 3B 75 de 99, 85 s; LFM3 pensando 78 de 102, 98 s; MiniCPM5 2B 36 de 49, 75 s. En Androffice dieron 56, 50, 55 y 55 de 78.
+  Granite pensando no terminó en ninguna.
+- **Falla de formato, no de conocimiento:** LFM3 mostró la llamada a la herramienta en vez de usarla en 12 respuestas (cuentan como malas) y en Androffice escribió lo que iba pensando. Dejándolo pensar mejora, pero espera cinco veces más. Qwen, en cambio, falla
+  en las fórmulas de Excel (8 y 7 de 14).
+- **Ventaja de las Gemma:** las reglas y las instrucciones de la app se ajustaron con ellas. Otro modelo podría subir si se ajustara para él.
+- **Lectura a ciegas de 24 respuestas de norma** de cinco modelos: errores graves, E4B 1, Qwen 1, E2B 2, Nemotron 2, y LFM3 4 que no servían. Ninguno reemplaza abrir la página del RETIE.
+- **Falta:** la velocidad y la memoria en un celular. GitHub mide con procesador, sin GPU.
 
 ### Cuarto examen (24 dic 2026, la nota vigente de tablas, cálculos y app)
 
@@ -118,12 +143,13 @@ El examen de 75 preguntas nuevas, una sola vez por modelo:
   medir: el próximo examen necesita preguntas nuevas.
 - **En desarrollo (133):** con las correcciones, E4B 128 (96 %) y E2B 120 (90 %). Antes de las reglas de reparto y del primer paso eran 106 y 86, y la espera del medio bajó de 31 a 22 s y de 22 a 14 s. Con estas se ajustó, así que no son la nota.
 - **Otros modelos que se probaron (41 de ajuste, antes de las reglas de reparto):** Gemma 4 E2B 28, Qwen3.5 4B 27, Gemma 4 E4B 25, LFM3 1.7B 21, Qwen3.5 2B 12. Ministral 3 3B y Granite 4.2 3B pasaban de 45 s por pregunta y no terminaron.
-- **Por qué E4B para 12 GB:** acierta más en la norma (46 de 50 en desarrollo, contra 40) y suele decir mejor lo que no sabe. Cuesta casi el doble de espera y de espacio. Si en el celular resulta lento, E2B es la alternativa.
+- **E4B se sugería para 12 GB** porque acertaba más en la norma en desarrollo (46 de 50, contra 40). El quinto examen no confirmó esa ventaja.
 - **Falta:** la velocidad en un celular real. La máquina de GitHub no tiene GPU.
 
 ### ¿Y para compartir con Androffice?
 
-Se compararon con diez encargos del asistente de Androffice (corregir, resumir, preguntar, traducir, fórmulas, sacar datos y diapositivas), en una máquina ARM de GitHub sin GPU (30 dic 2026). Los dos salieron parejos; E2B tardó 54 s en total y E4B 110 s, con 4,4 y 7,7 GB de memoria. Con un documento abierto, en 12 GB conviene más E2B. Es una muestra pequeña: dice cuál pesa y tarda menos, no cuál sabe más.
+Sí, Gemma 4 E2B. Se midió con 78 encargos del asistente de Androffice (corregir, resumir, preguntar por el documento, traducir, fórmulas, sacar datos y diapositivas), con su mismo código. Las fórmulas se calcularon en LibreOffice con dos juegos de datos.
+Los cuatro primeros se corrieron dos veces, con otra semilla. Los resultados están en la tabla del quinto examen. Las preguntas y el programa están en la rama `pruebas/medir-modelos` de Androffice.
 
 ## Entrenar
 
